@@ -276,6 +276,7 @@
     v-bind="$attrs"
     ref="rootEl"
     :data-testid="testId"
+    data-slot="article-index-section"
     :anchor="anchor"
     :label="title"
     :framed="false"

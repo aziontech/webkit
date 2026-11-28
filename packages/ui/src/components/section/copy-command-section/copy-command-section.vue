@@ -39,6 +39,7 @@
   <div
     v-bind="$attrs"
     :data-testid="testId"
+    data-slot="copy-command-section"
     :data-shell="shell || null"
     class="group w-full max-w-(--container-md) min-w-0 data-[shell]:lg:w-(--container-md)"
   >

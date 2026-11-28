@@ -139,6 +139,7 @@
     v-bind="$attrs"
     :id="anchor || undefined"
     :data-testid="testId"
+    data-slot="faq-section"
     class="scroll-mt-(--spacing-2xl)"
   >
     <Module

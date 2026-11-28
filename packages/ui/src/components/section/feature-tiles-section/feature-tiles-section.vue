@@ -66,6 +66,7 @@
   <SectionBand
     v-bind="$attrs"
     :data-testid="testId"
+    data-slot="feature-tiles-section"
     :data-variant="variant"
     :anchor="anchor"
     :label="title"

@@ -180,6 +180,7 @@
   <div
     v-bind="$attrs"
     :data-testid="testId"
+    data-slot="site-page"
   >
     <component
       :is="item.component"

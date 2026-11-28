@@ -213,6 +213,7 @@
     v-bind="$attrs"
     class="group/split @container/media-split data-[media-href]:cursor-pointer"
     :data-testid="testId"
+    data-slot="media-split"
     :data-variant="variant"
     :data-orientation="orientation"
     :data-fill="fill"

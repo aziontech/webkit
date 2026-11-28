@@ -123,6 +123,7 @@
   <figure
     v-bind="$attrs"
     :data-testid="testId"
+    data-slot="diagram"
     :data-name="spec ? undefined : name"
     :role="label ? 'img' : undefined"
     :aria-label="label || undefined"

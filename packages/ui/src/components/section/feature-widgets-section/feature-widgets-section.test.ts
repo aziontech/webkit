@@ -174,6 +174,7 @@ describe('FeatureWidgetsSection', () => {
 
       await fireEvent.click(getByRole('button', { name: copy.label }))
       expect(await findByRole('button', { name: 'Copied' })).toBeInTheDocument()
+      expect(document.querySelector('[data-azion-announcer]')?.textContent).toBe('Copied')
 
       await vi.advanceTimersByTimeAsync(2000)
       expect(getByRole('button', { name: copy.label })).toBeInTheDocument()

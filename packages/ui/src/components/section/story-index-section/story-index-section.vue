@@ -226,6 +226,7 @@
   <SectionBand
     v-bind="$attrs"
     :data-testid="testId"
+    data-slot="story-index-section"
     :anchor="anchor"
     :label="title"
     :title="title"

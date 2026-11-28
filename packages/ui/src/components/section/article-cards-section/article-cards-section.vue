@@ -83,6 +83,7 @@
   <SectionBand
     v-bind="$attrs"
     :data-testid="testId"
+    data-slot="article-cards-section"
     :data-align="align"
     :anchor="anchor"
     :label="title"

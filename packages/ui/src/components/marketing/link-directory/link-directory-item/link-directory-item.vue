@@ -68,6 +68,7 @@
   <li
     v-bind="$attrs"
     :data-testid="testId"
+    data-slot="link-directory-item"
   >
     <component
       :is="linked ? 'a' : 'div'"

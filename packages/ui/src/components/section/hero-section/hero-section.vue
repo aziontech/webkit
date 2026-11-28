@@ -286,6 +286,7 @@
     v-bind="$attrs"
     :id="anchor || undefined"
     :data-testid="testId"
+    data-slot="hero-section"
     :data-variant="variant"
     :data-title-measure="narrowTitle ? 'narrow' : null"
     class="scroll-mt-(--spacing-2xl) data-[title-measure=narrow]:[&_h1]:max-w-(--container-lg)"

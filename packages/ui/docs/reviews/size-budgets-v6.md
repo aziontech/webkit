@@ -3467,3 +3467,15 @@ Budget-raise: video-player 13 KB → 13.05 KB (measured 13.03 KB): the load stat
 Budget-raise: flow-diagram-bind 17.7 KB → 17.75 KB (measured 17.72 KB): the load states of lane L7 (a failed-load placeholder and its "Try again" action, `EmptyState` `severity="danger"`) land together with the keyboard-shortcuts switch (lane L6) or the UI SDK keyboard fixes (lane L4) in this entry; each lane budgeted only its own part.
 
 Budget-raise: shortcuts-dialog 27.6 KB → 27.65 KB (measured 27.63 KB): the load states of lane L7 (a failed-load placeholder and its "Try again" action, `EmptyState` `severity="danger"`) land together with the keyboard-shortcuts switch (lane L6) or the UI SDK keyboard fixes (lane L4) in this entry; each lane budgeted only its own part.
+
+## Code quality 3.5, 3.6 and 3.10 in the marketing sections (2026-11-27, run R1 lane W2-site)
+
+Shrinking was tried first (sharing the window guard in MediaScroll made it larger under gzip); each entry below grows by the extension point CODE_QUALITY.md 3.5 adds to every exported component, a `data-slot="<own name>"` attribute on its root and on the marketing parts it renders.
+
+Budget-raise: media-scroll 5.85 KB → 5.95 KB (measured 5.89 KB): its root carries `data-slot="media-scroll"` (3.5), and its actions slot check moved to the shared `hasRenderedContent` (3.6), which handles text and array children its private copy skipped.
+Budget-raise: faq 4.8 KB → 4.85 KB (measured 4.80 KB, a few bytes over): `data-slot="faq"` on its root (3.5).
+Budget-raise: hero-section 13.8 KB → 13.85 KB (measured 13.81 KB): `data-slot` on its root and on the `HeroTitle` it renders (3.5).
+Budget-raise: client-mosaic-section 8.8 KB → 8.85 KB (measured 8.80 KB, a few bytes over): `data-slot="client-mosaic-section"` on its root (3.5).
+Budget-raise: client-story-columns-section 9.5 KB → 9.55 KB (measured 9.51 KB): `data-slot` on its root and its `LogoWall` (3.5), and its default layout renders `ul` and `li` in place of `role="list"` and `role="listitem"` (3.10).
+Budget-raise: platform-directory-section 5 KB → 5.05 KB (measured 5.01 KB): `data-slot` on its root and on the `LinkDirectory` column and item parts it renders (3.5).
+Budget-raise: subject-grid-section 8.95 KB → 9 KB (measured 8.97 KB): `data-slot` on its root and on the `CallToAction` it renders (3.5).

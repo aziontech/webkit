@@ -110,6 +110,7 @@
   <SectionBand
     v-bind="$attrs"
     :data-testid="testId"
+    data-slot="template-gallery-section"
     :anchor="anchor"
     :filled="hasCards"
     :framed="false"

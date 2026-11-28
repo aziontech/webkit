@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import { computed, onMounted, onScopeDispose, ref, useAttrs, watch } from 'vue'
 
+  import { useAnnouncer } from '../../../../composables/use-announcer/use-announcer'
   import { useMediaQuery } from '../../../../composables/use-media-query'
   import { useTranslate } from '../../../../composables/use-translate'
   import * as en from '../../../../locales/en'
@@ -50,6 +51,7 @@
   const attrs = useAttrs()
   const reduced = useMediaQuery('(prefers-reduced-motion: reduce)')
   const { t } = useTranslate({ common: en.common })
+  const { announce } = useAnnouncer()
 
   const audience = ref(props.audiences[0]?.value ?? '')
   const word = ref('')
@@ -134,6 +136,15 @@
 
   watch(paused, sync)
 
+  watch(current, (next) => {
+    if (!next) return
+    announce(
+      [next.copy?.text, ...(next.actions ?? []).map((action) => action.label)]
+        .filter(Boolean)
+        .join(', ')
+    )
+  })
+
   onScopeDispose(halt)
 </script>
 
@@ -152,7 +163,6 @@
     />
     <div
       v-if="current"
-      aria-live="polite"
       class="w-full min-w-0"
     >
       <div

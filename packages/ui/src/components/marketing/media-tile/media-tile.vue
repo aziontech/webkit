@@ -76,6 +76,7 @@
   <figure
     v-bind="$attrs"
     :data-testid="testId"
+    data-slot="media-tile"
     :data-variant="variant"
     :data-media="hasMedia() || null"
     :data-described="hasDescription() || null"

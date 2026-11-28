@@ -86,6 +86,7 @@
   <SectionBand
     v-bind="$attrs"
     :data-testid="testId"
+    data-slot="architecture-tabs-section"
     :anchor="anchor"
     :label="title"
     :eyebrow="eyebrow"

@@ -148,6 +148,7 @@
   <SectionBand
     v-bind="$attrs"
     :data-testid="testId"
+    data-slot="media-split-stack-section"
     :anchor="anchor"
     :label="title"
     :filled="hasBands"

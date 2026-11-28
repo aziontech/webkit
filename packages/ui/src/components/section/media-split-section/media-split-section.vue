@@ -164,6 +164,7 @@
   <SectionBand
     v-bind="$attrs"
     :data-testid="testId"
+    data-slot="media-split-section"
     :anchor="anchor"
     :filled="Boolean(title)"
     :framed="false"

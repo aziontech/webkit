@@ -109,6 +109,7 @@
     v-bind="$attrs"
     class="group/logo-wall grid data-[aside]:lg:grid-cols-2"
     :data-testid="testId"
+    data-slot="logo-wall"
     :data-variant="variant"
     :data-aside="hasAside() || null"
     :aria-label="ariaLabel || undefined"

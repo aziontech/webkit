@@ -140,6 +140,7 @@
     v-bind="$attrs"
     :id="anchor || undefined"
     :data-testid="testId"
+    data-slot="closing-call-to-action-section"
     :data-variant="variant"
     class="group scroll-mt-(--spacing-2xl)"
   >

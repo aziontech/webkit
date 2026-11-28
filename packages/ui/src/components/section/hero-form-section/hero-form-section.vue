@@ -251,6 +251,7 @@
     v-bind="$attrs"
     :id="anchor || undefined"
     :data-testid="testId"
+    data-slot="hero-form-section"
     :data-loading="loading || null"
     :data-submitted="submitted || null"
     :data-failed="failed || null"

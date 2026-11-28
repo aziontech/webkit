@@ -49,6 +49,7 @@
     v-bind="$attrs"
     :anchor="anchor"
     :data-testid="testId"
+    data-slot="stats-section"
     :filled="hasItems"
     marks="bottom"
   >

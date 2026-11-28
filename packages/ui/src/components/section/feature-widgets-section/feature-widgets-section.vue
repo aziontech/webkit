@@ -2,6 +2,7 @@
   import { computed, onScopeDispose, ref, useAttrs } from 'vue'
 
   import type { SceneRef } from '../../../assets/scene-registry'
+  import { useAnnouncer } from '../../../composables/use-announcer/use-announcer'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import { copyText } from '../../../utils/clipboard'
@@ -102,6 +103,7 @@
   const attrs = useAttrs()
 
   const { t } = useTranslate({ copyButton: en.copyButton, common: en.common })
+  const { announce } = useAnnouncer()
 
   const hovered = ref(-1)
 
@@ -121,6 +123,7 @@
   const copyPrompt = async (index: number, text: string) => {
     if (!(await copyText(text))) return
     copied.value = index
+    announce(doneLabel.value)
     clearTimeout(copiedTimer)
     copiedTimer = setTimeout(() => (copied.value = -1), 2000)
   }
@@ -136,6 +139,7 @@
   <SectionBand
     v-bind="$attrs"
     :data-testid="testId"
+    data-slot="feature-widgets-section"
     :anchor="anchor"
     :label="title"
     :eyebrow="eyebrow"
@@ -202,7 +206,6 @@
               </p>
               <span
                 v-if="item.action || item.copy"
-                aria-live="polite"
                 class="mt-auto flex flex-wrap gap-(--spacing-sm)"
               >
                 <Button

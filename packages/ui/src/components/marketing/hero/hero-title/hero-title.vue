@@ -83,6 +83,7 @@
   <header
     v-bind="$attrs"
     :data-testid="testId"
+    data-slot="hero-title"
     :data-align="align"
     :data-mobile-align="mobileAlign"
     :data-width="maxWidth"

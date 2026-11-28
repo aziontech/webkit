@@ -74,6 +74,7 @@
     v-bind="$attrs"
     :anchor="anchor"
     :data-testid="testId"
+    data-slot="client-quotes-section"
     :filled="hasItems"
   >
     <QuoteTabs

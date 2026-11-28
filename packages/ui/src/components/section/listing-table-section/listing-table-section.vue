@@ -97,6 +97,7 @@
   <SectionBand
     v-bind="$attrs"
     :data-testid="testId"
+    data-slot="listing-table-section"
     :anchor="anchor"
     :label="title"
     :filled="hasRows"

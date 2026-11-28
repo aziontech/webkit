@@ -112,6 +112,7 @@
     :id="anchor || undefined"
     ref="runwayEl"
     :data-testid="testId"
+    data-slot="process-scroll-section"
     :data-pinned="pinned || null"
     :style="{ height: runwayHeight || undefined, '--process-scroll-section-offset': headerOffset }"
     class="scroll-mt-(--spacing-2xl) group/process"

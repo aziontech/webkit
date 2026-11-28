@@ -214,6 +214,7 @@
   <div
     v-bind="$attrs"
     :data-testid="testId"
+    data-slot="site-header-section"
     class="contents"
   >
     <AppHeader
