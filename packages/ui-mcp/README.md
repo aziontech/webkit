@@ -48,18 +48,19 @@ Every argument is a JSON field of the tool call (`{ "name": "suggest_component",
 
 `check_page` is how an agent proves a page works, the same check `npx @aziontech/ui page` runs from a shell. It needs Playwright in the project (`npm i -D playwright && npx playwright install chromium`) and a running dev server or preview. Each call opens a fresh page at `url`, runs `steps` in order and answers `{ ok, url, title, steps: [{ step, ok, error? }], snapshot, errors }`; `snapshot` is the accessibility tree as YAML lines (`- textbox "Name": shop-api`, `- button "Save" [disabled]`), the names to use in the next steps.
 
-| Step                             | Does                                                                            |
-| -------------------------------- | ------------------------------------------------------------------------------- |
-| `click <role> "<name>"`          | Clicks the first visible match.                                                 |
-| `type <role> "<name>" "<text>"`  | Replaces the field's value.                                                     |
-| `press <key>`                    | Presses a key on the focused element (`Enter`, `Escape`, `Control+S`).          |
-| `press <role> "<name>" <key>`    | Focuses the control and presses the key.                                        |
-| `select <role> "<name>" "<opt>"` | Picks an option of a native select, or opens the control and clicks the option. |
-| `open <role> "<name>"`           | Clicks and fails unless the control expands or an overlay appears.              |
-| `close`                          | Presses Escape and fails unless the open dialog, menu or listbox closes.        |
-| `expect <role> "<name>"`         | Waits for the control to be visible.                                            |
-| `expect text "<text>"`           | Waits for visible text (a substring).                                           |
-| `goto <url-or-path>`             | Navigates, relative to `url`.                                                   |
+| Step                                                    | Does                                                                            |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `click <role> "<name>"`                                 | Clicks the first visible match.                                                 |
+| `type <role> "<name>" "<text>"`                         | Replaces the field's value.                                                     |
+| `press <key>`                                           | Presses a key on the focused element (`Enter`, `Escape`, `Control+S`).          |
+| `press <role> "<name>" <key>`                           | Focuses the control and presses the key.                                        |
+| `select <role> "<name>" "<opt>"`                        | Picks an option of a native select, or opens the control and clicks the option. |
+| `open <role> "<name>"`                                  | Clicks and fails unless the control expands or an overlay appears.              |
+| `close`                                                 | Presses Escape and fails unless the open dialog, menu or listbox closes.        |
+| `expect <role> "<name>"`                                | Waits for the control to be visible.                                            |
+| `expect text "<text>"`                                  | Waits for visible text (a substring).                                           |
+| `expect no <role> "<name>"` / `expect no text "<text>"` | Waits until nothing visible matches (a filtered-out row, a closed dialog).      |
+| `goto <url-or-path>`                                    | Navigates, relative to `url`.                                                   |
 
 A name in quotes matches exactly; `/a regex/` matches a pattern. A step that cannot run stops the run and the answer still carries the tree, so a missing role or name shows up as the defect it is.
 

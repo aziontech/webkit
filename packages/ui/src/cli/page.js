@@ -106,12 +106,16 @@ export function parseStep(input) {
       )
     case 'close':
       return validateStep({ action })
-    case 'expect':
+    case 'expect': {
+      const absent = arg(0) && !arg(0).quoted && !arg(0).regex && arg(0).value === 'no'
+      if (absent) rest.shift()
+      const flag = absent ? { absent: true } : {}
       if (isTextTarget(arg(0))) {
         if (!arg(1)) throw new Error('"expect text" needs the text in quotes')
-        return validateStep({ action, text: nameOf(arg(1)) })
+        return validateStep({ action, ...flag, text: nameOf(arg(1)) })
       }
-      return validateStep({ action, ...needTarget() })
+      return validateStep({ action, ...flag, ...needTarget() })
+    }
     default:
       throw new Error(`unknown action "${head.value}"; use one of ${PAGE_ACTIONS.join(', ')}`)
   }
@@ -142,8 +146,10 @@ export function formatStep(step) {
       return target ? `press ${target} ${step.key}` : `press ${step.key}`
     case 'close':
       return 'close'
-    case 'expect':
-      return step.role ? `expect ${target}` : `expect text ${quote(step.text)}`
+    case 'expect': {
+      const no = step.absent ? 'no ' : ''
+      return step.role ? `expect ${no}${target}` : `expect ${no}text ${quote(step.text)}`
+    }
     default:
       return `${step.action} ${target}`
   }
@@ -171,15 +177,16 @@ async function visibleOverlays(page) {
 
 async function pickOption(page, option, timeout) {
   const value = matcher(option)
+  const tries = typeof value === 'string' ? [true, false] : [false]
   const until = Date.now() + timeout
   while (Date.now() < until) {
-    for (const role of OPTION_ROLES) {
-      const candidate = page
-        .getByRole(role, { name: value, exact: typeof value === 'string' })
-        .filter({ visible: true })
-      if (await candidate.count()) {
-        await candidate.first().click({ timeout })
-        return
+    for (const exact of tries) {
+      for (const role of OPTION_ROLES) {
+        const candidate = page.getByRole(role, { name: value, exact }).filter({ visible: true })
+        if (await candidate.count()) {
+          await candidate.first().click({ timeout })
+          return
+        }
       }
     }
     await page.waitForTimeout(100)
@@ -220,10 +227,15 @@ export async function runStep(page, step, { timeout = 5000, baseUrl } = {}) {
       const { element, matches } = await waitFirst(locate(page, step.role, step.name), timeout)
       const tag = await element.evaluate((el) => el.tagName)
       if (tag === 'SELECT') {
-        await element.selectOption(
-          typeof step.option === 'string' ? { label: step.option } : { label: step.option.source },
-          { timeout }
-        )
+        const value = matcher(step.option)
+        const labels = await element.evaluate((el) => [...el.options].map((o) => o.label))
+        const label =
+          typeof value === 'string' ? value : labels.find((candidate) => value.test(candidate))
+        if (label === undefined) throw new Error(`no option matches ${quote(step.option)}`)
+        await element.selectOption({ label }, { timeout })
+      } else if (tag === 'INPUT' && typeof step.option === 'string') {
+        await element.fill(step.option, { timeout })
+        await pickOption(page, step.option, timeout)
       } else {
         await element.click({ timeout })
         await pickOption(page, step.option, timeout)
@@ -251,14 +263,19 @@ export async function runStep(page, step, { timeout = 5000, baseUrl } = {}) {
       throw new Error('Escape did not close the open overlay')
     }
     case 'expect': {
-      if (step.role) {
-        const { matches } = await waitFirst(locate(page, step.role, step.name), timeout)
+      const target = step.role
+        ? locate(page, step.role, step.name)
+        : page.getByText(matcher(step.text), { exact: false }).filter({ visible: true })
+      if (!step.absent) {
+        const { matches } = await waitFirst(target, timeout)
         return { matches }
       }
-      const value = matcher(step.text)
-      const text = page.getByText(value, { exact: false }).filter({ visible: true })
-      const { matches } = await waitFirst(text, timeout)
-      return { matches }
+      const until = Date.now() + timeout
+      while ((await target.count()) > 0) {
+        if (Date.now() > until) throw new Error(`still visible after ${timeout} ms`)
+        await page.waitForTimeout(50)
+      }
+      return {}
     }
     default:
       throw new Error(`unknown action "${step.action}"`)
@@ -385,6 +402,8 @@ Steps (a role is an ARIA role; a name is the accessible name in quotes, or /a re
   close                                 close the open dialog, menu or listbox with Escape
   expect <role> "<name>"                expect heading "shop-api"
   expect text "<text>"                  expect text "was created"
+  expect no <role> "<name>"             expect no link "resource-01"
+  expect no text "<text>"               expect no text "This field is required."
   goto <url-or-path>                    goto /resources/new
 `
 

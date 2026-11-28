@@ -364,7 +364,7 @@ async function main() {
         'click button "Save" · type textbox "Name" "shop-api" · press Enter · ' +
         'press textbox "Prompt" Enter · select combobox "Region" "Europe" · ' +
         'open button "Account menu" · close · expect heading "shop-api" · ' +
-        'expect text "was created" · goto /path. Every call starts from a fresh page, so pass ' +
+        'expect text "was created" · expect no link "resource-01" · goto /path. Every call starts from a fresh page, so pass ' +
         'the whole path from `url`. A step that cannot run stops the run: read the tree to fix ' +
         'the step, or fix the page when the control has no role or name.',
       inputSchema: {

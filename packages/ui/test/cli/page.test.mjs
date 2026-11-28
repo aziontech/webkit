@@ -55,7 +55,12 @@ test('parseStep reads every action, and formatStep writes it back', () => {
     ],
     ['close', { action: 'close' }],
     ['expect heading "shop-api"', { action: 'expect', role: 'heading', name: 'shop-api' }],
-    ['expect text "was created"', { action: 'expect', text: 'was created' }]
+    ['expect text "was created"', { action: 'expect', text: 'was created' }],
+    [
+      'expect no link "resource-01"',
+      { action: 'expect', absent: true, role: 'link', name: 'resource-01' }
+    ],
+    ['expect no text "Required"', { action: 'expect', absent: true, text: 'Required' }]
   ]
   for (const [text, step] of cases) {
     assert.deepEqual(parseStep(text), step, text)
@@ -120,17 +125,20 @@ test('a form is filled, submitted and its success state seen', { skip: noBrowser
       'type textbox "Name" "shop-api"',
       'select combobox "Region" "Europe"',
       'select combobox "Plan" "Business"',
+      'select combobox "Owner" "Sam Lee"',
       'open button "Help"',
       'expect dialog "Help"',
       'close',
+      'expect no text "was created"',
       'click button "Save"',
-      'expect text "shop-api was created in Europe on Business."'
+      'expect text "shop-api was created in Europe on Business for Sam Lee."',
+      'expect no dialog "Help"'
     ])
     assert.equal(result.ok, true, formatPageResult(result))
     assert.equal(result.title, 'Create resource')
     assert.match(result.snapshot, /- heading "Create resource" \[level=1\]/)
     assert.match(result.snapshot, /- textbox "Name": shop-api/)
-    assert.match(result.snapshot, /- status: shop-api was created in Europe on Business\./)
+    assert.match(result.snapshot, /- status: shop-api was created in Europe on Business for Sam Lee\./)
     assert.doesNotMatch(result.snapshot, /dialog "Help"/)
   } finally {
     server.close()
@@ -159,6 +167,11 @@ test(
         timeout: 300
       })
       assert.match(inert.steps[0].error, /opened nothing/)
+
+      const present = await operatePage(PKG_ROOT, url, ['expect no button "Save"'], {
+        timeout: 300
+      })
+      assert.match(present.steps[0].error, /still visible after 300 ms/)
 
       const nothingOpen = await operatePage(PKG_ROOT, url, ['close'], { timeout: 300 })
       assert.match(nothingOpen.steps[0].error, /no overlay is open/)
