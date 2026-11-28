@@ -27,7 +27,13 @@
     "name": "Default",
     "file": "account-activity-history.vue"
   },
-  "files": ["sample.ts"],
+  "files": [
+    "sample.ts",
+    "use-account-activity-history.ts",
+    "parts/activity-controls.vue",
+    "parts/activity-empty-period.vue",
+    "parts/activity-table.vue"
+  ],
   "variants": [
     {
       "name": "Empty",

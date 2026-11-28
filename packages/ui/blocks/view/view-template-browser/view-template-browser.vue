@@ -1,23 +1,16 @@
 <script setup lang="ts">
   import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
-  import Card from '@aziontech/ui/card'
-  import DocProse from '@aziontech/ui/doc-prose'
-  import DrawerContent from '@aziontech/ui/drawer-content'
-  import Drawer from '@aziontech/ui/drawer-root'
-  import DrawerTitle from '@aziontech/ui/drawer-title'
   import EmptyState from '@aziontech/ui/empty-state'
-  import IntegrationCard from '@aziontech/ui/integration-card'
-  import KeyValueList from '@aziontech/ui/key-value-list'
   import PageHeader from '@aziontech/ui/page-header'
-  import PanelBody from '@aziontech/ui/panel-body'
-  import PanelFooter from '@aziontech/ui/panel-footer'
-  import PanelHeader from '@aziontech/ui/panel-header'
   import PropertyFilter from '@aziontech/ui/property-filter'
-  import Skeleton from '@aziontech/ui/skeleton'
   import { useCollection } from '@aziontech/ui/use-collection'
   import { computed, ref } from 'vue'
 
+  import { CATEGORIES, FRAMEWORKS } from './lib/template-catalog'
+  import TemplateLoadingSection from './parts/template-loading-section.vue'
+  import TemplatePreviewDrawer from './parts/template-preview-drawer.vue'
+  import TemplateSection from './parts/template-section.vue'
   import { sampleTemplates } from './sample'
 
   /** Where a template is grouped in the catalog. */
@@ -73,27 +66,6 @@
     retry: [event: MouseEvent]
   }>()
 
-  const CATEGORIES: { id: TemplateBrowserCategory; label: string }[] = [
-    { label: 'Frameworks', id: 'frameworks' },
-    { label: 'Starters', id: 'starters' },
-    { label: 'Functions', id: 'functions' }
-  ]
-
-  const FRAMEWORKS: Record<TemplateBrowserFramework, string> = {
-    next: 'Next.js',
-    astro: 'Astro',
-    nuxt: 'Nuxt',
-    angular: 'Angular',
-    hugo: 'Hugo',
-    vite: 'Vite',
-    hono: 'Hono',
-    javascript: 'JavaScript'
-  }
-
-  const MARKS: Partial<Record<TemplateBrowserFramework, string>> = {
-    next: '[[data-theme=dark]_&]:invert'
-  }
-
   const templates = computed<TemplateBrowserTemplate[]>(
     () => props.templates ?? (props.loading || props.error ? [] : sampleTemplates)
   )
@@ -146,8 +118,6 @@
     previewOpen.value = true
     emit('select', event, item)
   }
-  const categoryLabel = (id: string) =>
-    CATEGORIES.find((category) => category.id === id)?.label ?? id
 </script>
 
 <template>
@@ -183,51 +153,11 @@
         />
 
         <template v-if="loading">
-          <div
+          <TemplateLoadingSection
             v-for="section in loadingSections"
             :key="section.id"
-            class="flex min-w-0 flex-col gap-(--layout-group-gap)"
-          >
-            <Skeleton
-              width="6rem"
-              height="1rem"
-            />
-            <ul
-              class="m-0 grid list-none grid-cols-1 gap-(--spacing-md) p-0 @xl/templates:grid-cols-2 @4xl/templates:grid-cols-3 @7xl/templates:grid-cols-4"
-            >
-              <li
-                v-for="tile in section.tiles"
-                :key="tile"
-                class="flex min-w-0"
-              >
-                <Card class="w-full">
-                  <template #default>
-                    <div class="flex flex-col items-start gap-(--spacing-md)">
-                      <Skeleton
-                        width="2.5rem"
-                        height="2.5rem"
-                      />
-                      <div class="flex w-full flex-col gap-(--spacing-xs)">
-                        <Skeleton
-                          width="60%"
-                          height="1rem"
-                        />
-                        <Skeleton height="0.875rem" />
-                        <Skeleton
-                          width="80%"
-                          height="0.875rem"
-                        />
-                      </div>
-                      <Skeleton
-                        width="4rem"
-                        height="1.25rem"
-                      />
-                    </div>
-                  </template>
-                </Card>
-              </li>
-            </ul>
-          </div>
+            :tiles="section.tiles"
+          />
         </template>
 
         <template v-else-if="error">
@@ -273,139 +203,22 @@
         </EmptyState>
 
         <template v-else>
-          <section
+          <TemplateSection
             v-for="section in sections"
             :key="section.id"
-            class="flex min-w-0 flex-col gap-(--layout-group-gap)"
-            :aria-labelledby="`templates-${section.id}`"
-          >
-            <h2
-              :id="`templates-${section.id}`"
-              class="text-label-sm text-(--text-muted)"
-            >
-              {{ section.label }}
-            </h2>
-            <ul
-              class="m-0 grid list-none grid-cols-1 gap-(--spacing-md) p-0 @xl/templates:grid-cols-2 @4xl/templates:grid-cols-3 @7xl/templates:grid-cols-4"
-            >
-              <li
-                v-for="item in section.items"
-                :key="item.id"
-                class="flex min-w-0"
-              >
-                <IntegrationCard
-                  class="w-full"
-                  :title="item.title"
-                  :logo="[item.icon, MARKS[item.framework]].filter(Boolean).join(' ')"
-                  :description="item.description"
-                  :badges="[{ label: FRAMEWORKS[item.framework], severity: 'neutral' }]"
-                  @select="(event: MouseEvent) => openPreview(event, item)"
-                />
-              </li>
-            </ul>
-          </section>
+            :category="section.id"
+            :label="section.label"
+            :items="section.items"
+            @select="openPreview"
+          />
         </template>
       </section>
     </div>
 
-    <Drawer
+    <TemplatePreviewDrawer
       v-if="selected"
       v-model:open="previewOpen"
-      size="large"
-      side="end"
-    >
-      <DrawerContent>
-        <PanelHeader class="w-full">
-          <div class="flex min-w-0 items-center gap-(--spacing-sm)">
-            <span
-              class="flex size-10 shrink-0 items-center justify-center rounded-(--shape-control) border border-(--border-muted) bg-(--bg-surface-raised)"
-            >
-              <i
-                :class="[selected.icon, MARKS[selected.framework]]"
-                class="text-body-lg leading-none text-(--text-default)"
-                aria-hidden="true"
-              />
-            </span>
-            <DrawerTitle>{{ selected.title }}</DrawerTitle>
-          </div>
-        </PanelHeader>
-
-        <PanelBody>
-          <div class="flex flex-col gap-(--layout-section-gap)">
-            <p class="m-0 text-body-sm text-(--text-muted)">{{ selected.description }}</p>
-
-            <KeyValueList
-              :columns="2"
-              aria-label="Template details"
-            >
-              <KeyValueList.Item label="Framework">{{
-                FRAMEWORKS[selected.framework]
-              }}</KeyValueList.Item>
-              <KeyValueList.Item label="Category">{{
-                categoryLabel(selected.category)
-              }}</KeyValueList.Item>
-              <KeyValueList.Item label="Repository"
-                ><bdi>{{ selected.repository }}</bdi></KeyValueList.Item
-              >
-              <KeyValueList.Item label="Updated">{{ selected.updated }}</KeyValueList.Item>
-            </KeyValueList>
-
-            <section
-              class="flex flex-col gap-(--layout-group-gap)"
-              aria-labelledby="template-readme"
-            >
-              <h3
-                id="template-readme"
-                class="text-heading-2xs text-(--text-default)"
-              >
-                README
-              </h3>
-              <Card>
-                <template #default>
-                  <DocProse>
-                    <p>{{ selected.description }}</p>
-                    <h4>Deploy</h4>
-                    <p>
-                      Deploy creates a copy of this repository in your Git account, builds it and
-                      publishes it. Every push to the main branch deploys again.
-                    </p>
-                    <h4>Run it locally</h4>
-                    <pre><code>npm install
-npm run dev</code></pre>
-                    <h4>Settings</h4>
-                    <ul>
-                      <li>The build command and the output folder are read from the project.</li>
-                      <li>Environment variables can be added after the first deploy.</li>
-                    </ul>
-                  </DocProse>
-                </template>
-              </Card>
-            </section>
-          </div>
-        </PanelBody>
-
-        <PanelFooter>
-          <div class="flex w-full flex-wrap items-center justify-end gap-(--spacing-sm)">
-            <Button
-              label="View repository"
-              aria-label="View repository (opens in a new tab)"
-              icon="az az-external-link"
-              icon-position="trailing"
-              variant="outline"
-              size="medium"
-              :href="`https://example.com/${selected.repository}`"
-              target="_blank"
-            />
-            <Button
-              label="Deploy"
-              icon="az az-cloud-upload"
-              variant="primary"
-              size="medium"
-              :href="`/create/deploy?template=${selected.id}`"
-            />
-          </div>
-        </PanelFooter>
-      </DrawerContent>
-    </Drawer>
+      :template="selected"
+    />
   </div>
 </template>
