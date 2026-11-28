@@ -812,6 +812,20 @@ export const messageThread = {
   earlier: 'Earlier messages'
 } as const
 
+export const listState = {
+  loading: 'Loading',
+  loadingMore: 'Loading more',
+  errorTitle: 'Could not load the list',
+  retry: 'Try again',
+  loadMore: 'Load more',
+  emptyTitle: 'No items',
+  noMatch: 'No matches',
+  count: {
+    one: '{count} result',
+    other: '{count} results'
+  }
+} as const
+
 export const multiSelect = {
   noMatch: 'No matches',
   loading: 'Loading options',
@@ -1878,6 +1892,7 @@ export const en = {
   mapChart,
   sidebarMenu,
   messageThread,
+  listState,
   multiSelect,
   navigationMenu,
   numberInput,
