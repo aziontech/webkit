@@ -2,6 +2,7 @@
   import Button from '@aziontech/ui/button'
   import Kbd from '@aziontech/ui/kbd'
   import SaveBar from '@aziontech/ui/save-bar'
+  import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
 
   import SettingsLeaveDialog, {
     type SettingsLeaveDialogProps
@@ -35,6 +36,8 @@
     default(): unknown
   }>()
 
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
+
   const onShortcut = (event: KeyboardEvent) => {
     if (!props.saving) emit('save', event)
   }
@@ -53,6 +56,7 @@
   >
     <SaveBar
       v-if="visible"
+      shortcut="meta+s"
       @save="onShortcut"
     >
       <span
@@ -75,7 +79,7 @@
           size="medium"
           :loading="saving"
           @click="(event: MouseEvent) => emit('save', event)"
-          aria-keyshortcuts="Meta+S Control+S"
+          :aria-keyshortcuts="shortcutsEnabled ? 'Meta+S Control+S' : undefined"
         >
           Save
           <Kbd

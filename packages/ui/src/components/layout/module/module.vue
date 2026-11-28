@@ -51,6 +51,7 @@
 
 <template>
   <section
+    data-slot="module"
     v-bind="$attrs"
     :data-testid="testId"
     :data-align="align"

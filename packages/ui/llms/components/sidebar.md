@@ -84,6 +84,8 @@ them: the ring-offset surface below, and the sidebar context (`SidebarInjectionK
 the sidebar is an icon rail, which side their tooltips open on, the `Tooltip` component to wrap a rail row in (handed down so
 `SidebarMenu` bundles no tooltip of its own), and how to expand it.
 
+`./sidebar` also exports `useSidebarContext` and the `SidebarContext` type (`CODE_QUALITY.md` § 3.5), so an app can write its own rail-aware part; the composable throws outside `<Sidebar>`.
+
 ## v-model
 
 | Model           | Type             | Default | Emits          | Notes                                                                                                                                                                                                                                                                                                                                                                          |

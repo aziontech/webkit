@@ -1,9 +1,12 @@
 <script setup lang="ts">
+  import Field from '@aziontech/ui/field'
   import Kbd from '@aziontech/ui/kbd'
+  import Switch from '@aziontech/ui/switch'
   import Table from '@aziontech/ui/table'
   import { computed } from 'vue'
 
   import { messages } from '../lib/i18n'
+  import { settings } from '../lib/settings'
 
   const t = messages
 
@@ -33,6 +36,13 @@
   <section class="flex max-w-4xl flex-col gap-(--spacing-sm)">
     <h2 class="text-heading-sm text-(--text-default)">{{ t.keyTableTitle }}</h2>
     <p class="text-body-sm text-(--text-muted)">{{ t.keyTableNote }}</p>
+    <Field orientation="horizontal">
+      <Switch v-model="settings.shortcuts" />
+      <Field.Content>
+        <Field.Label>{{ t.keyShortcuts }}</Field.Label>
+        <Field.Description>{{ t.keyShortcutsNote }}</Field.Description>
+      </Field.Content>
+    </Field>
     <Table
       bordered
       wrap-lines

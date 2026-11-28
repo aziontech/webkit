@@ -116,6 +116,8 @@ packages/ui/src/components/layout/console-layout/
   - Events: `click` — `(event: MouseEvent)`, fired before the region toggles, so the page can set the `HelpPanel` topic first; `event.preventDefault()` keeps the region as it is.
   - Slots: _none_.
 
+`./console-layout` also exports `useConsoleLayout` and the `ConsoleLayoutContext` type, the same composable as `./use-console-layout` (`CODE_QUALITY.md` § 3.5; it keeps its own name, decision R1-W2NL-3).
+
 ## v-model
 
 | Model                     | Type      | Default | Emits                   | Notes                                                                                                                                                                                                                                                                                      |

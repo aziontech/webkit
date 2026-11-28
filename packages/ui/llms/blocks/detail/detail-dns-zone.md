@@ -1108,6 +1108,7 @@ export const dnsZonePolicyLabel = (value: string) =>
         <SaveBar
           v-if="dirty || saving"
           variant="docked"
+          shortcut="meta+s"
           @save="(event: KeyboardEvent) => emit('shortcut', event)"
         >
           You have unsaved changes.

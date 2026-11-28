@@ -48,6 +48,7 @@
 
 <template>
   <header
+    data-slot="page-header"
     v-bind="$attrs"
     :data-testid="testId"
     :data-size="size"

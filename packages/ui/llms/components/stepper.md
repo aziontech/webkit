@@ -86,6 +86,8 @@ Exports to add to `packages/ui/package.json#exports` (flat public names; categor
 
 `./stepper` and `./stepper-step` export the type `StepperStepStatus` (`'pending' | 'running' | 'success' | 'error'`), the type of `Stepper.Step`'s `status` prop, so an owner can type the status it derives.
 
+`./stepper` also exports `useStepperContext` and the `StepperContext` and `StepperStepHandle` types (`CODE_QUALITY.md` § 3.5); the composable throws outside `<Stepper>`.
+
 ## v-model
 
 | Model     | Type     | Default | Emits               | Notes                                                                                                                                                                                                           |

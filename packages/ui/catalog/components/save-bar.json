@@ -13,6 +13,13 @@
    "default": "'full'",
    "required": "false",
    "doc": "Lines the content of a `floating` or `docked` bar up with the page column above it (`layout-column-form` / `layout-column-focused`); the bar's border and fill still span the region. Ignored by `plain`, `fade` and `centered`."
+  },
+  {
+   "name": "shortcut",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Keys that emit `save` while the bar is shown, in the `useShortcuts` syntax (`meta+s` is `⌘ S`, `Ctrl S` off Apple). Empty binds no key."
   }
  ],
  "events": [

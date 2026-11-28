@@ -84,6 +84,8 @@ function mount(props: Record<string, unknown> = {}, start = initial()) {
 
 const order = (layout: { value: DashboardGridLayoutItem[] }) => layout.value.map((item) => item.id)
 
+const spoken = () => document.querySelector('[data-azion-announcer]')?.textContent?.trim()
+
 describe('DashboardGrid', () => {
   it('attaches Item to the root for dot notation', () => {
     expect(DashboardGrid.Item).toBe(DashboardGridItem)
@@ -125,9 +127,7 @@ describe('DashboardGrid', () => {
     await nextTick()
     expect(order(layout)).toEqual(['regions', 'requests', 'errors'])
     expect(document.activeElement).toBe(view.getByTestId('drag-requests'))
-    expect(view.getByTestId('dashboard-grid__live').textContent?.trim()).toBe(
-      'Requests moved to position 2 of 3.'
-    )
+    expect(spoken()).toBe('Requests moved to position 2 of 3.')
     expect(moves).toEqual([{ id: 'requests', from: 0, to: 1 }])
     expect(triggers[0]).toBeInstanceOf(KeyboardEvent)
     await fireEvent.keyDown(view.getByTestId('drag-requests'), { key: 'ArrowUp' })
@@ -194,9 +194,7 @@ describe('DashboardGrid', () => {
     expect(corner.getAttribute('aria-valuemax')).toBe('10')
     await fireEvent.keyDown(corner, { key: 'Home' })
     expect(layout.value[0]?.span).toBe(3)
-    expect(view.getByTestId('dashboard-grid__live').textContent?.trim()).toBe(
-      'Requests resized to 3 of 12 columns.'
-    )
+    expect(spoken()).toBe('Requests resized to 3 of 12 columns.')
     const errors = view.getByTestId('resize-errors')
     await fireEvent.keyDown(errors, { key: 'ArrowUp' })
     await fireEvent.keyDown(errors, { key: 'ArrowUp' })
@@ -205,9 +203,7 @@ describe('DashboardGrid', () => {
     await fireEvent.keyDown(errors, { key: 'ArrowUp' })
     await fireEvent.keyDown(errors, { key: 'ArrowUp' })
     expect(layout.value[2]?.height).toBe(280)
-    expect(view.getByTestId('dashboard-grid__live').textContent?.trim()).toBe(
-      'Errors resized to 6 of 12 columns, 280 pixels tall.'
-    )
+    expect(spoken()).toBe('Errors resized to 6 of 12 columns, 280 pixels tall.')
     expect(resizes.at(-1)).toEqual({ id: 'errors', span: 6, height: 280 })
   })
 

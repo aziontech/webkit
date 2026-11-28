@@ -65,6 +65,7 @@
         </p>
         <SaveBar
           variant="plain"
+          shortcut="meta+s"
           @save="lastAction = 'Saved.'"
         >
           You have unsaved changes

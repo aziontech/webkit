@@ -62,6 +62,7 @@
 <template>
   <a
     :href="safeHref(href) ?? undefined"
+    data-slot="skip-link"
     v-bind="$attrs"
     :data-testid="testId"
     :class="ROOT_CLASS"

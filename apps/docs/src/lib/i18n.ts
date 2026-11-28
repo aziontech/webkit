@@ -39,6 +39,9 @@ export const en = {
   keyTableTitle: 'Keys by platform',
   keyTableNote:
     'The same shortcut on every console screen. Apple keyboards use Command where Windows, Linux and ChromeOS use Ctrl.',
+  keyShortcuts: 'Keyboard shortcuts on this site',
+  keyShortcutsNote:
+    'Off, every shortcut on this site and in its examples does nothing and its key hints disappear, as in an app that passes keyboardShortcuts to ConfigProvider.',
   keyAction: 'Action',
   keyApple: 'macOS',
   keyOther: 'Windows, Linux and ChromeOS',

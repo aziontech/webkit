@@ -106,6 +106,7 @@
 <template>
   <div
     ref="paneEl"
+    data-slot="resizable-pane"
     v-bind="$attrs"
     role="group"
     :aria-label="ariaLabel || undefined"

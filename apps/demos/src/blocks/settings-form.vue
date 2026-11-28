@@ -14,6 +14,7 @@
   import Subheader from '@aziontech/ui/subheader'
   import Switch from '@aziontech/ui/switch'
   import { toast } from '@aziontech/ui/toast'
+  import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
   import { useUnsavedChanges } from '@aziontech/ui/use-unsaved-changes'
   import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
   import { onBeforeRouteLeave } from 'vue-router'
@@ -73,6 +74,7 @@
   const submitted = ref(false)
   const submitting = computed(() => props.loading)
 
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const guard = useUnsavedChanges(() => form, {
     onDiscard: (baseline) => Object.assign(form, baseline)
   })
@@ -324,6 +326,7 @@
 
     <SaveBar
       variant="plain"
+      shortcut="meta+s"
       @save="onSaveShortcut"
     >
       <template #actions>
@@ -341,10 +344,11 @@
           :loading="submitting"
           :disabled="!dirty"
           @click="submit"
-          aria-keyshortcuts="Meta+S Control+S"
+          :aria-keyshortcuts="shortcutsEnabled ? 'Meta+S Control+S' : undefined"
         >
           Save
           <span
+            v-if="shortcutsEnabled"
             class="pointer-coarse:hidden"
             aria-hidden="true"
             data-testid="shortcut-hint"

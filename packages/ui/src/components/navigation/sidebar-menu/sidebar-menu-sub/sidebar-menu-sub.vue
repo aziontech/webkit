@@ -96,6 +96,7 @@
 
 <template>
   <li
+    data-slot="sidebar-menu-sub"
     v-bind="$attrs"
     :data-testid="testId"
     :data-state="open ? 'open' : 'closed'"

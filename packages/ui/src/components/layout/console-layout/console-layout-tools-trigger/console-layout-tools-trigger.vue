@@ -46,6 +46,7 @@
 
 <template>
   <Button
+    data-slot="console-layout-tools-trigger"
     v-bind="$attrs"
     :data-testid="testId"
     :label="props.label || t('consoleLayout.info')"

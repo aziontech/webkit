@@ -69,6 +69,8 @@
 - The root file is `tabs.vue`; `@aziontech/ui/tabs-root` resolves to it with no part attached (the tree-shaking path).
 - Every part spreads the consumer's attributes (`id`, `aria-*`, `dir`, `data-*`, listeners) on its own root element (`inheritAttrs: false` + `v-bind="$attrs"`), with `class` merged through `cn`.
 
+`./tabs` also exports `useTabsContext` and the `TabsContext` and `TabsTabRegistration` types (`CODE_QUALITY.md` § 3.5), so an app can write its own context-aware part; the composable throws outside `<Tabs>`. Triggers register with the shared item registry (`useItemRegistry`), which keeps them in document order for the arrow keys and the slide direction.
+
 ## v-model
 
 | Model     | Type                             | Default     | Emits               | Notes                                                                                                                                        |

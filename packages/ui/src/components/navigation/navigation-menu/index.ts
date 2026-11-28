@@ -25,6 +25,11 @@ const NavigationMenu = Object.assign(NavigationMenuRoot, {
 }) as CompoundNavigationMenu
 
 export default NavigationMenu
+export {
+  useNavigationMenuContext,
+  type UseNavigationMenuContextReturn
+} from './composables/use-navigation-menu-context'
+export type { NavigationMenuRootContext as NavigationMenuContext } from './injection-key'
 export type { NavigationMenuOrientation, NavigationMenuValue } from './navigation-menu.vue'
 export type { NavigationMenuProps } from './navigation-menu.vue'
 export type { NavigationMenuContentProps } from './navigation-menu-content.vue'

@@ -12,6 +12,7 @@ import {
   watch
 } from 'vue'
 
+import { useItemRegistry } from '../../../../composables/use-item-registry'
 import { resolveActivationDirection } from '../lib/activation-direction'
 import {
   createChangeEventDetails,
@@ -19,7 +20,7 @@ import {
 } from '../lib/change-event-details'
 import { waitForCloseTransition, waitForOpenTransition } from '../presets/animations'
 import {
-  type NavigationMenuTriggerEntry,
+  type NavigationMenuBarEntry,
   useNavigationMenuKeyboard
 } from './use-navigation-menu-keyboard'
 import {
@@ -90,42 +91,28 @@ type ChangeDetails = NavigationMenuChangeEventDetails
 type ItemValue = NavigationMenuItemValue
 
 function createTriggerRegistry() {
-  const triggers = shallowRef<NavigationMenuTriggerEntry[]>([])
+  const bar = useItemRegistry<NavigationMenuBarEntry, ItemValue | HTMLElement>()
 
-  const registerTrigger = (itemValue: ItemValue, el: HTMLElement) => {
-    const existingIndex = triggers.value.findIndex((entry) => entry.value === itemValue)
-    if (existingIndex === -1) {
-      triggers.value = [...triggers.value, { value: itemValue, el }]
-      return
-    }
-    const next = [...triggers.value]
-    next[existingIndex] = { value: itemValue, el }
-    triggers.value = next
+  const add = (key: ItemValue | HTMLElement, entry: NavigationMenuBarEntry) => {
+    bar.register(key, entry)
+    bar.attach(key, entry.el)
   }
 
-  const unregisterTrigger = (itemValue: ItemValue) => {
-    triggers.value = triggers.value.filter((entry) => entry.value !== itemValue)
-  }
-
-  const findTriggerEl = (itemValue: ItemValue) =>
-    triggers.value.find((entry) => entry.value === itemValue)?.el
-
-  const links = shallowRef<HTMLElement[]>([])
-  const registerLink = (el: HTMLElement) => {
-    if (!links.value.includes(el)) links.value = [...links.value, el]
-  }
-  const unregisterLink = (el: HTMLElement) => {
-    links.value = links.value.filter((entry) => entry !== el)
-  }
+  const entries = computed(() => bar.items.value.flatMap((item) => (item.data ? [item.data] : [])))
+  const triggers = computed(() =>
+    entries.value.flatMap(({ value, el }) => (value == null ? [] : [{ value, el }]))
+  )
 
   return {
+    entries,
     triggers,
-    registerTrigger,
-    unregisterTrigger,
-    findTriggerEl,
-    links,
-    registerLink,
-    unregisterLink
+    registerTrigger: (itemValue: ItemValue, el: HTMLElement) =>
+      add(itemValue, { value: itemValue, el }),
+    unregisterTrigger: bar.unregister,
+    findTriggerEl: (itemValue: ItemValue) =>
+      triggers.value.find((entry) => entry.value === itemValue)?.el,
+    registerLink: (el: HTMLElement) => add(el, { value: null, el }),
+    unregisterLink: bar.unregister
   }
 }
 
@@ -311,7 +298,7 @@ export function useNavigationMenuRoot(
     ...registry,
     ...state,
     ...timers,
-    ...useNavigationMenuKeyboard({ ...state, links: registry.links }),
+    ...useNavigationMenuKeyboard({ ...state, entries: registry.entries }),
     open,
     popupMounted: popup.mounted,
     popupTransitionStatus: popup.transitionStatus,

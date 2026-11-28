@@ -19,7 +19,11 @@
   import Switch from '@aziontech/ui/switch'
   import TagEditor, { type TagEditorTag } from '@aziontech/ui/tag-editor'
   import { useEscapeToCancel } from '@aziontech/ui/use-escape-to-cancel'
-  import { toAriaKeyshortcuts, useShortcuts } from '@aziontech/ui/use-shortcuts'
+  import {
+    toAriaKeyshortcuts,
+    useShortcuts,
+    useShortcutsEnabled
+  } from '@aziontech/ui/use-shortcuts'
   import { useUnsavedChanges } from '@aziontech/ui/use-unsaved-changes'
   import { focusFirstInvalid } from '@aziontech/ui/utils/focus-invalid'
   import { nextTick, onMounted, reactive, ref, watch } from 'vue'
@@ -64,6 +68,7 @@
     account: [event: MouseEvent]
   }>()
 
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const breadcrumb = [{ label: 'Resources', href: '/resources' }, { label: 'Create Resource' }]
 
   const form = reactive<Omit<CreatePageValues, 'tags'> & { tags: TagEditorTag[] }>({
@@ -353,7 +358,11 @@
                 size="medium"
                 type="submit"
                 :loading="loading"
-                :aria-keyshortcuts="`${toAriaKeyshortcuts('meta+enter')} ${toAriaKeyshortcuts('meta+s')}`"
+                :aria-keyshortcuts="
+                  shortcutsEnabled
+                    ? `${toAriaKeyshortcuts('meta+enter')} ${toAriaKeyshortcuts('meta+s')}`
+                    : undefined
+                "
               >
                 Save
                 <Kbd

@@ -98,6 +98,7 @@
 
 <template>
   <div
+    data-slot="config-provider"
     v-bind="$attrs"
     ref="rootEl"
     :lang="context.locale.value"

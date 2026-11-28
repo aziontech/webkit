@@ -16,7 +16,9 @@ const Tabs = Object.assign(TabsRoot, {
 }) as CompoundTabs
 
 export default Tabs
+export { useTabsContext } from './composables/use-tabs-context'
 export type { TabsValue } from './injection-key'
+export type { TabsContext, TabsTabRegistration } from './injection-key'
 export type { TabsActivationMode, TabsProps } from './tabs.vue'
 export type { TabsContentProps } from './tabs-content.vue'
 export type { TabsListAlign } from './tabs-list.vue'

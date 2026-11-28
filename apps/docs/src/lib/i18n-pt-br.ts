@@ -44,6 +44,9 @@ export const ptBR: Messages = {
   keyTableTitle: 'Teclas por plataforma',
   keyTableNote:
     'O mesmo atalho em toda tela do console. Teclados Apple usam Command onde Windows, Linux e ChromeOS usam Ctrl.',
+  keyShortcuts: 'Atalhos de teclado neste site',
+  keyShortcutsNote:
+    'Desligados, nenhum atalho deste site e dos exemplos funciona e as dicas de teclas somem, como num app que passa keyboardShortcuts ao ConfigProvider.',
   keyAction: 'Ação',
   keyApple: 'macOS',
   keyOther: 'Windows, Linux e ChromeOS',

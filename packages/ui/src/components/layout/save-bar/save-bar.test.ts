@@ -187,7 +187,7 @@ describe('SaveBar', () => {
 
     it('emits save on Command S or Control S and prevents the browser save', async () => {
       const onSave = vi.fn()
-      const { unmount } = render(SaveBar, { attrs: { onSave } })
+      const { unmount } = render(SaveBar, { props: { shortcut: 'meta+s' }, attrs: { onSave } })
       await nextTick()
       const event = press(saveKeys)
       expect(onSave).toHaveBeenCalledTimes(1)
@@ -198,13 +198,22 @@ describe('SaveBar', () => {
       expect(onSave).toHaveBeenCalledTimes(1)
     })
 
+    it('binds no key without a shortcut, even with a save listener', async () => {
+      const onSave = vi.fn()
+      render(SaveBar, { attrs: { onSave } })
+      await nextTick()
+      const event = press(saveKeys)
+      expect(onSave).not.toHaveBeenCalled()
+      expect(event.defaultPrevented).toBe(false)
+    })
+
     it('fires while typing in a field, and not on a bare S', async () => {
       const onSave = vi.fn()
       const Host = defineComponent({
         components: { SaveBar },
         setup: () => ({ onSave }),
         template:
-          '<div><input aria-label="Name" data-testid="field" /><SaveBar @save="onSave" /></div>'
+          '<div><input aria-label="Name" data-testid="field" /><SaveBar shortcut="meta+s" @save="onSave" /></div>'
       })
       const { getByTestId } = render(Host)
       await nextTick()

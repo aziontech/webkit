@@ -210,6 +210,7 @@
 
 <template>
   <div
+    data-slot="sidebar-menu-sub-trigger"
     v-bind="$attrs"
     :data-testid="testId"
     :data-type="type"

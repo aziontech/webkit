@@ -18,8 +18,11 @@ export interface TabsContext {
   slideDirection: Ref<TabsSlideDirection>
   setValue: (next: TabsValue | null) => void
   registerTab: (registration: TabsTabRegistration) => void
+  /** Hands a registered tab's element over once mounted, so the order follows the document. */
+  attachTab: (value: TabsValue, el: HTMLElement | null) => void
   unregisterTab: (value: TabsValue) => void
-  tabs: Ref<TabsTabRegistration[]>
+  /** Registered tabs in document order. */
+  tabs: Readonly<Ref<readonly TabsTabRegistration[]>>
   focusTab: (value: TabsValue) => void
   onListKeydown: (event: globalThis.KeyboardEvent) => void
   tabId: (value: TabsValue) => string

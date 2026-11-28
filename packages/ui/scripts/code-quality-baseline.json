@@ -1,25 +1,12 @@
 {
   "known": {
     "context-export": [
-      "context-export:app-header",
-      "context-export:console-layout",
       "context-export:flow-diagram",
-      "context-export:footer",
-      "context-export:navigation-menu",
       "context-export:pagination",
-      "context-export:sidebar",
-      "context-export:stepper",
       "context-export:table",
-      "context-export:tabs",
-      "context-export:transfer-list",
-      "context-export:wizard"
+      "context-export:transfer-list"
     ],
     "data-slot": [
-      "data-slot:app-header-account",
-      "data-slot:app-layout",
-      "data-slot:bento-grid-cell",
-      "data-slot:breadcrumb-item",
-      "data-slot:card-grid-cell",
       "data-slot:card-list",
       "data-slot:collection-preferences",
       "data-slot:combobox",
@@ -30,12 +17,6 @@
       "data-slot:command-list",
       "data-slot:command-page",
       "data-slot:command-separator",
-      "data-slot:config-provider",
-      "data-slot:console-layout-breadcrumb",
-      "data-slot:console-layout-tools-trigger",
-      "data-slot:container",
-      "data-slot:context-menu-trigger",
-      "data-slot:dashboard-grid-item",
       "data-slot:data-grid",
       "data-slot:data-table",
       "data-slot:data-table-load-more",
@@ -47,53 +28,18 @@
       "data-slot:dropdown-menu-sub-trigger",
       "data-slot:dropdown-menu-trigger",
       "data-slot:filter-menu-chip-group",
-      "data-slot:footer-column",
-      "data-slot:footer-link",
-      "data-slot:link",
-      "data-slot:module",
-      "data-slot:module-header",
       "data-slot:multi-select-content",
       "data-slot:multi-select-group",
       "data-slot:multi-select-item",
       "data-slot:multi-select-trigger",
-      "data-slot:navigation-menu-content",
-      "data-slot:navigation-menu-item",
-      "data-slot:navigation-menu-link",
-      "data-slot:navigation-menu-list",
-      "data-slot:navigation-menu-trigger",
-      "data-slot:navigation-menu-viewport",
-      "data-slot:page-header",
-      "data-slot:page-tabs",
       "data-slot:pagination-button",
       "data-slot:pagination-description",
       "data-slot:pagination-page-size",
       "data-slot:property-filter",
-      "data-slot:registration-frame",
-      "data-slot:resizable-handle",
-      "data-slot:resizable-pane",
-      "data-slot:save-bar",
-      "data-slot:scroll-area",
       "data-slot:select-content",
       "data-slot:select-group",
       "data-slot:select-item",
       "data-slot:select-trigger",
-      "data-slot:separator",
-      "data-slot:settings-group",
-      "data-slot:settings-row",
-      "data-slot:sidebar-footer",
-      "data-slot:sidebar-header",
-      "data-slot:sidebar-menu-back",
-      "data-slot:sidebar-menu-group",
-      "data-slot:sidebar-menu-item",
-      "data-slot:sidebar-menu-sub",
-      "data-slot:sidebar-menu-sub-content",
-      "data-slot:sidebar-menu-sub-trigger",
-      "data-slot:site-layout",
-      "data-slot:skip-link",
-      "data-slot:spacer",
-      "data-slot:split-stack",
-      "data-slot:stepper-step",
-      "data-slot:subheader",
       "data-slot:table-body",
       "data-slot:table-caption",
       "data-slot:table-cell",
@@ -114,14 +60,10 @@
       "data-slot:table-search",
       "data-slot:table-sort-button",
       "data-slot:table-toolbar",
-      "data-slot:tabs-content",
-      "data-slot:tabs-list",
-      "data-slot:tabs-trigger",
       "data-slot:transfer-list-controls",
       "data-slot:transfer-list-source",
       "data-slot:transfer-list-target",
-      "data-slot:tree",
-      "data-slot:wizard-step"
+      "data-slot:tree"
     ],
     "disabled-reason": [
       "disabled-reason:command-item",
@@ -208,9 +150,7 @@
       "live-region:src/components/data/data-grid/data-grid.vue",
       "live-region:src/components/data/property-filter/property-filter.vue",
       "live-region:src/components/input/combobox/combobox.vue",
-      "live-region:src/components/input/multi-select/multi-select-content/multi-select-content.vue",
-      "live-region:src/components/layout/dashboard-grid/dashboard-grid.vue",
-      "live-region:src/components/navigation/wizard/wizard.vue"
+      "live-region:src/components/input/multi-select/multi-select-content/multi-select-content.vue"
     ],
     "native-role": [
       "native-role:src/components/data/flow-diagram/flow-diagram-group/flow-diagram-group.vue:list",
@@ -231,13 +171,14 @@
       "slot-reading:src/components/input/multi-select/multi-select-content/multi-select-content.vue",
       "slot-reading:src/components/input/select/lib/pending-labels.ts",
       "slot-reading:src/components/input/select/select-content/select-content.vue",
-      "slot-reading:src/components/layout/console-layout/parts/console-layout-header-start.vue",
-      "slot-reading:src/components/layout/split-stack/split-stack.vue",
       "slot-reading:src/components/overlay/command/command-item/command-item.vue"
     ],
     "vnode-props": [
-      "vnode-props:src/components/data/data-table/composables/use-data-table-core.ts",
-      "vnode-props:src/components/layout/save-bar/save-bar.vue"
+      "vnode-props:src/components/data/data-table/composables/use-data-table-core.ts"
+    ],
+    "dom-order": [
+      "dom-order:src/components/docs/doc-layout/composables/use-doc-layout-outline.ts",
+      "dom-order:src/components/overlay/command/lib/command-order.ts"
     ]
   },
   "accepted": {
@@ -247,6 +188,8 @@
     "live-region:src/components/feedback/toast/toast.vue": "CQ-09: the Toaster keeps its own polite and assertive live regions: an error toast is announced assertively, which the one polite useAnnouncer region cannot do, and each region carries the locale lang of the toasts it reads out.",
     "disabled-reason:prompt-input-attach-button": "R1-W2-AI-3: the attach control is disabled only with the whole composer, whose fieldset disables every control natively, so a reason could never be focused; the app says why next to the composer (hint slot).",
     "live-region:src/components/ai/conversation/conversation.vue": "R1-W2-AI-1: the viewport is role=log with aria-live=off, so streamed tokens are never read one by one; it is the chat log itself, not an announcer, and every message, load and failure is announced through useAnnouncer.",
-    "live-region:src/components/code/log-viewer/log-viewer-content.vue": "R1-W2-AI-2: LogViewer.Content keeps one role=log region that appends each streamed line in order (src/test/live-regions.test.ts); useAnnouncer keeps only the latest message, so a burst of lines would be lost. Its visible loading block stays a role=status with its label."
+    "live-region:src/components/code/log-viewer/log-viewer-content.vue": "R1-W2-AI-2: LogViewer.Content keeps one role=log region that appends each streamed line in order (src/test/live-regions.test.ts); useAnnouncer keeps only the latest message, so a burst of lines would be lost. Its visible loading block stays a role=status with its label.",
+    "context-export:console-layout": "R1-W2NL-3: the context composable is useConsoleLayout (its own export and spec decision of 2026-11-12, with the optional mode); index.ts exports it and ConsoleLayoutContext under that one name.",
+    "data-slot:console-layout-breadcrumb": "R1-W2NL-2: renders nothing; it hands its crumbs to the ConsoleLayout header, whose breadcrumb carries the slot."
   }
 }

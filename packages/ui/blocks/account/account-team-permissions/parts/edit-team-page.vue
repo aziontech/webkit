@@ -328,6 +328,7 @@
 
         <SaveBar
           variant="centered"
+          shortcut="meta+s"
           @save="onSaveShortcut"
         >
           <template v-if="dirty">You have unsaved changes.</template>

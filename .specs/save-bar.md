@@ -3,8 +3,8 @@ name: save-bar
 category: layout
 structure: monolithic
 status: implemented
-checksum: b29c33dcbbe62069b62cde65f0f21ab7b263573198b90fdc360dca3e91f98370
-spec_version: 6
+checksum: d4c85dd8481b8a38c209be7971a32eb78e5b674fccb53bc94a0aa8e01af3a5cb
+spec_version: 7
 template: 2
 created: 2026-11-10
 last_updated: 2026-11-27
@@ -56,7 +56,7 @@ The bar at the bottom of a settings or create page that holds the status of unsa
 </script>
 
 <template>
-  <SaveBar @save="save">
+  <SaveBar shortcut="meta+s" @save="save">
     You have unsaved changes.
     <template #actions>
       <Button
@@ -86,10 +86,11 @@ The bar at the bottom of a settings or create page that holds the status of unsa
 
 ## Props
 
-| Prop      | Type                                                        | Default      | Required | JSDoc                                                                                                                                                                                                                            |
-| --------- | ----------------------------------------------------------- | ------------ | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `variant` | `'floating' \| 'docked' \| 'plain' \| 'fade' \| 'centered'` | `'floating'` | false    | How the bar sits at the bottom of its scroll region. See the variant table below.                                                                                                                                                |
-| `column`  | `'full' \| 'form' \| 'focused'`                             | `'full'`     | false    | Lines the content of a `floating` or `docked` bar up with the page column above it (`layout-column-form` / `layout-column-focused`); the bar's border and fill still span the region. Ignored by `plain`, `fade` and `centered`. |
+| Prop       | Type                                                        | Default      | Required | JSDoc                                                                                                                                                                                                                            |
+| ---------- | ----------------------------------------------------------- | ------------ | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `variant`  | `'floating' \| 'docked' \| 'plain' \| 'fade' \| 'centered'` | `'floating'` | false    | How the bar sits at the bottom of its scroll region. See the variant table below.                                                                                                                                                |
+| `column`   | `'full' \| 'form' \| 'focused'`                             | `'full'`     | false    | Lines the content of a `floating` or `docked` bar up with the page column above it (`layout-column-form` / `layout-column-focused`); the bar's border and fill still span the region. Ignored by `plain`, `fade` and `centered`. |
+| `shortcut` | `string`                                                    | `''`         | false    | Keys that emit `save` while the bar is shown, in the `useShortcuts` syntax (`meta+s` is `⌘ S`, `Ctrl S` off Apple). Empty binds no key.                                                                                          |
 
 Each `variant` is one placement plus one surface, named for what a reader sees:
 
@@ -101,9 +102,9 @@ Each `variant` is one placement plus one surface, named for what a reader sees:
 
 ## Events
 
-| Event  | Payload                  | Description                                                                                                                                                                                                                                                                    |
-| ------ | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `save` | `(event: KeyboardEvent)` | `⌘ S` (`Ctrl S` off Apple) was pressed while the bar is mounted. The bar registers the shortcut only while a `save` listener is bound, prevents the browser's own save, and lists it in `ShortcutsDialog` as Save changes. The page decides whether there is anything to save. |
+| Event  | Payload                  | Description                                                                                                                                                                                                                                                                                           |
+| ------ | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `save` | `(event: KeyboardEvent)` | The `shortcut` keys (`meta+s`: `⌘ S`, `Ctrl S` off Apple) were pressed while the bar is mounted. The bar registers the shortcut only while `shortcut` is set, prevents the browser's own save, and lists it in `ShortcutsDialog` as Save changes. The page decides whether there is anything to save. |
 
 ## Slots
 
@@ -146,7 +147,7 @@ _none_
 ## Accessibility (WCAG 2.1 AA)
 
 - Visible focus: owned by the action buttons.
-- Keyboard map: `Tab` reaches Discard, then Save, in reading order; on a phone the actions stack in the same order, Save last at the bottom nearest the thumb, so the screen order matches the focus order. With a `save` listener, `⌘ S` (`Ctrl S` off Apple) emits `save` from anywhere on the page, also while typing in a field (a shortcut with a modifier), and the browser's Save page dialog never opens; inside an open modal layer it fires only for a bar inside that layer (registered through `useShortcuts` with the bar as its element). Tests: `save-bar.test.ts` › save shortcut.
+- Keyboard map: `Tab` reaches Discard, then Save, in reading order; on a phone the actions stack in the same order, Save last at the bottom nearest the thumb, so the screen order matches the focus order. With `shortcut="meta+s"`, `⌘ S` (`Ctrl S` off Apple) emits `save` from anywhere on the page, also while typing in a field (a shortcut with a modifier), and the browser's Save page dialog never opens; inside an open modal layer it fires only for a bar inside that layer (registered through `useShortcuts` with the bar as its element). Tests: `save-bar.test.ts` › save shortcut.
 - ARIA: the root is a `footer`; the status glyph is `aria-hidden`. The message region (`__message`, the `leading` / default slot) is a polite live region (`role="status"`), so a bar that appears when the form turns dirty announces its status sentence (WCAG 4.1.3 Status Messages) without moving focus.
 - Contrast ≥4.5:1 for the status sentence.
 
@@ -177,7 +178,7 @@ The status sentence and the action labels come from the consumer's slots. One bu
 ## Performance
 
 - Bundle budget: 4.5 KB gzip for `./save-bar` in `.size-limit.json` (4.49 KB measured; up from 2.1 KB for the `useShortcuts` registry behind the `save` shortcut, which an app loads once and shares with every other shortcut).
-- Runtime budget: one shortcut registration in the shared `useShortcuts` registry while a `save` listener is bound; one `ResizeObserver` on the floating bar while it is mounted; a resize writes two custom properties on the document root and measures the nearest scroll container (the page when nothing around the bar scrolls) once.
+- Runtime budget: one shortcut registration in the shared `useShortcuts` registry while `shortcut` is set; one `ResizeObserver` on the floating bar while it is mounted; a resize writes two custom properties on the document root and measures the nearest scroll container (the page when nothing around the bar scrolls) once.
 - Heavy parts: none.
 
 ## Examples

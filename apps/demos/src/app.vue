@@ -90,6 +90,7 @@
   const onAccountSelect = (_event: MouseEvent | KeyboardEvent, value: string | number) => {
     if (value === 'theme:system' || value === 'theme:dark' || value === 'theme:light')
       theme.value = value.slice('theme:'.length) as ThemeSwitcherValue
+    if (value === 'shortcuts') settings.shortcuts = !settings.shortcuts
     const path = ACCOUNT_ROUTES[String(value)]
     if (path) router.push(path)
   }
@@ -100,6 +101,7 @@
     :locale="settings.locale"
     :catalogs="catalogs"
     :dir="settings.dir"
+    :keyboard-shortcuts="settings.shortcuts"
     class="min-h-dvh"
   >
     <template v-if="focused">
@@ -343,6 +345,14 @@
               />
             </template>
           </DropdownMenu.Item>
+        </DropdownMenu.Group>
+        <DropdownMenu.Group>
+          <DropdownMenu.Item
+            value="shortcuts"
+            label="Keyboard shortcuts"
+            type="checkbox"
+            :selected="settings.shortcuts"
+          />
         </DropdownMenu.Group>
         <DropdownMenu.Group>
           <DropdownMenu.Item

@@ -98,6 +98,7 @@
 <template>
   <div
     ref="viewportEl"
+    data-slot="scroll-area"
     v-bind="$attrs"
     :class="cn(ROOT_CLASS, attrs.class as string)"
     :data-orientation="orientation"

@@ -35,6 +35,7 @@
 
 <template>
   <RegistrationFrame
+    data-slot="spacer"
     v-bind="$attrs"
     flush
     borders="y"

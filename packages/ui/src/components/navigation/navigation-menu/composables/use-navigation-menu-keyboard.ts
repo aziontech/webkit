@@ -10,12 +10,17 @@ export interface NavigationMenuTriggerEntry {
   el: HTMLElement
 }
 
+export interface NavigationMenuBarEntry {
+  value: string | number | null
+  el: HTMLElement
+}
+
 export interface NavigationMenuKeyboardRoot {
   value: ComputedRef<string | number | null>
   orientation: ComputedRef<'horizontal' | 'vertical'>
   isRtl: () => boolean
-  triggers: Readonly<Ref<NavigationMenuTriggerEntry[]>>
-  links: Readonly<Ref<HTMLElement[]>>
+  triggers: Readonly<Ref<readonly NavigationMenuTriggerEntry[]>>
+  entries: Readonly<Ref<readonly NavigationMenuBarEntry[]>>
   popupEl: Readonly<Ref<HTMLElement | null>>
   activeTriggerEl: Readonly<Ref<HTMLElement | null>>
   setValue: (next: string | number | null, details: NavigationMenuChangeEventDetails) => void
@@ -111,15 +116,8 @@ function enterPanel(
   return true
 }
 
-type BarEntry = { value: string | number | null; el: HTMLElement }
-
-function barSequence({ triggers, links }: NavigationMenuKeyboardRoot): BarEntry[] {
-  const entries: BarEntry[] = [...triggers.value, ...links.value.map((el) => ({ value: null, el }))]
-  return entries
-    .filter(({ el }) => el.isConnected && el.getClientRects().length > 0)
-    .sort((a, b) =>
-      a.el.compareDocumentPosition(b.el) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1
-    )
+function barSequence({ entries }: NavigationMenuKeyboardRoot): NavigationMenuBarEntry[] {
+  return entries.value.filter(({ el }) => el.isConnected && el.getClientRects().length > 0)
 }
 
 function barStep({ orientation, isRtl }: NavigationMenuKeyboardRoot, key: string): number {

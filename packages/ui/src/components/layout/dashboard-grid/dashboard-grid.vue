@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import { computed, provide, ref, shallowRef, useAttrs, watch } from 'vue'
 
+  import { useAnnouncer } from '../../../composables/use-announcer'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import {
@@ -60,7 +61,7 @@
   const { t } = useTranslate({ dashboardGrid: en.dashboardGrid })
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'dashboard-grid')
-  const announcement = ref('')
+  const { announce } = useAnnouncer()
   const draggingId = ref<string | null>(null)
   const labels = new Map<string, () => string>()
   const current = shallowRef<DashboardGridLayoutItem[]>(layout.value)
@@ -90,11 +91,7 @@
     const [item] = next.splice(from, 1)
     next.splice(to, 0, item as DashboardGridLayoutItem)
     commit(next)
-    announcement.value = t('dashboardGrid.moved', {
-      label: labelOf(id),
-      position: to + 1,
-      total: next.length
-    })
+    announce(t('dashboardGrid.moved', { label: labelOf(id), position: to + 1, total: next.length }))
     emit('item-move', event, { id, from, to })
   }
 
@@ -155,10 +152,11 @@
       const item = current.value[indexOf(id)]
       if (!item) return
       const params = { label: labelOf(id), span: item.span, columns: props.columns }
-      announcement.value =
+      announce(
         item.height === undefined
           ? t('dashboardGrid.resized', params)
           : t('dashboardGrid.resizedWithHeight', { ...params, height: item.height })
+      )
       emit('item-resize', event, { id, span: item.span, height: item.height })
     }
   })
@@ -184,13 +182,5 @@
     >
       <slot />
     </ul>
-    <p
-      :data-testid="`${testId}__live`"
-      class="sr-only"
-      aria-live="polite"
-      aria-atomic="true"
-    >
-      {{ announcement }}
-    </p>
   </div>
 </template>

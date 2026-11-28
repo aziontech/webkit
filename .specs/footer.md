@@ -7,9 +7,9 @@ spec_version: 8
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=5467-1638
   node_id: 5467:1638
-checksum: 56245ffecde98a2e1d2a84e8a92e061b1a2c05c996dd66f64577c148cfe88241
+checksum: 03f1f4cf8404fce54beddb107559d0493bbd87bf1e68871358e108145a0a77f7
 created: 2026-08-10
-last_updated: 2026-11-21
+last_updated: 2026-11-27
 ---
 
 # Footer — Component Spec
@@ -134,6 +134,8 @@ Tree-shaking alternative — the standalone root and each sub-component from its
 
 - `footer-column/footer-column.vue` — one navigation column: a muted title labelling a stacked group of `Footer.Link` items. Renders a `nav` labelled by its title so each group is a navigable landmark. In the `console` placement the title is visually hidden (still the `nav`'s name) and the links run in a row. Props: `title: string` (required) — column group label, rendered above the links and used as the accessible name of the column landmark. Slot: `default` — its `Footer.Link` items.
 - `footer-link/footer-link.vue` — one text link inside a column; the root is the anchor itself, so consumer attributes (`target`, `rel`) land on the `a`. Props: `href: string` (required) — destination URL of the link. Slot: `default` — the link label.
+
+`./footer` also exports `useFooterContext` and the `FooterContext` type (`CODE_QUALITY.md` § 3.5), so an app can write its own part that reads the footer's context; the composable throws outside `<Footer>`.
 
 ## Props
 

@@ -75,6 +75,7 @@
 <template>
   <div
     ref="rootEl"
+    data-slot="wizard-step"
     v-bind="$attrs"
     role="group"
     :aria-labelledby="active ? headingId : undefined"

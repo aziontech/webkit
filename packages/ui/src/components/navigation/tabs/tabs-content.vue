@@ -81,6 +81,7 @@
 <template>
   <div
     tabindex="0"
+    data-slot="tabs-content"
     v-bind="passthroughAttrs"
     role="tabpanel"
     :id="panelId"

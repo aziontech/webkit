@@ -3,8 +3,8 @@ name: wizard
 category: navigation
 structure: composition
 status: implemented
-checksum: 30336e243120e44451061d6228d19a4e20b4933a017d0b129f1d7ac70c115ac4
-spec_version: 9
+checksum: 292dd2e511e3c09f824657af8424ee27856fb94441a7aad758c920198fd74f2b
+spec_version: 8
 created: 2026-11-10
 last_updated: 2026-11-27
 ---
@@ -226,13 +226,15 @@ folder only):
 "./wizard-step": "./src/components/navigation/wizard/wizard-step/wizard-step.vue"
 ```
 
+`./wizard` also exports `useWizardContext` and the `WizardContext`, `WizardStepHandle`, `WizardStepMeta` and `WizardStepRecord` types (`CODE_QUALITY.md` § 3.5).
+
 ## Props
 
 | Prop          | Type      | Default | Required | JSDoc                                                                                                                         |
 | ------------- | --------- | ------- | -------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | `submitLabel` | `string`  | `''`    | false    | Label of the primary action on the last step, where Next becomes the submit action. Empty uses the locale catalog (`Create`). |
 | `loading`     | `boolean` | `false` | false    | Submit in progress: the primary action shows its loading state, and Cancel, Previous and every rail step are disabled.        |
-| `ariaLabel`   | `string`  | `''`    | false    | Accessible name for the wizard region. Name the task, for example Create application.                                    |
+| `ariaLabel`   | `string`  | `''`    | false    | Accessible name for the wizard region. Name the task, for example Create application.                                         |
 
 ## v-model
 
@@ -271,18 +273,18 @@ folder only):
 
 State matrix:
 
-| State         | Trigger                               | Renders                                                                                                                                                                                                                                                                                                                                        |
-| ------------- | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| first step    | `modelValue === 0`                    | Previous is not rendered. The footer shows Cancel at the start and Next at the end.                                                                                                                                                                                                                                                            |
-| middle step   | `0 < modelValue < N − 1`              | Cancel, Previous and Next.                                                                                                                                                                                                                                                                                                                     |
-| last step     | `modelValue === N − 1`                | The primary action reads `submitLabel` and emits `submit`.                                                                                                                                                                                                                                                                                     |
-| single step   | `N === 1`                             | Previous is not rendered, and the primary action is the submit action from the start.                                                                                                                                                                                                                                                          |
-| loading       | `loading`                             | The primary `Button` gets `loading` (spinner + `aria-busy`, click suppressed). Cancel and Previous are `disabled`, and every `Stepper.Step` is `disabled`.                                                                                                                                                                                     |
-| next blocked  | `next` handler calls `preventDefault` | The wizard stays on the step. The consumer renders the reason inside the step's slot.                                                                                                                                                                                                                                                          |
-| invalid step  | `Wizard.Step` `invalid`               | The step root carries `data-invalid`. Its rail step carries `data-invalid` and renders the `Stepper.Step` `error` state: the danger dot with the warning glyph and the screen-reader word `Needs attention`.                                                                                                                                   |
-| step reached  | the `v-model` index once held a step  | That step and every step before it stay reachable from the rail after the reader goes back.                                                                                                                                                                                                                                                    |
-| narrow box    | wizard box under `@2xl`               | The rail is not displayed (`@max-2xl/wizard:hidden`). The root shows its own `Step n of N` progress line (`wizard.stepOf`, `aria-live="polite"`, `data-testid="<testid>__progress"`) at the top of the content column in place of the step header's counter, which hides at that width; the step title follows it and the footer stays below. |
-| narrow footer | wizard box under `@sm` (408 px)       | The footer wraps: Cancel and Previous share the first row (Cancel at the start, Previous at the end) and the primary action takes the full width on its own row below, so a long `submitLabel` is never cut off. The order on screen is the DOM and focus order: Cancel, Previous, primary.                                                    |
+| State         | Trigger                               | Renders                                                                                                                                                                                                                                                                                                                                                   |
+| ------------- | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| first step    | `modelValue === 0`                    | Previous is not rendered. The footer shows Cancel at the start and Next at the end.                                                                                                                                                                                                                                                                       |
+| middle step   | `0 < modelValue < N − 1`              | Cancel, Previous and Next.                                                                                                                                                                                                                                                                                                                                |
+| last step     | `modelValue === N − 1`                | The primary action reads `submitLabel` and emits `submit`.                                                                                                                                                                                                                                                                                                |
+| single step   | `N === 1`                             | Previous is not rendered, and the primary action is the submit action from the start.                                                                                                                                                                                                                                                                     |
+| loading       | `loading`                             | The primary `Button` gets `loading` (spinner + `aria-busy`, click suppressed). Cancel and Previous are `disabled`, and every `Stepper.Step` is `disabled`.                                                                                                                                                                                                |
+| next blocked  | `next` handler calls `preventDefault` | The wizard stays on the step. The consumer renders the reason inside the step's slot.                                                                                                                                                                                                                                                                     |
+| invalid step  | `Wizard.Step` `invalid`               | The step root carries `data-invalid`. Its rail step carries `data-invalid` and renders the `Stepper.Step` `error` state: the danger dot with the warning glyph and the screen-reader word `Needs attention`.                                                                                                                                              |
+| step reached  | the `v-model` index once held a step  | That step and every step before it stay reachable from the rail after the reader goes back.                                                                                                                                                                                                                                                               |
+| narrow box    | wizard box under `@2xl`               | The rail is not displayed (`@max-2xl/wizard:hidden`). The root shows its own `Step n of N` progress line (`wizard.stepOf`, announced through `useAnnouncer`, `data-testid="<testid>__progress"`) at the top of the content column in place of the step header's counter, which hides at that width; the step title follows it and the footer stays below. |
+| narrow footer | wizard box under `@sm` (408 px)       | The footer wraps: Cancel and Previous share the first row (Cancel at the start, Previous at the end) and the primary action takes the full width on its own row below, so a long `submitLabel` is never cut off. The order on screen is the DOM and focus order: Cancel, Previous, primary.                                                               |
 | long step     | the step runs past the scroll box     | The footer sticks to the bottom of the nearest scroll container (`sticky bottom-0 z-10` on `--wizard-footer-background`, which falls back to `--bg-canvas`, `--spacing-md` above and below the buttons), so Cancel, Previous and Next stay reachable without scrolling to the end. A field the reader tabs to scrolls clear of it (`scroll-mb-32` on the step's focusable controls). |
 
 Layout from `@2xl` of the wizard's own box (`@container/wizard`, so a wizard in a drawer or split view follows that box): a row with the rail column (`@2xl/wizard:w-(--container-3xs) @2xl/wizard:shrink-0`) on the start
@@ -300,7 +302,7 @@ separated from the content by a top border, and sticks to the bottom of the scro
 
 ## Motion & Animations
 
-| Trigger                    | Animation / Transition                                                                                                                                                                                    | Token (see `contributing/docs/TOKENS.md` § Animations)                             | Reduced-motion fallback                        |
+| Trigger                    | Animation / Transition                                                                                                                                                                                    | Token (see `contributing/docs/TOKENS.md` § Animations)                        | Reduced-motion fallback                        |
 | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- | ---------------------------------------------- |
 | active step content enters | Vue `<Transition>` in `wizard-step.vue`: enter-from `opacity-0`, enter-active `transition-opacity`. There is no leave transition: the outgoing step's content unmounts at once, so two steps never stack. | inline · `duration-moderate-01` · `ease-productive-entrance` (catalog tokens) | `motion-reduce:transition-none` (instant swap) |
 | rail status change         | owned by the composed `Stepper` (connector fill, disc, colors). The wizard adds no classes.                                                                                                               | component                                                                     | handled inside `Stepper`                       |
@@ -367,10 +369,10 @@ focus-visible:ring-offset-(--bg-canvas)`. The step heading is a programmatic foc
   - Inactive steps are `hidden`, so they are out of the accessibility tree.
   - While `loading`, the primary `Button` sets `aria-busy`, and the other actions are natively
     `disabled`.
-  - The narrow-box progress line is a polite live region (`aria-live="polite"`, `aria-atomic="true"`):
-    when the rail is hidden, a step change is also announced as `Step n of N` after the heading. At
-    `@2xl` and wider the line is `display: none`, so the live region is silent and the rail carries
-    the progress. The initial render announces nothing (the region only reads changes).
+  - When the rail is hidden, a step change is also announced as `Step n of N` through the page's one
+    polite live region (`useAnnouncer`, `CODE_QUALITY.md` § 3.8). At `@2xl` and wider the progress
+    line is `display: none`, so nothing is announced and the rail carries the progress. The initial
+    render announces nothing (only a change is spoken).
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including the disabled actions while `loading`
 - `motion-reduce:transition-none` on the step-content transition; the composed parts carry their own
 - Touch target ≥40×40 px: the footer buttons are `large` (40px), and the rail steps are full-width rows

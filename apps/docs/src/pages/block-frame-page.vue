@@ -37,9 +37,7 @@
       'data-type-set': computed(() => (block.value?.surface === 'app' ? 'console' : undefined))
     },
     title: computed(() =>
-      block.value && state.value
-        ? `${block.value.title}: ${state.value.name} — Brand`
-        : 'Brand'
+      block.value && state.value ? `${block.value.title}: ${state.value.name} — Brand` : 'Brand'
     )
   })
 
@@ -49,6 +47,7 @@
       settings.theme = event.data.theme
     if (event.data.dir === 'ltr' || event.data.dir === 'rtl') settings.dir = event.data.dir
     if (typeof event.data.locale === 'string') settings.locale = event.data.locale
+    if (typeof event.data.shortcuts === 'boolean') settings.shortcuts = event.data.shortcuts
   }
 
   watch(

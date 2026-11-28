@@ -73,6 +73,8 @@ right-to-left: the start region is on the right there. 6.0 removed the physical 
 
 - `app-header-account.vue` — `AppHeaderAccount`, a **companion part**: exported on its own as `@aziontech/ui/app-header-account` and not attached to the compound, because it composes `Avatar` (and its class merging), which would add about 12 KB to every `AppHeader` import. The account control at the end of the bar: a native `button` that draws the signed-in account as a medium square `Avatar` (initials from `name`, or the photo from `src`). Props `name?: string` (default `''`; the avatar's initials, the first letters of its first and last words), `src?: string` (default `''`; the photo URL, replacing the initials) and `ariaLabel?: string` (default `''`; the control's accessible name, written `aria-label="…"`; empty uses the locale catalog `appHeader.account`, `Account menu` in English). Event `click: [event: MouseEvent]` when it is activated. It owns the `--ring-color` focus ring offset against `--bg-surface`, corners on `--shape-button` (the square avatar's corner, so the ring follows the avatar) and an opacity hover with a `motion-reduce` fallback. Inside `DropdownMenu.Trigger` it receives the trigger's `aria-haspopup`, `aria-expanded` and `aria-controls` and opens the menu, as shadcn's and Supabase's account menus put the avatar in the menu trigger.
 
+`./app-header` also exports `useAppHeaderContext` and the `AppHeaderContext` type (`CODE_QUALITY.md` § 3.5), so an app can write its own part that reads the header's context; the composable throws outside `<AppHeader>`.
+
 ## States
 
 - Visual states: `default`

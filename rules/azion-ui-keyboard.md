@@ -122,7 +122,7 @@ in the message box. A nested provider can turn shortcuts off for its subtree, ne
   </script>
 
   <template>
-    <SaveBar @save="onSaveShortcut">
+    <SaveBar shortcut="meta+s" @save="onSaveShortcut">
       You have unsaved changes.
       <template #actions>
         <Button

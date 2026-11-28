@@ -183,6 +183,7 @@
       :class="cn(LIST_CLASS, attrs.class as string | undefined)"
       :data-align="align"
       :data-testid="testId"
+      data-slot="tabs-list"
       :data-fade-start="canScrollStart || null"
       :data-fade-end="canScrollEnd || null"
       @keydown="context.onListKeydown"

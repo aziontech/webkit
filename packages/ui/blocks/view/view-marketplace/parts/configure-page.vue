@@ -190,6 +190,7 @@
 
       <SaveBar
         v-if="dirty"
+        shortcut="meta+s"
         @save="onSaveShortcut"
       >
         Waiting Room settings changed, not saved yet.

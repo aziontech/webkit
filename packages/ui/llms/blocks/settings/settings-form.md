@@ -519,6 +519,7 @@ Each variant is the same screen in another state: `get_block("settings/settings-
 
     <SaveBar
       variant="plain"
+      shortcut="meta+s"
       @save="onSaveShortcut"
     >
       <template #actions>

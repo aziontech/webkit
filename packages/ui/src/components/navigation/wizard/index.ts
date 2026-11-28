@@ -11,5 +11,12 @@ const WizardRoot = Object.assign(Wizard, {
 
 export default WizardRoot
 export { WizardStep }
+export { useWizardContext } from './composables/use-wizard-context'
+export type {
+  WizardContext,
+  WizardStepHandle,
+  WizardStepMeta,
+  WizardStepRecord
+} from './injection-key'
 export type { WizardProps } from './wizard.vue'
 export type { WizardStepProps } from './wizard-step/wizard-step.vue'

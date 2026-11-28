@@ -91,6 +91,7 @@
     :class="cn(ROOT_CLASS, attrs.class as string | undefined)"
     :style="popupStyle"
     :data-testid="testId"
+    :data-slot="attrs['data-slot']"
     v-bind="popupDataAttrs"
     role="navigation"
     @pointerenter="onPointerenter"

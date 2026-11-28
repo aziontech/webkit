@@ -46,6 +46,7 @@
 
 <template>
   <div
+    data-slot="separator"
     v-bind="$attrs"
     :role="decorative && !hasContent() ? 'none' : 'separator'"
     :aria-orientation="decorative && !hasContent() ? undefined : orientation"

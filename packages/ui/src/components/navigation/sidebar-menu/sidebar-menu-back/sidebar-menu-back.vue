@@ -70,6 +70,7 @@
   >
     <button
       :ref="registerElement"
+      data-slot="sidebar-menu-back"
       v-bind="$attrs"
       type="button"
       :data-testid="testId"

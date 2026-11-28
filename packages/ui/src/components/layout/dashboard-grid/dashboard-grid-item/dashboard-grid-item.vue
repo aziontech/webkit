@@ -129,6 +129,7 @@
 <template>
   <li
     ref="rootEl"
+    data-slot="dashboard-grid-item"
     v-bind="$attrs"
     :data-testid="testId"
     :data-item-id="itemId"

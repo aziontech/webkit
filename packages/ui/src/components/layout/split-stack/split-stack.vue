@@ -1,7 +1,8 @@
 <script setup lang="ts">
   import type { VNode, VNodeArrayChildren } from 'vue'
-  import { Comment, computed, createTextVNode, Fragment, provide, Text, useAttrs } from 'vue'
+  import { computed, provide, useAttrs } from 'vue'
 
+  import { renderedNodes } from '../../../utils/rendered-content'
   import RegistrationFrame from '../registration-frame/registration-frame.vue'
   import { SplitStackInjectionKey } from './injection-key'
 
@@ -33,32 +34,14 @@
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'split-stack')
 
-  function flatten(nodes: VNodeArrayChildren): VNode[] {
-    return nodes.flatMap((node): VNode[] => {
-      if (Array.isArray(node)) return flatten(node)
-      if (typeof node === 'string' || typeof node === 'number') {
-        const text = String(node)
-        return text.trim() === '' ? [] : [createTextVNode(text)]
-      }
-      if (typeof node !== 'object' || node === null) return []
-      return flattenVNode(node as VNode)
-    })
-  }
-
-  function flattenVNode(vnode: VNode): VNode[] {
-    if (vnode.type === Comment) return []
-    if (vnode.type === Text) return String(vnode.children ?? '').trim() === '' ? [] : [vnode]
-    if (vnode.type === Fragment) return flatten((vnode.children ?? []) as VNodeArrayChildren)
-    return [vnode]
-  }
-
   function bands(): VNode[] {
-    return flatten((slots.default?.() ?? []) as VNodeArrayChildren)
+    return renderedNodes((slots.default?.() ?? []) as VNodeArrayChildren)
   }
 </script>
 
 <template>
   <div
+    data-slot="split-stack"
     v-bind="$attrs"
     :data-testid="testId"
     :data-sticky="sticky || null"

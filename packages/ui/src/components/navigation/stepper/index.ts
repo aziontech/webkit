@@ -11,6 +11,8 @@ const StepperRoot = Object.assign(Stepper, {
 
 export default StepperRoot
 export { StepperStep }
+export { useStepperContext } from './composables/use-stepper-context'
+export type { StepperContext, StepperStepHandle } from './injection-key'
 export type { StepperProps } from './stepper.vue'
 export type { StepperStepStatus } from './stepper-step/stepper-step.vue'
 export type { StepperStepProps } from './stepper-step/stepper-step.vue'

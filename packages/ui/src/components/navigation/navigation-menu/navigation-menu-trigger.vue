@@ -195,6 +195,7 @@
     :is="componentTag"
     ref="controlEl"
     :id="!isLink ? itemContext?.triggerId : undefined"
+    data-slot="navigation-menu-trigger"
     v-bind="passthroughAttrs"
     :href="isLink ? (safeHref(href) ?? undefined) : undefined"
     :type="isLink ? undefined : 'button'"

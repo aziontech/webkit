@@ -149,6 +149,7 @@
 <template>
   <div
     ref="handleEl"
+    data-slot="resizable-handle"
     v-bind="$attrs"
     role="separator"
     :tabindex="disabled ? undefined : 0"

@@ -133,6 +133,7 @@
       :class="cn(ROOT_CLASS, attrs.class as string | undefined)"
       :style="contentStyle"
       :data-testid="testId"
+      data-slot="navigation-menu-content"
       v-bind="contentDataAttrs"
       role="region"
       :aria-labelledby="item.triggerId"

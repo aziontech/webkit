@@ -77,6 +77,7 @@
       :track-anchor="props.trackAnchor"
     >
       <NavigationMenuPopover
+        data-slot="navigation-menu-viewport"
         v-bind="$attrs"
         :variant="props.variant"
       >

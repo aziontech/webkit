@@ -1470,6 +1470,7 @@ export function useDeployOnSave<T extends object>(
   >
     <SaveBar
       v-if="visible"
+      shortcut="meta+s"
       @save="onShortcut"
     >
       <span

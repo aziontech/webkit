@@ -121,7 +121,7 @@ Exported types: `DashboardGridLayoutItem = { id: string; span: number; height?: 
 
 - Visible focus: the board adds no focus stop; the `ChartCard` handles carry `focus-visible:ring-2 focus-visible:ring-(--ring-color)`.
 - Keyboard map: on a card's drag handle, `ArrowUp` / `ArrowLeft` move the item one place earlier and `ArrowDown` / `ArrowRight` one place later (mirrored under `rtl`); focus stays on the moved handle. On the resize corner, `ArrowLeft` / `ArrowRight` change the span by one column, `ArrowUp` / `ArrowDown` the height by 24 px, `Home` / `End` jump to the span bounds, `Escape` cancels a pointer resize.
-- ARIA: the grid is a `<ul role="list">` named by `ariaLabel`; each item is an `<li>`. A visually hidden `<p aria-live="polite" aria-atomic="true">` announces each move (`<label> moved to position 2 of 6.`) and each resize (`<label> resized to 6 of 12 columns.`).
+- ARIA: the grid is a `<ul role="list">` named by `ariaLabel`; each item is an `<li>`. The page's one polite live region (`useAnnouncer`, `CODE_QUALITY.md` § 3.8) announces each move (`<label> moved to position 2 of 6.`) and each resize (`<label> resized to 6 of 12 columns.`).
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): the board renders no ink of its own; the drop ring uses `--ring-color`.
 - `motion-reduce:transition-none` on the drop ring transition.
 - Touch target: the handles are the card's; dragging is a pointer gesture with the keyboard as its alternative.

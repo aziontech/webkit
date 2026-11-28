@@ -107,6 +107,7 @@
 <template>
   <li
     ref="rootEl"
+    data-slot="stepper-step"
     v-bind="$attrs"
     :data-testid="testId"
     :data-status="status"

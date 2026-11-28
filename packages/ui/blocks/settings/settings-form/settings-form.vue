@@ -323,6 +323,7 @@
 
     <SaveBar
       variant="plain"
+      shortcut="meta+s"
       @save="onSaveShortcut"
     >
       <template #actions>

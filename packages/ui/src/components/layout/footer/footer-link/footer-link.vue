@@ -33,6 +33,7 @@
 
 <template>
   <a
+    data-slot="footer-link"
     v-bind="$attrs"
     :href="safeHref(href) ?? undefined"
     :data-testid="testId"

@@ -44,6 +44,7 @@
 
 <template>
   <button
+    data-slot="app-header-account"
     v-bind="$attrs"
     type="button"
     :aria-label="props.ariaLabel || t('appHeader.account')"

@@ -59,7 +59,7 @@
 
   const query = computed(
     () =>
-      `?theme=${resolvedTheme(settings.theme)}&dir=${settings.dir}&lang=${encodeURIComponent(settings.locale)}`
+      `?theme=${resolvedTheme(settings.theme)}&dir=${settings.dir}&lang=${encodeURIComponent(settings.locale)}&shortcuts=${settings.shortcuts ? 'on' : 'off'}`
   )
 
   const initialSrc = ref(props.src)
@@ -70,7 +70,8 @@
         source: 'azion-ui-docs',
         theme: resolvedTheme(settings.theme),
         dir: settings.dir,
-        locale: settings.locale
+        locale: settings.locale,
+        shortcuts: settings.shortcuts
       },
       location.origin
     )

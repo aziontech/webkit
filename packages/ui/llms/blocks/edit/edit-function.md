@@ -1817,6 +1817,7 @@ export function useFunctionTestRun(): UseFunctionTestRunReturn {
   >
     <SaveBar
       v-if="open"
+      shortcut="meta+s"
       @save="(event: KeyboardEvent) => emit('shortcut', event)"
     >
       <template

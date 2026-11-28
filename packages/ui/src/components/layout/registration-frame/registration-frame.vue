@@ -120,6 +120,7 @@
 
 <template>
   <div
+    data-slot="registration-frame"
     v-bind="$attrs"
     :data-testid="testId"
     :data-borders="bordersAttr"

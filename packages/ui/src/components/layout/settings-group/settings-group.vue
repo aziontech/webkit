@@ -107,6 +107,7 @@
 
 <template>
   <section
+    data-slot="settings-group"
     v-bind="$attrs"
     :data-testid="testId"
     :data-state="collapsible ? (open ? 'open' : 'closed') : undefined"

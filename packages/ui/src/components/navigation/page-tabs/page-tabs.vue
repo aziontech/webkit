@@ -45,6 +45,7 @@
 
 <template>
   <div
+    data-slot="page-tabs"
     v-bind="$attrs"
     :data-testid="testId"
     :data-column="column"

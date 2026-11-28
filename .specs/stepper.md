@@ -4,9 +4,9 @@ category: navigation
 structure: composition
 status: implemented
 spec_version: 7
-checksum: d9538903401f50499d90a63ddcb4f2a8d843f8ef488afde8e16e9ab09ca89904
+checksum: 387eb48defb316bba3ef2c1f7559458d98e3235fb9a05ed72d48d84310e29674
 created: 2026-09-22
-last_updated: 2026-11-25
+last_updated: 2026-11-27
 ---
 
 # Stepper — Component Spec
@@ -116,6 +116,8 @@ Exports to add to `packages/ui/package.json#exports` (flat public names; categor
 ```
 
 `./stepper` and `./stepper-step` export the type `StepperStepStatus` (`'pending' | 'running' | 'success' | 'error'`), the type of `Stepper.Step`'s `status` prop, so an owner can type the status it derives.
+
+`./stepper` also exports `useStepperContext` and the `StepperContext` and `StepperStepHandle` types (`CODE_QUALITY.md` § 3.5); the composable throws outside `<Stepper>`.
 
 ## Props
 

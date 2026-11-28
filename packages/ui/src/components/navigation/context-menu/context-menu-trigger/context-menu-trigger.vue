@@ -104,6 +104,7 @@
 
 <template>
   <div
+    data-slot="context-menu-trigger"
     v-bind="attrs"
     :ref="setAreaEl"
     :data-testid="testId"

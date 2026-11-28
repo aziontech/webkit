@@ -42,6 +42,7 @@
 
 <template>
   <div
+    data-slot="container"
     v-bind="$attrs"
     :data-testid="testId"
     :data-width="maxWidth"
