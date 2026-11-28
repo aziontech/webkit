@@ -1,6 +1,7 @@
 import type { Table as TanstackTable } from '@tanstack/vue-table'
-import { computed, getCurrentInstance, type Ref, type Slots } from 'vue'
+import { computed, type Ref, type Slots } from 'vue'
 
+import { useHasListener } from '../../../../composables/use-has-listener'
 import type { TableAppliedFilter, TableColumn, TableDensity } from '../../table/injection-key'
 import type { DataTableRecord, DataTableRow } from '../injection-key'
 import { toColumnDefs } from '../lib/column-meta'
@@ -48,6 +49,7 @@ export interface DataTableEmits {
   filterApply: (event: Event, filters: TableAppliedFilter[]) => void
   filterRemove: (event: Event, filter: TableAppliedFilter) => void
   refresh: (event: Event) => void
+  retry: (event: MouseEvent) => void
   export: (event: Event, rows: DataTableRecord[]) => void
   reorder: (
     event: KeyboardEvent | PointerEvent,
@@ -142,9 +144,7 @@ const createBase = (host: DataTableHost, late: LateBound): CoreBase => {
 
 export function useDataTableCore(host: DataTableHost): UseDataTableCoreReturn {
   const { props, emit } = host
-  const instance = getCurrentInstance()
-  const hasListener = (name: string): boolean =>
-    Boolean((instance?.vnode.props as Record<string, unknown> | null | undefined)?.[name])
+  const hasListener = useHasListener()
   const late: LateBound = {}
   const base = createBase(host, late)
   const { records, lean } = base
@@ -180,7 +180,7 @@ export function useDataTableCore(host: DataTableHost): UseDataTableCoreReturn {
       table,
       records,
       lean,
-      hasListener: () => hasListener('onExport'),
+      hasListener: () => hasListener('export'),
       emit: emit.export
     }),
     hasListener,

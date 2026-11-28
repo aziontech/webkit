@@ -47,7 +47,7 @@ const sameWidths = (a: Record<string, number>, b: Record<string, number>): boole
 const measureAuto = (o: DataTableResizeOptions): Record<string, number> | null => {
   const root = o.root.value
   if (!root || o.skip()) return null
-  const headCells = Array.from(root.querySelectorAll<HTMLElement>('[role="columnheader"]'))
+  const headCells = Array.from(root.querySelectorAll<HTMLElement>('th'))
   const next: Record<string, number> = {}
   const ids: string[] = []
   const cells: HTMLElement[] = []
@@ -71,7 +71,7 @@ const flexibleHeadCells = (o: DataTableResizeOptions): { ids: string[]; cells: H
   const cells: HTMLElement[] = []
   const root = o.root.value
   if (!root) return { ids, cells }
-  const headCells = Array.from(root.querySelectorAll<HTMLElement>('[role="columnheader"]'))
+  const headCells = Array.from(root.querySelectorAll<HTMLElement>('th'))
   o.headers.value.forEach((header, index) => {
     const column = o.columns().find((c) => columnId(c) === header.column.id)
     const cell = headCells[index + o.leadingCells()]
@@ -119,7 +119,7 @@ const frozenWidths = (
   headerRow: HTMLElement,
   current: Record<string, number>
 ): Record<string, number> => {
-  const cells = Array.from(headerRow.querySelectorAll<HTMLElement>('[role="columnheader"]'))
+  const cells = Array.from(headerRow.querySelectorAll<HTMLElement>('th'))
   const snapshot = { ...current }
   o.headers.value.forEach((header, index) => {
     const meta = metaOf(header.column)
@@ -218,10 +218,8 @@ export function useDataTableResize(o: DataTableResizeOptions): UseDataTableResiz
     floors.measure()
   })
   const startResize = (column: ColumnLike, event: PointerLike): void => {
-    const headEl = (event.currentTarget as HTMLElement | null)?.closest<HTMLElement>(
-      '[role="columnheader"]'
-    )
-    const headerRow = headEl?.closest<HTMLElement>('[role="row"]')
+    const headEl = (event.currentTarget as HTMLElement | null)?.closest<HTMLElement>('th')
+    const headerRow = headEl?.closest<HTMLElement>('tr')
     if (headerRow) resizeWidths.value = frozenWidths(o, headerRow, resizeWidths.value)
     const startX = pointX(event)
     const startWidth = startWidthOf(o, column, headEl, autoWidths.value)

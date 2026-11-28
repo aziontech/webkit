@@ -27,7 +27,8 @@ export default defineComponent({
   props: {
     rowHeight: { type: Number, required: true },
     threshold: { type: Number, default: 300 },
-    chunkSize: { type: Number, default: 100 }
+    chunkSize: { type: Number, default: 100 },
+    tag: { type: String, default: 'div' }
   },
   setup(props, { slots, expose }) {
     const { split, observe, revealAll } = useLazyChunks({
@@ -44,7 +45,7 @@ export default defineComponent({
         chunk.mounted
           ? chunk.items
           : [
-              h('div', {
+              h(props.tag, {
                 key: `lazy-chunk-${chunk.index}`,
                 ref: (el: unknown) => observe(el, chunk.index),
                 'data-chunk': chunk.index,

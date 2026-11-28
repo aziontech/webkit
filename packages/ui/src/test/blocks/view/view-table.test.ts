@@ -12,13 +12,13 @@ import { useToastRegion } from '../../toast-region'
 useToastRegion()
 
 const resourceNames = (root: HTMLElement) =>
-  Array.from(root.querySelectorAll('[role=row] a'))
+  Array.from(root.querySelectorAll('tr a'))
     .map((a) => a.textContent?.trim() ?? '')
     .filter((text) => /^resource-\d+$/.test(text))
 describe('view/view-table block', () => {
   it('sorts Last modified on the timestamp, not on a relative string', async () => {
     const view = render(ViewTable)
-    const head = Array.from(view.container.querySelectorAll('[role=columnheader]')).find((th) =>
+    const head = Array.from(view.container.querySelectorAll('th')).find((th) =>
       th.textContent?.includes('Last modified')
     )
     await fireEvent.click(head!.querySelector('button')!)
@@ -46,7 +46,7 @@ describe('view/view-table block', () => {
   it('replaces the table with a danger alert whose Retry emits retry', async () => {
     const failed = render(TableViewFailed)
     expect(failed.container.textContent).toContain("Couldn't load the resources.")
-    expect(failed.container.querySelector('[role=table], [role=grid], table')).toBeNull()
+    expect(failed.container.querySelector('table, [role=grid]')).toBeNull()
     failed.unmount()
     const view = render(ViewTable, { props: { error: 'The API answered 503.' } })
     expect(view.container.textContent).toContain('The API answered 503.')

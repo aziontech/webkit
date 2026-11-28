@@ -5,9 +5,11 @@ import {
   readonly,
   type Ref,
   ref,
-  toValue
+  toValue,
+  watch
 } from 'vue'
 
+import { useAnnouncer } from '../../../../composables/use-announcer'
 import {
   type FilteringProperty,
   operatorsOf,
@@ -130,6 +132,14 @@ const spliceAt = (text: string, from: number, to: number, insert: string): strin
   return `${text.slice(0, from)}${insert}${/^\s/.test(after) ? '' : ' '}${after}`
 }
 
+const announceShownError = (shown: ComputedRef<boolean>, error: ComputedRef<string>): void => {
+  const { announce } = useAnnouncer()
+  watch(
+    () => (shown.value ? error.value : ''),
+    (message) => announce(message)
+  )
+}
+
 export function usePropertyFilterQuery(
   options: UsePropertyFilterQueryOptions
 ): UsePropertyFilterQueryReturn {
@@ -168,13 +178,16 @@ export function usePropertyFilterQuery(
     }))
   })
 
+  const showError = computed<boolean>(
+    () => toValue(options.enabled) && touched.value && Boolean(error.value)
+  )
+  announceShownError(showError, error)
+
   return {
     caret: readonly(caret),
     touched: readonly(touched),
     error,
-    showError: computed<boolean>(
-      () => toValue(options.enabled) && touched.value && Boolean(error.value)
-    ),
+    showError,
     suggestions,
     syncCaret: (event) => {
       const target = event.target as HTMLInputElement | null

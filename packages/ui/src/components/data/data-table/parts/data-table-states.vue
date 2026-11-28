@@ -1,13 +1,33 @@
 <script setup lang="ts">
+  import { useListState } from '../../../../composables/use-list-state'
+  import { useTranslate } from '../../../../composables/use-translate'
+  import * as en from '../../../../locales/en'
   import Button from '../../../action/button/button.vue'
   import EmptyState from '../../../feedback/empty-state/empty-state.vue'
   import SlotOutlet from '../../table/parts/slot-outlet'
   import { useDataTableContext } from '../composables/use-data-table-context'
+  import DataTableEmpty from '../data-table-empty/data-table-empty.vue'
 
   defineOptions({ name: 'DataTableStates' })
 
-  const { view } = useDataTableContext()
+  const { view, loadMore } = useDataTableContext()
   const { testId, slots, hasSlot, t, props, rowTotal, loadStates } = view
+
+  const { t: say } = useTranslate({ listState: en.listState })
+
+  useListState({
+    loading: () => props.loading,
+    error: () => props.error,
+    count: () => rowTotal.value,
+    filtered: () => loadStates.filtered.value,
+    loadingMore: () => loadMore.loading.value,
+    messages: () => ({
+      loading: say('listState.loading'),
+      empty: t('table.emptyTitle'),
+      noMatch: t('table.noMatch'),
+      count: (count: number) => say('listState.count', { count })
+    })
+  })
 </script>
 
 <template>
@@ -61,33 +81,7 @@
         :slots="slots"
         name="empty"
       />
-      <EmptyState
-        v-else-if="loadStates.filtered.value"
-        key="no-match"
-        size="small"
-        icon="az az-search"
-        :title="t('table.noMatch')"
-        :description="t('table.noMatchDescription')"
-        :data-testid="`${testId}__no-match`"
-      >
-        <template #actions>
-          <Button
-            :label="t('table.clearFilters')"
-            variant="secondary"
-            size="small"
-            :data-testid="`${testId}__clear-filters`"
-            @click="loadStates.clearFilters()"
-          />
-        </template>
-      </EmptyState>
-      <EmptyState
-        v-else
-        key="empty"
-        size="small"
-        icon="az az-table"
-        :title="t('table.emptyTitle')"
-        :description="t('table.emptyDescription')"
-      />
+      <DataTableEmpty v-else />
     </div>
   </Transition>
 </template>

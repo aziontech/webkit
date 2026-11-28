@@ -83,6 +83,8 @@
 - `flow-diagram-description`, `flow-diagram-footer`, `flow-diagram-item` (prop `label`).
 - `flow-diagram-bind` — companion (not attached): bind with Apply and Cancel. Props `label`, `options`, `value`, `removable`; events `bind`, `remove`, `create`.
 
+`./flow-diagram` also exports `useFlowDiagramContext` and the `FlowDiagramContext` type (`CODE_QUALITY.md` § 3.5); the composable throws outside a `FlowDiagram`.
+
 ## v-model
 
 - **`v-model:openKeys`** — `string[]`, default `[]`. Ids of the data-mode nodes whose details are open.
@@ -102,7 +104,7 @@
 
 ## Accessibility
 
-- Root `role="group"` named by `ariaLabel`; steps are a `list`, a group a nested list with a hidden label.
+- Root `role="group"` named by `ariaLabel`; steps are a native `ul` of `li` (each `FlowDiagramNode` and `FlowDiagramGroup` renders an `li`), a group a nested `ul` with a hidden label (`CODE_QUALITY.md` § 3.10).
 - Connectors, ports and edge labels are `aria-hidden`; data mode adds a hidden `Connections` list (`{from} to {to}, {label}`).
 - `Tab` reaches links, the Details toggle (`aria-expanded`, closed details `inert`), copy and bind controls; the scroll area is focusable only when it overflows.
 - Status is a dot plus text; the dashes stop after six runs; `motion-reduce:animate-none`; focus ring `--ring-color`.

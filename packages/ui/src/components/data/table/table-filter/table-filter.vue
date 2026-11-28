@@ -109,6 +109,7 @@
   <FilterMenu
     v-if="type === 'menu'"
     ref="menuEl"
+    data-slot="table-filter"
     v-bind="$attrs"
     :data-testid="testId"
     :fields="menuFields"
@@ -118,6 +119,7 @@
   />
   <PropertyFilter
     v-else
+    data-slot="table-filter"
     v-bind="$attrs"
     :data-testid="testId"
     :properties="properties"

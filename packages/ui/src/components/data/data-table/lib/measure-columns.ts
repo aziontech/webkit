@@ -22,17 +22,17 @@ const contentClone = (cellEl: HTMLElement): HTMLElement => {
 }
 
 const columnCells = (headEl: HTMLElement, tableEl: HTMLElement | null): HTMLElement[] => {
-  const row = headEl.closest('[role="row"]') as HTMLElement | null
+  const row = headEl.closest('tr') as HTMLElement | null
   const colIndex = row ? Array.from(row.children).indexOf(headEl) : -1
   if (!tableEl || colIndex < 0) return [headEl]
-  return Array.from(tableEl.querySelectorAll<HTMLElement>('[role="row"]'))
+  return Array.from(tableEl.querySelectorAll<HTMLElement>('tr'))
     .map((r) => r.children[colIndex])
     .filter((c): c is HTMLElement => c instanceof globalThis.HTMLElement)
 }
 
 export const columnContentMinWidths = (headEls: HTMLElement[], headOnly = false): number[] => {
   const groups = headEls.map((headEl) => {
-    const tableEl = headEl.closest('[role="table"], [role="treegrid"]') as HTMLElement | null
+    const tableEl = headEl.closest('table') as HTMLElement | null
     const clones = (headOnly ? [headEl] : columnCells(headEl, tableEl)).map(contentClone)
     ;(tableEl ?? globalThis.document.body).append(...clones)
     return clones

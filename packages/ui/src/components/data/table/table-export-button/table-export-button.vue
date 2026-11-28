@@ -23,12 +23,18 @@
      * before the `export` event and the download.
      */
     rows?: (scope: 'filtered' | 'all') => object[] | Promise<object[]>
+    /** Disables the control. */
+    disabled?: boolean
+    /** Why the action is unavailable. While `disabled`, the control stays focusable and carries this text as its description, shown by the browser on hover. */
+    disabledReason?: string
   }
 
   const props = withDefaults(defineProps<TableExportButtonProps>(), {
     filename: '',
     scope: 'filtered',
-    rows: undefined
+    rows: undefined,
+    disabled: false,
+    disabledReason: ''
   })
 
   defineSlots<{
@@ -66,12 +72,15 @@
   >
     <Tooltip :content="t('tableExportButton.label')">
       <IconButton
+        data-slot="table-export-button"
         v-bind="$attrs"
         :data-testid="testId"
         icon="az az-download"
         :ariaLabel="t('tableExportButton.label')"
         variant="outline"
         size="medium"
+        :disabled="disabled"
+        :disabled-reason="(disabled && disabledReason) || undefined"
         @click="onExport"
       />
     </Tooltip>

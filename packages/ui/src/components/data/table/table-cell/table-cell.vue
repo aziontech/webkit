@@ -73,10 +73,10 @@
 </script>
 
 <template>
-  <div
+  <td
     ref="cellEl"
+    data-slot="table-cell"
     v-bind="$attrs"
-    role="cell"
     :data-testid="$attrs['data-testid'] ?? fallbackTestId"
     :data-type="type"
     :data-align="align"
@@ -87,5 +87,5 @@
     :class="ROOT_CLASS"
   >
     <slot />
-  </div>
+  </td>
 </template>

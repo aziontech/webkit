@@ -14,6 +14,7 @@ import SerializableState from '../../../../examples/data-table/serializable-stat
 import StackedRows from '../../../../examples/data-table/stacked-rows.vue'
 import WithCheckboxes from '../../../../examples/data-table/with-checkboxes.vue'
 import { useCollection } from '../../../composables/use-collection'
+import { announced, clearAnnouncer } from '../../../test/announcer'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { hostable } from '../../../test/hostable'
 import FilterMenu from '../filter-menu/index'
@@ -30,6 +31,7 @@ import TableRefreshButton from '../table/table-refresh-button/table-refresh-butt
 import TableRow from '../table/table-row/table-row.vue'
 import TableSearch from '../table/table-search/table-search.vue'
 import DataTableRoot from './data-table.vue'
+import DataTableEmpty from './data-table-empty/data-table-empty.vue'
 import DataTablePagination from './data-table-pagination/data-table-pagination.vue'
 
 const DataTable = hostable(DataTableRoot)
@@ -49,7 +51,7 @@ const columns = [
 describe('DataTable', () => {
   it('isolates the direction of plain cell text, so an email truncates from its end in right-to-left', () => {
     const { container } = render(Default, { attrs: { dir: 'rtl' } })
-    const texts = container.querySelectorAll<HTMLElement>('[role="cell"] > span.truncate')
+    const texts = container.querySelectorAll<HTMLElement>('td > span.truncate')
     expect(texts.length).toBeGreaterThan(0)
     for (const text of texts) expect(text.getAttribute('dir')).toBe('auto')
   })
@@ -749,9 +751,7 @@ describe('DataTable', () => {
 
   describe('column resize — on by default, widths written when a drag ends', () => {
     const handles = (container: Element): HTMLElement[] =>
-      Array.from(
-        container.querySelectorAll<HTMLElement>('[role="columnheader"] > span[aria-hidden="true"]')
-      )
+      Array.from(container.querySelectorAll<HTMLElement>('th > span[aria-hidden="true"]'))
 
     const drag = async (handle: HTMLElement, by: number): Promise<void> => {
       const x = handle.getBoundingClientRect().left
@@ -933,11 +933,11 @@ describe('DataTable', () => {
       }
       await view.rerender({ columns: narrowColumns, data: rows, loading: true })
       await waitFor(() =>
-        expect(view.container.querySelector('[role="cell"] [data-testid="skeleton"]')).toBeTruthy()
+        expect(view.container.querySelector('td [data-testid="skeleton"]')).toBeTruthy()
       )
       const skeletonRow = view.container
-        .querySelector('[role="cell"] [data-testid="skeleton"]')!
-        .closest('[role="row"]') as HTMLElement
+        .querySelector('td [data-testid="skeleton"]')!
+        .closest('tr') as HTMLElement
       const skeletonCells = within(skeletonRow).getAllByRole('cell')
       expect(skeletonCells[1]?.classList.contains('@max-sm/table:hidden')).toBe(true)
     })
@@ -1035,7 +1035,7 @@ describe('DataTable', () => {
       viewport.scrollTop = 48 * 5000
       viewport.dispatchEvent(new Event('scroll'))
       await waitFor(() => expect(view.getByText('row-5000')).toBeTruthy())
-      const row = view.getByText('row-5000').closest('[role="row"]') as HTMLElement
+      const row = view.getByText('row-5000').closest('tr') as HTMLElement
       expect(Number(row.getAttribute('aria-rowindex'))).toBe(5002)
       expect(view.getAllByRole('row').length).toBeLessThan(60)
     })
@@ -1103,6 +1103,9 @@ describe('DataTable', () => {
       const host = document.createElement('div')
       host.style.width = '640px'
       document.body.appendChild(host)
+      const preflight = document.createElement('style')
+      preflight.textContent = 'table { border-collapse: collapse }'
+      host.appendChild(preflight)
       const view = render(DataTable, {
         props: { columns, data: mixed, virtual: true, wrapLines: true, maxHeight: '480px' },
         container: host
@@ -1114,8 +1117,7 @@ describe('DataTable', () => {
         for (let i = 0; i < n; i++) await new Promise((r) => requestAnimationFrame(() => r(null)))
         await nextTick()
       }
-      const bodyRows = () =>
-        Array.from(viewport.querySelectorAll<HTMLElement>('[role="row"][aria-rowindex]'))
+      const bodyRows = () => Array.from(viewport.querySelectorAll<HTMLElement>('tr[aria-rowindex]'))
       await frames()
       const heights = new Set(bodyRows().map((row) => row.offsetHeight))
       expect(heights.size).toBeGreaterThan(1)
@@ -1492,11 +1494,9 @@ describe('DataTable', () => {
     const option = (value: string): HTMLElement =>
       document.body.querySelector<HTMLElement>(`[data-testid="table-filter__option-${value}"]`)!
     const visibleNames = (container: HTMLElement): string[] =>
-      [...container.querySelectorAll('[role="row"]')]
+      [...container.querySelectorAll('tr')]
         .slice(1)
-        .map(
-          (row) => row.querySelector('[role="cell"], [role="gridcell"]')?.textContent?.trim() ?? ''
-        )
+        .map((row) => row.querySelector('td, [role="gridcell"]')?.textContent?.trim() ?? '')
 
     const settle = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 10))
     const ready = (): Promise<void> =>
@@ -1646,9 +1646,7 @@ describe('DataTable', () => {
     const panel = (): HTMLElement | null =>
       document.body.querySelector<HTMLElement>('[data-testid="collection-preferences__columns"]')
     const headers = (container: HTMLElement): string[] =>
-      [...container.querySelectorAll('[role="columnheader"]')].map(
-        (cell) => cell.textContent?.trim() ?? ''
-      )
+      [...container.querySelectorAll('th')].map((cell) => cell.textContent?.trim() ?? '')
     const open = async (view: ReturnType<typeof render>): Promise<HTMLElement> => {
       await new Promise((resolve) => setTimeout(resolve, 10))
       await fireEvent.click(view.getByTestId('collection-preferences__trigger'))
@@ -1683,7 +1681,7 @@ describe('DataTable', () => {
 
   describe('density, page sizes and data states', () => {
     const headCells = (container: HTMLElement) =>
-      Array.from(container.querySelectorAll<HTMLElement>('[role="columnheader"]'))
+      Array.from(container.querySelectorAll<HTMLElement>('th'))
 
     it('compacts the header with density', () => {
       const dense = render(DataTable, { props: { columns, data: rows, density: 'compact' } })
@@ -1854,15 +1852,21 @@ describe('DataTable', () => {
             h(DataTable, { columns, data: rows }, { toolbar: () => h(TableSearch) })
         })
       )
-      expect(view.queryByTestId('data-table__no-match')).toBeNull()
+      expect(
+        view.container.querySelector('[data-slot="data-table-empty"][data-type="no-match"]')
+      ).toBeNull()
       await fireEvent.update(view.getByTestId('table-search') as HTMLInputElement, 'zzz')
-      const noMatch = view.getByTestId('data-table__no-match')
+      const noMatch = view.container.querySelector(
+        '[data-slot="data-table-empty"][data-type="no-match"]'
+      )!
       expect(noMatch.getAttribute('role')).toBe('status')
       expect(noMatch.textContent).toContain('No matching rows')
       expect(view.queryByText('No data yet')).toBeNull()
       await fireEvent.click(view.getByRole('button', { name: 'Clear filters' }))
       await nextTick()
-      expect(view.queryByTestId('data-table__no-match')).toBeNull()
+      expect(
+        view.container.querySelector('[data-slot="data-table-empty"][data-type="no-match"]')
+      ).toBeNull()
       expect(view.getByText('Charlie')).toBeTruthy()
       expect((view.getByTestId('table-search') as HTMLInputElement).value).toBe('')
     })
@@ -1880,7 +1884,9 @@ describe('DataTable', () => {
       )
       await fireEvent.update(view.getByTestId('table-search') as HTMLInputElement, 'zzz')
       expect(view.getByText('Nothing here')).toBeTruthy()
-      expect(view.queryByTestId('data-table__no-match')).toBeNull()
+      expect(
+        view.container.querySelector('[data-slot="data-table-empty"][data-type="no-match"]')
+      ).toBeNull()
     })
 
     it('round-trips getSnapshot and setSnapshot', async () => {
@@ -1979,10 +1985,74 @@ describe('DataTable', () => {
       expect(failed.getByTestId('data-table__table').getAttribute('aria-busy')).toBe('true')
       failed.unmount()
       const filtered = render(NoMatchExample)
-      expect(filtered.getByText('No matching rows')).toBeTruthy()
+      expect(filtered.getByText('No workloads match your search')).toBeTruthy()
       await fireEvent.click(filtered.getByRole('button', { name: 'Clear filters' }))
       await nextTick()
       expect(filtered.getByText('acme-store')).toBeTruthy()
+    })
+
+    it('emits retry from Try again, and refresh only when nothing listens to retry', async () => {
+      const both = { retry: 0, refresh: 0 }
+      const view = render(DataTable, {
+        props: {
+          columns,
+          data: [],
+          error: 'Could not load.',
+          onRetry: () => both.retry++,
+          onRefresh: () => both.refresh++
+        }
+      })
+      await fireEvent.click(view.getByRole('button', { name: 'Try again' }))
+      expect(both).toEqual({ retry: 1, refresh: 0 })
+      view.unmount()
+      const legacy = { refresh: 0 }
+      const only = render(DataTable, {
+        props: { columns, data: [], error: 'Could not load.', onRefresh: () => legacy.refresh++ }
+      })
+      await fireEvent.click(only.getByRole('button', { name: 'Try again' }))
+      expect(legacy.refresh).toBe(1)
+    })
+
+    it('takes the empty texts from DataTableEmpty in the empty slot', async () => {
+      const view = render(
+        defineComponent({
+          setup: () => () =>
+            h(
+              DataTable,
+              { columns, data: [] },
+              {
+                empty: () =>
+                  h(DataTableEmpty, {
+                    emptyTitle: 'No workloads yet',
+                    emptyDescription: 'Create one to start.'
+                  })
+              }
+            )
+        })
+      )
+      const empty = view.getByTestId('data-table-empty')
+      expect(empty.getAttribute('data-type')).toBe('empty')
+      expect(empty.textContent).toContain('No workloads yet')
+      expect(empty.textContent).toContain('Create one to start.')
+      await expectNoA11yViolations(view.container)
+    })
+
+    it('announces a failed load and an empty table through the page live region', async () => {
+      clearAnnouncer()
+      const state = ref({ loading: true, error: '' })
+      render(
+        defineComponent({
+          setup: () => () => h(DataTable, { columns, data: [], ...state.value })
+        })
+      )
+      expect(announced()).toBe('Loading')
+      state.value = { loading: false, error: 'Could not load.' }
+      await nextTick()
+      expect(announced()).toBe('Could not load.')
+      state.value = { loading: false, error: '' }
+      await nextTick()
+      expect(announced()).toBe('No data yet')
+      clearAnnouncer()
     })
 
     it('saves and restores the view in the SerializableState example', async () => {

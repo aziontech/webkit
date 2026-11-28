@@ -319,9 +319,6 @@
     "enableSorting": {
       "removed": "the data-driven table moved to DataTable: import DataTable from '@aziontech/ui/data-table' and move the tag, its props, events and slots to it; enableSorting is sortable there"
     },
-    "error": {
-      "removed": "the data-driven table moved to DataTable: import DataTable from '@aziontech/ui/data-table' and move the tag, its props, events and slots to it"
-    },
     "estimateRowHeight": {
       "removed": "the data-driven table moved to DataTable: import DataTable from '@aziontech/ui/data-table' and move the tag, its props, events and slots to it; virtual rows measure themselves; before the first row is measured a row counts 48 px, so drop the prop."
     },
@@ -351,9 +348,6 @@
     },
     "initialState": {
       "removed": "the data-driven table moved to DataTable: import DataTable from '@aziontech/ui/data-table' and move the tag, its props, events and slots to it; call tableEl.value.setSnapshot(snapshot) once the table is mounted (a template ref and onMounted)."
-    },
-    "loading": {
-      "removed": "the data-driven table moved to DataTable: import DataTable from '@aziontech/ui/data-table' and move the tag, its props, events and slots to it"
     },
     "manualFiltering": {
       "removed": "the data-driven table moved to DataTable: import DataTable from '@aziontech/ui/data-table' and move the tag, its props, events and slots to it"
@@ -433,9 +427,6 @@
     "enableSorting": {
       "removed": "the data-driven table moved to DataTable: import DataTable from '@aziontech/ui/data-table' and move the tag, its props, events and slots to it; enableSorting is sortable there"
     },
-    "error": {
-      "removed": "the data-driven table moved to DataTable: import DataTable from '@aziontech/ui/data-table' and move the tag, its props, events and slots to it"
-    },
     "estimateRowHeight": {
       "removed": "the data-driven table moved to DataTable: import DataTable from '@aziontech/ui/data-table' and move the tag, its props, events and slots to it"
     },
@@ -464,9 +455,6 @@
       "removed": "the data-driven table moved to DataTable: import DataTable from '@aziontech/ui/data-table' and move the tag, its props, events and slots to it; use density there (it compacts the header and the rows)"
     },
     "initialState": {
-      "removed": "the data-driven table moved to DataTable: import DataTable from '@aziontech/ui/data-table' and move the tag, its props, events and slots to it"
-    },
-    "loading": {
       "removed": "the data-driven table moved to DataTable: import DataTable from '@aziontech/ui/data-table' and move the tag, its props, events and slots to it"
     },
     "manualFiltering": {
@@ -1375,13 +1363,13 @@
       "removed": "move v-model:page-size (or :page-size) onto DataTablePagination: <template #footer><DataTablePagination v-model:page-size=\"…\" /></template> (import DataTablePagination from '@aziontech/ui/data-table-pagination')."
     },
     "moreRows": {
-      "removed": "infinite loading is a companion part: import DataTableLoadMore from '@aziontech/ui/data-table-load-more' and place it in the DataTable load-more slot: <template #load-more><DataTableLoadMore :more-rows=\"…\" :loading=\"…\" @load-more=\"…\" /></template>."
+      "removed": "infinite loading is a companion part: import DataTableLoadMore from '@aziontech/ui/data-table-load-more' and place it in the DataTable load-more slot: <template #load-more><DataTableLoadMore :more-rows=\"…\" :loading-more=\"…\" @load-more=\"…\" /></template>."
     },
     "loadingMore": {
-      "removed": "move :loading-more onto DataTableLoadMore as :loading: import DataTableLoadMore from '@aziontech/ui/data-table-load-more' and place it in the DataTable load-more slot: <template #load-more><DataTableLoadMore :more-rows=\"…\" :loading=\"…\" @load-more=\"…\" /></template>."
+      "removed": "move :loading-more onto DataTableLoadMore: import DataTableLoadMore from '@aziontech/ui/data-table-load-more' and place it in the DataTable load-more slot: <template #load-more><DataTableLoadMore :more-rows=\"…\" :loading-more=\"…\" @load-more=\"…\" /></template>."
     },
     "@load-more": {
-      "removed": "listen to load-more on DataTableLoadMore: import DataTableLoadMore from '@aziontech/ui/data-table-load-more' and place it in the DataTable load-more slot: <template #load-more><DataTableLoadMore :more-rows=\"…\" :loading=\"…\" @load-more=\"…\" /></template>."
+      "removed": "listen to load-more on DataTableLoadMore: import DataTableLoadMore from '@aziontech/ui/data-table-load-more' and place it in the DataTable load-more slot: <template #load-more><DataTableLoadMore :more-rows=\"…\" :loading-more=\"…\" @load-more=\"…\" /></template>."
     },
     "live": {
       "removed": "move v-model:live onto TableLiveButton as its v-model: <TableLiveButton v-model=\"…\" /> in the toolbar slot."

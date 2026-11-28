@@ -16,6 +16,8 @@ const PaginationRoot = Object.assign(Pagination, {
 }) as CompoundPagination
 
 export default PaginationRoot
+export { usePaginationContext } from './composables/use-pagination-context'
+export type { PaginationContext } from './injection-key'
 export type { PaginationProps } from './pagination.vue'
 export type { PaginationButtonType } from './pagination-button/pagination-button.vue'
 export type { PaginationButtonProps } from './pagination-button/pagination-button.vue'

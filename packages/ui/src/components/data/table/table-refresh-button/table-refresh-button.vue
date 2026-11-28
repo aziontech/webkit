@@ -17,11 +17,14 @@
     disabled?: boolean
     /** Spins the glyph while a refresh runs and the current rows stay on screen; the control cannot fire again meanwhile. */
     loading?: boolean
+    /** Why the action is unavailable. While `disabled`, the control stays focusable and carries this text as its description, shown by the browser on hover. */
+    disabledReason?: string
   }
 
   const props = withDefaults(defineProps<TableRefreshButtonProps>(), {
     disabled: false,
-    loading: false
+    loading: false,
+    disabledReason: ''
   })
 
   const attrs = useAttrs()
@@ -39,6 +42,7 @@
 <template>
   <Tooltip :content="t('tableRefreshButton.label')">
     <IconButton
+      data-slot="table-refresh-button"
       v-bind="$attrs"
       :data-testid="testId"
       icon="az az-refresh"
@@ -46,6 +50,7 @@
       variant="outline"
       size="medium"
       :disabled="isDisabled"
+      :disabled-reason="(disabled && disabledReason) || undefined"
       :loading="loading"
       @click="onClick"
     />

@@ -249,6 +249,7 @@
 
 <template>
   <div
+    data-slot="property-filter"
     v-bind="rootAttrs"
     :data-testid="testId"
     :data-disabled="disabled || null"
@@ -325,10 +326,7 @@
       v-if="isQuery"
       class="flex min-w-0 flex-wrap items-start gap-(--spacing-xs)"
     >
-      <div
-        aria-live="polite"
-        class="min-w-0 flex-1"
-      >
+      <div class="min-w-0 flex-1">
         <FieldError
           v-if="showError"
           :id="errorId"

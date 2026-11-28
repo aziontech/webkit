@@ -62,6 +62,7 @@
 <template>
   <component
     :is="inert ? 'span' : 'button'"
+    data-slot="pagination-button"
     v-bind="$attrs"
     :type="inert ? undefined : 'button'"
     :data-testid="testId"

@@ -62,7 +62,7 @@
     <template #load-more>
       <DataTableLoadMore
         :more-rows="rows.length < TOTAL"
-        :loading="loadingMore"
+        :loading-more="loadingMore"
         @load-more="loadMore"
       />
     </template>

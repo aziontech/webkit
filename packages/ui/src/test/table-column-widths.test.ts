@@ -54,8 +54,7 @@ const mount = (initial: Row[], loading = false) => {
         ])
     })
   )
-  const heads = () =>
-    Array.from(view.container.querySelectorAll<HTMLElement>('[role="columnheader"]'))
+  const heads = () => Array.from(view.container.querySelectorAll<HTMLElement>('th'))
   const widths = () => heads().map((head) => Math.round(head.getBoundingClientRect().width))
   return { data, busy, heads, widths }
 }

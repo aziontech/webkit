@@ -38,7 +38,7 @@ function infiniteHost(initial: Item[], props: Record<string, unknown> = {}) {
           'load-more': () =>
             h(DataTableLoadMore, {
               moreRows: moreRows.value,
-              loading: loadingMore.value,
+              loadingMore: loadingMore.value,
               onLoadMore: (event: Event) => {
                 events.push(event)
                 calls.value += 1

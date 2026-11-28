@@ -4354,3 +4354,58 @@ Budget-raise: command-root 27.2 KB → 27.3 KB (measured 27.29 KB): the pickers 
 ## DateRangePicker presets list with the pickers contract (2026-11-27, run R1 wave 2 pickers)
 
 Budget-raise: date-range-picker 56.65 KB → 60.55 KB (measured 60.50 KB): the pickers lane's shared `ListState` and `options` contract reach the presets list and the calendar of this entry, together with lane L9's lazy calendar and lane L4's calendar keyboard fixes; each lane budgeted only its own part.
+
+## Table, DataTable and data/ code quality (2026-11-28, run R1 wave 2, lane w2-table)
+
+`table-body`, `table`, `table-root` and `listing-table-section` measure the entry and its static imports (`entryOnly`): the composed Table loads `ListState` on demand, only when the app sets a list state. `data-table-empty` is new (5.6 KB).
+
+Budget-raise: site-layout 85.45 KB → 85.5 KB (measured 85.46 KB): `LazyNodes` takes a `tag` prop so a table can use rows for its placeholders (R1-TABLE-2).
+
+Budget-raise: date-range-picker 56.65 KB → 56.7 KB (measured 56.66 KB): `LazyNodes` takes a `tag` prop so a table can use rows for its placeholders (R1-TABLE-2).
+
+Budget-raise: table-root 3.2 KB → 3.5 KB (measured 3.46 KB): the composed Table's list-state props and events and the lazy `ListState` loader (R1-TABLE-3).
+
+Budget-raise: data-table 62.05 KB → 63.55 KB (measured 63.52 KB): DataTable's `retry` event, `useListState` announcements with the `listState` strings, the `DataTableEmpty` part as the `empty` slot default, the virtual spacer rows and the `data-slot` markers (R1-TABLE-1, 2, 4, 6).
+
+Budget-raise: data-table-load-more 5.2 KB → 5.25 KB (measured 5.21 KB): `data-slot` marker and the `loadingMore` prop name (R1-TABLE-5).
+
+Budget-raise: data-grid 14 KB → 14.15 KB (measured 14.12 KB): `data-slot` marker and paste results spoken through the shared `useAnnouncer` (CODE_QUALITY 3.8).
+
+Budget-raise: console-application-scene 118.75 KB → 120.25 KB (measured 120.22 KB): its fragments compose Table, which now carries the list-state props, the state row in `Table.Body` and `data-slot` markers, and the rule-phases fragment renders its rows in their own `table` element (R1-TABLE-1, 3).
+
+Budget-raise: plan-comparison-section 37.95 KB → 38 KB (measured 37.96 KB): the console mock-up fragments it lazy-loads compose Table, whose parts now carry `data-slot` markers and native table elements (R1-TABLE-1).
+
+Budget-raise: feature-widgets-section 20.95 KB → 21 KB (measured 20.99 KB): the console mock-up fragments it lazy-loads compose Table, whose parts now carry `data-slot` markers and native table elements (R1-TABLE-1).
+
+Budget-raise: listing-index-section 43.95 KB → 45.7 KB (measured 45.68 KB): the Table it composes now carries the list-state props, the state row in `Table.Body` and `data-slot` markers (R1-TABLE-3).
+
+Budget-raise: cli-terminal-section 43.45 KB → 43.5 KB (measured 43.50 KB): the console mock-up fragments it lazy-loads compose Table, whose parts now carry `data-slot` markers and native table elements (R1-TABLE-1).
+
+Budget-raise: feature-tabs-section 55.55 KB → 55.6 KB (measured 55.58 KB): the console mock-up fragments it lazy-loads compose Table, whose parts now carry `data-slot` markers and native table elements (R1-TABLE-1).
+
+Budget-raise: listing-table-section 26.9 KB → 28.35 KB (measured 28.34 KB): the Table it composes now carries the list-state props, the state row in `Table.Body` and `data-slot` markers, and `LazyNodes` takes `tag` for its placeholder rows (R1-TABLE-1, 3).
+
+Budget-raise: table 9.2 KB → 10.7 KB (measured 10.70 KB): the composed Table's list states (the root's props, events and lazy `ListState` loader, `Table.Body`'s state row) and a `data-slot` on every part (R1-TABLE-3).
+
+Budget-raise: table-body 0.55 KB → 1.15 KB (measured 1.15 KB): the list-state row that renders the root's `ListState` and counts the body's rows with `countRenderedNodes` (R1-TABLE-3).
+
+Budget-raise: table-export-button 9.5 KB → 9.55 KB (measured 9.53 KB): the `disabled` and `disabledReason` props and the `data-slot` marker (CODE_QUALITY 3.9, 3.5).
+
+Budget-raise: pagination 5 KB → 5.05 KB (measured 5.01 KB): `data-slot` markers on its parts and the exported `usePaginationContext` (CODE_QUALITY 3.5).
+
+Budget-raise: multi-select-content 22 KB → 22.05 KB (measured 22.01 KB): `LazyNodes` takes a `tag` prop so a table can use rows for its placeholders (R1-TABLE-2).
+Budget-raise: flow-diagram 23.1 KB → 23.15 KB (measured 23.10 KB): the steps render native `ul` / `li` and the context composable is exported (R1-TABLE-1, CODE_QUALITY 3.5).
+
+Package unpacked size 36,550,000 → 36,650,000 bytes (measured 36,604,906): the table lane's specs, catalog and AI bundle pages for the list states, `DataTableEmpty` and the native table markup.
+
+## Tables with the pickers contract and the other lanes (2026-11-28, run R1 wave 2 table)
+
+Budget-raise: console-application-scene 120.25 KB → 120.35 KB (measured 120.33 KB): the table lane's native table markup, `data-slot` markers, `disabledReason` and `ListState` states (R1-TABLE) land together with the pickers lane's `ListState` and the lane L4, L6, L7, L9 or wave 2 changes this entry imports; each lane budgeted only its own part.
+
+Budget-raise: listing-index-section 46.85 KB → 47.8 KB (measured 47.79 KB): the table lane's native table markup, `data-slot` markers, `disabledReason` and `ListState` states (R1-TABLE) land together with the pickers lane's `ListState` and the lane L4, L6, L7, L9 or wave 2 changes this entry imports; each lane budgeted only its own part.
+
+Budget-raise: multi-select-content 30.25 KB → 30.3 KB (measured 30.25 KB): the table lane's native table markup, `data-slot` markers, `disabledReason` and `ListState` states (R1-TABLE) land together with the pickers lane's `ListState` and the lane L4, L6, L7, L9 or wave 2 changes this entry imports; each lane budgeted only its own part.
+
+Budget-raise: select-content 27.5 KB → 27.55 KB (measured 27.51 KB): the table lane's native table markup, `data-slot` markers, `disabledReason` and `ListState` states (R1-TABLE) land together with the pickers lane's `ListState` and the lane L4, L6, L7, L9 or wave 2 changes this entry imports; each lane budgeted only its own part.
+
+`llms-full.txt` 2,700,000 → 2,750,000 bytes (measured 2,704,412, 2026-11-28): the table lane documents the composed Table's list states, the new `DataTableEmpty` companion part and the native table markup, on top of the pickers lane's `ListState` pages.

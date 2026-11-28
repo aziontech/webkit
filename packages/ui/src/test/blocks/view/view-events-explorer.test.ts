@@ -147,7 +147,7 @@ describe('view/view-events-explorer block', () => {
       props: { now, fields, events: [record('ev-1', 'Zone answered', { zone: 'example.org' })] }
     })
     await waitFor(() => expect(view.container.textContent).toContain('Zone answered'))
-    const headers = Array.from(view.container.querySelectorAll('[role=columnheader]')).map(
+    const headers = Array.from(view.container.querySelectorAll('th')).map(
       (th) => th.textContent?.trim() ?? ''
     )
     expect(headers.some((text) => text.includes('Event'))).toBe(true)
@@ -315,7 +315,7 @@ describe('view/view-events-explorer block', () => {
   it('runs its typed query on the log through the block (Query)', async () => {
     const view = render(EventsExplorerQuery)
     const opens = await waitFor(() => view.getAllByRole('button', { name: /^Open event: / }))
-    const rows = opens.map((button) => button.closest<HTMLElement>('tr, [role="row"]')!)
+    const rows = opens.map((button) => button.closest<HTMLElement>('tr')!)
     for (const row of rows) {
       expect(row.textContent).toContain('Error')
       expect(row.textContent).toContain('api.example.com')

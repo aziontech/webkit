@@ -35,6 +35,8 @@ const TableRoot = Object.assign(Table, {
 
 export default TableRoot
 export type { DropdownMenuItemValue } from '../../navigation/dropdown-menu/injection-key'
+export { useTableContext } from './composables/use-table-context'
+export type { TableContext } from './injection-key'
 export type {
   TableAppliedFilter,
   TableCellSlotProps,
@@ -62,6 +64,7 @@ export type { TableCellActionsProps } from './table-cell-actions/table-cell-acti
 export type { TableCellIdProps } from './table-cell-id/table-cell-id.vue'
 export type { TableCellLinkProps } from './table-cell-link/table-cell-link.vue'
 export type { TableCellStatusProps } from './table-cell-status/table-cell-status.vue'
+export type { TableCellTagsProps } from './table-cell-tags/table-cell-tags.vue'
 export type { TableCellTimeProps } from './table-cell-time/table-cell-time.vue'
 export type { TableExportButtonProps } from './table-export-button/table-export-button.vue'
 export type { TableFilterProps } from './table-filter/table-filter.vue'

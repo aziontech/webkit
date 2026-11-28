@@ -117,6 +117,7 @@
     'filter-apply': [event: Event, filters: TableAppliedFilter[]]
     'filter-remove': [event: Event, filter: TableAppliedFilter]
     refresh: [event: Event]
+    retry: [event: MouseEvent]
     export: [event: Event, rows: TRow[]]
     reorder: [event: KeyboardEvent | PointerEvent, payload: { from: number; to: number; row: TRow }]
     'column-resize': [event: MouseEvent | TouchEvent, column: { id: string; width: number }]
@@ -177,6 +178,7 @@
       filterApply: (event: Event, list: TableAppliedFilter[]) => emit('filter-apply', event, list),
       filterRemove: (event: Event, f: TableAppliedFilter) => emit('filter-remove', event, f),
       refresh: (event: Event) => emit('refresh', event),
+      retry: (event: MouseEvent) => emit('retry', event),
       export: (event: Event, rows: TRow[]) => emit('export', event, rows),
       reorder: (
         event: KeyboardEvent | PointerEvent,
@@ -223,6 +225,7 @@
 <template>
   <div
     ref="rootEl"
+    data-slot="data-table"
     v-bind="frameAttrs"
     :data-testid="testId"
     :data-bordered="bordered || null"

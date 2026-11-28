@@ -93,80 +93,82 @@
               <Table.HeadCell class="w-24 flex-none!">Status</Table.HeadCell>
             </Table.Row>
           </Table.Header>
-
-          <Table.Body>
-            <Accordion
-              :model-value="frame.open"
-              type="multiple"
-              size="large"
-              icon-position="leading"
+        </Table>
+        <Accordion
+          :model-value="frame.open"
+          type="multiple"
+          size="large"
+          icon-position="leading"
+        >
+          <Accordion.Item
+            v-for="phase in PHASES"
+            :key="phase.value"
+            :value="phase.value"
+          >
+            <Accordion.Trigger
+              :data-cursor="phase.value"
+              :class="[
+                'bg-(--bg-canvas)! [&>span]:flex-1!',
+                frame.open.includes(phase.value) ? 'border-b border-(--border-default)' : ''
+              ]"
             >
-              <Accordion.Item
-                v-for="phase in PHASES"
-                :key="phase.value"
-                :value="phase.value"
-              >
-                <Accordion.Trigger
-                  :data-cursor="phase.value"
-                  :class="[
-                    'bg-(--bg-canvas)! [&>span]:flex-1!',
-                    frame.open.includes(phase.value) ? 'border-b border-(--border-default)' : ''
-                  ]"
-                >
-                  <span class="flex min-w-0 items-center gap-(--spacing-sm)">
-                    <span class="truncate text-label-sm text-(--text-default)">
-                      {{ phase.label }}
-                    </span>
-                    <span class="shrink-0 text-body-xs text-(--text-muted) tabular-nums">
-                      {{ phase.rules.length }} rules
-                    </span>
-                  </span>
-                </Accordion.Trigger>
+              <span class="flex min-w-0 items-center gap-(--spacing-sm)">
+                <span class="truncate text-label-sm text-(--text-default)">
+                  {{ phase.label }}
+                </span>
+                <span class="shrink-0 text-body-xs text-(--text-muted) tabular-nums">
+                  {{ phase.rules.length }} rules
+                </span>
+              </span>
+            </Accordion.Trigger>
 
-                <Accordion.Content :padded="false">
-                  <div class="flex w-full flex-col [&>*:last-child]:border-b-0">
-                    <Table.Row
-                      v-for="(rule, index) in phase.rules"
-                      :key="rule.name"
-                    >
-                      <Table.Cell class="w-24 flex-none! gap-(--spacing-2xs)">
-                        <span class="w-12 shrink-0 [&>span]:w-full">
-                          <Input
-                            :model-value="String(index + 1)"
-                            size="small"
-                            :disabled="index === 0"
-                            class="[&_input]:text-center [&_input]:tabular-nums"
-                            :aria-label="`Position of ${rule.name} in the ${phase.label} phase`"
-                          />
-                        </span>
-                        <IconButton
-                          icon="az az-menu"
-                          variant="outline"
+            <Accordion.Content :padded="false">
+              <table
+                :aria-label="`${phase.label} rules`"
+                class="flex w-full flex-col"
+              >
+                <Table.Body>
+                  <Table.Row
+                    v-for="(rule, index) in phase.rules"
+                    :key="rule.name"
+                  >
+                    <Table.Cell class="w-24 flex-none! gap-(--spacing-2xs)">
+                      <span class="w-12 shrink-0 [&>span]:w-full">
+                        <Input
+                          :model-value="String(index + 1)"
                           size="small"
                           :disabled="index === 0"
-                          :ariaLabel="`Reorder ${rule.name}`"
+                          class="[&_input]:text-center [&_input]:tabular-nums"
+                          :aria-label="`Position of ${rule.name} in the ${phase.label} phase`"
                         />
-                      </Table.Cell>
-                      <Table.Cell
-                        principal
-                        clickable
-                      >
-                        <span class="min-w-0 truncate">{{ rule.name }}</span>
-                      </Table.Cell>
-                      <Table.Cell class="w-24 flex-none!">
-                        <Tag
-                          :label="rule.status"
-                          :severity="rule.status === 'Active' ? 'success' : 'neutral'"
-                          size="medium"
-                        />
-                      </Table.Cell>
-                    </Table.Row>
-                  </div>
-                </Accordion.Content>
-              </Accordion.Item>
-            </Accordion>
-          </Table.Body>
-        </Table>
+                      </span>
+                      <IconButton
+                        icon="az az-menu"
+                        variant="outline"
+                        size="small"
+                        :disabled="index === 0"
+                        :ariaLabel="`Reorder ${rule.name}`"
+                      />
+                    </Table.Cell>
+                    <Table.Cell
+                      principal
+                      clickable
+                    >
+                      <span class="min-w-0 truncate">{{ rule.name }}</span>
+                    </Table.Cell>
+                    <Table.Cell class="w-24 flex-none!">
+                      <Tag
+                        :label="rule.status"
+                        :severity="rule.status === 'Active' ? 'success' : 'neutral'"
+                        size="medium"
+                      />
+                    </Table.Cell>
+                  </Table.Row>
+                </Table.Body>
+              </table>
+            </Accordion.Content>
+          </Accordion.Item>
+        </Accordion>
       </div>
     </ConsoleMockupShellItem>
   </MockupFragment>

@@ -40,13 +40,13 @@
 </script>
 
 <template>
-  <div
+  <thead
+    data-slot="table-header"
     v-bind="$attrs"
-    role="rowgroup"
     :data-testid="testId"
     :data-frozen="frozen || null"
     class="flex w-full flex-col bg-(--bg-surface) data-[frozen]:sticky data-[frozen]:top-0 data-[frozen]:z-20"
   >
     <slot />
-  </div>
+  </thead>
 </template>

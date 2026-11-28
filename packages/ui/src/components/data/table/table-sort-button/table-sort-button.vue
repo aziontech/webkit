@@ -52,6 +52,7 @@
 
 <template>
   <IconButton
+    data-slot="table-sort-button"
     v-bind="{ ...$attrs, ariaLabel }"
     :icon="icon"
     variant="ghost"

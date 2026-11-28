@@ -212,7 +212,8 @@ const DOMAIN_PARTS = {
     'export',
     'button',
     'pagination',
-    'more'
+    'more',
+    'empty'
   ],
   'date-picker': ['clear'],
   'dropdown-menu': ['sub'],

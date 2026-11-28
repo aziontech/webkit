@@ -50,6 +50,7 @@
 
 <template>
   <TableFooter
+    data-slot="data-table-pagination"
     v-bind="$attrs"
     :data-testid="testId"
   >

@@ -38,9 +38,9 @@
 </script>
 
 <template>
-  <div
+  <tr
+    data-slot="table-row"
     v-bind="$attrs"
-    role="row"
     :data-testid="$attrs['data-testid'] ?? fallbackTestId"
     :data-state="selected ? 'selected' : 'unselected'"
     :data-selected="selected || null"
@@ -50,5 +50,5 @@
     :class="ROOT_CLASS"
   >
     <slot />
-  </div>
+  </tr>
 </template>

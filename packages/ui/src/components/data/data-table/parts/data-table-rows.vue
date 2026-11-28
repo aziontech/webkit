@@ -38,7 +38,7 @@
     windowed,
     windowStart,
     virtualActive,
-    virtualPadding,
+    virtualSpacers,
     lazyActive,
     lazyGap,
     setLazySentinelEl,
@@ -94,8 +94,15 @@
     <TableBody
       v-if="!props.loading && !props.error && rowTotal > 0"
       key="rows"
-      :style="virtualPadding"
+      :style="virtualSpacers ? { overflowAnchor: 'none' } : undefined"
     >
+      <tr
+        v-if="virtualSpacers?.before"
+        inert
+        data-slot="data-table-spacer"
+        class="block shrink-0"
+        :style="{ height: `${virtualSpacers.before}px` }"
+      />
       <TableRow
         v-for="(row, index) in renderedRows"
         :key="row.id"
@@ -240,12 +247,19 @@
           >
         </TableCell>
       </TableRow>
-      <div
+      <tr
+        v-if="virtualSpacers?.after"
+        inert
+        data-slot="data-table-spacer"
+        class="block shrink-0"
+        :style="{ height: `${virtualSpacers.after}px` }"
+      />
+      <tr
         v-if="lazyActive"
         :ref="setLazySentinelEl"
-        role="presentation"
-        aria-hidden="true"
+        inert
         :data-testid="`${testId}__lazy-rows`"
+        class="block"
         :style="{ height: `${lazyGap}px` }"
       />
     </TableBody>

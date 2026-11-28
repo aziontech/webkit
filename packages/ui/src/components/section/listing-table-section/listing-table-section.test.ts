@@ -96,7 +96,7 @@ describe('ListingTableSection', () => {
   it('renders one table row per entry, its first cell linking the row', () => {
     const { getAllByRole } = band()
 
-    const links = getAllByRole('link').filter((link) => link.closest('[role="cell"]'))
+    const links = getAllByRole('link').filter((link) => link.closest('td'))
     expect(links.map((link) => link.textContent?.trim())).toEqual(
       rows.map((row) => row.values.role)
     )
@@ -110,7 +110,7 @@ describe('ListingTableSection', () => {
     }))
     const { getAllByRole } = band({ data: many })
     const links = getAllByRole('link')
-    const cellLinks = links.filter((link) => link.closest('[role="cell"]'))
+    const cellLinks = links.filter((link) => link.closest('td'))
     const itemLinks = links.filter((link) => link.closest('[role="listitem"]'))
     expect(cellLinks.length).toBeGreaterThan(0)
     expect(cellLinks.length).toBeLessThan(many.length)
@@ -121,12 +121,10 @@ describe('ListingTableSection', () => {
   it('renders every value of a row in column order', () => {
     const { getAllByRole } = band()
 
-    const bodyRows = getAllByRole('row').filter((row) => row.querySelector('[role="cell"]'))
+    const bodyRows = getAllByRole('row').filter((row) => row.querySelector('td'))
     expect(bodyRows).toHaveLength(rows.length)
     expect(
-      Array.from(bodyRows[1]!.querySelectorAll('[role="cell"]')).map((cell) =>
-        cell.textContent?.trim()
-      )
+      Array.from(bodyRows[1]!.querySelectorAll('td')).map((cell) => cell.textContent?.trim())
     ).toEqual(
       columns.map((column) => rows[1]!.values[column.key as keyof (typeof rows)[1]['values']])
     )
@@ -138,7 +136,7 @@ describe('ListingTableSection', () => {
 
     const link = getAllByRole('link').find(
       (candidate) =>
-        candidate.closest('[role="cell"]') && candidate.textContent?.trim() === rows[1]!.values.role
+        candidate.closest('td') && candidate.textContent?.trim() === rows[1]!.values.role
     )!
     const clicks: MouseEvent[] = []
     link.addEventListener('click', (event) => {
@@ -161,7 +159,7 @@ describe('ListingTableSection', () => {
 
     const link = getAllByRole('link').find(
       (candidate) =>
-        candidate.closest('[role="cell"]') && candidate.textContent?.trim() === rows[0]!.values.role
+        candidate.closest('td') && candidate.textContent?.trim() === rows[0]!.values.role
     )!
     let count = 0
     link.addEventListener('click', (event) => {

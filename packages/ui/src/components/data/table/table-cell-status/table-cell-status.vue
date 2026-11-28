@@ -32,6 +32,7 @@
 <template>
   <Tag
     v-if="label"
+    data-slot="table-cell-status"
     v-bind="$attrs"
     :data-testid="testId"
     :severity="severity"
@@ -43,6 +44,7 @@
   </Tag>
   <span
     v-else
+    data-slot="table-cell-status"
     v-bind="$attrs"
     :data-testid="testId"
     class="text-body-sm text-(--text-muted)"

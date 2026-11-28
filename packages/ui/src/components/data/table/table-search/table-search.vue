@@ -65,6 +65,7 @@
   <Input
     ref="fieldEl"
     size="small"
+    data-slot="table-search"
     v-bind="$attrs"
     :data-testid="testId"
     class="flex-1"

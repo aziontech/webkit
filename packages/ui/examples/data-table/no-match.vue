@@ -1,5 +1,6 @@
 <script setup>
   import DataTable from '@aziontech/ui/data-table'
+  import DataTableEmpty from '@aziontech/ui/data-table-empty'
   import TableSearch from '@aziontech/ui/table-search'
   import { ref } from 'vue'
 
@@ -29,6 +30,12 @@
       <TableSearch
         v-model="search"
         placeholder="Search workloads"
+      />
+    </template>
+    <template #empty>
+      <DataTableEmpty
+        empty-title="No workloads yet"
+        no-match="No workloads match your search"
       />
     </template>
   </DataTable>

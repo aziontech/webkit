@@ -27,7 +27,7 @@ const ACCEPTED = JSON.parse(
 const COMPONENT_KNOWN = [
   {
     rule: 'aria-required-children',
-    selector: '[role="table"]',
+    selector: 'table',
     source: 'examples/data-table/default.vue'
   },
   {

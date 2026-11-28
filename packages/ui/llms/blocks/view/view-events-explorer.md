@@ -3377,7 +3377,7 @@ export const tokensForFilters = (
   const tableEl = ref<TableExposed<EventRow> | null>(null)
 
   const OPEN_ROW_CLASS =
-    'flex min-h-0 flex-1 [&_[role=row]:has([data-open-event])]:[--table-row-bg:var(--bg-selected)]!'
+    'flex min-h-0 flex-1 [&_tr:has([data-open-event])]:[--table-row-bg:var(--bg-selected)]!'
 
   const STATUS_CELL_CLASS =
     'min-w-0 truncate text-label-code-sm tabular-nums text-(--text-default) ' +
@@ -3515,7 +3515,7 @@ export const tokensForFilters = (
         <template #load-more>
           <DataTableLoadMore
             :more-rows="moreRows"
-            :loading="loadingMore"
+            :loading-more="loadingMore"
             @load-more="(event: Event) => emit('load-more', event)"
           />
         </template>

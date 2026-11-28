@@ -1,87 +1,19 @@
 {
   "known": {
-    "context-export": [
-      "context-export:flow-diagram",
-      "context-export:pagination",
-      "context-export:table"
-    ],
-    "data-slot": [
-      "data-slot:card-list",
-      "data-slot:collection-preferences",
-      "data-slot:data-grid",
-      "data-slot:data-table",
-      "data-slot:data-table-load-more",
-      "data-slot:data-table-pagination",
-      "data-slot:filter-menu-chip-group",
-      "data-slot:pagination-button",
-      "data-slot:pagination-description",
-      "data-slot:pagination-page-size",
-      "data-slot:property-filter",
-      "data-slot:table-body",
-      "data-slot:table-caption",
-      "data-slot:table-cell",
-      "data-slot:table-cell-actions",
-      "data-slot:table-cell-id",
-      "data-slot:table-cell-link",
-      "data-slot:table-cell-status",
-      "data-slot:table-cell-tags",
-      "data-slot:table-cell-time",
-      "data-slot:table-export-button",
-      "data-slot:table-filter",
-      "data-slot:table-footer",
-      "data-slot:table-head-cell",
-      "data-slot:table-header",
-      "data-slot:table-live-button",
-      "data-slot:table-refresh-button",
-      "data-slot:table-row",
-      "data-slot:table-search",
-      "data-slot:table-sort-button",
-      "data-slot:table-toolbar"
-    ],
-    "disabled-reason": [
-      "disabled-reason:table-export-button",
-      "disabled-reason:table-live-button",
-      "disabled-reason:table-refresh-button"
-    ],
+    "context-export": [],
+    "data-slot": [],
+    "disabled-reason": [],
     "dom-order": ["dom-order:src/components/docs/doc-layout/composables/use-doc-layout-outline.ts"],
     "list-options": [],
-    "list-state": [
-      "list-state:data-table:@retry",
-      "list-state:data-table:emptyDescription",
-      "list-state:data-table:emptyTitle",
-      "list-state:data-table:loadingMore",
-      "list-state:data-table:noMatch",
-      "list-state:table:@load-more",
-      "list-state:table:@retry",
-      "list-state:table:emptyDescription",
-      "list-state:table:emptyTitle",
-      "list-state:table:error",
-      "list-state:table:loadingMore",
-      "list-state:table:moreRows",
-      "list-state:table:noMatch"
-    ],
-    "live-region": [
-      "live-region:src/components/data/data-grid/data-grid.vue",
-      "live-region:src/components/data/property-filter/property-filter.vue"
-    ],
-    "native-role": [
-      "native-role:src/components/data/flow-diagram/flow-diagram-group/flow-diagram-group.vue:list",
-      "native-role:src/components/data/flow-diagram/flow-diagram-group/flow-diagram-group.vue:listitem",
-      "native-role:src/components/data/flow-diagram/flow-diagram-node/flow-diagram-node.vue:listitem",
-      "native-role:src/components/data/flow-diagram/flow-diagram.vue:list",
-      "native-role:src/components/data/table/table-body/table-body.vue:rowgroup",
-      "native-role:src/components/data/table/table-cell/table-cell.vue:cell",
-      "native-role:src/components/data/table/table-head-cell/table-head-cell.vue:columnheader",
-      "native-role:src/components/data/table/table-header/table-header.vue:rowgroup",
-      "native-role:src/components/data/table/table-row/table-row.vue:row",
-      "native-role:src/components/data/table/table.vue:table"
-    ],
-    "props-type": ["props-type:table-cell-tags"],
+    "list-state": [],
+    "live-region": [],
+    "native-role": [],
+    "props-type": [],
     "slot-reading": [
       "slot-reading:src/components/data/data-table/composables/use-data-table-paging.ts",
       "slot-reading:src/components/data/data-table/lib/slot-part-props.ts"
     ],
-    "vnode-props": ["vnode-props:src/components/data/data-table/composables/use-data-table-core.ts"]
+    "vnode-props": []
   },
   "accepted": {
     "context-export:console-layout": "R1-W2NL-3: the context composable is useConsoleLayout (its own export and spec decision of 2026-11-12, with the optional mode); index.ts exports it and ConsoleLayoutContext under that one name.",

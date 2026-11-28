@@ -3,9 +3,8 @@
 
   import { useTranslate } from '../../../../composables/use-translate'
   import * as en from '../../../../locales/en'
-  import OverflowCount, {
-    type OverflowCountNoun
-  } from '../../../content/overflow-count/overflow-count.vue'
+  import type { OverflowCountNoun } from '../../../content/overflow-count/overflow-count.vue'
+  import OverflowCount from '../../../content/overflow-count/overflow-count.vue'
   import Tag from '../../../content/tag/tag.vue'
 
   defineOptions({
@@ -13,21 +12,11 @@
     inheritAttrs: false
   })
 
-  const props = withDefaults(
-    defineProps<{
-      /** The tags. As many as fit show; the rest hide behind a `+N` chip. Empty renders a muted dash. */
-      items?: string[]
-      /** Azion icon class for a leading glyph that names the column. */
-      icon?: string
-      /** What the tags are, for the `+N` popover. Empty uses the catalog (`tag` / `tags`). */
-      noun?: OverflowCountNoun
-    }>(),
-    {
-      items: () => [],
-      icon: '',
-      noun: undefined
-    }
-  )
+  const props = withDefaults(defineProps<TableCellTagsProps>(), {
+    items: () => [],
+    icon: '',
+    noun: undefined
+  })
 
   const attrs = useAttrs()
   const { t } = useTranslate({ tableCellTags: en.tableCellTags })
@@ -100,9 +89,16 @@
       measure()
     }
   )
-</script>
 
-<script lang="ts">
+  export interface TableCellTagsProps {
+    /** The tags. As many as fit show; the rest hide behind a `+N` chip. Empty renders a muted dash. */
+    items?: string[]
+    /** Azion icon class for a leading glyph that names the column. */
+    icon?: string
+    /** What the tags are, for the `+N` popover. Empty uses the catalog (`tag` / `tags`). */
+    noun?: OverflowCountNoun
+  }
+
   const jobs = new WeakMap<Element, () => void>()
   const pending = new Set<() => void>()
   let sizeObserver: ResizeObserver | null = null
@@ -142,6 +138,7 @@
 <template>
   <span
     v-if="items.length === 0"
+    data-slot="table-cell-tags"
     v-bind="$attrs"
     :data-testid="testId"
     class="text-body-sm text-(--text-muted)"
@@ -150,6 +147,7 @@
   <div
     v-else
     ref="rowEl"
+    data-slot="table-cell-tags"
     v-bind="$attrs"
     :data-testid="testId"
     class="relative flex w-full min-w-0 items-center gap-(--spacing-xs)"

@@ -1,12 +1,13 @@
 import userEvent from '@testing-library/user-event'
 import { fireEvent, render, waitFor, within } from '@testing-library/vue'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
 
 import Default from '../../../../examples/property-filter/default.vue'
 import QueryMode from '../../../../examples/property-filter/query-mode.vue'
 import WithCollection from '../../../../examples/property-filter/with-collection.vue'
 import { en, provideLocale } from '../../../composables/use-locale'
+import { announced, clearAnnouncer } from '../../../test/announcer'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { LOCALES } from '../../../test/locales'
 import { describeComboboxPattern } from '../../../test/patterns'
@@ -21,6 +22,8 @@ const options = () => Array.from(document.body.querySelectorAll<HTMLElement>('[r
 
 const lastQuery = (emitted: Record<string, unknown[][]>) =>
   emitted['update:query']?.at(-1)?.[0] as { tokens: unknown[]; operation: string } | undefined
+
+afterEach(() => clearAnnouncer())
 
 describe('PropertyFilter', () => {
   it('suggests properties, then operators, then values, and commits a token', async () => {
@@ -347,6 +350,7 @@ describe('PropertyFilter', () => {
       const error = view.getByTestId('property-filter__error')
       expect(error.textContent).toBe('There is no field named “stat”.')
       expect(input.getAttribute('aria-describedby')).toBe(error.id)
+      expect(announced()).toBe('There is no field named “stat”.')
       await fireEvent.update(input, 'status >= Active')
       expect(view.getByTestId('property-filter__error').textContent).toBe(
         '“>=” does not apply to status.'

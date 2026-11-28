@@ -65,9 +65,8 @@
 </script>
 
 <template>
-  <div
+  <li
     v-bind="$attrs"
-    role="listitem"
     data-slot="flow-diagram-node"
     :data-node-key="value || null"
     :data-terminal="terminal || null"
@@ -93,5 +92,5 @@
       data-side="start"
       :class="PORT_CLASS"
     />
-  </div>
+  </li>
 </template>

@@ -58,7 +58,7 @@ describe('account/account-billing', () => {
     await waitFor(() =>
       expect(document.body.textContent).toContain('Visa •••• 4431 is now the default.')
     )
-    const visaRow = view.getByText('Acme Inc.').closest('tr, [role="row"]') as HTMLElement
+    const visaRow = view.getByText('Acme Inc.').closest('tr') as HTMLElement
     expect(visaRow.textContent).toContain('Default')
     expect(view.emitted<unknown[]>('set-default')?.[0]?.[1]).toMatchObject({ id: 'pm-2' })
   })

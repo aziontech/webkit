@@ -6191,7 +6191,8 @@
    "kind": "component",
    "subcomponents": [
     "@aziontech/ui/data-table-pagination",
-    "@aziontech/ui/data-table-load-more"
+    "@aziontech/ui/data-table-load-more",
+    "@aziontech/ui/data-table-empty"
    ],
    "treeShakeableImport": "@aziontech/ui/data-table",
    "category": "data",
@@ -6216,6 +6217,15 @@
    "kind": "subcomponent",
    "parent": "data-table",
    "treeShakeableImport": "@aziontech/ui/data-table-load-more",
+   "attached": false,
+   "surface": "app"
+  },
+  "data-table-empty": {
+   "import": "@aziontech/ui/data-table-empty",
+   "target": "./src/components/data/data-table/data-table-empty/data-table-empty.vue",
+   "kind": "subcomponent",
+   "parent": "data-table",
+   "treeShakeableImport": "@aziontech/ui/data-table-empty",
    "attached": false,
    "surface": "app"
   },

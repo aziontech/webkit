@@ -14,6 +14,8 @@ import TableCellLink from './table-cell-link/table-cell-link.vue'
 import TableCellStatus from './table-cell-status/table-cell-status.vue'
 import TableCellTags from './table-cell-tags/table-cell-tags.vue'
 import TableCellTime from './table-cell-time/table-cell-time.vue'
+import TableExportButton from './table-export-button/table-export-button.vue'
+import TableLiveButton from './table-live-button/table-live-button.vue'
 import TableRefreshButton from './table-refresh-button/table-refresh-button.vue'
 
 const byTestId = (id: string): HTMLElement | null =>
@@ -373,6 +375,21 @@ describe('Table', () => {
       const view = render(TableRefreshButton, { props: { loading: true } })
       const button = view.getByRole('button', { name: 'Refresh' })
       expect(button.getAttribute('aria-busy')).toBe('true')
+    })
+
+    it.each([
+      ['Export CSV', TableExportButton],
+      ['Refresh', TableRefreshButton],
+      ['Live', TableLiveButton]
+    ] as const)('%s button disabled with a reason stays focusable and carries it', (name, part) => {
+      const view = render(part, {
+        props: { disabled: true, disabledReason: 'Upgrade your plan to use it.' }
+      })
+      const button = view.getByRole('button', { name })
+      expect(button.hasAttribute('disabled')).toBe(false)
+      expect(button.getAttribute('aria-disabled')).toBe('true')
+      expect(button.getAttribute('title')).toBe('Upgrade your plan to use it.')
+      expect(button.closest('[data-slot]')?.getAttribute('data-slot')).toMatch(/^table-/)
     })
 
     it('the refresh example keeps its rows while refreshing and shows when it updated', async () => {

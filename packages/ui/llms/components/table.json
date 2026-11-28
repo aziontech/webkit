@@ -90,9 +90,76 @@
    "default": "false",
    "required": "false",
    "doc": "Cell text wraps onto several lines instead of truncating. Identifiers stay on one line and truncate: `code`, `kbd`, `samp`, a `dir=\"ltr\"` span (the `TableCellId` value) and code-typography text (`text-label-code-*`)."
+  },
+  {
+   "name": "loading",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "The rows are loading: a loading row shows under the body and the table sets aria-busy."
+  },
+  {
+   "name": "error",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Message of a failed load, shown under the header with a Try again button that emits `retry`. Empty shows the rows."
+  },
+  {
+   "name": "moreRows",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "More rows exist after the last one: a Load more button under the rows emits `load-more`."
+  },
+  {
+   "name": "loadingMore",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "The next rows are loading: a loading-more row replaces the Load more button."
+  },
+  {
+   "name": "emptyTitle",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Title shown when the body has no rows and no search narrows it. Empty uses the locale catalog."
+  },
+  {
+   "name": "emptyDescription",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Supporting line under the empty title."
+  },
+  {
+   "name": "noMatch",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Text shown when a search or filter leaves no rows. Empty uses the locale catalog."
+  },
+  {
+   "name": "filtered",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "The app's search or filter narrows the rows, so an empty body reads as no match."
   }
  ],
- "events": [],
+ "events": [
+  {
+   "name": "retry",
+   "payload": "(event: MouseEvent)",
+   "notes": ""
+  },
+  {
+   "name": "load-more",
+   "payload": "(event: MouseEvent)",
+   "notes": ""
+  }
+ ],
  "slots": [
   {
    "name": "default",
@@ -125,6 +192,10 @@
   {
    "name": "CellPresets",
    "file": "examples/table/cell-presets.vue"
+  },
+  {
+   "name": "Empty",
+   "file": "examples/table/empty.vue"
   }
  ],
  "docs": "components/table.md"

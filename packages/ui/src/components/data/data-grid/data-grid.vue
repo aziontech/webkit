@@ -191,7 +191,7 @@
     measure: measureEdges
   } = useScrollEdges(viewportEl, { columns: '[role=columnheader]' })
 
-  const { announcement, copyRange, onCopy, onPaste } = useDataGridClipboard(cells, {
+  const { copyRange, onCopy, onPaste } = useDataGridClipboard(cells, {
     editing: () => Boolean(editing.value),
     locked: () => props.readonly,
     bounds: () => bounds.value,
@@ -242,6 +242,7 @@
 
 <template>
   <div
+    data-slot="data-grid"
     v-bind="rootAttrs"
     :data-testid="testId"
     :data-readonly="readonly || null"
@@ -395,14 +396,6 @@
         :style="{ insetInlineEnd: `${overflowEndInset}px`, width: `${overflowEnd}px` }"
         :class="FADE_END_CLASS"
       />
-    </div>
-    <div
-      role="status"
-      aria-live="polite"
-      class="sr-only"
-      :data-testid="`${testId}__status`"
-    >
-      {{ announcement }}
     </div>
   </div>
 </template>
