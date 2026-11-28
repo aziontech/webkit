@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
   import Field from '@aziontech/ui/field'

@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import Card from '@aziontech/ui/card'
+  import Separator from '@aziontech/ui/separator'
   import ToggleGroup from '@aziontech/ui/toggle-group'
 
   import { periods } from './onboarding-form.onboarding-form-data'

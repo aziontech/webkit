@@ -2,6 +2,7 @@
   import { computed, useAttrs } from 'vue'
 
   import RegistrationFrame from '../../../layout/registration-frame/registration-frame.vue'
+  import DiagramLayout from '../parts/diagram-layout.vue'
   import DiagramNode from '../parts/diagram-node.vue'
   import type { DiagramLayoutItem, DiagramNode as DiagramNodeData } from '../types'
 

@@ -145,6 +145,9 @@ export default [
   {
     files: ['**/*.vue'],
     plugins: { 'azion-ui': azionUiPlugin },
-    rules: { 'azion-ui/no-physical-direction': 'error' }
+    rules: {
+      'azion-ui/no-physical-direction': 'error',
+      'vue/no-undef-components': ['error', { ignorePatterns: ['^Router(Link|View)$'] }]
+    }
   }
 ]

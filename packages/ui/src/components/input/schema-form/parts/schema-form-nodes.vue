@@ -15,6 +15,7 @@
   import type { SchemaFormNode } from '../schema'
   import SchemaFormCollection from './schema-form-collection.vue'
   import SchemaFormField from './schema-form-field.vue'
+  import SchemaFormNodes from './schema-form-nodes.vue'
 
   defineOptions({ name: 'SchemaFormNodes', inheritAttrs: false })
 
