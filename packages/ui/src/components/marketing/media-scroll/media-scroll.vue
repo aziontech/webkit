@@ -1,19 +1,9 @@
 <script setup lang="ts">
   import { useEventListener } from '@vueuse/core'
-  import {
-    Comment,
-    computed,
-    Fragment,
-    isVNode,
-    onMounted,
-    onScopeDispose,
-    ref,
-    Text,
-    useAttrs,
-    watch
-  } from 'vue'
+  import { computed, onMounted, onScopeDispose, ref, useAttrs, watch } from 'vue'
 
   import { useMediaQuery } from '../../../composables/use-media-query'
+  import { hasRenderedContent } from '../../../utils/rendered-content'
   import Texture from '../../content/texture/texture.vue'
 
   defineOptions({
@@ -115,17 +105,7 @@
   })
 
   function hasActions(item: MediaScrollItem, index: number): boolean {
-    return rendersContent(slots.actions?.({ item, index, active: isActive(index) }))
-  }
-
-  function rendersContent(nodes: unknown): boolean {
-    if (!Array.isArray(nodes)) return false
-    return nodes.some((node) => {
-      if (!isVNode(node) || node.type === Comment) return false
-      if (node.type === Fragment) return rendersContent(node.children)
-      if (node.type === Text) return String(node.children ?? '').trim().length > 0
-      return true
-    })
+    return hasRenderedContent(slots.actions?.({ item, index, active: isActive(index) }) ?? [])
   }
 
   function isActive(index: number): boolean {
