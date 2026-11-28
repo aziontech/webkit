@@ -87,7 +87,7 @@
   const EmptyState = defineAsyncComponent(
     () => import('../../feedback/empty-state/empty-state.vue')
   )
-  const Button = defineAsyncComponent(() => import('../../action/button/button.vue'))
+  const FlowDiagramError = defineAsyncComponent(() => import('./parts/flow-diagram-error.vue'))
   const Skeleton = defineAsyncComponent(() => import('../../feedback/skeleton/skeleton.vue'))
   const { t } = useTranslate({ flowDiagram: en.flowDiagram })
 
@@ -224,27 +224,13 @@
       :data-testid="`${testId}__error`"
       :class="STATE_CLASS"
     >
-      <EmptyState
-        severity="danger"
-        icon="az az-circle-alert"
-        size="small"
+      <FlowDiagramError
         :title="t('flowDiagram.errorTitle')"
         :description="error"
-      >
-        <template
-          v-if="hasListener('retry')"
-          #actions
-        >
-          <Button
-            :label="t('flowDiagram.retry')"
-            variant="secondary"
-            size="small"
-            icon="az az-refresh"
-            :data-testid="`${testId}__retry`"
-            @click="emit('retry', $event)"
-          />
-        </template>
-      </EmptyState>
+        :retry-label="hasListener('retry') ? t('flowDiagram.retry') : ''"
+        :test-id="testId"
+        @retry="emit('retry', $event)"
+      />
     </div>
     <div
       v-else-if="empty()"
