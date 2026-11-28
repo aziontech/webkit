@@ -2,7 +2,6 @@
   import { computed, inject, provide, useAttrs, useSlots } from 'vue'
 
   import { countRenderedNodes } from '../../../../utils/rendered-content'
-  import ListState from '../../../feedback/list-state/list-state.vue'
   import { TableInjectionKey, TableRowGroupInjectionKey } from '../injection-key'
 
   defineOptions({
@@ -25,7 +24,7 @@
     () => (attrs['data-testid'] as string | undefined) ?? 'table-body'
   )
 
-  const rowCount = (): number => countRenderedNodes(slots.default?.() ?? [])
+  const rowCount = (): number => countRenderedNodes(slots['default']?.() ?? [])
   const stateShown = (count: number): boolean =>
     Boolean(
       state.value &&
@@ -52,7 +51,8 @@
       class="flex w-full"
     >
       <td class="sticky start-0 flex w-full min-w-0">
-        <ListState
+        <component
+          :is="state.component"
           :loading="state.loading"
           :error="state.error"
           :more-rows="state.moreRows"

@@ -319,9 +319,6 @@
     "enableSorting": {
       "removed": "the data-driven table moved to DataTable: import DataTable from '@aziontech/ui/data-table' and move the tag, its props, events and slots to it; enableSorting is sortable there"
     },
-    "error": {
-      "removed": "the data-driven table moved to DataTable: import DataTable from '@aziontech/ui/data-table' and move the tag, its props, events and slots to it"
-    },
     "estimateRowHeight": {
       "removed": "the data-driven table moved to DataTable: import DataTable from '@aziontech/ui/data-table' and move the tag, its props, events and slots to it; virtual rows measure themselves; before the first row is measured a row counts 48 px, so drop the prop."
     },
@@ -351,9 +348,6 @@
     },
     "initialState": {
       "removed": "the data-driven table moved to DataTable: import DataTable from '@aziontech/ui/data-table' and move the tag, its props, events and slots to it; call tableEl.value.setSnapshot(snapshot) once the table is mounted (a template ref and onMounted)."
-    },
-    "loading": {
-      "removed": "the data-driven table moved to DataTable: import DataTable from '@aziontech/ui/data-table' and move the tag, its props, events and slots to it"
     },
     "manualFiltering": {
       "removed": "the data-driven table moved to DataTable: import DataTable from '@aziontech/ui/data-table' and move the tag, its props, events and slots to it"
@@ -433,9 +427,6 @@
     "enableSorting": {
       "removed": "the data-driven table moved to DataTable: import DataTable from '@aziontech/ui/data-table' and move the tag, its props, events and slots to it; enableSorting is sortable there"
     },
-    "error": {
-      "removed": "the data-driven table moved to DataTable: import DataTable from '@aziontech/ui/data-table' and move the tag, its props, events and slots to it"
-    },
     "estimateRowHeight": {
       "removed": "the data-driven table moved to DataTable: import DataTable from '@aziontech/ui/data-table' and move the tag, its props, events and slots to it"
     },
@@ -464,9 +455,6 @@
       "removed": "the data-driven table moved to DataTable: import DataTable from '@aziontech/ui/data-table' and move the tag, its props, events and slots to it; use density there (it compacts the header and the rows)"
     },
     "initialState": {
-      "removed": "the data-driven table moved to DataTable: import DataTable from '@aziontech/ui/data-table' and move the tag, its props, events and slots to it"
-    },
-    "loading": {
       "removed": "the data-driven table moved to DataTable: import DataTable from '@aziontech/ui/data-table' and move the tag, its props, events and slots to it"
     },
     "manualFiltering": {

@@ -32,9 +32,10 @@
   const { view } = useDataTableContext()
   const { loadStates } = view
 
-  const testId = computed<string>(
-    () => (attrs['data-testid'] as string | undefined) ?? 'data-table-empty'
-  )
+  const testId = computed<string>(() => {
+    const given = attrs['data-testid']
+    return typeof given === 'string' ? given : 'data-table-empty'
+  })
 
   const emptyDescriptionText = computed<string>(() => {
     if (props.emptyDescription) return props.emptyDescription

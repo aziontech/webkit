@@ -5,7 +5,7 @@ import type {
   Table as TanstackTable,
   VisibilityState
 } from '@tanstack/vue-table'
-import type { ComputedRef, InjectionKey, Ref } from 'vue'
+import type { Component, ComputedRef, InjectionKey, Ref } from 'vue'
 
 export type TableRowRecord = Record<string, unknown>
 
@@ -170,6 +170,8 @@ export interface TableListState {
   retry: (event: MouseEvent) => void
   /** Load more was pressed. */
   loadMore: (event: MouseEvent) => void
+  /** The part that renders the state, loaded on demand by the root. */
+  component: Component
 }
 
 export const TableInjectionKey: InjectionKey<TableContext> = Symbol('Table')

@@ -3,24 +3,14 @@
 
   import { useTranslate } from '../../../../composables/use-translate'
   import * as en from '../../../../locales/en'
-  import OverflowCount, {
-    type OverflowCountNoun
-  } from '../../../content/overflow-count/overflow-count.vue'
+  import type { OverflowCountNoun } from '../../../content/overflow-count/overflow-count.vue'
+  import OverflowCount from '../../../content/overflow-count/overflow-count.vue'
   import Tag from '../../../content/tag/tag.vue'
 
   defineOptions({
     name: 'TableCellTags',
     inheritAttrs: false
   })
-
-  export interface TableCellTagsProps {
-    /** The tags. As many as fit show; the rest hide behind a `+N` chip. Empty renders a muted dash. */
-    items?: string[]
-    /** Azion icon class for a leading glyph that names the column. */
-    icon?: string
-    /** What the tags are, for the `+N` popover. Empty uses the catalog (`tag` / `tags`). */
-    noun?: OverflowCountNoun
-  }
 
   const props = withDefaults(defineProps<TableCellTagsProps>(), {
     items: () => [],
@@ -99,9 +89,16 @@
       measure()
     }
   )
-</script>
 
-<script lang="ts">
+  export interface TableCellTagsProps {
+    /** The tags. As many as fit show; the rest hide behind a `+N` chip. Empty renders a muted dash. */
+    items?: string[]
+    /** Azion icon class for a leading glyph that names the column. */
+    icon?: string
+    /** What the tags are, for the `+N` popover. Empty uses the catalog (`tag` / `tags`). */
+    noun?: OverflowCountNoun
+  }
+
   const jobs = new WeakMap<Element, () => void>()
   const pending = new Set<() => void>()
   let sizeObserver: ResizeObserver | null = null

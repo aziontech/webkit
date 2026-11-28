@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, provide, ref, useAttrs } from 'vue'
+  import { computed, defineAsyncComponent, provide, ref, useAttrs } from 'vue'
 
   import { useScrollEdges } from '../../../composables/use-scroll-edges'
   import { useTableFrame } from './composables/use-table-frame'
@@ -84,6 +84,8 @@
     props.maxHeight ? { '--table-viewport-height': props.maxHeight } : undefined
   )
 
+  const ListState = defineAsyncComponent(() => import('../../feedback/list-state/list-state.vue'))
+
   const listState = computed<TableListState | null>(() => {
     const on =
       props.loading ||
@@ -102,7 +104,8 @@
       noMatch: props.noMatch,
       filtered: props.filtered,
       retry: (event) => emit('retry', event),
-      loadMore: (event) => emit('load-more', event)
+      loadMore: (event) => emit('load-more', event),
+      component: ListState
     }
   })
 

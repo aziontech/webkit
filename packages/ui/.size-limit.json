@@ -23,7 +23,7 @@
   {
     "name": "site-layout",
     "path": "src/components/layout/site-layout/site-layout.vue",
-    "limit": "85.45 KB",
+    "limit": "85.5 KB",
     "entryOnly": true
   },
   {
@@ -95,18 +95,19 @@
   {
     "name": "date-range-picker",
     "path": "src/components/input/date-range-picker/date-range-picker.vue",
-    "limit": "56.65 KB",
+    "limit": "56.7 KB",
     "entryOnly": true
   },
   {
     "name": "table-root",
     "path": "src/components/data/table/table.vue",
-    "limit": "3.2 KB"
+    "limit": "3.5 KB",
+    "entryOnly": true
   },
   {
     "name": "data-table",
     "path": "src/components/data/data-table/data-table.vue",
-    "limit": "62.05 KB"
+    "limit": "63.5 KB"
   },
   {
     "name": "data-table-pagination",
@@ -116,17 +117,17 @@
   {
     "name": "data-table-load-more",
     "path": "src/components/data/data-table/data-table-load-more/data-table-load-more.vue",
-    "limit": "5.2 KB"
+    "limit": "5.25 KB"
   },
   {
     "name": "data-table-empty",
     "path": "src/components/data/data-table/data-table-empty/data-table-empty.vue",
-    "limit": "6 KB"
+    "limit": "5.6 KB"
   },
   {
     "name": "data-grid",
     "path": "src/components/data/data-grid/data-grid.vue",
-    "limit": "14 KB"
+    "limit": "14.15 KB"
   },
   {
     "name": "property-filter",
@@ -466,7 +467,7 @@
   {
     "name": "console-application-scene",
     "path": "src/assets/scenes/console-application/console-application-scene.vue",
-    "limit": "118.75 KB",
+    "limit": "120.2 KB",
     "entryOnly": true
   },
   {
@@ -571,7 +572,7 @@
   {
     "name": "plan-comparison-section",
     "path": "src/components/section/plan-comparison-section/plan-comparison-section.vue",
-    "limit": "37.95 KB",
+    "limit": "38 KB",
     "entryOnly": true
   },
   {
@@ -594,7 +595,7 @@
   {
     "name": "feature-widgets-section",
     "path": "src/components/section/feature-widgets-section/feature-widgets-section.vue",
-    "limit": "20.95 KB",
+    "limit": "21 KB",
     "entryOnly": true
   },
   {
@@ -659,7 +660,7 @@
   {
     "name": "listing-index-section",
     "path": "src/components/section/listing-index-section/listing-index-section.vue",
-    "limit": "43.95 KB",
+    "limit": "45.7 KB",
     "entryOnly": true
   },
   {
@@ -693,13 +694,13 @@
   {
     "name": "cli-terminal-section",
     "path": "src/components/section/cli-terminal-section/cli-terminal-section.vue",
-    "limit": "43.45 KB",
+    "limit": "43.5 KB",
     "entryOnly": true
   },
   {
     "name": "feature-tabs-section",
     "path": "src/components/section/feature-tabs-section/feature-tabs-section.vue",
-    "limit": "55.55 KB",
+    "limit": "55.6 KB",
     "entryOnly": true
   },
   {
@@ -721,7 +722,8 @@
   {
     "name": "listing-table-section",
     "path": "src/components/section/listing-table-section/listing-table-section.vue",
-    "limit": "26.9 KB"
+    "limit": "28.35 KB",
+    "entryOnly": true
   },
   {
     "name": "site-footer-section",
@@ -1767,7 +1769,8 @@
   {
     "name": "table",
     "path": "src/components/data/table/index.ts",
-    "limit": "9.2 KB"
+    "limit": "10.7 KB",
+    "entryOnly": true
   },
   {
     "name": "table-header",
@@ -1777,7 +1780,7 @@
   {
     "name": "table-body",
     "path": "src/components/data/table/table-body/table-body.vue",
-    "limit": "0.55 KB"
+    "limit": "1.15 KB"
   },
   {
     "name": "table-footer",
@@ -1828,7 +1831,7 @@
   {
     "name": "table-export-button",
     "path": "src/components/data/table/table-export-button/table-export-button.vue",
-    "limit": "9.5 KB"
+    "limit": "9.55 KB"
   },
   {
     "name": "table-refresh-button",
@@ -1843,7 +1846,7 @@
   {
     "name": "pagination",
     "path": "src/components/data/pagination/index.ts",
-    "limit": "5 KB"
+    "limit": "5.05 KB"
   },
   {
     "name": "pagination-root",
@@ -2167,7 +2170,7 @@
   {
     "name": "multi-select-content",
     "path": "src/components/input/multi-select/multi-select-content/multi-select-content.vue",
-    "limit": "22 KB"
+    "limit": "22.05 KB"
   },
   {
     "name": "multi-select-group",

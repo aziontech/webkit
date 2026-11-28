@@ -98,7 +98,7 @@
     >
       <tr
         v-if="virtualSpacers?.before"
-        aria-hidden="true"
+        inert
         data-slot="data-table-spacer"
         class="block shrink-0"
         :style="{ height: `${virtualSpacers.before}px` }"
@@ -249,7 +249,7 @@
       </TableRow>
       <tr
         v-if="virtualSpacers?.after"
-        aria-hidden="true"
+        inert
         data-slot="data-table-spacer"
         class="block shrink-0"
         :style="{ height: `${virtualSpacers.after}px` }"
@@ -257,7 +257,7 @@
       <tr
         v-if="lazyActive"
         :ref="setLazySentinelEl"
-        aria-hidden="true"
+        inert
         :data-testid="`${testId}__lazy-rows`"
         class="block"
         :style="{ height: `${lazyGap}px` }"

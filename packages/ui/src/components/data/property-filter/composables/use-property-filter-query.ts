@@ -132,6 +132,14 @@ const spliceAt = (text: string, from: number, to: number, insert: string): strin
   return `${text.slice(0, from)}${insert}${/^\s/.test(after) ? '' : ' '}${after}`
 }
 
+const announceShownError = (shown: ComputedRef<boolean>, error: ComputedRef<string>): void => {
+  const { announce } = useAnnouncer()
+  watch(
+    () => (shown.value ? error.value : ''),
+    (message) => announce(message)
+  )
+}
+
 export function usePropertyFilterQuery(
   options: UsePropertyFilterQueryOptions
 ): UsePropertyFilterQueryReturn {
@@ -173,11 +181,7 @@ export function usePropertyFilterQuery(
   const showError = computed<boolean>(
     () => toValue(options.enabled) && touched.value && Boolean(error.value)
   )
-  const { announce } = useAnnouncer()
-  watch(
-    () => (showError.value ? error.value : ''),
-    (message) => announce(message)
-  )
+  announceShownError(showError, error)
 
   return {
     caret: readonly(caret),

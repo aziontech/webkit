@@ -354,19 +354,19 @@ describe('Table', () => {
 
     it('shows the empty state with the app title when the body has no rows', async () => {
       const { view } = mount({ emptyTitle: 'No domains yet', emptyDescription: 'Add one.' }, 0)
-      expect(view.getByText('No domains yet')).toBeTruthy()
+      expect(await view.findByText('No domains yet')).toBeTruthy()
       expect(view.getByText('Add one.')).toBeTruthy()
       await expectNoA11yViolations(view.container)
     })
 
-    it('reads an empty filtered body as no match', () => {
+    it('reads an empty filtered body as no match', async () => {
       const { view } = mount({ filtered: true, noMatch: 'No domains match' }, 0)
-      expect(view.getByText('No domains match')).toBeTruthy()
+      expect(await view.findByText('No domains match')).toBeTruthy()
     })
 
     it('shows a failed load and emits retry from Try again', async () => {
       const { view, events } = mount({ error: 'Could not load the domains.' }, 0)
-      expect(view.getByText('Could not load the domains.')).toBeTruthy()
+      expect(await view.findByText('Could not load the domains.')).toBeTruthy()
       await fireEvent.click(view.getByRole('button', { name: 'Try again' }))
       expect(events).toEqual(['retry'])
     })
@@ -379,18 +379,18 @@ describe('Table', () => {
     it('offers Load more after the rows and emits load-more', async () => {
       const { view, events } = mount({ moreRows: true }, 2)
       expect(view.getByText('Alpha')).toBeTruthy()
-      await fireEvent.click(view.getByRole('button', { name: 'Load more' }))
+      await fireEvent.click(await view.findByRole('button', { name: 'Load more' }))
       expect(events).toEqual(['load-more'])
       await expectNoA11yViolations(view.container)
     })
 
     it('the Empty and Error examples render their states and recover', async () => {
       const empty = render(Empty)
-      expect(empty.getByText('No workloads yet')).toBeTruthy()
+      expect(await empty.findByText('No workloads yet')).toBeTruthy()
       await expectNoA11yViolations(empty.container)
       empty.unmount()
       const failed = render(ErrorExample)
-      await fireEvent.click(failed.getByRole('button', { name: 'Try again' }))
+      await fireEvent.click(await failed.findByRole('button', { name: 'Try again' }))
       expect(failed.getByText('Workload Alpha')).toBeTruthy()
       await expectNoA11yViolations(failed.container)
     })

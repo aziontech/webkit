@@ -157,7 +157,11 @@
         "src/components/section/competitor-comparison-section": "CompetitorComparisonSection: its whole job is a comparison data table with grouped row headers.",
         "src/components/section/plan-comparison-section": "PlanComparisonSection: its whole job is the plan comparison data table with a sticky header and footer.",
         "src/components/ai/streaming-response": "StreamingResponse: draws the table block of the markdown it renders.",
-        "src/components/chart/chart/parts/chart-data-table.vue": "ChartDataTable: the data-table view of a chart, the accessible alternative to the drawing."
+        "src/components/chart/chart/parts/chart-data-table.vue": "ChartDataTable: the data-table view of a chart, the accessible alternative to the drawing.",
+        "src/components/data/table": "Table and its parts: the native table, caption, header, body, rows and cells, and the body's list-state row (R1-TABLE-1, R1-TABLE-3).",
+        "src/components/data/data-table": "DataTable: its grid is the native table it renders through the Table parts, with the virtual spacer rows and the long-list placeholder row (R1-TABLE-1, R1-TABLE-2).",
+        "src/components/section/listing-index-section": "ListingIndexSection: an empty body stands in for a group of rows not yet mounted (R1-TABLE-2).",
+        "src/components/content/console-mockup/widgets/applications-rule-phases-fragment.vue": "The rule phases mock-up: each accordion panel holds its rules in its own table, since an accordion cannot sit inside one (R1-TABLE-1)."
       }
     },
     "progress": {
