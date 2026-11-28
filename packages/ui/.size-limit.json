@@ -95,7 +95,8 @@
   {
     "name": "date-range-picker",
     "path": "src/components/input/date-range-picker/date-range-picker.vue",
-    "limit": "58.45 KB"
+    "limit": "56.4 KB",
+    "entryOnly": true
   },
   {
     "name": "table-root",
@@ -105,7 +106,7 @@
   {
     "name": "data-table",
     "path": "src/components/data/data-table/data-table.vue",
-    "limit": "59.4 KB"
+    "limit": "59.9 KB"
   },
   {
     "name": "data-table-pagination",

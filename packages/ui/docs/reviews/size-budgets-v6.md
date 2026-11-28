@@ -3089,3 +3089,9 @@ Budget-raise: llms-full.txt 2,600,000 → 2,650,000 bytes (measured 2,600,963): 
 ## The package rename to Azion UI (2026-11-26)
 
 Budget-raise: @aziontech/ui packed tarball 9,100,000 → 9,150,000 bytes (measured 9,100,127): `migrate v6` gains the package step that moves a 5.x app to the new name (`src/cli/migrate-package.js`, `src/cli/migrations/v6-package.json`, NAME-1). No component entry grows.
+
+## DataTable column floors and the lazy range calendar (2026-11-27, run R1)
+
+Budget-raise: data-table 59.4 KB → 59.9 KB (measured 59.83 KB): a flexible column is never narrower than its header label, and the table keeps each column's loaded width while it reloads, errors or empties (A5P3-043, -139, -143), so a header label no longer truncates at 390px with no rows and a refresh no longer reflows the columns.
+
+date-range-picker drops from 58.45 KB to 56.4 KB (measured 56.29 KB, now `entryOnly`): the calendar grid and the date fields load the first time the panel opens, as DatePicker's do (A5-FU-B2-3). Counted with its lazy chunks the entry was 64.12 KB, over its budget.
