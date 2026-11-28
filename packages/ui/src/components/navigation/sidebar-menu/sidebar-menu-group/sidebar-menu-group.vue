@@ -78,6 +78,7 @@
     enter-from-class="motion-safe:-translate-x-full! rtl:motion-safe:translate-x-full!"
   >
     <section
+      data-slot="sidebar-menu-group"
       v-bind="$attrs"
       :data-testid="testId"
       :data-motion="ctx.motion.value"

@@ -35,6 +35,7 @@
 
 <template>
   <div
+    data-slot="card-grid-cell"
     v-bind="$attrs"
     :data-testid="testId"
     class="flex min-w-0"

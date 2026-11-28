@@ -105,6 +105,7 @@
 
 <template>
   <li
+    data-slot="sidebar-menu-item"
     v-bind="forwardedAttrs"
     :class="
       cn(

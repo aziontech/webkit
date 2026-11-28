@@ -96,6 +96,7 @@
   <a
     v-if="inline"
     :href="safeHref(href) ?? '#'"
+    data-slot="link"
     v-bind="anchorAttrs"
     data-inline
     :data-testid="testId"
@@ -119,6 +120,7 @@
   <a
     v-else
     :href="safeHref(href) ?? '#'"
+    data-slot="link"
     v-bind="anchorAttrs"
     :data-size="size"
     :data-testid="testId"

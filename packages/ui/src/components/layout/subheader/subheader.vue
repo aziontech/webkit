@@ -55,6 +55,7 @@
 
 <template>
   <header
+    data-slot="subheader"
     v-bind="$attrs"
     :data-testid="testId"
     :data-size="size"

@@ -59,6 +59,7 @@
 
 <template>
   <div
+    data-slot="split-stack"
     v-bind="$attrs"
     :data-testid="testId"
     :data-sticky="sticky || null"

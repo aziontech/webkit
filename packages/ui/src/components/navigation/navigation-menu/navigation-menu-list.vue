@@ -121,6 +121,7 @@
       :class="cn('m-0 flex list-none flex-col p-0', attrs.class as string | undefined)"
       role="list"
       :data-testid="testId"
+      data-slot="navigation-menu-list"
     >
       <slot />
     </ul>
@@ -142,6 +143,7 @@
       :class="cn(ROOT_CLASS, isVertical && VERTICAL_CLASS, attrs.class as string | undefined)"
       role="list"
       :data-testid="testId"
+      data-slot="navigation-menu-list"
       :data-state="root.menuOpen.value ? 'open' : 'closed'"
     >
       <slot />
@@ -152,6 +154,7 @@
     :class="cn(ROOT_CLASS, isVertical && VERTICAL_CLASS, attrs.class as string | undefined)"
     role="list"
     :data-testid="testId"
+    data-slot="navigation-menu-list"
     :data-state="root.menuOpen.value ? 'open' : 'closed'"
   >
     <slot />

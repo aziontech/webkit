@@ -21,6 +21,7 @@
   <div
     :class="cn('w-full shrink-0', attrs.class as string | undefined)"
     :data-testid="testId"
+    data-slot="sidebar-header"
   >
     <slot />
   </div>

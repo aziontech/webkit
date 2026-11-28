@@ -100,6 +100,7 @@
 <template>
   <component
     :is="frame"
+    data-slot="module-header"
     v-bind="{ ...$attrs, ...frameProps }"
     :data-testid="testId"
     :data-align="align"

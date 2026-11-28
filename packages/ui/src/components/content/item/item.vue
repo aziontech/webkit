@@ -62,9 +62,9 @@
     return {
       role: isListMember && !interactive.value ? 'listitem' : undefined,
       type: rootTag.value === 'button' ? 'button' : undefined,
+      'data-slot': 'item',
       ...rest,
       href: isLink.value ? props.href : undefined,
-      'data-slot': 'item',
       'data-testid': testId.value,
       'data-variant': variant.value,
       'data-size': props.size,

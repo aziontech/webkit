@@ -171,6 +171,7 @@
 <template>
   <footer
     ref="rootEl"
+    data-slot="save-bar"
     v-bind="$attrs"
     :data-testid="testId"
     :data-variant="variant"

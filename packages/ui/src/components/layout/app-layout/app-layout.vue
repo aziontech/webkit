@@ -257,6 +257,7 @@
 <template>
   <div
     ref="rootEl"
+    data-slot="app-layout"
     v-bind="$attrs"
     :data-testid="testId"
     :data-compact="compact || null"

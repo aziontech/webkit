@@ -79,6 +79,7 @@
 
 <template>
   <Item
+    data-slot="settings-row"
     v-bind="$attrs"
     :data-testid="testId"
     :data-row-variant="variant"

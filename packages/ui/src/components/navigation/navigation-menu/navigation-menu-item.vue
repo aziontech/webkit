@@ -88,12 +88,14 @@
     v-if="!isEntry"
     :class="cn(attrs.class as string | undefined)"
     :data-testid="testId"
+    data-slot="navigation-menu-item"
   >
     <slot />
   </li>
   <li
     v-else
     :data-testid="testId"
+    data-slot="navigation-menu-item"
   >
     <a
       :href="safeHref(href) ?? undefined"

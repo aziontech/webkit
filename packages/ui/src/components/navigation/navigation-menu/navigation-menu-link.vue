@@ -24,6 +24,7 @@
 
 <template>
   <NavigationMenuTrigger
+    data-slot="navigation-menu-link"
     v-bind="$attrs"
     :href="safeHref(href) ?? undefined"
     :active="active"

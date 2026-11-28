@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, inject, onBeforeUnmount, ref, useAttrs } from 'vue'
+  import { computed, inject, onBeforeUnmount, onMounted, ref, useAttrs } from 'vue'
 
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
@@ -121,6 +121,7 @@
       },
       el: buttonEl
     })
+    onMounted(() => context.attachTab(props.value as TabsValue, buttonEl.value))
   }
 
   onBeforeUnmount(() => {
@@ -141,6 +142,7 @@
     ref="buttonEl"
     type="button"
     :role="context ? 'tab' : undefined"
+    data-slot="tabs-trigger"
     v-bind="passthroughAttrs"
     :id="tabId"
     :class="cn(ROOT_CLASS, attrs.class as string | undefined)"

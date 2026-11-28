@@ -197,6 +197,7 @@
 
 <template>
   <div
+    data-slot="site-layout"
     v-bind="$attrs"
     :data-testid="testId"
     :data-nav-overlay="navOverlay || null"

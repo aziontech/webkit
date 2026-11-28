@@ -141,6 +141,7 @@
     >
       <div
         v-if="isMounted && ready"
+        data-slot="sidebar-menu-sub-content"
         v-bind="$attrs"
         :id="sub.contentId"
         role="group"
@@ -172,6 +173,7 @@
   >
     <ul
       v-if="sub.open.value"
+      data-slot="sidebar-menu-sub-content"
       v-bind="$attrs"
       :id="sub.contentId"
       :data-testid="testId"

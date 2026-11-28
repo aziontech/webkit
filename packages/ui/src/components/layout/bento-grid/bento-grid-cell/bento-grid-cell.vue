@@ -56,6 +56,7 @@
 
 <template>
   <div
+    data-slot="bento-grid-cell"
     v-bind="$attrs"
     :data-testid="testId"
     :data-span="span"

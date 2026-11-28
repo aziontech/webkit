@@ -35,6 +35,7 @@
 
 <template>
   <nav
+    data-slot="footer-column"
     v-bind="$attrs"
     :aria-labelledby="titleId"
     :data-testid="testId"

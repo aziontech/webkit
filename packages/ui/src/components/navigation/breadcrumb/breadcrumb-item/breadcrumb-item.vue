@@ -80,6 +80,7 @@
 <template>
   <component
     :is="active ? 'span' : 'a'"
+    data-slot="breadcrumb-item"
     v-bind="passthroughAttrs"
     :href="active ? undefined : resolvedHref"
     :class="cn(ROOT_CLASS, attrs.class as string | undefined)"
