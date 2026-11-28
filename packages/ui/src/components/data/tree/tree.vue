@@ -3,7 +3,7 @@
 
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
-  import EmptyState from '../../feedback/empty-state/empty-state.vue'
+  import ListState from '../../feedback/list-state/list-state.vue'
   import Skeleton from '../../feedback/skeleton/skeleton.vue'
   import { useTreeEvents } from './composables/use-tree-events'
   import { useTreeNavigation } from './composables/use-tree-navigation'
@@ -49,12 +49,20 @@
     editable?: boolean
     /** Renders Skeleton rows in place of the tree and sets aria-busy. */
     loading?: boolean
+    /** Message of a failed load; non-empty shows the failed state with a Try again button that emits retry. */
+    error?: string
+    /** More top-level nodes exist after the last one: a Load more button after the tree emits load-more. */
+    moreRows?: boolean
+    /** The next top-level nodes are loading: a loading-more row replaces the Load more button. */
+    loadingMore?: boolean
     /** Row density: small is 24px rows, medium 32px, large 40px. */
     size?: TreeSize
     /** Title of the default empty state shown when items is empty. Empty uses the locale catalog (`No items`). */
     emptyTitle?: string
     /** Supporting line under the empty title. */
     emptyDescription?: string
+    /** Text shown when the app's filter leaves no nodes; non-empty while items is empty shows it instead of the empty state. */
+    noMatch?: string
     /** Accessible name of the tree. Empty uses the locale catalog (`Tree`). */
     ariaLabel?: string
   }
@@ -64,9 +72,13 @@
     selectable: false,
     editable: false,
     loading: false,
+    error: '',
+    moreRows: false,
+    loadingMore: false,
     size: 'medium',
     emptyTitle: '',
     emptyDescription: '',
+    noMatch: '',
     ariaLabel: ''
   })
 
@@ -77,6 +89,10 @@
     'item-double-click': [event: MouseEvent, item: TreeItem]
     /** An in-place rename was submitted with a new, non-empty label. */
     rename: [event: KeyboardEvent | FocusEvent, payload: TreeRenamePayload]
+    /** Try again was pressed in the failed state. */
+    retry: [event: MouseEvent]
+    /** Load more was pressed after the tree. */
+    'load-more': [event: MouseEvent]
   }>()
 
   /** Ids of the open parents. */
@@ -127,6 +143,7 @@
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'tree')
   const isEmpty = computed(() => !props.loading && props.items.length === 0)
+  const showTree = computed(() => !props.loading && props.items.length > 0)
   const selectionOn = computed(() => mode.value !== 'none')
   const multiple = computed(() => mode.value === 'multiple')
   const editable = computed(() => props.editable)
@@ -237,37 +254,18 @@
     :data-selectable="selectionOn || null"
     :data-multiple="multiple || null"
     :data-size="size"
+    data-slot="tree"
     :aria-busy="loading || undefined"
     class="group/tree flex w-full min-w-0 flex-col"
   >
-    <div
-      v-if="loading"
-      aria-hidden="true"
-      class="flex flex-col gap-(--spacing-2xs)"
-    >
-      <Skeleton
-        v-for="width in SKELETON_WIDTHS"
-        :key="width"
-        variant="rectangle"
-        :width="width"
-        :height="`${rowHeight / 16}rem`"
-      />
-    </div>
-    <template v-else-if="isEmpty">
-      <slot name="empty">
-        <EmptyState
-          :title="emptyTitle || t('tree.emptyTitle')"
-          :description="emptyDescription"
-        />
-      </slot>
-    </template>
     <component
       :is="grid ? 'div' : 'ul'"
-      v-else
+      v-if="showTree"
       ref="treeEl"
       :role="grid ? 'treegrid' : 'tree'"
       :aria-label="ariaLabel || t('tree.label')"
       :aria-multiselectable="multiple || undefined"
+      :aria-busy="loadingMore || undefined"
       class="m-0 flex list-none flex-col p-0"
       @mousedown="onMousedown"
       @click="onClick"
@@ -337,5 +335,41 @@
         </TreeNode>
       </template>
     </component>
+    <ListState
+      size="medium"
+      :data-testid="`${testId}__state`"
+      :loading="loading"
+      :error="error"
+      :more-rows="moreRows"
+      :loading-more="loadingMore"
+      :empty-title="emptyTitle || t('tree.emptyTitle')"
+      :empty-description="emptyDescription"
+      :no-match="noMatch"
+      :count="navigation.visible.value.length"
+      :filtered="noMatch !== ''"
+      @retry="emit('retry', $event)"
+      @load-more="emit('load-more', $event)"
+    >
+      <template #loading>
+        <div
+          aria-hidden="true"
+          class="flex flex-col gap-(--spacing-2xs)"
+        >
+          <Skeleton
+            v-for="width in SKELETON_WIDTHS"
+            :key="width"
+            variant="rectangle"
+            :width="width"
+            :height="`${rowHeight / 16}rem`"
+          />
+        </div>
+      </template>
+      <template
+        v-if="$slots['empty']"
+        #empty
+      >
+        <slot name="empty" />
+      </template>
+    </ListState>
   </div>
 </template>

@@ -33,6 +33,11 @@
       "file": "empty.vue"
     },
     {
+      "name": "ListStates",
+      "summary": "The app filters `items` and sets `noMatch` while its filter leaves no folders; `moreRows` adds a Load more button after the tree that emits `load-more`, `loadingMore` swaps it for a loading row, and a failed page shows `error` with Try again (`retry`). Every state renders through `ListState` and is announced once.",
+      "file": "list-states.vue"
+    },
+    {
       "name": "LazyChildren",
       "summary": "A node marked `lazy` is a parent before its children exist. The app listens to `update:openKeys`, sets `loading` on the node while it fetches the listing, then patches `children` in; while loading, the expanded node shows a loading row (Skeleton plus a polite status) and its group is `aria-busy`.",
       "file": "lazy-children.vue"
