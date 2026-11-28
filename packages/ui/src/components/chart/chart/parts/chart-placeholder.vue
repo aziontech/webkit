@@ -202,7 +202,7 @@
         {{ description }}
       </p>
       <div
-        v-if="(failed && retryable) || $slots.actions"
+        v-if="(failed && retryable) || $slots['actions']"
         :data-testid="`${cardId}__actions`"
         class="mt-(--spacing-2xs) flex flex-wrap items-center justify-center gap-(--spacing-xs)"
       >
