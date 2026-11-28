@@ -2,18 +2,14 @@
   "known": {
     "context-export": [
       "context-export:app-header",
-      "context-export:carousel",
       "context-export:chat-message",
       "context-export:console-layout",
       "context-export:date-picker",
       "context-export:dialog",
-      "context-export:doc-steps",
       "context-export:drawer",
       "context-export:field",
       "context-export:flow-diagram",
       "context-export:footer",
-      "context-export:item",
-      "context-export:key-value-list",
       "context-export:log-viewer",
       "context-export:navigation-menu",
       "context-export:pagination",
@@ -27,7 +23,6 @@
       "context-export:tabs",
       "context-export:toast",
       "context-export:transfer-list",
-      "context-export:tutorial-panel",
       "context-export:wizard"
     ],
     "data-slot": [

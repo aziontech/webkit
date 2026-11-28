@@ -11,7 +11,10 @@ const TutorialPanelRoot = Object.assign(TutorialPanel, {
 
 export default TutorialPanelRoot
 export { TutorialPanelProvider }
+export { useTutorialPanelContext } from './composables/use-tutorial-panel-context'
 export type {
+  TutorialPanelContext,
+  TutorialPanelFlatStep,
   TutorialPanelStep,
   TutorialPanelTaskData,
   TutorialPanelTaskStatus,
