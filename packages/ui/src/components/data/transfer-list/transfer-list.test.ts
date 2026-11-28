@@ -4,13 +4,17 @@ import { describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, ref } from 'vue'
 
 import Default from '../../../../examples/transfer-list/default.vue'
+import ListStates from '../../../../examples/transfer-list/list-states.vue'
+import WithOptions from '../../../../examples/transfer-list/with-options.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { describeListboxPattern } from '../../../test/patterns'
 import TransferList, {
   TransferListControls,
+  type TransferListOption,
   TransferListSource,
   TransferListTarget,
-  type TransferListValue
+  type TransferListValue,
+  useTransferListContext
 } from './index'
 
 // A small, stable dataset: three available (source), one selected (target).
@@ -510,7 +514,7 @@ describe('TransferList', () => {
         })
         const { getByTestId, queryAllByRole } = render(Tree)
         // Loading list renders the loading placeholder (not options) and aria-busy.
-        expect(getByTestId('transfer-list-source__loading')).toBeTruthy()
+        expect(getByTestId('transfer-list-source__state__loading')).toBeTruthy()
         expect(
           within(getByTestId('transfer-list-source__list')).queryAllByRole('option')
         ).toHaveLength(0)
@@ -709,9 +713,179 @@ describe('TransferList', () => {
       await fireEvent.click(
         within(view.container as HTMLElement).getByRole('button', { name: 'Move all to target' })
       )
-      const empty = view.getByTestId('transfer-list-source__empty')
+      const empty = view.getByTestId('transfer-list-source__state__empty')
       expect(empty.textContent).toContain('No items')
       await expectNoA11yViolations(view.container)
+    })
+  })
+
+  describe('options and list states', () => {
+    const options: TransferListOption[] = [
+      { value: 'functions', label: 'Functions' },
+      { value: 'waf', label: 'WAF' },
+      { value: 'cache', label: 'Cache' }
+    ]
+
+    const OptionsTree = (picked: string[]) => {
+      const targetKeys = ref(picked)
+      const onMove = vi.fn()
+      const component = defineComponent({
+        components: { TransferList, TransferListSource, TransferListTarget, TransferListControls },
+        setup: () => ({ targetKeys, options, onMove }),
+        template: `
+        <TransferList v-model:target-keys="targetKeys" :options="options" @move="onMove">
+          <TransferListSource title="Available" />
+          <TransferListControls />
+          <TransferListTarget title="Selected" />
+        </TransferList>
+      `
+      })
+      return { component, targetKeys, onMove }
+    }
+
+    const labels = (view: ReturnType<typeof render>, side: string) =>
+      within(view.getByTestId(`transfer-list-${side}__list`))
+        .queryAllByRole('option')
+        .map((option) => option.textContent?.trim())
+
+    it('derives both lists from options and targetKeys and renders the option labels', () => {
+      const { component } = OptionsTree(['cache'])
+      const view = render(component)
+      expect(labels(view, 'source')).toEqual(['Functions', 'WAF'])
+      expect(labels(view, 'target')).toEqual(['Cache'])
+    })
+
+    it('writes the moved values to targetKeys and emits move with the options', async () => {
+      const { component, targetKeys, onMove } = OptionsTree(['cache'])
+      const view = render(component)
+      await fireEvent.click(within(view.getByTestId('transfer-list-source__list')).getByText('WAF'))
+      await fireEvent.click(view.getByTestId('transfer-list-controls__move-to-target'))
+      expect(targetKeys.value).toEqual(['cache', 'waf'])
+      expect(onMove).toHaveBeenCalledWith(expect.any(MouseEvent), {
+        direction: 'to-target',
+        items: [{ value: 'waf', label: 'WAF' }]
+      })
+      expect(labels(view, 'source')).toEqual(['Functions'])
+      expect(labels(view, 'target')).toEqual(['Cache', 'WAF'])
+      await fireEvent.click(view.getByTestId('transfer-list-controls__move-all-to-source'))
+      expect(targetKeys.value).toEqual([])
+      expect(labels(view, 'source')).toEqual(['Functions', 'WAF', 'Cache'])
+    })
+
+    it('renders the With options example', async () => {
+      const view = render(WithOptions)
+      expect(
+        within(view.getByTestId('transfer-list-target__list')).getAllByRole('option')
+      ).toHaveLength(1)
+      await expectNoA11yViolations(view.container)
+    })
+
+    const StateTree = (sourceProps: Record<string, unknown>) => {
+      const onRetry = vi.fn()
+      const onLoadMore = vi.fn()
+      const component = defineComponent({
+        components: { TransferList, TransferListSource, TransferListTarget, TransferListControls },
+        setup: () => ({ model: ref(makeModel()), sourceProps, onRetry, onLoadMore }),
+        template: `
+        <TransferList v-model="model" item-key="id">
+          <TransferListSource title="Available" v-bind="sourceProps" @retry="onRetry" @load-more="onLoadMore">
+            <template #item="{ item }">{{ item.label }}</template>
+          </TransferListSource>
+          <TransferListControls />
+          <TransferListTarget title="Selected" empty-title="Nothing picked">
+            <template #item="{ item }">{{ item.label }}</template>
+          </TransferListTarget>
+        </TransferList>
+      `
+      })
+      return { component, onRetry, onLoadMore }
+    }
+
+    it('shows the failed state outside the listbox and emits retry with the click event', async () => {
+      const { component, onRetry } = StateTree({ error: 'Could not load the services.' })
+      const view = render(component)
+      const state = view.getByTestId('transfer-list-source__state')
+      expect(state.getAttribute('data-type')).toBe('error')
+      expect(state.textContent).toContain('Could not load the services.')
+      expect(view.getByTestId('transfer-list-source__list').contains(state)).toBe(false)
+      await fireEvent.click(view.getByTestId('transfer-list-source__state__retry'))
+      expect(onRetry).toHaveBeenCalledWith(expect.any(MouseEvent))
+    })
+
+    it('shows Load more after the rows, emits load-more, and marks the list busy while more rows load', async () => {
+      const { component, onLoadMore } = StateTree({ moreRows: true })
+      const view = render(component)
+      expect(
+        within(view.getByTestId('transfer-list-source__list')).getAllByRole('option')
+      ).toHaveLength(3)
+      await fireEvent.click(view.getByTestId('transfer-list-source__state__load-more'))
+      expect(onLoadMore).toHaveBeenCalledWith(expect.any(MouseEvent))
+      const busy = render(StateTree({ moreRows: true, loadingMore: true }).component)
+      expect(
+        within(busy.container as HTMLElement)
+          .getByTestId('transfer-list-source__list')
+          .getAttribute('aria-busy')
+      ).toBe('true')
+    })
+
+    it('shows the empty title and description of the list', async () => {
+      const { component } = StateTree({})
+      const view = render(component)
+      await fireEvent.click(view.getByTestId('transfer-list-controls__move-all-to-source'))
+      expect(view.getByTestId('transfer-list-target__state').textContent).toContain(
+        'Nothing picked'
+      )
+      const described = render(
+        StateTree({ emptyTitle: 'No services', emptyDescription: 'Create a service first.' })
+          .component
+      )
+      await fireEvent.click(
+        within(described.container as HTMLElement).getByTestId(
+          'transfer-list-controls__move-all-to-target'
+        )
+      )
+      const empty = within(described.container as HTMLElement).getByTestId(
+        'transfer-list-source__state'
+      )
+      expect(empty.textContent).toContain('No services')
+      expect(empty.textContent).toContain('Create a service first.')
+    })
+
+    it('has no aria-live region of its own', () => {
+      const view = render(ListStates)
+      expect(view.container.querySelector('[aria-live]')).toBeNull()
+    })
+
+    it('renders the List states example without axe violations', async () => {
+      const view = render(ListStates)
+      expect(view.getByTestId('transfer-list-source__state').getAttribute('data-type')).toBe(
+        'error'
+      )
+      await expectNoA11yViolations(view.container)
+    })
+
+    it('marks every part root with its data-slot', () => {
+      const view = render(Default)
+      for (const slot of [
+        'transfer-list',
+        'transfer-list-source',
+        'transfer-list-target',
+        'transfer-list-controls'
+      ]) {
+        expect(view.container.querySelector(`[data-slot="${slot}"]`)).not.toBeNull()
+      }
+    })
+
+    it('exports useTransferListContext, which throws outside the root', () => {
+      const Loose = defineComponent({
+        setup() {
+          useTransferListContext()
+          return () => h('div')
+        }
+      })
+      expect(() => render(Loose)).toThrow(
+        'useTransferListContext must be used within <TransferList>.'
+      )
     })
   })
 })

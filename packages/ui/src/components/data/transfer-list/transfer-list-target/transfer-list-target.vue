@@ -12,14 +12,37 @@
   export interface TransferListTargetProps {
     /** Heading text for the list; also its accessible name. */
     title?: string
-    /** Shows a spinner in place of options and locks this list's controls while data loads. */
+    /** Shows the loading state in place of options and locks the move controls while data loads. */
     loading?: boolean
+    /** Message of a failed load. Non-empty shows the failed state with a Try again button that emits `retry`. */
+    error?: string
+    /** More rows exist after the last one: a Load more button emits `load-more`. */
+    moreRows?: boolean
+    /** The next rows are loading: a loading-more row replaces the Load more button. */
+    loadingMore?: boolean
+    /** Title shown when the list has no rows. Empty uses the locale catalog. */
+    emptyTitle?: string
+    /** Supporting line under the empty title. */
+    emptyDescription?: string
+    /** Text shown when a search or filter leaves no rows. Empty uses the locale catalog. */
+    noMatch?: string
   }
 
   const props = withDefaults(defineProps<TransferListTargetProps>(), {
     title: '',
-    loading: false
+    loading: false,
+    error: '',
+    moreRows: false,
+    loadingMore: false,
+    emptyTitle: '',
+    emptyDescription: '',
+    noMatch: ''
   })
+
+  const emit = defineEmits<{
+    retry: [event: MouseEvent]
+    'load-more': [event: MouseEvent]
+  }>()
 
   const slots = defineSlots<{
     item(props: TransferListItemSlotProps): unknown
@@ -28,7 +51,19 @@
 
   const attrs = useAttrs()
 
-  const Panel = () => h(TransferListPanel, { ...attrs, ...props, side: 'target' }, slots)
+  const Panel = () =>
+    h(
+      TransferListPanel,
+      {
+        ...attrs,
+        ...props,
+        side: 'target',
+        'data-slot': 'transfer-list-target',
+        onRetry: (event: MouseEvent) => emit('retry', event),
+        onLoadMore: (event: MouseEvent) => emit('load-more', event)
+      },
+      slots
+    )
 </script>
 
 <template>
