@@ -6,7 +6,11 @@
   import Item from '@aziontech/ui/item'
   import Kbd from '@aziontech/ui/kbd'
   import Tag from '@aziontech/ui/tag'
-  import { useShortcuts, useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
+  import {
+    toAriaKeyshortcuts,
+    useShortcuts,
+    useShortcutsEnabled
+  } from '@aziontech/ui/use-shortcuts'
   import { useUnsavedChanges } from '@aziontech/ui/use-unsaved-changes'
   import { computed, onMounted, reactive, ref } from 'vue'
 
@@ -22,7 +26,7 @@
     required: boolean
   }
 
-  const { ariaKeyshortcuts } = useShortcutsEnabled()
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const service = 'service-01'
   const settings: TemplateSetting[] = [
     {
@@ -215,7 +219,7 @@
               class="w-full"
               variant="primary"
               size="large"
-              :aria-keyshortcuts="ariaKeyshortcuts('meta+enter')"
+              :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
               @click="install"
             >
               Add to {{ service }}

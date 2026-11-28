@@ -2,13 +2,13 @@
   import Button from '@aziontech/ui/button'
   import Kbd from '@aziontech/ui/kbd'
   import ResizableHandle from '@aziontech/ui/resizable-handle'
-  import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
+  import { toAriaKeyshortcuts, useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
 
   import { useFunctionTestRun } from '../composables/use-function-test-run'
   import EditFunction from '../edit-function.vue'
   import FunctionTestRunPane from '../parts/function-test-run-pane.vue'
 
-  const { ariaKeyshortcuts } = useShortcutsEnabled()
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const {
     activeTab,
     activeDocument,
@@ -42,7 +42,7 @@
           size="medium"
           icon="az az-play"
           :loading="running"
-          :aria-keyshortcuts="ariaKeyshortcuts('meta+enter')"
+          :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
           @click="runTest"
         >
           Run test

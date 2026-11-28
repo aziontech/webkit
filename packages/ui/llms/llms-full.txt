@@ -31313,7 +31313,7 @@ context, so a consumer never wires one part to the other.
   import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
   import { ref } from 'vue'
 
-  const { enabled: shortcutsEnabled, ariaKeyshortcuts } = useShortcutsEnabled()
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const saving = ref(false)
 
   const save = () => {
@@ -31343,7 +31343,7 @@ context, so a consumer never wires one part to the other.
         <Button
           variant="primary"
           size="medium"
-          :aria-keyshortcuts="ariaKeyshortcuts('meta+s')"
+          :aria-keyshortcuts="shortcutsEnabled ? 'Meta+S Control+S' : undefined"
           :loading="saving"
           @click="save"
         >
@@ -35812,10 +35812,10 @@ The root `Popover` owns open/closed state, anchoring/placement (exposing the com
   import Button from '@aziontech/ui/button'
   import Input from '@aziontech/ui/input'
   import ShortcutsDialog from '@aziontech/ui/shortcuts-dialog'
-  import { useShortcuts, useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
+  import { toAriaKeyshortcuts, useShortcuts, useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
   import { ref } from 'vue'
 
-  const { ariaKeyshortcuts } = useShortcutsEnabled()
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const searchEl = ref(null)
   const saved = ref(false)
 
@@ -35864,7 +35864,7 @@ The root `Popover` owns open/closed state, anchoring/placement (exposing the com
           label="Keyboard shortcuts"
           variant="outline"
           size="medium"
-          :aria-keyshortcuts="ariaKeyshortcuts('?')"
+          :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('?') : undefined"
         />
       </template>
     </ShortcutsDialog>
@@ -36547,7 +36547,7 @@ function usePlacement(options: UsePlacementOptions): UsePlacementReturn
 Composable `@aziontech/ui/use-shortcuts`. The signatures and option tables below are read from its typed source, [`src/composables/use-shortcuts/index.ts`](https://github.com/aziontech/webkit/blob/main/packages/ui/src/composables/use-shortcuts/index.ts).
 
 ```ts
-import { useShortcuts, matchesShortcut, parseShortcutKeys, shortcutKeyList, toAriaKeyshortcuts, isTypingTarget, createShortcutRegistry, provideShortcuts, provideShortcutsEnabled, useShortcutList, useShortcutsEnabled, ShortcutsEnabledInjectionKey, ShortcutsInjectionKey } from '@aziontech/ui/use-shortcuts'
+import { useShortcuts, matchesShortcut, parseShortcutKeys, shortcutKeyList, toAriaKeyshortcuts, isTypingTarget, createShortcutRegistry, provideShortcuts, useShortcutList, provideShortcutsEnabled, useShortcutsEnabled, ShortcutsInjectionKey, ShortcutsEnabledInjectionKey } from '@aziontech/ui/use-shortcuts'
 import type { UseShortcutsReturn, ShortcutCombination, Shortcut, ShortcutListGroup, ShortcutListItem, ShortcutRegistry, ShortcutRegistryEntry, UseShortcutListReturn, UseShortcutsEnabledReturn } from '@aziontech/ui/use-shortcuts'
 ```
 
@@ -36567,7 +36567,7 @@ What `useShortcuts` returns.
 
 ## Other exports
 
-`matchesShortcut` · `parseShortcutKeys` · `shortcutKeyList` · `toAriaKeyshortcuts` · `isTypingTarget` · `createShortcutRegistry` · `provideShortcuts` · `provideShortcutsEnabled` · `useShortcutList` · `useShortcutsEnabled` · `ShortcutCombination` · `Shortcut` · `ShortcutListGroup` · `ShortcutListItem` · `ShortcutRegistry` · `ShortcutRegistryEntry` · `UseShortcutListReturn` · `UseShortcutsEnabledReturn` · `ShortcutsEnabledInjectionKey` · `ShortcutsInjectionKey`. Signatures and fields: [composables/use-shortcuts.md](composables/use-shortcuts.md).
+`matchesShortcut` · `parseShortcutKeys` · `shortcutKeyList` · `toAriaKeyshortcuts` · `isTypingTarget` · `createShortcutRegistry` · `provideShortcuts` · `useShortcutList` · `provideShortcutsEnabled` · `useShortcutsEnabled` · `ShortcutCombination` · `Shortcut` · `ShortcutListGroup` · `ShortcutListItem` · `ShortcutRegistry` · `ShortcutRegistryEntry` · `UseShortcutListReturn` · `ShortcutsInjectionKey` · `UseShortcutsEnabledReturn` · `ShortcutsEnabledInjectionKey`. Signatures and fields: [composables/use-shortcuts.md](composables/use-shortcuts.md).
 
 ---
 

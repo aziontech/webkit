@@ -21,7 +21,7 @@
     title?: string
   }
 
-  const { enabled: shortcutsEnabled, ariaKeyshortcuts } = useShortcutsEnabled()
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const SESSION_OPTIONS = [
     { value: '5', label: '5 minutes' },
     { value: '15', label: '15 minutes' },
@@ -208,7 +208,7 @@
             size="medium"
             :loading="saving"
             @click="save"
-            :aria-keyshortcuts="ariaKeyshortcuts('meta+s')"
+            :aria-keyshortcuts="shortcutsEnabled ? 'Meta+S Control+S' : undefined"
           >
             Save
             <span

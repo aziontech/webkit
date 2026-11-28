@@ -77,7 +77,7 @@
   const activeTab = defineModel<UserProfileTab>('activeTab', { default: 'overview' })
   const selectedYear = defineModel<number>('selectedYear', { default: 2026 })
 
-  const { enabled: shortcutsEnabled, ariaKeyshortcuts } = useShortcutsEnabled()
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
 
   const years = computed(() => props.years ?? (props.loading ? [] : sampleYears))
 
@@ -315,7 +315,9 @@
               variant="primary"
               size="medium"
               :aria-keyshortcuts="
-                preferencesForm.keyboardShortcuts ? ariaKeyshortcuts('meta+s') : undefined
+                preferencesForm.keyboardShortcuts && shortcutsEnabled
+                  ? 'Meta+S Control+S'
+                  : undefined
               "
               @click="save"
             >

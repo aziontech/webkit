@@ -3,7 +3,7 @@
 
   import { useAnnouncer } from '../../../composables/use-announcer'
   import { useFieldControl } from '../../../composables/use-field-control'
-  import { useShortcutsEnabled } from '../../../composables/use-shortcuts'
+  import { useShortcutsEnabled } from '../../../composables/use-shortcuts/use-shortcuts-enabled'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import Tabs from '../../navigation/tabs'

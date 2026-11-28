@@ -56,7 +56,7 @@
     delete: [event: Event]
   }>()
 
-  const { enabled: shortcutsEnabled, ariaKeyshortcuts } = useShortcutsEnabled()
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const form = reactive<ProfileAccountForm>({ ...props.profile })
   const errors = reactive<ProfileAccountErrors>({ accountName: '', billingEmails: '' })
   const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -288,7 +288,7 @@
                 size="medium"
                 type="submit"
                 :loading="saving"
-                :aria-keyshortcuts="ariaKeyshortcuts('meta+s')"
+                :aria-keyshortcuts="shortcutsEnabled ? 'Meta+S Control+S' : undefined"
               >
                 Save
                 <span

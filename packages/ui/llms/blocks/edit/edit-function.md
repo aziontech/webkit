@@ -1811,7 +1811,7 @@ export function useFunctionTestRun(): UseFunctionTestRunReturn {
     shortcut: [event: KeyboardEvent]
     discard: [event: MouseEvent]
   }>()
-  const { ariaKeyshortcuts } = useShortcutsEnabled()
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
 </script>
 
 <template>
@@ -1852,7 +1852,7 @@ export function useFunctionTestRun(): UseFunctionTestRunReturn {
           size="medium"
           :loading="saving"
           @click="(event: Event) => emit('save', event)"
-          :aria-keyshortcuts="ariaKeyshortcuts('meta+s')"
+          :aria-keyshortcuts="shortcutsEnabled ? 'Meta+S Control+S' : undefined"
         >
           Save
           <Kbd

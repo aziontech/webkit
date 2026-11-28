@@ -45,7 +45,7 @@
     discard: []
     'save-shortcut': []
   }>()
-  const { ariaKeyshortcuts } = useShortcutsEnabled()
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
 </script>
 
 <template>
@@ -240,7 +240,7 @@
             size="medium"
             :loading="saving"
             @click="emit('save')"
-            :aria-keyshortcuts="ariaKeyshortcuts('meta+s')"
+            :aria-keyshortcuts="shortcutsEnabled ? 'Meta+S Control+S' : undefined"
           >
             Save
             <Kbd

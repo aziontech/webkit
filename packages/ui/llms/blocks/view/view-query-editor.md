@@ -992,7 +992,7 @@ export const SIDEBAR_FRAME_CLASS =
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
   import Kbd from '@aziontech/ui/kbd'
-  import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
+  import { toAriaKeyshortcuts, useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
 
   export interface EditorToolbarProps {
     /** A query is in flight: Run query spins and the other actions lock. */
@@ -1008,7 +1008,7 @@ export const SIDEBAR_FRAME_CLASS =
     templates: []
     'show-history': []
   }>()
-  const { enabled: shortcutsEnabled, ariaKeyshortcuts } = useShortcutsEnabled()
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
 </script>
 
 <template>
@@ -1033,7 +1033,7 @@ export const SIDEBAR_FRAME_CLASS =
       class="shrink-0"
       icon="az az-play"
       :loading="running"
-      :aria-keyshortcuts="ariaKeyshortcuts('meta+enter')"
+      :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
       @click="(event: MouseEvent) => emit('run', event)"
     >
       Run query
@@ -1451,7 +1451,7 @@ export const SIDEBAR_FRAME_CLASS =
   /** The selected rows, by row key. */
   const selectedKeys = defineModel<string[]>('selectedKeys', { required: true })
 
-  const { ariaKeyshortcuts } = useShortcutsEnabled()
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const rowFilter = ref('')
   const searchEl = ref<InstanceType<typeof Input> | null>(null)
   useShortcuts({
@@ -1502,7 +1502,7 @@ export const SIDEBAR_FRAME_CLASS =
           ref="searchEl"
           v-model="rowFilter"
           size="medium"
-          :aria-keyshortcuts="ariaKeyshortcuts('/')"
+          :aria-keyshortcuts="shortcutsEnabled ? '/' : undefined"
           class="w-full"
           :placeholder="filterPlaceholder"
           aria-label="Filter rows"

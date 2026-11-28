@@ -1,27 +1,20 @@
 import {
   computed,
   type ComputedRef,
-  getCurrentInstance,
   getCurrentScope,
   hasInjectionContext,
   inject,
   type InjectionKey,
   type MaybeRefOrGetter,
-  onMounted,
   onScopeDispose,
   provide,
   shallowReactive,
   toValue
 } from 'vue'
 
-import {
-  isSingleKey,
-  matchesShortcut,
-  parseShortcutKeys,
-  shortcutKeyList,
-  toAriaKeyshortcuts
-} from './lib/keys'
+import { isSingleKey, matchesShortcut, parseShortcutKeys, shortcutKeyList } from './lib/keys'
 import { isTypingTarget } from './lib/typing-target'
+import { useShortcutsEnabled } from './use-shortcuts-enabled'
 
 /** One keyboard shortcut a screen offers. */
 export interface Shortcut {
@@ -87,41 +80,7 @@ export interface ShortcutRegistry {
   register: (shortcut: Shortcut) => () => void
 }
 
-/** What `useShortcutsEnabled` returns. */
-export interface UseShortcutsEnabledReturn {
-  /** Whether keyboard shortcuts are on: the `keyboardShortcuts` of the nearest `ConfigProvider` chain, on with none. */
-  enabled: ComputedRef<boolean>
-  /** The `aria-keyshortcuts` value of a `+`-joined shortcut (`meta+s`) while shortcuts are on, `undefined` while they are off. */
-  ariaKeyshortcuts: (keys: string) => string | undefined
-}
-
 export const ShortcutsInjectionKey: InjectionKey<ShortcutRegistry> = Symbol('Shortcuts')
-
-export const ShortcutsEnabledInjectionKey: InjectionKey<ComputedRef<boolean>> =
-  Symbol('ShortcutsEnabled')
-
-const rootSwitches = shallowReactive(new Set<ComputedRef<boolean>>())
-const rootEnabled = computed(() => Array.from(rootSwitches).every((on) => on.value))
-
-export function provideShortcutsEnabled(enabled: MaybeRefOrGetter<boolean>): ComputedRef<boolean> {
-  const parent = inject(ShortcutsEnabledInjectionKey, null)
-  const resolved = computed(() => (parent ? parent.value : true) && toValue(enabled) !== false)
-  provide(ShortcutsEnabledInjectionKey, resolved)
-  if (!parent && getCurrentInstance()) {
-    onMounted(() => rootSwitches.add(resolved))
-    onScopeDispose(() => rootSwitches.delete(resolved))
-  }
-  return resolved
-}
-
-export function useShortcutsEnabled(): UseShortcutsEnabledReturn {
-  const enabled =
-    (hasInjectionContext() ? inject(ShortcutsEnabledInjectionKey, null) : null) ?? rootEnabled
-  return {
-    enabled,
-    ariaKeyshortcuts: (keys) => (enabled.value ? toAriaKeyshortcuts(keys) || undefined : undefined)
-  }
-}
 
 function eventTarget(event: KeyboardEvent): Element | null {
   const path = typeof event.composedPath === 'function' ? event.composedPath() : []

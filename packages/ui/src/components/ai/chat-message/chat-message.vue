@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import { computed, inject, nextTick, onMounted, provide, ref, useAttrs, watch } from 'vue'
 
-  import { useShortcutsEnabled } from '../../../composables/use-shortcuts'
+  import { useShortcutsEnabled } from '../../../composables/use-shortcuts/use-shortcuts-enabled'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import Button from '../../action/button/button.vue'

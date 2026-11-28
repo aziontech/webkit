@@ -159,8 +159,9 @@ in the message box. A nested provider can turn shortcuts off for its subtree, ne
 - Return focus to the trigger when anything closes. `Dialog`, `Drawer`, `Popover` and
   `DropdownMenu` do it for you; a panel you build yourself must do the same.
 - Show every shortcut where the action is offered: `Kbd` in the menu item or beside the control
-  (a `Tooltip` holds plain text only), and `aria-keyshortcuts` on the control, from
-  `useShortcutsEnabled().ariaKeyshortcuts('meta+s')` so it drops while shortcuts are off.
+  (a `Tooltip` holds plain text only), and `aria-keyshortcuts` on the control, bound to
+  `useShortcutsEnabled().enabled` (`enabled ? 'Meta+S Control+S' : undefined`) so it drops while
+  shortcuts are off.
 - Pass the user's saved keyboard-shortcuts preference to `ConfigProvider`'s `keyboard-shortcuts`
   at the app root, and register your own shortcuts with `useShortcuts` (`@aziontech/ui/use-shortcuts`)
   in a component below the provider, so they follow it. A listener of your own (a code editor

@@ -9,7 +9,7 @@
     type PartialMessages,
     provideLocale
   } from '../../../composables/use-locale'
-  import { provideShortcutsEnabled } from '../../../composables/use-shortcuts'
+  import { provideShortcutsEnabled } from '../../../composables/use-shortcuts/use-shortcuts-enabled'
   import { en } from '../../../locales/en'
 
   defineOptions({

@@ -43,7 +43,7 @@
   const settings = defineModel<DnsZoneDetailSettings>('settings', { required: true })
   const errors = defineModel<{ name: string; domain: string }>('errors', { required: true })
 
-  const { ariaKeyshortcuts } = useShortcutsEnabled()
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const dnssecKeys = computed(() => [
     {
       label: 'Key tag',
@@ -299,7 +299,7 @@
               variant="primary"
               size="medium"
               :loading="saving"
-              :aria-keyshortcuts="ariaKeyshortcuts('meta+s')"
+              :aria-keyshortcuts="shortcutsEnabled ? 'Meta+S Control+S' : undefined"
             >
               Save
               <Kbd

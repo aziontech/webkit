@@ -9,7 +9,7 @@ import {
 
 import { type Direction, logicalArrowKey } from '../../../../composables/use-direction'
 import { useElementListener } from '../../../../composables/use-element-listener'
-import { useShortcutsEnabled } from '../../../../composables/use-shortcuts'
+import { useShortcutsEnabled } from '../../../../composables/use-shortcuts/use-shortcuts-enabled'
 import { SIDEBAR_NUDGE_STEP } from './use-sidebar-rail'
 
 const isEditable = (target: EventTarget | null) => {

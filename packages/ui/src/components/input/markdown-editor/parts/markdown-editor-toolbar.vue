@@ -3,7 +3,7 @@
 
   import { logicalArrowKey, useDirection } from '../../../../composables/use-direction'
   import { useElementListener } from '../../../../composables/use-element-listener'
-  import { useShortcutsEnabled } from '../../../../composables/use-shortcuts'
+  import { useShortcutsEnabled } from '../../../../composables/use-shortcuts/use-shortcuts-enabled'
   import { useTranslate } from '../../../../composables/use-translate'
   import * as en from '../../../../locales/en'
   import IconButton from '../../../action/icon-button/icon-button.vue'

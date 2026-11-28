@@ -8,7 +8,11 @@
   import Select from '@aziontech/ui/select'
   import Skeleton from '@aziontech/ui/skeleton'
   import Switch from '@aziontech/ui/switch'
-  import { useShortcuts, useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
+  import {
+    toAriaKeyshortcuts,
+    useShortcuts,
+    useShortcutsEnabled
+  } from '@aziontech/ui/use-shortcuts'
   import { useUnsavedChanges } from '@aziontech/ui/use-unsaved-changes'
   import { focusFirstInvalid } from '@aziontech/ui/utils/focus-invalid'
   import { computed, onMounted, reactive, ref } from 'vue'
@@ -67,7 +71,7 @@
     loading: false
   })
 
-  const { ariaKeyshortcuts } = useShortcutsEnabled()
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const settings = computed(() => props.settings ?? sampleSettings)
   const variables = computed(() => props.variables ?? sampleVariables)
   const templateName = computed(() => (props.template ?? sampleTemplate).name)
@@ -371,7 +375,7 @@
             class="w-full"
             variant="primary"
             size="large"
-            :aria-keyshortcuts="ariaKeyshortcuts('meta+enter')"
+            :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
             @click="deploy"
           >
             Deploy

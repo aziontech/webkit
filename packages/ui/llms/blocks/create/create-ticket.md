@@ -1607,7 +1607,7 @@ export function ticketErrors(
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
   import Kbd from '@aziontech/ui/kbd'
-  import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
+  import { toAriaKeyshortcuts, useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
 
   export interface TicketSaveActionsProps {
     /** The pickers' data is still arriving; neither create button works yet. */
@@ -1628,7 +1628,7 @@ export function ticketErrors(
     cancel: [event: MouseEvent]
     'add-another': [event: MouseEvent]
   }>()
-  const { enabled: shortcutsEnabled, ariaKeyshortcuts } = useShortcutsEnabled()
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
 </script>
 
 <template>
@@ -1660,7 +1660,7 @@ export function ticketErrors(
       type="submit"
       :disabled="loading || (submitting && addAnother)"
       :loading="submitting && !addAnother"
-      :aria-keyshortcuts="ariaKeyshortcuts('meta+enter')"
+      :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
     >
       Save
       <span

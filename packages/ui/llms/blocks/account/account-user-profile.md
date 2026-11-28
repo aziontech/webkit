@@ -229,7 +229,7 @@ Each variant is the same screen in another state: `get_block("account/account-us
   const activeTab = defineModel<UserProfileTab>('activeTab', { default: 'overview' })
   const selectedYear = defineModel<number>('selectedYear', { default: 2026 })
 
-  const { enabled: shortcutsEnabled, ariaKeyshortcuts } = useShortcutsEnabled()
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
 
   const years = computed(() => props.years ?? (props.loading ? [] : sampleYears))
 
@@ -467,7 +467,7 @@ Each variant is the same screen in another state: `get_block("account/account-us
               variant="primary"
               size="medium"
               :aria-keyshortcuts="
-                preferencesForm.keyboardShortcuts ? ariaKeyshortcuts('meta+s') : undefined
+                preferencesForm.keyboardShortcuts && shortcutsEnabled ? 'Meta+S Control+S' : undefined
               "
               @click="save"
             >

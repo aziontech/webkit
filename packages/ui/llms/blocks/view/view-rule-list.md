@@ -304,7 +304,7 @@ Each variant is the same screen in another state: `get_block("view/view-rule-lis
     save: [event: MouseEvent, rules: RuleListRule[]]
   }>()
 
-  const { enabled: shortcutsEnabled, ariaKeyshortcuts } = useShortcutsEnabled()
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const SUBJECT = computed(() => props.subject)
   const PAGE_DESCRIPTION = computed(() => pageDescription(props.subject))
   const PHASES = computed(() =>
@@ -475,7 +475,7 @@ Each variant is the same screen in another state: `get_block("view/view-rule-lis
               v-model="search"
               size="medium"
               placeholder="Search rules"
-              :aria-keyshortcuts="ariaKeyshortcuts('/')"
+              :aria-keyshortcuts="shortcutsEnabled ? '/' : undefined"
               aria-label="Search rules"
               class="w-full"
               :disabled="loading || loadFailed"
@@ -608,7 +608,7 @@ Each variant is the same screen in another state: `get_block("view/view-rule-lis
             size="medium"
             :disabled="saving"
             @click="openReview"
-            :aria-keyshortcuts="ariaKeyshortcuts('meta+s')"
+            :aria-keyshortcuts="shortcutsEnabled ? 'Meta+S Control+S' : undefined"
           >
             Review changes
             <span

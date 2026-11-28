@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
   import Kbd from '@aziontech/ui/kbd'
-  import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
+  import { toAriaKeyshortcuts, useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
 
   export interface EditorToolbarProps {
     /** A query is in flight: Run query spins and the other actions lock. */
@@ -17,7 +17,7 @@
     templates: []
     'show-history': []
   }>()
-  const { enabled: shortcutsEnabled, ariaKeyshortcuts } = useShortcutsEnabled()
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
 </script>
 
 <template>
@@ -42,7 +42,7 @@
       class="shrink-0"
       icon="az az-play"
       :loading="running"
-      :aria-keyshortcuts="ariaKeyshortcuts('meta+enter')"
+      :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
       @click="(event: MouseEvent) => emit('run', event)"
     >
       Run query

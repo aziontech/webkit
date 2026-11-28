@@ -45,7 +45,7 @@
     'reload-origins': [event: MouseEvent]
   }>()
 
-  const { ariaKeyshortcuts } = useShortcutsEnabled()
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const origins = computed<FormValidationOrigin[]>(() => props.origins ?? sampleOrigins)
   const rejection = computed(() => props.originError ?? sampleOriginError)
   const form = reactive<FormValidationService>({
@@ -338,7 +338,7 @@
               :loading="submitting"
               :disabled="reloading"
               type="submit"
-              :aria-keyshortcuts="ariaKeyshortcuts('meta+s')"
+              :aria-keyshortcuts="shortcutsEnabled ? 'Meta+S Control+S' : undefined"
             >
               Save
               <Kbd

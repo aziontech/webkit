@@ -35,7 +35,7 @@
   /** The selected rows, by row key. */
   const selectedKeys = defineModel<string[]>('selectedKeys', { required: true })
 
-  const { ariaKeyshortcuts } = useShortcutsEnabled()
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const rowFilter = ref('')
   const searchEl = ref<InstanceType<typeof Input> | null>(null)
   useShortcuts({
@@ -86,7 +86,7 @@
           ref="searchEl"
           v-model="rowFilter"
           size="medium"
-          :aria-keyshortcuts="ariaKeyshortcuts('/')"
+          :aria-keyshortcuts="shortcutsEnabled ? '/' : undefined"
           class="w-full"
           :placeholder="filterPlaceholder"
           aria-label="Filter rows"

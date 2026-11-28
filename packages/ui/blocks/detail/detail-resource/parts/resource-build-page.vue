@@ -28,7 +28,7 @@
     connected: false
   })
 
-  const { ariaKeyshortcuts } = useShortcutsEnabled()
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const activeTab = ref('build')
   const tabLabel = computed(() => tabs.find((tab) => tab.value === activeTab.value)?.label ?? '')
 
@@ -261,7 +261,7 @@
                     size="medium"
                     :loading="saving"
                     @click="save"
-                    :aria-keyshortcuts="ariaKeyshortcuts('meta+s')"
+                    :aria-keyshortcuts="shortcutsEnabled ? 'Meta+S Control+S' : undefined"
                   >
                     Save
                     <Kbd

@@ -15,7 +15,7 @@
     isMac as platformIsMac,
     shortcutLabel
   } from '../../../../composables/use-menu-root/lib/shortcut-registry'
-  import { useShortcutsEnabled } from '../../../../composables/use-shortcuts'
+  import { useShortcutsEnabled } from '../../../../composables/use-shortcuts/use-shortcuts-enabled'
   import { useTranslate } from '../../../../composables/use-translate'
   import * as en from '../../../../locales/en'
   import { safeHref } from '../../../../utils/safe-href'

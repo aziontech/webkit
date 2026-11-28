@@ -1,10 +1,14 @@
-import { type ComputedRef, onBeforeUnmount, onMounted, onScopeDispose } from 'vue'
+import { computed, type ComputedRef, onBeforeUnmount, onMounted, onScopeDispose } from 'vue'
 
+import { useShortcutsEnabled } from '../../../../composables/use-shortcuts/use-shortcuts-enabled'
+import { useTranslate } from '../../../../composables/use-translate'
+import * as en from '../../../../locales/en'
 import type { ToastRegion } from '../lib/toast-layout'
 import type { ToastPosition, ToastStore } from './use-toast-store'
 
 export interface UseToastRegionsReturn {
   setRegionEl: (position: ToastPosition, el: unknown) => void
+  regionLabel: ComputedRef<string>
 }
 
 const listenToRegion = (
@@ -49,6 +53,13 @@ const focusFront = (regionEl: HTMLElement | undefined) => {
   return true
 }
 
+function regionLabelOf(shortcutsEnabled: ComputedRef<boolean>): ComputedRef<string> {
+  const { t } = useTranslate({ toast: en.toast })
+  return computed(() =>
+    shortcutsEnabled.value ? t('toast.region', { hotkey: 'Alt+T' }) : t('toast.regionName')
+  )
+}
+
 export function useToastRegions(
   store: ToastStore,
   regions: ComputedRef<ToastRegion[]>,
@@ -59,6 +70,8 @@ export function useToastRegions(
   onFocusout: (event: FocusEvent) => void
 ): UseToastRegionsReturn {
   const regionEls = new Map<ToastPosition, HTMLElement>()
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
+  const regionLabel = regionLabelOf(shortcutsEnabled)
   const regionCleanups = new Map<ToastPosition, () => void>()
 
   const setRegionEl = (position: ToastPosition, el: unknown) => {
@@ -89,7 +102,7 @@ export function useToastRegions(
   let returnFocus: HTMLElement | null = null
 
   const onHotkey = (event: KeyboardEvent) => {
-    if (!event.altKey || event.code !== 'KeyT' || !isActive.value) return
+    if (!event.altKey || event.code !== 'KeyT' || !isActive.value || !shortcutsEnabled.value) return
     const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null
     const region = regions.value.find((r) => r.live.length > 0)
     if (region && focusFront(regionEls.get(region.position))) {
@@ -110,5 +123,5 @@ export function useToastRegions(
   onMounted(() => document.addEventListener('keydown', onHotkey))
   onBeforeUnmount(() => document.removeEventListener('keydown', onHotkey))
 
-  return { setRegionEl }
+  return { setRegionEl, regionLabel }
 }

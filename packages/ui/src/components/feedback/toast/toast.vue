@@ -11,10 +11,8 @@
   } from 'vue'
 
   import { useDirection } from '../../../composables/use-direction'
-  import { useShortcutsEnabled } from '../../../composables/use-shortcuts'
   import { useTeleportReady } from '../../../composables/use-teleport-ready'
-  import { usePortalLocale, useTranslate } from '../../../composables/use-translate'
-  import * as en from '../../../locales/en'
+  import { usePortalLocale } from '../../../composables/use-translate'
   import Progress from '../progress/progress.vue'
   import { useToastRegions } from './composables/use-toast-regions'
   import type { ToastEntry, ToastPosition } from './composables/use-toast-store'
@@ -85,8 +83,6 @@
 
   const toasterReg = registerToaster()
   const isActive = computed(() => toasterReg.isActive())
-  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
-  const hotkeyActive = computed(() => isActive.value && shortcutsEnabled.value)
 
   const attrs = useAttrs()
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'toast')
@@ -206,10 +202,10 @@
     if (hoveredPosition.value === null) store.resume()
   }
 
-  const { setRegionEl } = useToastRegions(
+  const { setRegionEl, regionLabel } = useToastRegions(
     store,
     regions,
-    hotkeyActive,
+    isActive,
     onEnter,
     onLeave,
     onFocusin,
@@ -232,11 +228,6 @@
 
   const toastStyle = (region: ToastRegion, item: ToastView, indexInAll: number) =>
     toastItemStyle(region, item, indexInAll, heights.value, visibleCount.value, isExpanded(region))
-
-  const { t } = useTranslate({ toast: en.toast })
-  const regionLabel = computed(() =>
-    shortcutsEnabled.value ? t('toast.region', { hotkey: 'Alt+T' }) : t('toast.regionName')
-  )
 
   const ITEM_CLASS =
     'will-change-transform rounded-(--shape-control) outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color) ' +

@@ -7,7 +7,11 @@
   import PanelBody from '@aziontech/ui/panel-body'
   import PanelFooter from '@aziontech/ui/panel-footer'
   import PanelHeader from '@aziontech/ui/panel-header'
-  import { useShortcuts, useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
+  import {
+    toAriaKeyshortcuts,
+    useShortcuts,
+    useShortcutsEnabled
+  } from '@aziontech/ui/use-shortcuts'
   import { ref } from 'vue'
 
   export interface VariablesDrawerFormProps {
@@ -40,7 +44,7 @@
     default(): unknown
   }>()
 
-  const { ariaKeyshortcuts } = useShortcutsEnabled()
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const formEl = ref<HTMLFormElement | null>(null)
 
   useShortcuts({
@@ -99,7 +103,7 @@
             size="medium"
             :loading="submitting"
             type="submit"
-            :aria-keyshortcuts="ariaKeyshortcuts('meta+enter')"
+            :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
           >
             Save
             <Kbd

@@ -2,7 +2,7 @@
   import { defaultWindow, useEventListener, useResizeObserver } from '@vueuse/core'
   import { computed, type FunctionalComponent, ref, useAttrs } from 'vue'
 
-  import { useShortcutsEnabled } from '../../../composables/use-shortcuts'
+  import { useShortcutsEnabled } from '../../../composables/use-shortcuts/use-shortcuts-enabled'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import Kbd from '../../content/kbd/kbd.vue'

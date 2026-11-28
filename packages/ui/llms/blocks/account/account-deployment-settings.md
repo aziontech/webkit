@@ -1023,7 +1023,7 @@ export const savedDefaultsDescription = (
     save: [event: MouseEvent]
   }>()
 
-  const { ariaKeyshortcuts } = useShortcutsEnabled()
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const confirmOpen = ref(false)
   const count = computed(() => props.rewritten.length)
   const message = computed(() =>
@@ -1078,7 +1078,7 @@ export const savedDefaultsDescription = (
           size="medium"
           :loading="saving"
           @click="save"
-          :aria-keyshortcuts="ariaKeyshortcuts('meta+s')"
+          :aria-keyshortcuts="shortcutsEnabled ? 'Meta+S Control+S' : undefined"
         >
           Save
           <Kbd

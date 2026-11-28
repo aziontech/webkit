@@ -23,7 +23,7 @@
   import TeamPermissionsField from './team-permissions-field.vue'
   import TeamStatusGroup from './team-status-group.vue'
 
-  const { ariaKeyshortcuts } = useShortcutsEnabled()
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const accountUsers = [
     { email: 'ava.wilson@example.com', name: 'Ava Wilson' },
     { email: 'brian.hughes@example.com', name: 'Brian Hughes' },
@@ -357,7 +357,7 @@
               type="submit"
               :disabled="!dirty"
               :loading="submitting"
-              :aria-keyshortcuts="ariaKeyshortcuts('meta+s')"
+              :aria-keyshortcuts="shortcutsEnabled ? 'Meta+S Control+S' : undefined"
             >
               Save changes
               <Kbd

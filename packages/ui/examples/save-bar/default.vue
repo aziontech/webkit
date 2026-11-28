@@ -5,7 +5,7 @@
   import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
   import { ref } from 'vue'
 
-  const { enabled: shortcutsEnabled, ariaKeyshortcuts } = useShortcutsEnabled()
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const saving = ref(false)
 
   const save = () => {
@@ -35,7 +35,7 @@
         <Button
           variant="primary"
           size="medium"
-          :aria-keyshortcuts="ariaKeyshortcuts('meta+s')"
+          :aria-keyshortcuts="shortcutsEnabled ? 'Meta+S Control+S' : undefined"
           :loading="saving"
           @click="save"
         >

@@ -86,7 +86,7 @@
 
   const range = defineModel<WafTuningRange>('range', { default: '24h' })
 
-  const { ariaKeyshortcuts } = useShortcutsEnabled()
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const RANGES: { value: WafTuningRange; label: string }[] = [
     { value: '1h', label: 'Last hour' },
     { value: '24h', label: 'Last 24 hours' },
@@ -256,7 +256,7 @@
               v-model="search"
               size="medium"
               placeholder="Search by rule, IP, country or path"
-              :aria-keyshortcuts="ariaKeyshortcuts('/')"
+              :aria-keyshortcuts="shortcutsEnabled ? '/' : undefined"
               aria-label="Search matched requests"
               class="w-full"
               :disabled="loading || noMatches"

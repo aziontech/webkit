@@ -1449,7 +1449,7 @@ export function useDeployOnSave<T extends object>(
     default(): unknown
   }>()
 
-  const { ariaKeyshortcuts } = useShortcutsEnabled()
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const onShortcut = (event: KeyboardEvent) => {
     if (!props.saving) emit('save', event)
   }
@@ -1490,7 +1490,7 @@ export function useDeployOnSave<T extends object>(
           size="medium"
           :loading="saving"
           @click="(event: MouseEvent) => emit('save', event)"
-          :aria-keyshortcuts="ariaKeyshortcuts('meta+s')"
+          :aria-keyshortcuts="shortcutsEnabled ? 'Meta+S Control+S' : undefined"
         >
           Save
           <Kbd

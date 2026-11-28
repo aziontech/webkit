@@ -3567,7 +3567,7 @@ export const tokensForFilters = (
 
   const filters = defineModel<EventsExplorerFilters>('filters', { required: true })
   const search = defineModel<string>('search', { required: true })
-  const { ariaKeyshortcuts } = useShortcutsEnabled()
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const searchEl = ref<InstanceType<typeof Input> | null>(null)
   useShortcuts({
     keys: '/',
@@ -3594,7 +3594,7 @@ export const tokensForFilters = (
           size="medium"
           :disabled="disabled"
           placeholder="Search events, hosts, paths or addresses"
-          :aria-keyshortcuts="ariaKeyshortcuts('/')"
+          :aria-keyshortcuts="shortcutsEnabled ? '/' : undefined"
           aria-label="Search events"
           class="w-full"
         >

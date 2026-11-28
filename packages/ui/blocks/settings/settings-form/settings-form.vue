@@ -56,7 +56,7 @@
     discard: [event: MouseEvent]
   }>()
 
-  const { enabled: shortcutsEnabled, ariaKeyshortcuts } = useShortcutsEnabled()
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const timezones = [
     { label: '(UTC+00:00) UTC', value: 'utc' },
     { label: '(UTC-08:00) Los Angeles', value: 'america-los_angeles' },
@@ -340,7 +340,7 @@
           :loading="submitting"
           :disabled="!dirty"
           @click="submit"
-          :aria-keyshortcuts="ariaKeyshortcuts('meta+s')"
+          :aria-keyshortcuts="shortcutsEnabled ? 'Meta+S Control+S' : undefined"
         >
           Save
           <span

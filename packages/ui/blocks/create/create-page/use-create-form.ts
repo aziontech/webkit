@@ -1,5 +1,5 @@
 import { useEscapeToCancel } from '@aziontech/ui/use-escape-to-cancel'
-import { useShortcuts, useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
+import { toAriaKeyshortcuts, useShortcuts, useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
 import { useUnsavedChanges, type UseUnsavedChangesReturn } from '@aziontech/ui/use-unsaved-changes'
 import { focusFirstInvalid } from '@aziontech/ui/utils/focus-invalid'
 import { computed, type ComputedRef, nextTick, readonly, type Ref, ref } from 'vue'
@@ -78,13 +78,13 @@ export function useCreateForm<T>(options: UseCreateFormOptions<T>): UseCreateFor
     }))
   )
 
-  const { enabled: shortcutsEnabled, ariaKeyshortcuts } = useShortcutsEnabled()
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
 
   const submitButton = computed(() => ({
     type: 'submit' as const,
     loading: submitting.value,
     'aria-keyshortcuts': shortcutsEnabled.value
-      ? `${ariaKeyshortcuts(SUBMIT_KEYS)} ${ariaKeyshortcuts(SAVE_KEYS)}`
+      ? `${toAriaKeyshortcuts(SUBMIT_KEYS)} ${toAriaKeyshortcuts(SAVE_KEYS)}`
       : undefined
   }))
 
