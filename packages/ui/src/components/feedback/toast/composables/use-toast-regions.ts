@@ -49,6 +49,28 @@ const focusFront = (regionEl: HTMLElement | undefined) => {
   return true
 }
 
+const isHotkey = (event: KeyboardEvent) => event.altKey && event.code === 'KeyT'
+
+const focusNextToast = (regionEl: HTMLElement | undefined, id: string) =>
+  Boolean(regionEl?.querySelector(`[data-toast-id]:not([data-toast-id="${CSS.escape(id)}"])`)) &&
+  focusFront(regionEl)
+
+const createReturnFocus = () => {
+  let target: HTMLElement | null = null
+  return {
+    remember: (el: HTMLElement | null) => {
+      target = el
+    },
+    restore: () => {
+      const el = target
+      target = null
+      if (!el?.isConnected) return false
+      el.focus()
+      return true
+    }
+  }
+}
+
 export function useToastRegions(
   store: ToastStore,
   regions: ComputedRef<ToastRegion[]>,
@@ -86,21 +108,19 @@ export function useToastRegions(
     regionCleanups.clear()
   })
 
-  let returnFocus: HTMLElement | null = null
+  const returnFocus = createReturnFocus()
 
   const onHotkey = (event: KeyboardEvent) => {
-    if (!event.altKey || event.code !== 'KeyT' || !isActive.value) return
+    if (!isHotkey(event) || !isActive.value) return
     const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null
-    if (previous?.closest('[data-toast-region]') && returnFocus?.isConnected) {
-      event.preventDefault()
-      returnFocus.focus()
-      returnFocus = null
+    if (previous?.closest('[data-toast-region]')) {
+      if (returnFocus.restore()) event.preventDefault()
       return
     }
     const region = regions.value.find((r) => r.live.length > 0)
     if (region && focusFront(regionEls.get(region.position))) {
       event.preventDefault()
-      if (previous && !previous.closest('[data-toast-region]')) returnFocus = previous
+      returnFocus.remember(previous)
     }
   }
 
@@ -109,15 +129,7 @@ export function useToastRegions(
     if (!id) return
     const regionEl = event.currentTarget instanceof HTMLElement ? event.currentTarget : undefined
     store.dismiss(id)
-    void nextTick(() => {
-      const next = regionEl?.querySelector(
-        `[data-toast-id]:not([data-toast-id="${CSS.escape(id)}"])`
-      )
-      if (next && focusFront(regionEl)) return
-      const target = returnFocus
-      returnFocus = null
-      if (target?.isConnected) target.focus()
-    })
+    void nextTick(() => focusNextToast(regionEl, id) || returnFocus.restore())
   }
 
   onMounted(() => document.addEventListener('keydown', onHotkey))

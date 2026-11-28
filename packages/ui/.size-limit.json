@@ -2607,7 +2607,7 @@
   {
     "name": "drawer-body",
     "path": "src/components/overlay/panel/panel-body.vue",
-    "limit": "13.9 KB"
+    "limit": "13.95 KB"
   },
   {
     "name": "drawer-footer",
@@ -2627,7 +2627,7 @@
   {
     "name": "panel-body",
     "path": "src/components/overlay/panel/panel-body.vue",
-    "limit": "13.9 KB"
+    "limit": "13.95 KB"
   },
   {
     "name": "panel-footer",

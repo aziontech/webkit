@@ -3089,3 +3089,9 @@ Budget-raise: llms-full.txt 2,600,000 → 2,650,000 bytes (measured 2,600,963): 
 ## The package rename to Azion UI (2026-11-26)
 
 Budget-raise: @aziontech/ui packed tarball 9,100,000 → 9,150,000 bytes (measured 9,100,127): `migrate v6` gains the package step that moves a 5.x app to the new name (`src/cli/migrate-package.js`, `src/cli/migrations/v6-package.json`, NAME-1). No component entry grows.
+
+## ScrollArea leaves a field's keys alone (2026-11-27, run R1 lane L4, roadmap 1.13)
+
+Budget-raise: panel-body 13.9 KB → 13.95 KB (measured 13.90 KB, a few bytes over): `ScrollArea`, which the panel body scrolls in, now scrolls on the arrow, `Home`, `End` and page keys only when the viewport itself has focus, so a field inside a dialog or drawer body keeps its own keys (UI SDK comparison, `docs/reviews/ui-sdk-behavior.md`).
+
+Budget-raise: drawer-body 13.9 KB → 13.95 KB (measured 13.90 KB): the same `panel-body.vue` file and the same `ScrollArea` change as `panel-body`.

@@ -133,8 +133,7 @@
     }
   })
 
-  const focusTrigger = () =>
-    triggerEl.value?.querySelector<globalThis.HTMLElement>('button')?.focus()
+  const focusTrigger = () => triggerEl.value?.querySelector('button')?.focus()
 
   const commitIfImmediate = () => {
     if (props.showApply) {
@@ -218,9 +217,7 @@
 
   const onPopoverClose = (event: Event | null) => {
     setOpen(false)
-    if (event?.type === 'keydown') {
-      triggerEl.value?.querySelector<globalThis.HTMLElement>('button')?.focus()
-    }
+    if (event?.type === 'keydown') focusTrigger()
   }
 
   provide(DatePickerInjectionKey, {
@@ -254,7 +251,7 @@
 
   defineExpose({
     /** Moves focus to the trigger button. */
-    focus: (): void => triggerEl.value?.querySelector<globalThis.HTMLElement>('button')?.focus()
+    focus: (): void => focusTrigger()
   })
 </script>
 

@@ -10,6 +10,8 @@ export interface UseCommandActiveReturn {
   onInputKeydown: (event: globalThis.KeyboardEvent) => void
 }
 
+const MOVE_KEYS = new Set(['ArrowDown', 'ArrowUp', 'Home', 'End'])
+
 function nextIndex(key: string, current: number, length: number): number {
   if (key === 'Home') return 0
   if (key === 'End') return length - 1
@@ -33,17 +35,19 @@ export function useCommandActive(
     } else if (key === 'ArrowDown' || key === 'ArrowUp') activeValue.value = null
   }
 
+  const goBack = (event: globalThis.KeyboardEvent) => {
+    if (event.key === 'Escape' && query.value !== '' && !event.isComposing) query.value = ''
+    else if ((event.key === 'Backspace' && query.value !== '') || !popPage()) return
+    event.preventDefault()
+  }
+
   const onInputKeydown = (event: globalThis.KeyboardEvent) => {
     const { key } = event
-    if (key === 'ArrowDown' || key === 'ArrowUp' || key === 'Home' || key === 'End') {
+    if (MOVE_KEYS.has(key)) {
       event.preventDefault()
       move(key)
-    } else if (key === 'Escape' && query.value !== '' && !event.isComposing) {
-      event.preventDefault()
-      query.value = ''
-    } else if (key === 'Backspace' || key === 'Escape') {
-      if ((key === 'Escape' || query.value === '') && popPage()) event.preventDefault()
-    } else if (key === 'Enter') {
+    } else if (key === 'Backspace' || key === 'Escape') goBack(event)
+    else if (key === 'Enter') {
       event.preventDefault()
       navigableItems.value.find((item) => item.value === activeValue.value)?.activate(event)
     }
