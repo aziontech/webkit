@@ -3,6 +3,7 @@ import { render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
 
+import { announced } from '../../../test/announcer'
 import { expectNoA11yViolations } from '../../../test/axe'
 import ToolApproval from './tool-approval.vue'
 
@@ -204,7 +205,7 @@ describe('ToolApproval', () => {
     await rerender({ ...base, status })
     expect(queryByRole('button')).toBeNull()
     expect(getByTestId('tool-approval__outcome')).toHaveTextContent(text)
-    expect(getByTestId('tool-approval__announcer')).toHaveTextContent(text)
+    expect(announced()).toBe(text)
     expect(getByTestId('tool-approval')).toHaveAttribute('data-status', status)
   })
 

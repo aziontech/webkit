@@ -4,6 +4,7 @@ import { userEvent } from 'vitest/browser'
 import { defineComponent, h, nextTick, ref } from 'vue'
 
 import Default from '../../../../examples/artifact-canvas/default.vue'
+import { announced } from '../../../test/announcer'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { LOCALES } from '../../../test/locales'
 import ConfigProvider from '../../layout/config-provider/config-provider.vue'
@@ -106,9 +107,7 @@ describe('ArtifactCanvas', () => {
       'aria-busy',
       'true'
     )
-    expect(view.getByTestId('artifact-canvas__status').textContent).toContain(
-      'Generating a new version'
-    )
+    expect(announced()).toContain('Generating a new version')
   })
 
   it('focus() moves focus to the title', async () => {

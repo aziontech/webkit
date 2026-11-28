@@ -6,9 +6,9 @@ status: implemented
 stability: preview
 spec_version: 9
 template: 2
-checksum: badd0fba9e31af4aef35dbfe40d9d639fe28a66060f2525204eeb674a60e4003
+checksum: d8a9586bb9f959b1ea8a7d0ca83c9050525272bff6edb55eafeaddc757b2d082
 created: 2026-11-11
-last_updated: 2026-11-22
+last_updated: 2026-11-27
 ---
 
 # ToolApproval — Component Spec
@@ -202,7 +202,7 @@ _None._
 
 - Visible focus: buttons and the phrase input show `focus-visible:ring-2 focus-visible:ring-(--ring-color)`; the heading shows a ring when `focus()` moves focus to it.
 - Keyboard map: `Tab` through the body, the arguments field (with `editable`), the phrase field, Deny, Approve; in the arguments field `Enter` adds a line and `Tab` leaves it; `Enter` / `Space` activate Deny and Approve. No focus trap, no initial focus (Cloudscape: the one-time decision card is not a dialog).
-- ARIA: `role="group"` labelled by its `h3` title and described by the description; both fields have visible `<label>`s; the invalid arguments field and a mismatched phrase field are `aria-invalid` and described by their `FieldError` (`role="alert"`); the phrase field sets `autocapitalize="off"`; a polite live region announces the outcome; outcomes are text, never color alone.
+- ARIA: `role="group"` labelled by its `h3` title and described by the description; both fields have visible `<label>`s; the invalid arguments field and a mismatched phrase field are `aria-invalid` and described by their `FieldError` (`role="alert"`); the phrase field sets `autocapitalize="off"`; the outcome is announced through the page's one polite live region (`useAnnouncer`); outcomes are text, never color alone.
 
 ## Internationalization
 

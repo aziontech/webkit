@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import { computed, nextTick, ref, useAttrs, useId, watch } from 'vue'
 
+  import { useAnnouncer } from '../../../composables/use-announcer/use-announcer'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import Button from '../../action/button/button.vue'
@@ -84,6 +85,7 @@
 
   const attrs = useAttrs()
   const { t } = useTranslate({ agentQuestion: en.agentQuestion })
+  const { announce } = useAnnouncer()
   const uid = useId()
   const titleId = `${uid}-title`
   const descriptionId = `${uid}-description`
@@ -135,6 +137,11 @@
   })
   const outcomeSeverity = computed(() =>
     props.status === 'success' ? ('success' as const) : ('neutral' as const)
+  )
+
+  watch(
+    () => outcomeLabel.value || errorText.value,
+    (text) => announce(text)
   )
 
   watch(
@@ -310,12 +317,5 @@
       :label="outcomeLabel"
       :data-testid="`${testId}__outcome`"
     />
-    <span
-      aria-live="polite"
-      class="sr-only"
-      :data-testid="`${testId}__announcer`"
-    >
-      {{ outcomeLabel || errorText }}
-    </span>
   </div>
 </template>

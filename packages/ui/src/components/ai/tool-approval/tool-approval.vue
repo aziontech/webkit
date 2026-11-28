@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import { computed, nextTick, ref, useAttrs, useId, watch } from 'vue'
 
+  import { useAnnouncer } from '../../../composables/use-announcer/use-announcer'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import Button from '../../action/button/button.vue'
@@ -71,6 +72,7 @@
 
   const attrs = useAttrs()
   const { t } = useTranslate({ toolApproval: en.toolApproval })
+  const { announce } = useAnnouncer()
   const uid = useId()
   const titleId = `${uid}-title`
   const descriptionId = `${uid}-description`
@@ -111,6 +113,8 @@
     if (props.status === 'denied') return 'warning' as const
     return 'neutral' as const
   })
+
+  watch(resolvedLabel, (label) => announce(label))
 
   watch(
     () => props.status,
@@ -274,12 +278,5 @@
       :label="resolvedLabel"
       :data-testid="`${testId}__outcome`"
     />
-    <span
-      aria-live="polite"
-      class="sr-only"
-      :data-testid="`${testId}__announcer`"
-    >
-      {{ resolvedLabel }}
-    </span>
   </div>
 </template>

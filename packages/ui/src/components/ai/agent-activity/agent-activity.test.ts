@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import AgentActivityDefault from '../../../../examples/agent-activity/default.vue'
 import AgentActivityStatuses from '../../../../examples/agent-activity/statuses.vue'
+import { announced, clearAnnouncer } from '../../../test/announcer'
 import { expectNoA11yViolations } from '../../../test/axe'
 import type { AgentActivityStep } from './agent-activity.vue'
 import AgentActivity from './agent-activity.vue'
@@ -16,6 +17,7 @@ const steps: AgentActivityStep[] = [
 
 afterEach(() => {
   vi.useRealTimers()
+  clearAnnouncer()
 })
 
 describe('AgentActivity', () => {
@@ -56,7 +58,7 @@ describe('AgentActivity', () => {
     const { getAllByTestId, getByTestId } = render(AgentActivity, { props: { steps: failed } })
     expect(getAllByTestId('agent-activity__step')[0]).toHaveTextContent('Reading 3 files, Failed')
     expect(getByTestId('agent-activity')).toHaveAttribute('data-status', 'error')
-    expect(getByTestId('agent-activity__status').textContent?.trim()).toBe('')
+    expect(announced()).toBe('')
   })
 
   it('expands the step list by keyboard and emits update:open', async () => {
@@ -112,11 +114,9 @@ describe('AgentActivity', () => {
 
   it('announces a running step only after it stays current for a second', async () => {
     vi.useFakeTimers()
-    const { getByTestId, rerender } = render(AgentActivity, {
+    const { rerender } = render(AgentActivity, {
       props: { steps: [{ key: 'a', title: 'Searching the docs', status: 'running' }] }
     })
-    const live = getByTestId('agent-activity__status')
-    expect(live).toHaveAttribute('aria-live', 'polite')
     await rerender({
       steps: [
         { key: 'a', title: 'Searching the docs', status: 'success' },
@@ -132,23 +132,21 @@ describe('AgentActivity', () => {
       ]
     })
     await vi.advanceTimersByTimeAsync(400)
-    expect(live.textContent?.trim()).toBe('')
+    expect(announced()).toBe('')
     await vi.advanceTimersByTimeAsync(700)
-    expect(live).toHaveTextContent('Writing the answer')
+    expect(announced()).toBe('Writing the answer')
   })
 
   it('announces the outcome once: finished or the failed step', async () => {
     const done = render(AgentActivity, { props: { steps } })
     await done.rerender({ steps: steps.map((step) => ({ ...step, status: 'success' })) })
-    expect(done.getByTestId('agent-activity__status')).toHaveTextContent('Finished 3 steps')
+    expect(announced()).toBe('Finished 3 steps')
     done.unmount()
     const failed = render(AgentActivity, { props: { steps } })
     await failed.rerender({
       steps: [steps[0]!, { ...steps[1]!, status: 'error' }, { ...steps[2]!, status: 'canceled' }]
     })
-    expect(failed.getByTestId('agent-activity__status')).toHaveTextContent(
-      'Failed: Reading 3 files'
-    )
+    expect(announced()).toBe('Failed: Reading 3 files')
   })
 
   it('announces a stopped run as stopped, never as finished', async () => {
@@ -156,9 +154,7 @@ describe('AgentActivity', () => {
     await stopped.rerender({
       steps: [steps[0]!, { ...steps[1]!, status: 'canceled' }, { ...steps[2]!, status: 'skipped' }]
     })
-    const live = stopped.getByTestId('agent-activity__status')
-    expect(live).toHaveTextContent('Stopped after 1 step')
-    expect(live).not.toHaveTextContent('Finished')
+    expect(announced()).toBe('Stopped after 1 step')
     expect(stopped.getByTestId('agent-activity')).toHaveAttribute('data-status', 'canceled')
     expect(stopped.getAllByTestId('agent-activity__step')[0]).toHaveTextContent(
       'Reading 3 files, Canceled'
@@ -167,7 +163,7 @@ describe('AgentActivity', () => {
 
   it('still announces a step that keeps running after another one failed', async () => {
     vi.useFakeTimers()
-    const { getByTestId, rerender } = render(AgentActivity, {
+    const { rerender } = render(AgentActivity, {
       props: {
         steps: [
           { key: 'a', title: 'Purging the cache', status: 'running' },
@@ -181,17 +177,16 @@ describe('AgentActivity', () => {
         { key: 'b', title: 'Retrying the purge', status: 'running' }
       ]
     })
-    const live = getByTestId('agent-activity__status')
-    expect(live).toHaveTextContent('Failed: Purging the cache')
+    expect(announced()).toBe('Failed: Purging the cache')
     await vi.advanceTimersByTimeAsync(1100)
-    expect(live).toHaveTextContent('Retrying the purge')
+    expect(announced()).toBe('Retrying the purge')
   })
 
   it('announces nothing for a run that was already over at mount', () => {
-    const history = render(AgentActivity, {
+    render(AgentActivity, {
       props: { steps: steps.map((step) => ({ ...step, status: 'success' as const })) }
     })
-    expect(history.getByTestId('agent-activity__status').textContent?.trim()).toBe('')
+    expect(announced()).toBe('')
   })
 
   it('gives every status its word and mutes the ones that did not run', () => {

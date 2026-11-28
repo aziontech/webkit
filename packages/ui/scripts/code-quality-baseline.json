@@ -357,16 +357,10 @@
       "list-state:tree:noMatch"
     ],
     "live-region": [
-      "live-region:src/components/ai/agent-activity/agent-activity.vue",
-      "live-region:src/components/ai/agent-question/agent-question.vue",
-      "live-region:src/components/ai/artifact-canvas/artifact-canvas.vue",
       "live-region:src/components/ai/conversation/conversation.vue",
       "live-region:src/components/ai/prompt-input/prompt-input-access-picker/prompt-input-access-picker.vue",
       "live-region:src/components/ai/prompt-input/prompt-input-dictate-button/prompt-input-dictate-button.vue",
       "live-region:src/components/ai/prompt-input/prompt-input.vue",
-      "live-region:src/components/ai/reasoning/reasoning.vue",
-      "live-region:src/components/ai/response-branches/response-branches.vue",
-      "live-region:src/components/ai/tool-approval/tool-approval.vue",
       "live-region:src/components/chart/chart/parts/chart-frame.vue",
       "live-region:src/components/chart/contribution-graph/contribution-graph.vue",
       "live-region:src/components/chart/tracker/tracker.vue",

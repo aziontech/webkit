@@ -1,6 +1,7 @@
 <script setup lang="ts">
-  import { computed, ref, useAttrs, useId } from 'vue'
+  import { computed, ref, useAttrs, useId, watch } from 'vue'
 
+  import { useAnnouncer } from '../../../composables/use-announcer/use-announcer'
   import { useElementListener } from '../../../composables/use-element-listener'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
@@ -59,6 +60,7 @@
 
   const attrs = useAttrs()
   const { t } = useTranslate({ artifactCanvas: en.artifactCanvas })
+  const { announce } = useAnnouncer()
   const titleId = `${useId()}-title`
   const rootEl = ref<HTMLElement | null>(null)
   const headingEl = ref<HTMLElement | null>(null)
@@ -73,6 +75,14 @@
   )
   const hasToolbar = () =>
     props.versions > 1 || !!props.copyValue || !!props.downloadHref || !!slots.actions
+
+  watch(
+    () => props.streaming,
+    (now) => {
+      if (now) announce(t('artifactCanvas.streaming'))
+    },
+    { immediate: true }
+  )
 
   function onKeydown(event: KeyboardEvent): void {
     if (event.key !== 'Escape' || event.defaultPrevented) return
@@ -178,13 +188,6 @@
       class="min-h-0 flex-1 overflow-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-inset"
     >
       <slot :version="version" />
-    </div>
-    <div
-      aria-live="polite"
-      class="sr-only"
-      :data-testid="`${testId}__status`"
-    >
-      {{ streaming ? t('artifactCanvas.streaming') : '' }}
     </div>
   </section>
 </template>

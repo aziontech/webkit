@@ -3,6 +3,7 @@ import { render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
 
+import { announced } from '../../../test/announcer'
 import { expectNoA11yViolations } from '../../../test/axe'
 import AgentQuestion from './agent-question.vue'
 
@@ -188,9 +189,7 @@ describe('AgentQuestion', () => {
     expect(getByTestId('agent-question__error')).toHaveTextContent(
       'Enter a domain such as example.com.'
     )
-    expect(getByTestId('agent-question__announcer')).toHaveTextContent(
-      'Enter a domain such as example.com.'
-    )
+    expect(announced()).toBe('Enter a domain such as example.com.')
     await userEvent.click(getByRole('button', { name: 'Submit' }))
     expect(emitted<unknown[]>('submit')![0]![1]).toBe('shop')
   })
@@ -239,14 +238,13 @@ describe('AgentQuestion', () => {
     expect(queryByRole('button')).toBeNull()
     expect(queryByRole('radio')).toBeNull()
     expect(getByTestId('agent-question__outcome')).toHaveTextContent(text)
-    expect(getByTestId('agent-question__announcer')).toHaveTextContent(text)
+    expect(announced()).toBe(text)
   })
 
-  it('isolates the answer in the receipt and keeps the catalog string free of isolates', () => {
-    const { getByTestId } = render(AgentQuestion, {
-      props: { ...base, status: 'success', modelValue: 'staging' }
-    })
-    const text = getByTestId('agent-question__announcer').textContent!.trim()
+  it('isolates the answer in the receipt and keeps the catalog string free of isolates', async () => {
+    const { rerender } = render(AgentQuestion, { props: { ...base, modelValue: 'staging' } })
+    await rerender({ status: 'success' })
+    const text = announced()
     expect(text).toBe('Answered: \u2068Staging\u2069')
     expect(text.indexOf('\u2068')).toBe('Answered: '.length)
   })
@@ -258,7 +256,7 @@ describe('AgentQuestion', () => {
     expect(getByTestId('agent-question__outcome')).toHaveTextContent(`Answered: ${isolate('qa')}`)
   })
 
-  it('shows the typed text, the confirm label, or no answer in the receipt', () => {
+  it('shows the typed text, the confirm label, or no answer in the receipt', async () => {
     const typed = render(AgentQuestion, {
       props: { title: 'Which domain?', type: 'text', status: 'success', modelValue: 'example.com' }
     })
@@ -279,8 +277,9 @@ describe('AgentQuestion', () => {
       `Answered: ${isolate('Remove them')}`
     )
     confirm.unmount()
-    const empty = render(AgentQuestion, { props: { ...base, status: 'success' } })
-    expect(empty.getByTestId('agent-question__announcer').textContent!.trim()).toBe('Answered')
+    const empty = render(AgentQuestion, { props: base })
+    await empty.rerender({ status: 'success' })
+    expect(announced()).toBe('Answered')
   })
 
   it('round-trips v-model in a parent', async () => {

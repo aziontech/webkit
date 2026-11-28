@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
 
 import Default from '../../../../examples/response-branches/default.vue'
+import { announced } from '../../../test/announcer'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { LOCALES } from '../../../test/locales'
 import ConfigProvider from '../../layout/config-provider/config-provider.vue'
@@ -41,12 +42,13 @@ describe('ResponseBranches', () => {
     expect(view.getByText('First')).toBeTruthy()
     expect(view.getByTestId('response-branches__position')).toHaveTextContent('1/3')
     expect(view.getByTestId('response-branches__position')).toHaveAttribute('aria-hidden', 'true')
-    expect(view.getByText('Version 1 of 3')).toHaveAttribute('aria-live', 'polite')
+    expect(view.getByText('Version 1 of 3')).not.toHaveAttribute('aria-live')
     expect(view.getByRole('button', { name: 'Previous version' })).toBeDisabled()
 
     await fireEvent.click(view.getByRole('button', { name: 'Next version' }))
     expect(view.getByText('Second')).toBeTruthy()
-    expect(view.getByText('Version 2 of 3')).toBeTruthy()
+    expect(view.getByTestId('response-branches__status')).toHaveTextContent('Version 2 of 3')
+    expect(announced()).toBe('Version 2 of 3')
     await fireEvent.click(view.getByRole('button', { name: 'Next version' }))
     expect(view.getByRole('button', { name: 'Next version' })).toBeDisabled()
     await fireEvent.click(view.getByRole('button', { name: 'Previous version' }))
@@ -107,12 +109,12 @@ describe('ResponseBranches', () => {
 
   it('regenerates into a new version in the example, without axe violations', async () => {
     const view = render(Default)
-    expect(view.getByText('Version 3 of 3')).toBeTruthy()
+    expect(view.getByTestId('response-branches__status')).toHaveTextContent('Version 3 of 3')
     await expectNoA11yViolations(view.container)
     await fireEvent.click(view.getByRole('button', { name: 'Regenerate response' }))
     await new Promise((resolve) => setTimeout(resolve, 900))
     await nextTick()
-    expect(view.getByText('Version 4 of 4')).toBeTruthy()
+    expect(view.getByTestId('response-branches__status')).toHaveTextContent('Version 4 of 4')
   })
 
   it('renders the pager alone when given no slot, as in an action row', () => {
