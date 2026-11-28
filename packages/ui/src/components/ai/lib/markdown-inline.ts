@@ -18,7 +18,7 @@ type ContainerNode = Extract<MarkdownInlineNode, { children: MarkdownInlineNode[
 type LeafNode = Exclude<MarkdownInlineNode, ContainerNode>
 
 interface RenderContext {
-  reveal: boolean
+  revealClass: string
   sources: SourcesItem[]
   citation?: Component
   codeText: string
@@ -47,23 +47,22 @@ function renderContainer(node: ContainerNode, context: RenderContext): VNodeChil
   }
 }
 
-const REVEAL_CLASS = 'animate-fade-in motion-reduce:animate-none'
 const SPACE_RUN = /(\s+)/u
 
-function revealWords(value: string): VNodeChild[] {
+function revealWords(value: string, revealClass: string): VNodeChild[] {
   return value
     .split(SPACE_RUN)
     .filter(Boolean)
-    .map((part) => (part.trim() ? h('span', { class: REVEAL_CLASS }, part) : part))
+    .map((part) => (part.trim() ? h('span', { class: revealClass }, part) : part))
 }
 
 function renderLeaf(
   node: LeafNode,
-  { reveal, sources, citation, codeText }: RenderContext
+  { revealClass, sources, citation, codeText }: RenderContext
 ): VNodeChild {
   switch (node.type) {
     case 'text':
-      return reveal ? revealWords(node.value) : node.value
+      return revealClass ? revealWords(node.value, revealClass) : node.value
     case 'break':
       return h('br')
     case 'code':
@@ -122,13 +121,13 @@ export function createMarkdownInline(citation?: Component, codeText = 'text-labe
     props: {
       nodes: { type: Array as PropType<MarkdownInlineNode[]>, required: true },
       sources: { type: Array as PropType<SourcesItem[]>, default: () => [] },
-      reveal: { type: Boolean, default: false }
+      revealClass: { type: String, default: '' }
     },
     setup(props) {
       const { t } = useTranslate({ common: en.common })
       return () =>
         renderNodes(props.nodes, {
-          reveal: props.reveal,
+          revealClass: props.revealClass,
           sources: props.sources,
           citation,
           codeText,

@@ -44,6 +44,7 @@
     return parsed.blocks
   })
   const lastIndex = computed<number>(() => blocks.value.length - 1)
+  const REVEAL_CLASS = 'animate-fade-in motion-reduce:animate-none'
   const ROOT_CLASS =
     'flex w-full min-w-0 flex-col gap-(--spacing-md) text-body-prose-md text-(--text-default) break-words'
   const caretInline = computed<boolean>(() => {
@@ -73,7 +74,7 @@
         <MarkdownInline
           :nodes="block.children"
           :sources="sources"
-          :reveal="streaming && i === lastIndex"
+          :reveal-class="streaming && i === lastIndex ? REVEAL_CLASS : ''"
         /><span
           v-if="streaming && i === lastIndex"
           aria-hidden="true"
@@ -90,7 +91,7 @@
         <MarkdownInline
           :nodes="block.children"
           :sources="sources"
-          :reveal="streaming && i === lastIndex"
+          :reveal-class="streaming && i === lastIndex ? REVEAL_CLASS : ''"
         /><span
           v-if="streaming && i === lastIndex"
           aria-hidden="true"
@@ -102,7 +103,7 @@
         v-else-if="block.type === 'list'"
         :list="block"
         :sources="sources"
-        :reveal="streaming && i === lastIndex"
+        :reveal-class="streaming && i === lastIndex ? REVEAL_CLASS : ''"
       />
       <LazyCodeBlock
         v-else-if="block.type === 'code' && (block.closed || !streaming)"

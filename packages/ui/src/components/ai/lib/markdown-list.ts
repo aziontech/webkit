@@ -11,7 +11,7 @@ function renderList(
   list: MarkdownListNode,
   sources: SourcesItem[],
   nested: boolean,
-  reveal: boolean
+  revealClass: string
 ): VNode {
   return h(
     list.ordered ? 'ol' : 'ul',
@@ -23,8 +23,8 @@ function renderList(
     },
     list.items.map((item, index) =>
       h('li', { key: index, class: 'ps-(--spacing-xs)' }, [
-        h(MarkdownInline, { nodes: item.children, sources, reveal }),
-        item.list ? renderList(item.list, sources, true, reveal) : null
+        h(MarkdownInline, { nodes: item.children, sources, revealClass }),
+        item.list ? renderList(item.list, sources, true, revealClass) : null
       ])
     )
   )
@@ -35,9 +35,9 @@ export default defineComponent({
   props: {
     list: { type: Object as PropType<MarkdownListNode>, required: true },
     sources: { type: Array as PropType<SourcesItem[]>, default: () => [] },
-    reveal: { type: Boolean, default: false }
+    revealClass: { type: String, default: '' }
   },
   setup(props) {
-    return () => renderList(props.list, props.sources, false, props.reveal)
+    return () => renderList(props.list, props.sources, false, props.revealClass)
   }
 })
