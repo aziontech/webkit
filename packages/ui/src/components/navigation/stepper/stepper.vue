@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import { computed, provide, useAttrs } from 'vue'
 
-  import { useStepRegistry } from '../../../composables/use-step-registry'
+  import { useItemRegistry } from '../../../composables/use-item-registry'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import { StepperInjectionKey } from './injection-key'
@@ -30,7 +30,7 @@
   const attrs = useAttrs()
   const { t } = useTranslate({ stepper: en.stepper })
 
-  const { register, attach, unregister } = useStepRegistry()
+  const { register, attach, unregister } = useItemRegistry()
 
   const select = (value: string) => {
     model.value = value

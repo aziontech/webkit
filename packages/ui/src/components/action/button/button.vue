@@ -4,6 +4,7 @@
   import { useAnnouncer } from '../../../composables/use-announcer'
   import { useButtonRoot } from '../../../composables/use-button-root'
   import { directionalIconClass } from '../../../utils/directional-icons'
+  import { disabledReasonAttrs } from '../../../utils/disabled-reason'
   import Spinner from '../../feedback/spinner/spinner.vue'
 
   export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'link'
@@ -77,16 +78,12 @@
   const { Root, rootAttrs, onClick } = useButtonRoot(props, 'button', (event) =>
     emit('click', event)
   )
-  const buttonAttrs = computed(() =>
-    props.disabled && props.disabledReason
-      ? {
-          ...rootAttrs.value,
-          disabled: false,
-          tabindex: attrs['tabindex'],
-          title: props.disabledReason
-        }
+  const buttonAttrs = computed(() => {
+    const reasoned = disabledReasonAttrs(props.disabled, props.disabledReason)
+    return reasoned
+      ? { ...rootAttrs.value, tabindex: attrs['tabindex'], ...reasoned }
       : rootAttrs.value
-  )
+  })
 
   watch(
     () => props.loading,
