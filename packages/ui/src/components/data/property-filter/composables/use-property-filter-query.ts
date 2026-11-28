@@ -5,9 +5,11 @@ import {
   readonly,
   type Ref,
   ref,
-  toValue
+  toValue,
+  watch
 } from 'vue'
 
+import { useAnnouncer } from '../../../../composables/use-announcer'
 import {
   type FilteringProperty,
   operatorsOf,
@@ -168,13 +170,20 @@ export function usePropertyFilterQuery(
     }))
   })
 
+  const showError = computed<boolean>(
+    () => toValue(options.enabled) && touched.value && Boolean(error.value)
+  )
+  const { announce } = useAnnouncer()
+  watch(
+    () => (showError.value ? error.value : ''),
+    (message) => announce(message)
+  )
+
   return {
     caret: readonly(caret),
     touched: readonly(touched),
     error,
-    showError: computed<boolean>(
-      () => toValue(options.enabled) && touched.value && Boolean(error.value)
-    ),
+    showError,
     suggestions,
     syncCaret: (event) => {
       const target = event.target as HTMLInputElement | null

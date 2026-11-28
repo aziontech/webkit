@@ -326,10 +326,7 @@
       v-if="isQuery"
       class="flex min-w-0 flex-wrap items-start gap-(--spacing-xs)"
     >
-      <div
-        aria-live="polite"
-        class="min-w-0 flex-1"
-      >
+      <div class="min-w-0 flex-1">
         <FieldError
           v-if="showError"
           :id="errorId"

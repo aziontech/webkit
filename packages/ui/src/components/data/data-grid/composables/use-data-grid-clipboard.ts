@@ -1,5 +1,6 @@
-import { nextTick, onScopeDispose, readonly, type Ref, ref } from 'vue'
+import { onScopeDispose } from 'vue'
 
+import { useAnnouncer } from '../../../../composables/use-announcer'
 import type { UseTranslateReturn } from '../../../../composables/use-translate'
 import { copyText } from '../../../../utils/clipboard'
 import {
@@ -32,7 +33,6 @@ export interface DataGridClipboardHost {
 }
 
 export interface UseDataGridClipboardReturn {
-  announcement: Readonly<Ref<string>>
   copyRange: () => void
   onCopy: (event: ClipboardEvent) => void
   onPaste: (event: ClipboardEvent) => void
@@ -82,12 +82,8 @@ export function useDataGridClipboard(
   cells: UseDataGridCellsReturn,
   host: DataGridClipboardHost
 ): UseDataGridClipboardReturn {
-  const announcement = ref<string>('')
+  const { announce } = useAnnouncer()
   let copyPending = false
-  const announce = (text: string): void => {
-    announcement.value = ''
-    void nextTick(() => (announcement.value = text))
-  }
   const rangeText = (): string => toTsv(rangeLines(cells, host))
 
   const onCopy = (event: ClipboardEvent): void => {
@@ -133,5 +129,5 @@ export function useDataGridClipboard(
     copyPending = false
   })
 
-  return { announcement: readonly(announcement), copyRange, onCopy, onPaste }
+  return { copyRange, onCopy, onPaste }
 }

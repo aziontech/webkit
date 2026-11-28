@@ -109,8 +109,6 @@
       "list-state:tree:noMatch"
     ],
     "live-region": [
-      "live-region:src/components/data/data-grid/data-grid.vue",
-      "live-region:src/components/data/property-filter/property-filter.vue",
       "live-region:src/components/input/combobox/combobox.vue",
       "live-region:src/components/input/multi-select/multi-select-content/multi-select-content.vue"
     ],

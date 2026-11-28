@@ -1,17 +1,20 @@
 import userEvent from '@testing-library/user-event'
 import { fireEvent, render, waitFor, within } from '@testing-library/vue'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import { userEvent as browserEvent } from 'vitest/browser'
 import { defineComponent, h, ref } from 'vue'
 
 import Default from '../../../../examples/data-grid/default.vue'
 import Readonly from '../../../../examples/data-grid/readonly.vue'
 import RowSelection from '../../../../examples/data-grid/row-selection.vue'
+import { announced, clearAnnouncer } from '../../../test/announcer'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { hostable } from '../../../test/hostable'
 import { describeGridPattern } from '../../../test/patterns'
 import DataGridRoot from './data-grid.vue'
 import type { DataGridColumn } from './types'
+
+afterEach(() => clearAnnouncer())
 
 const DataGrid = hostable(DataGridRoot)
 
@@ -386,14 +389,12 @@ describe('DataGrid', () => {
     })
     await waitFor(() => expect(cell(1, 'plan').getAttribute('aria-selected')).toBe('true'))
     expect(cell(2, 'name').getAttribute('aria-selected')).toBe('false')
-    await waitFor(() =>
-      expect(view.getByTestId('data-grid__status').textContent?.trim()).toBe('Pasted 4 cells')
-    )
+    await waitFor(() => expect(announced().trim()).toBe('Pasted 4 cells'))
     await expectNoA11yViolations(view.container)
   })
 
   it('anchors at the top-left of the range and clips the block at the last row and column', async () => {
-    const { view, rows, cell } = mount()
+    const { rows, cell } = mount()
     cell(2, 'active').focus()
     await userEvent.keyboard('{Shift>}{ArrowUp}{/Shift}')
     paste(cell(1, 'active'), 'yes\tX9\tspill\nno\tX8\tspill\nyes\tX7\tspill')
@@ -403,11 +404,7 @@ describe('DataGrid', () => {
     await waitFor(() => expect(cell(2, 'id').getAttribute('aria-selected')).toBe('true'))
     expect(cell(1, 'active').getAttribute('aria-selected')).toBe('true')
     expect(document.activeElement).toBe(cell(1, 'active'))
-    await waitFor(() =>
-      expect(view.getByTestId('data-grid__status').textContent?.trim()).toBe(
-        'Pasted 2 cells, 2 skipped'
-      )
-    )
+    await waitFor(() => expect(announced().trim()).toBe('Pasted 2 cells, 2 skipped'))
   })
 
   it('fills every cell of a selected range with a single value', async () => {
@@ -420,7 +417,7 @@ describe('DataGrid', () => {
   })
 
   it('coerces values by column type and skips what does not fit', async () => {
-    const { view, rows, cell } = mount()
+    const { rows, cell } = mount()
     cell(0, 'name').focus()
     paste(cell(0, 'name'), '"Acme ""West""\tInc."\tFREE\t1,5\tYES\t99\n\tgold\t\t0\t')
     expect(rows.value[0]).toMatchObject({
@@ -431,24 +428,16 @@ describe('DataGrid', () => {
       id: '1'
     })
     expect(rows.value[1]).toMatchObject({ name: '', plan: 'free', seats: null, active: false })
-    await waitFor(() =>
-      expect(view.getByTestId('data-grid__status').textContent?.trim()).toBe(
-        'Pasted 6 cells, 4 skipped'
-      )
-    )
+    await waitFor(() => expect(announced().trim()).toBe('Pasted 6 cells, 4 skipped'))
   })
 
   it('pastes nothing while readonly and announces it', async () => {
-    const { view, rows, events, cell } = mount({ readonly: true })
+    const { rows, events, cell } = mount({ readonly: true })
     cell(0, 'name').focus()
     paste(cell(0, 'name'), 'Alex Morgan')
     expect(rows.value).toEqual(seed())
     expect(events['change']).toBeUndefined()
-    await waitFor(() =>
-      expect(view.getByTestId('data-grid__status').textContent?.trim()).toBe(
-        'Read-only, nothing pasted'
-      )
-    )
+    await waitFor(() => expect(announced().trim()).toBe('Read-only, nothing pasted'))
   })
 
   it('leaves a paste into an open editor to the editor', async () => {
