@@ -2,7 +2,9 @@ import userEvent from '@testing-library/user-event'
 import { render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 
+import PatternReasoningDefault from '../../../../examples/reasoning/default.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
+import { describeDisclosurePattern } from '../../../test/patterns'
 import Reasoning from './reasoning.vue'
 
 const slots = { default: () => 'Checking the cache settings first.' }
@@ -101,3 +103,5 @@ describe('Reasoning', () => {
     await expectNoA11yViolations(open.container)
   })
 })
+
+describeDisclosurePattern(PatternReasoningDefault)

@@ -1,4 +1,4 @@
-export { describeAccordionPattern } from './accordion'
+export { describeAccordionPattern, describeDisclosurePattern } from './accordion'
 export { describeCheckboxPattern } from './checkbox'
 export { describeComboboxPattern } from './combobox'
 export { describeDialogPattern } from './dialog'

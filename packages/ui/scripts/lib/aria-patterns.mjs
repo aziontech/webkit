@@ -6,6 +6,7 @@ export const ARIA_PATTERNS = {
   checkbox: { check: 'describeCheckboxPattern', apg: `${APG}/checkbox/` },
   combobox: { check: 'describeComboboxPattern', apg: `${APG}/combobox/` },
   dialog: { check: 'describeDialogPattern', apg: `${APG}/dialog-modal/` },
+  disclosure: { check: 'describeDisclosurePattern', apg: `${APG}/disclosure/` },
   grid: { check: 'describeGridPattern', apg: `${APG}/grid/` },
   listbox: { check: 'describeListboxPattern', apg: `${APG}/listbox/` },
   'menu-button': { check: 'describeMenuPattern', apg: `${APG}/menu-button/` },

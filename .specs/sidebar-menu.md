@@ -7,9 +7,9 @@ spec_version: 13
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=5993-33335
   node_id: '5993:33335'
-checksum: 0c86cfbf6a08da6cf9931e0f236452748d46cb76d543e47a59c99d6631b3c581
+checksum: a294d5413ac177c9824ff0b43876abdb8dbede36e6f08f2a68ee3f52fbc47f65
 created: 2026-08-03
-last_updated: 2026-11-19
+last_updated: 2026-11-27
 ---
 
 # SidebarMenu — Component Spec
@@ -523,6 +523,7 @@ and the Figma row height), and its `rounded-lg` (8 px) becomes `var(--shape-cont
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including the disabled state. The rail (`var(--border-default)`, ≈1.5:1) is exempt: it is decorative and carries no information the indentation does not, so 1.4.11 does not apply.
 - `motion-reduce:transition-none motion-reduce:transform-none` on animated states.
 - Touch target: rows are 32 px tall on a fine pointer, matching the Figma frame's `h-button-md` and the density a product navigation needs, and 44 px (`pointer-coarse:min-h-11`) on a coarse pointer, items and sub-menu triggers alike. Every target is full-row width (≥252 px), so all clear WCAG 2.5.8's 24×24 minimum. The Figma frame's 16×16 group toggle would have failed that minimum; it is moot here, because a group title is not a control at all.
+- WAI-ARIA patterns: `disclosure`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Right-to-left
 

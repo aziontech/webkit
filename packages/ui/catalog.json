@@ -6289,6 +6289,9 @@
      "notes": "The trace: short narration, steps, inline code. Kept as it was once thinking ends."
     }
    ],
+   "ariaPatterns": [
+    "disclosure"
+   ],
    "stability": "preview",
    "surface": "app",
    "examplesFile": "catalog/examples/reasoning.json",
@@ -6625,6 +6628,9 @@
      "scope": "—",
      "notes": "What the tool returned, or the error it failed with."
     }
+   ],
+   "ariaPatterns": [
+    "disclosure"
    ],
    "stability": "preview",
    "surface": "app",
@@ -22876,6 +22882,9 @@
      "notes": "The composed anatomy. Rendered **before** the `groups` tree, not instead of it — so a `SidebarMenu.Back` can accompany a data-driven menu, which is the one row `groups` cannot express (a drilled level would otherwise have no pointer route back)."
     }
    ],
+   "ariaPatterns": [
+    "disclosure"
+   ],
    "surface": "app",
    "examplesFile": "catalog/examples/sidebar-menu.json",
    "docsFile": "catalog/components/sidebar-menu.json"
@@ -22949,6 +22958,9 @@
      "scope": "—",
      "notes": "The composed anatomy. Rendered **before** the `groups` tree, not instead of it — so a `SidebarMenu.Back` can accompany a data-driven menu, which is the one row `groups` cannot express (a drilled level would otherwise have no pointer route back)."
     }
+   ],
+   "ariaPatterns": [
+    "disclosure"
    ],
    "surface": "app",
    "docsFile": "catalog/components/sidebar-menu-root.json"
@@ -23497,6 +23509,9 @@
      "notes": "—"
     }
    ],
+   "ariaPatterns": [
+    "disclosure"
+   ],
    "surface": "app",
    "examplesFile": "catalog/examples/navigation-menu.json",
    "docsFile": "catalog/components/navigation-menu.json"
@@ -23569,6 +23584,9 @@
      "scope": "—",
      "notes": "—"
     }
+   ],
+   "ariaPatterns": [
+    "disclosure"
    ],
    "surface": "app",
    "docsFile": "catalog/components/navigation-menu-root.json"
