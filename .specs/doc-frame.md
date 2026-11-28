@@ -3,10 +3,10 @@ name: doc-frame
 category: docs
 structure: monolithic
 status: implemented
-spec_version: 2
-checksum: 9e5abae77fad026446886ab3d05426d5f19e3d6d1e490314b14112cde8cfd509
+spec_version: 3
+checksum: 2c02c144137a6127337a3b75d7c53f80675f54c30ac03556fbee79b5804db6ee
 created: 2026-08-22
-last_updated: 2026-11-24
+last_updated: 2026-11-27
 ---
 
 # DocFrame — Component Spec
@@ -38,6 +38,7 @@ The bordered surface every screenshot, diagram and clip in a documentation page 
 - Always pass `alt` for a still or a clip: it labels the media, names the zoom trigger, and titles the full-screen dialog.
 - Keep the caption to one line that belongs to the picture; a paragraph of context belongs in the prose above, or in `hint` when it leads directly into the frame.
 - Use the `caption` / `hint` slots only when the sentence needs markup (a link, a bold run, a code chip); the string props cover the plain case in one attribute.
+- Pass `width` and `height` (the file's own pixel size) with every still or clip, so the page reserves its space and nothing below it moves when it loads.
 - Reach for `autoplay` only when the clip is decoration: it mutes, inlines and loops the clip and swaps its player controls for one pause control, on the prop path and for a clip written by hand in the slot alike. Under a reduced-motion preference it does not play until the reader presses play.
 
 ## Usage
@@ -52,6 +53,8 @@ The bordered surface every screenshot, diagram and clip in a documentation page 
     src="/docs/create-application-step-3.png"
     alt="Step 3 of Create application: the imported repository and the deploy commands"
     caption="Console, Create application — step 3"
+    :width="1440"
+    :height="900"
   />
 </template>
 ```
@@ -65,6 +68,8 @@ The bordered surface every screenshot, diagram and clip in a documentation page 
 | `src`      | `string`  | `''`    | false    | Media source; omit to frame slot content instead.                                                                                    |
 | `alt`      | `string`  | `''`    | false    | Alternative text for the framed media.                                                                                               |
 | `autoplay` | `boolean` | `false` | false    | Plays the clip on its own, muted, inline and looping, with a pause control instead of the player controls; off under reduced motion. |
+| `width`    | `number`  | `0`     | false    | Intrinsic width of the still or clip in pixels; with `height` it reserves the space before the media loads. 0 leaves it unset.       |
+| `height`   | `number`  | `0`     | false    | Intrinsic height of the still or clip in pixels; with `width` it reserves the space before the media loads. 0 leaves it unset.      |
 
 ## Events
 
@@ -84,6 +89,7 @@ The bordered surface every screenshot, diagram and clip in a documentation page 
 - The framed element is decided by data, not by a prop: a source matching a clip extension (`.mp4`, `.webm`, `.ogv`, `.ogg`, `.mov`, `.m4v`) renders a player, any other source renders a still, and no source renders the default slot.
 - The lightbox contract: only a **still** opens full screen — the picture itself is the trigger. `Escape`, the backdrop, the close control and a click on the opened picture all close it, and focus returns to the thumbnail trigger. A **clip** does not zoom (it carries controls a click would fight, and a player has fullscreen of its own), and **composed slot content** does not zoom (there is no source to open). On a coarse pointer (`(pointer: coarse)`, a phone or tablet) a still does not zoom either: the full-screen view would show it at about its inline size, so the plain picture renders and the reader pinch-zooms it.
 - A still loads lazily and decodes off the main thread (`loading="lazy"`, `decoding="async"`), so a page that stacks many screenshots loads only the ones near the view.
+- `width` and `height` land as the `width` and `height` attributes of the still and the clip (not the full-screen copy, which fits the viewport); the media keeps `width: 100%` and `height: auto`, so the browser reserves the box at the file's aspect ratio before it loads (no layout shift). Unset (0), the box grows when the media arrives.
 - While open: the overlay carries `data-state="open"`, body scroll is locked, and the full-size copy carries `data-flip="start|armed"` — the attribute that arms the FLIP transition only after the starting transform has committed.
 - `autoplay` is applied on both authoring paths: to the prop, and by rewriting a hand-written autoplaying clip in the default slot with the same muted/inline/loop attributes, no player controls and no native `autoplay` attribute. The frame starts the clip itself after mount, so it can honour the reader's preference: the clip carries `data-autoplay`, and a pause control (`IconButton`, `${testId}__pause`) sits on the frame's bottom end corner.
 - Autoplay playback: `playing` → the clip loops and the control reads "Pause animation" (`common.pauseAnimation`, icon `az-pause`); `paused` → the clip holds its current frame and the control reads "Play animation" (`common.playAnimation`, icon `az-play`). Under `prefers-reduced-motion: reduce` the clip starts paused on its first frame; the reader's own choice then wins over the preference. If the browser refuses to play, the frame falls back to `paused`. When the clip has a text — `alt` on the prop path, the hand-written clip's `aria-label` or `title` in the slot — the label carries it, so several frames on one page have distinct names: "Pause animation: {alt}" (`docFrame.pauseNamed`) and "Play animation: {alt}" (`docFrame.playNamed`).
@@ -140,7 +146,7 @@ The FLIP transform itself is an inline style because it is a measurement (the re
 ## Examples
 
 - Default — a frame around composed markup (default slot) with a plain-text caption.
-- Media — composite story: one `src` renders a still as an image and a clip source as a player. Justified in writing here because the rendered element itself switches on the source extension, which no single-arg story can show.
+- Media — composite story: one `src` renders a still as an image and a clip source as a player, each with its `width` and `height`. Justified in writing here because the rendered element itself switches on the source extension, which no single-arg story can show.
 - Autoplay — state story for the `autoplay` prop, shown on both authoring paths (the prop, and a hand-written clip in the slot the frame rewrites), each with its pause control — the two paths are the contract, so both must be visible.
 - Prose — the caption and hint slots carrying rich content (a bold run, a link, a code chip) over their string-prop fallbacks. Justified in writing here because the slot-with-prop-fallback shape is the component's prose contract and is invisible in the arg-driven story.
 

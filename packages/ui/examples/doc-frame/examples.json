@@ -9,7 +9,7 @@
     },
     {
       "name": "Media",
-      "summary": "One `src` covers both: a still renders as an image with its `alt`, and a source ending in a clip extension (`.mp4`, `.webm`, `.mov`, …) renders as a player, labelled from the same `alt`. A clip the reader chooses to play ships controls. Azion UI ships no screenshots or recordings, so the sources here are the neutral `@aziontech/ui/assets/placeholder-image.svg` and `placeholder-clip.webm`; pass your own.",
+      "summary": "One `src` covers both: a still renders as an image with its `alt`, and a source ending in a clip extension (`.mp4`, `.webm`, `.mov`, …) renders as a player, labelled from the same `alt`. `width` and `height` (the file's pixel size) reserve the box before the media loads, so nothing below it moves. A clip the reader chooses to play ships controls. Azion UI ships no screenshots or recordings, so the sources here are the neutral `@aziontech/ui/assets/placeholder-image.svg` and `placeholder-clip.webm`; pass your own.",
       "file": "media.vue"
     },
     {
