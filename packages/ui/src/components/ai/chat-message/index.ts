@@ -17,4 +17,10 @@ export { ChatMessageActions, ChatMessageFeedback }
 export type { ChatMessageProps } from './chat-message.vue'
 export type { ChatMessageActionsProps } from './chat-message-actions/chat-message-actions.vue'
 export type { ChatMessageFeedbackProps } from './chat-message-feedback/chat-message-feedback.vue'
-export type { ChatMessageFeedbackValue, ChatMessageFrom, ChatMessageStatus } from './injection-key'
+export { useChatMessageContext } from './composables/use-chat-message-context'
+export type {
+  ChatMessageContext,
+  ChatMessageFeedbackValue,
+  ChatMessageFrom,
+  ChatMessageStatus
+} from './injection-key'

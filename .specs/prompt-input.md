@@ -5,7 +5,7 @@ structure: composition
 status: implemented
 spec_version: 12
 template: 2
-checksum: fd46c8e89245ad042a9ba86dde378cc8224206024143a4cbce87ebc980b6d55f
+checksum: 12b706bce77338a6350fc72016679b0f14113693c8b0e330c9a58d978ef9690a
 created: 2026-11-11
 last_updated: 2026-11-27
 ---
@@ -183,7 +183,8 @@ Compound API through `index.ts` (`PromptInput.AttachButton`, `PromptInput.Dictat
 `prompt-input-model-picker`, `prompt-input-context-picker`, `prompt-input-tools`, `prompt-input-access-picker`. The root provides
 the composer context (`injection-key.ts`): `disabled`, `voiceActive`, `accept`, `maxFiles`, `maxFileSize`,
 `fileCount`, the text (read and write), `appendFiles`, `reject`, `setRejection`, `setDragging`,
-`registerAttach(handlers)`, `setChips(count)`, `focus()`. `usePromptInputContext()` throws outside a `PromptInput`.
+`registerAttach(handlers)`, `setChips(count)`, `focus()`. `usePromptInputContext()` throws outside a `PromptInput`;
+`./prompt-input` exports it and the `PromptInputContext` type, so an app can write its own control (`CODE_QUALITY.md` § 3.5).
 Every part disables with the composer. The compound attaches the three pickers as async
 components, so `@aziontech/ui/prompt-input` does not carry `DropdownMenu` until a picker
 renders; their standalone paths are static.

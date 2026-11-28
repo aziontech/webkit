@@ -19,7 +19,13 @@ const LogViewerRoot = Object.assign(LogViewer, {
 }) as CompoundLogViewer
 
 export default LogViewerRoot
-export type { LogViewerStep, LogViewerStepStatus, LogViewerStepsView } from './injection-key'
+export { useLogViewerContext } from './composables/use-log-viewer-context'
+export type {
+  LogViewerContext,
+  LogViewerStep,
+  LogViewerStepStatus,
+  LogViewerStepsView
+} from './injection-key'
 export type { LogViewerLine, LogViewerLineLevel, LogViewerLineType } from './log-viewer.vue'
 export type { LogViewerProps } from './log-viewer.vue'
 export type { LogViewerStepsProps } from './log-viewer-steps.vue'
