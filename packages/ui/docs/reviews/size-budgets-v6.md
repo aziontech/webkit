@@ -3948,3 +3948,33 @@ Budget-raise: prompt-input-root 12.5 KB → 12.55 KB (measured 12.52 KB): the ai
 Budget-raise: prompt-input-dictate-button 6 KB → 6.05 KB (measured 6.03 KB): the ai-chart-code lane's shared announcer and `data-slot` markers (R1-W2-AI) land together with the lane L4, L6, L7, L8, L9 or wave 2 changes this entry imports; each lane budgeted only its own part.
 
 Budget-raise: response-branches 4.85 KB → 4.9 KB (measured 4.88 KB): the ai-chart-code lane's shared announcer and `data-slot` markers (R1-W2-AI) land together with the lane L4, L6, L7, L8, L9 or wave 2 changes this entry imports; each lane budgeted only its own part.
+
+## Menu command keys skip type-to-find (2026-11-27, run R1 integration)
+
+Budget-raise: console-layout-root 87.25 KB → 87.3 KB (measured 87.28 KB): a menu's own single-key commands (`p` to pin) now win over its type-to-find, so the lane L9 shared shortcut registry and the lane L4 menu typeahead work together (`useMenuRoot` keeps the command keys of the open menu).
+
+Budget-raise: doc-page-header 35.9 KB → 35.95 KB (measured 35.94 KB): a menu's own single-key commands (`p` to pin) now win over its type-to-find, so the lane L9 shared shortcut registry and the lane L4 menu typeahead work together (`useMenuRoot` keeps the command keys of the open menu).
+
+Budget-raise: article-body-section 51.45 KB → 51.5 KB (measured 51.48 KB): a menu's own single-key commands (`p` to pin) now win over its type-to-find, so the lane L9 shared shortcut registry and the lane L4 menu typeahead work together (`useMenuRoot` keeps the command keys of the open menu).
+
+Budget-raise: prompt-input-context-picker 17.7 KB → 17.75 KB (measured 17.74 KB): a menu's own single-key commands (`p` to pin) now win over its type-to-find, so the lane L9 shared shortcut registry and the lane L4 menu typeahead work together (`useMenuRoot` keeps the command keys of the open menu).
+
+Budget-raise: table-cell-actions 14.2 KB → 14.25 KB (measured 14.22 KB): a menu's own single-key commands (`p` to pin) now win over its type-to-find, so the lane L9 shared shortcut registry and the lane L4 menu typeahead work together (`useMenuRoot` keeps the command keys of the open menu).
+
+Budget-raise: split-button 19.4 KB → 19.45 KB (measured 19.44 KB): a menu's own single-key commands (`p` to pin) now win over its type-to-find, so the lane L9 shared shortcut registry and the lane L4 menu typeahead work together (`useMenuRoot` keeps the command keys of the open menu).
+
+Budget-raise: flow-diagram-bind 18.95 KB → 19.05 KB (measured 19.00 KB): a menu's own single-key commands (`p` to pin) now win over its type-to-find, so the lane L9 shared shortcut registry and the lane L4 menu typeahead work together (`useMenuRoot` keeps the command keys of the open menu).
+
+Budget-raise: context-menu 14.65 KB → 14.7 KB (measured 14.67 KB): a menu's own single-key commands (`p` to pin) now win over its type-to-find, so the lane L9 shared shortcut registry and the lane L4 menu typeahead work together (`useMenuRoot` keeps the command keys of the open menu).
+
+Budget-raise: context-menu-root 9.25 KB → 9.3 KB (measured 9.26 KB): a menu's own single-key commands (`p` to pin) now win over its type-to-find, so the lane L9 shared shortcut registry and the lane L4 menu typeahead work together (`useMenuRoot` keeps the command keys of the open menu).
+
+Budget-raise: dropdown-menu 15.75 KB → 15.8 KB (measured 15.77 KB): a menu's own single-key commands (`p` to pin) now win over its type-to-find, so the lane L9 shared shortcut registry and the lane L4 menu typeahead work together (`useMenuRoot` keeps the command keys of the open menu).
+
+Budget-raise: dropdown-menu-root 9.15 KB → 9.2 KB (measured 9.19 KB): a menu's own single-key commands (`p` to pin) now win over its type-to-find, so the lane L9 shared shortcut registry and the lane L4 menu typeahead work together (`useMenuRoot` keeps the command keys of the open menu).
+
+Budget-raise: console-layout 87.85 KB → 87.9 KB (measured 87.87 KB): a menu's own single-key commands (`p` to pin) now win over its type-to-find, so the lane L9 shared shortcut registry and the lane L4 menu typeahead work together (`useMenuRoot` keeps the command keys of the open menu).
+
+Budget-raise: breadcrumb 29.45 KB → 29.5 KB (measured 29.46 KB): a menu's own single-key commands (`p` to pin) now win over its type-to-find, so the lane L9 shared shortcut registry and the lane L4 menu typeahead work together (`useMenuRoot` keeps the command keys of the open menu).
+
+Budget-raise: breadcrumb-root 29.4 KB → 29.45 KB (measured 29.42 KB): a menu's own single-key commands (`p` to pin) now win over its type-to-find, so the lane L9 shared shortcut registry and the lane L4 menu typeahead work together (`useMenuRoot` keeps the command keys of the open menu).
