@@ -4,46 +4,25 @@
   import DrawerTrigger from '@aziontech/ui/drawer-trigger'
   import PageHeader from '@aziontech/ui/page-header'
   import { toast } from '@aziontech/ui/toast'
-  import { ref, useId, watch } from 'vue'
+  import { ref, watch } from 'vue'
 
   import { provideVariablesForm, useVariablesForm } from '../composables/use-variables-form'
-  import { closePastePanel } from '../lib/paste-report'
-  import { plural, type VariablesPair } from '../lib/variables-format'
-  import EnvPastePanel from '../parts/env-paste-panel.vue'
+  import { plural } from '../lib/variables-format'
   import VariablesDrawerForm from '../parts/variables-drawer-form.vue'
-  import VariablesEntries from '../parts/variables-entries.vue'
+  import VariablesEnvEntries from '../parts/variables-env-entries.vue'
   import VariablesScopeGroup from '../parts/variables-scope-group.vue'
   import { sampleEnv, sampleVariables } from '../sample'
 
   const form = useVariablesForm({ existingKeys: sampleVariables.map((variable) => variable.key) })
   provideVariablesForm(form)
-  const { view } = form
 
   const drawerOpen = ref(true)
   const submitting = ref(false)
-  const pasteId = useId()
-  const pasteOpen = ref(false)
-  const pasteText = ref('')
-  const pasteStatus = ref('')
-  const pasteToggleEl = ref<{ $el?: HTMLElement } | null>(null)
-
-  const cancelPaste = () => closePastePanel(pasteOpen, pasteToggleEl)
-  const applyPaste = async (_event: MouseEvent, pairs: VariablesPair[]) => {
-    if (!pairs.length) return
-    form.mergePairs(pairs)
-    pasteStatus.value = `${plural(pairs.length, 'variable', 'variables')} added from the pasted text.`
-    pasteText.value = ''
-    await cancelPaste()
-  }
 
   watch(
     drawerOpen,
     (isOpen) => {
-      if (!isOpen) return
-      pasteOpen.value = true
-      pasteText.value = sampleEnv
-      pasteStatus.value = ''
-      form.reset([form.createEntry('CACHE_TTL', '120')])
+      if (isOpen) form.reset([form.createEntry('CACHE_TTL', '120')])
     },
     { immediate: true }
   )
@@ -89,35 +68,10 @@
             :submitting="submitting"
             @submit="submit"
           >
-            <VariablesEntries>
-              <template #toolbar>
-                <Button
-                  ref="pasteToggleEl"
-                  label="Paste .env"
-                  icon="az az-clipboard"
-                  variant="outline"
-                  size="medium"
-                  :aria-expanded="pasteOpen"
-                  :aria-controls="pasteOpen ? `${pasteId}-panel` : undefined"
-                  :disabled="view !== 'Form'"
-                  @click="pasteOpen = !pasteOpen"
-                />
-              </template>
-              <template #panel>
-                <EnvPastePanel
-                  v-if="pasteOpen"
-                  :id="pasteId"
-                  v-model="pasteText"
-                  @apply="applyPaste"
-                  @cancel="cancelPaste"
-                />
-                <p
-                  class="sr-only"
-                  role="status"
-                  v-text="pasteStatus"
-                />
-              </template>
-            </VariablesEntries>
+            <VariablesEnvEntries
+              :active="drawerOpen"
+              :seed="sampleEnv"
+            />
             <VariablesScopeGroup />
           </VariablesDrawerForm>
         </Drawer>
