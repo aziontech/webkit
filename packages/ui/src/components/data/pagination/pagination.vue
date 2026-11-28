@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, provide, useAttrs } from 'vue'
+  import { computed, nextTick, provide, useAttrs } from 'vue'
 
   import { logicalArrowKey, useDirection } from '../../../composables/use-direction'
   import { useTranslate } from '../../../composables/use-translate'
@@ -124,8 +124,16 @@
     if (!dataDriven.value) return
     const key = logicalArrowKey(event.key, dir.value)
     if (key !== 'ArrowLeft' && key !== 'ArrowRight') return
+    if (event.altKey || event.ctrlKey || event.metaKey) return
     event.preventDefault()
+    const controls = event.currentTarget instanceof HTMLElement ? event.currentTarget : null
     goToPage(currentPage.value + (key === 'ArrowRight' ? 1 : -1))
+    void nextTick(() => {
+      const focused = globalThis.document?.activeElement
+      const onStep = focused?.matches('[data-type=previous], [data-type=next]')
+      if (onStep && controls?.contains(focused ?? null)) return
+      controls?.querySelector<HTMLElement>('[aria-current="page"]')?.focus()
+    })
   }
 
   const onItemClick = (item: PageItem) => {

@@ -7,7 +7,7 @@ spec_version: 9
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=483-929
   node_id: 483:929
-checksum: 49bde25052cc6d9a59ff6273328730c7ee6c9679de0320b956d13acf8ac5f79a
+checksum: b873262df3ffb4146c9cb4c7e54484e777052391f45f918aeff5e9a2f72bfaa2
 created: 2026-06-16
 last_updated: 2026-11-15
 ---
@@ -172,7 +172,7 @@ _None of its own._ The two-way values above are the root's only emits.
 - `data-type` on PaginationButton: `previous` | `next` | `number` | `more`. `number` and `more` carry `var(--bg-surface)`; `previous` and `next` have no surface of their own.
 - `hover` and `active` are mutually exclusive: pressing a button drops the hover layer and shows the `var(--bg-active)` layer alone, so the pressed surface reads one step below hover.
 - `data-active` on PaginationButton mirrors the current-page `active` prop; `aria-current="page"` set when active.
-- `data-disabled` on PaginationButton mirrors the `disabled` prop; `disabled` attribute and `aria-disabled` set.
+- `data-disabled` on PaginationButton mirrors the `disabled` prop and `aria-disabled` is set; a disabled number button also gets the `disabled` attribute, while a disabled `previous` or `next` stays focusable (its click is ignored), so focus is never dropped when Next reaches the last page.
 - Data-driven mode: `Previous` is disabled on the first page, `Next` on the last; the current page button is `active` (`aria-current="page"`); the overflow ellipsis (`more`) is non-interactive: an `aria-hidden` `span`, out of the tab order, that emits nothing.
 - Responsive: the root is the `@container/pagination`. The page list stays whole at every width (`siblingCount` already caps it at seven slots, e.g. `1 2 3 4 5 … 60`), so a phone footer reads the same numbered strip as a desktop one, as in the design sample; when the box is too narrow for the info text and the controls on one line, the strip and the page-size control wrap together under the info text, aligned to the end.
 - Touch: the buttons and the page-size select are drawn at 28 px on every pointer. On a coarse pointer (`pointer-coarse:`) each button carries an invisible, `aria-hidden` hit area that extends it to 44 px tall (vertical only: the buttons are butted, so the width stays the drawn 28 px), and the select itself grows to 44 px tall inside its 28 px frame, which draws the border, surface and focus ring; the select's text steps up to 16 px (`text-body-md`) so iOS Safari does not zoom the page when it takes focus.
@@ -214,8 +214,8 @@ _None of its own._ The two-way values above are the root's only emits.
 ## Accessibility (WCAG 2.1 AA)
 
 - Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)` on every pagination button.
-- Keyboard map: `Tab` moves across buttons and the rows-per-page selector; `Enter`/`Space` activates a button; disabled buttons and the overflow ellipsis are skipped. In data-driven mode, `ArrowRight`/`ArrowLeft` inside the button group go to the next/previous page, swapped under `dir="rtl"` (`useDirection`).
-- ARIA: root `<nav>` with `aria-label` (the `ariaLabel` prop); current-page button sets `aria-current="page"`; in data-driven mode each number button is named from the locale catalog (`pagination.page`, "Page 3") instead of the bare digit; disabled buttons set the `disabled` attribute and `aria-disabled`; icon glyphs and the overflow ellipsis are `aria-hidden`.
+- Keyboard map: `Tab` moves across buttons and the rows-per-page selector; `Enter`/`Space` activates a button; disabled number buttons and the overflow ellipsis are skipped; a disabled Previous or Next keeps its tab stop. In data-driven mode, `ArrowRight`/`ArrowLeft` inside the button group go to the next/previous page, swapped under `dir="rtl"` (`useDirection`); focus on a number moves with the current page, focus on Previous or Next stays there; an arrow with `Alt`, `Ctrl` or `Meta` is left to the browser.
+- ARIA: root `<nav>` with `aria-label` (the `ariaLabel` prop); current-page button sets `aria-current="page"`; in data-driven mode each number button is named from the locale catalog (`pagination.page`, "Page 3") instead of the bare digit; disabled buttons set `aria-disabled` (and `disabled` on number buttons); icon glyphs and the overflow ellipsis are `aria-hidden`.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including the disabled state.
 - `motion-reduce:transition-none motion-reduce:transform-none` on animated states.
 - Touch target: each button is drawn 28×28 (above the 24×24 minimum of WCAG 2.5.8) so the strip stays compact in a table footer; on a coarse pointer its hit area grows to 28×44 invisibly and the page-size select's to its full width × 44. The width cannot grow because the buttons are butted with no gap; growing the drawn size instead was rejected because it turned the phone footer into an oversized strip that no longer matched the design sample.
