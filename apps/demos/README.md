@@ -54,6 +54,22 @@ right / right to left) and the language (English / Português, through the opt-i
 `@aziontech/ui/locales/pt-BR` catalog on `ConfigProvider`). The settings can also be given in
 the URL: `?theme=light&dir=rtl&lang=pt-BR`.
 
+## Agent tasks
+
+`agent-tasks.json` holds one task per flow above, written the way an agent uses a page: steps by
+ARIA role and accessible name (`click button "Create Resource"`, `type textbox "Name" "shop-api"`,
+`expect text "shop-api was created."`), the same steps as `npx @aziontech/ui page` and the
+`check_page` tool of the MCP server. `apps/visual/tests/agent-tasks.spec.ts` runs every task against
+the built demos in the `visual` job, so a flow an agent cannot finish fails like a broken test. Try
+one by hand against `pnpm preview:demos` (run it from `packages/ui`, which has Playwright):
+
+```bash
+node src/cli/cli.js page http://localhost:4174/resources \
+  'type combobox "Filter resources" "resource-02"' 'press Enter' 'expect no link "resource-01"'
+```
+
+When a flow changes, change its task in the same commit; a new flow gets a task.
+
 ## How it was built
 
 ```bash

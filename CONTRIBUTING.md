@@ -198,7 +198,7 @@ design opens the request and approves the merge, and nobody edits the code by ha
    | 5    | Build: component, test, examples (`packages/ui/examples/<name>/`) — or `block.json` + `.vue` + `variants/`                              | `/component-create` sub-agents    |
    | 6    | Machine gates (below)                                                                                                                   | orchestrator                      |
    | 7    | `ui-craft` review on the component, its examples and every block that uses it                                                           | orchestrator                      |
-   | 8    | Usage check: a fresh agent session must pick the new piece through the MCP                                                              | `check-usage.mjs`                 |
+   | 8    | Usage check: a fresh agent session must pick the new piece through the MCP and use the page it built (`azion-ui page`)                  | `check-usage.mjs`                 |
    | 9    | PR from `.github/pull_request_template.md`: gate table, `ui-craft` report, usage report, screenshots                                    | `/pr-open`                        |
 
 3. **Review.** The head of design approves the PR; a rejection goes back to step 3 or 5 with the
@@ -264,8 +264,14 @@ It packs the three packages, creates a clean Vite + Vue app in a temp dir, runs
 --output-format json --mcp-config .mcp.json --strict-mcp-config` there; the list is
 `USAGE_ALLOWED_TOOLS` in `scripts/check-usage.mjs` (the file tools, the `azion-ui` MCP server and
 `npx @aziontech/ui`), so the session never runs with permissions skipped. It passes when a generated `src/**/*.vue`
-imports the component (for a block: at least 80 % of the components its primary SFC imports) and
-`azion-ui doctor` passes. It needs the `claude` CLI and an API key and costs one agent session, so
+imports the component (for a block: at least 80 % of the components its primary SFC imports),
+the page check passes and `azion-ui doctor` passes. For the page check the app also gets
+Playwright and a Vite dev server before the session; the prompt asks the agent to use the page it
+built with `npx @aziontech/ui page <url> <step>...` (or the MCP tool `check_page`): fill the form,
+submit and see the success state, by role and accessible name, then write the passing steps to
+`page-check.txt`. After the session the script replays those steps on the running app and fails
+when the file is missing, no step uses the page, the last step is not an `expect`, or a step
+fails. `--no-page` skips it. It needs the `claude` CLI and an API key and costs one agent session, so
 it is not in the PR pipeline: run it locally or through the **Usage check** workflow
 (`.github/workflows/usage-check.yml`, manual dispatch, `ANTHROPIC_API_KEY` secret). `--dry-run`
 only resolves the target and prints the plan.

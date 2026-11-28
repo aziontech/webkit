@@ -177,6 +177,10 @@
       "types": "./types/catalog/index.d.ts",
       "default": "./src/catalog/index.js"
     },
+    "./page-check": {
+      "types": "./types/cli/page.d.ts",
+      "default": "./src/cli/page.js"
+    },
     "./package.json": "./package.json",
     "./docs/STYLEGUIDE.md": "./docs/STYLEGUIDE.md",
     "./eslint-plugin": {
@@ -2766,6 +2770,9 @@
     "*": {
       "catalog-queries": [
         "./types/catalog/index.d.ts"
+      ],
+      "page-check": [
+        "./types/cli/page.d.ts"
       ],
       "eslint-plugin": [
         "./types/eslint-plugin/index.d.ts"

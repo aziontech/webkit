@@ -1,11 +1,14 @@
 #!/usr/bin/env node
 
-import { spawnSync } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import { createServer } from 'node:net'
 import { tmpdir } from 'node:os'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
+import { loadChromium, operatePage, parseStep } from '../src/cli/page.js'
 import { importsOf, readBlocks } from './lib/blocks.mjs'
 import {
   buildWorkspace,
@@ -34,6 +37,7 @@ export const USAGE = [
   '  --min-coverage <r>    share of a block imports the app must use (default 0.8)',
   '  --report <file>       also write the Markdown report to <file>',
   '  --skip-build          reuse the built theme, icons and catalog',
+  '  --no-page             skip the page check (the agent does not use the page it built)',
   '  --keep                keep the temporary app',
   '  --dry-run             resolve the target and print the plan; no install, no claude'
 ].join('\n')
@@ -53,6 +57,7 @@ export function parseUsageArgs(argv) {
     minCoverage: 0.8,
     report: null,
     skipBuild: false,
+    page: true,
     keep: false,
     dryRun: false
   }
@@ -63,6 +68,7 @@ export function parseUsageArgs(argv) {
     if (arg === '--keep') opts.keep = true
     else if (arg === '--dry-run') opts.dryRun = true
     else if (arg === '--skip-build') opts.skipBuild = true
+    else if (arg === '--no-page') opts.page = false
     else if (arg === '--list-tasks') opts.listTasks = true
     else if (arg === '--task') opts.task = argv[++i] ?? ''
     else if (arg === '--max-turns') opts.maxTurns = Number(argv[++i])
@@ -145,7 +151,14 @@ export function collectAzionUiImports(appDir) {
   return { files: files.map((f) => relative(appDir, f).split('\\').join('/')), imports }
 }
 
-export function evaluateUsage({ target, scan, doctorExitCode, minCoverage = 0.8, also = [] }) {
+export function evaluateUsage({
+  target,
+  scan,
+  doctorExitCode,
+  minCoverage = 0.8,
+  also = [],
+  page = null
+}) {
   const checks = [
     {
       name: 'src/**/*.vue written',
@@ -178,12 +191,124 @@ export function evaluateUsage({ target, scan, doctorExitCode, minCoverage = 0.8,
       detail: where ? where.join(', ') : 'not imported by any src/**/*.vue'
     })
   }
+  if (page) checks.push(...pageChecks(page))
   checks.push({
     name: 'azion-ui doctor',
     pass: doctorExitCode === 0,
     detail: doctorExitCode === 0 ? 'no failure' : `exit ${doctorExitCode}`
   })
   return { pass: checks.every((c) => c.pass), checks }
+}
+
+export const PAGE_CHECK_FILE = 'page-check.txt'
+
+export function pagePrompt(url) {
+  return [
+    '',
+    '',
+    `When the page is built, check that it works the way a person uses it. The app is running at ${url} (Vite reloads on save; render your page from src/App.vue).`,
+    `Drive it with \`npx @aziontech/ui page ${url} <step>...\` (or the check_page tool of the azion-ui MCP server): read the accessibility tree it prints, then fill the form or use the controls, submit, and expect the success state, addressing every control by role and accessible name (type textbox "Name" "shop-api", select combobox "Region" "Europe", click button "Save", expect text "was created"). Fix the page until every step passes.`,
+    `Then write the passing steps to ${PAGE_CHECK_FILE} at the project root, one step per line, ending with at least one expect step.`
+  ].join('\n')
+}
+
+export function readPageSteps(text) {
+  return String(text ?? '')
+    .split('\n')
+    .map((line) => line.trim())
+    .filter((line) => line && !line.startsWith('#'))
+}
+
+export function pageStepProblems(lines) {
+  const problems = []
+  const steps = []
+  for (const line of lines) {
+    try {
+      steps.push(parseStep(line))
+    } catch (error) {
+      problems.push(`${line}: ${error.message}`)
+    }
+  }
+  if (!steps.some((s) => ['click', 'type', 'press', 'select', 'open'].includes(s.action)))
+    problems.push('no step uses the page (click, type, press, select or open)')
+  if (steps.at(-1)?.action !== 'expect') problems.push('the last step is not an expect step')
+  return problems
+}
+
+export function pageChecks({ lines, result }) {
+  const problems = lines ? pageStepProblems(lines) : [`${PAGE_CHECK_FILE} was not written`]
+  const checks = [
+    {
+      name: `${PAGE_CHECK_FILE} written`,
+      pass: problems.length === 0,
+      detail: problems.length ? problems.join('; ') : `${lines.length} step(s)`
+    }
+  ]
+  if (!problems.length) {
+    const failed = result?.steps?.find((s) => !s.ok)
+    const detail = result?.error
+      ? result.error
+      : failed
+        ? `${failed.step}: ${failed.error}`
+        : result?.errors?.length
+          ? `page error: ${result.errors[0]}`
+          : `${result?.steps?.length ?? 0} step(s) passed`
+    checks.push({ name: 'the agent uses the page it built', pass: Boolean(result?.ok), detail })
+  }
+  return checks
+}
+
+export function freePort() {
+  return new Promise((resolvePort, reject) => {
+    const server = createServer()
+    server.once('error', reject)
+    server.listen(0, '127.0.0.1', () => {
+      const { port } = server.address()
+      server.close(() => resolvePort(port))
+    })
+  })
+}
+
+export function playwrightVersion(pkgRoot = PKG) {
+  return JSON.parse(
+    readFileSync(
+      createRequire(join(pkgRoot, 'package.json')).resolve('playwright/package.json'),
+      'utf8'
+    )
+  ).version
+}
+
+async function startDevServer(app, port) {
+  const vite = join(app, 'node_modules/vite/bin/vite.js')
+  const child = spawn(
+    process.execPath,
+    [vite, '--port', String(port), '--strictPort', '--host', '127.0.0.1'],
+    {
+      cwd: app,
+      stdio: ['ignore', 'pipe', 'pipe'],
+      env: { ...process.env, CI: 'true' }
+    }
+  )
+  const url = `http://127.0.0.1:${port}/`
+  const until = Date.now() + 60_000
+  while (Date.now() < until) {
+    if (child.exitCode !== null) throw new Error(`vite exited with ${child.exitCode}`)
+    try {
+      if ((await fetch(url)).ok) return { child, url }
+    } catch {}
+    await new Promise((done) => setTimeout(done, 250))
+  }
+  child.kill()
+  throw new Error(`vite did not answer on ${url} within 60 s`)
+}
+
+export async function runPageCheck(app, url) {
+  const file = join(app, PAGE_CHECK_FILE)
+  const lines = existsSync(file) ? readPageSteps(readFileSync(file, 'utf8')) : null
+  if (!lines || pageStepProblems(lines).length) return { lines, result: null }
+  const chromium = await loadChromium(app)
+  const result = await operatePage(app, url, lines, { chromium, timeout: 10_000 })
+  return { lines, result }
 }
 
 export const USAGE_ALLOWED_TOOLS = [
@@ -267,7 +392,7 @@ export function formatUsageReport({ target, prompt, verdict, session }) {
   return lines.join('\n')
 }
 
-function main() {
+async function main() {
   let opts
   try {
     opts = parseUsageArgs(process.argv.slice(2))
@@ -294,6 +419,9 @@ function main() {
         {
           target,
           prompt: opts.prompt,
+          page: opts.page
+            ? { file: PAGE_CHECK_FILE, prompt: pagePrompt('http://127.0.0.1:<port>/') }
+            : null,
           claude: ['claude', ...claudeArgs(opts.prompt, opts.maxTurns)]
         },
         null,
@@ -310,12 +438,14 @@ function main() {
   }
 
   const work = mkdtempSync(join(tmpdir(), 'azion-ui-usage-'))
+  let devServer = null
   try {
     if (!opts.skipBuild) buildWorkspace(ROOT)
     const tarballs = join(work, 'tarballs')
     const app = createUsageApp(work, {
       ...packWorkspace(ROOT, tarballs),
-      azionUiMcpTgz: packAzionUiMcp(ROOT, tarballs)
+      azionUiMcpTgz: packAzionUiMcp(ROOT, tarballs),
+      devDependencies: opts.page ? { playwright: playwrightVersion() } : {}
     })
     const cli = join(app, 'node_modules/@aziontech/ui/src/cli/cli.js')
     installConsumerApp(app)
@@ -323,8 +453,14 @@ function main() {
     installConsumerApp(app)
     pinMcpToInstalledPackage(app)
 
+    let prompt = opts.prompt
+    if (opts.page) {
+      devServer = await startDevServer(app, await freePort())
+      prompt += pagePrompt(devServer.url)
+    }
+
     process.stdout.write(`\n$ claude -p <prompt> … (cwd: ${app})\n`)
-    const claude = spawnSync('claude', claudeArgs(opts.prompt, opts.maxTurns), {
+    const claude = spawnSync('claude', claudeArgs(prompt, opts.maxTurns), {
       cwd: app,
       encoding: 'utf8',
       maxBuffer: 64 * 1024 * 1024,
@@ -335,12 +471,14 @@ function main() {
 
     const doctor = spawnSync('node', [cli, 'doctor'], { cwd: app, encoding: 'utf8' })
     process.stdout.write(doctor.stdout ?? '')
+    const page = devServer ? await runPageCheck(app, devServer.url) : null
     const verdict = evaluateUsage({
       target,
       scan: collectAzionUiImports(app),
       doctorExitCode: doctor.status,
       minCoverage: opts.minCoverage,
-      also: opts.also
+      also: opts.also,
+      page
     })
     if (!session.ok)
       verdict.checks.unshift({ name: 'claude session', pass: false, detail: session.result })
@@ -351,11 +489,18 @@ function main() {
     if (opts.report) writeFileSync(resolve(process.cwd(), opts.report), report + '\n')
     return verdict.pass ? 0 : 1
   } finally {
+    devServer?.child.kill()
     if (opts.keep) process.stdout.write(`\nworkdir kept: ${work}\n`)
     else rmSync(work, { recursive: true, force: true })
   }
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
-  process.exit(main())
+  main().then(
+    (code) => process.exit(code),
+    (error) => {
+      process.stderr.write(`usage-check: ${error?.stack || error}\n`)
+      process.exit(1)
+    }
+  )
 }

@@ -1,0 +1,247 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { spawn } from 'node:child_process'
+import { existsSync, mkdirSync, readFileSync, symlinkSync } from 'node:fs'
+import { createServer } from 'node:http'
+import { createRequire } from 'node:module'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+import {
+  formatPageResult,
+  formatStep,
+  operatePage,
+  parseStep,
+  tokenizeStep
+} from '../../src/cli/page.js'
+import { cleanup, makeProject, PKG_ROOT } from './lib/cli-project.mjs'
+
+const HERE = dirname(fileURLToPath(import.meta.url))
+const FIXTURE = join(HERE, 'fixtures/page/form.html')
+const CLI = join(PKG_ROOT, 'src/cli/cli.js')
+
+test('tokenizeStep keeps quoted names and regex names whole', () => {
+  assert.deepEqual(
+    tokenizeStep('type textbox "Domain name" \'shop.example.com\'').map((t) => t.value),
+    ['type', 'textbox', 'Domain name', 'shop.example.com']
+  )
+  const [, , regex] = tokenizeStep('click button /^Copy/i')
+  assert.equal(regex.regex, true)
+  assert.equal(regex.value, '/^Copy/i')
+  assert.deepEqual(
+    tokenizeStep('expect text "a \\"quoted\\" word"').map((t) => t.value),
+    ['expect', 'text', 'a "quoted" word']
+  )
+  assert.throws(() => tokenizeStep('click button "Save'), /unclosed quote/)
+})
+
+test('parseStep reads every action, and formatStep writes it back', () => {
+  const cases = [
+    ['goto /resources/new', { action: 'goto', url: '/resources/new' }],
+    ['click button "Save"', { action: 'click', role: 'button', name: 'Save' }],
+    ['open button "Account menu"', { action: 'open', role: 'button', name: 'Account menu' }],
+    [
+      'type textbox "Name" "shop-api"',
+      { action: 'type', role: 'textbox', name: 'Name', text: 'shop-api' }
+    ],
+    [
+      'select combobox "Plan" "Business"',
+      { action: 'select', role: 'combobox', name: 'Plan', option: 'Business' }
+    ],
+    ['press Escape', { action: 'press', key: 'Escape' }],
+    [
+      'press textbox "Prompt" Enter',
+      { action: 'press', role: 'textbox', name: 'Prompt', key: 'Enter' }
+    ],
+    ['close', { action: 'close' }],
+    ['expect heading "shop-api"', { action: 'expect', role: 'heading', name: 'shop-api' }],
+    ['expect text "was created"', { action: 'expect', text: 'was created' }],
+    [
+      'expect no link "resource-01"',
+      { action: 'expect', absent: true, role: 'link', name: 'resource-01' }
+    ],
+    ['expect no text "Required"', { action: 'expect', absent: true, text: 'Required' }]
+  ]
+  for (const [text, step] of cases) {
+    assert.deepEqual(parseStep(text), step, text)
+    assert.deepEqual(parseStep(formatStep(step)), step, `round trip of ${text}`)
+  }
+  assert.deepEqual(parseStep('fill textbox "Name" x'), {
+    action: 'type',
+    role: 'textbox',
+    name: 'Name',
+    text: 'x'
+  })
+  assert.deepEqual(parseStep('click link /^resource-0\\d$/').name, {
+    source: '^resource-0\\d$',
+    flags: ''
+  })
+  assert.deepEqual(parseStep({ action: 'click', role: 'button', name: 'Save' }).name, 'Save')
+})
+
+test('parseStep explains a malformed step', () => {
+  assert.throws(() => parseStep(''), /empty step/)
+  assert.throws(() => parseStep('tap button "Save"'), /unknown action "tap"/)
+  assert.throws(() => parseStep('click "Save"'), /needs a role and a name/)
+  assert.throws(() => parseStep('click button'), /needs a name in quotes/)
+  assert.throws(() => parseStep('type textbox "Name"'), /needs the text to type/)
+  assert.throws(() => parseStep('select combobox "Plan"'), /needs the option/)
+  assert.throws(() => parseStep('press textbox "Prompt"'), /takes a key/)
+  assert.throws(() => parseStep('expect text'), /needs the text/)
+  assert.throws(() => parseStep({ action: 'hover' }), /unknown action "hover"/)
+})
+
+test('operatePage says how to install Playwright when the project has none', async () => {
+  const dir = makeProject()
+  try {
+    const result = await operatePage(dir, 'http://127.0.0.1:9/', [], { chromium: null })
+    assert.equal(result.ok, false)
+    assert.match(result.error, /npm i -D playwright/)
+    assert.match(formatPageResult(result), /^FAIL page drives a browser/)
+  } finally {
+    cleanup(dir)
+  }
+})
+
+const require = createRequire(join(PKG_ROOT, 'package.json'))
+const { chromium } = await import('playwright')
+const noBrowser = existsSync(chromium.executablePath())
+  ? false
+  : 'Chromium is not installed (npx playwright install chromium)'
+
+async function serveFixture() {
+  const server = createServer((req, res) => {
+    res.writeHead(200, { 'content-type': 'text/html' }).end(readFileSync(FIXTURE))
+  })
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
+  return { server, url: `http://127.0.0.1:${server.address().port}/` }
+}
+
+test('a form is filled, submitted and its success state seen', { skip: noBrowser }, async () => {
+  const { server, url } = await serveFixture()
+  try {
+    const result = await operatePage(PKG_ROOT, url, [
+      'expect heading "Create resource"',
+      'type textbox "Name" "shop-api"',
+      'select combobox "Region" "Europe"',
+      'select combobox "Plan" "Business"',
+      'select combobox "Owner" "Sam Lee"',
+      'open button "Help"',
+      'expect dialog "Help"',
+      'close',
+      'expect no text "was created"',
+      'click button "Save"',
+      'expect text "shop-api was created in Europe on Business for Sam Lee."',
+      'expect no dialog "Help"'
+    ])
+    assert.equal(result.ok, true, formatPageResult(result))
+    assert.equal(result.title, 'Create resource')
+    assert.match(result.snapshot, /- heading "Create resource" \[level=1\]/)
+    assert.match(result.snapshot, /- textbox "Name": shop-api/)
+    assert.match(
+      result.snapshot,
+      /- status: shop-api was created in Europe on Business for Sam Lee\./
+    )
+    assert.doesNotMatch(result.snapshot, /dialog "Help"/)
+  } finally {
+    server.close()
+  }
+})
+
+test(
+  'a step that cannot run stops the run and keeps the snapshot',
+  { skip: noBrowser },
+  async () => {
+    const { server, url } = await serveFixture()
+    try {
+      const missing = await operatePage(
+        PKG_ROOT,
+        url,
+        ['click button "Publish"', 'click button "Save"'],
+        { timeout: 300 }
+      )
+      assert.equal(missing.ok, false)
+      assert.equal(missing.steps.length, 1)
+      assert.match(missing.steps[0].error, /Timeout|waiting/)
+      assert.match(missing.snapshot, /- button "Save"/)
+      assert.match(formatPageResult(missing), /^FAIL click button "Publish": /)
+
+      const inert = await operatePage(PKG_ROOT, url, ['open button "Does nothing"'], {
+        timeout: 300
+      })
+      assert.match(inert.steps[0].error, /opened nothing/)
+
+      const present = await operatePage(PKG_ROOT, url, ['expect no button "Save"'], {
+        timeout: 300
+      })
+      assert.match(present.steps[0].error, /still visible after 300 ms/)
+
+      const nothingOpen = await operatePage(PKG_ROOT, url, ['close'], { timeout: 300 })
+      assert.match(nothingOpen.steps[0].error, /no overlay is open/)
+    } finally {
+      server.close()
+    }
+  }
+)
+
+function runCli(dir, ...args) {
+  return new Promise((resolve) => {
+    const env = { ...process.env, NO_COLOR: '1' }
+    delete env.FORCE_COLOR
+    const child = spawn(process.execPath, [CLI, ...args], { cwd: dir, env })
+    let stdout = ''
+    let stderr = ''
+    child.stdout.on('data', (chunk) => (stdout += chunk))
+    child.stderr.on('data', (chunk) => (stderr += chunk))
+    child.on('close', (code) => resolve({ code, stdout, stderr }))
+  })
+}
+
+test('azion-ui page runs the steps through the CLI', { skip: noBrowser }, async () => {
+  const { server, url } = await serveFixture()
+  const dir = makeProject()
+  try {
+    mkdirSync(join(dir, 'node_modules'), { recursive: true })
+    symlinkSync(
+      dirname(require.resolve('playwright/package.json')),
+      join(dir, 'node_modules', 'playwright'),
+      'dir'
+    )
+    const passing = await runCli(
+      dir,
+      'page',
+      url,
+      'type textbox "Name" "shop-api"',
+      'click button "Save"',
+      'expect text "was created"'
+    )
+    assert.equal(passing.code, 0, passing.stdout + passing.stderr)
+    assert.match(passing.stdout, /^ok {3}type textbox "Name" "shop-api"$/m)
+    assert.match(passing.stdout, /^page: http:\/\/127\.0\.0\.1:\d+\/ \(Create resource\)$/m)
+
+    const failing = await runCli(
+      dir,
+      'page',
+      url,
+      'click button "Publish"',
+      '--timeout',
+      '300',
+      '--json'
+    )
+    assert.equal(failing.code, 1)
+    const json = JSON.parse(failing.stdout)
+    assert.equal(json.ok, false)
+    assert.equal(json.steps[0].step, 'click button "Publish"')
+
+    const help = await runCli(dir, 'page', '--help')
+    assert.equal(help.code, 0)
+    assert.match(help.stdout, /select <role> "<name>" "<option>"/)
+
+    const noUrl = await runCli(dir, 'page')
+    assert.equal(noUrl.code, 1)
+    assert.match(noUrl.stderr, /page needs a URL/)
+  } finally {
+    server.close()
+    cleanup(dir)
+  }
+})

@@ -4488,6 +4488,12 @@
    "kind": "other",
    "treeShakeableImport": "@aziontech/ui/catalog-queries"
   },
+  "page-check": {
+   "import": "@aziontech/ui/page-check",
+   "target": "./src/cli/page.js",
+   "kind": "other",
+   "treeShakeableImport": "@aziontech/ui/page-check"
+  },
   "package.json": {
    "import": "@aziontech/ui/package.json",
    "target": "./package.json",
