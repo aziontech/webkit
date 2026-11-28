@@ -68,7 +68,7 @@ async function checkItemKeys(ctx: PatternContext, menu: HTMLElement, typeahead: 
   if (active() !== enabled[0]) ctx.fail('menu-home', `Home focused ${describeElement(active())}`)
   if (!typeahead) return
   const labels = enabled.map((i) => accessibleName(i).toLowerCase())
-  const target = enabled.find((item, i) => {
+  const target = enabled.find((_item, i) => {
     const first = labels[i]!.charAt(0)
     return i > 0 && /[a-z]/.test(first) && labels.filter((l) => l.charAt(0) === first).length === 1
   })

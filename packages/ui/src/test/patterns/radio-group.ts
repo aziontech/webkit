@@ -25,7 +25,7 @@ export const describeRadioGroupPattern = definePattern<RadioGroupPatternOptions>
       ctx.fail('radiogroup-name', 'the radio group has no aria-label or aria-labelledby')
     const radios = Array.from(
       root.querySelectorAll<HTMLElement>('[role="radio"], input[type="radio"]')
-    ).filter((r) => isVisible(r) || (r instanceof HTMLInputElement && r.isConnected))
+    ).filter((r) => (r instanceof HTMLInputElement ? r.isConnected : isVisible(r)))
     if (radios.length < 2) return ctx.fail('radio-count', `found ${radios.length} radios`)
     for (const radio of radios) {
       if (!accessibleName(radio)) ctx.fail('radio-name', `${describeElement(radio)} has no name`)

@@ -90,7 +90,7 @@ export const describeTreePattern = definePattern<TreePatternOptions>(
     if (options.typeahead === false) return
     const list = visible()
     const labels = list.map((i) => accessibleName(i).toLowerCase())
-    const target = list.find((item, i) => {
+    const target = list.find((_item, i) => {
       const first = labels[i]!.charAt(0)
       return (
         i > 0 && /[a-z]/.test(first) && labels.filter((l) => l.charAt(0) === first).length === 1
