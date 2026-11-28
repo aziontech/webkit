@@ -18,18 +18,23 @@
     name: 'FlowDiagramCard'
   })
 
-  const props = defineProps<{
-    /** The node to draw. */
-    node: FlowDiagramNodeData
-    /** Whether the details are shown. */
-    open: boolean
-    /** Base data-testid of the diagram. */
-    testId: string
-    /** Draws the steps as cards of the same width. */
-    card: boolean
-    /** Connectors that leave this node for a step that is not the next one in a stacked layout. */
-    routes?: { to: string; label: string; severity: FlowDiagramSeverity | null }[]
-  }>()
+  const props = withDefaults(
+    defineProps<{
+      /** The node to draw. */
+      node: FlowDiagramNodeData
+      /** Whether the details are shown. */
+      open: boolean
+      /** Base data-testid of the diagram. */
+      testId: string
+      /** Draws the steps as cards of the same width. */
+      card: boolean
+      /** Connectors that leave this node for a step that is not the next one in a stacked layout. */
+      routes?: { to: string; label: string; severity: FlowDiagramSeverity | null }[]
+      /** Renders the actions slot in the title. */
+      actionable?: boolean
+    }>(),
+    { routes: () => [], actionable: false }
+  )
 
   const emit = defineEmits<{
     toggle: [event: globalThis.MouseEvent]
@@ -100,7 +105,7 @@
         >
         <template v-else>{{ node.title }}</template>
         <template
-          v-if="$slots['actions']"
+          v-if="actionable"
           #actions
         >
           <slot name="actions" />

@@ -305,12 +305,10 @@
                     :test-id="testId"
                     :routes="routesFrom(node.id)"
                     card
+                    :actionable="Boolean($slots['actions'])"
                     @toggle="() => toggle(node.id)"
                   >
-                    <template
-                      v-if="$slots['actions']"
-                      #actions
-                    >
+                    <template #actions>
                       <slot
                         name="actions"
                         :node="node"
@@ -328,12 +326,10 @@
                 :test-id="testId"
                 :routes="routesFrom(node.id)"
                 :card="uniform"
+                :actionable="Boolean($slots['actions'])"
                 @toggle="() => toggle(node.id)"
               >
-                <template
-                  v-if="$slots['actions']"
-                  #actions
-                >
+                <template #actions>
                   <slot
                     name="actions"
                     :node="node"

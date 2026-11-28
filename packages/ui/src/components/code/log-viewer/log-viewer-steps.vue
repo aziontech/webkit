@@ -223,11 +223,11 @@
             :loading-label="t('logViewer.stepsWaiting')"
             :data-testid="`${testId}__step-log`"
           >
-            <LogViewerContent>
-              <template
-                v-if="slots['step-empty'] || step.status === 'skipped'"
-                #empty
-              >
+            <LogViewerContent
+              v-if="slots['step-empty'] || step.status === 'skipped'"
+              key="step-empty"
+            >
+              <template #empty>
                 <slot
                   name="step-empty"
                   :step="step"
@@ -235,6 +235,10 @@
                 >
               </template>
             </LogViewerContent>
+            <LogViewerContent
+              v-else
+              key="content"
+            />
           </LogViewer>
         </Accordion.Content>
       </Accordion.Item>
