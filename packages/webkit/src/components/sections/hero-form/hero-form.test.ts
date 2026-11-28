@@ -90,6 +90,19 @@ describe('HeroForm', () => {
     expect(queryByRole('list')).toBeNull()
   })
 
+  it('pins the form beside the highlights and the title when there are none', () => {
+    const withItems = band()
+    const form = withItems.container.querySelector('form')?.parentElement
+    expect(form).toHaveAttribute('data-sticky')
+    expect(withItems.container.querySelectorAll('[data-sticky]')).toHaveLength(1)
+    withItems.unmount()
+
+    const withoutItems = band({ items: [] })
+    const pinned = withoutItems.container.querySelectorAll('[data-sticky]')
+    expect(pinned).toHaveLength(1)
+    expect(pinned[0]).toContainElement(withoutItems.getByRole('heading', { level: 1 }))
+  })
+
   it('renders one labelled control per field, with the legend as the group name', () => {
     const { getByLabelText, getByRole } = band()
 
