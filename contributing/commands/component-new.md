@@ -42,8 +42,14 @@ same on the issue (`gh issue comment`), and do nothing else.
    `https://cloudscape.design/components/<x>/index.html.md` (index: `https://cloudscape.design/llms.txt`);
    for shadcn use the docs page `https://ui.shadcn.com/docs/components/<x>` and its registry item
    (index: `https://ui.shadcn.com/llms.txt`). Extract anatomy, props, states, keyboard map,
-   accessibility notes and the "when not to use" guidance. Benchmarks inform; they are never
-   copied (`contributing/rules/migration.md`).
+   accessibility notes and the "when not to use" guidance. Cloudscape and shadcn are the
+   references for anatomy and props. For behavior, read Vercel Labs' UI SDK too: the component
+   page `https://ui-sdk.dev/docs/vue/components/<x>` (its Accessibility section) and its source
+   and tests (`packages/core/src/components/<x>/`, `tests/specs/<x>.spec.ts` in
+   `github.com/vercel-labs/ui`) for the keyboard map, typeahead, focus return, dismissal and the
+   ARIA it sets; the comparison already made is `packages/ui/docs/reviews/ui-sdk-behavior.md`.
+   Benchmarks inform; they are never copied (`contributing/rules/migration.md`), and UI SDK is
+   never a dependency.
 2. **Reuse.** Run the `reuse-auditor` sub-agent (`reuse-audit` skill); ask the Azion UI MCP
    `search_components` and `suggest_component` with the intent in plain words; look the name and
    its synonyms up in `packages/ui/catalog.json#aliases`. Read the closest exports against
