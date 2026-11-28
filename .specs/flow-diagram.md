@@ -5,7 +5,7 @@ structure: composition
 status: implemented
 spec_version: 11
 template: 2
-checksum: f6eed24ff4b5d1c1e3d9a54a2aa4b4c22e525b6b2e80618778c99dbaed4c7b8b
+checksum: b5f86b7a094bbae2cc57e51bdc68d83c5fc7d245eefdc56218301c5d596f0409
 created: 2026-06-25
 last_updated: 2026-11-27
 ---
@@ -188,7 +188,7 @@ The bind events live on the `flow-diagram-bind` companion.
 
 ## Accessibility (WCAG 2.1 AA)
 
-- Root `role="group"` named by `ariaLabel`; steps are a `list`, a group a nested list with a hidden label.
+- Root `role="group"` named by `ariaLabel`; steps are a native `ul` of `li` (each `FlowDiagramNode` and `FlowDiagramGroup` renders an `li`), a group a nested `ul` with a hidden label (`CODE_QUALITY.md` § 3.10).
 - Connectors, ports and edge labels are `aria-hidden`; data mode adds a hidden `Connections` list (`{from} to {to}, {label}`).
 - `Tab` reaches links, the Details toggle (`aria-expanded`, closed details `inert`), copy and bind controls; the scroll area is focusable only when it overflows.
 - Status is a dot plus text; the dashes stop after six runs; `motion-reduce:animate-none`; focus ring `--ring-color`.

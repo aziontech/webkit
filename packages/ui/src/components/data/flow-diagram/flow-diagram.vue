@@ -284,9 +284,8 @@
             :class="EDGE_PATH_CLASS"
           />
         </svg>
-        <div
+        <ul
           ref="containerEl"
-          role="list"
           :aria-hidden="loading || undefined"
           :data-orientation="orientation"
           :data-direction="direction"
@@ -369,7 +368,7 @@
               </FlowDiagramCard>
             </template>
           </template>
-        </div>
+        </ul>
         <span
           v-for="(mark, index) in labels"
           :key="`label-${index}`"

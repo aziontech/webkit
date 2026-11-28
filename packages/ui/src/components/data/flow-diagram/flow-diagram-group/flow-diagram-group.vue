@@ -28,8 +28,7 @@
 </script>
 
 <template>
-  <div
-    role="listitem"
+  <li
     data-slot="flow-diagram-group"
     :data-testid="testId"
     class="flex flex-col"
@@ -40,12 +39,11 @@
       class="sr-only"
       >{{ label }}</span
     >
-    <div
-      role="list"
+    <ul
       :data-testid="`${testId}__list`"
       class="flex w-full flex-col items-stretch gap-(--spacing-md)"
     >
       <slot />
-    </div>
-  </div>
+    </ul>
+  </li>
 </template>
