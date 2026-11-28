@@ -29,13 +29,7 @@
       "data-slot:transfer-list-target",
       "data-slot:tree"
     ],
-    "disabled-reason": [
-      "disabled-reason:command-item",
-      "disabled-reason:dropdown-menu-item",
-      "disabled-reason:table-export-button",
-      "disabled-reason:table-live-button",
-      "disabled-reason:table-refresh-button"
-    ],
+    "disabled-reason": ["disabled-reason:command-item", "disabled-reason:dropdown-menu-item"],
     "dom-order": [
       "dom-order:src/components/docs/doc-layout/composables/use-doc-layout-outline.ts",
       "dom-order:src/components/overlay/command/lib/command-order.ts"

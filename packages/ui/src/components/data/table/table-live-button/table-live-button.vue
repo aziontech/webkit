@@ -14,10 +14,13 @@
   export interface TableLiveButtonProps {
     /** Disables the control (in addition to the injected loading state). */
     disabled?: boolean
+    /** Why the action is unavailable. While `disabled`, the control stays focusable and carries this text as its description, shown by the browser on hover. */
+    disabledReason?: string
   }
 
   const props = withDefaults(defineProps<TableLiveButtonProps>(), {
-    disabled: false
+    disabled: false,
+    disabledReason: ''
   })
 
   /** Live tail (v-model): while true new rows are expected on top; the app starts and stops its stream on `update:modelValue`. */
@@ -54,6 +57,7 @@
     variant="outline"
     size="medium"
     :disabled="isDisabled"
+    :disabled-reason="(disabled && disabledReason) || undefined"
     @click="onClick"
   >
     <template #leading>
