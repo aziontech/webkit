@@ -48,7 +48,7 @@ Slots are the **anatomy** surface of a component (where the consumer puts conten
 
 - **[`validate-spec-compliance.mjs`](../hooks/validate-spec-compliance.mjs)** counts top-level `defineSlots` entries and blocks slots not in the spec's Slots table (scoped-slot props are correctly skipped).
 - The component-scaffolder emits `defineSlots` from the spec's Slots table with the declared scoped payloads.
-- **`azion-ui/stable-slot-forwarding`** (ESLint, `error` in `recommended`, `strict` and `performance`, and in the repo's own lint over every `.vue`) blocks a slot template forwarded behind a check on the slots (`v-if="$slots.x"`) on a component rendered in a `v-for` or recursively, when that check is the only thing that makes the child's slots dynamic.
+- **`azion-ui/require-stable-slot-forwarding`** (ESLint, `error` in `recommended`, `strict` and `performance`, and in the repo's own lint over every `.vue`) blocks a slot template forwarded behind a check on the slots (`v-if="$slots.x"`) on a component rendered in a `v-for` or recursively, when that check is the only thing that makes the child's slots dynamic.
 
 ## Why this rule exists
 

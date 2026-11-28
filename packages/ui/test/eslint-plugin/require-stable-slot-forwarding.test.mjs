@@ -2,7 +2,7 @@ import test from 'node:test'
 import { RuleTester } from 'eslint'
 import * as vueParser from 'vue-eslint-parser'
 
-const rule = (await import('../../src/eslint-plugin/rules/stable-slot-forwarding.js')).default
+const rule = (await import('../../src/eslint-plugin/rules/require-stable-slot-forwarding.js')).default
 
 const vue = new RuleTester({
   languageOptions: { parser: vueParser, ecmaVersion: 2022, sourceType: 'module' }
@@ -11,8 +11,8 @@ const vue = new RuleTester({
 const sfc = (body, filename = 'list.vue') => ({ code: `<template>${body}</template>`, filename })
 const bad = (body, filename) => ({ ...sfc(body, filename), errors: [{ messageId: 'unstable' }] })
 
-test('stable-slot-forwarding', () => {
-  vue.run('stable-slot-forwarding', rule, {
+test('require-stable-slot-forwarding', () => {
+  vue.run('require-stable-slot-forwarding', rule, {
     valid: [
       sfc(
         '<Row v-for="r in rows" :key="r.id"><template #actions><slot name="actions" :row="r" /></template></Row>'

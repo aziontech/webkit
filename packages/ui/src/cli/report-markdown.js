@@ -35,7 +35,7 @@ const RULE_PURPOSE = {
   'no-raw-id-input': 'resource ID typed as text instead of a searchable picker',
   'no-dropped-children':
     'content inside an Azion UI component with no default slot, never rendered',
-  'stable-slot-forwarding':
+  'require-stable-slot-forwarding':
     'slot forwarded behind a slots check on a component in a list, so every row re-renders',
   'prefer-hint': 'hand-made help (a typed ?, an info icon in a Tooltip) or a paragraph in a Tooltip'
 }
@@ -52,7 +52,7 @@ const TEMPLATE_ONLY_RULES = [
   'no-raw-id-input',
   'no-dropped-children',
   'prefer-hint',
-  'stable-slot-forwarding'
+  'require-stable-slot-forwarding'
 ]
 
 function bare(rule) {
