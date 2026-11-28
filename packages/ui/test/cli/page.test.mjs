@@ -138,7 +138,10 @@ test('a form is filled, submitted and its success state seen', { skip: noBrowser
     assert.equal(result.title, 'Create resource')
     assert.match(result.snapshot, /- heading "Create resource" \[level=1\]/)
     assert.match(result.snapshot, /- textbox "Name": shop-api/)
-    assert.match(result.snapshot, /- status: shop-api was created in Europe on Business for Sam Lee\./)
+    assert.match(
+      result.snapshot,
+      /- status: shop-api was created in Europe on Business for Sam Lee\./
+    )
     assert.doesNotMatch(result.snapshot, /dialog "Help"/)
   } finally {
     server.close()
