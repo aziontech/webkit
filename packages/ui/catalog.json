@@ -14447,7 +14447,7 @@
     {
      "name": "default",
      "scope": "—",
-     "notes": "The prompt itself: one or more sentences of literal text, drawn without the whitespace that opens and closes the slot. Also the string the copy control carries."
+     "notes": "The prompt itself: one or more sentences of literal text, drawn without the whitespace that opens and closes the slot (trimmed in the DOM after mount, never by reading the slot vnodes). Also the string the copy control carries."
     }
    ],
    "surface": "docs",
@@ -14715,7 +14715,7 @@
     {
      "name": "default",
      "scope": "—",
-     "notes": "The `DocAccordion` children, in order. Each child's `title` and `defaultOpen` are read; its body is rendered inside the panel."
+     "notes": "The `DocAccordion` children, in order. Each child renders its own entry from its `title` and `defaultOpen`."
     }
    ],
    "surface": "docs",
@@ -14735,7 +14735,7 @@
      "type": "string",
      "default": "''",
      "required": "false",
-     "doc": "The question the trigger shows; `DocAccordionGroup` reads it to build the row."
+     "doc": "The question the trigger shows inside a `DocAccordionGroup`."
     },
     {
      "name": "defaultOpen",
@@ -31969,6 +31969,13 @@
      "doc": "Why the audio cannot play. Set, the controls are disabled and this text replaces the time."
     },
     {
+     "name": "retryable",
+     "type": "boolean",
+     "default": "false",
+     "required": "false",
+     "doc": "Shows Try again in the error state; pair it with a `retry` listener."
+    },
+    {
      "name": "disabled",
      "type": "boolean",
      "default": "false",
@@ -31997,7 +32004,7 @@
     {
      "name": "retry",
      "payload": "MouseEvent",
-     "notes": "Try again in the error state was pressed. The button renders only when this event has a listener; an error the audio element reported is cleared and the element loads `src` again, and the app clears or keeps `error`."
+     "notes": "Try again in the error state was pressed. The button renders only when `retryable` is set; an error the audio element reported is cleared and the element loads `src` again, and the app clears or keeps `error`."
     }
    ],
    "surface": "app",
@@ -32062,6 +32069,13 @@
      "doc": "Message of the error state."
     },
     {
+     "name": "retryable",
+     "type": "boolean",
+     "default": "false",
+     "required": "false",
+     "doc": "Shows Try again in the error state; pair it with a `retry` listener."
+    },
+    {
      "name": "ariaLabel",
      "type": "string",
      "default": "''",
@@ -32073,7 +32087,7 @@
     {
      "name": "retry",
      "payload": "MouseEvent",
-     "notes": "Try again in the error state was pressed. The button renders only when this event has a listener; a file that failed to load is loaded again, and the app sets `status` back to `pending` or `running` when it generates the video again."
+     "notes": "Try again in the error state was pressed. The button renders only when `retryable` is set; a file that failed to load is loaded again, and the app sets `status` back to `pending` or `running` when it generates the video again."
     }
    ],
    "surface": "app",
@@ -32115,6 +32129,13 @@
      "default": "''",
      "required": "false",
      "doc": "Why the images could not load or generate. Set, the gallery shows the error state in place of the grid, with this text under its title."
+    },
+    {
+     "name": "retryable",
+     "type": "boolean",
+     "default": "false",
+     "required": "false",
+     "doc": "Shows Try again in the error state; pair it with a `retry` listener."
     }
    ],
    "events": [
@@ -32126,7 +32147,7 @@
     {
      "name": "retry",
      "payload": "(event: MouseEvent)",
-     "notes": "Try again in the error state was pressed. The button renders only when this event has a listener, so a gallery whose app cannot run the request again shows no dead button; the app starts the request again and clears `error`."
+     "notes": "Try again in the error state was pressed. The button renders only when `retryable` is set, so a gallery whose app cannot run the request again shows no dead button; the app starts the request again and clears `error`."
     }
    ],
    "surface": "app",

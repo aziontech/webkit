@@ -101,6 +101,13 @@
    "doc": "Why the audio cannot play. Set, the controls are disabled and this text replaces the time."
   },
   {
+   "name": "retryable",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Shows Try again in the error state; pair it with a `retry` listener."
+  },
+  {
    "name": "disabled",
    "type": "boolean",
    "default": "false",
@@ -129,7 +136,7 @@
   {
    "name": "retry",
    "payload": "MouseEvent",
-   "notes": "Try again in the error state was pressed. The button renders only when this event has a listener; an error the audio element reported is cleared and the element loads `src` again, and the app clears or keeps `error`."
+   "notes": "Try again in the error state was pressed. The button renders only when `retryable` is set; an error the audio element reported is cleared and the element loads `src` again, and the app clears or keeps `error`."
   }
  ],
  "slots": [],

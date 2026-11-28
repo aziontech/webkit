@@ -1,6 +1,6 @@
 # Doc Accordion
 
-> One collapsible entry inside a `DocAccordionGroup`. It carries its title and its body only; the group owns the open-state model, the trigger and the panel. Rendered on its own it is a `display: contents` wrapper around its body.
+> One collapsible entry inside a `DocAccordionGroup`. Inside a group it renders its own `Accordion` entry (the trigger with its title and the panel with its body) and, with `defaultOpen`, opens itself through the Accordion context; the group owns the open-state model. Rendered on its own it is a `display: contents` wrapper around its body.
 
 - Import: `import DocAccordion from '@aziontech/ui/doc-accordion'`
 - Category: docs · Surface: docs · Structure: monolithic
@@ -21,13 +21,13 @@
 
 ## Related
 
-- `DocAccordionGroup` — the group that reads it.
+- `DocAccordionGroup` — the group it renders an entry of.
 
 ## Props
 
 | Prop | Type | Default | Required | Description |
 | --- | --- | --- | --- | --- |
-| `title` | `string` | `''` | false | The question the trigger shows; `DocAccordionGroup` reads it to build the row. |
+| `title` | `string` | `''` | false | The question the trigger shows inside a `DocAccordionGroup`. |
 | `defaultOpen` | `boolean` | `false` | false | Opens this entry on first render. |
 
 ## Slots

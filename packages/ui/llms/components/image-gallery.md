@@ -44,20 +44,21 @@
 | `loading` | `boolean` | `false` | false | Images are still generating: placeholders fill the grid after the images already in `items`, up to `expectedCount`. |
 | `expectedCount` | `number` | `1` | false | Number of images expected while `loading`; the grid shows a placeholder for each one not in `items` yet. |
 | `error` | `string` | `''` | false | Why the images could not load or generate. Set, the gallery shows the error state in place of the grid, with this text under its title. |
+| `retryable` | `boolean` | `false` | false | Shows Try again in the error state; pair it with a `retry` listener. |
 
 ## Events
 
 | Event | Payload | Notes |
 | --- | --- | --- |
 | `download` | `(event: MouseEvent, item: ImageGalleryItem)` | Download in the viewer was pressed for `item`. Download is a link with the `download` attribute, so the browser saves a same-origin, `blob:` or `data:` image unless the handler calls `preventDefault()`; browsers ignore `download` on a cross-origin URL and open it instead, so an app with cross-origin images handles this event (`preventDefault()` and its own download). |
-| `retry` | `(event: MouseEvent)` | Try again in the error state was pressed. The button renders only when this event has a listener, so a gallery whose app cannot run the request again shows no dead button; the app starts the request again and clears `error`. |
+| `retry` | `(event: MouseEvent)` | Try again in the error state was pressed. The button renders only when `retryable` is set, so a gallery whose app cannot run the request again shows no dead button; the app starts the request again and clears `error`. |
 
 ## States
 
 - Precedence: `error` wins over everything (no image, placeholder or empty state shows). Otherwise the images in `items` render first, then, while `loading`, one placeholder for each of `expectedCount - items.length` (none when `expectedCount` is at most `items.length`). With no image and no placeholder the empty state shows.
 - `data-layout`: `single` (one tile) | `pair` (two tiles) | `grid` (three or more), counted over the images and the placeholders.
 - `data-loading` mirrors `loading`; the root has `aria-busy`, and each placeholder is a `Skeleton` tile hidden from assistive technology.
-- `data-error` is set while `error` is set: the grid is replaced by an `EmptyState` titled `The images could not load` with the `error` text as its description, inside a `role="alert"` region. With a `retry` listener the error state also shows a Try again `Button` (`az az-refresh`, outline, medium) under the message.
+- `data-error` is set while `error` is set: the grid is replaced by an `EmptyState` titled `The images could not load` with the `error` text as its description, inside a `role="alert"` region. With `retryable` set the error state also shows a Try again `Button` (`az az-refresh`, outline, medium) under the message.
 - `data-empty` is set when there is no image, no placeholder and no error: an `EmptyState` that says `No images`.
 - `data-broken` is set on a thumbnail whose image fails to load (it then shows the `az az-image` glyph on the surface and keeps its name) and on the viewer body for that image, which shows an `EmptyState` (`This image could not load`); Download stays.
 - Viewer: `Dialog` with `data-state="open|closed"` (from `Dialog`); Previous is disabled on the first image and Next on the last.
@@ -67,11 +68,11 @@
 
 - Patterns: the grid is a plain list of buttons (`ul` named `Images`, one `button` per `li`), with no composite widget and no roving tabindex; the viewer follows the APG Dialog (Modal) pattern through `Dialog`.
 - Each thumbnail is a native `button` with `aria-haspopup="dialog"`; its content is the image, so the image's `alt` (or `Image 2 of 4`) names the button. A broken thumbnail keeps the same name.
-- Viewer: `Dialog` traps focus and, on open, moves focus to its first focusable control (the Close button in its header); `Esc` closes and focus returns to the thumbnail that opened it. The title is the image's `alt` (or its position); the `n of total` counter is a polite live region, so moving to another image is announced.
+- Viewer: `Dialog` traps focus and, on open, moves focus to its first focusable control (the Close button in its header); `Esc` closes and focus returns to the thumbnail that opened it. The title is the image's `alt` (or its position); moving to another image announces the `n of total` counter through the page announcer (`useAnnouncer`).
 - Previous and Next are `IconButton`s (`az az-chevron-left`, `az az-chevron-right`) named `Previous image` / `Next image`; when one becomes disabled while it has focus (Next on the last image, Previous on the first), focus moves to the other one, so focus is never lost. Disabled, they take their contrast from `IconButton`'s disabled tokens.
 - Download is a `Button` with a visible label and the `az az-download` glyph; it renders as a link and the `download` attribute reaches the anchor through its attributes (no prop).
 - Keyboard: `Tab` moves through thumbnails; `Enter`/`Space` opens one; in the viewer `ArrowLeft`/`ArrowRight` go to the previous/next image (mirrored under `rtl`) and `Home`/`End` to the first/last; `Tab` follows the `Dialog` order — Close in the header, then Previous, Next and Download — and wraps; `Esc` closes.
-- Live announcements: a visually hidden `role="status"` line says `Generating images` while `loading`, and `Images ready` once `loading` turns false with images to show; the error state is a `role="alert"` region, so a failed generation is announced. Placeholders are `aria-hidden`.
+- Live announcements: the page announcer (`useAnnouncer`) says `Generating images` while `loading`, and `Images ready` once `loading` turns false with images to show; the error state is a `role="alert"` region, so a failed generation is announced. Placeholders are `aria-hidden`.
 - Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)` on each thumbnail.
 - Contrast ≥4.5:1 for the counter text; ≥3:1 for the broken glyph and the tile border on hover.
 - Touch target: see Responsive.
@@ -85,20 +86,20 @@
 
 ## Internationalization
 
-| Key                       | English source                 | Override prop |
-| ------------------------- | ------------------------------ | ------------- |
-| `imageGallery.label`      | `Images`                       | —             |
-| `imageGallery.image`      | `Image {position} of {total}`  | item `alt`    |
-| `imageGallery.position`   | `{position} of {total}`        | —             |
-| `imageGallery.previous`   | `Previous image`               | —             |
-| `imageGallery.next`       | `Next image`                   | —             |
-| `imageGallery.download`   | `Download`                     | —             |
-| `imageGallery.loading`    | `Generating images`            | —             |
-| `imageGallery.ready`      | `Images ready`                 | —             |
-| `imageGallery.error`      | `The images could not load`    | — (title; the `error` prop is the description under it) |
-| `imageGallery.broken`     | `This image could not load`    | —             |
-| `imageGallery.empty`      | `No images`                    | —             |
-| `imageGallery.retry`      | `Try again`                    | —             |
+| Key                     | English source                | Override prop                                           |
+| ----------------------- | ----------------------------- | ------------------------------------------------------- |
+| `imageGallery.label`    | `Images`                      | —                                                       |
+| `imageGallery.image`    | `Image {position} of {total}` | item `alt`                                              |
+| `imageGallery.position` | `{position} of {total}`       | —                                                       |
+| `imageGallery.previous` | `Previous image`              | —                                                       |
+| `imageGallery.next`     | `Next image`                  | —                                                       |
+| `imageGallery.download` | `Download`                    | —                                                       |
+| `imageGallery.loading`  | `Generating images`           | —                                                       |
+| `imageGallery.ready`    | `Images ready`                | —                                                       |
+| `imageGallery.error`    | `The images could not load`   | — (title; the `error` prop is the description under it) |
+| `imageGallery.broken`   | `This image could not load`   | —                                                       |
+| `imageGallery.empty`    | `No images`                   | —                                                       |
+| `imageGallery.retry`    | `Try again`                   | —                                                       |
 
 - Formatting: `formatNumber` (`Intl.NumberFormat`) for `position` and `total`, with the `ConfigProvider` locale.
 

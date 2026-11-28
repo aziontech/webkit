@@ -71,7 +71,7 @@ The root `key-value-list.vue` renders a `<dl>` that is the grid. It provides a c
 
 Markup is valid HTML in both shapes: an Item is a `<div>` wrapping one `<dt>` and one `<dd>` (allowed as a direct child of `<dl>`). A Group is also a `<div>` child of the root `<dl>`: its title is the `<dt>`, and its `<dd>` holds a nested `<dl>` with the group's Items — a term whose description is a list of pairs. A heading element is not used for the group title because `<dt>` does not allow heading content.
 
-- `key-value-list.vue` — the root: the `<dl>` grid, the `columns` layout, `aria-label`, `aria-busy`, the context.
+- `key-value-list.vue` — the root: the `<dl>` grid, the `columns` layout, `aria-label`, `aria-busy`, the context. The compound `./key-value-list` exports `useKeyValueListContext` and the `KeyValueListContext` type (`CODE_QUALITY.md` § 3.5).
 - `key-value-list-item/key-value-list-item.vue` — one pair: `<div>` → `<dt>` (label + `info`) + `<dd>` (value).
   - Props: `label: string` (required — the key, rendered in the `<dt>`).
   - Events: _none_.
