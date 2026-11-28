@@ -6944,6 +6944,18 @@
    "examplesFile": "catalog/examples/empty-state.json",
    "docsFile": "catalog/components/empty-state.json"
   },
+  "list-state": {
+   "import": "@aziontech/ui/list-state",
+   "target": "./src/components/feedback/list-state/list-state.vue",
+   "kind": "component",
+   "treeShakeableImport": "@aziontech/ui/list-state",
+   "category": "feedback",
+   "structure": "monolithic",
+   "stability": "preview",
+   "surface": "app",
+   "examplesFile": "catalog/examples/list-state.json",
+   "docsFile": "catalog/components/list-state.json"
+  },
   "error-boundary": {
    "import": "@aziontech/ui/error-boundary",
    "target": "./src/components/feedback/error-boundary/error-boundary.vue",

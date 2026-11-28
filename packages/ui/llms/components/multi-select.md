@@ -14,7 +14,7 @@
 - A filter whose selected values stay editable from the same dropdown.
 - Grouped options with icons or trailing tags, optionally with search.
 - Tagging a record with labels people pick or type (`variant="chips"` + `searchable` + `allowCustom`).
-- Options fetched from a server as the person types (`searchable`, `:filter="false"`, `@search`, `loading`, `error`).
+- Options fetched from a server as the person types (`searchable`, `:filter="false"`, `@search`, and `loading`, `error`, `moreRows` on `MultiSelect.Content`).
 
 ## Do
 
@@ -24,7 +24,8 @@
 - Put a search input in the `search` slot and a create action in the `footer` slot of `MultiSelect.Content` — or set `searchable` (and `allowCustom`) to type in the trigger itself; do not combine the two.
 - With `variant="chips"`, set `chipLimit` when the field sits in a dense row; leave it `0` in a form so every chip wraps and stays removable.
 - `create` only reports the typed value: add the new option to your list and its value to the model in the handler.
-- For a server-side search, set `:filter="false"`, fetch on `search`, and drive `loading` and `error` from the request.
+- For a server-side search, set `:filter="false"`, fetch on `search`, and drive `loading`, `error`, `moreRows` and `loadingMore` on `MultiSelect.Content` from the request; fetch again on `retry` and `load-more`.
+- Pass a plain list as `:options` (with `group` for headed sections) and leave `MultiSelect.Content` empty; write `MultiSelect.Item` children by hand only when a row needs the `#leading` or `#tag` slot.
 
 ## Don’t
 
@@ -41,7 +42,8 @@
 - [field](field.md) — wraps this control with its label, description and error; it hands the trigger its id and state.
 - [transfer-list](transfer-list.md) — dual-list transfer for building larger subsets.
 - [checkbox](checkbox.md) — the indicator every option row renders.
-- [combobox](combobox.md) — single-value field with typed text; `searchable`, `allowCustom`, `filter`, `loading` and `emptyTitle` share its meaning.
+- [combobox](combobox.md) — single-value field with typed text; `searchable`, `allowCustom` and `filter` share its meaning, and its list states follow the same contract.
+- [list-state](list-state.md) — the shared part that renders the panel's loading, failed, no-data, no-match and load-more states.
 - [chip](chip.md) — each selected value in `variant="chips"`.
 
 ## Props
@@ -62,9 +64,7 @@
 | `searchable` | `boolean` | `false` | false | Types in the trigger: the text filters the options, `Backspace` in an empty field removes the last value. |
 | `filter` | `boolean` | `true` | false | With `searchable`, hides the options whose label does not contain the typed text. Turn off when the server filters on `search`. |
 | `allowCustom` | `boolean` | `false` | false | With `searchable`, offers typed text that matches no option as an `Add "…"` row that emits `create`. |
-| `loading` | `boolean` | `false` | false | Shows the loading row in place of the options while they are fetched. |
-| `error` | `string` | `''` | false | Message shown in place of the options when they failed to load; empty shows the options. |
-| `emptyTitle` | `string` | `''` | false | Text of the list when no option is visible. Empty uses the locale catalog. |
+| `options` | `MultiSelectOptionItem<TValue>[]` | `[]` | false | Options as data, rendered by `MultiSelect.Content` through `MultiSelect.Item` (and `MultiSelect.Group` for entries with a `group`) when it has no default slot; their labels name the selection before the list first opens. |
 | `modelValue` | `TValue[]` | `() => []` | false | Two-way value (`v-model`). |
 | `open` | `boolean` | `undefined` | false | Two-way value (`v-model:open`). |
 
@@ -91,9 +91,24 @@
 ## Sub-components
 
 - `multi-select-trigger/multi-select-trigger.vue` — With the default `variant="summary"` and no `searchable`, a bordered trigger button; otherwise a bordered field (`min-h` of the size, wrapping) that holds the chips (`variant="chips"`: one removable `Chip` of size `small` per selected value, the first `chipLimit` of them followed by a non-removable `+N more` chip when `chipLimit` > 0), then the combobox control — an `input` when `searchable` (its placeholder is the selection summary when `variant="summary"`), else a button — then the chevron. A click anywhere on the field but a chip's remove button opens the panel and focuses the control. The `id`, `aria-label`, `aria-labelledby` and `aria-describedby` passed to the trigger land on that control only; the field around it is a plain container that carries none of them. The default trigger: bordered trigger field with an optional `#leading` slot (typed with `defineSlots`), selected-value label (comma-joined option labels, or `displayValue`). Each option records its label text with the root when it mounts; on mount `MultiSelectContent` renders only the selected options (and any group without a `value`) once inside a `hidden` container so their labels are known before the panel first opens, then drops it, and chevron-down. Mirrors `Input` size/state visuals.
-- `multi-select-content/multi-select-content.vue` — Popover panel teleported to `body` and anchored with `usePlacement`; exposes `default` (the options), `#search` and `#footer` slots, typed with `defineSlots`, and scrolls its option list when content exceeds `max-h-[320px]`. It owns the list states: `loading` replaces the options with a spinner row (`Loading options`), a non-empty `error` replaces them with the message, and when no option is visible it shows `emptyTitle` (or `No matches`). With `allowCustom` and typed text that equals no option label, it appends an `Add "…"` option row after the options. A visually hidden polite status region next to the panel announces the loading, error, empty and match-count states.
+- `multi-select-content/multi-select-content.vue` — Popover panel teleported to `body` and anchored with `usePlacement`; exposes `default` (the options), `#search` and `#footer` slots, typed with `defineSlots`, and scrolls its option list when content exceeds `max-h-[320px]`. With no `default` slot it renders the root's `options` as `MultiSelect.Item` rows, entries that share a `group` inside one `MultiSelect.Group` headed by that text, in the order each group first appears. With `allowCustom` and typed text that equals no option label, it appends an `Add "…"` option row after the options. It owns the list state contract, rendered by the shared `ListState` part (`size="small"`) placed in the panel after the list element, outside `role="listbox"`: `loading` (row text `Loading options`) and a non-empty `error` replace the options; no visible option rows show `emptyTitle` (and `emptyDescription`), or `noMatch` (default `No matches`) while typed text or the `#search` slot narrows the list; `moreRows` adds a Load more button that emits `load-more`, `loadingMore` its loading row; the failed state's Try again button emits `retry`. `ListState` announces each state and the result count after typing through the page's one announcer (`useAnnouncer`); the content writes no live region of its own. Content props (the list state contract lives on this part because the root is at its prop limit; the same props sit on `Select.Content`):
+
+  | Prop               | Type      | Default | JSDoc                                                                                    |
+  | ------------------ | --------- | ------- | ---------------------------------------------------------------------------------------- |
+  | `loading`          | `boolean` | `false` | The options are loading: a loading row stands in for them.                               |
+  | `error`            | `string`  | `''`    | Message of a failed load; non-empty replaces the options with it and a Try again button. |
+  | `moreRows`         | `boolean` | `false` | More options exist after the last one: a Load more button emits `load-more`.             |
+  | `loadingMore`      | `boolean` | `false` | The next options are loading: a loading row replaces the Load more button.               |
+  | `emptyTitle`       | `string`  | `''`    | Text shown when there are no options. Empty uses the locale catalog.                     |
+  | `emptyDescription` | `string`  | `''`    | Supporting line under the empty title.                                                   |
+  | `noMatch`          | `string`  | `''`    | Text shown when typed text leaves no options. Empty uses the locale catalog.             |
+
+  Content events: `retry` `(event: MouseEvent)` — the Try again button of the failed state; `load-more` `(event: MouseEvent)` — the Load more button.
+
+  **Migration (spec 17).** `loading`, `error` and `emptyTitle` moved from the root to `MultiSelect.Content`, and `emptyTitle` changed meaning: it was the text shown when no option matched; that text is now `noMatch`, and `emptyTitle` is the no-data title.
+
 - `multi-select-group/multi-select-group.vue` — Section wrapper for a labelled group of options; hidden while the typed filter hides every one of its options; renders a `text-label-sm` heading in `--text-muted` when `label` is set. Groups never sit flush: `--spacing-sm` above every group but the first — the same rhythm DropdownMenu puts around its group divider and Command puts between two bare groups. No hairline: unlike DropdownMenu, this panel separates groups by space alone.
-- `multi-select-item/multi-select-item.vue` — Selectable option row; hidden (`v-show`) while `searchable` + `filter` and its label text does not contain the typed text (case and accent insensitive, in the active locale); with a checkbox indicator (the `Checkbox` Azion UI component), an optional `icon` (an Azion icon class), an optional leading `#leading` slot, the option label, and an optional trailing `#tag` slot. **One leading column for the whole list**: as soon as any option in the panel has an `icon` or a `#leading` slot, _every_ option reserves the leading box (a fixed `size-4`), so a list mixing iconed and icon-less options keeps a single label edge instead of a ragged one. A panel where no option has either reserves nothing and pays no indent. The reservation is pure CSS — the list carries `group/options`, each option with a glyph carries `data-leading`, and `group-has-[[data-leading]]/options` turns the column on for all of them — so no option registry is needed.
+- `multi-select-item/multi-select-item.vue` — Selectable option row; hidden (`v-show`) while `searchable` + `filter` and its label text does not contain the typed text (case and accent insensitive, in the active locale); with a checkbox indicator (the `Checkbox` Azion UI component), an optional `icon` (an Azion icon class), an optional leading `#leading` slot, the option label, and an optional trailing `#tag` slot. **One leading column for the whole list**: as soon as any option in the panel has an `icon` or a `#leading` slot, _every_ option reserves the leading box (a fixed `size-4`), so a list mixing iconed and icon-less options keeps a single label edge instead of a ragged one. A panel where no option has either reserves nothing and pays no indent. The reservation is pure CSS — the list carries `group/options`, each option with a glyph carries `data-leading`, and `group-has-[[data-leading]]/options` turns the column on for all of them — so no option registry is needed for the column. Each mounted option registers `{ value, label }` with the root through the shared item registry (`useItemRegistry`); the root counts the visible options from it. Labels of `options` entries are known from the data at once; a selected value with no known label is collected by rendering the content's default slot once in a `hidden` container (`<testId>__labels`) while the panel is closed, where every option but the selected ones renders nothing — no slot vnode is read.
 
 ## v-model
 
@@ -110,7 +125,8 @@
 - `data-disabled`, `data-invalid`, `data-required`, `data-readonly`, `data-filled` mirror the matching props (or the selection state for `data-filled`)
 - `data-selected` on `<MultiSelectItem>` when the option's value is part of the current selection
 - `data-variant` on the root and trigger mirrors `variant`; `data-searchable` on the trigger mirrors `searchable`
-- `loading`: `aria-busy` on the listbox and the loading row; `error`: the message row; `empty`: the empty row — each in place of the options, in the panel
+- List states (on `MultiSelect.Content`, rendered by `ListState`, `data-slot="list-state"` and `data-type` = `loading` | `error` | `empty` | `no-match` | `load-more`): `loading` and `error` replace the options; zero visible rows show the empty state, or the no-match state while typed text or the `#search` slot narrows the list; `moreRows` / `loadingMore` add the load-more row. `aria-busy` on the listbox while `loading` or `loadingMore`
+- `data-slot` on every part's root, named after its file: `multi-select`, `multi-select-trigger`, `multi-select-content`, `multi-select-group`, `multi-select-item`
 - `data-variant="create"` on the `Add "…"` row
 - Typed filter: while the typed text is not empty, every chunk is mounted so the filter sees every option.
 - Long lists: above 300 options the list mounts in chunks of 100 as they scroll near view (unmounted chunks keep their height, 32 px per option), so opening a 1,000-option list stays within its runtime budget. The first arrow, `Home` or `End` key in the list mounts every option before moving focus, so keyboard navigation always reaches every option.
@@ -128,7 +144,7 @@
 - Nested overlays: the open list joins the shared overlay layer stack (`useOverlayLayer`), so inside a `Popover`, `Dialog` or `Drawer` an option click or `Escape` in the list closes only the list; the host overlay stays open.
 - `aria-invalid` and `aria-required` on the trigger mirror the matching props.
 - With `variant="chips"` or `searchable`, the `combobox` role, `id`, name and `aria-*` move from the field to its control (the `input` gets `aria-autocomplete="list"`); the field itself is a plain container.
-- List states sit in `role="presentation"` rows; a visually hidden `role="status"` region announces `Loading options`, the error message, the empty text, or `{count} options` after typing.
+- List states: the `ListState` part sits in the panel after the listbox, never inside it (its Try again and Load more buttons are not options). It announces `Loading options`, the error message, the empty or no-match text, and the result count after typing, through the page's one polite announcer (`useAnnouncer`); the content has no `aria-live` node of its own.
 - Contrast ≥4.5:1 (text) / ≥3:1 (icons + borders), including disabled state.
 - `motion-reduce:transition-none motion-reduce:animate-none` on every transition/animation-bearing class.
 - Touch target: the trigger is drawn 28 / 32 / 40 px tall by `size`; on a coarse pointer an invisible `aria-hidden` child (`data-slot="touch-target"`) shown only under `pointer-coarse:` extends its hit area to at least 44 px tall. Option rows are 32 px on a fine pointer and 44 px on a coarse pointer, fills inset 1 px.
@@ -145,17 +161,18 @@
 
 ## Internationalization
 
-| Key                   | English source                                | Override prop |
-| --------------------- | --------------------------------------------- | ------------- |
-| `multiSelect.noMatch` | `No matches`                                  | `emptyTitle`  |
-| `multiSelect.loading` | `Loading options`                             | —             |
-| `multiSelect.add`     | `Add "{value}"`                               | —             |
-| `multiSelect.more`    | `+{count} more`                               | —             |
-| `multiSelect.count`   | `{count} option` / `{count} options` (plural) | —             |
+| Key                   | English source    | Override prop |
+| --------------------- | ----------------- | ------------- |
+| `multiSelect.noMatch` | `No matches`      | `noMatch`     |
+| `multiSelect.loading` | `Loading options` | —             |
+| `multiSelect.add`     | `Add "{value}"`   | —             |
+| `multiSelect.more`    | `+{count} more`   | —             |
+
+- The no-data title, Try again, Load more and the spoken result count (`{count} result` / `{count} results`) come from the `listState` catalog through `ListState`; `emptyTitle` overrides the no-data title.
 
 - The chip remove names come from `chip.removeNamed`.
 - Typed-text matching folds case and accents with the active locale (`toLocaleLowerCase`, NFD).
-- `+{count} more` and `{count} options` go through the plural rules and number format of the active locale.
+- `+{count} more` and the result count go through the plural rules and number format of the active locale.
 
 ## Responsive
 

@@ -1,22 +1,18 @@
 <script setup lang="ts">
   import {
-    Comment,
     computed,
     inject,
     onBeforeUnmount,
     onMounted,
+    onUpdated,
     ref,
-    Text,
-    toRef,
     useAttrs,
-    useId,
-    useSlots,
-    type VNode
+    useId
   } from 'vue'
 
   import Kbd, { type KbdKeyName } from '../../../content/kbd/kbd.vue'
   import { matchCommand, splitByRanges } from '../command-match'
-  import { useCommandMenuContext } from '../composables/use-command-menu-context'
+  import { useCommandContext } from '../composables/use-command-context'
   import {
     CommandGroupInjectionKey,
     type CommandItemValue,
@@ -39,6 +35,8 @@
     value: CommandItemValue
     /** Disables interaction; the item is skipped by roving navigation and never activates. */
     disabled?: boolean
+    /** Why the item is disabled: it stays reachable by arrow keys, still never activates, and carries the reason as its description. */
+    disabledReason?: string
     /** Extra search terms matched as substrings of the query; never shown. */
     keywords?: string[]
     /** Name of a Command.Page this item opens instead of selecting. */
@@ -49,21 +47,23 @@
 
   const props = withDefaults(defineProps<CommandItemProps>(), {
     disabled: false,
+    disabledReason: '',
     keywords: () => [],
     page: '',
     shortcut: ''
   })
 
   const attrs = useAttrs()
-  const ctx = useCommandMenuContext()
+  const ctx = useCommandContext()
   const groupId = inject(CommandGroupInjectionKey, null)
   const itemPage = inject(CommandPageInjectionKey, '')
-  const slots = useSlots()
 
   const itemId = useId()
   const rootEl = ref<HTMLElement | null>(null)
   const labelEl = ref<HTMLElement | null>(null)
   const itemText = ref(String(props.value))
+  const plainLabel = ref<string | null>(null)
+  const reasonId = useId()
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'command-item')
 
@@ -79,31 +79,23 @@
 
   const order = computed(() => (ctx.ranking.value ? Math.round((1 - match.value.score) * 1000) : 0))
 
-  function plainLabel(nodes: VNode[]): string | null {
-    let text = ''
-    for (const node of nodes) {
-      if (node.type === Comment) continue
-      if (node.type !== Text || typeof node.children !== 'string') return null
-      text += node.children
-    }
-    return text.trim()
-  }
-
-  const labelRanges = computed(() => {
-    if (!ctx.ranking.value || !isVisible.value) return null
-    const { ranges } = matchCommand(ctx.query.value, itemText.value)
-    return ranges.length ? ranges : null
+  const labelParts = computed(() => {
+    const label = plainLabel.value
+    if (!ctx.ranking.value || !label) return null
+    const { ranges } = matchCommand(ctx.query.value, label)
+    return ranges.length ? splitByRanges(label, ranges) : null
   })
 
-  function labelParts() {
-    const ranges = labelRanges.value
-    if (!ranges) return null
-    const label = plainLabel(slots['default']?.() ?? [])
-    if (!label) return null
-    if (label === itemText.value) return splitByRanges(label, ranges)
-    const own = matchCommand(ctx.query.value, label).ranges
-    return own.length ? splitByRanges(label, own) : null
+  function readLabel() {
+    const el = labelEl.value
+    if (!el || labelParts.value) return
+    const text = el.textContent?.trim() ?? ''
+    itemText.value = text || String(props.value)
+    plainLabel.value = text && el.children.length === 0 ? text : null
   }
+
+  const skipped = computed(() => props.disabled && !props.disabledReason)
+  const reason = computed(() => (props.disabled ? props.disabledReason : ''))
 
   const active = computed(() => ctx.activeValue.value === props.value)
 
@@ -148,16 +140,15 @@
     else ctx.select(event, props.value)
   }
 
-  const disabledRef = toRef(props, 'disabled')
   let unregister: (() => void) | null = null
 
   onMounted(() => {
-    itemText.value = labelEl.value?.textContent?.trim() || String(props.value)
+    readLabel()
     unregister = ctx.registerItem({
       value: props.value,
       id: itemId,
       groupId,
-      disabled: disabledRef,
+      disabled: skipped,
       isVisible,
       matched,
       hint,
@@ -166,6 +157,8 @@
       activate
     })
   })
+
+  onUpdated(readLabel)
 
   onBeforeUnmount(() => {
     unregister?.()
@@ -189,7 +182,10 @@
     tabindex="-1"
     :aria-selected="active"
     :aria-disabled="disabled || undefined"
+    :aria-describedby="reason ? reasonId : undefined"
+    :title="reason || undefined"
     :data-testid="testId"
+    data-slot="command-item"
     :data-active="active || undefined"
     :data-disabled="disabled || undefined"
     :style="ctx.ranking.value ? { order } : undefined"
@@ -197,8 +193,8 @@
     @click="!disabled && activate($event)"
     @keydown.enter.prevent="!disabled && activate($event)"
     @keydown.space.prevent="!disabled && activate($event)"
-    @mouseenter="!disabled && ctx.setActive(value)"
-    @focus="!disabled && ctx.setActive(value)"
+    @mouseenter="!skipped && ctx.setActive(value)"
+    @focus="!skipped && ctx.setActive(value)"
   >
     <span
       v-if="$slots['leading']"
@@ -212,27 +208,29 @@
       ref="labelEl"
       class="flex-1 truncate text-start"
     >
-      <template
-        v-for="parts in [labelParts()]"
-        :key="'label'"
-      >
-        <template v-if="parts">
-          <template
-            v-for="(part, index) in parts"
-            :key="index"
+      <template v-if="labelParts">
+        <template
+          v-for="(part, index) in labelParts"
+          :key="index"
+        >
+          <mark
+            v-if="part.match"
+            :data-testid="`${testId}__match`"
+            class="bg-transparent font-semibold text-inherit"
+            >{{ part.text }}</mark
           >
-            <mark
-              v-if="part.match"
-              :data-testid="`${testId}__match`"
-              class="bg-transparent font-semibold text-inherit"
-              >{{ part.text }}</mark
-            >
-            <template v-else>{{ part.text }}</template>
-          </template>
+          <template v-else>{{ part.text }}</template>
         </template>
-        <slot v-else />
       </template>
+      <slot v-else />
     </span>
+    <span
+      v-if="reason"
+      :id="reasonId"
+      :data-testid="`${testId}__reason`"
+      hidden
+      >{{ reason }}</span
+    >
 
     <Kbd
       v-if="shortcutHint"

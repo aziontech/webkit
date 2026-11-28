@@ -1,17 +1,60 @@
 <script setup lang="ts">
-  import { computed, inject, onBeforeUnmount, ref, useAttrs, watch } from 'vue'
+  import {
+    computed,
+    inject,
+    onBeforeUnmount,
+    ref,
+    useAttrs,
+    type VNodeArrayChildren,
+    watch
+  } from 'vue'
 
   import { useTranslate } from '../../../../composables/use-translate'
   import * as en from '../../../../locales/en'
-  import Spinner from '../../../feedback/spinner/spinner.vue'
-  import { pendingLabelNodes } from '../../select/lib/pending-labels'
+  import { hasRenderedContent } from '../../../../utils/rendered-content'
+  import ListState from '../../../feedback/list-state/list-state.vue'
+  import { groupOptions } from '../../select/lib/group-options'
+  import SelectLabelProbe from '../../select/parts/select-label-probe.vue'
   import SelectPanel from '../../select/parts/select-panel.vue'
   import { MultiSelectInjectionKey } from '../injection-key'
+  import MultiSelectGroup from '../multi-select-group/multi-select-group.vue'
+  import MultiSelectItem from '../multi-select-item/multi-select-item.vue'
 
   defineOptions({
     name: 'MultiSelectContent',
     inheritAttrs: false
   })
+
+  export interface MultiSelectContentProps {
+    /** The options are loading: a loading row stands in for them. */
+    loading?: boolean
+    /** Message of a failed load; non-empty replaces the options with it and a Try again button. */
+    error?: string
+    /** More options exist after the last one: a Load more button emits load-more. */
+    moreRows?: boolean
+    /** The next options are loading: a loading row replaces the Load more button. */
+    loadingMore?: boolean
+    /** Text shown when there are no options. Empty uses the locale catalog. */
+    emptyTitle?: string
+    /** Supporting line under the empty title. */
+    emptyDescription?: string
+    /** Text shown when typed text leaves no options. Empty uses the locale catalog. */
+    noMatch?: string
+  }
+  const props = withDefaults(defineProps<MultiSelectContentProps>(), {
+    loading: false,
+    error: '',
+    moreRows: false,
+    loadingMore: false,
+    emptyTitle: '',
+    emptyDescription: '',
+    noMatch: ''
+  })
+
+  const emit = defineEmits<{
+    retry: [event: MouseEvent]
+    'load-more': [event: MouseEvent]
+  }>()
 
   const ctx = inject(MultiSelectInjectionKey)
   if (!ctx) {
@@ -19,7 +62,7 @@
   }
 
   const slots = defineSlots<{
-    /** The options (MultiSelectItem). */
+    /** The options (MultiSelectItem); without it the root's options render. */
     default(): unknown
     /** Pinned above the list, for a search field. */
     search(): unknown
@@ -31,11 +74,13 @@
 
   const { t } = useTranslate({ multiSelect: en.multiSelect })
 
-  const PendingLabels = () => pendingLabelNodes(slots.default?.(), ctx.isSelected)
-
   const testId = computed(
     () => (attrs['data-testid'] as string | undefined) ?? 'multi-select-content'
   )
+
+  const sections = computed(() => groupOptions(ctx.options.value))
+
+  const hasOptions = () => Boolean(slots.default) || ctx.options.value.length > 0
 
   const panel = ref<InstanceType<typeof SelectPanel> | null>(null)
 
@@ -64,23 +109,17 @@
     }
   )
 
-  const showOptions = computed(() => !ctx.loading.value && !ctx.error.value)
-  const forwardedSlots = () =>
-    (['default', 'search', 'footer'] as const).filter(
-      (name) => slots[name] && (showOptions.value || name !== 'default')
-    )
-  const empty = computed(
-    () => showOptions.value && ctx.visibleCount.value === 0 && !ctx.showCreate.value
-  )
-
-  const status = computed(() => {
-    if (!ctx.open.value) return ''
-    if (ctx.loading.value) return t('multiSelect.loading')
-    if (ctx.error.value) return ctx.error.value
-    if (!ctx.query.value.trim()) return ''
-    if (empty.value) return ctx.emptyTitle.value || t('multiSelect.noMatch')
-    return t('multiSelect.count', { count: ctx.visibleCount.value })
-  })
+  const showOptions = computed(() => !props.loading && !props.error)
+  const showDefault = () => showOptions.value && hasOptions()
+  const forwardedSlots = () => (['search', 'footer'] as const).filter((name) => slots[name])
+  const rowCount = (): number => {
+    const rows = ctx.visibleCount.value + (ctx.showCreate.value ? 1 : 0)
+    if (rows || ctx.rows.items.value.length) return rows
+    if (!slots.default) return ctx.options.value.length
+    return hasRenderedContent([slots.default()] as VNodeArrayChildren) ? 1 : 0
+  }
+  const filtered = (count: number) =>
+    ctx.query.value.trim() !== '' || (Boolean(slots.search) && count === 0)
 
   const onCreateKeydown = (event: globalThis.KeyboardEvent) => {
     if (event.key === 'Enter' || event.key === ' ') {
@@ -107,10 +146,49 @@
     v-bind="$attrs"
     :ctx="ctx"
     :test-id="testId"
+    data-slot="multi-select-content"
     :positioning="{ matchTriggerWidth: true }"
     :listbox="listbox"
-    :list-attrs="{ 'aria-multiselectable': true, 'aria-busy': ctx.loading.value || undefined }"
+    :list-attrs="{
+      'aria-multiselectable': true,
+      'aria-busy': loading || loadingMore || undefined
+    }"
   >
+    <template
+      v-if="showDefault()"
+      #default
+    >
+      <slot v-if="$slots['default']" />
+      <template
+        v-for="(section, index) in sections"
+        v-else
+        :key="section.group || index"
+      >
+        <MultiSelectGroup
+          v-if="section.group"
+          :label="section.group"
+        >
+          <MultiSelectItem
+            v-for="option in section.options"
+            :key="String(option.value)"
+            :value="option.value"
+            :icon="option.icon"
+            :disabled="option.disabled"
+            >{{ option.label }}</MultiSelectItem
+          >
+        </MultiSelectGroup>
+        <template v-else>
+          <MultiSelectItem
+            v-for="option in section.options"
+            :key="String(option.value)"
+            :value="option.value"
+            :icon="option.icon"
+            :disabled="option.disabled"
+            >{{ option.label }}</MultiSelectItem
+          >
+        </template>
+      </template>
+    </template>
     <template
       v-for="slot in forwardedSlots()"
       #[slot]
@@ -137,49 +215,31 @@
           ><bdi>{{ t('multiSelect.add', { value: ctx.query.value.trim() }) }}</bdi></span
         >
       </div>
-      <div
-        v-if="ctx.loading.value"
-        role="presentation"
-        :data-testid="`${testId}__loading`"
-        class="flex min-h-8 items-center gap-(--spacing-xs) px-(--spacing-xs) text-body-sm text-(--text-muted)"
-      >
-        <Spinner class="size-3.5" />
-        {{ t('multiSelect.loading') }}
-      </div>
-      <div
-        v-else-if="ctx.error.value"
-        role="presentation"
-        :data-testid="`${testId}__error`"
-        class="flex min-h-8 items-center gap-(--spacing-xs) px-(--spacing-xs) text-body-sm text-(--text-default)"
-      >
-        <i
-          class="az az-circle-alert shrink-0 text-(--danger-mark)"
-          aria-hidden="true"
-        />
-        <span class="min-w-0 flex-1">{{ ctx.error.value }}</span>
-      </div>
-      <div
-        v-else-if="empty"
-        role="presentation"
-        :data-testid="`${testId}__empty`"
-        class="flex min-h-8 items-center px-(--spacing-xs) text-body-sm text-(--text-muted)"
-      >
-        {{ ctx.emptyTitle.value || t('multiSelect.noMatch') }}
-      </div>
+    </template>
+    <template #state>
+      <ListState
+        size="small"
+        :loading="loading"
+        :loading-label="t('multiSelect.loading')"
+        :error="error"
+        :more-rows="moreRows"
+        :loading-more="loadingMore"
+        :empty-title="emptyTitle"
+        :empty-description="emptyDescription"
+        :no-match="noMatch || t('multiSelect.noMatch')"
+        :count="rowCount()"
+        :filtered="filtered(rowCount())"
+        class="px-(--spacing-2xs) pb-(--spacing-2xs)"
+        :data-testid="`${testId}__list-state`"
+        @retry="emit('retry', $event)"
+        @load-more="emit('load-more', $event)"
+      />
     </template>
   </SelectPanel>
-  <span
-    class="sr-only"
-    role="status"
-    aria-live="polite"
-    :data-testid="`${testId}__status`"
-    >{{ status }}</span
-  >
-  <div
-    v-if="!ctx.open.value && ctx.labelsPending.value"
-    hidden
+  <SelectLabelProbe
+    v-if="$slots['default'] && !ctx.open.value && ctx.labelsPending.value"
     :data-testid="`${testId}__labels`"
   >
-    <PendingLabels />
-  </div>
+    <slot />
+  </SelectLabelProbe>
 </template>

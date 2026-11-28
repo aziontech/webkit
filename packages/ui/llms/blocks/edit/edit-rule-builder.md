@@ -1253,7 +1253,7 @@ export const criteriaErrorsOf = (form: RuleForm) =>
             :options="variablesForPhase"
             size="large"
             placeholder="${uri}"
-            empty-title="No variable matches. Type the one you need."
+            no-match="No variable matches. Type the one you need."
             required
             :invalid="invalid"
             :disabled="disabled"

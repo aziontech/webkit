@@ -62,6 +62,14 @@ export const DATA_TERMS = {
     'gráfico de líneas'
   ],
   'empty-state': ['estado vazio', 'estado vacío', 'empty list', 'no results'],
+  'list-state': [
+    'list status',
+    'load more',
+    'retry',
+    'failed to load',
+    'no matches',
+    'status type'
+  ],
   alert: [
     'alerta',
     'aviso',

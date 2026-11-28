@@ -3,8 +3,8 @@ name: transfer-list
 category: data
 structure: composition
 status: implemented
-spec_version: 6
-checksum: a20e1a8ef4a195e654cec3ca2d509cfbf88c0b2ed3968ca066e73a1850c1e4cc
+spec_version: 7
+checksum: 20ed325c5c08030a07b7a7180a028328d2f33169dc8966677f3a16a28c44c843
 created: 2026-06-25
 last_updated: 2026-11-27
 ---
@@ -15,7 +15,7 @@ last_updated: 2026-11-27
 
 Dual-list transfer control: a labelled **source** listbox and a labelled **target** listbox with a control column to move items between them. Use it when the consumer needs to build a subset from a pool of options where both the chosen set and the remaining pool stay visible. Named after the MUI Transfer List (Ant Design calls it Transfer; it was PickList before 6.0), written to our conventions (no Figma); the visual surface is a best-effort first draft to validate.
 
-Compound, composition API: the root (`<TransferList>`) owns the bound data (`v-model` = `[sourceItems, targetItems]`) and the shared selection/move state, and provides it through `provide`/`inject`. The consumer composes the anatomy — `<TransferList.Source>`, `<TransferList.Controls>`, `<TransferList.Target>` — and the context-aware `<TransferList.Controls>` wires the move buttons with no props. Each list is data-driven: items come from the root's bound pair and render through the list's `#item` slot (repeated data stays as props, not hand-authored rows). Double-clicking an option moves it to the opposite list (emitting `item-double-click`); this auto-move can be turned off with `move-on-double-click`. The two lists sit side by side on wider viewports and stack vertically (with the controls as a horizontal row between them) on narrow ones; the move arrows point left/right side-by-side and up/down when stacked.
+Compound, composition API: the root (`<TransferList>`) owns the bound data (`v-model` = `[sourceItems, targetItems]`) and the shared selection/move state, and provides it through `provide`/`inject`. The consumer composes the anatomy — `<TransferList.Source>`, `<TransferList.Controls>`, `<TransferList.Target>` — and the context-aware `<TransferList.Controls>` wires the move buttons with no props. Each list is data-driven: items come from the root's bound pair and render through the list's `#item` slot (repeated data stays as props, not hand-authored rows). For the common case of picking values from a known set, the root also takes `options` (the full list of choices, `{ value, label }`) with `v-model:targetKeys` (the values on the target side): the source is every option whose value is not in `targetKeys`, in `options` order; the target is the options of `targetKeys`, in that order; each row shows the option's label when no `#item` slot is given. Each list renders the list state contract (`loading`, `error`, `moreRows`, `loadingMore`, `emptyTitle`, `emptyDescription`, `noMatch`, `retry`, `load-more`) through the shared `ListState` part, so a list loaded from the server shows its failed, empty and load-more states the same way as every other list in the library. Double-clicking an option moves it to the opposite list (emitting `item-double-click`); this auto-move can be turned off with `move-on-double-click`. The two lists sit side by side on wider viewports and stack vertically (with the controls as a horizontal row between them) on narrow ones; the move arrows point left/right side-by-side and up/down when stacked.
 
 ## When to use
 
@@ -39,6 +39,8 @@ Compound, composition API: the root (`<TransferList>`) owns the bound data (`v-m
 ## Best practices
 
 - Set `item-key` to a unique item field so rows keep stable keys across moves and the selection follows the record when the lists change; without it rows and the selection are keyed by their index.
+- Pass `options` with `v-model:targetKeys` when the choices are plain values with a label; use the bound pair (`v-model`) when the rows are records with their own `#item` rendering.
+- Answer `retry` and `load-more` on the list that loads from the server; the component fetches nothing.
 - Set `title` on both `TransferList.Source` and `TransferList.Target`; it is the listbox's accessible name.
 - Listen to `move` for side effects such as saving the assignment instead of diffing `v-model`.
 - Set `:move-on-double-click="false"` when double-click should do something else; `item-double-click` still fires.
@@ -79,13 +81,40 @@ Composition — one import of the root; every part is reached via dot-notation (
 </template>
 ```
 
+Options with picked keys — the rows render the option labels, no slot needed:
+
+```vue
+<script setup>
+  import TransferList from '@aziontech/ui/transfer-list'
+  import { ref } from 'vue'
+
+  const options = [
+    { value: 'functions', label: 'Functions' },
+    { value: 'waf', label: 'WAF' },
+    { value: 'cache', label: 'Cache' }
+  ]
+  const picked = ref(['cache'])
+</script>
+
+<template>
+  <TransferList
+    v-model:target-keys="picked"
+    :options="options"
+  >
+    <TransferList.Source title="Available" />
+    <TransferList.Controls />
+    <TransferList.Target title="Selected" />
+  </TransferList>
+</template>
+```
+
 Each part is also a standalone import (`import TransferListSource from '@aziontech/ui/transfer-list-source'`, …), and the root is published standalone (tree-shakeable) as `@aziontech/ui/transfer-list-root` — the path to use when only a few parts are needed.
 
 ## Sub-components
 
-- `transfer-list-source/transfer-list-source.vue` — The source listbox (the left/top list). Reads its items and selection from the injected context. Props: `title` (heading text / accessible name), `loading` (shows a spinner in place of options and locks its controls). Slots: `item` (`{ item, index, list }`) renders one option row; `title` overrides the heading content. Double-clicking an option moves it to the target (driven by the root via the injected context).
-- `transfer-list-target/transfer-list-target.vue` — The target listbox (the right/bottom list). Same anatomy, props, and slots as `transfer-list-source`, bound to the target side of the pair; double-clicking an option moves it back to the source.
-- `transfer-list-controls/transfer-list-controls.vue` — The context-aware control column between the lists. Renders the four move buttons (move selected / move all, in each direction) as `IconButton`s (`ghost`, `large`) with the `az-arrow-right`, `az-chevrons-right`, `az-arrow-left` and `az-chevrons-left` glyphs (a single arrow moves the selection, a double chevron moves every item; never the arrow-to-line glyph, which reads as download); reads selection, item counts, loading, and disabled from the injected context and drives the moves. Takes no props. The arrows point toward the target list when the lists are side by side (mirrored in right-to-left, where the target list is on the left, like every directional glyph) and rotate to up/down when they stack on narrow viewports, in both reading directions.
+- `transfer-list-source/transfer-list-source.vue` — The source listbox (the left/top list). Reads its items and selection from the injected context. Props: `title` (heading text / accessible name, default `''`), `loading` (`boolean`, default `false`: the loading state in place of options, and locks the move controls), `error` (`string`, default `''`: message of a failed load, shows the failed state with Try again), `moreRows` (`boolean`, default `false`: a Load more button after the rows), `loadingMore` (`boolean`, default `false`: the next rows are loading), `emptyTitle` (`string`, default `''`: title when the list has no rows; empty uses `listState.emptyTitle`, `No items`), `emptyDescription` (`string`, default `''`), `noMatch` (`string`, default `''`: text when a search or filter leaves no rows; the lists have no search of their own, so it shows only once one narrows them). Events: `retry` (`(event: MouseEvent)`, Try again), `load-more` (`(event: MouseEvent)`, Load more). Slots: `item` (`{ item, index, list }`) renders one option row, its fallback the option's `label`; `title` overrides the heading content. Double-clicking an option moves it to the target (driven by the root via the injected context). Root carries `data-slot="transfer-list-source"`.
+- `transfer-list-target/transfer-list-target.vue` — The target listbox (the right/bottom list). Same anatomy, props, events and slots as `transfer-list-source`, bound to the target side of the pair; double-clicking an option moves it back to the source. Root carries `data-slot="transfer-list-target"`.
+- `transfer-list-controls/transfer-list-controls.vue` — The context-aware control column between the lists. Renders the four move buttons (move selected / move all, in each direction) as `IconButton`s (`ghost`, `large`) with the `az-arrow-right`, `az-chevrons-right`, `az-arrow-left` and `az-chevrons-left` glyphs (a single arrow moves the selection, a double chevron moves every item; never the arrow-to-line glyph, which reads as download); reads selection, item counts, loading, and disabled from the injected context and drives the moves. Takes no props. Root carries `data-slot="transfer-list-controls"`. The arrows point toward the target list when the lists are side by side (mirrored in right-to-left, where the target list is on the left, like every directional glyph) and rotate to up/down when they stack on narrow viewports, in both reading directions.
 
 <!-- Resulting layout (composition):
 
@@ -93,6 +122,11 @@ Each part is also a standalone import (`import TransferListSource from '@azionte
   ├── transfer-list.vue
   ├── index.ts                    (entry: attaches TransferList.Source / TransferList.Target / TransferList.Controls)
   ├── injection-key.ts            (shared context: items, selection, move, double-click, loading)
+  ├── composables/
+  │   ├── use-transfer-list-context.ts (useTransferListContext: injects the context, throws outside the root)
+  │   └── use-transfer-list-side.ts    (roving focus and keys of one list)
+  ├── parts/
+  │   └── transfer-list-panel.vue (private: the list both Source and Target render)
   ├── presets/
   │   └── transitions.ts          (item fade motion: duration/curve from @aziontech/theme/animations)
   ├── transfer-list-source/
@@ -104,7 +138,8 @@ Each part is also a standalone import (`import TransferListSource from '@azionte
 
   The compound `./transfer-list` entry (index.ts) attaches the sub-components for
   dot-notation (`TransferList.Source`, `TransferList.Target`, `TransferList.Controls`) and
-  re-exports them as named bindings from `@aziontech/ui/transfer-list`. The root
+  re-exports them as named bindings from `@aziontech/ui/transfer-list`, together with
+  `useTransferListContext`, the `TransferListContext` type and the `TransferListOption` entry type. The root
   is also published standalone (tree-shakeable) as `./transfer-list-root`, and each
   sub-component as a flat export (`./transfer-list-source`, `./transfer-list-target`,
   `./transfer-list-controls`). There is no per-component `package.json` — the root
@@ -112,17 +147,19 @@ Each part is also a standalone import (`import TransferListSource from '@azionte
 
 ## Props
 
-| Prop                | Type      | Default | Required | JSDoc                                                                                                                                                                                                                               |
-| ------------------- | --------- | ------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `itemKey`           | `string`  | `''`    | false    | Item field that identifies a record, the same name as `card-list`: each row's render key and the key of the selection, so an external change to the v-model pair keeps the selection on its records. Empty falls back to the index. |
-| `disabled`          | `boolean` | `false` | false    | Disables all selection and move controls and applies disabled tokens.                                                                                                                                                               |
-| `moveOnDoubleClick` | `boolean` | `true`  | false    | When true, double-clicking an item moves it to the opposite list. Set false to keep `item-double-click` firing without the move.                                                                                                    |
+| Prop                | Type                   | Default    | Required | JSDoc                                                                                                                                                                                                                                       |
+| ------------------- | ---------------------- | ---------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `itemKey`           | `string`               | `''`       | false    | Item field that identifies a record, the same name as `card-list`: each row's render key and the key of the selection, so an external change to the v-model pair keeps the selection on its records. Empty falls back to the index.         |
+| `disabled`          | `boolean`              | `false`    | false    | Disables all selection and move controls and applies disabled tokens.                                                                                                                                                                       |
+| `moveOnDoubleClick` | `boolean`              | `true`     | false    | When true, double-clicking an item moves it to the opposite list. Set false to keep `item-double-click` firing without the move.                                                                                                            |
+| `options`           | `TransferListOption[]` | `() => []` | false    | The full list of choices, `{ value: string; label: string }`. When non-empty the lists are derived from it and `v-model:targetKeys` (the bound pair is not used), rows are keyed by `value` and show `label` when no `#item` slot is given. |
 
 ## v-model
 
-| Model     | Type                     | Default          | Emits               | Notes                                                                                                                                                                                          |
-| --------- | ------------------------ | ---------------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `v-model` | `[unknown[], unknown[]]` | `() => [[], []]` | `update:modelValue` | Bound pair of lists as `[sourceItems, targetItems]`, two-way through `defineModel`. Each move writes the new pair back; without a bound `v-model` the component keeps the pair as local state. |
+| Model                | Type                     | Default          | Emits               | Notes                                                                                                                                                                                                                          |
+| -------------------- | ------------------------ | ---------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `v-model`            | `[unknown[], unknown[]]` | `() => [[], []]` | `update:modelValue` | Bound pair of lists as `[sourceItems, targetItems]`, two-way through `defineModel`. Each move writes the new pair back; without a bound `v-model` the component keeps the pair as local state. Not used when `options` is set. |
+| `v-model:targetKeys` | `string[]`               | `() => []`       | `update:targetKeys` | With `options`: the values on the target side, in their order. A move writes the new list back (moved values appended); without a binding it is local state.                                                                   |
 
 ## Events
 
@@ -144,10 +181,15 @@ The root also **exposes** `move`, `moveAll`, `hasSelection`, and `count` on its 
 - Visual states: `default`, `hover` (option), `focus-visible` (option / control), `selected` (option), `disabled`, `loading`
 - `data-disabled` on the root mirrors the `disabled` prop
 - `data-loading` on a list (`transfer-list-source` / `transfer-list-target`) mirrors that list's `loading` prop
-- A loading list renders a centered spinner instead of its options and sets `aria-busy="true"`; while any list is loading, both the move controls and double-click-to-move are disabled until loading clears
+- A loading list renders the `ListState` loading row instead of its options and sets `aria-busy="true"`; while any list is loading, both the move controls and double-click-to-move are disabled until loading clears
 - Each option carries `data-selected` mirroring its selection and `aria-selected`
-- Empty list (not loading, no items): the package `EmptyState` (small, `transferList.emptyTitle`, `No items`) is laid over the list box, outside the listbox element (a `status` region is not an allowed listbox child); test id `<list testid>__empty`
-- Server render and hydration: the options are the direct `v-for` children of the `TransitionGroup` list (an empty list while loading) and the spinner a sibling `v-if`, so the server renders no fragment markers inside the list and the HTML hydrates as is.
+- List state contract (`contributing/docs/CODE_QUALITY.md` § 3.7), per list: the shared `ListState` part, `size="medium"`, test id `<list testid>__state`, rendered after the `role="listbox"` element and never inside it (its buttons are not options), with `count` = the options on screen and `filtered` = false (no search narrows a list). Loading, a failed first load, no data and no match are laid over the list box; a failed load with rows on screen and the load-more row sit below the list. `ListState` speaks each change through the page's one announcer; the component has no `aria-live` of its own.
+  - `loading`: the rows are hidden, the loading row shows, `aria-busy="true"` on the listbox.
+  - `error` non-empty: the failed state with Try again, which emits `retry` on that list.
+  - no rows: `emptyTitle` (default `listState.emptyTitle`, `No items`) and `emptyDescription`.
+  - `moreRows`: a Load more button after the rows emits `load-more`; `loadingMore` swaps it for its loading row and sets `aria-busy="true"` on the listbox.
+- `data-slot` on every part root: `transfer-list` (root), `transfer-list-source`, `transfer-list-target`, `transfer-list-controls`.
+- Server render and hydration: the options are the direct `v-for` children of the `TransitionGroup` list and the state part a sibling after it, so the server renders no fragment markers inside the list and the HTML hydrates as is.
 
 ## Motion & Animations
 
@@ -155,7 +197,7 @@ The root also **exposes** `move`, `moveAll`, `hasSelection`, and `count` on its 
 | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | --------------------------------------------------------------- |
 | control hover/focus      | `transition-colors duration-150 ease-out` on move buttons                                                                                                                                                                                                                                                                                                                                                                           | inline (matches catalog)                               | `motion-reduce:transition-none`                                 |
 | item moved between lists | each list (`transfer-list-source` / `transfer-list-target`) is a `TransitionGroup`; an arriving item fades in (`opacity-0` → `opacity-100`) and a departing item fades out, via an inline `transition: opacity` built from the `duration` / `curve` primitives in `@aziontech/theme/animations` (centralized in `presets/transitions.ts`, mirroring `message` / `toast`). The same swap covers the loading spinner toggling in/out. | semantic (`duration` / `curve` from animate.js)        | `motion-reduce:transition-none` on the enter/leave active class |
-| loading                  | the composed `Spinner` component rotates continuously inside a loading list                                                                                                                                                                                                                                                                                                                                                         | semantic (owned by `Spinner`)                          | the `Spinner` carries its own reduced-motion fallback           |
+| loading                  | the composed `ListState` loading row (its `Spinner`) shows over a loading list                                                                                                                                                                                                                                                                                                                                                      | semantic (owned by `Spinner`)                          | the `Spinner` carries its own reduced-motion fallback           |
 
 ## Tokens
 
@@ -190,7 +232,7 @@ The root also **exposes** `move`, `moveAll`, `hasSelection`, and `count` on its 
 - Keyboard map: `Tab` moves between the two listboxes and the control column, one tab stop per listbox (roving `tabindex`: the last focused option, the first by default); within a listbox `ArrowDown`/`ArrowUp` move focus, `Home`/`End` go to the first and last option, `Space`/`Enter` toggle the focused option's selection, and `Shift`+`ArrowDown`/`ArrowUp` extend the selection to the next option; the move controls are activated with `Enter`/`Space`. Double-click on an option is a pointer affordance for moving it to the opposite list; the same move is reachable via select + the move controls (no keyboard-only feature is double-click-only).
 - ARIA: each list is `role="listbox"` with `aria-label` from its title text; options are `role="option"` with `aria-selected`; the source/target listboxes set `aria-multiselectable="true"`; every move control is an icon-only button with an explicit `aria-label`; `aria-disabled` mirrors `disabled` on both listboxes, and a disabled root becomes `role="group"` with `aria-disabled="true"`, so the titles dimmed by the root's `opacity-60` belong to a disabled control (WCAG 1.4.3 inactive-component exemption) instead of reading as low-contrast live text.
 - Contrast ≥4.5:1 (text) / ≥3:1 (borders + icons), including the disabled state.
-- A loading list sets `aria-busy="true"`; its `Spinner` is decorative (`aria-hidden`) and carries its own reduced-motion fallback. Control hover transitions pair with `motion-reduce:transition-none`.
+- A loading list (`loading` or `loadingMore`) sets `aria-busy="true"`; the state part sits outside the listbox, its Try again and Load more are buttons reached by `Tab` after the list, and each state change is spoken once through the shared announcer (no `aria-live` in the component). Control hover transitions pair with `motion-reduce:transition-none`.
 - Touch target ≥40×40 px for every move control (large icon-button height).
 - WAI-ARIA patterns: `listbox`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
@@ -199,6 +241,8 @@ The root also **exposes** `move`, `moveAll`, `hasSelection`, and `count` on its 
 - Default — also documents double-click-to-move (on by default); the `moveOnDoubleClick` control toggles the auto-move while `item-double-click` keeps firing.
 - Disabled
 - Loading — justified: the list `loading` prop swaps a list's items for a spinner and locks the move controls; the story documents both-sides and single-side loading, which no other story exercises.
+- List states — justified: the list state contract (failed load with Try again, Load more, a custom empty title) is new surface no other example shows.
+- With options — justified: `options` with `v-model:targetKeys` is the data path, rows rendered from the option labels with no slot; the other examples use the bound pair.
 
 ## Constraints — DO NOT
 

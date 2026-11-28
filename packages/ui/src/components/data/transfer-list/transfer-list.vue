@@ -1,10 +1,12 @@
 <script setup lang="ts">
-  import { computed, provide, ref, useAttrs } from 'vue'
+  import { computed, provide, useAttrs } from 'vue'
 
+  import { useTransferListMoves } from './composables/use-transfer-list-moves'
   import {
     TransferListInjectionKey,
     type TransferListItems,
     type TransferListMoveDirection,
+    type TransferListOption,
     type TransferListSide,
     type TransferListValue
   } from './injection-key'
@@ -21,12 +23,15 @@
     disabled?: boolean
     /** When true (default), double-clicking an item moves it to the opposite list. Set false to keep `item-double-click` firing without the move. */
     moveOnDoubleClick?: boolean
+    /** The full list of choices. When non-empty the two lists come from it and `targetKeys`, and each row shows its option label. */
+    options?: TransferListOption[]
   }
 
   const props = withDefaults(defineProps<TransferListProps>(), {
     itemKey: '',
     disabled: false,
-    moveOnDoubleClick: true
+    moveOnDoubleClick: true,
+    options: () => []
   })
 
   const emit = defineEmits<{
@@ -40,8 +45,11 @@
     ]
   }>()
 
-  /** Bound pair of lists as [sourceItems, targetItems] (v-model). */
+  /** Bound pair of lists as [sourceItems, targetItems] (v-model); not used when `options` is set. */
   const model = defineModel<TransferListValue>({ default: () => [[], []] })
+
+  /** With `options`: the values on the target side, in their order (v-model:targetKeys). */
+  const targetKeys = defineModel<string[]>('targetKeys', { default: () => [] })
 
   defineSlots<{
     default(props: {
@@ -60,155 +68,41 @@
     () => (attrs['data-testid'] as string | undefined) ?? 'transfer-list'
   )
 
-  const sourceItems = computed<TransferListItems>(() => model.value?.[0] ?? [])
-  const targetItems = computed<TransferListItems>(() => model.value?.[1] ?? [])
+  const fromOptions = computed<boolean>(() => props.options.length > 0)
 
-  const items = (side: TransferListSide): TransferListItems =>
-    side === 'source' ? sourceItems.value : targetItems.value
-
-  const sourceLoading = ref(false)
-  const targetLoading = ref(false)
-  const anyLoading = computed(() => sourceLoading.value || targetLoading.value)
-  const isLoading = (side: TransferListSide): boolean =>
-    side === 'source' ? sourceLoading.value : targetLoading.value
-  const setLoading = (side: TransferListSide, value: boolean): void => {
-    if (side === 'source') sourceLoading.value = value
-    else targetLoading.value = value
-  }
-
-  const selectedSource = ref<Set<string | number>>(new Set())
-  const selectedTarget = ref<Set<string | number>>(new Set())
-  const selectionFor = (side: TransferListSide) =>
-    side === 'source' ? selectedSource : selectedTarget
-
-  const keyField = computed<string>(() => props.itemKey)
-
-  const keyOf = (item: unknown, index: number): string | number => {
-    if (keyField.value && item && typeof item === 'object') {
-      const value = (item as Record<string, unknown>)[keyField.value]
-      if (typeof value === 'string' || typeof value === 'number') return value
-    }
-    return index
-  }
-
-  const keyAt = (side: TransferListSide, index: number): string | number =>
-    keyOf(items(side)[index], index)
-
-  const isSelected = (side: TransferListSide, index: number): boolean =>
-    selectionFor(side).value.has(keyAt(side, index))
-
-  const hasSelection = (side: TransferListSide): boolean => selectionFor(side).value.size > 0
-
-  const count = (side: TransferListSide): number => items(side).length
-
-  const toggleSelection = (side: TransferListSide, index: number): void => {
-    if (props.disabled || isLoading(side)) return
-    setSelected(side, index, !isSelected(side, index))
-  }
-
-  const setSelected = (side: TransferListSide, index: number, value: boolean): void => {
-    if (props.disabled || isLoading(side)) return
-    const selection = selectionFor(side)
-    const key = keyAt(side, index)
-    if (selection.value.has(key) === value) return
-    const next = new Set(selection.value)
-    if (value) next.add(key)
-    else next.delete(key)
-    selection.value = next
-  }
-
-  const emitModel = (next: TransferListValue): void => {
-    model.value = next
-  }
-
-  const pickSelectedIndexes = (side: TransferListSide): number[] =>
-    items(side)
-      .map((_, index) => index)
-      .filter((index) => isSelected(side, index))
-
-  const move = (event: Event, direction: TransferListMoveDirection): void => {
-    if (props.disabled || anyLoading.value) return
-    const fromSide: TransferListSide = direction === 'to-target' ? 'source' : 'target'
-    const indexes = pickSelectedIndexes(fromSide)
-    if (indexes.length === 0) return
-
-    const source = [...sourceItems.value]
-    const target = [...targetItems.value]
-    const from = direction === 'to-target' ? source : target
-    const to = direction === 'to-target' ? target : source
-
-    const moved = indexes.map((i) => from[i])
-    const indexSet = new Set(indexes)
-    const remaining = from.filter((_, i) => !indexSet.has(i))
-    to.push(...moved)
-
-    if (direction === 'to-target') emitModel([remaining, to])
-    else emitModel([to, remaining])
-
-    selectionFor(fromSide).value = new Set()
-    emit('move', event, { direction, items: moved })
-  }
-
-  const moveAll = (event: Event, direction: TransferListMoveDirection): void => {
-    if (props.disabled || anyLoading.value) return
-    const fromSide: TransferListSide = direction === 'to-target' ? 'source' : 'target'
-    const from = direction === 'to-target' ? [...sourceItems.value] : [...targetItems.value]
-    if (from.length === 0) return
-    const to = direction === 'to-target' ? [...targetItems.value] : [...sourceItems.value]
-    to.push(...from)
-
-    if (direction === 'to-target') emitModel([[], to])
-    else emitModel([to, []])
-
-    selectionFor(fromSide).value = new Set()
-    emit('move', event, { direction, items: from })
-  }
-
-  const moveItem = (event: Event, fromSide: TransferListSide, index: number): void => {
-    if (props.disabled || anyLoading.value) return
-    const fromItems = fromSide === 'source' ? [...sourceItems.value] : [...targetItems.value]
-    if (index < 0 || index >= fromItems.length) return
-
-    const moved = fromItems[index]
-    const remaining = fromItems.filter((_, i) => i !== index)
-    const toItems = fromSide === 'source' ? [...targetItems.value] : [...sourceItems.value]
-    toItems.push(moved)
-
-    if (fromSide === 'source') emitModel([remaining, toItems])
-    else emitModel([toItems, remaining])
-
-    selectionFor(fromSide).value = new Set()
-    emit('move', event, {
-      direction: fromSide === 'source' ? 'to-target' : 'to-source',
-      items: [moved]
-    })
-  }
-
-  const itemDoubleClick = (event: MouseEvent, side: TransferListSide, index: number): void => {
-    if (props.disabled || anyLoading.value) return
-    const item = items(side)[index]
-    emit('item-double-click', event, { list: side, item, index })
-    if (!props.moveOnDoubleClick) return
-    moveItem(event, side, index)
-  }
-
-  provide(TransferListInjectionKey, {
-    keyField,
-    disabled: computed(() => props.disabled),
-    anyLoading,
-    items,
-    count,
-    itemKey: keyOf,
-    isSelected,
-    toggleSelection,
-    setSelected,
-    hasSelection,
-    move,
-    moveAll,
-    itemDoubleClick,
-    isLoading,
-    setLoading
+  const pair = computed<TransferListValue>(() => {
+    if (!fromOptions.value) return [model.value?.[0] ?? [], model.value?.[1] ?? []]
+    const byValue = new Map(props.options.map((option) => [option.value, option]))
+    const picked = new Set(targetKeys.value)
+    const target = targetKeys.value
+      .map((key) => byValue.get(key))
+      .filter((option): option is TransferListOption => option !== undefined)
+    return [props.options.filter((option) => !picked.has(option.value)), target]
   })
+
+  const valueOf = (item: unknown): string => {
+    const value: unknown = item && typeof item === 'object' ? Reflect.get(item, 'value') : item
+    return String(value)
+  }
+
+  const write = (next: TransferListValue): void => {
+    if (fromOptions.value) targetKeys.value = next[1].map(valueOf)
+    else model.value = next
+  }
+
+  const ctx = useTransferListMoves({
+    pair,
+    write,
+    keyField: () => props.itemKey || (fromOptions.value ? 'value' : ''),
+    disabled: () => props.disabled,
+    moveOnDoubleClick: () => props.moveOnDoubleClick,
+    onMove: (event, payload) => emit('move', event, payload),
+    onItemDoubleClick: (event, payload) => emit('item-double-click', event, payload)
+  })
+
+  const { move, moveAll, hasSelection, count, anyLoading } = ctx
+
+  provide(TransferListInjectionKey, ctx)
 
   defineExpose({ move, moveAll, hasSelection, count })
 </script>
@@ -217,6 +111,7 @@
   <div
     v-bind="$attrs"
     :data-testid="testId"
+    data-slot="transfer-list"
     :data-disabled="disabled || null"
     :role="disabled ? 'group' : undefined"
     :aria-disabled="disabled ? 'true' : undefined"

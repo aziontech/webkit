@@ -3,11 +3,11 @@ name: select
 category: input
 structure: composition
 status: implemented
-spec_version: 16
+spec_version: 17
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3714-10801
   node_id: 3714:10801
-checksum: b65c4b596cf4f0a657ecc0038b272a9cb13e0946668950d6dd1f2ec649f3e13e
+checksum: 10497f8d98d2e7b92aba2f377516a3291fb721c45bb8042409c819ac97769fce
 created: 2026-06-15
 last_updated: 2026-11-27
 ---
@@ -16,7 +16,7 @@ last_updated: 2026-11-27
 
 ## Purpose
 
-Select control for choosing exactly one option from a list; several values are `multi-select`. The trigger field mirrors `Input`'s visual API (size, hover/focus/filled/disabled/invalid/required states) so a Select sits next to a TextInput without visual drift. The dropdown panel is teleported to `body` and anchored to the trigger by the shared `usePlacement` composable — no `@floating-ui` runtime. A selected option shows a trailing check (`az az-check`) (the shadcn pattern), optionally a leading slot/icon and a trailing tag. The trigger shows the selected option's label (each option records its text, as Radix `SelectValue` does), not its raw value. Search and "Create new" footer are exposed as slots on `<SelectContent>`.
+Select control for choosing exactly one option from a list; several values are `multi-select`. The trigger field mirrors `Input`'s visual API (size, hover/focus/filled/disabled/invalid/required states) so a Select sits next to a TextInput without visual drift. The dropdown panel is teleported to `body` and anchored to the trigger by the shared `usePlacement` composable — no `@floating-ui` runtime. A selected option shows a trailing check (`az az-check`) (the shadcn pattern), optionally a leading slot/icon and a trailing tag. The trigger shows the selected option's label (each option records its text, as Radix `SelectValue` does), not its raw value. Search and "Create new" footer are exposed as slots on `<SelectContent>`. The options come either as `Select.Item` children or as an `options` data list the content renders through its own `Select.Item` and `Select.Group` parts; the content also owns the list states (loading, failed, no data, no match, load more) through the shared `ListState` part.
 
 Aligned with Figma frames `3714:10801` (trigger states) and `3899:29361` (options panel).
 
@@ -45,7 +45,8 @@ Aligned with Figma frames `3714:10801` (trigger states) and `3899:29361` (option
 
 - Render `Select.Trigger` and `Select.Content` inside the root; the parts read the root's context and throw outside it.
 - Give each `Select.Item` a stable `value`; pass `displayValue` to control how the trigger renders the selection.
-- Type an options list as `SelectOptionItem<string>[]` and render it with `v-for` into `Select.Item` (`:value`, `:icon`, `:disabled`, the `label` as the slot); bind a typed model so `displayValue` and `update:modelValue` take that type with no cast.
+- Pass a plain list as `:options` (typed `SelectOptionItem<string>[]`, with `group` for headed sections) and leave `Select.Content` empty; write `Select.Item` children by hand only when a row needs the `#leading` or `#tag` slot. Bind a typed model so `displayValue` and `update:modelValue` take that type with no cast.
+- Drive `loading`, `error`, `moreRows` and `loadingMore` on `Select.Content` from the request that fetches the options, and fetch again on `retry` and `load-more`; the component fetches nothing.
 - Use `readonly` to show a fixed selection and `disabled` when the field is unavailable; neither opens the panel.
 - A switcher inside a line of text, such as the environment that ends a resource's breadcrumb (`Workloads › workload_01 › Production ⌄`), is `variant="ghost"` with `size="small"` and an `aria-label` on `Select.Trigger`: no border or fill until hover, sized to its value. Never put a bordered field in the header, and never restyle the trigger with `!` overrides.
 - Keep `variant="ghost"` out of forms: it draws no border, so it cannot show the `invalid` border; a form field is the default `outline` inside a `Field`.
@@ -86,9 +87,22 @@ Aligned with Figma frames `3714:10801` (trigger states) and `3899:29361` (option
 ## Sub-components
 
 - `select-trigger/select-trigger.vue` — Bordered trigger field (its value text carries `data-slot="value"`, so a composing component can style it) with an optional `#leading` slot before the value and an optional `#trailing` slot after it (both typed with `defineSlots`; `#trailing` sits at the inline end, before the chevron, and never shrinks while the value truncates), selected-value label, and chevron-down. Mirrors `Input` size/state visuals. The selected value renders inside a `<bdi>`, so its own direction is isolated from the trigger's: an English value on a right-to-left page, or an Arabic value on a left-to-right one, keeps its character order while the label still aligns to the inline start. Prop `valueDir?: 'ltr' | 'rtl' | 'auto'` (default `undefined`, i.e. the `<bdi>` follows the value's first strong character) sets the `<bdi>`'s `dir`; pass `ltr` for values with no strong character whose order matters, such as a bare dial code (`+1` never reads `1+`).
-- `select-content/select-content.vue` — Popover panel teleported to `body` and anchored with `usePlacement`; exposes `default` (the options), `#search` and `#footer` slots, typed with `defineSlots`, and scrolls its option list when content exceeds `max-h-[320px]`.
+- `select-content/select-content.vue` — Popover panel teleported to `body` and anchored with `usePlacement`; exposes `default` (the options), `#search` and `#footer` slots, typed with `defineSlots`, and scrolls its option list when content exceeds `max-h-[320px]`. With no `default` slot it renders the root's `options` as `Select.Item` rows (the `label` as the row text, `icon` and `disabled` passed on), entries that share a `group` inside one `Select.Group` headed by that text, in the order each group first appears. It owns the list state contract, rendered by the shared `ListState` part (`size="small"`) placed in the panel after the list element, outside `role="listbox"`: `loading` and a non-empty `error` replace the options; no option rows show `emptyTitle` (and `emptyDescription`), or `noMatch` when the `#search` slot is used; `moreRows` adds a Load more button that emits `load-more`, `loadingMore` its loading row; the failed state's Try again button emits `retry`. The list carries `aria-busy="true"` while `loading` or `loadingMore`. `ListState` speaks each state through the page's one announcer (`useAnnouncer`); the panel writes no live region of its own. Content props (the list state contract lives on the part that renders the list, the same for `MultiSelect.Content`):
+
+  | Prop               | Type      | Default | JSDoc                                                                                    |
+  | ------------------ | --------- | ------- | ---------------------------------------------------------------------------------------- |
+  | `loading`          | `boolean` | `false` | The options are loading: a loading row stands in for them.                               |
+  | `error`            | `string`  | `''`    | Message of a failed load; non-empty replaces the options with it and a Try again button. |
+  | `moreRows`         | `boolean` | `false` | More options exist after the last one: a Load more button emits `load-more`.             |
+  | `loadingMore`      | `boolean` | `false` | The next options are loading: a loading row replaces the Load more button.               |
+  | `emptyTitle`       | `string`  | `''`    | Text shown when there are no options. Empty uses the locale catalog.                     |
+  | `emptyDescription` | `string`  | `''`    | Supporting line under the empty title.                                                   |
+  | `noMatch`          | `string`  | `''`    | Text shown when a search leaves no options. Empty uses the locale catalog.               |
+
+  Content events: `retry` `(event: MouseEvent)` — the Try again button of the failed state; `load-more` `(event: MouseEvent)` — the Load more button.
+
 - `select-group/select-group.vue` — Section wrapper for a labelled group of options; renders a `text-label-sm` heading in `--text-muted` when `label` is set. Groups never sit flush: `--spacing-sm` above every group but the first — the same rhythm DropdownMenu puts around its group divider and Command puts between two bare groups. No hairline: unlike DropdownMenu, this panel separates groups by space alone.
-- `select-item/select-item.vue` — Selectable option row with a trailing check when selected, an optional `icon` (an Azion icon class, default `''`), an optional leading `#leading` slot, the option label, and an optional trailing `#tag` slot. **One leading column for the whole list**: as soon as any option in the panel has an `icon` or a `#leading` slot, _every_ option reserves the leading box (a fixed `size-4`), so a list mixing iconed and icon-less options keeps a single label edge instead of a ragged one. A panel where no option has either reserves nothing and pays no indent. The reservation is pure CSS — the list carries `group/options`, each option with a glyph carries `data-leading`, and `group-has-[[data-leading]]/options` turns the column on for all of them — so no option registry is needed for the column. Each option records its visible text with the root on mount and update, so the trigger names the selection by label; while a selected value has no recorded label and the panel is closed, the content renders only the selected options (and any group without a `value`) once in a `hidden` container (`<testId>__labels`) to collect them; a 1,000-option list with a preselection mounts within the `select-1k-preselected` budget.
+- `select-item/select-item.vue` — Selectable option row with a trailing check when selected, an optional `icon` (an Azion icon class, default `''`), an optional leading `#leading` slot, the option label, and an optional trailing `#tag` slot. **One leading column for the whole list**: as soon as any option in the panel has an `icon` or a `#leading` slot, _every_ option reserves the leading box (a fixed `size-4`), so a list mixing iconed and icon-less options keeps a single label edge instead of a ragged one. A panel where no option has either reserves nothing and pays no indent. The reservation is pure CSS — the list carries `group/options`, each option with a glyph carries `data-leading`, and `group-has-[[data-leading]]/options` turns the column on for all of them — so no option registry is needed for the column. Each option records its visible text with the root on mount and update, so the trigger names the selection by label; each mounted option also registers `{ value, label }` with the root through the shared item registry (`useItemRegistry`), which is how the content counts its rows. Labels of `options` entries are known from the data at once. While a selected value has no recorded label and the panel is closed, the content renders its default slot once in a `hidden` container (`<testId>__labels`), where every option but the selected ones renders nothing, so the selected ones mount and record their text — no slot vnode is read; a 1,000-option list with a preselection mounts within the `select-1k-preselected` budget.
 - `select-group/select-group.vue` `label` defaults to `''` (no heading, no `aria-label`).
 
 ## Props
@@ -104,11 +118,12 @@ Aligned with Figma frames `3714:10801` (trigger states) and `3899:29361` (option
 | `required`     | `boolean`                        | `false`     | false    | Marks the field as required and sets `aria-required` on the trigger, matching `Input`; it draws no border of its own. The label's Required tag is owned by the wrapping form-field, not by this component.                                                                                                     |
 | `invalid`      | `boolean`                        | `false`     | false    | Applies the invalid border + ring tokens and sets `aria-invalid` on the trigger.                                                                                                                                                                                                                               |
 | `displayValue` | `(value: TValue) => string`      | `undefined` | false    | Custom formatter used by the trigger to render the selection; receives the current `modelValue`, typed as the bound model. Unset, the trigger shows the selected options' labels.                                                                                                                              |
+| `options`      | `SelectOptionItem<TValue>[]`     | `[]`        | false    | Options as data, rendered by `Select.Content` through `Select.Item` (and `Select.Group` for entries with a `group`) when it has no default slot; their labels name the selection before the list first opens.                                                                                                  |
 | `name`         | `string`                         | `''`        | false    | Form field name. Set, the root renders one hidden input per selected value (`String(value)`, objects as JSON) so a native `form` and `FormData` submit the selection; `required` then adds a hidden required proxy that blocks an empty submit, and `disabled` leaves the value out, as a native control does. |
 
 **Generic.** Props stay an inline literal in `defineProps` because the root is generic (a named `interface Props` fails declaration emit, TS4025). The root is generic over `TValue extends SelectValue` (`string | number | undefined`, the default), inferred from the bound `modelValue`: with a `string` model, `displayValue` takes `(value: string) => string` and `update:modelValue` sends a `string`, so a handler needs no narrowing.
 
-**Types.** `@aziontech/ui/select` (and `-root`) export `SelectValue`, `SelectVariant`, `SelectSize` and `SelectOptionItem<TValue = string>` (`{ value: TValue; label: string; icon?: string; disabled?: boolean }`), the shape of an options list rendered as `Select.Item` rows, so a list with disabled entries needs no local type.
+**Types.** `@aziontech/ui/select` (and `-root`) export `SelectValue`, `SelectVariant`, `SelectSize` and `SelectOptionItem<TValue = string>` (`{ value: TValue; label: string; icon?: string; disabled?: boolean; group?: string }`), the element type of `options`, so a list with disabled or grouped entries needs no local type. `@aziontech/ui/select-content` exports `SelectContentProps`.
 
 ## v-model
 
@@ -138,6 +153,8 @@ _none_
 - `variant="ghost"`: the trigger and root size to the value (`w-auto`, capped at the container), no border, no fill, `--spacing-xs` inline padding, `.text-label-md` like a breadcrumb crumb, `--bg-mask` on hover and while open; the panel stops matching the trigger's width and takes at least `--container-3xs`
 - `data-disabled`, `data-invalid`, `data-required`, `data-readonly`, `data-filled` mirror the matching props (or the selection state for `data-filled`)
 - `data-selected` on `<SelectItem>` when the option's value is part of the current selection
+- `data-slot` on every part's root, named after its file: `select`, `select-trigger`, `select-content`, `select-group`, `select-item`, so an app can style a part from outside
+- List states (on `Select.Content`, rendered by `ListState`, `data-slot="list-state"` and `data-type` = `loading` | `error` | `empty` | `no-match` | `load-more`): `loading` and `error` replace the options; zero option rows show the empty state, or the no-match state when the `#search` slot is used; `moreRows` / `loadingMore` add the load-more row after the options. `aria-busy` on the listbox while `loading` or `loadingMore`
 - Long lists: above 300 options the list mounts in chunks of 100 as they scroll near view (unmounted chunks keep their height, 32 px per option), so opening a 1,000-option list stays within its runtime budget. The first arrow, `Home` or `End` key in the list mounts every option before moving focus, so keyboard navigation always reaches every option.
 - `variant="outline"`: the panel takes the trigger's width and at least `--container-3xs`, so a select in a narrow cell (a table column type, a grid filter) still opens a list that reads; a panel wider than its trigger stays inside the viewport, lined up with the trigger's start edge when it fits
 - `data-side` (`bottom` | `top`) and `data-align` (`start`) on the listbox panel mirror where it landed after flipping; `start` follows the text direction, so under `rtl` the panel lines up with the field's right edge
@@ -185,6 +202,8 @@ _none_
 
 ## Decisions and open questions
 
+- **List data, list states and no slot reading (2026-11-27, code-quality 3.6–3.8).** `options` on the root (labels known from data, before the list ever opens); the list state props and `retry` / `load-more` on `Select.Content`, the part that renders the list, as on `MultiSelect.Content`, whose root was at its prop limit. Option labels no longer come from walking the slot vnodes: options register through `useItemRegistry`, and a pending label is collected by rendering the default slot hidden, where only the selected options mount. Resolves the list-state half of FD-07.
+
 - **`variant` on Select (2026-11-12).** The console's workload page ends its breadcrumb on the environment (`Production ⌄`) drawn as text, and the design sample got it by overriding the trigger with `!` classes (`border-0! bg-transparent! h-6! …`). The look is now `variant="ghost"`, named from the shared vocabulary (`ghost` = no surface until hover, as `Button` and `ButtonGroup`); the bordered field is `outline`, the default, so no existing select changes. Decided: the transparent trigger keeps the `size` heights (28 px at `small`, not the sample's 24 px) so its target stays the same as every other small control; it zeroes the focus ring offset like the sample, since it sits inside a line of text; and its panel takes at least `--container-3xs` instead of the trigger's width, which would be a few characters wide. The `./select` budget moves from 19.75 KB to 20 KB (measured 19.91 KB, up from 19.73 KB).
 - **Panel min width on every variant (2026-11-20).** A select in a narrow column (the Type cell of the Create Table drawer, about 70 px) opened a list as narrow as its trigger, so options read `int2 S` and `numeri`. The outline panel now takes at least `--container-3xs` too, like the ghost panel, and placement keeps a panel wider than its trigger inside the viewport.
 
@@ -206,6 +225,7 @@ _none_
 - Contrast ≥4.5:1 (text) / ≥3:1 (icons + borders), including disabled state.
 - `motion-reduce:transition-none motion-reduce:animate-none` on every transition/animation-bearing class.
 - Touch target: the trigger is drawn 28 / 32 / 40 px tall by `size`; on a coarse pointer an invisible `aria-hidden` child (`data-slot="touch-target"`) shown only under `pointer-coarse:` extends its hit area to at least 44 px tall. Option rows are 32 px on a fine pointer and 44 px (`pointer-coarse:min-h-11`) on a coarse pointer, their fills still inset 1 px so two filled rows never touch.
+- List states: the `ListState` part sits in the panel after the listbox, never inside it (its Try again and Load more buttons are not options). It announces loading, a failure, the empty and no-match states and the result count after a search changes it, through the page's one polite announcer (`useAnnouncer`); the panel has no `aria-live` node of its own. After Try again, focus moves to the state part so it is not lost.
 - Teleported content: the teleported `role="listbox"` content binds `dir` and `lang` from the nearest `ConfigProvider` (`usePortalLocale`), so it keeps the provider's direction and language although it renders under `body`. With no provider nothing is set and the document's own `dir` and `lang` apply.
 - WAI-ARIA patterns: `listbox`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
@@ -223,6 +243,12 @@ _none_
 - Invalid — justification: documents the `invalid` visual treatment, which is a top-level prop with distinct token bindings.
 - Required — justification: shows the required pattern every form follows: `required` is static on the `Field` (the label carries the Required marker from the start), and a failed submit sets `invalid` with a `Field.Error`, which clears once a value is selected.
 - Disabled
+- ListStates — justification: documents the list state contract on `Select.Content` (`loading`, `error` with `retry`, `emptyTitle`, `moreRows` with `load-more`), which no other example reaches.
+- WithOptions — justification: documents the `options` data prop with `group`, the path that needs no `Select.Item` children.
+
+## Internationalization
+
+- Select has no strings of its own: the list state texts (loading, failed, Try again, Load more, no data, no match, result count) come from the `listState` catalog through `ListState`; `emptyTitle` and `noMatch` override the no-data and no-match texts.
 
 ## Constraints — DO NOT
 

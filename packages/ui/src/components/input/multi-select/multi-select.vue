@@ -1,5 +1,5 @@
 <script setup lang="ts" generic="TValue = unknown">
-  import { computed, provide, ref, shallowReactive, useAttrs } from 'vue'
+  import { computed, provide, ref, useAttrs } from 'vue'
 
   import { useSelectRoot } from '../../../composables/use-select-root'
   import { useTranslate } from '../../../composables/use-translate'
@@ -7,6 +7,7 @@
   import {
     type MultiSelectCommitEvent,
     MultiSelectInjectionKey,
+    type MultiSelectOptionItem,
     type MultiSelectSize,
     type MultiSelectVariant
   } from './injection-key'
@@ -46,12 +47,8 @@
       filter?: boolean
       /** With searchable, offers typed text that matches no option as an Add row that emits create. */
       allowCustom?: boolean
-      /** Shows the loading row in place of the options while they are fetched. */
-      loading?: boolean
-      /** Message shown in place of the options when they failed to load; empty shows the options. */
-      error?: string
-      /** Text of the list when no option is visible. Empty uses the locale catalog. */
-      emptyTitle?: string
+      /** Options as data, rendered by the content through MultiSelectItem (and MultiSelectGroup by group) when it has no default slot. */
+      options?: MultiSelectOptionItem<TValue>[]
     }>(),
     {
       defaultOpen: false,
@@ -68,9 +65,7 @@
       searchable: false,
       filter: true,
       allowCustom: false,
-      loading: false,
-      error: '',
-      emptyTitle: ''
+      options: () => []
     }
   )
 
@@ -143,25 +138,17 @@
 
   const matches = (label: string): boolean => !filtering.value || fold(label).includes(needle.value)
 
-  const mounted = shallowReactive(new Map<symbol, string>())
-  const registerOption = (id: symbol, label: string) => {
-    if (mounted.get(id) !== label) mounted.set(id, label)
-  }
-  const unregisterOption = (id: symbol) => {
-    mounted.delete(id)
-  }
+  const rowLabels = () => root.rows.items.value.map((row) => row.data?.label.value ?? '')
 
   const visibleCount = computed(() => {
-    if (!filtering.value) return mounted.size
-    let count = 0
-    for (const label of mounted.values()) if (fold(label).includes(needle.value)) count += 1
-    return count
+    const labels = rowLabels()
+    if (!filtering.value) return labels.length
+    return labels.filter((label) => fold(label).includes(needle.value)).length
   })
 
   const showCreate = computed(() => {
     if (!props.searchable || !props.allowCustom || needle.value === '') return false
-    for (const label of mounted.values()) if (fold(label) === needle.value) return false
-    return true
+    return !rowLabels().some((label) => fold(label) === needle.value)
   })
 
   const controlEl = ref<globalThis.HTMLElement | null>(null)
@@ -198,14 +185,10 @@
     chipLimit: computed(() => Math.max(0, Math.floor(props.chipLimit))),
     searchable: computed(() => props.searchable),
     allowCustom: computed(() => props.allowCustom),
-    loading: computed(() => props.loading),
-    error: computed(() => props.error),
-    emptyTitle: computed(() => props.emptyTitle),
+    options: computed(() => props.options),
     query,
     setQuery,
     matches,
-    registerOption,
-    unregisterOption,
     visibleCount,
     showCreate,
     create,
@@ -219,6 +202,7 @@
   <div
     v-bind="root.rootAttrs.value"
     :data-testid="testId"
+    data-slot="multi-select"
     :data-filled="filled || null"
     :data-variant="variant"
     :class="attrs.class"

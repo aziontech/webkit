@@ -16,6 +16,16 @@
       "name": "Loading",
       "summary": "One side loading: the source shows a spinner and its moves are locked while the target stays interactive. Set the `loading` control to `true` for both sides, or `'target'` for the other side.",
       "file": "loading.vue"
+    },
+    {
+      "name": "List states",
+      "summary": "The list state contract on each list: the source failed to load and offers Try again (`retry`), then a Load more button (`load-more`); the target shows its own empty title and description.",
+      "file": "list-states.vue"
+    },
+    {
+      "name": "With options",
+      "summary": "`options` with `v-model:target-keys`: the two lists are derived from the picked values and each row shows its option label, no `#item` slot needed.",
+      "file": "with-options.vue"
     }
   ]
 }

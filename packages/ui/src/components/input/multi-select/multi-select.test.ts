@@ -6,6 +6,7 @@ import { defineComponent, h, nextTick, ref } from 'vue'
 import Default from '../../../../examples/multi-select/default.vue'
 import Invalid from '../../../../examples/multi-select/invalid.vue'
 import ListStates from '../../../../examples/multi-select/list-states.vue'
+import WithOptions from '../../../../examples/multi-select/with-options.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { hostable } from '../../../test/hostable'
 import { describeListboxPattern } from '../../../test/patterns'
@@ -831,11 +832,14 @@ describe('MultiSelect', () => {
       loading: { type: Boolean, default: false },
       error: { type: String, default: '' },
       emptyTitle: { type: String, default: '' },
+      noMatch: { type: String, default: '' },
+      moreRows: { type: Boolean, default: false },
+      loadingMore: { type: Boolean, default: false },
       disabled: { type: Boolean, default: false },
       count: { type: Number, default: 4 },
       initial: { type: Array as () => string[], default: () => ['a', 'b'] }
     },
-    emits: ['create', 'search'],
+    emits: ['create', 'search', 'retry', 'load-more'],
     setup(props) {
       const value = ref<string[]>([...props.initial])
       const open = ref(false)
@@ -863,9 +867,6 @@ describe('MultiSelect', () => {
           allowCustom: this.allowCustom,
           filter: this.filter,
           chipLimit: this.chipLimit,
-          loading: this.loading,
-          error: this.error,
-          emptyTitle: this.emptyTitle,
           disabled: this.disabled,
           placeholder: 'Pick',
           'aria-label': 'Letters',
@@ -875,17 +876,33 @@ describe('MultiSelect', () => {
         {
           default: () => [
             h(MultiSelectTrigger),
-            h(MultiSelectContent, null, {
-              default: () =>
-                options.map((o) =>
-                  h(MultiSelectItem, { key: o.value, value: o.value }, () => o.label)
-                )
-            })
+            h(
+              MultiSelectContent,
+              {
+                loading: this.loading,
+                error: this.error,
+                emptyTitle: this.emptyTitle,
+                noMatch: this.noMatch,
+                moreRows: this.moreRows,
+                loadingMore: this.loadingMore,
+                onRetry: (event: MouseEvent) => this.$emit('retry', event),
+                onLoadMore: (event: MouseEvent) => this.$emit('load-more', event)
+              },
+              {
+                default: () =>
+                  options.map((o) =>
+                    h(MultiSelectItem, { key: o.value, value: o.value }, () => o.label)
+                  )
+              }
+            )
           ]
         }
       )
     }
   })
+
+  const announced = () =>
+    document.body.querySelector('[data-azion-announcer]')?.textContent?.trim() ?? ''
 
   const visibleOptions = () =>
     Array.from(
@@ -988,18 +1005,55 @@ describe('MultiSelect', () => {
       cleanupTeleported()
     })
 
-    it('shows the empty row and announces it when nothing matches', async () => {
+    it('shows the no-match row and announces it through the announcer when nothing matches', async () => {
       const { getByRole } = render(FieldHarness, {
-        props: { searchable: true, emptyTitle: 'Nothing' }
+        props: { searchable: true, noMatch: 'Nothing', emptyTitle: 'No letters yet' }
       })
-      await userEvent.type(getByRole('combobox'), 'zzz')
+      await userEvent.type(getByRole('combobox'), 'alz')
       await nextTick()
+      const state = document.body.querySelector('[data-testid="multi-select-content__list-state"]')
+      expect(state?.getAttribute('data-type')).toBe('no-match')
+      expect(state?.textContent).toContain('Nothing')
+      await vi.waitFor(() => expect(announced()).toBe('Nothing'))
       expect(
-        document.body.querySelector('[data-testid="multi-select-content__empty"]')?.textContent
-      ).toContain('Nothing')
-      expect(
-        document.body.querySelector('[data-testid="multi-select-content__status"]')?.textContent
-      ).toBe('Nothing')
+        document.body.querySelector('[data-testid="multi-select-content"] [aria-live]')
+      ).toBeNull()
+      cleanupTeleported()
+    })
+
+    it('shows the empty title with no options and no typed text', async () => {
+      render(FieldHarness, {
+        props: { count: 0, initial: [], variant: 'summary', emptyTitle: 'No letters yet' }
+      })
+      await fireEvent.click(document.querySelector('[role="combobox"]')!)
+      await nextTick()
+      const state = document.body.querySelector('[data-testid="multi-select-content__list-state"]')
+      expect(state?.getAttribute('data-type')).toBe('empty')
+      expect(state?.textContent).toContain('No letters yet')
+      expect(state?.closest('[role="listbox"]')).toBeNull()
+      cleanupTeleported()
+    })
+
+    it('emits retry and load-more with the click event', async () => {
+      const { rerender, emitted } = render(FieldHarness, {
+        props: { error: 'Could not load', variant: 'summary' }
+      })
+      await fireEvent.click(document.querySelector('[role="combobox"]')!)
+      await nextTick()
+      await fireEvent.click(
+        document.body.querySelector('[data-testid="multi-select-content__list-state__retry"]')!
+      )
+      expect(emitted<unknown[]>('retry')?.[0]?.[0]).toBeInstanceOf(MouseEvent)
+      await rerender({ error: '', moreRows: true })
+      await nextTick()
+      expect(visibleOptions()).toHaveLength(4)
+      await fireEvent.click(
+        document.body.querySelector('[data-testid="multi-select-content__list-state__load-more"]')!
+      )
+      expect(emitted<unknown[]>('load-more')?.[0]?.[0]).toBeInstanceOf(MouseEvent)
+      await rerender({ loadingMore: true })
+      await nextTick()
+      expect(listbox()?.getAttribute('aria-busy')).toBe('true')
       cleanupTeleported()
     })
 
@@ -1073,13 +1127,15 @@ describe('MultiSelect', () => {
       await nextTick()
       expect(listbox()?.getAttribute('aria-busy')).toBe('true')
       expect(
-        document.body.querySelector('[data-testid="multi-select-content__loading"]')
-      ).not.toBeNull()
+        document.body.querySelector('[data-testid="multi-select-content__list-state__loading"]')
+          ?.textContent
+      ).toContain('Loading options')
       expect(visibleOptions()).toHaveLength(0)
       await rerender({ loading: false, error: 'Could not load' })
       await nextTick()
       expect(
-        document.body.querySelector('[data-testid="multi-select-content__error"]')?.textContent
+        document.body.querySelector('[data-testid="multi-select-content__list-state__error"]')
+          ?.textContent
       ).toContain('Could not load')
       expect(visibleOptions()).toHaveLength(0)
       cleanupTeleported()
@@ -1108,23 +1164,49 @@ describe('MultiSelect', () => {
   })
 
   describe('ListStates example', () => {
-    it('says how to retry a failed load, and reopening the list loads again', async () => {
+    it('shows the failed state, and Try again loads again', async () => {
       const { getByRole, getByTestId } = render(ListStates)
       await userEvent.click(getByRole('radio', { name: 'Error' }))
       await userEvent.click(getByTestId('multi-select-trigger'))
       const error = await vi.waitFor(() => {
-        const found = document.querySelector('[data-testid="multi-select-content__error"]')
+        const found = document.querySelector(
+          '[data-testid="multi-select-content__list-state__error"]'
+        )
         expect(found).not.toBeNull()
         return found as HTMLElement
       })
-      expect(error.textContent).toContain('open it again to retry')
-      await userEvent.keyboard('{Escape}')
-      await vi.waitFor(() => expect(document.querySelector('[role="listbox"]')).toBeNull())
-      await userEvent.click(getByTestId('multi-select-trigger'))
+      expect(error.textContent).toContain('Could not load the domains.')
+      await userEvent.click(getByRole('button', { name: 'Try again' }))
       await vi.waitFor(() =>
         expect(
-          document.querySelector('[data-testid="multi-select-content__loading"]')
+          document.querySelector('[data-testid="multi-select-content__list-state__loading"]')
         ).not.toBeNull()
+      )
+      cleanupTeleported()
+    })
+  })
+
+  describe('options data', () => {
+    it('renders options through MultiSelectItem and MultiSelectGroup and names the selection before opening', async () => {
+      const { getByTestId } = render(WithOptions)
+      expect(getByTestId('multi-select-trigger__value').textContent?.trim()).toBe(
+        'US East, Europe West'
+      )
+      expect(document.querySelector('[data-testid="multi-select-content__labels"]')).toBeNull()
+      await userEvent.click(getByTestId('multi-select-trigger'))
+      const groups = await vi.waitFor(() => {
+        const found = document.body.querySelectorAll('[data-slot="multi-select-group"]')
+        expect(found).toHaveLength(2)
+        return found
+      })
+      expect(groups[0].getAttribute('aria-label')).toBe('Americas')
+      const items = document.body.querySelectorAll('[data-slot="multi-select-item"]')
+      expect(items).toHaveLength(5)
+      expect(items[4].getAttribute('aria-disabled')).toBe('true')
+      expect(document.body.querySelector('[data-slot="multi-select-content"]')).not.toBeNull()
+      expect(getByTestId('multi-select').getAttribute('data-slot')).toBe('multi-select')
+      expect(getByTestId('multi-select-trigger').getAttribute('data-slot')).toBe(
+        'multi-select-trigger'
       )
       cleanupTeleported()
     })

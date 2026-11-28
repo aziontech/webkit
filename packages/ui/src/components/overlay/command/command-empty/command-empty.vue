@@ -1,9 +1,7 @@
 <script setup lang="ts">
-  import { computed, useAttrs } from 'vue'
+  import { computed, onBeforeUnmount, useAttrs } from 'vue'
 
-  import { useTranslate } from '../../../../composables/use-translate'
-  import * as en from '../../../../locales/en'
-  import { useCommandMenuContext } from '../composables/use-command-menu-context'
+  import { useCommandContext } from '../composables/use-command-context'
 
   defineOptions({
     name: 'CommandEmpty',
@@ -15,19 +13,21 @@
   }>()
 
   const attrs = useAttrs()
-  const { t } = useTranslate({ command: en.command })
-  const ctx = useCommandMenuContext()
+  const ctx = useCommandContext()
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'command-empty')
+
+  onBeforeUnmount(ctx.registerEmpty())
 </script>
 
 <template>
   <div
-    v-show="!ctx.hasVisibleItems.value"
+    v-show="ctx.noMatch.value"
     v-bind="attrs"
     :data-testid="testId"
+    data-slot="command-empty"
     class="p-(--spacing-sm) text-label-sm text-(--text-muted)"
   >
-    <slot>{{ t('command.noMatch') }}</slot>
+    <slot>{{ ctx.noMatchText.value }}</slot>
   </div>
 </template>

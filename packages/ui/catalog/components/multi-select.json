@@ -103,25 +103,11 @@
    "doc": "With `searchable`, offers typed text that matches no option as an `Add \"…\"` row that emits `create`."
   },
   {
-   "name": "loading",
-   "type": "boolean",
-   "default": "false",
+   "name": "options",
+   "type": "MultiSelectOptionItem<TValue>[]",
+   "default": "[]",
    "required": "false",
-   "doc": "Shows the loading row in place of the options while they are fetched."
-  },
-  {
-   "name": "error",
-   "type": "string",
-   "default": "''",
-   "required": "false",
-   "doc": "Message shown in place of the options when they failed to load; empty shows the options."
-  },
-  {
-   "name": "emptyTitle",
-   "type": "string",
-   "default": "''",
-   "required": "false",
-   "doc": "Text of the list when no option is visible. Empty uses the locale catalog."
+   "doc": "Options as data, rendered by `MultiSelect.Content` through `MultiSelect.Item` (and `MultiSelect.Group` for entries with a `group`) when it has no default slot; their labels name the selection before the list first opens."
   },
   {
    "name": "modelValue",
@@ -164,7 +150,7 @@
   "A filter whose selected values stay editable from the same dropdown.",
   "Grouped options with icons or trailing tags, optionally with search.",
   "Tagging a record with labels people pick or type (`variant=\"chips\"` + `searchable` + `allowCustom`).",
-  "Options fetched from a server as the person types (`searchable`, `:filter=\"false\"`, `@search`, `loading`, `error`)."
+  "Options fetched from a server as the person types (`searchable`, `:filter=\"false\"`, `@search`, and `loading`, `error`, `moreRows` on `MultiSelect.Content`)."
  ],
  "avoidWhen": [
   "Only one value may be chosen → use `select`.",
@@ -178,7 +164,8 @@
   "`field` — wraps this control with its label, description and error; it hands the trigger its id and state.",
   "`transfer-list` — dual-list transfer for building larger subsets.",
   "`checkbox` — the indicator every option row renders.",
-  "`combobox` — single-value field with typed text; `searchable`, `allowCustom`, `filter`, `loading` and `emptyTitle` share its meaning.",
+  "`combobox` — single-value field with typed text; `searchable`, `allowCustom` and `filter` share its meaning, and its list states follow the same contract.",
+  "`list-state` — the shared part that renders the panel's loading, failed, no-data, no-match and load-more states.",
   "`chip` — each selected value in `variant=\"chips\"`."
  ],
  "bestPractices": [
@@ -188,6 +175,7 @@
   "Put a search input in the `search` slot and a create action in the `footer` slot of `MultiSelect.Content` — or set `searchable` (and `allowCustom`) to type in the trigger itself; do not combine the two.",
   "With `variant=\"chips\"`, set `chipLimit` when the field sits in a dense row; leave it `0` in a form so every chip wraps and stays removable.",
   "`create` only reports the typed value: add the new option to your list and its value to the model in the handler.",
-  "For a server-side search, set `:filter=\"false\"`, fetch on `search`, and drive `loading` and `error` from the request."
+  "For a server-side search, set `:filter=\"false\"`, fetch on `search`, and drive `loading`, `error`, `moreRows` and `loadingMore` on `MultiSelect.Content` from the request; fetch again on `retry` and `load-more`.",
+  "Pass a plain list as `:options` (with `group` for headed sections) and leave `MultiSelect.Content` empty; write `MultiSelect.Item` children by hand only when a row needs the `#leading` or `#tag` slot."
  ]
 }

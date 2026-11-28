@@ -976,7 +976,7 @@ Generated from `src/cli/migrations/*.json` by `scripts/build-migration-maps.mjs`
 
 ## Props, values, slots and events
 
-`v6-props.json`, 657 entries.
+`v6-props.json`, 663 entries.
 
 | Where | Old | New |
 | --- | --- | --- |
@@ -1258,10 +1258,16 @@ Generated from `src/cli/migrations/*.json` by `scripts/build-migration-maps.mjs`
 | transfer-list-root | `dataKey` | `itemKey` |
 | transfer-list-root | `trackBy` | `itemKey` |
 | attribute-editor | `empty` | `emptyTitle` |
-| multi-select | `emptyText` | `emptyTitle` |
 | multi-select | `kind` | `variant` |
-| multi-select-root | `emptyText` | `emptyTitle` |
+| multi-select | `emptyText` | (removed) |
+| multi-select | `emptyTitle` | (removed) |
+| multi-select | `loading` | (removed) |
+| multi-select | `error` | (removed) |
+| multi-select-root | `emptyText` | (removed) |
 | multi-select-root | `kind` | `variant` |
+| multi-select-root | `emptyTitle` | (removed) |
+| multi-select-root | `loading` | (removed) |
+| multi-select-root | `error` | (removed) |
 | sidebar-root | `collapsed` | (removed) |
 | hero-root | `carousel` | `marquee` |
 | hero-root | `carouselMarks` | `marqueeMarks` |
@@ -1277,7 +1283,7 @@ Generated from `src/cli/migrations/*.json` by `scripts/build-migration-maps.mjs`
 | popover-root | `offset` | `sideOffset` |
 | backdrop | `art` | `variant` |
 | backdrop | `kind` | `variant` |
-| combobox | `emptyText` | `emptyTitle` |
+| combobox | `emptyText` | `noMatch` |
 | console-layout | `navigationExpanded` | `navigationOpen` |
 | console-layout | `#header-start` | `header-leading` |
 | console-layout-root | `navigationExpanded` | `navigationOpen` |

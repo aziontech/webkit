@@ -1,16 +1,10 @@
 <script setup lang="ts">
-  import { computed, inject, ref, useAttrs, watch } from 'vue'
+  import { computed, ref, useAttrs, watch } from 'vue'
 
-  import { useTranslate } from '../../../../composables/use-translate'
-  import * as en from '../../../../locales/en'
-  import EmptyState from '../../../feedback/empty-state/empty-state.vue'
-  import Spinner from '../../../feedback/spinner/spinner.vue'
+  import ListState from '../../../feedback/list-state/list-state.vue'
+  import { useTransferListContext } from '../composables/use-transfer-list-context'
   import { useTransferListSide } from '../composables/use-transfer-list-side'
-  import {
-    TransferListInjectionKey,
-    type TransferListItemSlotProps,
-    type TransferListSide
-  } from '../injection-key'
+  import type { TransferListItemSlotProps, TransferListSide } from '../injection-key'
   import { getItemTransitionStyle } from '../presets/transitions'
 
   defineOptions({
@@ -23,26 +17,37 @@
     side: TransferListSide
     /** Heading text for the list; also its accessible name. */
     title: string
-    /** Shows a spinner in place of options and locks this list's controls while data loads. */
+    /** Shows the loading state in place of options and locks the move controls while data loads. */
     loading: boolean
+    /** Message of a failed load; non-empty shows the failed state with Try again. */
+    error: string
+    /** More rows exist after the last one: a Load more button follows the rows. */
+    moreRows: boolean
+    /** The next rows are loading. */
+    loadingMore: boolean
+    /** Title shown when the list has no rows. */
+    emptyTitle: string
+    /** Supporting line under the empty title. */
+    emptyDescription: string
+    /** Text shown when a search or filter leaves no rows. */
+    noMatch: string
   }
 
   const props = defineProps<Props>()
+
+  const emit = defineEmits<{
+    retry: [event: MouseEvent]
+    'load-more': [event: MouseEvent]
+  }>()
 
   defineSlots<{
     item(props: TransferListItemSlotProps): unknown
     title(): unknown
   }>()
 
-  const OWNER = { source: 'TransferListSource', target: 'TransferListTarget' } as const
-
-  const ctx = inject(TransferListInjectionKey)
-  if (!ctx) {
-    throw new Error(`${OWNER[props.side]} must be used inside <TransferList>.`)
-  }
+  const ctx = useTransferListContext()
 
   const attrs = useAttrs()
-  const { t } = useTranslate({ transferList: en.transferList })
   const listEl = ref<HTMLElement | null>(null)
   const { tabindexFor, onFocus, onKeydown } = useTransferListSide(props.side, ctx, listEl)
 
@@ -51,6 +56,10 @@
   )
 
   const visibleItems = computed(() => (props.loading ? [] : ctx.items(props.side)))
+
+  const overlay = computed<boolean>(() => props.loading || visibleItems.value.length === 0)
+
+  const busy = computed<boolean>(() => props.loading || props.loadingMore)
 
   const itemTransitionStyle = getItemTransitionStyle()
 
@@ -118,7 +127,7 @@
         aria-multiselectable="true"
         :aria-label="title || undefined"
         :aria-disabled="ctx.disabled.value || undefined"
-        :aria-busy="loading || undefined"
+        :aria-busy="busy || undefined"
         :data-testid="`${testId}__list`"
         :data-disabled="ctx.disabled.value || null"
         :data-loading="loading || null"
@@ -133,17 +142,6 @@
         @dblclick="onOptionDblclick"
         @keydown="onOptionKeydown"
       >
-        <li
-          v-if="loading"
-          key="__transfer-list-loading"
-          role="presentation"
-          :data-testid="`${testId}__loading`"
-          :style="itemTransitionStyle"
-          class="flex flex-1 items-center justify-center py-(--spacing-md)"
-        >
-          <Spinner class="size-6 text-(--text-muted)" />
-        </li>
-
         <li
           v-for="(item, index) in visibleItems"
           :key="ctx.itemKey(item, index)"
@@ -161,17 +159,29 @@
             :item="item"
             :index="index"
             :list="side"
-          />
+          >
+            {{ ctx.labelOf(item) }}
+          </slot>
         </li>
       </TransitionGroup>
       <div
-        v-if="!loading && visibleItems.length === 0"
-        :data-testid="`${testId}__empty`"
-        class="pointer-events-none absolute inset-0 flex items-center justify-center"
+        :data-overlay="overlay || null"
+        class="data-[overlay]:absolute data-[overlay]:inset-0 data-[overlay]:flex data-[overlay]:items-center data-[overlay]:justify-center data-[overlay]:p-(--spacing-xs)"
       >
-        <EmptyState
-          size="small"
-          :title="t('transferList.emptyTitle')"
+        <ListState
+          size="medium"
+          :data-testid="`${testId}__state`"
+          :loading="loading"
+          :error="error"
+          :more-rows="moreRows"
+          :loading-more="loadingMore"
+          :empty-title="emptyTitle"
+          :empty-description="emptyDescription"
+          :no-match="noMatch"
+          :count="visibleItems.length"
+          :filtered="false"
+          @retry="emit('retry', $event)"
+          @load-more="emit('load-more', $event)"
         />
       </div>
     </div>

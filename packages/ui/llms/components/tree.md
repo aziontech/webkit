@@ -39,8 +39,9 @@
 - [table](table.md) — the flat, multi-column view of the same records; switch to it when columns matter more than nesting.
 - [sidebar-menu](sidebar-menu.md) — the hierarchical list for app navigation, with routes and active state instead of selection.
 - [accordion](accordion.md) — disclosure of free content panels rather than rows of one kind.
-- [empty-state](empty-state.md) — what the tree renders when `items` is empty.
-- [skeleton](skeleton.md) — the rows the tree renders while `loading`.
+- [list-state](list-state.md) — renders the tree's loading, failed, empty, no-match and load-more states (`size="medium"`), after the tree element.
+- [empty-state](empty-state.md) — what `list-state` renders when `items` is empty.
+- [skeleton](skeleton.md) — the rows the tree renders while `loading` (in the `list-state` `loading` slot).
 
 ## Props
 
@@ -50,10 +51,13 @@
 | `selectable` | `boolean \| TreeSelectable` | `false` | false | Enables selection: `true` or `'single'` writes one id to `v-model:selected`; `'multiple'` writes ids to `v-model:selected-keys`. Every treeitem then carries `aria-selected`. |
 | `editable` | `boolean` | `false` | false | Lets the user rename a node in place with F2, or through the exposed `startRename(id)`; the result arrives as the `rename` event. |
 | `loading` | `boolean` | `false` | false | Renders Skeleton rows in place of the tree and sets `aria-busy`. |
+| `error` | `string` | `''` | false | Message of a failed load. Non-empty shows the failed state with a Try again button that emits `retry`; below the nodes when the tree has nodes, in place of the tree when it has none. |
+| `moreRows` | `boolean` | `false` | false | More top-level nodes exist after the last one: a Load more button after the tree emits `load-more`. Lazy children of a node stay on `TreeItem.lazy`. |
+| `loadingMore` | `boolean` | `false` | false | The next top-level nodes are loading: a loading-more row replaces the Load more button, and the tree carries `aria-busy`. |
 | `size` | `TreeSize` | `'medium'` | false | Row density: `small` is 24px rows, `medium` 32px, `large` 40px. Height, padding, type, glyph size and indentation step together (see Tokens). |
 | `emptyTitle` | `string` | `''` | false | Title of the default empty state shown when `items` is empty. Empty uses the locale catalog (`No items`). |
 | `emptyDescription` | `string` | `''` | false | Supporting line under the empty title. |
-| `error` | `string` | `''` | false | Message of a failed load, shown in a danger state in place of the tree. Empty shows the tree. |
+| `noMatch` | `string` | `''` | false | Text shown when the app's filter leaves no nodes. Non-empty while `items` is empty shows the no-match state instead of the empty state, so set it only while a filter is applied. |
 | `ariaLabel` | `string` | `''` | false | Accessible name of the tree. Empty uses the locale catalog (`tree.label`, `Tree`), so the `tree` role always has a name. |
 | `openKeys` | `string[]` | `() => []` | false | Two-way value (`v-model:openKeys`). |
 | `selectedKey` | `string` | `''` | false | Two-way value (`v-model:selectedKey`). |
@@ -65,8 +69,9 @@
 | --- | --- | --- |
 | `item-click` | `(event: MouseEvent \| KeyboardEvent, item: TreeItem)` | A node activated: click on its row, or Enter / Space on the focused node. `item` is the consumer's own node object. Fires after `update:selectedKey` when `selectable`. Not fired for a `disabled` node, nor for a click on the chevron, inside the `actions` region or in the rename field. With `selectable="multiple"`, Space toggles selection without firing it. |
 | `item-double-click` | `(event: MouseEvent, item: TreeItem)` | A row was double-clicked, to open or preview the node. Not fired for a `disabled` node, the chevron, the `actions` region or the rename field. The two clicks before it still fire `item-click`. |
+| `retry` | `(event: MouseEvent)` | Try again was pressed in the failed state (`error`); the app repeats the request that failed. |
+| `load-more` | `(event: MouseEvent)` | Load more was pressed after the tree (`moreRows`); the app fetches the next top-level nodes and appends them to `items`. Not fired while `loadingMore`. |
 | `rename` | `(event: KeyboardEvent \| FocusEvent, payload: TreeRenamePayload)` | An in-place rename was submitted (Enter, or the field losing focus) with a trimmed label that is non-empty and differs from `item.label`. `payload.item` is the consumer's node. Escape, an empty label or an unchanged one closes the field without emitting. |
-| `retry` | `(event: MouseEvent)` | Try again was pressed in the failed state; the app reloads the nodes. The button shows only when the app listens to `retry`. |
 
 ## Slots
 
@@ -74,7 +79,7 @@
 | --- | --- | --- |
 | `item` | { item: TreeItem; level: number; expanded: boolean } | Replaces the label region of every row (glyph + label + description). The fallback inside the slot renders `item.icon`, `item.label` and `item.description`. `level` is 1 for top-level nodes; `expanded` is false for leaves. The chevron, indentation, row states and the `actions` region stay owned by the tree. |
 | `actions` | { item: TreeItem; level: number } | Trailing per-row controls, end-aligned in the row (e.g. an `IconButton` that opens a `dropdown`). Clicks and keys inside it do not activate the row nor move tree focus. No fallback; when unused, the region is not rendered. |
-| `empty` | — | Replaces the default empty state. The fallback inside the slot is `EmptyState` titled by `emptyTitle` with `emptyDescription`. |
+| `empty` | — | Replaces the default empty state (not the no-match state). The fallback is `list-state`'s `EmptyState` titled by `emptyTitle` with `emptyDescription`. |
 
 ## v-model
 
@@ -86,10 +91,13 @@
 
 ## States
 
-- Visual states: `default`; row `hover`, `focus-visible`, `selected`, `disabled`; parent `expanded` / `collapsed`; `loading` (Skeleton rows); `error` (danger `EmptyState`); `empty` (`EmptyState`).
-- Precedence: `loading` → Skeleton rows, else `error` set → the failed state, else `items` empty → `empty` slot, else the tree.
-- Load states (decision R1-L7-3, roadmap 1.11): `loading` draws five Skeleton rows of the row height. Empty (no data) draws the neutral `EmptyState` (`emptyTitle` / `emptyDescription`), or the `empty` slot. A failed load (`error` set) is never shown as empty: the tree gives way to a small danger `EmptyState` (`severity="danger"`, `role="alert"`, `__error`) with `tree.errorTitle`, the `error` message and a secondary Try again button (`__retry`) that emits `retry`, shown only when the app listens to it. No match: the tree has no search or filter of its own, so a filter the app applies that matches nothing is the empty state with no-match copy in `emptyTitle`. Not enough data: one node is still data, so there is no separate not-enough-data state.
-- `data-loading` on the root mirrors `loading`; `data-error` on the root while the failed state shows; `data-empty` on the root when `items` is empty, not loading and not failed.
+- Visual states: `default`; row `hover`, `focus-visible`, `selected`, `disabled`; parent `expanded` / `collapsed`; `loading` (Skeleton rows); `error` (failed, Try again); `empty` (`EmptyState`); `no-match`; load more.
+- List state contract (CODE_QUALITY § 3.7): the list states render through `ListState` (`size="medium"`, `data-testid="<testId>__state"`), placed after the `role="tree"` element, never inside it. It gets `count` = the visible nodes and `filtered` = `noMatch` is non-empty, and announces each state through the page's one live region (the tree has no `aria-live` of its own).
+- Precedence: `loading` → Skeleton rows (the `list-state` `loading` slot) and no tree; else `error` → the failed state, below the nodes when there are nodes, alone when there are none; else `items` empty → the no-match state when `noMatch` is set, otherwise the `empty` slot; else the tree, followed by the Load more button while `moreRows` or the loading-more row while `loadingMore`.
+- No match: the tree has no search of its own, so the app that filters `items` says so by setting `noMatch`; an empty `items` with `noMatch` empty is no data.
+- Load states (decisions R1-L7-3 and R1-PICKERS, roadmap 1.11): `loading` draws Skeleton rows of the row height through `ListState`. Empty (no data) draws the neutral empty state (`emptyTitle` / `emptyDescription`), or the `empty` slot. A failed load (`error` set) is never shown as empty: `ListState` shows the failed state with the `error` message and a Try again button that emits `retry`, below the nodes when there are nodes and alone when there are none. No match: `noMatch` set while `items` is empty shows the no-match state. Not enough data: one node is still data, so there is no separate not-enough-data state.
+- `data-slot="tree"` on the root.
+- `data-loading` on the root mirrors `loading`; `data-empty` on the root when `items` is empty and not loading.
 - `data-selectable` on the root while selection is on; `data-multiple` while `selectable="multiple"`; `data-size` on the root mirrors `size` and drives every density utility through the `group/tree` variant.
 - A click on a row while Shift, Ctrl or Cmd is held does not start a native text selection (the tree prevents the default of that `mousedown`), so a range or toggle selection never highlights the labels; a plain drag still selects label text for copying, and the rename field and the `actions` region are left alone.
 - Lazy loading: a `lazy` node is a parent (chevron, `aria-expanded`) even with no `children`; while it is expanded and `loading`, its group renders one loading row — a Skeleton bar plus a visually hidden `role="status"` reading the locale's `tree.loadingChildren` (`Loading`) — instead of the children, and carries `aria-busy="true"`. The loading row is not a treeitem and is not part of keyboard navigation (`<testId>__loading`).
@@ -127,7 +135,8 @@
   - Without the `actions` slot the tree keeps the `tree` / `treeitem` / `group` structure above.
 - Chevron: a `<button type="button" tabindex="-1" aria-hidden="true">` that toggles the parent on click (pointer affordance; keyboard expansion is ArrowRight / ArrowLeft on the treeitem). It never receives focus and is not announced.
 - Visible focus: the indicator is drawn on the focused node's own row (in the treegrid, on the focused row or cell), not around its whole subtree — `focus-visible:outline-none` on the treeitem and a 1px `var(--ring-color)` border on the row's `after:` layer, inset in the row (an arbitrary variant scoped to `:focus-visible > row`); the label cell of a treegrid row takes `ring-1 ring-inset`. `var(--ring-color)` against the canvas and `var(--bg-selected)` is at least 3:1 in both themes (dark gray-500 on black 5.3:1, on gray-750 3.4:1; light gray-600 on gray-100 5.3:1, on gray-200 4.6:1), so the 1px indicator meets WCAG 2.1 1.4.11.
-- Loading: the root carries `aria-busy="true"`; the Skeleton rows are `aria-hidden`, and no `role="tree"` is rendered without treeitems.
+- Loading: the root carries `aria-busy="true"`; the Skeleton rows are `aria-hidden`, and no `role="tree"` is rendered without treeitems. While `loadingMore` the tree element carries `aria-busy="true"`.
+- List states: `ListState` sits after the tree element (its Try again and Load more buttons are not treeitems) and speaks loading, failed, empty, no-match and result counts through `useAnnouncer`; the tree renders no `aria-live` region.
 - Glyphs (`item.icon`), the chevron and the indent guide are decorative (`aria-hidden="true"`).
 - The rename field is named `Rename <label>` (`tree.renameLabel`); the loading row announces `Loading` once through its polite status.
 - Double-click is never the only way: `item-double-click` duplicates an action the app also offers through `item-click`, `Enter` or the row actions.
@@ -145,7 +154,7 @@
 
 ## Internationalization
 
-- Strings come from the locale catalog: `tree.emptyTitle` (`No items`), `tree.errorTitle` (`Could not load the items`), `tree.retry` (`Try again`), `tree.loadingChildren` (`Loading`), `tree.renameLabel` (`Rename {label}`), in `en`, `pt-BR` and `es`. Node labels and descriptions are the consumer's data.
+- Strings come from the locale catalog: `tree.emptyTitle` (`No items`), `tree.loadingChildren` (`Loading`), `tree.renameLabel` (`Rename {label}`), in `en`, `pt-BR` and `es`; the failed, no-match and load-more texts are `list-state`'s (`listState.*`). Node labels and descriptions are the consumer's data.
 - Labels and descriptions truncate on one line; the rename field takes the full label width.
 
 ## Responsive

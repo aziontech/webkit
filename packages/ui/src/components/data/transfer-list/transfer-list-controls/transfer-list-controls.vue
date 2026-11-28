@@ -1,20 +1,18 @@
 <script setup lang="ts">
-  import { computed, inject, nextTick, ref, useAttrs } from 'vue'
+  import { computed, nextTick, ref, useAttrs } from 'vue'
 
   import { useTranslate } from '../../../../composables/use-translate'
   import * as en from '../../../../locales/en'
   import IconButton from '../../../action/icon-button/icon-button.vue'
-  import { TransferListInjectionKey, type TransferListMoveDirection } from '../injection-key'
+  import { useTransferListContext } from '../composables/use-transfer-list-context'
+  import type { TransferListMoveDirection } from '../injection-key'
 
   defineOptions({
     name: 'TransferListControls',
     inheritAttrs: false
   })
 
-  const ctx = inject(TransferListInjectionKey)
-  if (!ctx) {
-    throw new Error('TransferListControls must be used inside <TransferList>.')
-  }
+  const ctx = useTransferListContext()
 
   const attrs = useAttrs()
   const { t } = useTranslate({ transferList: en.transferList })
@@ -93,8 +91,8 @@
   }
 
   function onClick(event: MouseEvent, control: MoveControl) {
-    if (control.all) ctx?.moveAll(event, control.direction)
-    else ctx?.move(event, control.direction)
+    if (control.all) ctx.moveAll(event, control.direction)
+    else ctx.move(event, control.direction)
     void keepFocus(control.key)
   }
 </script>
@@ -104,6 +102,7 @@
     ref="rootEl"
     v-bind="$attrs"
     :data-testid="testId"
+    data-slot="transfer-list-controls"
     class="flex flex-row items-center justify-center gap-(--spacing-xs) md:flex-col"
   >
     <IconButton

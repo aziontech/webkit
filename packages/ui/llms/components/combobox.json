@@ -8,7 +8,7 @@
  "structure": "monolithic",
  "compoundRoot": false,
  "subcomponents": [],
- "purpose": "A text field with a list of suggestions under it: typing filters the options, picking one fills the field, and a value that is not in the list is accepted as typed. It holds one string value, after the design sample's `ComboboxInput` and the ARIA 1.2 combobox pattern. It differs from `Select`, whose value must be one of its options and whose trigger is a button, and from `Command`, which runs commands from a palette instead of filling a form field. Naming: this is the ARIA 1.2 combobox (an editable field with suggestions, free text by default). In shadcn, `Combobox` is a searchable select whose value must come from the list; get that here with `allow-custom=\"false\"` (or `Select` with a search field). `allowCustom` and `filter` default to `true` and are recorded as exceptions to the default-false rule: inverting them would break every consumer. `emptyTitle` is the empty-list text prop, the name `table` and `select` use; AttributeEditor's `empty` names the same idea.",
+ "purpose": "A text field with a list of suggestions under it: typing filters the options, picking one fills the field, and a value that is not in the list is accepted as typed. It holds one string value, after the design sample's `ComboboxInput` and the ARIA 1.2 combobox pattern. It differs from `Select`, whose value must be one of its options and whose trigger is a button, and from `Command`, which runs commands from a palette instead of filling a form field. Naming: this is the ARIA 1.2 combobox (an editable field with suggestions, free text by default). In shadcn, `Combobox` is a searchable select whose value must come from the list; get that here with `allow-custom=\"false\"` (or `Select` with a search field). `allowCustom` and `filter` default to `true` and are recorded as exceptions to the default-false rule: inverting them would break every consumer. The list states follow the shared list state contract (`ListState`, `size=\"small\"`): `loading`, `error`, `moreRows`, `loadingMore`, `emptyTitle`, `emptyDescription` and `noMatch`, with `retry` and `load-more`; `emptyTitle` is the no-data title and `noMatch` the text when the typed text matches nothing, the names every list uses.",
  "setup": null,
  "useWhen": [
   "Use Combobox when the person may type a value that is not in the list and the list only suggests. When the value must come from the list use Select; for several values use MultiSelect.",
@@ -35,7 +35,7 @@
   "Put the Combobox in a `Field` so it gets a visible label; use `ariaLabel` only where no label can be shown.",
   "Keep `allowCustom` on only when a new value is genuinely valid; with it off, the field restores the last valid value when the typed text matches nothing.",
   "Give options a `description` for what tells them apart (a scope, a count), not a second copy of the label.",
-  "For server data set `filter` to `false`, listen to `search` (debounce on your side), and drive `loading` from the request.",
+  "For server data set `filter` to `false`, listen to `search` (debounce on your side), and drive `loading` from the request; on a failed request set `error` and repeat it on `retry`; for paged results set `moreRows` and append the next page on `load-more`.",
   "Validate the committed value (`update:modelValue`) in the form, not each keystroke; `search` is for suggestions only.",
   "Use `group` when options come from distinct sources; keep group titles one or two words."
  ],
@@ -101,14 +101,49 @@
    "type": "boolean",
    "default": "false",
    "required": "false",
-   "doc": "Shows a spinner and the loading row while options are fetched."
+   "doc": "Shows a spinner in the field and the loading row of the list while options are fetched."
+  },
+  {
+   "name": "error",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Message of a failed load. Non-empty shows it in the list with a Try again button that emits `retry`."
+  },
+  {
+   "name": "moreRows",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "More options exist after the last one: a Load more button under the list emits `load-more`."
+  },
+  {
+   "name": "loadingMore",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "The next options are loading: the Load more button shows its loading state."
   },
   {
    "name": "emptyTitle",
    "type": "string",
    "default": "''",
    "required": "false",
-   "doc": "Text of the list when nothing matches. Empty uses the locale catalog. Same name as `table`, `select` and the other empty states."
+   "doc": "Title shown when there are no options and no typed text narrows them. Empty uses the locale catalog. Set it (or `emptyDescription`) to open the list on a field with no options."
+  },
+  {
+   "name": "emptyDescription",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Supporting line under the empty title."
+  },
+  {
+   "name": "noMatch",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Text shown when the typed text matches no option. Empty uses the locale catalog."
   },
   {
    "name": "disabled",
@@ -170,6 +205,16 @@
    "name": "create",
    "payload": "(event: MouseEvent | KeyboardEvent | FocusEvent, value: string)",
    "notes": "A value that matches no option was committed (`allowCustom`)."
+  },
+  {
+   "name": "retry",
+   "payload": "(event: MouseEvent)",
+   "notes": "Try again was pressed in the failed state (`error`); repeat the request."
+  },
+  {
+   "name": "load-more",
+   "payload": "(event: MouseEvent)",
+   "notes": "Load more was pressed (`moreRows`); append the next page to `options`."
   }
  ],
  "slots": [

@@ -19,6 +19,7 @@ MultiSelect.Item = MultiSelectItem
 
 export default MultiSelect
 export { MultiSelectContent, MultiSelectGroup, MultiSelectItem, MultiSelectTrigger }
-export type { MultiSelectSize, MultiSelectVariant } from './injection-key'
+export type { MultiSelectOptionItem, MultiSelectSize, MultiSelectVariant } from './injection-key'
+export type { MultiSelectContentProps } from './multi-select-content/multi-select-content.vue'
 export type { MultiSelectGroupProps } from './multi-select-group/multi-select-group.vue'
 export type { MultiSelectItemProps } from './multi-select-item/multi-select-item.vue'

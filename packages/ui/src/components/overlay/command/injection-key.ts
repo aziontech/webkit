@@ -3,6 +3,24 @@ import { type InjectionKey, type Ref } from 'vue'
 /** Identifier a Command Menu item carries and emits on activation. */
 export type CommandItemValue = string | number
 
+/** One item of the root `items` data prop, rendered through `Command.Item`. */
+export interface CommandItemData {
+  /** Identifier emitted on the root `select` event. */
+  value: CommandItemValue
+  /** Row text. Empty uses the value. */
+  label?: string
+  /** Label of the `Command.Group` the item sits in. */
+  group?: string
+  /** Extra search terms matched by the query; never shown. */
+  keywords?: string[]
+  /** Disables the item. */
+  disabled?: boolean
+  /** Why the item is disabled; keeps it reachable and describes it. */
+  disabledReason?: string
+  /** A `'+'`-delimited shortcut hint shown on the row. Display only. */
+  shortcut?: string
+}
+
 /** Shape a `<Command.Item>` registers with the root so it can be filtered and navigated. */
 export interface CommandRegisteredItem {
   /** The item's identifier, emitted on `select`. */
@@ -11,7 +29,7 @@ export interface CommandRegisteredItem {
   id: string
   /** The group this item belongs to, or `null` when ungrouped. */
   groupId: string | null
-  /** Whether the item is disabled (skipped by roving navigation). */
+  /** Whether the item is skipped by roving navigation (disabled without a reason). */
   disabled: Ref<boolean>
   /** Whether the item currently passes the substring filter. */
   isVisible: Ref<boolean>
@@ -76,6 +94,16 @@ export interface CommandContext {
   popPage: () => boolean
   /** Registers a page heading with the root; returns an unregister function. */
   registerPage: (name: string, heading: Ref<string>) => () => void
+  /** The root `items` data prop, rendered by `Command.List` when its slot is empty. */
+  items: Ref<CommandItemData[]>
+  /** Whether the list is loading or loading more, for the list's `aria-busy`. */
+  busy: Ref<boolean>
+  /** Whether a query leaves no visible item while nothing loads or failed. */
+  noMatch: Ref<boolean>
+  /** The no-match text: the root `noMatch` prop or the locale catalog. */
+  noMatchText: Ref<string>
+  /** Registers a `Command.Empty`, which replaces the no-match line; returns an unregister function. */
+  registerEmpty: () => () => void
   /** Keyboard handler for the input — Arrow/Home/End roving nav + Enter activation. */
   onInputKeydown: (event: globalThis.KeyboardEvent) => void
 }

@@ -43,6 +43,8 @@
     rows(): unknown
     /** Pinned above the list, for a search field. */
     search(): unknown
+    /** After the list, outside it, for the list state. */
+    state(): unknown
     /** Pinned below the list, for an action. */
     footer(): unknown
   }>()
@@ -139,6 +141,7 @@
           </LazyNodes>
           <slot name="rows" />
         </ScrollArea>
+        <slot name="state" />
         <div
           v-if="$slots['footer']"
           class="flex shrink-0 items-center justify-center p-(--spacing-2xs)"

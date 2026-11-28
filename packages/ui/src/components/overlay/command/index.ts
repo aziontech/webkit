@@ -27,6 +27,7 @@ Command.Separator = CommandSeparator
 Command.Page = CommandPage
 
 export default Command
+export { useCommandContext } from './composables/use-command-context'
 export {
   CommandEmpty,
   CommandGroup,
@@ -41,4 +42,4 @@ export type { CommandGroupProps } from './command-group/command-group.vue'
 export type { CommandInputProps } from './command-input/command-input.vue'
 export type { CommandItemProps } from './command-item/command-item.vue'
 export type { CommandPageProps } from './command-page/command-page.vue'
-export type { CommandItemValue } from './injection-key'
+export type { CommandContext, CommandItemData, CommandItemValue } from './injection-key'

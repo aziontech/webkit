@@ -1,6 +1,6 @@
 # Combobox
 
-> A text field with a list of suggestions under it: typing filters the options, picking one fills the field, and a value that is not in the list is accepted as typed. It holds one string value, after the design sample's `ComboboxInput` and the ARIA 1.2 combobox pattern. It differs from `Select`, whose value must be one of its options and whose trigger is a button, and from `Command`, which runs commands from a palette instead of filling a form field. Naming: this is the ARIA 1.2 combobox (an editable field with suggestions, free text by default). In shadcn, `Combobox` is a searchable select whose value must come from the list; get that here with `allow-custom="false"` (or `Select` with a search field). `allowCustom` and `filter` default to `true` and are recorded as exceptions to the default-false rule: inverting them would break every consumer. `emptyTitle` is the empty-list text prop, the name `table` and `select` use; AttributeEditor's `empty` names the same idea.
+> A text field with a list of suggestions under it: typing filters the options, picking one fills the field, and a value that is not in the list is accepted as typed. It holds one string value, after the design sample's `ComboboxInput` and the ARIA 1.2 combobox pattern. It differs from `Select`, whose value must be one of its options and whose trigger is a button, and from `Command`, which runs commands from a palette instead of filling a form field. Naming: this is the ARIA 1.2 combobox (an editable field with suggestions, free text by default). In shadcn, `Combobox` is a searchable select whose value must come from the list; get that here with `allow-custom="false"` (or `Select` with a search field). `allowCustom` and `filter` default to `true` and are recorded as exceptions to the default-false rule: inverting them would break every consumer. The list states follow the shared list state contract (`ListState`, `size="small"`): `loading`, `error`, `moreRows`, `loadingMore`, `emptyTitle`, `emptyDescription` and `noMatch`, with `retry` and `load-more`; `emptyTitle` is the no-data title and `noMatch` the text when the typed text matches nothing, the names every list uses.
 
 - Import: `import Combobox from '@aziontech/ui/combobox'`
 - Category: input · Surface: app · Structure: monolithic
@@ -19,7 +19,7 @@
 - Put the Combobox in a `Field` so it gets a visible label; use `ariaLabel` only where no label can be shown.
 - Keep `allowCustom` on only when a new value is genuinely valid; with it off, the field restores the last valid value when the typed text matches nothing.
 - Give options a `description` for what tells them apart (a scope, a count), not a second copy of the label.
-- For server data set `filter` to `false`, listen to `search` (debounce on your side), and drive `loading` from the request.
+- For server data set `filter` to `false`, listen to `search` (debounce on your side), and drive `loading` from the request; on a failed request set `error` and repeat it on `retry`; for paged results set `moreRows` and append the next page on `load-more`.
 - Validate the committed value (`update:modelValue`) in the form, not each keystroke; `search` is for suggestions only.
 - Use `group` when options come from distinct sources; keep group titles one or two words.
 
@@ -52,8 +52,13 @@
 | `allowCustom` | `boolean` | `true` | false | Accepts a typed value that matches no option, offered as `Use "…"`. |
 | `filter` | `boolean` | `true` | false | Filters `options` by the typed text. Turn off when the server filters on `search`. |
 | `clearable` | `boolean` | `false` | false | Shows a clear button while the field has a value. |
-| `loading` | `boolean` | `false` | false | Shows a spinner and the loading row while options are fetched. |
-| `emptyTitle` | `string` | `''` | false | Text of the list when nothing matches. Empty uses the locale catalog. Same name as `table`, `select` and the other empty states. |
+| `loading` | `boolean` | `false` | false | Shows a spinner in the field and the loading row of the list while options are fetched. |
+| `error` | `string` | `''` | false | Message of a failed load. Non-empty shows it in the list with a Try again button that emits `retry`. |
+| `moreRows` | `boolean` | `false` | false | More options exist after the last one: a Load more button under the list emits `load-more`. |
+| `loadingMore` | `boolean` | `false` | false | The next options are loading: the Load more button shows its loading state. |
+| `emptyTitle` | `string` | `''` | false | Title shown when there are no options and no typed text narrows them. Empty uses the locale catalog. Set it (or `emptyDescription`) to open the list on a field with no options. |
+| `emptyDescription` | `string` | `''` | false | Supporting line under the empty title. |
+| `noMatch` | `string` | `''` | false | Text shown when the typed text matches no option. Empty uses the locale catalog. |
 | `disabled` | `boolean` | `false` | false | Disables the field. |
 | `readonly` | `boolean` | `false` | false | Shows the value without the list or editing. |
 | `required` | `boolean` | `false` | false | Marks the field required (`aria-required`). |
@@ -68,6 +73,8 @@
 | --- | --- | --- |
 | `search` | `string` | The typed text, on each keystroke while the list is open (server filters). |
 | `create` | `(event: MouseEvent \| KeyboardEvent \| FocusEvent, value: string)` | A value that matches no option was committed (`allowCustom`). |
+| `retry` | `(event: MouseEvent)` | Try again was pressed in the failed state (`error`); repeat the request. |
+| `load-more` | `(event: MouseEvent)` | Load more was pressed (`moreRows`); append the next page to `options`. |
 
 ## Slots
 
@@ -81,31 +88,34 @@
 
 ## Sub-components
 
-_none_ — one `.vue` file. The list is rendered by the component itself (teleported to `body`, positioned with `usePlacement`); options are data, rendered through the optional `option` slot.
+_none_ — one public `.vue` file. The list is rendered by the component itself (teleported to `body`, positioned with `usePlacement`); options are data, rendered through the optional `option` slot. The option rows live in a private part (`parts/combobox-sections.vue`), and the list states are the shared `ListState` part, placed in the panel after the listbox.
 
 ## v-model
 
-| Model          | Type      | Default     | Emits               | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| -------------- | --------- | ----------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `v-model`      | `string`  | `''`        | `update:modelValue` | The committed value via `defineModel`. Changes on pick, Enter, Tab, blur and clear, not on each keystroke.                                                                                                                                                                                                                                                                                                                                                     |
-| `v-model:open` | `boolean` | `undefined` | `update:open`       | Whether the list is open, via `defineModel('open')`: focus, typing, ArrowDown / ArrowUp, Alt+ArrowDown / ArrowUp, Escape, pick and blur update it. The list shows while it is open and has rows, is loading or has a no-match row. Unbound, the field keeps it itself and starts at `defaultOpen`; bound, the parent can open or close it, and every open and close the combobox makes emits `update:open`. Opening is refused while `disabled` or `readonly`. |
+| Model          | Type      | Default     | Emits               | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| -------------- | --------- | ----------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `v-model`      | `string`  | `''`        | `update:modelValue` | The committed value via `defineModel`. Changes on pick, Enter, Tab, blur and clear, not on each keystroke.                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `v-model:open` | `boolean` | `undefined` | `update:open`       | Whether the list is open, via `defineModel('open')`: focus, typing, ArrowDown / ArrowUp, Alt+ArrowDown / ArrowUp, Escape, pick and blur update it. The list shows while it is open and has rows, is loading, has an error or more rows, has a no-match row, or has an `emptyTitle` / `emptyDescription` to show. Unbound, the field keeps it itself and starts at `defaultOpen`; bound, the parent can open or close it, and every open and close the combobox makes emits `update:open`. Opening is refused while `disabled` or `readonly`. |
 
 ## States
 
-- Visual states: `default`, `hover`, `focus-visible`, `open`, `disabled`, `readonly`, `invalid`, `loading`, empty list
+- Visual states: `default`, `hover`, `focus-visible`, `open`, `disabled`, `readonly`, `invalid`, `loading`, failed, no data, no match, more rows, loading more
+- List states (§ 3.7): rendered by `ListState` `size="small"` inside the panel, after the `role="listbox"` element and outside it, with `count` = the rows shown and `filtered` = typed text narrows them; it mounts while the list is open. `loadingLabel` defaults to `combobox.loading` and `noMatch` to `combobox.noMatch`. The listbox carries `aria-busy` while `loading` or `loadingMore`.
+- `data-slot="combobox"` on the root; the panel carries `__panel`, the listbox keeps `__listbox`
 - `data-state` on the root: `open` | `closed`
 - `data-disabled`, `data-invalid` on the root mirror the resolved props (prop or `Field`)
 - Option rows: `data-active` (the keyboard/pointer highlight), `data-selected` (equals the committed value), `data-disabled`
 - The field shows the selected option's `label` when the value equals an option's `value`, otherwise the value itself
-- `data-side` (`bottom` | `top`) and `data-align` (`start`) on the listbox panel mirror where it landed after flipping; `start` follows the text direction, so under `rtl` the panel lines up with the field's right edge
+- `data-side` (`bottom` | `top`) and `data-align` (`start`) on the panel mirror where it landed after flipping; `start` follows the text direction, so under `rtl` the panel lines up with the field's right edge
 
 ## Accessibility
 
 - ARIA 1.2 combobox: the `<input>` has `role="combobox"`, `aria-autocomplete="list"`, `aria-expanded`, `aria-controls` (the listbox id) and `aria-activedescendant` (the highlighted option); the list is `role="listbox"`, rows are `role="option"` with `aria-selected` and `aria-disabled`; grouped rows sit in `role="group"` named by their title (`aria-labelledby`).
 - Keyboard map: focus or `ArrowDown` opens the list, scrolled so the committed option (when the value is one of the options) sits in the middle of the list; `ArrowDown`/`ArrowUp` move the highlight (wrapping, skipping disabled rows); `Home`/`End` move it to the first/last option while the list is open (otherwise the caret moves); `Enter` commits the highlighted option, or the typed text when nothing is highlighted (`allowCustom`); `Escape` closes the list, and a second `Escape` restores the last committed text; `Tab` commits the highlighted option or the typed text and moves on; `Alt+ArrowUp` closes.
 - Nested overlays: the open list joins the shared overlay layer stack (`useOverlayLayer`) as a transient layer (focus stays in the input), so inside a `Popover`, `Dialog` or `Drawer` picking a suggestion or pressing `Escape` closes only the list; the host overlay stays open.
-- Focus stays in the input the whole time; pointer clicks on rows do not move focus (`mousedown.prevent`).
-- A polite status region announces the number of options after each change of the typed text ("3 options"), "No matches" and "Loading options"; it is visually hidden.
+- Focus stays in the input the whole time; pointer clicks on rows and on the Try again and Load more buttons do not move focus (`mousedown.prevent` on the panel), and the input's blur does not close the list when focus moves into the panel.
+- Announcements go through the page's one live region (`useAnnouncer`, through `ListState`): the result count after each change of the typed text, the no-match text, "Loading options", the error message. The component writes no `aria-live` of its own.
+- Try again and Load more sit outside the `listbox` element, so they are never read as options.
 - The clear button is a real button with an accessible name ("Clear"), reachable by Tab only while there is a value, and returns focus to the input.
 - `Field` integration through `Input`: label `for`/`id`, `aria-describedby`, `aria-invalid`, `aria-required`, disabled.
 - Contrast: option text and muted descriptions ≥4.5:1 on `--bg-surface-raised` in both themes; the active row is marked by its fill and `aria-activedescendant`, never colour alone for selection (a check icon marks the selected row).
@@ -121,14 +131,14 @@ _none_ — one `.vue` file. The list is rendered by the component itself (telepo
 
 ## Internationalization
 
-| Key                    | English source                                | Override prop |
-| ---------------------- | --------------------------------------------- | ------------- |
-| `combobox.noMatch`     | `No matches`                                  | `emptyTitle`  |
-| `combobox.loading`     | `Loading options`                             | —             |
-| `combobox.useValue`    | `Use "{value}"`                               | —             |
-| `combobox.clear`       | `Clear`                                       | —             |
-| `combobox.suggestions` | `Suggestions`                                 | —             |
-| `combobox.count`       | `{count} option` / `{count} options` (plural) | —             |
+| Key                    | English source                                                                           | Override prop |
+| ---------------------- | ---------------------------------------------------------------------------------------- | ------------- |
+| `combobox.noMatch`     | `No matches`                                                                             | `noMatch`     |
+| `combobox.loading`     | `Loading options`                                                                        | —             |
+| `combobox.useValue`    | `Use "{value}"`                                                                          | —             |
+| `combobox.clear`       | `Clear`                                                                                  | —             |
+| `combobox.suggestions` | `Suggestions`                                                                            | —             |
+| `listState.*`          | `No items`, `Try again`, `Load more`, `{count} results`… (shared catalog of `ListState`) | `emptyTitle`  |
 
 - Formatting: plural rules through the locale catalog (`Intl.PluralRules`); matching is case- and accent-insensitive with `String.prototype.normalize('NFD')` and `toLocaleLowerCase(locale)`.
 

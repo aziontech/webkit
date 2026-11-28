@@ -8,8 +8,8 @@ import { defineComponent, h, nextTick, ref } from 'vue'
 
 import CustomItemExample from '../../../../examples/tree/custom-item.vue'
 import PatternTreeDefault from '../../../../examples/tree/default.vue'
-import ErrorExample from '../../../../examples/tree/error.vue'
 import LazyChildren from '../../../../examples/tree/lazy-children.vue'
+import ListStatesExample from '../../../../examples/tree/list-states.vue'
 import MultiSelect from '../../../../examples/tree/multi-select.vue'
 import RenameExample from '../../../../examples/tree/rename.vue'
 import SizesExample from '../../../../examples/tree/sizes.vue'
@@ -511,29 +511,82 @@ describe('Tree', () => {
     expect(slotted.queryByText('No items')).toBeNull()
   })
 
-  it('shows a failed load as a danger alert in place of the nodes, never as empty', async () => {
-    const failed = mount({ error: 'The service did not answer.' })
-    const alert = failed.getByRole('alert')
-    expect(alert.textContent).toContain('Could not load the items')
-    expect(alert.textContent).toContain('The service did not answer.')
-    expect(failed.getByTestId('tree').hasAttribute('data-error')).toBe(true)
-    expect(failed.getByTestId('tree').hasAttribute('data-empty')).toBe(false)
-    expect(failed.queryByRole('tree')).toBeNull()
-    expect(failed.queryByRole('button', { name: 'Try again' })).toBeNull()
-    failed.unmount()
-    const view = render(ErrorExample)
-    await expectNoA11yViolations(view.container)
-    await userEvent.click(view.getByRole('button', { name: 'Try again' }))
-    expect(view.queryByRole('alert')).toBeNull()
-    expect(view.getByTestId('tree').getAttribute('aria-busy')).toBe('true')
-  })
+  describe('list state contract', () => {
+    const spoken = () => document.querySelector('[data-azion-announcer]')?.textContent ?? ''
 
-  it('emits retry with the click event from Try again', async () => {
-    const onRetry = vi.fn()
-    const view = mount({ items: [], error: 'Timeout', onRetry })
-    await userEvent.click(view.getByRole('button', { name: 'Try again' }))
-    expect(onRetry).toHaveBeenCalledTimes(1)
-    expect(onRetry.mock.calls[0][0]).toBeInstanceOf(MouseEvent)
+    it('marks the root with data-slot="tree"', () => {
+      expect(mount().getByTestId('tree').getAttribute('data-slot')).toBe('tree')
+    })
+
+    it('shows a failed load in place of an empty tree and emits retry from Try again', async () => {
+      const view = mount({ items: [], error: 'Could not load the objects.' })
+      expect(view.getByText('Could not load the objects.')).toBeTruthy()
+      expect(view.queryByRole('tree')).toBeNull()
+      expect(view.queryByText('No items')).toBeNull()
+      await userEvent.click(view.getByTestId('tree__state__retry'))
+      const retry = view.emitted('retry') as [MouseEvent][]
+      expect(retry).toHaveLength(1)
+      expect(retry[0]?.[0]).toBeInstanceOf(MouseEvent)
+    })
+
+    it('keeps the nodes and shows the failed state after the tree, outside it', () => {
+      const view = mount({ error: 'Could not load more objects.' })
+      const tree = view.getByRole('tree')
+      const state = view.getByTestId('tree__state')
+      expect(view.getAllByRole('treeitem')).toHaveLength(ITEMS.length)
+      expect(tree.contains(state)).toBe(false)
+      expect(tree.compareDocumentPosition(state) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    })
+
+    it('shows the no-match text instead of the empty state while noMatch is set', () => {
+      const view = mount(
+        { items: [], noMatch: 'No objects match “logo”.' },
+        { slots: { empty: () => h('p', 'Nothing here') } }
+      )
+      expect(view.getByText('No objects match “logo”.')).toBeTruthy()
+      expect(view.getByTestId('tree__state').getAttribute('data-type')).toBe('no-match')
+      expect(view.queryByText('Nothing here')).toBeNull()
+      expect(view.queryByText('No items')).toBeNull()
+    })
+
+    it('renders Load more after the tree and emits load-more with the click', async () => {
+      const view = mount({ moreRows: true })
+      const tree = view.getByRole('tree')
+      const button = view.getByTestId('tree__state__load-more')
+      expect(tree.contains(button)).toBe(false)
+      expect(tree.hasAttribute('aria-busy')).toBe(false)
+      await userEvent.click(button)
+      const loadMore = view.emitted('load-more') as [MouseEvent][]
+      expect(loadMore).toHaveLength(1)
+      expect(loadMore[0]?.[0]).toBeInstanceOf(MouseEvent)
+    })
+
+    it('marks the tree busy and does not emit load-more while loadingMore', async () => {
+      const view = mount({ moreRows: true, loadingMore: true })
+      expect(view.getByRole('tree').getAttribute('aria-busy')).toBe('true')
+      await userEvent.click(view.getByTestId('tree__state__load-more'))
+      expect(view.emitted('load-more')).toBeUndefined()
+    })
+
+    it('speaks through the shared announcer and writes no live region of its own', async () => {
+      const view = mount({ loading: true })
+      expect(spoken()).toBe('Loading')
+      await view.rerender({ loading: false, items: [], noMatch: 'No objects match.' })
+      await nextTick()
+      expect(spoken()).toBe('No objects match.')
+      expect(view.container.querySelector('[aria-live]')).toBeNull()
+    })
+
+    it('has no axe violations in the failed, no-match and load-more renders', async () => {
+      const failed = mount({ items: [], error: 'Could not load the objects.' })
+      await expectNoA11yViolations(failed.container)
+      failed.unmount()
+      const noMatch = mount({ items: [], noMatch: 'No objects match.' })
+      await expectNoA11yViolations(noMatch.container)
+      noMatch.unmount()
+      const more = mount({ moreRows: true, error: '' })
+      await expectNoA11yViolations(more.container)
+    })
   })
 
   it('has no axe violations in the default, nested, selectable, loading and empty renders', async () => {
@@ -559,7 +612,9 @@ describe('Tree', () => {
       const group = logs.querySelector('[role="group"]') as HTMLElement
       expect(group.getAttribute('aria-busy')).toBe('true')
       expect(view.getByTestId('tree__loading')).toBeTruthy()
-      expect(view.getByRole('status').textContent).toBe('Loading')
+      expect(view.getByTestId('tree__loading').querySelector('[role="status"]')?.textContent).toBe(
+        'Loading'
+      )
       await expectNoA11yViolations(view.container)
       await view.rerender({
         items: [
@@ -843,6 +898,15 @@ describe('Tree', () => {
   })
 
   describe('feature examples', () => {
+    it('shows Load more and the no-match text in the ListStates example', async () => {
+      const view = render(ListStatesExample)
+      expect(view.getByTestId('tree__state__load-more')).toBeTruthy()
+      await userEvent.type(view.getByRole('textbox', { name: 'Filter folders' }), 'zzz')
+      expect(await view.findByText('No folders match “zzz”.')).toBeTruthy()
+      expect(view.queryByRole('tree')).toBeNull()
+      await expectNoA11yViolations(view.container)
+    })
+
     it('opens the row menu from the ellipsis in the CustomItem example and reports the picked action', async () => {
       const view = render(CustomItemExample)
       await userEvent.click(view.getByRole('button', { name: 'More actions for styles.css' }))

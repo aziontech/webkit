@@ -1,9 +1,11 @@
+import userEvent from '@testing-library/user-event'
 import { fireEvent, render, waitFor } from '@testing-library/vue'
 import { describe, expect, it, vi } from 'vitest'
 import { defineComponent, nextTick, ref } from 'vue'
 
 import Default from '../../../../examples/combobox/default.vue'
 import Groups from '../../../../examples/combobox/groups.vue'
+import ListStates from '../../../../examples/combobox/list-states.vue'
 import Server from '../../../../examples/combobox/server.vue'
 import States from '../../../../examples/combobox/states.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
@@ -28,6 +30,8 @@ const optionEls = () =>
   Array.from(document.body.querySelectorAll<HTMLElement>('[role="option"]')).filter(
     (el) => !el.closest('[style*="display: none"]')
   )
+
+const announced = () => document.querySelector('[data-azion-announcer]')?.textContent ?? ''
 
 const lastValue = (emitted: Record<string, unknown[][]>) =>
   emitted['update:modelValue']?.at(-1)?.[0] as string | undefined
@@ -97,13 +101,17 @@ describe('Combobox', () => {
     style.remove()
   })
 
-  it('shows emptyTitle when nothing matches', async () => {
+  it('shows noMatch when the typed text matches nothing', async () => {
     const view = render(Combobox, {
-      props: { options, ariaLabel: 'Variable', allowCustom: false, emptyTitle: 'Nothing here' }
+      props: { options, ariaLabel: 'Variable', allowCustom: false, noMatch: 'Nothing here' }
     })
     const input = view.getByRole('combobox')
+    await fireEvent.focus(input)
     await fireEvent.update(input, 'zzz')
-    await waitFor(() => expect(document.body.textContent).toContain('Nothing here'))
+    await waitFor(() =>
+      expect(view.getByTestId('list-state__no-match').textContent?.trim()).toBe('Nothing here')
+    )
+    expect(announced()).toBe('Nothing here')
     view.unmount()
   })
 
@@ -148,7 +156,7 @@ describe('Combobox', () => {
     await fireEvent.focus(input)
     await fireEvent.update(input, 'lóg')
     expect(optionEls().map((el) => el.textContent?.trim())).toEqual(['Log level', 'Use "lóg"'])
-    expect(view.getByTestId('combobox__status').textContent).toBe('2 options')
+    await waitFor(() => expect(announced()).toBe('2 results'))
     expect(view.emitted()['search']?.at(-1)).toEqual(['lóg'])
     view.unmount()
   })
@@ -239,7 +247,7 @@ describe('Combobox', () => {
     await fireEvent.focus(input)
     await fireEvent.update(input, 'nothing')
     expect(optionEls()).toHaveLength(0)
-    expect(view.getByTestId('combobox__empty').textContent?.trim()).toBe('No matches')
+    expect(view.getByTestId('list-state__no-match').textContent?.trim()).toBe('No matches')
     await fireEvent.keyDown(input, { key: 'Tab' })
     expect(view.emitted()['update:modelValue']).toBeUndefined()
     expect(input.value).toBe('API_URL')
@@ -301,7 +309,7 @@ describe('Combobox', () => {
     const input = view.getByRole('combobox')
     await fireEvent.focus(input)
     expect(view.getByTestId('combobox__spinner')).toBeTruthy()
-    expect(view.getByTestId('combobox__loading').textContent?.trim()).toBe('Loading options')
+    expect(view.getByTestId('list-state__loading').textContent?.trim()).toBe('Loading options')
     expect(view.getByRole('listbox', { hidden: true }).getAttribute('aria-busy')).toBe('true')
     await fireEvent.click(view.getByRole('button', { name: 'Clear' }))
     expect(lastValue(view.emitted())).toBe('')
@@ -350,28 +358,128 @@ describe('Combobox', () => {
     await fireEvent.focus(input)
     await fireEvent.keyDown(input, { key: 'ArrowDown' })
     expect(input.getAttribute('aria-activedescendant')).toBe(optionEls()[0]?.id)
-    const listbox = document.getElementById(
-      input.getAttribute('aria-controls') ?? ''
-    ) as HTMLElement
-    expect(listbox.getAttribute('data-side')).toBe('bottom')
-    expect(listbox.getAttribute('data-align')).toBe('start')
+    const panel = view.getByTestId('combobox__panel')
+    expect(panel.getAttribute('data-side')).toBe('bottom')
+    expect(panel.getAttribute('data-align')).toBe('start')
     view.unmount()
   })
 
   it.each([
     ['Default', Default],
     ['Groups', Groups],
-    ['Server', Server]
+    ['Server', Server],
+    ['List states', ListStates]
   ])('renders the %s example without axe violations, open and closed', async (_, Example) => {
     const view = render(Example)
     await expectNoA11yViolations(view.container)
-    const input = view.getByRole('combobox')
+    const input = view.getAllByRole('combobox')[0]!
     await fireEvent.focus(input)
     await nextTick()
     await expectNoA11yViolations(view.container)
     const listbox = document.getElementById(input.getAttribute('aria-controls') ?? '')
     await expectNoA11yViolations(listbox as HTMLElement)
     view.unmount()
+  })
+
+  describe('list states', () => {
+    it('marks its root with data-slot and writes no live region of its own', async () => {
+      const view = render(Combobox, {
+        props: { options, ariaLabel: 'Variable', defaultOpen: true }
+      })
+      expect(view.getByTestId('combobox').getAttribute('data-slot')).toBe('combobox')
+      expect(
+        document.body.querySelectorAll('[aria-live]:not([data-azion-announcer])')
+      ).toHaveLength(0)
+      view.unmount()
+    })
+
+    it('stays closed on an empty field unless emptyTitle asks for the no-data state', async () => {
+      const plain = render(Combobox, { props: { ariaLabel: 'Variable' } })
+      await fireEvent.focus(plain.getByRole('combobox'))
+      expect(plain.getByRole('combobox').getAttribute('aria-expanded')).toBe('false')
+      plain.unmount()
+      const view = render(Combobox, {
+        props: {
+          ariaLabel: 'Variable',
+          emptyTitle: 'No variables yet',
+          emptyDescription: 'Type a name.'
+        }
+      })
+      await fireEvent.focus(view.getByRole('combobox'))
+      expect(view.getByRole('combobox').getAttribute('aria-expanded')).toBe('true')
+      expect(view.getByTestId('list-state__empty').textContent).toContain('No variables yet')
+      expect(view.getByTestId('list-state__empty').textContent).toContain('Type a name.')
+      view.unmount()
+    })
+
+    it('shows the error outside the listbox and emits retry on a click that keeps the list open', async () => {
+      const view = render(Combobox, {
+        props: { options: [], ariaLabel: 'Region', error: 'Could not load the regions.' }
+      })
+      const input = view.getByRole('combobox')
+      await userEvent.click(input)
+      expect(input.getAttribute('aria-expanded')).toBe('true')
+      const state = view.getByTestId('list-state')
+      expect(state.closest('[role="listbox"]')).toBeNull()
+      expect(view.getByTestId('combobox__panel').contains(state)).toBe(true)
+      expect(view.getByTestId('list-state__error').textContent).toContain(
+        'Could not load the regions.'
+      )
+      const retry = view.getByTestId('list-state__retry')
+      const down = new MouseEvent('mousedown', { bubbles: true, cancelable: true })
+      retry.dispatchEvent(down)
+      expect(down.defaultPrevented).toBe(true)
+      await userEvent.click(retry)
+      const emitted = view.emitted()['retry'] as [Event][]
+      expect(emitted).toHaveLength(1)
+      expect(emitted[0]![0]).toBeInstanceOf(MouseEvent)
+      expect(document.activeElement).toBe(input)
+      expect(input.getAttribute('aria-expanded')).toBe('true')
+      view.unmount()
+    })
+
+    it('does not close when focus moves into the panel', async () => {
+      const view = render(Combobox, {
+        props: { options: [], ariaLabel: 'Region', error: 'Could not load the regions.' }
+      })
+      const input = view.getByRole('combobox')
+      await fireEvent.focus(input)
+      await fireEvent.blur(input, { relatedTarget: view.getByTestId('list-state__retry') })
+      expect(input.getAttribute('aria-expanded')).toBe('true')
+      view.unmount()
+    })
+
+    it('emits load-more and marks the listbox busy while more rows load', async () => {
+      const view = render(Combobox, { props: { options, ariaLabel: 'Variable', moreRows: true } })
+      const input = view.getByRole('combobox')
+      await fireEvent.focus(input)
+      const listbox = view.getByTestId('combobox__listbox')
+      expect(listbox.hasAttribute('aria-busy')).toBe(false)
+      await fireEvent.click(view.getByTestId('list-state__load-more'))
+      const emitted = view.emitted()['load-more'] as [Event][]
+      expect(emitted).toHaveLength(1)
+      expect(emitted[0]![0]).toBeInstanceOf(MouseEvent)
+      await view.rerender({ loadingMore: true })
+      expect(listbox.getAttribute('aria-busy')).toBe('true')
+      expect(optionEls()).toHaveLength(4)
+      view.unmount()
+    })
+
+    it('renders the List states example and answers retry and load-more', async () => {
+      const view = render(ListStates)
+      const [failed, paged] = view.getAllByRole('combobox')
+      await fireEvent.focus(failed!)
+      await fireEvent.click(document.body.querySelector('[data-testid="list-state__retry"]')!)
+      await waitFor(() => expect(optionEls().length).toBeGreaterThan(0), { timeout: 2000 })
+      await fireEvent.blur(failed!)
+      await fireEvent.focus(paged!)
+      await waitFor(() => expect(optionEls()).toHaveLength(3))
+      await fireEvent.click(
+        document.body.querySelector<HTMLElement>('[data-testid="list-state__load-more"]')!
+      )
+      await waitFor(() => expect(optionEls()).toHaveLength(6), { timeout: 2000 })
+      view.unmount()
+    })
   })
 
   describe('long lists', () => {

@@ -1084,6 +1084,10 @@
       "types": "./types/components/feedback/empty-state/empty-state.vue.d.ts",
       "default": "./src/components/feedback/empty-state/empty-state.vue"
     },
+    "./list-state": {
+      "types": "./types/components/feedback/list-state/list-state.vue.d.ts",
+      "default": "./src/components/feedback/list-state/list-state.vue"
+    },
     "./error-boundary": {
       "types": "./types/components/feedback/error-boundary/error-boundary.vue.d.ts",
       "default": "./src/components/feedback/error-boundary/error-boundary.vue"
@@ -3450,6 +3454,9 @@
       ],
       "empty-state": [
         "./types/components/feedback/empty-state/empty-state.vue.d.ts"
+      ],
+      "list-state": [
+        "./types/components/feedback/list-state/list-state.vue.d.ts"
       ],
       "error-boundary": [
         "./types/components/feedback/error-boundary/error-boundary.vue.d.ts"

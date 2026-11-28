@@ -420,11 +420,7 @@ export const es: Messages = {
     loading: 'Cargando opciones',
     useValue: 'Usar "{value}"',
     clear: 'Borrar',
-    suggestions: 'Sugerencias',
-    count: {
-      one: '{count} opción',
-      other: '{count} opciones'
-    }
+    suggestions: 'Sugerencias'
   },
   command: {
     back: 'Volver de {page}',
@@ -988,15 +984,24 @@ export const es: Messages = {
     showEarlierAll: 'Mostrar mensajes anteriores',
     earlier: 'Mensajes anteriores'
   },
+  listState: {
+    loading: 'Cargando',
+    loadingMore: 'Cargando más',
+    errorTitle: 'No se pudo cargar la lista',
+    retry: 'Reintentar',
+    loadMore: 'Cargar más',
+    emptyTitle: 'Sin elementos',
+    noMatch: 'Sin resultados',
+    count: {
+      one: '{count} resultado',
+      other: '{count} resultados'
+    }
+  },
   multiSelect: {
     noMatch: 'Sin resultados',
     loading: 'Cargando opciones',
     add: 'Añadir "{value}"',
-    more: '+{count} más',
-    count: {
-      one: '{count} opción',
-      other: '{count} opciones'
-    }
+    more: '+{count} más'
   },
   navigationMenu: {
     label: 'Principal'
@@ -1059,8 +1064,7 @@ export const es: Messages = {
     moveSelectedToTarget: 'Mover seleccionados al destino',
     moveAllToTarget: 'Mover todos al destino',
     moveSelectedToSource: 'Mover seleccionados al origen',
-    moveAllToSource: 'Mover todos al origen',
-    emptyTitle: 'Sin elementos'
+    moveAllToSource: 'Mover todos al origen'
   },
   popover: {
     close: 'Cerrar'

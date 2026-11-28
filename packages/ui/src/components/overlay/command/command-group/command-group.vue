@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import { computed, provide, useAttrs, useId } from 'vue'
 
-  import { useCommandMenuContext } from '../composables/use-command-menu-context'
+  import { useCommandContext } from '../composables/use-command-context'
   import { CommandGroupInjectionKey } from '../injection-key'
 
   defineOptions({
@@ -23,7 +23,7 @@
   })
 
   const attrs = useAttrs()
-  const ctx = useCommandMenuContext()
+  const ctx = useCommandContext()
 
   const uid = useId()
   const labelId = `${uid}-label`
@@ -41,6 +41,7 @@
     v-show="ctx.groupHasVisibleItems(groupId)"
     v-bind="attrs"
     role="group"
+    data-slot="command-group"
     :aria-labelledby="hasLabel ? labelId : undefined"
     :data-testid="testId"
     :data-ranked="ctx.ranking.value || undefined"

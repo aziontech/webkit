@@ -150,6 +150,7 @@
     v-bind="$attrs"
     :ctx="ctx"
     :test-id="testId"
+    data-slot="multi-select-trigger"
   >
     <template #leading><slot name="leading" /></template>
   </SelectTriggerButton>
@@ -158,6 +159,7 @@
     :ref="ctx.triggerEl"
     v-bind="{ ...wrapperAttrs, ...ctx.stateAttrs.value }"
     :data-testid="testId"
+    data-slot="multi-select-trigger"
     :data-variant="ctx.variant.value"
     :data-searchable="ctx.searchable.value || null"
     :data-filled="ctx.filled.value || null"

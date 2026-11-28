@@ -12,9 +12,13 @@
   import { usePlacement } from '../../../../composables/use-placement'
   import { useTeleportReady } from '../../../../composables/use-teleport-ready'
   import { usePortalLocale } from '../../../../composables/use-translate'
-  import { useDropdownContext } from '../composables/use-dropdown-context'
-  import { useDropdownSubContext } from '../composables/use-dropdown-sub-context'
-  import { DropdownMenuGroupInjectionKey, DropdownMenuInjectionKey } from '../injection-key'
+  import { useDropdownMenuContext } from '../composables/use-dropdown-menu-context'
+  import { useDropdownMenuSubContext } from '../composables/use-dropdown-menu-sub-context'
+  import {
+    DropdownMenuGroupInjectionKey,
+    DropdownMenuInjectionKey,
+    DropdownMenuItemsInjectionKey
+  } from '../injection-key'
 
   defineOptions({
     name: 'DropdownMenuSubContent',
@@ -26,8 +30,8 @@
   }>()
 
   const attrs = useAttrs()
-  const parent = useDropdownContext()
-  const sub = useDropdownSubContext()
+  const parent = useDropdownMenuContext()
+  const sub = useDropdownMenuSubContext()
   const level = useMenuLevel()
 
   const panelEl = ref<globalThis.HTMLElement | null>(null)
@@ -135,6 +139,7 @@
   })
 
   provide(DropdownMenuGroupInjectionKey, true)
+  provide(DropdownMenuItemsInjectionKey, null)
 
   const portalLocale = usePortalLocale()
 
@@ -164,6 +169,7 @@
         :dir="portalLocale.dir"
         :lang="portalLocale.lang"
         :data-testid="testId"
+        data-slot="dropdown-menu-sub-content"
         :data-state="isOpen ? 'open' : 'closed'"
         :data-side="resolvedSide"
         :data-align="resolvedAlign"

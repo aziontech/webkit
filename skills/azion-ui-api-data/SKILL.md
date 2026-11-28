@@ -111,12 +111,11 @@ show:
     v-model="model"
     searchable
     :filter="false"
-    :loading="loading"
     :display-value="displayValue"
     @search="search"
   >
     <MultiSelect.Trigger aria-label="Network services" />
-    <MultiSelect.Content>
+    <MultiSelect.Content :loading="loading">
       <MultiSelect.Item
         v-for="option in options"
         :key="option.value"

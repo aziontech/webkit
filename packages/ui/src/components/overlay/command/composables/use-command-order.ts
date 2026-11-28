@@ -23,7 +23,8 @@ export interface UseCommandOrderReturn {
 
 export function useCommandOrder(
   items: ComputedRef<CommandRegisteredItem[]>,
-  query: Ref<string>
+  query: Ref<string>,
+  refresh: () => void = () => {}
 ): UseCommandOrderReturn {
   let homeOrder: CommandHomeOrder = new Map()
   const domSnapshot: CommandDomSnapshot = new Map()
@@ -48,7 +49,9 @@ export function useCommandOrder(
         if (!domSnapshot.size) homeOrder = homeOrderOf(items.value)
         arrangeRankedDom(visible, domSnapshot)
       } else {
+        const moved = domSnapshot.size > 0
         restoreDomOrder(domSnapshot)
+        if (moved) refresh()
         homeOrder = homeOrderOf(items.value)
       }
     },

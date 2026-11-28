@@ -1,3 +1,4 @@
+import { useDropdownMenuContext } from './composables/use-dropdown-menu-context'
 import DropdownMenuRoot from './dropdown-menu.vue'
 import DropdownMenuGroup from './dropdown-menu-group/dropdown-menu-group.vue'
 import DropdownMenuItem from './dropdown-menu-item/dropdown-menu-item.vue'
@@ -30,10 +31,12 @@ export {
   DropdownMenuSub,
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
-  DropdownMenuTrigger
+  DropdownMenuTrigger,
+  useDropdownMenuContext
 }
 export type {
   DropdownMenuAlign,
+  DropdownMenuItemData,
   DropdownMenuItemSeverity,
   DropdownMenuItemType,
   DropdownMenuItemValue,
@@ -47,3 +50,4 @@ export type {
 } from './dropdown-menu-item/dropdown-menu-item.vue'
 export type { DropdownMenuSubProps } from './dropdown-menu-sub/dropdown-menu-sub.vue'
 export type { DropdownMenuSubTriggerProps } from './dropdown-menu-sub-trigger/dropdown-menu-sub-trigger.vue'
+export type { DropdownMenuContext } from './injection-key'

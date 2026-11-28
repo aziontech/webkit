@@ -3,9 +3,9 @@ name: command
 category: overlay
 structure: composition
 status: implemented
-spec_version: 13
+spec_version: 14
 template: 2
-checksum: cab3f38473d104d9a89518ddbebc9e9af61ea3b6b452b27e4db442f497f38751
+checksum: 025c229ced113438b593e6ccfe93e0ac6c2f193d506ff5a7f5b7862cb1ed53b6
 created: 2026-07-23
 last_updated: 2026-11-27
 ---
@@ -14,7 +14,7 @@ last_updated: 2026-11-27
 
 ## Purpose
 
-Command Menu is a ⌘K command palette: a modal overlay with a search input and a filtered, keyboard-navigable list of actions. It wraps the `Dialog` primitive for its panel, backdrop, focus trap, scroll-lock, and Escape handling, and adds the palette chrome on top — a search `Input`, a scrollable `List` of `Item`s organized into optional `Group`s, an `Empty` state, and `Separator`s. The root owns open/closed state (controlled or uncontrolled), a global open shortcut (⌘K / Ctrl+K), the ranked filter, nested pages, and roving active-item navigation. The filter is fuzzy and ranked: an item matches on its label (prefix, then word start, then anywhere, then an in-order abbreviation such as `dpl` for "Deploy"), its `value`, or its extra `keywords` (a keyword equal to the query, then one that starts with it, then one that contains it, all below any match in the label and above an abbreviation, since the reader cannot see why a keyword matched); better matches rise to the top of their group, groups rise by their best item, and while any label matches the query a group shows at most three matches that come only from its values or keywords (its best three), so a strong label match in a later group is not pushed under a run of hidden-keyword matches, and the matched characters of a plain-text label are emphasized. An item can open a `Page` — a nested list such as "Switch project" — with a back control in the search bar. It differs from `dropdown` (a small trigger-anchored menu) and `select` (a form value picker): Command Menu is a full-screen search-first launcher for actions, not a positioned menu or an input control.
+Command Menu is a ⌘K command palette: a modal overlay with a search input and a filtered, keyboard-navigable list of actions. It wraps the `Dialog` primitive for its panel, backdrop, focus trap, scroll-lock, and Escape handling, and adds the palette chrome on top — a search `Input`, a scrollable `List` of `Item`s organized into optional `Group`s, an `Empty` state, and `Separator`s. The root owns open/closed state (controlled or uncontrolled), a global open shortcut (⌘K / Ctrl+K), the ranked filter, nested pages, and roving active-item navigation. The filter is fuzzy and ranked: an item matches on its label (prefix, then word start, then anywhere, then an in-order abbreviation such as `dpl` for "Deploy"), its `value`, or its extra `keywords` (a keyword equal to the query, then one that starts with it, then one that contains it, all below any match in the label and above an abbreviation, since the reader cannot see why a keyword matched); better matches rise to the top of their group, groups rise by their best item, and while any label matches the query a group shows at most three matches that come only from its values or keywords (its best three), so a strong label match in a later group is not pushed under a run of hidden-keyword matches, and the matched characters of a plain-text label are emphasized. An item can open a `Page` — a nested list such as "Switch project" — with a back control in the search bar. The list comes either from composed `Item` parts or from the root `items` data prop (each entry rendered through `Item`, grouped through `Group` by its `group` field), and the root renders the shared list state contract (`contributing/docs/CODE_QUALITY.md` § 3.7: loading, failed with Try again, no data, no match, load more) through `ListState` (`size="small"`), below the list and outside its `listbox`. It differs from `dropdown` (a small trigger-anchored menu) and `select` (a form value picker): Command Menu is a full-screen search-first launcher for actions, not a positioned menu or an input control.
 
 ## When to use
 
@@ -125,7 +125,8 @@ The root ships a compound API via `index.ts` (`Object.assign` attaches every sub
 packages/ui/src/components/overlay/command/
 ├── command.vue          (root — wraps Dialog, provides context)
 ├── index.ts                  (compound Object.assign)
-├── injection-key.ts          (CommandContext + useCommandMenuContext())
+├── injection-key.ts          (CommandInjectionKey + CommandContext)
+├── composables/use-command-context.ts  (useCommandContext(), exported from index.ts with CommandContext)
 ├── command-match.ts          (pure ranked fuzzy matcher, no Vue)
 ├── command.test.ts
 ├── command-input/command-input.vue
@@ -144,25 +145,27 @@ packages/ui/src/components/overlay/command/
 - `command-list/command-list.vue` — the scrollable results region. `role="listbox"` while at least one item is visible, named `Command menu` from the locale catalog (`command.title`, `aria-label`); with no visible item it drops the role (an empty listbox fails `aria-required-children`) and shows the `Empty` part. While the query is not empty it carries `data-ranked` and becomes a flex column, so groups and ungrouped items take their rank as a CSS `order`, and the root also moves the visible groups and rows in the DOM into that ranked order (nothing is re-created), so a screen reader reads the results in the order they are seen (WCAG 1.3.2). When the query empties, every moved node goes back to its original place.
   - Props: _none_.
   - Events: _none_.
-  - Slots: `default` — one or more `<Command.Group>` / `<Command.Item>` / `<Command.Separator>`, plus an optional `<Command.Empty>`.
+  - Carries `aria-busy="true"` while the root's `loading` or `loadingMore` is on.
+  - Slots: `default` — one or more `<Command.Group>` / `<Command.Item>` / `<Command.Separator>`, plus an optional `<Command.Empty>`. Its fallback renders the root's `items`: each entry as a `<Command.Item>` (its `label`, or its `value` when there is no label, as the text), entries with a `group` inside one `<Command.Group label="…">` per distinct group in the order the groups first appear, entries without one at the top level in their own order.
 - `command-group/command-group.vue` — labeled section. Renders a `label` row (`text-label-sm` in `--text-muted`, sentence case) above its items; hides itself entirely when all of its items are filtered out. Carries `--spacing-sm` above itself when it follows another group, and deliberately **not** when it follows a `<Command.Separator>` — the separator owns the space around itself, so the two rules are mutually exclusive and never stack. While ranked (`data-ranked`) the group is ordered by its best item and its items by their own score, the heading staying first; every group but the leading one carries `--spacing-sm` above itself (`data-leading` marks the first).
   - Props: `label: string` default `''` — section label; omit for an unlabeled group.
   - Events: _none_.
   - Slots: `default` — one or more `<Command.Item>`.
-- `command-item/command-item.vue` — a selectable command row. `role="option"`. Registers itself with the context (value + searchable text + score) so the root can filter, rank and track the active item. Activated by click, `Enter` while active, or a full-row pointer; activation calls the context, which emits the root `select` and closes the palette — or, when the item names a `page`, opens that page instead (no `select`, the palette stays open). Shows an optional keyboard-shortcut hint rendered with `Kbd`, or a trailing `chevron-right` (mirrored under `dir="rtl"`) when it opens a page. When the label is plain text and the query matches it, the matched characters render in `<mark>` with `font-semibold` on a transparent fill (weight, not color, so the emphasis survives the active row's `--bg-selected` and forced colors); a rich label (elements in the slot) still filters and ranks but is not highlighted.
+- `command-item/command-item.vue` — a selectable command row. `role="option"`. Registers itself with the context (value + searchable text + score) so the root can filter, rank and track the active item. Activated by click, `Enter` while active, or a full-row pointer; activation calls the context, which emits the root `select` and closes the palette — or, when the item names a `page`, opens that page instead (no `select`, the palette stays open). Shows an optional keyboard-shortcut hint rendered with `Kbd`, or a trailing `chevron-right` (mirrored under `dir="rtl"`) when it opens a page. When the label is plain text and the query matches it, the matched characters render in `<mark>` with `font-semibold` on a transparent fill (weight, not color, so the emphasis survives the active row's `--bg-selected` and forced colors); a rich label (elements in the slot) still filters and ranks but is not highlighted. The item learns its label from the rendered label element once mounted (its `textContent`, and whether it holds any element), never by reading the slot's vnodes.
   - Props:
     - `value: string | number` (required) — identifier emitted on the root `select` event when the item is activated; also part of the searchable text.
     - `disabled: boolean` default `false` — disables interaction and applies disabled tokens; the item is skipped by roving navigation and never activates.
+    - `disabledReason: string` default `''` — why the item is disabled. On a disabled item it keeps the row reachable by roving navigation (still `aria-disabled="true"`, activation still blocked) and gives it the reason as its description: `title` on the row and `aria-describedby` to a visually hidden span (`useId`). No effect on an enabled item.
     - `keywords: string[]` default `[]` — extra search terms matched as substrings of the query (never shown), e.g. `['preferences', 'account']`.
     - `page: string` default `''` — the `name` of a `<Command.Page>` this item opens instead of selecting.
     - `shortcut: string` default `''` — a `'+'`-delimited shortcut hint (e.g. `'meta+d'`, `'meta+shift+p'`, `'esc'`) rendered on the right via `Kbd`. Modifier tokens (`meta`/`ctrl`/`shift`/`alt`) map to `Kbd` modifier props; the final token is the key. A named final token (`esc`/`escape`, `enter`/`return`, `space`, `tab`, `backspace`, `delete`/`del`) is printed from the locale catalog through `Kbd` `key-name` (`Esc`, `Enter`, `Espaço`…); any other key is upper-cased. Display only — it does not register a global keybinding.
   - Events: _none_ (root emits `select`).
   - Slots: `default` — the item label (rich content allowed); `leading` — leading icon/avatar; `trailing` — trailing content (mutually exclusive with `shortcut`).
   - **The icon box belongs to the item that has an icon.** An item renders the leading box only when it actually supplies a `leading`; an icon-less item puts no empty element in the DOM and pays no indent, so a list that mixes iconed and icon-less rows lets each label start at the row inset it earns rather than every label inheriting the widest row's indent. The box is a fixed `size-4` — the same glyph size a `SidebarMenu` row uses — so an oversized icon cannot widen the row and pull its own label out of line with the iconed rows around it.
-- `command-empty/command-empty.vue` — the no-results state, shown only when the filter produces zero visible items. Fallback copy lives inside the slot.
+- `command-empty/command-empty.vue` — the app's own no-match content. It is shown only in the no-match state (a typed query leaves zero visible items, nothing loading and no error), and while it is placed the root's `ListState` keeps its no-match line hidden (it still announces the state), so the two never show together. Without a `Command.Empty` the `ListState` no-match line shows the root's `noMatch` text. It does not cover the no-data state (no query, no items): that is `ListState`'s `emptyTitle`.
   - Props: _none_.
   - Events: _none_.
-  - Slots: `default` — the empty-state message (falls back to "No results found." when empty).
+  - Slots: `default` — the no-match message (falls back to the root's `noMatch`, then to "No results found." from the locale catalog).
 - `command-separator/command-separator.vue` — a thin divider between sections. `role="separator"`, `aria-hidden`. Hidden while the query is not empty (ranking reorders the sections it sits between) and on any page other than its own.
   - Props: _none_.
   - Events: _none_.
@@ -174,11 +177,21 @@ packages/ui/src/components/overlay/command/
 
 ## Props
 
-| Prop          | Type      | Default    | Required | JSDoc                                                                                                                                  |
-| ------------- | --------- | ---------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `defaultOpen` | `boolean` | `false`    | false    | Initial open state when uncontrolled.                                                                                                  |
-| `dismissible` | `boolean` | `true`     | false    | When true, backdrop click and Escape close the palette.                                                                                |
-| `shortcut`    | `string`  | `'meta+k'` | false    | Global `'+'`-delimited keyboard shortcut that toggles the palette open (e.g. `'meta+k'`); matched against Ctrl on non-macOS platforms. |
+| Prop               | Type                | Default    | Required | JSDoc                                                                                                                                  |
+| ------------------ | ------------------- | ---------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `defaultOpen`      | `boolean`           | `false`    | false    | Initial open state when uncontrolled.                                                                                                  |
+| `dismissible`      | `boolean`           | `true`     | false    | When true, backdrop click and Escape close the palette.                                                                                |
+| `shortcut`         | `string`            | `'meta+k'` | false    | Global `'+'`-delimited keyboard shortcut that toggles the palette open (e.g. `'meta+k'`); matched against Ctrl on non-macOS platforms. |
+| `items`            | `CommandItemData[]` | `[]`       | false    | Items as data, rendered through `Command.Item` (and `Command.Group` by their `group` field) when `Command.List` has no slot content.   |
+| `loading`          | `boolean`           | `false`    | false    | The list is loading: a loading row shows below the list and the list carries `aria-busy`.                                              |
+| `error`            | `string`            | `''`       | false    | Message of a failed load. Non-empty shows it with a Try again button that emits `retry`.                                               |
+| `moreRows`         | `boolean`           | `false`    | false    | More items exist after the last one: a Load more button emits `load-more`.                                                             |
+| `loadingMore`      | `boolean`           | `false`    | false    | The next items are loading: a loading-more row replaces the Load more button.                                                          |
+| `emptyTitle`       | `string`            | `''`       | false    | Title shown when there are no items and no query narrows them. Empty uses the locale catalog.                                          |
+| `emptyDescription` | `string`            | `''`       | false    | Supporting line under the empty title.                                                                                                 |
+| `noMatch`          | `string`            | `''`       | false    | Text shown when the query leaves no items. Empty uses `command.noMatch` from the locale catalog.                                       |
+
+`CommandItemData` (exported from `index.ts`): `{ value: string \| number; label?: string; group?: string; keywords?: string[]; disabled?: boolean; disabledReason?: string; shortcut?: string }` — each field is the `Command.Item` prop of the same name, `label` is the row text (the `value` when absent), and `group` is the label of the `Command.Group` the entry sits in.
 
 ## v-model
 
@@ -189,9 +202,11 @@ packages/ui/src/components/overlay/command/
 
 ## Events
 
-| Event    | Payload                                                         | Notes                                                                                                                                                                                                                             |
-| -------- | --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `select` | `(event: MouseEvent \| KeyboardEvent, value: string \| number)` | Fires when an enabled item is activated (click or `Enter`). `event` is the activation event; `value` is the item's identifier. The palette closes automatically and focus returns to the element that was focused before opening. |
+| Event       | Payload                                                         | Notes                                                                                                                                                                                                                             |
+| ----------- | --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `select`    | `(event: MouseEvent \| KeyboardEvent, value: string \| number)` | Fires when an enabled item is activated (click or `Enter`). `event` is the activation event; `value` is the item's identifier. The palette closes automatically and focus returns to the element that was focused before opening. |
+| `retry`     | `(event: MouseEvent)`                                           | Fires when Try again is pressed in the failed state. The app loads the items again (or the next ones, when the failed load was a Load more).                                                                                      |
+| `load-more` | `(event: MouseEvent)`                                           | Fires when Load more is pressed. The app appends the next items and sets `loadingMore` while it loads.                                                                                                                            |
 
 ## Slots
 
@@ -207,7 +222,9 @@ packages/ui/src/components/overlay/command/
 - `data-disabled` on an item mirrors its `disabled` prop
 - `data-ranked` on the list and on each group while the query is not empty; `data-leading` on the group ranked first
 - `data-page` on the input bar names the open nested page (absent on the first page)
-- `empty`: when the filter yields no visible items, the `Empty` part renders in place of the list rows
+- List states (`ListState`, `size="small"`, rendered below `Command.List`, outside its `listbox`, with `count` = the visible items on the current page and `filtered` = the query is not empty): `loading` (loading row), `error` (message + Try again → `retry`), no data (`emptyTitle` / `emptyDescription`, or the catalog's "No items"), no match (`noMatch`, or "No results found."; replaced by `Command.Empty` when one is placed), and load more (Load more → `load-more`, or the loading-more row while `loadingMore`). `ListState` announces each change through the page's one live region; nothing in Command carries `aria-live`.
+- `aria-busy` on the list while `loading` or `loadingMore`
+- `data-slot` on every part's root, its own file name: `command-input`, `command-list`, `command-group`, `command-item`, `command-empty`, `command-separator`, `command-page`
 - Position: from `md` up the panel is anchored near the top of the viewport (`md:items-start md:pt-[15dvh]` on the Dialog content, horizontally centred), not centred vertically, so its top edge and the search field stay put while the list grows and shrinks as you type. Below `md` the panel is a top sheet: the Dialog's sheet anchored to the top of the screen (`max-md:items-start`), its bottom corners rounded and sliding in from the top, so the search field and the first results stay above the on-screen keyboard.
 - Shortcuts off: under a `ConfigProvider` with `keyboardShortcuts` set to `false`, the root's `shortcut` does not open the palette (and does not claim it from `SearchTrigger`), and every item's `shortcut` hint and the input's `Esc` keycap render nothing (`Kbd`).
 
@@ -261,7 +278,7 @@ _none_
 - Keyboard map:
   - Global: the `shortcut` combo (⌘K / Ctrl+K) toggles the palette open from anywhere.
   - Inside the palette: `ArrowDown` / `ArrowUp` move the active item in the order the list shows (ranked order while searching; skipping disabled, wrap-around); `Home` / `End` jump to first/last enabled item; `Enter` activates the active item (opening its page when it names one); `Backspace` in an empty field returns to the previous page; `Esc` first clears a typed query, then returns to the previous page on a nested page, and closes (via `Dialog`) on the first page with an empty field; `Tab` is trapped within the panel (via `Dialog`) and reaches the back control.
-- ARIA: the panel is `role="dialog"` (from `Dialog`) with an accessible name via a visually-hidden title; the input is `role="combobox"` with `aria-expanded` and `aria-controls` pointing at the list, and carries its own accessible name via `aria-label` (`ariaLabel`, falling back to `placeholder`) so the name survives the first keystroke; the list is `role="listbox"` (no role while nothing matches); each group is `role="group"` with `aria-labelledby` referencing its heading id; each item is `role="option"` with a stable `id` (`useId`), `aria-selected` mirroring the active state and `aria-disabled` mirroring `disabled`. With DOM focus on the input, the input's `aria-activedescendant` points at the active item's `id` (absent while no item is active), so a screen reader announces each row as `ArrowUp` / `ArrowDown` / `Home` / `End` move; and the active row is scrolled into view (`scrollIntoView({ block: 'nearest' })`) whenever it changes, so it never drops below the fold of the scrolling list (WCAG 4.1.2, 2.4.11). Tests: `command.test.ts` › active option is announced and kept in view.
+- ARIA: the panel is `role="dialog"` (from `Dialog`) with an accessible name via a visually-hidden title; the input is `role="combobox"` with `aria-expanded` and `aria-controls` pointing at the list, and carries its own accessible name via `aria-label` (`ariaLabel`, falling back to `placeholder`) so the name survives the first keystroke; the list is `role="listbox"` (no role while nothing matches); each group is `role="group"` with `aria-labelledby` referencing its heading id; each item is `role="option"` with a stable `id` (`useId`), `aria-selected` mirroring the active state and `aria-disabled` mirroring `disabled`; a disabled item with a `disabledReason` stays in the roving order and points `aria-describedby` at a visually hidden span holding the reason (also its `title`). The list carries `aria-busy` while loading, and the list states (loading, failed, no data, no match, result count) are announced through the shared announcer by `ListState`, whose Try again and Load more buttons sit outside the `listbox`. With DOM focus on the input, the input's `aria-activedescendant` points at the active item's `id` (absent while no item is active), so a screen reader announces each row as `ArrowUp` / `ArrowDown` / `Home` / `End` move; and the active row is scrolled into view (`scrollIntoView({ block: 'nearest' })`) whenever it changes, so it never drops below the fold of the scrolling list (WCAG 4.1.2, 2.4.11). Tests: `command.test.ts` › active option is announced and kept in view.
 - Contrast ≥4.5:1 (text) / ≥3:1 (icons), including the disabled state (validated via `--text-disabled`).
 - `motion-reduce:animate-none` on the inherited `animate-popup-scale-*`; `motion-reduce:transition-none` on item `transition-colors`.
 - Ranked order is visual (CSS `order`) while the DOM keeps the consumer's order; the roving active item, `aria-selected` and `Enter` follow the visual order, so keyboard users get the ranked sequence. Highlighted characters are a `<mark>` inside the option, so the option's accessible name stays its full label.
@@ -271,12 +288,13 @@ _none_
 
 ## Internationalization
 
-| Key                   | English source      | Override prop         |
-| --------------------- | ------------------- | --------------------- |
-| `command.title`       | `Command menu`      | —                     |
-| `command.placeholder` | `Search everything` | `placeholder` (Input) |
-| `command.noMatch`     | `No results found.` | default slot (Empty)  |
-| `command.back`        | `Back from {page}`  | —                     |
+| Key                                                                                  | English source                                                                                                | Override prop                                  |
+| ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| `command.title`                                                                      | `Command menu`                                                                                                | —                                              |
+| `command.placeholder`                                                                | `Search everything`                                                                                           | `placeholder` (Input)                          |
+| `command.noMatch`                                                                    | `No results found.`                                                                                           | `noMatch` (root), default slot (Empty)         |
+| `listState.*` (loading, loadingMore, errorTitle, retry, loadMore, emptyTitle, count) | `Loading`, `Loading more`, `Could not load the list`, `Try again`, `Load more`, `No items`, `{count} results` | `emptyTitle` (root); the rest from the catalog |
+| `command.back`                                                                       | `Back from {page}`                                                                                            | —                                              |
 
 - Item labels, keywords, group and page headings are consumer copy.
 - Matching is case-insensitive with `toLowerCase()`; it does not fold accents, so a consumer adds unaccented spellings as `keywords` when people type them.
@@ -308,6 +326,8 @@ Composition component with no `variant`/`size` axis. Every story starts **closed
 - Empty — the palette with no matching items, showing the `<Command.Empty>` state. Required because the empty state is a distinct visual state (the `empty` state in the States table) with no other coverage.
 - Disabled — a group containing a disabled item alongside enabled ones. Required because `disabled` is public Item API and the disabled row is a distinct state.
 - Ranking — items with `keywords` and labels that match the same query at different strengths, so typing (`set`, `dpl`, `team`) shows the ranked order, the regrouped sections and the highlighted characters. Required because ranking, `keywords` and the highlight are public behavior with no other coverage.
+- WithItems — the palette built from the root `items` data prop (grouped by `group`, one entry with `shortcut`, one disabled with a `disabledReason`) inside a bare `Command.List`. Required because `items`, `CommandItemData` and `disabledReason` are public API with no other coverage.
+- ListStates — buttons that switch the palette between loading, failed (Try again), no data and load more, answering `retry` and `load-more`. Required because the list state props and the two events are public API with no other coverage.
 - Pages — an item with `page` opening a "Switch project" `<Command.Page>`, with the back control in the search bar. Required because `Page`, the item `page` prop and `v-model:pageKey` have no other coverage.
 
 ## Constraints — DO NOT

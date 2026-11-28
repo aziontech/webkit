@@ -25,6 +25,11 @@ The canonical states and how each renders:
 Not every component has every state — a button has `disabled` + `loading`; a data table adds
 `empty` + `error`. Handle exactly the states the component owns, and handle all of them.
 
+A list of your own (a custom picker, a feed of cards) renders its loading, failed, empty, no-match
+and load-more states with `ListState` (`@aziontech/ui/list-state`), the part every Azion UI list
+uses: pass `loading`, `error`, `empty-title`, `no-match`, `more-rows`, `loading-more`, the row
+`count` and `filtered`, and answer `@retry` and `@load-more`. It announces each change for you.
+
 ## Do
 
 - Switch state styling with a `data-*` attribute on the element, styled by a Tailwind

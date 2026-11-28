@@ -59,8 +59,13 @@
     },
     {
       "name": "ListStates",
-      "summary": "Pick a state, then open the list: loading, error and empty. The error says how to retry; reopening loads again.",
+      "summary": "The list state contract on `MultiSelect.Content`: pick Loading, Error, Empty or More, then open the list. Try again emits `retry`, Load more emits `load-more`.",
       "file": "list-states.vue"
+    },
+    {
+      "name": "WithOptions",
+      "summary": "Options passed as data through `options`; entries that share a `group` render under one heading, and `MultiSelect.Content` needs no item children.",
+      "file": "with-options.vue"
     }
   ]
 }

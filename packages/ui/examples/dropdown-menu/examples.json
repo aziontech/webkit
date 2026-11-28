@@ -58,6 +58,16 @@
       "file": "checkable-options.vue"
     },
     {
+      "name": "WithItems",
+      "summary": "The account menu built from the `items` prop: entries with the same `group` sit under one labelled group, `icon` draws the leading glyph, and the disabled Billing entry carries a `disabledReason` that it reads as its description.",
+      "file": "with-items.vue"
+    },
+    {
+      "name": "ListStates",
+      "summary": "A workspace switcher whose items load from the server. Pick a state above the trigger, then open the menu: the loading row, the failed row with Try again (`retry`), the empty row, or the items with Load more (`load-more`).",
+      "file": "list-states.vue"
+    },
+    {
       "name": "CustomTriggers",
       "summary": "`DropdownMenu.Trigger` is abstract — it wires `aria-haspopup`/`aria-expanded`/`aria-controls` and the open/close click onto whatever element you put inside its default slot. Here it wraps an `IconButton` (row actions) and an `Avatar` (account menu).",
       "file": "custom-triggers.vue"

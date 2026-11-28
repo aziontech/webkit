@@ -8,22 +8,27 @@ import CustomTriggers from '../../../../examples/dropdown-menu/custom-triggers.v
 import Default from '../../../../examples/dropdown-menu/default.vue'
 import Groups from '../../../../examples/dropdown-menu/groups.vue'
 import GroupsWithHeaderAndFooter from '../../../../examples/dropdown-menu/groups-with-header-and-footer.vue'
+import ListStates from '../../../../examples/dropdown-menu/list-states.vue'
 import OptionAffordances from '../../../../examples/dropdown-menu/option-affordances.vue'
 import SubMenus from '../../../../examples/dropdown-menu/sub-menus.vue'
 import WithHeaderAndFooter from '../../../../examples/dropdown-menu/with-header-and-footer.vue'
+import WithItems from '../../../../examples/dropdown-menu/with-items.vue'
 import WithLinks from '../../../../examples/dropdown-menu/with-links.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { describeMenuPattern } from '../../../test/patterns'
 import DropdownMenu, {
   type DropdownMenuAlign,
+  type DropdownMenuContext,
   DropdownMenuGroup,
   DropdownMenuItem,
+  type DropdownMenuItemData,
   type DropdownMenuItemValue,
   type DropdownMenuSide,
   DropdownMenuSub,
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
-  DropdownMenuTrigger
+  DropdownMenuTrigger,
+  useDropdownMenuContext
 } from './index'
 
 const PRIMARY = /mac|iphone|ipad/i.test(navigator.platform) ? { metaKey: true } : { ctrlKey: true }
@@ -1176,6 +1181,243 @@ describe('DropdownMenu', () => {
       const trigger = screen.getByRole('button', { name: 'Account menu' })
       expect(trigger.getAttribute('aria-haspopup')).toBe('menu')
       expect(trigger.querySelector('[data-slot="touch-target"]')).not.toBeNull()
+    })
+  })
+
+  describe('items', () => {
+    const items: DropdownMenuItemData[] = [
+      { value: 'copy', label: 'Copy', icon: 'az az-copy' },
+      { value: 'profile', label: 'Profile', group: 'Account' },
+      { value: 'rename', label: 'Rename' },
+      { value: 'settings', label: 'Settings', group: 'Account' },
+      { value: 'delete', label: 'Delete', severity: 'danger', disabled: true }
+    ]
+
+    const renderItems = (props: Record<string, unknown> = {}) =>
+      render(DropdownMenu, {
+        props: { items, ...props },
+        slots: { default: () => h(DropdownMenuTrigger, null, () => h('button', 'Menu')) }
+      })
+
+    it('renders each entry as an item, a group where its first entry stands, ungrouped entries in place', async () => {
+      const { container } = renderItems()
+      await openFromTrigger(container)
+      await waitForOpen(5)
+      const labels = getOptions().map((el) => el.textContent?.trim())
+      expect(labels).toEqual(['Copy', 'Profile', 'Settings', 'Rename', 'Delete'])
+      const group = document.body.querySelector('[data-slot="dropdown-menu-group"]') as HTMLElement
+      expect(group.getAttribute('role')).toBe('group')
+      expect(within(group).getByText('Account')).toBeTruthy()
+      expect(within(group).getAllByRole('menuitem')).toHaveLength(2)
+      expect(getOptions()[0].querySelector('.az-copy')?.getAttribute('aria-hidden')).toBe('true')
+      expect(getOptions()[4].getAttribute('data-severity')).toBe('danger')
+      expect(getOptions()[4].getAttribute('aria-disabled')).toBe('true')
+    })
+
+    it('emits select with the entry value', async () => {
+      const onSelect = vi.fn()
+      const { container } = renderItems({ onSelect })
+      await openFromTrigger(container)
+      await waitForOpen(5)
+      await userEvent.click(within(getPanel() as HTMLElement).getByText('Profile'))
+      expect(onSelect).toHaveBeenCalledTimes(1)
+      expect(onSelect.mock.calls[0][0]).toBeInstanceOf(MouseEvent)
+      expect(onSelect.mock.calls[0][1]).toBe('profile')
+    })
+
+    it('renders the with-items example with no a11y violations', async () => {
+      const { container } = render(WithItems)
+      await openFromTrigger(container)
+      await waitForOpen(5)
+      await expectNoA11yViolations(getPanel() as HTMLElement)
+    })
+  })
+
+  describe('list state', () => {
+    const renderState = (props: Record<string, unknown> = {}) =>
+      render(DropdownMenu, {
+        props: { defaultOpen: true, ...props },
+        slots: { default: () => h(DropdownMenuTrigger, null, () => h('button', 'Menu')) }
+      })
+
+    const state = () =>
+      document.body.querySelector('[data-testid="dropdown-menu__state"]') as HTMLElement | null
+    const menu = () => document.body.querySelector('[role="menu"]') as HTMLElement
+
+    it('shows the loading row outside the menu element and marks the menu busy', async () => {
+      renderState({ loading: true })
+      await waitFor(() => expect(state()?.getAttribute('data-type')).toBe('loading'))
+      expect(menu().contains(state())).toBe(false)
+      expect(getPanel()?.contains(state())).toBe(true)
+      expect(state()?.getAttribute('data-size')).toBe('small')
+      expect(menu().getAttribute('aria-busy')).toBe('true')
+    })
+
+    it('shows the failed row and emits retry from Try again', async () => {
+      const onRetry = vi.fn()
+      renderState({ error: 'Could not load the actions.', onRetry })
+      await waitFor(() => expect(state()?.getAttribute('data-type')).toBe('error'))
+      expect(state()?.textContent).toContain('Could not load the actions.')
+      expect(menu().hasAttribute('aria-busy')).toBe(false)
+      await userEvent.click(
+        document.body.querySelector('[data-testid="dropdown-menu__state__retry"]') as HTMLElement
+      )
+      expect(onRetry).toHaveBeenCalledTimes(1)
+      expect(onRetry.mock.calls[0][0]).toBeInstanceOf(MouseEvent)
+      expect(getPanel()).not.toBeNull()
+    })
+
+    it('shows the empty title when there are no items, and no-match while noMatch is set', async () => {
+      const { rerender } = renderState({
+        emptyTitle: 'No actions yet.',
+        emptyDescription: 'Create one first.'
+      })
+      await waitFor(() => expect(state()?.getAttribute('data-type')).toBe('empty'))
+      expect(state()?.textContent).toContain('No actions yet.')
+      expect(state()?.textContent).toContain('Create one first.')
+      await rerender({ noMatch: 'No actions match.' })
+      await waitFor(() => expect(state()?.getAttribute('data-type')).toBe('no-match'))
+      expect(state()?.textContent).toContain('No actions match.')
+    })
+
+    it('hides the state once items are on screen, and emits load-more from Load more', async () => {
+      const onLoadMore = vi.fn()
+      renderState({
+        items: [{ value: 'a', label: 'Alpha' }],
+        moreRows: true,
+        onLoadMore
+      })
+      await waitForOpen(1)
+      await waitFor(() => expect(state()?.getAttribute('data-type')).toBe('load-more'))
+      await userEvent.click(
+        document.body.querySelector(
+          '[data-testid="dropdown-menu__state__load-more"]'
+        ) as HTMLElement
+      )
+      expect(onLoadMore).toHaveBeenCalledTimes(1)
+      expect(onLoadMore.mock.calls[0][0]).toBeInstanceOf(MouseEvent)
+    })
+
+    it('counts slotted items, so a composed menu shows no empty row', async () => {
+      const { container } = render(Default)
+      await openFromTrigger(container)
+      await waitForOpen(6)
+      expect(state()).toBeNull()
+    })
+
+    it('marks the menu busy while loading more and speaks through the announcer, not a live region', async () => {
+      renderState({ items: [{ value: 'a', label: 'Alpha' }], loadingMore: true })
+      await waitForOpen(1)
+      expect(menu().getAttribute('aria-busy')).toBe('true')
+      expect(getPanel()?.querySelector('[aria-live]')).toBeNull()
+    })
+
+    it('renders the list-states example with no a11y violations', async () => {
+      const { container } = render(ListStates)
+      await openFromTrigger(container)
+      await waitFor(() => expect(state()?.getAttribute('data-type')).toBe('load-more'))
+      await expectNoA11yViolations(getPanel() as HTMLElement)
+    })
+  })
+
+  describe('disabled with a reason', () => {
+    const renderReason = () =>
+      render(DropdownMenu, {
+        props: { defaultOpen: true },
+        slots: {
+          default: () => [
+            h(DropdownMenuTrigger, null, () => h('button', 'Menu')),
+            h(DropdownMenuItem, { value: 'edit', label: 'Edit' }),
+            h(DropdownMenuItem, {
+              value: 'delete',
+              label: 'Delete',
+              description: 'Removes the workspace.',
+              disabled: true,
+              disabledReason: 'Only owners can delete a workspace.'
+            }),
+            h(DropdownMenuItem, {
+              value: 'archive',
+              label: 'Archive',
+              disabledReason: 'Ignored while enabled.'
+            })
+          ]
+        }
+      })
+
+    const item = (name: string) =>
+      within(getPanel() as HTMLElement)
+        .getByText(name)
+        .closest('[role="menuitem"]') as HTMLElement
+
+    it('describes a disabled item by its reason and blocks activation', async () => {
+      const onSelect = vi.fn()
+      renderReason().rerender({ onSelect })
+      await waitForOpen(3)
+      const deleteItem = item('Delete')
+      expect(deleteItem.getAttribute('aria-disabled')).toBe('true')
+      expect(deleteItem.hasAttribute('disabled')).toBe(false)
+      expect(deleteItem.getAttribute('title')).toBe('Only owners can delete a workspace.')
+      expect(deleteItem.hasAttribute('data-disabled-reason')).toBe(true)
+      const ids = (deleteItem.getAttribute('aria-describedby') ?? '').split(' ')
+      expect(ids).toHaveLength(2)
+      const described = ids.map((id) => document.getElementById(id)?.textContent?.trim())
+      expect(described).toEqual(['Removes the workspace.', 'Only owners can delete a workspace.'])
+      await fireEvent.click(deleteItem)
+      deleteItem.focus()
+      await userEvent.keyboard('{Enter}')
+      expect(onSelect).not.toHaveBeenCalled()
+      expect(getPanel()).not.toBeNull()
+    })
+
+    it('ignores the reason on an enabled item', async () => {
+      renderReason()
+      await waitForOpen(3)
+      const archive = item('Archive')
+      expect(archive.hasAttribute('title')).toBe(false)
+      expect(archive.hasAttribute('aria-describedby')).toBe(false)
+      expect(archive.hasAttribute('data-disabled-reason')).toBe(false)
+    })
+
+    it('keeps a disabled item with a reason in the arrow-key order', async () => {
+      renderReason()
+      await waitForOpen(3)
+      item('Edit').focus()
+      await userEvent.keyboard('{ArrowDown}')
+      expect(document.activeElement).toBe(item('Delete'))
+    })
+  })
+
+  describe('extension points', () => {
+    it('marks every part root with its own data-slot', async () => {
+      const { container } = render(SubMenus)
+      await openFromTrigger(container)
+      await waitFor(() =>
+        expect(
+          document.body.querySelector('[data-slot="dropdown-menu-sub-content"]')
+        ).not.toBeNull()
+      )
+      expect(container.querySelector('[data-slot="dropdown-menu"]')).not.toBeNull()
+      expect(container.querySelector('[data-slot="dropdown-menu-trigger"]')).not.toBeNull()
+      for (const slot of ['group', 'item', 'sub', 'sub-trigger']) {
+        expect(document.body.querySelector(`[data-slot="dropdown-menu-${slot}"]`)).not.toBeNull()
+      }
+    })
+
+    it('exposes the menu context to a custom part', async () => {
+      let seen: DropdownMenuContext | null = null
+      const Probe = defineComponent({
+        setup() {
+          seen = useDropdownMenuContext()
+          return () => null
+        }
+      })
+      render(DropdownMenu, {
+        slots: {
+          default: () => [h(DropdownMenuTrigger, null, () => h('button', 'Menu')), h(Probe)]
+        }
+      })
+      expect(seen).not.toBeNull()
+      expect((seen as DropdownMenuContext | null)?.isOpen.value).toBe(false)
     })
   })
 })

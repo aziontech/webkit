@@ -50,6 +50,7 @@
     v-bind="$attrs"
     :label="label"
     :data-testid="testId"
+    data-slot="multi-select-group"
   >
     <slot />
   </SelectGroup>

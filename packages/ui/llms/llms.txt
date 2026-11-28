@@ -304,6 +304,7 @@ Installed copy: `node_modules/@aziontech/ui/llms/`. Every component also has a J
 - [Alert](components/alert.md): Use Alert for a persistent message on a console page or section (info, warning, error) — the answer for 'banner' or 'notice'.
 - [EmptyState](components/empty-state.md): Centered placeholder shown when a resource list or section has no content yet.
 - [ErrorBoundary](components/error-boundary.md): Guards one region of a page.
+- [ListState](components/list-state.md): Preview. The one rendering of the list state contract (`contributing/docs/CODE_QUALITY.md` § 3.7) that every component showing a list shares: Select, MultiSelect, Combobox, Command, DropdownMenu, Tree, TransferList, Table and…
 - [OutcomeIcon](components/outcome-icon.md): Use OutcomeIcon for the bare round glyph that says how one run ended, with no label; with a label, the state of a resource is a StatusIndicator.
 - [Progress](components/progress.md): Use Progress when the work has a measurable amount (value/max), or for a long task with no layout to reserve (indeterminate).
 - [Skeleton](components/skeleton.md): Use Skeleton when a region with a known shape (text, table rows, cards, avatars) is still loading — the default answer to 'show a loading state'.

@@ -25,6 +25,7 @@
 
 <template>
   <div
+    data-slot="select-group"
     v-bind="$attrs"
     role="group"
     :aria-label="label || undefined"

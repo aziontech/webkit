@@ -17,11 +17,16 @@ const TransferListRoot = Object.assign(TransferList, {
 
 export default TransferListRoot
 export { TransferListControls, TransferListSource, TransferListTarget }
+export { useTransferListContext } from './composables/use-transfer-list-context'
 export type {
+  TransferListContext,
   TransferListItems,
   TransferListItemSlotProps,
   TransferListMoveDirection,
+  TransferListOption,
   TransferListSide,
+  TransferListSideEmits,
+  TransferListSideProps,
   TransferListValue
 } from './injection-key'
 export type { TransferListProps } from './transfer-list.vue'

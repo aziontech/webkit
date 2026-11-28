@@ -6,7 +6,7 @@
   import Button from '../../../action/button/button.vue'
   import Kbd from '../../../content/kbd/kbd.vue'
   import Input from '../../../input/input/input.vue'
-  import { useCommandMenuContext } from '../composables/use-command-menu-context'
+  import { useCommandContext } from '../composables/use-command-context'
 
   defineOptions({
     name: 'CommandInput',
@@ -28,7 +28,7 @@
   const attrs = useAttrs()
   const { t } = useTranslate({ command: en.command })
   const placeholderText = computed(() => props.placeholder || t('command.placeholder'))
-  const ctx = useCommandMenuContext()
+  const ctx = useCommandContext()
   const fieldEl = ref<InstanceType<typeof Input> | null>(null)
 
   const onPage = computed(() => ctx.page.value !== '')
@@ -59,6 +59,7 @@
   <div
     class="flex w-full items-center gap-(--spacing-xs) border-b border-(--border-default) p-(--spacing-sm)"
     :data-testid="testId"
+    data-slot="command-input"
     :data-page="onPage ? ctx.page.value : undefined"
   >
     <Button

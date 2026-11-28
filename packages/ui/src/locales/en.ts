@@ -223,11 +223,7 @@ export const combobox = {
   loading: 'Loading options',
   useValue: 'Use "{value}"',
   clear: 'Clear',
-  suggestions: 'Suggestions',
-  count: {
-    one: '{count} option',
-    other: '{count} options'
-  }
+  suggestions: 'Suggestions'
 } as const
 
 export const command = {
@@ -812,15 +808,25 @@ export const messageThread = {
   earlier: 'Earlier messages'
 } as const
 
+export const listState = {
+  loading: 'Loading',
+  loadingMore: 'Loading more',
+  errorTitle: 'Could not load the list',
+  retry: 'Try again',
+  loadMore: 'Load more',
+  emptyTitle: 'No items',
+  noMatch: 'No matches',
+  count: {
+    one: '{count} result',
+    other: '{count} results'
+  }
+} as const
+
 export const multiSelect = {
   noMatch: 'No matches',
   loading: 'Loading options',
   add: 'Add "{value}"',
-  more: '+{count} more',
-  count: {
-    one: '{count} option',
-    other: '{count} options'
-  }
+  more: '+{count} more'
 } as const
 
 export const navigationMenu = {
@@ -892,8 +898,7 @@ export const transferList = {
   moveSelectedToTarget: 'Move selected to target',
   moveAllToTarget: 'Move all to target',
   moveSelectedToSource: 'Move selected to source',
-  moveAllToSource: 'Move all to source',
-  emptyTitle: 'No items'
+  moveAllToSource: 'Move all to source'
 } as const
 
 export const popover = {
@@ -1878,6 +1883,7 @@ export const en = {
   mapChart,
   sidebarMenu,
   messageThread,
+  listState,
   multiSelect,
   navigationMenu,
   numberInput,

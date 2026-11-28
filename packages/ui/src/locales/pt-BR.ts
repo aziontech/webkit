@@ -420,11 +420,7 @@ export const ptBR: Messages = {
     loading: 'Carregando opções',
     useValue: 'Usar "{value}"',
     clear: 'Limpar',
-    suggestions: 'Sugestões',
-    count: {
-      one: '{count} opção',
-      other: '{count} opções'
-    }
+    suggestions: 'Sugestões'
   },
   command: {
     back: 'Voltar de {page}',
@@ -988,15 +984,24 @@ export const ptBR: Messages = {
     showEarlierAll: 'Mostrar mensagens anteriores',
     earlier: 'Mensagens anteriores'
   },
+  listState: {
+    loading: 'Carregando',
+    loadingMore: 'Carregando mais',
+    errorTitle: 'Não foi possível carregar a lista',
+    retry: 'Tentar novamente',
+    loadMore: 'Carregar mais',
+    emptyTitle: 'Nenhum item',
+    noMatch: 'Nenhum resultado',
+    count: {
+      one: '{count} resultado',
+      other: '{count} resultados'
+    }
+  },
   multiSelect: {
     noMatch: 'Nenhum resultado',
     loading: 'Carregando opções',
     add: 'Adicionar "{value}"',
-    more: '+{count} mais',
-    count: {
-      one: '{count} opção',
-      other: '{count} opções'
-    }
+    more: '+{count} mais'
   },
   navigationMenu: {
     label: 'Principal'
@@ -1059,8 +1064,7 @@ export const ptBR: Messages = {
     moveSelectedToTarget: 'Mover selecionados para o destino',
     moveAllToTarget: 'Mover todos para o destino',
     moveSelectedToSource: 'Mover selecionados para a origem',
-    moveAllToSource: 'Mover todos para a origem',
-    emptyTitle: 'Nenhum item'
+    moveAllToSource: 'Mover todos para a origem'
   },
   popover: {
     close: 'Fechar'

@@ -19,11 +19,15 @@
   import { useTranslate } from '../../../../composables/use-translate'
   import * as en from '../../../../locales/en'
   import { safeHref } from '../../../../utils/safe-href'
-  import { useDropdownContext } from '../composables/use-dropdown-context'
-  import type { DropdownMenuItemSeverity, DropdownMenuItemType } from '../injection-key'
-  import { DropdownMenuGroupInjectionKey } from '../injection-key'
+  import { useDropdownMenuContext } from '../composables/use-dropdown-menu-context'
+  import type {
+    DropdownMenuItemSeverity,
+    DropdownMenuItemTarget,
+    DropdownMenuItemType
+  } from '../injection-key'
+  import { DropdownMenuGroupInjectionKey, DropdownMenuItemsInjectionKey } from '../injection-key'
 
-  export type DropdownMenuItemTarget = '_self' | '_blank'
+  export type { DropdownMenuItemTarget } from '../injection-key'
 
   defineOptions({
     name: 'DropdownMenuItem',
@@ -50,6 +54,8 @@
     command?: string
     /** Disables interaction and applies disabled tokens. */
     disabled?: boolean
+    /** Why the item is disabled; the item stays reachable by the arrow keys and reads this as its description. */
+    disabledReason?: string
     /** Marks the option as checked: a radio-style check on a default option, the check or dot on a checkbox or radio option. */
     selected?: boolean
     /** Destination URL; the option renders as a link that still emits select. */
@@ -68,6 +74,7 @@
     label: '',
     command: '',
     disabled: false,
+    disabledReason: '',
     selected: false,
     href: '',
     target: '_self',
@@ -78,12 +85,18 @@
 
   const attrs = useAttrs()
   const slots = useSlots()
-  const ctx = useDropdownContext()
+  const ctx = useDropdownMenuContext()
   const inGroup = inject(DropdownMenuGroupInjectionKey, false)
   const { t } = useTranslate({ common: en.common })
   const uid = useId()
   const labelId = `${uid}-label`
   const descriptionId = `${uid}-description`
+  const reasonId = `${uid}-reason`
+
+  const registry = inject(DropdownMenuItemsInjectionKey, null)
+  const registryId = Symbol('DropdownMenuItem')
+  registry?.register(registryId)
+  onBeforeUnmount(() => registry?.unregister(registryId))
 
   const testId = computed(
     () => (attrs['data-testid'] as string | undefined) ?? 'dropdown-menu-item'
@@ -100,6 +113,13 @@
   const isLink = computed(() => linkHref.value !== null && !props.disabled)
   const newTab = computed(() => isLink.value && props.target === '_blank')
   const hasDescription = computed(() => props.description.length > 0)
+  const reason = computed(() => (props.disabled ? props.disabledReason : ''))
+  const describedBy = computed(
+    () =>
+      [hasDescription.value ? descriptionId : '', reason.value ? reasonId : '']
+        .filter(Boolean)
+        .join(' ') || undefined
+  )
   const hasLeading = () => Boolean(slots['leading'])
   const hasTrailing = () => Boolean(slots['trailing'])
 
@@ -194,12 +214,15 @@
       :aria-checked="ariaChecked"
       :aria-disabled="disabled || undefined"
       :aria-labelledby="hasDescription ? labelId : undefined"
-      :aria-describedby="hasDescription ? descriptionId : undefined"
+      :aria-describedby="describedBy"
+      :title="reason || undefined"
       :data-testid="testId"
+      data-slot="dropdown-menu-item"
       :data-type="type"
       :data-severity="severity"
       :data-selected="selected || null"
       :data-disabled="disabled || null"
+      :data-disabled-reason="reason ? '' : null"
       :data-ungrouped="inGroup ? null : ''"
       :data-description="hasDescription || null"
       :class="ROOT_CLASS"
@@ -250,6 +273,13 @@
           :data-testid="`${testId}__description`"
           class="line-clamp-2 text-body-xs text-(--text-muted)"
           >{{ description }}</span
+        >
+        <span
+          v-if="reason"
+          :id="reasonId"
+          :data-testid="`${testId}__reason`"
+          class="sr-only"
+          >{{ reason }}</span
         >
       </span>
 

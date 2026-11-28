@@ -17,6 +17,7 @@ import CommandList from './command-list/command-list.vue'
 import { matchCommand } from './command-match'
 import CommandPage from './command-page/command-page.vue'
 import CommandSeparator from './command-separator/command-separator.vue'
+import { type CommandItemData, useCommandContext } from './index'
 
 // The panel + backdrop are Teleported to <body> by the wrapped Dialog, so they
 // escape the render container. Query them from document.body. A couple of
@@ -999,6 +1000,297 @@ describe('Command', () => {
     })
   })
 
+  describe('items as data', () => {
+    const data: CommandItemData[] = [
+      { value: 'deploy', label: 'Deploy project', group: 'Actions', shortcut: 'meta+d' },
+      { value: 'home', label: 'Go home' },
+      { value: 'logs', label: 'Open logs', group: 'Actions', keywords: ['events'] },
+      { value: 'billing', label: 'Billing', group: 'Account', disabled: true }
+    ]
+
+    const fromData = (props: Record<string, unknown> = {}) =>
+      defineComponent({
+        components: { Command, CommandInput, CommandList },
+        setup() {
+          const onSelect = props.onSelect as ((...args: unknown[]) => void) | undefined
+          return { props, onSelect }
+        },
+        template: `
+          <Command v-bind="props" :default-open="true" @select="onSelect">
+            <CommandInput placeholder="Search commands…" />
+            <CommandList />
+          </Command>
+        `
+      })
+
+    it('renders each entry through Command.Item and its group through Command.Group, in first-appearance order', async () => {
+      render(fromData({ items: data }))
+      await settle()
+      const groups = document.body.querySelectorAll('[data-slot="command-group"]')
+      expect(
+        [...groups].map((g) => g.querySelector('[data-testid$="__label"]')?.textContent?.trim())
+      ).toEqual(['Actions', 'Account'])
+      expect(
+        [...groups[0]!.querySelectorAll('[role="option"]')].map((o) => o.textContent?.trim())
+      ).toEqual([expect.stringContaining('Deploy project'), 'Open logs'])
+      const options = [...document.body.querySelectorAll('[data-slot="command-item"]')]
+      expect(options).toHaveLength(4)
+      expect(
+        options.find((o) => o.textContent?.includes('Go home'))?.closest('[role="group"]')
+      ).toBeNull()
+      expect(options.find((o) => o.textContent?.includes('Billing'))).toHaveAttribute(
+        'aria-disabled',
+        'true'
+      )
+    })
+
+    it('filters, ranks and selects data items like composed ones', async () => {
+      const onSelect = vi.fn()
+      render(fromData({ items: data, onSelect }))
+      await settle()
+      const input = byTestId('command-input')!.querySelector('input')!
+      await fireEvent.update(input, 'events')
+      await settle()
+      const visible = [...document.body.querySelectorAll<HTMLElement>('[role="option"]')].filter(
+        (o) => o.style.display !== 'none'
+      )
+      expect(visible.map((o) => o.textContent?.trim())).toEqual(['Open logs'])
+      await userEvent.keyboard('{Enter}')
+      await settle()
+      expect(onSelect).toHaveBeenCalledWith(expect.any(KeyboardEvent), 'logs')
+    })
+
+    it('uses the slot over the data when the list has content', async () => {
+      const Slotted = defineComponent({
+        components: { Command, CommandList, CommandItem },
+        setup: () => ({ data }),
+        template: `<Command :default-open="true" :items="data"><CommandList><CommandItem value="x">Only</CommandItem></CommandList></Command>`
+      })
+      render(Slotted)
+      await settle()
+      expect(
+        [...document.body.querySelectorAll('[role="option"]')].map((o) => o.textContent?.trim())
+      ).toEqual(['Only'])
+    })
+  })
+
+  describe('list states', () => {
+    const stated = (props: Record<string, unknown> = {}, withEmpty = false) =>
+      defineComponent({
+        components: { Command, CommandInput, CommandList, CommandItem, CommandEmpty },
+        setup() {
+          const onRetry = props.onRetry as ((...args: unknown[]) => void) | undefined
+          const onLoadMore = props.onLoadMore as ((...args: unknown[]) => void) | undefined
+          const shown = ref(props.shown ?? true)
+          return { props, onRetry, onLoadMore, shown, withEmpty }
+        },
+        template: `
+          <Command v-bind="props" :default-open="true" @retry="onRetry" @load-more="onLoadMore">
+            <CommandInput placeholder="Search commands…" />
+            <CommandList>
+              <CommandItem v-if="shown" value="deploy">Deploy Project</CommandItem>
+              <CommandEmpty v-if="withEmpty">Nothing like that.</CommandEmpty>
+            </CommandList>
+          </Command>
+        `
+      })
+    const listState = () => byTestId('command__list-state')
+
+    it('shows the loading row outside the listbox and marks the list busy', async () => {
+      render(stated({ loading: true }))
+      await settle()
+      expect(listState()).toHaveAttribute('data-type', 'loading')
+      expect(listState()!.closest('[role="listbox"]')).toBeNull()
+      expect(byTestId('command-list')).toHaveAttribute('aria-busy', 'true')
+    })
+
+    it('marks the list busy while loading more and not otherwise', async () => {
+      const view = render(stated({ loadingMore: true }))
+      await settle()
+      expect(byTestId('command-list')).toHaveAttribute('aria-busy', 'true')
+      view.unmount()
+      render(stated())
+      await settle()
+      expect(byTestId('command-list')).not.toHaveAttribute('aria-busy')
+    })
+
+    it('shows the error with Try again, which emits retry(event)', async () => {
+      const onRetry = vi.fn()
+      render(stated({ error: 'Could not load the commands.', onRetry }))
+      await settle()
+      expect(listState()).toHaveAttribute('data-type', 'error')
+      expect(listState()).toHaveTextContent('Could not load the commands.')
+      await fireEvent.click(byTestId('command__list-state__retry')!)
+      expect(onRetry).toHaveBeenCalledWith(expect.any(MouseEvent))
+    })
+
+    it('shows Load more after the rows, which emits load-more(event)', async () => {
+      const onLoadMore = vi.fn()
+      render(stated({ moreRows: true, onLoadMore }))
+      await settle()
+      expect(listState()).toHaveAttribute('data-type', 'load-more')
+      await fireEvent.click(byTestId('command__list-state__load-more')!)
+      expect(onLoadMore).toHaveBeenCalledWith(expect.any(MouseEvent))
+    })
+
+    it('shows the no-data title and description when there are no items and no query', async () => {
+      render(stated({ shown: false, emptyTitle: 'No commands yet', emptyDescription: 'Add one.' }))
+      await settle()
+      expect(listState()).toHaveAttribute('data-type', 'empty')
+      expect(listState()).toHaveTextContent('No commands yet')
+      expect(listState()).toHaveTextContent('Add one.')
+    })
+
+    it('shows the noMatch text, then the catalog text, when a query matches nothing', async () => {
+      const view = render(stated({ noMatch: 'No command matches.' }))
+      await settle()
+      const input = () => byTestId('command-input')!.querySelector('input')!
+      await fireEvent.update(input(), 'zzzz')
+      await settle()
+      expect(listState()).toHaveAttribute('data-type', 'no-match')
+      expect(listState()).toHaveTextContent('No command matches.')
+      view.unmount()
+      render(stated())
+      await settle()
+      await fireEvent.update(input(), 'zzzz')
+      await settle()
+      expect(listState()).toHaveTextContent('No results found.')
+    })
+
+    it('a placed Command.Empty replaces the no-match line', async () => {
+      render(stated({}, true))
+      await settle()
+      const empty = screen.getByText('Nothing like that.')
+      expect(empty.style.display).toBe('none')
+      await fireEvent.update(byTestId('command-input')!.querySelector('input')!, 'zzzz')
+      await settle()
+      expect(empty.style.display).not.toBe('none')
+      expect(listState()).toHaveAttribute('data-type', 'no-match')
+      expect(listState()!.style.display).toBe('none')
+    })
+
+    it('Command.Empty stays hidden while loading or failed', async () => {
+      render(stated({ shown: false, loading: true }, true))
+      await settle()
+      expect(screen.getByText('Nothing like that.').style.display).toBe('none')
+    })
+
+    it('carries no aria-live region of its own', async () => {
+      render(stated({ loading: true }))
+      await settle()
+      expect(panel()!.querySelector('[aria-live]')).toBeNull()
+    })
+
+    it('has no WCAG violations in the failed state', async () => {
+      render(stated({ error: 'Could not load the commands.' }))
+      await settle()
+      await expectNoA11yViolations(panel()!)
+    })
+  })
+
+  describe('disabled with a reason', () => {
+    const reasoned = (onSelect = vi.fn()) =>
+      defineComponent({
+        components: { Command, CommandInput, CommandList, CommandItem },
+        setup: () => ({ onSelect }),
+        template: `
+          <Command :default-open="true" @select="onSelect">
+            <CommandInput placeholder="Search commands…" />
+            <CommandList>
+              <CommandItem value="deploy">Deploy Project</CommandItem>
+              <CommandItem value="billing" disabled disabled-reason="Only owners can open billing.">Billing</CommandItem>
+              <CommandItem value="team" disabled>Team</CommandItem>
+            </CommandList>
+          </Command>
+        `
+      })
+
+    it('stays reachable by arrow keys, describes itself and never activates', async () => {
+      const onSelect = vi.fn()
+      render(reasoned(onSelect))
+      await settle()
+      const row = screen.getByText('Billing').closest('[role="option"]') as HTMLElement
+      expect(row).toHaveAttribute('aria-disabled', 'true')
+      expect(row).toHaveAttribute('title', 'Only owners can open billing.')
+      const described = document.getElementById(row.getAttribute('aria-describedby')!)
+      expect(described).toHaveTextContent('Only owners can open billing.')
+      expect(row).toHaveAccessibleName('Billing')
+
+      byTestId('command-input')!.querySelector('input')!.focus()
+      await userEvent.keyboard('{Home}')
+      expect(screen.getByText('Deploy Project').closest('[role="option"]')).toHaveAttribute(
+        'aria-selected',
+        'true'
+      )
+      await userEvent.keyboard('{ArrowDown}')
+      expect(row).toHaveAttribute('aria-selected', 'true')
+      await userEvent.keyboard('{Enter}')
+      await fireEvent.click(row)
+      await settle()
+      expect(onSelect).not.toHaveBeenCalled()
+      await userEvent.keyboard('{ArrowDown}')
+      expect(screen.getByText('Deploy Project').closest('[role="option"]')).toHaveAttribute(
+        'aria-selected',
+        'true'
+      )
+    })
+
+    it('a disabled item without a reason has no description', async () => {
+      render(reasoned())
+      await settle()
+      const row = screen.getByText('Team').closest('[role="option"]') as HTMLElement
+      expect(row).not.toHaveAttribute('aria-describedby')
+      expect(row).not.toHaveAttribute('title')
+    })
+  })
+
+  describe('extension points', () => {
+    it('marks every part with its own data-slot', async () => {
+      render(composed({ defaultOpen: true }))
+      await settle()
+      for (const slot of [
+        'command-input',
+        'command-list',
+        'command-group',
+        'command-item',
+        'command-separator',
+        'command-empty'
+      ]) {
+        expect(document.body.querySelector(`[data-slot="${slot}"]`)).not.toBeNull()
+      }
+    })
+
+    it('exports useCommandContext, which reads the palette state from a custom part', async () => {
+      const Probe = defineComponent({
+        setup() {
+          const ctx = useCommandContext()
+          return { ctx }
+        },
+        template: `<div data-testid="probe">{{ ctx.query.value }}|{{ ctx.isOpen.value }}</div>`
+      })
+      const Host = defineComponent({
+        components: { Command, CommandInput, CommandList, Probe },
+        template: `<Command :default-open="true"><CommandInput /><CommandList /><Probe /></Command>`
+      })
+      render(Host)
+      await settle()
+      await fireEvent.update(byTestId('command-input')!.querySelector('input')!, 'dep')
+      await settle()
+      expect(byTestId('probe')).toHaveTextContent('dep|true')
+    })
+
+    it('useCommandContext throws outside a Command', () => {
+      const Loose = defineComponent({
+        setup() {
+          useCommandContext()
+          return {}
+        },
+        template: '<div />'
+      })
+      expect(() => render(Loose)).toThrow('useCommandContext must be used within <Command>.')
+    })
+  })
+
   describe('Command examples', () => {
     const sources = import.meta.glob<string>('../../../../examples/command/*.vue', {
       eager: true,
@@ -1006,9 +1298,8 @@ describe('Command', () => {
       import: 'default'
     })
 
-    it.each(Object.entries(sources))('%s shows an Empty part when nothing matches', (_, source) => {
-      expect(source).toContain('<CommandList>')
-      expect(source).toMatch(/<CommandEmpty\b/)
+    it.each(Object.entries(sources))('%s renders a Command.List', (_, source) => {
+      expect(source).toMatch(/<CommandList\b/)
     })
   })
 })
