@@ -39,6 +39,7 @@
 
 <template>
   <li
+    data-slot="carousel-item"
     v-bind="$attrs"
     :data-testid="testId"
     :data-size="size"

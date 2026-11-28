@@ -211,6 +211,7 @@
 
 <template>
   <div
+    data-slot="network-map"
     v-bind="$attrs"
     :data-testid="testId"
     :data-region="region"

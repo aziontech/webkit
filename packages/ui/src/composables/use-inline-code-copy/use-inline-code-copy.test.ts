@@ -12,7 +12,7 @@ const Host = defineComponent({
     return () =>
       h('div', [
         h('div', { ref: rootEl, 'data-code-copy': '', innerHTML: props.html }),
-        h('output', { 'data-testid': 'state' }, `${copy.tipLabel.value}|${copy.announcement.value}`)
+        h('output', { 'data-testid': 'state' }, copy.tipLabel.value)
       ])
   }
 })
@@ -38,7 +38,8 @@ describe('useInlineCodeCopy', () => {
     stubClipboard()
     const view = render(Host, { props: { html: '<p><code>azion link</code></p>' } })
     await fireEvent.click(view.getByText('azion link'))
-    await waitFor(() => expect(view.getByTestId('state').textContent).toBe('Copied|Copied'))
+    await waitFor(() => expect(view.getByTestId('state').textContent).toBe('Copied'))
+    expect(document.querySelector('[data-azion-announcer]')?.textContent).toBe('Copied')
   })
 
   it('stops listening once its scope is disposed', async () => {

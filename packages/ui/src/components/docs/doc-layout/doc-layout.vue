@@ -175,6 +175,7 @@
 
 <template>
   <div
+    data-slot="doc-layout"
     v-bind="$attrs"
     :data-testid="testId"
     class="flex min-h-dvh w-full min-w-0 flex-col bg-(--bg-canvas) text-(--text-default)"

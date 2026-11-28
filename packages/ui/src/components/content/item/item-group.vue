@@ -21,13 +21,12 @@
 </script>
 
 <template>
-  <div
+  <ul
     v-bind="$attrs"
-    role="list"
     data-slot="item-group"
     :data-testid="testId"
-    class="group/item-group flex flex-col gap-(--spacing-lg)"
+    class="group/item-group m-0 flex list-none flex-col gap-(--spacing-lg) p-0"
   >
     <slot />
-  </div>
+  </ul>
 </template>

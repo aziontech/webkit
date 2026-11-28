@@ -110,6 +110,7 @@
 <template>
   <Tag
     v-if="date"
+    data-slot="countdown"
     v-bind="$attrs"
     :data-testid="testId"
     :data-type="type"
@@ -140,6 +141,7 @@
   </Tag>
   <span
     v-else
+    data-slot="countdown"
     v-bind="$attrs"
     :data-testid="testId"
     :data-type="type"

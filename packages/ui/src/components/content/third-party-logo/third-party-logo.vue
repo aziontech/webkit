@@ -93,6 +93,7 @@
 
 <template>
   <span
+    data-slot="third-party-logo"
     v-bind="$attrs"
     :data-testid="testId"
     :data-variant="variant"

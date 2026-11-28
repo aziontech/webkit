@@ -60,6 +60,7 @@
 
 <template>
   <span
+    data-slot="copy-text"
     v-bind="$attrs"
     :data-testid="testId"
     :data-size="size"

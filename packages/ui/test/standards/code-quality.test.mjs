@@ -82,6 +82,22 @@ test('a compound with a context exports its context composable and type', () => 
   )
 })
 
+test('a root whose name holds "use" still finds its exported context type', () => {
+  const findings = withPackage(
+    {
+      'src/components/content/carousel/carousel.vue': sfc('<div data-slot="carousel" />'),
+      'src/components/content/carousel/injection-key.ts': 'export interface CarouselContext {}\n',
+      'src/components/content/carousel/index.ts':
+        "import Carousel from './carousel.vue'\nexport default Object.assign(Carousel, {})\n" +
+        "export { useCarouselContext } from './composables/use-carousel-context'\n" +
+        "export type { CarouselContext } from './injection-key'\n"
+    },
+    { './carousel': './src/components/content/carousel/index.ts' },
+    (dir) => measureContracts(dir, ['context-export'])
+  )
+  assert.deepEqual(findings, [])
+})
+
 test('walking slot vnodes is reported outside the shared modules', () => {
   const walker =
     "import { Fragment, isVNode } from 'vue'\nexport const walk = () => [Fragment, isVNode]\n"

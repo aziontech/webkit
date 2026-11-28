@@ -10,4 +10,6 @@ const DocSteps = Object.assign(DocStepsRoot, {
 }) as CompoundDocSteps
 
 export default DocSteps
+export { useDocStepsContext } from './composables/use-doc-steps-context'
 export type { DocStepsStepProps } from './doc-steps-step.vue'
+export type { DocStepsContext } from './injection-key'

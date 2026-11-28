@@ -103,6 +103,7 @@
 
 <template>
   <span
+    data-slot="tutorial-panel-hotspot"
     v-bind="$attrs"
     :data-testid="testId"
     :data-side="side"

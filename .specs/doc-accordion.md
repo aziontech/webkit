@@ -3,18 +3,18 @@ name: doc-accordion
 category: docs
 structure: monolithic
 status: implemented
-spec_version: 2
+spec_version: 3
 template: 2
-checksum: f133ba69ef5e6c18176993ea146f230013f77f7473b0757d2982d05cf6a9f072
+checksum: 59300d6d5b14d06ceafdb065493a0f01f085e9e5e458b7bb6d21d00c726f8bb5
 created: 2026-11-11
-last_updated: 2026-11-15
+last_updated: 2026-11-27
 ---
 
 # DocAccordion — Component Spec
 
 ## Purpose
 
-One collapsible entry inside a `DocAccordionGroup`. It carries its title and its body only; the group owns the open-state model, the trigger and the panel. Rendered on its own it is a `display: contents` wrapper around its body.
+One collapsible entry inside a `DocAccordionGroup`. Inside a group it renders its own `Accordion` entry (the trigger with its title and the panel with its body) and, with `defaultOpen`, opens itself through the Accordion context; the group owns the open-state model. Rendered on its own it is a `display: contents` wrapper around its body.
 
 ## When to use
 
@@ -26,7 +26,7 @@ One collapsible entry inside a `DocAccordionGroup`. It carries its title and its
 
 ## Related
 
-- `DocAccordionGroup` — the group that reads it.
+- `DocAccordionGroup` — the group it renders an entry of.
 
 ## Best practices
 
@@ -54,10 +54,10 @@ One collapsible entry inside a `DocAccordionGroup`. It carries its title and its
 
 ## Props
 
-| Prop          | Type      | Default | Required | JSDoc                                                                          |
-| ------------- | --------- | ------- | -------- | ------------------------------------------------------------------------------ |
-| `title`       | `string`  | `''`    | false    | The question the trigger shows; `DocAccordionGroup` reads it to build the row. |
-| `defaultOpen` | `boolean` | `false` | false    | Opens this entry on first render.                                              |
+| Prop          | Type      | Default | Required | JSDoc                                                        |
+| ------------- | --------- | ------- | -------- | ------------------------------------------------------------ |
+| `title`       | `string`  | `''`    | false    | The question the trigger shows inside a `DocAccordionGroup`. |
+| `defaultOpen` | `boolean` | `false` | false    | Opens this entry on first render.                            |
 
 ## Events
 

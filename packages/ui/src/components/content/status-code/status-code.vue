@@ -55,6 +55,7 @@
 
 <template>
   <Tag
+    data-slot="status-code"
     v-bind="$attrs"
     :data-testid="testId"
     :data-status-class="statusClass"

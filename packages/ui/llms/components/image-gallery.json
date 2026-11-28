@@ -63,6 +63,13 @@
    "default": "''",
    "required": "false",
    "doc": "Why the images could not load or generate. Set, the gallery shows the error state in place of the grid, with this text under its title."
+  },
+  {
+   "name": "retryable",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Shows Try again in the error state; pair it with a `retry` listener."
   }
  ],
  "events": [
@@ -74,7 +81,7 @@
   {
    "name": "retry",
    "payload": "(event: MouseEvent)",
-   "notes": "Try again in the error state was pressed. The button renders only when this event has a listener, so a gallery whose app cannot run the request again shows no dead button; the app starts the request again and clears `error`."
+   "notes": "Try again in the error state was pressed. The button renders only when `retryable` is set, so a gallery whose app cannot run the request again shows no dead button; the app starts the request again and clears `error`."
   }
  ],
  "slots": [],

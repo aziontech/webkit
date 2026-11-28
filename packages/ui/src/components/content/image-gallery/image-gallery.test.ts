@@ -86,6 +86,7 @@ describe('ImageGallery', () => {
 
     await userEvent.click(ui.getByRole('button', { name: 'Next image' }))
     await waitFor(() => expect(ui.getByText('4 of 4')).toBeTruthy())
+    expect(document.querySelector('[data-azion-announcer]')?.textContent).toBe('4 of 4')
     const next = ui.getByRole('button', { name: 'Next image' }) as HTMLButtonElement
     expect(next.disabled).toBe(true)
     expect(document.activeElement).toBe(ui.getByRole('button', { name: 'Previous image' }))
@@ -174,7 +175,7 @@ describe('ImageGallery', () => {
     const placeholders = view.getAllByTestId(`${TEST_ID}__placeholder`)
     expect(placeholders).toHaveLength(3)
     expect(placeholders.every((item) => item.getAttribute('aria-hidden') === 'true')).toBe(true)
-    expect(view.getByRole('status').textContent).toContain('Generating images')
+    expect(document.querySelector('[data-azion-announcer]')?.textContent).toBe('Generating images')
     await expectNoA11yViolations(view.container)
   })
 
@@ -187,7 +188,7 @@ describe('ImageGallery', () => {
     expect(view.queryAllByTestId(`${TEST_ID}__placeholder`)).toHaveLength(0)
 
     await view.rerender({ items, loading: false, expectedCount: 2 })
-    expect(view.getByRole('status').textContent).toContain('Images ready')
+    expect(document.querySelector('[data-azion-announcer]')?.textContent).toBe('Images ready')
     expect(view.getByTestId(TEST_ID).hasAttribute('aria-busy')).toBe(false)
   })
 
@@ -207,14 +208,20 @@ describe('ImageGallery', () => {
     expect(view.getAllByTestId(`${TEST_ID}__placeholder`)).toHaveLength(4)
   })
 
-  it('emits retry from Try again, and shows it only with a retry listener', async () => {
-    const bare = render(ImageGallery, { props: { error: 'Quota reached.' } })
+  it('emits retry from Try again, and shows it only when retryable', async () => {
+    const bare = render(ImageGallery, {
+      props: { error: 'Quota reached.', onRetry: () => undefined }
+    })
     expect(bare.queryByRole('button', { name: 'Try again' })).toBeNull()
     bare.unmount()
 
     const calls: MouseEvent[] = []
     const view = render(ImageGallery, {
-      props: { error: 'Quota reached.', onRetry: (event: MouseEvent) => calls.push(event) }
+      props: {
+        error: 'Quota reached.',
+        retryable: true,
+        onRetry: (event: MouseEvent) => calls.push(event)
+      }
     })
     await userEvent.click(view.getByTestId(`${TEST_ID}__retry`))
     expect(calls).toHaveLength(1)

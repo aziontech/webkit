@@ -10,7 +10,7 @@
   interface Props {
     /** The copy state of the host's inline code chips. */
     copy: Reactive<UseInlineCodeCopyReturn>
-    /** Test id of the host; the tooltip and the status take it as their prefix. */
+    /** Test id of the host; the tooltip takes it as its prefix. */
     testId: string
   }
 
@@ -45,13 +45,5 @@
         >{{ copy.tipLabel }}</span
       >
     </Transition>
-    <span
-      :dir="portalLocale.dir"
-      :lang="portalLocale.lang"
-      aria-live="polite"
-      class="sr-only"
-      :data-testid="`${testId}__copy-status`"
-      >{{ copy.announcement }}</span
-    >
   </Teleport>
 </template>

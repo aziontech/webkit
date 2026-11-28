@@ -18590,6 +18590,7 @@ Exports to add to `packages/ui/package.json#exports` (flat public names; categor
 | `fileName` | `string` | `''` | false | File name the Download link saves the audio as. Empty lets the browser pick one. |
 | `loading` | `boolean` | `false` | false | The audio is still being generated or fetched: the play control shows a spinner and the other controls are disabled. |
 | `error` | `string` | `''` | false | Why the audio cannot play. Set, the controls are disabled and this text replaces the time. |
+| `retryable` | `boolean` | `false` | false | Shows Try again in the error state; pair it with a `retry` listener. |
 | `disabled` | `boolean` | `false` | false | Disables every control and applies the disabled tokens. |
 | `ariaLabel` | `string` | `''` | false | Accessible name of the control group when there is no `title`. Empty falls back to the catalog's Audio player. |
 
@@ -18599,14 +18600,14 @@ Exports to add to `packages/ui/package.json#exports` (flat public names; categor
 | --- | --- | --- |
 | `play` | `Event` | Playback started (the audio element's `play` event). |
 | `pause` | `Event` | Playback paused, by the reader or because the clip reached its end (the element's `pause` event). |
-| `retry` | `MouseEvent` | Try again in the error state was pressed. The button renders only when this event has a listener; an error the audio element reported is cleared and the element loads `src` again, and the app clears or keeps `error`. |
+| `retry` | `MouseEvent` | Try again in the error state was pressed. The button renders only when `retryable` is set; an error the audio element reported is cleared and the element loads `src` again, and the app clears or keeps `error`. |
 
 ## States
 
 - `data-playing` is set while the audio plays; the play control shows Pause.
-- `data-loading` mirrors `loading` (the audio is still being generated or fetched): the play control shows a `Spinner` (through `IconButton`'s `loading`) and is inert, every other control is disabled, the root has `aria-busy`, and a visually hidden `role="status"` line says Loading audio.
+- `data-loading` mirrors `loading` (the audio is still being generated or fetched): the play control shows a `Spinner` (through `IconButton`'s `loading`) and is inert, every other control is disabled, the root has `aria-busy`, and the page announcer (`useAnnouncer`) says Loading audio.
 - `data-buffering` is set while the browser waits for data after Play (the audio element's `waiting` until `playing`): a small `Spinner` replaces the current time, the root has `aria-busy` and the status line says Loading audio, and every control stays enabled; Play keeps its Pause name so the reader can stop a stalled clip.
-- `data-error` is set when `error` is set or the audio element reports an error; the controls are disabled and the error line (`role="alert"`) replaces the time. The app's text wins; with no text the catalog's message shows. With a `retry` listener a small outline Try again `Button` (`az az-refresh`) sits at the end of the error line.
+- `data-error` is set when `error` is set or the audio element reports an error; the controls are disabled and the error line (`role="alert"`) replaces the time. The app's text wins; with no text the catalog's message shows. With `retryable` set a small outline Try again `Button` (`az az-refresh`) sits at the end of the error line.
 - `data-disabled` mirrors `disabled`; it is also set when `src` is empty and nothing is loading.
 - `data-muted` is set while the audio is muted; the mute control shows Unmute and the volume slider reads 0.
 - Empty: `src` empty with `loading` false sets `data-disabled`; the times show `--:--` and the Download link is not rendered.
@@ -20281,20 +20282,21 @@ name.
 | `loading` | `boolean` | `false` | false | Images are still generating: placeholders fill the grid after the images already in `items`, up to `expectedCount`. |
 | `expectedCount` | `number` | `1` | false | Number of images expected while `loading`; the grid shows a placeholder for each one not in `items` yet. |
 | `error` | `string` | `''` | false | Why the images could not load or generate. Set, the gallery shows the error state in place of the grid, with this text under its title. |
+| `retryable` | `boolean` | `false` | false | Shows Try again in the error state; pair it with a `retry` listener. |
 
 ## Events
 
 | Event | Payload | Notes |
 | --- | --- | --- |
 | `download` | `(event: MouseEvent, item: ImageGalleryItem)` | Download in the viewer was pressed for `item`. Download is a link with the `download` attribute, so the browser saves a same-origin, `blob:` or `data:` image unless the handler calls `preventDefault()`; browsers ignore `download` on a cross-origin URL and open it instead, so an app with cross-origin images handles this event (`preventDefault()` and its own download). |
-| `retry` | `(event: MouseEvent)` | Try again in the error state was pressed. The button renders only when this event has a listener, so a gallery whose app cannot run the request again shows no dead button; the app starts the request again and clears `error`. |
+| `retry` | `(event: MouseEvent)` | Try again in the error state was pressed. The button renders only when `retryable` is set, so a gallery whose app cannot run the request again shows no dead button; the app starts the request again and clears `error`. |
 
 ## States
 
 - Precedence: `error` wins over everything (no image, placeholder or empty state shows). Otherwise the images in `items` render first, then, while `loading`, one placeholder for each of `expectedCount - items.length` (none when `expectedCount` is at most `items.length`). With no image and no placeholder the empty state shows.
 - `data-layout`: `single` (one tile) | `pair` (two tiles) | `grid` (three or more), counted over the images and the placeholders.
 - `data-loading` mirrors `loading`; the root has `aria-busy`, and each placeholder is a `Skeleton` tile hidden from assistive technology.
-- `data-error` is set while `error` is set: the grid is replaced by an `EmptyState` titled `The images could not load` with the `error` text as its description, inside a `role="alert"` region. With a `retry` listener the error state also shows a Try again `Button` (`az az-refresh`, outline, medium) under the message.
+- `data-error` is set while `error` is set: the grid is replaced by an `EmptyState` titled `The images could not load` with the `error` text as its description, inside a `role="alert"` region. With `retryable` set the error state also shows a Try again `Button` (`az az-refresh`, outline, medium) under the message.
 - `data-empty` is set when there is no image, no placeholder and no error: an `EmptyState` that says `No images`.
 - `data-broken` is set on a thumbnail whose image fails to load (it then shows the `az az-image` glyph on the surface and keeps its name) and on the viewer body for that image, which shows an `EmptyState` (`This image could not load`); Download stays.
 - Viewer: `Dialog` with `data-state="open|closed"` (from `Dialog`); Previous is disabled on the first image and Next on the last.
@@ -20304,11 +20306,11 @@ name.
 
 - Patterns: the grid is a plain list of buttons (`ul` named `Images`, one `button` per `li`), with no composite widget and no roving tabindex; the viewer follows the APG Dialog (Modal) pattern through `Dialog`.
 - Each thumbnail is a native `button` with `aria-haspopup="dialog"`; its content is the image, so the image's `alt` (or `Image 2 of 4`) names the button. A broken thumbnail keeps the same name.
-- Viewer: `Dialog` traps focus and, on open, moves focus to its first focusable control (the Close button in its header); `Esc` closes and focus returns to the thumbnail that opened it. The title is the image's `alt` (or its position); the `n of total` counter is a polite live region, so moving to another image is announced.
+- Viewer: `Dialog` traps focus and, on open, moves focus to its first focusable control (the Close button in its header); `Esc` closes and focus returns to the thumbnail that opened it. The title is the image's `alt` (or its position); moving to another image announces the `n of total` counter through the page announcer (`useAnnouncer`).
 - Previous and Next are `IconButton`s (`az az-chevron-left`, `az az-chevron-right`) named `Previous image` / `Next image`; when one becomes disabled while it has focus (Next on the last image, Previous on the first), focus moves to the other one, so focus is never lost. Disabled, they take their contrast from `IconButton`'s disabled tokens.
 - Download is a `Button` with a visible label and the `az az-download` glyph; it renders as a link and the `download` attribute reaches the anchor through its attributes (no prop).
 - Keyboard: `Tab` moves through thumbnails; `Enter`/`Space` opens one; in the viewer `ArrowLeft`/`ArrowRight` go to the previous/next image (mirrored under `rtl`) and `Home`/`End` to the first/last; `Tab` follows the `Dialog` order — Close in the header, then Previous, Next and Download — and wraps; `Esc` closes.
-- Live announcements: a visually hidden `role="status"` line says `Generating images` while `loading`, and `Images ready` once `loading` turns false with images to show; the error state is a `role="alert"` region, so a failed generation is announced. Placeholders are `aria-hidden`.
+- Live announcements: the page announcer (`useAnnouncer`) says `Generating images` while `loading`, and `Images ready` once `loading` turns false with images to show; the error state is a `role="alert"` region, so a failed generation is announced. Placeholders are `aria-hidden`.
 - Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)` on each thumbnail.
 - Contrast ≥4.5:1 for the counter text; ≥3:1 for the broken glyph and the tile border on hover.
 - Touch target: see Responsive.
@@ -20541,8 +20543,8 @@ name.
 ## Sub-components
 
 - `item.vue` — Root row container (`variant`, `size`).
-- `item-group.vue` — Vertical list wrapper (`role="list"`) with a gap between rows; for off-card lists.
-- `item-list.vue` — Vertical list wrapper (`role="list"`) that draws full-width dividers between rows and no gap; for in-card lists (inside a `Card` with `padded=false`).
+- `item-group.vue` — Vertical list (`ul`) with a gap between rows; for off-card lists.
+- `item-list.vue` — Vertical list (`ul`) that draws full-width dividers between rows and no gap; for in-card lists (inside a `Card` with `padded=false`).
 - `item-separator.vue` — Horizontal divider between rows in a group.
 - `item-media.vue` — Leading media slot (`type` for icon/image frames).
 - `item-content.vue` — Main text column (title + description).
@@ -20566,7 +20568,8 @@ name.
 
 - Visible focus: on slotted links and buttons. The Item shell draws no focus ring on its own, except with `href` or `clickable`, where the row itself (an anchor or a native button) receives the `focus-visible` ring (`focus-visible:ring-2 focus-visible:ring-(--ring-color)`) and hover/active feedback.
 - Keyboard map: slotted links and buttons supply Tab order; with `href` the row is one link (`Enter` follows it), with `clickable` one native button (`Enter` and `Space` activate it).
-- ARIA: `ItemGroup` and `ItemList` use `role="list"` and tell their direct Items, through context, that they are list members; the consumer wires nothing. A member Item renders `role="listitem"` on its root. A member Item with `href` or `clickable` renders a `role="listitem"` wrapper (`data-slot="item-listitem"`) around its anchor or button root, so a link row stays a link. An Item outside a list, or nested inside another Item, gets no list role. `ItemSeparator` uses `role="separator"`, and `role="none"` when it sits directly inside a list, where a separator is not an allowed child.
+- ARIA: `ItemGroup` and `ItemList` render a native `ul` (`CODE_QUALITY.md` § 3.10) and tell their direct Items, through context, that they are list members; the consumer wires nothing. A member Item renders an `li` root. A member Item with `href` or `clickable` renders an `li` wrapper (`data-slot="item-listitem"`) around its anchor or button root, so a link row stays a link. An Item outside a list, or nested inside another Item, renders a `div` with no list role. `ItemSeparator` uses `role="separator"`, and is an `li` with `role="none"` when it sits directly inside a list, where a separator is not an allowed child. Every child an app places directly in `ItemList` or `ItemGroup` must render an `li` (an Item, a SettingsRow); a wrapper `div` between the list and its rows breaks the list.
+- Context: the compound `./item` exports `useItemContext` and the `ItemContext` type (`CODE_QUALITY.md` § 3.5); the composable throws outside an Item.
 - Contrast ≥4.5:1 for title and description text.
 - `motion-reduce:transition-none` on color transitions.
 - Touch target ≥40×40 px on slotted actions (owned by children).
@@ -22519,7 +22522,7 @@ not hold it reports its step as dismissed, so its popover is closed and its mark
   - Keyboard and ARIA: the marker is a `button` in the tab order after the wrapped control (before it with `side="start"`), named `Tutorial step: <title>`, with `aria-haspopup="dialog"`, `aria-expanded` and `aria-controls` from `Popover.Trigger`; `Enter` / `Space` opens its step and makes it current. The popover is a non-modal `dialog` labelled by the step title and described by `Step n of N`; `Tab` cycles Close, Previous and Next; `Esc` closes the step and returns focus to the marker. Next, Previous and the marker move focus into the new step's popover. The pulse ring and dot are `aria-hidden`; the ring pings three times and stops (WCAG 2.2.2).
   - Touch: a 24 px marker with a `before:` pseudo-element that extends the hit area to 40 px; the root reserves `--spacing-xs` on the marker's outer side so a hotspot flush with a narrow row does not scroll the page sideways.
 
-- `parts/tutorial-panel-tasks.vue` — internal, not exported: a tutorial's title, description, a progress line derived from the registered tasks (`2 of 3 complete`, `aria-live="polite"`), the ordered task `<ol>` and an a…
+- `parts/tutorial-panel-tasks.vue` — internal, not exported: a tutorial's title, description, a progress line derived from the registered tasks (`2 of 3 complete`, spoken through the page announcer `useAnnouncer` when i…
 - `parts/tutorial-panel-task.vue` — internal, not exported: one task, a numbered marker, a title and its steps.
 
 Exported types: `TutorialPanelTutorial` (`id`, `title`, `description?`, `completed?`, `tasks`), `TutorialPanelTaskData` (`title`, `steps`), `TutorialPanelStep` (`title`, `content`, `hotspotId`), `TutorialPanelHotspotSide`.
@@ -22553,6 +22556,8 @@ Exports:
 "./tutorial-panel-provider": "./src/components/content/tutorial-panel/tutorial-panel-provider/tutorial-panel-provider.vue",
 "./tutorial-panel-hotspot": "./src/components/content/tutorial-panel/tutorial-panel-hotspot/tutorial-panel-hotspot.vue"
 ```
+
+The compound `./tutorial-panel` also exports `useTutorialPanelContext` and the `TutorialPanelContext` and `TutorialPanelFlatStep` types (`CODE_QUALITY.md` § 3.5).
 
 Composed DS components (relative imports): `help-panel` (root, `Header`), `button`, `empty-state`, `tag`, `popover` (the hotspot's step).
 
@@ -22765,19 +22770,20 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 | `status` | `'pending' \| 'running' \| 'success' \| 'error'` | `'success'` | false | Generation status; success plays. |
 | `progress` | `number` | `undefined` | false | Percent done while generating; unset is indeterminate. |
 | `error` | `string` | `''` | false | Message of the error state. |
+| `retryable` | `boolean` | `false` | false | Shows Try again in the error state; pair it with a `retry` listener. |
 | `ariaLabel` | `string` | `''` | false | Accessible name; empty reads Video. |
 
 ## Events
 
 | Event | Payload | Notes |
 | --- | --- | --- |
-| `retry` | `MouseEvent` | Try again in the error state was pressed. The button renders only when this event has a listener; a file that failed to load is loaded again, and the app sets `status` back to `pending` or `running` when it generates the video again. |
+| `retry` | `MouseEvent` | Try again in the error state was pressed. The button renders only when `retryable` is set; a file that failed to load is loaded again, and the app sets `status` back to `pending` or `running` when it generates the video again. |
 
 ## States
 
 - `data-status` mirrors `status`; a file that fails to load, or no `src`, shows `error`.
-- `pending` / `running`: `Skeleton`, a `role="status"` message, `Progress` and the percentage; no controls.
-- `error`: `EmptyState` with `error` or the default message; no playback controls. With a `retry` listener it shows a Try again `Button` (`az az-refresh`, outline, medium) under the message.
+- `pending` / `running`: `Skeleton`, a message the page announcer (`useAnnouncer`) speaks on each step, `Progress` and the percentage; no controls.
+- `error`: `EmptyState` with `error` or the default message; no playback controls. With `retryable` set it shows a Try again `Button` (`az az-refresh`, outline, medium) under the message.
 - `success`: the video and its controls; `data-paused`, `data-muted`.
 
 ## Accessibility

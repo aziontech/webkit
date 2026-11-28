@@ -106,6 +106,7 @@
 
 <template>
   <section
+    data-slot="integration-card"
     v-bind="$attrs"
     :class="cn(ROOT_CLASS, attrs.class as string | undefined)"
     :data-featured="props.featured || null"

@@ -134,6 +134,7 @@
 
 <template>
   <span
+    data-slot="avatar"
     v-bind="$attrs"
     :class="cn(ROOT_CLASS, attrs.class as string | undefined)"
     :data-testid="testId"

@@ -97,6 +97,7 @@
 
 <template>
   <header
+    data-slot="doc-page-header"
     v-bind="$attrs"
     :data-testid="testId"
     class="flex w-full flex-col gap-(--spacing-lg) border-b border-(--border-default) pb-(--spacing-lg)"

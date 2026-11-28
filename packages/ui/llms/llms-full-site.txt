@@ -84,6 +84,8 @@ Installed copy: `node_modules/@aziontech/ui/llms/`. Every component also has a J
 - `carousel-previous/carousel-previous.vue` — context-aware control that steps the track back; disables itself at the start.
 - `carousel-next/carousel-next.vue` — context-aware control that steps the track forward; disables itself at the end.
 
+The compound `./carousel` also exports `useCarouselContext` and the `CarouselContext` type (`CODE_QUALITY.md` § 3.5), so an app can write its own context-aware part; the composable throws outside the root.
+
 ## States
 
 - Visual states: `default`, plus `hover` / `focus-visible` / `disabled` on each step control
@@ -342,7 +344,7 @@ Installed copy: `node_modules/@aziontech/ui/llms/`. Every component also has a J
 
 # Doc Accordion
 
-> One collapsible entry inside a `DocAccordionGroup`. It carries its title and its body only; the group owns the open-state model, the trigger and the panel. Rendered on its own it is a `display: contents` wrapper around its body.
+> One collapsible entry inside a `DocAccordionGroup`. Inside a group it renders its own `Accordion` entry (the trigger with its title and the panel with its body) and, with `defaultOpen`, opens itself through the Accordion context; the group owns the open-state model. Rendered on its own it is a `display: contents` wrapper around its body.
 
 - Import: `import DocAccordion from '@aziontech/ui/doc-accordion'`
 - Category: docs · Surface: docs · Structure: monolithic
@@ -361,13 +363,13 @@ Installed copy: `node_modules/@aziontech/ui/llms/`. Every component also has a J
 
 ## Related
 
-- `DocAccordionGroup` — the group that reads it.
+- `DocAccordionGroup` — the group it renders an entry of.
 
 ## Props
 
 | Prop | Type | Default | Required | Description |
 | --- | --- | --- | --- | --- |
-| `title` | `string` | `''` | false | The question the trigger shows; `DocAccordionGroup` reads it to build the row. |
+| `title` | `string` | `''` | false | The question the trigger shows inside a `DocAccordionGroup`. |
 | `defaultOpen` | `boolean` | `false` | false | Opens this entry on first render. |
 
 ## Slots
@@ -414,7 +416,7 @@ Installed copy: `node_modules/@aziontech/ui/llms/`. Every component also has a J
 
 # Doc Accordion Group
 
-> The FAQ and "expand for detail" block of a documentation page. It reads the `title` of each `DocAccordion` child to build the triggers and renders the child body in the panel, so an author writes only titles and prose. It always ships as a card (surface, outer rule, radius) so a run of rows reads as one closed group in an open prose column. Built on `Accordion` at `size="large"`.
+> The FAQ and "expand for detail" block of a documentation page. Each `DocAccordion` child renders its own trigger from its `title` and its body in the panel, inside the group's `Accordion`, so an author writes only titles and prose; the group never reads its slot (`CODE_QUALITY.md` § 3.6). It always ships as a card (surface, outer rule, radius) so a run of rows reads as one closed group in an open prose column. Built on `Accordion` at `size="large"`.
 
 - Import: `import DocAccordionGroup from '@aziontech/ui/doc-accordion-group'`
 - Category: docs · Surface: docs · Structure: monolithic
@@ -439,7 +441,7 @@ Installed copy: `node_modules/@aziontech/ui/llms/`. Every component also has a J
 
 ## Related
 
-- `DocAccordion` — the entry it reads.
+- `DocAccordion` — the entry it holds.
 - `Accordion` — the design-system surface it renders on.
 - `Faq` — the marketing FAQ band.
 
@@ -453,7 +455,7 @@ Installed copy: `node_modules/@aziontech/ui/llms/`. Every component also has a J
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
-| `default` | — | The `DocAccordion` children, in order. Each child's `title` and `defaultOpen` are read; its body is rendered inside the panel. |
+| `default` | — | The `DocAccordion` children, in order. Each child renders its own entry from its `title` and `defaultOpen`. |
 
 ## States
 
@@ -727,13 +729,13 @@ Installed copy: `node_modules/@aziontech/ui/llms/`. Every component also has a J
 - `data-doc-block` + `data-doc-chrome` are the `DocProse` contract (block rung; prose stops here)
 - Inline code: the chip `DocProse` defines (`.text-label-code-sm`, no vertical padding, `var(--spacing-2xs)` inline padding, outline as an `inset-ring` with a `border` only under `forced-colors`, `wrap-anywhere` + `box-decoration-clone`), so it is never taller than the `.text-body-sm` line and chips on consecutive wrapped lines keep at least a 1px gap; code inside `pre` never takes the chip (`src/test/inline-code.test.ts`)
 - Inline code: the chip `DocProse` defines (`.text-label-code-sm`, no vertical padding, `var(--spacing-2xs)` inline padding, outline as an `inset-ring` with a `border` only under `forced-colors`, `wrap-anywhere` + `box-decoration-clone`), so it is never taller than the `.text-body-sm` line and chips on consecutive wrapped lines keep at least a 1px gap (`src/test/inline-code.test.ts`)
-- Inline code copies like it does in `DocProse` (the shared `useInlineCodeCopy`): clicking a chip copies and selects its whole text with a `Copy` / `Copied` tooltip (`<testid>__copy-tip`, teleported) and a polite announcement (`<testid>__copy-status`); a chip marked `<code data-command>` is also a `role="button"` stop that `Enter` / `Space` copies. A chip inside a link, inside `pre`, or generated by a component is left alone. Inside `DocProse` the callout handles its own chips, so a copy runs once
+- Inline code copies like it does in `DocProse` (the shared `useInlineCodeCopy`): clicking a chip copies and selects its whole text with a `Copy` / `Copied` tooltip (`<testid>__copy-tip`, teleported) and a polite announcement through the page announcer (`useAnnouncer`); a chip marked `<code data-command>` is also a `role="button"` stop that `Enter` / `Space` copies. A chip inside a link, inside `pre`, or generated by a component is left alone. Inside `DocProse` the callout handles its own chips, so a copy runs once
 
 ## Accessibility
 
 - Visible focus: the callout is not focusable; a link inside it inherits the prose focus ring, and a command chip draws `var(--ring-color)`.
 - Keyboard map: `Tab` reaches a link or a command chip (`<code data-command>`) in the copy; `Enter` / `Space` on a command chip copies it. A plain chip is not a stop.
-- Copy feedback: the tooltip is `role="tooltip"`; the result is announced in a polite live region teleported to `body`, which binds `dir` and `lang` from the nearest `ConfigProvider`.
+- Copy feedback: the tooltip is `role="tooltip"`; the result is announced through the page announcer (`useAnnouncer`, one polite live region per page).
 - ARIA: the role comes from `Alert`; the glyph is decorative (`aria-hidden`), so the copy is the accessible content.
 - Contrast ≥4.5:1: the copy is `--text-default` in every variant, on `--bg-surface` in every variant, so it keeps the surface's body-text contrast in both themes; the glyph is the `-mark` token, which passes the icon target on a surface. The inline-code chip keeps `--text-default` too, measured 10.05:1–14.43:1 — the severity ink on that chip drops to 4.03:1 in dark danger, which is why it is not used.
 - `tip` deliberately does **not** speak in `--text-muted` (3.95:1 light, under AA).
@@ -1178,7 +1180,7 @@ Installed copy: `node_modules/@aziontech/ui/llms/`. Every component also has a J
 - The lightbox contract: only a **still** opens full screen — the picture itself is the trigger. `Escape`, the backdrop, the close control and a click on the opened picture all close it, and focus returns to the thumbnail trigger. A **clip** does not zoom (it carries controls a click would fight, and a player has fullscreen of its own), and **composed slot content** does not zoom (there is no source to open). On a coarse pointer (`(pointer: coarse)`, a phone or tablet) a still does not zoom either: the full-screen view would show it at about its inline size, so the plain picture renders and the reader pinch-zooms it.
 - A still loads lazily and decodes off the main thread (`loading="lazy"`, `decoding="async"`), so a page that stacks many screenshots loads only the ones near the view.
 - While open: the overlay carries `data-state="open"`, body scroll is locked, and the full-size copy carries `data-flip="start|armed"` — the attribute that arms the FLIP transition only after the starting transform has committed.
-- `autoplay` is applied on both authoring paths: to the prop, and by rewriting a hand-written autoplaying clip in the default slot with the same muted/inline/loop attributes, no player controls and no native `autoplay` attribute. The frame starts the clip itself after mount, so it can honour the reader's preference: the clip carries `data-autoplay`, and a pause control (`IconButton`, `${testId}__pause`) sits on the frame's bottom end corner.
+- `autoplay` is applied on both authoring paths: to the prop, and, once mounted, by adopting a hand-written autoplaying clip in the default slot from the DOM: the frame sets the same muted/inline/loop attributes and removes the player controls and the native `autoplay` attribute (it never reads the slot vnodes, `CODE_QUALITY.md` § 3.6). The frame starts the clip itself after mount, so it can honour the reader's preference: the clip carries `data-autoplay`, and a pause control (`IconButton`, `${testId}__pause`) sits on the frame's bottom end corner.
 - Autoplay playback: `playing` → the clip loops and the control reads "Pause animation" (`common.pauseAnimation`, icon `az-pause`); `paused` → the clip holds its current frame and the control reads "Play animation" (`common.playAnimation`, icon `az-play`). Under `prefers-reduced-motion: reduce` the clip starts paused on its first frame; the reader's own choice then wins over the preference. If the browser refuses to play, the frame falls back to `paused`. When the clip has a text — `alt` on the prop path, the hand-written clip's `aria-label` or `title` in the slot — the label carries it, so several frames on one page have distinct names: "Pause animation: {alt}" (`docFrame.pauseNamed`) and "Play animation: {alt}" (`docFrame.playNamed`).
 - `data-doc-block` is the `DocProse` contract (the frame takes the block rung of the prose ladder).
 
@@ -2115,7 +2117,7 @@ Installed copy: `node_modules/@aziontech/ui/llms/`. Every component also has a J
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
-| `default` | — | The prompt itself: one or more sentences of literal text, drawn without the whitespace that opens and closes the slot. Also the string the copy control carries. |
+| `default` | — | The prompt itself: one or more sentences of literal text, drawn without the whitespace that opens and closes the slot (trimmed in the DOM after mount, never by reading the slot vnodes). Also the string the copy control carries. |
 
 ## Assets
 
@@ -2206,7 +2208,7 @@ Installed copy: `node_modules/@aziontech/ui/llms/`. Every component also has a J
 - Reflow: an inline `code` chip wraps at any character (`wrap-anywhere`, with `box-decoration-clone` so each line keeps the chip's outline and padding), so a long path or URL never widens the column at 320px or at 200% zoom. Code inside `pre` keeps its lines
 - Inline code chip: `.text-label-code-sm` with no vertical padding, an inner padding of `var(--spacing-2xs)`, and its outline drawn inside the box (`inset-ring`, a real `border` only under `forced-colors`), so the chip is never taller than the 14px `.text-body-sm` line it sits in and chips on consecutive wrapped lines keep at least a 1px gap. It wraps at any character (`wrap-anywhere` + `box-decoration-clone`, so each line keeps its own outline and padding). In a table cell the chip stays on one line (`whitespace-nowrap`), so a class or token name never breaks at its hyphens; the table scrolls sideways instead. The same chip renders in `DocProse`, `DocCallout` and `DocItem`. The chip is for inline code only: its selector excludes `code` inside `pre`, so a fenced code block never gets the outline, the fill, the per-line box or the copy ring and keeps the plain code-block look. `src/test/inline-code.test.ts` measures the gap and checks a `pre code` block stays plain, in a styled suite.
 - Clicking an authored inline `code` chip copies its text (a chip inside a link is the link: no copy ring, no tooltip, the click follows the link); the tooltip reads `Copy`, then `Copied`, and falls back to `Press ⌘C to copy` on macOS (`Press Ctrl+C to copy` elsewhere, the modifier from the `kbd` catalog) with the chip selected when the clipboard is refused. A chip inside `pre`, inside a link, or generated by a component (it carries a `data-testid`, or holds child elements) is excluded
-- A chip marked as a command (`<code data-command>`) is also a control: on mount it gets `role="button"`, `tabindex="0"` and the name `Copy {value}` (the `copyText.copy` key), `Enter` or `Space` copies it, focus shows the same tooltip, and a focus ring (`var(--ring-color)`) marks it. Only commands become tab stops; a plain chip keeps its look and stays a pointer shortcut. Every copy selects the whole chip and writes the result (`Copied`, or the manual shortcut) to a polite live region teleported to `body` (`<testid>__copy-status`), cleared after the 1.4 s feedback window. The behaviour is the shared `useInlineCodeCopy` composable; a chip is handled by its nearest `data-code-copy` root only, so a DocCallout inside DocProse copies once.
+- A chip marked as a command (`<code data-command>`) is also a control: on mount it gets `role="button"`, `tabindex="0"` and the name `Copy {value}` (the `copyText.copy` key), `Enter` or `Space` copies it, focus shows the same tooltip, and a focus ring (`var(--ring-color)`) marks it. Only commands become tab stops; a plain chip keeps its look and stays a pointer shortcut. Every copy selects the whole chip and announces the result (`Copied`, or the manual shortcut) through the page announcer (`useAnnouncer`, one polite live region per page). The behaviour is the shared `useInlineCodeCopy` composable; a chip is handled by its nearest `data-code-copy` root only, so a DocCallout inside DocProse copies once.
 - Reads two descendant contracts: `data-doc-chrome` (every prose rule stops there) and `data-doc-block` (takes the block rung of the ladder)
 
 ## Accessibility

@@ -1,6 +1,7 @@
 <script setup lang="ts">
-  import { computed, onBeforeUnmount, provide, useAttrs, useId } from 'vue'
+  import { computed, provide, ref, useAttrs, useId } from 'vue'
 
+  import { useItemRegistry } from '../../../composables/use-item-registry'
   import {
     type AccordionIconPosition,
     AccordionInjectionKey,
@@ -49,8 +50,16 @@
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'accordion')
 
+  const seeded = ref<string[]>([])
+
+  const seededValue = computed<AccordionValue>(() => {
+    if (props.type === 'multiple')
+      return [...(Array.isArray(props.defaultValue) ? props.defaultValue : []), ...seeded.value]
+    return props.defaultValue ?? seeded.value[0] ?? null
+  })
+
   const openValue = computed<AccordionValue>(() =>
-    model.value === undefined ? props.defaultValue : model.value
+    model.value === undefined ? seededValue.value : model.value
   )
 
   const setOpen = (next: AccordionValue) => {
@@ -80,24 +89,10 @@
     setOpen(value)
   }
 
-  const items = new Map<string, AccordionItemRegistration>()
+  const registry = useItemRegistry<AccordionItemRegistration>()
 
-  const register = (registration: AccordionItemRegistration) => {
-    items.set(registration.value, registration)
-  }
-
-  const unregister = (value: string) => {
-    items.delete(value)
-  }
-
-  const domOrder = (a: AccordionItemRegistration, b: AccordionItemRegistration) => {
-    const first = a.el.value
-    const second = b.el.value
-    if (!first || !second) return 0
-    return first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1
-  }
-
-  const getEnabled = () => [...items.values()].filter((item) => !item.disabled).sort(domOrder)
+  const getEnabled = () =>
+    registry.items.value.flatMap((item) => (item.data && !item.data.disabled ? [item.data] : []))
 
   const focusTrigger = (item: AccordionItemRegistration | undefined) => {
     const trigger = item?.el.value?.querySelector<globalThis.HTMLButtonElement>('button')
@@ -130,16 +125,16 @@
     collapsible: computed(() => props.collapsible),
     size: computed(() => props.size),
     iconPosition: computed(() => props.iconPosition),
-    register,
-    unregister,
+    openByDefault: (value) => {
+      seeded.value = [...seeded.value, value]
+    },
+    register: registry.register,
+    attach: registry.attach,
+    unregister: registry.unregister,
     focusSibling,
     focusEdge,
     triggerId,
     contentId
-  })
-
-  onBeforeUnmount(() => {
-    items.clear()
   })
 </script>
 

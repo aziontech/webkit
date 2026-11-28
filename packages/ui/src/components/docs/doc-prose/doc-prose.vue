@@ -98,6 +98,7 @@
 
 <template>
   <div
+    data-slot="doc-prose"
     ref="proseEl"
     v-bind="$attrs"
     :data-testid="testId"

@@ -120,6 +120,7 @@
     <div
       v-if="itemCtx.open.value"
       ref="regionEl"
+      data-slot="accordion-content"
       v-bind="$attrs"
       role="region"
       :id="itemCtx.contentId.value"

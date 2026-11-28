@@ -74,6 +74,7 @@
 
 <template>
   <span
+    data-slot="tag"
     v-bind="$attrs"
     :data-testid="testId"
     :data-severity="resolvedSeverity"

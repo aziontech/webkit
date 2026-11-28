@@ -200,6 +200,7 @@
 
 <template>
   <div
+    data-slot="doc-table-of-contents"
     v-bind="$attrs"
     :data-testid="testId"
     class="flex w-full flex-col gap-(--spacing-lg)"

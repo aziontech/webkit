@@ -106,6 +106,7 @@
 <template>
   <kbd
     v-if="shortcutsEnabled"
+    data-slot="kbd"
     dir="ltr"
     v-bind="$attrs"
     :data-testid="testId"

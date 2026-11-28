@@ -20,20 +20,19 @@
   provide(ItemListMemberInjectionKey, true)
 
   const ROOT_CLASS =
-    'flex w-full flex-col ' +
+    'm-0 flex w-full list-none flex-col p-0 ' +
     '[&>[data-slot=item]]:rounded-none [&>[data-slot=item]]:border-b-(color:--border-muted) [&>[data-slot=item]:last-child]:border-b-[color:transparent] ' +
     '[&>[data-slot=item-listitem]>[data-slot=item]]:rounded-none [&>[data-slot=item-listitem]>[data-slot=item]]:border-b-(color:--border-muted) ' +
     '[&>[data-slot=item-listitem]:last-child>[data-slot=item]]:border-b-[color:transparent]'
 </script>
 
 <template>
-  <div
+  <ul
     v-bind="$attrs"
-    role="list"
     data-slot="item-list"
     :data-testid="testId"
     :class="ROOT_CLASS"
   >
     <slot />
-  </div>
+  </ul>
 </template>

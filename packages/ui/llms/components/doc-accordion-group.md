@@ -1,6 +1,6 @@
 # Doc Accordion Group
 
-> The FAQ and "expand for detail" block of a documentation page. It reads the `title` of each `DocAccordion` child to build the triggers and renders the child body in the panel, so an author writes only titles and prose. It always ships as a card (surface, outer rule, radius) so a run of rows reads as one closed group in an open prose column. Built on `Accordion` at `size="large"`.
+> The FAQ and "expand for detail" block of a documentation page. Each `DocAccordion` child renders its own trigger from its `title` and its body in the panel, inside the group's `Accordion`, so an author writes only titles and prose; the group never reads its slot (`CODE_QUALITY.md` § 3.6). It always ships as a card (surface, outer rule, radius) so a run of rows reads as one closed group in an open prose column. Built on `Accordion` at `size="large"`.
 
 - Import: `import DocAccordionGroup from '@aziontech/ui/doc-accordion-group'`
 - Category: docs · Surface: docs · Structure: monolithic
@@ -27,7 +27,7 @@
 
 ## Related
 
-- `DocAccordion` — the entry it reads.
+- `DocAccordion` — the entry it holds.
 - `Accordion` — the design-system surface it renders on.
 - `Faq` — the marketing FAQ band.
 
@@ -41,7 +41,7 @@
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
-| `default` | — | The `DocAccordion` children, in order. Each child's `title` and `defaultOpen` are read; its body is rendered inside the panel. |
+| `default` | — | The `DocAccordion` children, in order. Each child renders its own entry from its `title` and `defaultOpen`. |
 
 ## States
 

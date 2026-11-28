@@ -68,6 +68,7 @@
 
 <template>
   <nav
+    data-slot="doc-previous-next"
     v-bind="$attrs"
     :data-testid="testId"
     :aria-label="ariaLabel"

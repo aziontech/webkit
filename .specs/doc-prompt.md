@@ -3,10 +3,10 @@ name: doc-prompt
 category: docs
 structure: monolithic
 status: implemented
-spec_version: 5
-checksum: e607bda48d929d16eab30e0e8af895695c2198605fd3a504e081ea4f167450a6
+spec_version: 6
+checksum: 81c144924e54c84a54282de75a37d609501f702d275ed2370f8c6f979e37c974
 created: 2026-08-22
-last_updated: 2026-11-25
+last_updated: 2026-11-27
 ---
 
 # DocPrompt — Component Spec
@@ -71,9 +71,9 @@ DocPrompt renders text the reader is meant to **run, not read** — the block a 
 
 ## Slots
 
-| Slot      | Scope | Notes                                                                                                                                                            |
-| --------- | ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `default` | —     | The prompt itself: one or more sentences of literal text, drawn without the whitespace that opens and closes the slot. Also the string the copy control carries. |
+| Slot      | Scope | Notes                                                                                                                                                                                                                               |
+| --------- | ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `default` | —     | The prompt itself: one or more sentences of literal text, drawn without the whitespace that opens and closes the slot (trimmed in the DOM after mount, never by reading the slot vnodes). Also the string the copy control carries. |
 
 ## States
 

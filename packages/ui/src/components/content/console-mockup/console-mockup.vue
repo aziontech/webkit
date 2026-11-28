@@ -209,6 +209,7 @@
 
 <template>
   <div
+    data-slot="console-mockup"
     v-bind="$attrs"
     :data-testid="testId"
     :data-name="name"

@@ -52,6 +52,7 @@
 
 <template>
   <span
+    data-slot="brand"
     :role="decorative ? undefined : 'img'"
     :aria-label="decorative ? undefined : 'Azion'"
     :aria-hidden="decorative ? 'true' : undefined"

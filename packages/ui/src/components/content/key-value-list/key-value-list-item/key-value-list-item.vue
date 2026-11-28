@@ -48,6 +48,7 @@
 
 <template>
   <div
+    data-slot="key-value-list-item"
     v-bind="$attrs"
     :data-testid="testId"
     :data-variant="context.variant.value"

@@ -44,6 +44,7 @@
 
 <template>
   <RegistrationFrame
+    data-slot="doc-card-group"
     v-bind="$attrs"
     :data-testid="testId"
     data-doc-block

@@ -1,6 +1,7 @@
 <script setup lang="ts">
-  import { computed, getCurrentInstance, ref, useAttrs, useId, watch } from 'vue'
+  import { computed, ref, useAttrs, useId, watch } from 'vue'
 
+  import { useAnnouncer } from '../../../composables/use-announcer'
   import { useLocale } from '../../../composables/use-locale/use-locale'
   import * as en from '../../../locales/en'
   import Button from '../../action/button/button.vue'
@@ -33,6 +34,8 @@
     loading?: boolean
     /** Why the audio cannot play. Set, the controls are disabled and this text replaces the time. */
     error?: string
+    /** Shows Try again in the error state; pair it with a retry listener. */
+    retryable?: boolean
     /** Disables every control and applies the disabled tokens. */
     disabled?: boolean
     /** Accessible name of the control group when there is no `title`. Empty falls back to the catalog's Audio player. */
@@ -49,6 +52,7 @@
     fileName: '',
     loading: false,
     error: '',
+    retryable: false,
     disabled: false,
     ariaLabel: ''
   })
@@ -58,12 +62,11 @@
     play: [event: Event]
     /** Playback paused, by the reader or because the clip reached its end. */
     pause: [event: Event]
-    /** Try again in the error state was pressed; the button shows only when this event has a listener. */
+    /** Try again in the error state was pressed; the button shows when retryable is set. */
     retry: [event: MouseEvent]
   }>()
 
   const attrs = useAttrs()
-  const instance = getCurrentInstance()
   const { t, formatNumber, formatList } = useLocale({ audioPlayer: en.audioPlayer })
   const titleId = useId()
 
@@ -91,10 +94,18 @@
   })
 
   const hasError = computed(() => Boolean(props.error) || mediaError.value)
-  const retryable = computed(() => Boolean(instance?.vnode.props?.['onRetry']))
   const isEmpty = computed(() => !props.src && !props.loading)
   const inert = computed(() => props.disabled || isEmpty.value || hasError.value)
   const controlsDisabled = computed(() => inert.value || props.loading)
+
+  const { announce } = useAnnouncer()
+  watch(
+    () => props.loading || buffering.value,
+    (waiting) => {
+      if (waiting) announce(t('audioPlayer.loading'))
+    },
+    { immediate: true }
+  )
 
   const seekMax = computed(() => Math.max(1, Math.floor(knownDuration.value ?? 0)))
   const seekValue = computed(() => Math.min(seekMax.value, Math.floor(currentTime.value)))
@@ -240,6 +251,7 @@
 
 <template>
   <div
+    data-slot="audio-player"
     v-bind="$attrs"
     role="group"
     :aria-labelledby="title ? titleId : undefined"
@@ -397,13 +409,6 @@
         @click="onRetryClick"
       />
     </div>
-    <span
-      role="status"
-      :data-testid="`${testId}__status`"
-      class="sr-only"
-    >
-      {{ loading || buffering ? t('audioPlayer.loading') : '' }}
-    </span>
     <details
       v-if="transcript"
       :data-testid="`${testId}__transcript`"

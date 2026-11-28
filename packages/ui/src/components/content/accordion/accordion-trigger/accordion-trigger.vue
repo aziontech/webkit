@@ -90,6 +90,7 @@
 <template>
   <component
     :is="headingTag"
+    data-slot="accordion-trigger"
     class="flex"
   >
     <button

@@ -68,6 +68,8 @@
 - `carousel-previous/carousel-previous.vue` — context-aware control that steps the track back; disables itself at the start.
 - `carousel-next/carousel-next.vue` — context-aware control that steps the track forward; disables itself at the end.
 
+The compound `./carousel` also exports `useCarouselContext` and the `CarouselContext` type (`CODE_QUALITY.md` § 3.5), so an app can write its own context-aware part; the composable throws outside the root.
+
 ## States
 
 - Visual states: `default`, plus `hover` / `focus-visible` / `disabled` on each step control

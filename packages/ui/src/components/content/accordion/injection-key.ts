@@ -32,10 +32,14 @@ export interface AccordionContext {
   size: ComputedRef<AccordionSize>
   /** Side the chevron sits on, mirrored onto every item. */
   iconPosition: ComputedRef<AccordionIconPosition>
-  /** Registers an item so roving focus can find its trigger. */
-  register: (registration: AccordionItemRegistration) => void
+  /** Opens an item on first render while uncontrolled, after any defaultValue. */
+  openByDefault: (value: string) => void
+  /** Registers an item so roving focus can find its trigger, in document order. */
+  register: (id: symbol, registration: AccordionItemRegistration) => unknown
+  /** Hands the item's root element over once mounted, so order is read from the DOM. */
+  attach: (id: symbol, el: globalThis.HTMLElement | null) => void
   /** Removes a previously registered item. */
-  unregister: (value: string) => void
+  unregister: (id: symbol) => void
   /** Moves focus to the next/previous enabled trigger (wraps). */
   focusSibling: (value: string, direction: 1 | -1) => void
   /** Moves focus to the first/last enabled trigger. */

@@ -3,10 +3,10 @@ name: doc-frame
 category: docs
 structure: monolithic
 status: implemented
-spec_version: 2
-checksum: 9e5abae77fad026446886ab3d05426d5f19e3d6d1e490314b14112cde8cfd509
+spec_version: 3
+checksum: baa05d1f4a6bae17c4f2782d88eff7c043efe4e56e13c39e27956fd2e6432098
 created: 2026-08-22
-last_updated: 2026-11-24
+last_updated: 2026-11-27
 ---
 
 # DocFrame — Component Spec
@@ -85,7 +85,7 @@ The bordered surface every screenshot, diagram and clip in a documentation page 
 - The lightbox contract: only a **still** opens full screen — the picture itself is the trigger. `Escape`, the backdrop, the close control and a click on the opened picture all close it, and focus returns to the thumbnail trigger. A **clip** does not zoom (it carries controls a click would fight, and a player has fullscreen of its own), and **composed slot content** does not zoom (there is no source to open). On a coarse pointer (`(pointer: coarse)`, a phone or tablet) a still does not zoom either: the full-screen view would show it at about its inline size, so the plain picture renders and the reader pinch-zooms it.
 - A still loads lazily and decodes off the main thread (`loading="lazy"`, `decoding="async"`), so a page that stacks many screenshots loads only the ones near the view.
 - While open: the overlay carries `data-state="open"`, body scroll is locked, and the full-size copy carries `data-flip="start|armed"` — the attribute that arms the FLIP transition only after the starting transform has committed.
-- `autoplay` is applied on both authoring paths: to the prop, and by rewriting a hand-written autoplaying clip in the default slot with the same muted/inline/loop attributes, no player controls and no native `autoplay` attribute. The frame starts the clip itself after mount, so it can honour the reader's preference: the clip carries `data-autoplay`, and a pause control (`IconButton`, `${testId}__pause`) sits on the frame's bottom end corner.
+- `autoplay` is applied on both authoring paths: to the prop, and, once mounted, by adopting a hand-written autoplaying clip in the default slot from the DOM: the frame sets the same muted/inline/loop attributes and removes the player controls and the native `autoplay` attribute (it never reads the slot vnodes, `CODE_QUALITY.md` § 3.6). The frame starts the clip itself after mount, so it can honour the reader's preference: the clip carries `data-autoplay`, and a pause control (`IconButton`, `${testId}__pause`) sits on the frame's bottom end corner.
 - Autoplay playback: `playing` → the clip loops and the control reads "Pause animation" (`common.pauseAnimation`, icon `az-pause`); `paused` → the clip holds its current frame and the control reads "Play animation" (`common.playAnimation`, icon `az-play`). Under `prefers-reduced-motion: reduce` the clip starts paused on its first frame; the reader's own choice then wins over the preference. If the browser refuses to play, the frame falls back to `paused`. When the clip has a text — `alt` on the prop path, the hand-written clip's `aria-label` or `title` in the slot — the label carries it, so several frames on one page have distinct names: "Pause animation: {alt}" (`docFrame.pauseNamed`) and "Play animation: {alt}" (`docFrame.playNamed`).
 - `data-doc-block` is the `DocProse` contract (the frame takes the block rung of the prose ladder).
 
@@ -141,7 +141,7 @@ The FLIP transform itself is an inline style because it is a measurement (the re
 
 - Default — a frame around composed markup (default slot) with a plain-text caption.
 - Media — composite story: one `src` renders a still as an image and a clip source as a player. Justified in writing here because the rendered element itself switches on the source extension, which no single-arg story can show.
-- Autoplay — state story for the `autoplay` prop, shown on both authoring paths (the prop, and a hand-written clip in the slot the frame rewrites), each with its pause control — the two paths are the contract, so both must be visible.
+- Autoplay — state story for the `autoplay` prop, shown on both authoring paths (the prop, and a hand-written clip in the slot the frame adopts), each with its pause control — the two paths are the contract, so both must be visible.
 - Prose — the caption and hint slots carrying rich content (a bold run, a link, a code chip) over their string-prop fallbacks. Justified in writing here because the slot-with-prop-fallback shape is the component's prose contract and is invisible in the arg-driven story.
 
 ## Constraints — DO NOT

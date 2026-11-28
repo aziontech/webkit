@@ -37,6 +37,8 @@ const ItemRoot = Object.assign(Item, {
 }) as CompoundItem
 
 export default ItemRoot
+export { useItemContext } from './composables/use-item-context'
+export type { ItemContext } from './injection-key'
 export type { ItemSize, ItemVariant } from './item.vue'
 export type { ItemProps } from './item.vue'
 export type { ItemMediaType } from './item-media.vue'

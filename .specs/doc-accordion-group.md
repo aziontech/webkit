@@ -3,18 +3,18 @@ name: doc-accordion-group
 category: docs
 structure: monolithic
 status: implemented
-spec_version: 3
+spec_version: 4
 template: 2
-checksum: 46a09e8cd26eb49f8132ad89ae7d14470f3a9e526bf7dc568bf604e2be38a143
+checksum: 248a4c4b3a6013bcbe9f35869c1bd726a816a2db8836a89b1d96a86f27371f3d
 created: 2026-11-11
-last_updated: 2026-11-15
+last_updated: 2026-11-27
 ---
 
 # DocAccordionGroup — Component Spec
 
 ## Purpose
 
-The FAQ and "expand for detail" block of a documentation page. It reads the `title` of each `DocAccordion` child to build the triggers and renders the child body in the panel, so an author writes only titles and prose. It always ships as a card (surface, outer rule, radius) so a run of rows reads as one closed group in an open prose column. Built on `Accordion` at `size="large"`.
+The FAQ and "expand for detail" block of a documentation page. Each `DocAccordion` child renders its own trigger from its `title` and its body in the panel, inside the group's `Accordion`, so an author writes only titles and prose; the group never reads its slot (`CODE_QUALITY.md` § 3.6). It always ships as a card (surface, outer rule, radius) so a run of rows reads as one closed group in an open prose column. Built on `Accordion` at `size="large"`.
 
 ## When to use
 
@@ -30,7 +30,7 @@ The FAQ and "expand for detail" block of a documentation page. It reads the `tit
 
 ## Related
 
-- `DocAccordion` — the entry it reads.
+- `DocAccordion` — the entry it holds.
 - `Accordion` — the design-system surface it renders on.
 - `Faq` — the marketing FAQ band.
 
@@ -69,9 +69,9 @@ The FAQ and "expand for detail" block of a documentation page. It reads the `tit
 
 ## Slots
 
-| Slot      | Scope | Notes                                                                                                                          |
-| --------- | ----- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `default` | —     | The `DocAccordion` children, in order. Each child's `title` and `defaultOpen` are read; its body is rendered inside the panel. |
+| Slot      | Scope | Notes                                                                                                       |
+| --------- | ----- | ----------------------------------------------------------------------------------------------------------- |
+| `default` | —     | The `DocAccordion` children, in order. Each child renders its own entry from its `title` and `defaultOpen`. |
 
 ## States
 

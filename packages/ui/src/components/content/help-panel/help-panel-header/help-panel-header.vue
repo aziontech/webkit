@@ -32,6 +32,7 @@
 
 <template>
   <header
+    data-slot="help-panel-header"
     v-bind="$attrs"
     :data-testid="testId"
     class="flex w-full flex-col gap-(--spacing-xs)"

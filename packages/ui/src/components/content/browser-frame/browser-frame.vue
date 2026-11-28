@@ -227,6 +227,7 @@
 
 <template>
   <div
+    data-slot="browser-frame"
     v-bind="$attrs"
     :data-testid="testId"
     :data-resizing="resizing || null"

@@ -66,6 +66,7 @@
 <template>
   <component
     :is="link ? 'a' : 'section'"
+    data-slot="card"
     v-bind="$attrs"
     :href="link ?? undefined"
     :class="cn(ROOT_CLASS, attrs.class as string | undefined)"

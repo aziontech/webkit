@@ -31,6 +31,7 @@
 
 <template>
   <div
+    data-slot="eyebrow"
     v-bind="$attrs"
     :data-testid="testId"
     :data-cursor="cursor || null"

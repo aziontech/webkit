@@ -173,6 +173,7 @@
 
 <template>
   <section
+    data-slot="file-preview"
     v-bind="$attrs"
     :data-testid="testId"
     :data-type="shownType"

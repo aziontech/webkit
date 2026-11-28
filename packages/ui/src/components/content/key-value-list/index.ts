@@ -14,6 +14,8 @@ const KeyValueListRoot = Object.assign(KeyValueList, {
 
 export default KeyValueListRoot
 export { KeyValueListGroup, KeyValueListItem }
+export { useKeyValueListContext } from './composables/use-key-value-list-context'
+export type { KeyValueListContext } from './injection-key'
 export type { KeyValueListColumns, KeyValueListVariant } from './key-value-list.vue'
 export type { KeyValueListProps } from './key-value-list.vue'
 export type { KeyValueListGroupProps } from './key-value-list-group/key-value-list-group.vue'

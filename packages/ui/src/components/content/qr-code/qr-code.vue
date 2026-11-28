@@ -77,6 +77,7 @@
 
 <template>
   <span
+    data-slot="qr-code"
     v-bind="$attrs"
     role="img"
     :aria-label="name"

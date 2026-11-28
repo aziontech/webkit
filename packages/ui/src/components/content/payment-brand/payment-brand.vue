@@ -107,6 +107,7 @@
 
 <template>
   <span
+    data-slot="payment-brand"
     v-bind="$attrs"
     :role="decorative ? undefined : 'img'"
     :aria-label="decorative ? undefined : name"

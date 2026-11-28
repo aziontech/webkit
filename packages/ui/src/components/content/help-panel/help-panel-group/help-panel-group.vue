@@ -30,6 +30,7 @@
 
 <template>
   <section
+    data-slot="help-panel-group"
     v-bind="$attrs"
     :aria-labelledby="label ? headingId : undefined"
     :data-testid="testId"

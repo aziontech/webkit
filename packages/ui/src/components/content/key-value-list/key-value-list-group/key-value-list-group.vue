@@ -30,6 +30,7 @@
 
 <template>
   <div
+    data-slot="key-value-list-group"
     v-bind="$attrs"
     :data-testid="testId"
     class="flex min-w-0 flex-col gap-(--spacing-sm)"

@@ -3483,3 +3483,95 @@ Budget-raise: subject-grid-section 8.95 KB → 9 KB (measured 8.97 KB): `data-sl
 ## Package-wide budgets after run R1 (2026-11-27)
 
 `llms-full.txt` 2,650,000 → 2,700,000 bytes (measured 2,659,368) and the packed tarball 9,200,000 → 9,300,000 bytes (measured 9,225,303): run R1 documents five new features in every component page they touch (the keyboard-shortcuts switch, the load states with "Try again", the WAI-ARIA pattern line in each spec, the UI SDK keyboard maps, and the page check for agents), and ships the `page-check` module and the new examples.
+
+## Content and docs code quality, run R1 lane W2 (2026-11-27)
+
+Budget-raise: accordion-root 1.25 KB → 1.45 KB (measured 1.44 KB): the same registry and `openByDefault` in the root (R1-W2CD-6).
+
+Budget-raise: doc-prose 4.8 KB → 5 KB (measured 4.95 KB): the copy result speaks through the shared `useAnnouncer` instead of a teleported live region (CODE_QUALITY 3.8, R1-W2CD-8).
+
+Budget-raise: doc-card 2.5 KB → 2.55 KB (measured 2.50 KB): the content components it renders carry `data-slot` on their roots (CODE_QUALITY 3.5, R1-W2CD-3).
+
+Budget-raise: doc-accordion 0.5 KB → 3 KB (measured 2.95 KB): inside a `DocAccordionGroup` it now renders its own Accordion entry (AccordionItem, AccordionTrigger, AccordionContent) instead of the group reading its slot vnodes (CODE_QUALITY 3.6, R1-W2CD-5); `doc-accordion-group` falls from 4.05 KB to 1.7 KB in the same change, so a docs page that uses both loads less.
+
+Budget-raise: doc-heading 1.2 KB → 1.25 KB (measured 1.20 KB): the content components it renders carry `data-slot` on their roots (CODE_QUALITY 3.5, R1-W2CD-3).
+
+Budget-raise: faq 4.8 KB → 5.05 KB (measured 5.04 KB): it renders Accordion, which now registers items through `useItemRegistry` and seeds default-open entries (R1-W2CD-6).
+
+Budget-raise: network-map 7.1 KB → 7.15 KB (measured 7.10 KB): the content components it renders carry `data-slot` on their roots (CODE_QUALITY 3.5, R1-W2CD-3).
+
+Budget-raise: console-trace-scene 75.2 KB → 75.25 KB (measured 75.21 KB): the content components it renders carry `data-slot` on their roots (CODE_QUALITY 3.5, R1-W2CD-3).
+
+Budget-raise: hero-section 13.8 KB → 13.85 KB (measured 13.82 KB): the content components it renders carry `data-slot` on their roots (CODE_QUALITY 3.5, R1-W2CD-3).
+
+Budget-raise: media-split-section 18 KB → 18.05 KB (measured 18.01 KB): the content components it renders carry `data-slot` on their roots (CODE_QUALITY 3.5, R1-W2CD-3).
+
+Budget-raise: client-mosaic-section 8.8 KB → 8.85 KB (measured 8.81 KB): the content components it renders carry `data-slot` on their roots (CODE_QUALITY 3.5, R1-W2CD-3).
+
+Budget-raise: client-story-columns-section 9.5 KB → 9.55 KB (measured 9.50 KB): the content components it renders carry `data-slot` on their roots (CODE_QUALITY 3.5, R1-W2CD-3).
+
+Budget-raise: platform-directory-section 5 KB → 5.05 KB (measured 5.00 KB): the content components it renders carry `data-slot` on their roots (CODE_QUALITY 3.5, R1-W2CD-3).
+
+Budget-raise: subject-grid-section 8.95 KB → 9 KB (measured 8.96 KB): the content components it renders carry `data-slot` on their roots (CODE_QUALITY 3.5, R1-W2CD-3).
+
+Budget-raise: media-split-stack-section 18.35 KB → 18.4 KB (measured 18.35 KB): the content components it renders carry `data-slot` on their roots (CODE_QUALITY 3.5, R1-W2CD-3).
+
+Budget-raise: faq-section 8.5 KB → 8.75 KB (measured 8.71 KB): it renders Faq over Accordion, which now registers items through `useItemRegistry` (R1-W2CD-6).
+
+Budget-raise: listing-table-section 26.8 KB → 26.85 KB (measured 26.82 KB): the content components it renders carry `data-slot` on their roots (CODE_QUALITY 3.5, R1-W2CD-3).
+
+Budget-raise: timestamp 16.8 KB → 16.85 KB (measured 16.80 KB): the content components it renders carry `data-slot` on their roots (CODE_QUALITY 3.5, R1-W2CD-3).
+
+Budget-raise: trace 35.6 KB → 35.65 KB (measured 35.60 KB): the content components it renders carry `data-slot` on their roots (CODE_QUALITY 3.5, R1-W2CD-3).
+
+Budget-raise: filter-menu-chip-group 23 KB → 23.05 KB (measured 23.00 KB): the content components it renders carry `data-slot` on their roots (CODE_QUALITY 3.5, R1-W2CD-3).
+
+Budget-raise: accordion 3.4 KB → 3.6 KB (measured 3.58 KB): items register through the shared `useItemRegistry` and the context gains `openByDefault`, which seeds the default-open entries of `DocAccordion` (R1-W2CD-5, R1-W2CD-6).
+
+Budget-raise: accordion-content 1.4 KB → 1.45 KB (measured 1.41 KB): `data-slot="accordion-content"` on its root (CODE_QUALITY 3.5).
+
+Budget-raise: log-viewer 37.05 KB → 37.3 KB (measured 37.27 KB): its steps view renders Accordion, which now registers items through `useItemRegistry` and seeds default-open entries (R1-W2CD-6).
+
+Budget-raise: log-viewer-steps 33.1 KB → 33.35 KB (measured 33.31 KB): its steps view renders Accordion, which now registers items through `useItemRegistry` and seeds default-open entries (R1-W2CD-6).
+
+Budget-lower: doc-accordion-group 4.05 KB → 1.7 KB (measured 1.66 KB): its entries render themselves (R1-W2CD-5).
+
+## Content data-slot with the keyboard and load work (2026-11-27, run R1 wave 2 content-docs)
+
+Budget-raise: doc-accordion 3 KB → 3.1 KB (measured 3.06 KB): the content-docs lane's `data-slot` root marker, announcer and registry changes (R1-W2CD) land together with the lane L4, L6 or L7 changes this entry imports; each lane budgeted only its own part.
+
+Budget-raise: media-split 5.65 KB → 5.7 KB (measured 5.65 KB): the content-docs lane's `data-slot` root marker, announcer and registry changes (R1-W2CD) land together with the lane L4, L6 or L7 changes this entry imports; each lane budgeted only its own part.
+
+Budget-raise: faq 5.05 KB → 5.15 KB (measured 5.13 KB): the content-docs lane's `data-slot` root marker, announcer and registry changes (R1-W2CD) land together with the lane L4, L6 or L7 changes this entry imports; each lane budgeted only its own part.
+
+Budget-raise: console-application-scene 117.9 KB → 117.95 KB (measured 117.91 KB): the content-docs lane's `data-slot` root marker, announcer and registry changes (R1-W2CD) land together with the lane L4, L6 or L7 changes this entry imports; each lane budgeted only its own part.
+
+Budget-raise: story-index-section 36.85 KB → 36.9 KB (measured 36.85 KB): the content-docs lane's `data-slot` root marker, announcer and registry changes (R1-W2CD) land together with the lane L4, L6 or L7 changes this entry imports; each lane budgeted only its own part.
+
+Budget-raise: console-showcase-section 22.45 KB → 22.5 KB (measured 22.46 KB): the content-docs lane's `data-slot` root marker, announcer and registry changes (R1-W2CD) land together with the lane L4, L6 or L7 changes this entry imports; each lane budgeted only its own part.
+
+Budget-raise: site-header-section 60.85 KB → 60.9 KB (measured 60.86 KB): the content-docs lane's `data-slot` root marker, announcer and registry changes (R1-W2CD) land together with the lane L4, L6 or L7 changes this entry imports; each lane budgeted only its own part.
+
+Budget-raise: competitor-comparison-section 21.2 KB → 21.25 KB (measured 21.22 KB): the content-docs lane's `data-slot` root marker, announcer and registry changes (R1-W2CD) land together with the lane L4, L6 or L7 changes this entry imports; each lane budgeted only its own part.
+
+Budget-raise: pricing-plans-section 22.35 KB → 22.4 KB (measured 22.36 KB): the content-docs lane's `data-slot` root marker, announcer and registry changes (R1-W2CD) land together with the lane L4, L6 or L7 changes this entry imports; each lane budgeted only its own part.
+
+Budget-raise: feature-tiles-section 6.55 KB → 6.6 KB (measured 6.56 KB): the content-docs lane's `data-slot` root marker, announcer and registry changes (R1-W2CD) land together with the lane L4, L6 or L7 changes this entry imports; each lane budgeted only its own part.
+
+Budget-raise: network-section 28.25 KB → 28.3 KB (measured 28.26 KB): the content-docs lane's `data-slot` root marker, announcer and registry changes (R1-W2CD) land together with the lane L4, L6 or L7 changes this entry imports; each lane budgeted only its own part.
+
+Budget-raise: stats-section 5.1 KB → 5.15 KB (measured 5.10 KB): the content-docs lane's `data-slot` root marker, announcer and registry changes (R1-W2CD) land together with the lane L4, L6 or L7 changes this entry imports; each lane budgeted only its own part.
+
+Budget-raise: investor-marks-section 5.1 KB → 5.15 KB (measured 5.10 KB): the content-docs lane's `data-slot` root marker, announcer and registry changes (R1-W2CD) land together with the lane L4, L6 or L7 changes this entry imports; each lane budgeted only its own part.
+
+Budget-raise: feature-tabs-section 55.45 KB → 55.5 KB (measured 55.46 KB): the content-docs lane's `data-slot` root marker, announcer and registry changes (R1-W2CD) land together with the lane L4, L6 or L7 changes this entry imports; each lane budgeted only its own part.
+
+Budget-raise: faq-section 8.75 KB → 8.85 KB (measured 8.80 KB): the content-docs lane's `data-slot` root marker, announcer and registry changes (R1-W2CD) land together with the lane L4, L6 or L7 changes this entry imports; each lane budgeted only its own part.
+
+Budget-raise: closing-call-to-action-section 9.9 KB → 9.95 KB (measured 9.90 KB): the content-docs lane's `data-slot` root marker, announcer and registry changes (R1-W2CD) land together with the lane L4, L6 or L7 changes this entry imports; each lane budgeted only its own part.
+
+Budget-raise: table-cell-time 20.2 KB → 20.25 KB (measured 20.20 KB): the content-docs lane's `data-slot` root marker, announcer and registry changes (R1-W2CD) land together with the lane L4, L6 or L7 changes this entry imports; each lane budgeted only its own part.
+
+Budget-raise: table-cell-tags 17 KB → 17.05 KB (measured 17.00 KB): the content-docs lane's `data-slot` root marker, announcer and registry changes (R1-W2CD) land together with the lane L4, L6 or L7 changes this entry imports; each lane budgeted only its own part.
+
+Budget-raise: accordion 3.6 KB → 3.7 KB (measured 3.68 KB): the content-docs lane's `data-slot` root marker, announcer and registry changes (R1-W2CD) land together with the lane L4, L6 or L7 changes this entry imports; each lane budgeted only its own part.

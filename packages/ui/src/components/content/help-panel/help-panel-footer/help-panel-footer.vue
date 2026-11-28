@@ -36,6 +36,7 @@
 
 <template>
   <section
+    data-slot="help-panel-footer"
     v-bind="$attrs"
     :aria-labelledby="heading ? headingId : undefined"
     :data-testid="testId"

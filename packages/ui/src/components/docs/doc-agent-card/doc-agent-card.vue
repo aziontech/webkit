@@ -64,6 +64,7 @@
 
 <template>
   <section
+    data-slot="doc-agent-card"
     v-bind="$attrs"
     :data-testid="testId"
     data-doc-block

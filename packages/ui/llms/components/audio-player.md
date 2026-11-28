@@ -50,6 +50,7 @@
 | `fileName` | `string` | `''` | false | File name the Download link saves the audio as. Empty lets the browser pick one. |
 | `loading` | `boolean` | `false` | false | The audio is still being generated or fetched: the play control shows a spinner and the other controls are disabled. |
 | `error` | `string` | `''` | false | Why the audio cannot play. Set, the controls are disabled and this text replaces the time. |
+| `retryable` | `boolean` | `false` | false | Shows Try again in the error state; pair it with a `retry` listener. |
 | `disabled` | `boolean` | `false` | false | Disables every control and applies the disabled tokens. |
 | `ariaLabel` | `string` | `''` | false | Accessible name of the control group when there is no `title`. Empty falls back to the catalog's Audio player. |
 
@@ -59,14 +60,14 @@
 | --- | --- | --- |
 | `play` | `Event` | Playback started (the audio element's `play` event). |
 | `pause` | `Event` | Playback paused, by the reader or because the clip reached its end (the element's `pause` event). |
-| `retry` | `MouseEvent` | Try again in the error state was pressed. The button renders only when this event has a listener; an error the audio element reported is cleared and the element loads `src` again, and the app clears or keeps `error`. |
+| `retry` | `MouseEvent` | Try again in the error state was pressed. The button renders only when `retryable` is set; an error the audio element reported is cleared and the element loads `src` again, and the app clears or keeps `error`. |
 
 ## States
 
 - `data-playing` is set while the audio plays; the play control shows Pause.
-- `data-loading` mirrors `loading` (the audio is still being generated or fetched): the play control shows a `Spinner` (through `IconButton`'s `loading`) and is inert, every other control is disabled, the root has `aria-busy`, and a visually hidden `role="status"` line says Loading audio.
+- `data-loading` mirrors `loading` (the audio is still being generated or fetched): the play control shows a `Spinner` (through `IconButton`'s `loading`) and is inert, every other control is disabled, the root has `aria-busy`, and the page announcer (`useAnnouncer`) says Loading audio.
 - `data-buffering` is set while the browser waits for data after Play (the audio element's `waiting` until `playing`): a small `Spinner` replaces the current time, the root has `aria-busy` and the status line says Loading audio, and every control stays enabled; Play keeps its Pause name so the reader can stop a stalled clip.
-- `data-error` is set when `error` is set or the audio element reports an error; the controls are disabled and the error line (`role="alert"`) replaces the time. The app's text wins; with no text the catalog's message shows. With a `retry` listener a small outline Try again `Button` (`az az-refresh`) sits at the end of the error line.
+- `data-error` is set when `error` is set or the audio element reports an error; the controls are disabled and the error line (`role="alert"`) replaces the time. The app's text wins; with no text the catalog's message shows. With `retryable` set a small outline Try again `Button` (`az az-refresh`) sits at the end of the error line.
 - `data-disabled` mirrors `disabled`; it is also set when `src` is empty and nothing is loading.
 - `data-muted` is set while the audio is muted; the mute control shows Unmute and the volume slider reads 0.
 - Empty: `src` empty with `loading` false sets `data-disabled`; the times show `--:--` and the Download link is not rendered.

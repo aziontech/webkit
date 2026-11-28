@@ -3,10 +3,10 @@ name: key-value-list
 category: content
 structure: composition
 status: implemented
-checksum: 9dd07d22752bd8a560e0f90129fc078a47f37c2e1c8f2ceefb896f251dfa4ea1
-spec_version: 6
+checksum: 117607078e3bbd4a6b2bffa1655985aa1278ef123eb97c134974377ade689b9f
+spec_version: 7
 created: 2026-11-10
-last_updated: 2026-11-24
+last_updated: 2026-11-27
 ---
 
 # KeyValueList — Component Spec
@@ -149,7 +149,7 @@ The root `key-value-list.vue` renders a `<dl>` that is the grid. It provides a c
 
 Markup is valid HTML in both shapes: an Item is a `<div>` wrapping one `<dt>` and one `<dd>` (allowed as a direct child of `<dl>`). A Group is also a `<div>` child of the root `<dl>`: its title is the `<dt>`, and its `<dd>` holds a nested `<dl>` with the group's Items — a term whose description is a list of pairs. A heading element is not used for the group title because `<dt>` does not allow heading content.
 
-- `key-value-list.vue` — the root: the `<dl>` grid, the `columns` layout, `aria-label`, `aria-busy`, the context.
+- `key-value-list.vue` — the root: the `<dl>` grid, the `columns` layout, `aria-label`, `aria-busy`, the context. The compound `./key-value-list` exports `useKeyValueListContext` and the `KeyValueListContext` type (`CODE_QUALITY.md` § 3.5).
 - `key-value-list-item/key-value-list-item.vue` — one pair: `<div>` → `<dt>` (label + `info`) + `<dd>` (value).
   - Props: `label: string` (required — the key, rendered in the `<dt>`).
   - Events: _none_.
@@ -217,18 +217,18 @@ The loading shimmer belongs to the composed `Skeleton`, which already suppresses
 
 ## Tokens
 
-| Region                                        | Token (TOKENS.md)                          |
-| --------------------------------------------- | ------------------------------------------ |
+| Region                                        | Token (TOKENS.md)                                    |
+| --------------------------------------------- | ---------------------------------------------------- |
 | key (`<dt>`)                                  | `.text-label-sm`, `font-medium`, `var(--text-muted)` |
-| value (`<dd>`)                                | `.text-body-sm`, `var(--text-default)`     |
-| empty-value marker                            | `.text-body-sm`, `var(--text-muted)`       |
-| group title                                   | `.text-heading-2xs`, `var(--text-default)` |
-| grid gap (column / row)                       | `var(--spacing-lg)` / `var(--spacing-md)`  |
-| key → value gap                               | `var(--spacing-2xs)`                       |
-| inline value components gap                   | `var(--spacing-xs)`                        |
-| group title → items gap; items inside a group | `var(--spacing-sm)`                        |
-| info slot gap after label                     | `var(--spacing-2xs)`                       |
-| `split`: label → value gap; row gap           | `var(--spacing-md)`; `var(--spacing-sm)`   |
+| value (`<dd>`)                                | `.text-body-sm`, `var(--text-default)`               |
+| empty-value marker                            | `.text-body-sm`, `var(--text-muted)`                 |
+| group title                                   | `.text-heading-2xs`, `var(--text-default)`           |
+| grid gap (column / row)                       | `var(--spacing-lg)` / `var(--spacing-md)`            |
+| key → value gap                               | `var(--spacing-2xs)`                                 |
+| inline value components gap                   | `var(--spacing-xs)`                                  |
+| group title → items gap; items inside a group | `var(--spacing-sm)`                                  |
+| info slot gap after label                     | `var(--spacing-2xs)`                                 |
+| `split`: label → value gap; row gap           | `var(--spacing-md)`; `var(--spacing-sm)`             |
 
 Layout notes: the `<dd>` is `flex flex-wrap items-center` with `min-w-0` and `break-words`, so composed values line up on one row and long unbroken IDs or URLs wrap instead of overflowing the cell. No surface, border or shape tokens — the container (`card`, a page band) supplies them.
 

@@ -3,11 +3,11 @@ name: carousel
 category: content
 structure: composition
 status: implemented
-spec_version: 4
+spec_version: 5
 template: 2
-checksum: c896d7f893b8ebea925e4a1be3b4bdfd8d7c654003d464ded42711930b99c84d
+checksum: 8d8f623093b67e097692ebb80658e6bb479dc7cf3006ede5cbbf0f142ac32ca5
 created: 2026-09-22
-last_updated: 2026-11-25
+last_updated: 2026-11-27
 ---
 
 # Carousel — Component Spec
@@ -86,6 +86,8 @@ An optional `header` slot shares the row the step controls sit in: the band's ti
 - `carousel-item/carousel-item.vue` — one card; a bordered, padded surface that is a snap point in the track, does not shrink and stretches its content to the row's tallest card. Prop `size?: CarouselItemSize` (`'small' | 'medium' | 'large'`, default `'medium'`) sets its width: `small` `var(--container-2xs)`, `medium` `var(--container-sm)`, `large` `var(--container-md)`, each at most 85% of the viewport below `sm`; carried as `data-size`. It reads the root's `variant` from the carousel context and carries it as `data-variant`: under `cards` it rounds its corners (`var(--shape-card)`) and drops the one-pixel overlap. `CarouselItemSize` is an exported type.
 - `carousel-previous/carousel-previous.vue` — context-aware control that steps the track back; disables itself at the start.
 - `carousel-next/carousel-next.vue` — context-aware control that steps the track forward; disables itself at the end.
+
+The compound `./carousel` also exports `useCarouselContext` and the `CarouselContext` type (`CODE_QUALITY.md` § 3.5), so an app can write its own context-aware part; the composable throws outside the root.
 
 ## Props
 
