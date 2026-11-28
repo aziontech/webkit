@@ -14991,6 +14991,126 @@
    "examplesFile": "catalog/examples/empty-state.json",
    "docsFile": "catalog/components/empty-state.json"
   },
+  "list-state": {
+   "import": "@aziontech/ui/list-state",
+   "target": "./src/components/feedback/list-state/list-state.vue",
+   "kind": "component",
+   "treeShakeableImport": "@aziontech/ui/list-state",
+   "category": "feedback",
+   "structure": "monolithic",
+   "props": [
+    {
+     "name": "loading",
+     "type": "boolean",
+     "default": "false",
+     "required": "false",
+     "doc": "The list is loading: the loading row (or the `loading` slot) stands in for every other state."
+    },
+    {
+     "name": "loadingLabel",
+     "type": "string",
+     "default": "''",
+     "required": "false",
+     "doc": "Text of the loading row and of its announcement. Empty uses the locale catalog."
+    },
+    {
+     "name": "error",
+     "type": "string",
+     "default": "''",
+     "required": "false",
+     "doc": "Message of a failed load. Non-empty shows the failed state with a Try again button that emits `retry`."
+    },
+    {
+     "name": "moreRows",
+     "type": "boolean",
+     "default": "false",
+     "required": "false",
+     "doc": "More rows exist after the last one: a Load more button emits `load-more`."
+    },
+    {
+     "name": "loadingMore",
+     "type": "boolean",
+     "default": "false",
+     "required": "false",
+     "doc": "The next rows are loading: a loading-more row replaces the Load more button."
+    },
+    {
+     "name": "emptyTitle",
+     "type": "string",
+     "default": "''",
+     "required": "false",
+     "doc": "Title shown when the list has no rows and no search narrows it. Empty uses the locale catalog."
+    },
+    {
+     "name": "emptyDescription",
+     "type": "string",
+     "default": "''",
+     "required": "false",
+     "doc": "Supporting line under the empty title."
+    },
+    {
+     "name": "noMatch",
+     "type": "string",
+     "default": "''",
+     "required": "false",
+     "doc": "Text shown when a search or filter leaves no rows. Empty uses the locale catalog."
+    },
+    {
+     "name": "count",
+     "type": "number",
+     "default": "0",
+     "required": "false",
+     "doc": "Rows the list shows now. Zero shows the empty or no-match state; a change while filtered is announced as a result count."
+    },
+    {
+     "name": "filtered",
+     "type": "boolean",
+     "default": "false",
+     "required": "false",
+     "doc": "A search or filter narrows the list, so zero rows reads as no match and a new count is announced."
+    },
+    {
+     "name": "size",
+     "type": "'small' | 'medium'",
+     "default": "'medium'",
+     "required": "false",
+     "doc": "Size token: `small` is one line per state for a picker panel, `medium` the centred `EmptyState` block for a table or tree."
+    }
+   ],
+   "events": [
+    {
+     "name": "retry",
+     "payload": "(event: MouseEvent)",
+     "notes": "Fired by Try again in the failed state."
+    },
+    {
+     "name": "load-more",
+     "payload": "(event: MouseEvent)",
+     "notes": "Fired by Load more while `moreRows` and not `loadingMore`."
+    }
+   ],
+   "slots": [
+    {
+     "name": "loading",
+     "scope": "—",
+     "notes": "Replaces the loading row, for placeholder rows (`Skeleton`) that keep the list's shape."
+    },
+    {
+     "name": "error",
+     "scope": "{ message: string; retry: (event: MouseEvent) => void }",
+     "notes": "Replaces the failed state; `retry` emits the `retry` event, as the default Try again does."
+    },
+    {
+     "name": "empty",
+     "scope": "—",
+     "notes": "Replaces the no-data state (not the no-match state); the default is `emptyTitle` and `emptyDescription`."
+    }
+   ],
+   "stability": "preview",
+   "surface": "app",
+   "examplesFile": "catalog/examples/list-state.json",
+   "docsFile": "catalog/components/list-state.json"
+  },
   "error-boundary": {
    "import": "@aziontech/ui/error-boundary",
    "target": "./src/components/feedback/error-boundary/error-boundary.vue",

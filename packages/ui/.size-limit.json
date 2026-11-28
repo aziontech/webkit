@@ -1951,6 +1951,11 @@
     "limit": "1.35 KB"
   },
   {
+    "name": "list-state",
+    "path": "src/components/feedback/list-state/list-state.vue",
+    "limit": "6.7 KB"
+  },
+  {
     "name": "status-indicator",
     "path": "src/components/feedback/status-indicator/status-indicator.vue",
     "limit": "2.25 KB"

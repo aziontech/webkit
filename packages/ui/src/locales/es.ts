@@ -980,6 +980,19 @@ export const es: Messages = {
     showEarlierAll: 'Mostrar mensajes anteriores',
     earlier: 'Mensajes anteriores'
   },
+  listState: {
+    loading: 'Cargando',
+    loadingMore: 'Cargando más',
+    errorTitle: 'No se pudo cargar la lista',
+    retry: 'Reintentar',
+    loadMore: 'Cargar más',
+    emptyTitle: 'Sin elementos',
+    noMatch: 'Sin resultados',
+    count: {
+      one: '{count} resultado',
+      other: '{count} resultados'
+    }
+  },
   multiSelect: {
     noMatch: 'Sin resultados',
     loading: 'Cargando opciones',

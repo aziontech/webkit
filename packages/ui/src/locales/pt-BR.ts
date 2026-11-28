@@ -980,6 +980,19 @@ export const ptBR: Messages = {
     showEarlierAll: 'Mostrar mensagens anteriores',
     earlier: 'Mensagens anteriores'
   },
+  listState: {
+    loading: 'Carregando',
+    loadingMore: 'Carregando mais',
+    errorTitle: 'Não foi possível carregar a lista',
+    retry: 'Tentar novamente',
+    loadMore: 'Carregar mais',
+    emptyTitle: 'Nenhum item',
+    noMatch: 'Nenhum resultado',
+    count: {
+      one: '{count} resultado',
+      other: '{count} resultados'
+    }
+  },
   multiSelect: {
     noMatch: 'Nenhum resultado',
     loading: 'Carregando opções',
