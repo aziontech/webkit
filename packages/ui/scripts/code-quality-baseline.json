@@ -355,8 +355,6 @@
       "list-state:tree:noMatch"
     ],
     "live-region": [
-      "live-region:src/components/ai/conversation/conversation.vue",
-      "live-region:src/components/code/log-viewer/log-viewer-content.vue",
       "live-region:src/components/content/image-gallery/image-gallery.vue",
       "live-region:src/components/content/tutorial-panel/parts/tutorial-panel-tasks.vue",
       "live-region:src/components/content/video-player/video-player.vue",
@@ -410,6 +408,8 @@
     ]
   },
   "accepted": {
-    "disabled-reason:prompt-input-attach-button": "R1-W2-AI-3: the attach control is disabled only with the whole composer, whose fieldset disables every control natively, so a reason could never be focused; the app says why next to the composer (hint slot)."
+    "disabled-reason:prompt-input-attach-button": "R1-W2-AI-3: the attach control is disabled only with the whole composer, whose fieldset disables every control natively, so a reason could never be focused; the app says why next to the composer (hint slot).",
+    "live-region:src/components/ai/conversation/conversation.vue": "R1-W2-AI-1: the viewport is role=log with aria-live=off, so streamed tokens are never read one by one; it is the chat log itself, not an announcer, and every message, load and failure is announced through useAnnouncer.",
+    "live-region:src/components/code/log-viewer/log-viewer-content.vue": "R1-W2-AI-2: LogViewer.Content keeps one role=log region that appends each streamed line in order (src/test/live-regions.test.ts); useAnnouncer keeps only the latest message, so a burst of lines would be lost. Its visible loading block stays a role=status with its label."
   }
 }

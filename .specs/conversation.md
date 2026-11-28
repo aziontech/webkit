@@ -6,7 +6,7 @@ status: implemented
 stability: preview
 spec_version: 6
 template: 2
-checksum: 3101530edf581ebc1df9bb597f99dff919161e108cdba69dfb21edfe89e87965
+checksum: dd821032b785d04943a1c065088094718a0f966dbbf5c82690bff5978c37e1d8
 created: 2026-11-11
 last_updated: 2026-11-27
 ---
@@ -20,7 +20,7 @@ whatever follows the last response: suggestions, an approval card), keeps the ne
 while the reader is at the end, and stops following the moment they scroll up to read or copy an
 older message — a "Scroll to the latest message" button brings them back. It is a `role="log"` whose
 own live behavior is off, so streamed tokens are never read one by one; instead each `ChatMessage`
-that finishes (or fails) hands its text to the conversation's polite live region, once.
+that finishes (or fails) hands its text to the conversation, which announces it once through the page's one polite live region (`useAnnouncer`).
 
 With `moreMessages`, a Load earlier messages button opens the thread and the log also emits
 `load-more` as the reader scrolls near the top; prepended messages never move what the reader sees.
@@ -170,7 +170,7 @@ _None._
 - Visible focus: the log is focusable (`tabindex="0"`) so keyboard users can scroll it; it shows an inset `focus-visible:ring-2 focus-visible:ring-(--ring-color)`.
 - Keyboard map: `Tab` reaches the log, arrows / Page Up / Page Down scroll it; `Tab` continues into the messages' controls (the Load earlier messages button first); the Scroll to latest button is a normal button.
 - Focus: the button stays focusable while loading (`aria-disabled`); if it leaves while focused, the log takes focus.
-- ARIA: `role="log"` with `aria-live="off"` (streaming chunks are not read) and `aria-label`; a separate visually hidden `aria-live="polite"` `aria-atomic="true"` region receives `"<author>: <text>"` when an assistant or system message completes or fails. User messages are not announced (the reader just typed them). It also says `Loading earlier messages`, then `Earlier messages loaded` once older messages were prepended.
+- ARIA: `role="log"` with `aria-live="off"` (streaming chunks are not read) and `aria-label`; the page's one polite live region (`useAnnouncer`) receives `"<author>: <text>"` when an assistant or system message completes or fails. User messages are not announced (the reader just typed them). It also says `Loading earlier messages`, then `Earlier messages loaded` once older messages were prepended.
 - Contrast ≥4.5:1 (text) / ≥3:1 (icons) on both buttons, idle and loading (`Button`'s own colors).
 - Reduced motion: smooth scrolling is replaced by a jump.
 - Touch target: the scroll button is a large `IconButton` (40 px, 44 px on coarse pointers through `IconButton`).

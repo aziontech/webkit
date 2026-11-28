@@ -1,8 +1,9 @@
 import userEvent from '@testing-library/user-event'
 import { render } from '@testing-library/vue'
-import { beforeAll, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
 
+import { announced, clearAnnouncer } from '../../../test/announcer'
 import { expectNoA11yViolations } from '../../../test/axe'
 import ChatMessage from '../chat-message/chat-message.vue'
 import Conversation from './conversation.vue'
@@ -79,6 +80,8 @@ function readerScrollsTo(log: HTMLElement, top: number): void {
   log.dispatchEvent(new Event('scroll'))
 }
 
+afterEach(() => clearAnnouncer())
+
 describe('Conversation', () => {
   beforeAll(() => {
     const style = document.createElement('style')
@@ -109,29 +112,28 @@ describe('Conversation', () => {
   })
 
   it('does not announce the history it mounts with', async () => {
-    const { getByTestId } = thread(many(2))
+    thread(many(2))
     await nextTick()
-    expect(getByTestId('conversation__announcer')).toHaveTextContent('')
+    expect(announced()).toBe('')
   })
 
   it('announces an assistant message once it finishes, never while streaming', async () => {
-    const { getByTestId, turns } = thread([{ id: 0, from: 'user', text: 'Hi', status: 'success' }])
+    const { turns } = thread([{ id: 0, from: 'user', text: 'Hi', status: 'success' }])
     turns.value = [...turns.value, { id: 1, from: 'assistant', text: 'Hel', status: 'streaming' }]
     await frame()
-    const announcer = getByTestId('conversation__announcer')
-    expect(announcer).toHaveTextContent('')
+    expect(announced()).toBe('')
     turns.value = turns.value.map((t) =>
       t.id === 1 ? { ...t, text: 'Hello there.', status: 'success' } : t
     )
     await frame()
-    expect(announcer).toHaveTextContent('AI assistant: Hello there.')
+    expect(announced()).toBe('AI assistant: Hello there.')
   })
 
   it('does not announce the user’s own new message', async () => {
-    const { getByTestId, turns } = thread([])
+    const { turns } = thread([])
     turns.value = [{ id: 0, from: 'user', text: 'Purge one URL', status: 'success' }]
     await frame()
-    expect(getByTestId('conversation__announcer')).toHaveTextContent('')
+    expect(announced()).toBe('')
   })
 
   it('follows the newest message, stops when the reader scrolls up, and returns on demand', async () => {
@@ -202,7 +204,7 @@ describe('Conversation', () => {
     expect(button).toHaveAttribute('aria-disabled', 'true')
     expect(getByRole('log')).toHaveAttribute('aria-busy', 'true')
     expect(getByTestId('conversation')).toHaveAttribute('data-loading-more')
-    expect(getByTestId('conversation__announcer')).toHaveTextContent('Loading earlier messages')
+    expect(announced()).toBe('Loading earlier messages')
     await userEvent.click(button)
     expect(onLoadMore).not.toHaveBeenCalled()
   })
@@ -244,7 +246,7 @@ describe('Conversation', () => {
   })
 
   it('announces the load without reading the prepended messages as new', async () => {
-    const { getByTestId, turns, state } = older(many(2))
+    const { turns, state } = older(many(2))
     await frame()
     state.value = { ...state.value, loadingMore: true }
     await frame()
@@ -252,13 +254,11 @@ describe('Conversation', () => {
     state.value = { ...state.value, loadingMore: false }
     await frame()
     await frame()
-    const announcer = getByTestId('conversation__announcer')
-    expect(announcer).toHaveTextContent('Earlier messages loaded')
-    expect(announcer).not.toHaveTextContent('Older')
+    expect(announced()).toBe('Earlier messages loaded')
   })
 
   it('keeps the button as the retry path when a load adds nothing', async () => {
-    const { getByRole, getByTestId, onLoadMore, state } = older(many(2))
+    const { getByRole, onLoadMore, state } = older(many(2))
     await frame()
     onLoadMore.mockClear()
     state.value = { ...state.value, loadingMore: true }
@@ -267,7 +267,7 @@ describe('Conversation', () => {
     await frame()
     await frame()
     expect(onLoadMore).not.toHaveBeenCalled()
-    expect(getByTestId('conversation__announcer')).not.toHaveTextContent('Earlier messages loaded')
+    expect(announced()).not.toBe('Earlier messages loaded')
     await userEvent.click(getByRole('button', { name: 'Load earlier messages' }))
     expect(onLoadMore).toHaveBeenCalledTimes(1)
   })

@@ -10,6 +10,7 @@
     watch
   } from 'vue'
 
+  import { useAnnouncer } from '../../../composables/use-announcer/use-announcer'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import Button from '../../action/button/button.vue'
@@ -58,6 +59,7 @@
 
   const attrs = useAttrs()
   const { t } = useTranslate({ conversation: en.conversation })
+  const { announce: say } = useAnnouncer()
 
   const testId = computed<string>(
     () => (attrs['data-testid'] as string | undefined) ?? 'conversation'
@@ -69,7 +71,6 @@
   const composerEl = ref<HTMLElement | null>(null)
   const composerHeight = ref<number>(0)
   const ready = ref<boolean>(false)
-  const announcement = ref<string>('')
 
   const pinned = ref<boolean>(true)
   const { scrollToBottom, findAnchor, holdAnchor } = useConversationPin(
@@ -78,13 +79,6 @@
     olderEl,
     pinned
   )
-
-  function say(text: string): void {
-    announcement.value = ''
-    void nextTick(() => {
-      announcement.value = text
-    })
-  }
 
   function announce(author: string, text: string): void {
     const body = text.replace(/\s+/g, ' ').trim()
@@ -301,14 +295,6 @@
       <div :class="COMPOSER_INNER_CLASS">
         <slot name="composer" />
       </div>
-    </div>
-    <div
-      aria-live="polite"
-      aria-atomic="true"
-      class="sr-only"
-      :data-testid="`${testId}__announcer`"
-    >
-      {{ announcement }}
     </div>
   </div>
 </template>
