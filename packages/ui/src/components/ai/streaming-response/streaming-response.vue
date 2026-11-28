@@ -129,16 +129,16 @@
       <div
         v-else-if="block.type === 'table'"
         tabindex="0"
-        class="w-full overflow-x-auto rounded-(--shape-card) border border-(--border-default) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color)"
+        class="w-full overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color)"
       >
         <table class="w-full border-collapse text-body-sm">
-          <thead class="bg-(--bg-surface-raised)">
+          <thead>
             <tr>
               <th
                 v-for="(cell, j) in block.header"
                 :key="j"
                 scope="col"
-                class="border-b border-(--border-default) px-(--spacing-sm) py-(--spacing-xs) text-start text-label-sm text-(--text-default)"
+                class="border-b border-(--border-default) px-(--spacing-xs) py-(--spacing-xs) text-start font-semibold text-(--text-default) first:ps-0"
               >
                 <MarkdownInline
                   :nodes="cell"
@@ -156,7 +156,7 @@
               <td
                 v-for="(cell, j) in row"
                 :key="j"
-                class="px-(--spacing-sm) py-(--spacing-xs) text-(--text-default)"
+                class="px-(--spacing-xs) py-(--spacing-xs) text-(--text-default) first:ps-0"
               >
                 <MarkdownInline
                   :nodes="cell"

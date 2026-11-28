@@ -145,4 +145,22 @@ describe('AI text styles (styled)', () => {
       expect(trigger.textContent).toContain(label.textContent!.trim())
     }
   )
+
+  it('draws an answer table without a frame or fills, a rule under each row', async () => {
+    await page.viewport(1280, 900)
+    const view = await mount(StreamingResponseDefault)
+    const table = view.container.querySelector<HTMLElement>('table')!
+    const scroller = table.parentElement!
+    expect(getComputedStyle(scroller).borderTopWidth).toBe('0px')
+    const head = table.querySelector<HTMLElement>('thead')!
+    expect(getComputedStyle(head).backgroundColor).toBe('rgba(0, 0, 0, 0)')
+    const th = table.querySelector<HTMLElement>('th')!
+    expect(px(th, 'fontWeight')).toBe(600)
+    expect(px(th, 'fontSize')).toBe(14)
+    expect(px(th, 'paddingInlineStart')).toBe(0)
+    expect(getComputedStyle(th).borderBottomWidth).toBe('1px')
+    const cell = table.querySelector<HTMLElement>('td')!
+    expect(px(cell, 'paddingInlineStart')).toBe(0)
+    expect(px(cell, 'fontSize')).toBe(14)
+  })
 })
