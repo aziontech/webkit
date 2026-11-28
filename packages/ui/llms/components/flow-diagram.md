@@ -295,6 +295,7 @@
     :nodes="nodes"
     :edges="edges"
     uniform
+    :show-ports="false"
     aria-label="Request path"
   />
 </template>

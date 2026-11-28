@@ -33,6 +33,7 @@
   "`alert` — the inline error to show inside a step when Next is blocked."
  ],
  "bestPractices": [
+  "Put the wizard inside one scroll container (the console `main`); its footer sticks to that container's bottom on `--bg-canvas`. On another surface (a `Card`) set `--wizard-footer-background` to that surface on your own element around the wizard (`<div class=\"[--wizard-footer-background:var(--bg-surface)]\">`; the variable inherits, and a class on the `Wizard` itself is a style override), so the stuck footer does not paint a canvas band.",
   "Keep step state in the consumer (refs or a form store). Only the active step renders its content, so a",
   "Validate in the `next` handler and call `event.preventDefault()` synchronously to block the move. For",
   "Show why Next was blocked inside the step (an inline `alert` or the field's `invalid` +",

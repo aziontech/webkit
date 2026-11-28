@@ -317,9 +317,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-reso
                     >drop your project anywhere on this page,
                   </span>
                   connect Git, or run
-                  <code class="font-(family-name:--font-code) text-body-sm text-(--text-default)"
-                    >platform deploy</code
-                  >
+                  <code class="text-body-code-sm text-(--text-default)">platform deploy</code>
                   via the CLI.
                 </p>
               </ResourceSummaryCard>
@@ -1333,7 +1331,7 @@ export function useTopologyStaging(options: UseTopologyStagingOptions): UseTopol
           </template>
           <template #cell-name="{ value }">
             <span class="flex min-w-0 items-center gap-(--spacing-xs)">
-              <span class="truncate font-(family-name:--font-code) text-body-sm">{{ value }}</span>
+              <span class="truncate text-body-code-sm">{{ value }}</span>
               <span
                 v-if="value === latest"
                 class="shrink-0 text-body-sm text-(--text-muted)"

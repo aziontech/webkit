@@ -39,6 +39,7 @@
 | `searchPlaceholder` | `string` | `''` | false | Placeholder of the search field; the field is omitted when this and `searchAriaLabel` are both empty. |
 | `searchShortPlaceholder` | `string` | `''` | false | Shorter placeholder of the search field below `lg`; empty uses `searchPlaceholder`. |
 | `searchAriaLabel` | `string` | `''` | false | Accessible name of the search field. |
+| `defaultQuery` | `string` | `''` | false | Seeds the search field on first render; the visitor can edit or clear it like a typed search. |
 | `emptyTitle` | `string` | `''` | false | Message of the no-match state; the state renders only with it. |
 | `emptyActionLabel` | `string` | `''` | false | Label of the no-match state's button that clears every filter; no button renders without it. |
 | `linkLabel` | `string` | `''` | false | Read cue at the foot of each card, also the lead of its accessible name. |
@@ -57,6 +58,7 @@
 - Folded toolbar (below `lg`): a filter button (`aria-expanded`, `aria-controls`) beside the search field shows or hides the selects, stacked (the panel carries `data-state="open|closed"`); its label carries the number of applied facets; every facet set to a value renders a removable `chip` (`<facet label>: <option label>`) whose remove clears it; the field shows `searchShortPlaceholder` when set. From `lg` the selects sit on the toolbar row and the button and chips are hidden (CSS only for the layout; the placeholder switches after mount, so server and client markup match)
 - Option search: a select with more than seven options renders a search field above its options and a `status` line when nothing matches
 - Seeded: with `seedFromQuery`, on mount (client only) a facet takes the value of `?<id>=` in the URL when it is one of its options
+- Seeded search: `defaultQuery` fills the search field on first render (server and client alike), so a page can open on a search already applied
 - New tab: a story whose `target` is `_blank` links with `rel="noopener"`
 - Empty: when no story matches, the grid and the load-more button give way to `empty-state`, whose action clears the search and every facet; it renders only when `emptyTitle` is set
 - `data-last-row-sm` / `data-last-row-lg` mark the cards on the grid's last row so it drops its bottom rule

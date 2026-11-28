@@ -18607,6 +18607,9 @@
      "name": "DataStream"
     },
     {
+     "name": "DestinationError"
+    },
+    {
      "name": "StaleRecord"
     },
     {
