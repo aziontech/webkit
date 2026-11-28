@@ -17,6 +17,7 @@ export default ConsoleLayout
 export { ConsoleLayoutBreadcrumb, ConsoleLayoutToolsTrigger }
 
 export type { DropdownMenuItemValue } from '../../navigation/dropdown-menu/injection-key'
+export { useConsoleLayout } from './composables/use-console-layout'
 export type {
   BreadcrumbItemData,
   ConsoleLayoutAccount,
@@ -26,3 +27,4 @@ export type {
 export type { ConsoleLayoutProps } from './console-layout.vue'
 export type { ConsoleLayoutBreadcrumbProps } from './console-layout-breadcrumb/console-layout-breadcrumb.vue'
 export type { ConsoleLayoutToolsTriggerProps } from './console-layout-tools-trigger/console-layout-tools-trigger.vue'
+export type { ConsoleLayoutContext } from './injection-key'

@@ -8,7 +8,7 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3735-14866
   node_id: 3735:14866
-checksum: 723221b04708ef836b00d2541b4e3cfb5dad62475dfde0cde7dc566cabe6dae2
+checksum: 2bed0f1f092755c5f8334ac0410b35a26ba203d8135a8578007765fab2969da4
 created: 2026-05-22
 last_updated: 2026-11-27
 ---
@@ -352,6 +352,8 @@ them: the ring-offset surface below, and the sidebar context (`SidebarInjectionK
 `inject(…, null)` so a `SidebarMenu` outside a sidebar is unaffected), which tells the menu rows whether
 the sidebar is an icon rail, which side their tooltips open on, the `Tooltip` component to wrap a rail row in (handed down so
 `SidebarMenu` bundles no tooltip of its own), and how to expand it.
+
+`./sidebar` also exports `useSidebarContext` and the `SidebarContext` type (`CODE_QUALITY.md` § 3.5), so an app can write its own rail-aware part; the composable throws outside `<Sidebar>`.
 
 ## Props
 

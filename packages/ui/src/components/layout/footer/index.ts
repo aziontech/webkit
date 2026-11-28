@@ -13,7 +13,9 @@ const FooterRoot = Object.assign(Footer, {
 }) as CompoundFooter
 
 export default FooterRoot
+export { useFooterContext } from './composables/use-footer-context'
 export type { FooterVariant } from './footer.vue'
 export type { FooterProps } from './footer.vue'
 export type { FooterColumnProps } from './footer-column/footer-column.vue'
 export type { FooterLinkProps } from './footer-link/footer-link.vue'
+export type { FooterContext } from './injection-key'

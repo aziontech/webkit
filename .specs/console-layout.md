@@ -5,9 +5,9 @@ structure: composition
 status: implemented
 spec_version: 15
 template: 2
-checksum: 50eb41fbc3496ee1752e9abea97c5a80dfac44063d725b19cc0f0655c7ae7a52
+checksum: 66806e3f57557594e2e654c61a08e2a440c65bdbf54439d864c8042ebb09e064
 created: 2026-11-12
-last_updated: 2026-11-25
+last_updated: 2026-11-27
 ---
 
 # ConsoleLayout — Component Spec
@@ -169,6 +169,8 @@ packages/ui/src/components/layout/console-layout/
   - Props: `label: string` default `''` — the visible label; empty uses the locale catalog (`consoleLayout.info`, `Info`). `ariaLabel: string` default `''` — a fuller accessible name that starts with the visible label (`Info about workloads`, WCAG 2.5.3); empty leaves the visible label as the name.
   - Events: `click` — `(event: MouseEvent)`, fired before the region toggles, so the page can set the `HelpPanel` topic first; `event.preventDefault()` keeps the region as it is.
   - Slots: _none_.
+
+`./console-layout` also exports `useConsoleLayout` and the `ConsoleLayoutContext` type, the same composable as `./use-console-layout` (`CODE_QUALITY.md` § 3.5; it keeps its own name, decision R1-W2NL-3).
 
 ## Props
 
