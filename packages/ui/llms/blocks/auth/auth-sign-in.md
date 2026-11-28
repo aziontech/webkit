@@ -1810,6 +1810,318 @@ export function useCodeCheck(options: UseCodeCheckOptions): UseCodeCheckReturn {
 </template>
 ```
 
+## `lib/sign-in-step.ts`
+
+```ts
+import type { ButtonVariant } from '@aziontech/ui/button'
+
+import type { SignInStep } from '../auth-sign-in.vue'
+import { fillEmail, type SignInCopy } from './sign-in-copy'
+
+/** The heading of a step. */
+export interface SignInStepHeading {
+  /** The card title. */
+  title: string
+  /** The muted lead under the title; empty shows none. */
+  description: string
+}
+
+/** The primary action of a step. */
+export interface SignInStepAction {
+  /** The button label. */
+  label: string
+  /** The button look. */
+  variant: ButtonVariant
+}
+
+export const stepHeading = (
+  step: SignInStep,
+  copy: SignInCopy,
+  resetEmail: string
+): SignInStepHeading => {
+  if (step === 'reset') {
+    return { title: copy.resetTitle, description: copy.resetDescription }
+  }
+  if (step === 'new-password') return { title: copy.newPasswordTitle, description: '' }
+  if (step === 'sent') {
+    return {
+      title: copy.sentTitle,
+      description: fillEmail(copy.sentDescription, resetEmail)
+    }
+  }
+  return { title: copy.title, description: copy.description }
+}
+
+export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInStepAction => {
+  if (step === 'password') return { label: copy.signIn, variant: 'primary' }
+  if (step === 'reset') return { label: copy.sendResetLink, variant: 'primary' }
+  if (step === 'new-password') return { label: copy.resetPassword, variant: 'primary' }
+  if (step === 'sent') return { label: copy.returnToSignIn, variant: 'secondary' }
+  return { label: copy.continueWithEmail, variant: 'primary' }
+}
+```
+
+## `parts/sign-in-card.vue`
+
+```ts
+<script setup lang="ts">
+  import Card from '@aziontech/ui/card'
+  import { ref } from 'vue'
+
+  import { useCardHeight } from '../composables/use-card-height'
+
+  export interface SignInCardProps {
+    /** The accessible name of the form. */
+    label: string
+    /** A request is in flight: the form is busy. */
+    busy: boolean
+  }
+
+  defineProps<SignInCardProps>()
+
+  const emit = defineEmits<{
+    submit: [event: Event]
+  }>()
+
+  defineSlots<{
+    /** The heading, the notice, the step body and the primary action. */
+    default(): unknown
+  }>()
+
+  const cardContentEl = ref<HTMLElement | null>(null)
+  const { height: cardHeight, resizing, onTransitionend } = useCardHeight(cardContentEl)
+</script>
+
+<template>
+  <Card
+    class="w-full max-w-(--container-sm)"
+    :padded="false"
+  >
+    <template #default>
+      <div class="p-(--spacing-lg)">
+        <div
+          :style="cardHeight ? { height: `${cardHeight}px` } : undefined"
+          :data-resizing="resizing || null"
+          class="transition-[height] duration-moderate-02 ease-productive-entrance motion-safe:data-resizing:overflow-hidden motion-reduce:transition-none"
+          @transitionend.self="onTransitionend"
+        >
+          <form
+            ref="cardContentEl"
+            class="flex flex-col gap-(--spacing-lg)"
+            :aria-label="label"
+            :aria-busy="busy || undefined"
+            novalidate
+            @submit.prevent="(event: Event) => emit('submit', event)"
+          >
+            <slot />
+          </form>
+        </div>
+      </div>
+    </template>
+  </Card>
+</template>
+```
+
+## `parts/sign-in-notice.vue`
+
+```ts
+<script setup lang="ts">
+  import Alert from '@aziontech/ui/alert'
+  import Button from '@aziontech/ui/button'
+
+  import type { CardNotice } from '../lib/sign-in-rules'
+
+  export interface SignInNoticeProps {
+    /** What the notice shows. */
+    notice: CardNotice
+    /** The label of the Retry action. */
+    retryLabel: string
+    /** A request is in flight: Retry spins. */
+    loading: boolean
+  }
+
+  defineProps<SignInNoticeProps>()
+
+  const emit = defineEmits<{
+    retry: [event: MouseEvent]
+  }>()
+</script>
+
+<template>
+  <Alert
+    :severity="notice.severity"
+    size="small"
+    :label="notice.label"
+  >
+    <template
+      v-if="notice.retry"
+      #actions
+    >
+      <Button
+        :label="retryLabel"
+        variant="secondary"
+        size="small"
+        :loading="loading"
+        @click="(event: MouseEvent) => emit('retry', event)"
+      />
+    </template>
+  </Alert>
+</template>
+```
+
+## `parts/password-step.vue`
+
+```ts
+<script setup lang="ts">
+  import Button from '@aziontech/ui/button'
+
+  import type { SignInCopy } from '../lib/sign-in-copy'
+  import PasswordField from './password-field.vue'
+  import StepBack from './step-back.vue'
+
+  export interface PasswordStepProps {
+    /** The card copy in the app's language. */
+    copy: SignInCopy
+    /** The account email the password belongs to. */
+    email: string
+  }
+
+  defineProps<PasswordStepProps>()
+
+  const emit = defineEmits<{
+    back: [event: MouseEvent]
+    'forgot-password': [event: MouseEvent]
+  }>()
+
+  const password = defineModel<string>({ required: true })
+  const error = defineModel<string>('error', { required: true })
+</script>
+
+<template>
+  <div class="flex flex-col gap-(--spacing-lg)">
+    <StepBack
+      :label="copy.changeEmail"
+      :text="email"
+      username
+      @back="(event: MouseEvent) => emit('back', event)"
+    />
+
+    <div class="flex flex-col items-start gap-(--spacing-xs)">
+      <PasswordField
+        id="login-password"
+        v-model="password"
+        class="w-full"
+        name="password"
+        :label="copy.password"
+        autocomplete="current-password"
+        :placeholder="copy.passwordPlaceholder"
+        :error="error"
+        @update:model-value="error = ''"
+      />
+
+      <Button
+        type="button"
+        :label="copy.forgotPassword"
+        variant="link"
+        @click="(event: MouseEvent) => emit('forgot-password', event)"
+      />
+    </div>
+  </div>
+</template>
+```
+
+## `parts/reset-step.vue`
+
+```ts
+<script setup lang="ts">
+  import type { SignInCopy } from '../lib/sign-in-copy'
+  import EmailField from './email-field.vue'
+  import StepBack from './step-back.vue'
+
+  export interface ResetStepProps {
+    /** The card copy in the app's language. */
+    copy: SignInCopy
+  }
+
+  defineProps<ResetStepProps>()
+
+  const emit = defineEmits<{
+    back: [event: MouseEvent]
+  }>()
+
+  const email = defineModel<string>({ required: true })
+  const error = defineModel<string>('error', { required: true })
+</script>
+
+<template>
+  <div class="flex flex-col gap-(--spacing-lg)">
+    <StepBack
+      :label="copy.backToSignIn"
+      :text="copy.backToSignIn"
+      @back="(event: MouseEvent) => emit('back', event)"
+    />
+
+    <EmailField
+      id="reset-email"
+      v-model="email"
+      name="reset-email"
+      :label="copy.email"
+      autocomplete="email"
+      :error="error"
+      @update:model-value="error = ''"
+    />
+  </div>
+</template>
+```
+
+## `parts/new-password-step.vue`
+
+```ts
+<script setup lang="ts">
+  import type { SignInCopy } from '../lib/sign-in-copy'
+  import PasswordField from './password-field.vue'
+
+  export interface NewPasswordStepProps {
+    /** The card copy in the app's language. */
+    copy: SignInCopy
+  }
+
+  defineProps<NewPasswordStepProps>()
+
+  const newPassword = defineModel<string>('newPassword', { required: true })
+  const confirmPassword = defineModel<string>('confirmPassword', { required: true })
+  const newPasswordError = defineModel<string>('newPasswordError', { required: true })
+  const confirmPasswordError = defineModel<string>('confirmPasswordError', { required: true })
+</script>
+
+<template>
+  <div class="flex flex-col gap-(--spacing-lg)">
+    <PasswordField
+      id="new-password"
+      v-model="newPassword"
+      name="new-password"
+      :label="copy.newPassword"
+      autocomplete="new-password"
+      :placeholder="copy.newPasswordPlaceholder"
+      :error="newPasswordError"
+      show-requirements
+      @update:model-value="newPasswordError = ''"
+    />
+
+    <PasswordField
+      id="confirm-password"
+      v-model="confirmPassword"
+      name="confirm-password"
+      :label="copy.confirmPassword"
+      autocomplete="new-password"
+      :placeholder="copy.confirmPasswordPlaceholder"
+      :error="confirmPasswordError"
+      @update:model-value="confirmPasswordError = ''"
+    />
+  </div>
+</template>
+```
+
 ## `parts/sent-step.vue`
 
 ```ts

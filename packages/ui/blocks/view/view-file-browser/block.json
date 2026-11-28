@@ -49,7 +49,10 @@
     "parts/selection-bar.vue",
     "parts/storage-title.vue",
     "parts/transfer-card.vue",
-    "parts/upload-dialog.vue"
+    "parts/upload-dialog.vue",
+    "parts/files-toolbar.vue",
+    "parts/page-drop-zone.vue",
+    "use-view-file-browser.ts"
   ],
   "variants": [
     {

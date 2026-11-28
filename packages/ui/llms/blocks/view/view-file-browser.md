@@ -1719,3 +1719,381 @@ export const destinationOptionsOf = (paths: string[]) => [
   </Dialog>
 </template>
 ```
+
+## `parts/files-toolbar.vue`
+
+```ts
+<script setup lang="ts">
+  import Breadcrumb from '@aziontech/ui/breadcrumb-root'
+  import SplitButton, { type SplitButtonItem } from '@aziontech/ui/split-button'
+  import { ref } from 'vue'
+
+  import { addToFilesActions } from '../lib/file-rows'
+  import type { FileBrowserCrumb } from '../use-view-file-browser'
+  import FolderSearchRow from './folder-search-row.vue'
+  import SelectionBar from './selection-bar.vue'
+  import StorageTitle from './storage-title.vue'
+
+  export interface FilesToolbarProps {
+    /** The storage name, the page heading. */
+    rootName: string
+    /** The crumbs of the folder path. */
+    crumbs: FileBrowserCrumb[]
+    /** The listing is loading: Refresh spins. */
+    loading: boolean
+    /** Download CSV is available. */
+    exportable: boolean
+    /** Files can be selected and moved. */
+    movable: boolean
+    /** How many rows are selected; zero hides the selection bar. */
+    selectedCount: number
+    /** The selection holds at least one file. */
+    movableSelection: boolean
+  }
+
+  defineProps<FilesToolbarProps>()
+
+  const search = defineModel<string>('search', { default: '' })
+
+  const emit = defineEmits<{
+    refresh: [event: MouseEvent]
+    download: [event: MouseEvent]
+    navigate: [event: MouseEvent, href: string]
+    add: [event: MouseEvent]
+    'add-item': [event: MouseEvent | KeyboardEvent, item: SplitButtonItem]
+    clear: [event: MouseEvent]
+    move: [event: MouseEvent]
+  }>()
+
+  const selectionHostEl = ref<HTMLElement | null>(null)
+  const addHostEl = ref<HTMLElement | null>(null)
+
+  defineExpose({
+    /** Focuses the first toolbar control after a move, or Add to files after an upload. */
+    focusAfterTransfer: (moved: boolean) => {
+      const host = moved ? selectionHostEl.value : addHostEl.value
+      host?.querySelector<HTMLElement>(moved ? 'input, button' : 'button')?.focus()
+    }
+  })
+</script>
+
+<template>
+  <div
+    ref="selectionHostEl"
+    class="flex w-full flex-col gap-(--spacing-sm)"
+  >
+    <StorageTitle :name="rootName" />
+
+    <FolderSearchRow
+      v-model:search="search"
+      :loading="loading"
+      :exportable="exportable"
+      @refresh="(event) => emit('refresh', event)"
+      @download="(event) => emit('download', event)"
+    />
+
+    <div class="flex w-full items-center justify-between gap-(--spacing-xs)">
+      <div class="min-w-0 flex-1">
+        <Breadcrumb
+          :items="crumbs"
+          class="w-full"
+          @navigate="(event, href) => emit('navigate', event, href)"
+        />
+      </div>
+      <div
+        ref="addHostEl"
+        class="shrink-0"
+      >
+        <SplitButton
+          label="Add to files"
+          icon="az az-plus"
+          variant="primary"
+          size="medium"
+          :items="addToFilesActions"
+          @click="(event) => emit('add', event)"
+          @item-click="(event, item) => emit('add-item', event, item)"
+        />
+      </div>
+    </div>
+
+    <SelectionBar
+      v-if="movable && selectedCount"
+      :selected-count="selectedCount"
+      :movable-selection="movableSelection"
+      @clear="(event) => emit('clear', event)"
+      @move="(event) => emit('move', event)"
+    />
+  </div>
+</template>
+```
+
+## `parts/page-drop-zone.vue`
+
+```ts
+<script setup lang="ts">
+  import FileDropzone from '@aziontech/ui/file-dropzone'
+  import { toast } from '@aziontech/ui/toast'
+
+  import { UPLOAD_LIMIT } from '../lib/file-rows'
+
+  export interface PageDropZoneProps {
+    /** The overlay title, naming the folder the files go to. */
+    title: string
+  }
+
+  defineProps<PageDropZoneProps>()
+
+  const emit = defineEmits<{
+    upload: [event: DragEvent, files: File[]]
+  }>()
+
+  const onDrop = (event: DragEvent, files: File[]) => {
+    const accepted = files.filter((file) => file.size <= UPLOAD_LIMIT)
+    if (accepted.length) emit('upload', event, accepted)
+    const refused = files.filter((file) => file.size > UPLOAD_LIMIT)
+    if (refused.length) {
+      toast.error(`${refused[0].name} is larger than 300 MB.`, {
+        description: 'Files over the limit per file were left out of the upload.',
+        position: 'top-end'
+      })
+    }
+  }
+</script>
+
+<template>
+  <FileDropzone
+    variant="overlay"
+    :title="title"
+    description="Up to 300 MB per file."
+    @drop="onDrop"
+  />
+</template>
+```
+
+## `use-view-file-browser.ts`
+
+```ts
+import { useLocale } from '@aziontech/ui/use-locale'
+import {
+  computed,
+  type ComputedRef,
+  type MaybeRefOrGetter,
+  type Ref,
+  ref,
+  toValue,
+  watchEffect,
+  type WritableComputedRef
+} from 'vue'
+
+import {
+  destinationOptionsOf,
+  type FileRow,
+  folderPathsIn,
+  listRows,
+  sortRows
+} from './lib/file-rows'
+import { sampleFolders, sampleStorageName } from './sample'
+import type { FileBrowserEntry, FileBrowserMove } from './view-file-browser.vue'
+
+/** One sort of the listing table. */
+export interface FileBrowserSort {
+  /** The column id. */
+  id: string
+  /** Sorts from high to low. */
+  desc: boolean
+}
+
+/** One crumb of the folder path. */
+export interface FileBrowserCrumb {
+  /** The folder name. */
+  label: string
+  /** The depth the crumb opens, as text. */
+  href: string
+}
+
+export interface UseViewFileBrowserOptions {
+  /** The storage name; left out, the sample name. */
+  storageName: MaybeRefOrGetter<string | undefined>
+  /** The entries of the open folder; left out, the sample folder at the path. */
+  entries: MaybeRefOrGetter<FileBrowserEntry[] | undefined>
+  /** Every folder path the Move dialog offers. */
+  destinations: MaybeRefOrGetter<string[] | undefined>
+  /** The listing is loading. */
+  loading: MaybeRefOrGetter<boolean>
+  /** Why the folder could not load. */
+  error: MaybeRefOrGetter<string>
+  /** The sort of the table. */
+  sorting: MaybeRefOrGetter<FileBrowserSort[]>
+  /** The open folder path. */
+  path: Ref<string>
+  /** The selected row keys; opening a folder clears them. */
+  selectedKeys: Ref<string[]>
+  /** Sends a confirmed delete. */
+  onDelete: (event: Event, entry: FileBrowserEntry) => void
+  /** Sends a confirmed move. */
+  onMove: (event: Event, payload: FileBrowserMove) => void
+}
+
+export interface UseViewFileBrowserReturn {
+  /** The storage name shown as the heading and the first crumb. */
+  rootName: ComputedRef<string>
+  /** The segments of the open folder path, each ending in a slash. */
+  folderPath: ComputedRef<string[]>
+  /** The rows of the open folder, unsorted. */
+  rows: ComputedRef<FileRow[]>
+  /** The rows in table order. */
+  sortedRows: ComputedRef<FileRow[]>
+  /** The crumbs of the folder path; each href is a depth. */
+  pathCrumbs: ComputedRef<FileBrowserCrumb[]>
+  /** The folders the Move dialog offers. */
+  destinationOptions: ComputedRef<ReturnType<typeof destinationOptionsOf>>
+  /** Opens a folder path and clears the selection. */
+  openFolder: (target: string) => void
+  /** Opens the parent folder. */
+  goUp: () => void
+  /** Opens the folder at the depth a crumb names. */
+  openCrumb: (href: string) => void
+  /** The row the delete dialog asks about. */
+  pending: ComputedRef<FileRow | null>
+  /** Whether the delete dialog is open. */
+  deleteOpen: WritableComputedRef<boolean>
+  /** Opens the delete dialog on a row. */
+  requestDelete: (item: FileRow) => void
+  /** Drops the pending entry and sends the delete. */
+  confirmDelete: (event: Event) => void
+  /** The files the Move dialog moves. */
+  moving: ComputedRef<FileRow[]>
+  /** Whether the Move dialog is open. */
+  moveOpen: WritableComputedRef<boolean>
+  /** Opens the Move dialog on the files among the rows. */
+  openMove: (selected: FileRow[]) => void
+  /** Sends the move and clears the selection. */
+  confirmMove: (event: Event, target: string) => void
+}
+
+type EntryDialogs = Pick<
+  UseViewFileBrowserReturn,
+  | 'pending'
+  | 'deleteOpen'
+  | 'requestDelete'
+  | 'confirmDelete'
+  | 'moving'
+  | 'moveOpen'
+  | 'openMove'
+  | 'confirmMove'
+>
+
+const writable = (state: Ref<boolean>) =>
+  computed({ get: () => state.value, set: (next: boolean) => (state.value = next) })
+
+const entryDialogs = (
+  options: UseViewFileBrowserOptions,
+  removeEntry: (entry: FileBrowserEntry) => void
+): EntryDialogs => {
+  const pending = ref<FileRow | null>(null)
+  const deleteOpen = ref(false)
+  const requestDelete = (item: FileRow) => {
+    pending.value = item
+    deleteOpen.value = true
+  }
+  const confirmDelete = (event: Event) => {
+    const entry = pending.value?.entry
+    if (!entry) return
+    removeEntry(entry)
+    deleteOpen.value = false
+    options.onDelete(event, entry)
+  }
+
+  const moveOpen = ref(false)
+  const moving = ref<FileRow[]>([])
+  const openMove = (selected: FileRow[]) => {
+    moving.value = selected.filter((item) => item.kind === 'file')
+    if (!moving.value.length) return
+    moveOpen.value = true
+  }
+  const confirmMove = (event: Event, target: string) => {
+    const entries = moving.value.flatMap((item) => (item.entry ? [item.entry] : []))
+    options.onMove(event, { entries, destination: target })
+    options.selectedKeys.value = []
+    moveOpen.value = false
+  }
+
+  return {
+    pending: computed(() => pending.value),
+    deleteOpen: writable(deleteOpen),
+    requestDelete,
+    confirmDelete,
+    moving: computed(() => moving.value),
+    moveOpen: writable(moveOpen),
+    openMove,
+    confirmMove
+  }
+}
+
+export function useViewFileBrowser(options: UseViewFileBrowserOptions): UseViewFileBrowserReturn {
+  const { path, selectedKeys } = options
+  const { formatFileSize } = useLocale()
+
+  const rootName = computed(() => toValue(options.storageName) ?? sampleStorageName)
+  const folderPath = computed(() => path.value.match(/[^/]+\//g) ?? [])
+
+  const source = computed<FileBrowserEntry[]>(
+    () =>
+      toValue(options.entries) ??
+      (toValue(options.loading) || toValue(options.error) ? [] : (sampleFolders[path.value] ?? []))
+  )
+  const items = ref<FileBrowserEntry[]>([])
+  watchEffect(() => {
+    items.value = [...source.value]
+  })
+
+  const rows = computed<FileRow[]>(() =>
+    listRows(items.value, folderPath.value.length > 0, formatFileSize)
+  )
+  const sortedRows = computed<FileRow[]>(() => sortRows(rows.value, toValue(options.sorting)[0]))
+
+  const openFolder = (target: string) => {
+    path.value = target
+    selectedKeys.value = []
+  }
+  const goUp = () => openFolder(folderPath.value.slice(0, -1).join(''))
+
+  const pathCrumbs = computed<FileBrowserCrumb[]>(() => [
+    { label: rootName.value, href: '0' },
+    ...folderPath.value.map((segment, index) => ({
+      label: segment.replace(/\/$/, ''),
+      href: String(index + 1)
+    }))
+  ])
+  const openCrumb = (href: string) => {
+    const depth = Number(href)
+    if (Number.isFinite(depth)) openFolder(folderPath.value.slice(0, depth).join(''))
+  }
+
+  const removeEntry = (entry: FileBrowserEntry) => {
+    items.value = items.value.filter((item) => item !== entry)
+  }
+  const dialogs = entryDialogs(options, removeEntry)
+
+  const destinationOptions = computed(() => {
+    const entries = toValue(options.entries)
+    return destinationOptionsOf(
+      toValue(options.destinations) ??
+        (entries ? folderPathsIn(entries, path.value) : Object.keys(sampleFolders).filter(Boolean))
+    )
+  })
+
+  return {
+    rootName,
+    folderPath,
+    rows,
+    sortedRows,
+    pathCrumbs,
+    destinationOptions,
+    openFolder,
+    goUp,
+    openCrumb,
+    ...dialogs
+  }
+}
+```
