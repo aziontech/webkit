@@ -74,6 +74,7 @@
 
 <template>
   <div
+    data-slot="empty-state"
     v-bind="$attrs"
     :role="props.severity === 'danger' ? 'alert' : 'status'"
     :data-testid="testId"

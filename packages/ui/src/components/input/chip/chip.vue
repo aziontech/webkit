@@ -56,7 +56,6 @@
   const { t } = useTranslate({ chip: en.chip })
 
   const rootEl = ref<globalThis.HTMLElement | null>(null)
-  const bodyEl = ref<globalThis.HTMLElement | null>(null)
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'chip')
 
@@ -90,20 +89,7 @@
     emit('click', event, props.label)
   }
 
-  function onKeydown(event: KeyboardEvent) {
-    const control = splitBody.value ? bodyEl.value : rootEl.value
-    if (!active.value || !control || event.target !== control) {
-      return
-    }
-
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault()
-      control.click()
-    }
-  }
-
   useElementListener(rootEl, 'click', onClick)
-  useElementListener(rootEl, 'keydown', onKeydown)
 
   const ROOT_CLASS =
     'relative inline-flex w-fit max-w-full items-center justify-center rounded-full border border-solid border-(--border-default) bg-(--bg-surface) text-(--text-default) ' +
@@ -129,7 +115,9 @@
 </script>
 
 <template>
-  <span
+  <component
+    :is="interactive && !splitBody ? 'button' : 'span'"
+    data-slot="chip"
     ref="rootEl"
     v-bind="$attrs"
     :data-testid="testId"
@@ -139,8 +127,8 @@
     :data-clickable="active || null"
     :data-selected="(selectable && selected) || null"
     :data-disabled="disabled || null"
-    :role="interactive && !splitBody ? 'button' : undefined"
-    :tabindex="active && !splitBody ? 0 : undefined"
+    :type="interactive && !splitBody ? 'button' : undefined"
+    :disabled="(interactive && !splitBody && disabled) || undefined"
     :aria-pressed="selectable && !splitBody ? selected : undefined"
     :aria-disabled="disabled ? 'true' : undefined"
     :class="[ROOT_CLASS, attrs.class]"
@@ -154,12 +142,11 @@
     <span
       class="relative z-(--z-control) inline-flex min-w-0 max-w-full items-center justify-center gap-(--spacing-2xs)"
     >
-      <span
+      <button
         v-if="splitBody"
-        ref="bodyEl"
+        type="button"
         data-slot="chip-body"
-        role="button"
-        :tabindex="active ? 0 : undefined"
+        :disabled="disabled"
         :aria-pressed="selectable ? selected : undefined"
         :aria-disabled="disabled ? 'true' : undefined"
         :data-testid="`${testId}__body`"
@@ -173,7 +160,7 @@
         >
           {{ label }}
         </span>
-      </span>
+      </button>
       <template v-else>
         <slot v-if="$slots['default']" />
         <span
@@ -212,5 +199,5 @@
         </button>
       </Tooltip>
     </span>
-  </span>
+  </component>
 </template>

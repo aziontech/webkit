@@ -237,6 +237,7 @@
 
 <template>
   <div
+    data-slot="date-range-picker"
     v-bind="rootAttrs"
     :data-testid="testId"
     :data-state="isOpen ? 'open' : 'closed'"

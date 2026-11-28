@@ -74,6 +74,7 @@
       leave-active-class="animate-popup-scale-out motion-reduce:animate-none"
     >
       <div
+        data-slot="hover-card-content"
         v-if="ctx.isOpen.value"
         v-bind="attrs"
         :id="ctx.contentId"

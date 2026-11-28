@@ -11,6 +11,7 @@ const DatePickerRoot = Object.assign(DatePicker, {
 
 export default DatePickerRoot
 
+export { useDatePickerContext } from './composables/use-date-picker-context'
 export type { DatePickerProps } from './date-picker.vue'
 export type {
   DatePickerMonth,
@@ -18,3 +19,4 @@ export type {
   DatePickerSize,
   DatePickerValue
 } from './injection-key'
+export type { DatePickerContext } from './injection-key'

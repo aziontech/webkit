@@ -27,6 +27,7 @@
 
 <template>
   <Button
+    data-slot="toast-action"
     v-bind="$attrs"
     variant="ghost"
     size="small"

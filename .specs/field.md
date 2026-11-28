@@ -4,9 +4,9 @@ category: input
 structure: composition
 status: implemented
 spec_version: 10
-checksum: 022cc351eb059a3d509e7fd5044d8631eafeb4a2ff1a6149c32b1f85fa388c06
+checksum: 1ca019134b8ce9766bf597ade845fb5f09d654479643c91785898f2c9893d4cd
 created: 2026-11-10
-last_updated: 2026-11-25
+last_updated: 2026-11-27
 ---
 
 # Field — Component Spec
@@ -148,6 +148,8 @@ The root `Field` provides `FieldInjectionKey` (`injection-key.ts`): a generated 
   └── field-separator/field-separator.vue
 
   `./field` → index.ts; `./field-root` → field.vue; each part flat (`./field-label`). -->
+
+**Context export.** `./field` also exports `useFieldContext` and the `FieldContext` type (`composables/use-field-context.ts`, `CODE_QUALITY.md` § 3.5), so an app can write its own context-aware part without a fork; the composable throws a clear error outside `<Field>`.
 
 ## Props
 

@@ -28,6 +28,7 @@
 
 <template>
   <h2
+    data-slot="popover-title"
     v-bind="attrs"
     :id="ctx.titleId"
     :data-testid="testId"

@@ -130,7 +130,9 @@ describe('AttributeEditor', () => {
       await waitFor(() =>
         expect(document.activeElement).toBe(view.getAllByLabelText('Key')[1] as HTMLElement)
       )
-      expect(view.getByTestId('attribute-editor__status').textContent).toContain('Item 2 added.')
+      expect(document.querySelector('[data-azion-announcer]')?.textContent).toContain(
+        'Item 2 added.'
+      )
     })
 
     it('removes a row, moves focus to the row now in its place and announces it', async () => {
@@ -147,7 +149,9 @@ describe('AttributeEditor', () => {
         expect(document.activeElement).toBe(view.getByLabelText('Key') as HTMLElement)
       )
       expect((view.getByLabelText('Key') as HTMLInputElement).value).toBe('B')
-      expect(view.getByTestId('attribute-editor__status').textContent).toContain('Item 1 removed.')
+      expect(document.querySelector('[data-azion-announcer]')?.textContent).toContain(
+        'Item 1 removed.'
+      )
     })
 
     it('emits add and remove with the DOM event first, from pointer and keyboard', async () => {
@@ -296,7 +300,7 @@ describe('AttributeEditor', () => {
       down.focus()
       await fireEvent.click(down)
       expect(keys(view)).toEqual(['B', 'A', 'C'])
-      expect(view.getByTestId('attribute-editor__status').textContent).toContain(
+      expect(document.querySelector('[data-azion-announcer]')?.textContent).toContain(
         'Item 1 moved to position 2.'
       )
       await waitFor(() =>
@@ -392,7 +396,7 @@ describe('AttributeEditor', () => {
       groupDown.focus()
       await fireEvent.click(groupDown)
       expect(keys(view)).toEqual(['c', 'b', 'a'])
-      expect(view.getByTestId('attribute-editor__status').textContent).toContain(
+      expect(document.querySelector('[data-azion-announcer]')?.textContent).toContain(
         'Group 1 moved to position 2.'
       )
       await waitFor(() =>

@@ -96,6 +96,7 @@
 
 <template>
   <span
+    data-slot="copy-button"
     v-bind="$attrs"
     ref="rootEl"
     class="relative inline-flex"

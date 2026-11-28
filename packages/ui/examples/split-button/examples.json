@@ -31,6 +31,11 @@
       "name": "UpdateLabelOnSelect",
       "summary": "Opt-in: choosing a menu action swaps the primary button's label and icon to that action and marks the row selected. Open the menu and pick an action to see the primary segment update.",
       "file": "update-label-on-select.vue"
+    },
+    {
+      "name": "DisabledReason",
+      "summary": "`disabled-reason` says why both segments are unavailable: they stay focusable, and the reason is also shown beside the control so keyboard and touch users can read it.",
+      "file": "disabled-reason.vue"
     }
   ]
 }

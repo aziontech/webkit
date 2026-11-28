@@ -3,12 +3,12 @@ name: split-button
 category: action
 structure: monolithic
 status: implemented
-spec_version: 6
+spec_version: 7
 template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=477-957&m=dev
   node_id: 477:957
-checksum: 498ab1cfe64a0f32a614394c2e8f0e863bbf7078a875b0e78341b4916cb2107d
+checksum: ded3b91b78293f137b3bdf6f918d15e3d3e99c6ed0b4f2c299c97a0e544e532b
 created: 2026-06-30
 last_updated: 2026-11-27
 ---
@@ -80,6 +80,7 @@ A primary command button visually joined to a chevron toggle that opens an overl
 | `disabled`            | `boolean`                               | `false`     | false    | Disables both segments and prevents the menu from opening.                                                                                                                                                                                                                        |
 | `loading`             | `boolean`                               | `false`     | false    | Shows a spinner on the primary button and takes the disabled status: both segments are disabled and the menu cannot open while it resolves.                                                                                                                                       |
 | `updateLabelOnSelect` | `boolean`                               | `false`     | false    | When true, selecting a menu action updates the primary button's label and icon to mirror that action and marks it as selected in the menu. Opt-in; the mirrored action is also reported as the primary `click`'s second argument, so the consumer decides what each segment does. |
+| `disabledReason`      | `string`                                | `''`        | false    | Why the actions are unavailable. While `disabled`, both segments stay focusable and carry this text as their description, shown by the browser on hover.                                                                                                                          |
 
 `SplitButtonItem` is the menu-action shape: `{ label: string; value?: string; icon?: string; disabled?: boolean }`. When `value` is omitted, `label` identifies the action.
 
@@ -110,6 +111,7 @@ A primary command button visually joined to a chevron toggle that opens an overl
 - `data-state` on the menu toggle: `open` | `closed` (provided by the composed `DropdownMenu.Trigger`)
 - The menu opens below the whole control, its start edge lined up with the primary segment's start (the segments' wrapper is the `dropdown-menu-anchor`); where that would overflow the viewport it is clamped inside it
 - When `loading`, the control takes the disabled status: the primary button shows the spinner over the disabled tokens and blocks activation (owned by `Button`), the menu toggle is natively disabled with the disabled tokens, and the composed `DropdownMenu` is disabled so the menu cannot open. No `click` or `item-click` is emitted while loading.
+- With `disabledReason` set while `disabled`, both segments keep their place in the tab order (`aria-disabled`, not `disabled`) and carry the reason as their `title`, which assistive technology reads as their description; `click` is suppressed and the menu still cannot open. While `loading` the toggle stays natively disabled.
 
 ## Motion & Animations
 
@@ -194,6 +196,7 @@ Canonical layout — composite examples (`types.vue`, `sizes.vue`) render every 
 - Loading — `loading` prop demonstrated: the whole control takes the disabled status (spinner on the primary segment, toggle disabled, menu blocked).
 - Disabled — `disabled` prop demonstrated.
 - UpdateLabelOnSelect — `updateLabelOnSelect` prop demonstrated: selecting a menu action swaps the primary button's label/icon and marks the row selected. Justified as a distinct interactive behavior not covered by the default story.
+- DisabledReason — `disabledReason` on a disabled control, with the reason also written beside it.
 
 ## Constraints — DO NOT
 

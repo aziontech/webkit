@@ -44,6 +44,8 @@
     loading?: boolean
     /** When true, selecting a menu action updates the primary button label and icon to mirror that action and marks it as selected in the menu. */
     updateLabelOnSelect?: boolean
+    /** Why the actions are unavailable. While `disabled`, both segments stay focusable and carry this text as their description, shown by the browser on hover. */
+    disabledReason?: string
   }
 
   const props = withDefaults(defineProps<SplitButtonProps>(), {
@@ -54,7 +56,8 @@
     size: 'large',
     disabled: false,
     loading: false,
-    updateLabelOnSelect: false
+    updateLabelOnSelect: false,
+    disabledReason: ''
   })
 
   const emit = defineEmits<{
@@ -115,6 +118,7 @@
 
 <template>
   <div
+    data-slot="split-button"
     v-bind="$attrs"
     :data-testid="testId"
     :data-variant="variant"
@@ -141,6 +145,7 @@
           :size="size"
           :disabled="disabled"
           :loading="loading"
+          :disabled-reason="disabledReason"
           :data-testid="`${testId}__primary`"
           class="rounded-e-none! focus-visible:z-1"
           @click="onPrimaryClick"
@@ -153,6 +158,7 @@
             :variant="variant"
             :size="size"
             :disabled="disabled || loading"
+            :disabled-reason="loading ? '' : disabledReason"
             :data-testid="`${testId}__toggle-button`"
             class="rounded-s-none! -ms-px border-s border-(--border-default) focus-visible:z-1 pointer-coarse:min-w-11"
           />

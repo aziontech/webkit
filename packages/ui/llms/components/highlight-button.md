@@ -43,6 +43,7 @@
 | `icon` | `string` | `''` | false | Azion icon class for the leading icon. |
 | `href` | `string` | `''` | false | When set to a safe URL, renders as an anchor link; an unsafe URL is ignored (see Accessibility). |
 | `target` | `'_blank' \| '_self'` | `'_self'` | false | Link target when `href` is set. |
+| `disabledReason` | `string` | `''` | false | Why the action is unavailable. While `disabled`, the button stays focusable and carries this text as its description, shown by the browser on hover. |
 
 ## Events
 
@@ -58,6 +59,7 @@
 
 - Visual states: `default`, `hover`, `focus-visible`, `active`, `disabled`, `loading`
 - `data-disabled` mirrors the `disabled` prop
+- With `disabledReason` set on a `disabled` button, the root carries `aria-disabled` instead of the native `disabled` attribute, so it keeps its place in the tab order; `click` is still suppressed and the look is the disabled one. The reason is the root's `title`: the browser shows it on hover and assistive technology reads it as the button's description. It imports no overlay for this (`CODE_QUALITY.md` 3.9); a styled `Tooltip` around it is the consumer's choice.
 - `data-loading` mirrors the `loading` prop
 - `data-size` mirrors the `size` prop
 

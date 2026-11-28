@@ -107,6 +107,7 @@
     "
   >
     <button
+      data-slot="search-trigger"
       ref="buttonEl"
       type="button"
       v-bind="$attrs"

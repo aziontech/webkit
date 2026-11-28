@@ -22,6 +22,7 @@
 
 <template>
   <svg
+    data-slot="spinner"
     class="shrink-0 animate-spin motion-reduce:transition-none motion-reduce:transform-none motion-reduce:animate-none"
     viewBox="0 0 16 16"
     fill="none"

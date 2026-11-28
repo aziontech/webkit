@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, useAttrs, watch } from 'vue'
+  import { watch } from 'vue'
 
   import { useAnnouncer } from '../../../composables/use-announcer'
   import { useButtonRoot } from '../../../composables/use-button-root'
@@ -73,21 +73,9 @@
   }>()
 
   const { announce } = useAnnouncer()
-  const attrs = useAttrs()
   const { Root, rootAttrs, onClick } = useButtonRoot(props, 'button', (event) =>
     emit('click', event)
   )
-  const buttonAttrs = computed(() =>
-    props.disabled && props.disabledReason
-      ? {
-          ...rootAttrs.value,
-          disabled: false,
-          tabindex: attrs['tabindex'],
-          title: props.disabledReason
-        }
-      : rootAttrs.value
-  )
-
   watch(
     () => props.loading,
     (value) => {
@@ -143,7 +131,8 @@
 
 <template>
   <Root
-    v-bind="buttonAttrs"
+    data-slot="button"
+    v-bind="rootAttrs"
     :data-variant="variant"
     :data-size="size"
     :data-icon-position="icon ? iconPosition : undefined"

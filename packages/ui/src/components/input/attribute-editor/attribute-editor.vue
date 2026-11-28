@@ -1,6 +1,7 @@
 <script setup lang="ts" generic="TItem extends object = Record<string, unknown>">
   import { computed, provide, ref, useAttrs, useId, useSlots } from 'vue'
 
+  import { useAnnouncer } from '../../../composables/use-announcer'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import Button from '../../action/button/button.vue'
@@ -114,7 +115,7 @@
   const baseId = useId()
   const rootEl = ref<HTMLElement | null>(null)
   const addEl = ref<{ $el?: HTMLElement } | null>(null)
-  const announcement = ref('')
+  const { announce } = useAnnouncer()
   const hintId = `${baseId}-reorder-hint`
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'attribute-editor')
@@ -171,7 +172,7 @@
   const commit = (next: TItem[][], message?: () => string) => {
     if (grouped.value) groups.value = next
     else items.value = next[0] ?? []
-    if (message) announcement.value = message()
+    if (message) announce(message())
   }
 
   const wiring: AttributeEditorRowsWiring<TItem> = {
@@ -254,6 +255,7 @@
 
 <template>
   <div
+    data-slot="attribute-editor"
     ref="rootEl"
     v-bind="$attrs"
     class="group group/attribute-editor @container/attribute-editor flex w-full min-w-0 flex-col gap-(--spacing-md)"
@@ -430,14 +432,6 @@
       <slot name="info" />
     </div>
 
-    <div
-      role="status"
-      aria-live="polite"
-      class="sr-only"
-      :data-testid="`${testId}__status`"
-    >
-      {{ announcement }}
-    </div>
     <span
       v-if="reorderable"
       :id="hintId"

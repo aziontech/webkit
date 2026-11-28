@@ -16,6 +16,7 @@
 
 <template>
   <p
+    data-slot="toast-title"
     v-bind="$attrs"
     :data-testid="testId"
     class="text-title-sm text-(--text-default)"

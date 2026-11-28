@@ -173,6 +173,7 @@
 
 <template>
   <span
+    data-slot="otp-input"
     dir="ltr"
     :data-testid="testId"
     :data-invalid="isInvalid || null"

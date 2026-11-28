@@ -80,6 +80,13 @@
    "default": "'_self'",
    "required": "false",
    "doc": "Link target when `href` is set."
+  },
+  {
+   "name": "disabledReason",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Why the action is unavailable. While `disabled`, the button stays focusable and carries this text as its description, shown by the browser on hover."
   }
  ],
  "events": [

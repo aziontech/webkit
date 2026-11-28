@@ -157,6 +157,7 @@
 
 <template>
   <section
+    data-slot="upload-progress"
     v-bind="rootAttrs"
     :aria-label="t('uploadProgress.label')"
     :data-testid="testId"

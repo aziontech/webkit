@@ -20,6 +20,8 @@ export default Object.assign(Drawer, {
 })
 
 export { DrawerClose, DrawerContent, DrawerDescription, DrawerTitle, DrawerTrigger }
+export { useDrawerContext } from './composables/use-drawer-context'
 export type { DrawerProps } from './drawer.vue'
 export type { DrawerCloseProps } from './drawer-close.vue'
 export type { DrawerSide, DrawerSize } from './injection-key'
+export type { DrawerContext } from './injection-key'

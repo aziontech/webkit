@@ -26,6 +26,8 @@
     href?: string
     /** Link target when href is set. */
     target?: HighlightButtonTarget
+    /** Why the action is unavailable. While `disabled`, the button stays focusable and carries this text as its description, shown by the browser on hover. */
+    disabledReason?: string
   }
 
   const props = withDefaults(defineProps<HighlightButtonProps>(), {
@@ -34,7 +36,8 @@
     loading: false,
     icon: '',
     href: '',
-    target: '_self'
+    target: '_self',
+    disabledReason: ''
   })
 
   const emit = defineEmits<{
@@ -94,6 +97,7 @@
 
 <template>
   <Root
+    data-slot="highlight-button"
     v-bind="rootAttrs"
     :class="ROOT_CLASS"
     :data-size="size"

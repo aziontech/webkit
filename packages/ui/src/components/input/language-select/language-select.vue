@@ -213,6 +213,7 @@
 
 <template>
   <Select
+    data-slot="language-select"
     v-bind="rootAttrs"
     :open="open"
     @update:open="setOpen"

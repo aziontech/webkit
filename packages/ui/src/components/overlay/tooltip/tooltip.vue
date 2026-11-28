@@ -68,6 +68,7 @@
 
 <template>
   <span
+    data-slot="tooltip"
     ref="triggerEl"
     v-bind="attrs"
     :class="TOOLTIP_TRIGGER_CLASS"

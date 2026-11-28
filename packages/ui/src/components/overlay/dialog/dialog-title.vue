@@ -20,6 +20,7 @@
 
 <template>
   <h2
+    data-slot="dialog-title"
     :id="ctx?.titleId"
     :class="
       cn(

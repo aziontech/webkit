@@ -80,6 +80,7 @@
 
 <template>
   <span
+    data-slot="hover-card-trigger"
     v-bind="attrs"
     :ref="setHostEl"
     :data-testid="testId"

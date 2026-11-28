@@ -20,6 +20,7 @@
 
 <template>
   <h2
+    data-slot="drawer-title"
     :id="ctx?.titleId"
     :class="
       cn(

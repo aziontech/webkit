@@ -39,6 +39,8 @@
     iconClass?: string
     /** Native button type. `submit` lets an icon-only control submit its form; `disabled` and `loading` still block it. Ignored when `href` is set. */
     type?: IconButtonType
+    /** Why the action is unavailable. While `disabled`, the button stays focusable and carries this text as its description, shown by the browser on hover. */
+    disabledReason?: string
   }
 
   const props = withDefaults(defineProps<IconButtonProps>(), {
@@ -51,7 +53,8 @@
     target: '_self',
     iconTransition: false,
     iconClass: '',
-    type: 'button'
+    type: 'button',
+    disabledReason: ''
   })
 
   const emit = defineEmits<{
@@ -98,6 +101,7 @@
 
 <template>
   <Root
+    data-slot="icon-button"
     v-bind="rootAttrs"
     :aria-label="ariaLabel || undefined"
     :data-variant="variant"

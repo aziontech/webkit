@@ -195,6 +195,7 @@
 
 <template>
   <InputGroup
+    data-slot="phone-input"
     v-bind="rootAttrs"
     :size="size"
     :invalid="isInvalid"

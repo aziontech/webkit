@@ -23,6 +23,7 @@
 
 <template>
   <p
+    data-slot="drawer-description"
     :id="ctx?.descriptionId"
     :class="cn('text-body-sm text-(--text-muted)', attrs.class as string | undefined)"
     :data-testid="testId"

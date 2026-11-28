@@ -113,6 +113,7 @@
 
 <template>
   <label
+    data-slot="radio-group-item"
     v-bind="rootAttrs"
     :data-testid="testId"
     :data-variant="ctx.variant.value"

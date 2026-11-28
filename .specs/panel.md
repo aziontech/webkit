@@ -4,9 +4,9 @@ category: overlay
 structure: composition
 status: implemented
 spec_version: 8
-checksum: 3f6d00127ce2e1342fde51b7dbaba51dd0438212c324ac7c816570de1b8bcea7
+checksum: 30c5f0b32e3e931fd313bbfdb3b27e78a2c184910fce270aec481a4575c35e22
 created: 2026-05-22
-last_updated: 2026-11-25
+last_updated: 2026-11-27
 ---
 
 # Panel — Component Spec
@@ -82,6 +82,8 @@ Tree-shaking: `@aziontech/ui/panel-root` is the root alone, and `panel-header`, 
 - `panel-footer.vue` — Public sub-component `panel-footer`.
 - `panel-header.vue` — Public sub-component `panel-header`. Inside `DialogContent` / `DrawerContent` it appends the overlay's close button after its content (the content then sits in one flex row that keeps its own start/end spread), while the overlay's `closable` is true; a `PanelHeader` of a nested `Panel` gets nothing. Standalone it renders only its slot.
 - Test ids: each region falls back to its own name (`panel-header`, `panel-body`, `panel-footer`) and a `data-testid` passed to the region wins; the shell's `data-testid` does not rename the regions.
+
+**Context export.** `./panel` also exports `usePanelContext` and the `PanelContext` type (`composables/use-panel-context.ts`, `CODE_QUALITY.md` § 3.5), so an app can write its own context-aware part without a fork; the composable throws a clear error outside `<Panel>`.
 
 ## Props
 

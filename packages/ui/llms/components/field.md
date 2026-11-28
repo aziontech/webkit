@@ -89,6 +89,8 @@ The root `Field` provides `FieldInjectionKey` (`injection-key.ts`): a generated 
 - `field-separator/field-separator.vue` — horizontal rule between fields, with optional centred text.
   - Props: _none_. Events: _none_. Slots: `default` — optional text.
 
+**Context export.** `./field` also exports `useFieldContext` and the `FieldContext` type (`composables/use-field-context.ts`, `CODE_QUALITY.md` § 3.5), so an app can write its own context-aware part without a fork; the composable throws a clear error outside `<Field>`.
+
 ## States
 
 - Visual states: `default`, `disabled`, `invalid`, `required`

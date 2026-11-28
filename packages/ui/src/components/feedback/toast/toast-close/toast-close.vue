@@ -23,6 +23,7 @@
 
 <template>
   <IconButton
+    data-slot="toast-close"
     v-bind="$attrs"
     icon="az az-x"
     variant="ghost"

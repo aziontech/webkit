@@ -77,6 +77,7 @@
         @click="onBackdropPress"
       />
       <div
+        data-slot="dialog-content"
         ref="contentEl"
         role="dialog"
         v-bind="forwardedAttrs"

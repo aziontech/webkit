@@ -22,6 +22,7 @@
 
 <template>
   <footer
+    data-slot="panel-footer"
     role="none"
     :class="cn(ROOT_CLASS, attrs.class as string | undefined)"
     :data-testid="testId"

@@ -76,6 +76,8 @@
 
 - Test ids: each part falls back to its own name (`drawer-trigger`, `drawer-content`, `drawer-title`, `drawer-description`, `drawer-close`, and `panel-header`, `panel-body`, `panel-footer` for the shared regions), and a `data-testid` passed to the part wins; the root's `data-testid` does not rename the parts. The inner overlay and shell of `drawer-content` are `drawer-content__backdrop`, `__portal` and `__panel-shell`. The close button `Drawer.Content` adds while `closable` belongs to the root: `drawer__close`, or `<root test id>__close`.
 
+**Context export.** `./drawer` also exports `useDrawerContext` and the `DrawerContext` type (`composables/use-drawer-context.ts`, `CODE_QUALITY.md` § 3.5), so an app can write its own context-aware part without a fork; the composable throws a clear error outside `<Drawer>`.
+
 ## v-model
 
 | Model          | Type      | Default     | Emits         | Notes                                                                                                                                                                                                                                                                        |

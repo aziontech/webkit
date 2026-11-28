@@ -44,6 +44,7 @@
       leave-active-class="animate-popup-scale-out motion-reduce:animate-none"
     >
       <div
+        data-slot="popover-content"
         v-if="ctx.isOpen.value"
         :dir="portalLocale.dir"
         :lang="portalLocale.lang"

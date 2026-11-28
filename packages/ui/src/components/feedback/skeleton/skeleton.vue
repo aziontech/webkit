@@ -41,6 +41,7 @@
 
 <template>
   <div
+    data-slot="skeleton"
     v-bind="$attrs"
     role="presentation"
     aria-hidden="true"

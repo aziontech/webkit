@@ -13,6 +13,8 @@ export interface UseButtonRootProps {
   target: string
   /** Native button type; `button` when the component has none. */
   type?: string
+  /** Why the action is unavailable; while disabled the root stays focusable and carries it as its title. */
+  disabledReason?: string
 }
 
 export interface UseButtonRootReturn {
@@ -44,6 +46,11 @@ export function useButtonRoot(
   const off = () => props.disabled || `${attrs['aria-disabled']}` === 'true'
   const blocked = () => off() || props.loading
 
+  const reasonAttrs = () =>
+    props.disabled && props.disabledReason
+      ? { disabled: false, tabindex: attrs['tabindex'], title: props.disabledReason }
+      : {}
+
   const rootAttrs = computed(() => {
     const href = safeHref(props.href, isDownload(attrs['download']))
     const anchor = href !== null
@@ -62,7 +69,8 @@ export function useButtonRoot(
       'data-disabled': flag(off()),
       'data-loading': flag(props.loading),
       'data-inert': flag(inert),
-      'data-testid': attrs['data-testid'] ?? name
+      'data-testid': attrs['data-testid'] ?? name,
+      ...reasonAttrs()
     }
   })
 

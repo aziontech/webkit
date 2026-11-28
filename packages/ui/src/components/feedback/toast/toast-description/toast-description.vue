@@ -16,6 +16,7 @@
 
 <template>
   <p
+    data-slot="toast-description"
     v-bind="$attrs"
     :data-testid="testId"
     class="text-body-xs text-(--text-muted)"

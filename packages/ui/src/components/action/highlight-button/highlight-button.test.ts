@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 
 import Default from '../../../../examples/highlight-button/default.vue'
 import Disabled from '../../../../examples/highlight-button/disabled.vue'
+import DisabledReason from '../../../../examples/highlight-button/disabled-reason.vue'
 import Loading from '../../../../examples/highlight-button/loading.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import HighlightButton from './highlight-button.vue'
@@ -183,6 +184,19 @@ describe('HighlightButton', () => {
     it('Loading story renders the spinner', () => {
       const { getByTestId } = render(Loading)
       expect(getByTestId('highlight-button__loading')).toBeTruthy()
+    })
+  })
+
+  describe('disabled reason', () => {
+    it('stays focusable and carries the reason as its description', async () => {
+      const reason = 'Generating is available after you connect a model provider.'
+      const view = render(DisabledReason)
+      const button = view.getByRole('button', { name: 'Generate', description: reason })
+      expect((button as HTMLButtonElement).disabled).toBe(false)
+      expect(button.getAttribute('aria-disabled')).toBe('true')
+      expect(button.getAttribute('data-slot')).toBe('highlight-button')
+      await fireEvent.click(button)
+      await expectNoA11yViolations(view.container)
     })
   })
 })

@@ -32,8 +32,10 @@ export {
   FieldSet,
   FieldTitle
 }
+export { useFieldContext } from './composables/use-field-context'
 export type { FieldProps } from './field.vue'
 export type { FieldLabelProps } from './field-label/field-label.vue'
 export type { FieldLegendType } from './field-legend/field-legend.vue'
 export type { FieldLegendProps } from './field-legend/field-legend.vue'
 export type { FieldOrientation } from './injection-key'
+export type { FieldContext } from './injection-key'

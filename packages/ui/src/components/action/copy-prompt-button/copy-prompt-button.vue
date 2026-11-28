@@ -155,6 +155,7 @@
       class="min-w-0 max-w-full"
     >
       <button
+        data-slot="copy-prompt-button"
         ref="rootEl"
         type="button"
         v-bind="$attrs"

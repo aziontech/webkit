@@ -28,6 +28,7 @@
 
 <template>
   <header
+    data-slot="panel-header"
     role="none"
     :class="cn(ROOT_CLASS, attrs.class as string | undefined)"
     :data-testid="testId"
