@@ -3,14 +3,14 @@ name: log-viewer
 category: code
 structure: composition
 status: implemented
-spec_version: 15
+spec_version: 16
 template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3950-34695
   node_id: 3950:34695
-checksum: 35b30d84082f732fcc34d9239c2bc2864f4b2e990268465ea7991a906d188319
+checksum: 87f1e1ab4502fea1a70be51819f165a41e0c1b469ae26b3b6f98b8b155e762b3
 created: 2026-05-26
-last_updated: 2026-11-18
+last_updated: 2026-11-27
 ---
 
 # Log View — Component Spec
@@ -122,8 +122,8 @@ Use LogViewer for build, deploy or runtime log lines, and LogViewer.Steps when t
 
 LogViewer ships its sub-components attached to the root (`LogViewer.Header`, `LogViewer.Content`, `LogViewer.Footer`, `LogViewer.Steps`, via `index.ts`) and individually importable (each from its own `@aziontech/ui/log-viewer-*` entry); every sub-component reads the root's shared state through the injected context, so the consumer wires nothing.
 
-- `log-viewer-header.vue` (`LogViewer.Header`) — Default 48px toolbar: line count, the level filter and a search field. The level filter is one toggle per entry of `levels` (a dot in the level colour, the level name, its line count); with `levels` empty it offers the `warn` toggle alone while the log has a warning line, so the warnings shortcut is the same control, never a second one. Every toggle is the same native button: 32 px tall with a 44 px hit area on coarse pointers, `.text-label-sm`, the count in tabular numbers; the line count uses the same font. The line count and the toggles sit on one row that scrolls sideways (no visible scrollbar) when it does not fit, so a phone never wraps them into a second row. When `copyable` is set and the log is neither loading nor in error, the copy control (a `CopyButton`, `__copy` under the root test id) sits at the end of the `end` row, beside the search, so the log body keeps its full width on a phone. While `loading`, the line count gives way to a `Skeleton` (`__line-count-loading`), the level filter is hidden and the search is disabled, so the toolbar never describes lines the reader cannot see. Slots: `start`, `end`, `search`.
-- `log-viewer-content.vue` (`LogViewer.Content`) — Scrollable log body with per-`type` line rendering, search highlighting, `ScrollArea`'s `fade` on the log body (the edges that still have lines beyond them fade out), and, when no `LogViewer.Header` is composed, the copy-to-clipboard control (a `CopyButton` pinned top-right in a column of its own beside the log body, so no line runs under it, shown when `copyable` is set; while it shows, `data-copyable` keeps the body at least as tall as the button and its two insets, so a one-line log never pushes the button onto the frame's bottom rule). When `loading` is set, it replaces the log body with a centered `Spinner` (`@aziontech/ui/spinner`) and the `loadingLabel` text (`role="status"`). When `error` is set, it replaces the body with a danger `Alert` holding the message. With no line to show, it renders the package `EmptyState` (small): "No log lines yet." for an empty log, "No line matches “query”" with a Clear search action for a search with no result, and "No log lines match the current filters." for a level or warnings filter with no result. Slot: `empty` (replaces the EmptyState).
+- `log-viewer-header.vue` (`LogViewer.Header`) — Default 48px toolbar: line count, the level filter and a search field. The level filter is one toggle per entry of `levels` (a dot in the level colour, the level name, its line count); with `levels` empty it offers the `warn` toggle alone while the log has a warning line, so the warnings shortcut is the same control, never a second one. Every toggle is the same native button: 32 px tall with a 44 px hit area on coarse pointers, `.text-label-sm`, the count in tabular numbers; the line count uses the same font. The line count and the toggles sit on one row that scrolls sideways (no visible scrollbar) when it does not fit, so a phone never wraps them into a second row. When `copyable` is set and the log is neither loading nor in error, the copy control (a `CopyButton`, `__copy` under the root test id) sits at the end of the `end` row, beside the search, so the log body keeps its full width on a phone. While `loading`, the line count gives way to a `Skeleton` (`__line-count-loading`) in a box one label line tall, so the toolbar keeps its height, the level filter is hidden and the search is disabled, so the toolbar never describes lines the reader cannot see. Slots: `start`, `end`, `search`.
+- `log-viewer-content.vue` (`LogViewer.Content`) — Scrollable log body with per-`type` line rendering, search highlighting, `ScrollArea`'s `fade` on the log body (the edges that still have lines beyond them fade out), and, when no `LogViewer.Header` is composed, the copy-to-clipboard control (a `CopyButton` pinned top-right in a column of its own beside the log body, so no line runs under it, shown when `copyable` is set; while it shows, `data-copyable` keeps the body at least as tall as the button and its two insets, so a one-line log never pushes the button onto the frame's bottom rule). When `loading` is set, it replaces the log body with a centered `Spinner` (`@aziontech/ui/spinner`) and the `loadingLabel` text (`role="status"`). When `error` is set, it replaces the body with the package `EmptyState` in its danger severity (Couldn't load the logs, the message under it, `role="alert"`) and a Try again button when the page listens to `retry`. With no line to show, it renders the package `EmptyState` (small): "No log lines yet." for an empty log, "No line matches “query”" with a Clear search action for a search with no result, and "No log lines match the current filters." for a level or warnings filter with no result. Slot: `empty` (replaces the EmptyState).
 - `log-viewer-footer.vue` (`LogViewer.Footer`) — Optional footer region for actions (download, follow live, pagination). Slot: `default`.
 - `log-viewer-steps.vue` (`LogViewer.Steps`) — A run with known steps, standalone (it renders its own `LogViewer` per step and needs no parent `LogViewer`). An optional toolbar row (`__toolbar`, shown when the `header` slot is filled or `viewSwitch` is on) holds the `header` slot at the start and, with `viewSwitch`, a `ToggleGroup` (`__view-switch`, named `Log view`) switching **Phased** and **Complete** at the end. Phased renders an `Accordion` (`type="single"`, collapsible) with one item per step (`__step`, `data-status`): the trigger shows the status glyph (success: a success check; error: a danger cross; skipped: a muted minus; running: a `Spinner`; pending: a dashed circle), the status in words for assistive technology (`sr-only`), the title, the `step-meta` slot (it keeps its width, so a Tag there is never squeezed; the description truncates instead), the description (danger text on error, a shimmer while running) and the duration; the panel holds a borderless `LogViewer` + `LogViewer.Content` over the step's lines, loading with `Waiting to start…` while the step is pending, and the `step-empty` slot in place of the empty state (a skipped step defaults to `Never ran.`). Complete renders every step's lines as one borderless `LogViewer` (`__complete`; line ids are prefixed with the step id). With `progress`, a flush, small, flat `Progress` (`__progress`, named `Run progress`) sits on the bottom edge; its value is the share of steps that succeeded. Props: `steps?: LogViewerStep[]` (default `[]`), `copyable?: boolean` (default `true`, forwarded to each log), `viewSwitch?: boolean` (default `true`), `progress?: boolean` (default `false`). Models: `v-model:view` (`LogViewerStepsView` = `'phased' | 'complete'`, default `'phased'`), `v-model:open-step` (`string`, the id of the open step; unbound, the running step opens, else the one in error, else none). Slots: `header`, `step-meta({ step })`, `step-empty({ step })`. Test ids: `log-viewer-steps` (a consumer `data-testid` wins) and `__toolbar`, `__view-switch`, `__step`, `__complete`, `__progress` under it.
 
@@ -139,7 +139,7 @@ LogViewer ships its sub-components attached to the root (`LogViewer.Header`, `Lo
 | `loading`           | `boolean`              | `false` | false    | Replaces the LogViewerContent log body with a centered spinner and label.                                                                                                                                                                                           |
 | `loadingLabel`      | `string`               | `''`    | false    | Label shown beneath the spinner while `loading`. Empty uses the locale catalog (`Loading…`).                                                                                                                                                                        |
 | `levels`            | `LogViewerLineLevel[]` | `[]`    | false    | Levels the header offers as filter toggles, each with its line count; a level with no line is still offered. Empty hides the level filter.                                                                                                                          |
-| `error`             | `string`               | `''`    | false    | Message shown in place of the log body when the log failed to load. Empty shows the log.                                                                                                                                                                            |
+| `error`             | `string`               | `''`    | false    | Message of a load that failed, shown in a danger state in place of the log body, never as empty. Empty shows the log.                                                                                                                                               |
 
 ## v-model
 
@@ -150,9 +150,10 @@ LogViewer ships its sub-components attached to the root (`LogViewer.Header`, `Lo
 
 ## Events
 
-| Event  | Payload                              | Notes                                                            |
-| ------ | ------------------------------------ | ---------------------------------------------------------------- |
-| `copy` | `(event: MouseEvent, value: string)` | Fires after a successful copy; payload is the copied plain text. |
+| Event   | Payload                              | Notes                                                                                   |
+| ------- | ------------------------------------ | --------------------------------------------------------------------------------------- |
+| `copy`  | `(event: MouseEvent, value: string)` | Fires after a successful copy; payload is the copied plain text.                        |
+| `retry` | `(event: MouseEvent)`                | The Try again action of the failed state was pressed. Listening to it shows the action. |
 
 ## Slots
 
@@ -194,7 +195,8 @@ LogViewer ships its sub-components attached to the root (`LogViewer.Header`, `Lo
 - Visual states: `default`, `hover` (per log line), `focus-visible`, `disabled`, `loading`, `error`, `empty`
 - `data-disabled` / `data-level` / `data-loading` / `data-error` / `data-bordered` on the LogViewer root
 - `level` is the one severity axis: the level toggles read and write `level`; the warnings shortcut is the `warn` level toggle (it sets and clears `v-model:level`), offered alone when `levels` is empty
-- `error` state: LogViewerContent renders a danger `Alert` with the message in place of the log body; copy is hidden
+- `error` state: LogViewerContent renders the danger `EmptyState` with the message in place of the log body; copy is hidden
+- Load states (decision R1-L7-3, roadmap 1.11): loading, empty and a failed load keep one box. Each of the three bodies is at least `--log-viewer-state-height` tall (15 rem by default; `LogViewer.Steps` sets it to `0` on its step logs, so a pending or skipped step stays compact), and the header keeps its height while loading, so nothing moves when the lines land or fail; a loaded log keeps its own height. `loading` draws the spinner and `loadingLabel` (`role="status"`). Empty is the neutral `EmptyState` (No log lines yet.). A failed load (`error`, `data-error`) is never shown as empty: the `EmptyState` with `severity="danger"` (Couldn't load the logs, the `error` message under it, `role="alert"`) with a secondary small Try again button when the consumer listens to `retry`; the EmptyState pattern is used instead of an `Alert` so the failed body has the same shape and box as the empty one. Not enough data: one line is still a log, so there is no separate state. No match: a search with no result is its own empty copy (No line matches “query”) with Clear search, and a level filter with no result says No log lines match the current filters.
 - `empty` state: the package `EmptyState` (see LogViewerContent above)
 - `loading` state: LogViewerContent renders a centered spinner + `loadingLabel` in place of the log body
 - Log line `data-type` reflects `line.type` and `data-level` reflects `line.level`; `warn` rows take the warning tint, `error` rows the danger tint and danger text
@@ -273,6 +275,8 @@ the height of a single row the moment the root stopped stretching.
 | `logViewer.empty`             | No log lines match the current filters.                 | `empty` slot        |
 | `logViewer.noLines`           | No log lines yet.                                       | `empty` slot        |
 | `logViewer.noMatch`           | No line matches “{query}”.                              | `empty` slot        |
+| `logViewer.errorTitle`        | Couldn't load the logs                                  | —                   |
+| `logViewer.retry`             | Try again                                               | —                   |
 | `logViewer.clearSearch`       | Clear search                                            | `empty` slot        |
 | `logViewer.copy`              | Copy logs                                               | —                   |
 | `logViewer.copied`            | Copied logs                                             | —                   |
@@ -308,7 +312,7 @@ the height of a single row the moment the root stopped stretching.
 
 ## Performance
 
-- Bundle budget: `log-viewer` (the compound `index.ts`, every part attached, including `LogViewer.Steps` with `Accordion`, `ToggleGroup` and `Progress`) in `.size-limit.json`, `log-viewer-steps` on its own, `log-viewer-root` 12.75 KB, `log-viewer-header` 4.8 KB, `log-viewer-content` 23.25 KB (initial chunk, with `EmptyState` and `Alert`), `log-viewer-footer` 0.65 KB gzip in `.size-limit.json`.
+- Bundle budget: `log-viewer` (the compound `index.ts`, every part attached, including `LogViewer.Steps` with `Accordion`, `ToggleGroup` and `Progress`) in `.size-limit.json`, `log-viewer-steps` on its own, `log-viewer-root` 12.75 KB, `log-viewer-header` 4.8 KB, `log-viewer-content` 23.25 KB (initial chunk, with `EmptyState` and `Button`), `log-viewer-footer` 0.65 KB gzip in `.size-limit.json`.
 - Runtime budget: a 10,000-line log mounts within budget through chunked mounting (above 300 visible lines, chunks of 100); a chunk that scrolls far out of view is unmounted again and keeps its measured height, so scrolling through a long log never keeps every line mounted. The level counts and filters are one pass over `lines`; each line's lowercased search text and its copy text are built once and reused until its `message` changes, so a live tail costs one new line, not the whole log. The `LogViewer with 10k lines and a search: tail 20 appended lines` scenario holds the tail to its budget in `perf-budgets.json`.
 - Heavy parts: none lazy-loaded; off-screen chunks stay unmounted.
 
@@ -319,6 +323,7 @@ the height of a single row the moment the root stopped stretching.
 - Loading — LogViewer with `loading` set; LogViewerContent shows the centered spinner + label.
 - Levels — a function's test-run log with `level` on each line, run offsets in `time` and `levels` on the root: the header's level toggles with counts filter the lines, and `warn` / `error` rows are tinted. Justified: levels are a distinct log shape (run output), not a variant of the build log.
 - Empty — no lines: the package empty state; justified because `empty` is a state the component owns.
+- Error — a log that failed to load: the danger state with its message and Try again, in the same box as Loading and Empty; justified because a failed load must read as a failure, never as empty (roadmap 1.11).
 - Disabled — `disabled` locks the search, level toggles and copy.
 - WithFooter — `LogViewer.Footer` with a summary and an action; justified because the footer is public anatomy no other example shows.
 - StepLogs — `LogViewer.Steps` over a finished deploy: each step's log in Phased, every line in Complete; justified because the steps part is public anatomy. Named for what it shows (a log split by step), so it does not read as a separate steps component.

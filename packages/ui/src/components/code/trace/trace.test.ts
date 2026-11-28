@@ -5,6 +5,7 @@ import { nextTick } from 'vue'
 import CriticalPath from '../../../../examples/trace/critical-path.vue'
 import Default from '../../../../examples/trace/default.vue'
 import Empty from '../../../../examples/trace/empty.vue'
+import ErrorExample from '../../../../examples/trace/error.vue'
 import Loading from '../../../../examples/trace/loading.vue'
 import Selected from '../../../../examples/trace/selected.vue'
 import SpanEvents from '../../../../examples/trace/span-events.vue'
@@ -189,6 +190,47 @@ describe('Trace', () => {
     )
   })
 
+  it('shows a failed load as a danger alert, never as empty', () => {
+    const view = render(Trace, {
+      props: { spans, error: 'The trace service timed out.', selectedKey: 'b' }
+    })
+    expect(view.getByTestId('trace').hasAttribute('data-error')).toBe(true)
+    const alert = view.getByRole('alert')
+    expect(alert.textContent).toContain("Couldn't load the trace")
+    expect(alert.textContent).toContain('The trace service timed out.')
+    expect(view.queryByTestId('trace__empty')).toBeNull()
+    expect(view.queryByRole('status')).toBeNull()
+    expect(view.queryByRole('treegrid')).toBeNull()
+    expect(view.queryByRole('region')).toBeNull()
+    expect(view.getByTestId('trace__axis')).toBeTruthy()
+    expect((view.getByRole('textbox', { name: 'Search spans' }) as HTMLInputElement).disabled).toBe(
+      true
+    )
+  })
+
+  it('offers Try again only when the page listens to retry', async () => {
+    const silent = render(Trace, { props: { error: 'Timed out.' } })
+    expect(silent.queryByRole('button', { name: 'Try again' })).toBeNull()
+    silent.unmount()
+    const view = render(Trace, { props: { error: 'Timed out.', onRetry: () => undefined } })
+    await fireEvent.click(view.getByRole('button', { name: 'Try again' }))
+    expect(view.emitted<unknown[]>('retry')[0]?.[0]).toBeInstanceOf(MouseEvent)
+  })
+
+  it('loads the spans from the Error example when Try again is pressed', async () => {
+    const view = render(ErrorExample)
+    await fireEvent.click(view.getByRole('button', { name: 'Try again' }))
+    expect(view.queryByRole('alert')).toBeNull()
+    expect(view.getByRole('treegrid')).toBeTruthy()
+  })
+
+  it('keeps loading over error', () => {
+    const view = render(Trace, { props: { loading: true, error: 'Timed out.' } })
+    expect(view.getByRole('status', { name: 'Loading spans' })).toBeTruthy()
+    expect(view.queryByRole('alert')).toBeNull()
+    expect(view.getByTestId('trace').hasAttribute('data-error')).toBe(false)
+  })
+
   it('drops the outer border when bordered is off', () => {
     const on = render(Trace, { props: { spans } })
     expect(on.getByTestId('trace').hasAttribute('data-bordered')).toBe(true)
@@ -241,7 +283,16 @@ describe('Trace', () => {
   })
 
   it('has no axe violations in its examples', async () => {
-    for (const example of [Default, WithError, Selected, Empty, Loading, Zoom, SpanEvents]) {
+    for (const example of [
+      Default,
+      WithError,
+      Selected,
+      Empty,
+      ErrorExample,
+      Loading,
+      Zoom,
+      SpanEvents
+    ]) {
       const view = render(example)
       await expectNoA11yViolations(view.container)
       view.unmount()

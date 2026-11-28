@@ -222,6 +222,7 @@
             :loading="step.status === 'pending'"
             :loading-label="t('logViewer.stepsWaiting')"
             :data-testid="`${testId}__step-log`"
+            class="[--log-viewer-state-height:0]"
           >
             <LogViewerContent>
               <template

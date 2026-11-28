@@ -66,13 +66,16 @@
       class="-my-1.5 flex w-full min-w-0 items-center gap-(--spacing-sm) overflow-x-auto py-1.5 ps-1 -ms-1 pe-1 -me-1 [scrollbar-width:none] sm:w-auto [&::-webkit-scrollbar]:hidden"
     >
       <slot name="start">
-        <Skeleton
+        <span
           v-if="ctx.loading.value"
-          width="var(--size-16)"
-          height="var(--size-4)"
-          :data-testid="`${testId}__line-count-loading`"
-          class="shrink-0"
-        />
+          class="flex h-lh shrink-0 items-center text-label-sm"
+        >
+          <Skeleton
+            width="var(--size-16)"
+            height="var(--size-4)"
+            :data-testid="`${testId}__line-count-loading`"
+          />
+        </span>
         <span
           v-else
           :data-testid="`${testId}__line-count`"

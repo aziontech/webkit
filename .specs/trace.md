@@ -3,11 +3,11 @@ name: trace
 category: code
 structure: monolithic
 status: implemented
-spec_version: 8
+spec_version: 9
 template: 2
-checksum: 8da43a08f40fcfa8fb0c9674a661ab74c5a10e95feb50b536c738f16908a4d23
+checksum: c09b4f964142b4890ec01fb5795ddfcad7b03dde39a08c076f2d994f6e0c63c0
 created: 2026-11-11
-last_updated: 2026-11-18
+last_updated: 2026-11-27
 ---
 
 # Trace — Component Spec
@@ -91,6 +91,7 @@ A span waterfall: one row per span of a run (a function invocation, a request th
 | `ariaLabel`             | `string`      | `''`    | false    | Accessible name of the waterfall. Empty uses the locale catalog.                                                                      |
 | `bordered`              | `boolean`     | `true`  | false    | Draws the outer border and radius. Off for a trace inside a card or panel that has its own.                                           |
 | `loading`               | `boolean`     | `false` | false    | Shows placeholder rows while the spans load; search and selection wait.                                                               |
+| `error`                 | `string`      | `''`    | false    | Message of a load that failed. When set, a danger state with this message replaces the spans, never the empty state.                  |
 | `zoomable`              | `boolean`     | `false` | false    | Shows a minimap under the axis to zoom the waterfall into a window of the run. Supports v-model:range.                                |
 | `highlightSlowest`      | `boolean`     | `false` | false    | Flags the span that took longest, other than the root, in its row and its details.                                                    |
 | `highlightCriticalPath` | `boolean`     | `false` | false    | Draws the critical path of the run under the bars and flags the spans on it in their rows and details.                                |
@@ -107,7 +108,11 @@ Types (exported from the component): `TraceSpan = { id: string; parentId?: strin
 
 ## Events
 
-_None of its own._ The three models above are the only emits.
+| Event   | Payload               | Description                                                                             |
+| ------- | --------------------- | --------------------------------------------------------------------------------------- |
+| `retry` | `(event: MouseEvent)` | The Try again action of the failed state was pressed. Listening to it shows the action. |
+
+The three models above emit their `update:*` events.
 
 ## Slots
 
@@ -116,9 +121,10 @@ _none_ — the search, the axis, the rows and the details are fixed parts.
 ## States
 
 - Views: `data-view` on the root mirrors the model. `waterfall` and `tree` render the tree grid (in `tree` the second column holds the start and duration as text, with no axis, bars, grid lines or minimap); `timeline` renders a listbox of bars in lanes, each bar a named option with its name and duration inside when the bar is wide enough (a narrower bar carries them in its `title`); the first lane of each nesting level below the root starts with a divider (`data-level-start`). While searching, the timeline marks the bars that do not match `data-dimmed` and dims them instead of hiding them; a bar outside the zoom window is `data-outside`, hidden, and left out of the keyboard order. The view switch stays enabled while `loading`.
-- Visual states: `default`, `hover` (row), `focus-visible` (row), `selected` (row and details band), `collapsed` / `expanded` (parent rows), `searching` (rows narrowed, every match's ancestors shown), `loading` (placeholder rows in a `role="status"` region, `aria-busy` on the root, search disabled, no details), `empty` (the package `EmptyState`, small: no spans, or no match with a Clear search action).
+- Visual states: `default`, `hover` (row), `focus-visible` (row), `selected` (row and details band), `collapsed` / `expanded` (parent rows), `searching` (rows narrowed, every match's ancestors shown), `loading` (placeholder rows in a `role="status"` region, `aria-busy` on the root, search disabled, no details), `empty` (the package `EmptyState`, small: no spans, or no match with a Clear search action), `error` (failed load).
+- Load states (decision R1-L7-3, roadmap 1.11): the toolbar and the axis stay in every state, so the trace keeps its frame when the spans land or fail. `loading` draws placeholder rows. No spans is the neutral `EmptyState` (No spans in this trace.), and a search that hides every span is its own no-match state with Clear search. A failed load (`error`, `data-error` on the root) is never shown as empty: the `EmptyState` with `severity="danger"` (Couldn't load the trace, the `error` message under it, `role="alert"`) replaces the spans, the search is disabled, the minimap and the details are hidden, and a secondary small Try again button shows when the consumer listens to `retry`. Priority: loading, then error, then spans or empty. Not enough data: one span is still a trace, so there is no separate state.
 - Bar colour on `data-status` (`success`, `error`, `running`) plus `data-root` on a successful root span: root (info), `success`, `error` (danger), `running` (warning).
-- `data-selected` on the selected row; `aria-expanded` on parent rows; `data-bordered` and `data-loading` on the root mirror their props.
+- `data-selected` on the selected row; `aria-expanded` on parent rows; `data-bordered`, `data-loading` and `data-error` on the root mirror their props (`data-error` only while not loading).
 - `zoomed` (a window narrower than the run): the axis, the bars and the event markers are placed against the window; a bar outside it is hidden (`data-outside`) while its row stays; the minimap shows the window and Reset zoom.
 - `data-slowest` on the slowest span's row (with `highlightSlowest`).
 - `data-critical` on the rows of spans on the critical path (with `highlightCriticalPath`); each stretch of the path is a line under its bar, placed against the visible window like the bar.
@@ -177,6 +183,8 @@ _none_ — the search, the axis, the rows and the details are fixed parts.
 | `trace.clearSearch`                                  | Clear search                                     | —             |
 | `trace.emptyTitle`                                   | No spans in this trace.                          | —             |
 | `trace.loading`                                      | Loading spans                                    | —             |
+| `trace.errorTitle`                                   | Couldn't load the trace                          | —             |
+| `trace.retry`                                        | Try again                                        | —             |
 | `trace.details`                                      | Details of {name}                                | —             |
 | `trace.close`                                        | Close                                            | —             |
 | `trace.copyName`                                     | Copy span name                                   | —             |
@@ -231,6 +239,7 @@ _none_ — the search, the axis, the rows and the details are fixed parts.
 - Selected — a selected span with its details and attributes.
 - Empty — a trace with no spans, and the no-match state with Clear search; justified because both states use EmptyState.
 - Loading — placeholder rows while the spans load; justified because `loading` is a state the consumer triggers.
+- Error — a failed load with its message and Try again; justified because a failed load must read as a failure, never as empty (roadmap 1.11).
 - Zoom — `zoomable` with `v-model:range`: a long run zoomed into its first steps, with Reset zoom; justified because zooming needs its own canvas (a zoomed window).
 - CriticalPath — `highlightCriticalPath` on a run whose work fans out in parallel, with a span on the path selected so its self time and time on the path show; justified because the path only reads on a run with parallel branches, which no other example has.
 - Views — `v-model:view` bound by the page and opened on the timeline, so the choice outlives the trace; justified because the view model is the one prop no other example binds.

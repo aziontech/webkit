@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import { computed, defineAsyncComponent, provide, ref, useAttrs, useSlots } from 'vue'
 
+  import { useHasListener } from '../../../composables/use-has-listener'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import { cn } from '../../../utils/cn'
@@ -43,6 +44,8 @@
     uniform?: boolean
     /** Shows placeholder steps while the diagram loads. */
     loading?: boolean
+    /** Message of a load that failed. When set, a danger state with this message replaces the steps, never the empty state. */
+    error?: string
     /** Draws the port squares where connectors meet the steps; turn off for a diagram a reader only views. */
     showPorts?: boolean
     /** Accessible name of the diagram. Empty uses the locale catalog (`Diagram`). */
@@ -56,9 +59,15 @@
     align: 'start',
     uniform: false,
     loading: false,
+    error: '',
     showPorts: true,
     ariaLabel: ''
   })
+
+  const emit = defineEmits<{
+    /** The Try again action of the failed state was pressed. Listening to it shows the action. */
+    retry: [event: MouseEvent]
+  }>()
 
   const openKeys = defineModel<string[]>('openKeys', { default: () => [] })
 
@@ -73,10 +82,12 @@
 
   const attrs = useAttrs()
   const slots = useSlots()
+  const hasListener = useHasListener()
   const FlowDiagramCard = defineAsyncComponent(() => import('./parts/flow-diagram-card.vue'))
   const EmptyState = defineAsyncComponent(
     () => import('../../feedback/empty-state/empty-state.vue')
   )
+  const Button = defineAsyncComponent(() => import('../../action/button/button.vue'))
   const Skeleton = defineAsyncComponent(() => import('../../feedback/skeleton/skeleton.vue'))
   const { t } = useTranslate({ flowDiagram: en.flowDiagram })
 
@@ -91,6 +102,7 @@
   const label = computed<string>(() => props.ariaLabel || t('flowDiagram.label'))
 
   const composed = (): boolean => !props.nodes.length && Boolean(slots['default'])
+  const failed = (): boolean => !props.loading && Boolean(props.error)
   const empty = (): boolean => !props.loading && !composed() && !props.nodes.length
 
   const PLACEHOLDER: FlowDiagramNodeData[][] = [
@@ -155,12 +167,14 @@
   )
 
   const VIEWPORT_CLASS =
-    'w-full overflow-x-auto overscroll-x-contain p-(--spacing-md) outline-none [scrollbar-width:thin] [scrollbar-color:var(--border-muted)_transparent] ' +
+    'w-full overflow-x-auto overscroll-x-contain p-(--spacing-md) outline-none data-[loading]:min-h-60 [scrollbar-width:thin] [scrollbar-color:var(--border-muted)_transparent] ' +
     'focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-inset ' +
     '[--flow-diagram-fade-direction:to_right] rtl:[--flow-diagram-fade-direction:to_left] ' +
     'data-[overflow-start]:[--flow-diagram-fade-start:transparent] ' +
     'data-[overflow-end]:[--flow-diagram-fade-end:transparent] ' +
     '[&:is([data-overflow-start],[data-overflow-end])]:[mask-image:linear-gradient(var(--flow-diagram-fade-direction),var(--flow-diagram-fade-start,black)_0,black_var(--spacing-2xl),black_calc(100%-var(--spacing-2xl)),var(--flow-diagram-fade-end,black)_100%)]'
+
+  const STATE_CLASS = 'flex min-h-60 flex-col justify-center p-(--spacing-md)'
 
   const EDGE_PATH_CLASS =
     'animate-flow-dash-settle stroke-(--accent) ' +
@@ -202,12 +216,40 @@
     :data-testid="testId"
     data-plain-ground
     :data-loading="loading || null"
+    :data-error="failed() || null"
     :class="rootClass"
   >
     <div
-      v-if="empty()"
+      v-if="failed()"
+      :data-testid="`${testId}__error`"
+      :class="STATE_CLASS"
+    >
+      <EmptyState
+        severity="danger"
+        icon="az az-circle-alert"
+        size="small"
+        :title="t('flowDiagram.errorTitle')"
+        :description="error"
+      >
+        <template
+          v-if="hasListener('retry')"
+          #actions
+        >
+          <Button
+            :label="t('flowDiagram.retry')"
+            variant="secondary"
+            size="small"
+            icon="az az-refresh"
+            :data-testid="`${testId}__retry`"
+            @click="emit('retry', $event)"
+          />
+        </template>
+      </EmptyState>
+    </div>
+    <div
+      v-else-if="empty()"
       :data-testid="`${testId}__empty`"
-      class="p-(--spacing-md)"
+      :class="STATE_CLASS"
     >
       <slot name="empty">
         <EmptyState
@@ -223,6 +265,7 @@
       :tabindex="scrollable ? 0 : undefined"
       :data-overflow-start="overflowStart || null"
       :data-overflow-end="overflowEnd || null"
+      :data-loading="loading || null"
       :data-testid="`${testId}__viewport`"
       @scroll.passive="measureEdges"
       :class="VIEWPORT_CLASS"

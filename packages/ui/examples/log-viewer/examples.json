@@ -28,6 +28,11 @@
       "file": "empty.vue"
     },
     {
+      "name": "Error",
+      "summary": "A log that failed to load shows a danger state with the message in place of the lines, never the empty state, in the same box as Loading and Empty. Try again shows because the page listens to `retry`; here it loads the lines.",
+      "file": "error.vue"
+    },
+    {
       "name": "Disabled",
       "summary": "`disabled` keeps the lines readable but locks the search, the level toggles and the copy control.",
       "file": "disabled.vue"

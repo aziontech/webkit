@@ -1,12 +1,13 @@
 import '../../../test/reflow.css'
 
 import userEvent from '@testing-library/user-event'
-import { render, waitFor, within } from '@testing-library/vue'
+import { fireEvent, render, waitFor, within } from '@testing-library/vue'
 import { describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
 
 import Composed from '../../../../examples/flow-diagram/composed.vue'
 import Default from '../../../../examples/flow-diagram/default.vue'
+import ErrorExample from '../../../../examples/flow-diagram/error.vue'
 import RequestPath from '../../../../examples/flow-diagram/request-path.vue'
 import Topology from '../../../../examples/flow-diagram/topology.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
@@ -362,5 +363,54 @@ describe('FlowDiagram', () => {
     const root = loading.container.querySelector('[data-testid="topology"]') as HTMLElement
     expect(root.getAttribute('aria-busy')).toBe('true')
     expect(within(root).getByRole('status').textContent).toBe('Loading the diagram')
+  })
+
+  it('shows a failed load as a danger alert in the empty state box, never as empty', async () => {
+    const view = render(FlowDiagramRoot, {
+      props: { nodes: [], error: 'The topology service timed out.' }
+    })
+    const alert = await view.findByRole('alert')
+    expect(alert.textContent).toContain("Couldn't load the diagram")
+    expect(alert.textContent).toContain('The topology service timed out.')
+    expect(view.getByTestId('flow-diagram').dataset.error).toBe('true')
+    expect(view.queryByTestId('flow-diagram__empty')).toBeNull()
+    expect(view.queryByTestId('flow-diagram__viewport')).toBeNull()
+  })
+
+  it('keeps loading over error', () => {
+    const view = render(FlowDiagramRoot, { props: { loading: true, error: 'Timed out.' } })
+    expect(view.getByTestId('flow-diagram').hasAttribute('data-error')).toBe(false)
+    expect(view.queryByTestId('flow-diagram__error')).toBeNull()
+  })
+
+  it('offers Try again only when the page listens to retry', async () => {
+    const silent = render(FlowDiagramRoot, { props: { error: 'Timed out.' } })
+    await silent.findByRole('alert')
+    expect(silent.queryByRole('button', { name: 'Try again' })).toBeNull()
+    silent.unmount()
+    const view = render(ErrorExample)
+    await fireEvent.click(await view.findByRole('button', { name: 'Try again' }))
+    await waitFor(() => expect(cards(view.container).length).toBeGreaterThan(0))
+    expect(view.queryByRole('alert')).toBeNull()
+    await expectNoA11yViolations(view.container)
+  })
+
+  it('keeps the loading frame height for the empty and failed states in a row', async () => {
+    const heightOf = async (props: Record<string, unknown>, ready: string) => {
+      const view = render({
+        render: () => h('div', { style: 'width: 1024px' }, [h(FlowDiagramRoot, props)])
+      })
+      await view.findAllByTestId(ready)
+      await new Promise((resolve) => requestAnimationFrame(() => resolve(null)))
+      const height = view.getByTestId('flow-diagram').getBoundingClientRect().height
+      view.unmount()
+      return height
+    }
+    const loading = await heightOf({ loading: true }, 'skeleton')
+    expect(loading).toBeGreaterThan(200)
+    expect(await heightOf({}, 'empty-state')).toBe(loading)
+    expect(
+      await heightOf({ error: 'Timed out.', onRetry: () => undefined }, 'flow-diagram__retry')
+    ).toBe(loading)
   })
 })

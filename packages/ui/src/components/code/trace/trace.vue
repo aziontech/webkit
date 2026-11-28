@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import { computed, ref, useAttrs, useId } from 'vue'
 
+  import { useHasListener } from '../../../composables/use-has-listener'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import Button from '../../action/button/button.vue'
@@ -44,6 +45,8 @@
     bordered?: boolean
     /** Shows placeholder rows while the spans load; search and selection wait. */
     loading?: boolean
+    /** Message of a load that failed. When set, a danger state with this message replaces the spans, never the empty state. */
+    error?: string
     /** Shows a minimap under the axis to zoom the waterfall into a window of the run. Supports v-model:range. */
     zoomable?: boolean
     /** Flags the span that took longest, other than the root, in its row and its details. */
@@ -57,10 +60,16 @@
     ariaLabel: '',
     bordered: true,
     loading: false,
+    error: '',
     zoomable: false,
     highlightSlowest: false,
     highlightCriticalPath: false
   })
+
+  const emit = defineEmits<{
+    /** The Try again action of the failed state was pressed. Listening to it shows the action. */
+    retry: [event: MouseEvent]
+  }>()
 
   /** Id of the span whose details show under the waterfall. Supports v-model:selected-key. */
   const current = defineModel<string>('selectedKey', { default: '' })
@@ -71,6 +80,7 @@
   const layout = defineModel<TraceView>('view', { default: 'waterfall' })
 
   const attrs = useAttrs()
+  const hasListener = useHasListener()
   const { t, locale } = useTranslate({ trace: en.trace })
   const uid = useId()
   const detailId = `${uid}-detail`
@@ -159,7 +169,9 @@
   })
 
   const detail = computed<TraceSpan | null>(() =>
-    props.loading ? null : (props.spans.find((span) => span.id === current.value) ?? null)
+    props.loading || props.error
+      ? null
+      : (props.spans.find((span) => span.id === current.value) ?? null)
   )
 
   const { detailFacts, detailEvents, detailAttributes } = useTraceDetail({
@@ -220,6 +232,7 @@
     :data-testid="testId"
     :data-bordered="bordered || null"
     :data-loading="loading || null"
+    :data-error="(!loading && Boolean(error)) || null"
     :data-view="layout"
     :aria-busy="loading || undefined"
     :class="ROOT_CLASS"
@@ -230,7 +243,7 @@
       <Input
         v-model="search"
         size="medium"
-        :disabled="loading"
+        :disabled="loading || Boolean(error)"
         :placeholder="t('trace.search')"
         :aria-label="t('trace.search')"
         :data-testid="`${testId}__search`"
@@ -301,7 +314,7 @@
     </div>
 
     <TraceMinimap
-      v-if="zoomable && spans.length && layout !== 'tree'"
+      v-if="zoomable && spans.length && !error && layout !== 'tree'"
       v-model:range="range"
       :spans="spans"
       :known="known"
@@ -351,6 +364,34 @@
             <Skeleton height="0.75rem" />
           </span>
         </div>
+      </div>
+
+      <div
+        v-else-if="error"
+        class="p-(--spacing-md)"
+        :data-testid="`${testId}__error`"
+      >
+        <EmptyState
+          severity="danger"
+          icon="az az-circle-alert"
+          size="small"
+          :title="t('trace.errorTitle')"
+          :description="error"
+        >
+          <template
+            v-if="hasListener('retry')"
+            #actions
+          >
+            <Button
+              :label="t('trace.retry')"
+              variant="secondary"
+              size="small"
+              icon="az az-refresh"
+              :data-testid="`${testId}__retry`"
+              @click="emit('retry', $event)"
+            />
+          </template>
+        </EmptyState>
       </div>
 
       <TraceTimeline

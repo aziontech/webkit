@@ -9,6 +9,7 @@ import { defineComponent, h, nextTick, ref } from 'vue'
 import AccordionWithLog from '../../../../examples/accordion/with-log-viewer.vue'
 import Borderless from '../../../../examples/log-viewer/borderless.vue'
 import Default from '../../../../examples/log-viewer/default.vue'
+import ErrorExample from '../../../../examples/log-viewer/error.vue'
 import Levels from '../../../../examples/log-viewer/levels.vue'
 import StepsExample from '../../../../examples/log-viewer/step-logs.vue'
 import StepsError from '../../../../examples/log-viewer/step-logs-error.vue'
@@ -704,6 +705,59 @@ describe('LogViewer', () => {
         expect(error.textContent).toContain('The log could not be loaded.')
         expect(view.queryAllByTestId('log-viewer__line')).toHaveLength(0)
         expect(view.queryByTestId('log-viewer__copy')).toBeNull()
+      })
+
+      it('announces a failed load as a danger alert, never as the empty state', () => {
+        const view = render(LogViewer, {
+          props: { lines: [], error: 'The log service timed out.' },
+          slots: { default: () => [h(LogViewerHeader), h(LogViewerContent)] }
+        })
+        const alert = view.getByRole('alert')
+        expect(alert.textContent).toContain("Couldn't load the logs")
+        expect(alert.textContent).toContain('The log service timed out.')
+        expect(view.queryByTestId('log-viewer__empty')).toBeNull()
+        expect(view.getByTestId('log-viewer').hasAttribute('data-error')).toBe(true)
+      })
+
+      it('offers Try again only when the page listens to retry', async () => {
+        const silent = render(LogViewer, {
+          props: { error: 'Timed out.' },
+          slots: { default: () => [h(LogViewerContent)] }
+        })
+        expect(silent.queryByRole('button', { name: 'Try again' })).toBeNull()
+        silent.unmount()
+        const view = render(LogViewer, {
+          props: { error: 'Timed out.', onRetry: () => undefined },
+          slots: { default: () => [h(LogViewerContent)] }
+        })
+        await fireEvent.click(view.getByRole('button', { name: 'Try again' }))
+        expect(view.emitted<unknown[]>('retry')[0]?.[0]).toBeInstanceOf(MouseEvent)
+      })
+
+      it('loads the lines from the Error example when Try again is pressed, with no axe violations', async () => {
+        const view = render(ErrorExample)
+        await expectNoA11yViolations(view.container)
+        await fireEvent.click(view.getByRole('button', { name: 'Try again' }))
+        expect(view.queryByRole('alert')).toBeNull()
+        expect(view.getAllByTestId('log-viewer__line')).toHaveLength(3)
+      })
+
+      it('keeps the same box height while loading, empty and failed', () => {
+        const heightOf = (props: Record<string, unknown>) => {
+          const view = render(LogViewer, {
+            props: { lines: [], ...props },
+            slots: { default: () => [h(LogViewerHeader), h(LogViewerContent)] }
+          })
+          const height = view.getByTestId('log-viewer').getBoundingClientRect().height
+          view.unmount()
+          return height
+        }
+        const loading = heightOf({ loading: true })
+        expect(loading).toBeGreaterThan(200)
+        expect(heightOf({})).toBe(loading)
+        expect(heightOf({ error: 'The log service timed out.', onRetry: () => undefined })).toBe(
+          loading
+        )
       })
 
       it('takes the consumer data-testid on the root, which prefixes the lines; parts keep their own names', async () => {
