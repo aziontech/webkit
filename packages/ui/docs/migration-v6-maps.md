@@ -976,7 +976,7 @@ Generated from `src/cli/migrations/*.json` by `scripts/build-migration-maps.mjs`
 
 ## Props, values, slots and events
 
-`v6-props.json`, 663 entries.
+`v6-props.json`, 659 entries.
 
 | Where | Old | New |
 | --- | --- | --- |
@@ -1105,7 +1105,6 @@ Generated from `src/cli/migrations/*.json` by `scripts/build-migration-maps.mjs`
 | table | `data` | (removed) |
 | table | `enableRowSelection` | (removed) |
 | table | `enableSorting` | (removed) |
-| table | `error` | (removed) |
 | table | `estimateRowHeight` | (removed) |
 | table | `expanded` | (removed) |
 | table | `exportFilename` | (removed) |
@@ -1116,7 +1115,6 @@ Generated from `src/cli/migrations/*.json` by `scripts/build-migration-maps.mjs`
 | table | `globalFilter` | (removed) |
 | table | `headerKind` | (removed) |
 | table | `initialState` | (removed) |
-| table | `loading` | (removed) |
 | table | `manualFiltering` | (removed) |
 | table | `manualPagination` | (removed) |
 | table | `manualSorting` | (removed) |
@@ -1143,7 +1141,6 @@ Generated from `src/cli/migrations/*.json` by `scripts/build-migration-maps.mjs`
 | table-root | `data` | (removed) |
 | table-root | `enableRowSelection` | (removed) |
 | table-root | `enableSorting` | (removed) |
-| table-root | `error` | (removed) |
 | table-root | `estimateRowHeight` | (removed) |
 | table-root | `expanded` | (removed) |
 | table-root | `exportFilename` | (removed) |
@@ -1154,7 +1151,6 @@ Generated from `src/cli/migrations/*.json` by `scripts/build-migration-maps.mjs`
 | table-root | `globalFilter` | (removed) |
 | table-root | `headerKind` | (removed) |
 | table-root | `initialState` | (removed) |
-| table-root | `loading` | (removed) |
 | table-root | `manualFiltering` | (removed) |
 | table-root | `manualPagination` | (removed) |
 | table-root | `manualSorting` | (removed) |
