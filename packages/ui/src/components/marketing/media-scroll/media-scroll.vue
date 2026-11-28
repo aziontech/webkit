@@ -105,7 +105,8 @@
   })
 
   function hasActions(item: MediaScrollItem, index: number): boolean {
-    return hasRenderedContent(slots.actions?.({ item, index, active: isActive(index) }) ?? [])
+    const nodes = slots.actions?.({ item, index, active: isActive(index) })
+    return Array.isArray(nodes) && hasRenderedContent(nodes)
   }
 
   function isActive(index: number): boolean {
