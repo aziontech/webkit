@@ -1,5 +1,6 @@
 import { type InjectionKey, type Ref } from 'vue'
 
+import type { UseItemRegistryReturn } from '../../../composables/use-item-registry'
 import type { MenuContext, MenuOptionValue } from '../../../composables/use-menu-root'
 import type { Severity } from '../../../utils/severity'
 
@@ -16,6 +17,35 @@ export type DropdownMenuItemType = 'default' | 'checkbox' | 'radio'
 
 /** Colour meaning of an option: `danger` marks a destructive action such as Delete. */
 export type DropdownMenuItemSeverity = Extract<Severity, 'neutral' | 'danger'>
+
+/** Where a link item opens. */
+export type DropdownMenuItemTarget = '_self' | '_blank'
+
+/** One entry of the `items` prop, rendered as a `DropdownMenu.Item`. */
+export interface DropdownMenuItemData {
+  /** Identifier emitted on the root select event when the item is activated. */
+  value: DropdownMenuItemValue
+  /** Text of the row. */
+  label: string
+  /** Icon class drawn before the label, such as az az-copy. */
+  icon?: string
+  /** Secondary line under the label. */
+  description?: string
+  /** Destination URL; the row renders as a link that still emits select. */
+  href?: string
+  /** Where the link opens. */
+  target?: DropdownMenuItemTarget
+  /** Keyboard shortcut drawn as a key hint, such as mod+P. */
+  command?: string
+  /** Colour meaning of the row. */
+  severity?: DropdownMenuItemSeverity
+  /** Shown but not selectable. */
+  disabled?: boolean
+  /** Why the item is disabled, read as its description. */
+  disabledReason?: string
+  /** Label of the group the item sits under. */
+  group?: string
+}
 
 export type DropdownMenuContext = MenuContext
 
@@ -40,6 +70,9 @@ export interface DropdownMenuSubContext {
 }
 
 export const DropdownMenuGroupInjectionKey: InjectionKey<true> = Symbol('DropdownMenuGroup')
+
+export const DropdownMenuItemsInjectionKey: InjectionKey<UseItemRegistryReturn | null> =
+  Symbol('DropdownMenuItems')
 
 export const DropdownMenuInjectionKey: InjectionKey<DropdownMenuContext> = Symbol('DropdownMenu')
 

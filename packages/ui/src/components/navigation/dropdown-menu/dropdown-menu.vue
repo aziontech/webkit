@@ -1,15 +1,26 @@
 <script setup lang="ts">
   import { computed, provide, ref, useAttrs, useId } from 'vue'
 
+  import { useItemRegistry } from '../../../composables/use-item-registry'
   import { useMenuRoot } from '../../../composables/use-menu-root'
   import { useOpenState } from '../../../composables/use-open-state'
   import { usePlacement } from '../../../composables/use-placement'
-  import type { DropdownMenuAlign, DropdownMenuItemValue, DropdownMenuSide } from './injection-key'
-  import { DropdownMenuInjectionKey } from './injection-key'
+  import ListState from '../../feedback/list-state/list-state.vue'
+  import DropdownMenuGroup from './dropdown-menu-group/dropdown-menu-group.vue'
+  import type {
+    DropdownMenuAlign,
+    DropdownMenuItemData,
+    DropdownMenuItemValue,
+    DropdownMenuSide
+  } from './injection-key'
+  import { DropdownMenuInjectionKey, DropdownMenuItemsInjectionKey } from './injection-key'
+  import { itemSections } from './lib/item-sections'
+  import DropdownMenuItems from './parts/dropdown-menu-items.vue'
   import DropdownMenuPanel from './parts/dropdown-menu-panel.vue'
 
   export type {
     DropdownMenuAlign,
+    DropdownMenuItemData,
     DropdownMenuItemSeverity,
     DropdownMenuItemType,
     DropdownMenuItemValue,
@@ -38,6 +49,22 @@
     disabled?: boolean
     /** Initial open state when uncontrolled (v-model:open unbound). */
     defaultOpen?: boolean
+    /** Menu actions rendered as items after any slotted parts; entries sharing a group sit under one labelled group. */
+    items?: DropdownMenuItemData[]
+    /** The actions are loading: the panel shows the loading row and the menu is busy. */
+    loading?: boolean
+    /** Message of a failed load; non-empty shows it with a Try again button that emits retry. */
+    error?: string
+    /** More actions exist after the last one: a Load more button emits load-more. */
+    moreRows?: boolean
+    /** The next actions are loading: a loading-more row replaces the Load more button. */
+    loadingMore?: boolean
+    /** Text shown when the menu has no items; empty uses the locale catalog. */
+    emptyTitle?: string
+    /** Supporting line under the empty title. */
+    emptyDescription?: string
+    /** Text shown when a search narrows the items to none; set it only while a search is active. */
+    noMatch?: string
   }
 
   const props = withDefaults(defineProps<DropdownMenuProps>(), {
@@ -45,11 +72,21 @@
     align: 'start',
     sideOffset: 4,
     disabled: false,
-    defaultOpen: false
+    defaultOpen: false,
+    items: () => [],
+    loading: false,
+    error: '',
+    moreRows: false,
+    loadingMore: false,
+    emptyTitle: '',
+    emptyDescription: '',
+    noMatch: ''
   })
 
   const emit = defineEmits<{
     select: [event: globalThis.MouseEvent | globalThis.KeyboardEvent, value: DropdownMenuItemValue]
+    retry: [event: globalThis.MouseEvent]
+    'load-more': [event: globalThis.MouseEvent]
   }>()
 
   /** Controlled open state. Use with v-model:open; while unbound the menu is uncontrolled and starts at defaultOpen. */
@@ -111,7 +148,13 @@
     focusTrigger
   })
 
+  const registry = useItemRegistry()
+  const sections = computed(() => itemSections(props.items))
+  const itemCount = computed(() => registry.items.value.length)
+  const busy = computed(() => props.loading || props.loadingMore)
+
   provide(DropdownMenuInjectionKey, context)
+  provide(DropdownMenuItemsInjectionKey, registry)
 </script>
 
 <template>
@@ -119,6 +162,7 @@
     ref="rootEl"
     v-bind="attrs"
     :data-testid="testId"
+    data-slot="dropdown-menu"
     :data-state="isOpenRef ? 'open' : 'closed'"
     :data-disabled="disabled || null"
     :data-side="side"
@@ -127,11 +171,45 @@
   >
     <slot />
 
+    <template
+      v-for="section in sections"
+      :key="section.key"
+    >
+      <DropdownMenuGroup
+        v-if="section.group"
+        :label="section.group"
+      >
+        <DropdownMenuItems :items="section.items" />
+      </DropdownMenuGroup>
+      <DropdownMenuItems
+        v-else
+        :items="section.items"
+      />
+    </template>
+
     <DropdownMenuPanel
       :panel-style="panelStyle"
       :aria-labelledby="triggerEl?.id || triggerId"
+      :busy="busy"
       @keydown="onPanelKeydown"
     >
+      <template #status>
+        <ListState
+          size="small"
+          :loading="loading"
+          :error="error"
+          :more-rows="moreRows"
+          :loading-more="loadingMore"
+          :empty-title="emptyTitle"
+          :empty-description="emptyDescription"
+          :no-match="noMatch"
+          :count="itemCount"
+          :filtered="noMatch.length > 0"
+          :data-testid="`${testId}__state`"
+          @retry="emit('retry', $event)"
+          @load-more="emit('load-more', $event)"
+        />
+      </template>
       <template
         v-if="$slots['header']"
         #header

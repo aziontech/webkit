@@ -8,7 +8,7 @@ const ITEM_SELECTOR = '[role="menuitem"],[role="menuitemcheckbox"],[role="menuit
 function menuItems(container: globalThis.HTMLElement | null): globalThis.HTMLElement[] {
   if (!container) return []
   return Array.from(container.querySelectorAll<globalThis.HTMLElement>(ITEM_SELECTOR)).filter(
-    (el) => el.getAttribute('aria-disabled') !== 'true'
+    (el) => el.getAttribute('aria-disabled') !== 'true' || el.hasAttribute('data-disabled-reason')
   )
 }
 

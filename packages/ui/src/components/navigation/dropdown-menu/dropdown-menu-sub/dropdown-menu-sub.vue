@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import { computed, nextTick, onMounted, provide, ref, useAttrs, useId } from 'vue'
 
-  import { useDropdownContext } from '../composables/use-dropdown-context'
+  import { useDropdownMenuContext } from '../composables/use-dropdown-menu-context'
   import { DropdownMenuSubInjectionKey } from '../injection-key'
 
   defineOptions({
@@ -23,7 +23,7 @@
   })
 
   const attrs = useAttrs()
-  const parent = useDropdownContext()
+  const parent = useDropdownMenuContext()
   const uid = useId()
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'dropdown-menu-sub')
@@ -60,6 +60,7 @@
   <div
     v-bind="attrs"
     :data-testid="testId"
+    data-slot="dropdown-menu-sub"
     :data-state="isOpen ? 'open' : 'closed'"
     class="contents"
   >

@@ -3,7 +3,7 @@
 
   import { useTeleportReady } from '../../../../composables/use-teleport-ready'
   import { usePortalLocale } from '../../../../composables/use-translate'
-  import { useDropdownContext } from '../composables/use-dropdown-context'
+  import { useDropdownMenuContext } from '../composables/use-dropdown-menu-context'
 
   defineOptions({
     name: 'DropdownMenuPanel',
@@ -21,6 +21,8 @@
     ariaLabel?: string
     /** Id of the element that names the menu element. */
     ariaLabelledby?: string
+    /** Marks the menu element busy while its items load. */
+    busy?: boolean
   }
 
   defineProps<DropdownMenuPanelProps>()
@@ -35,9 +37,11 @@
     header(): unknown
     /** Pinned below the menu. */
     footer(): unknown
+    /** The list state, after the menu element and outside it. */
+    status(): unknown
   }>()
 
-  const ctx = useDropdownContext()
+  const ctx = useDropdownMenuContext()
   const { panelEl, panelBodyEl } = ctx
 
   const bodyEl = ref<globalThis.HTMLElement | null>(null)
@@ -113,9 +117,12 @@
           tabindex="-1"
           :aria-label="ariaLabel || undefined"
           :aria-labelledby="ariaLabelledby"
+          :aria-busy="busy || undefined"
           :data-testid="`${ctx.testId}__body`"
           class="flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto"
         />
+
+        <slot name="status" />
 
         <div
           v-if="$slots['footer']"

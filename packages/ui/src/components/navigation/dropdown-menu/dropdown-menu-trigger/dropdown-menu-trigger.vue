@@ -2,7 +2,7 @@
   import { computed, useAttrs } from 'vue'
 
   import OverlayTrigger from '../../../overlay/parts/overlay-trigger.vue'
-  import { useDropdownContext } from '../composables/use-dropdown-context'
+  import { useDropdownMenuContext } from '../composables/use-dropdown-menu-context'
 
   defineOptions({
     name: 'DropdownMenuTrigger',
@@ -14,7 +14,7 @@
   }>()
 
   const attrs = useAttrs()
-  const ctx = useDropdownContext()
+  const ctx = useDropdownMenuContext()
 
   const testId = computed(
     () => (attrs['data-testid'] as string | undefined) ?? 'dropdown-menu-trigger'
@@ -48,6 +48,7 @@
     haspopup="menu"
     :controls="ctx.panelId"
     :data-testid="testId"
+    data-slot="dropdown-menu-trigger"
     @keydown="onKeydown"
   >
     <slot :is-open="isOpen" />

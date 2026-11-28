@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import { computed, inject, provide, useAttrs, useId } from 'vue'
 
-  import { useDropdownContext } from '../composables/use-dropdown-context'
+  import { useDropdownMenuContext } from '../composables/use-dropdown-menu-context'
   import { DropdownMenuGroupInjectionKey } from '../injection-key'
 
   defineOptions({
@@ -25,7 +25,7 @@
   })
 
   const attrs = useAttrs()
-  const ctx = useDropdownContext()
+  const ctx = useDropdownMenuContext()
 
   const uid = useId()
   const labelId = `${uid}-label`
@@ -52,6 +52,7 @@
       role="group"
       :aria-labelledby="hasLabel ? labelId : undefined"
       :data-testid="testId"
+      data-slot="dropdown-menu-group"
       class="flex flex-col [&:not(:first-child)]:mt-(--spacing-sm) [&:not(:first-child)]:border-t [&:not(:first-child)]:border-(--border-default) [&:not(:first-child)]:pt-(--spacing-xs)"
     >
       <div class="flex flex-col px-(--spacing-2xs)">

@@ -2,7 +2,7 @@
   import { computed, onBeforeUnmount, useAttrs } from 'vue'
 
   import { eventDirection } from '../../../../composables/use-direction'
-  import { useDropdownSubContext } from '../composables/use-dropdown-sub-context'
+  import { useDropdownMenuSubContext } from '../composables/use-dropdown-menu-sub-context'
 
   defineOptions({
     name: 'DropdownMenuSubTrigger',
@@ -27,7 +27,7 @@
   })
 
   const attrs = useAttrs()
-  const sub = useDropdownSubContext()
+  const sub = useDropdownMenuSubContext()
 
   const testId = computed(
     () => (attrs['data-testid'] as string | undefined) ?? 'dropdown-menu-sub-trigger'
@@ -86,6 +86,7 @@
     tabindex="-1"
     :aria-disabled="disabled || undefined"
     :data-testid="testId"
+    data-slot="dropdown-menu-sub-trigger"
     :data-state="isOpen ? 'open' : 'closed'"
     :data-disabled="disabled || null"
     :class="ROOT_CLASS"

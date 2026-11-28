@@ -3,12 +3,12 @@ name: dropdown-menu
 category: navigation
 structure: composition
 status: implemented
-spec_version: 13
+spec_version: 14
 template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3775-16746&m=dev
   node_id: 3775:16746
-checksum: 2f913b2e7cfe2294c4c4df27d3184dcc8c55b7e4cdd6051a693c9d019fb25b11
+checksum: 0acd1ed24d7aa716075c49f995d06acc5644fff4fc3e81db87474d2974c95a6e
 created: 2026-06-26
 last_updated: 2026-11-27
 ---
@@ -49,6 +49,9 @@ Overlay menu that opens from a consumer-supplied trigger and renders a list of s
 - Add a `label` to each `DropdownMenu.Group` when there is more than one group. Put search in the root `header` slot and footer actions in `footer`; those regions stay outside the scrolling list.
 - Nest at most two levels of sub-menus; deeper menus are hard to steer with a pointer. Put the `DropdownMenu.Sub` inside a `DropdownMenu.Group`, and the sub-menu's options inside a `DropdownMenu.Group` in `DropdownMenu.SubContent`, the same way as the top level.
 - Use `type="checkbox"` for independent on/off settings and `type="radio"` for one choice among the options of one `DropdownMenu.Group`. Drive `selected` from your own state in the `select` handler; checkable options keep the panel open so several can be toggled in a row.
+- For a plain list of actions, pass `items` (an array of `DropdownMenuItemData`): each entry renders as a `DropdownMenu.Item`, entries with the same `group` sit under one `DropdownMenu.Group` labelled by it. Compose the parts by hand for checkable items, sub-menus and rich labels.
+- When the actions load from the server, drive `loading`, `error`, `moreRows` and `loadingMore` and answer `retry` and `load-more`; the panel shows the states through `ListState`. Set `noMatch` only while a search in the `header` slot narrows `items`.
+- Give a disabled item a `disabledReason` (`"Only owners can delete a workspace."`) so people learn why it is off; the item stays reachable by the arrow keys and reads the reason as its description.
 - Bind the open state with `v-model:open`, or `:open` plus an `@update:open` handler typed `(open: boolean) => void`. The payload is always a `boolean`, so the handler needs no cast and no `Boolean(...)`.
 
 ## Usage
@@ -161,6 +164,7 @@ Sub-menus and checkable options:
 
 ## Sub-components
 
+- `parts/dropdown-menu-panel.vue` (private, shared with `context-menu`) — the floating panel: the optional header, the `role="menu"` body (with `aria-busy` while the list loads), the list state (a `ListState` of size `small`, outside the `role="menu"` element because its buttons are not menu items) and the optional footer.
 - `dropdown-menu-trigger/dropdown-menu-trigger.vue` — as-child trigger. Reads `inject` for `isOpen`, `triggerId`, `panelId`, `setOpen`. Renders a non-interactive inline wrapper (no `role`, no `tabindex`) that carries `data-testid`, `data-state` and `data-disabled` and listens for the bubbling `click` / `keydown`. It gives `aria-haspopup="menu"`, `aria-expanded`, `aria-controls`, `aria-disabled` (when the root is disabled) and the trigger `id` (unless the control already has one) to the slotted control, which also becomes the positioning anchor and the focus-return target. When the first node in the slot is an Azion UI `Button` / `IconButton` or a native control (`button`, `a[href]`, form controls, `[role=button]`, `[tabindex]` ≥ 0), or one of those as the first node inside a `Tooltip` (the trigger looks through the `Tooltip` to its slotted control), the ARIA and `id` are merged into that control at render, so server-rendered HTML already carries them on the control; for anything else (a control nested in another component) the trigger forwards them onto the first focusable element in its slot after mount and on every update. So an `IconButton`, a `Button`, or either wrapped in a `Tooltip` is the one tab stop and the one ARIA owner — no nested interactive control. When the slot holds no focusable element (plain text, an icon, an `Avatar`, or a `Badge` / `Tag` / `SeverityTag` without slot content), the wrapper itself becomes the control: `role="button"`, `tabindex="0"` (`-1` when disabled); for these and for native elements this is in the server HTML too.
   - Props: _none_.
   - Events: _none_ (the root handles `update:open`).
@@ -180,6 +184,7 @@ Sub-menus and checkable options:
     - `target: '_self' | '_blank'` default `'_self'` — where the link opens; `_blank` (only with a safe `href`) adds `rel="noopener noreferrer"`, a trailing `aria-hidden` `az az-external-link` glyph (unless the `trailing` slot or `command` is set) and the sr-only `common.newTab` hint in the name. Exported as `DropdownMenuItemTarget`.
     - `description: string` default `''` — secondary line under the label (`data-description`); the item is then named by the label (`aria-labelledby`) and described by this line (`aria-describedby`).
     - `type: 'default' | 'checkbox' | 'radio'` default `'default'` — item role. `default` renders `role="menuitem"` (`menuitemradio` with `aria-checked="true"` and a trailing check when `selected`) and closes the panel on activation; `checkbox` renders `role="menuitemcheckbox"` and `radio` renders `role="menuitemradio"`, both with a leading check / dot indicator column instead of the trailing check, `aria-checked` mirroring `selected`, and the panel kept open on activation (`select` still fires). Exported as `DropdownMenuItemType`.
+    - `disabledReason: string` default `''` — why the item is disabled. Set on a disabled item, the item keeps `aria-disabled="true"` (activation stays blocked), stays in the arrow-key order, carries the reason as its `title` and is described by a visually hidden span holding it (`aria-describedby`, after the `description` line when both are set). Ignored while `disabled` is false.
     - `severity: 'neutral' | 'danger'` default `'neutral'` — colour meaning of the row. `danger` marks a destructive action (Delete, Remove): the label and leading glyph take `--text-danger` (`data-severity="danger"`) on the same hover fill, so the row reads as destructive before it is activated. Exported as `DropdownMenuItemSeverity` (derived from `Severity`).
   - Events: _none_ (root emits `select`).
   - Slots: `default` (override of the `label` prop, for rich label content), `leading` (icon / avatar before the label), `trailing` (icon / badge after the label; mutually exclusive with `command`).
@@ -198,13 +203,21 @@ Sub-menus and checkable options:
 
 ## Props
 
-| Prop          | Type                                                                   | Default    | Required | JSDoc                                                                                                                          |
-| ------------- | ---------------------------------------------------------------------- | ---------- | -------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `side`        | `DropdownMenuSide \| 'auto'` (`'top' \| 'bottom' \| 'start' \| 'end'`) | `'bottom'` | false    | Side of the trigger the panel opens on, flipped when it does not fit; `'auto'` picks the side with the most room at open time. |
-| `align`       | `DropdownMenuAlign` (`'start' \| 'center' \| 'end'`)                   | `'start'`  | false    | Alignment along the trigger edge.                                                                                              |
-| `sideOffset`  | `number`                                                               | `4`        | false    | Pixel gap between the trigger and the panel.                                                                                   |
-| `disabled`    | `boolean`                                                              | `false`    | false    | Prevents the trigger from opening the panel and applies disabled tokens.                                                       |
-| `defaultOpen` | `boolean`                                                              | `false`    | false    | Initial open state when uncontrolled (`v-model:open` unbound).                                                                 |
+| Prop               | Type                                                                   | Default    | Required | JSDoc                                                                                                                          |
+| ------------------ | ---------------------------------------------------------------------- | ---------- | -------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `side`             | `DropdownMenuSide \| 'auto'` (`'top' \| 'bottom' \| 'start' \| 'end'`) | `'bottom'` | false    | Side of the trigger the panel opens on, flipped when it does not fit; `'auto'` picks the side with the most room at open time. |
+| `align`            | `DropdownMenuAlign` (`'start' \| 'center' \| 'end'`)                   | `'start'`  | false    | Alignment along the trigger edge.                                                                                              |
+| `sideOffset`       | `number`                                                               | `4`        | false    | Pixel gap between the trigger and the panel.                                                                                   |
+| `disabled`         | `boolean`                                                              | `false`    | false    | Prevents the trigger from opening the panel and applies disabled tokens.                                                       |
+| `defaultOpen`      | `boolean`                                                              | `false`    | false    | Initial open state when uncontrolled (`v-model:open` unbound).                                                                 |
+| `items`            | `DropdownMenuItemData[]`                                               | `[]`       | false    | Menu actions rendered as items after any slotted parts; entries sharing a `group` sit under one labelled group.                |
+| `loading`          | `boolean`                                                              | `false`    | false    | The actions are loading: the panel shows the loading row and the menu is busy.                                                 |
+| `error`            | `string`                                                               | `''`       | false    | Message of a failed load; non-empty shows it with a Try again button that emits `retry`.                                       |
+| `moreRows`         | `boolean`                                                              | `false`    | false    | More actions exist after the last one: a Load more button emits `load-more`.                                                   |
+| `loadingMore`      | `boolean`                                                              | `false`    | false    | The next actions are loading: a loading-more row replaces the Load more button.                                                |
+| `emptyTitle`       | `string`                                                               | `''`       | false    | Text shown when the menu has no items; empty uses the locale catalog.                                                          |
+| `emptyDescription` | `string`                                                               | `''`       | false    | Supporting line under the empty title.                                                                                         |
+| `noMatch`          | `string`                                                               | `''`       | false    | Text shown when a search narrows the items to none; set it only while a search is active.                                      |
 
 ## v-model
 
@@ -218,15 +231,20 @@ Sub-menus and checkable options:
 | -------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `select` | `(event: MouseEvent \| KeyboardEvent, value: DropdownMenuItemValue)` | Fires when an enabled option is activated (click, `Enter`/`Space`, or a `command` shortcut). `event` is the activation event; `value` is the activated option's identifier. The panel closes automatically and focus returns to the trigger when activated from inside the open panel, except for `type="checkbox"` / `type="radio"` options, which keep it open. Options inside a sub-menu emit on the same root event. |
 
-**Types.** `@aziontech/ui/dropdown-menu` (and `-root`) export `DropdownMenuItemValue` (`string | number`, the `select` payload and `DropdownMenu.Item`'s `value`), `DropdownMenuSide` and `DropdownMenuAlign` (the `side` and `align` props), so a `select` handler is typed without a local alias.
+| `retry` | `(event: MouseEvent)` | Fired by Try again in the failed state; load the actions again. |
+| `load-more` | `(event: MouseEvent)` | Fired by Load more while `moreRows` and not `loadingMore`; append the next actions to `items`. |
+
+**`DropdownMenuItemData`** (one entry of `items`): `value: DropdownMenuItemValue` (required), `label: string` (required), `icon?: string` (icon class drawn in the `leading` slot, such as `az az-copy`), `description?: string`, `href?: string`, `target?: DropdownMenuItemTarget`, `command?: string`, `severity?: DropdownMenuItemSeverity`, `disabled?: boolean`, `disabledReason?: string`, `group?: string` (label of the group the entry sits under; entries without one render as ungrouped items where they stand, and a group renders where its first entry stands). Each field maps to the `DropdownMenu.Item` prop of the same name.
+
+**Types.** `@aziontech/ui/dropdown-menu` (and `-root`) export `DropdownMenuItemData` (one entry of `items`), `DropdownMenuItemValue` (`string | number`, the `select` payload and `DropdownMenu.Item`'s `value`), `DropdownMenuSide` and `DropdownMenuAlign` (the `side` and `align` props), so a `select` handler is typed without a local alias.
 
 ## Slots
 
-| Slot      | Scope | Notes                                                                          |
-| --------- | ----- | ------------------------------------------------------------------------------ |
-| `default` | —     | Place `<DropdownMenu.Trigger>` followed by one or more `<DropdownMenu.Group>`. |
-| `header`  | —     | Sticky region rendered above the scrollable group list (e.g. search input).    |
-| `footer`  | —     | Sticky region rendered below the scrollable group list (e.g. footer action).   |
+| Slot      | Scope | Notes                                                                                                          |
+| --------- | ----- | -------------------------------------------------------------------------------------------------------------- |
+| `default` | —     | Place `<DropdownMenu.Trigger>` followed by one or more `<DropdownMenu.Group>`; with `items`, only the trigger. |
+| `header`  | —     | Sticky region rendered above the scrollable group list (e.g. search input).                                    |
+| `footer`  | —     | Sticky region rendered below the scrollable group list (e.g. footer action).                                   |
 
 ## States
 
@@ -243,6 +261,9 @@ Sub-menus and checkable options:
 - `data-side` / `data-align` on the panel mirror the resolved side and alignment after flipping
 - `start` and `end` follow the text direction: under `dir="rtl"`, `align="start"` lines the panel up with the trigger's right edge and `side="end"` opens on the left
 - Anchor: when an element marked `data-slot="dropdown-menu-anchor"` inside the root wraps the trigger, the panel is positioned against that element instead of the trigger (the nearest one to the trigger), so a menu opened by one segment of a compound control lines up with the whole control (`SplitButton`). Focus still returns to the trigger
+- Extension points: every part's root carries `data-slot` with its own name (`dropdown-menu`, `dropdown-menu-trigger`, `dropdown-menu-group`, `dropdown-menu-item`, `dropdown-menu-sub`, `dropdown-menu-sub-trigger`, `dropdown-menu-sub-content`); the compound exports `useDropdownMenuContext` and the `DropdownMenuContext` type for a custom part.
+- List state (`contributing/docs/CODE_QUALITY.md` § 3.7): inside the open panel, after the `role="menu"` element, a `ListState` of size `small` shows, in this order, the loading row (`loading`), the failed row with Try again (`error`, emits `retry`), the empty row (`emptyTitle`, `emptyDescription`) or the no-match row (`noMatch`) when the menu has no items, and the Load more button or the loading-more row after the items (`moreRows`, `loadingMore`, emits `load-more`). The row count is the number of top-level items mounted (from `items` or slotted, counted through `useItemRegistry`; items of a sub-menu do not count). The menu has no typed search of its own, so the list reads as filtered (no-match instead of empty, result counts announced) while `noMatch` is non-empty. `aria-busy="true"` is on the `role="menu"` element while `loading` or `loadingMore`. The state is announced through the page's one live region (`useAnnouncer`); the panel has no `aria-live` of its own.
+- Disabled with a reason: `data-disabled-reason` on an item whose `disabled` and `disabledReason` are both set.
 - Shortcuts off: under a `ConfigProvider` with `keyboardShortcuts` set to `false`, an option's `command` registers nothing and its key hint is not drawn; the `trailing` slot shows instead when the option has one.
 
 ## Motion & Animations
@@ -308,11 +329,13 @@ Sub-menus and checkable options:
 - Touch target ≥40×40 px on the trigger; option and sub-menu rows are 32 px tall on a fine pointer and 44 px (`pointer-coarse:min-h-11`) on a coarse pointer, full-row click targets whose fills stay inset 1 px so two filled rows never touch.
 - Unsafe `href` (`javascript:`, `data:`, any non-web scheme, `//host`): renders a plain item.
 - A `target="_blank"` link is announced with the `common.newTab` hint; the glyph is `aria-hidden`.
+- Disabled items: `aria-disabled="true"` (never native `disabled`); per the WAI-ARIA menu pattern a disabled item stays focusable, and one with a `disabledReason` is described by the reason (`aria-describedby` to a visually hidden span, plus `title`).
+- List state: the `ListState` row and its Try again / Load more buttons sit outside the `role="menu"` element, inside the panel; `aria-busy` marks the menu while it loads.
 - WAI-ARIA patterns: `menu-button`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Internationalization
 
-Labels come from the consumer (`label` props and slots); the one built-in string is `common.newTab` (`(opens in a new tab)`), read after the label of a `target="_blank"` link.
+Labels come from the consumer (`label` props, `items` and slots); the one built-in string of its own is `common.newTab` (`(opens in a new tab)`), read after the label of a `target="_blank"` link. The list state texts default to the `listState` catalog of `ListState` (`listState.loading`, `listState.emptyTitle`, `listState.noMatch`, `listState.retry`, `listState.loadMore`, `listState.loadingMore`, `listState.count`); `emptyTitle` and `noMatch` override theirs.
 
 - Formatting: none.
 
@@ -351,6 +374,8 @@ Canonical layout — composite examples (`types.vue`, `sizes.vue`) render every 
 - GroupsWithHeaderAndFooter — a panel, opened by the reader, with two `<DropdownMenu.Group>` each using its own `header` (per-section caption) and `footer` (per-section action) slots. Required because the group-level `header`/`footer` are public API on `DropdownMenu.Group` and behave differently from the root slots (inline, per-section — not sticky).
 - SubMenus — a panel, opened by the reader, with a `DropdownMenu.Sub` that opens with it by `defaultOpen`, one nested level holding a second sub-menu. Required because the sub-menu parts are public API with no other coverage.
 - CheckableOptions — a panel, opened by the reader, with a group of `type="checkbox"` options and a group of `type="radio"` options, wired to local state. Required because `type` is a public Option axis with no other coverage.
+- WithItems — the same account menu as Default built from the `items` prop, with a `group`, an `icon`, a `command` and a disabled entry with a `disabledReason`. Required because `items`, `DropdownMenuItemData` and `disabledReason` are public API with no other coverage.
+- ListStates — a menu, opened by the reader, whose actions load from a fake request: a switch between loading, failed (Try again), empty and loaded with Load more. Required because the list state props and the `retry` / `load-more` events are public API with no other coverage.
 - CustomTriggers — composite story showing the abstract `<DropdownMenu.Trigger>` wrapping different elements (Button, IconButton, plain text). Required because the spec mandates the trigger is abstract and the consumer chooses the inner element; the existing stories only show a `Button`.
 
 ## Constraints — DO NOT
