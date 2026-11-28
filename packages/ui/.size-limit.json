@@ -119,6 +119,11 @@
     "limit": "5.2 KB"
   },
   {
+    "name": "data-table-empty",
+    "path": "src/components/data/data-table/data-table-empty/data-table-empty.vue",
+    "limit": "6 KB"
+  },
+  {
     "name": "data-grid",
     "path": "src/components/data/data-grid/data-grid.vue",
     "limit": "14 KB"

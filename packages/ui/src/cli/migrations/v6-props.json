@@ -1353,13 +1353,13 @@
       "removed": "move v-model:page-size (or :page-size) onto DataTablePagination: <template #footer><DataTablePagination v-model:page-size=\"…\" /></template> (import DataTablePagination from '@aziontech/ui/data-table-pagination')."
     },
     "moreRows": {
-      "removed": "infinite loading is a companion part: import DataTableLoadMore from '@aziontech/ui/data-table-load-more' and place it in the DataTable load-more slot: <template #load-more><DataTableLoadMore :more-rows=\"…\" :loading=\"…\" @load-more=\"…\" /></template>."
+      "removed": "infinite loading is a companion part: import DataTableLoadMore from '@aziontech/ui/data-table-load-more' and place it in the DataTable load-more slot: <template #load-more><DataTableLoadMore :more-rows=\"…\" :loading-more=\"…\" @load-more=\"…\" /></template>."
     },
     "loadingMore": {
-      "removed": "move :loading-more onto DataTableLoadMore as :loading: import DataTableLoadMore from '@aziontech/ui/data-table-load-more' and place it in the DataTable load-more slot: <template #load-more><DataTableLoadMore :more-rows=\"…\" :loading=\"…\" @load-more=\"…\" /></template>."
+      "removed": "move :loading-more onto DataTableLoadMore: import DataTableLoadMore from '@aziontech/ui/data-table-load-more' and place it in the DataTable load-more slot: <template #load-more><DataTableLoadMore :more-rows=\"…\" :loading-more=\"…\" @load-more=\"…\" /></template>."
     },
     "@load-more": {
-      "removed": "listen to load-more on DataTableLoadMore: import DataTableLoadMore from '@aziontech/ui/data-table-load-more' and place it in the DataTable load-more slot: <template #load-more><DataTableLoadMore :more-rows=\"…\" :loading=\"…\" @load-more=\"…\" /></template>."
+      "removed": "listen to load-more on DataTableLoadMore: import DataTableLoadMore from '@aziontech/ui/data-table-load-more' and place it in the DataTable load-more slot: <template #load-more><DataTableLoadMore :more-rows=\"…\" :loading-more=\"…\" @load-more=\"…\" /></template>."
     },
     "live": {
       "removed": "move v-model:live onto TableLiveButton as its v-model: <TableLiveButton v-model=\"…\" /> in the toolbar slot."

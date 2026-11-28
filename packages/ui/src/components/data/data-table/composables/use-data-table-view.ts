@@ -294,13 +294,14 @@ const assembleView = (host: DataTableViewHost, parts: ViewParts) => {
     ...useBodyTransition(() => props.loading, layout.hasPinnedColumns),
     onRowClick: core.activateRow,
     loadStates: {
-      refreshable: (): boolean => core.hasListener('refresh'),
+      refreshable: (): boolean => core.hasListener('retry') || core.hasListener('refresh'),
       filtered: computed(
         () =>
           core.filters.appliedFilters.value.length > 0 || core.state.globalFilter.value.value !== ''
       ),
       clearFilters: core.filters.clearFilters,
-      refresh: (event: Event): void => host.emit.refresh(event)
+      refresh: (event: MouseEvent): void =>
+        core.hasListener('retry') ? host.emit.retry(event) : host.emit.refresh(event)
     },
     ...useRowInteraction(host, parts)
   }

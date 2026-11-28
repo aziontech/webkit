@@ -11,7 +11,7 @@
   const error = ref('The workloads service did not answer. Check your connection and try again.')
   const loading = ref(false)
 
-  const onRefresh = () => {
+  const onRetry = () => {
     error.value = ''
     loading.value = true
   }
@@ -25,6 +25,6 @@
     :error="error"
     :loading="loading"
     bordered
-    @refresh="onRefresh"
+    @retry="onRetry"
   />
 </template>

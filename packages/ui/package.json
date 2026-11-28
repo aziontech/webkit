@@ -804,6 +804,10 @@
       "types": "./types/components/data/data-table/data-table-load-more/data-table-load-more.vue.d.ts",
       "default": "./src/components/data/data-table/data-table-load-more/data-table-load-more.vue"
     },
+    "./data-table-empty": {
+      "types": "./types/components/data/data-table/data-table-empty/data-table-empty.vue.d.ts",
+      "default": "./src/components/data/data-table/data-table-empty/data-table-empty.vue"
+    },
     "./data-grid": {
       "types": "./types/components/data/data-grid/data-grid.vue.d.ts",
       "default": "./src/components/data/data-grid/data-grid.vue"

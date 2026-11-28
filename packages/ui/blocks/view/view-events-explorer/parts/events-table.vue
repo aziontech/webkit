@@ -198,7 +198,7 @@
         <template #load-more>
           <DataTableLoadMore
             :more-rows="moreRows"
-            :loading="loadingMore"
+            :loading-more="loadingMore"
             @load-more="(event: Event) => emit('load-more', event)"
           />
         </template>

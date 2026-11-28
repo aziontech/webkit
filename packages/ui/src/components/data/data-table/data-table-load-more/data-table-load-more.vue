@@ -18,12 +18,12 @@
     /** More rows exist after the last one: `load-more` fires as the end of the rows nears the viewport, and a Load more button is offered. False shows the end line once more rows were requested. */
     moreRows?: boolean
     /** The next rows are loading: a loading line replaces the button and further requests wait. */
-    loading?: boolean
+    loadingMore?: boolean
   }
 
   const props = withDefaults(defineProps<DataTableLoadMoreProps>(), {
     moreRows: false,
-    loading: false
+    loadingMore: false
   })
 
   const emit = defineEmits<{
@@ -44,13 +44,13 @@
     () =>
       !ctx.loading.value &&
       rowTotal.value > 0 &&
-      (props.moreRows || props.loading || requested.value)
+      (props.moreRows || props.loadingMore || requested.value)
   )
   const armed = computed<boolean>(
-    () => shown.value && props.moreRows && !props.loading && !lazy.value
+    () => shown.value && props.moreRows && !props.loadingMore && !lazy.value
   )
   const requestMore = (event: Event = new Event('load-more')): void => {
-    if (!props.moreRows || props.loading || ctx.loading.value) return
+    if (!props.moreRows || props.loadingMore || ctx.loading.value) return
     requested.value = true
     emit('load-more', event)
   }
@@ -72,7 +72,7 @@
   }
   watch([sentinelEl, armed, rowTotal], observe, { flush: 'post' })
   watch(
-    () => props.loading,
+    () => props.loadingMore,
     (value) => ctx.loadMore.setLoading(value),
     { immediate: true }
   )
@@ -101,7 +101,7 @@
       role="status"
       class="flex min-h-10 items-center justify-center gap-(--spacing-xs) px-(--spacing-sm) py-(--spacing-xs) text-body-sm text-(--text-muted)"
     >
-      <template v-if="loading">
+      <template v-if="loadingMore">
         <Spinner
           aria-hidden="true"
           class="size-4"

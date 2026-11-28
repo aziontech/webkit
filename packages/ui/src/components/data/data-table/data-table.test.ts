@@ -14,6 +14,7 @@ import SerializableState from '../../../../examples/data-table/serializable-stat
 import StackedRows from '../../../../examples/data-table/stacked-rows.vue'
 import WithCheckboxes from '../../../../examples/data-table/with-checkboxes.vue'
 import { useCollection } from '../../../composables/use-collection'
+import { announced, clearAnnouncer } from '../../../test/announcer'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { hostable } from '../../../test/hostable'
 import FilterMenu from '../filter-menu/index'
@@ -30,6 +31,7 @@ import TableRefreshButton from '../table/table-refresh-button/table-refresh-butt
 import TableRow from '../table/table-row/table-row.vue'
 import TableSearch from '../table/table-search/table-search.vue'
 import DataTableRoot from './data-table.vue'
+import DataTableEmpty from './data-table-empty/data-table-empty.vue'
 import DataTablePagination from './data-table-pagination/data-table-pagination.vue'
 
 const DataTable = hostable(DataTableRoot)
@@ -1850,15 +1852,21 @@ describe('DataTable', () => {
             h(DataTable, { columns, data: rows }, { toolbar: () => h(TableSearch) })
         })
       )
-      expect(view.queryByTestId('data-table__no-match')).toBeNull()
+      expect(
+        view.container.querySelector('[data-slot="data-table-empty"][data-type="no-match"]')
+      ).toBeNull()
       await fireEvent.update(view.getByTestId('table-search') as HTMLInputElement, 'zzz')
-      const noMatch = view.getByTestId('data-table__no-match')
+      const noMatch = view.container.querySelector(
+        '[data-slot="data-table-empty"][data-type="no-match"]'
+      )!
       expect(noMatch.getAttribute('role')).toBe('status')
       expect(noMatch.textContent).toContain('No matching rows')
       expect(view.queryByText('No data yet')).toBeNull()
       await fireEvent.click(view.getByRole('button', { name: 'Clear filters' }))
       await nextTick()
-      expect(view.queryByTestId('data-table__no-match')).toBeNull()
+      expect(
+        view.container.querySelector('[data-slot="data-table-empty"][data-type="no-match"]')
+      ).toBeNull()
       expect(view.getByText('Charlie')).toBeTruthy()
       expect((view.getByTestId('table-search') as HTMLInputElement).value).toBe('')
     })
@@ -1876,7 +1884,9 @@ describe('DataTable', () => {
       )
       await fireEvent.update(view.getByTestId('table-search') as HTMLInputElement, 'zzz')
       expect(view.getByText('Nothing here')).toBeTruthy()
-      expect(view.queryByTestId('data-table__no-match')).toBeNull()
+      expect(
+        view.container.querySelector('[data-slot="data-table-empty"][data-type="no-match"]')
+      ).toBeNull()
     })
 
     it('round-trips getSnapshot and setSnapshot', async () => {
@@ -1975,10 +1985,74 @@ describe('DataTable', () => {
       expect(failed.getByTestId('data-table__table').getAttribute('aria-busy')).toBe('true')
       failed.unmount()
       const filtered = render(NoMatchExample)
-      expect(filtered.getByText('No matching rows')).toBeTruthy()
+      expect(filtered.getByText('No workloads match your search')).toBeTruthy()
       await fireEvent.click(filtered.getByRole('button', { name: 'Clear filters' }))
       await nextTick()
       expect(filtered.getByText('acme-store')).toBeTruthy()
+    })
+
+    it('emits retry from Try again, and refresh only when nothing listens to retry', async () => {
+      const both = { retry: 0, refresh: 0 }
+      const view = render(DataTable, {
+        props: {
+          columns,
+          data: [],
+          error: 'Could not load.',
+          onRetry: () => both.retry++,
+          onRefresh: () => both.refresh++
+        }
+      })
+      await fireEvent.click(view.getByRole('button', { name: 'Try again' }))
+      expect(both).toEqual({ retry: 1, refresh: 0 })
+      view.unmount()
+      const legacy = { refresh: 0 }
+      const only = render(DataTable, {
+        props: { columns, data: [], error: 'Could not load.', onRefresh: () => legacy.refresh++ }
+      })
+      await fireEvent.click(only.getByRole('button', { name: 'Try again' }))
+      expect(legacy.refresh).toBe(1)
+    })
+
+    it('takes the empty texts from DataTableEmpty in the empty slot', async () => {
+      const view = render(
+        defineComponent({
+          setup: () => () =>
+            h(
+              DataTable,
+              { columns, data: [] },
+              {
+                empty: () =>
+                  h(DataTableEmpty, {
+                    emptyTitle: 'No workloads yet',
+                    emptyDescription: 'Create one to start.'
+                  })
+              }
+            )
+        })
+      )
+      const empty = view.getByTestId('data-table-empty')
+      expect(empty.getAttribute('data-type')).toBe('empty')
+      expect(empty.textContent).toContain('No workloads yet')
+      expect(empty.textContent).toContain('Create one to start.')
+      await expectNoA11yViolations(view.container)
+    })
+
+    it('announces a failed load and an empty table through the page live region', async () => {
+      clearAnnouncer()
+      const state = ref({ loading: true, error: '' })
+      render(
+        defineComponent({
+          setup: () => () => h(DataTable, { columns, data: [], ...state.value })
+        })
+      )
+      expect(announced()).toBe('Loading')
+      state.value = { loading: false, error: 'Could not load.' }
+      await nextTick()
+      expect(announced()).toBe('Could not load.')
+      state.value = { loading: false, error: '' }
+      await nextTick()
+      expect(announced()).toBe('No data yet')
+      clearAnnouncer()
     })
 
     it('saves and restores the view in the SerializableState example', async () => {

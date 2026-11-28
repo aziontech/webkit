@@ -54,7 +54,7 @@
     },
     {
       "name": "NoMatch",
-      "summary": "A search or filter that hides every row shows No matching rows with a Clear filters button that clears the search text and the applied filters, distinct from the empty state of a table with no data. The `empty` slot, when passed, owns both cases.",
+      "summary": "A search or filter that hides every row shows No matching rows with a Clear filters button that clears the search text and the applied filters, distinct from the empty state of a table with no data. The `empty` slot, when passed, owns both cases. `DataTableEmpty` in the `empty` slot sets the words of both blocks (`empty-title`, `no-match`) and keeps Clear filters.",
       "file": "no-match.vue"
     },
     {
@@ -109,7 +109,7 @@
     },
     {
       "name": "Error",
-      "summary": "`error` holds the message of a failed load and replaces the rows with a danger state announced as an alert, never the empty state. When the app listens to `refresh`, a Try again button emits it; the `error` slot (scope `{ message }`) replaces the default block.",
+      "summary": "`error` holds the message of a failed load and replaces the rows with a danger state announced as an alert, never the empty state. When the app listens to `retry`, a Try again button emits it; the `error` slot (scope `{ message }`) replaces the default block.",
       "file": "error.vue"
     },
     {

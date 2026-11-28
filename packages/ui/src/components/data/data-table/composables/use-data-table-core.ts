@@ -49,6 +49,7 @@ export interface DataTableEmits {
   filterApply: (event: Event, filters: TableAppliedFilter[]) => void
   filterRemove: (event: Event, filter: TableAppliedFilter) => void
   refresh: (event: Event) => void
+  retry: (event: MouseEvent) => void
   export: (event: Event, rows: DataTableRecord[]) => void
   reorder: (
     event: KeyboardEvent | PointerEvent,

@@ -170,7 +170,7 @@ sub-list).
 - `sortable` + per-column `sortable: true` turns on the sort affordance for that column.
 - `DataTablePagination` in the `footer` slot (`:page-size`, `:page-size-options`, `v-model:page`) pages
   client-side; without it every row renders. `:bordered="false"` for a flush table inside a `Card`.
-- Infinite loading is `DataTableLoadMore` in the `load-more` slot (`:more-rows`, `:loading`,
+- Infinite loading is `DataTableLoadMore` in the `load-more` slot (`:more-rows`, `:loading-more`,
   `@load-more`), the live tail `TableLiveButton v-model`, the search text `TableSearch v-model`.
 
 ### Column model
