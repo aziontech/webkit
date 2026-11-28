@@ -63,9 +63,19 @@
       "file": "variants/uploading.vue"
     },
     {
+      "name": "Loading",
+      "summary": "The first load of the folder: the heading, the search row and the breadcrumb stay, Refresh spins, and the table shows its loading rows with aria-busy.",
+      "file": "variants/loading.vue"
+    },
+    {
       "name": "Empty",
       "summary": "An empty folder inside a build: the crumb names it, the .. row stays, and the table's empty slot holds This folder is empty with a secondary Add to files split button.",
       "file": "variants/empty.vue"
+    },
+    {
+      "name": "NoMatch",
+      "summary": "A search that matches nothing in the folder: the search keeps its text and the table's empty slot says No matching files with Clear search.",
+      "file": "variants/no-match.vue"
     },
     {
       "name": "Error",

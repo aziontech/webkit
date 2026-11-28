@@ -52,12 +52,15 @@
     loading?: boolean
     /** Why the resources could not load; a danger alert with Retry replaces the table. */
     error?: string
+    /** Search text the filter starts with, shown as a free-text token. */
+    defaultText?: string
   }
 
   const props = withDefaults(defineProps<TableViewProps>(), {
     resources: undefined,
     loading: false,
-    error: ''
+    error: '',
+    defaultText: ''
   })
 
   const emit = defineEmits<{
@@ -119,7 +122,13 @@
     items,
     columns,
     filtering: { fields: ['name', 'id', 'domain', 'owner', 'status'] },
-    propertyFiltering: { properties },
+    propertyFiltering: {
+      properties,
+      defaultQuery: {
+        tokens: props.defaultText ? [{ operator: ':', value: props.defaultText }] : [],
+        operation: 'and'
+      }
+    },
     pagination: { pageSize: 10, pageSizeOptions: [10, 25, 50] },
     preferences: {
       storageKey: 'resources-table',

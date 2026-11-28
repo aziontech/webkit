@@ -50,6 +50,11 @@
       "file": "variants/empty.vue"
     },
     {
+      "name": "NoMatch",
+      "summary": "A search that matches no token: the filter keeps the token, Create token stays, and the table says No matching tokens with Clear filters.",
+      "file": "variants/no-match.vue"
+    },
+    {
       "name": "Loading",
       "summary": "The first load: the controls row and the table shell with its loading rows, before the empty state can be decided.",
       "file": "variants/loading.vue"

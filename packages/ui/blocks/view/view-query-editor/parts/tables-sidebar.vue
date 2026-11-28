@@ -20,9 +20,14 @@
     selected: QueryEditorTable | null
     /** The tables are loading: skeleton lines hold the panel. */
     loading?: boolean
+    /** The table search the panel opens with. */
+    defaultSearch?: string
   }
 
-  const props = withDefaults(defineProps<TablesSidebarProps>(), { loading: false })
+  const props = withDefaults(defineProps<TablesSidebarProps>(), {
+    loading: false,
+    defaultSearch: ''
+  })
 
   const emit = defineEmits<{
     select: [id: string]
@@ -37,7 +42,7 @@
   /** Whether the panel is open. */
   const open = defineModel<boolean>('open', { required: true })
 
-  const tableSearch = ref('')
+  const tableSearch = ref(props.defaultSearch)
   const filteredTables = computed(() => {
     const term = tableSearch.value.trim().toLowerCase()
     if (!term) return props.tables

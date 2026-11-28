@@ -69,11 +69,12 @@ When `status` is `empty`, the table and its header and footer give way to a flus
 
 The block takes its records through props and emits every action; it fetches nothing. `TableViewResource` and `TableViewProps` are exported from `view-table.vue`, and `sample.ts` holds the sample rows the block renders when `resources` is left out (and never while `loading` or `error` is set). The filter row (the `PropertyFilter`, Refresh, Download CSV and preferences) is the private part `parts/collection-controls.vue`; the Deployments state is `parts/deployments-page.vue`, which renders `parts/deployments-table.vue` with the columns, properties and statuses of `lib/deployments.ts` and the sample runs `sampleDeployments` of `sample.ts`.
 
-| Prop        | Type                  | What it does                                                                                                                                |
-| ----------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `resources` | `TableViewResource[]` | The rows; the filter, the sort and the pages run on them in the browser. Pass `[]` for an account with none.                                |
-| `loading`   | `boolean`             | A request is in flight. With no rows it is the first load (the controls disable, the table shows skeleton rows); with rows it is a refresh. |
-| `error`     | `string`              | Why the load failed, shown in the danger `Alert` with Retry that replaces the table.                                                        |
+| Prop          | Type                  | What it does                                                                                                                                |
+| ------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `resources`   | `TableViewResource[]` | The rows; the filter, the sort and the pages run on them in the browser. Pass `[]` for an account with none.                                |
+| `loading`     | `boolean`             | A request is in flight. With no rows it is the first load (the controls disable, the table shows skeleton rows); with rows it is a refresh. |
+| `error`       | `string`              | Why the load failed, shown in the danger `Alert` with Retry that replaces the table.                                                        |
+| `defaultText` | `string`              | Search text the filter starts with, shown as a free-text token.                                                                             |
 
 | Event        | Payload                        | When                                                                     |
 | ------------ | ------------------------------ | ------------------------------------------------------------------------ |
@@ -160,6 +161,7 @@ Then delete `sampleResources` and its import (keep `sample.ts` only if you copie
 - Loading: the first load (`loading` with no `resources`); the heading stays, the filter, Download CSV and preferences are disabled, Refresh spins and the table shows its skeleton rows.
 - Error: the resources could not load (`error` is set); the heading and the disabled controls stay, and a danger `Alert` with the message and Retry takes the table's place. Every view block's error state follows one rule: the filter or search stays in place, disabled; Download CSV and the preferences are disabled; Refresh stays live.
 - Deployments: the deployments list with Version (Current tag; the version never truncates, the tag wraps under it when the column is narrow), Status with a spinner while Building and the run's duration, the project link, the environment tag and the author with the time; a row click opens the deployment, the row menu holds View details, Redeploy (queues a new run, with a toast) and Promote to production (asks first), and Refresh, no match and empty behave as in Default and Empty.
+- NoMatch: `defaultText="kubernetes"`, a search that matches no resource; the heading and the toolbar stay and the table's empty slot says No matching resources with Clear filters.
 
 ## Related
 

@@ -2,12 +2,20 @@ import { fireEvent, render, waitFor } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 
 import CardError from '../../../blocks/view/view-card/variants/error.vue'
+import CardNoMatch from '../../../blocks/view/view-card/variants/no-match.vue'
 import EventsExplorerError from '../../../blocks/view/view-events-explorer/variants/error.vue'
+import EventsExplorerNoMatch from '../../../blocks/view/view-events-explorer/variants/no-match.vue'
 import FileBrowserError from '../../../blocks/view/view-file-browser/variants/error.vue'
+import FileBrowserLoading from '../../../blocks/view/view-file-browser/variants/loading.vue'
+import FileBrowserNoMatch from '../../../blocks/view/view-file-browser/variants/no-match.vue'
+import QueryEditorNoMatch from '../../../blocks/view/view-query-editor/variants/no-match.vue'
+import RuleListNoMatch from '../../../blocks/view/view-rule-list/variants/no-match.vue'
 import RulesReview from '../../../blocks/view/view-rule-list/variants/review-changes.vue'
 import TableError from '../../../blocks/view/view-table/variants/error.vue'
+import TableNoMatch from '../../../blocks/view/view-table/variants/no-match.vue'
 import TemplateBrowserError from '../../../blocks/view/view-template-browser/variants/error.vue'
 import WafAllow from '../../../blocks/view/view-waf-tuning/variants/allow.vue'
+import WafTuningNoMatch from '../../../blocks/view/view-waf-tuning/variants/no-match.vue'
 import { expectNoA11yViolations } from '../axe'
 import { useToastRegion } from '../toast-region'
 
@@ -69,4 +77,43 @@ describe('the load-error state of the view blocks', () => {
       if (refresh) expect(disabledControl(refresh)).toBe(false)
     }
   )
+})
+
+describe('the no-match state of the view blocks', () => {
+  it.each([
+    ['view-card', CardNoMatch, 'No matching applications', 'Clear filters'],
+    ['view-table', TableNoMatch, 'No matching resources', 'Clear filters'],
+    ['view-waf-tuning', WafTuningNoMatch, 'No matching rules', 'Clear search'],
+    ['view-rule-list', RuleListNoMatch, 'rule matches “kubernetes”', 'Clear search'],
+    ['view-events-explorer', EventsExplorerNoMatch, 'No events match this search', ''],
+    ['view-file-browser', FileBrowserNoMatch, 'No matching files', 'Clear search'],
+    ['view-query-editor', QueryEditorNoMatch, 'No tables match “kubernetes”', 'Clear search']
+  ])(
+    '%s says nothing matches in a status region, never empty or failed, and offers the way back',
+    async (_name, variant, title, action) => {
+      const view = render(variant)
+      const status = await waitFor(() => {
+        const found = Array.from(view.container.querySelectorAll('[role="status"]')).find((node) =>
+          node.textContent?.includes(title)
+        )
+        expect(found).toBeTruthy()
+        return found as HTMLElement
+      })
+      expect(view.container.querySelector('[role="alert"]')).toBeNull()
+      if (action) {
+        const clear = Array.from(status.querySelectorAll('button')).find(
+          (button) => button.textContent?.trim() === action
+        )
+        expect(clear).toBeTruthy()
+      }
+    }
+  )
+
+  it('view-file-browser keeps its toolbar and marks the table busy on the first load', async () => {
+    const view = render(FileBrowserLoading)
+    await waitFor(() => expect(view.container.querySelector('[aria-busy="true"]')).not.toBeNull())
+    expect(view.container.querySelector('[aria-label="Search the table"]')).not.toBeNull()
+    expect(view.container.textContent).not.toContain('This folder is empty')
+    expect(view.container.querySelector('[role="alert"]')).toBeNull()
+  })
 })

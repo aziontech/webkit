@@ -47,13 +47,14 @@ A danger `Alert` with Retry takes the table's place; the controls stay so the re
 
 The block takes its records through props and emits every action; it fetches nothing. `ActivityHistoryEvent` and `ActivityHistoryProps` are exported from `account-activity-history.vue`, and `sample.ts` holds the sample events and the fixed clock the block renders when `events` and `now` are left out (the events never show while `loading` or `error` is set).
 
-| Prop      | Type                     | What it does                                                                                                   |
-| --------- | ------------------------ | -------------------------------------------------------------------------------------------------------------- |
-| `events`  | `ActivityHistoryEvent[]` | The log; the period, the filter, the sort and the pages run on it in the browser. Pass `[]` for none.          |
-| `now`     | `Date`                   | The moment relative periods count back from; pass the request time.                                            |
-| `range`   | `DateRangeValue`         | The selected period, two-way with `v-model:range` (the last 30 days by default); fetch the period it names.    |
-| `loading` | `boolean`                | A request is in flight. With no events it is the first load (the table's loading rows); with events a refresh. |
-| `error`   | `string`                 | Why the load failed, shown in the danger `Alert` with Retry that replaces the table.                           |
+| Prop          | Type                     | What it does                                                                                                   |
+| ------------- | ------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| `events`      | `ActivityHistoryEvent[]` | The log; the period, the filter, the sort and the pages run on it in the browser. Pass `[]` for none.          |
+| `now`         | `Date`                   | The moment relative periods count back from; pass the request time.                                            |
+| `range`       | `DateRangeValue`         | The selected period, two-way with `v-model:range` (the last 30 days by default); fetch the period it names.    |
+| `loading`     | `boolean`                | A request is in flight. With no events it is the first load (the table's loading rows); with events a refresh. |
+| `error`       | `string`                 | Why the load failed, shown in the danger `Alert` with Retry that replaces the table.                           |
+| `defaultText` | `string`                 | Search text the filter starts with, shown as a free-text token.                                                |
 
 | Event          | Payload   | When                                                  |
 | -------------- | --------- | ----------------------------------------------------- |
@@ -121,6 +122,7 @@ Then delete `sample.ts` and its import.
 - Empty: the period (`range`, the last 15 minutes) holds no event; a flush empty state offers the next longer period, the last hour.
 - Loading: the first load (`loading` with no `events`); the controls and the table's loading rows.
 - Error: the log did not load (`error` is set); a danger Alert with the message and Retry.
+- NoMatch: `defaultText="kubernetes"`, a search that matches no event in the period; the table says No matching events with Clear filters.
 
 ## Related
 

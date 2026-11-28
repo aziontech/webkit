@@ -61,6 +61,8 @@
     defaultOpen?: boolean
     /** The reason the allow dialog opens with, as a failed submit keeps it. */
     defaultReason?: string
+    /** The search the table opens with. */
+    defaultSearch?: string
     /** The allow request is in flight: the dialog locks and Allow rules spins. */
     allowing?: boolean
     /** Why the allowed rules were not created, shown at the top of the dialog. */
@@ -74,6 +76,7 @@
     defaultSelectedKeys: () => [],
     defaultOpen: false,
     defaultReason: '',
+    defaultSearch: '',
     allowing: false,
     allowError: ''
   })
@@ -117,7 +120,7 @@
   const noMatches = computed(() => !props.loading && !loadFailed.value && !source.value.length)
 
   const threshold = ref(100)
-  const search = ref('')
+  const search = ref(props.defaultSearch)
   const searchEl = ref<InstanceType<typeof Input> | null>(null)
   useShortcuts({
     keys: '/',

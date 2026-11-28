@@ -78,6 +78,8 @@
     loading?: boolean
     /** Why the period could not load, shown after what did not load in each danger alert. */
     error?: string
+    /** The Submissions search the dashboard opens with. */
+    defaultSearch?: string
   }
 
   const props = withDefaults(defineProps<ScanResultsDashboardProps>(), {
@@ -86,7 +88,8 @@
     sources: undefined,
     submissions: undefined,
     loading: false,
-    error: ''
+    error: '',
+    defaultSearch: ''
   })
 
   const emit = defineEmits<{
@@ -247,6 +250,7 @@
               v-else-if="loading || submissions.length"
               :submissions="submissions"
               :loading="loading"
+              :default-search="defaultSearch"
             />
             <EmptyState
               v-else

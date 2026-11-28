@@ -58,13 +58,16 @@
     loading?: boolean
     /** Why the events could not load; a danger alert with Retry replaces the table. */
     error?: string
+    /** Search text the filter starts with, shown as a free-text token. */
+    defaultText?: string
   }
 
   const props = withDefaults(defineProps<ActivityHistoryProps>(), {
     events: undefined,
     now: undefined,
     loading: false,
-    error: ''
+    error: '',
+    defaultText: ''
   })
 
   const emit = defineEmits<{
@@ -161,7 +164,13 @@
     items: inRange,
     columns,
     filtering: { fields: ['event', 'category', 'user', 'ip'] },
-    propertyFiltering: { properties },
+    propertyFiltering: {
+      properties,
+      defaultQuery: {
+        tokens: props.defaultText ? [{ operator: ':', value: props.defaultText }] : [],
+        operation: 'and'
+      }
+    },
     sorting: { defaultState: [{ id: 'at', desc: true }] },
     pagination: { pageSize: 25, pageSizeOptions: [25, 50, 100] },
     preferences: { storageKey: 'activity-history' }

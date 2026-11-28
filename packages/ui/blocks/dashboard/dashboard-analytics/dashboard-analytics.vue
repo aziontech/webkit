@@ -121,6 +121,8 @@
     error?: string
     /** The period is reloading over figures already shown: the data stays and every chart holds its previous render at reduced opacity. */
     refetching?: boolean
+    /** The Top hosts search the overview opens with. */
+    defaultSearch?: string
   }
 
   const props = withDefaults(defineProps<AnalyticsDashboardProps>(), {
@@ -135,7 +137,8 @@
     defaultExpanded: '',
     loading: false,
     error: '',
-    refetching: false
+    refetching: false,
+    defaultSearch: ''
   })
 
   const emit = defineEmits<{ retry: [event: MouseEvent] }>()
@@ -208,7 +211,7 @@
     { immediate: true }
   )
   const activeIndex = ref<number | null>(null)
-  const search = ref('')
+  const search = ref(props.defaultSearch)
 
   const cardRows: Record<AnalyticsDashboardCardId, () => object[]> = {
     requests: () => seriesRows(requests.value, labels.value),

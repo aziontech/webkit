@@ -35,6 +35,11 @@
       "file": "variants/empty.vue"
     },
     {
+      "name": "NoMatch",
+      "summary": "A search that matches no event in the period: the filter keeps the token, the period and the toolbar stay, and the table says No matching events with Clear filters.",
+      "file": "variants/no-match.vue"
+    },
+    {
       "name": "Loading",
       "summary": "The first load: the controls and the table's loading rows.",
       "file": "variants/loading.vue"

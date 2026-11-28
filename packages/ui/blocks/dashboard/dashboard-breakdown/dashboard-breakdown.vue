@@ -94,7 +94,8 @@
 
   const comparison = 'this month vs previous month'
   const kpisHeadingId = useId()
-  const LOADING_TREND = [0, 0]
+  const PLACEHOLDER_TREND: (number | null)[] = [null]
+  const tileTrend = (trend?: (number | null)[]) => (trend?.length ? trend : PLACEHOLDER_TREND)
 
   const tiles: { metric: BreakdownDashboardMetric; label: string; description: string }[] = [
     {
@@ -316,7 +317,7 @@
               :delta="kpis[tile.metric]?.delta ?? null"
               :delta-label="comparison"
               inverse
-              :trend="kpis[tile.metric]?.trend ?? (loading ? LOADING_TREND : [])"
+              :trend="tileTrend(kpis[tile.metric]?.trend)"
               :loading="loading"
               :error="error"
             >

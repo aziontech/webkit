@@ -64,6 +64,7 @@ The block takes its records through props and emits every action; it fetches not
 | `error`             | `string`      | Why the load failed, shown in the danger `Alert` with Retry that replaces the controls and the table.               |
 | `defaultInviteOpen` | `boolean`     | Opens the invite drawer on mount.                                                                                   |
 | `defaultEditRoleId` | `string`      | Opens the Edit role dialog for the user with this id on mount.                                                      |
+| `defaultText`       | `string`      | Search text the filter starts with, shown as a free-text token.                                                     |
 
 | Event               | Payload                           | When                                                                                    |
 | ------------------- | --------------------------------- | --------------------------------------------------------------------------------------- |
@@ -146,6 +147,7 @@ Then delete `sample.ts` and its import.
 - OnlyOwner: the owner alone (`users` holds only the owner) and the invite empty state.
 - Loading: the first load (`loading` with no `users`).
 - Error: the list did not load (`error` is set); a danger Alert with the message and Retry.
+- NoMatch: `defaultText="kubernetes"`, a search that matches no user; the table says No matching users with Clear filters.
 
 ## Related
 

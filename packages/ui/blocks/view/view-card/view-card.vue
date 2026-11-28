@@ -45,12 +45,15 @@
     loading?: boolean
     /** Why the applications could not load; a danger alert with Retry replaces the cards. */
     error?: string
+    /** Search text the filter starts with, shown as a free-text token. */
+    defaultText?: string
   }
 
   const props = withDefaults(defineProps<CardViewProps>(), {
     applications: undefined,
     loading: false,
-    error: ''
+    error: '',
+    defaultText: ''
   })
 
   const emit = defineEmits<{
@@ -121,7 +124,13 @@
     items,
     columns: fields,
     filtering: { fields: ['name', 'domain', 'owner'] },
-    propertyFiltering: { properties },
+    propertyFiltering: {
+      properties,
+      defaultQuery: {
+        tokens: props.defaultText ? [{ operator: ':', value: props.defaultText }] : [],
+        operation: 'and'
+      }
+    },
     pagination: { pageSize: 12, pageSizeOptions: [12, 24, 48] },
     selection: { mode: 'multiple' },
     preferences: {

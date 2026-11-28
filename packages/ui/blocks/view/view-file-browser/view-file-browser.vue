@@ -94,6 +94,8 @@
     movable?: boolean
     /** Opens the Move dialog on mount for the selected files. */
     defaultMoveOpen?: boolean
+    /** The search the table opens with. */
+    defaultSearch?: string
     /** The files in the floating transfer card; empty hides it. */
     transfers?: FileBrowserTransfer[]
     /** What the transfer card is running. */
@@ -110,6 +112,7 @@
     error: '',
     movable: false,
     defaultMoveOpen: false,
+    defaultSearch: '',
     transfers: undefined,
     transferOperation: 'upload'
   })
@@ -155,7 +158,7 @@
   const sorting = ref<{ desc: boolean; id: string }[]>([])
   const sortedRows = computed<FileRow[]>(() => sortRows(rows.value, sorting.value[0]))
 
-  const search = ref('')
+  const search = ref(props.defaultSearch)
   const tableEl = ref<TableExposed<FileRow> | null>(null)
 
   const isFile = (item: FileRow) => item.kind === 'file'

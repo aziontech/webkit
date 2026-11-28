@@ -77,6 +77,8 @@
     defaultInviteOpen?: boolean
     /** Opens the Edit role dialog for the user with this id on mount. */
     defaultEditRoleId?: string
+    /** Search text the filter starts with, shown as a free-text token. */
+    defaultText?: string
   }
 
   const props = withDefaults(defineProps<UsersProps>(), {
@@ -85,7 +87,8 @@
     loading: false,
     error: '',
     defaultInviteOpen: false,
-    defaultEditRoleId: ''
+    defaultEditRoleId: '',
+    defaultText: ''
   })
 
   const emit = defineEmits<{
@@ -144,7 +147,13 @@
     items,
     columns,
     filtering: { fields: ['name', 'email', 'role', 'status'] },
-    propertyFiltering: { properties },
+    propertyFiltering: {
+      properties,
+      defaultQuery: {
+        tokens: props.defaultText ? [{ operator: ':', value: props.defaultText }] : [],
+        operation: 'and'
+      }
+    },
     pagination: { pageSize: 10, pageSizeOptions: [10, 25, 50] },
     preferences: { storageKey: 'account-users' }
   })

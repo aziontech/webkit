@@ -92,6 +92,8 @@
 
   const blocked = computed(() => props.loading || props.error !== '')
   const noSeries: ServiceMonitoringSeriesData = { labels: [], series: [] }
+  const PLACEHOLDER_TREND: (number | null)[] = [null]
+  const tileTrend = (trend: (number | null)[]) => (trend.length ? trend : PLACEHOLDER_TREND)
   const services = computed(() => props.services ?? (blocked.value ? [] : sampleServices))
   const latency = computed(
     () => props.latency ?? (blocked.value ? noSeries : sampleLatency[timeWindow.value])
@@ -183,7 +185,7 @@
               :delta="service.status.severity === 'danger' ? null : service.delta"
               :delta-label="deltaLabel"
               inverse
-              :trend="service.trend"
+              :trend="tileTrend(service.trend)"
               :loading="loading"
               :error="error"
             >
