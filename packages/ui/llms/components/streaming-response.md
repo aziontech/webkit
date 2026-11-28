@@ -83,7 +83,7 @@ No built-in strings (the content is the model's; `Citation` and `CodeBlock` carr
 ## Responsive
 
 - Container queries: none.
-- Narrow: tables and code scroll horizontally inside their own frame; prose wraps (`break-words`).
+- Narrow: tables and code scroll horizontally inside their own scroller; prose wraps (`break-words`).
 - Touch: no hover-only affordance.
 - Reflow: no page-level horizontal scroll at 320 px; tables are the exception, inside their scroller.
 

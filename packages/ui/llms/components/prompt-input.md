@@ -315,9 +315,10 @@ packages/ui/src/components/ai/prompt-input/
 
 ## Responsive
 
-- Container queries: none; full width of its host. Every row is a wrapping flex row, so the line
-  breaks where its controls stop fitting, at any width, with no breakpoint to keep in step.
-- Narrow: the bar's row wraps its slot controls; Submit stays at the inline end; once the text wraps the composer stacks, so the text gets the full width. With `queueable` while busy, Stop and Submit stay together at the inline end and never wrap onto separate lines; each keeps the 44 px target on coarse pointers. The model `Button` truncates the mode label first. The footer row wraps onto more lines; nothing scrolls sideways.
+- Container queries: the box is a query container (`@container/prompt-input-box`); one query,
+  in the model picker (below). Otherwise it fills its host, and every row is a wrapping flex row,
+  so the line breaks where its controls stop fitting, at any width.
+- Narrow: the bar's row wraps its slot controls; Submit stays at the inline end; once the text wraps the composer stacks, so the text gets the full width. With `queueable` while busy, Stop and Submit stay together at the inline end and never wrap onto separate lines; each keeps the 44 px target on coarse pointers. In a box narrower than 32 rem (a drawer or a side panel on a desktop, R1-L8-1) the closed model `Button` shows only the model's icon and its chevron, so the text and the controls keep one row; the model and mode names stay in its accessible name, and the panel shows them when it opens. The footer row wraps onto more lines; nothing scrolls sideways.
 - Shortcut menu (`/`, `@`): opens above the box, and below it when the space above the box in the visible viewport (the on-screen keyboard excluded) is shorter than the list and the space below is larger, so a composer at the top of a page or a panel never draws its list off-screen; the list carries `data-side="top|bottom"`.
 - Height: the text area measures its height again whenever its own width changes (a resize observer, released when the component unmounts), so a composer mounted in a pane that starts near zero width (a split view opening on a phone) settles to one row once the pane has its width.
 - Touch: `enterkeyhint="send"` on a fine pointer and `enterkeyhint="enter"` on a coarse pointer, where Enter adds a line so a multi-line prompt can be typed on a soft keyboard; targets 44 px on coarse pointers, shortcut menu rows included.
