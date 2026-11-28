@@ -83,6 +83,8 @@ packages/ui/src/components/input/radio-group/
 
 `index.ts` attaches the item to the root as `RadioGroup.Item`. Exports: `./radio-group` → `index.ts`, `./radio-group-root` → `radio-group.vue`, `./radio-group-item` → `radio-group-item/radio-group-item.vue`.
 
+**Context export.** `./radio-group` also exports `useRadioGroupContext` and the `RadioGroupContext` type (`composables/use-radio-group-context.ts`, `CODE_QUALITY.md` § 3.5), so an app can write its own context-aware part without a fork; the composable throws a clear error outside `<RadioGroup>`.
+
 ## v-model
 
 | Model     | Type                            | Default     | Emits               | Notes                                                                                                                               |

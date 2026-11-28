@@ -6822,6 +6822,13 @@
      "default": "'_self'",
      "required": "false",
      "doc": "Link target when `href` is set."
+    },
+    {
+     "name": "disabledReason",
+     "type": "string",
+     "default": "''",
+     "required": "false",
+     "doc": "Why the action is unavailable. While `disabled`, the button stays focusable and carries this text as its description, shown by the browser on hover."
     }
    ],
    "events": [
@@ -7243,6 +7250,13 @@
      "default": "'button'",
      "required": "false",
      "doc": "Native button type. `submit` lets an icon-only control submit its form (a search submit, a chat send); `disabled` and `loading` still block it. Ignored when `href` is set."
+    },
+    {
+     "name": "disabledReason",
+     "type": "string",
+     "default": "''",
+     "required": "false",
+     "doc": "Why the action is unavailable. While `disabled`, the button stays focusable and carries this text as its description, shown by the browser on hover."
     }
    ],
    "events": [
@@ -7322,6 +7336,13 @@
      "default": "false",
      "required": "false",
      "doc": "When true, selecting a menu action updates the primary button's label and icon to mirror that action and marks it as selected in the menu. Opt-in; the mirrored action is also reported as the primary `click`'s second argument, so the consumer decides what each segment does."
+    },
+    {
+     "name": "disabledReason",
+     "type": "string",
+     "default": "''",
+     "required": "false",
+     "doc": "Why the actions are unavailable. While `disabled`, both segments stay focusable and carry this text as their description, shown by the browser on hover."
     },
     {
      "name": "selectedKey",
@@ -17691,7 +17712,7 @@
      "type": "boolean",
      "default": "false",
      "required": "false",
-     "doc": "When true, the chip body becomes interactive (`role=\"button\"`, focusable) and emits `click` on activation (click / Enter / Space)."
+     "doc": "When true, the chip body becomes interactive (a native `<button type=\"button\">`) and emits `click` on activation (click / Enter / Space)."
     },
     {
      "name": "selectable",
@@ -17724,7 +17745,7 @@
     {
      "name": "click",
      "payload": "(event: MouseEvent | KeyboardEvent, label: string)",
-     "notes": "Fires only when `clickable` or `selectable` is true, `disabled` is false, and the chip body is activated — by pointer, or `Enter` / `Space` while the root is focused. `label` identifies which chip was clicked. When `selectable`, the `selected` model is already flipped when `click` fires. The trailing remove button stops propagation, so activating it emits `remove` only, never `click`. `update:selected` comes from `v-model:selected` (see above)."
+     "notes": "Fires only when `clickable` or `selectable` is true, `disabled` is false, and the chip body is activated — by pointer, or `Enter` / `Space` while the chip button is focused. `label` identifies which chip was clicked. When `selectable`, the `selected` model is already flipped when `click` fires. The trailing remove button stops propagation, so activating it emits `remove` only, never `click`. `update:selected` comes from `v-model:selected` (see above)."
     }
    ],
    "slots": [

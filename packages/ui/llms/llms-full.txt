@@ -12278,6 +12278,7 @@ _none_ — items are data (`items`), because every item has the same anatomy (ic
 | `icon` | `string` | `''` | false | Azion icon class for the leading icon. |
 | `href` | `string` | `''` | false | When set to a safe URL, renders as an anchor link; an unsafe URL is ignored (see Accessibility). |
 | `target` | `'_blank' \| '_self'` | `'_self'` | false | Link target when `href` is set. |
+| `disabledReason` | `string` | `''` | false | Why the action is unavailable. While `disabled`, the button stays focusable and carries this text as its description, shown by the browser on hover. |
 
 ## Events
 
@@ -12293,6 +12294,7 @@ _none_ — items are data (`items`), because every item has the same anatomy (ic
 
 - Visual states: `default`, `hover`, `focus-visible`, `active`, `disabled`, `loading`
 - `data-disabled` mirrors the `disabled` prop
+- With `disabledReason` set on a `disabled` button, the root carries `aria-disabled` instead of the native `disabled` attribute, so it keeps its place in the tab order; `click` is still suppressed and the look is the disabled one. The reason is the root's `title`: the browser shows it on hover and assistive technology reads it as the button's description. It imports no overlay for this (`CODE_QUALITY.md` 3.9); a styled `Tooltip` around it is the consumer's choice.
 - `data-loading` mirrors the `loading` prop
 - `data-size` mirrors the `size` prop
 
@@ -12381,6 +12383,7 @@ _none_ — items are data (`items`), because every item has the same anatomy (ic
 | `iconTransition` | `boolean` | `false` | false | Animates icon swaps with enter/leave transitions. |
 | `iconClass` | `string` | `''` | false | Extra classes applied to the icon glyph. |
 | `type` | `'button' \| 'submit' \| 'reset'` | `'button'` | false | Native button type. `submit` lets an icon-only control submit its form (a search submit, a chat send); `disabled` and `loading` still block it. Ignored when `href` is set. |
+| `disabledReason` | `string` | `''` | false | Why the action is unavailable. While `disabled`, the button stays focusable and carries this text as its description, shown by the browser on hover. |
 
 ## Events
 
@@ -12398,6 +12401,7 @@ _none_ — items are data (`items`), because every item has the same anatomy (ic
 - `data-disabled` mirrors the `disabled` prop (or a focusable-disabled `aria-disabled`); `data-loading` the `loading` prop; `data-inert` is set while disabled or loading
 - While inert, a `ghost` or `outline` button drops its fill and frame and only its glyph takes `--text-disabled`, so an unavailable toolbar control is never louder than the enabled controls beside it; `primary`, `secondary` and `danger` take `--bg-disabled`
 - Focusable disabled: an `aria-disabled="true"` attribute (with `disabled` false) keeps the control in the tab order but makes it inert: `data-disabled` and `data-inert` are set, it takes the disabled look and a click emits nothing. Use it for a control whose availability changes while focus moves past it (the carousel step controls), so the tab order stays fixed
+- With `disabledReason` set on a `disabled` button, the root carries `aria-disabled` instead of the native `disabled` attribute, so it keeps its place in the tab order; `click` is still suppressed and the look is the disabled one. The reason is the root's `title`: the browser shows it on hover and assistive technology reads it as the button's description. It imports no overlay for this (`CODE_QUALITY.md` 3.9); a styled `Tooltip` around it is the consumer's choice.
 - `data-variant` mirrors `variant` and `data-size` mirrors `size` on the root; the variant utilities switch on them (no class presets)
 - `IconButtonType` is exported beside `IconButtonVariant`, `IconButtonSize` and `IconButtonTarget`
 - Touch: the drawn size is unchanged (28/32/40 px); on a coarse pointer an invisible `[data-slot=touch-target]` span extends the hit area to at least 44 × 44 px.
@@ -12597,6 +12601,7 @@ _none_ — items are data (`items`), because every item has the same anatomy (ic
 | `disabled` | `boolean` | `false` | false | Disables both segments and prevents the menu from opening. |
 | `loading` | `boolean` | `false` | false | Shows a spinner on the primary button and takes the disabled status: both segments are disabled and the menu cannot open while it resolves. |
 | `updateLabelOnSelect` | `boolean` | `false` | false | When true, selecting a menu action updates the primary button's label and icon to mirror that action and marks it as selected in the menu. Opt-in; the mirrored action is also reported as the primary `click`'s second argument, so the consumer decides what each segment does. |
+| `disabledReason` | `string` | `''` | false | Why the actions are unavailable. While `disabled`, both segments stay focusable and carry this text as their description, shown by the browser on hover. |
 | `selectedKey` | `string \| null` | `null` | false | Two-way value (`v-model:selectedKey`). |
 
 ## Events
@@ -12626,6 +12631,7 @@ _none_ — items are data (`items`), because every item has the same anatomy (ic
 - `data-state` on the menu toggle: `open` | `closed` (provided by the composed `DropdownMenu.Trigger`)
 - The menu opens below the whole control, its start edge lined up with the primary segment's start (the segments' wrapper is the `dropdown-menu-anchor`); where that would overflow the viewport it is clamped inside it
 - When `loading`, the control takes the disabled status: the primary button shows the spinner over the disabled tokens and blocks activation (owned by `Button`), the menu toggle is natively disabled with the disabled tokens, and the composed `DropdownMenu` is disabled so the menu cannot open. No `click` or `item-click` is emitted while loading.
+- With `disabledReason` set while `disabled`, both segments keep their place in the tab order (`aria-disabled`, not `disabled`) and carry the reason as their `title`, which assistive technology reads as their description; `click` is suppressed and the menu still cannot open. While `loading` the toggle stays natively disabled.
 
 ## Accessibility
 
@@ -25697,6 +25703,8 @@ The imperative API is backed by a small reactive store composable, declared here
 
 - `composables/use-toast-store.ts` — a singleton reactive store (one module-level reactive list of toast entries) exposing `add(entry)`, `update(id, patch)`, `dismiss(id?)`, and the reactive `toasts` list.
 
+**Context export.** `./toast` also exports `useToastContext` and the `ToastContext` type (the toast store the `Toaster` provides) (`composables/use-toast-context.ts`, `CODE_QUALITY.md` § 3.5), so an app can write its own context-aware part without a fork; the composable throws a clear error outside the `Toaster`.
+
 ## States
 
 - `data-severity` on `ToastItem` (and mirrored on the `Toaster`'s items): `neutral` | `info` | `success` | `warning` | `danger`. Drives the leading icon and its severity color (the `-foreground` icon token).
@@ -26017,7 +26025,7 @@ The imperative API is backed by a small reactive store composable, declared here
 
 - Visible focus: every control and button keeps its own ring.
 - Keyboard map: Tab moves through the cells of a row, its reorder controls, its Remove, then the next row; Add moves focus to the first control of the new row; Remove moves focus to the same position in the next row, else the previous row, else Add. With `reorderable`: Arrow Up / Arrow Down on a grip, or Alt+Arrow Up / Alt+Arrow Down on any control of a row, move the row one position inside its group (on a group's grip, the group); focus follows the moved row (the same control, or its grip when that control is now disabled). Drag and drop is a pointer shortcut only; every move is reachable by keyboard and by the buttons.
-- ARIA: the rows are a `list` named by `ariaLabel`; each cell is a `Field` whose label is programmatically tied to its control (visually hidden on wide containers, where one header row shows the labels, with the same `*` after a required column's label as the stacked label, and is `aria-hidden`); an error is a `FieldError` referenced by `aria-describedby` and sets `aria-invalid`; each Remove is named by the row's first-column value, "Remove item API_BASE_URL" (or `removeButtonLabel` and the value), and by its position, "Remove item n", only while that value is empty; each grip is a button named "Reorder item n" ("Reorder group n") and described by the hint "Drag, or press Arrow Up or Arrow Down to move."; Move up / Move down are named "Move item n up" / "Move item n down" ("Move group n up" / "down"); groups are `group`s named "Group n"; a polite `status` region announces "Item n added", "Item n removed" and "Item n moved to position m." ("Group n moved to position m.").
+- ARIA: the rows are a `list` named by `ariaLabel`; each cell is a `Field` whose label is programmatically tied to its control (visually hidden on wide containers, where one header row shows the labels, with the same `*` after a required column's label as the stacked label, and is `aria-hidden`); an error is a `FieldError` referenced by `aria-describedby` and sets `aria-invalid`; each Remove is named by the row's first-column value, "Remove item API_BASE_URL" (or `removeButtonLabel` and the value), and by its position, "Remove item n", only while that value is empty; each grip is a button named "Reorder item n" ("Reorder group n") and described by the hint "Drag, or press Arrow Up or Arrow Down to move."; Move up / Move down are named "Move item n up" / "Move item n down" ("Move group n up" / "down"); groups are `group`s named "Group n"; the page's one polite live region (`useAnnouncer`, `CODE_QUALITY.md` 3.8) announces "Item n added", "Item n removed" and "Item n moved to position m." ("Group n moved to position m.").
 - Contrast ≥4.5:1 from the semantic text tokens, including the disabled state.
 - Touch target: Remove follows `size` (40 px at `large`); the stacked layout keeps it at the row's end.
 
@@ -26217,7 +26225,7 @@ The imperative API is backed by a small reactive store composable, declared here
 | `variant` | `'filled' \| 'outline' \| 'dashed'` | `'filled'` | false | Visual variant. Filled (grey fill) is an applied value, outlined an available one, dashed the control that adds one. |
 | `size` | `'small' \| 'medium'` | `'medium'` | false | Size token; `small` is a fixed 24px, `medium` a fixed 32px. |
 | `removable` | `boolean` | `false` | false | When true, renders a trailing remove button that emits `remove`. |
-| `clickable` | `boolean` | `false` | false | When true, the chip body becomes interactive (`role="button"`, focusable) and emits `click` on activation (click / Enter / Space). |
+| `clickable` | `boolean` | `false` | false | When true, the chip body becomes interactive (a native `<button type="button">`) and emits `click` on activation (click / Enter / Space). |
 | `selectable` | `boolean` | `false` | false | When true, the chip becomes a toggle: activating it flips the `selected` model and emits `click`. |
 | `disabled` | `boolean` | `false` | false | Suppresses activation, toggling and removal. |
 | `selected` | `boolean` | `false` | false | Two-way value (`v-model:selected`). |
@@ -26227,7 +26235,7 @@ The imperative API is backed by a small reactive store composable, declared here
 | Event | Payload | Notes |
 | --- | --- | --- |
 | `remove` | `(event: MouseEvent, label: string)` | Fires when `removable` is true and the remove button is activated (click / Enter / Space), **immediately** — the chip does not hide or unmount itself first, so the consumer decides whether the chip disappears, stays, or becomes an `outline` offer. `label` is the chip's `label` prop, identifying which chip was removed. |
-| `click` | `(event: MouseEvent \| KeyboardEvent, label: string)` | Fires only when `clickable` or `selectable` is true, `disabled` is false, and the chip body is activated — by pointer, or `Enter` / `Space` while the root is focused. `label` identifies which chip was clicked. When `selectable`, the `selected` model is already flipped when `click` fires. The trailing remove button stops propagation, so activating it emits `remove` only, never `click`. `update:selected` comes from `v-model:selected` (see above). |
+| `click` | `(event: MouseEvent \| KeyboardEvent, label: string)` | Fires only when `clickable` or `selectable` is true, `disabled` is false, and the chip body is activated — by pointer, or `Enter` / `Space` while the chip button is focused. `label` identifies which chip was clicked. When `selectable`, the `selected` model is already flipped when `click` fires. The trailing remove button stops propagation, so activating it emits `remove` only, never `click`. `update:selected` comes from `v-model:selected` (see above). |
 
 ## Slots
 
@@ -26251,8 +26259,8 @@ The imperative API is backed by a small reactive store composable, declared here
 - `data-selected` is present when `selectable` is true and the `selected` model is true
 - `data-disabled` is present when the `disabled` prop is true
 - When `selectable`, the chip is interactive exactly like `clickable`, and additionally carries `aria-pressed="true|false"` mirroring `selected`. Selected paints the `--bg-selected` fill and the `--border-selected` outline on top of whichever `variant` the chip has; `variant` keeps its own meaning (elevation, dash), so a `filled` chip is an applied value whether or not it is selected. Hover and active keep their `--border-strong` affordance over the selected outline.
-- When `disabled`, the root is not focusable, activation, toggling and removal are suppressed, the text drops to `--text-disabled` with `cursor-not-allowed`, and the remove button is a disabled `<button>`. The root carries `aria-disabled="true"` (an interactive chip keeps `role="button"`), so the dimmed text is exposed as part of a disabled control, the case WCAG 1.4.3 exempts from contrast.
-- When `clickable`, the root is an interactive `role="button"` with `tabindex="0"`: it shows `cursor-pointer`, a `::before` ghost-layer darkening overlay (`--bg-hover`) on `hover` and `active`, a `--border-strong` border on `active` (the pressed state, per Figma), and a visible focus ring on `focus-visible`. When not clickable, the root stays a non-interactive container.
+- When `disabled`, an interactive chip's button is a native disabled `<button>` (not focusable), activation, toggling and removal are suppressed, the text drops to `--text-disabled` with `cursor-not-allowed`, and the remove button is a disabled `<button>`. The root also carries `aria-disabled="true"`, so the dimmed text is exposed as part of a disabled control, the case WCAG 1.4.3 exempts from contrast.
+- When `clickable`, the root is a native `<button type="button">`: it shows `cursor-pointer`, a `::before` ghost-layer darkening overlay (`--bg-hover`) on `hover` and `active`, a `--border-strong` border on `active` (the pressed state, per Figma), and a visible focus ring on `focus-visible`. When not clickable, the root stays a non-interactive `<span>` container.
 - The remove button (when `removable`) is always independently focusable and shows its own focus ring on `focus-visible`. It carries a **`tooltip`** naming what it removes, shown on hover and on keyboard focus — in a row of chips four identical `×` controls sit side by side, and the field name is what tells them apart.
 - All three variants share the `--border-default` border at rest, so a row of chips reads as one family. `filled` fills with `--bg-selected` (grey: `#E5E5E5` on the light theme's white surface, `#1A1A1A` on the dark theme's `#0A0A0A`) and adds `--shadow-sm`; `outline` and `dashed` fill with `--bg-surface` and carry no shadow, so an applied value is louder than an available one in both themes. `dashed` is `outline` with a dashed border. When `clickable`, hover raises the border to `--border-strong` — the same rest→hover pair `input` and `select-trigger` use. That pair is what makes the outline read as interactive at all: `--border-default` is 8% black, the _same value_ as `--border-muted` in the light theme, so a static border of either token is indistinguishable.
 - **Why `--bg-selected` and not `--bg-surface-raised`.** `filled` once specified `--bg-surface-raised`, which resolves to the _same value_ as `--bg-surface` in the light theme (the contrast existed only in dark), and the utility carried a stray space inside the paren shorthand, so it compiled to no CSS at all; for a while every chip then shared `--bg-surface` and `--shadow-sm` alone carried the state, which read as a white pill on white cards. The design sample's filter bar draws the applied chip on `--bg-selected`, which differs from `--bg-surface` in both themes; that is the fill.
@@ -26261,8 +26269,8 @@ The imperative API is backed by a small reactive store composable, declared here
 ## Accessibility
 
 - Visible focus: both the clickable root (when `clickable`) and the remove button use `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)`.
-- Keyboard map: when `clickable` or `selectable` (and not `disabled`), the root is focusable (`tabindex="0"`) and `Enter` / `Space` **dispatch a real DOM click** on the root (`preventDefault`ed first, so `Space` does not scroll), which in turn emits `click` (and, when `selectable`, toggles `selected`). Dispatching rather than emitting directly is what lets a chip serve as an overlay trigger — `Popover.Trigger` and friends open on the DOM click that bubbles out of their child, so a chip that only emitted a Vue event would work with the mouse and do nothing from the keyboard. When `removable`, `Tab` reaches the remove button and `Enter` / `Space` activate it and emit `remove`. Keystrokes that originate on the remove button do not bubble to the root activation (the handler ignores events whose `target` is not the root itself). When a chip is both interactive and `removable`, the button role, `tabindex`, `aria-pressed` and the `Enter` / `Space` handler move from the root to an inner body element (`data-slot="chip-body"`, testid `<testid>__body`) that holds the label, and the remove button sits beside it, not inside it: a `role="button"` with a `<button>` inside is `nested-interactive`, and screen readers flatten the inner control away. The root keeps the click handler and draws the focus ring when the body is focused (`has-[[data-slot=chip-body]:focus-visible]`). Tab order is body, then remove button.
-- ARIA: when neither `clickable` nor `selectable`, the root is a non-interactive `<span>` container; when either is set, it is `role="button"` with `tabindex="0"`. A `selectable` chip is a toggle button: `aria-pressed="true|false"` mirrors the `selected` model and flips on every activation, so the state is announced, not only painted. When `disabled`, the root carries `aria-disabled="true"` (interactive or not) and an interactive root drops `tabindex`; the remove control is a native disabled `<button>`. The remove control is a real `<button type="button">`; the `az az-x` glyph is `aria-hidden="true"`. Its `aria-label` and its tooltip text are **the same derived string** — `Remove <label>` when `label` is set, `Remove` otherwise — so what is shown and what is announced cannot drift.
+- Keyboard map: when `clickable` or `selectable` (and not `disabled`), the chip is a native `<button>` (`CODE_QUALITY.md` 3.10), so it is in the tab order and `Enter` / `Space` activate it with a real DOM click, which emits `click` (and, when `selectable`, toggles `selected`). A real click is what lets a chip serve as an overlay trigger: `Popover.Trigger` and friends open on the DOM click that bubbles out of their child. When `removable`, `Tab` reaches the remove button and `Enter` / `Space` activate it and emit `remove`. When a chip is both interactive and `removable`, the root is a `<span>` and the button, with `aria-pressed`, is an inner body element (`data-slot="chip-body"`, testid `<testid>__body`) that holds the label; the remove button sits beside it, not inside it, because a button inside a button is `nested-interactive`. The root keeps the click handler and draws the focus ring when the body is focused (`has-[[data-slot=chip-body]:focus-visible]`). Tab order is body, then remove button.
+- ARIA: when neither `clickable` nor `selectable`, the root is a non-interactive `<span>` container; when either is set, the chip is a native `<button type="button">`. A `selectable` chip is a toggle button: `aria-pressed="true|false"` mirrors the `selected` model and flips on every activation, so the state is announced, not only painted. When `disabled`, the root carries `aria-disabled="true"` (interactive or not) and an interactive chip's button is natively disabled; the remove control is a native disabled `<button>`. The remove control is a real `<button type="button">`; the `az az-x` glyph is `aria-hidden="true"`. Its `aria-label` and its tooltip text are **the same derived string** — `Remove <label>` when `label` is set, `Remove` otherwise — so what is shown and what is announced cannot drift.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including the remove icon.
 - `motion-reduce:transition-none` on every transition the chip declares (variant/border colour, remove-button colour). The chip declares no dismiss animation at all, so there is nothing to suppress there.
 - Touch target: the remove control is drawn at 24×24 px at `medium` and 16×16 px at `small`; a `[data-slot=touch-target]` span extends its hit area to at least 24×24 px at both sizes (WCAG 2.5.8), and to 44×44 px on a coarse pointer; the chip root does not clip it (no `overflow-hidden`: the label truncates on its own), so the target may extend past the chip's edge. A clickable or selectable chip carries its own `[data-slot=touch-target]` span on its root (a split chip's taps there toggle it, the remove button's own target stays on top) that grows its hit area to 44 px tall on a coarse pointer; a static or disabled chip has none.
@@ -26525,6 +26533,8 @@ _none_ — one `.vue` file. The list is rendered by the component itself (telepo
 - `date-picker-clear/date-picker-clear.vue` — context-aware button that clears the draft selection through injected context; disabled when there is no selection.
 
 Internal parts, not exported, shared with `date-range-picker`, in `parts/`: `parts/date-picker-grid.vue` (the month grid; its caption reads `‹ Month ⌄ Year ⌄ ›`: the previous and next month arrows, and between them two ghost `Select`s, Month (the twelve month names, a month fully outside `min`/`max` disabled) and Year (from `min`'s year to `max`'s year, or ten years either side of today when unbounded, always including the shown year); picking a month or a year moves the grid there and emits `month-change`, a year that would land outside `min`/`max` keeps the month inside them), `parts/date-picker-fields.vue` (the date and time fields, a Start/End pair for a range; each time field is a `Combobox` with `allow-custom` that lists the day in 30-minute steps under the field — plus the current time when it is between two steps, so the list opens on it — shows a clock icon and takes any typed time), `parts/date-picker-timezone.vue` (the time zone selector `date-range-picker` shows, a `Combobox` with `allow-custom` off that filters the zones by city, zone id or offset as the person types), and the trigger shell both pickers render: `parts/date-picker-control.vue` (the bordered control box), `parts/date-picker-trigger.vue` (the trigger button: icon, value, chevron), `parts/date-picker-control-button.vue` (a button inside the control box, such as the clear and split buttons here and the Previous and Next buttons of `date-range-picker`) and `parts/date-picker-popover.vue` (the panel: placement, backdrop on small screens, focus trap, Escape and outside click close it). No part renders a native `select`. A private part lives in `parts/`, so it is not mistaken for a public `date-picker-<part>`.
+
+**Context export.** `./date-picker` also exports `useDatePickerContext` and the `DatePickerContext` type (`composables/use-date-picker-context.ts`, `CODE_QUALITY.md` § 3.5), so an app can write its own context-aware part without a fork; the composable throws a clear error outside `<DatePicker>`.
 
 ## v-model
 
@@ -26809,6 +26819,8 @@ The root `Field` provides `FieldInjectionKey` (`injection-key.ts`): a generated 
   - Props: _none_. Events: _none_. Slots: `default`.
 - `field-separator/field-separator.vue` — horizontal rule between fields, with optional centred text.
   - Props: _none_. Events: _none_. Slots: `default` — optional text.
+
+**Context export.** `./field` also exports `useFieldContext` and the `FieldContext` type (`composables/use-field-context.ts`, `CODE_QUALITY.md` § 3.5), so an app can write its own context-aware part without a fork; the composable throws a clear error outside `<Field>`.
 
 ## States
 
@@ -28558,6 +28570,8 @@ packages/ui/src/components/input/radio-group/
 ```
 
 `index.ts` attaches the item to the root as `RadioGroup.Item`. Exports: `./radio-group` → `index.ts`, `./radio-group-root` → `radio-group.vue`, `./radio-group-item` → `radio-group-item/radio-group-item.vue`.
+
+**Context export.** `./radio-group` also exports `useRadioGroupContext` and the `RadioGroupContext` type (`composables/use-radio-group-context.ts`, `CODE_QUALITY.md` § 3.5), so an app can write its own context-aware part without a fork; the composable throws a clear error outside `<RadioGroup>`.
 
 ## v-model
 
@@ -35067,6 +35081,8 @@ packages/ui/src/components/overlay/command/
 
 - Test ids: each part falls back to its own name (`dialog-trigger`, `dialog-content`, `dialog-title`, `dialog-description`, `dialog-close`, and `panel-header`, `panel-body`, `panel-footer` for the shared regions), and a…
 
+**Context export.** `./dialog` also exports `useDialogContext` and the `DialogContext` type (`composables/use-dialog-context.ts`, `CODE_QUALITY.md` § 3.5), so an app can write its own context-aware part without a fork; the composable throws a clear error outside `<Dialog>`.
+
 ## v-model
 
 | Model | Type | Default | Emits | Notes |
@@ -35248,6 +35264,8 @@ packages/ui/src/components/overlay/command/
 - `drawer-trigger.vue` — Public sub-component `drawer-trigger`.
 
 - Test ids: each part falls back to its own name (`drawer-trigger`, `drawer-content`, `drawer-title`, `drawer-description`, `drawer-close`, and `panel-header`, `panel-body`, `panel-footer` for the shared regions), and a…
+
+**Context export.** `./drawer` also exports `useDrawerContext` and the `DrawerContext` type (`composables/use-drawer-context.ts`, `CODE_QUALITY.md` § 3.5), so an app can write its own context-aware part without a fork; the composable throws a clear error outside `<Drawer>`.
 
 ## v-model
 
@@ -35535,6 +35553,8 @@ packages/ui/src/components/overlay/command/
 - `panel-header.vue` — Public sub-component `panel-header`.
 - Test ids: each region falls back to its own name (`panel-header`, `panel-body`, `panel-footer`) and a `data-testid` passed to the region wins; the shell's `data-testid` does not rename the regions.
 
+**Context export.** `./panel` also exports `usePanelContext` and the `PanelContext` type (`composables/use-panel-context.ts`, `CODE_QUALITY.md` § 3.5), so an app can write its own context-aware part without a fork; the composable throws a clear error outside `<Panel>`.
+
 ## States
 
 - Visual states: `default`, `hover`, `focus-visible`, `active`, `disabled`
@@ -35694,6 +35714,8 @@ The root `Popover` owns open/closed state, anchoring/placement (exposing the com
   - Props: _none_.
   - Events: _none_.
   - Slots: `default` — action buttons (e.g. Cancel / Apply).
+
+**Context export.** `./popover` also exports `usePopoverContext` and the `PopoverContext` type (`composables/use-popover-context.ts`, `CODE_QUALITY.md` § 3.5), so an app can write its own context-aware part without a fork; the composable throws a clear error outside `<Popover>`.
 
 ## v-model
 

@@ -68,6 +68,8 @@
 
 - Test ids: each part falls back to its own name (`dialog-trigger`, `dialog-content`, `dialog-title`, `dialog-description`, `dialog-close`, and `panel-header`, `panel-body`, `panel-footer` for the shared regions), and a `data-testid` passed to the part wins; the root's `data-testid` does not rename the parts. The inner overlay and shell of `dialog-content` are `dialog-content__backdrop`, `__portal` and `__panel-shell`. The close button `Dialog.Content` adds while `closable` belongs to the root: `dialog__close`, or `<root test id>__close`.
 
+**Context export.** `./dialog` also exports `useDialogContext` and the `DialogContext` type (`composables/use-dialog-context.ts`, `CODE_QUALITY.md` § 3.5), so an app can write its own context-aware part without a fork; the composable throws a clear error outside `<Dialog>`.
+
 ## v-model
 
 | Model          | Type      | Default     | Emits         | Notes                                                                                                                                                                                                                                                                                        |

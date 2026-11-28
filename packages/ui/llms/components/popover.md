@@ -102,6 +102,8 @@ The root `Popover` owns open/closed state, anchoring/placement (exposing the com
   - Events: _none_.
   - Slots: `default` — action buttons (e.g. Cancel / Apply).
 
+**Context export.** `./popover` also exports `usePopoverContext` and the `PopoverContext` type (`composables/use-popover-context.ts`, `CODE_QUALITY.md` § 3.5), so an app can write its own context-aware part without a fork; the composable throws a clear error outside `<Popover>`.
+
 ## v-model
 
 | Model          | Type                   | Default     | Emits         | Notes                                                                                                                                                                                                                                                                                                               |

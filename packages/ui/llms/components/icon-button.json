@@ -111,6 +111,13 @@
    "default": "'button'",
    "required": "false",
    "doc": "Native button type. `submit` lets an icon-only control submit its form (a search submit, a chat send); `disabled` and `loading` still block it. Ignored when `href` is set."
+  },
+  {
+   "name": "disabledReason",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Why the action is unavailable. While `disabled`, the button stays focusable and carries this text as its description, shown by the browser on hover."
   }
  ],
  "events": [

@@ -68,7 +68,7 @@
    "type": "boolean",
    "default": "false",
    "required": "false",
-   "doc": "When true, the chip body becomes interactive (`role=\"button\"`, focusable) and emits `click` on activation (click / Enter / Space)."
+   "doc": "When true, the chip body becomes interactive (a native `<button type=\"button\">`) and emits `click` on activation (click / Enter / Space)."
   },
   {
    "name": "selectable",
@@ -101,7 +101,7 @@
   {
    "name": "click",
    "payload": "(event: MouseEvent | KeyboardEvent, label: string)",
-   "notes": "Fires only when `clickable` or `selectable` is true, `disabled` is false, and the chip body is activated — by pointer, or `Enter` / `Space` while the root is focused. `label` identifies which chip was clicked. When `selectable`, the `selected` model is already flipped when `click` fires. The trailing remove button stops propagation, so activating it emits `remove` only, never `click`. `update:selected` comes from `v-model:selected` (see above)."
+   "notes": "Fires only when `clickable` or `selectable` is true, `disabled` is false, and the chip body is activated — by pointer, or `Enter` / `Space` while the chip button is focused. `label` identifies which chip was clicked. When `selectable`, the `selected` model is already flipped when `click` fires. The trailing remove button stops propagation, so activating it emits `remove` only, never `click`. `update:selected` comes from `v-model:selected` (see above)."
   }
  ],
  "slots": [
