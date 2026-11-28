@@ -25,6 +25,7 @@ export interface DataTableLayoutOptions {
   headers: ComputedRef<DataTableHeader[]>
   resizeWidths: Ref<Record<string, number>>
   autoWidths: Readonly<Ref<Record<string, number>>>
+  floorWidths: Readonly<Ref<Record<string, number>>>
 }
 
 export interface UseDataTableLayoutReturn {
@@ -79,9 +80,13 @@ export function useDataTableLayout(o: DataTableLayoutOptions): UseDataTableLayou
     const style: Record<string, string> = {}
     const meta = metaOf(column)
     const width = meta.type === 'action' ? undefined : resolvedWidthOf(o, column.id)
+    const floorWidth = o.floorWidths.value[column.id]
     if (width) {
       style['flex'] = `0 0 ${width}px !important`
       style['width'] = `${width}px !important`
+    } else if (floorWidth && meta.type !== 'action') {
+      style['minWidth'] =
+        (meta.grow ?? 1) > 1 ? `max(${floorWidth}px, var(--size-44))` : `${floorWidth}px`
     }
     if (meta.frozen === 'start') style['insetInlineStart'] = `${startOf(column.id, lead())}px`
     else if (meta.frozen === 'end') style['insetInlineEnd'] = `${endOf(column.id)}px`

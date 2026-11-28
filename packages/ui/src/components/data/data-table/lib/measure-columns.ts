@@ -7,6 +7,7 @@ const HIDDEN_CLONE_STYLE: [string, string][] = [
   ['flex', 'none'],
   ['width', 'max-content'],
   ['max-width', 'none'],
+  ['min-width', '0'],
   ['visibility', 'hidden'],
   ['pointer-events', 'none']
 ]
@@ -29,10 +30,10 @@ const columnCells = (headEl: HTMLElement, tableEl: HTMLElement | null): HTMLElem
     .filter((c): c is HTMLElement => c instanceof globalThis.HTMLElement)
 }
 
-export const columnContentMinWidths = (headEls: HTMLElement[]): number[] => {
+export const columnContentMinWidths = (headEls: HTMLElement[], headOnly = false): number[] => {
   const groups = headEls.map((headEl) => {
     const tableEl = headEl.closest('[role="table"], [role="treegrid"]') as HTMLElement | null
-    const clones = columnCells(headEl, tableEl).map(contentClone)
+    const clones = (headOnly ? [headEl] : columnCells(headEl, tableEl)).map(contentClone)
     ;(tableEl ?? globalThis.document.body).append(...clones)
     return clones
   })

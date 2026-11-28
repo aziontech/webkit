@@ -23,6 +23,8 @@ export interface DataTableResizeOptions {
   headers: ComputedRef<DataTableHeader[]>
   leadingCells: () => number
   skip: () => boolean
+  skipLabels: () => boolean
+  showingRows: () => boolean
   refit: () => unknown[]
   resizeWidths: Ref<Record<string, number>>
   commit: (event: PointerLike, column: { id: string; width: number }) => void
@@ -31,6 +33,7 @@ export interface DataTableResizeOptions {
 export interface UseDataTableResizeReturn {
   resizeWidths: Ref<Record<string, number>>
   autoWidths: ComputedRef<Record<string, number>>
+  floorWidths: ComputedRef<Record<string, number>>
   resizingColumnId: ComputedRef<string | null>
   startResize: (column: ColumnLike, event: MouseEvent | TouchEvent) => void
 }
@@ -61,6 +64,54 @@ const measureAuto = (o: DataTableResizeOptions): Record<string, number> | null =
     next[id] = Math.max(next[id] ?? 0, w)
   })
   return next
+}
+
+const flexibleHeadCells = (o: DataTableResizeOptions): { ids: string[]; cells: HTMLElement[] } => {
+  const ids: string[] = []
+  const cells: HTMLElement[] = []
+  const root = o.root.value
+  if (!root) return { ids, cells }
+  const headCells = Array.from(root.querySelectorAll<HTMLElement>('[role="columnheader"]'))
+  o.headers.value.forEach((header, index) => {
+    const column = o.columns().find((c) => columnId(c) === header.column.id)
+    const cell = headCells[index + o.leadingCells()]
+    const flexible = column && column.width == null && column.minWidth == null
+    if (!flexible || column.type === 'action' || !cell) return
+    ids.push(header.column.id)
+    cells.push(cell)
+  })
+  return { ids, cells }
+}
+
+const measureLabels = (o: DataTableResizeOptions): Record<string, number> | null => {
+  if (!o.root.value || o.skipLabels()) return null
+  const { ids, cells } = flexibleHeadCells(o)
+  const next: Record<string, number> = {}
+  columnContentMinWidths(cells, true).forEach((w, i) => {
+    next[ids[i] ?? ''] = w
+  })
+  return next
+}
+
+const measureSettled = (o: DataTableResizeOptions): Record<string, number> | null => {
+  if (!o.root.value || o.skipLabels()) return null
+  const { ids, cells } = flexibleHeadCells(o)
+  const next: Record<string, number> = {}
+  cells.forEach((cell, i) => {
+    next[ids[i] ?? ''] = Math.round(cell.getBoundingClientRect().width)
+  })
+  return next
+}
+
+const floorOf = (
+  labels: Record<string, number>,
+  settled: Record<string, number>,
+  showingRows: boolean
+): Record<string, number> => {
+  if (showingRows) return labels
+  const floors = { ...labels }
+  for (const [id, width] of Object.entries(settled)) floors[id] = Math.max(floors[id] ?? 0, width)
+  return floors
 }
 
 const frozenWidths = (
@@ -126,14 +177,45 @@ const watchAutoFit = (o: DataTableResizeOptions, measure: () => void): void => {
   watch(o.refit, () => void schedule())
 }
 
+const columnFloors = (
+  o: DataTableResizeOptions
+): { floorWidths: ComputedRef<Record<string, number>>; measure: () => void } => {
+  const floorWidths = ref<Record<string, number>>({})
+  let labels: Record<string, number> = {}
+  let settled: Record<string, number> = {}
+  let settledApplied = false
+  const apply = (next: Record<string, number>): void => {
+    if (!sameWidths(next, floorWidths.value)) floorWidths.value = next
+  }
+  const measure = (): void => {
+    labels = measureLabels(o) ?? labels
+    if (!o.showingRows()) {
+      settledApplied = Object.keys(settled).length > 0
+      apply(floorOf(labels, settled, false))
+      return
+    }
+    if (settledApplied) {
+      settledApplied = false
+      apply(labels)
+      void nextTick(measure)
+      return
+    }
+    settled = measureSettled(o) ?? settled
+    apply(labels)
+  }
+  return { floorWidths: computed(() => floorWidths.value), measure }
+}
+
 export function useDataTableResize(o: DataTableResizeOptions): UseDataTableResizeReturn {
   const { resizeWidths } = o
   const autoWidths = ref<Record<string, number>>({})
+  const floors = columnFloors(o)
   const resizingColumnId = ref<string | null>(null)
   let stopDrag: (() => void) | null = null
   watchAutoFit(o, () => {
     const next = measureAuto(o)
     if (next && !sameWidths(next, autoWidths.value)) autoWidths.value = next
+    floors.measure()
   })
   const startResize = (column: ColumnLike, event: PointerLike): void => {
     const headEl = (event.currentTarget as HTMLElement | null)?.closest<HTMLElement>(
@@ -167,6 +249,7 @@ export function useDataTableResize(o: DataTableResizeOptions): UseDataTableResiz
   return {
     resizeWidths,
     autoWidths: computed(() => autoWidths.value),
+    floorWidths: floors.floorWidths,
     resizingColumnId: computed(() => resizingColumnId.value),
     startResize
   }
