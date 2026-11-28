@@ -108,6 +108,24 @@ test('walking slot vnodes is reported outside the shared modules', () => {
   ])
 })
 
+test('sorting parts by document position is reported outside the shared registry', () => {
+  const sorter =
+    'export const order = (items) => items.sort((a, b) => a.el.compareDocumentPosition(b.el) & 4 ? -1 : 1)\n'
+  const findings = withPackage(
+    {
+      'src/components/navigation/tabs/tabs.vue': sfc('<div />', sorter),
+      'src/composables/use-item-registry/use-item-registry.ts': sorter,
+      'src/components/overlay/popover/popover.vue': sfc(
+        '<div />',
+        'const after = (a, b) => a.compareDocumentPosition(b) & 4'
+      )
+    },
+    {},
+    (dir) => measureContracts(dir, ['dom-order'])
+  )
+  assert.deepEqual(ids(findings), ['dom-order:src/components/navigation/tabs/tabs.vue'])
+})
+
 test('a role that stands in for a native element is reported, grids and native tags are not', () => {
   const findings = withPackage(
     {

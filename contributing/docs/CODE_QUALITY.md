@@ -175,7 +175,9 @@ option labels this way). Two paths replace it:
 - **One shared item registry** for the composed path: a single tested composable
   (`use-item-registry`) that parts register with. Radix does the same thing in one place. No
   component carries its own copy. It exists since run R1 (R1-L1-7) and replaced the step registry
-  of Stepper and DocSteps.
+  of Stepper and DocSteps; Tabs, Accordion, TutorialPanel tasks and the NavigationMenu keyboard
+  moved onto it in wave 2, and `check:slot-reading` reports a component that sorts its parts with
+  `compareDocumentPosition` itself (R1-W2NL-1).
 - **Shared modules only.** Vnodes are touched in `src/composables/`, `src/utils/` (the emptiness
   check `hasRenderedContent`) and the overlay trigger host, nowhere else (R1-L1-4).
 
@@ -258,17 +260,17 @@ one still listed fails until `--prune` removes it, and an exception is an `accep
 `CQ-<n>` reason. The three share one engine, `scripts/lib/code-quality.mjs`, which
 `node scripts/generate-code-quality-report.mjs` also runs to write the phase 0 page.
 
-| Gate                      | Checks                                                                                                     | State            |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------- | ---------------- |
-| `check:maintainability`   | Every limit in 3.1 (lines, function length, complexity, line length, props, models)                        | gate and CI step |
-| `check:duplication`       | Cloned code in components and in one block; logic two blocks copy                                          | gate and CI step |
-| `check:look-alikes`       | Components that do the same job and neither uses the other; a shared private part counts as reuse          | gate and CI step |
-| `check:extension`         | 3.5: `data-slot` on parts, exported props types, exported context                                          | gate and CI step |
-| `check:slot-reading`      | 3.6: no `isVNode` or slot walking outside the shared registry, no reading the vnode's own listeners        | gate and CI step |
-| `check:contracts`         | 3.6 to 3.10: list data prop and states, hand-made `aria-live`, `disabledReason`, roles for native elements | gate and CI step |
-| `check:assertions`        | 3.11: no `as never` or `as unknown as` (only `undefined as never` for an unbound model), assertion count   | gate and CI step |
-| `check:blocks` (extended) | 3.12: variant size, variant imports its block, no repeated template; the consumer lint on every local file | gate and CI step |
-| `check:unused` (root)     | No unused file, export or dependency (knip)                                                                | gate and CI step |
+| Gate                      | Checks                                                                                                                                             | State            |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
+| `check:maintainability`   | Every limit in 3.1 (lines, function length, complexity, line length, props, models)                                                                | gate and CI step |
+| `check:duplication`       | Cloned code in components and in one block; logic two blocks copy                                                                                  | gate and CI step |
+| `check:look-alikes`       | Components that do the same job and neither uses the other; a shared private part counts as reuse                                                  | gate and CI step |
+| `check:extension`         | 3.5: `data-slot` on parts, exported props types, exported context                                                                                  | gate and CI step |
+| `check:slot-reading`      | 3.6: no slot walking outside the shared modules, no reading the vnode's own listeners, no `compareDocumentPosition` sort outside `useItemRegistry` | gate and CI step |
+| `check:contracts`         | 3.6 to 3.10: list data prop and states, hand-made `aria-live`, `disabledReason`, roles for native elements                                         | gate and CI step |
+| `check:assertions`        | 3.11: no `as never` or `as unknown as` (only `undefined as never` for an unbound model), assertion count                                           | gate and CI step |
+| `check:blocks` (extended) | 3.12: variant size, variant imports its block, no repeated template; the consumer lint on every local file                                         | gate and CI step |
+| `check:unused` (root)     | No unused file, export or dependency (knip)                                                                                                        | gate and CI step |
 
 Rule files change in the same lanes: `component-structure.md` (limits, the split by feature),
 `styling.md` (grouped class lines), `composables.md` (feature composables), `compound-api.md`

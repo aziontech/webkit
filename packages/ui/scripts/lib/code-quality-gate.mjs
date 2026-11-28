@@ -45,6 +45,8 @@ const HINTS = {
     'Take the list as an options or items prop, or register parts with useItemRegistry, instead of walking slot vnodes (3.6).',
   'vnode-props':
     'Declare the event and take a prop for the behaviour instead of reading the vnode listeners (3.6).',
+  'dom-order':
+    'Register the parts with useItemRegistry, which owns the document order, instead of sorting with compareDocumentPosition (3.6).',
   'list-options': 'Take the list as an optional options or items prop (3.6).',
   'list-state':
     'Add the shared list state contract: loading, error + retry, moreRows + loadingMore + load-more, emptyTitle, emptyDescription, noMatch (3.7).',

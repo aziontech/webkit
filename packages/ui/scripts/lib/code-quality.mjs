@@ -12,6 +12,7 @@ export const SECTIONS = {
   'context-export': '3.5',
   'slot-reading': '3.6',
   'vnode-props': '3.6',
+  'dom-order': '3.6',
   'list-options': '3.6',
   'list-state': '3.7',
   'live-region': '3.8',
@@ -21,7 +22,7 @@ export const SECTIONS = {
 
 export const GATES = {
   extension: ['data-slot', 'props-type', 'context-export'],
-  'slot-reading': ['slot-reading', 'vnode-props'],
+  'slot-reading': ['slot-reading', 'vnode-props', 'dom-order'],
   contracts: ['list-options', 'list-state', 'live-region', 'disabled-reason', 'native-role']
 }
 
@@ -233,6 +234,14 @@ function slotReadingFindings(files, read) {
         key: file,
         file,
         detail: `reads vnodes: ${[...vnodeNames, ...walkers].join(', ')}`
+      })
+    }
+    if (/\.compareDocumentPosition\(/.test(text) && /\.(sort|toSorted)\(/.test(text)) {
+      findings.push({
+        rule: 'dom-order',
+        key: file,
+        file,
+        detail: 'sorts its parts by document position instead of useItemRegistry'
       })
     }
     if (/\bvnode\.props\b/.test(text)) {
