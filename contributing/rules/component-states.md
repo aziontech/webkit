@@ -57,11 +57,17 @@ Select, MultiSelect, Combobox, Command, DropdownMenu, Tree, TransferList, Table 
 
 A picker also takes its list as data: an optional `options` or `items` prop (3.6).
 
+The contract has one rendering: the shared part `ListState` (`@aziontech/ui/list-state`), on the
+`useListState` composable. A list component passes the props above plus `count` (rows on screen) and
+`filtered` (a search narrows them), at `size="small"` in a picker panel and `medium` in a table or
+tree, outside its `listbox`, `menu` or `tree` element; it announces every change through
+`useAnnouncer`. A component never draws its own loading, failed, empty, no-match or load-more row.
+
 ## Hard prohibitions
 
 - Do not ship an interactive component whose spec omits its state matrix.
 - Do not render a state with a `:class` ternary — use `data-*` + a Tailwind variant.
-- Do not hand-roll a loading placeholder or empty message when `Skeleton` / `EmptyState` exists.
+- Do not hand-roll a loading placeholder or empty message when `Skeleton` / `EmptyState` exists, or a list state row when `ListState` exists.
 - Do not fetch data or own async state inside a component to drive its states — the trigger comes from the consumer.
 
 ## Enforcement
