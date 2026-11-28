@@ -1,16 +1,8 @@
 <script setup lang="ts">
-  import {
-    Comment,
-    computed,
-    Fragment,
-    type FunctionalComponent,
-    h,
-    isVNode,
-    Text,
-    type VNode
-  } from 'vue'
+  import { computed, type FunctionalComponent, h, type VNodeArrayChildren } from 'vue'
 
   import type { AppLinkTarget } from '../../../../composables/use-app-navigation'
+  import { renderedNodes } from '../../../../utils/rendered-content'
   import IconButton from '../../../action/icon-button/icon-button.vue'
   import Brand from '../../../content/brand/brand.vue'
   import type { BreadcrumbItemData } from '../../../navigation/breadcrumb/breadcrumb.vue'
@@ -70,15 +62,13 @@
 
   const pageControl = computed(() => Boolean(props.trail?.hasControl()))
 
-  const controlNodes = (children: unknown): VNode[] =>
-    (Array.isArray(children) ? children : [children]).flatMap((child) => {
-      if (!isVNode(child) || child.type === Comment || child.type === Text) return []
-      if (child.type === Fragment) return controlNodes(child.children)
-      return [child]
-    })
+  const controlNodes = () => {
+    const children = props.trail?.control()
+    return renderedNodes((Array.isArray(children) ? children : [children]) as VNodeArrayChildren)
+  }
 
   const PageCrumbControls: FunctionalComponent = () =>
-    controlNodes(props.trail?.control()).flatMap((node, index) => [
+    controlNodes().flatMap((node, index) => [
       ...(index ? [h(BreadcrumbSeparator, { key: `separator-${index}` })] : []),
       h('li', { key: `control-${index}`, class: 'inline-flex min-w-0 items-center' }, [node])
     ])
