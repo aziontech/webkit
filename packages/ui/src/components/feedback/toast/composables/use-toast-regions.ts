@@ -1,4 +1,4 @@
-import { type ComputedRef, onBeforeUnmount, onMounted, onScopeDispose } from 'vue'
+import { type ComputedRef, nextTick, onBeforeUnmount, onMounted, onScopeDispose } from 'vue'
 
 import type { ToastRegion } from '../lib/toast-layout'
 import type { ToastPosition, ToastStore } from './use-toast-store'
@@ -91,6 +91,12 @@ export function useToastRegions(
   const onHotkey = (event: KeyboardEvent) => {
     if (!event.altKey || event.code !== 'KeyT' || !isActive.value) return
     const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    if (previous?.closest('[data-toast-region]') && returnFocus?.isConnected) {
+      event.preventDefault()
+      returnFocus.focus()
+      returnFocus = null
+      return
+    }
     const region = regions.value.find((r) => r.live.length > 0)
     if (region && focusFront(regionEls.get(region.position))) {
       event.preventDefault()
@@ -101,10 +107,17 @@ export function useToastRegions(
   const onRegionKeydown = (event: KeyboardEvent) => {
     const id = escapedToastId(event)
     if (!id) return
+    const regionEl = event.currentTarget instanceof HTMLElement ? event.currentTarget : undefined
     store.dismiss(id)
-    const target = returnFocus
-    returnFocus = null
-    if (target?.isConnected) target.focus()
+    void nextTick(() => {
+      const next = regionEl?.querySelector(
+        `[data-toast-id]:not([data-toast-id="${CSS.escape(id)}"])`
+      )
+      if (next && focusFront(regionEl)) return
+      const target = returnFocus
+      returnFocus = null
+      if (target?.isConnected) target.focus()
+    })
   }
 
   onMounted(() => document.addEventListener('keydown', onHotkey))
