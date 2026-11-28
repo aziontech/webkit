@@ -160,6 +160,7 @@
       chips: t('promptInput.toolsEnabled')
     }"
     :test-id="testId"
+    data-slot="prompt-input-attach-button"
     @files="attach"
     @browse="pick"
   />
@@ -172,6 +173,7 @@
     :ariaLabel="ariaLabel || t('promptInput.attach')"
     :disabled="disabled"
     :data-testid="testId"
+    data-slot="prompt-input-attach-button"
     @click="pick"
   />
   <input

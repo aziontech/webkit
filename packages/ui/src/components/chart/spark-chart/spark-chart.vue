@@ -145,6 +145,7 @@
     v-bind="$attrs"
     ref="rootEl"
     :data-testid="testId"
+    data-slot="spark-chart"
     data-plain-ground
     :data-type="type"
     :data-size="size"

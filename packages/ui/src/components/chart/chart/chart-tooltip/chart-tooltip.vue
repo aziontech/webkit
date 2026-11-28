@@ -107,6 +107,7 @@
     ref="rootEl"
     v-bind="$attrs"
     :data-testid="testId"
+    data-slot="chart-tooltip"
     aria-hidden="true"
     class="pointer-events-none relative col-start-1 row-start-1 min-h-0 min-w-0"
   >

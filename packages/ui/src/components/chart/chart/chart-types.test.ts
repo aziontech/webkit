@@ -2,6 +2,7 @@ import { fireEvent, render } from '@testing-library/vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
 
+import { announced } from '../../../test/announcer'
 import { expectNoA11yViolations } from '../../../test/axe'
 import type { ChartSeries } from '../lib'
 import Chart, {
@@ -120,9 +121,8 @@ describe('Chart', () => {
       const plot = plotOf(view)
       plot.focus()
       await fireEvent.keyDown(plot, { key: 'ArrowDown' })
-      const live = view.getByTestId('chart__live')
-      expect(live.textContent).toContain('WAF requests allowed')
-      expect(live.textContent).not.toContain('WAF requests blocked')
+      expect(announced()).toContain('WAF requests allowed')
+      expect(announced()).not.toContain('WAF requests blocked')
       expect(
         view
           .getByTestId('chart-line')
@@ -130,9 +130,9 @@ describe('Chart', () => {
           ?.getAttribute('data-dimmed')
       ).toBe('true')
       await fireEvent.keyDown(plot, { key: 'ArrowDown' })
-      expect(live.textContent).toContain('WAF requests blocked')
+      expect(announced()).toContain('WAF requests blocked')
       await fireEvent.keyDown(plot, { key: 'Escape' })
-      expect(live.textContent).toContain('WAF requests allowed')
+      expect(announced()).toContain('WAF requests allowed')
     })
 
     it('selects a range with Shift and the arrows, then commits it with Enter', async () => {
@@ -145,11 +145,11 @@ describe('Chart', () => {
       await fireEvent.keyDown(plot, { key: 'ArrowRight', shiftKey: true })
       await fireEvent.keyDown(plot, { key: 'ArrowRight', shiftKey: true })
       expect(view.getByTestId('chart').getAttribute('data-brushing')).toBe('true')
-      expect(view.getByTestId('chart__live').textContent).toBe('Selecting from 14:00 to 14:10')
+      expect(announced()).toBe('Selecting from 14:00 to 14:10')
       expect(view.getByTestId('chart-brush').querySelector('rect')).toBeTruthy()
       await fireEvent.keyDown(plot, { key: 'Enter' })
       expect(onRange).toHaveBeenLastCalledWith([0, 2])
-      expect(view.getByTestId('chart__live').textContent).toBe('Selected from 14:00 to 14:10')
+      expect(announced()).toBe('Selected from 14:00 to 14:10')
     })
 
     it('selects a range by dragging across the plot', async () => {
@@ -224,10 +224,10 @@ describe('Chart', () => {
       await vi.waitFor(async () => {
         await fireEvent.keyDown(plot, { key: 'Escape' })
         await fireEvent.keyDown(plot, { key: 'ArrowLeft' })
-        expect(view.getByTestId('chart__live').textContent).toContain('14:00')
+        expect(announced()).toContain('14:00')
       })
       await fireEvent.keyDown(plot, { key: 'ArrowLeft' })
-      expect(view.getByTestId('chart__live').textContent).toContain('14:05')
+      expect(announced()).toContain('14:05')
     })
 
     it('grows horizontal bars from the end side under rtl', async () => {

@@ -6,9 +6,9 @@ status: implemented
 stability: preview
 spec_version: 5
 template: 2
-checksum: 45336ef34d83f66baf11ee6b7a513b08f5c49d93fca902720201686b407adb69
+checksum: f17797778801660b6b2c07121e1e30c7eb1b7bfa5bf127f5ac887b284855c3e8
 created: 2026-11-11
-last_updated: 2026-11-17
+last_updated: 2026-11-27
 ---
 
 # ArtifactCanvas — Component Spec
@@ -165,7 +165,7 @@ _none_ — monolithic. The split and the handle are `Resizable`'s; the pager is 
 - Close is an `IconButton` named `Close <title>`; Copy `Copy <title>`; Download `Download <title>`. The pager is `ResponseBranches` (`Artifact versions`, `Previous version`, `Next version`, a polite `2 of 3`).
 - The body is a focusable scroll region named `<title> content`, so keyboard readers can scroll a long artifact; it is `aria-busy` while streaming.
 - Keyboard: `Tab` order is title actions, then the toolbar, then the body; `Escape` anywhere inside closes the panel unless an inner control already handled it (`defaultPrevented`). Resizing is `Resizable.Handle`'s (arrow keys, Home, End).
-- The streaming status is a polite live region, announced once when generation starts.
+- The streaming status is announced once when generation starts, through the page's one polite live region (`useAnnouncer`).
 
 ## Internationalization
 

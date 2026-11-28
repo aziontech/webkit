@@ -239,6 +239,7 @@
     v-bind="$attrs"
     data-plain-ground
     :data-testid="testId"
+    data-slot="donut-chart"
     :data-type="type"
     :data-size="size"
     :loading="loading"

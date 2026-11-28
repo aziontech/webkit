@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import { computed, nextTick, ref, useAttrs, watch } from 'vue'
 
+  import { useAnnouncer } from '../../../composables/use-announcer/use-announcer'
   import { logicalArrowKey, useDirection } from '../../../composables/use-direction'
   import { useHasListener } from '../../../composables/use-has-listener'
   import { useLocale } from '../../../composables/use-locale'
@@ -14,6 +15,7 @@
     type ContributionGraphItem,
     type ContributionGraphLevel
   } from './lib/calendar-grid'
+  import { DAY_FORMAT, MONTH_FORMAT, WEEKDAY_FORMAT } from './lib/date-formats'
 
   defineOptions({ name: 'ContributionGraph', inheritAttrs: false })
 
@@ -60,6 +62,7 @@
   const { formatDate } = useLocale()
   const hasListener = useHasListener()
   const { t } = useTranslate({ contributionGraph: en.contributionGraph })
+  const { announce } = useAnnouncer()
 
   const testId = computed(() => String(attrs['data-testid'] ?? 'contribution-graph'))
   const hasError = computed(() => !props.loading && props.error.length > 0)
@@ -81,15 +84,6 @@
     },
     { immediate: true }
   )
-
-  const MONTH_FORMAT: Intl.DateTimeFormatOptions = { month: 'short', timeZone: 'UTC' }
-  const WEEKDAY_FORMAT: Intl.DateTimeFormatOptions = { weekday: 'short', timeZone: 'UTC' }
-  const DAY_FORMAT: Intl.DateTimeFormatOptions = {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-    timeZone: 'UTC'
-  }
 
   const range = computed(() => {
     const days = grid.value.days
@@ -148,6 +142,7 @@
     if (props.loading || hasError.value) return ''
     return selectedIndex.value >= 0 ? (dayLabels.value[selectedIndex.value] ?? '') : ''
   })
+  watch(announcement, (text) => announce(text))
 
   function onGridPointer(event: globalThis.PointerEvent | globalThis.FocusEvent) {
     const cell =
@@ -248,6 +243,7 @@
   <div
     v-bind="$attrs"
     :data-testid="testId"
+    data-slot="contribution-graph"
     data-plain-ground
     :data-loading="loading || null"
     :data-error="hasError || null"
@@ -399,13 +395,5 @@
         </div>
       </div>
     </div>
-
-    <p
-      aria-live="polite"
-      class="sr-only"
-      :data-testid="`${testId}__live`"
-    >
-      {{ announcement }}
-    </p>
   </div>
 </template>

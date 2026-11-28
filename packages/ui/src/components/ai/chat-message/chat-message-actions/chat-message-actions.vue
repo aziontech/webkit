@@ -184,6 +184,7 @@
     :role="near ? 'group' : undefined"
     :aria-label="near ? ariaLabel || t('chatMessage.actions') : undefined"
     :data-testid="testId"
+    data-slot="chat-message-actions"
     :data-from="from"
     :data-compact="compact || null"
     :class="ACTIONS_CLASS"

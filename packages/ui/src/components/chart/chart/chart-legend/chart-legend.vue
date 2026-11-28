@@ -37,6 +37,7 @@
     v-if="entries.length > 1"
     v-bind="$attrs"
     :data-testid="testId"
+    data-slot="chart-legend"
     class="col-start-1 row-start-2 m-0 mt-(--spacing-sm) flex list-none flex-wrap gap-x-(--spacing-sm) gap-y-(--spacing-2xs) p-0"
   >
     <li

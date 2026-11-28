@@ -160,6 +160,7 @@
     size="medium"
     :disabled="disabled || models.length === 0"
     :data-testid="`${testId}__compact`"
+    data-slot="prompt-input-model-picker"
     class="md:hidden"
     @click="openDialog"
   />
@@ -200,6 +201,7 @@
         aria-haspopup="dialog"
         :disabled="disabled || models.length === 0"
         :data-testid="testId"
+        data-slot="prompt-input-model-picker"
         class="max-w-full min-w-0"
       >
         <i

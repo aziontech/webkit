@@ -1,6 +1,7 @@
 <script setup lang="ts">
-  import { computed, onMounted, onScopeDispose, ref, useAttrs, useId, watch } from 'vue'
+  import { computed, onMounted, onScopeDispose, useAttrs, useId, watch } from 'vue'
 
+  import { useAnnouncer } from '../../../composables/use-announcer/use-announcer'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import Spinner from '../../feedback/spinner/spinner.vue'
@@ -51,10 +52,10 @@
 
   const attrs = useAttrs()
   const { t } = useTranslate({ agentActivity: en.agentActivity })
+  const { announce } = useAnnouncer()
   const uid = useId()
   const listId = `${uid}-steps`
 
-  const announcement = ref<string>('')
   let timer: ReturnType<typeof setTimeout> | undefined
 
   const testId = computed<string>(
@@ -122,18 +123,18 @@
     clearTimer()
     if (!runningKey.value) return
     const title = current.value?.title ?? ''
-    timer = setTimeout(() => {
-      announcement.value = title
-    }, 1000)
+    timer = setTimeout(() => announce(title), 1000)
   }
 
   function announceOutcome(outcome: string): void {
     if (!outcome) return
-    announcement.value = failed.value
-      ? t('agentActivity.failed', { title: failed.value.title })
-      : t(stopped.value ? 'agentActivity.stopped' : 'agentActivity.finished', {
-          count: doneCount.value
-        })
+    announce(
+      failed.value
+        ? t('agentActivity.failed', { title: failed.value.title })
+        : t(stopped.value ? 'agentActivity.stopped' : 'agentActivity.finished', {
+            count: doneCount.value
+          })
+    )
   }
 
   const TOGGLE_CLASS =
@@ -151,6 +152,7 @@
     role="group"
     :aria-label="ariaLabel || t('agentActivity.label')"
     :data-testid="testId"
+    data-slot="agent-activity"
     :data-status="current?.status"
     :data-state="expandable ? (isOpen ? 'open' : 'closed') : undefined"
     class="flex w-full min-w-0 flex-col gap-(--spacing-xs)"
@@ -235,12 +237,5 @@
         </span>
       </li>
     </ol>
-    <span
-      aria-live="polite"
-      class="sr-only"
-      :data-testid="`${testId}__status`"
-    >
-      {{ announcement }}
-    </span>
   </div>
 </template>

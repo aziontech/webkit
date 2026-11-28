@@ -2,6 +2,7 @@ import { fireEvent, render } from '@testing-library/vue'
 import { describe, expect, it, vi } from 'vitest'
 import { h, nextTick, ref } from 'vue'
 
+import { announced } from '../../../test/announcer'
 import { expectNoA11yViolations } from '../../../test/axe'
 import type { ChartSeries } from '../lib'
 import { dateSpan, formatLabel } from '../lib/format'
@@ -217,8 +218,8 @@ describe('Chart', () => {
     await fireEvent.keyDown(plot, { key: 'End' })
     await fireEvent.keyDown(plot, { key: 'Home' })
     expect(indexes).toEqual([0, 1, 3, 0])
-    expect(view.getByTestId('chart__live').textContent).toContain('14:00')
-    expect(view.getByTestId('chart__live').textContent).toContain('WAF requests allowed 1.2K')
+    expect(announced()).toContain('14:00')
+    expect(announced()).toContain('WAF requests allowed 1.2K')
     await fireEvent.keyDown(plot, { key: 'Enter' })
     expect(clicks).toHaveLength(1)
     expect(clicks[0]?.[0]).toBeInstanceOf(KeyboardEvent)

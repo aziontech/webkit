@@ -256,6 +256,7 @@
     ref="rootEl"
     v-bind="rootAttrs"
     :data-testid="testId"
+    data-slot="code-editor"
     :data-mode="mode"
     :data-invalid="isInvalid || null"
     :data-readonly="readonly || null"

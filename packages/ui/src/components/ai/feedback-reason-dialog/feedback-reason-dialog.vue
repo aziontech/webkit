@@ -118,6 +118,7 @@
     v-model:open="open"
     size="small"
     :data-testid="testId"
+    data-slot="feedback-reason-dialog"
     class="contents"
   >
     <DialogContent :data-testid="`${testId}__panel`">

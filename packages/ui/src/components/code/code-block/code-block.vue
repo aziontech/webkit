@@ -250,6 +250,7 @@
     :data-copy-gutter="copyGutter || null"
     :data-type="type"
     :data-testid="testId"
+    data-slot="code-block"
   >
     <div
       v-if="showLabelBar"

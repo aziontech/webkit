@@ -63,6 +63,7 @@
   <div
     v-bind="$attrs"
     :data-testid="testId"
+    data-slot="chat-message-feedback"
     :data-value="model ?? undefined"
     :data-loading="loading || null"
     class="inline-flex items-center"

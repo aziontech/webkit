@@ -162,6 +162,7 @@
     v-bind="$attrs"
     role="group"
     :data-testid="testId"
+    data-slot="stat-tile"
     data-plain-ground
     :data-loading="loading || null"
     :data-error="failed || null"

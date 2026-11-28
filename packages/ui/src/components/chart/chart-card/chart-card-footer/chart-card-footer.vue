@@ -20,6 +20,7 @@
   <div
     v-bind="$attrs"
     :data-testid="testId"
+    data-slot="chart-card-footer"
     class="flex min-h-12 shrink-0 flex-wrap items-center gap-(--spacing-sm) border-t border-(--border-default) px-(--spacing-md) py-(--spacing-sm) text-body-sm text-(--text-muted)"
   >
     <slot />

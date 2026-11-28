@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { page } from 'vitest/browser'
 import { h } from 'vue'
 
+import { announced } from '../../../test/announcer'
 import { expectNoA11yViolations } from '../../../test/axe'
 import type { ChartSeries } from '../lib'
 import DonutChart from './donut-chart.vue'
@@ -108,7 +109,7 @@ describe('DonutChart', () => {
     await fireEvent.keyDown(ring, { key: 'ArrowRight' })
     expect(view.getByTestId('donut-chart__center').textContent).toContain('48.2K')
     expect(view.getByTestId('donut-chart__center').textContent).toContain('Brazil')
-    expect(view.getByTestId('donut-chart__live').textContent).toContain('Brazil: 48.2K, 49%')
+    expect(announced()).toContain('Brazil: 48.2K, 49%')
   })
 
   it('hands the center slot the total and the active series', () => {

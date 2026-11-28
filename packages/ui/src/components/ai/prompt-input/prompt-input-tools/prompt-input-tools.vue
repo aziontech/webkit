@@ -55,6 +55,7 @@
   <div
     v-bind="$attrs"
     :data-testid="testId"
+    data-slot="prompt-input-tools"
     class="flex min-w-0 flex-wrap items-center gap-(--spacing-2xs)"
   >
     <DropdownMenu

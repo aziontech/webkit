@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import { computed, ref, useAttrs, useId, watch } from 'vue'
 
+  import { useAnnouncer } from '../../../composables/use-announcer/use-announcer'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import Button from '../../action/button/button.vue'
@@ -43,6 +44,7 @@
 
   const attrs = useAttrs()
   const { t } = useTranslate({ reasoning: en.reasoning })
+  const { announce } = useAnnouncer()
   const uid = useId()
   const panelId = `${uid}-panel`
 
@@ -79,6 +81,10 @@
     return t('reasoning.thought', { count: seconds.value })
   })
 
+  watch(label, (text) => {
+    if (!props.streaming) announce(text)
+  })
+
   const TRIGGER_CLASS =
     'relative inline-flex min-h-8 w-fit items-center gap-(--spacing-xs) rounded-(--shape-control) text-body-sm text-(--text-muted) ' +
     'transition-colors duration-fast-02 ease-productive-entrance pointer-coarse:min-h-11 ' +
@@ -89,6 +95,7 @@
   <div
     v-bind="$attrs"
     :data-testid="testId"
+    data-slot="reasoning"
     :data-state="isOpen ? 'open' : 'closed'"
     :data-streaming="streaming || null"
     class="flex w-full flex-col gap-(--spacing-xs)"
@@ -136,12 +143,5 @@
     >
       <slot />
     </div>
-    <span
-      aria-live="polite"
-      class="sr-only"
-      :data-testid="`${testId}__status`"
-    >
-      {{ streaming ? '' : label }}
-    </span>
   </div>
 </template>

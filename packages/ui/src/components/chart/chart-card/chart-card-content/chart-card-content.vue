@@ -33,6 +33,7 @@
   <div
     v-bind="$attrs"
     :data-testid="testId"
+    data-slot="chart-card-content"
     :data-flush="unpadded || null"
     class="flex min-h-0 flex-1 flex-col p-(--spacing-md) data-[flush]:p-0"
   >

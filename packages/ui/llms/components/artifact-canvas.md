@@ -87,7 +87,7 @@ _none_ — monolithic. The split and the handle are `Resizable`'s; the pager is 
 - Close is an `IconButton` named `Close <title>`; Copy `Copy <title>`; Download `Download <title>`. The pager is `ResponseBranches` (`Artifact versions`, `Previous version`, `Next version`, a polite `2 of 3`).
 - The body is a focusable scroll region named `<title> content`, so keyboard readers can scroll a long artifact; it is `aria-busy` while streaming.
 - Keyboard: `Tab` order is title actions, then the toolbar, then the body; `Escape` anywhere inside closes the panel unless an inner control already handled it (`defaultPrevented`). Resizing is `Resizable.Handle`'s (arrow keys, Home, End).
-- The streaming status is a polite live region, announced once when generation starts.
+- The streaming status is announced once when generation starts, through the page's one polite live region (`useAnnouncer`).
 
 ## Right-to-left
 

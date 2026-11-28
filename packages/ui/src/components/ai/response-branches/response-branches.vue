@@ -1,6 +1,7 @@
 <script setup lang="ts">
-  import { computed, nextTick, ref, useAttrs } from 'vue'
+  import { computed, nextTick, ref, useAttrs, watch } from 'vue'
 
+  import { useAnnouncer } from '../../../composables/use-announcer/use-announcer'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import IconButton from '../../action/icon-button/icon-button.vue'
@@ -33,6 +34,7 @@
 
   const attrs = useAttrs()
   const { t } = useTranslate({ responseBranches: en.responseBranches })
+  const { announce } = useAnnouncer()
 
   const testId = computed<string>(
     () => (attrs['data-testid'] as string | undefined) ?? 'response-branches'
@@ -44,6 +46,10 @@
   )
 
   const pagerEl = ref<HTMLElement | null>(null)
+
+  watch(index, (now) =>
+    announce(t('responseBranches.positionLabel', { current: now + 1, total: props.count }))
+  )
 
   function keepFocus(step: number): void {
     const buttons = pagerEl.value?.querySelectorAll<HTMLButtonElement>('button')
@@ -71,6 +77,7 @@
   <div
     v-bind="$attrs"
     :data-testid="testId"
+    data-slot="response-branches"
     :data-count="count"
     :data-index="index"
     class="flex min-w-0 flex-col gap-(--spacing-xs)"
@@ -102,7 +109,6 @@
         >{{ t('responseBranches.position', { current: index + 1, total: count }) }}</span
       >
       <span
-        aria-live="polite"
         :data-testid="`${testId}__status`"
         class="sr-only"
         >{{ t('responseBranches.positionLabel', { current: index + 1, total: count }) }}</span

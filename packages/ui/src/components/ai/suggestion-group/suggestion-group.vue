@@ -72,6 +72,7 @@
     role="group"
     :aria-label="ariaLabel || t('suggestionGroup.label')"
     :data-testid="testId"
+    data-slot="suggestion-group"
     :data-orientation="orientation"
     :data-disabled="disabled || null"
     class="flex flex-wrap gap-(--spacing-xs) data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch"

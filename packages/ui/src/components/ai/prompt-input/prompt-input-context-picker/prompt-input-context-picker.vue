@@ -68,6 +68,7 @@
         :label="chosen?.label || placeholder || t('promptInput.context')"
         :disabled="disabled || options.length === 0"
         :data-testid="testId"
+        data-slot="prompt-input-context-picker"
         :data-selected="chosen ? true : null"
       />
     </DropdownMenuTrigger>

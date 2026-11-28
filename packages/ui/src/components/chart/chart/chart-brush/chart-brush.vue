@@ -40,6 +40,7 @@
   <svg
     v-bind="$attrs"
     :data-testid="testId"
+    data-slot="chart-brush"
     aria-hidden="true"
     :width="ctx.size.value.width"
     :height="ctx.size.value.height"

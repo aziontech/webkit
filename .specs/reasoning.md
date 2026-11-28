@@ -6,7 +6,7 @@ status: implemented
 stability: preview
 spec_version: 4
 template: 2
-checksum: fea08e75614714bf43d100127853b29ff42c6f7181a4a1deb3865725bcac8f30
+checksum: 9b3430de1fbe17c119bb605ed85f522842901953fe6fc74e0dfc74625fb260dd
 created: 2026-11-11
 last_updated: 2026-11-27
 ---
@@ -121,7 +121,7 @@ _None. Exports: `"./reasoning"`. Composed DS components: `button` (Skip thinking
 
 - Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color)` on the trigger.
 - Keyboard map: `Tab` to the trigger, `Enter` / `Space` toggles; `Tab` to Skip thinking.
-- ARIA: a `button` with `aria-expanded` and `aria-controls` the trace; glyphs `aria-hidden`; a polite visually hidden status announces the completed label (`Thought for 14 seconds`) when thinking ends. The trace is not live.
+- ARIA: a `button` with `aria-expanded` and `aria-controls` the trace; glyphs `aria-hidden`; the completed label (`Thought for 14 seconds`) is announced through the page's one polite live region (`useAnnouncer`) when thinking ends. The trace is not live.
 - Contrast ≥4.5:1 on the muted label and trace.
 - WAI-ARIA patterns: `disclosure`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 

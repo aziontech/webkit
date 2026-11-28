@@ -257,6 +257,7 @@
     v-bind="$attrs"
     data-plain-ground
     :data-testid="testId"
+    data-slot="map-chart"
     :data-view="view"
     :data-active="activeKey !== null || null"
     :data-geometry="regions.length ? (geometry ? 'ready' : 'loading') : null"

@@ -123,12 +123,13 @@ export function tabOut(panel: globalThis.HTMLElement | null): void {
 function panelKeydown(
   event: globalThis.KeyboardEvent,
   options: UseMenuRootOptions,
-  typeahead: (event: globalThis.KeyboardEvent) => void
+  typeahead: (event: globalThis.KeyboardEvent) => void,
+  isCommandKey: (key: string) => boolean
 ): void {
   const typing = (event.target as globalThis.HTMLElement | null)?.matches?.('input, textarea')
   const action = menuKeyAction(event, Boolean(typing))
   if (!action) return
-  if (action === 'type') return typeahead(event)
+  if (action === 'type') return isCommandKey(event.key.toLowerCase()) ? undefined : typeahead(event)
   event.preventDefault()
   const panel = options.panelEl.value
   if (action !== 'Escape' && action !== 'Tab') return focusMenuItem(panel, action)
@@ -185,19 +186,25 @@ function selectOption(
 function commandRegistrar(
   options: UseMenuRootOptions,
   shortcuts: ReturnType<typeof useShortcutRegistry>,
-  enabled: Readonly<Ref<boolean>>
+  enabled: Readonly<Ref<boolean>>,
+  commandKeys: Set<string>
 ): MenuContext['registerCommand'] {
   return (command, activate) => {
     const keys = commandShortcutKeys(command)
     if (!keys || typeof globalThis.window === 'undefined') return () => {}
     const tieBreak = earlierFirst(commandOrder++)
-    return shortcuts.register({
+    commandKeys.add(keys.toLowerCase())
+    const remove = shortcuts.register({
       keys,
       handler: activate,
       when: () => enabled.value && !options.disabled.value,
       element: options.triggerEl,
       priority: () => shortcutPriority(options) + tieBreak
     })
+    return () => {
+      commandKeys.delete(keys.toLowerCase())
+      remove()
+    }
   }
 }
 
@@ -208,6 +215,7 @@ export function useMenuRoot(options: UseMenuRootOptions): UseMenuRootReturn {
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const shortcuts = useShortcutRegistry()
   const subPanels = new Set<() => globalThis.HTMLElement | null>()
+  const commandKeys = new Set<string>()
 
   const focusFirstOption = () => focusMenuItem(panelEl.value, 'first')
   const typeahead = createTypeahead(panelEl)
@@ -241,7 +249,7 @@ export function useMenuRoot(options: UseMenuRootOptions): UseMenuRootReturn {
     panelBodyEl: options.panelBodyEl,
     setOpen,
     selectOption: (value, event, close) => selectOption(options, value, event, close),
-    registerCommand: commandRegistrar(options, shortcuts, shortcutsEnabled),
+    registerCommand: commandRegistrar(options, shortcuts, shortcutsEnabled, commandKeys),
     focusFirstOption,
     focusLastOption: () => focusMenuItem(panelEl.value, 'last'),
     focusNextOption: () => focusMenuItem(panelEl.value, 'next'),
@@ -256,5 +264,14 @@ export function useMenuRoot(options: UseMenuRootOptions): UseMenuRootReturn {
     }
   }
 
-  return { context, onPanelKeydown: (event) => panelKeydown(event, options, typeahead) }
+  return {
+    context,
+    onPanelKeydown: (event) =>
+      panelKeydown(
+        event,
+        options,
+        typeahead,
+        (key) => shortcutsEnabled.value && commandKeys.has(key)
+      )
+  }
 }

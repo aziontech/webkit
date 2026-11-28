@@ -62,7 +62,7 @@
 ## Accessibility
 
 - The pager is `role="group"` named by `ariaLabel` (`Response versions`); Previous and Next are `IconButton`s named `Previous version` / `Next version`.
-- The visible counter (`2/3`, `__position`) is `aria-hidden`; a visually hidden polite live region (`__status`, `Version 2 of 3`) announces the new position once; the slot is not live.
+- The visible counter (`2/3`, `__position`) is `aria-hidden`; a visually hidden copy (`__status`, `Version 2 of 3`) names the position, and a change is announced once through the page's one polite live region (`useAnnouncer`); the slot is not live.
 - Keyboard: `Tab` reaches Previous and Next; `Enter`/`Space` move; a disabled end button leaves the tab order. When the focused arrow reaches an end and turns disabled, focus moves to the other arrow instead of falling to the page.
 
 ## Right-to-left

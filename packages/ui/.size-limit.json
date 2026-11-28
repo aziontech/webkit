@@ -844,7 +844,7 @@
   {
     "name": "chart-card",
     "path": "src/components/chart/chart-card/index.ts",
-    "limit": "5.85 KB"
+    "limit": "5.9 KB"
   },
   {
     "name": "chart-card-root",
@@ -1230,7 +1230,7 @@
   {
     "name": "artifact-canvas",
     "path": "src/components/ai/artifact-canvas/artifact-canvas.vue",
-    "limit": "8.05 KB",
+    "limit": "8.4 KB",
     "entryOnly": true
   },
   {
@@ -1247,7 +1247,7 @@
   {
     "name": "chat-message",
     "path": "src/components/ai/chat-message/index.ts",
-    "limit": "16.35 KB",
+    "limit": "16.4 KB",
     "entryOnly": true
   },
   {
@@ -1280,13 +1280,13 @@
   {
     "name": "prompt-input",
     "path": "src/components/ai/prompt-input/index.ts",
-    "limit": "16.3 KB",
+    "limit": "16.7 KB",
     "entryOnly": true
   },
   {
     "name": "prompt-input-root",
     "path": "src/components/ai/prompt-input/prompt-input.vue",
-    "limit": "12.25 KB",
+    "limit": "12.55 KB",
     "entryOnly": true
   },
   {
@@ -1298,7 +1298,7 @@
   {
     "name": "prompt-input-dictate-button",
     "path": "src/components/ai/prompt-input/prompt-input-dictate-button/prompt-input-dictate-button.vue",
-    "limit": "5.85 KB",
+    "limit": "6.05 KB",
     "entryOnly": true
   },
   {
@@ -1316,7 +1316,7 @@
   {
     "name": "prompt-input-access-picker",
     "path": "src/components/ai/prompt-input/prompt-input-access-picker/prompt-input-access-picker.vue",
-    "limit": "26.05 KB",
+    "limit": "26.1 KB",
     "entryOnly": true
   },
   {
@@ -1328,7 +1328,7 @@
   {
     "name": "agent-activity",
     "path": "src/components/ai/agent-activity/agent-activity.vue",
-    "limit": "3.55 KB"
+    "limit": "3.75 KB"
   },
   {
     "name": "reasoning",
@@ -1362,7 +1362,7 @@
   {
     "name": "response-branches",
     "path": "src/components/ai/response-branches/response-branches.vue",
-    "limit": "4.6 KB"
+    "limit": "4.9 KB"
   },
   {
     "name": "suggestion-group",

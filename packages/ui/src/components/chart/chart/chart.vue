@@ -267,7 +267,6 @@
     state-class="col-start-1 row-start-1"
     :summary-id="summaryId"
     :summary="summary"
-    :live-id="`${summaryId}-live`"
     :announcement="announcement"
     :test-id="testId"
     :style="{ '--chart-plot-min': `${height}px` }"

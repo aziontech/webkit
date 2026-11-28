@@ -6,9 +6,9 @@ status: implemented
 stability: preview
 spec_version: 5
 template: 2
-checksum: 6681a4915c4e2c96f2b125894746369641184a573761118aa0fa6d0da1432ce9
+checksum: 945791f31657b058facbd14d4d17748fec2b0193ca88afe16cbf2e089361b152
 created: 2026-11-11
-last_updated: 2026-11-22
+last_updated: 2026-11-27
 ---
 
 # ResponseBranches — Component Spec
@@ -116,7 +116,7 @@ _none_ besides `update:modelValue`.
 ## Accessibility (WCAG 2.1 AA)
 
 - The pager is `role="group"` named by `ariaLabel` (`Response versions`); Previous and Next are `IconButton`s named `Previous version` / `Next version`.
-- The visible counter (`2/3`, `__position`) is `aria-hidden`; a visually hidden polite live region (`__status`, `Version 2 of 3`) announces the new position once; the slot is not live.
+- The visible counter (`2/3`, `__position`) is `aria-hidden`; a visually hidden copy (`__status`, `Version 2 of 3`) names the position, and a change is announced once through the page's one polite live region (`useAnnouncer`); the slot is not live.
 - Keyboard: `Tab` reaches Previous and Next; `Enter`/`Space` move; a disabled end button leaves the tab order. When the focused arrow reaches an end and turns disabled, focus moves to the other arrow instead of falling to the page.
 
 ## Internationalization

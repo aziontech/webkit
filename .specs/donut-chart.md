@@ -3,7 +3,7 @@ name: donut-chart
 category: chart
 structure: monolithic
 status: implemented
-checksum: 4d1597320d4522c815b965f6133f05fc890a6d37d6ef0545fc73cd5b25bccfad
+checksum: 597535127301736ad9668c82b67fee3c1c197fdc3136a214c9307ab9eb1a413f
 spec_version: 5
 created: 2026-10-20
 last_updated: 2026-11-27
@@ -160,7 +160,7 @@ The function props (`formatValue`) and the events stay Vue. `DocMarkdown` and th
 - Root is a `<figure>`; the ring is one tab stop, `role="group"` with `aria-roledescription="chart"`, named by `ariaLabel`.
 - Keyboard map: Left / Right (or Up / Down) move between slices, with Left and Right swapped under `dir="rtl"` (`logicalArrowKey`, as `chart`, `tracker` and `map-chart`), Home / End jump, Enter / Space fire `slice-click`, Escape clears.
 - Legend entries draw 24 px but take pointer input over 40 px (a transparent `before:` hit area); on a coarse pointer they grow to 44 px tall, since stacked rows would overlap a hit area (TT01).
-- A polite live region announces the active slice name, value and share.
+- The active slice name, value and share are announced through the page's one polite live region (`useAnnouncer`).
 - A data table twin is always rendered, visually hidden unless `tableView`.
 - The ring SVG is `aria-hidden`; the legend names every slice with its value and share, so identity never rests on color.
 - Legend entries are buttons with `aria-pressed`, at least 24px tall; visible focus ring `focus-visible:ring-(--ring-color)`.

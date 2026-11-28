@@ -86,6 +86,7 @@
   <ChartSeriesLayer
     v-bind="$attrs"
     :data-testid="testId"
+    data-slot="chart-area"
     :series="areas"
   >
     <template #under="{ item: area }">

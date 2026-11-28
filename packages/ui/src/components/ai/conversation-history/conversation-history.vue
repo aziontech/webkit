@@ -242,6 +242,7 @@
     :aria-label="ariaLabel || t('conversationHistory.label')"
     :aria-busy="loading || undefined"
     :data-testid="testId"
+    data-slot="conversation-history"
     class="flex min-w-0 flex-col gap-(--spacing-md) outline-none"
   >
     <ConversationHistoryToolbar

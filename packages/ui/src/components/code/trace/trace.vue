@@ -231,6 +231,7 @@
   <div
     v-bind="rootAttrs"
     :data-testid="testId"
+    data-slot="trace"
     :data-bordered="bordered || null"
     :data-loading="loading || null"
     :data-error="(!loading && Boolean(error)) || null"

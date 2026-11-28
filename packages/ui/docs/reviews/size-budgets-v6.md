@@ -3919,3 +3919,32 @@ Budget-raise: flow-diagram-bind 18.9 KB → 18.95 KB (measured 18.94 KB): the co
 Budget-raise: transfer-list 8.25 KB → 8.3 KB (measured 8.26 KB): the controls lane's `data-slot` markers, shared `useButtonRoot` disabled reason and context exports (R1-W2C) land together with the lane L4, L6, L7, L9 or wave 2 changes this entry imports; each lane budgeted only its own part.
 
 Budget-raise: shortcuts-dialog 27.7 KB → 27.8 KB (measured 27.79 KB): the controls lane's `data-slot` markers, shared `useButtonRoot` disabled reason and context exports (R1-W2C) land together with the lane L4, L6, L7, L9 or wave 2 changes this entry imports; each lane budgeted only its own part.
+
+## Code quality 3.5, 3.8 and 3.9 in ai, chart and code (2026-11-27, run R1 lane W2-AI)
+
+Thirteen components moved from their own `aria-live` node to the page's one `useAnnouncer` region, and every part carries its `data-slot`. The announcer module is the growth where a component did not load it before (Button already did); nothing else could be cut without dropping the behaviour.
+
+Budget-raise: media-split-section 18 KB → 18.05 KB (measured 18.00 KB): the `data-slot` of the `CodeBlock` it renders (3.5).
+Budget-raise: feature-tabs-section 55.45 KB → 55.5 KB (measured 55.46 KB): the `data-slot` of the `CodeBlock` and code parts it renders (3.5).
+Budget-raise: chart-card 5.85 KB → 5.9 KB (measured 5.87 KB): `data-slot` on each of its eight parts (3.5).
+Budget-raise: artifact-canvas 8 KB → 8.3 KB (measured 8.29 KB): it announces its streaming state through `useAnnouncer` instead of its own `aria-live` node (3.8), which brings the shared announcer into its bundle, and `data-slot` on its root (3.5).
+Budget-raise: prompt-input 16.25 KB → 16.65 KB (measured 16.61 KB): its rejection line, over-limit count and shortcut-menu status, its access picker and its dictate status are announced through `useAnnouncer` (3.8); the dictate control takes `disabledReason` (3.9); `data-slot` on its parts (3.5).
+Budget-raise: prompt-input-root 12.2 KB → 12.5 KB (measured 12.45 KB): its rejection line, over-limit count and shortcut-menu status are announced through `useAnnouncer` instead of three `aria-live` nodes (3.8).
+Budget-raise: prompt-input-dictate-button 5.8 KB → 6 KB (measured 5.98 KB): its listening status goes through `useAnnouncer` (3.8) and it takes `disabledReason`, handed to `IconButton` (3.9).
+Budget-raise: prompt-input-access-picker 26.05 KB → 26.1 KB (measured 26.07 KB): the chosen mode is announced through `useAnnouncer` (3.8), and `data-slot` on its trigger (3.5).
+Budget-raise: agent-activity 3.55 KB → 3.75 KB (measured 3.71 KB): its step and outcome announcements go through `useAnnouncer` instead of its own `aria-live` node (3.8), which brings the shared announcer into its bundle.
+Budget-raise: response-branches 4.55 KB → 4.85 KB (measured 4.82 KB): a change of version is announced through `useAnnouncer` (3.8), which brings the shared announcer into its bundle.
+
+## AI, chart and code announcer and data-slot with the other lanes (2026-11-27, run R1 wave 2 ai-chart-code)
+
+Budget-raise: artifact-canvas 8.3 KB → 8.4 KB (measured 8.36 KB): the ai-chart-code lane's shared announcer and `data-slot` markers (R1-W2-AI) land together with the lane L4, L6, L7, L8, L9 or wave 2 changes this entry imports; each lane budgeted only its own part.
+
+Budget-raise: chat-message 16.35 KB → 16.4 KB (measured 16.35 KB): the ai-chart-code lane's shared announcer and `data-slot` markers (R1-W2-AI) land together with the lane L4, L6, L7, L8, L9 or wave 2 changes this entry imports; each lane budgeted only its own part.
+
+Budget-raise: prompt-input 16.65 KB → 16.7 KB (measured 16.69 KB): the ai-chart-code lane's shared announcer and `data-slot` markers (R1-W2-AI) land together with the lane L4, L6, L7, L8, L9 or wave 2 changes this entry imports; each lane budgeted only its own part.
+
+Budget-raise: prompt-input-root 12.5 KB → 12.55 KB (measured 12.52 KB): the ai-chart-code lane's shared announcer and `data-slot` markers (R1-W2-AI) land together with the lane L4, L6, L7, L8, L9 or wave 2 changes this entry imports; each lane budgeted only its own part.
+
+Budget-raise: prompt-input-dictate-button 6 KB → 6.05 KB (measured 6.03 KB): the ai-chart-code lane's shared announcer and `data-slot` markers (R1-W2-AI) land together with the lane L4, L6, L7, L8, L9 or wave 2 changes this entry imports; each lane budgeted only its own part.
+
+Budget-raise: response-branches 4.85 KB → 4.9 KB (measured 4.88 KB): the ai-chart-code lane's shared announcer and `data-slot` markers (R1-W2-AI) land together with the lane L4, L6, L7, L8, L9 or wave 2 changes this entry imports; each lane budgeted only its own part.

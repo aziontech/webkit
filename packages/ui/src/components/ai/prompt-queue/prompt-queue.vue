@@ -149,6 +149,7 @@
   <div
     v-bind="$attrs"
     :data-testid="testId"
+    data-slot="prompt-queue"
     :data-empty="items.length === 0 || null"
     class="flex flex-col"
   >

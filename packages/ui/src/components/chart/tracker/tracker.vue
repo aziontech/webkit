@@ -2,6 +2,7 @@
   import { useElementSize } from '@vueuse/core'
   import { computed, onScopeDispose, ref, useAttrs, useId, watch } from 'vue'
 
+  import { useAnnouncer } from '../../../composables/use-announcer/use-announcer'
   import { logicalArrowKey, useDirection } from '../../../composables/use-direction'
   import { useElementListener } from '../../../composables/use-element-listener'
   import { useHasListener } from '../../../composables/use-has-listener'
@@ -59,6 +60,7 @@
   const dir = useDirection()
   const hasListener = useHasListener()
   const { t } = useTranslate({ tracker: en.tracker, chart: en.chart })
+  const { announce } = useAnnouncer()
   const rootEl = ref<globalThis.HTMLDivElement | null>(null)
   const stripEl = ref<globalThis.HTMLDivElement | null>(null)
   const { width: stripWidth } = useElementSize(stripEl)
@@ -115,6 +117,7 @@
     if (isEmpty.value) return t('tracker.noData')
     return activeBucket.value === null ? '' : bucketLabel(activeBucket.value)
   })
+  watch(announcement, (text) => announce(text))
 
   const readout = computed(() => {
     const index = bucketOf(buckets.value, shownIndex.value)
@@ -225,6 +228,7 @@
     ref="rootEl"
     v-bind="$attrs"
     :data-testid="testId"
+    data-slot="tracker"
     data-plain-ground
     :data-loading="loading || null"
     :aria-busy="loading || undefined"
@@ -340,12 +344,5 @@
         {{ item.label }}
       </li>
     </ul>
-    <p
-      aria-live="polite"
-      class="sr-only"
-      :data-testid="`${testId}__live`"
-    >
-      {{ announcement }}
-    </p>
   </div>
 </template>

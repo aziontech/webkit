@@ -85,6 +85,7 @@
   <svg
     v-bind="$attrs"
     :data-testid="testId"
+    data-slot="chart-bar"
     :data-type="type"
     aria-hidden="true"
     direction="ltr"

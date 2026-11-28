@@ -34,6 +34,8 @@ const PromptInputRoot = Object.assign(PromptInput, {
 
 export default PromptInputRoot
 export { PromptInputAttachButton, PromptInputDictateButton }
+export { usePromptInputContext } from './composables/use-prompt-input-context'
+export type { PromptInputContext } from './injection-key'
 export type {
   PromptInputFile,
   PromptInputMenu,

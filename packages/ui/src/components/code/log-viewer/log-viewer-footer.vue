@@ -22,6 +22,7 @@
   <footer
     v-bind="attrs"
     :data-testid="testId"
+    data-slot="log-viewer-footer"
     class="text-label-sm flex shrink-0 flex-col items-stretch gap-(--spacing-md) border-t border-(--border-muted) bg-(--bg-surface) p-(--spacing-md) sm:flex-row sm:flex-wrap sm:items-center"
   >
     <slot />

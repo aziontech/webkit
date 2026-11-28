@@ -25,6 +25,7 @@
     v-bind="$attrs"
     :id="ctx.descriptionId"
     :data-testid="testId"
+    data-slot="chart-card-description"
     class="m-0 px-(--spacing-md) text-body-sm text-(--text-muted)"
   >
     <slot />

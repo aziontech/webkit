@@ -3,6 +3,7 @@ import { render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 
 import PatternReasoningDefault from '../../../../examples/reasoning/default.vue'
+import { announced } from '../../../test/announcer'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { describeDisclosurePattern } from '../../../test/patterns'
 import Reasoning from './reasoning.vue'
@@ -23,7 +24,7 @@ describe('Reasoning', () => {
     expect(getByTestId('reasoning')).toHaveAttribute('data-streaming')
     await rerender({ streaming: false, duration: 14 })
     expect(getByTestId('reasoning__label')).toHaveTextContent('Thought for 14 seconds')
-    expect(getByTestId('reasoning__status')).toHaveTextContent('Thought for 14 seconds')
+    expect(announced()).toBe('Thought for 14 seconds')
   })
 
   it('measures the duration when the server gives none', async () => {
