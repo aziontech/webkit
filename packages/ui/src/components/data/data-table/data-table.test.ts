@@ -9,6 +9,7 @@ import ErrorExample from '../../../../examples/data-table/error.vue'
 import ExportExample from '../../../../examples/data-table/export.vue'
 import FilterMenuExample from '../../../../examples/data-table/filter-menu.vue'
 import Loading from '../../../../examples/data-table/loading.vue'
+import NoMatchExample from '../../../../examples/data-table/no-match.vue'
 import SerializableState from '../../../../examples/data-table/serializable-state.vue'
 import StackedRows from '../../../../examples/data-table/stacked-rows.vue'
 import WithCheckboxes from '../../../../examples/data-table/with-checkboxes.vue'
@@ -1826,6 +1827,62 @@ describe('DataTable', () => {
       expect(custom.queryByTestId('data-table__empty')).toBeNull()
     })
 
+    it('marks the default error as danger and offers Try again only when refresh is bound', async () => {
+      const plain = render(DataTable, { props: { columns, data: [], error: 'Timeout' } })
+      expect(plain.getAllByRole('alert')).toHaveLength(1)
+      expect(plain.getByRole('alert').getAttribute('data-severity')).toBe('danger')
+      expect(plain.queryByRole('button', { name: 'Try again' })).toBeNull()
+      plain.unmount()
+      const refreshes: unknown[][] = []
+      const view = render(DataTable, {
+        props: {
+          columns,
+          data: [],
+          error: 'Timeout',
+          onRefresh: (...args: unknown[]) => refreshes.push(args)
+        }
+      })
+      await fireEvent.click(view.getByRole('button', { name: 'Try again' }))
+      expect(refreshes).toHaveLength(1)
+      expect(refreshes[0][0]).toBeInstanceOf(MouseEvent)
+    })
+
+    it('says no rows match a search, apart from the empty state, and clears it', async () => {
+      const view = render(
+        defineComponent({
+          setup: () => () =>
+            h(DataTable, { columns, data: rows }, { toolbar: () => h(TableSearch) })
+        })
+      )
+      expect(view.queryByTestId('data-table__no-match')).toBeNull()
+      await fireEvent.update(view.getByTestId('table-search') as HTMLInputElement, 'zzz')
+      const noMatch = view.getByTestId('data-table__no-match')
+      expect(noMatch.getAttribute('role')).toBe('status')
+      expect(noMatch.textContent).toContain('No matching rows')
+      expect(view.queryByText('No data yet')).toBeNull()
+      await fireEvent.click(view.getByRole('button', { name: 'Clear filters' }))
+      await nextTick()
+      expect(view.queryByTestId('data-table__no-match')).toBeNull()
+      expect(view.getByText('Charlie')).toBeTruthy()
+      expect((view.getByTestId('table-search') as HTMLInputElement).value).toBe('')
+    })
+
+    it('lets the empty slot own the no-match case too', async () => {
+      const view = render(
+        defineComponent({
+          setup: () => () =>
+            h(
+              DataTable,
+              { columns, data: rows },
+              { toolbar: () => h(TableSearch), empty: () => h('p', 'Nothing here') }
+            )
+        })
+      )
+      await fireEvent.update(view.getByTestId('table-search') as HTMLInputElement, 'zzz')
+      expect(view.getByText('Nothing here')).toBeTruthy()
+      expect(view.queryByTestId('data-table__no-match')).toBeNull()
+    })
+
     it('round-trips getSnapshot and setSnapshot', async () => {
       const tableEl = ref<{
         getSnapshot: () => { sorting: unknown[]; page: number; pageSize: number }
@@ -1900,12 +1957,32 @@ describe('DataTable', () => {
 
   describe('state examples', () => {
     it('render their state and have no axe violations', async () => {
-      for (const example of [Loading, ErrorExample, ExportExample, SerializableState]) {
+      for (const example of [
+        Loading,
+        ErrorExample,
+        NoMatchExample,
+        ExportExample,
+        SerializableState
+      ]) {
         const view = render(example)
         await nextTick()
         await expectNoA11yViolations(view.container)
         view.unmount()
       }
+    })
+
+    it('retries the Error example into loading and clears the NoMatch example', async () => {
+      const failed = render(ErrorExample)
+      await fireEvent.click(failed.getByRole('button', { name: 'Try again' }))
+      await nextTick()
+      expect(failed.queryByRole('alert')).toBeNull()
+      expect(failed.getByTestId('data-table__table').getAttribute('aria-busy')).toBe('true')
+      failed.unmount()
+      const filtered = render(NoMatchExample)
+      expect(filtered.getByText('No matching rows')).toBeTruthy()
+      await fireEvent.click(filtered.getByRole('button', { name: 'Clear filters' }))
+      await nextTick()
+      expect(filtered.getByText('acme-store')).toBeTruthy()
     })
 
     it('saves and restores the view in the SerializableState example', async () => {

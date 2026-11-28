@@ -7,6 +7,7 @@ import { userEvent as browserUser } from 'vitest/browser'
 import { defineComponent, h, nextTick, ref } from 'vue'
 
 import CustomItemExample from '../../../../examples/tree/custom-item.vue'
+import ErrorExample from '../../../../examples/tree/error.vue'
 import LazyChildren from '../../../../examples/tree/lazy-children.vue'
 import MultiSelect from '../../../../examples/tree/multi-select.vue'
 import RenameExample from '../../../../examples/tree/rename.vue'
@@ -483,6 +484,31 @@ describe('Tree', () => {
     const slotted = mount({ items: [] }, { slots: { empty: () => h('p', 'Nothing here') } })
     expect(slotted.getByText('Nothing here')).toBeTruthy()
     expect(slotted.queryByText('No items')).toBeNull()
+  })
+
+  it('shows a failed load as a danger alert in place of the nodes, never as empty', async () => {
+    const failed = mount({ error: 'The service did not answer.' })
+    const alert = failed.getByRole('alert')
+    expect(alert.textContent).toContain('Could not load the items')
+    expect(alert.textContent).toContain('The service did not answer.')
+    expect(failed.getByTestId('tree').hasAttribute('data-error')).toBe(true)
+    expect(failed.getByTestId('tree').hasAttribute('data-empty')).toBe(false)
+    expect(failed.queryByRole('tree')).toBeNull()
+    expect(failed.queryByRole('button', { name: 'Try again' })).toBeNull()
+    failed.unmount()
+    const view = render(ErrorExample)
+    await expectNoA11yViolations(view.container)
+    await userEvent.click(view.getByRole('button', { name: 'Try again' }))
+    expect(view.queryByRole('alert')).toBeNull()
+    expect(view.getByTestId('tree').getAttribute('aria-busy')).toBe('true')
+  })
+
+  it('emits retry with the click event from Try again', async () => {
+    const onRetry = vi.fn()
+    const view = mount({ items: [], error: 'Timeout', onRetry })
+    await userEvent.click(view.getByRole('button', { name: 'Try again' }))
+    expect(onRetry).toHaveBeenCalledTimes(1)
+    expect(onRetry.mock.calls[0][0]).toBeInstanceOf(MouseEvent)
   })
 
   it('has no axe violations in the default, nested, selectable, loading and empty renders', async () => {

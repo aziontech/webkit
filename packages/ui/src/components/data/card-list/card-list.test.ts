@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 
 import Default from '../../../../examples/card-list/default.vue'
 import EmptyExample from '../../../../examples/card-list/empty.vue'
+import ErrorExample from '../../../../examples/card-list/error.vue'
 import LoadingExample from '../../../../examples/card-list/loading.vue'
 import Selectable from '../../../../examples/card-list/selectable.vue'
 import SingleSelection from '../../../../examples/card-list/single-selection.vue'
@@ -74,6 +75,35 @@ describe('CardList', () => {
     loading.unmount()
     const empty = render(CardList, { props: { items: [] } })
     expect(empty.getByText('No items yet')).toBeTruthy()
+  })
+
+  it('shows a failed load as a danger alert in place of the cards, never as empty', async () => {
+    const view = render(CardList, {
+      props: { items, error: 'The service did not answer.' },
+      slots
+    })
+    const alert = view.getByRole('alert')
+    expect(alert.textContent).toContain('Could not load the items')
+    expect(alert.textContent).toContain('The service did not answer.')
+    expect(view.queryByText('Alpha')).toBeNull()
+    expect(view.queryByText('No items yet')).toBeNull()
+    expect(view.queryByRole('button', { name: 'Try again' })).toBeNull()
+    view.unmount()
+    const retries: unknown[][] = []
+    const listened = render(CardList, {
+      props: { items: [], error: 'Timeout', onRetry: (...args: unknown[]) => retries.push(args) }
+    })
+    await fireEvent.click(listened.getByRole('button', { name: 'Try again' }))
+    expect(retries).toHaveLength(1)
+    expect(retries[0][0]).toBeInstanceOf(MouseEvent)
+  })
+
+  it('renders the error example and retries into the loading state', async () => {
+    const view = render(ErrorExample)
+    await expectNoA11yViolations(view.container)
+    await fireEvent.click(view.getByRole('button', { name: 'Try again' }))
+    expect(view.queryByRole('alert')).toBeNull()
+    expect(view.getAllByTestId('card-list__loading')).toHaveLength(6)
   })
 
   it('renders the data-testid fallback and lets a consumer data-testid win', () => {

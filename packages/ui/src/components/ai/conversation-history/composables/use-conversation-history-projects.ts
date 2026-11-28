@@ -1,5 +1,6 @@
 import { computed, type ComputedRef, type MaybeRefOrGetter, toValue } from 'vue'
 
+import type { LazyChunk } from '../../../../composables/use-lazy-chunks'
 import type {
   ConversationHistoryItem,
   ConversationHistoryProject,
@@ -24,6 +25,7 @@ export interface UseConversationHistoryProjectsReturn {
   rows: ComputedRef<ConversationHistoryProjectRow[]>
   outside: ComputedRef<ConversationHistoryItem[]>
   pinned: ComputedRef<ConversationHistoryItem[]>
+  pinnedChunks: ComputedRef<LazyChunk<ConversationHistoryItem>[]>
   archived: ComputedRef<ConversationHistoryItem[]>
   hasMatch: ComputedRef<boolean>
 }
@@ -122,5 +124,9 @@ export function useConversationHistoryProjects(
       rows.value.some((row) => row.items.length > 0)
   )
 
-  return { rows, outside, pinned, archived, hasMatch }
+  const pinnedChunks = computed<LazyChunk<ConversationHistoryItem>[]>(() => [
+    { index: 0, start: 0, items: pinned.value, mounted: true, estimatedHeight: 0 }
+  ])
+
+  return { rows, outside, pinned, pinnedChunks, archived, hasMatch }
 }

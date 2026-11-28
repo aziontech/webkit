@@ -1217,7 +1217,11 @@ export const themeSwitcher = {
 
 export const timeline = {
   label: 'Activity',
-  loading: 'Loading activity'
+  loading: 'Loading activity',
+  emptyTitle: 'No activity yet',
+  emptyDescription: 'Events show up here as they happen.',
+  errorTitle: "Couldn't load the activity",
+  retry: 'Try again'
 } as const
 
 export const countdown = {
@@ -1335,7 +1339,9 @@ export const flowDiagram = {
   connection: '{from} to {to}',
   route: 'To {to}',
   emptyTitle: 'Nothing is connected yet.',
-  loading: 'Loading the diagram'
+  loading: 'Loading the diagram',
+  errorTitle: "Couldn't load the diagram",
+  retry: 'Try again'
 } as const
 
 export const tree = {

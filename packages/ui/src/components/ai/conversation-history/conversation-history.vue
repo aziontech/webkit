@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import { computed, defineAsyncComponent, h, ref, useAttrs, useSlots } from 'vue'
 
+  import { useHasListener } from '../../../composables/use-has-listener'
   import { useLocaleContext, useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import IconButton from '../../action/icon-button/icon-button.vue'
@@ -10,6 +11,7 @@
   import { useConversationHistoryGroups } from './composables/use-conversation-history-groups'
   import { useConversationHistoryProjects } from './composables/use-conversation-history-projects'
   import { useConversationHistoryRemovalFocus } from './composables/use-conversation-history-removal-focus'
+  import { NEW_CHAT_CLASS, NOTE_CLASS } from './lib/conversation-history-classes'
   import { toggleIn } from './lib/toggle-key'
   import type {
     ConversationHistoryGroupBy,
@@ -21,6 +23,7 @@
     ConversationHistoryProjectSort,
     ConversationHistoryRenamePayload
   } from './lib/types'
+  import ConversationHistoryError from './parts/conversation-history-error.vue'
   import ConversationHistoryGroupList from './parts/conversation-history-group-list.vue'
   import ConversationHistoryProjectRow from './parts/conversation-history-project-row.vue'
   import ConversationHistorySection from './parts/conversation-history-section.vue'
@@ -70,6 +73,8 @@
     showTime?: boolean
     /** Shows placeholder rows while the history loads. */
     loading?: boolean
+    /** Message of a failed load, shown in a danger state in place of the conversations. Empty shows the conversations. */
+    error?: string
     /** Accessible name of the list. Empty uses the locale catalog (`Conversation history`). */
     ariaLabel?: string
   }
@@ -88,6 +93,7 @@
     groupBy: 'date',
     showTime: false,
     loading: false,
+    error: '',
     ariaLabel: ''
   })
 
@@ -109,6 +115,7 @@
     ]
     'project-remove': [event: MouseEvent | KeyboardEvent, project: ConversationHistoryProject]
     'project-chat-create': [event: MouseEvent, project: ConversationHistoryProject]
+    retry: [event: MouseEvent]
   }>()
 
   const model = defineModel<string | null>({ default: null })
@@ -132,6 +139,7 @@
 
   const attrs = useAttrs()
   const slots = useSlots()
+  const hasListener = useHasListener()
   const { t, locale } = useTranslate({ conversationHistory: en.conversationHistory })
   const { context: localeContext } = useLocaleContext()
   const query = ref('')
@@ -171,13 +179,14 @@
   )
   const byStatus = computed<boolean>(() => props.groupBy === 'status')
 
-  const { rows, outside, pinned, archived, hasMatch } = useConversationHistoryProjects({
-    items: () => props.items,
-    projects: () => props.projects,
-    query: needle,
-    locale,
-    sort: projectSort
-  })
+  const { rows, outside, pinned, pinnedChunks, archived, hasMatch } =
+    useConversationHistoryProjects({
+      items: () => props.items,
+      projects: () => props.projects,
+      query: needle,
+      locale,
+      sort: projectSort
+    })
   const { groups, observe } = useConversationHistoryGroups(
     outside,
     nowTime,
@@ -193,9 +202,6 @@
   const anyMatch = computed<boolean>(
     () => hasMatch.value || (byStatus.value && archived.value.length > 0)
   )
-  const pinnedChunks = computed(() => [
-    { index: 0, start: 0, items: pinned.value, mounted: true, estimatedHeight: 0 }
-  ])
   const sectionOpen = computed<boolean>(() => Boolean(needle.value) || projectsOpen.value)
   const isProjectOpen = (id: string): boolean =>
     Boolean(needle.value) || openKeys.value.includes(id)
@@ -226,14 +232,6 @@
     track,
     follow
   })
-
-  const NEW_CHAT_CLASS =
-    'group relative flex h-8 pointer-coarse:min-h-11 w-full min-w-0 shrink-0 items-center gap-(--spacing-xs) rounded-(--shape-control) border-y border-transparent bg-clip-padding ' +
-    'forced-colors:border-y-0 pe-(--spacing-xs) py-(--spacing-2xs) ps-(--spacing-2xs) text-start text-label-md text-(--text-default) transition-colors motion-reduce:transition-none ' +
-    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas) ' +
-    'hover:bg-(--bg-hover) focus-visible:bg-(--bg-hover)'
-
-  const NOTE_CLASS = 'm-0 px-(--spacing-sm) text-body-sm text-(--text-muted)'
 </script>
 
 <template>
@@ -313,8 +311,15 @@
         />
       </li>
     </ul>
+    <ConversationHistoryError
+      v-else-if="error"
+      :message="error"
+      :retryable="hasListener('retry')"
+      @retry="(event: MouseEvent) => emit('retry', event)"
+    />
     <p
       v-else-if="needle && !anyMatch"
+      role="status"
       :class="NOTE_CLASS"
       :data-testid="`${testId}__no-match`"
     >

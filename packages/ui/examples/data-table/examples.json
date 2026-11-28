@@ -53,6 +53,11 @@
       "file": "empty.vue"
     },
     {
+      "name": "NoMatch",
+      "summary": "A search or filter that hides every row shows No matching rows with a Clear filters button that clears the search text and the applied filters, distinct from the empty state of a table with no data. The `empty` slot, when passed, owns both cases.",
+      "file": "no-match.vue"
+    },
+    {
       "name": "VirtualRows",
       "summary": "Ten thousand rows with `virtual`: only the rows in view render (plus a few above and below), the rest are space, so the table mounts and scrolls fast. The viewport scrolls within `max-height` (40rem when empty); a row counts 48 px until the first row is measured.",
       "file": "virtual-rows.vue"
@@ -104,7 +109,7 @@
     },
     {
       "name": "Error",
-      "summary": "`error` holds the message of a failed load and replaces the rows; the `error` slot (scope `{ message }`) swaps the default empty-state block for resource copy and a Try again action.",
+      "summary": "`error` holds the message of a failed load and replaces the rows with a danger state announced as an alert, never the empty state. When the app listens to `refresh`, a Try again button emits it; the `error` slot (scope `{ message }`) replaces the default block.",
       "file": "error.vue"
     },
     {

@@ -3,11 +3,11 @@ name: conversation-history
 category: ai
 structure: monolithic
 status: implemented
-spec_version: 11
+spec_version: 12
 template: 2
-checksum: 84718b49d8cf81fbafd4079d0265e3d7a18293b406d245cc488c0f291af254d1
+checksum: cf0f793f2bc2e029ed50ef143821158d6e7b55e38e9ea339d26a08f0b81dedb0
 created: 2026-11-11
-last_updated: 2026-11-23
+last_updated: 2026-11-27
 ---
 
 # ConversationHistory — Component Spec
@@ -89,6 +89,7 @@ The chat list of an assistant, in a side panel or a `Drawer` on phones: rows gro
 | `groupBy`          | `'date' \| 'status'`                                                | `'date'`    | false    | Groups chats outside projects by last activity, or into Working (`status: 'running'`) and Settled (the rest and archived chats). |
 | `showTime`         | `boolean`                                                           | `false`     | false    | Shows each chat's age (`10m`, `15h`, `3d`) at the end of its row.                                                                |
 | `loading`          | `boolean`                                                           | `false`     | false    | Shows placeholder rows while the history loads.                                                                                  |
+| `error`            | `string`                                                            | `''`        | false    | Message of a failed load, shown in a danger state in place of the conversations. Empty shows the conversations.                  |
 | `ariaLabel`        | `string`                                                            | `''`        | false    | Accessible name of the list. Empty uses the locale catalog (`Conversation history`).                                             |
 
 Item fields (`ConversationHistoryItem`): `id`, `title`, `updatedAt` (sets the group, the order and the age), and optional `projectId` (files it under that project), `pinned` (Pinned group on top), `archived` (hidden by date; under Settled by status), `locked` (lock glyph, Unlock in the menu), `status` (`'running' | 'success' | 'error'`, `ConversationHistoryStatus`: running shows a `Spinner`, error a danger mark), `tag` (a short `Tag` before the title) and `description` (a second line). A project (`ConversationHistoryProject`) has `id`, `title` and optional `pinned` (listed first).
@@ -105,22 +106,23 @@ Item fields (`ConversationHistoryItem`): `id`, `title`, `updatedAt` (sets the gr
 
 ## Events
 
-| Event                   | Payload                                                                     | When                                                                            |
-| ----------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `remove`                | `(event: MouseEvent \| KeyboardEvent, id: string)`                          | Delete chosen on a row (with `removable`).                                      |
-| `create`                | `(event: MouseEvent)`                                                       | New chat pressed (with `creatable`).                                            |
-| `project-create`        | `(event: MouseEvent)`                                                       | New project pressed (with `projectCreatable`).                                  |
-| `search-open`           | `(event: MouseEvent \| KeyboardEvent)`                                      | The toolbar Search button pressed, or ⌘K / Ctrl+K (with `showToolbar`).         |
-| `item-pin`              | `(event: MouseEvent \| KeyboardEvent, item: ConversationHistoryItem)`       | Pin or Unpin chosen; flip `item.pinned`.                                        |
-| `item-rename`           | `(event: KeyboardEvent \| FocusEvent, payload: { item; title: string })`    | A new title saved from the inline rename field (Enter or blur; Escape cancels). |
-| `item-share`            | `(event: MouseEvent \| KeyboardEvent, item: ConversationHistoryItem)`       | Share chosen.                                                                   |
-| `item-lock`             | `(event: MouseEvent \| KeyboardEvent, item: ConversationHistoryItem)`       | Lock or Unlock chosen; flip `item.locked`.                                      |
-| `item-move`             | `(event: MouseEvent \| KeyboardEvent, payload: { item; project })`          | A project chosen in Move to project; set `item.projectId`.                      |
-| `item-archive`          | `(event: MouseEvent \| KeyboardEvent, item: ConversationHistoryItem)`       | Archive or Unarchive chosen; flip `item.archived`.                              |
-| `project-pin`           | `(event: MouseEvent \| KeyboardEvent, project: ConversationHistoryProject)` | Pin or Unpin project chosen; flip `project.pinned`.                             |
-| `project-settings-open` | `(event: MouseEvent \| KeyboardEvent, project: ConversationHistoryProject)` | Project settings chosen.                                                        |
-| `project-remove`        | `(event: MouseEvent \| KeyboardEvent, project: ConversationHistoryProject)` | Delete project chosen.                                                          |
-| `project-chat-create`   | `(event: MouseEvent, project: ConversationHistoryProject)`                  | New chat in project pressed.                                                    |
+| Event                   | Payload                                                                     | When                                                                                                             |
+| ----------------------- | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `remove`                | `(event: MouseEvent \| KeyboardEvent, id: string)`                          | Delete chosen on a row (with `removable`).                                                                       |
+| `create`                | `(event: MouseEvent)`                                                       | New chat pressed (with `creatable`).                                                                             |
+| `project-create`        | `(event: MouseEvent)`                                                       | New project pressed (with `projectCreatable`).                                                                   |
+| `search-open`           | `(event: MouseEvent \| KeyboardEvent)`                                      | The toolbar Search button pressed, or ⌘K / Ctrl+K (with `showToolbar`).                                          |
+| `item-pin`              | `(event: MouseEvent \| KeyboardEvent, item: ConversationHistoryItem)`       | Pin or Unpin chosen; flip `item.pinned`.                                                                         |
+| `item-rename`           | `(event: KeyboardEvent \| FocusEvent, payload: { item; title: string })`    | A new title saved from the inline rename field (Enter or blur; Escape cancels).                                  |
+| `item-share`            | `(event: MouseEvent \| KeyboardEvent, item: ConversationHistoryItem)`       | Share chosen.                                                                                                    |
+| `item-lock`             | `(event: MouseEvent \| KeyboardEvent, item: ConversationHistoryItem)`       | Lock or Unlock chosen; flip `item.locked`.                                                                       |
+| `item-move`             | `(event: MouseEvent \| KeyboardEvent, payload: { item; project })`          | A project chosen in Move to project; set `item.projectId`.                                                       |
+| `item-archive`          | `(event: MouseEvent \| KeyboardEvent, item: ConversationHistoryItem)`       | Archive or Unarchive chosen; flip `item.archived`.                                                               |
+| `project-pin`           | `(event: MouseEvent \| KeyboardEvent, project: ConversationHistoryProject)` | Pin or Unpin project chosen; flip `project.pinned`.                                                              |
+| `project-settings-open` | `(event: MouseEvent \| KeyboardEvent, project: ConversationHistoryProject)` | Project settings chosen.                                                                                         |
+| `project-remove`        | `(event: MouseEvent \| KeyboardEvent, project: ConversationHistoryProject)` | Delete project chosen.                                                                                           |
+| `project-chat-create`   | `(event: MouseEvent, project: ConversationHistoryProject)`                  | New chat in project pressed.                                                                                     |
+| `retry`                 | `(event: MouseEvent)`                                                       | Try again pressed in the failed state (shown only when the app listens to `retry`); the app reloads the history. |
 
 ## Slots
 
@@ -142,7 +144,8 @@ Item fields (`ConversationHistoryItem`): `id`, `title`, `updatedAt` (sets the gr
 - Project actions: New chat (`az-square-pen`) and More: Pin project, Project settings, then Delete project in danger.
 - Rename: the row becomes an `Input` holding the title; Enter or blur saves a changed, non-empty title, Escape cancels; Enter and Escape return focus to the row.
 - Cut-off title: the row's `title` holds the full title only while it is cut off.
-- Empty: `No conversations yet.`; no match: `No conversations match “{query}”.`. Loading: `aria-busy` and five skeleton rows.
+- Empty: `No conversations yet.`; no match: `No conversations match “{query}”.` in a `role="status"` note (`__no-match`). Loading: `aria-busy` and five skeleton rows.
+- Load states (decision R1-L7-3, roadmap 1.11): precedence is loading, then error, then no match, then the rows or empty. `loading` draws five skeleton rows of the menu-row height. Empty (no data) is the muted note `No conversations yet.` (`__empty`). A failed load (`error` set) is never shown as empty: the rows, projects and notes give way to a danger line in the look of the row list, `az-circle-alert` and `conversationHistory.errorTitle` in `var(--text-danger)` over the `error` message, in a `role="alert"` region (`__error`) as tall as the five loading rows, with a secondary Try again button (`__retry`) that emits `retry`, shown only when the app listens to it. No match: a search that matches no title shows `No conversations match “{query}”.` in a `role="status"` note (`__no-match`), kept apart from the empty note and the failed state. Not enough data: one conversation is still data, so there is no separate not-enough-data state.
 
 ## Motion & Animations
 
@@ -192,6 +195,8 @@ Item fields (`ConversationHistoryItem`): `id`, `title`, `updatedAt` (sets the gr
 | `conversationHistory.older`             | `Older`                                                                 | —             |
 | `conversationHistory.emptyTitle`        | `No conversations yet.`                                                 | —             |
 | `conversationHistory.emptyDescription`  | `Your chats with the assistant appear here after you ask it something.` | —             |
+| `conversationHistory.errorTitle`        | `Could not load the conversations`                                      | —             |
+| `conversationHistory.retry`             | `Try again`                                                             | —             |
 | `conversationHistory.delete`            | `Delete {title}`                                                        | —             |
 | `conversationHistory.newChat`           | `New chat`                                                              | —             |
 | `conversationHistory.search`            | `Search conversations`                                                  | —             |
@@ -258,6 +263,7 @@ Item fields (`ConversationHistoryItem`): `id`, `title`, `updatedAt` (sets the gr
 
 - Default — a chat page: the history beside the conversation, in a start-side `Drawer` on phones, with New chat, search, all five date groups and Delete that asks in a `ConfirmDialog`.
 - States — Empty and Loading.
+- Error — `error` set after a failed load, with search on: the danger line with the message and a Try again button bound to `@retry`, which clears the error and shows the loading rows; justified because a failed load is never shown as empty and is distinct from no match (roadmap 1.11).
 - Projects — three projects (one expanded), New project, Organize and Recents; adds a project on `project-create`.
 - RichRows — the toolbar (Search, New project, New chat), Pinned, rows with a tag, a description, the age and a running status, and every row and project action applied to the data, Rename inline.
 - StatusGroups — `groupBy="status"`: Working with two running chats, Settled with finished and archived chats, collapsed.

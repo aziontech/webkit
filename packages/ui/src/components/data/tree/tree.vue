@@ -1,8 +1,10 @@
 <script setup lang="ts">
   import { computed, nextTick, onBeforeUpdate, provide, ref, useAttrs } from 'vue'
 
+  import { useHasListener } from '../../../composables/use-has-listener'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
+  import Button from '../../action/button/button.vue'
   import EmptyState from '../../feedback/empty-state/empty-state.vue'
   import Skeleton from '../../feedback/skeleton/skeleton.vue'
   import { useTreeEvents } from './composables/use-tree-events'
@@ -55,6 +57,8 @@
     emptyTitle?: string
     /** Supporting line under the empty title. */
     emptyDescription?: string
+    /** Message of a failed load, shown in a danger state in place of the tree. Empty shows the tree. */
+    error?: string
     /** Accessible name of the tree. Empty uses the locale catalog (`Tree`). */
     ariaLabel?: string
   }
@@ -67,6 +71,7 @@
     size: 'medium',
     emptyTitle: '',
     emptyDescription: '',
+    error: '',
     ariaLabel: ''
   })
 
@@ -77,6 +82,8 @@
     'item-double-click': [event: MouseEvent, item: TreeItem]
     /** An in-place rename was submitted with a new, non-empty label. */
     rename: [event: KeyboardEvent | FocusEvent, payload: TreeRenamePayload]
+    /** Try again was pressed in the failed state; the app reloads the nodes. */
+    retry: [event: MouseEvent]
   }>()
 
   /** Ids of the open parents. */
@@ -99,6 +106,7 @@
 
   const attrs = useAttrs()
   const { t } = useTranslate({ tree: en.tree })
+  const hasListener = useHasListener()
 
   const ItemOutlet = (outlet: {
     scope: { item: TreeItem; level: number; expanded: boolean }
@@ -126,7 +134,8 @@
   const treeEl = ref<globalThis.HTMLElement | null>(null)
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'tree')
-  const isEmpty = computed(() => !props.loading && props.items.length === 0)
+  const failed = computed(() => !props.loading && props.error !== '')
+  const isEmpty = computed(() => !props.loading && !failed.value && props.items.length === 0)
   const selectionOn = computed(() => mode.value !== 'none')
   const multiple = computed(() => mode.value === 'multiple')
   const editable = computed(() => props.editable)
@@ -234,6 +243,7 @@
     :data-testid="testId"
     :data-loading="loading || null"
     :data-empty="isEmpty || null"
+    :data-error="failed || null"
     :data-selectable="selectionOn || null"
     :data-multiple="multiple || null"
     :data-size="size"
@@ -253,6 +263,29 @@
         :height="`${rowHeight / 16}rem`"
       />
     </div>
+    <EmptyState
+      v-else-if="failed"
+      severity="danger"
+      size="small"
+      icon="az az-circle-alert"
+      :title="t('tree.errorTitle')"
+      :description="error"
+      :data-testid="`${testId}__error`"
+    >
+      <template
+        v-if="hasListener('retry')"
+        #actions
+      >
+        <Button
+          :label="t('tree.retry')"
+          variant="secondary"
+          size="small"
+          icon="az az-refresh"
+          :data-testid="`${testId}__retry`"
+          @click="(event: MouseEvent) => emit('retry', event)"
+        />
+      </template>
+    </EmptyState>
     <template v-else-if="isEmpty">
       <slot name="empty">
         <EmptyState

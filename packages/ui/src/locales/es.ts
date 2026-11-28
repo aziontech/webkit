@@ -1358,7 +1358,11 @@ export const es: Messages = {
   },
   timeline: {
     label: 'Actividad',
-    loading: 'Cargando actividad'
+    loading: 'Cargando actividad',
+    emptyTitle: 'Todavía no hay actividad',
+    emptyDescription: 'Los eventos aparecen aquí a medida que ocurren.',
+    errorTitle: 'No se pudo cargar la actividad',
+    retry: 'Intentar de nuevo'
   },
 
   countdown: {
@@ -1448,7 +1452,9 @@ export const es: Messages = {
     connection: '{from} a {to}',
     route: 'A {to}',
     emptyTitle: 'Aún no hay nada conectado.',
-    loading: 'Cargando el diagrama'
+    loading: 'Cargando el diagrama',
+    errorTitle: 'No se pudo cargar el diagrama',
+    retry: 'Intentar de nuevo'
   },
   tracker: {
     noData: 'Sin datos',

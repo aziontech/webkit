@@ -3,11 +3,11 @@ name: card-list
 category: data
 structure: monolithic
 status: implemented
-spec_version: 6
+spec_version: 7
 template: 2
-checksum: 736a7fd90741b19f5807e1c38785e0aaaa0992b8eef281b89d388c1d8c8933d6
+checksum: c325d339910de890b6d5886292c4a487bed4a2fb3fe7b3e342d39a5df13d79dd
 created: 2026-11-11
-last_updated: 2026-11-15
+last_updated: 2026-11-27
 ---
 
 # CardList — Component Spec
@@ -65,13 +65,14 @@ A collection shown as cards, after Cloudscape's cards: one card per item, named 
 
 ## Props
 
-| Prop            | Type                               | Default  | Required | JSDoc                                                                  |
-| --------------- | ---------------------------------- | -------- | -------- | ---------------------------------------------------------------------- |
-| `items`         | `TItem[]`                          | `[]`     | false    | The items, one card each.                                              |
-| `itemKey`       | `string`                           | `'id'`   | false    | Field that identifies an item; selection keys read it.                 |
-| `selectionMode` | `'none' \| 'single' \| 'multiple'` | `'none'` | false    | No selection, one card, or several cards with a select-all above them. |
-| `loading`       | `boolean`                          | `false`  | false    | Shows placeholder cards and sets aria-busy while true.                 |
-| `ariaLabel`     | `string`                           | `''`     | false    | Accessible name of the list. Empty uses the locale catalog.            |
+| Prop            | Type                               | Default  | Required | JSDoc                                                                                           |
+| --------------- | ---------------------------------- | -------- | -------- | ----------------------------------------------------------------------------------------------- |
+| `items`         | `TItem[]`                          | `[]`     | false    | The items, one card each.                                                                       |
+| `itemKey`       | `string`                           | `'id'`   | false    | Field that identifies an item; selection keys read it.                                          |
+| `selectionMode` | `'none' \| 'single' \| 'multiple'` | `'none'` | false    | No selection, one card, or several cards with a select-all above them.                          |
+| `loading`       | `boolean`                          | `false`  | false    | Shows placeholder cards and sets aria-busy while true.                                          |
+| `error`         | `string`                           | `''`     | false    | Message of a failed load, shown in a danger state in place of the cards. Empty shows the cards. |
+| `ariaLabel`     | `string`                           | `''`     | false    | Accessible name of the list. Empty uses the locale catalog.                                     |
 
 The component is generic over the item: `TItem extends object`, inferred from `items` (default `Record<string, unknown>`), so the `header` and `default` slots receive `item` typed as the consumer's own interface. Types (exported from `@aziontech/ui/card-list`): `CardListSelectionMode = 'none' | 'single' | 'multiple'`; `CardListItemSlotProps<TItem> = { item: TItem; index: number; selected: boolean }`.
 
@@ -81,7 +82,11 @@ The component is generic over the item: `TItem extends object`, inferred from `i
 
 ## Events
 
-_none_ — `update:selectedKeys` (payload `string[]`) comes from `v-model:selected-keys` (see v-model above).
+| Event   | Payload               | Notes                                                                                                                        |
+| ------- | --------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `retry` | `(event: MouseEvent)` | Try again was pressed in the failed state; the app reloads the items. The button shows only when the app listens to `retry`. |
+
+`update:selectedKeys` (payload `string[]`) comes from `v-model:selected-keys` (see v-model above).
 
 ## Slots
 
@@ -93,7 +98,8 @@ _none_ — `update:selectedKeys` (payload `string[]`) comes from `v-model:select
 
 ## States
 
-- Visual states: `default`, `selected`, `loading`, `empty`
+- Visual states: `default`, `selected`, `loading`, `empty`, `error`
+- Load states (decision R1-L7-3, roadmap 1.11): precedence is loading, then error, then the cards or empty. `loading` draws six placeholder cards and sets `aria-busy`. Empty (no data) draws the neutral `EmptyState` (`cardList.emptyTitle`), or the `empty` slot. A failed load (`error` set) is never shown as empty: the cards and the select-all give way to a small danger `EmptyState` (`severity="danger"`, `role="alert"`, `__error`) with `cardList.errorTitle`, the `error` message and a secondary Try again button (`__retry`) that emits `retry`, shown only when the app listens to it. No match: CardList has no search or filter of its own, so a filter the app applies that matches nothing is the empty state, with no-match copy passed through the `empty` slot. Not enough data: one card is still data, so there is no separate not-enough-data state.
 - `data-state` on each card: `selected` | `unselected`; `data-selected` when selected
 - `data-selection` on the root mirrors `selectionMode`; `aria-busy` while loading
 
@@ -137,6 +143,8 @@ _none_ — `update:selectedKeys` (payload `string[]`) comes from `v-model:select
 | `cardList.selectAll`        | Select all items            | —             |
 | `cardList.emptyTitle`       | No items yet                | `empty` slot  |
 | `cardList.emptyDescription` | Items you create show here. | `empty` slot  |
+| `cardList.errorTitle`       | Could not load the items    | —             |
+| `cardList.retry`            | Try again                   | —             |
 
 - Formatting: none; the slots format the item's fields.
 
@@ -167,6 +175,7 @@ _none_ — `update:selectedKeys` (payload `string[]`) comes from `v-model:select
 - SingleSelection — `selection-mode="single"`: one radio per card and no select-all; justified because the single mode changes the control and drops the select-all.
 - Loading — placeholder cards while `loading`.
 - Empty — the `empty` slot replacing the default empty state; justified because `empty` is a state the component owns.
+- Error — `error` set after a failed load: the danger state with the message and a Try again button bound to `@retry`, which clears the error and shows the placeholder cards; justified because a failed load is never shown as empty (roadmap 1.11).
 
 ## Constraints — DO NOT
 

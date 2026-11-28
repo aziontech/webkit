@@ -1358,7 +1358,11 @@ export const ptBR: Messages = {
   },
   timeline: {
     label: 'Atividade',
-    loading: 'Carregando atividade'
+    loading: 'Carregando atividade',
+    emptyTitle: 'Nenhuma atividade ainda',
+    emptyDescription: 'Os eventos aparecem aqui conforme acontecem.',
+    errorTitle: 'Não foi possível carregar a atividade',
+    retry: 'Tentar novamente'
   },
 
   countdown: {
@@ -1448,7 +1452,9 @@ export const ptBR: Messages = {
     connection: '{from} para {to}',
     route: 'Para {to}',
     emptyTitle: 'Nada conectado ainda.',
-    loading: 'Carregando o diagrama'
+    loading: 'Carregando o diagrama',
+    errorTitle: 'Não foi possível carregar o diagrama',
+    retry: 'Tentar novamente'
   },
   tracker: {
     noData: 'Sem dados',
