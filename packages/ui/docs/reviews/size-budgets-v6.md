@@ -3173,3 +3173,9 @@ Budget-raise: command-item 4.95 KB → 5.1 KB (measured 5.03 KB): its key hints 
 Budget-raise: use-shortcuts 2.5 KB → 2.6 KB (measured 2.57 KB): `useShortcuts` wraps every registration with the keyboard-shortcuts switch and re-exports `useShortcutsEnabled`.
 
 Budget-raise: shortcuts-dialog 27.45 KB → 27.6 KB (measured 27.54 KB): its key hints (`Kbd`) or its shortcut listener now read the keyboard-shortcuts switch (`useShortcutsEnabled`, KB-2).
+
+## AI chat against ChatGPT (2026-11-27, run R1 lane L8)
+
+Budget-raise: streaming-response 27.4 KB → 27.65 KB (measured 27.54 KB): each new word of the block that is streaming fades in (R1-L8-3), so the inline renderer splits its text into word spans while it streams.
+Budget-raise: agent-question 12.35 KB → 12.45 KB (measured 12.37 KB): its heading uses the same inline renderer, which gained the word-reveal path (R1-L8-3).
+Budget-raise: conversation 7.5 KB → 7.65 KB (measured 7.54 KB): the scroll-to-latest button fades in and out through a Vue `Transition` (R1-L8-2), which pulls Vue's transition runtime into the entry.

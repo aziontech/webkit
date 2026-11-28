@@ -406,6 +406,21 @@ describe('ai/ai-chat', () => {
       expect(within(versioned).getByText('v42')).toBeTruthy()
     })
 
+    it('slides the panel closed and keeps it out of reach until it opens again', async () => {
+      const view = render(AiChat, { props: { messages: thread } })
+      const panel = await historyPanel(view)
+      expect(panel).toHaveAttribute('data-state', 'open')
+      expect(panel.classList.contains('transition-[width]')).toBe(true)
+      await userEvent.click(view.getByRole('button', { name: 'Hide conversation history' }))
+      expect(panel).toHaveAttribute('data-state', 'closed')
+      expect(panel.inert).toBe(true)
+      const toggle = view.getByRole('button', { name: 'Show conversation history' })
+      expect(toggle).toHaveAttribute('aria-controls', 'ai-chat-history')
+      await userEvent.click(toggle)
+      expect(panel).toHaveAttribute('data-state', 'open')
+      expect(panel.inert).toBe(false)
+    })
+
     it('keeps Discard draft apart, last and in red in the touch menu of a row', async () => {
       const view = render(AiChat, { props: { messages: thread } })
       const panel = within(await historyPanel(view))

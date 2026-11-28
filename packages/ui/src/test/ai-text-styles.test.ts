@@ -9,7 +9,9 @@ import ChatMessageActions from '../../examples/chat-message/actions.vue'
 import ChatMessageError from '../../examples/chat-message/error.vue'
 import ConversationDefault from '../../examples/conversation/default.vue'
 import PromptInputCharacterLimit from '../../examples/prompt-input/character-limit.vue'
+import PromptInputDefault from '../../examples/prompt-input/default.vue'
 import StreamingResponseDefault from '../../examples/streaming-response/default.vue'
+import StreamingResponseWithCitations from '../../examples/streaming-response/with-citations.vue'
 import ToolApprovalIrreversible from '../../examples/tool-approval/irreversible.vue'
 import ToolCallDefault from '../../examples/tool-call/default.vue'
 
@@ -119,5 +121,59 @@ describe('AI text styles (styled)', () => {
     const title = chip.previousElementSibling as HTMLElement
     expect(title.textContent?.trim()).toBe('Purging one URL')
     expect(px(title, 'fontSize')).toBeGreaterThanOrEqual(14)
+  })
+
+  it.each([
+    [440, false],
+    [800, true]
+  ])(
+    'keeps the composer on one row in a %ipx host, showing the model name: %s',
+    async (width, named) => {
+      await page.viewport(1280, 900)
+      const view = render({
+        render: () => h('div', { style: `width: ${width}px` }, [h(PromptInputDefault)])
+      })
+      await nextTick()
+      await frame()
+      const textarea = view.getByTestId('prompt-input__textarea')
+      const trigger = await view.findByTestId('prompt-input-model-picker')
+      const submit = view.getByTestId('prompt-input__voice')
+      const top = (el: Element) => el.getBoundingClientRect().top
+      expect(Math.abs(top(trigger) - top(textarea))).toBeLessThan(12)
+      expect(Math.abs(top(submit) - top(textarea))).toBeLessThan(12)
+      const label = trigger.querySelector<HTMLElement>('.truncate')!
+      expect(label.getBoundingClientRect().width > 1).toBe(named)
+      expect(trigger.textContent).toContain(label.textContent!.trim())
+    }
+  )
+
+  it('draws an answer table without a frame or fills, a rule under each row', async () => {
+    await page.viewport(1280, 900)
+    const view = await mount(StreamingResponseDefault)
+    const table = view.container.querySelector<HTMLElement>('table')!
+    const scroller = table.parentElement!
+    expect(getComputedStyle(scroller).borderTopWidth).toBe('0px')
+    const head = table.querySelector<HTMLElement>('thead')!
+    expect(getComputedStyle(head).backgroundColor).toBe('rgba(0, 0, 0, 0)')
+    const th = table.querySelector<HTMLElement>('th')!
+    expect(px(th, 'fontWeight')).toBe(600)
+    expect(px(th, 'fontSize')).toBe(14)
+    expect(px(th, 'paddingInlineStart')).toBe(0)
+    expect(getComputedStyle(th).borderBottomWidth).toBe('1px')
+    const cell = table.querySelector<HTMLElement>('td')!
+    expect(px(cell, 'paddingInlineStart')).toBe(0)
+    expect(px(cell, 'fontSize')).toBe(14)
+  })
+
+  it('draws a citation chip 20px tall and at most 100px wide', async () => {
+    await page.viewport(1280, 900)
+    const view = await mount(StreamingResponseWithCitations)
+    const chips = Array.from(view.container.querySelectorAll<HTMLElement>('.max-w-25'))
+    expect(chips.length).toBeGreaterThan(0)
+    for (const chip of chips) {
+      const box = chip.getBoundingClientRect()
+      expect(Math.round(box.height)).toBe(20)
+      expect(box.width).toBeLessThanOrEqual(100)
+    }
   })
 })

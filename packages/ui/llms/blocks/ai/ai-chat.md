@@ -1821,7 +1821,7 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
           icon="az az-history"
           :aria-label="historyOpen ? 'Hide conversation history' : 'Show conversation history'"
           :aria-expanded="historyOpen"
-          :aria-controls="historyOpen && wide ? 'ai-chat-history' : undefined"
+          :aria-controls="wide ? 'ai-chat-history' : undefined"
           variant="ghost"
           size="medium"
           @click="emit('toggle-history', $event)"
@@ -2077,161 +2077,170 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
   }
 
   const PANEL_CLASS =
-    'flex w-(--container-2xs) shrink-0 flex-col gap-(--spacing-sm) overflow-y-auto ' +
-    'border-e border-(--border-default) bg-(--bg-surface) p-(--spacing-xs) max-md:hidden [--ai-chat-history-actions-width:--spacing(24)] pointer-coarse:[--ai-chat-history-actions-width:--spacing(9)]'
+    'w-(--container-2xs) shrink-0 overflow-hidden border-e border-(--border-default) bg-(--bg-surface) max-md:hidden ' +
+    'transition-[width] duration-moderate-01 ease-productive-entrance motion-reduce:transition-none ' +
+    'data-[state=closed]:w-0 data-[state=closed]:border-e-0'
+
+  const PANEL_INNER_CLASS =
+    'flex h-full w-(--container-2xs) flex-col gap-(--spacing-sm) overflow-y-auto p-(--spacing-xs) ' +
+    '[--ai-chat-history-actions-width:--spacing(24)] pointer-coarse:[--ai-chat-history-actions-width:--spacing(9)]'
 </script>
 
 <template>
   <aside
-    v-if="panelOpen && wide"
+    v-if="wide"
     id="ai-chat-history"
     aria-label="Conversation history"
+    :data-state="panelOpen ? 'open' : 'closed'"
+    :inert="!panelOpen"
     :class="PANEL_CLASS"
   >
-    <div
-      class="flex items-center gap-(--spacing-2xs) border-b border-(--border-default) pb-(--spacing-xs)"
-    >
-      <Input
-        v-model="search"
-        size="small"
-        placeholder="Search"
-        aria-label="Search conversations"
-        role="searchbox"
-        autocomplete="off"
-        class="min-w-0 flex-1"
+    <div :class="PANEL_INNER_CLASS">
+      <div
+        class="flex items-center gap-(--spacing-2xs) border-b border-(--border-default) pb-(--spacing-xs)"
       >
-        <template #leading>
-          <i
-            class="az az-search"
-            aria-hidden="true"
-          />
-        </template>
-      </Input>
-      <AiChatProjectFilter
-        v-model="selectedProject"
-        :projects="projects"
-        @toggle-pin="togglePinProject"
-      />
-      <Popover
-        v-model:open="addProjectOpen"
-        side="bottom"
-        align="end"
-        size="small"
-      >
-        <PopoverTrigger>
-          <IconButton
-            icon="az az-folder-plus"
-            aria-label="Add project"
-            variant="ghost"
-            size="small"
-          />
-        </PopoverTrigger>
-        <PopoverContent>
-          <div class="flex flex-col gap-0.5 p-(--spacing-xs)">
-            <span class="px-(--spacing-sm) py-1 text-label-xs text-(--text-muted)">
-              Add Azion resource
-            </span>
-            <Button
-              v-for="template in projectTemplates"
-              :key="template.title"
-              :label="template.title"
-              :icon="template.icon"
+        <Input
+          v-model="search"
+          size="small"
+          placeholder="Search"
+          aria-label="Search conversations"
+          role="searchbox"
+          autocomplete="off"
+          class="min-w-0 flex-1"
+        >
+          <template #leading>
+            <i
+              class="az az-search"
+              aria-hidden="true"
+            />
+          </template>
+        </Input>
+        <AiChatProjectFilter
+          v-model="selectedProject"
+          :projects="projects"
+          @toggle-pin="togglePinProject"
+        />
+        <Popover
+          v-model:open="addProjectOpen"
+          side="bottom"
+          align="end"
+          size="small"
+        >
+          <PopoverTrigger>
+            <IconButton
+              icon="az az-folder-plus"
+              aria-label="Add project"
               variant="ghost"
               size="small"
-              class="w-full"
-              @click="addProject(template)"
             />
-          </div>
-        </PopoverContent>
-      </Popover>
-      <Tooltip content="New thread">
-        <IconButton
-          icon="az az-square-pen"
-          aria-label="New thread"
-          variant="ghost"
-          size="small"
-          @click="create"
-        />
-      </Tooltip>
-    </div>
+          </PopoverTrigger>
+          <PopoverContent>
+            <div class="flex flex-col gap-0.5 p-(--spacing-xs)">
+              <span class="px-(--spacing-sm) py-1 text-label-xs text-(--text-muted)">
+                Add Azion resource
+              </span>
+              <Button
+                v-for="template in projectTemplates"
+                :key="template.title"
+                :label="template.title"
+                :icon="template.icon"
+                variant="ghost"
+                size="small"
+                class="w-full"
+                @click="addProject(template)"
+              />
+            </div>
+          </PopoverContent>
+        </Popover>
+        <Tooltip content="New thread">
+          <IconButton
+            icon="az az-square-pen"
+            aria-label="New thread"
+            variant="ghost"
+            size="small"
+            @click="create"
+          />
+        </Tooltip>
+      </div>
 
-    <div class="flex items-center justify-between px-(--spacing-xs)">
-      <span class="text-label-xs text-(--text-muted)">
-        {{ selectedProject ? projectMap.get(selectedProject)?.title : 'Threads' }}
-      </span>
-      <Tooltip
-        :content="
-          viewMode === 'detailed' ? 'Switch to single-line view' : 'Switch to detailed view'
-        "
-      >
-        <IconButton
-          :icon="viewMode === 'detailed' ? 'az az-list' : 'az az-layout-grid'"
-          :aria-label="
+      <div class="flex items-center justify-between px-(--spacing-xs)">
+        <span class="text-label-xs text-(--text-muted)">
+          {{ selectedProject ? projectMap.get(selectedProject)?.title : 'Threads' }}
+        </span>
+        <Tooltip
+          :content="
             viewMode === 'detailed' ? 'Switch to single-line view' : 'Switch to detailed view'
           "
+        >
+          <IconButton
+            :icon="viewMode === 'detailed' ? 'az az-list' : 'az az-layout-grid'"
+            :aria-label="
+              viewMode === 'detailed' ? 'Switch to single-line view' : 'Switch to detailed view'
+            "
+            variant="ghost"
+            size="small"
+            @click="viewMode = viewMode === 'detailed' ? 'compact' : 'detailed'"
+          />
+        </Tooltip>
+      </div>
+
+      <AiChatHistoryList
+        v-model="active"
+        :items="activeItems"
+        :thread-map="threadMap"
+        :project-map="projectMap"
+        :view-mode="viewMode"
+        @snooze="toggleSnooze"
+        @settle="toggleSettle"
+        @discard="discardDraft"
+      />
+
+      <div
+        v-if="snoozedItems.length"
+        class="flex flex-col gap-(--spacing-2xs) pt-(--spacing-xs)"
+      >
+        <span class="px-(--spacing-xs) text-label-xs text-(--text-muted)">
+          Snoozed ({{ snoozedItems.length }})
+        </span>
+        <AiChatHistoryList
+          v-model="active"
+          :items="snoozedItems"
+          aria-label="Snoozed conversations"
+          :thread-map="threadMap"
+          :project-map="projectMap"
+          :view-mode="viewMode"
+          @snooze="toggleSnooze"
+          @settle="toggleSettle"
+          @discard="discardDraft"
+        />
+      </div>
+
+      <div
+        v-if="settledItems.length"
+        class="flex flex-col gap-(--spacing-2xs) pt-(--spacing-xs)"
+      >
+        <Button
+          :label="`Settled (${settledItems.length})`"
+          :icon="settledOpen ? 'az az-chevron-down' : 'az az-chevron-right'"
+          icon-position="trailing"
           variant="ghost"
           size="small"
-          @click="viewMode = viewMode === 'detailed' ? 'compact' : 'detailed'"
+          class="w-full"
+          @click="settledOpen = !settledOpen"
         />
-      </Tooltip>
-    </div>
-
-    <AiChatHistoryList
-      v-model="active"
-      :items="activeItems"
-      :thread-map="threadMap"
-      :project-map="projectMap"
-      :view-mode="viewMode"
-      @snooze="toggleSnooze"
-      @settle="toggleSettle"
-      @discard="discardDraft"
-    />
-
-    <div
-      v-if="snoozedItems.length"
-      class="flex flex-col gap-(--spacing-2xs) pt-(--spacing-xs)"
-    >
-      <span class="px-(--spacing-xs) text-label-xs text-(--text-muted)">
-        Snoozed ({{ snoozedItems.length }})
-      </span>
-      <AiChatHistoryList
-        v-model="active"
-        :items="snoozedItems"
-        aria-label="Snoozed conversations"
-        :thread-map="threadMap"
-        :project-map="projectMap"
-        :view-mode="viewMode"
-        @snooze="toggleSnooze"
-        @settle="toggleSettle"
-        @discard="discardDraft"
-      />
-    </div>
-
-    <div
-      v-if="settledItems.length"
-      class="flex flex-col gap-(--spacing-2xs) pt-(--spacing-xs)"
-    >
-      <Button
-        :label="`Settled (${settledItems.length})`"
-        :icon="settledOpen ? 'az az-chevron-down' : 'az az-chevron-right'"
-        icon-position="trailing"
-        variant="ghost"
-        size="small"
-        class="w-full"
-        @click="settledOpen = !settledOpen"
-      />
-      <AiChatHistoryList
-        v-if="settledOpen"
-        v-model="active"
-        :items="settledItems"
-        aria-label="Settled conversations"
-        :thread-map="threadMap"
-        :project-map="projectMap"
-        :view-mode="viewMode"
-        @snooze="toggleSnooze"
-        @settle="toggleSettle"
-        @discard="discardDraft"
-      />
+        <AiChatHistoryList
+          v-if="settledOpen"
+          v-model="active"
+          :items="settledItems"
+          aria-label="Settled conversations"
+          :thread-map="threadMap"
+          :project-map="projectMap"
+          :view-mode="viewMode"
+          @snooze="toggleSnooze"
+          @settle="toggleSettle"
+          @discard="discardDraft"
+        />
+      </div>
     </div>
   </aside>
 

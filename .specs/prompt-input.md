@@ -3,9 +3,9 @@ name: prompt-input
 category: ai
 structure: composition
 status: implemented
-spec_version: 11
+spec_version: 12
 template: 2
-checksum: 8c49feadb22c28d537df05a27b6cf4a628a67635bd6118df7cf442f27c47bb54
+checksum: fd46c8e89245ad042a9ba86dde378cc8224206024143a4cbce87ebc980b6d55f
 created: 2026-11-11
 last_updated: 2026-11-27
 ---
@@ -464,9 +464,10 @@ Types: `PromptInputMenu = { trigger: string; label: string; options: PromptInput
 
 ## Responsive
 
-- Container queries: none; full width of its host. Every row is a wrapping flex row, so the line
-  breaks where its controls stop fitting, at any width, with no breakpoint to keep in step.
-- Narrow: the bar's row wraps its slot controls; Submit stays at the inline end; once the text wraps the composer stacks, so the text gets the full width. With `queueable` while busy, Stop and Submit stay together at the inline end and never wrap onto separate lines; each keeps the 44 px target on coarse pointers. The model `Button` truncates the mode label first. The footer row wraps onto more lines; nothing scrolls sideways.
+- Container queries: the box is a query container (`@container/prompt-input-box`); one query,
+  in the model picker (below). Otherwise it fills its host, and every row is a wrapping flex row,
+  so the line breaks where its controls stop fitting, at any width.
+- Narrow: the bar's row wraps its slot controls; Submit stays at the inline end; once the text wraps the composer stacks, so the text gets the full width. With `queueable` while busy, Stop and Submit stay together at the inline end and never wrap onto separate lines; each keeps the 44 px target on coarse pointers. In a box narrower than 32 rem (a drawer or a side panel on a desktop, R1-L8-1) the closed model `Button` shows only the model's icon and its chevron, so the text and the controls keep one row; the model and mode names stay in its accessible name, and the panel shows them when it opens. The footer row wraps onto more lines; nothing scrolls sideways.
 - Shortcut menu (`/`, `@`): opens above the box, and below it when the space above the box in the visible viewport (the on-screen keyboard excluded) is shorter than the list and the space below is larger, so a composer at the top of a page or a panel never draws its list off-screen; the list carries `data-side="top|bottom"`.
 - Height: the text area measures its height again whenever its own width changes (a resize observer, released when the component unmounts), so a composer mounted in a pane that starts near zero width (a split view opening on a phone) settles to one row once the pane has its width.
 - Touch: `enterkeyhint="send"` on a fine pointer and `enterkeyhint="enter"` on a coarse pointer, where Enter adds a line so a multi-line prompt can be typed on a soft keyboard; targets 44 px on coarse pointers, shortcut menu rows included.
@@ -565,6 +566,11 @@ model and effort `DropdownMenu`s, send that becomes stop, IME-safe Enter).
   because a context can be cleared and an access mode always has one value. Its modes are an
   icon-only `ToggleGroup`, so arrow keys move the choice and the description under it follows the
   choice on every input, touch included, instead of a hover preview.
+- Narrow composer (2026-11-27, R1-L8-1, roadmap 1.19): in a box under 32 rem the closed model
+  picker is its icon and chevron, as on a phone, instead of "Azion Auto Medium". The full
+  trigger needs about 250 px beside the 160 px text minimum, more than the 420 px a medium
+  drawer gives, so the controls fell onto a second row. A shorter label ("Auto") only fits the
+  sample's shortest model; a longer name would wrap again. The panel it opens is unchanged.
 
 ## Spec review
 

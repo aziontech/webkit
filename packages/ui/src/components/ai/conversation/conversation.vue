@@ -272,20 +272,25 @@
         <slot />
       </div>
     </div>
-    <div
-      v-if="!pinned"
-      class="pointer-events-none absolute inset-x-0 bottom-[calc(var(--conversation-composer-height,0rem)+var(--spacing-sm))] z-2 flex justify-center"
+    <Transition
+      enter-active-class="animate-fade-in motion-reduce:animate-none"
+      leave-active-class="animate-fade-out motion-reduce:animate-none"
     >
-      <IconButton
-        icon="az az-arrow-down"
-        variant="outline"
-        size="large"
-        :class="SCROLL_CLASS"
-        :ariaLabel="t('conversation.scrollToLatest')"
-        :data-testid="`${testId}__scroll-to-latest`"
-        @click="scrollToBottom(true)"
-      />
-    </div>
+      <div
+        v-if="!pinned"
+        class="pointer-events-none absolute inset-x-0 bottom-[calc(var(--conversation-composer-height,0rem)+var(--spacing-sm))] z-2 flex justify-center"
+      >
+        <IconButton
+          icon="az az-arrow-down"
+          variant="outline"
+          size="large"
+          :class="SCROLL_CLASS"
+          :ariaLabel="t('conversation.scrollToLatest')"
+          :data-testid="`${testId}__scroll-to-latest`"
+          @click="scrollToBottom(true)"
+        />
+      </div>
+    </Transition>
     <div
       v-if="slots.composer"
       ref="composerEl"

@@ -114,9 +114,11 @@
 
 <template>
   <Dialog
+    v-bind="$attrs"
     v-model:open="open"
     size="small"
     :data-testid="testId"
+    class="contents"
   >
     <DialogContent :data-testid="`${testId}__panel`">
       <PanelHeader class="w-full">

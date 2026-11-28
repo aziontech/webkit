@@ -4,11 +4,11 @@ category: ai
 structure: monolithic
 status: implemented
 stability: preview
-spec_version: 5
+spec_version: 6
 template: 2
-checksum: 7782e028fcb1c26ba907c6027526745c56bfec7b4da4ee30f2d9acb6e4fce29f
+checksum: 3101530edf581ebc1df9bb597f99dff919161e108cdba69dfb21edfe89e87965
 created: 2026-11-11
-last_updated: 2026-11-23
+last_updated: 2026-11-27
 ---
 
 # Conversation — Component Spec
@@ -145,6 +145,7 @@ never read as new.
 | Trigger                  | Animation / Transition                | Token          | Reduced-motion fallback                         |
 | ------------------------ | ------------------------------------- | -------------- | ----------------------------------------------- |
 | Scroll to latest button  | `scrollTo({ behavior: 'smooth' })`    | browser        | `prefers-reduced-motion: reduce` jumps (`auto`) |
+| Scroll to latest shows or hides | `animate-fade-in` / `animate-fade-out` (Vue `Transition`) | `fade-in`, `fade-out` | `motion-reduce:animate-none` (appears and leaves at once) |
 | New content while pinned | instant jump to the end               | none           | same                                            |
 | Older messages prepended | instant scroll correction (no motion) | none           | same                                            |
 | Loading earlier messages | the `Button` spinner                  | `Button`'s own | `Button`'s own `motion-reduce:` fallback        |

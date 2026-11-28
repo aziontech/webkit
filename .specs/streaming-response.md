@@ -4,11 +4,11 @@ category: ai
 structure: monolithic
 status: implemented
 stability: preview
-spec_version: 7
+spec_version: 9
 template: 2
-checksum: 5b1b7c370e7ffd32163d1079f5313db27e99e27ae8e783a13e8141a9401dec98
+checksum: 2777348ff42904531af4a333ddfc83d2243903dc4efb74d0eb69761785df6674
 created: 2026-11-11
-last_updated: 2026-11-23
+last_updated: 2026-11-27
 ---
 
 # StreamingResponse — Component Spec
@@ -120,6 +120,7 @@ _No slots — the content is the `content` string._
 | Trigger | Animation / Transition | Token   | Reduced-motion fallback                       |
 | ------- | ---------------------- | ------- | --------------------------------------------- |
 | caret   | `animate-blink`        | `blink` | `motion-reduce:animate-none` (a steady block) |
+| each new word of the block that is streaming (a paragraph, a heading or a list) | `animate-fade-in` | `fade-in` | `motion-reduce:animate-none` (words appear at once) |
 
 ## Tokens
 
@@ -131,7 +132,7 @@ _No slots — the content is the `content` string._
 | code block  | `var(--bg-surface-raised)`, `var(--shape-card)`, header `.text-label-code-sm` `var(--text-muted)`  |
 | links       | `var(--text-link)`                                                                                 |
 | quote       | `var(--border-strong)`, `var(--text-muted)`                                                        |
-| table       | `var(--border-default)`, `var(--border-muted)`, header `var(--bg-surface-raised)`, `.text-body-sm` |
+| table       | no frame and no fills: `var(--border-default)` under the header, `var(--border-muted)` between rows, `.text-body-sm` with a semibold header, `var(--spacing-xs)` cell padding and none at the start of the first column (R1-L8-2) |
 | block gap   | `var(--spacing-md)`; list items none; list indent `var(--spacing-lg)` + item `var(--spacing-xs)`   |
 
 ## Theme gaps
@@ -163,7 +164,7 @@ No built-in strings (the content is the model's; `Citation` and `CodeBlock` carr
 ## Responsive
 
 - Container queries: none.
-- Narrow: tables and code scroll horizontally inside their own frame; prose wraps (`break-words`).
+- Narrow: tables and code scroll horizontally inside their own scroller; prose wraps (`break-words`).
 - Touch: no hover-only affordance.
 - Reflow: no page-level horizontal scroll at 320 px; tables are the exception, inside their scroller.
 

@@ -1,5 +1,5 @@
 export const BOX_CLASS =
-  'group/prompt-input-box relative flex w-full cursor-text flex-col gap-(--spacing-2xs) rounded-(--shape-card) border border-(--border-input) ' +
+  'group/prompt-input-box @container/prompt-input-box relative flex w-full cursor-text flex-col gap-(--spacing-2xs) rounded-(--shape-card) border border-(--border-input) ' +
   'bg-[color-mix(in_srgb,var(--bg-surface-raised)_88%,transparent)] p-(--spacing-xs) shadow-(--shadow-lg) backdrop-blur-md transition-colors ' +
   'duration-fast-02 ease-productive-entrance motion-reduce:transition-none ' +
   '[&:not(:focus-within):not([data-disabled])]:hover:border-(--border-strong) ' +

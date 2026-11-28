@@ -207,10 +207,10 @@
           :class="[modelIcon, 'shrink-0 text-(--text-default)']"
           aria-hidden="true"
         />
-        <span class="truncate">{{ modelLabel }}</span>
+        <span class="truncate @max-lg/prompt-input-box:sr-only">{{ modelLabel }}</span>
         <span
           v-if="modeName"
-          class="truncate text-(--text-muted)"
+          class="truncate text-(--text-muted) @max-lg/prompt-input-box:sr-only"
           >{{ modeName }}</span
         >
       </Button>
