@@ -163,7 +163,7 @@ describe('DonutChart', () => {
     expect(view.getByTestId('donut-chart__empty__description').textContent).toContain(
       'Choose another country'
     )
-    expect(view.getByTestId('donut-chart__empty__icon')).toBeTruthy()
+    expect(view.getByTestId('donut-chart__placeholder').getAttribute('data-shape')).toBe('donut')
     expect(
       view.getByTestId('donut-chart__empty__actions').querySelector('button')?.textContent
     ).toBe('Clear filters')

@@ -3,10 +3,10 @@ name: bar-list
 category: chart
 structure: monolithic
 status: implemented
-spec_version: 5
+spec_version: 6
 created: 2026-11-10
-last_updated: 2026-11-18
-checksum: f9178d9554b1d9326787170abc1fbfd8c0a3599b4a74246c99b016c359152c7b
+last_updated: 2026-11-27
+checksum: 8f0ec41da9a1f1e58a47f05bf07ca2201966196593806a40c199d08c067dc000
 ---
 
 # BarList — Component Spec
@@ -77,39 +77,41 @@ The function props (`formatValue`) and the events stay Vue. `DocMarkdown` and th
 
 ## Props
 
-| Prop               | Type                                    | Default         | Required | JSDoc                                                                                                                                                                                                                  |
-| ------------------ | --------------------------------------- | --------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `items`            | `BarListItem[]`                         | `[]`            | false    | Rows to rank; each item is `{ id?: string; name: string; value: number; href?: string }`. An item with `href` renders as a link.                                                                                       |
-| `sort`             | `'descending' \| 'ascending' \| 'none'` | `'descending'`  | false    | Row order; `none` keeps the order of `items`.                                                                                                                                                                          |
-| `color`            | `ChartColor`                            | `1`             | false    | Hue of the bars: a categorical slot (1–8), `other`, or a status. The fill is that hue tinted over the surface.                                                                                                         |
-| `clickable`        | `boolean`                               | `false`         | false    | Renders rows without an `href` as buttons that emit `item-click`.                                                                                                                                                      |
-| `formatValue`      | `(value: number) => string`             | `formatCompact` | false    | Formats the value column.                                                                                                                                                                                              |
-| `loading`          | `boolean`                               | `false`         | false    | Renders Skeleton rows in place of the list.                                                                                                                                                                            |
-| `refetching`       | `boolean`                               | `false`         | false    | Holds the previous rows at reduced opacity while new data loads (the same as `chart`).                                                                                                                                 |
-| `error`            | `string`                                | `''`            | false    | Error message; when set, the list renders an error state in an `alert` region instead of rows: a bordered small `EmptyState` with the error mark, `barList.errorTitle` and the message (the `error` slot replaces it). |
-| `emptyTitle`       | `string`                                | `''`            | false    | Title of the empty state shown when `items` is empty. Empty uses the locale catalog (`No data available`).                                                                                                             |
-| `emptyDescription` | `string`                                | `''`            | false    | Supporting line under the empty title: why the list is empty, or what to do next.                                                                                                                                      |
-| `ariaLabel`        | `string`                                | `''`            | false    | Accessible name of the list.                                                                                                                                                                                           |
+| Prop               | Type                                    | Default         | Required | JSDoc                                                                                                                            |
+| ------------------ | --------------------------------------- | --------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `items`            | `BarListItem[]`                         | `[]`            | false    | Rows to rank; each item is `{ id?: string; name: string; value: number; href?: string }`. An item with `href` renders as a link. |
+| `sort`             | `'descending' \| 'ascending' \| 'none'` | `'descending'`  | false    | Row order; `none` keeps the order of `items`.                                                                                    |
+| `color`            | `ChartColor`                            | `1`             | false    | Hue of the bars: a categorical slot (1–8), `other`, or a status. The fill is that hue tinted over the surface.                   |
+| `clickable`        | `boolean`                               | `false`         | false    | Renders rows without an `href` as buttons that emit `item-click`.                                                                |
+| `formatValue`      | `(value: number) => string`             | `formatCompact` | false    | Formats the value column.                                                                                                        |
+| `loading`          | `boolean`                               | `false`         | false    | Renders Skeleton rows in place of the list.                                                                                      |
+| `refetching`       | `boolean`                               | `false`         | false    | Holds the previous rows at reduced opacity while new data loads (the same as `chart`).                                           |
+| `error`            | `string`                                | `''`            | false    | Error message; when set, the failed placeholder (danger label, message, Try again) replaces the rows.                            |
+| `emptyTitle`       | `string`                                | `''`            | false    | Title of the empty state shown when `items` is empty. Empty uses the locale catalog (`No data available`).                       |
+| `emptyDescription` | `string`                                | `''`            | false    | Supporting line under the empty title: why the list is empty, or what to do next.                                                |
+| `ariaLabel`        | `string`                                | `''`            | false    | Accessible name of the list.                                                                                                     |
 
 ## Events
 
-| Event        | Payload                                  | Notes                                                                                                                  |
-| ------------ | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `item-click` | `(event: MouseEvent, item: BarListItem)` | A row activated — a clickable row, or a link row (the link still navigates). `item` is the consumer's own item object. |
+| Event        | Payload                                  | Notes                                                                                                                                                        |
+| ------------ | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `item-click` | `(event: MouseEvent, item: BarListItem)` | A row activated — a clickable row, or a link row (the link still navigates). `item` is the consumer's own item object.                                       |
+| `retry`      | `(event: MouseEvent)`                    | The Try again button of the failed placeholder was pressed. The button shows only while `error` is set and the consumer listens to this event; refetch here. |
 
 ## Slots
 
-| Slot            | Scope | Notes                                                             |
-| --------------- | ----- | ----------------------------------------------------------------- |
-| `empty`         | —     | Replaces the default `EmptyState` shown when `items` is empty.    |
-| `empty-actions` | —     | Actions under the default empty state (a Clear filters or Retry). |
-| `error`         | —     | Replaces the default error state shown while `error` is set.      |
+| Slot            | Scope | Notes                                                                         |
+| --------------- | ----- | ----------------------------------------------------------------------------- |
+| `empty`         | —     | Replaces the label card of the empty placeholder shown when `items` is empty. |
+| `empty-actions` | —     | Actions on the label card of the empty placeholder, such as Clear filters.    |
+| `error`         | —     | Replaces the label card of the failed placeholder shown while `error` is set. |
 
 The rows are data (`items`). The state surface matches `chart`, `donut-chart`, `gauge-chart` and `map-chart`.
 
 ## States
 
-- Visual states: `default`, `hover` and `focus-visible` (interactive rows only), `loading` (Skeleton rows), `refetching` (previous rows at 60% opacity), `error` (error state in an `alert` region), `empty` (`EmptyState`). Precedence: loading, then error, then empty.
+- Load states of the chart family (decision R1-L7-1, roadmap 1.11): every state keeps the component's box, so nothing moves when data lands or fails. `loading` draws a Skeleton of the content. Empty draws a gray placeholder in the shape of the list (ranked gray bars, the height of the five loading rows) (`--chart-series-other` at 40% opacity, decorative and hidden from assistive tech) under a label card: `emptyTitle`, the optional `emptyDescription` and the `empty-actions`. A failed load (`error`, `data-error`) is never shown as empty: the same placeholder carries a danger label (`barList.errorTitle`) with the `error` message under it in a `role="alert"` region, and a secondary Try again button when the consumer listens to `retry`. The `empty` and `error` slots replace the label card; the placeholder stays.
+- Visual states: `default`, `hover` and `focus-visible` (interactive rows only), `loading` (Skeleton rows), `refetching` (previous rows at 60% opacity), `error` (failed placeholder), `empty` (gray placeholder). Precedence: loading, then error, then empty.
 - `data-loading` mirrors `loading`; `data-refetching` mirrors `refetching`; `data-error` is set while an error shows
 - `data-interactive` on a row that is a link or a button
 - Bar width: `value / max`, at least 2% when the value is above zero, 0 when it is zero
@@ -160,7 +162,7 @@ The rows are data (`items`). The state surface matches `chart`, `donut-chart`, `
 - Interactive — rows with `href` and a `clickable` list emitting `item-click`; justified because link and button rows render different elements.
 - Loading — `loading`.
 - Empty — `items` empty.
-- Error — `error` set after a failed load; justified because `error` is a state the component owns.
+- Error — `error` set after a failed load, with Try again through `retry`; justified because `error` is a state the component owns.
 - Markdown — the same data as a `<BarList>` tag rendered by `DocMarkdown`. Justified: the docs channel (RV-C2-1).
 - Page JSON — the same data as a `BarList` scene in a `console-showcase-section` entry rendered by `SitePage`, with the JSON shown. Justified: the site channel (RV-C2-1).
 

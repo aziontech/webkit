@@ -6,6 +6,7 @@
   import { useChartLabelling } from '../../../composables/use-chart-labelling'
   import { logicalArrowKey, useDirection } from '../../../composables/use-direction'
   import { useElementListener } from '../../../composables/use-element-listener'
+  import { useHasListener } from '../../../composables/use-has-listener'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import { NETWORK_MAP_LAND, NETWORK_MAP_REGIONS } from '../../content/network-map/network-map-data'
@@ -54,7 +55,7 @@
     loading?: boolean
     /** Holds the previous render at reduced opacity while new data loads. */
     refetching?: boolean
-    /** Error message; when set, a danger Alert replaces the map. */
+    /** Error message; when set, the failed placeholder (danger label, message, Try again) replaces the map. */
     error?: string
     /** Title of the empty state shown when no region or point has a value. Empty uses the locale catalog (`No data available`). */
     emptyTitle?: string
@@ -83,21 +84,25 @@
   const emit = defineEmits<{
     'region-click': [event: MouseEvent | globalThis.KeyboardEvent, region: MapChartRegion]
     'point-click': [event: MouseEvent | globalThis.KeyboardEvent, point: MapChartPoint]
+
+    /** The built-in Try again button of the failed placeholder was pressed. Listening to it shows the button. */
+    retry: [event: MouseEvent]
   }>()
 
   const activeKey = defineModel<string | null>('activeKey', { default: null })
 
   defineSlots<{
-    /** Replaces the default EmptyState. */
+    /** Replaces the default empty placeholder. */
     empty(): unknown
-    /** Actions under the default EmptyState, such as a Clear filters button. */
+    /** Actions under the default empty placeholder, such as a Clear filters button. */
     'empty-actions'(): unknown
-    /** Replaces the default danger Alert. */
+    /** Replaces the default failed placeholder. */
     error(): unknown
   }>()
 
   const attrs = useAttrs()
-  const { t, locale } = useTranslate({ mapChart: en.mapChart })
+  const hasListener = useHasListener()
+  const { t, locale } = useTranslate({ mapChart: en.mapChart, chart: en.chart })
   const direction = useDirection()
   const mounted = useMounted()
   const uid = useId()
@@ -264,7 +269,10 @@
     :table-view="tableView"
     :empty-title="emptyTitle || t('mapChart.emptyTitle')"
     :empty-description="emptyDescription"
-    empty-icon="az az-globe"
+    shape="map"
+    :error-title="t('chart.loadError')"
+    :retryable="hasListener('retry')"
+    @retry="emit('retry', $event)"
     state-class="not-data-[error]:min-h-60"
     :summary-id="summaryId"
     :summary="summary"

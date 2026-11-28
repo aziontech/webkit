@@ -472,7 +472,7 @@ describe('Chart', () => {
     expect(view.getByTestId('chart__empty__description').textContent).toContain(
       'Choose another host or widen the time range.'
     )
-    expect(view.getByTestId('chart__empty__icon')).toBeTruthy()
+    expect(view.getByTestId('chart__placeholder').getAttribute('data-kind')).toBe('empty')
     expect(view.getByTestId('chart__empty__actions').querySelector('button')?.textContent).toBe(
       'Clear filters'
     )
@@ -739,9 +739,28 @@ describe('Chart', () => {
     const { default: Example } = await import('../../../../examples/chart/error-state.vue')
     const view = render(Example)
     const alert = view.getByRole('alert')
-    expect(alert.textContent).toContain('Could not load this report')
-    expect(view.getByRole('button', { name: 'Try again' })).toBeTruthy()
+    expect(alert.textContent).toContain("Couldn't load")
+    expect(alert.textContent).toContain('The analytics service did not answer.')
     await expectNoA11yViolations(view.container)
+    await fireEvent.click(view.getByRole('button', { name: 'Try again' }))
+    expect(view.queryByRole('alert')).toBeNull()
+    expect(view.getByTestId('chart__plot')).toBeTruthy()
+  })
+
+  it('tells a failed load from an empty one and offers Try again only to a listener', async () => {
+    const failed = mount({ error: 'The analytics service did not answer.' })
+    expect(failed.getByTestId('chart__placeholder').getAttribute('data-kind')).toBe('error')
+    expect(failed.getByTestId('chart__error__title').textContent).toContain("Couldn't load")
+    expect(failed.queryByTestId('chart__retry')).toBeNull()
+    failed.unmount()
+
+    const retry = vi.fn()
+    const listened = render(Chart, {
+      props: { series: threats, labels, ariaLabel: 'Threats', error: 'Down.', onRetry: retry }
+    })
+    await fireEvent.click(listened.getByTestId('chart__retry'))
+    expect(retry).toHaveBeenCalledTimes(1)
+    expect(retry.mock.calls[0][0]).toBeInstanceOf(MouseEvent)
   })
 
   it('paints the labelled band of the threshold example over its series line', async () => {

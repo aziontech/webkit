@@ -1,7 +1,6 @@
 <script setup>
-  import Button from '@aziontech/ui/button'
   import Chart from '@aziontech/ui/chart'
-  import EmptyState from '@aziontech/ui/empty-state'
+  import { ref } from 'vue'
 
   const labels = [
     '13:05',
@@ -34,6 +33,8 @@
       values: [80, 95, 70, 120, 110, 90, 140, 130, 115, 160, 150, 170]
     }
   ]
+
+  const failed = ref(true)
 </script>
 
 <template>
@@ -41,30 +42,11 @@
     :series="series"
     :labels="labels"
     aria-label="Threats vs requests"
-    error="The analytics service did not answer. Check your connection and try again."
+    :error="
+      failed ? 'The analytics service did not answer. Check your connection and try again.' : ''
+    "
+    @retry="failed = false"
   >
-    <template #error>
-      <div
-        role="alert"
-        class="w-full"
-      >
-        <EmptyState
-          title="Could not load this report"
-          description="The analytics service did not answer. Check your connection and try again."
-          icon="az az-triangle-alert"
-          size="small"
-        >
-          <template #actions>
-            <Button
-              label="Try again"
-              variant="secondary"
-              size="small"
-              icon="az az-refresh"
-            />
-          </template>
-        </EmptyState>
-      </div>
-    </template>
     <Chart.Grid />
     <Chart.Axis type="y" />
     <Chart.Axis type="x" />

@@ -1,8 +1,7 @@
 <script setup lang="ts">
   import { computed } from 'vue'
 
-  import Alert from '../../../feedback/alert/alert.vue'
-  import EmptyState from '../../../feedback/empty-state/empty-state.vue'
+  import ChartPlaceholder, { type ChartPlaceholderShape } from './chart-placeholder.vue'
 
   defineOptions({ name: 'ChartFrame' })
 
@@ -11,8 +10,18 @@
     loading: boolean
     /** Holds the previous render at reduced opacity while new data loads. */
     refetching: boolean
-    /** Error message; when set, a danger Alert replaces the plot. */
+    /** Error message; when set, the failed placeholder replaces the plot. */
     error: string
+    /** Title of the failed placeholder. */
+    errorTitle: string
+    /** Shows the built-in Try again button on the failed placeholder. */
+    retryable?: boolean
+    /** There are values, but too few to draw; the not-enough-data placeholder replaces the plot. */
+    sparse?: boolean
+    /** Title of the not-enough-data placeholder. */
+    sparseTitle?: string
+    /** Shape of the gray placeholder drawn behind the empty, sparse and failed labels. */
+    shape: ChartPlaceholderShape
     /** There is a value to draw; when false the empty state replaces the plot. */
     drawable: boolean
     /** Shows the table slot in place of the plot. */
@@ -21,8 +30,6 @@
     emptyTitle: string
     /** Supporting line under the empty title. */
     emptyDescription: string
-    /** Icon of the empty state. */
-    emptyIcon: string
     /** Classes of the box that holds the error or the empty state. */
     stateClass: string
     /** Size of the chart, mirrored on the state box for its size variants. */
@@ -39,7 +46,18 @@
     testId: string
   }
 
-  const props = withDefaults(defineProps<Props>(), { stateSize: '', liveId: '' })
+  const props = withDefaults(defineProps<Props>(), {
+    stateSize: '',
+    liveId: '',
+    retryable: false,
+    sparse: false,
+    sparseTitle: ''
+  })
+
+  const emit = defineEmits<{
+    /** The Try again button of the failed placeholder was pressed. */
+    retry: [event: MouseEvent]
+  }>()
 
   defineSlots<{
     /** The plot, shown when there is data and no other state. */
@@ -50,18 +68,21 @@
     table(): unknown
     /** The screen-reader copy of the data next to the plot. */
     twin(): unknown
-    /** Replaces the default danger Alert. */
+    /** Replaces the default failed placeholder. */
     error(): unknown
-    /** Replaces the default EmptyState. */
+    /** Replaces the default empty placeholder. */
     empty(): unknown
-    /** Actions under the default EmptyState. */
+    /** Actions under the default empty placeholder. */
     'empty-actions'(): unknown
   }>()
 
   const hasError = computed(() => !props.loading && props.error.length > 0)
   const isEmpty = computed(() => !props.loading && !hasError.value && !props.drawable)
+  const isSparse = computed(
+    () => !props.loading && !hasError.value && !isEmpty.value && props.sparse
+  )
   const showPlot = computed(
-    () => !props.loading && !hasError.value && !isEmpty.value && !props.tableView
+    () => !props.loading && !hasError.value && !isEmpty.value && !isSparse.value && !props.tableView
   )
 </script>
 
@@ -71,6 +92,7 @@
     :data-loading="loading || null"
     :data-error="hasError || null"
     :data-empty="isEmpty || null"
+    :data-sparse="isSparse || null"
     :data-refetching="refetching || null"
     :data-table-view="tableView || null"
     :aria-busy="loading || refetching || undefined"
@@ -81,33 +103,43 @@
       name="loading"
     />
     <div
-      v-else-if="hasError || isEmpty"
+      v-else-if="hasError || isEmpty || isSparse"
       :data-error="hasError || null"
       :data-size="stateSize || null"
       :class="stateClass"
-      class="flex not-data-[error]:items-stretch data-[error]:items-center data-[error]:justify-center data-[error]:p-(--spacing-md)"
+      class="flex items-stretch"
     >
       <slot
         v-if="hasError"
         name="error"
       >
-        <Alert
-          severity="danger"
-          :label="error"
-          :data-testid="`${testId}__error`"
+        <ChartPlaceholder
+          kind="error"
+          :shape="shape"
+          :title="errorTitle"
+          :description="error"
+          :retryable="retryable"
+          :test-id="testId"
+          @retry="emit('retry', $event)"
         />
       </slot>
+      <ChartPlaceholder
+        v-else-if="isSparse"
+        kind="not-enough-data"
+        :shape="shape"
+        :title="sparseTitle"
+        :test-id="testId"
+      />
       <slot
         v-else
         name="empty"
       >
-        <EmptyState
+        <ChartPlaceholder
+          kind="empty"
+          :shape="shape"
           :title="emptyTitle"
           :description="emptyDescription"
-          :icon="emptyIcon"
-          size="small"
-          bordered
-          :data-testid="`${testId}__empty`"
+          :test-id="testId"
         >
           <template
             v-if="$slots['empty-actions']"
@@ -115,7 +147,7 @@
           >
             <slot name="empty-actions" />
           </template>
-        </EmptyState>
+        </ChartPlaceholder>
       </slot>
     </div>
     <slot

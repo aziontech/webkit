@@ -5,6 +5,7 @@
   import { useChartEntrance } from '../../../composables/use-chart-entrance'
   import { useChartLabelling } from '../../../composables/use-chart-labelling'
   import { useDirection } from '../../../composables/use-direction'
+  import { useHasListener } from '../../../composables/use-has-listener'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import Skeleton from '../../feedback/skeleton/skeleton.vue'
@@ -61,7 +62,7 @@
     loading?: boolean
     /** Holds the previous render at reduced opacity while new data loads. */
     refetching?: boolean
-    /** Error message; when set, the plot renders a danger Alert instead of marks. */
+    /** Error message; when set, the failed placeholder (danger label, message, Try again) replaces the marks. */
     error?: string
     /** Title of the empty state shown when no series has a value. Empty uses the locale catalog (`No data available`). */
     emptyTitle?: string
@@ -98,6 +99,9 @@
   const emit = defineEmits<{
     'point-click': [event: MouseEvent | globalThis.KeyboardEvent, point: ChartPoint]
     'legend-toggle': [event: MouseEvent, series: ChartSeries]
+
+    /** The built-in Try again button of the failed placeholder was pressed. Listening to it shows the button. */
+    retry: [event: MouseEvent]
   }>()
 
   const activeIndex = defineModel<number | null>('activeIndex', { default: null })
@@ -107,15 +111,16 @@
   defineSlots<{
     /** The parts: Grid, Axis, Brush, Line, Area, Bar, Scatter, Reference, Crosshair, Tooltip, Legend, in paint order. */
     default(): unknown
-    /** Replaces the default EmptyState. */
+    /** Replaces the default empty placeholder. */
     empty(): unknown
-    /** Actions under the default EmptyState, such as a Clear filters button or a setup link. */
+    /** Actions under the default empty placeholder, such as a Clear filters button or a setup link. */
     'empty-actions'(): unknown
-    /** Replaces the default danger Alert. */
+    /** Replaces the default failed placeholder. */
     error(): unknown
   }>()
 
   const attrs = useAttrs()
+  const hasListener = useHasListener()
   const { t, locale } = useTranslate({ chart: en.chart })
   const mounted = useMounted()
   const { valueText, labelText } = useChartFormat({
@@ -259,7 +264,10 @@
     :table-view="tableView"
     :empty-title="emptyTitle || t('chart.emptyTitle')"
     :empty-description="emptyDescription"
-    :empty-icon="vertical ? 'az az-chart-line' : 'az az-chart-bar'"
+    :shape="vertical ? 'line' : 'list'"
+    :error-title="t('chart.loadError')"
+    :retryable="hasListener('retry')"
+    @retry="emit('retry', $event)"
     state-class="col-start-1 row-start-1"
     :summary-id="summaryId"
     :summary="summary"

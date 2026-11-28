@@ -1,33 +1,24 @@
 <script setup>
   import BarList from '@aziontech/ui/bar-list'
-  import Button from '@aziontech/ui/button'
-  import EmptyState from '@aziontech/ui/empty-state'
+  import { ref } from 'vue'
+
+  const failed = ref(true)
+  const items = [
+    { name: '/api/checkout', value: 48210 },
+    { name: '/api/cart', value: 31620 },
+    { name: '/static/app.js', value: 18930 }
+  ]
 </script>
 
 <template>
   <div class="w-full max-w-(--container-md)">
     <BarList
+      :items="failed ? [] : items"
       aria-label="Top paths"
-      error="The analytics service did not answer. Check your connection and try again."
-    >
-      <template #error>
-        <EmptyState
-          title="Could not load the top paths"
-          description="The analytics service did not answer. Check your connection and try again."
-          icon="az az-triangle-alert"
-          size="small"
-          bordered
-        >
-          <template #actions>
-            <Button
-              label="Try again"
-              variant="secondary"
-              size="small"
-              icon="az az-refresh"
-            />
-          </template>
-        </EmptyState>
-      </template>
-    </BarList>
+      :error="
+        failed ? 'The analytics service did not answer. Check your connection and try again.' : ''
+      "
+      @retry="failed = false"
+    />
   </div>
 </template>

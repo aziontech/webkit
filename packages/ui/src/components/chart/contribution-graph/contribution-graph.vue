@@ -2,11 +2,12 @@
   import { computed, nextTick, ref, useAttrs, watch } from 'vue'
 
   import { logicalArrowKey, useDirection } from '../../../composables/use-direction'
+  import { useHasListener } from '../../../composables/use-has-listener'
   import { useLocale } from '../../../composables/use-locale'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
-  import EmptyState from '../../feedback/empty-state/empty-state.vue'
   import Skeleton from '../../feedback/skeleton/skeleton.vue'
+  import ChartPlaceholder from '../chart/parts/chart-placeholder.vue'
   import {
     buildCalendarGrid,
     type ContributionGraphDay,
@@ -29,7 +30,7 @@
     showLegend?: boolean
     /** Renders a Skeleton placeholder in place of the calendar grid. */
     loading?: boolean
-    /** Error message; when set, renders an inline danger alert in place of the grid. */
+    /** Error message; when set, the failed placeholder (danger label, message, Try again) replaces the grid. */
     error?: string
     /** Accessible name of the contribution grid. */
     ariaLabel?: string
@@ -47,6 +48,8 @@
 
   const emit = defineEmits<{
     select: [event: globalThis.MouseEvent | globalThis.KeyboardEvent, item: ContributionGraphDay]
+    /** The built-in Try again button of the failed placeholder was pressed. Listening to it shows the button. */
+    retry: [event: MouseEvent]
   }>()
 
   /** ISO date (YYYY-MM-DD) of the selected day, or null. */
@@ -55,6 +58,7 @@
   const attrs = useAttrs()
   const dir = useDirection()
   const { formatDate } = useLocale()
+  const hasListener = useHasListener()
   const { t } = useTranslate({ contributionGraph: en.contributionGraph })
 
   const testId = computed(() => String(attrs['data-testid'] ?? 'contribution-graph'))
@@ -263,28 +267,19 @@
       >
     </template>
     <div
-      v-else-if="hasError"
-      role="alert"
-      class="flex"
+      v-else-if="hasError || isEmpty"
+      class="flex min-h-30"
     >
-      <EmptyState
-        :title="t('contributionGraph.errorTitle')"
-        :description="error"
-        icon="az az-triangle-alert"
-        size="small"
-        bordered
-        class="flex-1"
-        :data-testid="`${testId}__error`"
+      <ChartPlaceholder
+        :kind="hasError ? 'error' : 'empty'"
+        shape="grid"
+        :title="hasError ? t('contributionGraph.errorTitle') : t('contributionGraph.noData')"
+        :description="hasError ? error : ''"
+        :retryable="hasError && hasListener('retry')"
+        :test-id="testId"
+        @retry="emit('retry', $event)"
       />
     </div>
-    <EmptyState
-      v-else-if="isEmpty"
-      :title="t('contributionGraph.noData')"
-      icon="az az-calendar"
-      size="small"
-      bordered
-      :data-testid="`${testId}__empty`"
-    />
     <div
       v-else
       :style="{ '--contribution-graph-week-count': grid.weeks }"

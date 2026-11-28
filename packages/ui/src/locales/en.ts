@@ -132,6 +132,9 @@ export const carousel = {
 
 export const chart = {
   emptyTitle: 'No data available',
+  loadError: "Couldn't load",
+  retry: 'Try again',
+  notEnoughData: 'Not enough data',
   noData: 'no data',
   label: 'Label',
   roleDescription: 'chart',

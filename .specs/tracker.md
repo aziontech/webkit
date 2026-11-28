@@ -3,10 +3,10 @@ name: tracker
 category: chart
 structure: monolithic
 status: implemented
-spec_version: 8
+spec_version: 9
 created: 2026-11-10
-last_updated: 2026-11-18
-checksum: 11b506e26655b39cd3026e5201ab1bc45d0810dd3c489803e1a6222da7b2f8e1
+last_updated: 2026-11-27
+checksum: 839aacbebe184d3d5b23954d1eed7b0ba47c1f3f188a2b8f4f35832992d3ef9c
 ---
 
 # Tracker — Component Spec
@@ -94,17 +94,20 @@ The function props (`formatValue`) and the events stay Vue. `DocMarkdown` and th
 
 ## Events
 
-_None of its own._ The active index above is the only emit.
+| Event   | Payload               | Notes                                                                                                                                                  |
+| ------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `retry` | `(event: MouseEvent)` | The Try again action of the error banner was pressed. The action shows only while `error` is set and the consumer listens to this event; refetch here. |
 
 ## Slots
 
-| Slot    | Scope | Notes                                                                                                                                                                                                                                                                                    |
-| ------- | ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `error` | —     | Replaces the inline error banner shown in place of the blocks while `error` is set. The strip is too short for the chart family's centred error card, so it keeps a banner; the slot lets a page add the family's `Try again` action (a danger `Alert` with `action-label="Try again"`). |
+| Slot    | Scope | Notes                                                                                                                                                                                                                              |
+| ------- | ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `error` | —     | Replaces the inline error banner shown in place of the blocks while `error` is set. The strip is too short for the chart family's label card, so it keeps a banner; listening to `retry` adds the family's Try again action to it. |
 
 ## States
 
-- Visual states: `default`, `active block` (pointer or keyboard; the others dim), `loading` (Skeleton strip), `empty` (one dashed strip that reads No data on screen and is announced as No data), `error` (inline danger line, `role="alert"`)
+- Load states (decision R1-L7-1, roadmap 1.11): every state keeps the 32px strip, so nothing moves when data lands or fails; a failed load is a danger banner, never the empty strip.
+- Visual states: `default`, `active block` (pointer or keyboard; the others dim), `loading` (Skeleton strip), `empty` (one gray placeholder strip, the family's ghost at 40% opacity, with a No data label; announced as No data), `error` (inline danger line, `role="alert"`, with a Try again link when the consumer listens to `retry`)
 - `data-loading` mirrors `loading`
 - `data-severity` on each block: `success` | `warning` | `danger` | `info` | `none`
 - `data-active` on the active block; `data-dimmed` on every other block while one is active
@@ -162,7 +165,7 @@ _None of its own._ The active index above is the only emit.
 - Default — ninety days of uptime with a degraded day and an outage.
 - Loading — `loading`.
 - Empty — `items` empty.
-- Error — `error` set; justified because `error` is a state the data strip owns.
+- Error — `error` set, with Try again through `retry`; justified because `error` is a state the data strip owns.
 - Markdown — the same data as a `<Tracker>` tag rendered by `DocMarkdown`. Justified: the docs channel (RV-C2-1).
 - Page JSON — the same data as a `Tracker` scene in a `console-showcase-section` entry rendered by `SitePage`, with the JSON shown. Justified: the site channel (RV-C2-1).
 

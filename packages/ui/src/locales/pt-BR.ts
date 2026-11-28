@@ -335,6 +335,9 @@ export const ptBR: Messages = {
   },
   chart: {
     emptyTitle: 'Nenhum dado disponível',
+    loadError: 'Não foi possível carregar',
+    retry: 'Tentar novamente',
+    notEnoughData: 'Dados insuficientes',
     noData: 'sem dados',
     label: 'Rótulo',
     roleDescription: 'gráfico',

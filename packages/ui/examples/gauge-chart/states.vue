@@ -1,6 +1,4 @@
 <script setup>
-  import Button from '@aziontech/ui/button'
-  import EmptyState from '@aziontech/ui/empty-state'
   import GaugeChart from '@aziontech/ui/gauge-chart'
   import { ref } from 'vue'
 
@@ -23,32 +21,10 @@
       :value="failed ? null : 92"
       label="Cache hit ratio"
       :format-value="formatValue"
-      :error="failed ? 'Could not load the cache hit ratio.' : ''"
-    >
-      <template #error>
-        <div
-          role="alert"
-          class="w-full"
-        >
-          <EmptyState
-            title="Could not load the cache hit ratio"
-            description="The metrics service did not answer. Check your connection and try again."
-            icon="az az-triangle-alert"
-            size="small"
-            bordered
-          >
-            <template #actions>
-              <Button
-                label="Try again"
-                variant="secondary"
-                size="small"
-                icon="az az-refresh"
-                @click="failed = false"
-              />
-            </template>
-          </EmptyState>
-        </div>
-      </template>
-    </GaugeChart>
+      :error="
+        failed ? 'The metrics service did not answer. Check your connection and try again.' : ''
+      "
+      @retry="failed = false"
+    />
   </div>
 </template>

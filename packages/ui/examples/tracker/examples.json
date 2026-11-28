@@ -19,7 +19,7 @@
     },
     {
       "name": "Error",
-      "summary": "`error` replaces the blocks with an inline banner, announced as an alert; the strip is too short for the chart family's error card, so the `error` slot holds a danger Alert whose Try again action loads the history again.",
+      "summary": "`error` replaces the blocks with an inline danger banner, announced as an alert, at the strip's height; Try again shows because the page listens to `retry`.",
       "file": "error.vue"
     },
     {

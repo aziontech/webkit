@@ -4,11 +4,11 @@ category: chart
 structure: monolithic
 status: implemented
 stability: preview
-spec_version: 1
+spec_version: 2
 template: 2
-checksum: c355e97e417583cee7fe8d6a23884eaf197f4668ff462051648645d641896c8b
+checksum: 1917caf1ff17bdcef7192198e6302d37b513bf90022d125b8fe7a8bc3dda0a70
 created: 2026-11-24
-last_updated: 2026-11-25
+last_updated: 2026-11-27
 ---
 
 # ContributionGraph — Component Spec
@@ -82,7 +82,7 @@ Unlike `Tracker` (a 1D status strip of discrete severities for uptime) or `Chart
 | `endDate`    | `string`                  | `''`        | false    | ISO date (`YYYY-MM-DD`) ending a rolling 52-week window when `year` is omitted.                                                                 |
 | `showLegend` | `boolean`                 | `true`      | false    | Renders the `Less … More` intensity legend in the footer.                                                                                       |
 | `loading`    | `boolean`                 | `false`     | false    | Renders a Skeleton placeholder in place of the calendar grid.                                                                                   |
-| `error`      | `string`                  | `''`        | false    | Error message; when set, renders an `EmptyState` with the message inside a `role="alert"` region in place of the grid.                          |
+| `error`      | `string`                  | `''`        | false    | Error message; when set, the failed placeholder (danger label, message, Try again) replaces the grid.                                           |
 | `ariaLabel`  | `string`                  | `''`        | false    | Accessible name of the contribution grid.                                                                                                       |
 
 ## v-model
@@ -93,9 +93,10 @@ Unlike `Tracker` (a 1D status strip of discrete severities for uptime) or `Chart
 
 ## Events
 
-| Event    | Payload                                                            | Notes                                                               |
-| -------- | ------------------------------------------------------------------ | ------------------------------------------------------------------- |
-| `select` | `(event: MouseEvent \| KeyboardEvent, item: ContributionGraphDay)` | Fires when a day cell is activated by pointer click or Enter/Space. |
+| Event    | Payload                                                            | Notes                                                                                                                                                        |
+| -------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `select` | `(event: MouseEvent \| KeyboardEvent, item: ContributionGraphDay)` | Fires when a day cell is activated by pointer click or Enter/Space.                                                                                          |
+| `retry`  | `(event: MouseEvent)`                                              | The Try again button of the failed placeholder was pressed. The button shows only while `error` is set and the consumer listens to this event; refetch here. |
 
 ## Slots
 
@@ -103,7 +104,8 @@ _No slots._
 
 ## States
 
-- Visual states: `default`, `hover` / `focus-visible` (active cell readout), `selected` (`aria-selected="true"` / `data-selected`), `loading` (Skeleton placeholder), `empty` (a small bordered `EmptyState` when `items` is empty and no `year` is set; with a `year` the grid renders all at level 0), `error` (a small bordered `EmptyState` with the message inside a `role="alert"` region).
+- Load states of the chart family (decision R1-L7-1, roadmap 1.11): every state keeps the component's box, so nothing moves when data lands or fails. `loading` draws a Skeleton of the content. Empty draws a gray placeholder in the shape of the grid (gray day cells, the loading height) (`--chart-series-other` at 40% opacity, decorative and hidden from assistive tech) under a label card (No activity recorded). A failed load (`error`, `data-error`) is never shown as empty: the same placeholder carries a danger label (`contributionGraph.errorTitle`) with the `error` message under it in a `role="alert"` region, and a secondary Try again button when the consumer listens to `retry`.
+- Visual states: `default`, `hover` / `focus-visible` (active cell readout), `selected` (`aria-selected="true"` / `data-selected`), `loading` (Skeleton placeholder), `empty` (a gray grid placeholder with the No activity recorded label when `items` is empty and no `year` is set; with a `year` the grid renders all at level 0), `error` (failed placeholder).
 - `data-loading` mirrors `loading` on the root; `data-error` is set when `error` is non-empty and not loading.
 - `data-level` (`0` | `1` | `2` | `3` | `4`) on each day cell; `data-selected` when the cell matches `selectedDate`.
 - Root carries `data-plain-ground` so a `Texture` beside it hides itself.
@@ -188,7 +190,7 @@ _No slots._
 - Default — full year of Azion platform contributions with selectable days.
 - Loading — Skeleton placeholder while contributions load.
 - Empty — empty `items` array showing the no-activity state.
-- Error — an `EmptyState` in an alert region when contributions fail to load.
+- Error — the failed placeholder when contributions fail to load, with Try again through `retry`.
 - Markdown — the same graph as a `<ContributionGraph>` tag in a docs page.
 - Page JSON — the same graph as a scene in the marketing site's page JSON.
 

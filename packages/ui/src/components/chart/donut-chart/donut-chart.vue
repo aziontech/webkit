@@ -4,6 +4,7 @@
   import { useChartEntrance } from '../../../composables/use-chart-entrance'
   import { logicalArrowKey, useDirection } from '../../../composables/use-direction'
   import { useElementListener } from '../../../composables/use-element-listener'
+  import { useHasListener } from '../../../composables/use-has-listener'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import Skeleton from '../../feedback/skeleton/skeleton.vue'
@@ -46,7 +47,7 @@
     loading?: boolean
     /** Holds the previous render at reduced opacity while new data loads. */
     refetching?: boolean
-    /** Error message; when set, a danger Alert replaces the ring. */
+    /** Error message; when set, the failed placeholder (danger label, message, Try again) replaces the ring. */
     error?: string
     /** Title of the empty state shown when every slice is zero. Empty uses the locale catalog (`No data available`). */
     emptyTitle?: string
@@ -78,6 +79,9 @@
   const emit = defineEmits<{
     'slice-click': [event: MouseEvent | globalThis.KeyboardEvent, series: ChartSeries]
     'legend-toggle': [event: MouseEvent, series: ChartSeries]
+
+    /** The built-in Try again button of the failed placeholder was pressed. Listening to it shows the button. */
+    retry: [event: MouseEvent]
   }>()
 
   const activeIndex = defineModel<number | null>('activeIndex', { default: null })
@@ -86,18 +90,19 @@
   defineSlots<{
     /** Replaces the center readout. */
     center(props: { total: number; active: ChartSeries | null }): unknown
-    /** Replaces the default EmptyState. */
+    /** Replaces the default empty placeholder. */
     empty(): unknown
-    /** Actions under the default EmptyState, such as a Clear filters button or a setup link. */
+    /** Actions under the default empty placeholder, such as a Clear filters button or a setup link. */
     'empty-actions'(): unknown
-    /** Replaces the default danger Alert. */
+    /** Replaces the default failed placeholder. */
     error(): unknown
   }>()
 
   const attrs = useAttrs()
+  const hasListener = useHasListener()
   const dir = useDirection()
   const ringEl = ref<globalThis.HTMLElement | null>(null)
-  const { t, locale } = useTranslate({ donutChart: en.donutChart })
+  const { t, locale } = useTranslate({ donutChart: en.donutChart, chart: en.chart })
   const valueText = (value: number): string =>
     props.formatValue === formatCompact
       ? formatCompact(value, locale.value)
@@ -245,7 +250,10 @@
     :table-view="tableView"
     :empty-title="emptyTitle || t('donutChart.emptyTitle')"
     :empty-description="emptyDescription"
-    empty-icon="az az-chart-pie"
+    shape="donut"
+    :error-title="t('chart.loadError')"
+    :retryable="hasListener('retry')"
+    @retry="emit('retry', $event)"
     state-class="flex-1 not-data-[error]:data-[size=small]:min-h-32 not-data-[error]:data-[size=medium]:min-h-44 not-data-[error]:data-[size=large]:min-h-60"
     :state-size="size"
     :summary-id="summaryId"

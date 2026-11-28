@@ -24,8 +24,13 @@
     },
     {
       "name": "Empty",
-      "summary": "Every slice is zero, so an EmptyState holds the ring footprint. Say why the range is empty; when filters caused it, offer Clear filters.",
+      "summary": "Every slice is zero, so a gray ring placeholder holds the ring footprint under a neutral label. Say why the range is empty; when filters caused it, offer Clear filters.",
       "file": "empty.vue"
+    },
+    {
+      "name": "Error",
+      "summary": "The request failed. The gray ring carries a danger Couldn't load label with the cause, and Try again shows because the page listens to `retry`; a failed load is never drawn as an empty ring.",
+      "file": "error.vue"
     },
     {
       "name": "Markdown",

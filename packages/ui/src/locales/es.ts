@@ -335,6 +335,9 @@ export const es: Messages = {
   },
   chart: {
     emptyTitle: 'No hay datos disponibles',
+    loadError: 'No se pudo cargar',
+    retry: 'Intentar de nuevo',
+    notEnoughData: 'Datos insuficientes',
     noData: 'sin datos',
     label: 'Etiqueta',
     roleDescription: 'gráfico',
