@@ -463,10 +463,6 @@
     "slot-reading": [
       "slot-reading:src/components/data/data-table/composables/use-data-table-paging.ts",
       "slot-reading:src/components/data/data-table/lib/slot-part-props.ts",
-      "slot-reading:src/components/docs/doc-accordion-group/doc-accordion-group.vue",
-      "slot-reading:src/components/docs/doc-frame/doc-frame.vue",
-      "slot-reading:src/components/docs/doc-frame/flatten-slot.ts",
-      "slot-reading:src/components/docs/doc-prompt/doc-prompt.vue",
       "slot-reading:src/components/input/multi-select/multi-select-content/multi-select-content.vue",
       "slot-reading:src/components/input/select/lib/pending-labels.ts",
       "slot-reading:src/components/input/select/select-content/select-content.vue",

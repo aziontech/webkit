@@ -1,18 +1,14 @@
 <script setup lang="ts">
   import {
     computed,
-    createTextVNode,
-    isVNode,
     nextTick,
     onBeforeUnmount,
     onMounted,
     onUpdated,
     ref,
-    Text,
     useAttrs,
     useId,
-    useSlots,
-    type VNode
+    useSlots
   } from 'vue'
 
   import { useTranslate } from '../../../composables/use-translate'
@@ -58,24 +54,6 @@
 
   const promptText = ref('')
 
-  const trimEdge = (nodes: VNode[], index: number, trim: (value: string) => string) => {
-    const node = nodes[index]
-    if (node?.type !== Text || typeof node.children !== 'string') return
-    nodes[index] = createTextVNode(trim(node.children))
-  }
-
-  const promptNodes = (): VNode[] => {
-    const rendered: unknown = slots['default']?.()
-    const nodes = Array.isArray(rendered)
-      ? rendered.filter(isVNode)
-      : [createTextVNode(props.label)]
-    trimEdge(nodes, 0, (value) => value.trimStart())
-    trimEdge(nodes, nodes.length - 1, (value) => value.trimEnd())
-    return nodes
-  }
-
-  const TrimmedPrompt = (attributes: { nodes?: VNode[] }) => attributes.nodes ?? []
-
   const promptEl = ref<globalThis.HTMLElement | null>(null)
   const expanded = ref(false)
   const promptId = useId()
@@ -119,7 +97,23 @@
     blockFitsOneLine.value = Number.isFinite(lineHeight) && el.scrollHeight <= lineHeight * 1.5
   }
 
+  const trimEdge = (nodes: globalThis.ChildNode[], trim: (value: string) => string) => {
+    for (const node of nodes) {
+      if (node.nodeType !== globalThis.Node.TEXT_NODE) return
+      const trimmed = trim(node.nodeValue ?? '')
+      if (trimmed !== node.nodeValue) node.nodeValue = trimmed
+      if (trimmed) return
+    }
+  }
+
+  const trimEdges = () => {
+    const nodes = Array.from(promptEl.value?.childNodes ?? [])
+    trimEdge(nodes, (value) => value.trimStart())
+    trimEdge(nodes.reverse(), (value) => value.trimEnd())
+  }
+
   const readPromptText = () => {
+    trimEdges()
     promptText.value = (promptEl.value?.textContent ?? '').replace(/\s+/g, ' ').trim()
   }
 
@@ -270,7 +264,7 @@
             :class="PROMPT_CLASS"
             @scroll="measure"
           >
-            <TrimmedPrompt :nodes="promptNodes()" />
+            <slot>{{ label }}</slot>
           </p>
 
           <div

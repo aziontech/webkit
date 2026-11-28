@@ -6,8 +6,7 @@
     useMounted,
     useScrollLock
   } from '@vueuse/core'
-  import type { VNode } from 'vue'
-  import { cloneVNode, computed, nextTick, ref, useAttrs, useSlots, watch } from 'vue'
+  import { computed, nextTick, onMounted, ref, useAttrs, watch } from 'vue'
 
   import { useFocusTrap } from '../../../composables/use-focus-trap'
   import { useTeleportReady } from '../../../composables/use-teleport-ready'
@@ -15,7 +14,6 @@
   import * as en from '../../../locales/en'
   import Button from '../../action/button/button.vue'
   import IconButton from '../../action/icon-button/icon-button.vue'
-  import { flattenSlot } from './flatten-slot'
 
   defineOptions({ name: 'DocFrame', inheritAttrs: false })
 
@@ -49,7 +47,6 @@
     hint(): unknown
   }>()
 
-  const slots = useSlots()
   const attrs = useAttrs()
   const { t } = useTranslate({ docFrame: en.docFrame, common: en.common })
 
@@ -59,46 +56,38 @@
 
   const isClip = computed(() => CLIP_EXTENSIONS.test(props.src))
 
-  const AUTOPLAY_ATTRS = {
-    playsinline: '',
-    loop: '',
-    muted: '',
-    autoplay: null,
-    autoPlay: null,
-    controls: null,
-    'data-autoplay': ''
+  const mounted = useMounted()
+  const surfaceEl = ref<HTMLElement | null>(null)
+  const slotClipNames = ref<string[]>([])
+
+  const adoptSlotClip = (clip: HTMLVideoElement): string => {
+    clip.removeAttribute('autoplay')
+    clip.removeAttribute('controls')
+    clip.muted = true
+    clip.loop = true
+    clip.playsInline = true
+    for (const name of ['muted', 'loop', 'playsinline', 'data-autoplay'])
+      clip.setAttribute(name, '')
+    return clip.getAttribute('aria-label') ?? clip.getAttribute('title') ?? ''
   }
 
-  const playsOnItsOwn = (nodeAttrs: Record<string, unknown> | null) => {
-    if (!nodeAttrs) return false
-    const value = nodeAttrs['autoplay'] ?? nodeAttrs['autoPlay']
-    return value !== undefined && value !== null && value !== false
-  }
-
-  const isAutoplayClip = (node: VNode) => node?.type === 'video' && playsOnItsOwn(node.props)
-
-  const slotNodes = computed(() => flattenSlot(slots['default']?.() ?? []))
-
-  const framed = computed(() =>
-    slotNodes.value.map((node) => (isAutoplayClip(node) ? cloneVNode(node, AUTOPLAY_ATTRS) : node))
-  )
+  onMounted(() => {
+    if (props.src || !surfaceEl.value) return
+    slotClipNames.value = Array.from(
+      surfaceEl.value.querySelectorAll<HTMLVideoElement>('video[autoplay]'),
+      adoptSlotClip
+    )
+  })
 
   const autoplays = computed(() =>
-    props.src ? isClip.value && props.autoplay : slotNodes.value.some(isAutoplayClip)
+    props.src ? isClip.value && props.autoplay : slotClipNames.value.length > 0
   )
 
-  const mounted = useMounted()
   const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
-  const surfaceEl = ref<HTMLElement | null>(null)
   const chosenPaused = ref<boolean | null>(null)
   const paused = computed(() => chosenPaused.value ?? reducedMotion.value)
   const playing = computed(() => mounted.value && autoplays.value && !paused.value)
-  const clipName = computed(() => {
-    if (props.src) return props.alt
-    const clip = slotNodes.value.find(isAutoplayClip)
-    const name = clip?.props?.['aria-label'] ?? clip?.props?.['title']
-    return typeof name === 'string' ? name : ''
-  })
+  const clipName = computed(() => (props.src ? props.alt : (slotClipNames.value[0] ?? '')))
   const pauseLabel = computed(() => {
     const alt = clipName.value
     if (paused.value) return alt ? t('docFrame.playNamed', { alt }) : t('common.playAnimation')
@@ -290,13 +279,7 @@
         decoding="async"
         class="block h-auto w-full rounded-(--shape-control)"
       />
-      <template v-else>
-        <component
-          :is="node"
-          v-for="(node, position) in framed"
-          :key="position"
-        />
-      </template>
+      <slot v-else />
       <IconButton
         v-if="mounted && autoplays"
         :data-testid="`${testId}__pause`"

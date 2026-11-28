@@ -46,19 +46,18 @@
     contentId
   })
 
-  onMounted(() => {
-    ctx.register({
-      value: props.value,
-      get disabled() {
-        return props.disabled
-      },
-      el: rootEl
-    })
+  const id = Symbol('AccordionItem')
+  ctx.register(id, {
+    value: props.value,
+    get disabled() {
+      return props.disabled
+    },
+    el: rootEl
   })
 
-  onBeforeUnmount(() => {
-    ctx.unregister(props.value)
-  })
+  onMounted(() => ctx.attach(id, rootEl.value))
+
+  onBeforeUnmount(() => ctx.unregister(id))
 </script>
 
 <template>

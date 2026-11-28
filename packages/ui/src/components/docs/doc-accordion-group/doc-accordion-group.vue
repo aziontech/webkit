@@ -2,10 +2,6 @@
   import { computed, useAttrs } from 'vue'
 
   import Accordion from '../../content/accordion/accordion.vue'
-  import AccordionContent from '../../content/accordion/accordion-content/accordion-content.vue'
-  import AccordionItem from '../../content/accordion/accordion-item/accordion-item.vue'
-  import AccordionTrigger from '../../content/accordion/accordion-trigger/accordion-trigger.vue'
-  import { flattenSlot } from '../doc-frame/flatten-slot'
 
   defineOptions({ name: 'DocAccordionGroup', inheritAttrs: false })
 
@@ -17,9 +13,9 @@
     type?: DocAccordionGroupType
   }
 
-  const props = withDefaults(defineProps<DocAccordionGroupProps>(), { type: 'single' })
+  withDefaults(defineProps<DocAccordionGroupProps>(), { type: 'single' })
 
-  const slots = defineSlots<{
+  defineSlots<{
     /** The `DocAccordion` children, in order. */
     default(): unknown
   }>()
@@ -29,25 +25,6 @@
   const testId = computed(
     () => (attrs['data-testid'] as string | undefined) ?? 'doc-accordion-group'
   )
-
-  const entries = computed(() =>
-    flattenSlot((slots.default?.() as unknown[] | undefined) ?? []).map((child, position) => {
-      const childProps = (child.props ?? {}) as Record<string, unknown>
-      const open = childProps['defaultOpen'] ?? childProps['default-open']
-      return {
-        value: `entry-${position}`,
-        title: String(childProps['title'] ?? ''),
-        open: open === '' || open === true,
-        node: child
-      }
-    })
-  )
-
-  const defaultValue = computed(() => {
-    const open = entries.value.filter((entry) => entry.open).map((entry) => entry.value)
-    if (props.type === 'multiple') return open
-    return open[0] ?? ''
-  })
 </script>
 
 <template>
@@ -60,33 +37,10 @@
   >
     <Accordion
       :type="type"
-      :default-value="defaultValue"
       size="large"
       collapsible
     >
-      <AccordionItem
-        v-for="entry in entries"
-        :key="entry.value"
-        :value="entry.value"
-      >
-        <div
-          data-doc-chrome
-          class="contents"
-        >
-          <AccordionTrigger
-            :heading-level="3"
-            class="py-(--spacing-xs) focus-visible:ring-inset [&>span]:text-heading-xs [&>span]:[text-wrap-style:pretty]"
-            >{{ entry.title }}</AccordionTrigger
-          >
-        </div>
-        <AccordionContent :padded="false">
-          <div
-            class="px-(--spacing-md) pt-(--spacing-sm) pb-(--spacing-md) [&>*>*:first-child]:mt-0 [&>*>*:first-child]:pt-0"
-          >
-            <component :is="entry.node" />
-          </div>
-        </AccordionContent>
-      </AccordionItem>
+      <slot />
     </Accordion>
   </div>
 </template>
