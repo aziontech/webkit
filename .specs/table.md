@@ -7,7 +7,7 @@ spec_version: 25
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=2053-7649
   node_id: 2053:7649
-checksum: 7cb5aa4c977ceffdd8d1e368c21eaf772d08b6c2dbd870fda0cdb202d87b1c6a
+checksum: 09f35caad52c908ed769317e9e4357f0c151fa7b3334842302b88e831bc12220
 created: 2026-06-16
 last_updated: 2026-11-27
 ---
@@ -191,10 +191,23 @@ The three toolbar controls `TableExportButton`, `TableRefreshButton` and `TableL
 | `bordered`  | `boolean`                    | `false`         | false    | Draw the outer card border around the table. Off by default (the table is typically framed by a surrounding surface); the internal row dividers are unaffected.                                                                            |
 | `density`   | `'comfortable' \| 'compact'` | `'comfortable'` | false    | Density of the body cells: `compact` shrinks their height and padding. Set `density` on `Table.Header` too for a compact header.                                                                                                           |
 | `wrapLines` | `boolean`                    | `false`         | false    | Cell text wraps onto several lines instead of truncating. Identifiers stay on one line and truncate: `code`, `kbd`, `samp`, a `dir="ltr"` span (the `TableCellId` value) and code-typography text (`text-label-code-*`).                   |
+| `loading`          | `boolean` | `false` | false | The rows are loading: a loading row shows under the body and the table sets aria-busy. |
+| `error`            | `string`  | `''`    | false | Message of a failed load, shown under the header with a Try again button that emits `retry`. Empty shows the rows. |
+| `moreRows`         | `boolean` | `false` | false | More rows exist after the last one: a Load more button under the rows emits `load-more`. |
+| `loadingMore`      | `boolean` | `false` | false | The next rows are loading: a loading-more row replaces the Load more button. |
+| `emptyTitle`       | `string`  | `''`    | false | Title shown when the body has no rows and no search narrows it. Empty uses the locale catalog. |
+| `emptyDescription` | `string`  | `''`    | false | Supporting line under the empty title. |
+| `noMatch`          | `string`  | `''`    | false | Text shown when a search or filter leaves no rows. Empty uses the locale catalog. |
+| `filtered`         | `boolean` | `false` | false | The app's search or filter narrows the rows, so an empty body reads as no match. |
 
 ## Events
 
-_none_ — sort comes from `Table.HeadCell` (`sort`) and row clicks fall through on `Table.Row`.
+| Event       | Payload               | Description                                                                 |
+| ----------- | --------------------- | --------------------------------------------------------------------------- |
+| `retry`     | `(event: MouseEvent)` | Try again in the failed state was pressed; the app repeats the failed load. |
+| `load-more` | `(event: MouseEvent)` | Load more under the rows was pressed; the app loads the next rows.          |
+
+Sort comes from `Table.HeadCell` (`sort`) and row clicks fall through on `Table.Row`.
 
 ## Slots
 
@@ -220,6 +233,7 @@ _none_ — sort comes from `Table.HeadCell` (`sort`) and row clicks fall through
 - `data-clickable` on TableCell mirrors the `clickable` prop.
 - Density and wrapping: `data-density="compact"` on the root shrinks the body cells (`min-h-9`, `--spacing-2xs` block padding); `data-wrap` lets cell text (and any `.truncate` inside a cell) wrap, except identifiers: `code`, `kbd`, `samp`, `[dir=ltr]` and `text-label-code-*` elements, and any `.truncate` inside them, keep `white-space: nowrap`, so a token such as `p-(--spacing-2xl)` or an ID never splits at a hyphen; they truncate instead. A compact header is `Table.Header density="compact"`.
 - Responsive toolbar: the root is the `@container/table`; the toolbar wraps, and below `@md` of the table the `toolbar` slot moves under the title and starts at the start edge. `Table.Toolbar` wraps its controls.
+- List states (`CODE_QUALITY.md` § 3.7, decision R1-TABLE-3): while the app sets any of `loading`, `error`, `moreRows`, `loadingMore`, `emptyTitle`, `emptyDescription`, `noMatch` or `filtered`, `Table.Body` renders one more row (`data-slot="table-body-state"`, one cell, sticky to the start edge) holding the shared `ListState` (`size="medium"`, testid `table-body__state`). It shows the loading row, the failed state with Try again (`retry`), the no-data state (`emptyTitle`, `emptyDescription`) or the no-match state (`noMatch`, when `filtered`) while the body has no rows, and Load more (`load-more`) or the loading-more row after the rows; otherwise the row is `hidden`. The body counts its rendered rows through the shared `countRenderedNodes`, and `ListState` announces each change through the page's one live region. With none of these props set, the body renders no state row, as before. `loading` and `loadingMore` set `aria-busy` on the `table` and the toolbar controls read `loading`.
 - Hover-free devices: a touch screen shows the sort glyph only on the sorted column, as on a pointer screen with no hover; tapping a sortable header sorts it, and keyboard focus reveals the sort button.
 
 ## Motion & Animations
@@ -281,6 +295,8 @@ This component has no `type`/`size` on its root, so the canonical Types/Sizes ex
 
 - Default — the compound dot-notation form built by hand (`<Table.Header>` / `<Table.Row>` / `<Table.HeadCell>` / `<Table.Body>` / `<Table.Cell>`); justified as the baseline of the hand-composed API.
 - Cell Presets — every preset in one table (link with destination, domain with `+N` and copy, ID, status, tags, last modified, actions), inside a `ConfigProvider` whose fixed `now` the sample dates count back from, so the relative times read the same on every render; justified because the presets are the shared cell vocabulary every list uses.
+- Empty — a composed table with no rows and `empty-title` / `empty-description`; justified because the list states are part of the contract (`CODE_QUALITY.md` § 3.7) and a composed table shows them only when the app sets them.
+- Error — a failed load with Try again (`error`, `@retry`) that loads the rows; justified for the same reason, and because it shows the one event a composed table's app must answer.
 
 ## Constraints — DO NOT
 

@@ -145,6 +145,31 @@ export interface TableContext {
   captionId?: string
   /** A `TableCaption` registers while mounted; returns the unregister function. */
   registerCaption?: () => () => void
+  /** The list state a composed Table renders under its body rows; null while the app sets none of it. */
+  listState?: ComputedRef<TableListState | null>
+}
+
+export interface TableListState {
+  /** The rows are loading. */
+  loading: boolean
+  /** Message of a failed load; empty when nothing failed. */
+  error: string
+  /** More rows exist after the last one. */
+  moreRows: boolean
+  /** The next rows are loading. */
+  loadingMore: boolean
+  /** Title of the no-data state; empty uses the locale catalog. */
+  emptyTitle: string
+  /** Supporting line under the no-data title. */
+  emptyDescription: string
+  /** Text of the no-match state; empty uses the locale catalog. */
+  noMatch: string
+  /** A search or filter narrows the rows. */
+  filtered: boolean
+  /** Try again was pressed. */
+  retry: (event: MouseEvent) => void
+  /** Load more was pressed. */
+  loadMore: (event: MouseEvent) => void
 }
 
 export const TableInjectionKey: InjectionKey<TableContext> = Symbol('Table')

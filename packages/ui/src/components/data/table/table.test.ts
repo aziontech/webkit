@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest'
 import { defineComponent, ref } from 'vue'
 
 import Default from '../../../../examples/table/default.vue'
+import Empty from '../../../../examples/table/empty.vue'
+import ErrorExample from '../../../../examples/table/error.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import Table from './index'
 import tableSource from './table.vue?raw'
@@ -317,6 +319,87 @@ describe('Table', () => {
       expect(view.getByTestId('table__toolbar').textContent).toContain('Domains')
       await fireEvent.scroll(view.getByTestId('table__viewport'))
       await expectNoA11yViolations(view.container)
+    })
+  })
+  describe('list states (CODE_QUALITY 3.7)', () => {
+    const mount = (props: Record<string, unknown>, count: number) => {
+      const events: string[] = []
+      const view = render(
+        defineComponent({
+          components: { Table, TableBody, TableRow, TableCell, TableHeader, TableHeadCell },
+          setup: () => ({
+            props,
+            list: rows.slice(0, count),
+            onRetry: () => events.push('retry'),
+            onLoadMore: () => events.push('load-more')
+          }),
+          template: `
+          <Table aria-label="Domains" v-bind="props" @retry="onRetry" @load-more="onLoadMore">
+            <TableHeader><TableRow><TableHeadCell>Name</TableHeadCell></TableRow></TableHeader>
+            <TableBody>
+              <TableRow v-for="row in list" :key="row.id"><TableCell>{{ row.name }}</TableCell></TableRow>
+            </TableBody>
+          </Table>
+        `
+        })
+      )
+      return { view, events }
+    }
+
+    it('renders nothing extra while the app sets no list state', () => {
+      const { view } = mount({}, 0)
+      expect(view.queryByTestId('table-body__state')).toBeNull()
+      expect(view.container.querySelector('[data-slot="table-body-state"]')).toBeNull()
+    })
+
+    it('shows the empty state with the app title when the body has no rows', async () => {
+      const { view } = mount({ emptyTitle: 'No domains yet', emptyDescription: 'Add one.' }, 0)
+      expect(view.getByText('No domains yet')).toBeTruthy()
+      expect(view.getByText('Add one.')).toBeTruthy()
+      await expectNoA11yViolations(view.container)
+    })
+
+    it('reads an empty filtered body as no match', () => {
+      const { view } = mount({ filtered: true, noMatch: 'No domains match' }, 0)
+      expect(view.getByText('No domains match')).toBeTruthy()
+    })
+
+    it('shows a failed load and emits retry from Try again', async () => {
+      const { view, events } = mount({ error: 'Could not load the domains.' }, 0)
+      expect(view.getByText('Could not load the domains.')).toBeTruthy()
+      await fireEvent.click(view.getByRole('button', { name: 'Try again' }))
+      expect(events).toEqual(['retry'])
+    })
+
+    it('marks the table busy while loading', () => {
+      const { view } = mount({ loading: true }, 0)
+      expect(view.getByRole('table').getAttribute('aria-busy')).toBe('true')
+    })
+
+    it('offers Load more after the rows and emits load-more', async () => {
+      const { view, events } = mount({ moreRows: true }, 2)
+      expect(view.getByText('Alpha')).toBeTruthy()
+      await fireEvent.click(view.getByRole('button', { name: 'Load more' }))
+      expect(events).toEqual(['load-more'])
+      await expectNoA11yViolations(view.container)
+    })
+
+    it('the Empty and Error examples render their states and recover', async () => {
+      const empty = render(Empty)
+      expect(empty.getByText('No workloads yet')).toBeTruthy()
+      await expectNoA11yViolations(empty.container)
+      empty.unmount()
+      const failed = render(ErrorExample)
+      await fireEvent.click(failed.getByRole('button', { name: 'Try again' }))
+      expect(failed.getByText('Workload Alpha')).toBeTruthy()
+      await expectNoA11yViolations(failed.container)
+    })
+
+    it('hides the state row while rows show and nothing is pending', () => {
+      const { view } = mount({ emptyTitle: 'No domains yet' }, 2)
+      const row = view.container.querySelector<HTMLElement>('[data-slot="table-body-state"]')!
+      expect(row.hidden).toBe(true)
+      expect(view.queryByText('No domains yet')).toBeNull()
     })
   })
 })

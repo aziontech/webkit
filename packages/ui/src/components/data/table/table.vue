@@ -3,7 +3,12 @@
 
   import { useScrollEdges } from '../../../composables/use-scroll-edges'
   import { useTableFrame } from './composables/use-table-frame'
-  import { type TableAppliedFilter, type TableDensity, TableInjectionKey } from './injection-key'
+  import {
+    type TableAppliedFilter,
+    type TableDensity,
+    TableInjectionKey,
+    type TableListState
+  } from './injection-key'
   import TableToolbarBand from './parts/table-toolbar-band.vue'
 
   defineOptions({
@@ -20,14 +25,43 @@
     density?: TableDensity
     /** Cell text wraps onto several lines instead of truncating. */
     wrapLines?: boolean
+    /** The rows are loading: a loading row shows under the body and the table sets aria-busy. */
+    loading?: boolean
+    /** Message of a failed load, shown under the header with a Try again button that emits `retry`. Empty shows the rows. */
+    error?: string
+    /** More rows exist after the last one: a Load more button under the rows emits `load-more`. */
+    moreRows?: boolean
+    /** The next rows are loading: a loading-more row replaces the Load more button. */
+    loadingMore?: boolean
+    /** Title shown when the body has no rows and no search narrows it. Empty uses the locale catalog. */
+    emptyTitle?: string
+    /** Supporting line under the empty title. */
+    emptyDescription?: string
+    /** Text shown when a search or filter leaves no rows. Empty uses the locale catalog. */
+    noMatch?: string
+    /** The app's search or filter narrows the rows, so an empty body reads as no match. */
+    filtered?: boolean
   }
 
   const props = withDefaults(defineProps<TableProps>(), {
     maxHeight: '',
     bordered: false,
     density: 'comfortable',
-    wrapLines: false
+    wrapLines: false,
+    loading: false,
+    error: '',
+    moreRows: false,
+    loadingMore: false,
+    emptyTitle: '',
+    emptyDescription: '',
+    noMatch: '',
+    filtered: false
   })
+
+  const emit = defineEmits<{
+    retry: [event: MouseEvent]
+    'load-more': [event: MouseEvent]
+  }>()
 
   defineSlots<{
     /** The scrollable region: TableCaption, TableHeader, TableBody. */
@@ -50,6 +84,28 @@
     props.maxHeight ? { '--table-viewport-height': props.maxHeight } : undefined
   )
 
+  const listState = computed<TableListState | null>(() => {
+    const on =
+      props.loading ||
+      props.moreRows ||
+      props.loadingMore ||
+      props.filtered ||
+      Boolean(props.error || props.emptyTitle || props.emptyDescription || props.noMatch)
+    if (!on) return null
+    return {
+      loading: props.loading,
+      error: props.error,
+      moreRows: props.moreRows,
+      loadingMore: props.loadingMore,
+      emptyTitle: props.emptyTitle,
+      emptyDescription: props.emptyDescription,
+      noMatch: props.noMatch,
+      filtered: props.filtered,
+      retry: (event) => emit('retry', event),
+      loadMore: (event) => emit('load-more', event)
+    }
+  })
+
   const noop = (): void => {}
   provide(TableInjectionKey, {
     testId: testId.value,
@@ -57,7 +113,7 @@
     selectedRows: computed(() => []),
     selectedCount: computed(() => 0),
     clearSelection: noop,
-    loading: computed(() => false),
+    loading: computed(() => props.loading),
     filterFields: computed(() => []),
     appliedFilters: computed(() => []),
     applyFilters: noop,
@@ -68,7 +124,8 @@
     exportCsv: () => Promise.resolve(),
     reload: noop,
     captionId,
-    registerCaption
+    registerCaption,
+    listState
   })
 
   const viewportEl = ref<HTMLElement | null>(null)
@@ -140,6 +197,7 @@
           <table
             v-bind="tableAttrs()"
             :data-testid="`${testId}__table`"
+            :aria-busy="loading || loadingMore || undefined"
             class="flex w-full flex-col"
           >
             <slot />
