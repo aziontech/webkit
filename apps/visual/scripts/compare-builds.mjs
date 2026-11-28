@@ -2,6 +2,7 @@
 
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { homedir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
@@ -29,6 +30,7 @@ const { values } = parseArgs({
     components: { type: 'string', default: '' },
     modes: { type: 'string', default: MODES.map((mode) => mode.name).join(',') },
     out: { type: 'string', default: join(ROOT, 'node_modules/.cache/compare-builds/report') },
+    'base-tree': { type: 'string', default: join(homedir(), '.cache/azion-ui-compare') },
     workers: { type: 'string', default: '4' }
   }
 })
@@ -74,7 +76,10 @@ function examplesOf(component, sha) {
 }
 
 function baseTree(sha) {
-  const tree = join(ROOT, 'node_modules/.cache/compare-builds', sha)
+  const tree = join(resolve(values['base-tree']), sha)
+  if (tree.split('/').includes('node_modules')) {
+    throw new Error(`--base-tree ${tree} is under node_modules; the docs CSS skips those sources`)
+  }
   if (!existsSync(join(tree, 'package.json'))) {
     rmSync(tree, { recursive: true, force: true })
     git('worktree', 'add', '--detach', tree, sha)

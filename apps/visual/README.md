@@ -110,8 +110,9 @@ node apps/visual/scripts/review-baselines.mjs --before /tmp/before/apps/visual/b
 ## Proving a change moves no pixel
 
 A refactor that promises no visible change proves it with `scripts/compare-builds.mjs`. It builds
-the docs site at a base commit (in a git worktree under `node_modules/.cache/compare-builds/`,
-installed from the pnpm store) and compares it with this checkout's build: every example of each
+the docs site at a base commit (in a git worktree under `~/.cache/azion-ui-compare/`, installed
+from the pnpm store; `--base-tree` moves it, never under a `node_modules` folder, whose files the
+docs CSS does not scan) and compares it with this checkout's build: every example of each
 touched component, in light, dark, 390px and right to left, with timers frozen. A capture passes
 only when its screenshot bytes and its accessibility tree are identical; the two images (and the two
 trees) of each difference land in `node_modules/.cache/compare-builds/report/`.
