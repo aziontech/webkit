@@ -69,6 +69,12 @@
     scrolled.value = Math.abs(element.scrollLeft)
     visibleWidth.value = element.clientWidth
     contentWidth.value = element.scrollWidth
+    const box = element.getBoundingClientRect()
+    for (const slide of Array.from(element.children)) {
+      const rect = slide.getBoundingClientRect()
+      const shown = Math.min(rect.right, box.right) - Math.max(rect.left, box.left)
+      slide.toggleAttribute('inert', shown < rect.width / 2)
+    }
   }
 
   function slideStep(element: globalThis.HTMLUListElement): number {

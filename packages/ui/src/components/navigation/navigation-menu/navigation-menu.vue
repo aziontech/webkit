@@ -1,6 +1,5 @@
 <script setup lang="ts">
-  import { defaultDocument, useEventListener } from '@vueuse/core'
-  import { computed, getCurrentInstance, ref, useAttrs } from 'vue'
+  import { computed, getCurrentInstance, onBeforeUnmount, ref, useAttrs, watch } from 'vue'
 
   import { useDirection } from '../../../composables/use-direction'
   import { useTranslate } from '../../../composables/use-translate'
@@ -85,13 +84,22 @@
 
   const navEl = ref<HTMLElement | null>(null)
 
-  useEventListener(defaultDocument, 'focusin', (event: FocusEvent) => {
-    if (!rootState.open.value) return
+  const onDocumentFocusin = (event: FocusEvent) => {
     const target = event.target instanceof Node ? event.target : null
     if (!target || navEl.value?.contains(target) || rootState.popupEl.value?.contains(target))
       return
     rootState.setValue(null, createChangeEventDetails('focus-out', event, undefined))
+  }
+
+  const stopFocusWatch = () =>
+    globalThis.document?.removeEventListener('focusin', onDocumentFocusin)
+
+  watch(rootState.open, (open) => {
+    if (open) globalThis.document?.addEventListener('focusin', onDocumentFocusin)
+    else stopFocusWatch()
   })
+
+  onBeforeUnmount(stopFocusWatch)
 
   defineExpose({
     unmount: rootState.unmount
