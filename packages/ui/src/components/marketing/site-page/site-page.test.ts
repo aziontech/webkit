@@ -195,6 +195,38 @@ describe('SitePage', () => {
     expect(warn.mock.calls.flat().join(' ')).toContain('"not-a-section-for-the-test"')
   })
 
+  it('warns in development when a colour logo from the page data paints nothing', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const style = document.createElement('style')
+    style.textContent =
+      '.az-color{display:inline-block;width:1em;height:1em;background-size:contain}.az-color.az-astro{background-image:linear-gradient(red,red)}'
+    document.head.append(style)
+    try {
+      page({
+        hero: [],
+        sections: [
+          {
+            _id: 'template-gallery-section',
+            props: {
+              title: 'Start from a template',
+              templates: [
+                { title: 'Astro', icon: 'az-color az-astro' },
+                { title: 'Acme', icon: 'az-color az-acme-missing' }
+              ]
+            }
+          }
+        ]
+      })
+
+      await waitFor(() =>
+        expect(warn.mock.calls.flat().join(' ')).toContain('"az-color az-acme-missing"')
+      )
+      expect(warn.mock.calls.flat().join(' ')).not.toContain('az-astro')
+    } finally {
+      style.remove()
+    }
+  })
+
   it('draws a named scene in the slot of the same name, merged with the slot props', async () => {
     const { findByTestId } = page({
       hero: [],

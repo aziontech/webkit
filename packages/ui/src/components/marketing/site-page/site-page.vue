@@ -1,10 +1,20 @@
 <script setup lang="ts">
-  import { type Component, computed, type FunctionalComponent, h, useAttrs } from 'vue'
+  import { useMutationObserver } from '@vueuse/core'
+  import {
+    type Component,
+    computed,
+    type FunctionalComponent,
+    h,
+    onMounted,
+    ref,
+    useAttrs
+  } from 'vue'
 
   import { isBackdropScene, resolveScene } from '../../../assets/scene-registry'
   import Container from '../../layout/container/container.vue'
   import Spacer from '../../layout/spacer/spacer.vue'
-  import { resolveSection, resolveSectionEntry, warnOnce } from './site-page-sections'
+  import { blankColorLogos } from './lib/blank-color-logos'
+  import { devWarnings, resolveSection, resolveSectionEntry, warnOnce } from './site-page-sections'
 
   defineOptions({ name: 'SitePage', inheritAttrs: false })
 
@@ -79,6 +89,8 @@
   }>()
 
   const attrs = useAttrs()
+
+  const rootEl = ref<HTMLElement | null>(null)
 
   const testId = computed<string>(() => (attrs['data-testid'] as string | undefined) ?? 'site-page')
 
@@ -167,6 +179,21 @@
     return resolved
   }
 
+  function warnBlankColorLogos() {
+    if (!rootEl.value) return
+    for (const name of blankColorLogos(rootEl.value)) {
+      warnOnce(
+        `logo:${name}`,
+        `the colour logo "az-color ${name}" paints nothing because its class is not in the stylesheet. Add @source inline("${name}"); to the app stylesheet.`
+      )
+    }
+  }
+
+  if (devWarnings) {
+    onMounted(warnBlankColorLogos)
+    useMutationObserver(rootEl, warnBlankColorLogos, { childList: true, subtree: true })
+  }
+
   function onSubmit(entry: SitePageSection, event: Event, values?: unknown) {
     if (typeof values !== 'object' || values === null) return
     emit('submit', event as SubmitEvent, {
@@ -178,6 +205,7 @@
 
 <template>
   <div
+    ref="rootEl"
     v-bind="$attrs"
     :data-testid="testId"
   >
