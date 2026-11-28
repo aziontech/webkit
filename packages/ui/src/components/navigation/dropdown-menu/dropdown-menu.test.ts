@@ -13,6 +13,7 @@ import SubMenus from '../../../../examples/dropdown-menu/sub-menus.vue'
 import WithHeaderAndFooter from '../../../../examples/dropdown-menu/with-header-and-footer.vue'
 import WithLinks from '../../../../examples/dropdown-menu/with-links.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
+import { describeMenuPattern } from '../../../test/patterns'
 import DropdownMenu, {
   type DropdownMenuAlign,
   DropdownMenuGroup,
@@ -1140,3 +1141,6 @@ describe('DropdownMenu', () => {
     })
   })
 })
+
+describeMenuPattern(Default)
+describeMenuPattern(SubMenus)

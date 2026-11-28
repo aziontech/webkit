@@ -92,6 +92,7 @@
 - `motion-reduce:animate-none` on `animate-popup-scale-*`.
 - Teleported panel: binds `dir` and `lang` from the nearest `ConfigProvider` (`usePortalLocale`).
 - Touch target: items are the `DropdownMenu` rows: 32 px on a fine pointer, 44 px on a coarse pointer.
+- WAI-ARIA patterns: `menu-button`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Right-to-left
 

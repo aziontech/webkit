@@ -8,6 +8,7 @@ import Fluid from '../../../../examples/toggle-group/fluid.vue'
 import Icons from '../../../../examples/toggle-group/icons.vue'
 import WithDisabledOption from '../../../../examples/toggle-group/with-disabled-option.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
+import { describeRadioGroupPattern } from '../../../test/patterns'
 import ToggleGroup from './toggle-group.vue'
 
 const OPTIONS = [
@@ -467,3 +468,5 @@ describe('ToggleGroup', () => {
     expect(getComputedStyle(inactive as HTMLElement).color).toBe(dimmed)
   })
 })
+
+describeRadioGroupPattern(Default)

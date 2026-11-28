@@ -78,6 +78,7 @@ _none_ — items are data (`items`), because every item has the same anatomy (ic
 - Toggles expose `aria-pressed`; the pressed fill is backed by an outline in forced colors.
 - Disabled items leave the roving order; loading actions keep focus and announce through the button's busy state.
 - Contrast: icon buttons follow `IconButton` (≥ 3:1 for the glyph, ≥ 4.5:1 for focus ring and labels).
+- WAI-ARIA patterns: `toolbar`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Right-to-left
 

@@ -7,9 +7,9 @@ spec_version: 10
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=480-876
   node_id: '480:876'
-checksum: 24e87e52fea980a4f7a5266e8137f050924d7eb04c1f110efe6e6084fcd2ab42
+checksum: d8a3ddabcfce12acb3ded9cc38184f7d0af6db478cd9f001b35faf606917fd42
 created: 2026-06-26
-last_updated: 2026-11-24
+last_updated: 2026-11-27
 ---
 
 # Accordion — Component Spec
@@ -210,6 +210,7 @@ Props below belong to the root `Accordion`. Sub-component props are documented i
 - Contrast ≥4.5:1 for text (title `--text-default`, body `--text-muted` on the surface) / ≥3:1 for the chevron glyph, including the disabled state (`--text-disabled`).
 - `motion-reduce:transition-none motion-reduce:animate-none` on the chevron rotation and content reveal.
 - Touch target: the `large` header is 40px tall and the full-width header row is the hit area (≥40×40). The `medium` header is 32px tall on a fine pointer, matching the Figma `medium` size token; on a coarse pointer every header is at least 44px tall (`pointer-coarse:min-h-11`). It grows instead of carrying an invisible hit area because stacked headers would overlap each other's.
+- WAI-ARIA patterns: `accordion`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Examples
 

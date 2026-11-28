@@ -3,11 +3,11 @@ name: page-tabs
 category: navigation
 structure: monolithic
 status: implemented
-checksum: 66b9d6a132c22db2eeb56046b265221e0525301611d0e9e0b489f9f0bb22ee38
+checksum: 6ccde4fec537c592d1f64409c2c7dfb9358db2930737f35117c5f3056b9832aa
 spec_version: 8
 template: 2
 created: 2026-11-10
-last_updated: 2026-11-16
+last_updated: 2026-11-27
 ---
 
 # PageTabs — Component Spec
@@ -125,6 +125,7 @@ _none_
 - Keyboard map: the tablist follows `tabs` (arrows move between tabs, `Home`/`End` jump); `Tab` leaves the tablist for the actions.
 - ARIA: `role="tablist"` and `role="tab"` come from `tabs`.
 - Contrast ≥4.5:1, owned by `tabs`.
+- WAI-ARIA patterns: `tabs`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Internationalization
 

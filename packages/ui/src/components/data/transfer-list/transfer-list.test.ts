@@ -5,6 +5,7 @@ import { defineComponent, h, ref } from 'vue'
 
 import Default from '../../../../examples/transfer-list/default.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
+import { describeListboxPattern } from '../../../test/patterns'
 import TransferList, {
   TransferListControls,
   TransferListSource,
@@ -713,4 +714,12 @@ describe('TransferList', () => {
       await expectNoA11yViolations(view.container)
     })
   })
+})
+
+describeListboxPattern(Default, {
+  inline: true,
+  known: {
+    'listbox-typeahead':
+      'TransferList has no typeahead; its spec keyboard map does not list one (KNOWN_FAILURES.md)'
+  }
 })

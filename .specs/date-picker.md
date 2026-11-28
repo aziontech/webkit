@@ -8,9 +8,9 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=5087-17336
   node_id: 5087:17336
-checksum: 59ddd50ed09e28814bbbdd67e35536bcc5f951fda24151601f30d36bf3f17550
+checksum: 3ba374f3430b81432f44acc48776fbc7bedcc57d48607be0b8dba275f34aad26
 created: 2026-06-25
-last_updated: 2026-11-24
+last_updated: 2026-11-27
 ---
 
 # DatePicker — Component Spec
@@ -216,6 +216,7 @@ Internal parts, not exported, shared with `date-range-picker`, in `parts/`: `par
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including the disabled state.
 - `motion-reduce:animate-none` on the popover and `motion-reduce:transition-none` on animated states.
 - Touch target ≥40×40 px (or justified deviation): day cells use a 32×32 px (`small`), 36×36 px (`medium`), or 40×40 px (`large`) hit area; `small`/`medium` are a justified deviation for dense month-grid layouts, `large` meets the 40 px target.
+- WAI-ARIA patterns: `grid`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Internationalization
 

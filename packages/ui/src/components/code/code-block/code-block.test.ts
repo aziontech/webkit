@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import ComputedDiff from '../../../../examples/code-block/computed-diff.vue'
 import Default from '../../../../examples/code-block/default.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
+import { describeTabsPattern } from '../../../test/patterns'
 import { diffLines, pairDiffLines } from '../../../utils/line-diff'
 import CodeBlock from './code-block.vue'
 import { highlightCodeLine } from './lib/highlight-code'
@@ -1167,3 +1168,5 @@ describe('CodeBlock', () => {
     expect(sources).not.toMatch(/'Javascript'|'Typescript'|file name\./)
   })
 })
+
+describeTabsPattern(Default)

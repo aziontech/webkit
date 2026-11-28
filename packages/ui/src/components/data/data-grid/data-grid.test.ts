@@ -9,6 +9,7 @@ import Readonly from '../../../../examples/data-grid/readonly.vue'
 import RowSelection from '../../../../examples/data-grid/row-selection.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { hostable } from '../../../test/hostable'
+import { describeGridPattern } from '../../../test/patterns'
 import DataGridRoot from './data-grid.vue'
 import type { DataGridColumn } from './types'
 
@@ -148,6 +149,8 @@ describe('DataGrid', () => {
     await userEvent.keyboard('{End}')
     expect(document.activeElement).toBe(cell(1, 'id'))
     await userEvent.keyboard('{Control>}{Home}{/Control}')
+    expect(document.activeElement).toBe(view.getByTestId('data-grid__head-name'))
+    await userEvent.keyboard('{ArrowDown}')
     expect(document.activeElement).toBe(cell(0, 'name'))
     await userEvent.keyboard('{ArrowUp}')
     const head = view.getByTestId('data-grid__head-name')
@@ -538,3 +541,5 @@ describe('DataGrid', () => {
     await waitFor(() => expect(view.getAllByRole('row')).toHaveLength(2))
   })
 })
+
+describeGridPattern(Default)

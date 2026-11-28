@@ -9,6 +9,7 @@ import WithCollection from '../../../../examples/property-filter/with-collection
 import { en, provideLocale } from '../../../composables/use-locale'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { LOCALES } from '../../../test/locales'
+import { describeComboboxPattern } from '../../../test/patterns'
 import PropertyFilter from './property-filter.vue'
 
 const properties = [
@@ -664,4 +665,11 @@ describe('PropertyFilter', () => {
       expect(hidden.getByTestId('property-filter').textContent).toContain('us-east')
     })
   })
+})
+
+describeComboboxPattern(Default, {
+  known: {
+    'combobox-select':
+      'Enter on a property keeps the list open for the operator and value steps (KNOWN_FAILURES.md)'
+  }
 })

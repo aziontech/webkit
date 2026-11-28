@@ -6,7 +6,9 @@ import { compileTemplate, parse } from 'vue/compiler-sfc'
 
 import ClientRouting from '../../../../examples/sidebar-menu/client-routing.vue'
 import DrillExample from '../../../../examples/sidebar-menu/drill.vue'
+import PatternSidebarMenuTypes from '../../../../examples/sidebar-menu/types.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
+import { describeDisclosurePattern } from '../../../test/patterns'
 import SidebarMenu, {
   SidebarMenuBack,
   SidebarMenuGroup,
@@ -846,3 +848,5 @@ describe('SidebarMenu', () => {
     expect(getByTestId('sidebar-menu-sub-trigger__icon').querySelector('.az-settings')).toBeTruthy()
   })
 })
+
+describeDisclosurePattern(PatternSidebarMenuTypes)

@@ -5,9 +5,9 @@ structure: composition
 status: implemented
 spec_version: 13
 template: 2
-checksum: 5c90e48ccdd4aaf0b97096a3d86bb4af67b3278f27eb94f7b67a9212a0477e6f
+checksum: 0d3748a409a51e31a4e86e5daaa3d0ee69608947b86cf512e82a0c09f23677e0
 created: 2026-07-23
-last_updated: 2026-11-25
+last_updated: 2026-11-27
 ---
 
 # Command Menu — Component Spec
@@ -266,6 +266,7 @@ _none_
 - Ranked order is visual (CSS `order`) while the DOM keeps the consumer's order; the roving active item, `aria-selected` and `Enter` follow the visual order, so keyboard users get the ranked sequence. Highlighted characters are a `<mark>` inside the option, so the option's accessible name stays its full label.
 - Focus management: opening moves focus to the input; changing pages keeps focus in the input; closing returns focus to the element focused before the palette opened. Focus trap and scroll-lock are inherited from `Dialog`.
 - Touch target: item rows are full-width click targets, at least 32 px tall on a fine pointer and 44 px (`pointer-coarse:min-h-11`) on a coarse pointer.
+- WAI-ARIA patterns: `dialog`, `combobox`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Internationalization
 

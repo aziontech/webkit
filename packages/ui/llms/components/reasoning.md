@@ -74,6 +74,7 @@ _None. Exports: `"./reasoning"`. Composed DS components: `button` (Skip thinking
 - Keyboard map: `Tab` to the trigger, `Enter` / `Space` toggles; `Tab` to Skip thinking.
 - ARIA: a `button` with `aria-expanded` and `aria-controls` the trace; glyphs `aria-hidden`; a polite visually hidden status announces the completed label (`Thought for 14 seconds`) when thinking ends. The trace is not live.
 - Contrast ≥4.5:1 on the muted label and trace.
+- WAI-ARIA patterns: `disclosure`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Right-to-left
 

@@ -8,9 +8,9 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3775-16746&m=dev
   node_id: 3775:16746
-checksum: 881fb0aa03635b1e55be4fce23f9cc0faa886a710e2d1bf2e399418d0ae352d6
+checksum: 15b84d56674131175ad36382de8e9da093faf2da53716d32515459915cc1cc1f
 created: 2026-06-26
-last_updated: 2026-11-25
+last_updated: 2026-11-27
 ---
 
 # DropdownMenu — Component Spec
@@ -307,6 +307,7 @@ Sub-menus and checkable options:
 - Touch target ≥40×40 px on the trigger; option and sub-menu rows are 32 px tall on a fine pointer and 44 px (`pointer-coarse:min-h-11`) on a coarse pointer, full-row click targets whose fills stay inset 1 px so two filled rows never touch.
 - Unsafe `href` (`javascript:`, `data:`, any non-web scheme, `//host`): renders a plain item.
 - A `target="_blank"` link is announced with the `common.newTab` hint; the glyph is `aria-hidden`.
+- WAI-ARIA patterns: `menu-button`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Internationalization
 

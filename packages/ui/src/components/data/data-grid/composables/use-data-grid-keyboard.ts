@@ -37,7 +37,7 @@ const STEPS: Partial<Record<string, DataGridCell>> = {
 const target = (key: string, row: number, col: number, last: DataGridCell, command: boolean) => {
   const step = STEPS[key]
   if (step) return { row: row + step.row, col: col + step.col }
-  if (key === 'Home') return command ? { row: 0, col: 0 } : { row, col: 0 }
+  if (key === 'Home') return command ? { row: HEADER, col: 0 } : { row, col: 0 }
   if (key === 'End') return command ? last : { row, col: last.col }
   if (key === 'PageUp') return { row: Math.max(row - PAGE, 0), col }
   return key === 'PageDown' ? { row: row + PAGE, col } : null

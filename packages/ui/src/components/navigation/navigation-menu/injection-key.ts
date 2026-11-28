@@ -12,6 +12,7 @@ export interface NavigationMenuItemContext {
   itemValue: ComputedRef<NavigationMenuItemValue>
   open: ComputedRef<boolean>
   contentId: string
+  triggerId: string
 }
 
 export interface NavigationMenuListHighlightContext {

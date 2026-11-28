@@ -3,11 +3,11 @@ name: tree
 category: data
 structure: monolithic
 status: implemented
-checksum: 78caca5d722b7269045424c6e33275169743f8e69b8fa0552240b9646de38b4a
+checksum: a97a75922f0ea036c396313481e08d1dfbe95c1f556715be3939f6a28702b0f3
 spec_version: 14
 template: 2
 created: 2026-11-10
-last_updated: 2026-11-19
+last_updated: 2026-11-27
 ---
 
 # Tree — Component Spec
@@ -230,6 +230,7 @@ Layout: each row is the height of its `size` (24 / 32 / 40px), full width of its
 - Contrast ≥4.5:1 for label and description on the canvas, the hover fill and `var(--bg-selected)` in both themes; disabled text follows the disabled-token exemption.
 - `motion-reduce:transition-none` on the chevron and selection transitions; `motion-reduce:before:transition-none` on the hover layer.
 - Touch target: rows are 24 / 32 / 40px tall by `size` and full width on a fine pointer, justified by row density in file trees; on a coarse pointer (`pointer-coarse:`) every row grows to 44px, and the chevron carries an invisible, `aria-hidden` hit area 44px wide (`data-slot="touch-target"`), so a folder opens from a 44 x 44 target. The whole row is the activation target, and in a tree without selection a row tap on a parent also toggles it.
+- WAI-ARIA patterns: `tree`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Right-to-left
 

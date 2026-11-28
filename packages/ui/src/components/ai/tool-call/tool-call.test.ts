@@ -3,7 +3,9 @@ import { render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 import { nextTick, ref } from 'vue'
 
+import PatternToolCallWithDetails from '../../../../examples/tool-call/with-details.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
+import { describeDisclosurePattern } from '../../../test/patterns'
 import ToolCall from './tool-call.vue'
 
 describe('ToolCall', () => {
@@ -133,3 +135,5 @@ describe('ToolCall', () => {
     expect(chip.classList.contains('break-all')).toBe(true)
   })
 })
+
+describeDisclosurePattern(PatternToolCallWithDetails)

@@ -7,9 +7,9 @@ spec_version: 7
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=5721-5138
   node_id: 5721:5138
-checksum: 73bd1c56c3b3bfbda29d196d5638a5c5d947da65e7b6d573fcdd27c8ce9457ac
+checksum: 7c2bdfb195b9e3d41ec47befd7716971e4466bd09a582a224a1bd783bf2a040c
 created: 2026-07-13
-last_updated: 2026-11-24
+last_updated: 2026-11-27
 ---
 
 # Theme Switcher — Component Spec
@@ -126,6 +126,7 @@ A compact segmented control drawn like `toggle-group` (same radius, surface and 
 - Contrast ≥4.5:1 (text) / ≥3:1 (icons), including the disabled state.
 - `motion-reduce:transition-none` on animated states.
 - Touch target: segments are drawn 24 / 28 / 36 px wide by `size` on a fine pointer; on a coarse pointer each segment is drawn at least 44 px wide (`pointer-coarse:min-w-11`) and carries an invisible `aria-hidden` child (`data-slot="touch-target"`) that extends its hit area to 44 px tall only, so a segment's hit area never covers its neighbour.
+- WAI-ARIA patterns: `radio-group`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Right-to-left
 

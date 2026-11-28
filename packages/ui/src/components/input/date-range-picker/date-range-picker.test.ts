@@ -3,6 +3,7 @@ import { fireEvent, render, waitFor, within } from '@testing-library/vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
 
+import PatternDateRangePickerAbsolute from '../../../../examples/date-range-picker/absolute.vue'
 import AutoRefresh from '../../../../examples/date-range-picker/auto-refresh.vue'
 import Default from '../../../../examples/date-range-picker/default.vue'
 import Disabled from '../../../../examples/date-range-picker/disabled.vue'
@@ -11,6 +12,7 @@ import TimeZone from '../../../../examples/date-range-picker/time-zone.vue'
 import UntilNow from '../../../../examples/date-range-picker/until-now.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { LOCALES } from '../../../test/locales'
+import { describeGridPattern } from '../../../test/patterns'
 import ConfigProvider from '../../layout/config-provider/config-provider.vue'
 import Field from '../field/field.vue'
 import FieldDescription from '../field/field-description/field-description.vue'
@@ -1249,3 +1251,5 @@ describe('DateRangePicker', () => {
     })
   })
 })
+
+describeGridPattern(PatternDateRangePickerAbsolute, { trigger: 'button', corners: false })

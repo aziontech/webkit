@@ -6,9 +6,9 @@ status: implemented
 stability: preview
 spec_version: 7
 template: 2
-checksum: 8b8cf6df010879b49c9d2ad0942d028811041e29d0be212a729208688066322f
+checksum: 7c0220b38a3e21264c15945b00e184547dac4194bcd7ddd318d836867d395a16
 created: 2026-11-11
-last_updated: 2026-11-24
+last_updated: 2026-11-27
 ---
 
 # ToolCall — Component Spec
@@ -133,6 +133,7 @@ _None._
 - Keyboard map: `Tab` to the trigger, `Enter` / `Space` toggles the details.
 - ARIA: the trigger is a `button` with `aria-expanded` / `aria-controls`; the status is a `StatusIndicator` inside a `role="status"` region the ToolCall owns (StatusIndicator itself is not live), so a change from Preparing to Running to Completed (or Canceled) is announced; Input and Output are `section`s labelled by their `h4`.
 - Status is conveyed in text, never by color alone.
+- WAI-ARIA patterns: `disclosure`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Internationalization
 

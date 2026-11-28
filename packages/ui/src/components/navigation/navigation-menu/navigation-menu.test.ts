@@ -6,6 +6,7 @@ import { defineComponent, ref } from 'vue'
 
 import Default from '../../../../examples/navigation-menu/default.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
+import { describeDisclosurePattern } from '../../../test/patterns'
 import NavigationMenu from './index'
 import NavigationMenuContent from './navigation-menu-content.vue'
 import NavigationMenuItem from './navigation-menu-item.vue'
@@ -871,3 +872,5 @@ describe('NavigationMenu', () => {
     })
   })
 })
+
+describeDisclosurePattern(Default)

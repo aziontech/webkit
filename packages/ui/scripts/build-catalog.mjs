@@ -5,6 +5,7 @@ import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 import { parseSpecFile, getSection } from '../../../contributing/hooks/lib/spec.mjs'
+import { specAriaPatterns } from './lib/aria-patterns.mjs'
 import { vocabularySnapshot } from '../../../contributing/hooks/lib/prop-vocabulary.mjs'
 import { missingComponentDocs } from './lib/component-docs.mjs'
 import { kebab, readBlocks, readExamples } from './lib/blocks.mjs'
@@ -327,6 +328,7 @@ function _readSpec(subpath) {
     avoidWhen: bullets(getSection(body, 'When NOT to use')),
     related: bullets(getSection(body, 'Related')),
     bestPractices: bullets(getSection(body, 'Best practices')),
+    ariaPatterns: specAriaPatterns(body),
     props,
     events,
     slots
@@ -486,6 +488,7 @@ export async function build() {
       if (spec.avoidWhen.length) entry.avoidWhen = spec.avoidWhen
       if (spec.related.length) entry.related = spec.related
       if (spec.bestPractices.length) entry.bestPractices = spec.bestPractices
+      if (spec.ariaPatterns.length) entry.ariaPatterns = spec.ariaPatterns
       if (spec.deprecated) entry.deprecated = true
       if (spec.replacedBy) entry.replacedBy = spec.replacedBy
       if (spec.styleSeam) entry.styleSeam = true

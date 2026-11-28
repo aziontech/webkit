@@ -59,7 +59,8 @@
   provideNavigationMenuItemContext({
     itemValue,
     open,
-    contentId: `${autoId}-content`
+    contentId: `${autoId}-content`,
+    triggerId: `${autoId}-trigger`
   })
 
   const ENTRY_CLASS =

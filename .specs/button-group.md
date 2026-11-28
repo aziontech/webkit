@@ -5,9 +5,9 @@ structure: monolithic
 status: implemented
 spec_version: 8
 template: 2
-checksum: 05fa404d230763adf00f2be118964096f0040ead4f0b378b27b4cd928a9cecd9
+checksum: d782f66803046808730c3639e052298a8f86b3d75592ea32bbf187a118bdea55
 created: 2026-11-11
-last_updated: 2026-11-25
+last_updated: 2026-11-27
 ---
 
 # ButtonGroup — Component Spec
@@ -153,6 +153,7 @@ _none_ — tooltips, menus and the loading spinner bring their own motion with `
 - Toggles expose `aria-pressed`; the pressed fill is backed by an outline in forced colors.
 - Disabled items leave the roving order; loading actions keep focus and announce through the button's busy state.
 - Contrast: icon buttons follow `IconButton` (≥ 3:1 for the glyph, ≥ 4.5:1 for focus ring and labels).
+- WAI-ARIA patterns: `toolbar`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Internationalization
 

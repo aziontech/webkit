@@ -5,6 +5,7 @@ import { defineComponent, h, nextTick, onMounted, ref } from 'vue'
 
 import Default from '../../../../examples/drawer/default.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
+import { describeDialogPattern } from '../../../test/patterns'
 import ConfirmDialog from '../confirm-dialog/confirm-dialog.vue'
 import PanelHeader from '../panel/panel-header.vue'
 import Drawer from './drawer.vue'
@@ -802,3 +803,5 @@ describe('Drawer', () => {
     })
   })
 })
+
+describeDialogPattern(Default)

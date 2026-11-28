@@ -4,6 +4,7 @@ import { h, nextTick } from 'vue'
 
 import Default from '../../../../examples/quote-tabs/default.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
+import { describeTabsPattern } from '../../../test/patterns'
 import QuoteTabs, { type QuoteTabsItem } from './quote-tabs.vue'
 
 const TESTID = 'quote-tabs'
@@ -582,3 +583,5 @@ describe('QuoteTabs', () => {
     await expectNoA11yViolations(container)
   })
 })
+
+describeTabsPattern(Default)

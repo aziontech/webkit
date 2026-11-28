@@ -7,6 +7,7 @@ import Default from '../../../../examples/confirm-dialog/default.vue'
 import SaveOrDiscard from '../../../../examples/confirm-dialog/save-or-discard.vue'
 import TypedConfirmation from '../../../../examples/confirm-dialog/typed-confirmation.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
+import { describeDialogPattern } from '../../../test/patterns'
 import ConfirmDialog from './confirm-dialog.vue'
 
 const settle = async () => {
@@ -295,3 +296,5 @@ describe('ConfirmDialog', () => {
     })
   })
 })
+
+describeDialogPattern(Default, { role: 'alertdialog' })

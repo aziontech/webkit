@@ -6295,6 +6295,9 @@
      "notes": "The trace: short narration, steps, inline code. Kept as it was once thinking ends."
     }
    ],
+   "ariaPatterns": [
+    "disclosure"
+   ],
    "stability": "preview",
    "surface": "app",
    "examplesFile": "catalog/examples/reasoning.json",
@@ -6631,6 +6634,9 @@
      "scope": "—",
      "notes": "What the tool returned, or the error it failed with."
     }
+   ],
+   "ariaPatterns": [
+    "disclosure"
    ],
    "stability": "preview",
    "surface": "app",
@@ -7146,6 +7152,9 @@
      "doc": "Two-way value (`v-model`)."
     }
    ],
+   "ariaPatterns": [
+    "radio-group"
+   ],
    "surface": "app",
    "examplesFile": "catalog/examples/toggle-group.json",
    "docsFile": "catalog/components/toggle-group.json"
@@ -7333,6 +7342,9 @@
      "payload": "(event: MouseEvent | KeyboardEvent, item: SplitButtonItem)",
      "notes": "Fired when a menu action is selected. `event` is the pointer/keyboard event that activated the option; `item` is the matched `items` entry. The menu cannot open while `disabled` or `loading`, so it never fires in those states."
     }
+   ],
+   "ariaPatterns": [
+    "menu-button"
    ],
    "surface": "app",
    "examplesFile": "catalog/examples/split-button.json",
@@ -9023,6 +9035,9 @@
      "notes": "Fires when a day cell is activated by pointer click or Enter/Space."
     }
    ],
+   "ariaPatterns": [
+    "grid"
+   ],
    "stability": "preview",
    "surface": "app",
    "examplesFile": "catalog/examples/contribution-graph.json",
@@ -9806,6 +9821,9 @@
      "notes": "The `Accordion.Item` children. Each sub-component's own `default` slot is documented in the Sub-components section."
     }
    ],
+   "ariaPatterns": [
+    "accordion"
+   ],
    "surface": "app",
    "examplesFile": "catalog/examples/accordion.json",
    "docsFile": "catalog/components/accordion.json"
@@ -9871,6 +9889,9 @@
      "scope": "—",
      "notes": "The `Accordion.Item` children. Each sub-component's own `default` slot is documented in the Sub-components section."
     }
+   ],
+   "ariaPatterns": [
+    "accordion"
    ],
    "surface": "app",
    "docsFile": "catalog/components/accordion-root.json"
@@ -11883,6 +11904,9 @@
      "notes": "Leading mark before a tab's label in the tab strip; nothing renders when it is not filled."
     }
    ],
+   "ariaPatterns": [
+    "tabs"
+   ],
    "surface": "app",
    "examplesFile": "catalog/examples/code-block.json",
    "docsFile": "catalog/components/code-block.json"
@@ -12451,6 +12475,9 @@
      "notes": "Shown in place of the rows when there are none. Defaults to a small `EmptyState`."
     }
    ],
+   "ariaPatterns": [
+    "grid"
+   ],
    "surface": "app",
    "examplesFile": "catalog/examples/data-grid.json",
    "docsFile": "catalog/components/data-grid.json"
@@ -12759,6 +12786,9 @@
      "scope": "{ property: FilteringProperty, operator: PropertyFilterOperator, apply: (value: string) => void }",
      "notes": "Tokens mode. Rendered under the field, in a named `group`, once the typed text has a property marked `customValue` and an operator; `apply` adds the token and returns focus to the field."
     }
+   ],
+   "ariaPatterns": [
+    "combobox"
    ],
    "surface": "app",
    "examplesFile": "catalog/examples/property-filter.json",
@@ -13505,6 +13535,9 @@
      "notes": "Composition slot; receives `<TransferList.Source>`, `<TransferList.Controls>`, and `<TransferList.Target>` in flow order. The scope exposes the move actions plus selection/loading state, so a consumer can render custom controls inside the root in place of `<TransferList.Controls>`."
     }
    ],
+   "ariaPatterns": [
+    "listbox"
+   ],
    "surface": "app",
    "examplesFile": "catalog/examples/transfer-list.json",
    "docsFile": "catalog/components/transfer-list.json"
@@ -13568,6 +13601,9 @@
      "scope": "{ move, moveAll, hasSelection, count, disabled, loading }",
      "notes": "Composition slot; receives `<TransferList.Source>`, `<TransferList.Controls>`, and `<TransferList.Target>` in flow order. The scope exposes the move actions plus selection/loading state, so a consumer can render custom controls inside the root in place of `<TransferList.Controls>`."
     }
+   ],
+   "ariaPatterns": [
+    "listbox"
    ],
    "surface": "app",
    "docsFile": "catalog/components/transfer-list-root.json"
@@ -13720,6 +13756,9 @@
      "scope": "—",
      "notes": "Replaces the default empty state. The fallback inside the slot is `EmptyState` titled by `emptyTitle` with `emptyDescription`."
     }
+   ],
+   "ariaPatterns": [
+    "tree"
    ],
    "surface": "app",
    "examplesFile": "catalog/examples/tree.json",
@@ -15606,6 +15645,9 @@
      "notes": "On every auto-refresh tick while `refreshInterval` is above 0 (5 minutes by default), Refresh every is offered, the picker is enabled and the page is visible. A timer signal, not a user action: it carries no DOM event."
     }
    ],
+   "ariaPatterns": [
+    "grid"
+   ],
    "surface": "app",
    "examplesFile": "catalog/examples/date-range-picker.json",
    "docsFile": "catalog/components/date-range-picker.json"
@@ -15771,6 +15813,9 @@
      "notes": "Custom footer/action-bar content (e.g. `<DatePicker.Clear>`) alongside Apply."
     }
    ],
+   "ariaPatterns": [
+    "grid"
+   ],
    "surface": "app",
    "examplesFile": "catalog/examples/date-picker.json",
    "docsFile": "catalog/components/date-picker.json"
@@ -15932,6 +15977,9 @@
      "scope": "—",
      "notes": "Custom footer/action-bar content (e.g. `<DatePicker.Clear>`) alongside Apply."
     }
+   ],
+   "ariaPatterns": [
+    "grid"
    ],
    "surface": "app",
    "docsFile": "catalog/components/date-picker-root.json"
@@ -16290,6 +16338,9 @@
      "scope": "—",
      "notes": "Content rendered after the input, before the spinner buttons (e.g. `%`)."
     }
+   ],
+   "ariaPatterns": [
+    "spinbutton"
    ],
    "surface": "app",
    "examplesFile": "catalog/examples/number-input.json",
@@ -16664,6 +16715,9 @@
      "required": "false",
      "doc": "Two-way value (`v-model`)."
     }
+   ],
+   "ariaPatterns": [
+    "listbox"
    ],
    "surface": "app",
    "examplesFile": "catalog/examples/language-select.json",
@@ -17389,6 +17443,9 @@
      "notes": "Trailing content of one data-driven option, such as a price or a tag."
     }
    ],
+   "ariaPatterns": [
+    "radio-group"
+   ],
    "surface": "app",
    "examplesFile": "catalog/examples/radio-group.json",
    "docsFile": "catalog/components/radio-group.json"
@@ -17494,6 +17551,9 @@
      "notes": "Trailing content of one data-driven option, such as a price or a tag."
     }
    ],
+   "ariaPatterns": [
+    "radio-group"
+   ],
    "surface": "app",
    "docsFile": "catalog/components/radio-group-root.json"
   },
@@ -17578,6 +17638,9 @@
      "payload": "(event: MouseEvent | KeyboardEvent, value: number)",
      "notes": ""
     }
+   ],
+   "ariaPatterns": [
+    "radio-group"
    ],
    "stability": "preview",
    "surface": "app",
@@ -17736,6 +17799,9 @@
      "doc": "Two-way value (`v-model`)."
     }
    ],
+   "ariaPatterns": [
+    "checkbox"
+   ],
    "surface": "app",
    "examplesFile": "catalog/examples/checkbox.json",
    "docsFile": "catalog/components/checkbox.json"
@@ -17800,6 +17866,9 @@
      "required": "false",
      "doc": "Two-way value (`v-model`)."
     }
+   ],
+   "ariaPatterns": [
+    "switch"
    ],
    "surface": "app",
    "examplesFile": "catalog/examples/switch.json",
@@ -17901,6 +17970,9 @@
      "notes": "Commit signal: emitted from the native `change` event — on pointer release after a drag, and after each keyboard step — with the committed value. Lets the consumer persist once per interaction instead of once per drag frame (`update:modelValue` fires continuously). A value event, so no DOM event in the payload (see `contributing/rules/event-payloads.md`). Not emitted while `disabled` or `readonly`."
     }
    ],
+   "ariaPatterns": [
+    "slider"
+   ],
    "surface": "app",
    "examplesFile": "catalog/examples/slider.json",
    "docsFile": "catalog/components/slider.json"
@@ -17944,6 +18016,9 @@
      "required": "false",
      "doc": "Two-way value (`v-model`)."
     }
+   ],
+   "ariaPatterns": [
+    "radio-group"
    ],
    "surface": "app",
    "examplesFile": "catalog/examples/theme-switcher.json",
@@ -18138,6 +18213,9 @@
      "notes": "A row under the field for attachments and actions (an attach button, a Send button); omitted when empty."
     }
    ],
+   "ariaPatterns": [
+    "toolbar"
+   ],
    "stability": "preview",
    "surface": "app",
    "examplesFile": "catalog/examples/markdown-editor.json",
@@ -18194,6 +18272,9 @@
      "notes": "Place `<ContextMenu.Trigger>` (the area) followed by one or more `<ContextMenu.Group>`."
     }
    ],
+   "ariaPatterns": [
+    "menu-button"
+   ],
    "surface": "app",
    "examplesFile": "catalog/examples/context-menu.json",
    "docsFile": "catalog/components/context-menu.json"
@@ -18245,6 +18326,9 @@
      "scope": "—",
      "notes": "Place `<ContextMenu.Trigger>` (the area) followed by one or more `<ContextMenu.Group>`."
     }
+   ],
+   "ariaPatterns": [
+    "menu-button"
    ],
    "surface": "app",
    "docsFile": "catalog/components/context-menu-root.json"
@@ -18345,6 +18429,9 @@
      "notes": "Sticky region rendered below the scrollable group list (e.g. footer action)."
     }
    ],
+   "ariaPatterns": [
+    "menu-button"
+   ],
    "surface": "app",
    "examplesFile": "catalog/examples/dropdown-menu.json",
    "docsFile": "catalog/components/dropdown-menu.json"
@@ -18427,6 +18514,9 @@
      "scope": "—",
      "notes": "Sticky region rendered below the scrollable group list (e.g. footer action)."
     }
+   ],
+   "ariaPatterns": [
+    "menu-button"
    ],
    "surface": "app",
    "docsFile": "catalog/components/dropdown-menu-root.json"
@@ -18657,6 +18747,9 @@
      "notes": "Composition slot; receives `<MultiSelectTrigger>` and `<MultiSelectContent>` (and the option tree inside it)."
     }
    ],
+   "ariaPatterns": [
+    "listbox"
+   ],
    "surface": "app",
    "examplesFile": "catalog/examples/multi-select.json",
    "docsFile": "catalog/components/multi-select.json"
@@ -18827,6 +18920,9 @@
      "notes": "Composition slot; receives `<MultiSelectTrigger>` and `<MultiSelectContent>` (and the option tree inside it)."
     }
    ],
+   "ariaPatterns": [
+    "listbox"
+   ],
    "surface": "app",
    "docsFile": "catalog/components/multi-select-root.json"
   },
@@ -18977,6 +19073,9 @@
      "notes": "Composition slot; receives `<SelectTrigger>` and `<SelectContent>` (and the option tree inside it)."
     }
    ],
+   "ariaPatterns": [
+    "listbox"
+   ],
    "surface": "app",
    "examplesFile": "catalog/examples/select.json",
    "docsFile": "catalog/components/select.json"
@@ -19085,6 +19184,9 @@
      "scope": "—",
      "notes": "Composition slot; receives `<SelectTrigger>` and `<SelectContent>` (and the option tree inside it)."
     }
+   ],
+   "ariaPatterns": [
+    "listbox"
    ],
    "surface": "app",
    "docsFile": "catalog/components/select-root.json"
@@ -22786,6 +22888,9 @@
      "notes": "The composed anatomy. Rendered **before** the `groups` tree, not instead of it — so a `SidebarMenu.Back` can accompany a data-driven menu, which is the one row `groups` cannot express (a drilled level would otherwise have no pointer route back)."
     }
    ],
+   "ariaPatterns": [
+    "disclosure"
+   ],
    "surface": "app",
    "examplesFile": "catalog/examples/sidebar-menu.json",
    "docsFile": "catalog/components/sidebar-menu.json"
@@ -22859,6 +22964,9 @@
      "scope": "—",
      "notes": "The composed anatomy. Rendered **before** the `groups` tree, not instead of it — so a `SidebarMenu.Back` can accompany a data-driven menu, which is the one row `groups` cannot express (a drilled level would otherwise have no pointer route back)."
     }
+   ],
+   "ariaPatterns": [
+    "disclosure"
    ],
    "surface": "app",
    "docsFile": "catalog/components/sidebar-menu-root.json"
@@ -22966,6 +23074,9 @@
      "notes": "—"
     }
    ],
+   "ariaPatterns": [
+    "tabs"
+   ],
    "surface": "app",
    "examplesFile": "catalog/examples/tabs.json",
    "docsFile": "catalog/components/tabs.json"
@@ -23010,6 +23121,9 @@
      "scope": "—",
      "notes": "—"
     }
+   ],
+   "ariaPatterns": [
+    "tabs"
    ],
    "surface": "app",
    "docsFile": "catalog/components/tabs-root.json"
@@ -23082,6 +23196,9 @@
      "scope": "—",
      "notes": "The actions the whole resource owns, on the right of the strip: a staged-changes Tag, Deploy."
     }
+   ],
+   "ariaPatterns": [
+    "tabs"
    ],
    "surface": "app",
    "examplesFile": "catalog/examples/page-tabs.json",
@@ -23398,6 +23515,9 @@
      "notes": "—"
     }
    ],
+   "ariaPatterns": [
+    "disclosure"
+   ],
    "surface": "app",
    "examplesFile": "catalog/examples/navigation-menu.json",
    "docsFile": "catalog/components/navigation-menu.json"
@@ -23470,6 +23590,9 @@
      "scope": "—",
      "notes": "—"
     }
+   ],
+   "ariaPatterns": [
+    "disclosure"
    ],
    "surface": "app",
    "docsFile": "catalog/components/navigation-menu-root.json"
@@ -23597,6 +23720,9 @@
      "notes": "The trigger element. Tooltip anchors to its bounding box."
     }
    ],
+   "ariaPatterns": [
+    "tooltip"
+   ],
    "surface": "app",
    "examplesFile": "catalog/examples/tooltip.json",
    "docsFile": "catalog/components/tooltip.json"
@@ -23673,6 +23799,10 @@
      "notes": "The palette content: a `<Command.Input>` followed by a `<Command.List>`. Rendered inside the teleported dialog panel."
     }
    ],
+   "ariaPatterns": [
+    "dialog",
+    "combobox"
+   ],
    "surface": "app",
    "examplesFile": "catalog/examples/command.json",
    "docsFile": "catalog/components/command.json"
@@ -23739,6 +23869,10 @@
      "scope": "—",
      "notes": "The palette content: a `<Command.Input>` followed by a `<Command.List>`. Rendered inside the teleported dialog panel."
     }
+   ],
+   "ariaPatterns": [
+    "dialog",
+    "combobox"
    ],
    "surface": "app",
    "docsFile": "catalog/components/command-root.json"
@@ -23871,6 +24005,9 @@
      "notes": "—"
     }
    ],
+   "ariaPatterns": [
+    "dialog"
+   ],
    "surface": "app",
    "examplesFile": "catalog/examples/dialog.json",
    "docsFile": "catalog/components/dialog.json"
@@ -23929,6 +24066,9 @@
      "scope": "—",
      "notes": "—"
     }
+   ],
+   "ariaPatterns": [
+    "dialog"
    ],
    "surface": "app",
    "docsFile": "catalog/components/dialog-root.json"
@@ -24115,6 +24255,9 @@
      "notes": "Replaces the Cancel and confirm buttons; receives a close function."
     }
    ],
+   "ariaPatterns": [
+    "alertdialog"
+   ],
    "surface": "app",
    "examplesFile": "catalog/examples/confirm-dialog.json",
    "docsFile": "catalog/components/confirm-dialog.json"
@@ -24198,6 +24341,9 @@
      "notes": "—"
     }
    ],
+   "ariaPatterns": [
+    "dialog"
+   ],
    "surface": "app",
    "examplesFile": "catalog/examples/drawer.json",
    "docsFile": "catalog/components/drawer.json"
@@ -24270,6 +24416,9 @@
      "scope": "—",
      "notes": "—"
     }
+   ],
+   "ariaPatterns": [
+    "dialog"
    ],
    "surface": "app",
    "docsFile": "catalog/components/drawer-root.json"
@@ -31555,6 +31704,9 @@
      "notes": "A trailing control under the featured quotation's attribution, such as a secondary `Button` to the success stories; rendered in `quote`'s own `actions` area, the same for every client."
     }
    ],
+   "ariaPatterns": [
+    "tabs"
+   ],
    "surface": "site",
    "examplesFile": "catalog/examples/quote-tabs.json",
    "docsFile": "catalog/components/quote-tabs.json"
@@ -31647,6 +31799,9 @@
      "scope": "—",
      "notes": "The control that opens the list (a menu item, an icon button)."
     }
+   ],
+   "ariaPatterns": [
+    "dialog"
    ],
    "surface": "app",
    "examplesFile": "catalog/examples/shortcuts-dialog.json",
@@ -32228,6 +32383,9 @@
      "notes": "A toggle was activated; `pressed` is the new state to store."
     }
    ],
+   "ariaPatterns": [
+    "toolbar"
+   ],
    "surface": "app",
    "examplesFile": "catalog/examples/button-group.json",
    "docsFile": "catalog/components/button-group.json"
@@ -32382,6 +32540,9 @@
      "scope": "{ option: ComboboxOption, active: boolean, selected: boolean }",
      "notes": "Replaces the content of one option row."
     }
+   ],
+   "ariaPatterns": [
+    "combobox"
    ],
    "surface": "app",
    "examplesFile": "catalog/examples/combobox.json",

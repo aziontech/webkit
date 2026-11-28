@@ -194,6 +194,7 @@ function componentSurface(result) {
   const out = [
     ...namedList('Events', result.events),
     ...namedList('Slots', result.slots),
+    ...namedList('WAI-ARIA patterns', result.ariaPatterns ?? [], (id) => id),
     ...namedList('Parts', result.subcomponents, (part) => part),
     ...namedList('Examples', result.examples)
   ]

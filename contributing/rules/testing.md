@@ -55,18 +55,19 @@ The styled stylesheet holds every class Tailwind finds: the `@source` folders, i
 
 ## What every `<name>.test.ts` must cover
 
-| #   | Surface          | Assertion                                                                                                                                        |
-| --- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 1   | Render           | mounts without throwing; the `data-testid` fallback is present; consumer `data-testid` override wins                                             |
-| 2   | Props / variants | each variant prop (`variant`, `size`, …) maps to its `data-*` / attribute / rendered state                                                       |
-| 3   | Events           | every event in the spec's Events table fires with the right payload on the real user action                                                      |
-| 4   | Suppression      | when `disabled` / `loading` / `readonly`, the action is **not** emitted                                                                          |
-| 5   | v-model          | drive the input, assert `update:modelValue` (and `update:open` / `update:*`) with the exact value                                                |
-| 6   | ARIA             | `role`, `aria-expanded`, `aria-busy`, `aria-disabled`, `aria-selected`… as the template declares                                                 |
-| 7   | a11y             | `expectNoA11yViolations(container)` on the default render + any variant whose semantics differ (semantics only — contrast is the visual suite's) |
-| 8   | Composition      | a context-aware sub-component reflects/drives the root's `provide`/`inject` state with no manual wiring                                          |
-| 9   | Overlay          | open/close (trigger + second click), `Escape` closes and returns focus, panel Teleports to `body`, scroll-lock while open                        |
-| 10  | Recursive        | nested instances ≥2 levels deep render and propagate context (active item, open submenu, orientation)                                            |
+| #   | Surface          | Assertion                                                                                                                                                                                                                                                                         |
+| --- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Render           | mounts without throwing; the `data-testid` fallback is present; consumer `data-testid` override wins                                                                                                                                                                              |
+| 2   | Props / variants | each variant prop (`variant`, `size`, …) maps to its `data-*` / attribute / rendered state                                                                                                                                                                                        |
+| 3   | Events           | every event in the spec's Events table fires with the right payload on the real user action                                                                                                                                                                                       |
+| 4   | Suppression      | when `disabled` / `loading` / `readonly`, the action is **not** emitted                                                                                                                                                                                                           |
+| 5   | v-model          | drive the input, assert `update:modelValue` (and `update:open` / `update:*`) with the exact value                                                                                                                                                                                 |
+| 6   | ARIA             | `role`, `aria-expanded`, `aria-busy`, `aria-disabled`, `aria-selected`… as the template declares                                                                                                                                                                                  |
+| 7   | a11y             | `expectNoA11yViolations(container)` on the default render + any variant whose semantics differ (semantics only — contrast is the visual suite's)                                                                                                                                  |
+| 8   | Composition      | a context-aware sub-component reflects/drives the root's `provide`/`inject` state with no manual wiring                                                                                                                                                                           |
+| 9   | Overlay          | open/close (trigger + second click), `Escape` closes and returns focus, panel Teleports to `body`, scroll-lock while open                                                                                                                                                         |
+| 10  | Recursive        | nested instances ≥2 levels deep render and propagate context (active item, open submenu, orientation)                                                                                                                                                                             |
+| 11  | WAI-ARIA pattern | every pattern the spec's Accessibility section names (`- WAI-ARIA patterns: \`listbox\``) is checked with its shared check from `src/test/patterns` (`describeListboxPattern(Example)`): left-to-right, right-to-left and hydrated; `check-tests.mjs` fails a test that skips one |
 
 A tiny `it.each` smoke over enum variants ("mounts without throwing") is a **floor**, never the substance.
 

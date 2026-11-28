@@ -6,6 +6,7 @@ import Default from '../../../../examples/theme-switcher/default.vue'
 import Disabled from '../../../../examples/theme-switcher/disabled.vue'
 import Sizes from '../../../../examples/theme-switcher/sizes.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
+import { describeRadioGroupPattern } from '../../../test/patterns'
 import ThemeSwitcher from './theme-switcher.vue'
 
 describe('ThemeSwitcher', () => {
@@ -269,3 +270,5 @@ describe('ThemeSwitcher', () => {
     await expectNoA11yViolations(container)
   })
 })
+
+describeRadioGroupPattern(Default)

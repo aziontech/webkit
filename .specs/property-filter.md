@@ -5,9 +5,9 @@ structure: monolithic
 status: implemented
 spec_version: 8
 template: 2
-checksum: 3bf851bf39a63acbb469ceccc42ec078873b5ae13a9a479848e5b7d94cbfb5bb
+checksum: 05b5c27740ba8c2f4a118d0c22d41a944291551c413954336f810b08ac393aa6
 created: 2026-11-11
-last_updated: 2026-11-20
+last_updated: 2026-11-27
 ---
 
 # PropertyFilter — Component Spec
@@ -220,6 +220,7 @@ Built-in query grammar: `clause (AND | OR clause)*`, where a clause is `<propert
 - ARIA: the field is a `combobox` (`aria-autocomplete="list"`, `aria-expanded`, `aria-controls`, `aria-activedescendant`); the suggestions are a named `listbox` of `option`s with `aria-selected` on the active one; the tokens sit in a named `group`; each token's remove button is named `Remove <token>`; the match count is a `status` region.
 - Option targets are 32 px high (44 px on `pointer: coarse`).
 - Contrast ≥4.5:1 from the semantic text tokens.
+- WAI-ARIA patterns: `combobox`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Internationalization
 

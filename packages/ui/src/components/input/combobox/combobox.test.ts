@@ -7,6 +7,7 @@ import Groups from '../../../../examples/combobox/groups.vue'
 import Server from '../../../../examples/combobox/server.vue'
 import States from '../../../../examples/combobox/states.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
+import { describeComboboxPattern } from '../../../test/patterns'
 import Field from '../field'
 import Combobox from './combobox.vue'
 
@@ -405,3 +406,5 @@ describe('Combobox', () => {
     })
   })
 })
+
+describeComboboxPattern(Default)

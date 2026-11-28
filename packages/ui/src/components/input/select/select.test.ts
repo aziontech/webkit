@@ -11,6 +11,7 @@ import Invalid from '../../../../examples/select/invalid.vue'
 import WithSearchAndFooter from '../../../../examples/select/with-search-and-footer.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { hostable } from '../../../test/hostable'
+import { describeListboxPattern } from '../../../test/patterns'
 import SelectRoot, { SelectContent, SelectGroup, SelectItem, SelectTrigger } from './index'
 
 const Select = hostable(SelectRoot)
@@ -1196,3 +1197,5 @@ describe('Select', () => {
     })
   })
 })
+
+describeListboxPattern(Default)

@@ -9,6 +9,7 @@ import Invalid from '../../../../examples/slider/invalid.vue'
 import ReferenceValues from '../../../../examples/slider/reference-values.vue'
 import Ticks from '../../../../examples/slider/ticks.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
+import { describeSliderPattern } from '../../../test/patterns'
 import Slider from './slider.vue'
 
 const LABEL = { ariaLabel: 'Alert threshold' }
@@ -379,3 +380,5 @@ describe('Slider', () => {
     })
   })
 })
+
+describeSliderPattern(Default)

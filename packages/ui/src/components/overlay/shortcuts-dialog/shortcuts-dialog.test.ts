@@ -6,6 +6,7 @@ import { defineComponent, h, nextTick } from 'vue'
 import Default from '../../../../examples/shortcuts-dialog/default.vue'
 import { useShortcuts } from '../../../composables/use-shortcuts'
 import { expectNoA11yViolations } from '../../../test/axe'
+import { describeDialogPattern } from '../../../test/patterns'
 import ShortcutsDialog from './shortcuts-dialog.vue'
 
 const settle = async () => {
@@ -168,3 +169,5 @@ describe('ShortcutsDialog', () => {
     expect(emitted()['update:open']?.[0]).toEqual([true])
   })
 })
+
+describeDialogPattern(Default)

@@ -10,6 +10,7 @@ import Horizontal from '../../../../examples/radio-group/horizontal.vue'
 import InField from '../../../../examples/radio-group/in-field.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { hostable } from '../../../test/hostable'
+import { describeRadioGroupPattern } from '../../../test/patterns'
 import Field from '../field/field.vue'
 import FieldError from '../field/field-error/field-error.vue'
 import FieldTitle from '../field/field-title/field-title.vue'
@@ -295,3 +296,5 @@ describe('RadioGroup', () => {
     })
   })
 })
+
+describeRadioGroupPattern(Default)

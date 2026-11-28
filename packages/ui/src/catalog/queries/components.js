@@ -116,6 +116,7 @@ function componentDetails(catalog, key, e) {
     ...stabilityOf(e),
     kind: e.kind,
     ...pickWithDefaults(e, { category: null, surface: null, channels: null, structure: null }),
+    ...pickWithDefaults(e, { ariaPatterns: [] }),
     import: e.import,
     treeShakeableImport: e.treeShakeableImport ?? e.import,
     ...pickWithDefaults(e, { compoundRoot: false, subcomponents: [], parent: null, rootOf: null }),
