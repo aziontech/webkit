@@ -211,9 +211,9 @@ region; shadcn has none.
 
 Every action control (Button, IconButton, SplitButton, menu and toolbar items) takes
 `disabledReason`. When set on a disabled control, it stays focusable (`aria-disabled`, not
-`disabled`) and carries the reason as its description. A control that already depends on
-`Tooltip` (IconButton) shows the reason there. A control that does not (Button) puts it in
-`title`: the browser shows it on hover and assistive technology reads it. It never imports
+`disabled`) and carries the reason as its description in `title`: the browser shows it on hover
+and assistive technology reads it. The handling lives once, in `useButtonRoot`, for Button,
+IconButton, HighlightButton and both segments of SplitButton (R1-W2C-1). It never imports
 `Tooltip` for this, not even on demand: in the pilot that put the Tooltip in the bundle of 97
 other components (Alert measured 12.3 KB instead of 5.75 KB) and moved 34 KB of `FilterMenu`
 from a lazy chunk to its first load (CQ-06). An app that wants the styled bubble wraps the
