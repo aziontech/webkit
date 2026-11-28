@@ -153,6 +153,8 @@ npx @aziontech/ui diff delete-dialog # your copy vs the canonical block
 npx @aziontech/ui remove delete-dialog # delete the copy and its azion-ui.blocks.json entry
 npx @aziontech/ui check    # CI gate: doctor + v5 names + imports + lint + block drift
 npx @aziontech/ui doctor   # verify the wiring is healthy (lint, MCP, theme)
+npx @aziontech/ui page http://localhost:5173/new 'type textbox "Name" "x"' 'click button "Save"' 'expect text "was created"'
+                           # use a running page by role and name; prints its accessibility tree
 npx -y @aziontech/ui-mcp@^6   # the MCP server your AI tools connect to (its own package)
 ```
 
@@ -203,7 +205,9 @@ screen or an app with Azion UI? Follow these steps.
 4. A single piece: `suggest_component`, then `get_component`.
 5. Follow the `azion-ui-usage` skill, which points to the skill for each case.
 6. Before you hand it over: `npx @aziontech/ui check` (the CI gate: setup, v5 names, imports,
-   lint, blocks drifting from the canonical copy) and the `azion-ui-verify` skill.
+   lint, blocks drifting from the canonical copy), the page's primary flow through
+   `npx @aziontech/ui page <url> <steps>` (or the MCP tool `check_page`), by role and accessible
+   name, and the `azion-ui-verify` skill.
 
 Rules for this path: [`skills/`](https://github.com/aziontech/webkit/tree/main/skills) and [`rules/`](https://github.com/aziontech/webkit/tree/main/rules). Do not use `contributing/`,
 `.specs/` or `apps/` to build screens; they belong to the people who maintain Azion UI.

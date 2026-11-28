@@ -2,7 +2,7 @@
 name: azion-ui-verify
 description: Drive a finished @aziontech/ui screen in a real browser (Playwright, headless Chromium) and OBSERVE before declaring it done — screenshot both themes at multiple widths, assert zero console errors, run axe-core against the live tree, check the navigation levels (no route offered twice, one agreeing current row per level), and exercise the loading/empty/error states and the primary interaction. The runtime a11y gate the accessibility rule defers to: axe on the rendered tree, focus trap/restore observed, live-region announcements. Use as the runtime gate that verifies what the other skills prescribe, before you call any route finished.
 status: active
-last_updated: 2026-11-20
+last_updated: 2026-11-27
 scope: general
 # prettier-ignore
 enforced_by: [ui-verify, azion-ui-accessibility, azion-ui-component-states, azion-ui-navigation-levels, azion-ui-keyboard]
@@ -121,6 +121,66 @@ await page.getByRole('searchbox').focus()
 await page.keyboard.press('?') // types "?", opens nothing
 ```
 
+## Use the page the way an agent does
+
+Before the screenshots, prove the primary flow works by using it the way a person (or an agent)
+does: by **role and accessible name**, never by CSS selector or test id. `npx @aziontech/ui page`
+opens a running route in Chromium (the project's Playwright), runs the steps in order and prints
+the page's accessibility tree: role, name, state and visible text. The `check_page` tool of the
+Azion UI MCP server runs the same steps and answers the same tree as JSON.
+
+```bash
+# read the tree first: the names it prints are the names the steps use
+npx @aziontech/ui page http://localhost:5173/tokens/new
+
+# then fill, submit, and expect the success state
+npx @aziontech/ui page http://localhost:5173/tokens/new \
+  'type textbox "Name" "ci-deploy"' \
+  'select combobox "Expires" "30 days"' \
+  'click button "Create token"' \
+  'expect text "ci-deploy was created."' \
+  'expect no alertdialog "Unsaved changes"'
+```
+
+| Step                                                    | Does                                                                      |
+| ------------------------------------------------------- | ------------------------------------------------------------------------- |
+| `click <role> "<name>"`                                 | Clicks the first visible match.                                           |
+| `type <role> "<name>" "<text>"`                         | Replaces the value of a field.                                            |
+| `press <key>` · `press <role> "<name>" <key>`           | Presses a key (`Enter`, `Escape`, `Control+S`), on a control or on focus. |
+| `select <role> "<name>" "<option>"`                     | Picks an option of a select or a combobox (typed or opened).              |
+| `open <role> "<name>"` · `close`                        | Opens an overlay (fails when nothing expands); closes it with `Esc`.      |
+| `expect <role> "<name>"` · `expect text "<text>"`       | Waits for a control or for text to be visible.                            |
+| `expect no <role> "<name>"` · `expect no text "<text>"` | Waits until nothing visible matches.                                      |
+| `goto <url-or-path>`                                    | Navigates, relative to the first URL.                                     |
+
+A quoted name matches exactly; `/a regex/` matches a pattern. Each run starts from a fresh page,
+so pass the whole path. It exits 1 on the first step that cannot run and still prints the tree:
+
+- **The control is there but the step misses it**: fix the step with the name the tree shows.
+- **The control has no role or no name in the tree** (a `div` with a click handler, an icon
+  button without `aria-label`, a field without a label): that is the defect. Fix the page, not
+  the step: a person on a screen reader is stuck in the same place.
+- **The success state never appears**: the flow is broken, or its feedback is silent (no toast,
+  no `status`, no new row).
+
+Keep one step list per primary flow in the repository (a `.txt` with one step per line, or the
+list in a Playwright test that imports `@aziontech/ui/page-check`) and run it in CI, so a flow an
+agent cannot finish fails like a broken test:
+
+```js
+import { runSteps } from '@aziontech/ui/page-check'
+
+test('create a token', async ({ page }) => {
+  await page.goto('/tokens/new')
+  const steps = await runSteps(page, [
+    'type textbox "Name" "ci-deploy"',
+    'click button "Create token"',
+    'expect text "ci-deploy was created."'
+  ])
+  expect(steps.every((step) => step.ok), JSON.stringify(steps)).toBe(true)
+})
+```
+
 ## The runtime check
 
 Self-contained Node script — navigate, set the theme before first paint, screenshot both themes at two
@@ -203,6 +263,8 @@ Extend it per route: add `page.route()` calls to force empty/error, and a `userE
   single-key shortcut inside a field.
 - Every visited route passes `azion-ui check --url`: no route offered by two navigation controls, one
   current row per control, and the current rows of all levels agree.
+- The primary flow passes `npx @aziontech/ui page` (or `check_page`) by role and accessible name:
+  fill, submit, see the success state. A control the steps cannot name is a defect of the page.
 - Assert **behavior, console, a11y, and visual snapshots** — never class strings, pixel positions, or
   animation timing.
 
@@ -218,7 +280,7 @@ Route: /workloads
 [✗] a11y       axe color-contrast (serious): .status-pill text on --bg-surface-raised in dark
 [✗] States     empty fetch → blank panel, no EmptyState rendered
 [✗] Navigation /policies/acme/access-rules offered by "Console navigation" (nav) and "Private access" (role=navigation)
-[✓] Interaction dialog traps + restores focus; success toast appears
+[✓] Interaction azion-ui page: 4 steps by role and name passed; dialog traps + restores focus; success toast appears
 [✗] Keyboard    browse page opens with focus on body, not the h1; "/" fires inside the search field
 
 fix: pass :label to <Alert>; darken the pill text token; add EmptyState to the no-data branch;
@@ -236,7 +298,8 @@ End with: `verified — ship` or `N findings — fix before ship`.
 - [ ] `azion-ui check --url` passes on every visited route: one owner per navigation level, no
       duplicate destination, current rows that agree.
 - [ ] Loading, empty, and error each forced and each renders its Azion UI state component.
-- [ ] Primary flow driven; focus traps + restores; the action's feedback appears.
+- [ ] Primary flow driven by role and name with `azion-ui page`; focus traps + restores; the
+      action's feedback appears.
 - [ ] Keyboard pass done against `azion-ui-keyboard`: focus on open, `Esc`, `⌘ S`, `/`, `?`, list
       keys, and no single-key shortcut while typing.
 - [ ] Wired into CI as a smoke/visual job — this runtime gate runs on every PR, not just locally.

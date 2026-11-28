@@ -3,7 +3,7 @@ name: azion-ui-usage
 description: Entry point for building UI on @aziontech/ui. Use when adding or reviewing UI in a project that depends on @aziontech/ui — compose the app layout once (ConsoleLayout, SiteLayout, DocLayout) and start each screen from a block, find the right component, import it with the flat path, style with @aziontech/theme tokens, keep bundles small, and pick the focused skill for each task (forms, tables, lists, errors, states, layout, copy, polish, verification).
 scope: general
 status: active
-last_updated: 2026-11-25
+last_updated: 2026-11-27
 enforced_by:
   [
     azion-ui-imports,
@@ -155,7 +155,10 @@ The working steps are skills you run, not pages to read. Structure and states fi
 - **Foundation:** `/azion-ui-quick-cleanup` (tokens, typography, spacing rhythm) ·
   `/azion-ui-theming-dark-mode`
 - **Polish:** `/azion-ui-motion-polish` → `/azion-ui-final-polish`
-- **Verify:** `/azion-ui-verify` (real browser, both themes, several widths, axe)
+- **Verify:** `/azion-ui-verify` (real browser, both themes, several widths, axe), and use the
+  page you built the way a person does: `npx @aziontech/ui page <url> 'type textbox "Name" "x"'
+'click button "Save"' 'expect text "was created"'` (or the MCP tool `check_page`) fills the
+  form by role and accessible name and prints the accessibility tree
 - **Adopting Azion UI in an existing app:** `/azion-ui-adoption`
 
 ## Pick the component for the job
@@ -418,4 +421,5 @@ Before you finish UI work in this project:
 - [ ] Root-only usage takes the `-root` path; heavy overlays are lazy-loaded.
 - [ ] No custom component reinvents something Azion UI already provides (checked via MCP or `catalog.json`).
 - [ ] `./azion-ui.css` and `@aziontech/icons` are imported once at the app entry, and `npx @aziontech/ui css --check` passes (the Vite plugin keeps it so).
+- [ ] The page's primary flow passes `npx @aziontech/ui page <url> <steps>` by role and name: fill, submit, see the success state.
 - [ ] `ConfigProvider` wraps the app once with the user's locale, and `catalogs` registers every non-English language the app offers.

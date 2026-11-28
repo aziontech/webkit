@@ -57,7 +57,8 @@ fails the build when the two mix.
    7. `ui-craft` review ([`contributing/skills/ui-craft/SKILL.md`](./contributing/skills/ui-craft/SKILL.md)),
       findings fixed or listed;
    8. usage check (`packages/ui/scripts/check-usage.mjs`): a fresh agent must pick the new
-      piece through the MCP and pass `azion-ui doctor`;
+      piece through the MCP, use the page it built by role and name (`azion-ui page`), and pass
+      `azion-ui doctor`;
    9. PR from [`.github/pull_request_template.md`](./.github/pull_request_template.md).
 
    Nothing under `packages/ui/src/components/` is written without an approved
