@@ -5,9 +5,9 @@ structure: composition
 status: implemented
 spec_version: 6
 template: 2
-checksum: 68d7dda252d01d221932781bc882ce0c0dfd20bb763407a1c8ba2b51edc6471f
+checksum: 23b94656470efab467c5046bf3306dc7cbf9fd8c75c883eb17271fdf150c79bb
 created: 2026-11-11
-last_updated: 2026-11-15
+last_updated: 2026-11-27
 ---
 
 # DashboardGrid — Component Spec
@@ -207,7 +207,7 @@ ping or a save of one row. They are outcomes of a drag or a key, so they carry n
 
 - Visible focus: the board adds no focus stop; the `ChartCard` handles carry `focus-visible:ring-2 focus-visible:ring-(--ring-color)`.
 - Keyboard map: on a card's drag handle, `ArrowUp` / `ArrowLeft` move the item one place earlier and `ArrowDown` / `ArrowRight` one place later (mirrored under `rtl`); focus stays on the moved handle. On the resize corner, `ArrowLeft` / `ArrowRight` change the span by one column, `ArrowUp` / `ArrowDown` the height by 24 px, `Home` / `End` jump to the span bounds, `Escape` cancels a pointer resize.
-- ARIA: the grid is a `<ul role="list">` named by `ariaLabel`; each item is an `<li>`. A visually hidden `<p aria-live="polite" aria-atomic="true">` announces each move (`<label> moved to position 2 of 6.`) and each resize (`<label> resized to 6 of 12 columns.`).
+- ARIA: the grid is a `<ul role="list">` named by `ariaLabel`; each item is an `<li>`. The page's one polite live region (`useAnnouncer`, `CODE_QUALITY.md` § 3.8) announces each move (`<label> moved to position 2 of 6.`) and each resize (`<label> resized to 6 of 12 columns.`).
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): the board renders no ink of its own; the drop ring uses `--ring-color`.
 - `motion-reduce:transition-none` on the drop ring transition.
 - Touch target: the handles are the card's; dragging is a pointer gesture with the keyboard as its alternative.

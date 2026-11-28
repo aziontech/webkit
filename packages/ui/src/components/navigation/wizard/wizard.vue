@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import { computed, onMounted, provide, ref, useAttrs, watch } from 'vue'
 
+  import { useAnnouncer } from '../../../composables/use-announcer'
   import { useItemRegistry } from '../../../composables/use-item-registry'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
@@ -104,6 +105,17 @@
     total.value > 0 ? t('wizard.stepOf', { step: current.value + 1, total: total.value }) : ''
   )
 
+  const progressEl = ref<HTMLElement | null>(null)
+  const { announce } = useAnnouncer()
+  watch(
+    progressText,
+    (text) => {
+      const el = progressEl.value
+      if (el && globalThis.getComputedStyle(el).display !== 'none') announce(text)
+    },
+    { flush: 'post' }
+  )
+
   const railValue = computed<string>({
     get: () => String(current.value),
     set: (value) => {
@@ -187,9 +199,8 @@
     <div class="flex min-w-0 flex-1 flex-col gap-(--spacing-xl)">
       <div>
         <p
+          ref="progressEl"
           :data-testid="`${testId}__progress`"
-          aria-live="polite"
-          aria-atomic="true"
           class="hidden text-body-sm text-(--text-muted) @max-2xl/wizard:block @max-2xl/wizard:pb-(--spacing-2xs)"
         >
           {{ progressText }}

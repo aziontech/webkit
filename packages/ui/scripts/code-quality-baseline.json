@@ -1,34 +1,26 @@
 {
   "known": {
     "context-export": [
-      "context-export:app-header",
       "context-export:carousel",
       "context-export:chat-message",
-      "context-export:console-layout",
       "context-export:date-picker",
       "context-export:dialog",
       "context-export:doc-steps",
       "context-export:drawer",
       "context-export:field",
       "context-export:flow-diagram",
-      "context-export:footer",
       "context-export:item",
       "context-export:key-value-list",
       "context-export:log-viewer",
-      "context-export:navigation-menu",
       "context-export:pagination",
       "context-export:panel",
       "context-export:popover",
       "context-export:prompt-input",
       "context-export:radio-group",
-      "context-export:sidebar",
-      "context-export:stepper",
       "context-export:table",
-      "context-export:tabs",
       "context-export:toast",
       "context-export:transfer-list",
-      "context-export:tutorial-panel",
-      "context-export:wizard"
+      "context-export:tutorial-panel"
     ],
     "data-slot": [
       "data-slot:accordion-content",
@@ -464,8 +456,6 @@
       "live-region:src/components/input/attribute-editor/attribute-editor.vue",
       "live-region:src/components/input/combobox/combobox.vue",
       "live-region:src/components/input/multi-select/multi-select-content/multi-select-content.vue",
-      "live-region:src/components/layout/dashboard-grid/dashboard-grid.vue",
-      "live-region:src/components/navigation/wizard/wizard.vue",
       "live-region:src/components/section/closing-call-to-action-section/parts/closing-call-to-action-section-audiences.vue",
       "live-region:src/components/section/feature-widgets-section/feature-widgets-section.vue"
     ],
@@ -511,6 +501,7 @@
     ]
   },
   "accepted": {
+    "context-export:console-layout": "R1-W2NL-3: the context composable is useConsoleLayout (its own export and spec decision of 2026-11-12, with the optional mode); index.ts exports it and ConsoleLayoutContext under that one name.",
     "data-slot:console-layout-breadcrumb": "R1-W2NL-2: renders nothing; it hands its crumbs to the ConsoleLayout header, whose breadcrumb carries the slot."
   }
 }

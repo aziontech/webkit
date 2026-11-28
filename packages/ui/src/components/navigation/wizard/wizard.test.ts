@@ -519,13 +519,14 @@ describe('Wizard', () => {
 
     const progressOf = (view: ReturnType<typeof render>) => view.getByTestId('wizard__progress')
 
-    it('shows a polite Step n of N line when the rail hides in a narrow box', async () => {
+    it('shows a Step n of N line when the rail hides in a narrow box and announces it', async () => {
+      document.querySelector('[data-azion-announcer]')?.remove()
       const view = render(inBox(400))
       await nextTick()
       await nextTick()
       const progress = progressOf(view)
 
-      expect(progress.getAttribute('aria-live')).toBe('polite')
+      expect(progress.hasAttribute('aria-live')).toBe(false)
       expect(progress.textContent?.trim()).toBe('Step 1 of 3')
       expect(getComputedStyle(progress).display).not.toBe('none')
       const counter = within(view.getByRole('group')).getByText('Step 1 of 3')
@@ -534,6 +535,7 @@ describe('Wizard', () => {
       await userEvent.click(view.getByRole('button', { name: 'Next' }))
       await nextTick()
       expect(progress.textContent?.trim()).toBe('Step 2 of 3')
+      expect(document.querySelector('[data-azion-announcer]')?.textContent).toBe('Step 2 of 3')
     })
 
     it('hides the line when the rail is visible', async () => {
