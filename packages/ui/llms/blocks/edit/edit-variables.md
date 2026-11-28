@@ -1979,7 +1979,11 @@ export function useNetworkListFormContext(): UseNetworkListFormReturn {
   import PanelBody from '@aziontech/ui/panel-body'
   import PanelFooter from '@aziontech/ui/panel-footer'
   import PanelHeader from '@aziontech/ui/panel-header'
-  import { toAriaKeyshortcuts, useShortcuts, useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
+  import {
+    toAriaKeyshortcuts,
+    useShortcuts,
+    useShortcutsEnabled
+  } from '@aziontech/ui/use-shortcuts'
   import { ref } from 'vue'
 
   export interface VariablesDrawerFormProps {

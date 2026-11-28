@@ -107,7 +107,11 @@
   import Button from '@aziontech/ui/button'
   import Input from '@aziontech/ui/input'
   import ShortcutsDialog from '@aziontech/ui/shortcuts-dialog'
-  import { toAriaKeyshortcuts, useShortcuts, useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
+  import {
+    toAriaKeyshortcuts,
+    useShortcuts,
+    useShortcutsEnabled
+  } from '@aziontech/ui/use-shortcuts'
   import { ref } from 'vue'
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()

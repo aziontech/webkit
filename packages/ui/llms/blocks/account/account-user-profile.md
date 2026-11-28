@@ -467,7 +467,9 @@ Each variant is the same screen in another state: `get_block("account/account-us
               variant="primary"
               size="medium"
               :aria-keyshortcuts="
-                preferencesForm.keyboardShortcuts && shortcutsEnabled ? 'Meta+S Control+S' : undefined
+                preferencesForm.keyboardShortcuts && shortcutsEnabled
+                  ? 'Meta+S Control+S'
+                  : undefined
               "
               @click="save"
             >

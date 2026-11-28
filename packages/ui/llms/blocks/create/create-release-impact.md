@@ -199,7 +199,11 @@ Each variant is the same screen in another state: `get_block("create/create-rele
   import PageHeader from '@aziontech/ui/page-header'
   import SaveBar from '@aziontech/ui/save-bar'
   import { toast } from '@aziontech/ui/toast'
-  import { toAriaKeyshortcuts, useShortcuts, useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
+  import {
+    toAriaKeyshortcuts,
+    useShortcuts,
+    useShortcutsEnabled
+  } from '@aziontech/ui/use-shortcuts'
   import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 
   import { cloneResource, plural, resolvedVersion } from './lib/release-impact'
@@ -540,7 +544,9 @@ Each variant is the same screen in another state: `get_block("create/create-rele
                     icon="az az-cloud-upload"
                     :disabled="!canDeploy"
                     :loading="deploying"
-                    :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
+                    :aria-keyshortcuts="
+                      shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined
+                    "
                   >
                     {{ deploying ? 'Deploying…' : 'Deploy release' }}
                     <span
