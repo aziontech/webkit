@@ -29,6 +29,10 @@
   "packages/ui/examples/item/with-list-links.vue::example-data:dead-link",
   "packages/ui/examples/select/ghost.vue::example-data:dead-link",
   "packages/ui/examples/select/ghost.vue::example-data:dead-link",
+  "packages/ui/src/components/action/toggle-group/toggle-group.vue::token:layout-property-transition",
+  "packages/ui/src/components/chart/bar-list/bar-list.vue::token:layout-property-transition",
+  "packages/ui/src/components/code/code-block/code-block.vue::token:layout-property-transition",
+  "packages/ui/src/components/content/accordion/accordion-content/accordion-content.vue::token:layout-property-transition",
   "packages/ui/src/components/content/console-mockup/parts/cli-terminal.vue::i18n:hardcoded-ui-string",
   "packages/ui/src/components/content/console-mockup/parts/console-mockup-shell.vue::i18n:hardcoded-ui-string",
   "packages/ui/src/components/content/console-mockup/parts/console-mockup-shell.vue::i18n:hardcoded-ui-string",
@@ -277,5 +281,15 @@
   "packages/ui/src/components/content/console-mockup/widgets/workloads-list-widget.vue::i18n:hardcoded-ui-string",
   "packages/ui/src/components/content/console-mockup/widgets/workloads-list-widget.vue::i18n:hardcoded-ui-string",
   "packages/ui/src/components/content/pricing-card/pricing-card.vue::i18n:hardcoded-default-string",
-  "packages/ui/src/components/content/pricing-card/pricing-card.vue::i18n:hardcoded-default-string"
+  "packages/ui/src/components/content/pricing-card/pricing-card.vue::i18n:hardcoded-default-string",
+  "packages/ui/src/components/data/filter-menu/filter-menu.vue::token:layout-property-transition",
+  "packages/ui/src/components/docs/doc-prompt/doc-prompt.vue::token:layout-property-transition",
+  "packages/ui/src/components/docs/doc-table-of-contents/doc-table-of-contents.vue::token:layout-property-transition",
+  "packages/ui/src/components/feedback/progress/progress.vue::token:layout-property-transition",
+  "packages/ui/src/components/feedback/toast/toast.vue::token:layout-property-transition",
+  "packages/ui/src/components/feedback/toast/toast.vue::token:layout-property-transition",
+  "packages/ui/src/components/layout/sidebar/lib/sidebar-classes.ts::token:layout-property-transition",
+  "packages/ui/src/components/layout/sidebar/lib/sidebar-classes.ts::token:layout-property-transition",
+  "packages/ui/src/components/navigation/navigation-menu/parts/navigation-menu-popover.vue::token:layout-property-transition",
+  "packages/ui/src/components/navigation/tabs/tabs-list.vue::token:layout-property-transition"
 ]

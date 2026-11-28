@@ -146,6 +146,15 @@ const TOKEN_CHECKS = [
       '(rules/azion-ui-tokens.md).'
   },
   {
+    id: 'layout-property-transition',
+    regex:
+      /(?<![\w-])transition-\[[^\]\s]*?(?<=[[,])(?:width|height|min-width|max-width|min-height|max-height|left|right|top|bottom|inset|margin(?:-[a-z]+)?|padding(?:-[a-z]+)?)(?=[,\]])[^\]\s]*\]/g,
+    message:
+      'A transition on a layout property (width, height, an inset, margin or padding) makes the ' +
+      'browser lay the page out again on every frame. Animate translate, scale or opacity, or ' +
+      'grid-template-rows for an expanding region (rules/azion-ui-performance.md).'
+  },
+  {
     id: 'color-logo-interpolated',
     wide: true,
     regex: /(?<![\w-])az-color\s+(?:az-)?(?:\$\{|["'`]\s*\+)/g,

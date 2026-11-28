@@ -464,3 +464,33 @@ test('font-family-raw catches the font-code and font-display utilities, which th
   assert.ok(!ids('font-family: var(--font-code);').includes('font-family-raw'))
   assert.ok(!ids('class="text-label-code-sm"').includes('font-family-raw'))
 })
+
+test('layout-property-transition fires on a transition of width, height, an inset or margin', () => {
+  for (const content of [
+    'class="transition-[width] duration-moderate-01"',
+    'class="transition-[transform,width,height]"',
+    'class="transition-[margin-left]"',
+    'class="transition-[translate,width,height,opacity]"',
+    'class="motion-safe:transition-[left]"'
+  ]) {
+    assert.ok(
+      ids(content).includes('layout-property-transition'),
+      `expected layout-property-transition for: ${content}`
+    )
+  }
+})
+
+test('layout-property-transition stays silent on compositor properties and expanding grid rows', () => {
+  for (const content of [
+    'class="transition-[translate,opacity]"',
+    'class="transition-[grid-template-rows,opacity]"',
+    'class="transition-[stroke-dashoffset]"',
+    'class="transition-[border-width] transition-colors"',
+    'class="w-(--width) h-(--height)"'
+  ]) {
+    assert.ok(
+      !ids(content).includes('layout-property-transition'),
+      `expected silence for: ${content}`
+    )
+  }
+})
