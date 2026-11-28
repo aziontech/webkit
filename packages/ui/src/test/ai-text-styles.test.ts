@@ -11,6 +11,7 @@ import ConversationDefault from '../../examples/conversation/default.vue'
 import PromptInputCharacterLimit from '../../examples/prompt-input/character-limit.vue'
 import PromptInputDefault from '../../examples/prompt-input/default.vue'
 import StreamingResponseDefault from '../../examples/streaming-response/default.vue'
+import StreamingResponseWithCitations from '../../examples/streaming-response/with-citations.vue'
 import ToolApprovalIrreversible from '../../examples/tool-approval/irreversible.vue'
 import ToolCallDefault from '../../examples/tool-call/default.vue'
 
@@ -162,5 +163,17 @@ describe('AI text styles (styled)', () => {
     const cell = table.querySelector<HTMLElement>('td')!
     expect(px(cell, 'paddingInlineStart')).toBe(0)
     expect(px(cell, 'fontSize')).toBe(14)
+  })
+
+  it('draws a citation chip 20px tall and at most 100px wide', async () => {
+    await page.viewport(1280, 900)
+    const view = await mount(StreamingResponseWithCitations)
+    const chips = Array.from(view.container.querySelectorAll<HTMLElement>('.max-w-25'))
+    expect(chips.length).toBeGreaterThan(0)
+    for (const chip of chips) {
+      const box = chip.getBoundingClientRect()
+      expect(Math.round(box.height)).toBe(20)
+      expect(box.width).toBeLessThanOrEqual(100)
+    }
   })
 })
