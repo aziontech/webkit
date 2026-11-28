@@ -415,8 +415,6 @@
       "list-state:transfer-list:moreRows",
       "list-state:transfer-list:noMatch",
       "list-state:tree:@load-more",
-      "list-state:tree:@retry",
-      "list-state:tree:error",
       "list-state:tree:loadingMore",
       "list-state:tree:moreRows",
       "list-state:tree:noMatch"
