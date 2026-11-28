@@ -2493,6 +2493,23 @@ in a `computed` and rewound the page in a `watch` becomes one call:
   `CollectionPreferences`; `view/view-card` is new. Copy them again through the MCP
   (`get_block`) to pick the change up.
 
+### Content and docs: retry, lists and announcements
+
+- `AudioPlayer`, `VideoPlayer` and `ImageGallery` show Try again in their error state only when
+  `retryable` is set. A `retry` listener alone no longer shows the button: add `retryable` next to
+  `@retry`.
+- `ItemList` and `ItemGroup` render a `ul`, and their rows (`Item`, `SettingsRow`) an `li`, instead
+  of `div` elements with `role="list"` and `role="listitem"`. A child you place directly in them
+  must render an `li`: drop a wrapper `div` between the list and its rows and put its classes on
+  the list. Selectors on `[role=list]` or `[role=listitem]` for these parts become `ul` and `li`.
+- The status lines of `AudioPlayer`, `VideoPlayer` and `ImageGallery`, the `TutorialPanel`
+  progress line and the copy result of `DocProse` and `DocCallout` speak through the page's one
+  announcer region (`[data-azion-announcer]`). The `__status` and `__copy-status` test ids are
+  gone, and the progress line and the gallery counter carry no `aria-live`.
+- `Carousel`, `Item`, `KeyValueList`, `TutorialPanel` and `DocSteps` export their context
+  composable and type (`useCarouselContext`, `CarouselContext`, and so on) from the compound
+  import, and `DocMarkdown` exports `DocMarkdownProps`.
+
 ## 7. Unchanged
 
 Theme tokens (apart from the sans stack, the container variants above and the theme changes in section 4), icons, the `init` / `doctor` / `report` / `sync` commands and the flat import style
