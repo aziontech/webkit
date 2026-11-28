@@ -3,7 +3,7 @@ import type { NavigationMenuTriggerEntry } from '../composables/use-navigation-m
 type NavigationMenuDirection = 'left' | 'right' | 'up' | 'down' | null
 
 export function resolveActivationDirection(
-  triggers: NavigationMenuTriggerEntry[],
+  triggers: readonly NavigationMenuTriggerEntry[],
   previous: string | number | null,
   nextValue: string | number | null,
   orientation: 'horizontal' | 'vertical',

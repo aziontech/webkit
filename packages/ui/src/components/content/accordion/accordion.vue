@@ -1,6 +1,7 @@
 <script setup lang="ts">
-  import { computed, onBeforeUnmount, provide, useAttrs, useId } from 'vue'
+  import { computed, provide, useAttrs, useId } from 'vue'
 
+  import { useItemRegistry } from '../../../composables/use-item-registry'
   import {
     type AccordionIconPosition,
     AccordionInjectionKey,
@@ -80,24 +81,26 @@
     setOpen(value)
   }
 
-  const items = new Map<string, AccordionItemRegistration>()
-
-  const register = (registration: AccordionItemRegistration) => {
-    items.set(registration.value, registration)
-  }
+  const registry = useItemRegistry<AccordionItemRegistration>()
+  const itemIds = new Map<string, symbol>()
 
   const unregister = (value: string) => {
-    items.delete(value)
+    const id = itemIds.get(value)
+    if (!id) return
+    itemIds.delete(value)
+    registry.unregister(id)
   }
 
-  const domOrder = (a: AccordionItemRegistration, b: AccordionItemRegistration) => {
-    const first = a.el.value
-    const second = b.el.value
-    if (!first || !second) return 0
-    return first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1
+  const register = (registration: AccordionItemRegistration) => {
+    unregister(registration.value)
+    const id = Symbol(registration.value)
+    itemIds.set(registration.value, id)
+    registry.register(id, registration)
+    registry.attach(id, registration.el.value)
   }
 
-  const getEnabled = () => [...items.values()].filter((item) => !item.disabled).sort(domOrder)
+  const getEnabled = () =>
+    registry.items.value.flatMap((item) => (item.data && !item.data.disabled ? [item.data] : []))
 
   const focusTrigger = (item: AccordionItemRegistration | undefined) => {
     const trigger = item?.el.value?.querySelector<globalThis.HTMLButtonElement>('button')
@@ -136,10 +139,6 @@
     focusEdge,
     triggerId,
     contentId
-  })
-
-  onBeforeUnmount(() => {
-    items.clear()
   })
 </script>
 

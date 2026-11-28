@@ -1,6 +1,7 @@
 <script setup lang="ts">
-  import { computed, provide, ref, useAttrs, useId, useSlots } from 'vue'
+  import { computed, provide, useAttrs, useId, useSlots } from 'vue'
 
+  import { useItemRegistry } from '../../../../composables/use-item-registry'
   import { useTranslate } from '../../../../composables/use-translate'
   import * as en from '../../../../locales/en'
   import { hasRenderedContent } from '../../../../utils/rendered-content'
@@ -40,48 +41,20 @@
   const slots = useSlots()
   const headingId = useId()
 
-  const tasks = ref<symbol[]>([])
-  const statuses = new Map<symbol, () => TutorialPanelTaskStatus>()
-  const elements = new Map<symbol, globalThis.HTMLElement>()
+  const registry = useItemRegistry<() => TutorialPanelTaskStatus>()
 
-  const ordered = computed(() =>
-    [...tasks.value].sort((a, b) => {
-      const left = elements.get(a)
-      const right = elements.get(b)
-      if (!left || !right) return 0
-      const relation = left.compareDocumentPosition(right)
-      if (relation & globalThis.Node.DOCUMENT_POSITION_FOLLOWING) return -1
-      if (relation & globalThis.Node.DOCUMENT_POSITION_PRECEDING) return 1
-      return 0
-    })
-  )
-
-  const total = computed<number>(() => tasks.value.length)
+  const total = computed<number>(() => registry.items.value.length)
 
   const complete = computed<number>(
-    () => tasks.value.filter((id) => statuses.get(id)?.() === 'success').length
+    () => registry.items.value.filter((item) => item.data?.() === 'success').length
   )
 
   const register = (id: symbol, status: () => TutorialPanelTaskStatus): TutorialPanelTaskHandle => {
-    statuses.set(id, status)
-    tasks.value.push(id)
-    return {
-      index: computed(() => ordered.value.indexOf(id) + 1)
-    }
+    const { index } = registry.register(id, status)
+    return { index }
   }
 
-  const attach = (id: symbol, el: globalThis.HTMLElement | null) => {
-    if (el) elements.set(id, el)
-    else elements.delete(id)
-    tasks.value = [...tasks.value]
-  }
-
-  const unregister = (id: symbol) => {
-    elements.delete(id)
-    statuses.delete(id)
-    const at = tasks.value.indexOf(id)
-    if (at !== -1) tasks.value.splice(at, 1)
-  }
+  const { attach, unregister } = registry
 
   provide(TutorialPanelTasksInjectionKey, {
     register,

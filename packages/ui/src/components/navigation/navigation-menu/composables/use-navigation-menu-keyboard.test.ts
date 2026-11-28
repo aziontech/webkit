@@ -3,6 +3,7 @@ import { computed, effectScope, ref, shallowRef } from 'vue'
 
 import type { NavigationMenuChangeEventDetails } from '../lib/change-event-details'
 import {
+  type NavigationMenuBarEntry,
   type NavigationMenuTriggerEntry,
   useNavigationMenuKeyboard
 } from './use-navigation-menu-keyboard'
@@ -15,12 +16,14 @@ const setup = (dir: 'ltr' | 'rtl' = 'ltr', withLink = false) => {
     return { value, el }
   })
   const links: HTMLElement[] = []
+  const entries: NavigationMenuBarEntry[] = [...buttons]
   if (withLink) {
     const link = document.createElement('a')
     link.href = 'https://example.com/pricing/'
     link.textContent = 'Pricing'
     buttons[0]!.el.after(link)
     links.push(link)
+    entries.splice(1, 0, { value: null, el: link })
   }
   const current = ref<string | number | null>(null)
   const calls: Array<[string | number | null, NavigationMenuChangeEventDetails]> = []
@@ -30,7 +33,7 @@ const setup = (dir: 'ltr' | 'rtl' = 'ltr', withLink = false) => {
       orientation: computed(() => 'horizontal'),
       isRtl: () => dir === 'rtl',
       triggers: shallowRef<NavigationMenuTriggerEntry[]>(buttons),
-      links: shallowRef<HTMLElement[]>(links),
+      entries: shallowRef<NavigationMenuBarEntry[]>(entries),
       popupEl: shallowRef(null),
       activeTriggerEl: shallowRef(null),
       setValue: (next, details) => {

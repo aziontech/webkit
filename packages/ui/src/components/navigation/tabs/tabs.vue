@@ -1,7 +1,8 @@
 <script setup lang="ts">
-  import { computed, onBeforeUnmount, provide, ref, shallowRef, useAttrs, useId } from 'vue'
+  import { computed, provide, ref, useAttrs, useId } from 'vue'
 
   import { logicalArrowKey, useDirection } from '../../../composables/use-direction'
+  import { useItemRegistry } from '../../../composables/use-item-registry'
   import { cn } from '../../../utils/cn'
   import {
     type TabsContext,
@@ -39,21 +40,12 @@
 
   const valueProp = computed(() => valueModel.value)
 
-  function inDomOrder(tabs: TabsTabRegistration[]) {
-    return [...tabs].sort((a, b) => {
-      const aEl = a.el.value
-      const bEl = b.el.value
-      if (!aEl || !bEl || aEl === bEl) return 0
-      return aEl.compareDocumentPosition(bEl) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1
-    })
-  }
-
-  function getEnabledTabs(tabs: TabsTabRegistration[]) {
-    return inDomOrder(tabs).filter((tab) => !tab.disabled)
+  function getEnabledTabs(tabs: readonly TabsTabRegistration[]) {
+    return tabs.filter((tab) => !tab.disabled)
   }
 
   function getNextTabValue(
-    tabs: TabsTabRegistration[],
+    tabs: readonly TabsTabRegistration[],
     current: TabsValue | null,
     direction: 1 | -1
   ): TabsValue | null {
@@ -72,7 +64,11 @@
 
   const baseId = useId()
   const internalValue = ref<TabsValue | null>(props.defaultValue)
-  const tabs = shallowRef<TabsTabRegistration[]>([])
+  const registry = useItemRegistry<TabsTabRegistration>()
+  const tabIds = new Map<TabsValue, symbol>()
+  const tabs = computed(() =>
+    registry.items.value.flatMap((item) => (item.data ? [item.data] : []))
+  )
   const slideDirection = ref<TabsSlideDirection>(null)
   const dir = useDirection()
 
@@ -97,9 +93,8 @@
       return null
     }
 
-    const ordered = inDomOrder(tabs.value)
-    const currentIndex = ordered.findIndex((tab) => tab.value === current)
-    const nextIndex = ordered.findIndex((tab) => tab.value === next)
+    const currentIndex = tabs.value.findIndex((tab) => tab.value === current)
+    const nextIndex = tabs.value.findIndex((tab) => tab.value === next)
 
     if (currentIndex === -1 || nextIndex === -1 || currentIndex === nextIndex) {
       return null
@@ -114,16 +109,27 @@
   }
 
   const registerTab = (registration: TabsTabRegistration) => {
-    const existing = tabs.value.filter((tab) => tab.value !== registration.value)
-    tabs.value = [...existing, registration]
+    const previous = tabIds.get(registration.value)
+    if (previous) registry.unregister(previous)
+    const id = Symbol(String(registration.value))
+    tabIds.set(registration.value, id)
+    registry.register(id, registration)
 
     if (activeValue.value === null && !registration.disabled) {
       setValue(registration.value)
     }
   }
 
+  const attachTab = (tabValue: TabsValue, el: HTMLElement | null) => {
+    const id = tabIds.get(tabValue)
+    if (id) registry.attach(id, el)
+  }
+
   const unregisterTab = (tabValue: TabsValue) => {
-    tabs.value = tabs.value.filter((tab) => tab.value !== tabValue)
+    const id = tabIds.get(tabValue)
+    if (!id) return
+    tabIds.delete(tabValue)
+    registry.unregister(id)
 
     if (activeValue.value === tabValue) {
       const next = getEnabledTabs(tabs.value)[0]?.value ?? null
@@ -205,6 +211,7 @@
     slideDirection,
     setValue,
     registerTab,
+    attachTab,
     unregisterTab,
     tabs,
     focusTab,
@@ -217,10 +224,6 @@
   }
 
   provide(TabsInjectionKey, context)
-
-  onBeforeUnmount(() => {
-    tabs.value = []
-  })
 
   const passthroughAttrs = computed(() => {
     const { class: omittedClass, ...rest } = attrs
