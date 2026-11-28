@@ -117,9 +117,7 @@ function blockShapes() {
           : []
       const variants = (block.variants ?? []).map((v) => {
         const text = readFileSync(join(dir, v.file), 'utf8')
-        const primary = block.primary.file.replace(/^\.?\//, '')
-        const importsBlock =
-          text.includes(`../${primary}`) || /from ['"]\.\.\/(parts|composables|lib)\//.test(text)
+        const importsBlock = /from ['"]\.\.?\//.test(text)
         return { file: v.file, importsBlock }
       })
       shapes.push({

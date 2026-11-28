@@ -1,6 +1,6 @@
 {
   "date": "2026-11-27",
-  "head": "4678e38c8",
+  "head": "a6ee18ea5",
   "limits": {
     "component-file": 400,
     "script-setup": 200,
@@ -5839,12 +5839,7 @@
       "parts": 16,
       "logic": 4,
       "variants": 17,
-      "variantsNotImportingBlock": [
-        "variants/email-already-registered.vue",
-        "variants/personal-token.vue",
-        "variants/rejected-token.vue",
-        "variants/no-access-token.vue"
-      ]
+      "variantsNotImportingBlock": []
     },
     {
       "id": "create/create-deploy-drawer",
@@ -5900,7 +5895,7 @@
       "parts": 9,
       "logic": 2,
       "variants": 5,
-      "variantsNotImportingBlock": ["variants/required-fields.vue"]
+      "variantsNotImportingBlock": []
     },
     {
       "id": "create/create-release-impact",
@@ -6036,10 +6031,7 @@
       "parts": 3,
       "logic": 0,
       "variants": 9,
-      "variantsNotImportingBlock": [
-        "variants/in-create-flow.vue",
-        "variants/in-create-flow-error.vue"
-      ]
+      "variantsNotImportingBlock": ["variants/in-create-flow.vue"]
     },
     {
       "id": "detail/detail-dns-zone",
@@ -6111,7 +6103,7 @@
       "parts": 0,
       "logic": 0,
       "variants": 2,
-      "variantsNotImportingBlock": ["variants/settings-row.vue"]
+      "variantsNotImportingBlock": []
     },
     {
       "id": "edit/edit-function",
@@ -6175,12 +6167,7 @@
       "parts": 10,
       "logic": 1,
       "variants": 9,
-      "variantsNotImportingBlock": [
-        "variants/saving-one-group.vue",
-        "variants/saving-one-card.vue",
-        "variants/profile-loading.vue",
-        "variants/profile-error.vue"
-      ]
+      "variantsNotImportingBlock": []
     },
     {
       "id": "shell/shell-console",
@@ -6188,7 +6175,7 @@
       "parts": 4,
       "logic": 0,
       "variants": 5,
-      "variantsNotImportingBlock": ["variants/account-switch-error.vue"]
+      "variantsNotImportingBlock": []
     },
     {
       "id": "shell/shell-docs",
@@ -6244,10 +6231,7 @@
       "parts": 4,
       "logic": 0,
       "variants": 9,
-      "variantsNotImportingBlock": [
-        "variants/section-reloading.vue",
-        "variants/section-reloaded.vue"
-      ]
+      "variantsNotImportingBlock": []
     },
     {
       "id": "state/state-page-skeleton",
