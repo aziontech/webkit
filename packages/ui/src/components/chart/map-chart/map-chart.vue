@@ -6,7 +6,6 @@
   import { useChartLabelling } from '../../../composables/use-chart-labelling'
   import { logicalArrowKey, useDirection } from '../../../composables/use-direction'
   import { useElementListener } from '../../../composables/use-element-listener'
-  import { useHasListener } from '../../../composables/use-has-listener'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import { NETWORK_MAP_LAND, NETWORK_MAP_REGIONS } from '../../content/network-map/network-map-data'
@@ -101,7 +100,6 @@
   }>()
 
   const attrs = useAttrs()
-  const hasListener = useHasListener()
   const { t, locale } = useTranslate({ mapChart: en.mapChart, chart: en.chart })
   const direction = useDirection()
   const mounted = useMounted()
@@ -271,7 +269,6 @@
     :empty-description="emptyDescription"
     shape="map"
     :error-title="t('chart.loadError')"
-    :retryable="hasListener('retry')"
     @retry="emit('retry', $event)"
     state-class="max-h-[60dvh] w-full"
     :state-style="{ aspectRatio: `${box.width} / ${box.height}` }"

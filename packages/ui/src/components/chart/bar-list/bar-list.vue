@@ -180,7 +180,7 @@
         name="error"
       >
         <ChartPlaceholder
-          kind="error"
+          type="error"
           shape="list"
           :title="t('barList.errorTitle')"
           :description="error"
@@ -194,7 +194,7 @@
         name="empty"
       >
         <ChartPlaceholder
-          kind="empty"
+          type="empty"
           shape="list"
           :title="emptyTitle || t('barList.emptyTitle')"
           :description="emptyDescription"

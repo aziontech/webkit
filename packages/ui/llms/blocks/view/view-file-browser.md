@@ -279,7 +279,7 @@ Each variant is the same screen in another state: `get_block("view/view-file-bro
   import { toast } from '@aziontech/ui/toast'
   import type { UploadProgressItem } from '@aziontech/ui/upload-progress'
   import { useLocale } from '@aziontech/ui/use-locale'
-  import { computed, nextTick, ref, watch } from 'vue'
+  import { computed, nextTick, ref, watchEffect } from 'vue'
 
   import {
     addToFilesActions,
@@ -410,13 +410,9 @@ Each variant is the same screen in another state: `get_block("view/view-file-bro
     () => props.entries ?? (props.loading || props.error ? [] : (sampleFolders[path.value] ?? []))
   )
   const items = ref<FileBrowserEntry[]>([])
-  watch(
-    source,
-    (next) => {
-      items.value = [...next]
-    },
-    { immediate: true }
-  )
+  watchEffect(() => {
+    items.value = [...source.value]
+  })
 
   const rows = computed<FileRow[]>(() =>
     listRows(items.value, folderPath.value.length > 0, formatFileSize)

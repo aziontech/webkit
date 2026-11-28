@@ -7,7 +7,7 @@
   import EmptyState from '@aziontech/ui/empty-state'
   import IconButton from '@aziontech/ui/icon-button'
   import PageHeader from '@aziontech/ui/page-header'
-  import PropertyFilter from '@aziontech/ui/property-filter'
+  import PropertyFilter, { type PropertyFilterQuery } from '@aziontech/ui/property-filter'
   import { type TableColumn } from '@aziontech/ui/table'
   import { toast } from '@aziontech/ui/toast'
   import Tooltip from '@aziontech/ui/tooltip'
@@ -77,8 +77,8 @@
     defaultInviteOpen?: boolean
     /** Opens the Edit role dialog for the user with this id on mount. */
     defaultEditRoleId?: string
-    /** Search text the filter starts with, shown as a free-text token. */
-    defaultText?: string
+    /** Filter tokens applied on mount, for a link that opens the list already filtered. */
+    defaultQuery?: PropertyFilterQuery
   }
 
   const props = withDefaults(defineProps<UsersProps>(), {
@@ -88,7 +88,7 @@
     error: '',
     defaultInviteOpen: false,
     defaultEditRoleId: '',
-    defaultText: ''
+    defaultQuery: undefined
   })
 
   const emit = defineEmits<{
@@ -147,13 +147,7 @@
     items,
     columns,
     filtering: { fields: ['name', 'email', 'role', 'status'] },
-    propertyFiltering: {
-      properties,
-      defaultQuery: {
-        tokens: props.defaultText ? [{ operator: ':', value: props.defaultText }] : [],
-        operation: 'and'
-      }
-    },
+    propertyFiltering: { properties, defaultQuery: props.defaultQuery },
     pagination: { pageSize: 10, pageSizeOptions: [10, 25, 50] },
     preferences: { storageKey: 'account-users' }
   })

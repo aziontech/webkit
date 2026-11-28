@@ -12,7 +12,26 @@ const Probe = defineComponent({
   }
 })
 
+const Part = defineComponent({
+  setup() {
+    const hasListener = useHasListener({ parent: true })
+    return () => h('span', { 'data-testid': 'part' }, String(hasListener('retry')))
+  }
+})
+
+const Root = defineComponent({
+  emits: ['retry'],
+  setup: () => () => h(Part)
+})
+
 describe('useHasListener', () => {
+  it('reads the parent component listeners when asked', () => {
+    const listened = render(Root, { attrs: { onRetry: () => undefined } })
+    expect(listened.getByTestId('part').textContent).toBe('true')
+    listened.unmount()
+    expect(render(Root).getByTestId('part').textContent).toBe('false')
+  })
+
   it('is true when the parent listens to the event', () => {
     const { getByTestId } = render(Probe, { attrs: { onRetry: () => undefined } })
     expect(getByTestId('probe').textContent).toBe('true')

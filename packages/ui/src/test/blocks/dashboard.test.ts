@@ -285,7 +285,7 @@ describe('dashboard/dashboard-analytics data shapes', () => {
 })
 
 describe('the load states of the dashboard blocks', () => {
-  const statusWith = (root: HTMLElement, title: string) =>
+  const statusWith = (root: Element, title: string) =>
     Array.from(root.querySelectorAll('[role="status"]')).find((node) =>
       node.textContent?.includes(title)
     )
@@ -316,9 +316,9 @@ describe('the load states of the dashboard blocks', () => {
     expect(view.container.querySelector('[role="alert"]')).toBeNull()
   })
 
-  const tiles = (root: HTMLElement) =>
+  const tiles = (root: Element) =>
     Array.from(root.querySelectorAll<HTMLElement>('[data-testid="stat-tile"]'))
-  const everyTileDrawsItsBand = (root: HTMLElement) => {
+  const everyTileDrawsItsBand = (root: Element) => {
     const all = tiles(root)
     expect(all.length).toBeGreaterThan(0)
     for (const tile of all) expect(tile.querySelector('[data-band-shown]')).not.toBeNull()

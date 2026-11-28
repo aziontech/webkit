@@ -472,7 +472,7 @@ describe('Chart', () => {
     expect(view.getByTestId('chart__empty__description').textContent).toContain(
       'Choose another host or widen the time range.'
     )
-    expect(view.getByTestId('chart__placeholder').getAttribute('data-kind')).toBe('empty')
+    expect(view.getByTestId('chart__placeholder').getAttribute('data-type')).toBe('empty')
     expect(view.getByTestId('chart__empty__actions').querySelector('button')?.textContent).toBe(
       'Clear filters'
     )
@@ -749,7 +749,7 @@ describe('Chart', () => {
 
   it('tells a failed load from an empty one and offers Try again only to a listener', async () => {
     const failed = mount({ error: 'The analytics service did not answer.' })
-    expect(failed.getByTestId('chart__placeholder').getAttribute('data-kind')).toBe('error')
+    expect(failed.getByTestId('chart__placeholder').getAttribute('data-type')).toBe('error')
     expect(failed.getByTestId('chart__error__title').textContent).toContain("Couldn't load")
     expect(failed.queryByTestId('chart__retry')).toBeNull()
     failed.unmount()

@@ -4,7 +4,6 @@
   import { useChartEntrance } from '../../../composables/use-chart-entrance'
   import { logicalArrowKey, useDirection } from '../../../composables/use-direction'
   import { useElementListener } from '../../../composables/use-element-listener'
-  import { useHasListener } from '../../../composables/use-has-listener'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import Skeleton from '../../feedback/skeleton/skeleton.vue'
@@ -99,7 +98,6 @@
   }>()
 
   const attrs = useAttrs()
-  const hasListener = useHasListener()
   const dir = useDirection()
   const ringEl = ref<globalThis.HTMLElement | null>(null)
   const { t, locale } = useTranslate({ donutChart: en.donutChart, chart: en.chart })
@@ -252,7 +250,6 @@
     :empty-description="emptyDescription"
     shape="donut"
     :error-title="t('chart.loadError')"
-    :retryable="hasListener('retry')"
     @retry="emit('retry', $event)"
     state-class="flex-1 data-[size=small]:min-h-32 data-[size=medium]:min-h-44 data-[size=large]:min-h-60"
     :state-size="size"

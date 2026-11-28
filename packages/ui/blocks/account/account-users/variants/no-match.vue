@@ -3,5 +3,7 @@
 </script>
 
 <template>
-  <AccountUsers default-text="kubernetes" />
+  <AccountUsers
+    :default-query="{ tokens: [{ operator: ':', value: 'kubernetes' }], operation: 'and' }"
+  />
 </template>

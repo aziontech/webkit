@@ -7,6 +7,7 @@
   import Button from '../../action/button/button.vue'
   import ToggleGroup from '../../action/toggle-group/toggle-group.vue'
   import EmptyState from '../../feedback/empty-state/empty-state.vue'
+  import EmptyStateError from '../../feedback/empty-state/parts/empty-state-error.vue'
   import Skeleton from '../../feedback/skeleton/skeleton.vue'
   import Input from '../../input/input/input.vue'
   import { useTraceDetail } from './composables/use-trace-detail'
@@ -371,27 +372,13 @@
         class="p-(--spacing-md)"
         :data-testid="`${testId}__error`"
       >
-        <EmptyState
-          severity="danger"
-          icon="az az-circle-alert"
-          size="small"
+        <EmptyStateError
           :title="t('trace.errorTitle')"
           :description="error"
-        >
-          <template
-            v-if="hasListener('retry')"
-            #actions
-          >
-            <Button
-              :label="t('trace.retry')"
-              variant="secondary"
-              size="small"
-              icon="az az-refresh"
-              :data-testid="`${testId}__retry`"
-              @click="emit('retry', $event)"
-            />
-          </template>
-        </EmptyState>
+          :retry-label="hasListener('retry') ? t('trace.retry') : ''"
+          :test-id="testId"
+          @retry="emit('retry', $event)"
+        />
       </div>
 
       <TraceTimeline

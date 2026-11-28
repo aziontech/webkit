@@ -3489,7 +3489,7 @@ What each part takes: [blocks/account/account-users.md](blocks/account/account-u
 
 The block takes its records through props and emits every action; it fetches nothing. `UsersUser`, `UsersTeam`, `UsersInvitation` and `UsersProps` are exported from `account-users.vue`, and `sample.ts` holds the people and teams the block renders when `users` or `teams` is left out (and never while `loading` or `error` is set).
 
-Prop: `users`, `teams`, `loading`, `error`, `defaultInviteOpen`, `defaultEditRoleId`, `defaultText`.
+Prop: `users`, `teams`, `loading`, `error`, `defaultInviteOpen`, `defaultEditRoleId`, `defaultQuery`.
 
 Event: `invite`, `refresh`, `retry`, `role-change`, `teams-change`, `resend-invitation`, `remove`.
 
@@ -3538,7 +3538,7 @@ What each prop and event does, and the go-live code: [blocks/account/account-use
 - OnlyOwner: the owner alone (`users` holds only the owner) and the invite empty state.
 - Loading: the first load (`loading` with no `users`).
 - Error: the list did not load (`error` is set); a danger Alert with the message and Retry.
-- NoMatch: `defaultText="kubernetes"`, a search that matches no user; the table says No matching users with Clear filters.
+- NoMatch: a `defaultQuery` with the free text kubernetes, a search that matches no user; the table says No matching users with Clear filters.
 
 ## Related
 

@@ -342,7 +342,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
   import StatTile from '@aziontech/ui/stat-tile'
   import StatTileGroup from '@aziontech/ui/stat-tile-group'
   import { useLocale } from '@aziontech/ui/use-locale'
-  import { computed, ref, watch } from 'vue'
+  import { computed, ref, watchEffect } from 'vue'
 
   import { type FigureFormat, hostColumns, trafficCards, trafficFigures } from './analytics-cards'
   import {
@@ -542,11 +542,9 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
   const requestsForm = ref('line')
   const statusForm = ref('bar')
   const statusHidden = ref<string[]>([])
-  watch(
-    [statusForm, statusCodes],
-    ([form, series]) => (statusHidden.value = hiddenForStatusForm(form, series)),
-    { immediate: true }
-  )
+  watchEffect(() => {
+    statusHidden.value = hiddenForStatusForm(statusForm.value, statusCodes.value)
+  })
   const activeIndex = ref<number | null>(null)
   const search = ref(props.defaultSearch)
 

@@ -241,7 +241,7 @@ describe('ContributionGraph', () => {
 
   it('tells a failed load from an empty one and retries from the Error example', async () => {
     const empty = mount({ items: [], year: undefined })
-    expect(empty.getByTestId('contribution-graph__placeholder').getAttribute('data-kind')).toBe(
+    expect(empty.getByTestId('contribution-graph__placeholder').getAttribute('data-type')).toBe(
       'empty'
     )
     expect(empty.queryByRole('alert')).toBeNull()

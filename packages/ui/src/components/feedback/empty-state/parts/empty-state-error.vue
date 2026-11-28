@@ -1,8 +1,8 @@
 <script setup lang="ts">
   import Button from '../../../action/button/button.vue'
-  import EmptyState from '../../../feedback/empty-state/empty-state.vue'
+  import EmptyState from '../empty-state.vue'
 
-  defineOptions({ name: 'FlowDiagramError' })
+  defineOptions({ name: 'EmptyStateError' })
 
   interface Props {
     /** Title of the failed state. */
@@ -11,7 +11,7 @@
     description: string
     /** Label of the Try again button; empty hides it. */
     retryLabel: string
-    /** Test id of the diagram, the prefix of the inner ids. */
+    /** Test id of the host component, the prefix of the inner ids. */
     testId: string
   }
 

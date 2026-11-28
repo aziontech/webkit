@@ -233,7 +233,7 @@
         name="error"
       >
         <ChartPlaceholder
-          kind="error"
+          type="error"
           shape="gauge"
           :title="t('chart.loadError')"
           :description="error"
@@ -247,7 +247,7 @@
         name="empty"
       >
         <ChartPlaceholder
-          kind="empty"
+          type="empty"
           shape="gauge"
           :title="emptyTitle || t('gaugeChart.emptyTitle')"
           :description="emptyDescription"

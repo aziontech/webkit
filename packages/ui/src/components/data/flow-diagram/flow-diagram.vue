@@ -87,7 +87,9 @@
   const EmptyState = defineAsyncComponent(
     () => import('../../feedback/empty-state/empty-state.vue')
   )
-  const FlowDiagramError = defineAsyncComponent(() => import('./parts/flow-diagram-error.vue'))
+  const EmptyStateError = defineAsyncComponent(
+    () => import('../../feedback/empty-state/parts/empty-state-error.vue')
+  )
   const Skeleton = defineAsyncComponent(() => import('../../feedback/skeleton/skeleton.vue'))
   const { t } = useTranslate({ flowDiagram: en.flowDiagram })
 
@@ -224,7 +226,7 @@
       :data-testid="`${testId}__error`"
       :class="STATE_CLASS"
     >
-      <FlowDiagramError
+      <EmptyStateError
         :title="t('flowDiagram.errorTitle')"
         :description="error"
         :retry-label="hasListener('retry') ? t('flowDiagram.retry') : ''"

@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import { computed } from 'vue'
 
+  import { useHasListener } from '../../../../composables/use-has-listener'
   import ChartPlaceholder, { type ChartPlaceholderShape } from './chart-placeholder.vue'
 
   defineOptions({ name: 'ChartFrame' })
@@ -14,8 +15,6 @@
     error: string
     /** Title of the failed placeholder. */
     errorTitle: string
-    /** Shows the built-in Try again button on the failed placeholder. */
-    retryable?: boolean
     /** Shape of the gray placeholder drawn behind the empty and failed labels. */
     shape: ChartPlaceholderShape
     /** There is a value to draw; when false the empty state replaces the plot. */
@@ -47,8 +46,7 @@
   const props = withDefaults(defineProps<Props>(), {
     stateSize: '',
     stateStyle: () => ({}),
-    liveId: '',
-    retryable: false
+    liveId: ''
   })
 
   const emit = defineEmits<{
@@ -73,6 +71,7 @@
     'empty-actions'(): unknown
   }>()
 
+  const rootListens = useHasListener({ parent: true })
   const hasError = computed(() => !props.loading && props.error.length > 0)
   const isEmpty = computed(() => !props.loading && !hasError.value && !props.drawable)
   const showPlot = computed(
@@ -108,11 +107,11 @@
         name="error"
       >
         <ChartPlaceholder
-          kind="error"
+          type="error"
           :shape="shape"
           :title="errorTitle"
           :description="error"
-          :retryable="retryable"
+          :retryable="rootListens('retry')"
           :test-id="testId"
           @retry="emit('retry', $event)"
         />
@@ -122,7 +121,7 @@
         name="empty"
       >
         <ChartPlaceholder
-          kind="empty"
+          type="empty"
           :shape="shape"
           :title="emptyTitle"
           :description="emptyDescription"

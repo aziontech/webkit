@@ -11,13 +11,13 @@
   export type ChartPlaceholderShape =
     'line' | 'bar' | 'list' | 'donut' | 'gauge' | 'grid' | 'strip' | 'map'
   /** Why there is nothing to draw. */
-  export type ChartPlaceholderKind = 'empty' | 'error'
+  export type ChartPlaceholderType = 'empty' | 'error'
 
   interface Props {
     /** Shape of the ghost. */
     shape: ChartPlaceholderShape
     /** Why there is nothing to draw: empty is neutral, error is danger. */
-    kind: ChartPlaceholderKind
+    type: ChartPlaceholderType
     /** First line: the reason in a few words. */
     title: string
     /** Second line: the error message, or what to do next. */
@@ -42,7 +42,7 @@
 
   const { t } = useTranslate({ chart: en.chart })
 
-  const failed = computed(() => props.kind === 'error')
+  const failed = computed(() => props.type === 'error')
   const cardId = computed(() => `${props.testId}__${failed.value ? 'error' : 'empty'}`)
   const BARS = [38, 62, 46, 78, 54, 88, 66, 72]
   const LIST = [92, 74, 58, 41, 27]
@@ -54,7 +54,7 @@
 
 <template>
   <div
-    :data-kind="kind"
+    :data-type="type"
     :data-shape="shape"
     :data-testid="`${testId}__placeholder`"
     class="relative flex h-full min-h-0 w-full flex-1 items-center justify-center overflow-hidden"
@@ -158,7 +158,7 @@
     >
       <defs>
         <pattern
-          :id="`${testId}-placeholder-dots`"
+          :id="`${testId}__placeholder-dots`"
           width="12"
           height="12"
           patternUnits="userSpaceOnUse"
@@ -173,7 +173,7 @@
       <rect
         width="100%"
         height="100%"
-        :fill="`url(#${testId}-placeholder-dots)`"
+        :fill="`url(#${testId}__placeholder-dots)`"
       />
     </svg>
 

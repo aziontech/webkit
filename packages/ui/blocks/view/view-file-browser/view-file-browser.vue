@@ -12,7 +12,7 @@
   import { toast } from '@aziontech/ui/toast'
   import type { UploadProgressItem } from '@aziontech/ui/upload-progress'
   import { useLocale } from '@aziontech/ui/use-locale'
-  import { computed, nextTick, ref, watch } from 'vue'
+  import { computed, nextTick, ref, watchEffect } from 'vue'
 
   import {
     addToFilesActions,
@@ -143,13 +143,9 @@
     () => props.entries ?? (props.loading || props.error ? [] : (sampleFolders[path.value] ?? []))
   )
   const items = ref<FileBrowserEntry[]>([])
-  watch(
-    source,
-    (next) => {
-      items.value = [...next]
-    },
-    { immediate: true }
-  )
+  watchEffect(() => {
+    items.value = [...source.value]
+  })
 
   const rows = computed<FileRow[]>(() =>
     listRows(items.value, folderPath.value.length > 0, formatFileSize)

@@ -271,7 +271,7 @@
       class="flex min-h-36"
     >
       <ChartPlaceholder
-        :kind="hasError ? 'error' : 'empty'"
+        :type="hasError ? 'error' : 'empty'"
         shape="grid"
         :title="hasError ? t('contributionGraph.errorTitle') : t('contributionGraph.noData')"
         :description="hasError ? error : ''"

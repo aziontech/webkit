@@ -5,7 +5,6 @@
   import { useChartEntrance } from '../../../composables/use-chart-entrance'
   import { useChartLabelling } from '../../../composables/use-chart-labelling'
   import { useDirection } from '../../../composables/use-direction'
-  import { useHasListener } from '../../../composables/use-has-listener'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import Skeleton from '../../feedback/skeleton/skeleton.vue'
@@ -120,7 +119,6 @@
   }>()
 
   const attrs = useAttrs()
-  const hasListener = useHasListener()
   const { t, locale } = useTranslate({ chart: en.chart })
   const mounted = useMounted()
   const { valueText, labelText } = useChartFormat({
@@ -131,7 +129,6 @@
     formatValue: () => props.formatValue,
     formatLabel: () => props.formatLabel
   })
-  const uid = useId()
   const direction = useDirection()
   const rtl = computed(() => direction.value === 'rtl')
   const stageEl = ref<globalThis.HTMLElement | null>(null)
@@ -140,7 +137,7 @@
   const registry = useChartRegistry(mounted)
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'chart')
-  const summaryId = `${uid}-summary`
+  const summaryId = `${useId()}-summary`
   const vertical = computed(() => props.orientation === 'vertical')
 
   const { series, hidden, visibleSeries, count, labels, resolveSeries, toggleSeries } =
@@ -266,12 +263,11 @@
     :empty-description="emptyDescription"
     :shape="vertical ? 'line' : 'list'"
     :error-title="t('chart.loadError')"
-    :retryable="hasListener('retry')"
     @retry="emit('retry', $event)"
     state-class="col-start-1 row-start-1"
     :summary-id="summaryId"
     :summary="summary"
-    :live-id="`${uid}-live`"
+    :live-id="`${summaryId}-live`"
     :announcement="announcement"
     :test-id="testId"
     :style="{ '--chart-plot-min': `${height}px` }"

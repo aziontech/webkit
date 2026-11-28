@@ -68,15 +68,15 @@ Invitations, team changes, resends and removals end in a success toast. They are
 
 The block takes its records through props and emits every action; it fetches nothing. `UsersUser`, `UsersTeam`, `UsersInvitation` and `UsersProps` are exported from `account-users.vue`, and `sample.ts` holds the people and teams the block renders when `users` or `teams` is left out (and never while `loading` or `error` is set).
 
-| Prop                | Type          | What it does                                                                                                        |
-| ------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `users`             | `UsersUser[]` | The people of the account; filtered, sorted and paged in the browser. The owner alone shows the invite empty state. |
-| `teams`             | `UsersTeam[]` | Every team, the options of the Teams pickers.                                                                       |
-| `loading`           | `boolean`     | A request is in flight. With no rows it is the first load; with rows it is a refresh.                               |
-| `error`             | `string`      | Why the load failed, shown in the danger `Alert` with Retry that replaces the controls and the table.               |
-| `defaultInviteOpen` | `boolean`     | Opens the invite drawer on mount.                                                                                   |
-| `defaultEditRoleId` | `string`      | Opens the Edit role dialog for the user with this id on mount.                                                      |
-| `defaultText`       | `string`      | Search text the filter starts with, shown as a free-text token.                                                     |
+| Prop                | Type                  | What it does                                                                                                        |
+| ------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `users`             | `UsersUser[]`         | The people of the account; filtered, sorted and paged in the browser. The owner alone shows the invite empty state. |
+| `teams`             | `UsersTeam[]`         | Every team, the options of the Teams pickers.                                                                       |
+| `loading`           | `boolean`             | A request is in flight. With no rows it is the first load; with rows it is a refresh.                               |
+| `error`             | `string`              | Why the load failed, shown in the danger `Alert` with Retry that replaces the controls and the table.               |
+| `defaultInviteOpen` | `boolean`             | Opens the invite drawer on mount.                                                                                   |
+| `defaultEditRoleId` | `string`              | Opens the Edit role dialog for the user with this id on mount.                                                      |
+| `defaultQuery`      | `PropertyFilterQuery` | Filter tokens applied on mount, for a link that opens the list already filtered.                                    |
 
 | Event               | Payload                           | When                                                                                    |
 | ------------------- | --------------------------------- | --------------------------------------------------------------------------------------- |
@@ -159,7 +159,7 @@ Then delete `sample.ts` and its import.
 - OnlyOwner: the owner alone (`users` holds only the owner) and the invite empty state.
 - Loading: the first load (`loading` with no `users`).
 - Error: the list did not load (`error` is set); a danger Alert with the message and Retry.
-- NoMatch: `defaultText="kubernetes"`, a search that matches no user; the table says No matching users with Clear filters.
+- NoMatch: a `defaultQuery` with the free text kubernetes, a search that matches no user; the table says No matching users with Clear filters.
 
 ## Related
 
@@ -192,7 +192,7 @@ Each variant is the same screen in another state: `get_block("account/account-us
   import EmptyState from '@aziontech/ui/empty-state'
   import IconButton from '@aziontech/ui/icon-button'
   import PageHeader from '@aziontech/ui/page-header'
-  import PropertyFilter from '@aziontech/ui/property-filter'
+  import PropertyFilter, { type PropertyFilterQuery } from '@aziontech/ui/property-filter'
   import { type TableColumn } from '@aziontech/ui/table'
   import { toast } from '@aziontech/ui/toast'
   import Tooltip from '@aziontech/ui/tooltip'
@@ -262,8 +262,8 @@ Each variant is the same screen in another state: `get_block("account/account-us
     defaultInviteOpen?: boolean
     /** Opens the Edit role dialog for the user with this id on mount. */
     defaultEditRoleId?: string
-    /** Search text the filter starts with, shown as a free-text token. */
-    defaultText?: string
+    /** Filter tokens applied on mount, for a link that opens the list already filtered. */
+    defaultQuery?: PropertyFilterQuery
   }
 
   const props = withDefaults(defineProps<UsersProps>(), {
@@ -273,7 +273,7 @@ Each variant is the same screen in another state: `get_block("account/account-us
     error: '',
     defaultInviteOpen: false,
     defaultEditRoleId: '',
-    defaultText: ''
+    defaultQuery: undefined
   })
 
   const emit = defineEmits<{
@@ -332,13 +332,7 @@ Each variant is the same screen in another state: `get_block("account/account-us
     items,
     columns,
     filtering: { fields: ['name', 'email', 'role', 'status'] },
-    propertyFiltering: {
-      properties,
-      defaultQuery: {
-        tokens: props.defaultText ? [{ operator: ':', value: props.defaultText }] : [],
-        operation: 'and'
-      }
-    },
+    propertyFiltering: { properties, defaultQuery: props.defaultQuery },
     pagination: { pageSize: 10, pageSizeOptions: [10, 25, 50] },
     preferences: { storageKey: 'account-users' }
   })
