@@ -129,7 +129,7 @@
       "slot-reading:src/components/input/select/select-content/select-content.vue",
       "slot-reading:src/components/overlay/command/command-item/command-item.vue"
     ],
-    "vnode-props": ["vnode-props:src/components/data/data-table/composables/use-data-table-core.ts"]
+    "vnode-props": []
   },
   "accepted": {
     "context-export:console-layout": "R1-W2NL-3: the context composable is useConsoleLayout (its own export and spec decision of 2026-11-12, with the optional mode); index.ts exports it and ConsoleLayoutContext under that one name.",
