@@ -1217,6 +1217,11 @@ describe('Command', () => {
       expect(row).toHaveAccessibleName('Billing')
 
       byTestId('command-input')!.querySelector('input')!.focus()
+      await userEvent.keyboard('{Home}')
+      expect(screen.getByText('Deploy Project').closest('[role="option"]')).toHaveAttribute(
+        'aria-selected',
+        'true'
+      )
       await userEvent.keyboard('{ArrowDown}')
       expect(row).toHaveAttribute('aria-selected', 'true')
       await userEvent.keyboard('{Enter}')
