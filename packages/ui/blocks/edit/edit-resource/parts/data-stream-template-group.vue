@@ -70,6 +70,7 @@
               description="A preset sends a fixed set of variables for one source. A custom template lets you choose the variables."
             >
               <Select
+                :options="templateOptions"
                 v-model="form.template"
                 size="large"
                 class="w-full"
@@ -78,15 +79,7 @@
                 @update:model-value="clear('template')"
               >
                 <Select.Trigger aria-label="Template" />
-                <Select.Content>
-                  <Select.Item
-                    v-for="option in templateOptions"
-                    :key="option.value"
-                    :value="option.value"
-                  >
-                    {{ option.label }}
-                  </Select.Item>
-                </Select.Content>
+                <Select.Content />
               </Select>
             </SettingsRow>
             <DataStreamInputRow

@@ -65,6 +65,7 @@
       description="What the field accepts, and the control the form renders."
     >
       <Select
+        :options="fieldTypes"
         v-model="field.type"
         size="medium"
         class="w-full"
@@ -72,15 +73,7 @@
         @update:model-value="resetForType(field)"
       >
         <Select.Trigger aria-label="Type" />
-        <Select.Content>
-          <Select.Item
-            v-for="option in fieldTypes"
-            :key="option.value"
-            :value="option.value"
-          >
-            {{ option.label }}
-          </Select.Item>
-        </Select.Content>
+        <Select.Content />
       </Select>
     </SettingsRow>
     <SettingsRow
@@ -307,21 +300,14 @@
       description="The type of every value in the list."
     >
       <Select
+        :options="itemTypes"
         v-model="field.itemType"
         size="medium"
         class="w-full"
         :display-value="itemTypeLabel"
       >
         <Select.Trigger aria-label="List of" />
-        <Select.Content>
-          <Select.Item
-            v-for="option in itemTypes"
-            :key="option.value"
-            :value="option.value"
-          >
-            {{ option.label }}
-          </Select.Item>
-        </Select.Content>
+        <Select.Content />
       </Select>
     </SettingsRow>
   </Item.List>

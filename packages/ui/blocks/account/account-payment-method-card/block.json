@@ -28,7 +28,12 @@
     "name": "Default",
     "file": "account-payment-method-card.vue"
   },
-  "files": ["sample.ts"],
+  "files": [
+    "sample.ts",
+    "use-account-payment-method-card.ts",
+    "parts/card-on-file.vue",
+    "parts/payment-method-form.vue"
+  ],
   "variants": [
     {
       "name": "Editing",

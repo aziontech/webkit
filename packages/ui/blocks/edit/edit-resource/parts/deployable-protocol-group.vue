@@ -40,6 +40,7 @@
             description="The ports this resource answers plain HTTP on."
           >
             <MultiSelect
+              :options="httpPortOptions"
               v-model="form.protocols.httpPorts"
               size="large"
               class="w-full"
@@ -48,15 +49,7 @@
               :display-value="portsLabel"
             >
               <MultiSelect.Trigger aria-label="HTTP ports" />
-              <MultiSelect.Content>
-                <MultiSelect.Item
-                  v-for="option in httpPortOptions"
-                  :key="option.value"
-                  :value="option.value"
-                >
-                  {{ option.label }}
-                </MultiSelect.Item>
-              </MultiSelect.Content>
+              <MultiSelect.Content />
             </MultiSelect>
             <FieldError
               v-if="!form.protocols.httpPorts.length"
@@ -83,6 +76,7 @@
             description="The ports this resource answers TLS traffic on."
           >
             <MultiSelect
+              :options="httpsPortOptions"
               v-model="form.protocols.httpsPorts"
               size="large"
               class="w-full"
@@ -91,15 +85,7 @@
               :display-value="portsLabel"
             >
               <MultiSelect.Trigger aria-label="HTTPS ports" />
-              <MultiSelect.Content>
-                <MultiSelect.Item
-                  v-for="option in httpsPortOptions"
-                  :key="option.value"
-                  :value="option.value"
-                >
-                  {{ option.label }}
-                </MultiSelect.Item>
-              </MultiSelect.Content>
+              <MultiSelect.Content />
             </MultiSelect>
             <FieldError
               v-if="!form.protocols.httpsPorts.length"
@@ -126,6 +112,7 @@
             description="The ports QUIC is answered on."
           >
             <MultiSelect
+              :options="http3PortOptions"
               v-model="form.protocols.http3Ports"
               size="large"
               class="w-full"
@@ -134,15 +121,7 @@
               :display-value="portsLabel"
             >
               <MultiSelect.Trigger aria-label="HTTP/3 ports" />
-              <MultiSelect.Content>
-                <MultiSelect.Item
-                  v-for="option in http3PortOptions"
-                  :key="option.value"
-                  :value="option.value"
-                >
-                  {{ option.label }}
-                </MultiSelect.Item>
-              </MultiSelect.Content>
+              <MultiSelect.Content />
             </MultiSelect>
             <FieldError
               v-if="!form.protocols.http3Ports.length"
@@ -157,6 +136,7 @@
             description="The oldest TLS version a client may negotiate with."
           >
             <Select
+              :options="tlsVersionOptions"
               v-model="form.protocols.minimumTlsVersion"
               size="large"
               class="w-full"
@@ -167,15 +147,7 @@
                 class="w-full"
                 aria-label="Minimum TLS version"
               />
-              <Select.Content>
-                <Select.Item
-                  v-for="option in tlsVersionOptions"
-                  :key="option.value"
-                  :value="option.value"
-                >
-                  {{ option.label }}
-                </Select.Item>
-              </Select.Content>
+              <Select.Content />
             </Select>
           </SettingsRow>
           <SettingsRow
@@ -185,6 +157,7 @@
             description="The set of ciphers offered during the handshake."
           >
             <Select
+              :options="cipherSuiteOptions"
               v-model="form.protocols.cipherSuite"
               size="large"
               class="w-full"
@@ -195,15 +168,7 @@
                 class="w-full"
                 aria-label="Cipher suite"
               />
-              <Select.Content>
-                <Select.Item
-                  v-for="option in cipherSuiteOptions"
-                  :key="option.value"
-                  :value="option.value"
-                >
-                  {{ option.label }}
-                </Select.Item>
-              </Select.Content>
+              <Select.Content />
             </Select>
           </SettingsRow>
         </Item.List>

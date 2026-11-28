@@ -85,6 +85,7 @@
             <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
               <div class="flex w-full flex-col gap-(--spacing-xs)">
                 <MultiSelect
+                  :options="httpPortOptions"
                   v-model="form.httpPorts"
                   size="large"
                   class="w-full"
@@ -100,15 +101,7 @@
                     aria-label="HTTP ports"
                     :aria-describedby="errors.httpPorts ? 'ev-httpPorts-error' : undefined"
                   />
-                  <MultiSelect.Content>
-                    <MultiSelect.Item
-                      v-for="option in httpPortOptions"
-                      :key="option.value"
-                      :value="option.value"
-                    >
-                      {{ option.label }}
-                    </MultiSelect.Item>
-                  </MultiSelect.Content>
+                  <MultiSelect.Content />
                 </MultiSelect>
                 <FieldError
                   v-if="errors.httpPorts"

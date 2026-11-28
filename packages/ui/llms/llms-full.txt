@@ -9871,7 +9871,7 @@ What each prop and event does, and the go-live code: [blocks/state/state-error-p
 - Surface: app
 - Source: `blocks/state/state-first-use/state-first-use.vue` in `@aziontech/ui`
 - MCP: `get_block("state/state-first-use")`
-- Components: `claudeMark`, `codexMark`, `cursorMark`, `geminiMark`, Button, Card, CopyButton, EmptyState, Input, `InputGroupRoot`, Item, Link, Skeleton, ThirdPartyLogo
+- Components: `claudeMark`, `codexMark`, `cursorMark`, `geminiMark`, Button, Card, CopyButton, EmptyState, Input, `InputGroupRoot`, Item, Item, Link, Skeleton, ThirdPartyLogo
 - Skills: `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
@@ -10828,7 +10828,7 @@ What each part takes: [blocks/view/view-file-browser.md](blocks/view/view-file-b
 
 ## Data
 
-The block takes the open folder through props and emits every action; it fetches nothing. `FileBrowserEntry`, `FileBrowserTransfer` and `FileBrowserProps` are exported from `view-file-browser.vue`, and `sample.ts` holds a sample storage the block browses when `entries` is left out (and never while `loading` or `error` is set). `azion-storage.ts` maps an Azion Object Storage listing to entries. `lib/file-rows.ts` turns entries into table rows (glyph, size, sort, folders first) and checks a Move destination; the regions are private parts in `parts/`: the storage title, the search row, the selection bar, the name cell, the row menu, the empty folder, the error card, the upload, move and delete dialogs and the transfer card.
+The block takes the open folder through props and emits every action; it fetches nothing. `FileBrowserEntry`, `FileBrowserTransfer` and `FileBrowserProps` are exported from `view-file-browser.vue`, and `sample.ts` holds a sample storage the block browses when `entries` is left out (and never while `loading` or `error` is set). `azion-storage.ts` maps an Azion Object Storage listing to entries. `lib/file-rows.ts` turns entries into table rows (glyph, size, sort, folders first) and checks a Move destination, and `use-view-file-browser.ts` holds the listing and the dialog state; the regions are private parts in `parts/`: the storage title, the toolbar, the page drop zone, the search row, the selection bar, the name cell, the row menu, the empty folder, the error card, the upload, move and delete dialogs and the transfer card.
 
 Prop / model: `storageName`, `v-model:path`, `entries`, `loading`, `error`, `destinations`, `movable`, `v-model:selected-keys`, `defaultMoveOpen`, `transfers`, `transferOperation`, `defaultSearch`.
 

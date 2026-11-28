@@ -1410,21 +1410,14 @@ export function filterHistory(
         aria-label="Contribution year"
       />
       <Select
+        :options="yearOptions"
         v-else
         v-model="yearValue"
         variant="ghost"
         size="medium"
       >
         <Select.Trigger aria-label="Contribution year" />
-        <Select.Content>
-          <Select.Item
-            v-for="option in yearOptions"
-            :key="option.value"
-            :value="option.value"
-          >
-            {{ option.label }}
-          </Select.Item>
-        </Select.Content>
+        <Select.Content />
       </Select>
     </div>
     <div class="max-md:hidden">
@@ -2366,21 +2359,14 @@ export function filterHistory(
 
 <template>
   <Select
+    :options="options"
     v-model="model"
     size="large"
     class="w-full"
     :display-value="labelOf"
   >
     <Select.Trigger :aria-label="ariaLabel || undefined" />
-    <Select.Content>
-      <Select.Item
-        v-for="option in options"
-        :key="option.value"
-        :value="option.value"
-      >
-        {{ option.label }}
-      </Select.Item>
-    </Select.Content>
+    <Select.Content />
   </Select>
 </template>
 ```

@@ -253,6 +253,7 @@
                 >
                   <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
                     <Select
+                      :options="timezones"
                       v-model="form.timezone"
                       size="large"
                       :disabled="submitting"
@@ -263,15 +264,7 @@
                         id="profile-timezone"
                         aria-label="Timezone"
                       />
-                      <Select.Content>
-                        <Select.Item
-                          v-for="option in timezones"
-                          :key="option.value"
-                          :value="option.value"
-                        >
-                          {{ option.label }}
-                        </Select.Item>
-                      </Select.Content>
+                      <Select.Content />
                     </Select>
                   </div>
                 </SettingsRow>

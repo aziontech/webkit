@@ -66,6 +66,7 @@
     "parts/variables-scope-group.vue",
     "parts/paste-panel.vue",
     "parts/env-paste-panel.vue",
+    "parts/variables-env-entries.vue",
     "parts/network-list-fields.vue"
   ],
   "variants": [

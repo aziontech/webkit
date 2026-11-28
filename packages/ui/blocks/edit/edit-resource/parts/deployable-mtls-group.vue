@@ -74,6 +74,7 @@
             description="The authority a client certificate is verified against."
           >
             <Select
+              :options="trustedCaOptions"
               v-model="form.mtls.certificate"
               size="large"
               class="w-full"
@@ -85,15 +86,7 @@
                 class="w-full"
                 aria-label="Trusted CA certificate"
               />
-              <Select.Content>
-                <Select.Item
-                  v-for="option in trustedCaOptions"
-                  :key="option.value"
-                  :value="option.value"
-                >
-                  {{ option.label }}
-                </Select.Item>
-              </Select.Content>
+              <Select.Content />
             </Select>
             <FieldError
               v-if="!form.mtls.certificate"
@@ -108,6 +101,7 @@
             description="Revoked certificates are rejected during the handshake."
           >
             <MultiSelect
+              :options="revocationListOptions"
               v-model="form.mtls.crl"
               size="large"
               class="w-full"
@@ -116,15 +110,7 @@
               :display-value="crlLabel"
             >
               <MultiSelect.Trigger aria-label="Certificate revocation list" />
-              <MultiSelect.Content>
-                <MultiSelect.Item
-                  v-for="option in revocationListOptions"
-                  :key="option.value"
-                  :value="option.value"
-                >
-                  {{ option.label }}
-                </MultiSelect.Item>
-              </MultiSelect.Content>
+              <MultiSelect.Content />
             </MultiSelect>
           </SettingsRow>
         </Item.List>

@@ -186,21 +186,17 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
 ```vue
 <script setup lang="ts">
   import Alert from '@aziontech/ui/alert'
-  import BarList, { type BarListItem } from '@aziontech/ui/bar-list'
-  import Chart, { type ChartLabel, type ChartSeries } from '@aziontech/ui/chart'
-  import ChartCard from '@aziontech/ui/chart-card'
-  import FilterMenu, { type FilterMenuField, type FilterMenuModel } from '@aziontech/ui/filter-menu'
-  import Hint from '@aziontech/ui/hint'
-  import IconButton from '@aziontech/ui/icon-button'
+  import { type BarListItem } from '@aziontech/ui/bar-list'
+  import { type ChartLabel, type ChartSeries } from '@aziontech/ui/chart'
+  import { type FilterMenuModel } from '@aziontech/ui/filter-menu'
   import PageHeader from '@aziontech/ui/page-header'
-  import Select from '@aziontech/ui/select'
-  import StatTile from '@aziontech/ui/stat-tile'
-  import ToggleGroup, { type ToggleGroupOption } from '@aziontech/ui/toggle-group'
-  import Tooltip from '@aziontech/ui/tooltip'
-  import { useLocale } from '@aziontech/ui/use-locale'
   import { computed, ref, watch } from 'vue'
 
+  import SwitcherCharts from './parts/switcher-charts.vue'
+  import SwitcherControls from './parts/switcher-controls.vue'
+  import SwitcherFigures from './parts/switcher-figures.vue'
   import { sampleViewData, sampleViews } from './sample'
+  import { useDashboardSwitcher } from './use-dashboard-switcher'
 
   /** The period a platform view reads. */
   export type DashboardSwitcherPeriod = '1h' | '24h' | '7d' | '30d'
@@ -317,80 +313,11 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
       views: views.value.filter((entry) => entry.group === label)
     }))
   )
-  const viewLabel = (value: string) =>
-    views.value.find((entry) => entry.value === value)?.label ?? ''
-
-  const periods: Array<{ value: DashboardSwitcherPeriod; label: string; comparison: string }> = [
-    { value: '1h', label: 'Last hour', comparison: 'vs previous hour' },
-    { value: '24h', label: 'Last 24 hours', comparison: 'vs previous 24 hours' },
-    { value: '7d', label: 'Last 7 days', comparison: 'vs previous 7 days' },
-    { value: '30d', label: 'Last 30 days', comparison: 'vs previous 30 days' }
-  ]
-
-  const defaultPeriod: DashboardSwitcherPeriod = '24h'
-
-  const quarters: ToggleGroupOption[] = [
-    { label: 'Q2 2026', value: 'q2' },
-    { label: 'Q3 2026', value: 'q3' },
-    { label: 'Q4 2026', value: 'q4' }
-  ]
-
-  const filterFields: FilterMenuField[] = [
-    {
-      id: 'period',
-      label: 'Period',
-      type: 'single',
-      options: periods.map((entry) => ({ value: entry.value, label: entry.label }))
-    }
-  ]
   const filters = ref<FilterMenuModel>({ period: [period.value] })
-  const pickedPeriod = (model: FilterMenuModel): DashboardSwitcherPeriod => {
-    const picked = model.period?.[0]
-    return periods.find((entry) => entry.value === picked)?.value ?? defaultPeriod
-  }
-  watch(filters, (next) => {
-    period.value = pickedPeriod(next)
+  const { quarters, filterFields, periodInfo, formatters } = useDashboardSwitcher({
+    period,
+    filters
   })
-  watch(period, (next) => {
-    if (pickedPeriod(filters.value) !== next) filters.value = { ...filters.value, period: [next] }
-  })
-  const periodInfo = computed(
-    () => periods.find((entry) => entry.value === period.value) ?? periods[1]
-  )
-
-  const { formatNumber } = useLocale()
-  const fixed = (value: number, digits: number) =>
-    formatNumber(value, { minimumFractionDigits: digits, maximumFractionDigits: digits })
-
-  const formatCount = (value: number) =>
-    formatNumber(value, { notation: 'compact', maximumFractionDigits: 1 })
-
-  const formatters: Record<DashboardSwitcherFormat, (value: number) => string> = {
-    count: formatCount,
-    bytes: (value) => {
-      const units = ['B', 'KB', 'MB', 'GB', 'TB', 'PB']
-      let scaled = value
-      let unit = 0
-      while (scaled >= 1000 && unit < units.length - 1) {
-        scaled /= 1000
-        unit += 1
-      }
-      return `${fixed(scaled, scaled >= 100 ? 0 : 1)} ${units[unit]}`
-    },
-    ms: (value) => `${Math.round(value)} ms`,
-    percent: (value) => `${fixed(value, value < 1 ? 2 : 1)}%`,
-    usd: (value) =>
-      formatNumber(value, {
-        style: 'currency',
-        currency: 'USD',
-        notation: 'compact',
-        maximumFractionDigits: 1
-      })
-  }
-
-  const figureValue = (id: string) => data.value?.figures[id]
-  const PLACEHOLDER_TREND: (number | null)[] = [null]
-  const tileTrend = (trend?: (number | null)[]) => (trend?.length ? trend : PLACEHOLDER_TREND)
 
   const activeIndex = ref<number | null>(null)
   watch(view, () => {
@@ -414,79 +341,17 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
         @action="(event: MouseEvent) => emit('retry', event)"
       />
 
-      <section
-        aria-label="Dashboard controls"
-        class="flex min-w-0 flex-col gap-(--spacing-xs)"
-      >
-        <div class="flex min-w-0 flex-wrap items-center gap-(--spacing-xs)">
-          <div class="w-full min-w-0 sm:w-(--container-3xs)">
-            <Select
-              v-model="view"
-              size="medium"
-              :display-value="viewLabel"
-            >
-              <Select.Trigger aria-label="Dashboard">
-                <template #leading>
-                  <i
-                    class="az az-chart-bar text-(--text-muted)"
-                    aria-hidden="true"
-                  />
-                </template>
-              </Select.Trigger>
-              <Select.Content>
-                <Select.Group
-                  v-for="group in groups"
-                  :key="group.label"
-                  :label="group.label"
-                >
-                  <Select.Item
-                    v-for="option in group.views"
-                    :key="option.value"
-                    :value="option.value"
-                  >
-                    {{ option.label }}
-                  </Select.Item>
-                </Select.Group>
-              </Select.Content>
-            </Select>
-          </div>
-
-          <FilterMenu
-            v-if="!active.ownPeriod"
-            v-model="filters"
-            :fields="filterFields"
-            size="medium"
-            class="shrink-0"
-          />
-
-          <ToggleGroup
-            v-else
-            v-model="quarter"
-            :options="quarters"
-            size="medium"
-            aria-label="Quarter"
-          />
-
-          <div class="ms-auto flex shrink-0 items-center">
-            <Tooltip content="Refresh">
-              <IconButton
-                icon="az az-refresh"
-                variant="outline"
-                size="medium"
-                aria-label="Refresh"
-                :loading="refetching"
-                @click="(event: MouseEvent) => emit('refresh', event)"
-              />
-            </Tooltip>
-          </div>
-        </div>
-
-        <FilterMenu.ChipGroup
-          v-if="!active.ownPeriod"
-          v-model="filters"
-          :fields="filterFields"
-        />
-      </section>
+      <SwitcherControls
+        v-model:view="view"
+        v-model:quarter="quarter"
+        v-model:filters="filters"
+        :groups="groups"
+        :own-period="Boolean(active.ownPeriod)"
+        :filter-fields="filterFields"
+        :quarters="quarters"
+        :refetching="refetching"
+        @refresh="(event: MouseEvent) => emit('refresh', event)"
+      />
 
       <section
         :key="active.value"
@@ -494,102 +359,24 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
         :aria-busy="loading || undefined"
         class="flex min-w-0 flex-col gap-(--spacing-md)"
       >
-        <ul
-          aria-label="Key figures"
-          class="grid grid-cols-1 gap-(--spacing-md) sm:grid-cols-2 xl:grid-cols-4"
-        >
-          <li
-            v-for="figure in active.figures"
-            :key="figure.id"
-            class="flex min-w-0 flex-col"
-          >
-            <StatTile
-              :label="figure.label"
-              :value="figureValue(figure.id)?.value ?? null"
-              :format-value="formatters[figure.format]"
-              :delta="figureValue(figure.id)?.delta ?? null"
-              :delta-label="active.ownPeriod ? 'vs previous quarter' : periodInfo.comparison"
-              :inverse="figure.inverse"
-              :trend="tileTrend(figureValue(figure.id)?.trend)"
-              :loading="firstLoad"
-            >
-              <template #aside>
-                <Hint :content="figure.hint" />
-              </template>
-            </StatTile>
-          </li>
-        </ul>
+        <SwitcherFigures
+          :figures="active.figures"
+          :values="data?.figures ?? null"
+          :formatters="formatters"
+          :delta-label="active.ownPeriod ? 'vs previous quarter' : periodInfo.comparison"
+          :loading="firstLoad"
+        />
 
-        <div
-          class="grid grid-cols-1 gap-(--spacing-md) [--chart-grid-columns:1] lg:grid-cols-12 lg:[--chart-grid-columns:12]"
-        >
-          <ChartCard :span="8">
-            <ChartCard.Header>
-              <span class="inline-flex min-w-0 items-center gap-(--spacing-2xs)">
-                <ChartCard.Title>{{ active.chart.title }}</ChartCard.Title>
-                <Hint :content="active.chart.hint" />
-              </span>
-            </ChartCard.Header>
-            <ChartCard.Content>
-              <p
-                v-if="error"
-                class="text-body-sm text-(--text-muted)"
-              >
-                Not available.
-              </p>
-              <Chart
-                v-else
-                v-model:active-index="activeIndex"
-                :series="data?.series ?? []"
-                :labels="data?.labels ?? []"
-                :format-value="formatters[active.chart.format]"
-                time-zone="UTC"
-                :loading="firstLoad"
-                :refetching="refetching"
-                empty-title="No data in this period"
-                empty-description="Widen the period to see more."
-              >
-                <Chart.Grid />
-                <Chart.Axis type="y" />
-                <Chart.Axis type="x" />
-                <Chart.Bar
-                  v-if="active.chart.form === 'bar'"
-                  stacked
-                />
-                <Chart.Area v-else-if="active.chart.form === 'area'" />
-                <Chart.Line v-else />
-                <Chart.Crosshair />
-                <Chart.Tooltip :total="(data?.series.length ?? 0) > 1" />
-                <Chart.Legend total />
-              </Chart>
-            </ChartCard.Content>
-          </ChartCard>
-
-          <ChartCard :span="4">
-            <ChartCard.Header>
-              <span class="inline-flex min-w-0 items-center gap-(--spacing-2xs)">
-                <ChartCard.Title>{{ active.breakdown.title }}</ChartCard.Title>
-                <Hint :content="active.breakdown.hint" />
-              </span>
-            </ChartCard.Header>
-            <ChartCard.Content>
-              <p
-                v-if="error"
-                class="text-body-sm text-(--text-muted)"
-              >
-                Not available.
-              </p>
-              <BarList
-                v-else
-                :items="data?.breakdown ?? []"
-                :format-value="formatters[active.breakdown.format]"
-                :loading="firstLoad"
-                empty-title="No data in this period"
-                :aria-label="active.breakdown.title"
-              />
-            </ChartCard.Content>
-          </ChartCard>
-        </div>
+        <SwitcherCharts
+          v-model:active-index="activeIndex"
+          :chart="active.chart"
+          :breakdown="active.breakdown"
+          :data="data"
+          :formatters="formatters"
+          :error="error"
+          :loading="firstLoad"
+          :refetching="refetching"
+        />
       </section>
     </div>
   </div>
@@ -1486,4 +1273,417 @@ export const sampleViewData = (
     }))
   }
 }
+```
+
+## `use-dashboard-switcher.ts`
+
+```ts
+import { type FilterMenuField, type FilterMenuModel } from '@aziontech/ui/filter-menu'
+import { type ToggleGroupOption } from '@aziontech/ui/toggle-group'
+import { useLocale } from '@aziontech/ui/use-locale'
+import { computed, type ComputedRef, type Ref, watch } from 'vue'
+
+import type { DashboardSwitcherFormat, DashboardSwitcherPeriod } from './dashboard-switcher.vue'
+
+/** One formatter per figure format. */
+export type DashboardSwitcherFormatters = Record<DashboardSwitcherFormat, (value: number) => string>
+
+/** One period of the period filter. */
+export interface DashboardSwitcherPeriodInfo {
+  /** The period key. */
+  value: DashboardSwitcherPeriod
+  /** The label in the filter. */
+  label: string
+  /** The comparison shown under each figure delta. */
+  comparison: string
+}
+
+export interface UseDashboardSwitcherOptions {
+  /** The period the platform views read. */
+  period: Ref<DashboardSwitcherPeriod>
+  /** The filter menu model, kept in step with the period. */
+  filters: Ref<FilterMenuModel>
+}
+
+export interface UseDashboardSwitcherReturn {
+  /** The quarters a view with its own period offers. */
+  quarters: ToggleGroupOption[]
+  /** The fields of the period filter. */
+  filterFields: FilterMenuField[]
+  /** The selected period. */
+  periodInfo: ComputedRef<DashboardSwitcherPeriodInfo>
+  /** One formatter per figure format. */
+  formatters: DashboardSwitcherFormatters
+}
+
+const periods: DashboardSwitcherPeriodInfo[] = [
+  { value: '1h', label: 'Last hour', comparison: 'vs previous hour' },
+  { value: '24h', label: 'Last 24 hours', comparison: 'vs previous 24 hours' },
+  { value: '7d', label: 'Last 7 days', comparison: 'vs previous 7 days' },
+  { value: '30d', label: 'Last 30 days', comparison: 'vs previous 30 days' }
+]
+
+const defaultPeriod: DashboardSwitcherPeriod = '24h'
+
+const quarters: ToggleGroupOption[] = [
+  { label: 'Q2 2026', value: 'q2' },
+  { label: 'Q3 2026', value: 'q3' },
+  { label: 'Q4 2026', value: 'q4' }
+]
+
+const filterFields: FilterMenuField[] = [
+  {
+    id: 'period',
+    label: 'Period',
+    type: 'single',
+    options: periods.map((entry) => ({ value: entry.value, label: entry.label }))
+  }
+]
+
+const pickedPeriod = (model: FilterMenuModel): DashboardSwitcherPeriod => {
+  const picked = model['period']?.[0]
+  return periods.find((entry) => entry.value === picked)?.value ?? defaultPeriod
+}
+
+export function useDashboardSwitcher(
+  options: UseDashboardSwitcherOptions
+): UseDashboardSwitcherReturn {
+  const { period, filters } = options
+
+  watch(filters, (next) => {
+    period.value = pickedPeriod(next)
+  })
+  watch(period, (next) => {
+    if (pickedPeriod(filters.value) !== next) filters.value = { ...filters.value, period: [next] }
+  })
+  const periodInfo = computed(
+    () => periods.find((entry) => entry.value === period.value) ?? periods[1]
+  )
+
+  const { formatNumber } = useLocale()
+  const fixed = (value: number, digits: number) =>
+    formatNumber(value, { minimumFractionDigits: digits, maximumFractionDigits: digits })
+
+  const formatCount = (value: number) =>
+    formatNumber(value, { notation: 'compact', maximumFractionDigits: 1 })
+
+  const formatters: DashboardSwitcherFormatters = {
+    count: formatCount,
+    bytes: (value) => {
+      const units = ['B', 'KB', 'MB', 'GB', 'TB', 'PB']
+      let scaled = value
+      let unit = 0
+      while (scaled >= 1000 && unit < units.length - 1) {
+        scaled /= 1000
+        unit += 1
+      }
+      return `${fixed(scaled, scaled >= 100 ? 0 : 1)} ${units[unit]}`
+    },
+    ms: (value) => `${Math.round(value)} ms`,
+    percent: (value) => `${fixed(value, value < 1 ? 2 : 1)}%`,
+    usd: (value) =>
+      formatNumber(value, {
+        style: 'currency',
+        currency: 'USD',
+        notation: 'compact',
+        maximumFractionDigits: 1
+      })
+  }
+
+  return { quarters, filterFields, periodInfo, formatters }
+}
+```
+
+## `parts/switcher-charts.vue`
+
+```ts
+<script setup lang="ts">
+  import BarList from '@aziontech/ui/bar-list'
+  import Chart from '@aziontech/ui/chart'
+  import ChartCard from '@aziontech/ui/chart-card'
+  import Hint from '@aziontech/ui/hint'
+
+  import type { DashboardSwitcherData, DashboardSwitcherView } from '../dashboard-switcher.vue'
+  import type { DashboardSwitcherFormatters } from '../use-dashboard-switcher'
+
+  export interface SwitcherChartsProps {
+    /** The main chart of the selected view. */
+    chart: DashboardSwitcherView['chart']
+    /** The breakdown card of the selected view. */
+    breakdown: DashboardSwitcherView['breakdown']
+    /** The data of the selected view; null before it loads. */
+    data: DashboardSwitcherData | null
+    /** One formatter per figure format. */
+    formatters: DashboardSwitcherFormatters
+    /** Why the view could not load; the cards say Not available. */
+    error: string
+    /** The first load is in flight. */
+    loading: boolean
+    /** A refresh is in flight over data already shown. */
+    refetching: boolean
+  }
+
+  defineProps<SwitcherChartsProps>()
+
+  const activeIndex = defineModel<number | null>('activeIndex', { default: null })
+</script>
+
+<template>
+  <div
+    class="grid grid-cols-1 gap-(--spacing-md) [--chart-grid-columns:1] lg:grid-cols-12 lg:[--chart-grid-columns:12]"
+  >
+    <ChartCard :span="8">
+      <ChartCard.Header>
+        <span class="inline-flex min-w-0 items-center gap-(--spacing-2xs)">
+          <ChartCard.Title>{{ chart.title }}</ChartCard.Title>
+          <Hint :content="chart.hint" />
+        </span>
+      </ChartCard.Header>
+      <ChartCard.Content>
+        <p
+          v-if="error"
+          class="text-body-sm text-(--text-muted)"
+        >
+          Not available.
+        </p>
+        <Chart
+          v-else
+          v-model:active-index="activeIndex"
+          :series="data?.series ?? []"
+          :labels="data?.labels ?? []"
+          :format-value="formatters[chart.format]"
+          time-zone="UTC"
+          :loading="loading"
+          :refetching="refetching"
+          empty-title="No data in this period"
+          empty-description="Widen the period to see more."
+        >
+          <Chart.Grid />
+          <Chart.Axis type="y" />
+          <Chart.Axis type="x" />
+          <Chart.Bar
+            v-if="chart.form === 'bar'"
+            stacked
+          />
+          <Chart.Area v-else-if="chart.form === 'area'" />
+          <Chart.Line v-else />
+          <Chart.Crosshair />
+          <Chart.Tooltip :total="(data?.series.length ?? 0) > 1" />
+          <Chart.Legend total />
+        </Chart>
+      </ChartCard.Content>
+    </ChartCard>
+
+    <ChartCard :span="4">
+      <ChartCard.Header>
+        <span class="inline-flex min-w-0 items-center gap-(--spacing-2xs)">
+          <ChartCard.Title>{{ breakdown.title }}</ChartCard.Title>
+          <Hint :content="breakdown.hint" />
+        </span>
+      </ChartCard.Header>
+      <ChartCard.Content>
+        <p
+          v-if="error"
+          class="text-body-sm text-(--text-muted)"
+        >
+          Not available.
+        </p>
+        <BarList
+          v-else
+          :items="data?.breakdown ?? []"
+          :format-value="formatters[breakdown.format]"
+          :loading="loading"
+          empty-title="No data in this period"
+          :aria-label="breakdown.title"
+        />
+      </ChartCard.Content>
+    </ChartCard>
+  </div>
+</template>
+```
+
+## `parts/switcher-controls.vue`
+
+```ts
+<script setup lang="ts">
+  import FilterMenu, { type FilterMenuField, type FilterMenuModel } from '@aziontech/ui/filter-menu'
+  import IconButton from '@aziontech/ui/icon-button'
+  import Select from '@aziontech/ui/select'
+  import ToggleGroup, { type ToggleGroupOption } from '@aziontech/ui/toggle-group'
+  import Tooltip from '@aziontech/ui/tooltip'
+
+  import type { DashboardSwitcherQuarter, DashboardSwitcherView } from '../dashboard-switcher.vue'
+
+  /** One group of dashboards in the switcher. */
+  export interface SwitcherControlsGroup {
+    /** The group label. */
+    label: string
+    /** The dashboards in the group. */
+    views: DashboardSwitcherView[]
+  }
+
+  export interface SwitcherControlsProps {
+    /** The dashboards, grouped as the switcher lists them. */
+    groups: SwitcherControlsGroup[]
+    /** The selected dashboard reads quarters instead of the shared period. */
+    ownPeriod: boolean
+    /** The fields of the period filter. */
+    filterFields: FilterMenuField[]
+    /** The quarters a view with its own period offers. */
+    quarters: ToggleGroupOption[]
+    /** A refresh is in flight; the Refresh button spins. */
+    refetching: boolean
+  }
+
+  const props = defineProps<SwitcherControlsProps>()
+
+  const emit = defineEmits<{
+    refresh: [event: MouseEvent]
+  }>()
+
+  const view = defineModel<string>('view', { required: true })
+  const quarter = defineModel<DashboardSwitcherQuarter>('quarter', { required: true })
+  const filters = defineModel<FilterMenuModel>('filters', { required: true })
+
+  const viewLabel = (value: string) =>
+    props.groups.flatMap((group) => group.views).find((entry) => entry.value === value)?.label ?? ''
+</script>
+
+<template>
+  <section
+    aria-label="Dashboard controls"
+    class="flex min-w-0 flex-col gap-(--spacing-xs)"
+  >
+    <div class="flex min-w-0 flex-wrap items-center gap-(--spacing-xs)">
+      <div class="w-full min-w-0 sm:w-(--container-3xs)">
+        <Select
+          v-model="view"
+          size="medium"
+          :display-value="viewLabel"
+        >
+          <Select.Trigger aria-label="Dashboard">
+            <template #leading>
+              <i
+                class="az az-chart-bar text-(--text-muted)"
+                aria-hidden="true"
+              />
+            </template>
+          </Select.Trigger>
+          <Select.Content>
+            <Select.Group
+              v-for="group in groups"
+              :key="group.label"
+              :label="group.label"
+            >
+              <Select.Item
+                v-for="option in group.views"
+                :key="option.value"
+                :value="option.value"
+              >
+                {{ option.label }}
+              </Select.Item>
+            </Select.Group>
+          </Select.Content>
+        </Select>
+      </div>
+
+      <FilterMenu
+        v-if="!ownPeriod"
+        v-model="filters"
+        :fields="filterFields"
+        size="medium"
+        class="shrink-0"
+      />
+
+      <ToggleGroup
+        v-else
+        v-model="quarter"
+        :options="quarters"
+        size="medium"
+        aria-label="Quarter"
+      />
+
+      <div class="ms-auto flex shrink-0 items-center">
+        <Tooltip content="Refresh">
+          <IconButton
+            icon="az az-refresh"
+            variant="outline"
+            size="medium"
+            aria-label="Refresh"
+            :loading="refetching"
+            @click="(event: MouseEvent) => emit('refresh', event)"
+          />
+        </Tooltip>
+      </div>
+    </div>
+
+    <FilterMenu.ChipGroup
+      v-if="!ownPeriod"
+      v-model="filters"
+      :fields="filterFields"
+    />
+  </section>
+</template>
+```
+
+## `parts/switcher-figures.vue`
+
+```ts
+<script setup lang="ts">
+  import Hint from '@aziontech/ui/hint'
+  import StatTile from '@aziontech/ui/stat-tile'
+
+  import type {
+    DashboardSwitcherFigure,
+    DashboardSwitcherFigureValue
+  } from '../dashboard-switcher.vue'
+  import type { DashboardSwitcherFormatters } from '../use-dashboard-switcher'
+
+  export interface SwitcherFiguresProps {
+    /** The key figures of the selected view. */
+    figures: DashboardSwitcherFigure[]
+    /** Figure values by figure id; null before the data loads. */
+    values: Record<string, DashboardSwitcherFigureValue> | null
+    /** One formatter per figure format. */
+    formatters: DashboardSwitcherFormatters
+    /** The comparison shown under each delta. */
+    deltaLabel: string
+    /** The first load is in flight; the tiles show their loading state. */
+    loading: boolean
+  }
+
+  const props = defineProps<SwitcherFiguresProps>()
+
+  const PLACEHOLDER_TREND: (number | null)[] = [null]
+  const figureValue = (id: string) => props.values?.[id]
+  const tileTrend = (trend?: (number | null)[]) => (trend?.length ? trend : PLACEHOLDER_TREND)
+</script>
+
+<template>
+  <ul
+    aria-label="Key figures"
+    class="grid grid-cols-1 gap-(--spacing-md) sm:grid-cols-2 xl:grid-cols-4"
+  >
+    <li
+      v-for="figure in figures"
+      :key="figure.id"
+      class="flex min-w-0 flex-col"
+    >
+      <StatTile
+        :label="figure.label"
+        :value="figureValue(figure.id)?.value ?? null"
+        :format-value="formatters[figure.format]"
+        :delta="figureValue(figure.id)?.delta ?? null"
+        :delta-label="deltaLabel"
+        :inverse="figure.inverse"
+        :trend="tileTrend(figureValue(figure.id)?.trend)"
+        :loading="loading"
+      >
+        <template #aside>
+          <Hint :content="figure.hint" />
+        </template>
+      </StatTile>
+    </li>
+  </ul>
+</template>
 ```

@@ -1,41 +1,27 @@
 <script setup lang="ts">
-  import Breadcrumb from '@aziontech/ui/breadcrumb-root'
   import Card from '@aziontech/ui/card'
   import DataTable, {
     type DropdownMenuItemValue,
     type TableExposed
   } from '@aziontech/ui/data-table'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
-  import FileDropzone from '@aziontech/ui/file-dropzone'
-  import SplitButton, { type SplitButtonItem } from '@aziontech/ui/split-button'
+  import type { SplitButtonItem } from '@aziontech/ui/split-button'
   import TableCellTime from '@aziontech/ui/table-cell-time'
-  import { toast } from '@aziontech/ui/toast'
   import type { UploadProgressItem } from '@aziontech/ui/upload-progress'
-  import { useLocale } from '@aziontech/ui/use-locale'
-  import { computed, nextTick, ref, watchEffect } from 'vue'
+  import { computed, nextTick, ref } from 'vue'
 
-  import {
-    addToFilesActions,
-    destinationOptionsOf,
-    fileColumns,
-    type FileRow,
-    folderPathsIn,
-    listRows,
-    sortRows,
-    UPLOAD_LIMIT
-  } from './lib/file-rows'
+  import { fileColumns, type FileRow } from './lib/file-rows'
   import DeleteEntryDialog from './parts/delete-entry-dialog.vue'
   import FileNameCell from './parts/file-name-cell.vue'
   import FileRowActions from './parts/file-row-actions.vue'
+  import FilesToolbar from './parts/files-toolbar.vue'
   import FolderEmpty from './parts/folder-empty.vue'
   import FolderErrorCard from './parts/folder-error-card.vue'
-  import FolderSearchRow from './parts/folder-search-row.vue'
   import MoveDialog from './parts/move-dialog.vue'
-  import SelectionBar from './parts/selection-bar.vue'
-  import StorageTitle from './parts/storage-title.vue'
+  import PageDropZone from './parts/page-drop-zone.vue'
   import TransferCard from './parts/transfer-card.vue'
   import UploadDialog from './parts/upload-dialog.vue'
-  import { sampleFolders, sampleStorageName } from './sample'
+  import { type FileBrowserSort, useViewFileBrowser } from './use-view-file-browser'
 
   /** Whether an entry is a folder or a file. */
   export type FileBrowserEntryKind = 'folder' | 'file'
@@ -134,36 +120,44 @@
   const path = defineModel<string>('path', { default: '' })
   const selectedKeys = defineModel<string[]>('selectedKeys', { default: () => [] })
 
-  const { formatFileSize } = useLocale()
-
-  const rootName = computed(() => props.storageName ?? sampleStorageName)
-  const folderPath = computed(() => path.value.match(/[^/]+\//g) ?? [])
-
-  const source = computed<FileBrowserEntry[]>(
-    () => props.entries ?? (props.loading || props.error ? [] : (sampleFolders[path.value] ?? []))
-  )
-  const items = ref<FileBrowserEntry[]>([])
-  watchEffect(() => {
-    items.value = [...source.value]
-  })
-
-  const rows = computed<FileRow[]>(() =>
-    listRows(items.value, folderPath.value.length > 0, formatFileSize)
-  )
-
-  const sorting = ref<{ desc: boolean; id: string }[]>([])
-  const sortedRows = computed<FileRow[]>(() => sortRows(rows.value, sorting.value[0]))
-
+  const sorting = ref<FileBrowserSort[]>([])
   const search = ref(props.defaultSearch)
   const tableEl = ref<TableExposed<FileRow> | null>(null)
+  const toolbarEl = ref<InstanceType<typeof FilesToolbar> | null>(null)
+
+  const {
+    rootName,
+    folderPath,
+    rows,
+    sortedRows,
+    pathCrumbs,
+    destinationOptions,
+    openFolder,
+    goUp,
+    openCrumb,
+    pending,
+    deleteOpen,
+    requestDelete,
+    confirmDelete,
+    moving,
+    moveOpen,
+    openMove,
+    confirmMove
+  } = useViewFileBrowser({
+    storageName: () => props.storageName,
+    entries: () => props.entries,
+    destinations: () => props.destinations,
+    loading: () => props.loading,
+    error: () => props.error,
+    sorting,
+    path,
+    selectedKeys,
+    onDelete: (event, entry) => emit('delete', event, entry),
+    onMove: (event, payload) => emit('move', event, payload)
+  })
 
   const isFile = (item: FileRow) => item.kind === 'file'
 
-  const openFolder = (target: string) => {
-    path.value = target
-    selectedKeys.value = []
-  }
-  const goUp = () => openFolder(folderPath.value.slice(0, -1).join(''))
   const openEntry = (event: Event, item: FileRow) => {
     if (!item.entry) return
     if (item.kind === 'folder') openFolder(path.value + item.name)
@@ -174,78 +168,31 @@
     else openEntry(event, item)
   }
 
-  const pathCrumbs = computed(() => [
-    { label: rootName.value, href: '0' },
-    ...folderPath.value.map((segment, index) => ({
-      label: segment.replace(/\/$/, ''),
-      href: String(index + 1)
-    }))
-  ])
   const onCrumb = (event: MouseEvent, href: string) => {
     event.preventDefault()
-    const depth = Number(href)
-    if (Number.isFinite(depth)) openFolder(folderPath.value.slice(0, depth).join(''))
+    openCrumb(href)
   }
 
   const refresh = (event: MouseEvent) => {
     if (!props.loading) emit('refresh', event)
   }
 
-  const pending = ref<FileRow | null>(null)
-  const deleteOpen = ref(false)
-
   const onRowAction = (event: Event, value: DropdownMenuItemValue, item: FileRow) => {
     if (value === 'open') openEntry(event, item)
     if (value === 'download' && item.entry) emit('download', event, item.entry)
     if (value === 'move') openMove([item])
-    if (value !== 'delete') return
-    pending.value = item
-    deleteOpen.value = true
+    if (value === 'delete') requestDelete(item)
   }
 
   const onRowRemove = (event: KeyboardEvent, item: FileRow) => {
     if (item.kind !== 'parent') onRowAction(event, 'delete', item)
   }
 
-  const confirmDelete = (event: Event) => {
-    const entry = pending.value?.entry
-    if (!entry) return
-    items.value = items.value.filter((item) => item !== entry)
-    deleteOpen.value = false
-    emit('delete', event, entry)
-  }
-
-  const destinationOptions = computed(() =>
-    destinationOptionsOf(
-      props.destinations ??
-        (props.entries
-          ? folderPathsIn(props.entries, path.value)
-          : Object.keys(sampleFolders).filter(Boolean))
-    )
-  )
-
-  const moveOpen = ref(false)
-  const moving = ref<FileRow[]>([])
-  const selectionHostEl = ref<HTMLElement | null>(null)
-
-  const openMove = (selected: FileRow[]) => {
-    moving.value = selected.filter((item) => item.kind === 'file')
-    if (!moving.value.length) return
-    moveOpen.value = true
-  }
   const hasSelectedFiles = (selectedRows: FileRow[]) =>
     selectedRows.some((item) => item.kind === 'file')
 
-  const confirmMove = (event: Event, target: string) => {
-    const entries = moving.value.flatMap((item) => (item.entry ? [item.entry] : []))
-    emit('move', event, { entries, destination: target })
-    selectedKeys.value = []
-    moveOpen.value = false
-  }
-
   const uploadOpen = ref(false)
   const uploadMode = ref<UploadMode>('files')
-  const addHostEl = ref<HTMLElement | null>(null)
 
   const openUpload = (mode: UploadMode = 'files') => {
     uploadMode.value = mode
@@ -263,26 +210,13 @@
     uploadOpen.value = false
   }
 
-  const onPageDrop = (event: DragEvent, files: File[]) => {
-    const accepted = files.filter((file) => file.size <= UPLOAD_LIMIT)
-    if (accepted.length) emit('upload', event, { files: accepted, path: path.value })
-    const refused = files.filter((file) => file.size > UPLOAD_LIMIT)
-    if (refused.length) {
-      toast.error(`${refused[0].name} is larger than 300 MB.`, {
-        description: 'Files over the limit per file were left out of the upload.',
-        position: 'top-end'
-      })
-    }
-  }
-
   const transferItems = computed<FileBrowserTransfer[]>(() => props.transfers ?? [])
 
   const closeTransfer = async (event: MouseEvent) => {
     const moved = props.transferOperation === 'move'
     emit('close-transfer', event)
     await nextTick()
-    const host = moved ? selectionHostEl.value : addHostEl.value
-    host?.querySelector<HTMLElement>(moved ? 'input, button' : 'button')?.focus()
+    toolbarEl.value?.focusAfterTransfer(moved)
   }
 
   if (props.defaultMoveOpen) {
@@ -312,11 +246,9 @@
         v-else
         class="relative flex min-h-0 flex-col"
       >
-        <FileDropzone
-          variant="overlay"
+        <PageDropZone
           :title="`Drop files to upload them to ${folderPath.length ? folderPath.at(-1) : rootName}`"
-          description="Up to 300 MB per file."
-          @drop="onPageDrop"
+          @upload="(event, files) => emit('upload', event, { files, path })"
         />
         <Card :padded="false">
           <template #default>
@@ -337,52 +269,24 @@
               @row-remove="onRowRemove"
             >
               <template #toolbar="{ selectedRows, selectedCount, clearSelection }">
-                <div
-                  ref="selectionHostEl"
-                  class="flex w-full flex-col gap-(--spacing-sm)"
-                >
-                  <StorageTitle :name="rootName" />
-
-                  <FolderSearchRow
-                    v-model:search="search"
-                    :loading="loading"
-                    :exportable="!!tableEl"
-                    @refresh="refresh"
-                    @download="tableEl?.exportCsv({ filename: 'files.csv' })"
-                  />
-
-                  <div class="flex w-full items-center justify-between gap-(--spacing-xs)">
-                    <div class="min-w-0 flex-1">
-                      <Breadcrumb
-                        :items="pathCrumbs"
-                        class="w-full"
-                        @navigate="onCrumb"
-                      />
-                    </div>
-                    <div
-                      ref="addHostEl"
-                      class="shrink-0"
-                    >
-                      <SplitButton
-                        label="Add to files"
-                        icon="az az-plus"
-                        variant="primary"
-                        size="medium"
-                        :items="addToFilesActions"
-                        @click="onAddClick"
-                        @item-click="onAddItem"
-                      />
-                    </div>
-                  </div>
-
-                  <SelectionBar
-                    v-if="movable && selectedCount"
-                    :selected-count="selectedCount"
-                    :movable-selection="hasSelectedFiles(selectedRows)"
-                    @clear="clearSelection()"
-                    @move="openMove(selectedRows)"
-                  />
-                </div>
+                <FilesToolbar
+                  ref="toolbarEl"
+                  v-model:search="search"
+                  :root-name="rootName"
+                  :crumbs="pathCrumbs"
+                  :loading="loading"
+                  :exportable="!!tableEl"
+                  :movable="movable"
+                  :selected-count="selectedCount"
+                  :movable-selection="hasSelectedFiles(selectedRows)"
+                  @refresh="refresh"
+                  @download="tableEl?.exportCsv({ filename: 'files.csv' })"
+                  @navigate="onCrumb"
+                  @add="onAddClick"
+                  @add-item="onAddItem"
+                  @clear="clearSelection()"
+                  @move="openMove(selectedRows)"
+                />
               </template>
 
               <template #cell-name="{ value, row: item }">

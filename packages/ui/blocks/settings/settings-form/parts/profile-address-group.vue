@@ -37,6 +37,7 @@
             :title="place.label"
           >
             <Select
+              :options="place.options"
               v-model="form[place.key]"
               size="large"
               :display-value="
@@ -47,15 +48,7 @@
                 class="w-full"
                 :aria-label="place.label"
               />
-              <Select.Content>
-                <Select.Item
-                  v-for="option in place.options"
-                  :key="option.value"
-                  :value="option.value"
-                >
-                  {{ option.label }}
-                </Select.Item>
-              </Select.Content>
+              <Select.Content />
             </Select>
           </SettingsRow>
           <SettingsRow title="Address">

@@ -325,6 +325,18 @@ export const STANDARDS = [
     note: 'Every component ships a co-located <name>.test.ts — you cannot create or land a component without its test. enforce-test-exists blocks a component .vue write/edit whose <name>.test.ts is missing; check-tests fails CI when any component lacks a test (existence — never grandfathered); the sharded Vitest browser CI job (Playwright Chromium, the component mounted with its examples as fixtures, axe-core on the tree) runs the suite; validate-references blocks a test with unresolved imports (incl. a mistaken alias); package.json#files + check:pack keep tests out of the published tarball. Review confirms the behavioral surface is actually covered and that a behavior change updates the test (style-only changes need no test touch — deliberately no diff-freshness gate). check-complete fails a component whose example group (the test fixtures) is missing or ships fewer examples than its spec lists, or whose first example has no visual baseline, ratcheted by complete-baseline.json.'
   },
   {
+    id: 'blocks',
+    kind: 'construction',
+    scope: 'ui',
+    enforce: [
+      { surface: 'ci', by: 'check-blocks' },
+      { surface: 'ci', by: 'check-maintainability' },
+      { surface: 'ci', by: 'check-duplication' },
+      { surface: 'review', by: 'required-approval' }
+    ],
+    note: 'A block is a folder (page, parts/, logic module, sample.ts) and a variant is a state that imports the page or a part. check-blocks fails a variant that copies, forks or repeats the page or a sibling, or imports nothing from its block (standalone-variant), a page with no props and inline records; check-maintainability holds the page, part and variant line limits; check-duplication fails clones inside a block. Use of the component contracts (options, list states, disabledReason) is held in review.'
+  },
+  {
     id: 'comments',
     kind: 'construction',
     scope: 'general',

@@ -1,6 +1,6 @@
 # Rules — index
 
-The 27 construction standards, each a single `.md` in this folder. `scope: general` ships to
+The 28 construction standards, each a single `.md` in this folder. `scope: general` ships to
 consuming projects; `scope: ui` is internal to the design system. The **machine-readable
 source of truth** for rule → enforcement is
 [`../hooks/lib/standards.mjs`](../hooks/lib/standards.mjs), whose pairing with the rule
@@ -23,7 +23,7 @@ This table is the human-readable summary of that registry — when in doubt, the
 | [release-types](./release-types.md)     | ui      | Commit type → bump identical across 4 sources                          | commitlint                                                           |
 | [git-workflow](./git-workflow.md)       | ui      | Branch/PR via command, based on `main`                                 | commitlint · branch-protection                                       |
 
-## Construction (17)
+## Construction (18)
 
 | Rule                                            | Scope   | Fixes                                                                                                       | Blocks via                                                                |
 | ----------------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
@@ -41,8 +41,9 @@ This table is the human-readable summary of that registry — when in doubt, the
 | [deprecation](./deprecation.md)                 | general | 6.0 clean break; from then `@deprecated` → one major → remove                                               | authoring · ratchet · lint                                                |
 | [bundle-budget](./bundle-budget.md)             | ui      | `size-limit` per entry; tree-shaking                                                                        | size-limit · review                                                       |
 | [testing](./testing.md)                         | general | One `<name>.test.ts` per component (Vitest browser + axe)                                                   | vitest (CI) · references · review                                         |
+| [blocks](./blocks.md)                           | ui      | A block is a folder; a variant is a state that renders it                                                   | check:blocks · maintainability · duplication · review                     |
 | [comments](./comments.md)                       | general | No prose comments; API JSDoc + directives only                                                              | authoring · ratchet · lint · review                                       |
 | [example-data](./example-data.md)               | general | `example.com` domains, Acme, fictional US data, no national formats                                         | check-authoring · review                                                  |
 | [authoring-docs](./authoring-docs.md)           | ui      | Skills/agents carry conforming frontmatter; no file-as-example; rendered docs use Do / Don't, no task lists | authoring-docs · check:authoring-docs · check:docs-markdown (CI) · visual |
 
-**Split:** 17 `general` (ship to projects — see [`packages/ui/docs/GUIDELINES.md`](../../packages/ui/docs/GUIDELINES.md)) · 10 `ui` (internal). Nothing is advisory — every rule blocks the merge, automatically or by mandatory review. The full process map (creation → release, adoption → enforcement) is [`contributing/docs/PROCESS.md`](../docs/PROCESS.md).
+**Split:** 17 `general` (ship to projects — see [`packages/ui/docs/GUIDELINES.md`](../../packages/ui/docs/GUIDELINES.md)) · 11 `ui` (internal). Nothing is advisory — every rule blocks the merge, automatically or by mandatory review. The full process map (creation → release, adoption → enforcement) is [`contributing/docs/PROCESS.md`](../docs/PROCESS.md).

@@ -28,7 +28,12 @@
     "name": "Default",
     "file": "dashboard-configurable.vue"
   },
-  "files": ["sample.ts"],
+  "files": [
+    "sample.ts",
+    "use-dashboard-configurable.ts",
+    "parts/layout-controls.vue",
+    "parts/dashboard-card.vue"
+  ],
   "variants": [
     {
       "name": "Editing",

@@ -27,20 +27,13 @@
   <Field>
     <Field.Label>Build preset</Field.Label>
     <Select
+      :options="samplePresets"
       v-model="preset"
       size="large"
       placeholder="Select a preset"
     >
       <Select.Trigger />
-      <Select.Content>
-        <Select.Item
-          v-for="option in samplePresets"
-          :key="String(option.value)"
-          :value="option.value"
-        >
-          {{ option.label }}
-        </Select.Item>
-      </Select.Content>
+      <Select.Content />
     </Select>
     <Field.Description>{{ helper }}</Field.Description>
   </Field>

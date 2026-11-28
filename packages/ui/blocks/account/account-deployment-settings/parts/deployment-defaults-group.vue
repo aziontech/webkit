@@ -45,6 +45,7 @@
               height="2.5rem"
             />
             <Select
+              :options="BINDING_POLICIES"
               v-else
               v-model="form.bindingPolicy"
               size="large"
@@ -53,15 +54,7 @@
               :display-value="bindingLabel"
             >
               <Select.Trigger aria-label="Binding policy" />
-              <Select.Content>
-                <Select.Item
-                  v-for="policy in BINDING_POLICIES"
-                  :key="policy.value"
-                  :value="policy.value"
-                >
-                  {{ policy.label }}
-                </Select.Item>
-              </Select.Content>
+              <Select.Content />
             </Select>
           </SettingsRow>
           <SettingsRow
@@ -73,6 +66,7 @@
               height="2.5rem"
             />
             <Select
+              :options="DEPLOYMENT_POLICIES"
               v-else
               v-model="form.deploymentPolicy"
               size="large"
@@ -81,15 +75,7 @@
               :display-value="deploymentLabel"
             >
               <Select.Trigger aria-label="Deployment policy" />
-              <Select.Content>
-                <Select.Item
-                  v-for="policy in DEPLOYMENT_POLICIES"
-                  :key="policy.value"
-                  :value="policy.value"
-                >
-                  {{ policy.label }}
-                </Select.Item>
-              </Select.Content>
+              <Select.Content />
             </Select>
           </SettingsRow>
           <SettingsRow

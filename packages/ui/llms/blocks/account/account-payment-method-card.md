@@ -150,17 +150,13 @@ Each variant is the same screen in another state: `get_block("account/account-pa
 
 ```vue
 <script setup lang="ts">
-  import Alert from '@aziontech/ui/alert'
-  import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
-  import Field from '@aziontech/ui/field'
-  import Input from '@aziontech/ui/input'
-  import PaymentBrand from '@aziontech/ui/payment-brand'
-  import Select, { type SelectOptionItem } from '@aziontech/ui/select'
-  import { useEscapeToCancel } from '@aziontech/ui/use-escape-to-cancel'
-  import { computed, nextTick, reactive, watch } from 'vue'
+  import { computed } from 'vue'
 
+  import CardOnFile from './parts/card-on-file.vue'
+  import PaymentMethodForm from './parts/payment-method-form.vue'
   import { sampleCard } from './sample'
+  import { useAccountPaymentMethodCard } from './use-account-payment-method-card'
 
   /** The card on file, as the payment API returns it. */
   export interface PaymentMethodCardCard {
@@ -208,100 +204,20 @@ Each variant is the same screen in another state: `get_block("account/account-pa
 
   const editingCard = defineModel<boolean>('editing', { default: false })
 
-  const countryOptions: SelectOptionItem[] = [
-    { value: 'Brazil', label: 'Brazil' },
-    { value: 'Canada', label: 'Canada' },
-    { value: 'Germany', label: 'Germany' },
-    { value: 'Japan', label: 'Japan' },
-    { value: 'United Kingdom', label: 'United Kingdom' },
-    { value: 'United States', label: 'United States' }
-  ]
-  const cardFieldIds: Record<string, string> = {
-    holder: 'card-holder',
-    number: 'card-number',
-    expiry: 'card-expiry',
-    code: 'card-code'
-  }
   const cardOnFile = computed<PaymentMethodCardCard>(() => props.card ?? sampleCard)
-  const locked = computed(() => props.disabled || props.loading)
-  const blankCard = () => ({
-    holder: '',
-    country: undefined as string | undefined,
-    number: '',
-    expiry: '',
-    code: ''
-  })
-  const cardForm = reactive(blankCard())
-  const cardErrors = reactive<Record<string, string>>({
-    holder: '',
-    number: '',
-    expiry: '',
-    code: ''
-  })
 
-  const focusById = (id: string) => nextTick(() => document.getElementById(id)?.focus())
-
-  const clearCardErrors = () => {
-    Object.assign(cardErrors, { holder: '', number: '', expiry: '', code: '' })
-  }
-
-  const validateCard = () => {
-    const digits = cardForm.number.replace(/\D/g, '')
-    const code = cardForm.code.trim()
-    cardErrors.holder = cardForm.holder.trim() ? '' : 'This field is required.'
-    cardErrors.number = !digits
-      ? 'This field is required.'
-      : digits.length >= 12 && digits.length <= 19
-        ? ''
-        : 'Enter the 12 to 19 digits on the front of the card.'
-    cardErrors.expiry = !cardForm.expiry.trim()
-      ? 'This field is required.'
-      : /^(0[1-9]|1[0-2])\s*\/\s*\d{2}$/.test(cardForm.expiry.trim())
-        ? ''
-        : 'Enter the month and year as MM/YY.'
-    cardErrors.code = !code
-      ? 'This field is required.'
-      : /^\d{3,4}$/.test(code)
-        ? ''
-        : 'Enter the 3 or 4 digits on the back of the card.'
-    const first = Object.keys(cardFieldIds).find((field) => cardErrors[field])
-    if (first) focusById(cardFieldIds[first])
-    return !first
-  }
-
-  const startEditingCard = () => {
-    Object.assign(cardForm, blankCard())
-    clearCardErrors()
-    editingCard.value = true
-    focusById(cardFieldIds.holder)
-  }
-
-  const cancelEditingCard = () => {
-    clearCardErrors()
-    editingCard.value = false
-  }
-
-  useEscapeToCancel(cancelEditingCard, { enabled: () => editingCard.value && !locked.value })
-
-  watch(editingCard, (editing, wasEditing) => {
-    if (!editing && wasEditing) focusById('card-change')
-  })
+  const {
+    form: cardForm,
+    errors: cardErrors,
+    startEditing,
+    cancelEditing,
+    submitValues
+  } = useAccountPaymentMethodCard(editingCard, () => props.disabled || props.loading)
 
   const updateCard = (event: Event) => {
-    if (!validateCard()) return
-    emit('submit', event, {
-      holder: cardForm.holder.trim(),
-      country: cardForm.country,
-      number: cardForm.number.replace(/\D/g, ''),
-      expiry: cardForm.expiry.trim(),
-      code: cardForm.code.trim()
-    })
+    const values = submitValues()
+    if (values) emit('submit', event, values)
   }
-
-  const fieldState = (field: 'holder' | 'number' | 'expiry' | 'code') => ({
-    required: true,
-    invalid: !!cardErrors[field]
-  })
 </script>
 
 <template>
@@ -311,158 +227,22 @@ Each variant is the same screen in another state: `get_block("account/account-pa
   >
     <template #default>
       <div class="flex flex-col gap-(--spacing-lg) px-(--spacing-lg) py-(--spacing-lg)">
-        <div
+        <CardOnFile
           v-if="!editingCard"
-          class="flex min-h-14 flex-wrap items-center gap-(--spacing-md) rounded-(--shape-control) border border-(--border-muted) bg-(--bg-surface) px-(--spacing-sm) py-(--spacing-xs)"
-        >
-          <PaymentBrand :brand="cardOnFile.brand" />
-          <p class="min-w-0 flex-1 text-label-md text-(--text-default)">
-            Ending in {{ cardOnFile.last4 }}
-          </p>
-          <Button
-            id="card-change"
-            label="Change"
-            variant="outline"
-            size="small"
-            :disabled="disabled"
-            disabled-reason="You can change the card once the current request finishes."
-            @click="startEditingCard"
-          />
-        </div>
-        <form
+          :card="cardOnFile"
+          :disabled="disabled"
+          @change="startEditing"
+        />
+        <PaymentMethodForm
           v-else
-          class="flex flex-col gap-(--spacing-lg)"
-          aria-label="Change payment method"
-          novalidate
-          @submit.prevent="updateCard"
-        >
-          <Alert
-            v-if="error"
-            severity="danger"
-            size="small"
-            :label="error"
-          />
-          <fieldset
-            class="m-0 flex min-w-0 flex-col gap-(--spacing-lg) border-0 p-0"
-            :disabled="locked"
-          >
-            <legend class="sr-only">Payment method</legend>
-            <Field v-bind="fieldState('holder')">
-              <Field.Label :for="cardFieldIds.holder">Cardholder name</Field.Label>
-              <Input
-                :id="cardFieldIds.holder"
-                v-model="cardForm.holder"
-                name="cardholderName"
-                size="large"
-                placeholder="Jane A. Doe"
-                autocomplete="cc-name"
-                @update:model-value="cardErrors.holder = ''"
-              />
-              <Field.Description v-if="cardErrors.holder">{{
-                cardErrors.holder
-              }}</Field.Description>
-            </Field>
-            <Field>
-              <Field.Label for="card-country">Country or region</Field.Label>
-              <Select
-                v-model="cardForm.country"
-                placeholder="Select an option"
-                size="large"
-              >
-                <Select.Trigger id="card-country" />
-                <Select.Content>
-                  <Select.Item
-                    v-for="option in countryOptions"
-                    :key="String(option.value)"
-                    :value="option.value"
-                    :disabled="option.disabled"
-                  >
-                    {{ option.label }}
-                  </Select.Item>
-                </Select.Content>
-              </Select>
-            </Field>
-            <Field v-bind="fieldState('number')">
-              <Field.Label :for="cardFieldIds.number">Card number</Field.Label>
-              <Input
-                :id="cardFieldIds.number"
-                v-model="cardForm.number"
-                name="cardNumber"
-                size="large"
-                placeholder="1234 5678 9012 3456"
-                autocomplete="cc-number"
-                inputmode="numeric"
-                @update:model-value="cardErrors.number = ''"
-              />
-              <Field.Description v-if="cardErrors.number">{{
-                cardErrors.number
-              }}</Field.Description>
-            </Field>
-            <div class="grid grid-cols-1 gap-(--spacing-lg) sm:grid-cols-2">
-              <Field v-bind="fieldState('expiry')">
-                <Field.Label :for="cardFieldIds.expiry">Expiration date</Field.Label>
-                <Input
-                  :id="cardFieldIds.expiry"
-                  v-model="cardForm.expiry"
-                  name="cardExpiry"
-                  size="large"
-                  placeholder="MM / YY"
-                  autocomplete="cc-exp"
-                  inputmode="numeric"
-                  @update:model-value="cardErrors.expiry = ''"
-                />
-                <Field.Description>{{
-                  cardErrors.expiry || 'Month and year, as MM/YY.'
-                }}</Field.Description>
-              </Field>
-              <Field v-bind="fieldState('code')">
-                <Field.Label :for="cardFieldIds.code">Security code</Field.Label>
-                <Input
-                  :id="cardFieldIds.code"
-                  v-model="cardForm.code"
-                  name="cardSecurityCode"
-                  size="large"
-                  placeholder="123"
-                  autocomplete="cc-csc"
-                  inputmode="numeric"
-                  @update:model-value="cardErrors.code = ''"
-                />
-                <Field.Description>{{
-                  cardErrors.code || '3 or 4 digits on the back.'
-                }}</Field.Description>
-              </Field>
-            </div>
-            <Alert
-              severity="info"
-              size="small"
-              label="Sensitive data is handled by a PCI-compliant payment partner."
-            />
-          </fieldset>
-          <div class="flex flex-col gap-(--spacing-sm) sm:flex-row sm:justify-end">
-            <div class="w-full sm:w-fit">
-              <Button
-                class="w-full"
-                type="button"
-                label="Cancel"
-                variant="outline"
-                size="medium"
-                :disabled="locked"
-                @click="cancelEditingCard"
-              />
-            </div>
-            <div class="w-full sm:w-fit">
-              <Button
-                class="w-full"
-                type="submit"
-                label="Update"
-                variant="primary"
-                size="medium"
-                :disabled="disabled"
-                :loading="loading"
-              />
-            </div>
-          </div>
-        </form>
+          :form="cardForm"
+          :errors="cardErrors"
+          :disabled="disabled"
+          :loading="loading"
+          :error="error"
+          @submit="updateCard"
+          @cancel="cancelEditing"
+        />
       </div>
     </template>
   </Card>
@@ -475,4 +255,352 @@ Each variant is the same screen in another state: `get_block("account/account-pa
 import type { PaymentMethodCardCard } from './account-payment-method-card.vue'
 
 export const sampleCard: PaymentMethodCardCard = { brand: 'visa', last4: '8888' }
+```
+
+## `use-account-payment-method-card.ts`
+
+```ts
+import { useEscapeToCancel } from '@aziontech/ui/use-escape-to-cancel'
+import { nextTick, reactive, type Ref, watch } from 'vue'
+
+import type { PaymentMethodCardValues } from './account-payment-method-card.vue'
+
+/** A card field that is checked before Update. */
+export type PaymentMethodCardField = 'holder' | 'number' | 'expiry' | 'code'
+
+/** The message under each checked field; empty while the field is valid. */
+export type PaymentMethodCardErrors = Record<PaymentMethodCardField, string>
+
+export const paymentCardFieldIds: Record<PaymentMethodCardField, string> = {
+  holder: 'card-holder',
+  number: 'card-number',
+  expiry: 'card-expiry',
+  code: 'card-code'
+}
+
+const blankCard = (): PaymentMethodCardValues => ({
+  holder: '',
+  country: undefined,
+  number: '',
+  expiry: '',
+  code: ''
+})
+
+const cardErrorsOf = (form: PaymentMethodCardValues): PaymentMethodCardErrors => {
+  const digits = form.number.replace(/\D/g, '')
+  const code = form.code.trim()
+  return {
+    holder: form.holder.trim() ? '' : 'This field is required.',
+    number: !digits
+      ? 'This field is required.'
+      : digits.length >= 12 && digits.length <= 19
+        ? ''
+        : 'Enter the 12 to 19 digits on the front of the card.',
+    expiry: !form.expiry.trim()
+      ? 'This field is required.'
+      : /^(0[1-9]|1[0-2])\s*\/\s*\d{2}$/.test(form.expiry.trim())
+        ? ''
+        : 'Enter the month and year as MM/YY.',
+    code: !code
+      ? 'This field is required.'
+      : /^\d{3,4}$/.test(code)
+        ? ''
+        : 'Enter the 3 or 4 digits on the back of the card.'
+  }
+}
+
+export interface UseAccountPaymentMethodCardReturn {
+  /** The new card as the person types it. */
+  form: PaymentMethodCardValues
+  /** The message under each checked field. */
+  errors: PaymentMethodCardErrors
+  /** Opens a blank form and focuses its first field. */
+  startEditing: () => void
+  /** Closes the form without saving. */
+  cancelEditing: () => void
+  /** Checks the form; returns the cleaned values, or null and focuses the first invalid field. */
+  submitValues: () => PaymentMethodCardValues | null
+}
+
+export function useAccountPaymentMethodCard(
+  editing: Ref<boolean>,
+  locked: () => boolean
+): UseAccountPaymentMethodCardReturn {
+  const form = reactive(blankCard())
+  const errors = reactive<PaymentMethodCardErrors>({
+    holder: '',
+    number: '',
+    expiry: '',
+    code: ''
+  })
+
+  const focusById = (id: string) => nextTick(() => document.getElementById(id)?.focus())
+
+  const clearErrors = () => {
+    Object.assign(errors, { holder: '', number: '', expiry: '', code: '' })
+  }
+
+  const validate = () => {
+    Object.assign(errors, cardErrorsOf(form))
+    const first = (Object.keys(paymentCardFieldIds) as PaymentMethodCardField[]).find(
+      (field) => errors[field]
+    )
+    if (first) focusById(paymentCardFieldIds[first])
+    return !first
+  }
+
+  const startEditing = () => {
+    Object.assign(form, blankCard())
+    clearErrors()
+    editing.value = true
+    focusById(paymentCardFieldIds.holder)
+  }
+
+  const cancelEditing = () => {
+    clearErrors()
+    editing.value = false
+  }
+
+  useEscapeToCancel(cancelEditing, { enabled: () => editing.value && !locked() })
+
+  watch(editing, (next, previous) => {
+    if (!next && previous) focusById('card-change')
+  })
+
+  const submitValues = () => {
+    if (!validate()) return null
+    return {
+      holder: form.holder.trim(),
+      country: form.country,
+      number: form.number.replace(/\D/g, ''),
+      expiry: form.expiry.trim(),
+      code: form.code.trim()
+    }
+  }
+
+  return { form, errors, startEditing, cancelEditing, submitValues }
+}
+```
+
+## `parts/card-on-file.vue`
+
+```ts
+<script setup lang="ts">
+  import Button from '@aziontech/ui/button'
+  import PaymentBrand from '@aziontech/ui/payment-brand'
+
+  import type { PaymentMethodCardCard } from '../account-payment-method-card.vue'
+
+  export interface CardOnFileProps {
+    /** The card on file. */
+    card: PaymentMethodCardCard
+    /** Disables Change. */
+    disabled?: boolean
+  }
+
+  withDefaults(defineProps<CardOnFileProps>(), {
+    disabled: false
+  })
+
+  const emit = defineEmits<{
+    change: [event: MouseEvent]
+  }>()
+</script>
+
+<template>
+  <div
+    class="flex min-h-14 flex-wrap items-center gap-(--spacing-md) rounded-(--shape-control) border border-(--border-muted) bg-(--bg-surface) px-(--spacing-sm) py-(--spacing-xs)"
+  >
+    <PaymentBrand :brand="card.brand" />
+    <p class="min-w-0 flex-1 text-label-md text-(--text-default)">Ending in {{ card.last4 }}</p>
+    <Button
+      id="card-change"
+      label="Change"
+      variant="outline"
+      size="small"
+      :disabled="disabled"
+      disabled-reason="You can change the card once the current request finishes."
+      @click="(event: MouseEvent) => emit('change', event)"
+    />
+  </div>
+</template>
+```
+
+## `parts/payment-method-form.vue`
+
+```ts
+<script setup lang="ts">
+  import Alert from '@aziontech/ui/alert'
+  import Button from '@aziontech/ui/button'
+  import Field from '@aziontech/ui/field'
+  import Input from '@aziontech/ui/input'
+  import Select, { type SelectOptionItem } from '@aziontech/ui/select'
+  import { computed } from 'vue'
+
+  import type { PaymentMethodCardValues } from '../account-payment-method-card.vue'
+  import {
+    paymentCardFieldIds,
+    type PaymentMethodCardErrors,
+    type PaymentMethodCardField
+  } from '../use-account-payment-method-card'
+
+  export interface PaymentMethodFormProps {
+    /** Disables the form and Update. */
+    disabled?: boolean
+    /** The new card is being saved: Update spins and the form is locked. */
+    loading?: boolean
+    /** Why the card was not changed, shown in a danger alert at the top of the form. */
+    error?: string
+  }
+
+  const props = withDefaults(defineProps<PaymentMethodFormProps>(), {
+    disabled: false,
+    loading: false,
+    error: ''
+  })
+
+  const emit = defineEmits<{
+    submit: [event: Event]
+    cancel: [event: MouseEvent]
+  }>()
+
+  const form = defineModel<PaymentMethodCardValues>('form', { required: true })
+  const errors = defineModel<PaymentMethodCardErrors>('errors', { required: true })
+
+  const countryOptions: SelectOptionItem[] = [
+    { value: 'Brazil', label: 'Brazil' },
+    { value: 'Canada', label: 'Canada' },
+    { value: 'Germany', label: 'Germany' },
+    { value: 'Japan', label: 'Japan' },
+    { value: 'United Kingdom', label: 'United Kingdom' },
+    { value: 'United States', label: 'United States' }
+  ]
+
+  const locked = computed(() => props.disabled || props.loading)
+
+  const fieldState = (field: PaymentMethodCardField) => ({
+    required: true,
+    invalid: !!errors.value[field]
+  })
+</script>
+
+<template>
+  <form
+    class="flex flex-col gap-(--spacing-lg)"
+    aria-label="Change payment method"
+    novalidate
+    @submit.prevent="(event: Event) => emit('submit', event)"
+  >
+    <Alert
+      v-if="error"
+      severity="danger"
+      size="small"
+      :label="error"
+    />
+    <fieldset
+      class="m-0 flex min-w-0 flex-col gap-(--spacing-lg) border-0 p-0"
+      :disabled="locked"
+    >
+      <legend class="sr-only">Payment method</legend>
+      <Field v-bind="fieldState('holder')">
+        <Field.Label :for="paymentCardFieldIds.holder">Cardholder name</Field.Label>
+        <Input
+          :id="paymentCardFieldIds.holder"
+          v-model="form.holder"
+          name="cardholderName"
+          size="large"
+          placeholder="Jane A. Doe"
+          autocomplete="cc-name"
+          @update:model-value="errors.holder = ''"
+        />
+        <Field.Description v-if="errors.holder">{{ errors.holder }}</Field.Description>
+      </Field>
+      <Field>
+        <Field.Label for="card-country">Country or region</Field.Label>
+        <Select
+          :options="countryOptions"
+          v-model="form.country"
+          placeholder="Select an option"
+          size="large"
+        >
+          <Select.Trigger id="card-country" />
+          <Select.Content />
+        </Select>
+      </Field>
+      <Field v-bind="fieldState('number')">
+        <Field.Label :for="paymentCardFieldIds.number">Card number</Field.Label>
+        <Input
+          :id="paymentCardFieldIds.number"
+          v-model="form.number"
+          name="cardNumber"
+          size="large"
+          placeholder="1234 5678 9012 3456"
+          autocomplete="cc-number"
+          inputmode="numeric"
+          @update:model-value="errors.number = ''"
+        />
+        <Field.Description v-if="errors.number">{{ errors.number }}</Field.Description>
+      </Field>
+      <div class="grid grid-cols-1 gap-(--spacing-lg) sm:grid-cols-2">
+        <Field v-bind="fieldState('expiry')">
+          <Field.Label :for="paymentCardFieldIds.expiry">Expiration date</Field.Label>
+          <Input
+            :id="paymentCardFieldIds.expiry"
+            v-model="form.expiry"
+            name="cardExpiry"
+            size="large"
+            placeholder="MM / YY"
+            autocomplete="cc-exp"
+            inputmode="numeric"
+            @update:model-value="errors.expiry = ''"
+          />
+          <Field.Description>{{ errors.expiry || 'Month and year, as MM/YY.' }}</Field.Description>
+        </Field>
+        <Field v-bind="fieldState('code')">
+          <Field.Label :for="paymentCardFieldIds.code">Security code</Field.Label>
+          <Input
+            :id="paymentCardFieldIds.code"
+            v-model="form.code"
+            name="cardSecurityCode"
+            size="large"
+            placeholder="123"
+            autocomplete="cc-csc"
+            inputmode="numeric"
+            @update:model-value="errors.code = ''"
+          />
+          <Field.Description>{{ errors.code || '3 or 4 digits on the back.' }}</Field.Description>
+        </Field>
+      </div>
+      <Alert
+        severity="info"
+        size="small"
+        label="Sensitive data is handled by a PCI-compliant payment partner."
+      />
+    </fieldset>
+    <div class="flex flex-col gap-(--spacing-sm) sm:flex-row sm:justify-end">
+      <div class="w-full sm:w-fit">
+        <Button
+          class="w-full"
+          type="button"
+          label="Cancel"
+          variant="outline"
+          size="medium"
+          :disabled="locked"
+          @click="(event: MouseEvent) => emit('cancel', event)"
+        />
+      </div>
+      <div class="w-full sm:w-fit">
+        <Button
+          class="w-full"
+          type="submit"
+          label="Update"
+          variant="primary"
+          size="medium"
+          :disabled="disabled"
+          :loading="loading"
+        />
+      </div>
+    </div>
+  </form>
+</template>
 ```

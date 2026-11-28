@@ -149,6 +149,7 @@
                     class="flex w-full flex-col gap-(--spacing-2xs)"
                   >
                     <Select
+                      :options="optionsFor(argument.source)"
                       v-model="behaviors[index][argument.field]"
                       size="large"
                       class="w-full"
@@ -159,15 +160,7 @@
                       :display-value="(value) => optionLabelIn(argument.source, value)"
                     >
                       <Select.Trigger :aria-label="argument.label" />
-                      <Select.Content>
-                        <Select.Item
-                          v-for="option in optionsFor(argument.source)"
-                          :key="option.value"
-                          :value="option.value"
-                        >
-                          {{ option.label }}
-                        </Select.Item>
-                      </Select.Content>
+                      <Select.Content />
                     </Select>
                     <FieldDescription v-if="behaviorArgumentNote(argument.source, phase)">
                       {{ behaviorArgumentNote(argument.source, phase) }}

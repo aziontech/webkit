@@ -213,21 +213,17 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
 ```vue
 <script setup lang="ts">
   import Alert from '@aziontech/ui/alert'
-  import BarList, { type BarListItem } from '@aziontech/ui/bar-list'
+  import type { BarListItem } from '@aziontech/ui/bar-list'
   import Button from '@aziontech/ui/button'
-  import Chart, { type ChartSeries } from '@aziontech/ui/chart'
-  import ChartCard from '@aziontech/ui/chart-card'
+  import type { ChartSeries } from '@aziontech/ui/chart'
   import DashboardGrid, { type DashboardGridLayoutItem } from '@aziontech/ui/dashboard-grid'
-  import DonutChart from '@aziontech/ui/donut-chart'
   import EmptyState from '@aziontech/ui/empty-state'
-  import Hint from '@aziontech/ui/hint'
-  import IconButton from '@aziontech/ui/icon-button'
   import PageHeader from '@aziontech/ui/page-header'
-  import Tag from '@aziontech/ui/tag'
-  import { useLocale } from '@aziontech/ui/use-locale'
-  import { computed, ref } from 'vue'
+  import { ref } from 'vue'
 
-  import { sampleLabels, sampleSeries, sampleSources } from './sample'
+  import DashboardCard from './parts/dashboard-card.vue'
+  import LayoutControls from './parts/layout-controls.vue'
+  import { useDashboardConfigurable } from './use-dashboard-configurable'
 
   /** A card on the grid. */
   export type ConfigurableDashboardCardId =
@@ -266,130 +262,24 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
     retry: [event: MouseEvent]
   }>()
 
-  type CardVariant = 'area' | 'donut' | 'line' | 'bar' | 'bar-list'
-  type CardFormat = 'count' | 'bytes' | 'ms'
-
-  interface DashboardCard {
-    title: string
-    hint: string
-    kind: CardVariant
-    format: CardFormat
-  }
-
-  const cards: Record<ConfigurableDashboardCardId, DashboardCard> = {
-    requests: {
-      title: 'Requests over time',
-      hint: 'Requests served by every service, per interval.',
-      kind: 'area',
-      format: 'count'
-    },
-    regions: {
-      title: 'Requests by region',
-      hint: 'Share of requests by the region that served them.',
-      kind: 'donut',
-      format: 'count'
-    },
-    transfer: {
-      title: 'Data transferred',
-      hint: 'Data delivered to clients and received from them, per interval.',
-      kind: 'line',
-      format: 'bytes'
-    },
-    errors: {
-      title: 'Errors by status',
-      hint: 'Requests that ended in a client or server error, per interval.',
-      kind: 'bar',
-      format: 'count'
-    },
-    sources: {
-      title: 'Top sources',
-      hint: 'The services that received the most requests in the period.',
-      kind: 'bar-list',
-      format: 'count'
-    },
-    latency: {
-      title: 'Response time',
-      hint: 'Time to the first byte at the 95th percentile, per interval.',
-      kind: 'line',
-      format: 'ms'
-    }
-  }
-
-  const defaultSpans: Record<ConfigurableDashboardCardId, number> = {
-    requests: 8,
-    regions: 4,
-    transfer: 6,
-    errors: 6,
-    sources: 4,
-    latency: 8
-  }
-
-  const defaultLayout: DashboardGridLayoutItem[] = Object.entries(defaultSpans).map(
-    ([id, span]) => ({ id, span })
-  )
-
   const layoutModel = defineModel<DashboardGridLayoutItem[]>('layout')
   const editing = defineModel<boolean>('editing', { default: false })
 
-  const layout = computed<DashboardGridLayoutItem[]>({
-    get: () => layoutModel.value ?? defaultLayout.map((card) => ({ ...card })),
-    set: (next) => {
-      layoutModel.value = next
-    }
-  })
-
-  const blocked = computed(() => props.loading || props.error !== '')
-  const labels = computed(() => props.labels ?? (blocked.value ? [] : sampleLabels))
-  const chartSeries = computed(() => props.series ?? (blocked.value ? {} : sampleSeries))
-  const sources = computed(() => props.sources ?? (blocked.value ? [] : sampleSources))
-  const nothing = computed(
-    () =>
-      !blocked.value &&
-      sources.value.length === 0 &&
-      Object.values(chartSeries.value).every((entry) => !entry?.length)
-  )
-
-  const cardOf = (id: string) => cards[id as ConfigurableDashboardCardId]
-  const seriesOf = (id: string) => chartSeries.value[id as ConfigurableDashboardChartId] ?? []
-
-  const { formatNumber } = useLocale()
-  const fixed = (value: number, digits: number) =>
-    formatNumber(value, { minimumFractionDigits: digits, maximumFractionDigits: digits })
-
-  const formatters: Record<CardFormat, (value: number) => string> = {
-    count: (value) => formatNumber(value, { notation: 'compact', maximumFractionDigits: 1 }),
-    bytes: (value) => {
-      const steps = ['B', 'KB', 'MB', 'GB', 'TB']
-      let current = value
-      let index = 0
-      while (current >= 1000 && index < steps.length - 1) {
-        current /= 1000
-        index += 1
-      }
-      return `${fixed(current, current >= 100 || index === 0 ? 0 : 1)} ${steps[index]}`
-    },
-    ms: (value) => `${Math.round(value)} ms`
-  }
+  const {
+    layout,
+    labels,
+    sources,
+    nothing,
+    customized,
+    announcement,
+    cardOf,
+    seriesOf,
+    formatterOf,
+    reset,
+    moveCard
+  } = useDashboardConfigurable(() => props, layoutModel)
 
   const activeIndex = ref<number | null>(null)
-  const announcement = ref('')
-
-  const customized = computed(() => JSON.stringify(layout.value) !== JSON.stringify(defaultLayout))
-
-  const reset = () => {
-    layout.value = defaultLayout.map((card) => ({ ...card }))
-    announcement.value = 'Layout reset to the default.'
-  }
-
-  const moveCard = (id: string, step: -1 | 1) => {
-    const from = layout.value.findIndex((card) => card.id === id)
-    const to = from + step
-    if (from < 0 || to < 0 || to >= layout.value.length) return
-    const next = [...layout.value]
-    ;[next[from], next[to]] = [next[to]!, next[from]!]
-    layout.value = next
-    announcement.value = `${cardOf(id).title} moved to position ${to + 1} of ${next.length}.`
-  }
 </script>
 
 <template>
@@ -425,36 +315,12 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
         </template>
       </EmptyState>
 
-      <div
+      <LayoutControls
         v-if="!nothing"
-        class="flex min-w-0 flex-wrap items-center gap-(--spacing-xs)"
-      >
-        <p
-          v-if="editing"
-          class="m-0 min-w-0 grow text-body-sm text-(--text-muted)"
-        >
-          Drag a card by its handle to move it, or by its corner to resize it. Focus a handle to use
-          the arrow keys. On a narrow screen, use Move up and Move down.
-        </p>
-        <div class="ms-auto flex shrink-0 items-center gap-(--spacing-xs)">
-          <Button
-            v-if="customized"
-            label="Reset layout"
-            variant="ghost"
-            size="medium"
-            icon="az az-replay"
-            @click="reset"
-          />
-          <Button
-            :label="editing ? 'Done' : 'Edit layout'"
-            :variant="editing ? 'primary' : 'outline'"
-            size="medium"
-            :icon="editing ? 'az az-check' : 'az az-layout-grid'"
-            :aria-pressed="editing"
-            @click="editing = !editing"
-          />
-        </div>
-      </div>
+        v-model:editing="editing"
+        :customized="customized"
+        @reset="reset"
+      />
 
       <DashboardGrid
         v-if="!nothing"
@@ -472,98 +338,21 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
           :item-id="card.id"
           :label="cardOf(card.id).title"
         >
-          <ChartCard>
-            <ChartCard.Header>
-              <span class="contents @max-3xl/dashboard-grid:hidden">
-                <ChartCard.DragHandle :aria-label="'Move ' + cardOf(card.id).title" />
-              </span>
-              <span class="inline-flex min-w-0 items-center gap-(--spacing-2xs)">
-                <ChartCard.Title>{{ cardOf(card.id).title }}</ChartCard.Title>
-                <Hint :content="cardOf(card.id).hint" />
-              </span>
-              <ChartCard.Action v-if="editing">
-                <span class="contents @max-3xl/dashboard-grid:hidden">
-                  <Tag
-                    :label="card.span + '/12'"
-                    severity="neutral"
-                    size="small"
-                    icon="az az-move-horizontal"
-                  />
-                </span>
-                <span class="flex items-center gap-(--spacing-2xs) @3xl/dashboard-grid:hidden">
-                  <IconButton
-                    icon="az az-arrow-up"
-                    variant="ghost"
-                    size="medium"
-                    :aria-label="'Move ' + cardOf(card.id).title + ' up'"
-                    :disabled="index === 0"
-                    @click="moveCard(card.id, -1)"
-                  />
-                  <IconButton
-                    icon="az az-arrow-down"
-                    variant="ghost"
-                    size="medium"
-                    :aria-label="'Move ' + cardOf(card.id).title + ' down'"
-                    :disabled="index === layout.length - 1"
-                    @click="moveCard(card.id, 1)"
-                  />
-                </span>
-              </ChartCard.Action>
-            </ChartCard.Header>
-            <ChartCard.Content>
-              <p
-                v-if="error"
-                class="text-body-sm text-(--text-muted)"
-              >
-                Not available.
-              </p>
-              <DonutChart
-                v-else-if="cardOf(card.id).kind === 'donut'"
-                :series="seriesOf(card.id)"
-                :format-value="formatters[cardOf(card.id).format]"
-                empty-title="No requests yet"
-                empty-description="Metrics appear here once a service serves requests."
-                :loading="loading"
-                :aria-label="cardOf(card.id).title"
-              />
-              <BarList
-                v-else-if="cardOf(card.id).kind === 'bar-list'"
-                :items="sources"
-                sort="descending"
-                :format-value="formatters[cardOf(card.id).format]"
-                empty-title="No requests yet"
-                :loading="loading"
-                :aria-label="cardOf(card.id).title"
-              />
-              <Chart
-                v-else
-                v-model:active-index="activeIndex"
-                :series="seriesOf(card.id)"
-                :labels="labels"
-                :format-value="formatters[cardOf(card.id).format]"
-                empty-title="No requests yet"
-                empty-description="Metrics appear here once a service serves requests."
-                :loading="loading"
-              >
-                <Chart.Grid />
-                <Chart.Axis type="y" />
-                <Chart.Axis type="x" />
-                <Chart.Bar
-                  v-if="cardOf(card.id).kind === 'bar'"
-                  stacked
-                />
-                <Chart.Area v-else-if="cardOf(card.id).kind === 'area'" />
-                <Chart.Line v-else />
-                <Chart.Crosshair />
-                <Chart.Tooltip />
-                <Chart.Legend
-                  v-if="seriesOf(card.id).length > 1"
-                  total
-                />
-              </Chart>
-            </ChartCard.Content>
-            <ChartCard.ResizeHandle :aria-label="'Resize ' + cardOf(card.id).title" />
-          </ChartCard>
+          <DashboardCard
+            v-model:active-index="activeIndex"
+            :card="cardOf(card.id)"
+            :span="card.span"
+            :first="index === 0"
+            :last="index === layout.length - 1"
+            :editing="editing"
+            :loading="loading"
+            :error="error"
+            :labels="labels"
+            :series="seriesOf(card.id)"
+            :sources="sources"
+            :format-value="formatterOf(card.id)"
+            @move="(_event: MouseEvent, step: -1 | 1) => moveCard(card.id, step)"
+          />
         </DashboardGrid.Item>
       </DashboardGrid>
 
@@ -706,4 +495,408 @@ export const sampleSources: BarListItem[] = [
     value: 860000
   }
 ]
+```
+
+## `use-dashboard-configurable.ts`
+
+```ts
+import type { BarListItem } from '@aziontech/ui/bar-list'
+import type { ChartSeries } from '@aziontech/ui/chart'
+import type { DashboardGridLayoutItem } from '@aziontech/ui/dashboard-grid'
+import { useLocale } from '@aziontech/ui/use-locale'
+import { computed, type ComputedRef, readonly, type Ref, ref, type WritableComputedRef } from 'vue'
+
+import type {
+  ConfigurableDashboardCardId,
+  ConfigurableDashboardChartId,
+  ConfigurableDashboardProps
+} from './dashboard-configurable.vue'
+import { sampleLabels, sampleSeries, sampleSources } from './sample'
+
+/** How a card draws its data. */
+export type ConfigurableDashboardCardVariant = 'area' | 'donut' | 'line' | 'bar' | 'bar-list'
+
+/** How a card formats its values. */
+export type ConfigurableDashboardCardFormat = 'count' | 'bytes' | 'ms'
+
+/** What a card shows, by card id. */
+export interface ConfigurableDashboardCard {
+  /** Card title. */
+  title: string
+  /** One sentence on what the card measures. */
+  hint: string
+  /** How the card draws its data. */
+  kind: ConfigurableDashboardCardVariant
+  /** How the card formats its values. */
+  format: ConfigurableDashboardCardFormat
+}
+
+const cards: Record<ConfigurableDashboardCardId, ConfigurableDashboardCard> = {
+  requests: {
+    title: 'Requests over time',
+    hint: 'Requests served by every service, per interval.',
+    kind: 'area',
+    format: 'count'
+  },
+  regions: {
+    title: 'Requests by region',
+    hint: 'Share of requests by the region that served them.',
+    kind: 'donut',
+    format: 'count'
+  },
+  transfer: {
+    title: 'Data transferred',
+    hint: 'Data delivered to clients and received from them, per interval.',
+    kind: 'line',
+    format: 'bytes'
+  },
+  errors: {
+    title: 'Errors by status',
+    hint: 'Requests that ended in a client or server error, per interval.',
+    kind: 'bar',
+    format: 'count'
+  },
+  sources: {
+    title: 'Top sources',
+    hint: 'The services that received the most requests in the period.',
+    kind: 'bar-list',
+    format: 'count'
+  },
+  latency: {
+    title: 'Response time',
+    hint: 'Time to the first byte at the 95th percentile, per interval.',
+    kind: 'line',
+    format: 'ms'
+  }
+}
+
+const defaultSpans: Record<ConfigurableDashboardCardId, number> = {
+  requests: 8,
+  regions: 4,
+  transfer: 6,
+  errors: 6,
+  sources: 4,
+  latency: 8
+}
+
+const defaultLayout: DashboardGridLayoutItem[] = Object.entries(defaultSpans).map(([id, span]) => ({
+  id,
+  span
+}))
+
+type NumberFormat = ReturnType<typeof useLocale>['formatNumber']
+
+const formattersFor = (
+  formatNumber: NumberFormat
+): Record<ConfigurableDashboardCardFormat, (value: number) => string> => {
+  const fixed = (value: number, digits: number) =>
+    formatNumber(value, { minimumFractionDigits: digits, maximumFractionDigits: digits })
+  return {
+    count: (value) => formatNumber(value, { notation: 'compact', maximumFractionDigits: 1 }),
+    bytes: (value) => {
+      const steps = ['B', 'KB', 'MB', 'GB', 'TB']
+      let current = value
+      let index = 0
+      while (current >= 1000 && index < steps.length - 1) {
+        current /= 1000
+        index += 1
+      }
+      return `${fixed(current, current >= 100 || index === 0 ? 0 : 1)} ${steps[index]}`
+    },
+    ms: (value) => `${Math.round(value)} ms`
+  }
+}
+
+export interface UseDashboardConfigurableReturn {
+  /** The cards in order, with their span and height. */
+  layout: WritableComputedRef<DashboardGridLayoutItem[]>
+  /** The interval labels of the time charts. */
+  labels: ComputedRef<string[]>
+  /** The services ranked in Top sources. */
+  sources: ComputedRef<BarListItem[]>
+  /** Nothing was recorded in the period. */
+  nothing: ComputedRef<boolean>
+  /** The layout differs from the default. */
+  customized: ComputedRef<boolean>
+  /** The last move or reset, for the live region. */
+  announcement: Readonly<Ref<string>>
+  /** What a card shows. */
+  cardOf: (id: string) => ConfigurableDashboardCard
+  /** The series of a chart card. */
+  seriesOf: (id: string) => ChartSeries[]
+  /** The value formatter of a card. */
+  formatterOf: (id: string) => (value: number) => string
+  /** Puts the default layout back. */
+  reset: () => void
+  /** Moves a card one place up or down. */
+  moveCard: (id: string, step: -1 | 1) => void
+}
+
+export function useDashboardConfigurable(
+  source: () => ConfigurableDashboardProps,
+  layoutModel: Ref<DashboardGridLayoutItem[] | undefined>
+): UseDashboardConfigurableReturn {
+  const layout = computed<DashboardGridLayoutItem[]>({
+    get: () => layoutModel.value ?? defaultLayout.map((card) => ({ ...card })),
+    set: (next) => {
+      layoutModel.value = next
+    }
+  })
+
+  const blocked = computed(() => !!source().loading || !!source().error)
+  const labels = computed(() => source().labels ?? (blocked.value ? [] : sampleLabels))
+  const chartSeries = computed(() => source().series ?? (blocked.value ? {} : sampleSeries))
+  const sources = computed(() => source().sources ?? (blocked.value ? [] : sampleSources))
+  const nothing = computed(
+    () =>
+      !blocked.value &&
+      sources.value.length === 0 &&
+      Object.values(chartSeries.value).every((entry) => !entry?.length)
+  )
+
+  const cardOf = (id: string) => cards[id as ConfigurableDashboardCardId]
+  const seriesOf = (id: string) => chartSeries.value[id as ConfigurableDashboardChartId] ?? []
+
+  const formatters = formattersFor(useLocale().formatNumber)
+  const formatterOf = (id: string) => formatters[cardOf(id).format]
+
+  const announcement = ref('')
+
+  const customized = computed(() => JSON.stringify(layout.value) !== JSON.stringify(defaultLayout))
+
+  const reset = () => {
+    layout.value = defaultLayout.map((card) => ({ ...card }))
+    announcement.value = 'Layout reset to the default.'
+  }
+
+  const moveCard = (id: string, step: -1 | 1) => {
+    const from = layout.value.findIndex((card) => card.id === id)
+    const to = from + step
+    if (from < 0 || to < 0 || to >= layout.value.length) return
+    const next = [...layout.value]
+    ;[next[from], next[to]] = [next[to]!, next[from]!]
+    layout.value = next
+    announcement.value = `${cardOf(id).title} moved to position ${to + 1} of ${next.length}.`
+  }
+
+  return {
+    layout,
+    labels,
+    sources,
+    nothing,
+    customized,
+    announcement: readonly(announcement),
+    cardOf,
+    seriesOf,
+    formatterOf,
+    reset,
+    moveCard
+  }
+}
+```
+
+## `parts/layout-controls.vue`
+
+```ts
+<script setup lang="ts">
+  import Button from '@aziontech/ui/button'
+
+  export interface LayoutControlsProps {
+    /** The layout differs from the default, so Reset layout shows. */
+    customized?: boolean
+  }
+
+  withDefaults(defineProps<LayoutControlsProps>(), {
+    customized: false
+  })
+
+  const emit = defineEmits<{
+    reset: [event: MouseEvent]
+  }>()
+
+  const editing = defineModel<boolean>('editing', { default: false })
+</script>
+
+<template>
+  <div class="flex min-w-0 flex-wrap items-center gap-(--spacing-xs)">
+    <p
+      v-if="editing"
+      class="m-0 min-w-0 grow text-body-sm text-(--text-muted)"
+    >
+      Drag a card by its handle to move it, or by its corner to resize it. Focus a handle to use the
+      arrow keys. On a narrow screen, use Move up and Move down.
+    </p>
+    <div class="ms-auto flex shrink-0 items-center gap-(--spacing-xs)">
+      <Button
+        v-if="customized"
+        label="Reset layout"
+        variant="ghost"
+        size="medium"
+        icon="az az-replay"
+        @click="(event: MouseEvent) => emit('reset', event)"
+      />
+      <Button
+        :label="editing ? 'Done' : 'Edit layout'"
+        :variant="editing ? 'primary' : 'outline'"
+        size="medium"
+        :icon="editing ? 'az az-check' : 'az az-layout-grid'"
+        :aria-pressed="editing"
+        @click="editing = !editing"
+      />
+    </div>
+  </div>
+</template>
+```
+
+## `parts/dashboard-card.vue`
+
+```ts
+<script setup lang="ts">
+  import BarList, { type BarListItem } from '@aziontech/ui/bar-list'
+  import Chart, { type ChartSeries } from '@aziontech/ui/chart'
+  import ChartCard from '@aziontech/ui/chart-card'
+  import DonutChart from '@aziontech/ui/donut-chart'
+  import Hint from '@aziontech/ui/hint'
+  import IconButton from '@aziontech/ui/icon-button'
+  import Tag from '@aziontech/ui/tag'
+
+  import type { ConfigurableDashboardCard } from '../use-dashboard-configurable'
+
+  export interface DashboardCardProps {
+    /** What the card shows. */
+    card: ConfigurableDashboardCard
+    /** Columns the card spans, of 12. */
+    span: number
+    /** The card is first in the layout, so Move up is disabled. */
+    first?: boolean
+    /** The card is last in the layout, so Move down is disabled. */
+    last?: boolean
+    /** The layout is being edited. */
+    editing?: boolean
+    /** The period is loading. */
+    loading?: boolean
+    /** Why the period could not load; the card reads Not available. */
+    error?: string
+    /** The interval labels of a time chart. */
+    labels?: string[]
+    /** The series the chart draws. */
+    series?: ChartSeries[]
+    /** The services a bar list ranks. */
+    sources?: BarListItem[]
+    /** Formats a value of the card. */
+    formatValue: (value: number) => string
+  }
+
+  withDefaults(defineProps<DashboardCardProps>(), {
+    first: false,
+    last: false,
+    editing: false,
+    loading: false,
+    error: '',
+    labels: () => [],
+    series: () => [],
+    sources: () => []
+  })
+
+  const emit = defineEmits<{
+    move: [event: MouseEvent, step: -1 | 1]
+  }>()
+
+  const activeIndex = defineModel<number | null>('activeIndex', { default: null })
+</script>
+
+<template>
+  <ChartCard>
+    <ChartCard.Header>
+      <span class="contents @max-3xl/dashboard-grid:hidden">
+        <ChartCard.DragHandle :aria-label="'Move ' + card.title" />
+      </span>
+      <span class="inline-flex min-w-0 items-center gap-(--spacing-2xs)">
+        <ChartCard.Title>{{ card.title }}</ChartCard.Title>
+        <Hint :content="card.hint" />
+      </span>
+      <ChartCard.Action v-if="editing">
+        <span class="contents @max-3xl/dashboard-grid:hidden">
+          <Tag
+            :label="span + '/12'"
+            severity="neutral"
+            size="small"
+            icon="az az-move-horizontal"
+          />
+        </span>
+        <span class="flex items-center gap-(--spacing-2xs) @3xl/dashboard-grid:hidden">
+          <IconButton
+            icon="az az-arrow-up"
+            variant="ghost"
+            size="medium"
+            :aria-label="'Move ' + card.title + ' up'"
+            :disabled="first"
+            @click="(event: MouseEvent) => emit('move', event, -1)"
+          />
+          <IconButton
+            icon="az az-arrow-down"
+            variant="ghost"
+            size="medium"
+            :aria-label="'Move ' + card.title + ' down'"
+            :disabled="last"
+            @click="(event: MouseEvent) => emit('move', event, 1)"
+          />
+        </span>
+      </ChartCard.Action>
+    </ChartCard.Header>
+    <ChartCard.Content>
+      <p
+        v-if="error"
+        class="text-body-sm text-(--text-muted)"
+      >
+        Not available.
+      </p>
+      <DonutChart
+        v-else-if="card.kind === 'donut'"
+        :series="series"
+        :format-value="formatValue"
+        empty-title="No requests yet"
+        empty-description="Metrics appear here once a service serves requests."
+        :loading="loading"
+        :aria-label="card.title"
+      />
+      <BarList
+        v-else-if="card.kind === 'bar-list'"
+        :items="sources"
+        sort="descending"
+        :format-value="formatValue"
+        empty-title="No requests yet"
+        :loading="loading"
+        :aria-label="card.title"
+      />
+      <Chart
+        v-else
+        v-model:active-index="activeIndex"
+        :series="series"
+        :labels="labels"
+        :format-value="formatValue"
+        empty-title="No requests yet"
+        empty-description="Metrics appear here once a service serves requests."
+        :loading="loading"
+      >
+        <Chart.Grid />
+        <Chart.Axis type="y" />
+        <Chart.Axis type="x" />
+        <Chart.Bar
+          v-if="card.kind === 'bar'"
+          stacked
+        />
+        <Chart.Area v-else-if="card.kind === 'area'" />
+        <Chart.Line v-else />
+        <Chart.Crosshair />
+        <Chart.Tooltip />
+        <Chart.Legend
+          v-if="series.length > 1"
+          total
+        />
+      </Chart>
+    </ChartCard.Content>
+    <ChartCard.ResizeHandle :aria-label="'Resize ' + card.title" />
+  </ChartCard>
+</template>
 ```

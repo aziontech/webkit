@@ -608,6 +608,7 @@ Each variant is the same screen in another state: `get_block("create/create-draw
               <Field.Label for="domain-certificate">Certificate</Field.Label>
             </div>
             <Select
+              :options="certificateOptions"
               :model-value="form.certificate"
               size="large"
               class="w-full"
@@ -619,15 +620,7 @@ Each variant is the same screen in another state: `get_block("create/create-draw
                 id="domain-certificate"
                 aria-describedby="domain-certificate-helper"
               />
-              <Select.Content>
-                <Select.Item
-                  v-for="option in certificateOptions"
-                  :key="option.value"
-                  :value="option.value"
-                >
-                  {{ option.label }}
-                </Select.Item>
-              </Select.Content>
+              <Select.Content />
             </Select>
             <FieldDescription id="domain-certificate-helper">{{
               certificateHint

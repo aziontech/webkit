@@ -46,7 +46,7 @@ If anything is ambiguous, emit a `BLOCKED: <reason>` line and write no files.
 
 ## Rules catalog ([contributing/rules/](../rules/))
 
-All 27 rules; [`README.md`](../rules/README.md) is the index and [`standards.mjs`](../hooks/lib/standards.mjs) pairs each one with its gates.
+All 28 rules; [`README.md`](../rules/README.md) is the index and [`standards.mjs`](../hooks/lib/standards.mjs) pairs each one with its gates.
 
 | File                     | Purpose                                                                                                   |
 | ------------------------ | --------------------------------------------------------------------------------------------------------- |

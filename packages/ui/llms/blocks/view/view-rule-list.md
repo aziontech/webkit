@@ -2419,6 +2419,7 @@ export const pageDescription = (subject: string) =>
                 <template v-else-if="behaviorArgument(behavior.type)?.kind === 'select'">
                   <div class="flex flex-col gap-(--spacing-2xs)">
                     <Select
+                      :options="optionsFor(selectArgument(behavior.type).source)"
                       v-model="behavior[selectArgument(behavior.type).field]"
                       size="large"
                       class="w-full"
@@ -2431,15 +2432,7 @@ export const pageDescription = (subject: string) =>
                       "
                     >
                       <Select.Trigger :aria-label="selectArgument(behavior.type).label" />
-                      <Select.Content>
-                        <Select.Item
-                          v-for="option in optionsFor(selectArgument(behavior.type).source)"
-                          :key="option.value"
-                          :value="option.value"
-                        >
-                          {{ option.label }}
-                        </Select.Item>
-                      </Select.Content>
+                      <Select.Content />
                     </Select>
                     <FieldDescription
                       v-if="behaviorArgumentNote(selectArgument(behavior.type).source, form.phase)"
@@ -2850,6 +2843,7 @@ export const pageDescription = (subject: string) =>
     </template>
     <template #cell-operator="{ value, update }">
       <Select
+        :options="OPERATORS"
         :model-value="value"
         size="large"
         class="w-full"
@@ -2858,15 +2852,7 @@ export const pageDescription = (subject: string) =>
         @update:model-value="update"
       >
         <Select.Trigger />
-        <Select.Content>
-          <Select.Item
-            v-for="op in OPERATORS"
-            :key="op.value"
-            :value="op.value"
-          >
-            {{ op.label }}
-          </Select.Item>
-        </Select.Content>
+        <Select.Content />
       </Select>
     </template>
     <template #cell-argument="{ item, value, update }">
@@ -2964,11 +2950,8 @@ export const pageDescription = (subject: string) =>
           size="medium"
           data-control="menu"
           :disabled="Boolean(lockReason)"
-          :aria-label="
-            lockReason
-              ? `Move ${row.name}, position ${position + 1} of ${total}. ${lockReason}`
-              : `Move ${row.name}, position ${position + 1} of ${total}`
-          "
+          :disabled-reason="lockReason"
+          :aria-label="`Move ${row.name}, position ${position + 1} of ${total}`"
         />
       </DropdownMenu.Trigger>
       <DropdownMenu.Group>
@@ -3033,8 +3016,9 @@ export const pageDescription = (subject: string) =>
           variant="outline"
           size="small"
           data-control="up"
-          :aria-label="lockReason ? `Move ${row.name} up. ${lockReason}` : `Move ${row.name} up`"
+          :aria-label="`Move ${row.name} up`"
           :disabled="!canMoveUp"
+          :disabled-reason="lockReason"
           @click="emit('step', -1, 'up')"
         />
       </Tooltip>
@@ -3044,10 +3028,9 @@ export const pageDescription = (subject: string) =>
           variant="outline"
           size="small"
           data-control="down"
-          :aria-label="
-            lockReason ? `Move ${row.name} down. ${lockReason}` : `Move ${row.name} down`
-          "
+          :aria-label="`Move ${row.name} down`"
           :disabled="!canMoveDown"
+          :disabled-reason="lockReason"
           @click="emit('step', 1, 'down')"
         />
       </Tooltip>

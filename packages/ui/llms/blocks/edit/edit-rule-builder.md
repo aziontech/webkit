@@ -1130,6 +1130,7 @@ export const criteriaErrorsOf = (form: RuleForm) =>
                     class="flex w-full flex-col gap-(--spacing-2xs)"
                   >
                     <Select
+                      :options="optionsFor(argument.source)"
                       v-model="behaviors[index][argument.field]"
                       size="large"
                       class="w-full"
@@ -1140,15 +1141,7 @@ export const criteriaErrorsOf = (form: RuleForm) =>
                       :display-value="(value) => optionLabelIn(argument.source, value)"
                     >
                       <Select.Trigger :aria-label="argument.label" />
-                      <Select.Content>
-                        <Select.Item
-                          v-for="option in optionsFor(argument.source)"
-                          :key="option.value"
-                          :value="option.value"
-                        >
-                          {{ option.label }}
-                        </Select.Item>
-                      </Select.Content>
+                      <Select.Content />
                     </Select>
                     <FieldDescription v-if="behaviorArgumentNote(argument.source, phase)">
                       {{ behaviorArgumentNote(argument.source, phase) }}
@@ -1263,6 +1256,7 @@ export const criteriaErrorsOf = (form: RuleForm) =>
       </template>
       <template #cell-operator="{ value, update }">
         <Select
+          :options="OPERATORS"
           :model-value="value"
           size="large"
           class="w-full"
@@ -1271,15 +1265,7 @@ export const criteriaErrorsOf = (form: RuleForm) =>
           @update:model-value="update"
         >
           <Select.Trigger />
-          <Select.Content>
-            <Select.Item
-              v-for="op in OPERATORS"
-              :key="op.value"
-              :value="op.value"
-            >
-              {{ op.label }}
-            </Select.Item>
-          </Select.Content>
+          <Select.Content />
         </Select>
       </template>
       <template #cell-argument="{ item, value, update }">

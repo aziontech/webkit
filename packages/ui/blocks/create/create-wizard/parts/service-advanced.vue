@@ -44,6 +44,7 @@
               >
             </div>
             <Select
+              :options="tlsVersions"
               v-model="form.minimumTlsVersion"
               size="large"
               class="w-full"
@@ -53,15 +54,7 @@
                 id="minimum-tls-version"
                 aria-label="Minimum TLS version"
               />
-              <Select.Content>
-                <Select.Item
-                  v-for="option in tlsVersions"
-                  :key="option.value"
-                  :value="option.value"
-                >
-                  {{ option.label }}
-                </Select.Item>
-              </Select.Content>
+              <Select.Content />
             </Select>
           </Field>
         </div>
@@ -70,21 +63,13 @@
           <Field>
             <Field.Label>Error page</Field.Label>
             <Select
+              :options="errorPages"
               v-model="form.errorPage"
               size="large"
               placeholder="Not bound"
             >
               <Select.Trigger />
-              <Select.Content>
-                <Select.Item
-                  v-for="option in errorPages"
-                  :key="String(option.value)"
-                  :value="option.value"
-                  :disabled="option.disabled"
-                >
-                  {{ option.label }}
-                </Select.Item>
-              </Select.Content>
+              <Select.Content />
             </Select>
             <Field.Description
               >Optional. Without one, the service falls back to the default

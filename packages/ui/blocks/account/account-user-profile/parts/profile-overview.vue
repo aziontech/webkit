@@ -101,21 +101,14 @@
         aria-label="Contribution year"
       />
       <Select
+        :options="yearOptions"
         v-else
         v-model="yearValue"
         variant="ghost"
         size="medium"
       >
         <Select.Trigger aria-label="Contribution year" />
-        <Select.Content>
-          <Select.Item
-            v-for="option in yearOptions"
-            :key="option.value"
-            :value="option.value"
-          >
-            {{ option.label }}
-          </Select.Item>
-        </Select.Content>
+        <Select.Content />
       </Select>
     </div>
     <div class="max-md:hidden">

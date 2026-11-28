@@ -302,21 +302,14 @@
               <Field>
                 <Field.Label :for="ids.status">Also set the ticket status to</Field.Label>
                 <Select
+                  :options="statusOptions"
                   v-model="form.status"
                   size="large"
                   class="w-full"
                   :display-value="statusLabel"
                 >
                   <Select.Trigger :id="ids.status" />
-                  <Select.Content>
-                    <Select.Item
-                      v-for="option in statusOptions"
-                      :key="option.value"
-                      :value="option.value"
-                    >
-                      {{ option.label }}
-                    </Select.Item>
-                  </Select.Content>
+                  <Select.Content />
                 </Select>
                 <Field.Description>Applied when the agent sends the reply.</Field.Description>
               </Field>

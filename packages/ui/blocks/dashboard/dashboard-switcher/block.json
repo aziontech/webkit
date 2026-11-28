@@ -28,7 +28,13 @@
     "name": "Default",
     "file": "dashboard-switcher.vue"
   },
-  "files": ["sample.ts"],
+  "files": [
+    "sample.ts",
+    "use-dashboard-switcher.ts",
+    "parts/switcher-charts.vue",
+    "parts/switcher-controls.vue",
+    "parts/switcher-figures.vue"
+  ],
   "variants": [
     {
       "name": "OwnPeriod",

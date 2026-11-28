@@ -163,6 +163,7 @@
                     <Field.Label :for="'origin-' + field.name">{{ field.label }}</Field.Label>
                   </div>
                   <Select
+                    :options="field.options"
                     v-model="scratch.origin.values[field.name]"
                     size="large"
                     class="w-full"
@@ -176,15 +177,7 @@
                       :aria-label="field.label"
                       :aria-describedby="'origin-' + field.name + '-helper'"
                     />
-                    <Select.Content>
-                      <Select.Item
-                        v-for="option in field.options"
-                        :key="option.value"
-                        :value="option.value"
-                      >
-                        {{ option.label }}
-                      </Select.Item>
-                    </Select.Content>
+                    <Select.Content />
                   </Select>
                   <FieldDescription :id="'origin-' + field.name + '-helper'">
                     {{ errors['origin.' + field.name] || field.description }}

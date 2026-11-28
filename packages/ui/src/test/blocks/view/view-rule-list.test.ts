@@ -68,10 +68,9 @@ describe('view/view-rule-list block', () => {
       key: 'Home'
     })
     expect(requestNames(view.container as HTMLElement)[0]).toBe('Default rule')
-    const up = view.getByRole('button', {
-      name: 'Move Default rule down. The default rule runs first and stays first.'
-    })
-    expect(up.hasAttribute('disabled')).toBe(true)
+    const up = view.getByRole('button', { name: 'Move Default rule down' })
+    expect(up.getAttribute('aria-disabled')).toBe('true')
+    expect(up.getAttribute('title')).toBe('The default rule runs first and stays first.')
     expect(
       view.getByRole('button', { name: 'Move Maintenance page up' }).hasAttribute('disabled')
     ).toBe(true)
@@ -291,10 +290,10 @@ describe('view/view-rule-list block', () => {
   it('turns reordering off while a search narrows the list', async () => {
     const view = render(Searching)
     expect(view.getByText(/Reordering is off while a search narrows the list/)).toBeTruthy()
-    const moves = view.getAllByRole('button', { name: /^Move .+ (up|down)\. / })
+    const moves = view.getAllByRole('button', { name: /^Move .+ (up|down)$/ })
     expect(moves.length).toBeGreaterThan(0)
     for (const move of moves) {
-      expect(move.getAttribute('aria-label')).toMatch(
+      expect(move.getAttribute('title')).toMatch(
         /The default rule runs first|Clear the search to change the order/
       )
     }

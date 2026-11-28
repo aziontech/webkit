@@ -465,19 +465,12 @@ Each variant is the same screen in another state: `get_block("state/state-form-v
           >
             <Field.Label :for="fieldIds.environment">Environment</Field.Label>
             <Select
+              :options="environments"
               v-model="form.environment"
               placeholder="Select an environment"
             >
               <Select.Trigger :id="fieldIds.environment" />
-              <Select.Content>
-                <Select.Item
-                  v-for="option in environments"
-                  :key="String(option.value)"
-                  :value="option.value"
-                >
-                  {{ option.label }}
-                </Select.Item>
-              </Select.Content>
+              <Select.Content />
             </Select>
             <Field.Description>Where this variable is available.</Field.Description>
             <Field.Error v-if="message('environment')">{{ message('environment') }}</Field.Error>

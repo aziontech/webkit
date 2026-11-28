@@ -31,21 +31,14 @@
             description="Overriding sets the time the edge keeps each object, from 60 seconds up."
           >
             <Select
+              :options="edgeBehaviors"
               v-model="form.edgeBehavior"
               size="large"
               class="w-full"
               :display-value="labelOf(edgeBehaviors)"
             >
               <Select.Trigger aria-label="Edge cache behavior" />
-              <Select.Content>
-                <Select.Item
-                  v-for="option in edgeBehaviors"
-                  :key="option.value"
-                  :value="option.value"
-                >
-                  {{ option.label }}
-                </Select.Item>
-              </Select.Content>
+              <Select.Content />
             </Select>
           </SettingsRow>
           <SettingsRow
@@ -120,21 +113,14 @@
             :depth="1"
           >
             <Select
+              :options="topologies"
               v-model="form.tieredTopology"
               size="large"
               class="w-full"
               :display-value="labelOf(topologies)"
             >
               <Select.Trigger aria-label="Tiered cache topology" />
-              <Select.Content>
-                <Select.Item
-                  v-for="option in topologies"
-                  :key="option.value"
-                  :value="option.value"
-                >
-                  {{ option.label }}
-                </Select.Item>
-              </Select.Content>
+              <Select.Content />
             </Select>
           </SettingsRow>
         </Item.List>

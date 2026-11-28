@@ -166,6 +166,7 @@
                 <template v-else-if="behaviorArgument(behavior.type)?.kind === 'select'">
                   <div class="flex flex-col gap-(--spacing-2xs)">
                     <Select
+                      :options="optionsFor(selectArgument(behavior.type).source)"
                       v-model="behavior[selectArgument(behavior.type).field]"
                       size="large"
                       class="w-full"
@@ -178,15 +179,7 @@
                       "
                     >
                       <Select.Trigger :aria-label="selectArgument(behavior.type).label" />
-                      <Select.Content>
-                        <Select.Item
-                          v-for="option in optionsFor(selectArgument(behavior.type).source)"
-                          :key="option.value"
-                          :value="option.value"
-                        >
-                          {{ option.label }}
-                        </Select.Item>
-                      </Select.Content>
+                      <Select.Content />
                     </Select>
                     <FieldDescription
                       v-if="behaviorArgumentNote(selectArgument(behavior.type).source, form.phase)"

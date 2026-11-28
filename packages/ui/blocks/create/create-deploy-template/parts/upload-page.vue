@@ -177,20 +177,13 @@
               >
                 <Field.Label>Root (/)</Field.Label>
                 <Select
+                  :options="rootOptions"
                   v-model="root"
                   size="large"
                   placeholder="Select a file"
                 >
                   <Select.Trigger />
-                  <Select.Content>
-                    <Select.Item
-                      v-for="option in rootOptions"
-                      :key="option.value"
-                      :value="option.value"
-                    >
-                      {{ option.label }}
-                    </Select.Item>
-                  </Select.Content>
+                  <Select.Content />
                 </Select>
                 <Field.Description>
                   No index.html was found, so pick the file served at your site's root.

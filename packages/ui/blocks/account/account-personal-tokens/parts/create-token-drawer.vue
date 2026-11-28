@@ -164,6 +164,7 @@
               <Field>
                 <Field.Label for="token-expiry">Expires in</Field.Label>
                 <Select
+                  :options="expiryOptions"
                   v-model="form.expiresIn"
                   size="large"
                   class="w-full"
@@ -173,15 +174,7 @@
                     id="token-expiry"
                     aria-describedby="token-expiry-hint"
                   />
-                  <Select.Content>
-                    <Select.Item
-                      v-for="option in expiryOptions"
-                      :key="option.value"
-                      :value="option.value"
-                    >
-                      {{ option.label }}
-                    </Select.Item>
-                  </Select.Content>
+                  <Select.Content />
                 </Select>
                 <FieldDescription id="token-expiry-hint">{{ expiryHint }}</FieldDescription>
               </Field>

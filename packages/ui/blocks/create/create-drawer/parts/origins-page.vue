@@ -197,6 +197,7 @@
                 <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
                   <div class="flex w-full flex-col gap-(--spacing-xs)">
                     <Select
+                      :options="protocols"
                       v-model="form.protocol"
                       size="large"
                       :disabled="submitting"
@@ -212,15 +213,7 @@
                         aria-label="Protocol"
                         :aria-describedby="errors.protocol ? 'origin-protocol-error' : undefined"
                       />
-                      <Select.Content>
-                        <Select.Item
-                          v-for="option in protocols"
-                          :key="option.value"
-                          :value="option.value"
-                        >
-                          {{ option.label }}
-                        </Select.Item>
-                      </Select.Content>
+                      <Select.Content />
                     </Select>
                     <FieldError
                       v-if="errors.protocol"
@@ -236,6 +229,7 @@
               >
                 <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
                   <Select
+                    :options="regions"
                     v-model="form.region"
                     size="large"
                     :disabled="submitting"
@@ -246,15 +240,7 @@
                       id="origin-region"
                       aria-label="Region"
                     />
-                    <Select.Content>
-                      <Select.Item
-                        v-for="option in regions"
-                        :key="option.value"
-                        :value="option.value"
-                      >
-                        {{ option.label }}
-                      </Select.Item>
-                    </Select.Content>
+                    <Select.Content />
                   </Select>
                 </div>
               </SettingsRow>

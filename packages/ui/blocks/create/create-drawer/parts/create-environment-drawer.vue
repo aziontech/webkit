@@ -212,6 +212,7 @@
         <Field>
           <Field.Label for="environment-deployment-policy">Deployment policy</Field.Label>
           <Select
+            :options="DEPLOYMENT_POLICIES"
             v-model="environment.deploymentPolicy"
             size="large"
             class="w-full"
@@ -222,15 +223,7 @@
               id="environment-deployment-policy"
               aria-describedby="environment-deployment-policy-helper"
             />
-            <Select.Content>
-              <Select.Item
-                v-for="option in DEPLOYMENT_POLICIES"
-                :key="option.value"
-                :value="option.value"
-              >
-                {{ option.label }}
-              </Select.Item>
-            </Select.Content>
+            <Select.Content />
           </Select>
           <FieldDescription id="environment-deployment-policy-helper"
             >{{ policyHint }} Only Deployment Settings set to
@@ -241,6 +234,7 @@
         <Field>
           <Field.Label for="environment-robots-policy">Robots policy</Field.Label>
           <Select
+            :options="ROBOTS_POLICIES"
             v-model="environment.robotsPolicy"
             size="large"
             class="w-full"
@@ -251,15 +245,7 @@
               id="environment-robots-policy"
               aria-describedby="environment-robots-policy-helper"
             />
-            <Select.Content>
-              <Select.Item
-                v-for="option in ROBOTS_POLICIES"
-                :key="option.value"
-                :value="option.value"
-              >
-                {{ option.label }}
-              </Select.Item>
-            </Select.Content>
+            <Select.Content />
           </Select>
           <FieldDescription id="environment-robots-policy-helper">{{
             robotsHint
@@ -332,6 +318,7 @@
           <Field>
             <Field.Label for="environment-branch-mode">Mode</Field.Label>
             <Select
+              :options="BRANCH_MODES"
               v-model="environment.branchMode"
               size="large"
               class="w-full"
@@ -342,15 +329,7 @@
                 id="environment-branch-mode"
                 aria-describedby="environment-branch-mode-helper"
               />
-              <Select.Content>
-                <Select.Item
-                  v-for="option in BRANCH_MODES"
-                  :key="option.value"
-                  :value="option.value"
-                >
-                  {{ option.label }}
-                </Select.Item>
-              </Select.Content>
+              <Select.Content />
             </Select>
             <FieldDescription id="environment-branch-mode-helper"
               >How the branch name is matched.</FieldDescription

@@ -234,6 +234,7 @@ const CI_ENFORCERS = new Set([
   'check-api-diff',
   'check-naming',
   'package-size',
+  'check-blocks',
   'check-maintainability',
   'check-duplication',
   'check-assertions',

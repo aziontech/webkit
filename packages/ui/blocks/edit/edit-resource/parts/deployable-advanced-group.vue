@@ -74,6 +74,7 @@
                     </span>
                   </template>
                   <Select
+                    :options="environment.options"
                     :model-value="
                       form.deploymentSettings[environment.name] ?? environment.settingsId
                     "
@@ -88,15 +89,7 @@
                       class="w-full"
                       :aria-label="`Deployment Settings for ${environment.name}`"
                     />
-                    <Select.Content>
-                      <Select.Item
-                        v-for="option in environment.options"
-                        :key="option.value"
-                        :value="option.value"
-                      >
-                        {{ option.label }}
-                      </Select.Item>
-                    </Select.Content>
+                    <Select.Content />
                   </Select>
                 </SettingsRow>
               </Item.List>

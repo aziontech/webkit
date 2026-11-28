@@ -51,6 +51,7 @@
                 >
               </div>
               <Select
+                :options="certificates"
                 v-model="form.certificate"
                 size="large"
                 class="w-full"
@@ -60,15 +61,7 @@
                   id="certificate"
                   aria-label="Certificate"
                 />
-                <Select.Content>
-                  <Select.Item
-                    v-for="option in certificates"
-                    :key="option.value"
-                    :value="option.value"
-                  >
-                    {{ option.label }}
-                  </Select.Item>
-                </Select.Content>
+                <Select.Content />
               </Select>
             </Field>
           </div>

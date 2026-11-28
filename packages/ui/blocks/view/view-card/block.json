@@ -31,7 +31,12 @@
     "name": "Default",
     "file": "view-card.vue"
   },
-  "files": ["sample.ts"],
+  "files": [
+    "sample.ts",
+    "use-view-card.ts",
+    "parts/delete-applications-dialog.vue",
+    "parts/application-fields.vue"
+  ],
   "variants": [
     {
       "name": "Loading",

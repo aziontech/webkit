@@ -20180,6 +20180,7 @@
     "Input",
     "InputGroupRoot",
     "Item",
+    "Item",
     "Link",
     "Skeleton",
     "ThirdPartyLogo"
@@ -20196,6 +20197,7 @@
     "@aziontech/ui/input",
     "@aziontech/ui/input-group-root",
     "@aziontech/ui/item",
+    "@aziontech/ui/item-root",
     "@aziontech/ui/link",
     "@aziontech/ui/skeleton",
     "@aziontech/ui/third-party-logo"

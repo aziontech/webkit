@@ -86,21 +86,14 @@
             <Field.Label for="dp-level">Authentication</Field.Label>
             <div class="sm:max-w-(--container-sm)">
               <Select
+                :options="protectionOptions"
                 v-model="protection.level"
                 size="large"
                 :disabled="submitting"
                 :display-value="protectionLabel"
               >
                 <Select.Trigger id="dp-level" />
-                <Select.Content>
-                  <Select.Item
-                    v-for="option in protectionOptions"
-                    :key="option.value"
-                    :value="option.value"
-                  >
-                    {{ option.label }}
-                  </Select.Item>
-                </Select.Content>
+                <Select.Content />
               </Select>
             </div>
           </Field>

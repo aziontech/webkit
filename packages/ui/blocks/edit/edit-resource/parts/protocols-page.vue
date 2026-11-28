@@ -69,6 +69,7 @@
                       description="The ports this workload answers plain HTTP on."
                     >
                       <MultiSelect
+                        :options="httpPorts"
                         v-model="form.httpPorts"
                         size="large"
                         class="w-full"
@@ -86,15 +87,7 @@
                           id="protocols-httpPorts"
                           aria-label="HTTP ports"
                         />
-                        <MultiSelect.Content>
-                          <MultiSelect.Item
-                            v-for="option in httpPorts"
-                            :key="option.value"
-                            :value="option.value"
-                          >
-                            {{ option.label }}
-                          </MultiSelect.Item>
-                        </MultiSelect.Content>
+                        <MultiSelect.Content />
                       </MultiSelect>
                       <FieldError
                         v-if="errors.httpPorts"
@@ -123,6 +116,7 @@
                       :depth="1"
                     >
                       <MultiSelect
+                        :options="httpsPorts"
                         v-model="form.httpsPorts"
                         size="large"
                         class="w-full"
@@ -140,15 +134,7 @@
                           id="protocols-httpsPorts"
                           aria-label="HTTPS ports"
                         />
-                        <MultiSelect.Content>
-                          <MultiSelect.Item
-                            v-for="option in httpsPorts"
-                            :key="option.value"
-                            :value="option.value"
-                          >
-                            {{ option.label }}
-                          </MultiSelect.Item>
-                        </MultiSelect.Content>
+                        <MultiSelect.Content />
                       </MultiSelect>
                       <FieldError
                         v-if="errors.httpsPorts"
@@ -177,6 +163,7 @@
                       :depth="1"
                     >
                       <MultiSelect
+                        :options="http3Ports"
                         v-model="form.http3Ports"
                         size="large"
                         class="w-full"
@@ -194,15 +181,7 @@
                           id="protocols-http3Ports"
                           aria-label="HTTP/3 ports"
                         />
-                        <MultiSelect.Content>
-                          <MultiSelect.Item
-                            v-for="option in http3Ports"
-                            :key="option.value"
-                            :value="option.value"
-                          >
-                            {{ option.label }}
-                          </MultiSelect.Item>
-                        </MultiSelect.Content>
+                        <MultiSelect.Content />
                       </MultiSelect>
                       <FieldError
                         v-if="errors.http3Ports"
@@ -217,6 +196,7 @@
                       description="The oldest TLS version a client may negotiate."
                     >
                       <Select
+                        :options="tlsVersions"
                         v-model="form.minimumTls"
                         size="large"
                         class="w-full"
@@ -224,15 +204,7 @@
                         :readonly="saving"
                       >
                         <Select.Trigger aria-label="Minimum TLS version" />
-                        <Select.Content>
-                          <Select.Item
-                            v-for="option in tlsVersions"
-                            :key="option.value"
-                            :value="option.value"
-                          >
-                            {{ option.label }}
-                          </Select.Item>
-                        </Select.Content>
+                        <Select.Content />
                       </Select>
                     </SettingsRow>
                     <SettingsRow
@@ -242,6 +214,7 @@
                       description="The ciphers offered during the handshake."
                     >
                       <Select
+                        :options="cipherSuites"
                         v-model="form.cipherSuite"
                         size="large"
                         class="w-full"
@@ -249,15 +222,7 @@
                         :readonly="saving"
                       >
                         <Select.Trigger aria-label="Cipher suite" />
-                        <Select.Content>
-                          <Select.Item
-                            v-for="option in cipherSuites"
-                            :key="option.value"
-                            :value="option.value"
-                          >
-                            {{ option.label }}
-                          </Select.Item>
-                        </Select.Content>
+                        <Select.Content />
                       </Select>
                     </SettingsRow>
                   </TransitionGroup>

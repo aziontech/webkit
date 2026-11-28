@@ -2115,6 +2115,7 @@ export const ttlDuration = (
               description="GET and HEAD are always cached. Adding POST or OPTIONS puts the request body in the cache key."
             >
               <MultiSelect
+                :options="methods"
                 v-model="form.varyByMethod"
                 size="large"
                 class="w-full"
@@ -2123,15 +2124,7 @@ export const ttlDuration = (
                 :readonly="saving"
               >
                 <MultiSelect.Trigger aria-label="Cache by HTTP method" />
-                <MultiSelect.Content>
-                  <MultiSelect.Item
-                    v-for="option in methods"
-                    :key="option.value"
-                    :value="option.value"
-                  >
-                    {{ option.label }}
-                  </MultiSelect.Item>
-                </MultiSelect.Content>
+                <MultiSelect.Content />
               </MultiSelect>
             </SettingsRow>
             <SettingsRow
@@ -2139,6 +2132,7 @@ export const ttlDuration = (
               title="Cache by query string"
             >
               <Select
+                :options="varyBehaviors"
                 v-model="form.queryStringBehavior"
                 size="large"
                 class="w-full"
@@ -2146,15 +2140,7 @@ export const ttlDuration = (
                 :readonly="saving"
               >
                 <Select.Trigger aria-label="Cache by query string" />
-                <Select.Content>
-                  <Select.Item
-                    v-for="option in varyBehaviors"
-                    :key="option.value"
-                    :value="option.value"
-                  >
-                    {{ option.label }}
-                  </Select.Item>
-                </Select.Content>
+                <Select.Content />
               </Select>
             </SettingsRow>
             <SettingsRow
@@ -2191,6 +2177,7 @@ export const ttlDuration = (
               title="Cache by cookies"
             >
               <Select
+                :options="varyBehaviors"
                 v-model="form.cookieBehavior"
                 size="large"
                 class="w-full"
@@ -2198,15 +2185,7 @@ export const ttlDuration = (
                 :readonly="saving"
               >
                 <Select.Trigger aria-label="Cache by cookies" />
-                <Select.Content>
-                  <Select.Item
-                    v-for="option in varyBehaviors"
-                    :key="option.value"
-                    :value="option.value"
-                  >
-                    {{ option.label }}
-                  </Select.Item>
-                </Select.Content>
+                <Select.Content />
               </Select>
             </SettingsRow>
             <SettingsRow
@@ -2355,6 +2334,7 @@ export const ttlDuration = (
                       description="Honoring the origin passes its Cache-Control through. Overriding replaces it with the time set here."
                     >
                       <Select
+                        :options="browserBehaviors"
                         v-model="form.browserBehavior"
                         size="large"
                         class="w-full"
@@ -2362,15 +2342,7 @@ export const ttlDuration = (
                         :readonly="saving"
                       >
                         <Select.Trigger aria-label="Browser cache behavior" />
-                        <Select.Content>
-                          <Select.Item
-                            v-for="option in browserBehaviors"
-                            :key="option.value"
-                            :value="option.value"
-                          >
-                            {{ option.label }}
-                          </Select.Item>
-                        </Select.Content>
+                        <Select.Content />
                       </Select>
                     </SettingsRow>
                     <SettingsRow
@@ -2421,6 +2393,7 @@ export const ttlDuration = (
                       description="Overriding sets the time the edge keeps each object, from 60 seconds up."
                     >
                       <Select
+                        :options="edgeBehaviors"
                         v-model="form.edgeBehavior"
                         size="large"
                         class="w-full"
@@ -2428,15 +2401,7 @@ export const ttlDuration = (
                         :readonly="saving"
                       >
                         <Select.Trigger aria-label="Edge cache behavior" />
-                        <Select.Content>
-                          <Select.Item
-                            v-for="option in edgeBehaviors"
-                            :key="option.value"
-                            :value="option.value"
-                          >
-                            {{ option.label }}
-                          </Select.Item>
-                        </Select.Content>
+                        <Select.Content />
                       </Select>
                     </SettingsRow>
                     <SettingsRow
@@ -2537,6 +2502,7 @@ export const ttlDuration = (
                       :depth="1"
                     >
                       <Select
+                        :options="topologies"
                         v-model="form.tieredTopology"
                         size="large"
                         class="w-full"
@@ -2544,15 +2510,7 @@ export const ttlDuration = (
                         :readonly="saving"
                       >
                         <Select.Trigger aria-label="Tiered cache topology" />
-                        <Select.Content>
-                          <Select.Item
-                            v-for="option in topologies"
-                            :key="option.value"
-                            :value="option.value"
-                          >
-                            {{ option.label }}
-                          </Select.Item>
-                        </Select.Content>
+                        <Select.Content />
                       </Select>
                     </SettingsRow>
                   </TransitionGroup>
@@ -2662,6 +2620,7 @@ export const ttlDuration = (
               description="Each platform asks for different values."
             >
               <Select
+                :options="connectorOptions"
                 v-model="form.connector"
                 size="large"
                 class="w-full"
@@ -2673,15 +2632,7 @@ export const ttlDuration = (
                   id="data-stream-connector"
                   aria-label="Connector"
                 />
-                <Select.Content>
-                  <Select.Item
-                    v-for="option in connectorOptions"
-                    :key="option.value"
-                    :value="option.value"
-                  >
-                    {{ option.label }}
-                  </Select.Item>
-                </Select.Content>
+                <Select.Content />
               </Select>
             </SettingsRow>
             <DataStreamInputRow
@@ -3209,6 +3160,7 @@ export const ttlDuration = (
               description="The product the records are collected from."
             >
               <Select
+                :options="sourceOptions"
                 v-model="form.source"
                 size="large"
                 class="w-full"
@@ -3217,15 +3169,7 @@ export const ttlDuration = (
                 @update:model-value="clear('source')"
               >
                 <Select.Trigger aria-label="Data source" />
-                <Select.Content>
-                  <Select.Item
-                    v-for="option in sourceOptions"
-                    :key="option.value"
-                    :value="option.value"
-                  >
-                    {{ option.label }}
-                  </Select.Item>
-                </Select.Content>
+                <Select.Content />
               </Select>
             </SettingsRow>
             <SettingsRow
@@ -3358,6 +3302,7 @@ export const ttlDuration = (
               description="A preset sends a fixed set of variables for one source. A custom template lets you choose the variables."
             >
               <Select
+                :options="templateOptions"
                 v-model="form.template"
                 size="large"
                 class="w-full"
@@ -3366,15 +3311,7 @@ export const ttlDuration = (
                 @update:model-value="clear('template')"
               >
                 <Select.Trigger aria-label="Template" />
-                <Select.Content>
-                  <Select.Item
-                    v-for="option in templateOptions"
-                    :key="option.value"
-                    :value="option.value"
-                  >
-                    {{ option.label }}
-                  </Select.Item>
-                </Select.Content>
+                <Select.Content />
               </Select>
             </SettingsRow>
             <DataStreamInputRow
@@ -3515,6 +3452,7 @@ export const ttlDuration = (
                     </span>
                   </template>
                   <Select
+                    :options="environment.options"
                     :model-value="
                       form.deploymentSettings[environment.name] ?? environment.settingsId
                     "
@@ -3529,15 +3467,7 @@ export const ttlDuration = (
                       class="w-full"
                       :aria-label="`Deployment Settings for ${environment.name}`"
                     />
-                    <Select.Content>
-                      <Select.Item
-                        v-for="option in environment.options"
-                        :key="option.value"
-                        :value="option.value"
-                      >
-                        {{ option.label }}
-                      </Select.Item>
-                    </Select.Content>
+                    <Select.Content />
                   </Select>
                 </SettingsRow>
               </Item.List>
@@ -3874,6 +3804,7 @@ export const ttlDuration = (
             description="The authority a client certificate is verified against."
           >
             <Select
+              :options="trustedCaOptions"
               v-model="form.mtls.certificate"
               size="large"
               class="w-full"
@@ -3885,15 +3816,7 @@ export const ttlDuration = (
                 class="w-full"
                 aria-label="Trusted CA certificate"
               />
-              <Select.Content>
-                <Select.Item
-                  v-for="option in trustedCaOptions"
-                  :key="option.value"
-                  :value="option.value"
-                >
-                  {{ option.label }}
-                </Select.Item>
-              </Select.Content>
+              <Select.Content />
             </Select>
             <FieldError
               v-if="!form.mtls.certificate"
@@ -3908,6 +3831,7 @@ export const ttlDuration = (
             description="Revoked certificates are rejected during the handshake."
           >
             <MultiSelect
+              :options="revocationListOptions"
               v-model="form.mtls.crl"
               size="large"
               class="w-full"
@@ -3916,15 +3840,7 @@ export const ttlDuration = (
               :display-value="crlLabel"
             >
               <MultiSelect.Trigger aria-label="Certificate revocation list" />
-              <MultiSelect.Content>
-                <MultiSelect.Item
-                  v-for="option in revocationListOptions"
-                  :key="option.value"
-                  :value="option.value"
-                >
-                  {{ option.label }}
-                </MultiSelect.Item>
-              </MultiSelect.Content>
+              <MultiSelect.Content />
             </MultiSelect>
           </SettingsRow>
         </Item.List>
@@ -3979,6 +3895,7 @@ export const ttlDuration = (
             description="The ports this resource answers plain HTTP on."
           >
             <MultiSelect
+              :options="httpPortOptions"
               v-model="form.protocols.httpPorts"
               size="large"
               class="w-full"
@@ -3987,15 +3904,7 @@ export const ttlDuration = (
               :display-value="portsLabel"
             >
               <MultiSelect.Trigger aria-label="HTTP ports" />
-              <MultiSelect.Content>
-                <MultiSelect.Item
-                  v-for="option in httpPortOptions"
-                  :key="option.value"
-                  :value="option.value"
-                >
-                  {{ option.label }}
-                </MultiSelect.Item>
-              </MultiSelect.Content>
+              <MultiSelect.Content />
             </MultiSelect>
             <FieldError
               v-if="!form.protocols.httpPorts.length"
@@ -4022,6 +3931,7 @@ export const ttlDuration = (
             description="The ports this resource answers TLS traffic on."
           >
             <MultiSelect
+              :options="httpsPortOptions"
               v-model="form.protocols.httpsPorts"
               size="large"
               class="w-full"
@@ -4030,15 +3940,7 @@ export const ttlDuration = (
               :display-value="portsLabel"
             >
               <MultiSelect.Trigger aria-label="HTTPS ports" />
-              <MultiSelect.Content>
-                <MultiSelect.Item
-                  v-for="option in httpsPortOptions"
-                  :key="option.value"
-                  :value="option.value"
-                >
-                  {{ option.label }}
-                </MultiSelect.Item>
-              </MultiSelect.Content>
+              <MultiSelect.Content />
             </MultiSelect>
             <FieldError
               v-if="!form.protocols.httpsPorts.length"
@@ -4065,6 +3967,7 @@ export const ttlDuration = (
             description="The ports QUIC is answered on."
           >
             <MultiSelect
+              :options="http3PortOptions"
               v-model="form.protocols.http3Ports"
               size="large"
               class="w-full"
@@ -4073,15 +3976,7 @@ export const ttlDuration = (
               :display-value="portsLabel"
             >
               <MultiSelect.Trigger aria-label="HTTP/3 ports" />
-              <MultiSelect.Content>
-                <MultiSelect.Item
-                  v-for="option in http3PortOptions"
-                  :key="option.value"
-                  :value="option.value"
-                >
-                  {{ option.label }}
-                </MultiSelect.Item>
-              </MultiSelect.Content>
+              <MultiSelect.Content />
             </MultiSelect>
             <FieldError
               v-if="!form.protocols.http3Ports.length"
@@ -4096,6 +3991,7 @@ export const ttlDuration = (
             description="The oldest TLS version a client may negotiate with."
           >
             <Select
+              :options="tlsVersionOptions"
               v-model="form.protocols.minimumTlsVersion"
               size="large"
               class="w-full"
@@ -4106,15 +4002,7 @@ export const ttlDuration = (
                 class="w-full"
                 aria-label="Minimum TLS version"
               />
-              <Select.Content>
-                <Select.Item
-                  v-for="option in tlsVersionOptions"
-                  :key="option.value"
-                  :value="option.value"
-                >
-                  {{ option.label }}
-                </Select.Item>
-              </Select.Content>
+              <Select.Content />
             </Select>
           </SettingsRow>
           <SettingsRow
@@ -4124,6 +4012,7 @@ export const ttlDuration = (
             description="The set of ciphers offered during the handshake."
           >
             <Select
+              :options="cipherSuiteOptions"
               v-model="form.protocols.cipherSuite"
               size="large"
               class="w-full"
@@ -4134,15 +4023,7 @@ export const ttlDuration = (
                 class="w-full"
                 aria-label="Cipher suite"
               />
-              <Select.Content>
-                <Select.Item
-                  v-for="option in cipherSuiteOptions"
-                  :key="option.value"
-                  :value="option.value"
-                >
-                  {{ option.label }}
-                </Select.Item>
-              </Select.Content>
+              <Select.Content />
             </Select>
           </SettingsRow>
         </Item.List>
@@ -4580,6 +4461,7 @@ export const ttlDuration = (
               :depth="1"
             >
               <MultiSelect
+                :options="revocationLists"
                 v-model="form.crl"
                 size="large"
                 class="w-full"
@@ -4591,15 +4473,7 @@ export const ttlDuration = (
                   id="protocols-crl"
                   aria-label="Certificate revocation lists"
                 />
-                <MultiSelect.Content>
-                  <MultiSelect.Item
-                    v-for="option in revocationLists"
-                    :key="option.value"
-                    :value="option.value"
-                  >
-                    {{ option.label }}
-                  </MultiSelect.Item>
-                </MultiSelect.Content>
+                <MultiSelect.Content />
               </MultiSelect>
             </SettingsRow>
           </TransitionGroup>
@@ -4684,6 +4558,7 @@ export const ttlDuration = (
                       description="The ports this workload answers plain HTTP on."
                     >
                       <MultiSelect
+                        :options="httpPorts"
                         v-model="form.httpPorts"
                         size="large"
                         class="w-full"
@@ -4701,15 +4576,7 @@ export const ttlDuration = (
                           id="protocols-httpPorts"
                           aria-label="HTTP ports"
                         />
-                        <MultiSelect.Content>
-                          <MultiSelect.Item
-                            v-for="option in httpPorts"
-                            :key="option.value"
-                            :value="option.value"
-                          >
-                            {{ option.label }}
-                          </MultiSelect.Item>
-                        </MultiSelect.Content>
+                        <MultiSelect.Content />
                       </MultiSelect>
                       <FieldError
                         v-if="errors.httpPorts"
@@ -4738,6 +4605,7 @@ export const ttlDuration = (
                       :depth="1"
                     >
                       <MultiSelect
+                        :options="httpsPorts"
                         v-model="form.httpsPorts"
                         size="large"
                         class="w-full"
@@ -4755,15 +4623,7 @@ export const ttlDuration = (
                           id="protocols-httpsPorts"
                           aria-label="HTTPS ports"
                         />
-                        <MultiSelect.Content>
-                          <MultiSelect.Item
-                            v-for="option in httpsPorts"
-                            :key="option.value"
-                            :value="option.value"
-                          >
-                            {{ option.label }}
-                          </MultiSelect.Item>
-                        </MultiSelect.Content>
+                        <MultiSelect.Content />
                       </MultiSelect>
                       <FieldError
                         v-if="errors.httpsPorts"
@@ -4792,6 +4652,7 @@ export const ttlDuration = (
                       :depth="1"
                     >
                       <MultiSelect
+                        :options="http3Ports"
                         v-model="form.http3Ports"
                         size="large"
                         class="w-full"
@@ -4809,15 +4670,7 @@ export const ttlDuration = (
                           id="protocols-http3Ports"
                           aria-label="HTTP/3 ports"
                         />
-                        <MultiSelect.Content>
-                          <MultiSelect.Item
-                            v-for="option in http3Ports"
-                            :key="option.value"
-                            :value="option.value"
-                          >
-                            {{ option.label }}
-                          </MultiSelect.Item>
-                        </MultiSelect.Content>
+                        <MultiSelect.Content />
                       </MultiSelect>
                       <FieldError
                         v-if="errors.http3Ports"
@@ -4832,6 +4685,7 @@ export const ttlDuration = (
                       description="The oldest TLS version a client may negotiate."
                     >
                       <Select
+                        :options="tlsVersions"
                         v-model="form.minimumTls"
                         size="large"
                         class="w-full"
@@ -4839,15 +4693,7 @@ export const ttlDuration = (
                         :readonly="saving"
                       >
                         <Select.Trigger aria-label="Minimum TLS version" />
-                        <Select.Content>
-                          <Select.Item
-                            v-for="option in tlsVersions"
-                            :key="option.value"
-                            :value="option.value"
-                          >
-                            {{ option.label }}
-                          </Select.Item>
-                        </Select.Content>
+                        <Select.Content />
                       </Select>
                     </SettingsRow>
                     <SettingsRow
@@ -4857,6 +4703,7 @@ export const ttlDuration = (
                       description="The ciphers offered during the handshake."
                     >
                       <Select
+                        :options="cipherSuites"
                         v-model="form.cipherSuite"
                         size="large"
                         class="w-full"
@@ -4864,15 +4711,7 @@ export const ttlDuration = (
                         :readonly="saving"
                       >
                         <Select.Trigger aria-label="Cipher suite" />
-                        <Select.Content>
-                          <Select.Item
-                            v-for="option in cipherSuites"
-                            :key="option.value"
-                            :value="option.value"
-                          >
-                            {{ option.label }}
-                          </Select.Item>
-                        </Select.Content>
+                        <Select.Content />
                       </Select>
                     </SettingsRow>
                   </TransitionGroup>
@@ -5536,6 +5375,7 @@ export const ttlDuration = (
               description="Blocking rejects a matched request. Learning lets it through and records the match on the Tuning tab."
             >
               <Select
+                :options="MODES"
                 v-model="form.mode"
                 size="large"
                 class="w-full"
@@ -5544,15 +5384,7 @@ export const ttlDuration = (
                 :display-value="modeLabel"
               >
                 <Select.Trigger aria-label="Mode" />
-                <Select.Content>
-                  <Select.Item
-                    v-for="mode in MODES"
-                    :key="mode.value"
-                    :value="mode.value"
-                  >
-                    {{ mode.label }}
-                  </Select.Item>
-                </Select.Content>
+                <Select.Content />
               </Select>
             </SettingsRow>
           </Item.List>
@@ -5576,6 +5408,7 @@ export const ttlDuration = (
             >
               <div class="flex w-full min-w-0 items-center justify-end gap-(--spacing-sm)">
                 <Select
+                  :options="SENSITIVITIES"
                   v-model="item.sensitivity"
                   size="medium"
                   class="w-full max-w-(--container-3xs)"
@@ -5584,15 +5417,7 @@ export const ttlDuration = (
                   :display-value="sensitivityLabel"
                 >
                   <Select.Trigger :aria-label="`${item.label} sensitivity`" />
-                  <Select.Content>
-                    <Select.Item
-                      v-for="level in SENSITIVITIES"
-                      :key="level.value"
-                      :value="level.value"
-                    >
-                      {{ level.label }}
-                    </Select.Item>
-                  </Select.Content>
+                  <Select.Content />
                 </Select>
                 <Switch
                   v-model="item.enabled"

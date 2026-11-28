@@ -1,69 +1,21 @@
 <script setup lang="ts">
   import ArtifactPreview from '@aziontech/ui/artifact-preview'
-  import DrawerContent from '@aziontech/ui/drawer-content'
-  import Drawer from '@aziontech/ui/drawer-root'
-  import DrawerTitle from '@aziontech/ui/drawer-title'
-  import ResizableHandle from '@aziontech/ui/resizable-handle'
-  import ResizablePane from '@aziontech/ui/resizable-pane'
   import type { AiChatMessage } from '@aziontech/ui/utils/ai-chat'
-  import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+  import { ref } from 'vue'
 
   import AiChat from '../ai-chat.vue'
-  import AiChatArtifact from '../parts/ai-chat-artifact.vue'
+  import AiChatArtifactPane from '../parts/ai-chat-artifact-pane.vue'
   import { sampleArtifactFollowUps, sampleArtifactThread, sampleArtifactVersions } from '../sample'
 
   const ARTIFACT = 'top-orders.sql'
-  const versions = sampleArtifactVersions
+
+  const paneEl = ref<InstanceType<typeof AiChatArtifactPane> | null>(null)
 
   const versionOf = (turn: AiChatMessage) =>
     sampleArtifactThread.find((item) => item.id === turn.id)?.version
 
-  const version = ref(versions.length - 1)
-  const canvasOpen = ref(true)
-  const drawerOpen = ref(false)
-  const width = ref(440)
-  const paneCanvasEl = ref<InstanceType<typeof AiChatArtifact> | null>(null)
-  const drawerCanvasEl = ref<InstanceType<typeof AiChatArtifact> | null>(null)
-
-  const narrow = ref(false)
-  let narrowQuery: MediaQueryList | null = null
-  const onNarrowChange = () => {
-    narrow.value = !!narrowQuery?.matches
-    if (!narrow.value) drawerOpen.value = false
-  }
-  onMounted(() => {
-    narrowQuery = window.matchMedia?.('(max-width: 767px)') ?? null
-    narrowQuery?.addEventListener('change', onNarrowChange)
-    onNarrowChange()
-  })
-  onBeforeUnmount(() => narrowQuery?.removeEventListener('change', onNarrowChange))
-
-  let lastOpener: HTMLElement | null = null
-  const openCanvas = async (event: Event, turn: AiChatMessage) => {
-    version.value = versionOf(turn) ?? 0
-    lastOpener = (event.currentTarget ??
-      globalThis.document?.activeElement ??
-      null) as HTMLElement | null
-    if (narrow.value) {
-      drawerOpen.value = true
-      await nextTick()
-      drawerCanvasEl.value?.focus()
-      return
-    }
-    canvasOpen.value = true
-    await nextTick()
-    paneCanvasEl.value?.focus()
-  }
-  const closeCanvas = async () => {
-    canvasOpen.value = false
-    drawerOpen.value = false
-    await nextTick()
-    const opener =
-      lastOpener?.isConnected && lastOpener.tagName === 'BUTTON'
-        ? lastOpener
-        : globalThis.document?.querySelector<HTMLElement>('[data-artifact-open] button')
-    opener?.focus()
-  }
+  const onOpen = (event: Event, turn: AiChatMessage) =>
+    paneEl.value?.open(event, versionOf(turn) ?? 0)
 </script>
 
 <template>
@@ -80,48 +32,15 @@
         meta="SQL"
         icon="az az-code"
         openable
-        @open="openCanvas($event, turn)"
+        @open="onOpen($event, turn)"
       />
     </template>
     <template #canvas>
-      <template v-if="canvasOpen && !narrow">
-        <ResizableHandle aria-label="Resize the artifact" />
-        <ResizablePane
-          v-model:basis="width"
-          :min="320"
-          :max="880"
-          aria-label="Artifact"
-        >
-          <AiChatArtifact
-            ref="paneCanvasEl"
-            v-model:version="version"
-            :title="ARTIFACT"
-            :versions="versions"
-            :downloadable="true"
-            @close="closeCanvas"
-          />
-        </ResizablePane>
-      </template>
-      <Drawer
-        v-if="narrow"
-        v-model:open="drawerOpen"
-        side="end"
-        size="large"
-      >
-        <DrawerContent>
-          <div class="sr-only">
-            <DrawerTitle>Artifact</DrawerTitle>
-          </div>
-          <AiChatArtifact
-            ref="drawerCanvasEl"
-            v-model:version="version"
-            :title="ARTIFACT"
-            :versions="versions"
-            :downloadable="false"
-            @close="closeCanvas"
-          />
-        </DrawerContent>
-      </Drawer>
+      <AiChatArtifactPane
+        ref="paneEl"
+        :title="ARTIFACT"
+        :versions="sampleArtifactVersions"
+      />
     </template>
   </AiChat>
 </template>
