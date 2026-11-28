@@ -3,8 +3,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import { defineComponent, nextTick, ref } from 'vue'
 
+import PatternCommandDefault from '../../../../examples/command/default.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { LOCALES } from '../../../test/locales'
+import { describeComboboxPattern, describeDialogPattern } from '../../../test/patterns'
 import ConfigProvider from '../../layout/config-provider/config-provider.vue'
 import Command from './command.vue'
 import CommandEmpty from './command-empty/command-empty.vue'
@@ -997,3 +999,6 @@ describe('Command', () => {
     })
   })
 })
+
+describeComboboxPattern(PatternCommandDefault, { alwaysOpen: true, open: 'button' })
+describeDialogPattern(PatternCommandDefault)

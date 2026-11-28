@@ -10,6 +10,7 @@ import Optional from '../../../../examples/number-input/optional.vue'
 import Sizes from '../../../../examples/number-input/sizes.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { hostable } from '../../../test/hostable'
+import { describeSpinbuttonPattern } from '../../../test/patterns'
 import NumberInputRoot from './number-input.vue'
 
 const describedText = (control: Element) =>
@@ -551,3 +552,5 @@ describe('NumberInput', () => {
     })
   })
 })
+
+describeSpinbuttonPattern(Default)

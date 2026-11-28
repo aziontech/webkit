@@ -5,6 +5,7 @@ import { nextTick } from 'vue'
 
 import DefaultExample from '../../../../examples/contribution-graph/default.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
+import { describeGridPattern } from '../../../test/patterns'
 import ContributionGraph, { type ContributionGraphItem } from './contribution-graph.vue'
 import { buildCalendarGrid } from './lib/calendar-grid'
 
@@ -239,3 +240,5 @@ describe('ContributionGraph', () => {
     }
   })
 })
+
+describeGridPattern(DefaultExample, { corners: false })

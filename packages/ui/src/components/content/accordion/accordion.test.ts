@@ -6,6 +6,7 @@ import { defineComponent, ref } from 'vue'
 import Default from '../../../../examples/accordion/default.vue'
 import Multiple from '../../../../examples/accordion/multiple.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
+import { describeAccordionPattern } from '../../../test/patterns'
 import Accordion, { AccordionContent, AccordionItem, AccordionTrigger } from './index'
 
 /**
@@ -509,3 +510,5 @@ describe('Accordion', () => {
     })
   })
 })
+
+describeAccordionPattern(Default)

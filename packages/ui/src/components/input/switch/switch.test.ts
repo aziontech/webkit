@@ -9,6 +9,7 @@ import Default from '../../../../examples/switch/default.vue'
 import Disabled from '../../../../examples/switch/disabled.vue'
 import Types from '../../../../examples/switch/variants.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
+import { describeSwitchPattern } from '../../../test/patterns'
 import Switch from './switch.vue'
 
 describe('Switch', () => {
@@ -488,3 +489,5 @@ describe('Switch', () => {
     })
   })
 })
+
+describeSwitchPattern(Default)

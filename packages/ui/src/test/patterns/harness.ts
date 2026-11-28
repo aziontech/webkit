@@ -257,5 +257,11 @@ export function definePattern<O>(pattern: string, defaultRoot: string, check: Pa
       })
     })
   }
-  return describePattern
+  return Object.assign(describePattern, {
+    run: (
+      fixture: Component,
+      run: PatternRun,
+      options: O & PatternFixtureOptions = {} as O & PatternFixtureOptions
+    ): Promise<string[]> => runPattern(pattern, check, fixture, run, options, defaultRoot)
+  })
 }

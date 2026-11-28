@@ -6,6 +6,7 @@ import Default from '../../../../examples/page-tabs/default.vue'
 import FormColumn from '../../../../examples/page-tabs/form-column.vue'
 import WithActions from '../../../../examples/page-tabs/with-actions.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
+import { describeTabsPattern } from '../../../test/patterns'
 import TabsTrigger from '../tabs/tabs-trigger.vue'
 import PageTabs from './page-tabs.vue'
 
@@ -121,4 +122,11 @@ describe('PageTabs', () => {
     await expectNoA11yViolations(render(WithActions).container)
     await expectNoA11yViolations(render(FormColumn).container)
   })
+})
+
+describeTabsPattern(Default, {
+  known: {
+    'tab-controls':
+      'PageTabs switches the page below it, which renders no tabpanel (KNOWN_FAILURES.md)'
+  }
 })

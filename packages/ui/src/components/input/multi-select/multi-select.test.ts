@@ -8,6 +8,7 @@ import Invalid from '../../../../examples/multi-select/invalid.vue'
 import ListStates from '../../../../examples/multi-select/list-states.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { hostable } from '../../../test/hostable'
+import { describeListboxPattern } from '../../../test/patterns'
 import MultiSelectRoot, {
   MultiSelectContent,
   MultiSelectGroup,
@@ -1129,3 +1130,5 @@ describe('MultiSelect', () => {
     })
   })
 })
+
+describeListboxPattern(Default)

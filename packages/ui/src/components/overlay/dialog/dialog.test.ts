@@ -5,6 +5,7 @@ import { defineComponent, h, nextTick, ref } from 'vue'
 
 import Default from '../../../../examples/dialog/default.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
+import { describeDialogPattern } from '../../../test/patterns'
 import PanelHeader from '../panel/panel-header.vue'
 import Dialog from './dialog.vue'
 import DialogClose from './dialog-close.vue'
@@ -744,3 +745,5 @@ describe('Dialog', () => {
     })
   })
 })
+
+describeDialogPattern(Default)

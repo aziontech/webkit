@@ -7,6 +7,7 @@ import Default from '../../../../examples/context-menu/default.vue'
 import Disabled from '../../../../examples/context-menu/disabled.vue'
 import WithSubMenu from '../../../../examples/context-menu/with-sub-menu.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
+import { describeMenuPattern } from '../../../test/patterns'
 import ContextMenu from './index'
 
 const panel = () => document.body.querySelector<HTMLElement>('[data-testid="context-menu__panel"]')
@@ -199,3 +200,5 @@ describe('ContextMenu', () => {
     await expectNoA11yViolations(container)
   })
 })
+
+describeMenuPattern(Default, { trigger: '[data-resource]', openKey: '{Shift>}{F10}{/Shift}' })

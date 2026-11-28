@@ -5,6 +5,7 @@ import { defineComponent, h, nextTick, ref } from 'vue'
 
 import Default from '../../../../examples/tooltip/default.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
+import { describeTooltipPattern } from '../../../test/patterns'
 import Tooltip from './tooltip.vue'
 
 // The tooltip panel is Teleported to <body> (escapes the render container), so
@@ -583,3 +584,5 @@ describe('Tooltip', () => {
     })
   })
 })
+
+describeTooltipPattern(Default)

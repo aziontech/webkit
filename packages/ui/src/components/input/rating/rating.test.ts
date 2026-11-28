@@ -10,6 +10,7 @@ import SendOnSelect from '../../../../examples/rating/send-on-select.vue'
 import Sizes from '../../../../examples/rating/sizes.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { LOCALES } from '../../../test/locales'
+import { describeRadioGroupPattern } from '../../../test/patterns'
 import ConfigProvider from '../../layout/config-provider/config-provider.vue'
 import Field from '../field/field.vue'
 import FieldDescription from '../field/field-description/field-description.vue'
@@ -338,3 +339,5 @@ describe('Rating', () => {
     }
   })
 })
+
+describeRadioGroupPattern(Default)

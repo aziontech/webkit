@@ -12,6 +12,7 @@ import Sizes from '../../../../examples/date-picker/sizes.vue'
 import WithTime from '../../../../examples/date-picker/with-time.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { LOCALES } from '../../../test/locales'
+import { describeGridPattern } from '../../../test/patterns'
 import ConfigProvider from '../../layout/config-provider/config-provider.vue'
 import Field from '../field/field.vue'
 import FieldDescription from '../field/field-description/field-description.vue'
@@ -1076,3 +1077,5 @@ describe('DatePicker', () => {
     })
   })
 })
+
+describeGridPattern(Default, { trigger: 'button', corners: false })

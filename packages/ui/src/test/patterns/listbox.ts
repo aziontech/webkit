@@ -14,6 +14,7 @@ import {
 export interface ListboxPatternOptions {
   trigger?: string
   typeahead?: boolean
+  inline?: boolean
 }
 
 export function currentOption(): HTMLElement | null {
@@ -101,10 +102,36 @@ export async function checkOptionKeys(
     )
 }
 
+async function checkInline(root: HTMLElement, ctx: PatternContext, options: ListboxPatternOptions) {
+  const listbox = Array.from(root.querySelectorAll<HTMLElement>('[role="listbox"]')).find(
+    (box) => isVisible(box) && optionsOf(box).filter((o) => !isDisabled(o)).length > 1
+  )
+  if (!listbox) return ctx.fail('listbox-root', 'no visible listbox with two or more options')
+  if (!accessibleName(listbox)) ctx.fail('listbox-name', 'the listbox has no accessible name')
+  const list = optionsOf(listbox)
+  for (const option of list)
+    if (!accessibleName(option)) ctx.fail('option-name', `${describeElement(option)} has no name`)
+  const stops = [listbox, ...list].filter((el) => el.tabIndex >= 0)
+  if (stops.length !== 1)
+    ctx.fail(
+      'listbox-roving',
+      `${stops.length} elements of the listbox are in the tab sequence, expected 1`
+    )
+  ;(stops[0] ?? listbox).focus()
+  await checkOptionKeys(ctx, listbox, { typeahead: options.typeahead !== false, prefix: 'listbox' })
+  const current = currentOption()
+  if (!current || listbox.getAttribute('aria-multiselectable') !== 'true') return
+  const was = current.getAttribute('aria-selected') === 'true'
+  await ctx.press(' ')
+  if ((current.getAttribute('aria-selected') === 'true') === was)
+    ctx.fail('listbox-toggle', 'Space did not toggle aria-selected in a multi-select listbox')
+}
+
 export const describeListboxPattern = definePattern<ListboxPatternOptions>(
   'listbox',
   ':container',
   async (root, ctx, options) => {
+    if (options.inline) return checkInline(root, ctx, options)
     const trigger = root.querySelector<HTMLElement>(
       options.trigger ?? '[aria-haspopup="listbox"], [role="combobox"], button[aria-expanded]'
     )

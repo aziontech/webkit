@@ -4,6 +4,7 @@ import { defineComponent } from 'vue'
 
 import Default from '../../../../examples/split-button/default.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
+import { describeMenuPattern } from '../../../test/patterns'
 import type { SplitButtonItem } from './split-button.vue'
 import SplitButton from './split-button.vue'
 
@@ -328,3 +329,5 @@ describe('SplitButton', () => {
     })
   })
 })
+
+describeMenuPattern(Default)

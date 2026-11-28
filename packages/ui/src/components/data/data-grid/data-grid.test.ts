@@ -9,6 +9,7 @@ import Readonly from '../../../../examples/data-grid/readonly.vue'
 import RowSelection from '../../../../examples/data-grid/row-selection.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { hostable } from '../../../test/hostable'
+import { describeGridPattern } from '../../../test/patterns'
 import DataGridRoot from './data-grid.vue'
 import type { DataGridColumn } from './types'
 
@@ -540,3 +541,5 @@ describe('DataGrid', () => {
     await waitFor(() => expect(view.getAllByRole('row')).toHaveLength(2))
   })
 })
+
+describeGridPattern(Default)

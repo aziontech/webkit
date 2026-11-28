@@ -7,11 +7,13 @@ import { userEvent as browserUser } from 'vitest/browser'
 import { defineComponent, h, nextTick, ref } from 'vue'
 
 import CustomItemExample from '../../../../examples/tree/custom-item.vue'
+import PatternTreeDefault from '../../../../examples/tree/default.vue'
 import LazyChildren from '../../../../examples/tree/lazy-children.vue'
 import MultiSelect from '../../../../examples/tree/multi-select.vue'
 import RenameExample from '../../../../examples/tree/rename.vue'
 import SizesExample from '../../../../examples/tree/sizes.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
+import { describeTreePattern } from '../../../test/patterns'
 import Tree, { type TreeItem } from './tree.vue'
 
 const LOGO: TreeItem = { id: 'assets/img/logo.svg', label: 'logo.svg', description: '4.2 KB' }
@@ -925,3 +927,5 @@ describe('Tree', () => {
     expect(node(picking.container, 'assets').getAttribute('aria-expanded')).toBe('false')
   })
 })
+
+describeTreePattern(PatternTreeDefault)

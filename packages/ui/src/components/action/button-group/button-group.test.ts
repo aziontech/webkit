@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import Default from '../../../../examples/button-group/default.vue'
 import WithOverflow from '../../../../examples/button-group/with-overflow.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
+import { describeToolbarPattern } from '../../../test/patterns'
 import ButtonGroup, { type ButtonGroupItem } from './button-group.vue'
 
 const items: ButtonGroupItem[] = [
@@ -233,3 +234,5 @@ describe('ButtonGroup', () => {
     })
   })
 })
+
+describeToolbarPattern(Default)

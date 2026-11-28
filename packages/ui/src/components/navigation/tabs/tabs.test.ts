@@ -10,6 +10,7 @@ import Centered from '../../../../examples/tabs/centered.vue'
 import Default from '../../../../examples/tabs/default.vue'
 import Scrollable from '../../../../examples/tabs/scrollable.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
+import { describeTabsPattern } from '../../../test/patterns'
 import Tabs from './index'
 import { getTabViewPanelTransitionStyle } from './presets/transitions'
 import TabsRoot from './tabs.vue'
@@ -935,3 +936,5 @@ describe('Tabs', () => {
     })
   })
 })
+
+describeTabsPattern(Default)

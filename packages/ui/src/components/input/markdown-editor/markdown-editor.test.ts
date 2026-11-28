@@ -9,6 +9,7 @@ import InvalidExample from '../../../../examples/markdown-editor/invalid.vue'
 import ReadonlyExample from '../../../../examples/markdown-editor/readonly.vue'
 import WithFooterExample from '../../../../examples/markdown-editor/with-footer.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
+import { describeToolbarPattern } from '../../../test/patterns'
 import { formatMarkdown } from './lib/markdown-format'
 import MarkdownEditor from './markdown-editor.vue'
 
@@ -535,3 +536,5 @@ describe('MarkdownEditor', () => {
     })
   })
 })
+
+describeToolbarPattern(DefaultExample)

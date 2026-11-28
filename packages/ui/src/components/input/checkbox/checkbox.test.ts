@@ -6,6 +6,7 @@ import Default from '../../../../examples/checkbox/default.vue'
 import Disabled from '../../../../examples/checkbox/disabled.vue'
 import Indeterminate from '../../../../examples/checkbox/indeterminate.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
+import { describeCheckboxPattern } from '../../../test/patterns'
 import Checkbox from './checkbox.vue'
 
 describe('Checkbox', () => {
@@ -416,3 +417,5 @@ describe('Checkbox', () => {
     })
   })
 })
+
+describeCheckboxPattern(Default)

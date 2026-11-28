@@ -10,6 +10,7 @@ import Variants from '../../../../examples/language-select/variants.vue'
 import { es } from '../../../locales/es'
 import { ptBR } from '../../../locales/pt-BR'
 import { expectNoA11yViolations } from '../../../test/axe'
+import { describeListboxPattern } from '../../../test/patterns'
 import ConfigProvider from '../../layout/config-provider/config-provider.vue'
 import Field from '../field/field.vue'
 import FieldLabel from '../field/field-label/field-label.vue'
@@ -313,3 +314,5 @@ describe('LanguageSelect', () => {
     await expectNoA11yViolations(rtl.container)
   })
 })
+
+describeListboxPattern(Default)
