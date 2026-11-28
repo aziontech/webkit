@@ -102,7 +102,7 @@
    "type": "string",
    "default": "''",
    "required": "false",
-   "doc": "Error message; when set, a danger Alert replaces the dial."
+   "doc": "Error message; when set, the failed placeholder (danger label, message, Try again) replaces the dial."
   },
   {
    "name": "emptyTitle",
@@ -126,7 +126,13 @@
    "doc": "Accessible name of the meter when it is not inside a ChartCard with a title."
   }
  ],
- "events": [],
+ "events": [
+  {
+   "name": "retry",
+   "payload": "(event: MouseEvent)",
+   "notes": "The Try again button of the failed placeholder was pressed. The button shows only while `error` is set and the consumer listens to this event; refetch here."
+  }
+ ],
  "slots": [
   {
    "name": "value",
@@ -136,17 +142,17 @@
   {
    "name": "empty",
    "scope": "—",
-   "notes": "Replaces the default EmptyState."
+   "notes": "Replaces the label card of the empty placeholder."
   },
   {
    "name": "empty-actions",
    "scope": "—",
-   "notes": "Actions under the default EmptyState."
+   "notes": "Actions on the label card of the empty placeholder."
   },
   {
    "name": "error",
    "scope": "—",
-   "notes": "Replaces the default danger Alert."
+   "notes": "Replaces the label card of the failed placeholder."
   }
  ],
  "styleSeam": false,

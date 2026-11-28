@@ -389,6 +389,8 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
   }
 
   const figureValue = (id: string) => data.value?.figures[id]
+  const PLACEHOLDER_TREND: (number | null)[] = [null]
+  const tileTrend = (trend?: (number | null)[]) => (trend?.length ? trend : PLACEHOLDER_TREND)
 
   const activeIndex = ref<number | null>(null)
   watch(view, () => {
@@ -508,7 +510,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
               :delta="figureValue(figure.id)?.delta ?? null"
               :delta-label="active.ownPeriod ? 'vs previous quarter' : periodInfo.comparison"
               :inverse="figure.inverse"
-              :trend="figureValue(figure.id)?.trend ?? []"
+              :trend="tileTrend(figureValue(figure.id)?.trend)"
               :loading="firstLoad"
             >
               <template #aside>

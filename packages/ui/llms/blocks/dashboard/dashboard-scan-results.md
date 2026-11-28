@@ -113,14 +113,15 @@ When `error` is set, one danger `Alert` under the page heading says `Couldn't lo
 
 The block takes its records through props and emits every action; it fetches nothing. `ScanResultsSubmission`, `ScanResultsSummary`, `ScanResultsVerdict`, `ScanResultsSource` and `ScanResultsDashboardProps` are exported from `dashboard-scan-results.vue`, and `sample.ts` holds the sample figures, splits and submissions the block renders when a data prop is left out (and never while `loading` or `error` is set).
 
-| Prop           | Type                      | What it does                                                                                                                   |
-| -------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `summary`      | `ScanResultsSummary`      | The six tiles and the Held and flagged card. All zeros is the nothing-submitted state.                                         |
-| `verdictSplit` | `ChartSeries[]`           | One donut slice per verdict, each with its status color. `[]` shows `No verdict yet`.                                          |
-| `sources`      | `BarListItem[]`           | One bar per source. `[]` shows `No items yet`.                                                                                 |
-| `submissions`  | `ScanResultsSubmission[]` | The Submissions rows; the search and the filters run on them in the browser. `[]` shows `No items yet`.                        |
-| `loading`      | `boolean`                 | The period is loading: every region shows its Skeleton.                                                                        |
-| `error`        | `string`                  | Why the period could not load; one danger `Alert` under the heading shows it with Retry, and the regions show `Not available.` |
+| Prop            | Type                      | What it does                                                                                                                   |
+| --------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `summary`       | `ScanResultsSummary`      | The six tiles and the Held and flagged card. All zeros is the nothing-submitted state.                                         |
+| `verdictSplit`  | `ChartSeries[]`           | One donut slice per verdict, each with its status color. `[]` shows `No verdict yet`.                                          |
+| `sources`       | `BarListItem[]`           | One bar per source. `[]` shows `No items yet`.                                                                                 |
+| `submissions`   | `ScanResultsSubmission[]` | The Submissions rows; the search and the filters run on them in the browser. `[]` shows `No items yet`.                        |
+| `loading`       | `boolean`                 | The period is loading: every region shows its Skeleton.                                                                        |
+| `error`         | `string`                  | Why the period could not load; one danger `Alert` under the heading shows it with Retry, and the regions show `Not available.` |
+| `defaultSearch` | `string`                  | The Submissions search the dashboard opens with.                                                                               |
 
 | Event     | Payload   | When                             |
 | --------- | --------- | -------------------------------- |
@@ -187,6 +188,7 @@ Then delete `sample.ts` and its import.
 - Loading: `loading`; tiles, donut and bar list render their own `Skeleton`, the summary card holds Skeleton lines and the table shows Skeleton rows.
 - Empty: nothing submitted yet (a zero `summary`, `[]` splits and `submissions`); tiles read zero, verdicts and sources keep their box with an `EmptyState`, and the Submissions card drops the filters and the table for one `EmptyState`.
 - Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a quiet band and every region keeps its header over `Not available.`
+- SubmissionsNoMatch: `defaultSearch="kubernetes"`, a Submissions search that matches no item; the figures and charts stay and the table says No matching items.
 
 ## Related
 
@@ -199,6 +201,7 @@ Then delete `sample.ts` and its import.
 - `Default` — primary (the code below)
 - `Loading` — While the results load, the tiles, the donut and the bar list render their own Skeleton, the summary holds Skeleton lines and the table shows Skeleton rows, so the page does not reflow when data arrives.
 - `Empty` — Nothing has been sent for analysis yet. The tiles read zero, the verdicts and sources keep their box with an EmptyState, and the Submissions card drops the filters and the table for one EmptyState that says what fills it.
+- `SubmissionsNoMatch` — A Submissions search that matches no item: the figures and charts keep the period, and the table keeps its search and filters over an empty state that says says No matching items.
 - `Error` — The request for the period failed: one danger `Alert` under the page heading names what did not load and offers Retry; the tiles read as dashes over a quiet band and every card keeps its header over a quiet `Not available.` line.
 
 Each variant is the same screen in another state: `get_block("dashboard/dashboard-scan-results", { variant })`, or the file under `blocks/dashboard/dashboard-scan-results/variants/`.
@@ -286,6 +289,8 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
     loading?: boolean
     /** Why the period could not load, shown after what did not load in each danger alert. */
     error?: string
+    /** The Submissions search the dashboard opens with. */
+    defaultSearch?: string
   }
 
   const props = withDefaults(defineProps<ScanResultsDashboardProps>(), {
@@ -294,7 +299,8 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
     sources: undefined,
     submissions: undefined,
     loading: false,
-    error: ''
+    error: '',
+    defaultSearch: ''
   })
 
   const emit = defineEmits<{
@@ -455,6 +461,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
               v-else-if="loading || submissions.length"
               :submissions="submissions"
               :loading="loading"
+              :default-search="defaultSearch"
             />
             <EmptyState
               v-else
@@ -854,13 +861,15 @@ export const sampleSubmissions: ScanResultsSubmission[] = [
     submissions: ScanResultsSubmission[]
     /** The period is loading. */
     loading: boolean
+    /** The search the table opens with. */
+    defaultSearch?: string
   }
 
-  const props = defineProps<SubmissionsTableProps>()
+  const props = withDefaults(defineProps<SubmissionsTableProps>(), { defaultSearch: '' })
 
   const { formatNumber } = useLocale()
 
-  const search = ref('')
+  const search = ref(props.defaultSearch)
   const status = ref('all')
   const verdict = ref('all')
   const source = ref('all')

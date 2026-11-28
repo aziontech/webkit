@@ -92,6 +92,13 @@
    "doc": "Supporting line under the empty title."
   },
   {
+   "name": "error",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Message of a failed load, shown in a danger state in place of the tree. Empty shows the tree."
+  },
+  {
    "name": "ariaLabel",
    "type": "string",
    "default": "''",
@@ -135,6 +142,11 @@
    "name": "rename",
    "payload": "(event: KeyboardEvent | FocusEvent, payload: TreeRenamePayload)",
    "notes": "An in-place rename was submitted (Enter, or the field losing focus) with a trimmed label that is non-empty and differs from `item.label`. `payload.item` is the consumer's node. Escape, an empty label or an unchanged one closes the field without emitting."
+  },
+  {
+   "name": "retry",
+   "payload": "(event: MouseEvent)",
+   "notes": "Try again was pressed in the failed state; the app reloads the nodes. The button shows only when the app listens to `retry`."
   }
  ],
  "slots": [

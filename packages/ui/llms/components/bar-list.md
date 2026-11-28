@@ -43,7 +43,7 @@
 | `formatValue` | `(value: number) => string` | `formatCompact` | false | Formats the value column. |
 | `loading` | `boolean` | `false` | false | Renders Skeleton rows in place of the list. |
 | `refetching` | `boolean` | `false` | false | Holds the previous rows at reduced opacity while new data loads (the same as `chart`). |
-| `error` | `string` | `''` | false | Error message; when set, the list renders an error state in an `alert` region instead of rows: a bordered small `EmptyState` with the error mark, `barList.errorTitle` and the message (the `error` slot replaces it). |
+| `error` | `string` | `''` | false | Error message; when set, the failed placeholder (danger label, message, Try again) replaces the rows. |
 | `emptyTitle` | `string` | `''` | false | Title of the empty state shown when `items` is empty. Empty uses the locale catalog (`No data available`). |
 | `emptyDescription` | `string` | `''` | false | Supporting line under the empty title: why the list is empty, or what to do next. |
 | `ariaLabel` | `string` | `''` | false | Accessible name of the list. |
@@ -53,18 +53,20 @@
 | Event | Payload | Notes |
 | --- | --- | --- |
 | `item-click` | `(event: MouseEvent, item: BarListItem)` | A row activated — a clickable row, or a link row (the link still navigates). `item` is the consumer's own item object. |
+| `retry` | `(event: MouseEvent)` | The Try again button of the failed placeholder was pressed. The button shows only while `error` is set and the consumer listens to this event; refetch here. |
 
 ## Slots
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
-| `empty` | — | Replaces the default `EmptyState` shown when `items` is empty. |
-| `empty-actions` | — | Actions under the default empty state (a Clear filters or Retry). |
-| `error` | — | Replaces the default error state shown while `error` is set. |
+| `empty` | — | Replaces the label card of the empty placeholder shown when `items` is empty. |
+| `empty-actions` | — | Actions on the label card of the empty placeholder, such as Clear filters. |
+| `error` | — | Replaces the label card of the failed placeholder shown while `error` is set. |
 
 ## States
 
-- Visual states: `default`, `hover` and `focus-visible` (interactive rows only), `loading` (Skeleton rows), `refetching` (previous rows at 60% opacity), `error` (error state in an `alert` region), `empty` (`EmptyState`). Precedence: loading, then error, then empty.
+- Load states of the chart family (decision R1-L7-1, roadmap 1.11): every state keeps the component's box, so nothing moves when data lands or fails. `loading` draws a Skeleton of the content. Empty draws a gray placeholder in the shape of the list (ranked gray bars, the height of the five loading rows) (`--chart-series-other` at 40% opacity, decorative and hidden from assistive tech) under a label card: `emptyTitle`, the optional `emptyDescription` and the `empty-actions`. A failed load (`error`, `data-error`) is never shown as empty: the same placeholder carries a danger label (`barList.errorTitle`) with the `error` message under it in a `role="alert"` region, and a secondary Try again button when the consumer listens to `retry`. The `empty` and `error` slots replace the label card; the placeholder stays. Not enough data: one row still reads as a ranking of one, so there is no separate not-enough-data state. No match: a filter or search that matches nothing is the empty state with its own copy (a no-match `emptyTitle` such as No requests match these filters, and a Clear filters action in `empty-actions`).
+- Visual states: `default`, `hover` and `focus-visible` (interactive rows only), `loading` (Skeleton rows), `refetching` (previous rows at 60% opacity), `error` (failed placeholder), `empty` (gray placeholder). Precedence: loading, then error, then empty.
 - `data-loading` mirrors `loading`; `data-refetching` mirrors `refetching`; `data-error` is set while an error shows
 - `data-interactive` on a row that is a link or a button
 - Bar width: `value / max`, at least 2% when the value is above zero, 0 when it is zero

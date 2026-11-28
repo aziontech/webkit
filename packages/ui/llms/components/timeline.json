@@ -35,7 +35,7 @@
   "`outcome-icon` — a small outcome mark the app can put in an item's `marker` slot when an event is a finished run.",
   "`avatar` — the actor's picture, in an item's `marker` slot, when the people matter more than the event type.",
   "`stepper` — the look-alike: a vertical rail of dots too, but for steps the reader moves through.",
-  "`empty-state` — what the page shows instead of a timeline that has no events."
+  "`empty-state` — what the timeline shows when it has no events, and, with `severity=\"danger\"`, when its history failed to load."
  ],
  "bestPractices": [
   "The title says what happened in plain words, past tense, with the changed value (\"Status changed to Solved\", \"Assigned to Sam Lee\"). Colour and icon only reinforce it; a reader who cannot see them still knows what happened.",
@@ -44,7 +44,8 @@
   "Use `Timeline.Group` for histories longer than a screen; format its `label` in the app with `useLocale` (a date, \"Today\", \"Yesterday\").",
   "Put long content (a full comment, a diff) in the default slot, short and quoted; link to the full record rather than rendering it all.",
   "`size=\"small\"` is for a side panel or a drawer; the page body uses `medium`.",
-  "When the history is empty, render an `EmptyState` in place of the timeline, not a timeline with no items."
+  "When the history is empty, keep rendering the timeline: it shows its own empty state. Set `emptyTitle` and `emptyDescription` to say what will appear (\"No activity on this ticket yet\").",
+  "When the history fails to load, pass the message in `error` and listen to `retry`; never leave a failed load looking empty."
  ],
  "props": [
   {
@@ -81,14 +82,41 @@
    "default": "''",
    "required": "false",
    "doc": "Accessible name of the list. Empty uses the locale catalog (`Activity`)."
+  },
+  {
+   "name": "emptyTitle",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Title shown when the slot renders no item. Empty uses the locale catalog (`No activity yet`)."
+  },
+  {
+   "name": "emptyDescription",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Description under the empty title. Empty uses the locale catalog."
+  },
+  {
+   "name": "error",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Message of a load that failed. When set, a danger state with this message replaces the items, never the empty state."
   }
  ],
- "events": [],
+ "events": [
+  {
+   "name": "retry",
+   "payload": "(event: MouseEvent)",
+   "notes": ""
+  }
+ ],
  "slots": [
   {
    "name": "default",
    "scope": "—",
-   "notes": "`Timeline.Item` children, or `Timeline.Group` children, in display order. Hidden while `loading`."
+   "notes": "`Timeline.Item` children, or `Timeline.Group` children, in display order. Hidden while `loading` or `error`."
   }
  ],
  "styleSeam": false,

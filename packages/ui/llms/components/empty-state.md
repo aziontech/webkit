@@ -42,6 +42,7 @@
 | `icon` | `string` | `''` | false | Azion icon class for the standardized adornment (e.g. `az az-inbox`). When set, renders a size-scaled featured-icon tile; when empty and the `icon` slot is unused, no adornment renders. |
 | `size` | `'small' \| 'medium'` | `'medium'` | false | Size token (subset — only `small` and `medium`; no `large`). Scales the whole block on one harmonic ramp — the adornment size, the title and description typography, the surrounding padding, and the gaps between adornment, text, and actions all step up together. |
 | `bordered` | `boolean` | `false` | false | When true, wraps the content in a dashed-bordered surface card; otherwise renders on a transparent background. |
+| `severity` | `EmptyStateSeverity` | `'neutral'` | false | Tone: neutral for an empty result, danger for a failed load, which marks the icon and title and is announced as an alert. |
 
 ## Slots
 
@@ -56,9 +57,10 @@
 
 ## States
 
-- Visual states: `default`
+- Visual states: `default`, `danger` (a failed load)
 - `data-size` mirrors the `size` prop
 - `data-bordered` mirrors the `bordered` prop
+- `data-severity` mirrors the `severity` prop. `neutral` (default) is an empty result, `role="status"`. `danger` is a failed load (decision R1-L7-3, roadmap 1.11): the icon takes `--danger-mark`, the title `--text-danger`, the description stays muted, and the block is `role="alert"`, so a failed load is never read or seen as an empty one. Tables, lists and code views use it for their failed state, with a Try again action in the `actions` slot; `EmptyStateSeverity` is `Extract<Severity, 'neutral' | 'danger'>`.
 - Responsive: the actions keep their own width and stay centred at every box width, as the design sample draws them (a phone included); the action column is capped at `max-w-full`, so a long label wraps inside the box instead of overflowing it.
 
 ## Accessibility

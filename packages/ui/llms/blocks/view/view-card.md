@@ -79,6 +79,7 @@ The block takes its records through props and emits every action; it fetches not
 | `applications` | `CardViewApplication[]` | The cards; the filter, the selection and the pages run on them in the browser. Pass `[]` for an account with none.                           |
 | `loading`      | `boolean`               | A request is in flight. With no cards it is the first load (the controls disable, `CardList` shows placeholder cards); with cards a refresh. |
 | `error`        | `string`                | Why the load failed, shown in the danger `Alert` with Retry that replaces the cards.                                                         |
+| `defaultText`  | `string`                | Search text the filter starts with, shown as a free-text token.                                                                              |
 
 | Event    | Payload                 | When                                                                              |
 | -------- | ----------------------- | --------------------------------------------------------------------------------- |
@@ -161,6 +162,7 @@ Then delete `sample.ts` and its import.
 - Loading: the first load (`loading` with no `applications`); the heading stays, the filter, Delete and preferences are disabled, and `CardList` shows its placeholder cards (`loading`, `aria-busy`).
 - Error: the applications could not load (`error` is set); the heading and the disabled controls stay and a danger `Alert` with Retry takes the cards' place. Every view block's error state follows one rule: the filter or search stays in place, disabled; Download CSV and the preferences are disabled; Refresh stays live.
 - Empty: the account has no applications (`applications` is `[]`); `useCollection` reports `empty`, the heading and controls stay, and a flush card holding a medium empty state with Create Application replaces the cards.
+- NoMatch: `defaultText="kubernetes"`, a search that matches no application; the heading and controls stay and the cards give way to No matching applications with Clear filters.
 
 ## Related
 
@@ -177,6 +179,7 @@ Then delete `sample.ts` and its import.
 - `Loading` — The first load: the heading stays, the filter, Delete and preferences are disabled, and `CardList` shows its placeholder cards with `aria-busy`.
 - `Error` — The applications could not load: the heading and the disabled controls stay, and a danger Alert with Retry takes the cards' place.
 - `Empty` — An account with no applications: the heading and the controls stay, and the cards give way to a medium EmptyState whose primary Create Application is the page's only Create (the heading hides its own while the list is empty).
+- `NoMatch` — A search that matches no application: the filter keeps the token, the controls stay, and the cards give way to No matching applications with Clear filters.
 
 Each variant is the same screen in another state: `get_block("view/view-card", { variant })`, or the file under `blocks/view/view-card/variants/`.
 
@@ -230,12 +233,15 @@ Each variant is the same screen in another state: `get_block("view/view-card", {
     loading?: boolean
     /** Why the applications could not load; a danger alert with Retry replaces the cards. */
     error?: string
+    /** Search text the filter starts with, shown as a free-text token. */
+    defaultText?: string
   }
 
   const props = withDefaults(defineProps<CardViewProps>(), {
     applications: undefined,
     loading: false,
-    error: ''
+    error: '',
+    defaultText: ''
   })
 
   const emit = defineEmits<{
@@ -306,7 +312,13 @@ Each variant is the same screen in another state: `get_block("view/view-card", {
     items,
     columns: fields,
     filtering: { fields: ['name', 'domain', 'owner'] },
-    propertyFiltering: { properties },
+    propertyFiltering: {
+      properties,
+      defaultQuery: {
+        tokens: props.defaultText ? [{ operator: ':', value: props.defaultText }] : [],
+        operation: 'and'
+      }
+    },
     pagination: { pageSize: 12, pageSizeOptions: [12, 24, 48] },
     selection: { mode: 'multiple' },
     preferences: {

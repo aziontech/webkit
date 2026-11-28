@@ -16,6 +16,11 @@
    "file": "blocks/view/view-waf-tuning/variants/empty.vue"
   },
   {
+   "name": "NoMatch",
+   "summary": "A search that matches no rule, IP address, country or path: the settings and the search stay, and the table's empty slot says No matching rules with Clear search.",
+   "file": "blocks/view/view-waf-tuning/variants/no-match.vue"
+  },
+  {
    "name": "LoadError",
    "summary": "The matched requests could not load: the heading and the settings stay, Export to CSV is disabled, and a danger Alert with Retry takes the table's place.",
    "file": "blocks/view/view-waf-tuning/variants/load-error.vue"

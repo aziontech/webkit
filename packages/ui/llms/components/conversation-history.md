@@ -49,6 +49,7 @@
 | `groupBy` | `'date' \| 'status'` | `'date'` | false | Groups chats outside projects by last activity, or into Working (`status: 'running'`) and Settled (the rest and archived chats). |
 | `showTime` | `boolean` | `false` | false | Shows each chat's age (`10m`, `15h`, `3d`) at the end of its row. |
 | `loading` | `boolean` | `false` | false | Shows placeholder rows while the history loads. |
+| `error` | `string` | `''` | false | Message of a failed load, shown in a danger state in place of the conversations. Empty shows the conversations. |
 | `ariaLabel` | `string` | `''` | false | Accessible name of the list. Empty uses the locale catalog (`Conversation history`). |
 | `modelValue` | `string \| null` | `null` | false | Two-way value (`v-model`). |
 | `openKeys` | `string[]` | `() => []` | false | Two-way value (`v-model:openKeys`). |
@@ -74,6 +75,7 @@
 | `project-settings-open` | `(event: MouseEvent \| KeyboardEvent, project: ConversationHistoryProject)` |  |
 | `project-remove` | `(event: MouseEvent \| KeyboardEvent, project: ConversationHistoryProject)` |  |
 | `project-chat-create` | `(event: MouseEvent, project: ConversationHistoryProject)` |  |
+| `retry` | `(event: MouseEvent)` |  |
 
 ## Slots
 
@@ -105,7 +107,8 @@
 - Project actions: New chat (`az-square-pen`) and More: Pin project, Project settings, then Delete project in danger.
 - Rename: the row becomes an `Input` holding the title; Enter or blur saves a changed, non-empty title, Escape cancels; Enter and Escape return focus to the row.
 - Cut-off title: the row's `title` holds the full title only while it is cut off.
-- Empty: `No conversations yet.`; no match: `No conversations match “{query}”.`. Loading: `aria-busy` and five skeleton rows.
+- Empty: `No conversations yet.`; no match: `No conversations match “{query}”.` in a `role="status"` note (`__no-match`). Loading: `aria-busy` and five skeleton rows.
+- Load states (decision R1-L7-3, roadmap 1.11): precedence is loading, then error, then no match, then the rows or empty. `loading` draws five skeleton rows of the menu-row height. Empty (no data) is the muted note `No conversations yet.` (`__empty`). A failed load (`error` set) is never shown as empty: the rows, projects and notes give way to a danger line in the look of the row list, `az-circle-alert` and `conversationHistory.errorTitle` in `var(--text-danger)` over the `error` message, in a `role="alert"` region (`__error`) as tall as the five loading rows, with a secondary Try again button (`__retry`) that emits `retry`, shown only when the app listens to it. No match: a search that matches no title shows `No conversations match “{query}”.` in a `role="status"` note (`__no-match`), kept apart from the empty note and the failed state. Not enough data: one conversation is still data, so there is no separate not-enough-data state.
 
 ## Accessibility
 
@@ -135,6 +138,8 @@
 | `conversationHistory.older`             | `Older`                                                                 | —             |
 | `conversationHistory.emptyTitle`        | `No conversations yet.`                                                 | —             |
 | `conversationHistory.emptyDescription`  | `Your chats with the assistant appear here after you ask it something.` | —             |
+| `conversationHistory.errorTitle`        | `Could not load the conversations`                                      | —             |
+| `conversationHistory.retry`             | `Try again`                                                             | —             |
 | `conversationHistory.delete`            | `Delete {title}`                                                        | —             |
 | `conversationHistory.newChat`           | `New chat`                                                              | —             |
 | `conversationHistory.search`            | `Search conversations`                                                  | —             |
@@ -344,80 +349,30 @@
 </template>
 ```
 
-### Projects
+### Error
 
 ```vue
 <script setup>
   import ConversationHistory from '@aziontech/ui/conversation-history'
   import { ref } from 'vue'
 
-  const now = '2026-11-11T15:00:00Z'
-  const projects = ref([
-    { id: 'p1', title: 'storefront' },
-    { id: 'p2', title: 'docs-site' },
-    { id: 'p3', title: 'Security review' }
-  ])
-  const items = ref([
-    {
-      id: 'c1',
-      title: 'Why does storefront return 502 errors?',
-      updatedAt: '2026-11-11T14:20:00Z',
-      projectId: 'p1'
-    },
-    {
-      id: 'c2',
-      title: 'Cache the product images at the edge',
-      updatedAt: '2026-11-09T10:00:00Z',
-      projectId: 'p1'
-    },
-    {
-      id: 'c3',
-      title: 'Redirect the old docs.example.com links',
-      updatedAt: '2026-11-04T16:10:00Z',
-      projectId: 'p2'
-    },
-    {
-      id: 'c4',
-      title: 'A WAF rule for login attempts',
-      updatedAt: '2026-11-10T18:40:00Z',
-      projectId: 'p3'
-    },
-    { id: 'c5', title: 'Purge the cache after a deploy', updatedAt: '2026-11-11T09:05:00Z' },
-    { id: 'c6', title: 'Image optimization query parameters', updatedAt: '2026-11-07T11:00:00Z' },
-    { id: 'c7', title: 'Move DNS records to Azion', updatedAt: '2026-10-28T16:30:00Z' }
-  ])
-  const active = ref('c1')
-  const openKeys = ref(['p1'])
-  const projectSort = ref('recent')
+  const error = ref('The history service did not answer. Check your connection and try again.')
+  const loading = ref(false)
 
-  const createProject = () => {
-    const id = `p${projects.value.length + 1}`
-    projects.value = [...projects.value, { id, title: `New project ${projects.value.length + 1}` }]
-    openKeys.value = [...openKeys.value, id]
-  }
-
-  const startChat = () => {
-    active.value = null
+  const onRetry = () => {
+    error.value = ''
+    loading.value = true
   }
 </script>
 
 <template>
-  <aside
-    class="flex h-96 w-full max-w-(--container-3xs) flex-col overflow-y-auto rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface) p-(--spacing-xs)"
-  >
+  <div class="w-full max-w-(--container-2xs)">
     <ConversationHistory
-      v-model="active"
-      v-model:open-keys="openKeys"
-      v-model:project-sort="projectSort"
-      :items="items"
-      :projects="projects"
-      :now="now"
-      creatable
+      :error="error"
+      :loading="loading"
       searchable
-      project-creatable
-      @create="startChat"
-      @project-create="createProject"
+      @retry="onRetry"
     />
-  </aside>
+  </div>
 </template>
 ```

@@ -44,7 +44,7 @@
 | `formatValue` | `(value: number) => string` | `formatCompact` | false | Formats the center value and legend values. |
 | `loading` | `boolean` | `false` | false | Renders a circular Skeleton and suppresses interaction. |
 | `refetching` | `boolean` | `false` | false | Holds the previous render at reduced opacity while new data loads. |
-| `error` | `string` | `''` | false | Error message; when set, a danger Alert replaces the ring. |
+| `error` | `string` | `''` | false | Error message; when set, the failed placeholder (danger label, message, Try again) replaces the ring. |
 | `emptyTitle` | `string` | `''` | false | Title of the empty state shown when every slice is zero. Empty uses the locale catalog (`No data available`). |
 | `emptyDescription` | `string` | `''` | false | Supporting line under the empty title: why the range is empty, or what to do next. |
 | `tableView` | `boolean` | `false` | false | Shows the data table in place of the ring. The table is always present for assistive tech. |
@@ -58,15 +58,16 @@
 | --- | --- | --- |
 | `slice-click` | `(event: MouseEvent \| KeyboardEvent, series: ChartSeries)` | Click on a slice, or Enter / Space on the focused chart; `series` is the consumer's own series object. |
 | `legend-toggle` | `(event: MouseEvent, series: ChartSeries)` | A legend entry toggled. |
+| `retry` | `(event: MouseEvent)` | The Try again button of the failed placeholder was pressed. The button shows only while `error` is set and the consumer listens to this event; refetch here. |
 
 ## Slots
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
 | `center` | `{ total: number; active: ChartSeries | null }` \| Replaces the center readout. |
-| `empty` | — | Replaces the default EmptyState. |
-| `empty-actions` | — | Actions under the default EmptyState, such as a Clear filters button or a setup link. Ignored when `empty` replaces it. |
-| `error` | — | Replaces the default danger Alert. |
+| `empty` | — | Replaces the label card of the empty placeholder. |
+| `empty-actions` | — | Actions on the label card of the empty placeholder, such as a Clear filters button or a setup link. Ignored when `empty` replaces it. |
+| `error` | — | Replaces the label card of the failed placeholder. |
 
 ## v-model
 
@@ -77,7 +78,8 @@
 
 ## States
 
-- Visual states: `default`, `loading` (circular Skeleton), `error` (Alert), `empty` (EmptyState with a chart icon, the title, the optional description and actions, holding the ring's footprint), `refetching`, `table-view`, `active` (a slice hovered or focused)
+- Load states of the chart family (decision R1-L7-1, roadmap 1.11): every state keeps the chart's box, so nothing moves when data lands or fails. `loading` draws a Skeleton of the plot. Empty (`data-empty`) draws a gray placeholder in the shape of the ring (`--chart-series-other` at 40% opacity, decorative and hidden from assistive tech) under a label card: `emptyTitle`, the optional `emptyDescription` and the `empty-actions`. A filter that matches nothing is the same state with its own copy (a no-match `emptyTitle` and a Clear filters action). A failed load (`error`, `data-error`) is never shown as empty: the same placeholder carries a danger label, Couldn't load, with the `error` message under it in a `role="alert"` region, and a secondary Try again button when the consumer listens to `retry`. The `empty` and `error` slots replace the label card; the placeholder stays. Not enough data: one slice is a full ring and still reads as data, so there is no separate not-enough-data state. No match: a filter or search that matches nothing is the empty state with its own copy (a no-match `emptyTitle` such as No requests match these filters, and a Clear filters action in `empty-actions`).
+- Visual states: `default`, `loading` (circular Skeleton), `error` (failed placeholder), `empty` (gray ring placeholder under the title, the optional description and actions, holding the ring's footprint), `refetching`, `table-view`, `active` (a slice hovered or focused)
 - `data-type`: `donut` | `pie`; `data-size`: `small` | `medium` | `large`
 - `data-loading`, `data-error`, `data-empty`, `data-refetching`, `data-table-view` mirror the state
 - `data-entered` on each slice flips after two animation frames to run the sweep

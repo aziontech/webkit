@@ -313,7 +313,8 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
 
   const comparison = 'this month vs previous month'
   const kpisHeadingId = useId()
-  const LOADING_TREND = [0, 0]
+  const PLACEHOLDER_TREND: (number | null)[] = [null]
+  const tileTrend = (trend?: (number | null)[]) => (trend?.length ? trend : PLACEHOLDER_TREND)
 
   const tiles: { metric: BreakdownDashboardMetric; label: string; description: string }[] = [
     {
@@ -535,7 +536,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
               :delta="kpis[tile.metric]?.delta ?? null"
               :delta-label="comparison"
               inverse
-              :trend="kpis[tile.metric]?.trend ?? (loading ? LOADING_TREND : [])"
+              :trend="tileTrend(kpis[tile.metric]?.trend)"
               :loading="loading"
               :error="error"
             >

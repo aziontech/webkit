@@ -67,6 +67,13 @@
    "default": "false",
    "required": "false",
    "doc": "When true, wraps the content in a dashed-bordered surface card; otherwise renders on a transparent background."
+  },
+  {
+   "name": "severity",
+   "type": "EmptyStateSeverity",
+   "default": "'neutral'",
+   "required": "false",
+   "doc": "Tone: neutral for an empty result, danger for a failed load, which marks the icon and title and is announced as an alert."
   }
  ],
  "events": [],

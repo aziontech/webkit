@@ -103,6 +103,7 @@ The block takes the open folder through props and emits every action; it fetches
 | `defaultMoveOpen`       | `boolean`               | Opens the Move dialog on mount for the selected files.                                                                  |
 | `transfers`             | `FileBrowserTransfer[]` | The files in the transfer card (`UploadProgressItem` plus the `target` folder); empty hides it.                         |
 | `transferOperation`     | `'upload' \| 'move'`    | What the transfer card is running.                                                                                      |
+| `defaultSearch`         | `string`                | The search the table opens with.                                                                                        |
 
 | Event             | Payload                             | When                                                                     |
 | ----------------- | ----------------------------------- | ------------------------------------------------------------------------ |
@@ -235,6 +236,8 @@ A file's object key is `path + entry.name`. To go live on Azion Object Storage, 
 - Empty: `entries` is `[]` inside `assets/` of a build; the `..` row stays and the empty state offers Add to files.
 - Error: `error` is set; the storage name, the search row (search, Download CSV and the column settings disabled, Refresh live) and the path stay, Add to files is disabled and a danger `Alert` with the message and Retry takes the table's place. Every view block's error state follows one rule: the filter or search stays in place, disabled; Download CSV and the preferences are disabled; Refresh stays live.
 - MoveObject: `movable` with two files in `selectedKeys` and `defaultMoveOpen`; the Move dialog is open and Move emits `move`.
+- Loading: `loading` with no `entries`; the storage name, the search row and the path stay, Refresh spins and the table shows its loading rows.
+- NoMatch: `defaultSearch="kubernetes"`, a search that matches nothing in the folder; the table says No matching files with Clear search.
 
 ## Related
 
@@ -251,7 +254,9 @@ A file's object key is `path + entry.name`. To go live on Azion Object Storage, 
 - `Default` — primary (the code below)
 - `InsideAFolder` — Inside a build folder: the crumb gains the folder, a .. row leads back up, and the files carry their glyph, size, editor and age.
 - `Uploading` — An upload into the storage root is running: the floating `UploadProgress` card counts finished files over one bar, gives each file its bar, Cancel and, when a file fails, Retry, and finished files join the table as they land. Add to files opens the Upload files dialog (`FileDropzone` plus a `FileTokenGroup` that keeps files over 300 MB in the list with the reason and leaves them out of the upload); dragging files anywhere over the page shows the drop overlay for the folder in view. Upload folder opens the same dialog for a folder (`FileDropzone directories` and a Browse folder picker); each file keeps its path and its folders appear in the table as files land. The outcome is reported by a toast whose actions fit the files: Open folder after a clean upload, Retry failed after a partial one.
+- `Loading` — The first load of the folder: the heading, the search row and the breadcrumb stay, Refresh spins, and the table shows its loading rows with aria-busy.
 - `Empty` — An empty folder inside a build: the crumb names it, the .. row stays, and the table's empty slot holds This folder is empty with a secondary Add to files split button.
+- `NoMatch` — A search that matches nothing in the folder: the search keeps its text and the table's empty slot says No matching files with Clear search.
 - `Error` — The folder could not load: the storage name, the path and Refresh stay, Add to files is disabled, and a danger Alert with Retry takes the table's place.
 - `MoveObject` — Two files of a build folder are selected and the Move dialog is open: it names the files, their total size and the folder they leave, and the Destination folder `Combobox` offers every folder in the storage and accepts a new path. A path with characters outside printable ASCII, with `..`, or equal to the current folder is refused under the field. Move runs in the floating `UploadProgress` card (`operation="move"`) and ends in a toast with Open folder. Selecting rows shows a selection bar with Move, and every file's row menu has Move.
 
@@ -356,6 +361,8 @@ Each variant is the same screen in another state: `get_block("view/view-file-bro
     movable?: boolean
     /** Opens the Move dialog on mount for the selected files. */
     defaultMoveOpen?: boolean
+    /** The search the table opens with. */
+    defaultSearch?: string
     /** The files in the floating transfer card; empty hides it. */
     transfers?: FileBrowserTransfer[]
     /** What the transfer card is running. */
@@ -372,6 +379,7 @@ Each variant is the same screen in another state: `get_block("view/view-file-bro
     error: '',
     movable: false,
     defaultMoveOpen: false,
+    defaultSearch: '',
     transfers: undefined,
     transferOperation: 'upload'
   })
@@ -417,7 +425,7 @@ Each variant is the same screen in another state: `get_block("view/view-file-bro
   const sorting = ref<{ desc: boolean; id: string }[]>([])
   const sortedRows = computed<FileRow[]>(() => sortRows(rows.value, sorting.value[0]))
 
-  const search = ref('')
+  const search = ref(props.defaultSearch)
   const tableEl = ref<TableExposed<FileRow> | null>(null)
 
   const isFile = (item: FileRow) => item.kind === 'file'

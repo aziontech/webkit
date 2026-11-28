@@ -65,6 +65,7 @@ The block takes its matches through props and emits every action; it fetches not
 | `defaultReason`       | `string`                | The reason the allow dialog opens with, as a failed submit keeps it.                                                                                           |
 | `allowing`            | `boolean`               | The allow request is in flight: the dialog locks and Allow rules spins. When it turns off with no `allowError`, the dialog closes and the success toast shows. |
 | `allowError`          | `string`                | Why the allowed rules were not created, shown at the top of the dialog; the submit reads Try again.                                                            |
+| `defaultSearch`       | `string`                | The search the table opens with.                                                                                                                               |
 
 | Event          | Payload                        | When                               |
 | -------------- | ------------------------------ | ---------------------------------- |
@@ -148,6 +149,7 @@ Then delete `sample.ts` and its import.
 - Empty: `matches` is `[]`: no match in the range; the settings row stays, the empty state names the range and offers Show the last 7 days.
 - Loading: `loading`: settings disabled, skeleton rows.
 - LoadError: `error` set: a danger `Alert` with Retry takes the table's place and Export to CSV is disabled.
+- NoMatch: `defaultSearch="kubernetes"`, a search that matches no rule, IP address, country or path; the settings row stays and the table says No matching rules with Clear search.
 
 ## Related
 
@@ -162,6 +164,7 @@ Then delete `sample.ts` and its import.
 - `Allow` — Two rules checked and the Allow 2 rules dialog open: rule 1005 (SQL injection on 3 paths) and 1201 (Cross-site scripting on 3 paths), 6 allowed rules in all, and an empty Reason.
 - `AllowError` — The same dialog after the allowed rules could not be created: a danger Alert says nothing changed in the rule set, and the submit button reads Try again.
 - `Empty` — A rule set that has not matched any request: no threshold settings, and an EmptyState saying matches appear as traffic arrives.
+- `NoMatch` — A search that matches no rule, IP address, country or path: the settings and the search stay, and the table's empty slot says No matching rules with Clear search.
 - `LoadError` — The matched requests could not load: the heading and the settings stay, Export to CSV is disabled, and a danger Alert with Retry takes the table's place.
 - `Loading` — While the matches load: the settings and actions are disabled and the table shows skeleton rows.
 
@@ -233,6 +236,8 @@ Each variant is the same screen in another state: `get_block("view/view-waf-tuni
     defaultOpen?: boolean
     /** The reason the allow dialog opens with, as a failed submit keeps it. */
     defaultReason?: string
+    /** The search the table opens with. */
+    defaultSearch?: string
     /** The allow request is in flight: the dialog locks and Allow rules spins. */
     allowing?: boolean
     /** Why the allowed rules were not created, shown at the top of the dialog. */
@@ -246,6 +251,7 @@ Each variant is the same screen in another state: `get_block("view/view-waf-tuni
     defaultSelectedKeys: () => [],
     defaultOpen: false,
     defaultReason: '',
+    defaultSearch: '',
     allowing: false,
     allowError: ''
   })
@@ -289,7 +295,7 @@ Each variant is the same screen in another state: `get_block("view/view-waf-tuni
   const noMatches = computed(() => !props.loading && !loadFailed.value && !source.value.length)
 
   const threshold = ref(100)
-  const search = ref('')
+  const search = ref(props.defaultSearch)
   const searchEl = ref<InstanceType<typeof Input> | null>(null)
   useShortcuts({
     keys: '/',

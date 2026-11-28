@@ -2319,7 +2319,7 @@ What each part takes: [blocks/account/account-activity-history.md](blocks/accoun
 
 The block takes its records through props and emits every action; it fetches nothing. `ActivityHistoryEvent` and `ActivityHistoryProps` are exported from `account-activity-history.vue`, and `sample.ts` holds the sample events and the fixed clock the block renders when `events` and `now` are left out (the events never show while `loading` or `error` is set).
 
-Prop: `events`, `now`, `range`, `loading`, `error`.
+Prop: `events`, `now`, `range`, `loading`, `error`, `defaultText`.
 
 Event: `refresh`, `retry`, `update:range`.
 
@@ -2360,6 +2360,7 @@ What each prop and event does, and the go-live code: [blocks/account/account-act
 - Empty: the period (`range`, the last 15 minutes) holds no event; a flush empty state offers the next longer period, the last hour.
 - Loading: the first load (`loading` with no `events`); the controls and the table's loading rows.
 - Error: the log did not load (`error` is set); a danger Alert with the message and Retry.
+- NoMatch: `defaultText="kubernetes"`, a search that matches no event in the period; the table says No matching events with Clear filters.
 
 ## Related
 
@@ -2369,7 +2370,7 @@ What each prop and event does, and the go-live code: [blocks/account/account-act
 
 ## Variants
 
-`Default` (primary) · `Empty` · `Loading` · `Error`. Code: [blocks/account/account-activity-history.md](blocks/account/account-activity-history.md), `get_block("account/account-activity-history", { variant })`.
+`Default` (primary) · `Empty` · `NoMatch` · `Loading` · `Error`. Code: [blocks/account/account-activity-history.md](blocks/account/account-activity-history.md), `get_block("account/account-activity-history", { variant })`.
 
 ---
 
@@ -3157,7 +3158,7 @@ What each part takes: [blocks/account/account-personal-tokens.md](blocks/account
 
 The block takes its tokens through props and emits every action; it fetches nothing and never makes a secret. `PersonalTokensToken`, `PersonalTokensCreateValues`, `PersonalTokensSecret` and `PersonalTokensProps` are exported from `account-personal-tokens.vue`, and `sample.ts` holds the sample tokens and clock the block renders when `tokens` and `now` are left out (the tokens never while `loading` or `error` is set).
 
-Prop: `tokens`, `loading`, `error`, `creating`, `now`, `secret`.
+Prop: `tokens`, `loading`, `error`, `creating`, `now`, `secret`, `defaultText`.
 
 Event: `refresh`, `retry`, `create`, `revoke`, `delete`.
 
@@ -3201,6 +3202,7 @@ What each prop and event does, and the go-live code: [blocks/account/account-per
 - Loading: the first load (`loading` with no `tokens`); controls row and the table's loading rows.
 - Error: the list did not load (`error` is set); a danger Alert with the message and Retry replaces the table.
 - Created: the one-time reveal dialog open after Create (`secret` holds the returned token).
+- NoMatch: `defaultText="kubernetes"`, a search that matches no token; the table says No matching tokens with Clear filters.
 
 ## Related
 
@@ -3211,7 +3213,7 @@ What each prop and event does, and the go-live code: [blocks/account/account-per
 
 ## Variants
 
-`Default` (primary) · `Empty` · `Loading` · `Error` · `Created`. Code: [blocks/account/account-personal-tokens.md](blocks/account/account-personal-tokens.md), `get_block("account/account-personal-tokens", { variant })`.
+`Default` (primary) · `Empty` · `NoMatch` · `Loading` · `Error` · `Created`. Code: [blocks/account/account-personal-tokens.md](blocks/account/account-personal-tokens.md), `get_block("account/account-personal-tokens", { variant })`.
 
 ---
 
@@ -3487,7 +3489,7 @@ What each part takes: [blocks/account/account-users.md](blocks/account/account-u
 
 The block takes its records through props and emits every action; it fetches nothing. `UsersUser`, `UsersTeam`, `UsersInvitation` and `UsersProps` are exported from `account-users.vue`, and `sample.ts` holds the people and teams the block renders when `users` or `teams` is left out (and never while `loading` or `error` is set).
 
-Prop: `users`, `teams`, `loading`, `error`, `defaultInviteOpen`, `defaultEditRoleId`.
+Prop: `users`, `teams`, `loading`, `error`, `defaultInviteOpen`, `defaultEditRoleId`, `defaultText`.
 
 Event: `invite`, `refresh`, `retry`, `role-change`, `teams-change`, `resend-invitation`, `remove`.
 
@@ -3536,6 +3538,7 @@ What each prop and event does, and the go-live code: [blocks/account/account-use
 - OnlyOwner: the owner alone (`users` holds only the owner) and the invite empty state.
 - Loading: the first load (`loading` with no `users`).
 - Error: the list did not load (`error` is set); a danger Alert with the message and Retry.
+- NoMatch: `defaultText="kubernetes"`, a search that matches no user; the table says No matching users with Clear filters.
 
 ## Related
 
@@ -3546,7 +3549,7 @@ What each prop and event does, and the go-live code: [blocks/account/account-use
 
 ## Variants
 
-`Default` (primary) · `Invite` · `EditRole` · `OnlyOwner` · `Loading` · `Error`. Code: [blocks/account/account-users.md](blocks/account/account-users.md), `get_block("account/account-users", { variant })`.
+`Default` (primary) · `Invite` · `EditRole` · `OnlyOwner` · `NoMatch` · `Loading` · `Error`. Code: [blocks/account/account-users.md](blocks/account/account-users.md), `get_block("account/account-users", { variant })`.
 
 ---
 
@@ -5685,7 +5688,7 @@ What each part takes: [blocks/dashboard/dashboard-analytics.md](blocks/dashboard
 
 The block takes its figures through props and emits its actions; it fetches nothing. `AnalyticsDashboardProps` and the record types (`AnalyticsDashboardKpis`, `AnalyticsDashboardCountry`, `AnalyticsDashboardHost`, `AnalyticsDashboardChanges`, `AnalyticsDashboardRange`) are exported from `dashboard-analytics.vue`, and `sample.ts` holds the sample figures the block renders when a data prop is left out (and never while `loading` or `error` is set). The tile labels, hints and formats, the card titles and the period options stay in the SFC.
 
-Prop: `v-model:period`, `kpis`, `intervals`, `requestSeries`, `statusSeries`, `countries`, `hosts`, `changes`, `range`, `defaultExpanded`, `loading`, `error`, `refetching`.
+Prop: `v-model:period`, `kpis`, `intervals`, `requestSeries`, `statusSeries`, `countries`, `hosts`, `changes`, `range`, `defaultExpanded`, `loading`, `error`, `refetching`, `defaultSearch`.
 
 Event: `update:period`, `retry`.
 
@@ -5756,6 +5759,7 @@ What each prop and event does, and the go-live code: [blocks/dashboard/dashboard
 - MetricsOverview: six cross-product tiles and six highlight cards, each with a footer link to its product dashboard.
 - Usage: the Data usage page, consumption per meter and per project against the previous period.
 - Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a quiet band and every region keeps its header over `Not available.`
+- HostsNoMatch: `defaultSearch="kubernetes"`, a Top hosts search that matches no host or service; the other cards keep their figures and the table says No matching rows.
 
 ## Related
 
@@ -5770,7 +5774,7 @@ What each prop and event does, and the go-live code: [blocks/dashboard/dashboard
 
 ## Variants
 
-`Default` (primary) · `Loading` · `Refetching` · `Empty` · `Error` · `Metrics` · `Expanded` · `MetricsOverview` · `Usage`. Code: [blocks/dashboard/dashboard-analytics.md](blocks/dashboard/dashboard-analytics.md), `get_block("dashboard/dashboard-analytics", { variant })`.
+`Default` (primary) · `Loading` · `Refetching` · `Empty` · `HostsNoMatch` · `Error` · `Metrics` · `Expanded` · `MetricsOverview` · `Usage`. Code: [blocks/dashboard/dashboard-analytics.md](blocks/dashboard/dashboard-analytics.md), `get_block("dashboard/dashboard-analytics", { variant })`.
 
 ---
 
@@ -6358,6 +6362,7 @@ What each prop and event does, and the go-live code: [blocks/dashboard/dashboard
 - Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a quiet band and every region keeps its header over `Not available.`
 - Empty: `projects`, `resources`, `domains` and `recents` are all `[]`; a brand-new account gets the first-access screen with the greeting, the command prompt that opens the palette, and the three doors (create a project, add a domain with an availability check, set up an agent).
 - Summary: the classic overview; metric tiles with the window caption, the resources and recent activity tables, and the aside with monthly usage and a featured marketplace template.
+- Loading: `loading`; the usage tiles and the panels hold a skeleton of their content at their loaded size.
 
 ## Related
 
@@ -6368,7 +6373,7 @@ What each prop and event does, and the go-live code: [blocks/dashboard/dashboard
 
 ## Variants
 
-`Default` (primary) · `Empty` · `Error` · `Summary`. Code: [blocks/dashboard/dashboard-home.md](blocks/dashboard/dashboard-home.md), `get_block("dashboard/dashboard-home", { variant })`.
+`Default` (primary) · `Loading` · `Empty` · `Error` · `Summary`. Code: [blocks/dashboard/dashboard-home.md](blocks/dashboard/dashboard-home.md), `get_block("dashboard/dashboard-home", { variant })`.
 
 ---
 
@@ -6433,7 +6438,7 @@ What each part takes: [blocks/dashboard/dashboard-scan-results.md](blocks/dashbo
 
 The block takes its records through props and emits every action; it fetches nothing. `ScanResultsSubmission`, `ScanResultsSummary`, `ScanResultsVerdict`, `ScanResultsSource` and `ScanResultsDashboardProps` are exported from `dashboard-scan-results.vue`, and `sample.ts` holds the sample figures, splits and submissions the block renders when a data prop is left out (and never while `loading` or `error` is set).
 
-Prop: `summary`, `verdictSplit`, `sources`, `submissions`, `loading`, `error`.
+Prop: `summary`, `verdictSplit`, `sources`, `submissions`, `loading`, `error`, `defaultSearch`.
 
 Event: `refresh`, `retry`.
 
@@ -6474,6 +6479,7 @@ What each prop and event does, and the go-live code: [blocks/dashboard/dashboard
 - Loading: `loading`; tiles, donut and bar list render their own `Skeleton`, the summary card holds Skeleton lines and the table shows Skeleton rows.
 - Empty: nothing submitted yet (a zero `summary`, `[]` splits and `submissions`); tiles read zero, verdicts and sources keep their box with an `EmptyState`, and the Submissions card drops the filters and the table for one `EmptyState`.
 - Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a quiet band and every region keeps its header over `Not available.`
+- SubmissionsNoMatch: `defaultSearch="kubernetes"`, a Submissions search that matches no item; the figures and charts stay and the table says No matching items.
 
 ## Related
 
@@ -6483,7 +6489,7 @@ What each prop and event does, and the go-live code: [blocks/dashboard/dashboard
 
 ## Variants
 
-`Default` (primary) · `Loading` · `Empty` · `Error`. Code: [blocks/dashboard/dashboard-scan-results.md](blocks/dashboard/dashboard-scan-results.md), `get_block("dashboard/dashboard-scan-results", { variant })`.
+`Default` (primary) · `Loading` · `Empty` · `SubmissionsNoMatch` · `Error`. Code: [blocks/dashboard/dashboard-scan-results.md](blocks/dashboard/dashboard-scan-results.md), `get_block("dashboard/dashboard-scan-results", { variant })`.
 
 ---
 
@@ -6552,7 +6558,7 @@ What each part takes: [blocks/dashboard/dashboard-security.md](blocks/dashboard/
 
 The block takes its records through props and emits every action; it fetches nothing. `SecuritySummary`, `SecurityMetric`, `SecurityMatchedRequests`, `SecuritySourceIp`, `SecurityAttentionEntry`, `SecurityCardChanges`, `SecurityPeriodRange`, `SecurityPeriod`, `SecurityCardId` and `SecurityDashboardProps` are exported from `dashboard-security.vue`, and `sample.ts` holds the sample figures, series, breakdowns, IPs and attention entries the block renders when a data prop is left out (and never while `loading` or `error` is set). Export CSV and Copy query run in the browser on the data the block holds. The ByActor variant is a separate page and keeps its own sample log.
 
-Prop / model: `summary`, `matchedRequests`, `categories`, `countries`, `sourceIps`, `attention`, `changes`, `range`, `loading`, `error`, `v-model:period`.
+Prop / model: `summary`, `matchedRequests`, `categories`, `countries`, `sourceIps`, `attention`, `changes`, `range`, `loading`, `error`, `v-model:period`, `defaultSearch`.
 
 Every region empty (`[]` lists and no series) is the no-rule-set state: one `EmptyState` with `Add rule set` replaces the grid.
 
@@ -6598,6 +6604,7 @@ What each prop and event does, and the go-live code: [blocks/dashboard/dashboard
 - Empty: no rule set yet (every list `[]`, tiles with `null` values); tiles read as dashes and one bordered `EmptyState` offers `Add rule set` instead of a grid of empty charts.
 - ByActor: request activity per actor with the rule that decided each request; NoMatch is a state of it.
 - Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a quiet band and every region keeps its header over `Not available.`
+- SourceIpNoMatch: `defaultSearch="kubernetes"`, a source IP search that matches no address, network or attack; the other cards keep their figures and the table says No matching rows.
 
 ## Related
 
@@ -6608,7 +6615,7 @@ What each prop and event does, and the go-live code: [blocks/dashboard/dashboard
 
 ## Variants
 
-`Default` (primary) · `Loading` · `Empty` · `Error` · `ByActor`. Code: [blocks/dashboard/dashboard-security.md](blocks/dashboard/dashboard-security.md), `get_block("dashboard/dashboard-security", { variant })`.
+`Default` (primary) · `Loading` · `Empty` · `SourceIpNoMatch` · `Error` · `ByActor`. Code: [blocks/dashboard/dashboard-security.md](blocks/dashboard/dashboard-security.md), `get_block("dashboard/dashboard-security", { variant })`.
 
 ---
 
@@ -7190,6 +7197,9 @@ What each prop and event does, and the go-live code: [blocks/detail/detail-dns-z
 - MainSettings: the default `tab`, the Main settings tab with General, nameservers, DNSSEC and Status from `zone`; the save bar appears on the first edit and Save spins while `saving`.
 - Records: `tab="records"`, the Records tab with the zone's one A record from `records`, the ID column hidden by default; `loading` spins Refresh and loads the table, `error` swaps the table for a danger `Alert` with Retry, and `[]` shows No records yet.
 - ImportZoneFile: `importable` puts Import zone file beside Add Record; the page listens to `import` and opens a large `Drawer`. The file comes from a `FileDropzone` (one `.zone`, `.txt` or `.db` file; a rejected or empty file shows an invalid `FieldError` under it) or is pasted into a `Textarea`. Every line is previewed in a `DataTable` paginated at ten lines: line number, name relative to the origin, type, value and a Ready, Skipped or Error `Tag`, with the reason under the value. The counts sit in a polite status line, errors add a danger `Alert` above the preview, and Import N records (disabled at zero) adds only the ready lines, then a toast says how many were imported and how many lines were left out.
+- Loading: `tab="records"` and `loading`; the heading stays, the controls disable, Refresh spins and the table shows its loading rows.
+- Empty: `tab="records"` and `records` is `[]`; the table says No records yet with Add Record and Import zone file.
+- Error: `tab="records"` and `error` set; a danger `Alert` with Retry takes the table's place.
 
 ## Importing a zone file
 
@@ -7208,7 +7218,7 @@ What each prop and event does, and the go-live code: [blocks/detail/detail-dns-z
 
 ## Variants
 
-`MainSettings` (primary) · `Records` · `ImportZoneFile`. Code: [blocks/detail/detail-dns-zone.md](blocks/detail/detail-dns-zone.md), `get_block("detail/detail-dns-zone", { variant })`.
+`MainSettings` (primary) · `Records` · `Loading` · `Empty` · `Error` · `ImportZoneFile`. Code: [blocks/detail/detail-dns-zone.md](blocks/detail/detail-dns-zone.md), `get_block("detail/detail-dns-zone", { variant })`.
 
 ---
 
@@ -7302,6 +7312,9 @@ What each prop and event does, and the go-live code: [blocks/detail/detail-domai
 ## States
 
 - Default: three domains from `domains`, one generated by the platform with no row menu, two the user added with Edit and Delete, and the footer counting them beside Add Domain; `loading` shows the table's loading state and `error` the danger `Alert` with Retry.
+- Loading: `loading`; the table shows its loading rows and the footer keeps Add Domain.
+- Empty: `domains` is `[]`; the table shows its empty state and the footer counts 0 domains.
+- Error: `error` set; a danger `Alert` with Retry takes the table's place and the footer keeps Add Domain.
 
 ## Related
 
@@ -7312,7 +7325,7 @@ What each prop and event does, and the go-live code: [blocks/detail/detail-domai
 
 ## Variants
 
-`Default` (primary). Code: [blocks/detail/detail-domains-card.md](blocks/detail/detail-domains-card.md), `get_block("detail/detail-domains-card", { variant })`.
+`Default` (primary) · `Loading` · `Empty` · `Error`. Code: [blocks/detail/detail-domains-card.md](blocks/detail/detail-domains-card.md), `get_block("detail/detail-domains-card", { variant })`.
 
 ---
 
@@ -10542,7 +10555,7 @@ What each part takes: [blocks/view/view-card.md](blocks/view/view-card.md).
 
 The block takes its records through props and emits every action; it fetches nothing. `CardViewApplication` and `CardViewProps` are exported from `view-card.vue`, and `sample.ts` holds the sample cards the block renders when `applications` is left out (and never while `loading` or `error` is set).
 
-Prop: `applications`, `loading`, `error`.
+Prop: `applications`, `loading`, `error`, `defaultText`.
 
 Event: `create`, `retry`, `delete`.
 
@@ -10601,6 +10614,7 @@ What each prop and event does, and the go-live code: [blocks/view/view-card.md](
 - Loading: the first load (`loading` with no `applications`); the heading stays, the filter, Delete and preferences are disabled, and `CardList` shows its placeholder cards (`loading`, `aria-busy`).
 - Error: the applications could not load (`error` is set); the heading and the disabled controls stay and a danger `Alert` with Retry takes the cards' place. Every view block's error state follows one rule: the filter or search stays in place, disabled; Download CSV and the preferences are disabled; Refresh stays live.
 - Empty: the account has no applications (`applications` is `[]`); `useCollection` reports `empty`, the heading and controls stay, and a flush card holding a medium empty state with Create Application replaces the cards.
+- NoMatch: `defaultText="kubernetes"`, a search that matches no application; the heading and controls stay and the cards give way to No matching applications with Clear filters.
 
 ## Related
 
@@ -10613,7 +10627,7 @@ What each prop and event does, and the go-live code: [blocks/view/view-card.md](
 
 ## Variants
 
-`Default` (primary) · `Loading` · `Error` · `Empty`. Code: [blocks/view/view-card.md](blocks/view/view-card.md), `get_block("view/view-card", { variant })`.
+`Default` (primary) · `Loading` · `Error` · `Empty` · `NoMatch`. Code: [blocks/view/view-card.md](blocks/view/view-card.md), `get_block("view/view-card", { variant })`.
 
 ---
 
@@ -10740,6 +10754,7 @@ What each prop and event does, and the go-live code: [blocks/view/view-events-ex
 - Query: `level = Error AND host = api.example.com` over the last 24 hours, with two saved and two recent queries.
 - Sessions: three investigation tabs, API errors active; the tabs sit above the block, which each tab feeds through `v-model:filters` and `v-model:search`.
 - EventDocument: an error event's document open, with Host is not legacy.example.com applied.
+- NoMatch: `v-model:search` seeded with "kubernetes", a search that matches no event in the period; the table says No events match this search.
 
 ## Related
 
@@ -10751,7 +10766,7 @@ What each prop and event does, and the go-live code: [blocks/view/view-events-ex
 
 ## Variants
 
-`Default` (primary) · `Filtered` · `Empty` · `Loading` · `Error` · `Query` · `Sessions` · `EventDocument`. Code: [blocks/view/view-events-explorer.md](blocks/view/view-events-explorer.md), `get_block("view/view-events-explorer", { variant })`.
+`Default` (primary) · `Filtered` · `Empty` · `NoMatch` · `Loading` · `Error` · `Query` · `Sessions` · `EventDocument`. Code: [blocks/view/view-events-explorer.md](blocks/view/view-events-explorer.md), `get_block("view/view-events-explorer", { variant })`.
 
 ---
 
@@ -10810,7 +10825,7 @@ What each part takes: [blocks/view/view-file-browser.md](blocks/view/view-file-b
 
 The block takes the open folder through props and emits every action; it fetches nothing. `FileBrowserEntry`, `FileBrowserTransfer` and `FileBrowserProps` are exported from `view-file-browser.vue`, and `sample.ts` holds a sample storage the block browses when `entries` is left out (and never while `loading` or `error` is set). `azion-storage.ts` maps an Azion Object Storage listing to entries. `lib/file-rows.ts` turns entries into table rows (glyph, size, sort, folders first) and checks a Move destination; the regions are private parts in `parts/`: the storage title, the search row, the selection bar, the name cell, the row menu, the empty folder, the error card, the upload, move and delete dialogs and the transfer card.
 
-Prop / model: `storageName`, `v-model:path`, `entries`, `loading`, `error`, `destinations`, `movable`, `v-model:selected-keys`, `defaultMoveOpen`, `transfers`, `transferOperation`.
+Prop / model: `storageName`, `v-model:path`, `entries`, `loading`, `error`, `destinations`, `movable`, `v-model:selected-keys`, `defaultMoveOpen`, `transfers`, `transferOperation`, `defaultSearch`.
 
 Event: `open`, `download`, `delete`, `upload`, `add-folder`, `move`, `refresh`, `retry`, `cancel-transfer`, `retry-transfer`, `close-transfer`.
 
@@ -10880,6 +10895,8 @@ What each prop and event does, and the go-live code: [blocks/view/view-file-brow
 - Empty: `entries` is `[]` inside `assets/` of a build; the `..` row stays and the empty state offers Add to files.
 - Error: `error` is set; the storage name, the search row (search, Download CSV and the column settings disabled, Refresh live) and the path stay, Add to files is disabled and a danger `Alert` with the message and Retry takes the table's place. Every view block's error state follows one rule: the filter or search stays in place, disabled; Download CSV and the preferences are disabled; Refresh stays live.
 - MoveObject: `movable` with two files in `selectedKeys` and `defaultMoveOpen`; the Move dialog is open and Move emits `move`.
+- Loading: `loading` with no `entries`; the storage name, the search row and the path stay, Refresh spins and the table shows its loading rows.
+- NoMatch: `defaultSearch="kubernetes"`, a search that matches nothing in the folder; the table says No matching files with Clear search.
 
 ## Related
 
@@ -10893,7 +10910,7 @@ What each prop and event does, and the go-live code: [blocks/view/view-file-brow
 
 ## Variants
 
-`Default` (primary) · `InsideAFolder` · `Uploading` · `Empty` · `Error` · `MoveObject`. Code: [blocks/view/view-file-browser.md](blocks/view/view-file-browser.md), `get_block("view/view-file-browser", { variant })`.
+`Default` (primary) · `InsideAFolder` · `Uploading` · `Loading` · `Empty` · `NoMatch` · `Error` · `MoveObject`. Code: [blocks/view/view-file-browser.md](blocks/view/view-file-browser.md), `get_block("view/view-file-browser", { variant })`.
 
 ---
 
@@ -11086,7 +11103,7 @@ What each part takes: [blocks/view/view-query-editor.md](blocks/view/view-query-
 
 The block takes its records through props and emits every action; it fetches nothing and runs no SQL. `QueryEditorTable`, `QueryEditorHistoryEntry`, `QueryEditorResult` and `QueryEditorProps` are exported from `view-query-editor.vue`, and `sample.ts` holds the sample tables, history and statement the block renders when `tables`, `history` or `sql` is left out (the tables and history never while `loading` or `error` is set).
 
-Prop: `tables`, `history`, `result`, `loading`, `running`, `error`, `defaultTableView`, `defaultSelectedKeys`, `defaultTemplatesOpen`, `v-model:tab`, `v-model:table`, `v-model:sql`.
+Prop: `tables`, `history`, `result`, `loading`, `running`, `error`, `defaultTableView`, `defaultSelectedKeys`, `defaultTemplatesOpen`, `v-model:tab`, `v-model:table`, `v-model:sql`, `defaultSearch`.
 
 Event: `run`, `refresh-tables`, `create-table`, `delete-table`, `refresh`, `retry`, `insert-row`, `import-csv`, `add-column`, `delete-rows`, `delete-query`, `download-results`.
 
@@ -11149,6 +11166,7 @@ What each prop and event does, and the go-live code: [blocks/view/view-query-edi
 - ImportCsv: the empty subscribers table with the import drawer open on a seven-row file: `plan_name` still on Skip (Insert asks to map `plan`), `referrer` skipped, three lines with errors (a non-boolean, an empty required email, a date that does not parse).
 - CreateDatabase: the create database page with its Name and Active fields; try `acme-store` for the name conflict and a name starting with `offline` for the failed request.
 - Error: `error`, the selected table's rows did not load; the Data view shows a danger `Alert` that names the table and offers Retry.
+- NoMatch: `defaultSearch="kubernetes"`, a table search that matches no table; the side panel says no tables match with Clear search and the pane keeps the selected table.
 
 ## Related
 
@@ -11162,7 +11180,7 @@ What each prop and event does, and the go-live code: [blocks/view/view-query-edi
 
 ## Variants
 
-`Tables` (primary) · `Schema` · `NoTables` · `Query` · `Templates` · `Loading` · `Error` · `TableData` · `ImportCsv` · `CreateDatabase`. Code: [blocks/view/view-query-editor.md](blocks/view/view-query-editor.md), `get_block("view/view-query-editor", { variant })`.
+`Tables` (primary) · `Schema` · `NoTables` · `NoMatch` · `Query` · `Templates` · `Loading` · `Error` · `TableData` · `ImportCsv` · `CreateDatabase`. Code: [blocks/view/view-query-editor.md](blocks/view/view-query-editor.md), `get_block("view/view-query-editor", { variant })`.
 
 ---
 
@@ -11272,6 +11290,7 @@ What each prop and event does, and the go-live code: [blocks/view/view-rule-list
 - Loading: `loading`: skeleton rows in each phase, the search and Add rule disabled.
 - LoadError: `error` set: a danger `Alert` with Retry replaces the phases.
 - EditRule: the list composed with `edit/edit-rule-builder`, opening on the builder for Docs rewrite. A rule's name is a button ("Edit Docs rewrite") that opens the builder `Drawer` as Edit rule, seeded with the rule and its phase locked; Add rule in the header or in an empty phase opens it as Add rule in that phase. Saving an edit updates the row and says so in a toast; a new rule lands last in its phase with a toast that offers Edit. Neither is an order change, so the `SaveBar` still counts only moves and switches. Product pages (an application's or a firewall's Rules tab) compose the two the same way.
+- NoMatch: `defaultSearch` "kubernetes", a search that matches no rule; each phase keeps its header and says no rule in it matches, with Clear search.
 
 ## Related
 
@@ -11282,7 +11301,7 @@ What each prop and event does, and the go-live code: [blocks/view/view-rule-list
 
 ## Variants
 
-`Application` (primary) · `Firewall` · `ReviewChanges` · `SaveError` · `Searching` · `Empty` · `Loading` · `LoadError` · `EditRule`. Code: [blocks/view/view-rule-list.md](blocks/view/view-rule-list.md), `get_block("view/view-rule-list", { variant })`.
+`Application` (primary) · `Firewall` · `ReviewChanges` · `SaveError` · `Searching` · `NoMatch` · `Empty` · `Loading` · `LoadError` · `EditRule`. Code: [blocks/view/view-rule-list.md](blocks/view/view-rule-list.md), `get_block("view/view-rule-list", { variant })`.
 
 ---
 
@@ -11342,7 +11361,7 @@ What each part takes: [blocks/view/view-table.md](blocks/view/view-table.md).
 
 The block takes its records through props and emits every action; it fetches nothing. `TableViewResource` and `TableViewProps` are exported from `view-table.vue`, and `sample.ts` holds the sample rows the block renders when `resources` is left out (and never while `loading` or `error` is set). The filter row (the `PropertyFilter`, Refresh, Download CSV and preferences) is the private part `parts/collection-controls.vue`; the Deployments state is `parts/deployments-page.vue`, which renders `parts/deployments-table.vue` with the columns, properties and statuses of `lib/deployments.ts` and the sample runs `sampleDeployments` of `sample.ts`.
 
-Prop: `resources`, `loading`, `error`.
+Prop: `resources`, `loading`, `error`, `defaultText`.
 
 Event: `create`, `refresh`, `retry`, `row-action`, `delete`.
 
@@ -11402,6 +11421,7 @@ What each prop and event does, and the go-live code: [blocks/view/view-table.md]
 - Loading: the first load (`loading` with no `resources`); the heading stays, the filter, Download CSV and preferences are disabled, Refresh spins and the table shows its skeleton rows.
 - Error: the resources could not load (`error` is set); the heading and the disabled controls stay, and a danger `Alert` with the message and Retry takes the table's place. Every view block's error state follows one rule: the filter or search stays in place, disabled; Download CSV and the preferences are disabled; Refresh stays live.
 - Deployments: the deployments list with Version (Current tag; the version never truncates, the tag wraps under it when the column is narrow), Status with a spinner while Building and the run's duration, the project link, the environment tag and the author with the time; a row click opens the deployment, the row menu holds View details, Redeploy (queues a new run, with a toast) and Promote to production (asks first), and Refresh, no match and empty behave as in Default and Empty.
+- NoMatch: `defaultText="kubernetes"`, a search that matches no resource; the heading and the toolbar stay and the table's empty slot says No matching resources with Clear filters.
 
 ## Related
 
@@ -11415,7 +11435,7 @@ What each prop and event does, and the go-live code: [blocks/view/view-table.md]
 
 ## Variants
 
-`Default` (primary) · `Empty` · `Loading` · `Error` · `Deployments`. Code: [blocks/view/view-table.md](blocks/view/view-table.md), `get_block("view/view-table", { variant })`.
+`Default` (primary) · `Empty` · `Loading` · `Error` · `NoMatch` · `Deployments`. Code: [blocks/view/view-table.md](blocks/view/view-table.md), `get_block("view/view-table", { variant })`.
 
 ---
 
@@ -11689,7 +11709,7 @@ What each part takes: [blocks/view/view-waf-tuning.md](blocks/view/view-waf-tuni
 
 The block takes its matches through props and emits every action; it fetches nothing. `WafTuningMatch`, `WafTuningAllowPayload` and `WafTuningProps` are exported from `view-waf-tuning.vue`, and `sample.ts` holds the sample matches the block renders when `matches` is left out (and never while `loading` or `error` is set). The allow dialog is the private part `parts/allow-dialog.vue`; it keeps the reason and its validation, and the page keeps the outcome.
 
-Prop: `matches`, `v-model:range`, `loading`, `error`, `defaultSelectedKeys`, `defaultOpen`, `defaultReason`, `allowing`, `allowError`.
+Prop: `matches`, `v-model:range`, `loading`, `error`, `defaultSelectedKeys`, `defaultOpen`, `defaultReason`, `allowing`, `allowError`, `defaultSearch`.
 
 Event: `refresh`, `retry`, `allow`, `update:range`.
 
@@ -11737,6 +11757,7 @@ What each prop and event does, and the go-live code: [blocks/view/view-waf-tunin
 - Empty: `matches` is `[]`: no match in the range; the settings row stays, the empty state names the range and offers Show the last 7 days.
 - Loading: `loading`: settings disabled, skeleton rows.
 - LoadError: `error` set: a danger `Alert` with Retry takes the table's place and Export to CSV is disabled.
+- NoMatch: `defaultSearch="kubernetes"`, a search that matches no rule, IP address, country or path; the settings row stays and the table says No matching rules with Clear search.
 
 ## Related
 
@@ -11747,7 +11768,7 @@ What each prop and event does, and the go-live code: [blocks/view/view-waf-tunin
 
 ## Variants
 
-`Default` (primary) · `Allow` · `AllowError` · `Empty` · `LoadError` · `Loading`. Code: [blocks/view/view-waf-tuning.md](blocks/view/view-waf-tuning.md), `get_block("view/view-waf-tuning", { variant })`.
+`Default` (primary) · `Allow` · `AllowError` · `Empty` · `NoMatch` · `LoadError` · `Loading`. Code: [blocks/view/view-waf-tuning.md](blocks/view/view-waf-tuning.md), `get_block("view/view-waf-tuning", { variant })`.
 
 ---
 
@@ -13857,6 +13878,7 @@ never read as new.
 | `groupBy` | `'date' \| 'status'` | `'date'` | false | Groups chats outside projects by last activity, or into Working (`status: 'running'`) and Settled (the rest and archived chats). |
 | `showTime` | `boolean` | `false` | false | Shows each chat's age (`10m`, `15h`, `3d`) at the end of its row. |
 | `loading` | `boolean` | `false` | false | Shows placeholder rows while the history loads. |
+| `error` | `string` | `''` | false | Message of a failed load, shown in a danger state in place of the conversations. Empty shows the conversations. |
 | `ariaLabel` | `string` | `''` | false | Accessible name of the list. Empty uses the locale catalog (`Conversation history`). |
 | `modelValue` | `string \| null` | `null` | false | Two-way value (`v-model`). |
 | `openKeys` | `string[]` | `() => []` | false | Two-way value (`v-model:openKeys`). |
@@ -13882,6 +13904,7 @@ never read as new.
 | `project-settings-open` | `(event: MouseEvent \| KeyboardEvent, project: ConversationHistoryProject)` |  |
 | `project-remove` | `(event: MouseEvent \| KeyboardEvent, project: ConversationHistoryProject)` |  |
 | `project-chat-create` | `(event: MouseEvent, project: ConversationHistoryProject)` |  |
+| `retry` | `(event: MouseEvent)` |  |
 
 ## Slots
 
@@ -13913,7 +13936,8 @@ never read as new.
 - Project actions: New chat (`az-square-pen`) and More: Pin project, Project settings, then Delete project in danger.
 - Rename: the row becomes an `Input` holding the title; Enter or blur saves a changed, non-empty title, Escape cancels; Enter and Escape return focus to the row.
 - Cut-off title: the row's `title` holds the full title only while it is cut off.
-- Empty: `No conversations yet.`; no match: `No conversations match “{query}”.`. Loading: `aria-busy` and five skeleton rows.
+- Empty: `No conversations yet.`; no match: `No conversations match “{query}”.` in a `role="status"` note (`__no-match`). Loading: `aria-busy` and five skeleton rows.
+- Load states (decision R1-L7-3, roadmap 1.11): precedence is loading, then error, then no match, then the rows or empty. `loading` draws five skeleton rows of the menu-row height. Empty (no data) is the muted note `No conversations yet.` (`__empty`). A failed load (`error` set) is never shown as empty: the rows, projects and notes give way to a danger line in the look of the row list, `az-circle-alert` and `conversationHistory.errorTitle` in `var(--text-danger)` over the `error` message, in a `role="alert"` region (`__error`) as tall as the five loading rows, with a secondary Try again button (`__retry`) that emits `retry`, shown only when the app listens to it. No match: a search that matches no title shows `No conversations match “{query}”.` in a `role="status"` note (`__no-match`), kept apart from the empty note and the failed state. Not enough data: one conversation is still data, so there is no separate not-enough-data state.
 
 ## Accessibility
 
@@ -16128,7 +16152,7 @@ _None. Exports: `"./tool-call"`; type `ToolCallStatus`. Composed DS components: 
 | `formatValue` | `(value: number) => string` | `formatCompact` | false | Formats the value column. |
 | `loading` | `boolean` | `false` | false | Renders Skeleton rows in place of the list. |
 | `refetching` | `boolean` | `false` | false | Holds the previous rows at reduced opacity while new data loads (the same as `chart`). |
-| `error` | `string` | `''` | false | Error message; when set, the list renders an error state in an `alert` region instead of rows: a bordered small `EmptyState` with the error mark, `barList.errorTitle` and the message (the `error` slot replaces it). |
+| `error` | `string` | `''` | false | Error message; when set, the failed placeholder (danger label, message, Try again) replaces the rows. |
 | `emptyTitle` | `string` | `''` | false | Title of the empty state shown when `items` is empty. Empty uses the locale catalog (`No data available`). |
 | `emptyDescription` | `string` | `''` | false | Supporting line under the empty title: why the list is empty, or what to do next. |
 | `ariaLabel` | `string` | `''` | false | Accessible name of the list. |
@@ -16138,18 +16162,20 @@ _None. Exports: `"./tool-call"`; type `ToolCallStatus`. Composed DS components: 
 | Event | Payload | Notes |
 | --- | --- | --- |
 | `item-click` | `(event: MouseEvent, item: BarListItem)` | A row activated — a clickable row, or a link row (the link still navigates). `item` is the consumer's own item object. |
+| `retry` | `(event: MouseEvent)` | The Try again button of the failed placeholder was pressed. The button shows only while `error` is set and the consumer listens to this event; refetch here. |
 
 ## Slots
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
-| `empty` | — | Replaces the default `EmptyState` shown when `items` is empty. |
-| `empty-actions` | — | Actions under the default empty state (a Clear filters or Retry). |
-| `error` | — | Replaces the default error state shown while `error` is set. |
+| `empty` | — | Replaces the label card of the empty placeholder shown when `items` is empty. |
+| `empty-actions` | — | Actions on the label card of the empty placeholder, such as Clear filters. |
+| `error` | — | Replaces the label card of the failed placeholder shown while `error` is set. |
 
 ## States
 
-- Visual states: `default`, `hover` and `focus-visible` (interactive rows only), `loading` (Skeleton rows), `refetching` (previous rows at 60% opacity), `error` (error state in an `alert` region), `empty` (`EmptyState`). Precedence: loading, then error, then empty.
+- Load states of the chart family (decision R1-L7-1, roadmap 1.11): every state keeps the component's box, so nothing moves when data lands or fails. `loading` draws a Skeleton of the content. Empty draws a gray placeholder in the shape of the list (ranked gray bars, the height of the five loading rows) (`--chart-series-other` at 40% opacity, decorative and hidden from assistive tech) under a label card: `emptyTitle`, the optional `emptyDescription` and the `empty-actions`. A failed load (`error`, `data-error`) is never shown as empty: the same placeholder carries a danger label (`barList.errorTitle`) with the `error` message under it in a `role="alert"` region, and a secondary Try again button when the consumer listens to `retry`. The `empty` and `error` slots replace the label card; the placeholder stays. Not enough data: one row still reads as a ranking of one, so there is no separate not-enough-data state. No match: a filter or search that matches nothing is the empty state with its own copy (a no-match `emptyTitle` such as No requests match these filters, and a Clear filters action in `empty-actions`).
+- Visual states: `default`, `hover` and `focus-visible` (interactive rows only), `loading` (Skeleton rows), `refetching` (previous rows at 60% opacity), `error` (failed placeholder), `empty` (gray placeholder). Precedence: loading, then error, then empty.
 - `data-loading` mirrors `loading`; `data-refetching` mirrors `refetching`; `data-error` is set while an error shows
 - `data-interactive` on a row that is a link or a button
 - Bar width: `value / max`, at least 2% when the value is above zero, 0 when it is zero
@@ -16270,7 +16296,7 @@ _None. Exports: `"./tool-call"`; type `ToolCallStatus`. Composed DS components: 
 | `height` | `number` | `240` | false | Minimum plot height in pixels; the plot grows to fill a taller container. |
 | `loading` | `boolean` | `false` | false | Renders a Skeleton sized to the plot and suppresses interaction. |
 | `refetching` | `boolean` | `false` | false | Holds the previous render at reduced opacity while new data loads. |
-| `error` | `string` | `''` | false | Error message; when set, the plot renders a danger Alert instead of marks. |
+| `error` | `string` | `''` | false | Error message; when set, the failed placeholder (danger label, message, Try again) replaces the marks. |
 | `emptyTitle` | `string` | `''` | false | Title of the empty state shown when no series has a value. Empty uses the locale catalog (`No data available`). |
 | `emptyDescription` | `string` | `''` | false | Supporting line under the empty title: why the range is empty, or what to do next. |
 | `tableView` | `boolean` | `false` | false | Shows the data table in place of the marks. The table is always present for assistive tech. |
@@ -16285,15 +16311,16 @@ _None. Exports: `"./tool-call"`; type `ToolCallStatus`. Composed DS components: 
 | --- | --- | --- |
 | `point-click` | `(event: MouseEvent \| KeyboardEvent, point: ChartPoint)` | Click or tap on the plot, or Enter / Space on the focused chart, at the active index (a tap with no active index uses the point under the finger). `point` carries the index, the label and every visible series value. |
 | `legend-toggle` | `(event: MouseEvent, series: ChartSeries)` | A legend entry toggled; `series` is the consumer's own series object. |
+| `retry` | `(event: MouseEvent)` | The Try again button of the failed placeholder was pressed. The button shows only while `error` is set and the consumer listens to this event; refetch here. |
 
 ## Slots
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
 | `default` | — | The parts: Grid, Axis, Brush, Line, Area, Bar, Scatter, Reference, Crosshair, Tooltip, Legend, in paint order. |
-| `empty` | — | Replaces the default EmptyState. |
-| `empty-actions` | — | Actions under the default EmptyState, such as a Clear filters button or a setup link. Ignored when `empty` replaces it. |
-| `error` | — | Replaces the default danger Alert. |
+| `empty` | — | Replaces the label card of the empty placeholder. |
+| `empty-actions` | — | Actions on the label card of the empty placeholder, such as a Clear filters button or a setup link. Ignored when `empty` replaces it. |
+| `error` | — | Replaces the label card of the failed placeholder. |
 
 ## Sub-component imports
 
@@ -16369,8 +16396,8 @@ The root `chart.vue` renders a `<figure>` with a CSS grid: the plot cell (every 
 
 ## States
 
-- Error pattern of the chart family: a chart tall enough for it shows the centred error card (a bordered small `EmptyState` with the cause and a secondary `Try again` button, as BarList, DonutChart and DataTable do) through its `error` slot; only a strip too short for the card (Tracker) keeps an inline banner. The retry label is always `Try again`.
-- Visual states: `default`, `loading` (Skeleton), `error` (Alert), `empty` (EmptyState with a chart icon, the title, the optional description and actions, filling the plot height), `refetching` (marks at reduced opacity), `table-view`, `active` (an index is hovered or focused)
+- Load states of the chart family (decision R1-L7-1, roadmap 1.11): every state keeps the chart's box, so nothing moves when data lands or fails. `loading` draws a Skeleton of the plot. Empty (`data-empty`) draws a gray placeholder in the shape of the plot (a soft line for a vertical chart, ranked bars for a horizontal one) (`--chart-series-other` at 40% opacity, decorative and hidden from assistive tech) under a label card: `emptyTitle`, the optional `emptyDescription` and the `empty-actions`. A filter that matches nothing is the same state with its own copy (a no-match `emptyTitle` and a Clear filters action). A failed load (`error`, `data-error`) is never shown as empty: the same placeholder carries a danger label, Couldn't load, with the `error` message under it in a `role="alert"` region, and a secondary Try again button when the consumer listens to `retry`. The `empty` and `error` slots replace the label card; the placeholder stays. Not enough data: one labelled value still draws (one bar, one dot), so the chart has no separate not-enough-data state; a trend too short to read belongs to `spark-chart` inside a `stat-tile`. No match: a filter or search that matches nothing is the empty state with its own copy (a no-match `emptyTitle` such as No requests match these filters, and a Clear filters action in `empty-actions`).
+- Visual states: `default`, `loading` (Skeleton), `error` (failed placeholder), `empty` (gray placeholder of the plot under the title, the optional description and actions, filling the plot height), `refetching` (marks at reduced opacity), `table-view`, `active` (an index is hovered or focused)
 - `data-loading`, `data-error`, `data-empty`, `data-refetching`, `data-table-view`, `data-active` on the root mirror the state; priority loading, then error, then empty, then marks
 - `data-orientation`: `vertical` | `horizontal`
 - `data-label-scale`: `category` | `linear`
@@ -16721,7 +16748,7 @@ The root `chart-card.vue` renders a `div` with `role="group"` and the card surfa
 | `endDate` | `string` | `''` | false | ISO date (`YYYY-MM-DD`) ending a rolling 52-week window when `year` is omitted. |
 | `showLegend` | `boolean` | `true` | false | Renders the `Less … More` intensity legend in the footer. |
 | `loading` | `boolean` | `false` | false | Renders a Skeleton placeholder in place of the calendar grid. |
-| `error` | `string` | `''` | false | Error message; when set, renders an `EmptyState` with the message inside a `role="alert"` region in place of the grid. |
+| `error` | `string` | `''` | false | Error message; when set, the failed placeholder (danger label, message, Try again) replaces the grid. |
 | `ariaLabel` | `string` | `''` | false | Accessible name of the contribution grid. |
 | `selectedDate` | `string \| null` | `null` | false | Two-way value (`v-model:selectedDate`). |
 
@@ -16730,6 +16757,7 @@ The root `chart-card.vue` renders a `div` with `role="group"` and the card surfa
 | Event | Payload | Notes |
 | --- | --- | --- |
 | `select` | `(event: MouseEvent \| KeyboardEvent, item: ContributionGraphDay)` | Fires when a day cell is activated by pointer click or Enter/Space. |
+| `retry` | `(event: MouseEvent)` | The Try again button of the failed placeholder was pressed. The button shows only while `error` is set and the consumer listens to this event; refetch here. |
 
 ## v-model
 
@@ -16739,7 +16767,8 @@ The root `chart-card.vue` renders a `div` with `role="group"` and the card surfa
 
 ## States
 
-- Visual states: `default`, `hover` / `focus-visible` (active cell readout), `selected` (`aria-selected="true"` / `data-selected`), `loading` (Skeleton placeholder), `empty` (a small bordered `EmptyState` when `items` is empty and no `year` is set; with a `year` the grid renders all at level 0), `error` (a small bordered `EmptyState` with the message inside a `role="alert"` region).
+- Load states of the chart family (decision R1-L7-1, roadmap 1.11): every state keeps the component's box, so nothing moves when data lands or fails. `loading` draws a Skeleton of the content. Empty draws a gray placeholder in the shape of the grid (gray day cells, the loading height) (`--chart-series-other` at 40% opacity, decorative and hidden from assistive tech) under a label card (No activity recorded). A failed load (`error`, `data-error`) is never shown as empty: the same placeholder carries a danger label (`contributionGraph.errorTitle`) with the `error` message under it in a `role="alert"` region, and a secondary Try again button when the consumer listens to `retry`. Not enough data: a few days draw as a few cells of the year, which is the data; there is no separate not-enough-data state. No match: the graph has no filter of its own; a page filter that matches nothing passes empty `items`, the empty state.
+- Visual states: `default`, `hover` / `focus-visible` (active cell readout), `selected` (`aria-selected="true"` / `data-selected`), `loading` (Skeleton placeholder), `empty` (a gray grid placeholder with the No activity recorded label when `items` is empty and no `year` is set; with a `year` the grid renders all at level 0), `error` (failed placeholder).
 - `data-loading` mirrors `loading` on the root; `data-error` is set when `error` is non-empty and not loading.
 - `data-level` (`0` | `1` | `2` | `3` | `4`) on each day cell; `data-selected` when the cell matches `selectedDate`.
 - Root carries `data-plain-ground` so a `Texture` beside it hides itself.
@@ -16831,7 +16860,7 @@ The root `chart-card.vue` renders a `div` with `role="group"` and the card surfa
 | `formatValue` | `(value: number) => string` | `formatCompact` | false | Formats the center value and legend values. |
 | `loading` | `boolean` | `false` | false | Renders a circular Skeleton and suppresses interaction. |
 | `refetching` | `boolean` | `false` | false | Holds the previous render at reduced opacity while new data loads. |
-| `error` | `string` | `''` | false | Error message; when set, a danger Alert replaces the ring. |
+| `error` | `string` | `''` | false | Error message; when set, the failed placeholder (danger label, message, Try again) replaces the ring. |
 | `emptyTitle` | `string` | `''` | false | Title of the empty state shown when every slice is zero. Empty uses the locale catalog (`No data available`). |
 | `emptyDescription` | `string` | `''` | false | Supporting line under the empty title: why the range is empty, or what to do next. |
 | `tableView` | `boolean` | `false` | false | Shows the data table in place of the ring. The table is always present for assistive tech. |
@@ -16845,15 +16874,16 @@ The root `chart-card.vue` renders a `div` with `role="group"` and the card surfa
 | --- | --- | --- |
 | `slice-click` | `(event: MouseEvent \| KeyboardEvent, series: ChartSeries)` | Click on a slice, or Enter / Space on the focused chart; `series` is the consumer's own series object. |
 | `legend-toggle` | `(event: MouseEvent, series: ChartSeries)` | A legend entry toggled. |
+| `retry` | `(event: MouseEvent)` | The Try again button of the failed placeholder was pressed. The button shows only while `error` is set and the consumer listens to this event; refetch here. |
 
 ## Slots
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
 | `center` | `{ total: number; active: ChartSeries | null }` \| Replaces the center readout. |
-| `empty` | — | Replaces the default EmptyState. |
-| `empty-actions` | — | Actions under the default EmptyState, such as a Clear filters button or a setup link. Ignored when `empty` replaces it. |
-| `error` | — | Replaces the default danger Alert. |
+| `empty` | — | Replaces the label card of the empty placeholder. |
+| `empty-actions` | — | Actions on the label card of the empty placeholder, such as a Clear filters button or a setup link. Ignored when `empty` replaces it. |
+| `error` | — | Replaces the label card of the failed placeholder. |
 
 ## v-model
 
@@ -16864,7 +16894,8 @@ The root `chart-card.vue` renders a `div` with `role="group"` and the card surfa
 
 ## States
 
-- Visual states: `default`, `loading` (circular Skeleton), `error` (Alert), `empty` (EmptyState with a chart icon, the title, the optional description and actions, holding the ring's footprint), `refetching`, `table-view`, `active` (a slice hovered or focused)
+- Load states of the chart family (decision R1-L7-1, roadmap 1.11): every state keeps the chart's box, so nothing moves when data lands or fails. `loading` draws a Skeleton of the plot. Empty (`data-empty`) draws a gray placeholder in the shape of the ring (`--chart-series-other` at 40% opacity, decorative and hidden from assistive tech) under a label card: `emptyTitle`, the optional `emptyDescription` and the `empty-actions`. A filter that matches nothing is the same state with its own copy (a no-match `emptyTitle` and a Clear filters action). A failed load (`error`, `data-error`) is never shown as empty: the same placeholder carries a danger label, Couldn't load, with the `error` message under it in a `role="alert"` region, and a secondary Try again button when the consumer listens to `retry`. The `empty` and `error` slots replace the label card; the placeholder stays. Not enough data: one slice is a full ring and still reads as data, so there is no separate not-enough-data state. No match: a filter or search that matches nothing is the empty state with its own copy (a no-match `emptyTitle` such as No requests match these filters, and a Clear filters action in `empty-actions`).
+- Visual states: `default`, `loading` (circular Skeleton), `error` (failed placeholder), `empty` (gray ring placeholder under the title, the optional description and actions, holding the ring's footprint), `refetching`, `table-view`, `active` (a slice hovered or focused)
 - `data-type`: `donut` | `pie`; `data-size`: `small` | `medium` | `large`
 - `data-loading`, `data-error`, `data-empty`, `data-refetching`, `data-table-view` mirror the state
 - `data-entered` on each slice flips after two animation frames to run the sweep
@@ -16988,24 +17019,30 @@ The root `chart-card.vue` renders a `div` with `role="group"` and the card surfa
 | `size` | `'small' \| 'medium' \| 'large'` | `'medium'` | false | Width of the dial: 160, 224 or 288 pixels. |
 | `loading` | `boolean` | `false` | false | Renders a Skeleton sized to the dial. |
 | `refetching` | `boolean` | `false` | false | Holds the previous reading at reduced opacity while new data loads. |
-| `error` | `string` | `''` | false | Error message; when set, a danger Alert replaces the dial. |
+| `error` | `string` | `''` | false | Error message; when set, the failed placeholder (danger label, message, Try again) replaces the dial. |
 | `emptyTitle` | `string` | `''` | false | Title of the empty state shown when there is no reading. Empty uses the locale catalog (`No data available`). |
 | `emptyDescription` | `string` | `''` | false | Supporting line under the empty title: why there is no reading, or what to do next. |
 | `ariaLabel` | `string` | `''` | false | Accessible name of the meter when it is not inside a ChartCard with a title. |
+
+## Events
+
+| Event | Payload | Notes |
+| --- | --- | --- |
+| `retry` | `(event: MouseEvent)` | The Try again button of the failed placeholder was pressed. The button shows only while `error` is set and the consumer listens to this event; refetch here. |
 
 ## Slots
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
 | `value` | { value: number; text: string; status: string } | Replaces the reading and caption under the arc. |
-| `empty` | — | Replaces the default EmptyState. |
-| `empty-actions` | — | Actions under the default EmptyState. |
-| `error` | — | Replaces the default danger Alert. |
+| `empty` | — | Replaces the label card of the empty placeholder. |
+| `empty-actions` | — | Actions on the label card of the empty placeholder. |
+| `error` | — | Replaces the label card of the failed placeholder. |
 
 ## States
 
-- Error pattern of the chart family: a chart tall enough for it shows the centred error card (a bordered small `EmptyState` with the cause and a secondary `Try again` button, as BarList, DonutChart and DataTable do) through its `error` slot; only a strip too short for the card (Tracker) keeps an inline banner. The retry label is always `Try again`.
-- Visual states: `default`, `loading` (Skeleton at the dial ratio), `error` (Alert), `empty` (EmptyState), `refetching` (reduced opacity)
+- Load states of the chart family (decision R1-L7-1, roadmap 1.11): every state keeps the component's box, so nothing moves when data lands or fails. `loading` draws a Skeleton of the content. Empty draws a gray placeholder in the shape of the dial (a half ring) (`--chart-series-other` at 40% opacity, decorative and hidden from assistive tech) under a label card: `emptyTitle`, the optional `emptyDescription` and the `empty-actions`. A failed load (`error`, `data-error`) is never shown as empty: the same placeholder carries a danger label (Couldn't load) with the `error` message under it in a `role="alert"` region, and a secondary Try again button when the consumer listens to `retry`. The `empty` and `error` slots replace the label card's placeholder. Not enough data: a gauge shows one reading, so it is either there or empty. No match: a filter or search that matches nothing is the empty state with its own copy (a no-match `emptyTitle` such as No requests match these filters, and a Clear filters action in `empty-actions`).
+- Visual states: `default`, `loading` (Skeleton at the dial ratio), `error` (failed placeholder), `empty` (gray placeholder), `refetching` (reduced opacity)
 - `data-loading`, `data-error`, `data-empty`, `data-refetching` on the root; priority loading, then error, then empty, then the dial
 - `data-size`: `small` | `medium` | `large`
 - `data-severity` on the meter: the severity of the band the value falls in
@@ -17090,7 +17127,7 @@ The root `chart-card.vue` renders a `div` with `role="group"` and the card surfa
 | `formatValue` | `(value: number) => string` | `formatCompact` | false | Formats values in the tooltip, legend and table. |
 | `loading` | `boolean` | `false` | false | Renders a Skeleton sized to the map and suppresses interaction. |
 | `refetching` | `boolean` | `false` | false | Holds the previous render at reduced opacity while new data loads. |
-| `error` | `string` | `''` | false | Error message; when set, a danger Alert replaces the map. |
+| `error` | `string` | `''` | false | Error message; when set, the failed placeholder (danger label, message, Try again) replaces the map. |
 | `emptyTitle` | `string` | `''` | false | Title of the empty state shown when no region or point has a value. Empty uses the locale catalog (`No data available`). |
 | `emptyDescription` | `string` | `''` | false | Supporting line under the empty title: why the range is empty, or what to do next. |
 | `tableView` | `boolean` | `false` | false | Shows the data table in place of the map. The table is always present for assistive tech. |
@@ -17103,14 +17140,15 @@ The root `chart-card.vue` renders a `div` with `role="group"` and the card surfa
 | --- | --- | --- |
 | `region-click` | `(event: MouseEvent \| KeyboardEvent, region: MapChartRegion)` | Click on a shaded country, or Enter / Space while it is active. |
 | `point-click` | `(event: MouseEvent \| KeyboardEvent, point: MapChartPoint)` | Click on a bubble, or Enter / Space while it is active. |
+| `retry` | `(event: MouseEvent)` | The Try again button of the failed placeholder was pressed. The button shows only while `error` is set and the consumer listens to this event; refetch here. |
 
 ## Slots
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
-| `empty` | — | Replaces the default EmptyState. |
-| `empty-actions` | — | Actions under the default EmptyState, such as a Clear filters button. |
-| `error` | — | Replaces the default danger Alert. |
+| `empty` | — | Replaces the label card of the empty placeholder. |
+| `empty-actions` | — | Actions on the label card of the empty placeholder, such as a Clear filters button. |
+| `error` | — | Replaces the label card of the failed placeholder. |
 
 ## v-model
 
@@ -17120,8 +17158,8 @@ The root `chart-card.vue` renders a `div` with `role="group"` and the card surfa
 
 ## States
 
-- Error pattern of the chart family: a chart tall enough for it shows the centred error card (a bordered small `EmptyState` with the cause and a secondary `Try again` button, as BarList, DonutChart and DataTable do) through its `error` slot; only a strip too short for the card (Tracker) keeps an inline banner. The retry label is always `Try again`.
-- Visual states: `default`, `loading` (Skeleton at the map ratio), `error` (Alert), `empty` (EmptyState), `refetching`, `table-view`, `active` (a place is hovered or focused; the others dim)
+- Load states of the chart family (decision R1-L7-1, roadmap 1.11): every state keeps the chart's box, so nothing moves when data lands or fails. `loading` draws a Skeleton of the plot. Empty (`data-empty`) draws a gray placeholder in the shape of the map (a dot field) (`--chart-series-other` at 40% opacity, decorative and hidden from assistive tech) under a label card: `emptyTitle`, the optional `emptyDescription` and the `empty-actions`. A filter that matches nothing is the same state with its own copy (a no-match `emptyTitle` and a Clear filters action). A failed load (`error`, `data-error`) is never shown as empty: the same placeholder carries a danger label, Couldn't load, with the `error` message under it in a `role="alert"` region, and a secondary Try again button when the consumer listens to `retry`. The `empty` and `error` slots replace the label card; the placeholder stays. Not enough data: one shaded country or one bubble still reads as data, so there is no separate not-enough-data state. No match: a filter or search that matches nothing is the empty state with its own copy (a no-match `emptyTitle` such as No requests match these filters, and a Clear filters action in `empty-actions`).
+- Visual states: `default`, `loading` (Skeleton at the map ratio), `error` (failed placeholder), `empty` (gray dot-field placeholder under the title, the optional description and actions, at the map ratio), `refetching`, `table-view`, `active` (a place is hovered or focused; the others dim)
 - `data-loading`, `data-error`, `data-empty`, `data-refetching`, `data-table-view`, `data-active`, `data-view` on the root
 - `data-geometry`: `loading` | `ready` while the country shapes chunk loads (only when `regions` is set)
 - `data-bin` (0 to 4) on each shaded country; `data-entered` on marks after two animation frames
@@ -17317,6 +17355,7 @@ The root `chart-card.vue` renders a `div` with `role="group"` and the card surfa
 
 ## States
 
+- Load states (ST-BAND, roadmap 1.11): the tile keeps its box in every state. `loading` draws Skeleton lines and keeps a band given a `trend`; empty (`value` null) draws a dash over the placeholder band marked No data; not enough data (a trend under two points) draws the placeholder band marked Not enough data; a failed load (`error`) draws a dash over the band marked Couldn't load, never No data, neutral because the page's one danger `Alert` explains it and offers Retry (A5-F12-2). No match: a tile has no filter; a page filter that matches nothing is a null `value`, the empty state.
 - Visual states: `default`, `loading` (Skeleton), `error`, `empty value`, `not enough data`. A tile never shows a band without a graph: the band under the figure (48px, `data-band`) draws the sparkline when `trend` has two or more points, and otherwise a gray placeholder curve (`spark-chart` `color="other"` at 40% opacity, a fixed gentle wave drawn from zero so it sits low, decorative and hidden from assistive tech) with a centred `Tag` that says why: `not-enough-data` ("Not enough data", neutral) when the value is there but the trend has under two points; `no-data` ("No data", neutral) when `value` is null, over a dash; `error` ("Couldn't load", neutral, because the danger `Alert` that explains the failure and offers Retry belongs to the page, A5-F12-2) when `error` is set, over a dash, with the delta and the sparkline hidden, `data-error` set and the figure's accessible text reading "Couldn't load." followed by the `error` message; `loading` (the curve with no label) while `loading`, and `loading` wins over `error`.
 - When the band shows: always for `no-data` and `error`; for the other kinds when `trend` is not empty (a tile that is loading keeps its band when it is given a `trend`, so nothing moves when the data lands; pass a row of nulls while loading). An empty `trend` leaves the figure alone, the shape of a usage strip. Inside a `StatTileGroup` a tile with no band still renders its placeholder band hidden, and shows it (`data-band-row`) as soon as any cell in the group shows a band (counted by the group, no `:has()`), so a mixed row keeps every label and figure on one line. The figure block is top-aligned in every tile.
 - Why a placeholder curve (reverses FR07, owner 2026-11-22): a cell without a graph in a row of graphs reads as broken, and a band that comes and goes moves the row. The curve is the reference systems' chart-shaped placeholder (Carbon Charts skeletons, Infragistics skeleton charts, Dynatrace chart states, Preline chart-shaped empty states); it is gray, faint and always labelled, so it does not read as data.
@@ -17414,6 +17453,7 @@ The root `chart-card.vue` renders a `div` with `role="group"` and the card surfa
 
 ## States
 
+- Load states (ST-BAND, roadmap 1.11): loading, empty, not enough data and a failed load (`error`) are each tile's own; the group keeps every cell's band in line when one cell has no data, so a mixed row never moves. No match: the group has no filter; a page filter that matches nothing reaches each tile as a null `value`.
 - Visual states: `default` only; loading and empty are each tile's own (`loading`, a null `value`).
 - The group provides an injected context (`StatTileGroupInjectionKey`); a `StatTile` inside it sets `data-grouped`, drops its border, radius and surface, and draws `border-e` + `border-b` as dividers. The inner grid is pulled out by `-me-px -mb-px` and the root clips it (`overflow-hidden`), so the last column's end edge and the last row's bottom edge fall under the card border and every column count gets correct dividers with no `nth-child` rules.
 - The root is also `group/stat-tile-group`: when any cell shows a band (`data-band-shown`, a sparkline or a placeholder), every other cell shows its gray placeholder band too (`data-band-row` on the tile's band), so the labels and figures of a mixed row stay on one line. The group counts those cells (no `:has()`, which restyled pages on scroll) during setup, so server HTML matches.
@@ -17514,11 +17554,17 @@ The root `chart-card.vue` renders a `div` with `role="group"` and the card surfa
 | `ariaLabel` | `string` | `''` | false | Accessible name of the strip. |
 | `activeIndex` | `number \| null` | `null` | false | Two-way value (`v-model:activeIndex`). |
 
+## Events
+
+| Event | Payload | Notes |
+| --- | --- | --- |
+| `retry` | `(event: MouseEvent)` | The Try again action of the error banner was pressed. The action shows only while `error` is set and the consumer listens to this event; refetch here. |
+
 ## Slots
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
-| `error` | — | Replaces the inline error banner shown in place of the blocks while `error` is set. The strip is too short for the chart family's centred error card, so it keeps a banner; the slot lets a page add the family's `Try again` action (a danger `Alert` with `action-label="Try again"`). |
+| `error` | — | Replaces the inline error banner shown in place of the blocks while `error` is set. The strip is too short for the chart family's label card, so it keeps a banner; listening to `retry` adds the family's Try again action to it. |
 
 ## v-model
 
@@ -17528,7 +17574,8 @@ The root `chart-card.vue` renders a `div` with `role="group"` and the card surfa
 
 ## States
 
-- Visual states: `default`, `active block` (pointer or keyboard; the others dim), `loading` (Skeleton strip), `empty` (one dashed strip that reads No data on screen and is announced as No data), `error` (inline danger line, `role="alert"`)
+- Load states (decision R1-L7-1, roadmap 1.11): every state keeps the 32px strip, so nothing moves when data lands or fails; a failed load is a danger banner, never the empty strip. `loading` draws a Skeleton strip; empty (no items) draws the gray placeholder strip with No data. Not enough data: one period is one block, still data. No match: the strip has no filter; a page filter that matches nothing passes empty `items`, the empty state.
+- Visual states: `default`, `active block` (pointer or keyboard; the others dim), `loading` (Skeleton strip), `empty` (one gray placeholder strip, the family's ghost at 40% opacity, with a No data label; announced as No data), `error` (inline danger line, `role="alert"`, with a Try again link when the consumer listens to `retry`)
 - `data-loading` mirrors `loading`
 - `data-severity` on each block: `success` | `warning` | `danger` | `info` | `none`
 - `data-active` on the active block; `data-dimmed` on every other block while one is active
@@ -18005,7 +18052,7 @@ _none_ — monolithic. The gutter, the fallback textarea, the Monaco host, the t
 | `loading` | `boolean` | `false` | false | Replaces the LogViewerContent log body with a centered spinner and label. |
 | `loadingLabel` | `string` | `''` | false | Label shown beneath the spinner while `loading`. Empty uses the locale catalog (`Loading…`). |
 | `levels` | `LogViewerLineLevel[]` | `[]` | false | Levels the header offers as filter toggles, each with its line count; a level with no line is still offered. Empty hides the level filter. |
-| `error` | `string` | `''` | false | Message shown in place of the log body when the log failed to load. Empty shows the log. |
+| `error` | `string` | `''` | false | Message of a load that failed, shown in a danger state in place of the log body, never as empty. Empty shows the log. |
 | `search` | `string` | `''` | false | Two-way value (`v-model:search`). |
 | `level` | `LogViewerLineLevel \| ''` | `''` | false | Two-way value (`v-model:level`). |
 
@@ -18014,6 +18061,7 @@ _none_ — monolithic. The gutter, the fallback textarea, the Monaco host, the t
 | Event | Payload | Notes |
 | --- | --- | --- |
 | `copy` | `(event: MouseEvent, value: string)` | Fires after a successful copy; payload is the copied plain text. |
+| `retry` | `(event: MouseEvent)` | The Try again action of the failed state was pressed. Listening to it shows the action. |
 
 ## Slots
 
@@ -18049,7 +18097,8 @@ LogViewer ships its sub-components attached to the root (`LogViewer.Header`, `Lo
 - Visual states: `default`, `hover` (per log line), `focus-visible`, `disabled`, `loading`, `error`, `empty`
 - `data-disabled` / `data-level` / `data-loading` / `data-error` / `data-bordered` on the LogViewer root
 - `level` is the one severity axis: the level toggles read and write `level`; the warnings shortcut is the `warn` level toggle (it sets and clears `v-model:level`), offered alone when `levels` is empty
-- `error` state: LogViewerContent renders a danger `Alert` with the message in place of the log body; copy is hidden
+- `error` state: LogViewerContent renders the danger `EmptyState` with the message in place of the log body; copy is hidden
+- Load states (decision R1-L7-3, roadmap 1.11): loading, empty and a failed load keep one box. Each of the three bodies is at least `--log-viewer-state-height` tall (15 rem by default; `LogViewer.Steps` sets it to `0` on its step logs, so a pending or skipped step stays compact), and the header keeps its height while loading, so nothing moves when the lines land or fail; a loaded log keeps its own height. `loading` draws the spinner and `loadingLabel` (`role="status"`). Empty is the neutral `EmptyState` (No log lines yet.). A failed load (`error`, `data-error`) is never shown as empty: the `EmptyState` with `severity="danger"` (Couldn't load the logs, the `error` message under it, `role="alert"`) with a secondary small Try again button when the consumer listens to `retry`; the EmptyState pattern is used instead of an `Alert` so the failed body has the same shape and box as the empty one. Not enough data: one line is still a log, so there is no separate state. No match: a search with no result is its own empty copy (No line matches “query”) with Clear search, and a level filter with no result says No log lines match the current filters.
 - `empty` state: the package `EmptyState` (see LogViewerContent above)
 - `loading` state: LogViewerContent renders a centered spinner + `loadingLabel` in place of the log body
 - Log line `data-type` reflects `line.type` and `data-level` reflects `line.level`; `warn` rows take the warning tint, `error` rows the danger tint and danger text
@@ -18173,12 +18222,19 @@ LogViewer ships its sub-components attached to the root (`LogViewer.Header`, `Lo
 | `ariaLabel` | `string` | `''` | false | Accessible name of the waterfall. Empty uses the locale catalog. |
 | `bordered` | `boolean` | `true` | false | Draws the outer border and radius. Off for a trace inside a card or panel that has its own. |
 | `loading` | `boolean` | `false` | false | Shows placeholder rows while the spans load; search and selection wait. |
+| `error` | `string` | `''` | false | Message of a load that failed. When set, a danger state with this message replaces the spans, never the empty state. |
 | `zoomable` | `boolean` | `false` | false | Shows a minimap under the axis to zoom the waterfall into a window of the run. Supports v-model:range. |
 | `highlightSlowest` | `boolean` | `false` | false | Flags the span that took longest, other than the root, in its row and its details. |
 | `highlightCriticalPath` | `boolean` | `false` | false | Draws the critical path of the run under the bars and flags the spans on it in their rows and details. |
 | `selectedKey` | `string` | `''` | false | Two-way value (`v-model:selectedKey`). |
 | `range` | `TraceRange \| null` | `null` | false | Two-way value (`v-model:range`). |
 | `view` | `TraceView` | `'waterfall'` | false | Two-way value (`v-model:view`). |
+
+## Events
+
+| Event | Payload | Notes |
+| --- | --- | --- |
+| `retry` | `(event: MouseEvent)` |  |
 
 ## v-model
 
@@ -18191,9 +18247,10 @@ LogViewer ships its sub-components attached to the root (`LogViewer.Header`, `Lo
 ## States
 
 - Views: `data-view` on the root mirrors the model. `waterfall` and `tree` render the tree grid (in `tree` the second column holds the start and duration as text, with no axis, bars, grid lines or minimap); `timeline` renders a listbox of bars in lanes, each bar a named option with its name and duration inside when the bar is wide enough (a narrower bar carries them in its `title`); the first lane of each nesting level below the root starts with a divider (`data-level-start`). While searching, the timeline marks the bars that do not match `data-dimmed` and dims them instead of hiding them; a bar outside the zoom window is `data-outside`, hidden, and left out of the keyboard order. The view switch stays enabled while `loading`.
-- Visual states: `default`, `hover` (row), `focus-visible` (row), `selected` (row and details band), `collapsed` / `expanded` (parent rows), `searching` (rows narrowed, every match's ancestors shown), `loading` (placeholder rows in a `role="status"` region, `aria-busy` on the root, search disabled, no details), `empty` (the package `EmptyState`, small: no spans, or no match with a Clear search action).
+- Visual states: `default`, `hover` (row), `focus-visible` (row), `selected` (row and details band), `collapsed` / `expanded` (parent rows), `searching` (rows narrowed, every match's ancestors shown), `loading` (placeholder rows in a `role="status"` region, `aria-busy` on the root, search disabled, no details), `empty` (the package `EmptyState`, small: no spans, or no match with a Clear search action), `error` (failed load).
+- Load states (decision R1-L7-3, roadmap 1.11): the toolbar and the axis stay in every state, so the trace keeps its frame when the spans land or fail. `loading` draws placeholder rows. No spans is the neutral `EmptyState` (No spans in this trace.), and a search that hides every span is its own no-match state with Clear search. A failed load (`error`, `data-error` on the root) is never shown as empty: the `EmptyState` with `severity="danger"` (Couldn't load the trace, the `error` message under it, `role="alert"`) replaces the spans, the search is disabled, the minimap and the details are hidden, and a secondary small Try again button shows when the consumer listens to `retry`. Priority: loading, then error, then spans or empty. Not enough data: one span is still a trace, so there is no separate state.
 - Bar colour on `data-status` (`success`, `error`, `running`) plus `data-root` on a successful root span: root (info), `success`, `error` (danger), `running` (warning).
-- `data-selected` on the selected row; `aria-expanded` on parent rows; `data-bordered` and `data-loading` on the root mirror their props.
+- `data-selected` on the selected row; `aria-expanded` on parent rows; `data-bordered`, `data-loading` and `data-error` on the root mirror their props (`data-error` only while not loading).
 - `zoomed` (a window narrower than the run): the axis, the bars and the event markers are placed against the window; a bar outside it is hidden (`data-outside`) while its row stays; the minimap shows the window and Reset zoom.
 - `data-slowest` on the slowest span's row (with `highlightSlowest`).
 - `data-critical` on the rows of spans on the critical path (with `highlightCriticalPath`); each stretch of the path is a line under its bar, placed against the visible window like the bar.
@@ -22054,7 +22111,8 @@ Exports: `./message-thread` → `index.ts`, `./message-thread-root` → `message
 - Use `Timeline.Group` for histories longer than a screen; format its `label` in the app with `useLocale` (a date, "Today", "Yesterday").
 - Put long content (a full comment, a diff) in the default slot, short and quoted; link to the full record rather than rendering it all.
 - `size="small"` is for a side panel or a drawer; the page body uses `medium`.
-- When the history is empty, render an `EmptyState` in place of the timeline, not a timeline with no items.
+- When the history is empty, keep rendering the timeline: it shows its own empty state. Set `emptyTitle` and `emptyDescription` to say what will appear ("No activity on this ticket yet").
+- When the history fails to load, pass the message in `error` and listen to `retry`; never leave a failed load looking empty.
 
 ## Don’t
 
@@ -22074,7 +22132,7 @@ Exports: `./message-thread` → `index.ts`, `./message-thread-root` → `message
 - `outcome-icon` — a small outcome mark the app can put in an item's `marker` slot when an event is a finished run.
 - `avatar` — the actor's picture, in an item's `marker` slot, when the people matter more than the event type.
 - `stepper` — the look-alike: a vertical rail of dots too, but for steps the reader moves through.
-- `empty-state` — what the page shows instead of a timeline that has no events.
+- `empty-state` — what the timeline shows when it has no events, and, with `severity="danger"`, when its history failed to load.
 
 ## Props
 
@@ -22085,12 +22143,21 @@ Exports: `./message-thread` → `index.ts`, `./message-thread-root` → `message
 | `loading` | `boolean` | `false` | false | Renders three placeholder items in place of the slot while the history loads; sets `aria-busy`. |
 | `loadingLabel` | `string` | `''` | false | What a screen reader hears while loading. Empty uses the locale catalog (`Loading activity`). |
 | `ariaLabel` | `string` | `''` | false | Accessible name of the list. Empty uses the locale catalog (`Activity`). |
+| `emptyTitle` | `string` | `''` | false | Title shown when the slot renders no item. Empty uses the locale catalog (`No activity yet`). |
+| `emptyDescription` | `string` | `''` | false | Description under the empty title. Empty uses the locale catalog. |
+| `error` | `string` | `''` | false | Message of a load that failed. When set, a danger state with this message replaces the items, never the empty state. |
+
+## Events
+
+| Event | Payload | Notes |
+| --- | --- | --- |
+| `retry` | `(event: MouseEvent)` |  |
 
 ## Slots
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
-| `default` | — | `Timeline.Item` children, or `Timeline.Group` children, in display order. Hidden while `loading`. |
+| `default` | — | `Timeline.Item` children, or `Timeline.Group` children, in display order. Hidden while `loading` or `error`. |
 
 ## Sub-component imports
 
@@ -22099,21 +22166,21 @@ Exports: `./message-thread` → `index.ts`, `./message-thread-root` → `message
 
 ## Sub-components
 
-The root ships a **compound API**: `index.ts` attaches `Item` and `Group` to the root so `<Timeline.Item>` and `<Timeline.Group>` resolve from one import. The timeline has no open/closed state, so there is no `Trigger` / `Content`; `Item` and `Group` are the closed-list part words for what the parts are. The root provides a read-only context (`injection-key.ts`, `TimelineInjectionKey = Symbol('Timeline')`) holding `size` and `timeFormat`; `composables/use-timeline-context.ts` exports `useTimelineContext` and the `TimelineContext` type (`CODE_QUALITY.md` § 3.5) and throws a clear error outside `<Timeline>`. No part registers itself or reads its slot: the line under the last item is hidden by CSS (`:last-child`).
+The root ships a **compound API**: `index.ts` attaches `Item` and `Group` to the root so `<Timeline.Item>` and `<Timeline.Group>` resolve from one import. The timeline has no open/closed state, so there is no `Trigger` / `Content`; `Item` and `Group` are the closed-list part words for what the parts are. The root provides a read-only context (`injection-key.ts`, `TimelineInjectionKey = Symbol('Timeline')`) holding `size` and `timeFormat`; `composables/use-timeline-context.ts` exports `useTimelineContext` and the `TimelineContext` type (`CODE_QUALITY.md` § 3.5) and throws a clear error outside `<Timeline>`. No part registers itself or reads its slot: the line under the last item is hidden by CSS (`:last-child`), and the empty state is an item placed first that shows only when it is the only child (`:only-child`).
 
 Markup: the root is an `<ol>`. An Item is an `<li>`. A Group is an `<li>` holding its label and a nested `<ol>` of Items, named by that label (`aria-labelledby`).
 
 - `timeline-item/timeline-item.vue` — one event: `<li data-slot="timeline-item">` → the marker column (`data-slot="timeline-marker"`, `aria-hidden="true"`, then the connector line `data-slot="timeline-connector"` runnin…
   - Props:
 
-    | Prop          | Type                                                        | Default     | Required | JSDoc                                                                                                                               |
-    | ------------- | ----------------------------------------------------------- | ----------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-    | `title`       | `string`                                                    | `''`        | false    | What happened, in plain words ("Status changed to Solved").                                                                         |
-    | `description` | `string`                                                    | `''`        | false    | One or two lines of detail under the title.                                                                                         |
-    | `actor`       | `string`                                                    | `''`        | false    | Who did it (a person, a team or a system); shown before the time.                                                                    |
+    | Prop          | Type                                                        | Default     | Required | JSDoc                                                                                                                              |
+    | ------------- | ----------------------------------------------------------- | ----------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+    | `title`       | `string`                                                    | `''`        | false    | What happened, in plain words ("Status changed to Solved").                                                                        |
+    | `description` | `string`                                                    | `''`        | false    | One or two lines of detail under the title.                                                                                        |
+    | `actor`       | `string`                                                    | `''`        | false    | Who did it (a person, a team or a system); shown before the time.                                                                  |
     | `time`        | `string \| number \| Date`                                  | `undefined` | false    | When it happened, rendered by `Timestamp` in the root's `timeFormat`; a `Date`, an epoch or an ISO string. Absent renders no time. |
-    | `severity`    | `'neutral' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'neutral'` | false    | What the event means for the reader; colours the marker with its `-mark` token.                                                     |
-    | `icon`        | `string`                                                    | `''`        | false    | Icon class (`az az-clock`) drawn as the marker instead of the dot.                                                       |
+    | `severity`    | `'neutral' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'neutral'` | false    | What the event means for the reader; colours the marker with its `-mark` token.                                                    |
+    | `icon`        | `string`                                                    | `''`        | false    | Icon class (`az az-clock`) drawn as the marker instead of the dot.                                                                 |
 
   - Events: _none_.
   - Slots: `default` — content under the description (a quoted comment, a link, a small key-value list); `marker` — replaces the dot or icon (an `Avatar`, an `OutcomeIcon`), sized by the app to the marker box.
@@ -22122,8 +22189,8 @@ Markup: the root is an `<ol>`. An Item is an `<li>`. A Group is an `<li>` holdin
 - `timeline-group/timeline-group.vue` — the events of one period: `<li data-slot="timeline-group">` → the label (`data-slot="timeline-group-label"`, with an id from `useId()`) and an `<ol aria-labelledby="<that id>">` h…
   - Props:
 
-    | Prop    | Type     | Default | Required | JSDoc                                                        |
-    | ------- | -------- | ------- | -------- | ------------------------------------------------------------ |
+    | Prop    | Type     | Default | Required | JSDoc                                                                     |
+    | ------- | -------- | ------- | -------- | ------------------------------------------------------------------------- |
     | `label` | `string` | `''`    | false    | The period's header ("Today", "November 21, 2026"), formatted by the app. |
 
   - Events: _none_.
@@ -22162,14 +22229,14 @@ The same change rewrites the `timeline` entry of `packages/ui/src/cli/migrations
 
 ## States
 
-- Visual states: `default`, `loading`. No hover, focus, selection or disabled state of its own: only the `Timestamp` and slotted content are interactive. No `readonly` or `invalid` state either: it is display-only, with no field and no validation.
+- Visual states: `default`, `loading`, `empty`, `error`. No hover, focus, selection or disabled state of its own: only the `Timestamp` and slotted content are interactive. No `readonly` or `invalid` state either: it is display-only, with no field and no validation.
 - `data-size` on the root mirrors `size`; items read it from the context and carry their own `data-size`.
-- `data-loading` on the root mirrors `loading`; `aria-busy="true"` while loading. The placeholders are three `aria-hidden` `<li>` with a circle `Skeleton` as the marker and two line `Skeleton`s as the content, plus one visually hidden `<li>` with the loading label.
+- `data-loading` on the root mirrors `loading`, `data-error` mirrors `error` while not loading; `aria-busy="true"` while loading. The placeholders are three `aria-hidden` `<li>` with a circle `Skeleton` as the marker and two line `Skeleton`s as the content, plus one visually hidden `<li>` with the loading label.
 - `data-severity` on each Item mirrors `severity`; the marker colour switches on it.
 - `data-marker="dot" | "icon" | "custom"` on each Item says which marker renders.
 - Part markers: `data-slot="timeline"`, `timeline-item`, `timeline-marker`, `timeline-connector`, `timeline-title`, `timeline-meta`, `timeline-description`, `timeline-body`, `timeline-group`, `timeline-group-label`.
 - `data-orientation="vertical"` on the root.
-- Empty: the app renders `EmptyState` instead of the timeline; the component does not inspect its slot (`CODE_QUALITY.md` § 3.6). Error: the page's `Alert` with Retry; the component fetches nothing.
+- Load states (decision R1-L7-3, roadmap 1.11): `loading` draws three placeholder items (`aria-busy`). Empty: the timeline draws its own small `EmptyState` (`emptyTitle`, default No activity yet, and `emptyDescription`) in an item placed before the slot, which CSS shows only while it is the list's only child (`hidden only:block`), so the component never reads its slot (`CODE_QUALITY.md` § 3.6) and the empty state disappears as soon as one item renders. A failed load (`error`, `data-error` on the root) is never shown as empty: the `EmptyState` with `severity="danger"` (Couldn't load the activity, the `error` message under it, `role="alert"`) replaces the items, with a secondary small Try again button when the consumer listens to `retry`; the component fetches nothing. Priority: loading, then error, then items or empty. Not enough data: one event is still a history, so there is no separate state. No match: the timeline has no filter or search of its own; a page that filters the events renders no items and passes a no-match `emptyTitle` (such as No events match these filters). Groups space themselves from a previous group (`[data-slot=timeline-group] ~`), so the hidden empty item before the first group adds no space.
 
 ## Accessibility
 
@@ -22782,8 +22849,15 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 | `itemKey` | `string` | `'id'` | false | Field that identifies an item; selection keys read it. |
 | `selectionMode` | `'none' \| 'single' \| 'multiple'` | `'none'` | false | No selection, one card, or several cards with a select-all above them. |
 | `loading` | `boolean` | `false` | false | Shows placeholder cards and sets aria-busy while true. |
+| `error` | `string` | `''` | false | Message of a failed load, shown in a danger state in place of the cards. Empty shows the cards. |
 | `ariaLabel` | `string` | `''` | false | Accessible name of the list. Empty uses the locale catalog. |
 | `selectedKeys` | `string[]` | `() => []` | false | Two-way value (`v-model:selectedKeys`). |
+
+## Events
+
+| Event | Payload | Notes |
+| --- | --- | --- |
+| `retry` | `(event: MouseEvent)` | Try again was pressed in the failed state; the app reloads the items. The button shows only when the app listens to `retry`. |
 
 ## Slots
 
@@ -22799,7 +22873,8 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 
 ## States
 
-- Visual states: `default`, `selected`, `loading`, `empty`
+- Visual states: `default`, `selected`, `loading`, `empty`, `error`
+- Load states (decision R1-L7-3, roadmap 1.11): precedence is loading, then error, then the cards or empty. `loading` draws six placeholder cards and sets `aria-busy`. Empty (no data) draws the neutral `EmptyState` (`cardList.emptyTitle`), or the `empty` slot. A failed load (`error` set) is never shown as empty: the cards and the select-all give way to a small danger `EmptyState` (`severity="danger"`, `role="alert"`, `__error`) with `cardList.errorTitle`, the `error` message and a secondary Try again button (`__retry`) that emits `retry`, shown only when the app listens to it. No match: CardList has no search or filter of its own, so a filter the app applies that matches nothing is the empty state, with no-match copy passed through the `empty` slot. Not enough data: one card is still data, so there is no separate not-enough-data state.
 - `data-state` on each card: `selected` | `unselected`; `data-selected` when selected
 - `data-selection` on the root mirrors `selectionMode`; `aria-busy` while loading
 
@@ -23206,7 +23281,7 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 | `manualSorting` | `boolean` | `false` | false | Server-side sorting: emit events, do not sort locally. |
 | `manualFiltering` | `boolean` | `false` | false | Server-side filtering: emit events, do not filter locally. |
 | `loading` | `boolean` | `false` | false | render skeleton rows in the body (aligned to the visible columns) and set `aria-busy`; `TableRefreshButton` disables/spins while true. Precedence: `loading` → skeleton, else rows, else `empty`. |
-| `error` | `string` | `''` | false | message of a failed load, shown in place of the rows in an `alert` region (an `EmptyState` with the error mark and `table.errorTitle`, the message as its description); the `error` slot replaces it. `loading` wins over it. Empty shows the rows. |
+| `error` | `string` | `''` | false | message of a failed load, shown in place of the rows as a danger `EmptyState` (`severity="danger"`, announced as an alert, `table.errorTitle` with the message as its description, and a Try again button that emits `refresh` when the app listens to it); the `error` slot replaces it. `loading` wins over it. Empty shows the rows. |
 | `stackable` | `boolean` | `false` | false | opt in to stacked rows. When the table's own box is narrower than `--container-lg`, each row renders as label and value lines instead of the horizontally scrolling grid. Off by default: a console list scrolls sideways on a phone. |
 | `wrapLines` | `boolean` | `false` | false | cell text wraps onto several lines instead of truncating. |
 | `striped` | `boolean` | `false` | false | every other body row takes the raised surface. |
@@ -23229,7 +23304,7 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 | `row-remove` | `(event: KeyboardEvent, row: TRow)` | `Delete` (or `Backspace`, which a Mac keyboard's delete key sends) was pressed on a focused row. The table removes nothing: the app asks first (a `ConfirmDialog`) and then drops the record from `data`. |
 | `filter-apply` | `(event: Event, filters: TableAppliedFilter[])` | `TableFilter` committed a pick or a token — the explicit re-query signal for `manualFiltering`. |
 | `filter-remove` | `(event: Event, filter: TableAppliedFilter)` | One applied filter was removed (a `FilterMenu.ChipGroup` chip). |
-| `refresh` | `(event: Event)` | Refresh requested; the app refetches. `event` is the click of `TableRefreshButton`, or `new Event('refresh')` when `reload()` is called. |
+| `refresh` | `(event: Event)` | Refresh requested; the app refetches. `event` is the click of `TableRefreshButton`, or `new Event('refresh')` when `reload()` is called, or the click of the Try again button of the default failed state (shown only when the app listens to `refresh`). |
 | `export` | `(event: Event, rows: TRow[])` | Export requested with the resolved rows; `event` is the click of `TableExportButton`, or `new Event('export')` when `exportCsv()` is called; a consumer may handle it server-side (otherwise the built-in CSV util downloads). |
 | `reorder` | `(event: KeyboardEvent \| PointerEvent, payload: { from: number; to: number; row: TRow })` | `reorderable`: a row moved from index `from` to index `to` of `data`. |
 | `column-resize` | `(event: MouseEvent \| TouchEvent, column: { id: string; width: number })` | A drag of a column's resize handle ended after moving; `column` is the column id and its new width in px. The table keeps the width for the session; to keep it across reloads save it and pass it back as the column's `width` (`useCollection` does, under `preferences.storageKey`). |
@@ -23242,8 +23317,8 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 | `title` | — | Title text shown at the start of the toolbar band, fixed above the scroll viewport. |
 | `toolbar` | { table, selectedRows, selectedCount, clearSelection, loading } | Action band (search, filter, refresh, export, column preferences) above the scroll viewport, end-aligned beside the title. `table` is the TanStack instance; `selectedRows` / `selectedCount` / `clearSelection` expose the selection for bulk-action toolbars, and `loading` mirrors the prop. |
 | `filters` | { table, selectedRows, selectedCount, clearSelection, loading } | Active-filter chips row below the toolbar; same scope as `toolbar`. |
-| `empty` | — | shown when there are no rows. Defaults to an empty-state block (illustration + title + description) following Figma; override the slot for custom copy/actions. |
-| `error` | { message: string } | shown in place of the rows while `error` is set; `message` is the `error` prop. Defaults to a small `EmptyState` with the error mark, `table.errorTitle` and the message. |
+| `empty` | — | shown when there are no rows. Defaults to an empty-state block (illustration + title + description) following Figma, or, while a search or filter is active, to the no-match block (`table.noMatch`, `table.noMatchDescription` and a Clear filters button); when passed, the slot owns both cases. |
+| `error` | { message: string } | shown in place of the rows while `error` is set; `message` is the `error` prop. Defaults to a small danger `EmptyState` (`role="alert"`) with `table.errorTitle`, the message and, when the app listens to `refresh`, a Try again button. |
 | `load-more` | — | content after the last row that scrolls with the rows, inside the viewport: `DataTableLoadMore`. |
 | `footer` | — | band below the scroll viewport, outside `role="table"`: `DataTablePagination`. |
 
@@ -23270,7 +23345,8 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 ## States
 
 - Visual states: `default`, `hover`, `focus-visible`, `active`, `selected`
-- Data states: `loading` (skeleton rows, `aria-busy`; as many rows as are already shown, or with no rows yet the page size capped at 10, so a first load is no taller than a typical page; `DataTablePagination` states no count it does not know, see Sub-components), `error` (the `error` prop set: rows replaced by the `error` slot in an `alert` region, `__error`), `empty` (no rows: the `empty` slot, `__empty`). Precedence: loading, then error, then empty.
+- Data states: `loading` (skeleton rows, `aria-busy`; as many rows as are already shown, or with no rows yet the page size capped at 10, so a first load is no taller than a typical page; `DataTablePagination` states no count it does not know, see Sub-components), `error` (the `error` prop set: rows replaced by the danger `EmptyState` announced as an alert, or by the `error` slot in an `alert` region, `__error`; Try again `__retry`), `empty` (no rows: the `empty` slot, `__empty`), no match (no rows while the search text or an applied filter is set and no `empty` slot is passed: a neutral `EmptyState` in a `status` region, `__no-match`, with a Clear filters button `__clear-filters` that clears both). Precedence: loading, then error, then no match, then empty.
+- Load states (decision R1-L7-3, roadmap 1.11): the states render inside the scroll viewport under the header row, so the toolbar band and the header keep their place. `loading` draws skeleton rows of the columns. Empty (no data) draws the neutral `EmptyState` (`table.emptyTitle`). A failed load (`error`) is never shown as empty: a danger `EmptyState` (`severity="danger"`, `role="alert"`) with `table.errorTitle`, the `error` message and a Try again button that emits the existing `refresh` event when the app listens to it. No match: a search or filter that hides every row shows `table.noMatch` (No matching rows) in a `status` region with a Clear filters button, distinct from empty. Not enough data: one row is still data, so there is no separate not-enough-data state.
 - The viewport is always a scroll container (`overflow: auto`): horizontal scroll is automatic when columns overflow; vertical scroll engages only when `maxHeight` constrains the content.
 - `data-frozen` on TableHeader (`true`), TableHeadCell / TableCell (`start` | `end`), and TableRow (`true`). A frozen head/body cell renders a CSS-only fade (gradient pseudo-element) just outside its inner edge that dissolves the horizontally scrolling content into the row background (`from-transparent` → `var(--table-row-bg)`, the row-published color, so it matches the row on hover/selected) — `frozen=start` fades on the right, `frozen=end` on the left. The fade tints nothing; it only masks the content sliding under the pinned column.
 - Scroll cue: the scroll viewport sits in a `__scroll` frame that sets `data-overflow-start` / `data-overflow-end` from the scroll position (re-measured on scroll and on resize). While content is hidden past an inline edge, an `aria-hidden` gradient as wide as the hidden distance (at most 24 px, none when 4 px or less, so it never sits over text that is otherwise in view) (`__fade-start` / `__fade-end`, `from-transparent` to `var(--bg-surface)`, pointer events off) covers that edge of the viewport, so a phone shows that columns continue; it follows the inline direction under `dir="rtl"`, has no motion, and keeps its gradient under forced colors (fading to `Canvas`). A frozen column on that edge draws its own fade and paints over the cue, which sits below frozen cells and the sticky header (`z-5`).
@@ -23692,9 +23768,16 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 | `align` | `'start' \| 'center'` | `'start'` | false | Vertical alignment of the steps in a row. |
 | `uniform` | `boolean` | `false` | false | Gives every step the width and height of the largest one. |
 | `loading` | `boolean` | `false` | false | Shows placeholder steps while the diagram loads. |
+| `error` | `string` | `''` | false | Message of a load that failed. When set, a danger state with this message replaces the steps, never the empty state. |
 | `showPorts` | `boolean` | `true` | false | Draws the port squares where connectors meet the steps; turn off for a diagram a reader only views. |
 | `ariaLabel` | `string` | `''` | false | Accessible name of the diagram. Empty uses the locale catalog (`Diagram`). |
 | `openKeys` | `string[]` | `() => []` | false | Two-way value (`v-model:openKeys`). |
+
+## Events
+
+| Event | Payload | Notes |
+| --- | --- | --- |
+| `retry` | `(event: MouseEvent)` |  |
 
 ## Slots
 
@@ -23737,6 +23820,7 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 - Title: every row is one small control high (`min-h-7`) with `--spacing-sm` of bottom padding, so a button in the `actions` slot sits as far from the divider below as the header text sits from the border above, and cards with and without controls keep the same anchor height (their connectors stay level).
 - Data card: `data-state="open|closed"`; an unbound bindable node is dashed with `Not bound`; a pending bind dashes it too.
 - Loading: `aria-busy`, skeleton cards, one `role="status"` line. Empty: `EmptyState` unless the `empty` slot replaces it.
+- Load states (decision R1-L7-3, roadmap 1.11): loading, empty and a failed load share one box, at least 15 rem tall (`min-h-60` on the loading scroll area, `data-loading`, and on the state box), so a row of placeholder steps, the empty state and the failed state keep the same height and nothing moves when the diagram lands or fails; a loaded diagram keeps its own height. `loading` draws skeleton steps. Empty: no nodes and no composed steps draw the small `EmptyState` (Nothing is connected yet.) or the `empty` slot. A failed load (`error`, `data-error` on the root) is never shown as empty: in the same box, the `EmptyState` with `severity="danger"` (Couldn't load the diagram, the `error` message under it, `role="alert"`) and a secondary small Try again button when the consumer listens to `retry`; it wins over nodes and composed steps, and loading wins over it. Not enough data: one node is still a diagram, so there is no separate state. No match: the diagram has no filter or search of its own, so there is no no-match state; a page that filters nodes away passes no nodes and fills the `empty` slot with its no-match copy.
 - Edge `severity` colours the connector (`--<severity>-mark`); default `--accent`.
 - Scroll area (`__viewport`): `data-overflow-start` / `data-overflow-end` while content lies past that inline edge; it fades that edge and takes `tabindex="0"`, as it does whenever its content is taller than it.
 
@@ -24638,6 +24722,7 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 | `size` | `TreeSize` | `'medium'` | false | Row density: `small` is 24px rows, `medium` 32px, `large` 40px. Height, padding, type, glyph size and indentation step together (see Tokens). |
 | `emptyTitle` | `string` | `''` | false | Title of the default empty state shown when `items` is empty. Empty uses the locale catalog (`No items`). |
 | `emptyDescription` | `string` | `''` | false | Supporting line under the empty title. |
+| `error` | `string` | `''` | false | Message of a failed load, shown in a danger state in place of the tree. Empty shows the tree. |
 | `ariaLabel` | `string` | `''` | false | Accessible name of the tree. Empty uses the locale catalog (`tree.label`, `Tree`), so the `tree` role always has a name. |
 | `openKeys` | `string[]` | `() => []` | false | Two-way value (`v-model:openKeys`). |
 | `selectedKey` | `string` | `''` | false | Two-way value (`v-model:selectedKey`). |
@@ -24650,6 +24735,7 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 | `item-click` | `(event: MouseEvent \| KeyboardEvent, item: TreeItem)` | A node activated: click on its row, or Enter / Space on the focused node. `item` is the consumer's own node object. Fires after `update:selectedKey` when `selectable`. Not fired for a `disabled` node, nor for a click on the chevron, inside the `actions` region or in the rename field. With `selectable="multiple"`, Space toggles selection without firing it. |
 | `item-double-click` | `(event: MouseEvent, item: TreeItem)` | A row was double-clicked, to open or preview the node. Not fired for a `disabled` node, the chevron, the `actions` region or the rename field. The two clicks before it still fire `item-click`. |
 | `rename` | `(event: KeyboardEvent \| FocusEvent, payload: TreeRenamePayload)` | An in-place rename was submitted (Enter, or the field losing focus) with a trimmed label that is non-empty and differs from `item.label`. `payload.item` is the consumer's node. Escape, an empty label or an unchanged one closes the field without emitting. |
+| `retry` | `(event: MouseEvent)` | Try again was pressed in the failed state; the app reloads the nodes. The button shows only when the app listens to `retry`. |
 
 ## Slots
 
@@ -24669,9 +24755,10 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 
 ## States
 
-- Visual states: `default`; row `hover`, `focus-visible`, `selected`, `disabled`; parent `expanded` / `collapsed`; `loading` (Skeleton rows); `empty` (`EmptyState`).
-- Precedence: `loading` → Skeleton rows, else `items` empty → `empty` slot, else the tree.
-- `data-loading` on the root mirrors `loading`; `data-empty` on the root when `items` is empty and not loading.
+- Visual states: `default`; row `hover`, `focus-visible`, `selected`, `disabled`; parent `expanded` / `collapsed`; `loading` (Skeleton rows); `error` (danger `EmptyState`); `empty` (`EmptyState`).
+- Precedence: `loading` → Skeleton rows, else `error` set → the failed state, else `items` empty → `empty` slot, else the tree.
+- Load states (decision R1-L7-3, roadmap 1.11): `loading` draws five Skeleton rows of the row height. Empty (no data) draws the neutral `EmptyState` (`emptyTitle` / `emptyDescription`), or the `empty` slot. A failed load (`error` set) is never shown as empty: the tree gives way to a small danger `EmptyState` (`severity="danger"`, `role="alert"`, `__error`) with `tree.errorTitle`, the `error` message and a secondary Try again button (`__retry`) that emits `retry`, shown only when the app listens to it. No match: the tree has no search or filter of its own, so a filter the app applies that matches nothing is the empty state with no-match copy in `emptyTitle`. Not enough data: one node is still data, so there is no separate not-enough-data state.
+- `data-loading` on the root mirrors `loading`; `data-error` on the root while the failed state shows; `data-empty` on the root when `items` is empty, not loading and not failed.
 - `data-selectable` on the root while selection is on; `data-multiple` while `selectable="multiple"`; `data-size` on the root mirrors `size` and drives every density utility through the `group/tree` variant.
 - A click on a row while Shift, Ctrl or Cmd is held does not start a native text selection (the tree prevents the default of that `mousedown`), so a range or toggle selection never highlights the labels; a plain drag still selects label text for copying, and the rename field and the `actions` region are left alone.
 - Lazy loading: a `lazy` node is a parent (chevron, `aria-expanded`) even with no `children`; while it is expanded and `loading`, its group renders one loading row — a Skeleton bar plus a visually hidden `role="status"` reading the locale's `tree.loadingChildren` (`Loading`) — instead of the children, and carries `aria-busy="true"`. The loading row is not a treeitem and is not part of keyboard navigation (`<testId>__loading`).
@@ -24974,6 +25061,7 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 | `icon` | `string` | `''` | false | Azion icon class for the standardized adornment (e.g. `az az-inbox`). When set, renders a size-scaled featured-icon tile; when empty and the `icon` slot is unused, no adornment renders. |
 | `size` | `'small' \| 'medium'` | `'medium'` | false | Size token (subset — only `small` and `medium`; no `large`). Scales the whole block on one harmonic ramp — the adornment size, the title and description typography, the surrounding padding, and the gaps between adornment, text, and actions all step up together. |
 | `bordered` | `boolean` | `false` | false | When true, wraps the content in a dashed-bordered surface card; otherwise renders on a transparent background. |
+| `severity` | `EmptyStateSeverity` | `'neutral'` | false | Tone: neutral for an empty result, danger for a failed load, which marks the icon and title and is announced as an alert. |
 
 ## Slots
 
@@ -24988,9 +25076,10 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 
 ## States
 
-- Visual states: `default`
+- Visual states: `default`, `danger` (a failed load)
 - `data-size` mirrors the `size` prop
 - `data-bordered` mirrors the `bordered` prop
+- `data-severity` mirrors the `severity` prop. `neutral` (default) is an empty result, `role="status"`. `danger` is a failed load (decision R1-L7-3, roadmap 1.11): the icon takes `--danger-mark`, the title `--text-danger`, the description stays muted, and the block is `role="alert"`, so a failed load is never read or seen as an empty one. Tables, lists and code views use it for their failed state, with a Try again action in the `actions` slot; `EmptyStateSeverity` is `Extract<Severity, 'neutral' | 'danger'>`.
 - Responsive: the actions keep their own width and stay centred at every box width, as the design sample draws them (a phone included); the action column is capped at `max-w-full`, so a long label wraps inside the box instead of overflowing it.
 
 ## Accessibility

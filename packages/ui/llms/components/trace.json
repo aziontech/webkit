@@ -72,6 +72,13 @@
    "doc": "Shows placeholder rows while the spans load; search and selection wait."
   },
   {
+   "name": "error",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Message of a load that failed. When set, a danger state with this message replaces the spans, never the empty state."
+  },
+  {
    "name": "zoomable",
    "type": "boolean",
    "default": "false",
@@ -114,7 +121,13 @@
    "doc": "Two-way value (`v-model:view`)."
   }
  ],
- "events": [],
+ "events": [
+  {
+   "name": "retry",
+   "payload": "(event: MouseEvent)",
+   "notes": ""
+  }
+ ],
  "slots": [],
  "styleSeam": false,
  "assets": [],

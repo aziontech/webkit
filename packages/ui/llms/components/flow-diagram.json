@@ -84,6 +84,13 @@
    "doc": "Shows placeholder steps while the diagram loads."
   },
   {
+   "name": "error",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Message of a load that failed. When set, a danger state with this message replaces the steps, never the empty state."
+  },
+  {
    "name": "showPorts",
    "type": "boolean",
    "default": "true",
@@ -105,7 +112,13 @@
    "doc": "Two-way value (`v-model:openKeys`)."
   }
  ],
- "events": [],
+ "events": [
+  {
+   "name": "retry",
+   "payload": "(event: MouseEvent)",
+   "notes": ""
+  }
+ ],
  "slots": [
   {
    "name": "default",

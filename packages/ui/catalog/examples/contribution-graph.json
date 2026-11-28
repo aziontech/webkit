@@ -12,7 +12,7 @@
   },
   {
    "name": "Empty",
-   "summary": "No activity recorded: renders an empty placeholder state when no items or year are supplied.",
+   "summary": "No activity recorded: gray day cells hold the grid's height under a neutral label when no items or year are supplied.",
    "file": "examples/contribution-graph/empty.vue"
   }
  ]
