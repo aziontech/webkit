@@ -4,13 +4,14 @@
   import IntegrationCard from '@aziontech/ui/integration-card'
   import PageHeader from '@aziontech/ui/page-header'
   import PropertyFilter from '@aziontech/ui/property-filter'
-  import { toast } from '@aziontech/ui/toast'
   import { useCollection } from '@aziontech/ui/use-collection'
-  import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
+  import { computed, ref, watch } from 'vue'
 
+  import FeaturedIntegrations from './parts/featured-integrations.vue'
   import IntegrationDrawer from './parts/integration-drawer.vue'
   import IntegrationTilesLoading from './parts/integration-tiles-loading.vue'
   import { sampleApplications, sampleIntegrations } from './sample'
+  import { useViewMarketplace } from './use-view-marketplace'
 
   /** Where an integration runs. */
   export type MarketplaceContext = 'application' | 'firewall'
@@ -155,150 +156,25 @@
 
   const featured = computed(() => catalog.value.filter((item) => item.featured))
 
-  const FEATURED_LIST_CLASS =
-    '-m-(--spacing-2xs) flex list-none snap-x snap-mandatory scroll-px-(--spacing-2xs) gap-(--spacing-md) ' +
-    'overflow-x-auto p-(--spacing-2xs) md:m-0 md:grid md:grid-cols-3 md:overflow-visible md:p-0'
-
   const detailOpen = ref(props.defaultIntegration !== '')
-  const selectedId = ref(props.defaultIntegration || 'request-signer')
-  const selected = computed<MarketplaceIntegration | undefined>(
-    () => catalog.value.find((item) => item.id === selectedId.value) ?? catalog.value[0]
-  )
-  const available = computed(() =>
-    applications.value.filter((app) => !selected.value?.installedOn.includes(app))
-  )
+  const application = ref(props.defaultApplication)
 
-  const form = reactive({ application: props.defaultApplication })
-  const showErrors = ref(false)
-  const applicationInvalid = computed(() => showErrors.value && !form.application)
-
-  const run = reactive({ state: 'idle', application: '', reason: '' })
-  const INSTALL_TOAST = 'marketplace-install'
-
-  const openDetail = (id: string) => {
-    if (selectedId.value !== id) {
-      selectedId.value = id
-      form.application = ''
-      showErrors.value = false
-      Object.assign(run, { state: 'idle', application: '', reason: '' })
-    }
-    detailOpen.value = true
-  }
+  const { selected, available, applicationInvalid, run, openDetail, install } = useViewMarketplace({
+    catalog,
+    applications,
+    detailOpen,
+    application,
+    defaultIntegration: props.defaultIntegration,
+    installing: () => props.installing,
+    error: () => props.error,
+    installedApplication: () => props.installedApplication,
+    onInstall: (event, payload) => emit('install', event, payload)
+  })
 
   const onSelect = (event: MouseEvent, item: MarketplaceIntegration) => {
     openDetail(item.id)
     emit('select', event, item)
   }
-
-  const configure = () => {
-    toast.dismiss(INSTALL_TOAST)
-    openDetail(selectedId.value)
-  }
-
-  const install = (event: Event) => {
-    showErrors.value = true
-    const integration = selected.value
-    if (!integration || !form.application || props.installing) return
-    emit('install', event, { integration, application: form.application })
-  }
-
-  let announced = false
-  const announce = () => {
-    const item = selected.value
-    if (!item || detailOpen.value || run.state === 'idle') {
-      toast.dismiss(INSTALL_TOAST)
-      return
-    }
-    if (announced && run.state !== 'running') return
-    announced = run.state !== 'running'
-    const { application, reason } = run
-    if (run.state === 'running')
-      toast.loading(`Installing ${item.name} on ${application}…`, {
-        description: 'It keeps running while you work elsewhere.',
-        id: INSTALL_TOAST
-      })
-    else if (run.state === 'succeeded')
-      toast.success(`${item.name} is installed on ${application}.`, {
-        description: 'It runs from the next request to the application.',
-        id: INSTALL_TOAST,
-        closable: true,
-        actions: [
-          { label: 'Configure', onClick: configure },
-          { label: 'Open application', onClick: () => toast.dismiss(INSTALL_TOAST) }
-        ]
-      })
-    else
-      toast.error(`${item.name} wasn't installed on ${application}.`, {
-        description: reason,
-        id: INSTALL_TOAST,
-        duration: 0,
-        closable: true,
-        actions: [
-          { label: 'Edit', onClick: configure },
-          { label: 'Reinstall', onClick: (event: MouseEvent) => install(event) }
-        ]
-      })
-  }
-
-  const showRunning = () => {
-    const item = selected.value
-    if (!item) return
-    const application = form.application
-    announced = false
-    Object.assign(run, { state: 'running', application, reason: '' })
-    announce()
-  }
-
-  const showSucceeded = (application: string) => {
-    const item = selected.value
-    if (!item) return
-    if (!item.installedOn.includes(application))
-      item.installedOn = [...item.installedOn, application]
-    form.application = ''
-    showErrors.value = false
-    announced = false
-    Object.assign(run, { state: 'succeeded', application, reason: '' })
-    announce()
-  }
-
-  const showFailed = (reason: string) => {
-    const item = selected.value
-    if (!item) return
-    const application = run.application || form.application
-    form.application = application
-    announced = false
-    Object.assign(run, { state: 'failed', application, reason })
-    announce()
-  }
-
-  watch(detailOpen, announce)
-  watch(
-    () => props.installing,
-    (next) => {
-      if (next) showRunning()
-      else if (props.error) showFailed(props.error)
-    }
-  )
-  watch(
-    () => props.error,
-    (next) => {
-      if (next) showFailed(next)
-    }
-  )
-  watch(
-    () => props.installedApplication,
-    (next) => {
-      if (next) showSucceeded(next)
-    }
-  )
-
-  onMounted(() => {
-    if (props.installing) showRunning()
-    else if (props.error) showFailed(props.error)
-    else if (props.installedApplication) showSucceeded(props.installedApplication)
-  })
-
-  onBeforeUnmount(() => toast.dismiss(INSTALL_TOAST))
 </script>
 
 <template>
@@ -340,40 +216,12 @@
           v-else
           class="flex min-w-0 flex-col gap-(--layout-section-gap) pt-(--layout-group-gap)"
         >
-          <section
+          <FeaturedIntegrations
             v-if="!filtersActive"
-            class="flex min-w-0 flex-col gap-(--layout-group-gap)"
-            aria-labelledby="marketplace-featured"
-          >
-            <h2
-              id="marketplace-featured"
-              class="text-title-sm text-(--text-default)"
-            >
-              Featured
-            </h2>
-            <ul
-              data-testid="marketplace-featured-list"
-              :class="FEATURED_LIST_CLASS"
-            >
-              <li
-                v-for="item in featured"
-                :key="item.id"
-                class="flex w-[85%] min-w-0 shrink-0 snap-start md:w-auto"
-              >
-                <IntegrationCard
-                  class="w-full"
-                  featured
-                  :title="item.name"
-                  :vendor="item.vendor"
-                  :logo="item.logo"
-                  :description="item.description"
-                  :badges="[{ label: CONTEXTS[item.context] }]"
-                  :installed="item.installedOn.length > 0"
-                  @select="(event: MouseEvent) => onSelect(event, item)"
-                />
-              </li>
-            </ul>
-          </section>
+            :items="featured"
+            :context-labels="CONTEXTS"
+            @select="onSelect"
+          />
 
           <section
             class="flex min-w-0 flex-col gap-(--layout-group-gap)"
@@ -447,7 +295,7 @@
     <IntegrationDrawer
       v-if="selected"
       v-model:open="detailOpen"
-      v-model:application="form.application"
+      v-model:application="application"
       :integration="selected"
       :context-label="CONTEXTS[selected.context]"
       :available="available"
