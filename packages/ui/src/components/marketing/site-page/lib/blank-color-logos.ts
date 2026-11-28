@@ -12,3 +12,22 @@ export function blankColorLogos(root: globalThis.ParentNode): string[] {
   }
   return [...names]
 }
+
+export function watchBlankColorLogos(
+  root: globalThis.HTMLElement,
+  warn: (key: string, message: string) => void
+): () => void {
+  const check = () => {
+    for (const name of blankColorLogos(root)) {
+      warn(
+        `logo:${name}`,
+        `the colour logo "az-color ${name}" paints nothing because its class is not in the stylesheet. Add @source inline("${name}"); to the app stylesheet.`
+      )
+    }
+  }
+  check()
+  if (typeof globalThis.MutationObserver === 'undefined') return () => {}
+  const observer = new globalThis.MutationObserver(check)
+  observer.observe(root, { childList: true, subtree: true })
+  return () => observer.disconnect()
+}

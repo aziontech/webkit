@@ -1,10 +1,10 @@
 <script setup lang="ts">
-  import { useMutationObserver } from '@vueuse/core'
   import {
     type Component,
     computed,
     type FunctionalComponent,
     h,
+    onBeforeUnmount,
     onMounted,
     ref,
     useAttrs
@@ -13,7 +13,6 @@
   import { isBackdropScene, resolveScene } from '../../../assets/scene-registry'
   import Container from '../../layout/container/container.vue'
   import Spacer from '../../layout/spacer/spacer.vue'
-  import { blankColorLogos } from './lib/blank-color-logos'
   import { devWarnings, resolveSection, resolveSectionEntry, warnOnce } from './site-page-sections'
 
   defineOptions({ name: 'SitePage', inheritAttrs: false })
@@ -179,19 +178,18 @@
     return resolved
   }
 
-  function warnBlankColorLogos() {
-    if (!rootEl.value) return
-    for (const name of blankColorLogos(rootEl.value)) {
-      warnOnce(
-        `logo:${name}`,
-        `the colour logo "az-color ${name}" paints nothing because its class is not in the stylesheet. Add @source inline("${name}"); to the app stylesheet.`
-      )
-    }
-  }
-
   if (devWarnings) {
-    onMounted(warnBlankColorLogos)
-    useMutationObserver(rootEl, warnBlankColorLogos, { childList: true, subtree: true })
+    let stopLogoCheck = () => {}
+    let unmounted = false
+    onMounted(async () => {
+      const { watchBlankColorLogos } = await import('./lib/blank-color-logos')
+      if (unmounted || !rootEl.value) return
+      stopLogoCheck = watchBlankColorLogos(rootEl.value, warnOnce)
+    })
+    onBeforeUnmount(() => {
+      unmounted = true
+      stopLogoCheck()
+    })
   }
 
   function onSubmit(entry: SitePageSection, event: Event, values?: unknown) {
