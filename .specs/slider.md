@@ -3,7 +3,7 @@ name: slider
 category: input
 structure: monolithic
 status: implemented
-checksum: 2bbe9b574d84b790d503117b5ca43d48c94e02f00ae08f2fdc869ea74271a5ef
+checksum: 7c87b1a72cac4b7e54574219b0dc5b93d7eadc6ca04dc8633ee4fcc9f06cedb0
 spec_version: 2
 created: 2026-11-10
 last_updated: 2026-11-27
@@ -156,7 +156,7 @@ The fill and the thumb position are not animated: they track the pointer every f
 ## Accessibility (WCAG 2.1 AA)
 
 - Visible focus: the ring is drawn on the thumb, not the 40 px input box — `focus-visible:outline-none` on the input plus `focus-visible:[&::-webkit-slider-thumb]:ring-2 focus-visible:[&::-webkit-slider-thumb]:ring-(--ring-color) focus-visible:[&::-webkit-slider-thumb]:ring-offset-2 focus-visible:[&::-webkit-slider-thumb]:ring-offset-(--bg-canvas)` and the same set for `[&::-moz-range-thumb]`.
-- Keyboard map (native): `Tab` focuses; `ArrowRight`/`ArrowUp` +`step`; `ArrowLeft`/`ArrowDown` −`step`; `PageUp`/`PageDown` move by a larger browser-defined increment; `Home` → `min`; `End` → `max`. Under `dir="rtl"` the track runs right to left, so `ArrowLeft` adds `step` and `ArrowRight` subtracts it (handled by the component through `useDirection`, so every browser agrees). When `readonly`, `Tab` still focuses and every value key is inert. When `disabled`, the control is skipped by `Tab`.
+- Keyboard map (native): `Tab` focuses; `ArrowRight`/`ArrowUp` +`step`; `ArrowLeft`/`ArrowDown` −`step`; `PageUp`/`PageDown`, and `Shift` with an arrow, move ten steps (handled by the component, so every browser agrees); `Home` → `min`; `End` → `max`. Under `dir="rtl"` the track runs right to left, so `ArrowLeft` adds `step` and `ArrowRight` subtracts it (handled by the component through `useDirection`, so every browser agrees). When `readonly`, `Tab` still focuses and every value key is inert. When `disabled`, the control is skipped by `Tab`.
 - ARIA: the native `<input type="range">` provides `role="slider"` and the implicit `aria-valuemin` / `aria-valuemax` / `aria-valuenow` from `min` / `max` / the value. `aria-label` comes from `ariaLabel` (omitted when empty, so an associated `Field.Label` wins). `aria-valuetext="{value}{unit}"` is set only when `unit` is non-empty. `aria-readonly="true"` when `readonly`; `aria-invalid="true"` when `invalid`. The ticks and reference-label row is `aria-hidden="true"`.
 - Contrast: thumb border and fill against the track ≥3:1 (non-text UI), reference labels ≥4.5:1, including the disabled state per the disabled tokens.
 - `motion-reduce:transition-none` on every transitioned pseudo-element class.

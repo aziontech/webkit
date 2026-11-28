@@ -118,6 +118,7 @@ describe('Resizable', () => {
   it('marks the separator disabled without removing it', () => {
     const { getByRole } = render(group({}, { disabled: true }))
     expect(getByRole('separator').getAttribute('aria-disabled')).toBe('true')
+    expect(getByRole('separator').hasAttribute('tabindex')).toBe(false)
   })
 
   it('draws the focus ring token on the separator, not only a fill', () => {
@@ -163,6 +164,12 @@ describe('Resizable', () => {
       expect(handle.getAttribute('aria-valuenow')).toBe('324')
       await fireEvent.keyDown(handle, { key: 'ArrowRight' })
       expect(basis.at(-1)).toBe(300)
+    })
+
+    it('Shift with an arrow moves the handle ten steps', async () => {
+      const { handle, basis } = await setup()
+      await fireEvent.keyDown(handle, { key: 'ArrowLeft', shiftKey: true })
+      expect(basis.at(-1)).toBe(540)
     })
 
     it('mirrors the arrows under rtl', async () => {

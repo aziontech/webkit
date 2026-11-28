@@ -147,15 +147,35 @@
     emit('change', (event.target as globalThis.HTMLInputElement).valueAsNumber)
   }
 
+  const LARGE_STEP = 10
+
+  function keyDelta(event: globalThis.KeyboardEvent): number | undefined {
+    const large = props.step * LARGE_STEP
+    if (event.key === 'PageUp') return large
+    if (event.key === 'PageDown') return -large
+    const rtl = eventDirection(event) === 'rtl'
+    const signs: Partial<Record<string, number>> = {
+      ArrowUp: 1,
+      ArrowDown: -1,
+      ArrowRight: rtl ? -1 : 1,
+      ArrowLeft: rtl ? 1 : -1
+    }
+    const sign = signs[event.key]
+    if (sign === undefined) return undefined
+    if (event.shiftKey) return sign * large
+    const horizontal = event.key === 'ArrowLeft' || event.key === 'ArrowRight'
+    return rtl && horizontal ? sign * props.step : undefined
+  }
+
   function onKeydown(event: globalThis.KeyboardEvent) {
     if (props.readonly && NAVIGATION_KEYS.has(event.key)) {
       event.preventDefault()
       return
     }
-    if (isDisabled.value || eventDirection(event) !== 'rtl') return
-    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+    if (isDisabled.value || event.altKey || event.ctrlKey || event.metaKey) return
+    const delta = keyDelta(event)
+    if (delta === undefined) return
     event.preventDefault()
-    const delta = event.key === 'ArrowLeft' ? props.step : -props.step
     const next = Math.min(props.max, Math.max(props.min, model.value + delta))
     if (next === model.value) return
     model.value = next

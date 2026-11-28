@@ -77,7 +77,7 @@ function cellKey(a: TreeEventActions, event: KeyboardEvent, row: HTMLElement, id
 }
 
 function sideKey(a: TreeEventActions, key: string, id: string): Handled {
-  const parent = a.navigation.isParent(id)
+  const parent = a.navigation.isParent(id) && !a.navigation.entry(id)?.item.disabled
   if (key === 'ArrowRight') {
     if (parent && !a.isExpanded(id)) a.setExpanded(id, true)
     else if (a.grid()) cellsOf(rowElement(a.tree(), id))[0]?.focus()
@@ -142,6 +142,7 @@ export function useTreeEvents(actions: TreeEventActions): UseTreeEventsReturn {
       actions.selection.selectAll()
       return true
     }
+    if (event.altKey) return false
     const key = logicalArrowKey(event.key, eventDirection(event))
     return (
       moveKey(actions, key, id, multiple && event.shiftKey) ||

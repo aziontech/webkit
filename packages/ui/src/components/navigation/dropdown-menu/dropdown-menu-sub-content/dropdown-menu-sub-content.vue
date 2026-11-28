@@ -2,7 +2,13 @@
   import { computed, nextTick, onBeforeUnmount, provide, ref, useAttrs, watch } from 'vue'
 
   import { resolveDirection } from '../../../../composables/use-direction'
-  import { focusMenuItem, useMenuLevel } from '../../../../composables/use-menu-root'
+  import {
+    createTypeahead,
+    focusMenuItem,
+    isPrintable,
+    tabOut,
+    useMenuLevel
+  } from '../../../../composables/use-menu-root'
   import { usePlacement } from '../../../../composables/use-placement'
   import { useTeleportReady } from '../../../../composables/use-teleport-ready'
   import { usePortalLocale } from '../../../../composables/use-translate'
@@ -62,6 +68,8 @@
 
   const focusFirstOption = () => focusMenuItem(panelEl.value, 'first')
 
+  const typeahead = createTypeahead(panelEl)
+
   function closeToTrigger() {
     sub.setOpen(false)
     sub.triggerEl.value?.focus({ preventScroll: true })
@@ -89,7 +97,8 @@
       event.preventDefault()
       parent.setOpen(false)
       parent.focusTrigger()
-    }
+      if (!event.shiftKey) tabOut(panelEl.value)
+    } else if (isPrintable(event)) typeahead(event)
   }
 
   function onPointerenter() {

@@ -5,7 +5,7 @@ structure: composition
 status: implemented
 spec_version: 5
 template: 2
-checksum: 1e1524badf550283281516b0655acfb9497c62f3410807e5bfe5814242039ac2
+checksum: 5567321bfaed70309f1ad6ac3848be2ba1277103d4ce0341c927cd04b2ec0c2c
 created: 2026-11-14
 last_updated: 2026-11-17
 ---
@@ -146,7 +146,7 @@ _none_ — the card uses the same surface tokens as `popover`.
 ## Accessibility (WCAG 2.1 AA)
 
 - Content on hover or focus (WCAG 1.4.13): dismissible (`Esc` closes it without moving focus from the trigger, and returns focus to the trigger from inside the card), hoverable (the pointer can move onto the card; `closeDelay` and the card's own pointer handlers keep it open), persistent (it stays until pointer and focus leave or `Esc`).
-- Keyboard map: `Tab` onto the trigger's link opens the card after `openDelay`; while it is open, `Tab` moves into the card when the card holds a link (or any focusable element), walks its links, and the `Tab` after the last one continues to the element after the trigger; `Shift+Tab` from the first returns to the trigger. A card with nothing focusable is skipped and `Tab` away closes it after `closeDelay`. `Esc` closes it; from inside the card focus returns to the trigger. Tests: `hover-card.test.ts` › keyboard.
+- Keyboard map: `Tab` onto the trigger's link opens the card after `openDelay`; while it is open, `Tab` moves into the card when the card holds a link (or any focusable element), walks its links, and the `Tab` after the last one continues to the element after the trigger; `Shift+Tab` from the first returns to the trigger. A card with nothing focusable is skipped and `Tab` away closes it after `closeDelay`. `Esc` closes it; from inside the card focus returns to the trigger. The card joins the shared overlay layer stack as a transient layer, so inside a `Dialog` or `Popover` the first `Esc` closes only the card. Tests: `hover-card.test.ts` › keyboard.
 - ARIA: while open, the trigger's focusable element carries `aria-describedby` pointing at the card; the card has no role and no `aria-modal`. The trigger wrapper adds no role or tab stop.
 - Visible focus: the focus ring belongs to the consumer's link or button.
 - Contrast ≥4.5:1 for card text on `--bg-surface-raised`.

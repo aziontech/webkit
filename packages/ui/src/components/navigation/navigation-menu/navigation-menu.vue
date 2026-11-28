@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, getCurrentInstance, ref, useAttrs } from 'vue'
+  import { computed, getCurrentInstance, onBeforeUnmount, ref, useAttrs, watch } from 'vue'
 
   import { useDirection } from '../../../composables/use-direction'
   import { useTranslate } from '../../../composables/use-translate'
@@ -7,6 +7,7 @@
   import { cn } from '../../../utils/cn'
   import { provideNavigationMenuContext } from './composables/use-navigation-menu-context'
   import {
+    createChangeEventDetails,
     type NavigationMenuRootEmit,
     useNavigationMenuRoot
   } from './composables/use-navigation-menu-root'
@@ -81,6 +82,25 @@
 
   provideNavigationMenuContext(rootState)
 
+  const navEl = ref<HTMLElement | null>(null)
+
+  const onDocumentFocusin = (event: FocusEvent) => {
+    const target = event.target instanceof Node ? event.target : null
+    if (!target || navEl.value?.contains(target) || rootState.popupEl.value?.contains(target))
+      return
+    rootState.setValue(null, createChangeEventDetails('focus-out', event, undefined))
+  }
+
+  const stopFocusWatch = () =>
+    globalThis.document?.removeEventListener('focusin', onDocumentFocusin)
+
+  watch(rootState.open, (open) => {
+    if (open) globalThis.document?.addEventListener('focusin', onDocumentFocusin)
+    else stopFocusWatch()
+  })
+
+  onBeforeUnmount(stopFocusWatch)
+
   defineExpose({
     unmount: rootState.unmount
   })
@@ -88,6 +108,7 @@
 
 <template>
   <nav
+    ref="navEl"
     v-bind="passthroughAttrs"
     :class="cn(ROOT_CLASS, attrs.class as string | undefined)"
     :data-testid="testId"

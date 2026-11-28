@@ -362,6 +362,50 @@ describe('NumberInput', () => {
     })
   })
 
+  describe('keyboard', () => {
+    const lastModel = (emitted: () => Record<string, unknown[][]>) =>
+      emitted()['update:modelValue']?.at(-1)
+
+    it('Home and End jump to min and max', async () => {
+      const { getByTestId, emitted } = render(NumberInput, {
+        props: { modelValue: 5, min: 1, max: 20 }
+      })
+      await fireEvent.keyDown(getByTestId('number-input'), { key: 'End' })
+      expect(lastModel(emitted)).toEqual([20])
+      await fireEvent.keyDown(getByTestId('number-input'), { key: 'Home' })
+      expect(lastModel(emitted)).toEqual([1])
+    })
+
+    it('leaves Home and End to the caret when no bound is set', async () => {
+      const { getByTestId, emitted } = render(NumberInput, { props: { modelValue: 5 } })
+      const event = new KeyboardEvent('keydown', { key: 'Home', bubbles: true, cancelable: true })
+      getByTestId('number-input').dispatchEvent(event)
+      expect(event.defaultPrevented).toBe(false)
+      expect(emitted()['update:modelValue']).toBeUndefined()
+    })
+
+    it('PageUp, PageDown and Shift with an arrow step ten times', async () => {
+      const { getByTestId, emitted } = render(NumberInput, {
+        props: { modelValue: 50, step: 2, max: 65 }
+      })
+      const input = getByTestId('number-input')
+      await fireEvent.keyDown(input, { key: 'PageDown' })
+      expect(lastModel(emitted)).toEqual([30])
+      await fireEvent.keyDown(input, { key: 'ArrowUp', shiftKey: true })
+      expect(lastModel(emitted)).toEqual([50])
+      await fireEvent.keyDown(input, { key: 'PageUp' })
+      expect(lastModel(emitted)).toEqual([65])
+    })
+
+    it('ignores the keys while read-only', async () => {
+      const { getByTestId, emitted } = render(NumberInput, {
+        props: { modelValue: 5, max: 9, readonly: true }
+      })
+      await fireEvent.keyDown(getByTestId('number-input'), { key: 'End' })
+      expect(emitted()['update:modelValue']).toBeUndefined()
+    })
+  })
+
   describe('disabled', () => {
     it('sets the disabled attribute on the input and spinner buttons', () => {
       const { getByTestId, getByLabelText } = render(NumberInput, { props: { disabled: true } })

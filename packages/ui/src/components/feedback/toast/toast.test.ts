@@ -720,6 +720,44 @@ describe('Toast', () => {
       await vi.waitFor(() => expect(useToastStore().toasts).toHaveLength(0))
       expect(document.activeElement).toBe(view.getByTestId('work'))
     })
+    it('moves focus to the next toast, then back where Alt+T came from', async () => {
+      const view = render({
+        components: { Toaster },
+        template: `<div><button type="button" data-testid="work">Work</button><Toaster :duration="0" /></div>`
+      })
+      await nextTick()
+      await nextTick()
+      toast('Deployed', { action: { label: 'Open', onClick: () => {} } })
+      toast('Saved', { action: { label: 'Undo', onClick: () => {} } })
+      const region = await regionFor('bottom-end')
+      view.getByTestId('work').focus()
+      await keyboardUser.keyboard('{Alt>}t{/Alt}')
+      expect(document.activeElement).toBe(within(region!).getByText('Undo').closest('button'))
+      await keyboardUser.keyboard('{Escape}')
+      await vi.waitFor(() => expect(useToastStore().toasts).toHaveLength(1))
+      await vi.waitFor(() =>
+        expect(document.activeElement).toBe(within(region!).getByText('Open').closest('button'))
+      )
+      await keyboardUser.keyboard('{Escape}')
+      await vi.waitFor(() => expect(useToastStore().toasts).toHaveLength(0))
+      await vi.waitFor(() => expect(document.activeElement).toBe(view.getByTestId('work')))
+    })
+
+    it('Alt+T from inside the toasts returns focus to where it came from', async () => {
+      const view = render({
+        components: { Toaster },
+        template: `<div><button type="button" data-testid="work">Work</button><Toaster :duration="0" /></div>`
+      })
+      await nextTick()
+      await nextTick()
+      toast('Saved', { action: { label: 'Undo', onClick: () => {} } })
+      await regionFor('bottom-end')
+      view.getByTestId('work').focus()
+      await keyboardUser.keyboard('{Alt>}t{/Alt}')
+      await keyboardUser.keyboard('{Alt>}t{/Alt}')
+      expect(document.activeElement).toBe(view.getByTestId('work'))
+      expect(useToastStore().toasts).toHaveLength(1)
+    })
   })
 
   describe('reduced motion (audit: no inline transition)', () => {

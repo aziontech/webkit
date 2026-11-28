@@ -38,6 +38,19 @@ const pickActive = (days: DatePickerDay[], focused: number | null): number | nul
   return target ? target.time : null
 }
 
+const outOfBounds = (ctx: DatePickerContext | null, date: Date) => {
+  const min = ctx?.min.value
+  const max = ctx?.max.value
+  return (min !== undefined && date < startOfDay(min)) || (max !== undefined && date > max)
+}
+
+const sameDayIn = (date: Date, months: number) => {
+  const target = new Date(date.getFullYear(), date.getMonth() + months, 1)
+  const lastDay = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate()
+  target.setDate(Math.min(date.getDate(), lastDay))
+  return target
+}
+
 export function useDatePickerGridFocus(
   ctx: DatePickerContext | null,
   inMonthDays: ComputedRef<DatePickerDay[]>,
@@ -70,6 +83,7 @@ export function useDatePickerGridFocus(
 
   const moveFocus = (fromTime: number, deltaDays: number) => {
     const normalized = startOfDay(new Date(fromTime + deltaDays * MS_PER_DAY))
+    if (outOfBounds(ctx, normalized)) return
     focusedTime.value = normalized.getTime()
     showMonthOf(normalized)
     focusActiveCell()
@@ -84,7 +98,9 @@ export function useDatePickerGridFocus(
       moveFocus(day.time, step(day))
     } else if (page !== undefined) {
       event.preventDefault()
+      const target = sameDayIn(day.date, event.shiftKey ? page * 12 : page)
       turnPage(page, event.shiftKey)
+      if (!outOfBounds(ctx, target)) focusedTime.value = target.getTime()
       focusActiveCell()
     } else if (key === 'Enter' || key === ' ') {
       event.preventDefault()

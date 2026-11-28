@@ -26,6 +26,10 @@
     exitMs: DIALOG_EXIT_MS
   })
   const portalLocale = usePortalLocale()
+  const onBackdropPress = () => {
+    if (attrs['role'] !== 'alertdialog') onBackdropClick()
+  }
+
   const testId = computed(() => String(attrs['data-testid'] ?? 'dialog-content'))
 
   const forwardedAttrs = computed(() =>
@@ -70,7 +74,7 @@
         :data-state="motionState"
         :data-testid="`${testId}__backdrop`"
         aria-hidden="true"
-        @click="onBackdropClick"
+        @click="onBackdropPress"
       />
       <div
         ref="contentEl"

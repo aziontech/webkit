@@ -149,6 +149,28 @@
     model.value = stepBy(-props.step)
   }
 
+  const LARGE_STEP = 10
+
+  const onKeydown = (event: globalThis.KeyboardEvent) => {
+    if (!canInteract.value || event.altKey || event.ctrlKey || event.metaKey) return
+    const large = props.step * LARGE_STEP
+    const steps: Partial<Record<string, number>> = {
+      PageUp: large,
+      PageDown: -large,
+      ...(event.shiftKey ? { ArrowUp: large, ArrowDown: -large } : {})
+    }
+    const delta = steps[event.key]
+    if (delta !== undefined) {
+      event.preventDefault()
+      model.value = stepBy(delta)
+      return
+    }
+    const bound = event.key === 'Home' ? props.min : event.key === 'End' ? props.max : undefined
+    if (typeof bound !== 'number') return
+    event.preventDefault()
+    model.value = toModel(bound)
+  }
+
   const ROOT_CLASS =
     'overflow-hidden pointer-coarse:overflow-visible ' +
     '[&>[data-slot=leading]]:ps-(--spacing-md) [&>[data-slot=trailing]]:pe-(--spacing-md)'
@@ -201,6 +223,7 @@
       @beforeinput="onBeforeinput"
       @paste="onPaste"
       @input="onInput"
+      @keydown="onKeydown"
       @change="onChange"
     />
 

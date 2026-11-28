@@ -554,6 +554,13 @@ describe('Tabs', () => {
       expect(tab('Third').getAttribute('aria-selected')).toBe('true')
     })
 
+    it('leaves an arrow pressed with Alt to the browser', async () => {
+      const { tab } = await setup({ defaultValue: 'tab-2' })
+      await keyboardUser.keyboard('{Alt>}{ArrowRight}{/Alt}')
+      expect(document.activeElement).toBe(tab('Second'))
+      expect(tab('Second').getAttribute('aria-selected')).toBe('true')
+    })
+
     it('Home and End select the first and last enabled tabs', async () => {
       const { tab } = await setup({ defaultValue: 'tab-2' })
       await keyboardUser.keyboard('{End}')

@@ -127,6 +127,21 @@ describe('Tooltip', () => {
         expect(panel()).toBeNull()
       })
 
+      it('pressing the trigger closes an open tooltip', async () => {
+        const { getByTestId } = render(composed())
+        await settle()
+
+        const trigger = getByTestId('tooltip')
+        await fireEvent.focusIn(trigger)
+        await settle()
+        expect(panel()).not.toBeNull()
+
+        await fireEvent.click(trigger)
+        await settle()
+        expect(trigger.getAttribute('data-state')).toBe('closed')
+        expect(panel()).toBeNull()
+      })
+
       it('stays closed after Escape when the pointer comes back over the trigger, until it leaves', async () => {
         const { getByTestId } = render(composed())
         await settle()

@@ -80,7 +80,7 @@
   const onKeydown = (event: globalThis.KeyboardEvent) => {
     const viewport = viewportEl.value
     const scroll = KEY_SCROLLS[event.key]
-    if (!viewport || !scroll) return
+    if (!viewport || !scroll || event.target !== viewport) return
     const [axis, to] = scroll
     const { orientation } = props
     if (

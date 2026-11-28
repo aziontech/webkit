@@ -168,6 +168,7 @@
       return
     }
 
+    if (event.altKey || event.ctrlKey || event.metaKey) return
     const key = logicalArrowKey(event.key, dir.value)
 
     const move = KEY_MOVES[key]

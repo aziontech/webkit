@@ -72,7 +72,7 @@ export function useModalOverlay(
 
   useEventListener(defaultDocument, 'keydown', (event: globalThis.KeyboardEvent) => {
     if (!isOpen.value || event.key !== 'Escape' || event.defaultPrevented) return
-    if (!isTop.value) return
+    if (!isTop.value || event.isComposing) return
     if (!overlay?.dismissible) return
     event.preventDefault()
     overlay.dismiss()

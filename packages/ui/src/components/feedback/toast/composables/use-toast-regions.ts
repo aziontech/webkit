@@ -1,4 +1,11 @@
-import { computed, type ComputedRef, onBeforeUnmount, onMounted, onScopeDispose } from 'vue'
+import {
+  computed,
+  type ComputedRef,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  onScopeDispose
+} from 'vue'
 
 import { useShortcutsEnabled } from '../../../../composables/use-shortcuts/use-shortcuts-enabled'
 import { useTranslate } from '../../../../composables/use-translate'
@@ -53,6 +60,28 @@ const focusFront = (regionEl: HTMLElement | undefined) => {
   return true
 }
 
+const isHotkey = (event: KeyboardEvent) => event.altKey && event.code === 'KeyT'
+
+const focusNextToast = (regionEl: HTMLElement | undefined, id: string) =>
+  Boolean(regionEl?.querySelector(`[data-toast-id]:not([data-toast-id="${CSS.escape(id)}"])`)) &&
+  focusFront(regionEl)
+
+const createReturnFocus = () => {
+  let target: HTMLElement | null = null
+  return {
+    remember: (el: HTMLElement | null) => {
+      target = el
+    },
+    restore: () => {
+      const el = target
+      target = null
+      if (!el?.isConnected) return false
+      el.focus()
+      return true
+    }
+  }
+}
+
 function regionLabelOf(shortcutsEnabled: ComputedRef<boolean>): ComputedRef<string> {
   const { t } = useTranslate({ toast: en.toast })
   return computed(() =>
@@ -99,25 +128,28 @@ export function useToastRegions(
     regionCleanups.clear()
   })
 
-  let returnFocus: HTMLElement | null = null
+  const returnFocus = createReturnFocus()
 
   const onHotkey = (event: KeyboardEvent) => {
-    if (!event.altKey || event.code !== 'KeyT' || !isActive.value || !shortcutsEnabled.value) return
+    if (!isHotkey(event) || !isActive.value || !shortcutsEnabled.value) return
     const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    if (previous?.closest('[data-toast-region]')) {
+      if (returnFocus.restore()) event.preventDefault()
+      return
+    }
     const region = regions.value.find((r) => r.live.length > 0)
     if (region && focusFront(regionEls.get(region.position))) {
       event.preventDefault()
-      if (previous && !previous.closest('[data-toast-region]')) returnFocus = previous
+      returnFocus.remember(previous)
     }
   }
 
   const onRegionKeydown = (event: KeyboardEvent) => {
     const id = escapedToastId(event)
     if (!id) return
+    const regionEl = event.currentTarget instanceof HTMLElement ? event.currentTarget : undefined
     store.dismiss(id)
-    const target = returnFocus
-    returnFocus = null
-    if (target?.isConnected) target.focus()
+    void nextTick(() => focusNextToast(regionEl, id) || returnFocus.restore())
   }
 
   onMounted(() => document.addEventListener('keydown', onHotkey))

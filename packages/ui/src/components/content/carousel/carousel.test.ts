@@ -149,6 +149,23 @@ describe('Carousel', () => {
       })
     })
 
+    it('makes slides less than half in view inert, so Tab only reaches what shows', async () => {
+      const { container, getAllByTestId } = render(host())
+      const track = makeTrackOverflow(container)
+      const items = getAllByTestId(ITEM_TESTID)
+
+      await vi.waitFor(() => {
+        expect(items[0]!.hasAttribute('inert')).toBe(false)
+        expect(items[2]!.hasAttribute('inert')).toBe(true)
+      })
+
+      track.scrollLeft = 600
+      await vi.waitFor(() => {
+        expect(items[0]!.hasAttribute('inert')).toBe(true)
+        expect(items[2]!.hasAttribute('inert')).toBe(false)
+      })
+    })
+
     it('leaves a track that fits its row undraggable', async () => {
       const { container } = render(host())
       const track = container.querySelector('ul') as globalThis.HTMLUListElement

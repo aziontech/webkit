@@ -3179,3 +3179,201 @@ Budget-raise: shortcuts-dialog 27.45 KB → 27.6 KB (measured 27.54 KB): its key
 Budget-raise: streaming-response 27.4 KB → 27.65 KB (measured 27.54 KB): each new word of the block that is streaming fades in (R1-L8-3), so the inline renderer splits its text into word spans while it streams.
 Budget-raise: agent-question 12.35 KB → 12.45 KB (measured 12.37 KB): its heading uses the same inline renderer, which gained the word-reveal path (R1-L8-3).
 Budget-raise: conversation 7.5 KB → 7.65 KB (measured 7.54 KB): the scroll-to-latest button fades in and out through a Vue `Transition` (R1-L8-2), which pulls Vue's transition runtime into the entry.
+
+## ScrollArea leaves a field's keys alone (2026-11-27, run R1 lane L4, roadmap 1.13)
+
+Budget-raise: panel-body 13.9 KB → 13.95 KB (measured 13.90 KB, a few bytes over): `ScrollArea`, which the panel body scrolls in, now scrolls on the arrow, `Home`, `End` and page keys only when the viewport itself has focus, so a field inside a dialog or drawer body keeps its own keys (UI SDK comparison, `docs/reviews/ui-sdk-behavior.md`).
+
+Budget-raise: drawer-body 13.9 KB → 13.95 KB (measured 13.90 KB): the same `panel-body.vue` file and the same `ScrollArea` change as `panel-body`.
+
+## Keyboard and focus fixes from the UI SDK comparison (2026-11-27, run R1 lane L4, roadmap 1.13)
+
+Each entry below grew by the behaviour fixes of `docs/reviews/ui-sdk-behavior.md` that it imports; every limit is the measured size plus about 0.05 KB.
+
+Budget-raise: accordion 3.4 KB → 3.5 KB (measured 3.44 KB, 3.35 KB before): a closing accordion panel returns focus to its trigger (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: accordion-content 1.4 KB → 1.6 KB (measured 1.51 KB, 1.40 KB before): a closing accordion panel returns focus to its trigger (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: article-body-section 50.05 KB → 50.25 KB (measured 50.16 KB, 50.02 KB before): submenus get typeahead and move on with `Tab`; `Tooltip` closes when its trigger is pressed; menus scroll the item they move to into view (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: article-index-section 38.75 KB → 38.85 KB (measured 38.78 KB, 38.72 KB before): `ScrollArea` leaves the keys of a field inside it to the field; modified arrows are left to the browser; list typeahead cycles on a repeated letter (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: audio-player 10.6 KB → 10.75 KB (measured 10.69 KB, 10.57 KB before): `PageUp`/`PageDown` and `Shift`+arrow move ten steps (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: breadcrumb 28.25 KB → 28.35 KB (measured 28.28 KB, 28.22 KB before): submenus get typeahead and move on with `Tab`; menus scroll the item they move to into view (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: breadcrumb-root 28.2 KB → 28.3 KB (measured 28.24 KB, 28.19 KB before): submenus get typeahead and move on with `Tab`; menus scroll the item they move to into view (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: button-group 18.2 KB → 18.35 KB (measured 18.26 KB, 18.19 KB before): submenus get typeahead and move on with `Tab`; menus scroll the item they move to into view; `Tooltip` closes when its trigger is pressed (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: card-carousel-section 9.4 KB → 9.5 KB (measured 9.45 KB, 9.36 KB before): slides out of view become `inert` (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: carousel 6.75 KB → 6.85 KB (measured 6.80 KB, 6.71 KB before): slides out of view become `inert` (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: carousel-root 4 KB → 4.1 KB (measured 4.04 KB, 3.95 KB before): slides out of view become `inert` (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: chip 8.4 KB → 8.5 KB (measured 8.41 KB, 8.37 KB before): `Tooltip` closes when its trigger is pressed (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: citation 9.85 KB → 10.15 KB (measured 10.10 KB, 9.73 KB before): `HoverCard` joins the overlay layer stack, so `Escape` inside a dialog closes only the card (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: command 29.45 KB → 29.6 KB (measured 29.51 KB, 29.44 KB before): an alert dialog ignores backdrop presses; `Dialog` and `Drawer` ignore `Escape` while an input method composes; `Command` clears typed text on the first `Escape` (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: command-root 22.3 KB → 22.4 KB (measured 22.33 KB, 22.27 KB before): an alert dialog ignores backdrop presses; `Dialog` and `Drawer` ignore `Escape` while an input method composes; `Command` clears typed text on the first `Escape` (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: console-layout-root 86.85 KB → 87 KB (measured 86.94 KB, 86.82 KB before): submenus get typeahead and move on with `Tab`; an alert dialog ignores backdrop presses; `Dialog` and `Drawer` ignore `Escape` while an input method composes; `Tooltip` closes when its trigger is pressed; `ScrollArea` leaves the keys of a field inside it to the field; menus scroll the item they move to into view; `Command` clears typed text on the first `Escape` (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: console-trace-scene 75.2 KB → 75.3 KB (measured 75.24 KB, 75.18 KB before): `Tooltip` closes when its trigger is pressed; `ScrollArea` leaves the keys of a field inside it to the field; modified arrows are left to the browser; `Popover` ignores `Escape` while an input method composes and finds its controls with the shared `tabbableIn` (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: context-menu 13.3 KB → 13.4 KB (measured 13.35 KB, 13.29 KB before): submenus get typeahead and move on with `Tab`; menus scroll the item they move to into view (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: data-table-pagination 5.6 KB → 5.85 KB (measured 5.76 KB, 5.59 KB before): arrow paging keeps focus on the current page; Previous and Next stay focusable at the ends (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: date-range-picker 58.45 KB → 58.75 KB (measured 58.70 KB, 58.37 KB before): `ScrollArea` leaves the keys of a field inside it to the field; modified arrows are left to the browser; the calendar keeps the day on `PageUp`/`PageDown` and stops at `min`/`max`; `Home`/`End` and the ten-step large step; list typeahead cycles on a repeated letter (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: dialog 23.35 KB → 23.45 KB (measured 23.36 KB, 23.33 KB before): an alert dialog ignores backdrop presses; `ScrollArea` leaves the keys of a field inside it to the field; `Dialog` and `Drawer` ignore `Escape` while an input method composes (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: doc-accordion-group 4.05 KB → 4.2 KB (measured 4.12 KB, 4.04 KB before): a closing accordion panel returns focus to its trigger (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: doc-agent-card 15.75 KB → 15.85 KB (measured 15.79 KB, 15.74 KB before): `Popover` ignores `Escape` while an input method composes and finds its controls with the shared `tabbableIn`; `Tooltip` closes when its trigger is pressed (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: doc-layout 76.05 KB → 76.25 KB (measured 76.17 KB, 75.99 KB before): an alert dialog ignores backdrop presses; `Dialog` and `Drawer` ignore `Escape` while an input method composes; `Tooltip` closes when its trigger is pressed; `ScrollArea` leaves the keys of a field inside it to the field; the panel closes when focus leaves the menu; `Command` clears typed text on the first `Escape` (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: doc-markdown 42.25 KB → 42.6 KB (measured 42.52 KB, 42.06 KB before): `ScrollArea` leaves the keys of a field inside it to the field; modified arrows are left to the browser; submenus get typeahead and move on with `Tab`; a closing accordion panel returns focus to its trigger; `Home`/`End` and the ten-step large step; `HoverCard` joins the overlay layer stack, so `Escape` inside a dialog closes only the card; list typeahead cycles on a repeated letter; `Popover` ignores `Escape` while an input method composes and finds its controls with the shared `tabbableIn`; `Tooltip` closes when its trigger is pressed; the calendar keeps the day on `PageUp`/`PageDown` and stops at `min`/`max`; slides out of view become `inert`; menus scroll the item they move to into view (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: doc-page-header 34.55 KB → 34.65 KB (measured 34.60 KB, 34.51 KB before): submenus get typeahead and move on with `Tab`; menus scroll the item they move to into view; `Tooltip` closes when its trigger is pressed (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: dropdown-menu 14.5 KB → 14.6 KB (measured 14.54 KB, 14.48 KB before): submenus get typeahead and move on with `Tab`; menus scroll the item they move to into view (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: dropdown-menu-sub-content 5.4 KB → 5.95 KB (measured 5.90 KB, 5.35 KB before): submenus get typeahead and move on with `Tab`; menus scroll the item they move to into view (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: faq 4.8 KB → 4.95 KB (measured 4.88 KB, 4.79 KB before): a closing accordion panel returns focus to its trigger (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: faq-section 8.5 KB → 8.65 KB (measured 8.55 KB, 8.47 KB before): a closing accordion panel returns focus to its trigger (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: filter-menu 38.35 KB → 38.55 KB (measured 38.46 KB, 38.29 KB before): `Tooltip` closes when its trigger is pressed; `ScrollArea` leaves the keys of a field inside it to the field; modified arrows are left to the browser; the calendar keeps the day on `PageUp`/`PageDown` and stops at `min`/`max`; `Home`/`End` and the ten-step large step; list typeahead cycles on a repeated letter; `Popover` ignores `Escape` while an input method composes and finds its controls with the shared `tabbableIn` (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: filter-menu-chip-group 23 KB → 23.1 KB (measured 23.03 KB, 22.99 KB before): `Tooltip` closes when its trigger is pressed (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: filter-menu-root 34 KB → 34.2 KB (measured 34.11 KB, 33.98 KB before): `ScrollArea` leaves the keys of a field inside it to the field; modified arrows are left to the browser; the calendar keeps the day on `PageUp`/`PageDown` and stops at `min`/`max`; `Home`/`End` and the ten-step large step; list typeahead cycles on a repeated letter; `Popover` ignores `Escape` while an input method composes and finds its controls with the shared `tabbableIn` (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: flow-diagram-bind 17.55 KB → 17.65 KB (measured 17.57 KB, 17.51 KB before): submenus get typeahead and move on with `Tab`; menus scroll the item they move to into view; `Tooltip` closes when its trigger is pressed (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: hint 10.8 KB → 10.95 KB (measured 10.88 KB, 10.77 KB before): `Popover` ignores `Escape` while an input method composes and finds its controls with the shared `tabbableIn` (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: hover-card 5.9 KB → 6.25 KB (measured 6.20 KB, 5.81 KB before): `HoverCard` joins the overlay layer stack, so `Escape` inside a dialog closes only the card (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: hover-card-root 4.4 KB → 4.9 KB (measured 4.83 KB, 4.39 KB before): `HoverCard` joins the overlay layer stack, so `Escape` inside a dialog closes only the card (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: log-viewer 37.05 KB → 37.25 KB (measured 37.17 KB, 37.05 KB before): `Tooltip` closes when its trigger is pressed; a closing accordion panel returns focus to its trigger; `ScrollArea` leaves the keys of a field inside it to the field; modified arrows are left to the browser; `Popover` ignores `Escape` while an input method composes and finds its controls with the shared `tabbableIn` (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: log-viewer-steps 33.1 KB → 33.25 KB (measured 33.17 KB, 33.07 KB before): `Tooltip` closes when its trigger is pressed; a closing accordion panel returns focus to its trigger; `ScrollArea` leaves the keys of a field inside it to the field; modified arrows are left to the browser; `Popover` ignores `Escape` while an input method composes and finds its controls with the shared `tabbableIn` (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: message-thread 33.3 KB → 33.45 KB (measured 33.39 KB, 33.26 KB before): `Tooltip` closes when its trigger is pressed; `Popover` ignores `Escape` while an input method composes and finds its controls with the shared `tabbableIn` (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: message-thread-item 30.85 KB → 31 KB (measured 30.94 KB, 30.81 KB before): `Popover` ignores `Escape` while an input method composes and finds its controls with the shared `tabbableIn`; `Tooltip` closes when its trigger is pressed (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: multi-select 31.85 KB → 31.95 KB (measured 31.88 KB, 31.80 KB before): `ScrollArea` leaves the keys of a field inside it to the field; `Tooltip` closes when its trigger is pressed; list typeahead cycles on a repeated letter (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: navigation-menu 26.95 KB → 27.05 KB (measured 26.99 KB, 26.90 KB before): the panel closes when focus leaves the menu (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: navigation-menu-root 16.05 KB → 16.25 KB (measured 16.17 KB, 16.00 KB before): the panel closes when focus leaves the menu (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: number-input 3.95 KB → 4.15 KB (measured 4.10 KB, 3.92 KB before): `Home`/`End` and the ten-step large step (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: pagination-root 4.8 KB → 4.95 KB (measured 4.90 KB, 4.73 KB before): Previous and Next stay focusable at the ends; arrow paging keeps focus on the current page (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: popover 11.5 KB → 11.65 KB (measured 11.58 KB, 11.46 KB before): `Popover` ignores `Escape` while an input method composes and finds its controls with the shared `tabbableIn` (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: popover-root 5.25 KB → 5.4 KB (measured 5.35 KB, 5.23 KB before): `Popover` ignores `Escape` while an input method composes and finds its controls with the shared `tabbableIn` (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: prompt-input-model-picker 20 KB → 20.2 KB (measured 20.12 KB, 19.96 KB before): an alert dialog ignores backdrop presses; `Dialog` and `Drawer` ignore `Escape` while an input method composes; `Tooltip` closes when its trigger is pressed; `ScrollArea` leaves the keys of a field inside it to the field; modified arrows are left to the browser; `Popover` ignores `Escape` while an input method composes and finds its controls with the shared `tabbableIn` (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: prompt-input-tools 19.2 KB → 19.35 KB (measured 19.26 KB, 19.19 KB before): `Tooltip` closes when its trigger is pressed; menus scroll the item they move to into view; submenus get typeahead and move on with `Tab` (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: property-filter 37.4 KB → 37.5 KB (measured 37.42 KB, 37.37 KB before): modified arrows are left to the browser; `Tooltip` closes when its trigger is pressed (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: resizable 4.2 KB → 4.3 KB (measured 4.21 KB, 4.17 KB before): a disabled handle leaves the tab order and `Shift`+arrow takes ten steps (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: resizable-handle 3.2 KB → 3.3 KB (measured 3.21 KB, 3.18 KB before): a disabled handle leaves the tab order and `Shift`+arrow takes ten steps (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: site-header-section 60.55 KB → 60.7 KB (measured 60.65 KB, 60.48 KB before): `Dialog` and `Drawer` ignore `Escape` while an input method composes; `Tooltip` closes when its trigger is pressed; `ScrollArea` leaves the keys of a field inside it to the field; the panel closes when focus leaves the menu (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: slider 3.05 KB → 3.2 KB (measured 3.14 KB, 3.01 KB before): `PageUp`/`PageDown` and `Shift`+arrow move ten steps (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: split-button 18.15 KB → 18.25 KB (measured 18.19 KB, 18.14 KB before): submenus get typeahead and move on with `Tab`; menus scroll the item they move to into view (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: streaming-response 27.4 KB → 27.9 KB (measured 27.84 KB, 27.39 KB before): `Tooltip` closes when its trigger is pressed; `ScrollArea` leaves the keys of a field inside it to the field; `HoverCard` joins the overlay layer stack, so `Escape` inside a dialog closes only the card; `Popover` ignores `Escape` while an input method composes and finds its controls with the shared `tabbableIn` (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: table-cell-actions 12.95 KB → 13.05 KB (measured 12.97 KB, 12.94 KB before): submenus get typeahead and move on with `Tab`; menus scroll the item they move to into view (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: table-cell-link 20.25 KB → 20.35 KB (measured 20.28 KB, 20.15 KB before): `Popover` ignores `Escape` while an input method composes and finds its controls with the shared `tabbableIn`; `Tooltip` closes when its trigger is pressed (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: table-refresh-button 9.35 KB → 9.45 KB (measured 9.36 KB, 9.33 KB before): `Tooltip` closes when its trigger is pressed (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: timeline 18.8 KB → 18.95 KB (measured 18.90 KB, 18.77 KB before): `Popover` ignores `Escape` while an input method composes and finds its controls with the shared `tabbableIn`; `Tooltip` closes when its trigger is pressed (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: timeline-item 17.75 KB → 17.95 KB (measured 17.85 KB, 17.72 KB before): `Popover` ignores `Escape` while an input method composes and finds its controls with the shared `tabbableIn`; `Tooltip` closes when its trigger is pressed (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: timestamp 16.8 KB → 17 KB (measured 16.93 KB, 16.79 KB before): `Popover` ignores `Escape` while an input method composes and finds its controls with the shared `tabbableIn`; `Tooltip` closes when its trigger is pressed (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: toast 12.1 KB → 12.25 KB (measured 12.18 KB, 12.06 KB before): toast focus moves to the next toast and `Alt+T` toggles back (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: toast-root 11.8 KB → 11.95 KB (measured 11.89 KB, 11.78 KB before): toast focus moves to the next toast and `Alt+T` toggles back (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: toggle-group 14.5 KB → 14.6 KB (measured 14.51 KB, 14.48 KB before): modified arrows are left to the browser (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: tooltip 6.25 KB → 6.35 KB (measured 6.26 KB, 6.22 KB before): `Tooltip` closes when its trigger is pressed (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: trace 35.6 KB → 35.7 KB (measured 35.61 KB, 35.60 KB before): `Popover` ignores `Escape` while an input method composes and finds its controls with the shared `tabbableIn`; modified arrows are left to the browser; `Tooltip` closes when its trigger is pressed (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: tutorial-panel-hotspot 14.3 KB → 14.4 KB (measured 14.34 KB, 14.23 KB before): `Popover` ignores `Escape` while an input method composes and finds its controls with the shared `tabbableIn` (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: video-player 12.85 KB → 13 KB (measured 12.94 KB, 12.81 KB before): `PageUp`/`PageDown` and `Shift`+arrow move ten steps (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: app-layout 24.6 KB → 24.7 KB (measured 24.60 KB, 24.59 KB before): `Dialog` and `Drawer` ignore `Escape` while an input method composes (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: code-block 30.35 KB → 30.4 KB (measured 30.35 KB, 30.34 KB before): `ScrollArea` leaves the keys of a field inside it to the field; `Popover` ignores `Escape` while an input method composes and finds its controls with the shared `tabbableIn`; `Tooltip` closes when its trigger is pressed (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: dialog-body 13.9 KB → 13.95 KB (measured 13.90 KB, 13.89 KB before): `ScrollArea` leaves the keys of a field inside it to the field (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: dialog-content 18.2 KB → 18.25 KB (measured 18.20 KB, 18.19 KB before): `Dialog` and `Drawer` ignore `Escape` while an input method composes; an alert dialog ignores backdrop presses (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: multi-select-trigger 10.8 KB → 10.9 KB (measured 10.80 KB, 10.77 KB before): list typeahead cycles on a repeated letter; `Tooltip` closes when its trigger is pressed (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: prompt-input-access-picker 26 KB → 26.05 KB (measured 26.00 KB, 25.88 KB before): modified arrows are left to the browser; `Popover` ignores `Escape` while an input method composes and finds its controls with the shared `tabbableIn`; `Tooltip` closes when its trigger is pressed (UI SDK comparison, roadmap 1.13).
+
+Budget-raise: prompt-input-context-picker 16.4 KB → 16.45 KB (measured 16.40 KB, 16.38 KB before): menus scroll the item they move to into view; submenus get typeahead and move on with `Tab`; `Tooltip` closes when its trigger is pressed (UI SDK comparison, roadmap 1.13).
+
+## Shortcuts switch and keyboard fixes together (2026-11-27, run R1 lanes L4 and L6)
+
+Budget-raise: console-layout-root 87.05 KB → 87.15 KB (measured 87.12 KB): both the keyboard-shortcuts switch (`useShortcutsEnabled`, KB-2, lane L6) and the UI SDK keyboard fixes (focus return, typeahead, Escape and modifier-key handling, lane L4) land in this entry; each lane budgeted only its own part.
+
+Budget-raise: doc-layout 76.25 KB → 76.4 KB (measured 76.36 KB): both the keyboard-shortcuts switch (`useShortcutsEnabled`, KB-2, lane L6) and the UI SDK keyboard fixes (focus return, typeahead, Escape and modifier-key handling, lane L4) land in this entry; each lane budgeted only its own part.
+
+Budget-raise: search-trigger 10.4 KB → 10.45 KB (measured 10.40 KB): both the keyboard-shortcuts switch (`useShortcutsEnabled`, KB-2, lane L6) and the UI SDK keyboard fixes (focus return, typeahead, Escape and modifier-key handling, lane L4) land in this entry; each lane budgeted only its own part.
+
+Budget-raise: doc-page-header 34.65 KB → 34.75 KB (measured 34.70 KB): both the keyboard-shortcuts switch (`useShortcutsEnabled`, KB-2, lane L6) and the UI SDK keyboard fixes (focus return, typeahead, Escape and modifier-key handling, lane L4) land in this entry; each lane budgeted only its own part.
+
+Budget-raise: console-trace-scene 75.35 KB → 75.4 KB (measured 75.36 KB): both the keyboard-shortcuts switch (`useShortcutsEnabled`, KB-2, lane L6) and the UI SDK keyboard fixes (focus return, typeahead, Escape and modifier-key handling, lane L4) land in this entry; each lane budgeted only its own part.
+
+Budget-raise: article-body-section 50.25 KB → 50.3 KB (measured 50.28 KB): both the keyboard-shortcuts switch (`useShortcutsEnabled`, KB-2, lane L6) and the UI SDK keyboard fixes (focus return, typeahead, Escape and modifier-key handling, lane L4) land in this entry; each lane budgeted only its own part.
+
+Budget-raise: site-header-section 60.7 KB → 60.85 KB (measured 60.83 KB): both the keyboard-shortcuts switch (`useShortcutsEnabled`, KB-2, lane L6) and the UI SDK keyboard fixes (focus return, typeahead, Escape and modifier-key handling, lane L4) land in this entry; each lane budgeted only its own part.
+
+Budget-raise: prompt-input-model-picker 20.2 KB → 20.3 KB (measured 20.27 KB): both the keyboard-shortcuts switch (`useShortcutsEnabled`, KB-2, lane L6) and the UI SDK keyboard fixes (focus return, typeahead, Escape and modifier-key handling, lane L4) land in this entry; each lane budgeted only its own part.
+
+Budget-raise: prompt-input-tools 19.35 KB → 19.4 KB (measured 19.38 KB): both the keyboard-shortcuts switch (`useShortcutsEnabled`, KB-2, lane L6) and the UI SDK keyboard fixes (focus return, typeahead, Escape and modifier-key handling, lane L4) land in this entry; each lane budgeted only its own part.
+
+Budget-raise: streaming-response 27.9 KB → 28 KB (measured 27.97 KB): both the keyboard-shortcuts switch (`useShortcutsEnabled`, KB-2, lane L6) and the UI SDK keyboard fixes (focus return, typeahead, Escape and modifier-key handling, lane L4) land in this entry; each lane budgeted only its own part.
+
+Budget-raise: button-group 18.35 KB → 18.4 KB (measured 18.35 KB): both the keyboard-shortcuts switch (`useShortcutsEnabled`, KB-2, lane L6) and the UI SDK keyboard fixes (focus return, typeahead, Escape and modifier-key handling, lane L4) land in this entry; each lane budgeted only its own part.
+
+Budget-raise: toast 12.25 KB → 12.35 KB (measured 12.33 KB): both the keyboard-shortcuts switch (`useShortcutsEnabled`, KB-2, lane L6) and the UI SDK keyboard fixes (focus return, typeahead, Escape and modifier-key handling, lane L4) land in this entry; each lane budgeted only its own part.
+
+Budget-raise: toast-root 11.95 KB → 12.1 KB (measured 12.07 KB): both the keyboard-shortcuts switch (`useShortcutsEnabled`, KB-2, lane L6) and the UI SDK keyboard fixes (focus return, typeahead, Escape and modifier-key handling, lane L4) land in this entry; each lane budgeted only its own part.
+
+Budget-raise: context-menu 13.45 KB → 13.5 KB (measured 13.49 KB): both the keyboard-shortcuts switch (`useShortcutsEnabled`, KB-2, lane L6) and the UI SDK keyboard fixes (focus return, typeahead, Escape and modifier-key handling, lane L4) land in this entry; each lane budgeted only its own part.
+
+Budget-raise: breadcrumb 28.35 KB → 28.4 KB (measured 28.37 KB): both the keyboard-shortcuts switch (`useShortcutsEnabled`, KB-2, lane L6) and the UI SDK keyboard fixes (focus return, typeahead, Escape and modifier-key handling, lane L4) land in this entry; each lane budgeted only its own part.
+
+Budget-raise: command 29.6 KB → 29.65 KB (measured 29.64 KB): both the keyboard-shortcuts switch (`useShortcutsEnabled`, KB-2, lane L6) and the UI SDK keyboard fixes (focus return, typeahead, Escape and modifier-key handling, lane L4) land in this entry; each lane budgeted only its own part.

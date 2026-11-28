@@ -113,14 +113,52 @@ describe('Pagination', () => {
         const { getByRole } = render(Pagination, { props: { total: 30, pageSize: 10, page: 1 } })
         const prev = getByRole('button', { name: /Previous/i })
         const next = getByRole('button', { name: /Next/i })
-        expect(prev.hasAttribute('disabled')).toBe(true)
-        expect(next.hasAttribute('disabled')).toBe(false)
+        expect(prev.getAttribute('aria-disabled')).toBe('true')
+        expect(prev.hasAttribute('disabled')).toBe(false)
+        expect(next.hasAttribute('aria-disabled')).toBe(false)
       })
 
       it('disables Next on the last page', () => {
         const { getByRole } = render(Pagination, { props: { total: 30, pageSize: 10, page: 3 } })
-        expect(getByRole('button', { name: /Next/i }).hasAttribute('disabled')).toBe(true)
-        expect(getByRole('button', { name: /Previous/i }).hasAttribute('disabled')).toBe(false)
+        expect(getByRole('button', { name: /Next/i }).getAttribute('aria-disabled')).toBe('true')
+        expect(getByRole('button', { name: /Previous/i }).hasAttribute('aria-disabled')).toBe(false)
+      })
+
+      it('keeps focus on Next when it reaches the last page', async () => {
+        const { getByRole } = render(Pagination, { props: { total: 30, pageSize: 10 } })
+        const next = getByRole('button', { name: /Next/i })
+        next.focus()
+        await fireEvent.click(next)
+        await fireEvent.click(next)
+        await nextTick()
+        expect(next.getAttribute('aria-disabled')).toBe('true')
+        expect(document.activeElement).toBe(next)
+        await fireEvent.click(next)
+        expect(getByRole('button', { name: 'Page 3' }).getAttribute('aria-current')).toBe('page')
+      })
+
+      it('arrow paging from a page that leaves the window moves focus to the current page', async () => {
+        const { getByRole } = render(Pagination, { props: { total: 200, pageSize: 10 } })
+        const first = getByRole('button', { name: 'Page 1' })
+        first.focus()
+        for (let step = 0; step < 6; step += 1)
+          await fireEvent.keyDown(document.activeElement as HTMLElement, { key: 'ArrowRight' })
+        await nextTick()
+        expect(document.activeElement?.getAttribute('aria-current')).toBe('page')
+        expect(document.activeElement?.textContent?.trim()).toBe('7')
+      })
+
+      it('leaves an arrow with a modifier to the browser', async () => {
+        const { getByRole, emitted } = render(Pagination, { props: { total: 30, pageSize: 10 } })
+        const event = new KeyboardEvent('keydown', {
+          key: 'ArrowRight',
+          altKey: true,
+          bubbles: true,
+          cancelable: true
+        })
+        getByRole('button', { name: 'Page 1' }).dispatchEvent(event)
+        expect(event.defaultPrevented).toBe(false)
+        expect(emitted()['update:page']).toBeUndefined()
       })
 
       it('marks the current page button with aria-current="page"', () => {
@@ -454,7 +492,9 @@ describe('Pagination', () => {
           'Showing 1 to 10 of 20 entries'
         )
         expect(getByRole('button', { name: '1' }).getAttribute('aria-current')).toBe('page')
-        expect(getByRole('button', { name: /Previous/i }).hasAttribute('disabled')).toBe(true)
+        expect(getByRole('button', { name: /Previous/i }).getAttribute('aria-disabled')).toBe(
+          'true'
+        )
         expect(getByRole('combobox', { name: 'Rows per page' })).toBeTruthy()
       })
 

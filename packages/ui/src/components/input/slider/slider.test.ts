@@ -90,18 +90,39 @@ describe('Slider', () => {
       expect(updates.at(-1)).toEqual([expected])
     })
 
-    it('moves by a larger increment on PageUp and PageDown', async () => {
-      const { getByTestId, emitted } = render(Slider, { props: { ...LABEL, modelValue: 50 } })
+    it('moves ten steps on PageUp, PageDown and Shift with an arrow', async () => {
+      const { getByTestId, emitted } = render(Slider, {
+        props: { ...LABEL, modelValue: 50, step: 2 }
+      })
       const input = inputOf(getByTestId)
+      const last = () => (emitted()['update:modelValue'] as number[][]).at(-1)?.[0]
 
       await press(input, 'PageUp')
-      const up = (emitted()['update:modelValue'] as number[][]).at(-1)?.[0] ?? 0
-      expect(up).toBeGreaterThan(51)
+      expect(last()).toBe(70)
+      await press(input, 'PageDown')
+      expect(last()).toBe(50)
+      await userEvent.keyboard('{Shift>}{ArrowLeft}{/Shift}')
+      expect(last()).toBe(30)
+      await userEvent.keyboard('{Shift>}{ArrowUp}{/Shift}')
+      expect(last()).toBe(50)
+    })
 
-      await press(input, 'PageDown')
-      await press(input, 'PageDown')
-      const down = (emitted()['update:modelValue'] as number[][]).at(-1)?.[0] ?? 100
-      expect(down).toBeLessThan(49)
+    it('mirrors ArrowLeft and ArrowRight under rtl', async () => {
+      const value = ref(40)
+      const { getByTestId } = render({
+        setup: () => () =>
+          h('div', { dir: 'rtl' }, [
+            h(Slider, {
+              ...LABEL,
+              modelValue: value.value,
+              'onUpdate:modelValue': (next: number) => (value.value = next)
+            })
+          ])
+      })
+      await press(inputOf(getByTestId), 'ArrowLeft')
+      expect(value.value).toBe(41)
+      await userEvent.keyboard('{Shift>}{ArrowRight}{/Shift}')
+      expect(value.value).toBe(31)
     })
 
     it('round-trips the value through a parent v-model binding', async () => {

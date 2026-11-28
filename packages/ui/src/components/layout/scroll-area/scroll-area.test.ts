@@ -164,6 +164,27 @@ describe('ScrollArea', () => {
       expect(up.defaultPrevented).toBe(true)
     })
 
+    it('leaves the keys of a field inside the viewport alone', async () => {
+      const view = render(
+        defineComponent({
+          components: { ScrollArea },
+          template: `
+            <ScrollArea class="scroll-fixture">
+              <div class="scroll-content"><input aria-label="Filter" value="api" /></div>
+            </ScrollArea>
+          `
+        })
+      )
+      const viewport = area(view)
+      const field = view.getByRole('textbox')
+      for (const key of ['ArrowDown', 'Home', 'End', 'PageDown']) {
+        const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })
+        field.dispatchEvent(event)
+        expect(event.defaultPrevented).toBe(false)
+      }
+      expect(viewport.scrollTop).toBe(0)
+    })
+
     it('PageDown / PageUp scroll by one viewport height', async () => {
       const view = render(host())
       const viewport = area(view)

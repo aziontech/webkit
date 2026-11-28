@@ -174,6 +174,7 @@
   }
 
   const onListKeydown = (event: globalThis.KeyboardEvent) => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return
     const enabled = getEnabledTabs(tabs.value)
 
     if (!enabled.length) {

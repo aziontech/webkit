@@ -614,6 +614,20 @@ describe('DropdownMenu', () => {
       expect(document.activeElement).toBe(control())
     })
 
+    it('scrolls the item it moves to into view', async () => {
+      const scrolled: Element[] = []
+      const spy = vi.spyOn(HTMLElement.prototype, 'scrollIntoView').mockImplementation(function (
+        this: HTMLElement
+      ) {
+        scrolled.push(this)
+      })
+      await openWith('{Enter}')
+      await waitFor(() => expect(focused()).toBe('Profile'))
+      await userEvent.keyboard('{ArrowDown}')
+      expect(scrolled.at(-1)).toBe(document.activeElement)
+      spy.mockRestore()
+    })
+
     it('Tab closes and moves focus on to the next control after the trigger', async () => {
       await openWith('{Enter}')
       await waitFor(() => expect(focused()).toBe('Profile'))
@@ -1026,6 +1040,30 @@ describe('DropdownMenu', () => {
       await waitFor(() => expect(subPanels()).toHaveLength(0))
       expect(getPanel()).not.toBeNull()
       expect(document.activeElement).toBe(subTrigger('Move to'))
+    })
+
+    it('typing a letter inside a sub-menu moves to the matching item', async () => {
+      await openSubHost()
+      subTrigger('Move to').focus()
+      await userEvent.keyboard('{ArrowRight}')
+      await waitFor(() => expect(document.activeElement?.textContent).toContain('production'))
+      await userEvent.keyboard('s')
+      expect(document.activeElement?.textContent).toContain('staging')
+    })
+
+    it('Tab inside a sub-menu closes the menu and moves on past the trigger', async () => {
+      render({
+        render: () =>
+          h('div', [h(SubHost), h('button', { type: 'button', 'data-testid': 'after' }, 'After')])
+      })
+      await userEvent.click(control())
+      await waitFor(() => expect(subTrigger('Move to')).toBeTruthy())
+      subTrigger('Move to').focus()
+      await userEvent.keyboard('{ArrowRight}')
+      await waitFor(() => expect(document.activeElement?.textContent).toContain('production'))
+      await userEvent.keyboard('{Tab}')
+      await waitFor(() => expect(getPanel()).toBeNull())
+      expect((document.activeElement as HTMLElement).dataset['testid']).toBe('after')
     })
 
     it('hover opens the sub-menu and a click inside it does not dismiss the menu', async () => {

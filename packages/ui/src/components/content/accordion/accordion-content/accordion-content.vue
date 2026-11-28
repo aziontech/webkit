@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, inject, useAttrs } from 'vue'
+  import { computed, inject, ref, useAttrs, watch } from 'vue'
 
   import { AccordionInjectionKey, AccordionItemInjectionKey } from '../injection-key'
 
@@ -34,6 +34,17 @@
   const attrs = useAttrs()
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'accordion-content')
+
+  const regionEl = ref<globalThis.HTMLElement | null>(null)
+
+  watch(
+    () => itemCtx.open.value,
+    (open) => {
+      if (open || !regionEl.value?.contains(globalThis.document.activeElement)) return
+      globalThis.document.getElementById(itemCtx.triggerId.value)?.focus()
+    },
+    { flush: 'pre' }
+  )
 
   const cancels = new WeakMap<globalThis.HTMLElement, () => void>()
 
@@ -108,6 +119,7 @@
   >
     <div
       v-if="itemCtx.open.value"
+      ref="regionEl"
       v-bind="$attrs"
       role="region"
       :id="itemCtx.contentId.value"

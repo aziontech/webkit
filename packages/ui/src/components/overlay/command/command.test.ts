@@ -584,6 +584,19 @@ describe('Command', () => {
       await vi.waitFor(() => expect(document.activeElement).toBe(getByTestId('opener')))
     })
 
+    it('Escape with typed text clears it first and keeps the palette open', async () => {
+      const { getByTestId } = await openPalette()
+      await userEvent.keyboard('dep')
+      await userEvent.keyboard('{Escape}')
+      await settle()
+      expect(byTestId('command')?.getAttribute('data-state')).toBe('open')
+      expect((document.activeElement as HTMLInputElement).value).toBe('')
+      await userEvent.keyboard('{Escape}')
+      await settle()
+      expect(byTestId('command')?.getAttribute('data-state')).toBe('closed')
+      await vi.waitFor(() => expect(document.activeElement).toBe(getByTestId('opener')))
+    })
+
     it('the close button closes and returns focus to the opener', async () => {
       const { getByTestId } = await openPalette()
       await userEvent.click(byTestId('command__close')!)

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, onBeforeUnmount, ref, useId, watch } from 'vue'
+  import { computed, onBeforeUnmount, type Ref, ref, useId, watch } from 'vue'
 
   import { useControllable } from '../../../../composables/use-controllable'
   import { useElementListener } from '../../../../composables/use-element-listener'
@@ -103,26 +103,14 @@
     transient: true
   })
 
-  function clearHoverTimer() {
-    if (hoverTimer.value) {
-      clearTimeout(hoverTimer.value)
-      hoverTimer.value = null
-    }
+  function clearTimer(timer: Ref<ReturnType<typeof setTimeout> | null>) {
+    if (timer.value) clearTimeout(timer.value)
+    timer.value = null
   }
 
-  function clearCloseTimer() {
-    if (closeTimer.value) {
-      clearTimeout(closeTimer.value)
-      closeTimer.value = null
-    }
-  }
-
-  function clearPressTimer() {
-    if (pressTimer.value) {
-      clearTimeout(pressTimer.value)
-      pressTimer.value = null
-    }
-  }
+  const clearHoverTimer = () => clearTimer(hoverTimer)
+  const clearCloseTimer = () => clearTimer(closeTimer)
+  const clearPressTimer = () => clearTimer(pressTimer)
 
   function setOpen(next: boolean) {
     if (props.disabled) return
@@ -174,6 +162,13 @@
     }
   }
 
+  function onTriggerClick(event: globalThis.MouseEvent) {
+    if (!isOpen.value) return
+    if (event instanceof globalThis.PointerEvent && event.pointerType === 'touch') return
+    escaped = true
+    closeTooltip()
+  }
+
   function onFocusout(event: globalThis.FocusEvent) {
     const trigger = triggerEl.value
     const next = event.relatedTarget as Node | null
@@ -218,6 +213,7 @@
   useElementListener(triggerEl, 'pointerdown', onPointerdown)
   useElementListener(triggerEl, 'pointerup', onPointerup)
   useElementListener(triggerEl, 'pointercancel', onPointerup)
+  useElementListener(triggerEl, 'click', onTriggerClick)
   useElementListener(triggerEl, 'focusin', () => setOpen(true))
   useElementListener(triggerEl, 'focusout', onFocusout)
 

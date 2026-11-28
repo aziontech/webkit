@@ -3,7 +3,7 @@ name: tree
 category: data
 structure: monolithic
 status: implemented
-checksum: a97a75922f0ea036c396313481e08d1dfbe95c1f556715be3939f6a28702b0f3
+checksum: 3e2085a79a1062b3c6eaac4fdb3e7e455af5bd9082aa8b5e521f2508eae1e1c7
 spec_version: 14
 template: 2
 created: 2026-11-10
@@ -217,6 +217,7 @@ Layout: each row is the height of its `size` (24 / 32 / 40px), full width of its
   - `Tab` / `Shift+Tab` — leave the tree from the tab stop; the tree is one tab stop.
   - Type-ahead — a printable character focuses the next visible node whose label starts with it; characters typed within 500 ms add up to a prefix. Tests: `tree.test.ts` › moves focus to the next visible node whose label starts with the typed text.
   - `*` (expand siblings) is not part of v1.
+  - A disabled parent does not expand or collapse from the keyboard (`ArrowLeft` still moves to its parent), and any key pressed with `Alt` is left to the browser (`Alt+ArrowLeft` is Back). Tests: `tree.test.ts` › does not expand a disabled branch from the keyboard, leaves Alt with an arrow to the browser.
 - Row actions (WAI-ARIA treegrid pattern): when the `actions` slot is used, the tree renders as a `<div role="treegrid">` so screen readers reach each row's controls. Each node's row is the focusable `role="row"` (carrying `aria-level`, `aria-setsize`, `aria-posinset`, `aria-expanded`, `aria-selected`, `aria-disabled`, `aria-labelledby` and the roving `tabindex`); it holds two `role="gridcell"`s: the label cell (chevron, glyph and label, `tabindex="-1"`) and the actions cell. The nesting wrappers (`li`, the children `ul`) are `role="none"`, so rows stay owned by the treegrid while the indent guide and the nested layout stay the same; the lazy loading row is a `role="row"` with `aria-busy`. Every `actions` control is parked at `tabindex="-1"` so the treegrid stays one tab stop. Keyboard map on top of the tree map:
   - On a row, `ArrowRight` expands a collapsed parent; on an expanded parent or a leaf it moves focus into the row's first cell (the label cell). `ArrowLeft` on a row behaves as in the tree.
   - In a row, `ArrowRight` / `ArrowLeft` move between the label cell and each `actions` control; `ArrowLeft` on the label cell, or `Escape` anywhere in the row, returns focus to the row. `ArrowDown` / `ArrowUp` move to the same cell of the next / previous visible row. `Enter` on the label cell activates the row; `Enter` / `Space` on a control are the control's own.

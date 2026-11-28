@@ -68,7 +68,7 @@
     :data-type="type"
     :data-active="(!inert && active) || null"
     :data-disabled="(!inert && disabled) || null"
-    :disabled="inert ? undefined : disabled"
+    :disabled="inert || type === 'previous' || type === 'next' ? undefined : disabled"
     :aria-hidden="inert ? 'true' : undefined"
     :aria-current="!inert && active ? 'page' : undefined"
     :aria-disabled="(!inert && disabled) || undefined"
