@@ -70,9 +70,10 @@ export const STANDARDS = [
     enforce: [
       { surface: 'ci', by: 'catalog-drift' },
       { surface: 'ci', by: 'check-complete' },
+      { surface: 'ci', by: 'check-extension' },
       { surface: 'review', by: 'required-approval' }
     ],
-    note: 'component-scaffolder emits the compound + -root; check-complete fails a compound whose index.ts export has no ./<name>-root pointing at the root .vue (ratcheted by complete-baseline.json); catalog drift check + review confirm.'
+    note: 'component-scaffolder emits the compound + -root; check-complete fails a compound whose index.ts export has no ./<name>-root pointing at the root .vue (ratcheted by complete-baseline.json); check-extension fails a new exported component without data-slot on its own name or an exported props type, and a compound whose index.ts does not export its context composable and type (CODE_QUALITY.md 3.5, ratcheted by code-quality-baseline.json); catalog drift check + review confirm.'
   },
   {
     id: 'styling',
@@ -215,7 +216,8 @@ export const STANDARDS = [
       { surface: 'write-time', by: 'validate-spec-compliance' },
       { surface: 'ci', by: 'check-authoring' },
       { surface: 'lint', by: 'require-authoring-standards' },
-      { surface: 'lint', by: 'no-dropped-children' }
+      { surface: 'lint', by: 'no-dropped-children' },
+      { surface: 'ci', by: 'check-slot-reading' }
     ]
   },
   {
@@ -252,9 +254,10 @@ export const STANDARDS = [
     enforce: [
       { surface: 'write-time', by: 'validate-spec-compliance' },
       { surface: 'review', by: 'required-approval' },
-      { surface: 'ci', by: 'check-authoring' }
+      { surface: 'ci', by: 'check-authoring' },
+      { surface: 'ci', by: 'check-contracts' }
     ],
-    note: 'Spec state matrix checked; completeness confirmed in review.'
+    note: 'Spec state matrix checked; completeness confirmed in review. check-contracts fails a list component that loses its options data prop or a state of the shared list contract (CODE_QUALITY.md 3.6 and 3.7, ratcheted by code-quality-baseline.json).'
   },
   {
     id: 'accessibility',
@@ -266,9 +269,10 @@ export const STANDARDS = [
       { surface: 'ci', by: 'docs-smoke' },
       { surface: 'lint', by: 'require-accessible-name' },
       { surface: 'lint', by: 'prefer-hint' },
+      { surface: 'ci', by: 'check-contracts' },
       { surface: 'review', by: 'required-approval' }
     ],
-    note: 'Static a11y via eslint-plugin-vuejs-accessibility, the full recommended set at error with no baseline (lint:quality); prefer-hint (lint:quality over components, blocks and examples, check:blocks, and both consumer presets) fails hand-made help: a typed question mark or an info icon inside a Tooltip or Popover trigger, a Tooltip over 80 characters and a Hint over 280; axe in every component test and over every block and example (vitest); axe in light and dark over the built docs site (docs-smoke, pnpm test:docs:smoke in the site job); focus and keyboard behaviour confirmed in review.'
+    note: 'Static a11y via eslint-plugin-vuejs-accessibility, the full recommended set at error with no baseline (lint:quality); prefer-hint (lint:quality over components, blocks and examples, check:blocks, and both consumer presets) fails hand-made help: a typed question mark or an info icon inside a Tooltip or Popover trigger, a Tooltip over 80 characters and a Hint over 280; axe in every component test and over every block and example (vitest); axe in light and dark over the built docs site (docs-smoke, pnpm test:docs:smoke in the site job); focus and keyboard behaviour confirmed in review. check-contracts fails a new hand-made aria-live node (announce through useAnnouncer), an action control without disabledReason and a role standing in for a native element (CODE_QUALITY.md 3.8 to 3.10, ratcheted by code-quality-baseline.json).'
   },
   {
     id: 'testid',
