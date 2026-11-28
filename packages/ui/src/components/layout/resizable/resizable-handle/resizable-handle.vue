@@ -108,6 +108,8 @@
     hit.pane.setBasis(hit.pane.collapsed() ? hit.pane.min() : 0)
   }
 
+  const LARGE_STEP = 10
+
   const ARROW_STEPS: Partial<Record<string, ['horizontal' | 'vertical', number]>> = {
     ArrowLeft: ['horizontal', -1],
     ArrowRight: ['horizontal', 1],
@@ -119,8 +121,9 @@
     const arrow = ARROW_STEPS[event.key]
     if (arrow) {
       const [axis, step] = arrow
+      const size = event.shiftKey ? step * LARGE_STEP : step
       if (axis === orientation.value)
-        nudge(axis === 'horizontal' && dir.value === 'rtl' ? -step : step)
+        nudge(axis === 'horizontal' && dir.value === 'rtl' ? -size : size)
     } else if (event.key === 'Home') toExtreme('min')
     else if (event.key === 'End') toExtreme('max')
     else if (event.key === 'Enter') toggleCollapse()
@@ -148,7 +151,7 @@
     ref="handleEl"
     v-bind="$attrs"
     role="separator"
-    tabindex="0"
+    :tabindex="disabled ? undefined : 0"
     :aria-label="ariaLabel || t('resizable.handle')"
     :aria-orientation="ariaOrientation"
     :aria-valuenow="valueNow"
