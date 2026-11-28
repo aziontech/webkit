@@ -118,9 +118,9 @@ describe('GaugeChart', () => {
   it('offers Try again in the States example error and draws the data once it is pressed', async () => {
     const view = render(States)
     const retry = view.getByRole('button', { name: 'Try again' })
-    expect(view.getByText('Could not load the cache hit ratio')).toBeTruthy()
+    expect(view.getByRole('alert').textContent).toContain("Couldn't load")
     await fireEvent.click(retry)
-    expect(view.queryByText('Could not load the cache hit ratio')).toBeNull()
+    expect(view.queryByRole('alert')).toBeNull()
     expect(view.queryByRole('button', { name: 'Try again' })).toBeNull()
   })
 })

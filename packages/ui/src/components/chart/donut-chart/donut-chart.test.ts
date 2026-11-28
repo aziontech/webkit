@@ -223,4 +223,14 @@ describe('DonutChart', () => {
       expect(view.getByTestId('donut-chart__center').textContent).toContain('Brazil')
     })
   })
+
+  it('offers Try again in the Error example and draws the ring once it is pressed', async () => {
+    const { default: Example } = await import('../../../../examples/donut-chart/error.vue')
+    const view = render(Example)
+    expect(view.getByRole('alert').textContent).toContain("Couldn't load")
+    await expectNoA11yViolations(view.container)
+    await fireEvent.click(view.getByRole('button', { name: 'Try again' }))
+    expect(view.queryByRole('alert')).toBeNull()
+    expect(view.getByTestId('donut-chart__ring')).toBeTruthy()
+  })
 })
