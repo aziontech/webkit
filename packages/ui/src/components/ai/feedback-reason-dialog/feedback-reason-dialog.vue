@@ -114,6 +114,7 @@
 
 <template>
   <Dialog
+    v-bind="$attrs"
     v-model:open="open"
     size="small"
     :data-testid="testId"
