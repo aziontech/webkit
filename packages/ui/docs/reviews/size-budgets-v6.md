@@ -3089,3 +3089,9 @@ Budget-raise: llms-full.txt 2,600,000 → 2,650,000 bytes (measured 2,600,963): 
 ## The package rename to Azion UI (2026-11-26)
 
 Budget-raise: @aziontech/ui packed tarball 9,100,000 → 9,150,000 bytes (measured 9,100,127): `migrate v6` gains the package step that moves a 5.x app to the new name (`src/cli/migrate-package.js`, `src/cli/migrations/v6-package.json`, NAME-1). No component entry grows.
+
+## AI chat against ChatGPT (2026-11-27, run R1 lane L8)
+
+Budget-raise: streaming-response 27.4 KB → 27.65 KB (measured 27.54 KB): each new word of the block that is streaming fades in (R1-L8-3), so the inline renderer splits its text into word spans while it streams.
+Budget-raise: agent-question 12.35 KB → 12.45 KB (measured 12.37 KB): its heading uses the same inline renderer, which gained the word-reveal path (R1-L8-3).
+Budget-raise: conversation 7.5 KB → 7.65 KB (measured 7.54 KB): the scroll-to-latest button fades in and out through a Vue `Transition` (R1-L8-2), which pulls Vue's transition runtime into the entry.

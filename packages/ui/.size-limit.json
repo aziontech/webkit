@@ -1218,7 +1218,7 @@
   {
     "name": "agent-question",
     "path": "src/components/ai/agent-question/agent-question.vue",
-    "limit": "12.35 KB"
+    "limit": "12.45 KB"
   },
   {
     "name": "response-loading",
@@ -1273,7 +1273,7 @@
   {
     "name": "conversation",
     "path": "src/components/ai/conversation/conversation.vue",
-    "limit": "7.5 KB"
+    "limit": "7.65 KB"
   },
   {
     "name": "prompt-input",
@@ -1342,7 +1342,7 @@
   {
     "name": "streaming-response",
     "path": "src/components/ai/streaming-response/streaming-response.vue",
-    "limit": "27.4 KB",
+    "limit": "27.65 KB",
     "entryOnly": true
   },
   {
