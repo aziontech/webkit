@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import { defaultDocument, useEventListener } from '@vueuse/core'
   import { computed, getCurrentInstance, ref, useAttrs } from 'vue'
 
   import { useDirection } from '../../../composables/use-direction'
@@ -7,6 +8,7 @@
   import { cn } from '../../../utils/cn'
   import { provideNavigationMenuContext } from './composables/use-navigation-menu-context'
   import {
+    createChangeEventDetails,
     type NavigationMenuRootEmit,
     useNavigationMenuRoot
   } from './composables/use-navigation-menu-root'
@@ -81,6 +83,16 @@
 
   provideNavigationMenuContext(rootState)
 
+  const navEl = ref<HTMLElement | null>(null)
+
+  useEventListener(defaultDocument, 'focusin', (event: FocusEvent) => {
+    if (!rootState.open.value) return
+    const target = event.target instanceof Node ? event.target : null
+    if (!target || navEl.value?.contains(target) || rootState.popupEl.value?.contains(target))
+      return
+    rootState.setValue(null, createChangeEventDetails('focus-out', event, undefined))
+  })
+
   defineExpose({
     unmount: rootState.unmount
   })
@@ -88,6 +100,7 @@
 
 <template>
   <nav
+    ref="navEl"
     v-bind="passthroughAttrs"
     :class="cn(ROOT_CLASS, attrs.class as string | undefined)"
     :data-testid="testId"

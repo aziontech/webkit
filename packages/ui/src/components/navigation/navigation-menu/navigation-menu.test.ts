@@ -777,6 +777,20 @@ describe('NavigationMenu', () => {
       expect(document.activeElement).toBe(products)
     })
 
+    it('focus moving outside the menu closes the open panel', async () => {
+      const { solutions } = await setup()
+      await keyboardUser.keyboard('{ArrowDown}')
+      await waitFor(() => expect(focusedText()).toContain('App development'), {
+        timeout: OPEN_TIMEOUT
+      })
+      const outside = document.createElement('button')
+      outside.textContent = 'Outside'
+      document.body.append(outside)
+      outside.focus()
+      await expanded(solutions, 'false')
+      outside.remove()
+    })
+
     it('Escape on a trigger closes its open panel', async () => {
       const { solutions } = await setup()
       await keyboardUser.keyboard('{Enter}')
