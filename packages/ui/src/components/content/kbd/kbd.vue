@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import { computed, onMounted, ref, useAttrs } from 'vue'
 
+  import { useShortcutsEnabled } from '../../../composables/use-shortcuts'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
 
@@ -49,6 +50,7 @@
   const attrs = useAttrs()
 
   const { t } = useTranslate({ kbd: en.kbd })
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'kbd')
 
@@ -103,6 +105,7 @@
 
 <template>
   <kbd
+    v-if="shortcutsEnabled"
     dir="ltr"
     v-bind="$attrs"
     :data-testid="testId"

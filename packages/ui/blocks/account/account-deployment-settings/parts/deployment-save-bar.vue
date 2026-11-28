@@ -3,6 +3,7 @@
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import Kbd from '@aziontech/ui/kbd'
   import SaveBar from '@aziontech/ui/save-bar'
+  import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
   import { computed, ref } from 'vue'
 
   export interface DeploymentSaveBarProps {
@@ -24,6 +25,7 @@
     save: [event: MouseEvent]
   }>()
 
+  const { ariaKeyshortcuts } = useShortcutsEnabled()
   const confirmOpen = ref(false)
   const count = computed(() => props.rewritten.length)
   const message = computed(() =>
@@ -78,7 +80,7 @@
           size="medium"
           :loading="saving"
           @click="save"
-          aria-keyshortcuts="Meta+S Control+S"
+          :aria-keyshortcuts="ariaKeyshortcuts('meta+s')"
         >
           Save
           <Kbd

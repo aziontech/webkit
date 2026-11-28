@@ -13,6 +13,7 @@
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
   import { toast } from '@aziontech/ui/toast'
+  import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
   import { computed, nextTick, reactive, ref } from 'vue'
 
   interface FormErrors {
@@ -20,6 +21,7 @@
     title?: string
   }
 
+  const { enabled: shortcutsEnabled, ariaKeyshortcuts } = useShortcutsEnabled()
   const SESSION_OPTIONS = [
     { value: '5', label: '5 minutes' },
     { value: '15', label: '15 minutes' },
@@ -206,10 +208,11 @@
             size="medium"
             :loading="saving"
             @click="save"
-            aria-keyshortcuts="Meta+S Control+S"
+            :aria-keyshortcuts="ariaKeyshortcuts('meta+s')"
           >
             Save
             <span
+              v-if="shortcutsEnabled"
               class="pointer-coarse:hidden"
               aria-hidden="true"
               data-testid="shortcut-hint"

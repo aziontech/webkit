@@ -7,7 +7,7 @@
   import IconButton from '@aziontech/ui/icon-button'
   import Input from '@aziontech/ui/input'
   import Tooltip from '@aziontech/ui/tooltip'
-  import { useShortcuts } from '@aziontech/ui/use-shortcuts'
+  import { useShortcuts, useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
   import { computed, ref } from 'vue'
 
   import type { QueryEditorRow, QueryEditorTable } from '../types'
@@ -35,6 +35,7 @@
   /** The selected rows, by row key. */
   const selectedKeys = defineModel<string[]>('selectedKeys', { required: true })
 
+  const { ariaKeyshortcuts } = useShortcutsEnabled()
   const rowFilter = ref('')
   const searchEl = ref<InstanceType<typeof Input> | null>(null)
   useShortcuts({
@@ -85,7 +86,7 @@
           ref="searchEl"
           v-model="rowFilter"
           size="medium"
-          aria-keyshortcuts="/"
+          :aria-keyshortcuts="ariaKeyshortcuts('/')"
           class="w-full"
           :placeholder="filterPlaceholder"
           aria-label="Filter rows"

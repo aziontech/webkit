@@ -2,9 +2,10 @@
   import Button from '@aziontech/ui/button'
   import Input from '@aziontech/ui/input'
   import ShortcutsDialog from '@aziontech/ui/shortcuts-dialog'
-  import { toAriaKeyshortcuts, useShortcuts } from '@aziontech/ui/use-shortcuts'
+  import { useShortcuts, useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
   import { ref } from 'vue'
 
+  const { ariaKeyshortcuts } = useShortcutsEnabled()
   const searchEl = ref(null)
   const saved = ref(false)
 
@@ -53,7 +54,7 @@
           label="Keyboard shortcuts"
           variant="outline"
           size="medium"
-          :aria-keyshortcuts="toAriaKeyshortcuts('?')"
+          :aria-keyshortcuts="ariaKeyshortcuts('?')"
         />
       </template>
     </ShortcutsDialog>

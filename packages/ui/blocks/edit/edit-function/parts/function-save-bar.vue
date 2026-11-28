@@ -3,6 +3,7 @@
   import Button from '@aziontech/ui/button'
   import Kbd from '@aziontech/ui/kbd'
   import SaveBar from '@aziontech/ui/save-bar'
+  import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
 
   export interface FunctionSaveBarProps {
     /** The bar shows: there are unsaved edits or a save is in flight. */
@@ -20,6 +21,7 @@
     shortcut: [event: KeyboardEvent]
     discard: [event: MouseEvent]
   }>()
+  const { ariaKeyshortcuts } = useShortcutsEnabled()
 </script>
 
 <template>
@@ -60,7 +62,7 @@
           size="medium"
           :loading="saving"
           @click="(event: Event) => emit('save', event)"
-          aria-keyshortcuts="Meta+S Control+S"
+          :aria-keyshortcuts="ariaKeyshortcuts('meta+s')"
         >
           Save
           <Kbd

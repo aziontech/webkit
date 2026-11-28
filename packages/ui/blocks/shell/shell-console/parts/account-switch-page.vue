@@ -13,6 +13,7 @@
   import PanelHeader from '@aziontech/ui/panel-header'
   import { toast } from '@aziontech/ui/toast'
   import Tooltip from '@aziontech/ui/tooltip'
+  import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
   import { computed, nextTick, onMounted, onUnmounted, ref, useId } from 'vue'
 
   import {
@@ -52,6 +53,10 @@
   const accountQuery = ref('')
   const collapsed = ref(new Set<string>())
   const shortcut = ref('Ctrl+O')
+  const { enabled: shortcutsEnabled, ariaKeyshortcuts } = useShortcutsEnabled()
+  const switchLabel = computed(() =>
+    shortcutsEnabled.value ? `Switch account (${shortcut.value})` : 'Switch account'
+  )
 
   const matchesQuery = (entry: Account, needle: string) =>
     [entry.name, entry.id, entry.clientId].some((value) => value.toLowerCase().includes(needle))
@@ -125,6 +130,7 @@
   const isMac = () => /mac/i.test(navigator.platform || navigator.userAgent || '')
 
   const onShortcut = (event: KeyboardEvent) => {
+    if (!shortcutsEnabled.value) return
     if (event.key?.toLowerCase() !== 'o' || event.altKey || event.shiftKey) return
     if (!(isMac() ? event.metaKey : event.ctrlKey)) return
     event.preventDefault()
@@ -149,7 +155,7 @@
       <template #sidebar-header="{ compact }">
         <Tooltip
           v-if="!compact"
-          :content="`Switch account (${shortcut})`"
+          :content="switchLabel"
           side="end"
           class="w-full"
         >
@@ -158,7 +164,7 @@
             variant="option"
             :aria-label="`Account: ${currentAccount.name}. Switch account`"
             aria-haspopup="dialog"
-            aria-keyshortcuts="Control+O Meta+O"
+            :aria-keyshortcuts="ariaKeyshortcuts('meta+o')"
             @click="openSwitch"
           >
             <Avatar
@@ -180,7 +186,7 @@
       <template #header-leading="{ compact }">
         <Tooltip
           v-if="compact"
-          :content="`Switch account (${shortcut})`"
+          :content="switchLabel"
           side="bottom"
         >
           <Button
@@ -190,7 +196,7 @@
             icon-position="trailing"
             :aria-label="`Account: ${currentAccount.name}. Switch account`"
             aria-haspopup="dialog"
-            aria-keyshortcuts="Control+O Meta+O"
+            :aria-keyshortcuts="ariaKeyshortcuts('meta+o')"
             @click="openSwitch"
           >
             <template #leading>

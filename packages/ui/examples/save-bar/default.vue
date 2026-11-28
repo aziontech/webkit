@@ -2,8 +2,10 @@
   import Button from '@aziontech/ui/button'
   import Kbd from '@aziontech/ui/kbd'
   import SaveBar from '@aziontech/ui/save-bar'
+  import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
   import { ref } from 'vue'
 
+  const { enabled: shortcutsEnabled, ariaKeyshortcuts } = useShortcutsEnabled()
   const saving = ref(false)
 
   const save = () => {
@@ -33,12 +35,15 @@
         <Button
           variant="primary"
           size="medium"
-          aria-keyshortcuts="Meta+S Control+S"
+          :aria-keyshortcuts="ariaKeyshortcuts('meta+s')"
           :loading="saving"
           @click="save"
         >
           Save
-          <span class="inline-flex pointer-coarse:hidden">
+          <span
+            v-if="shortcutsEnabled"
+            class="inline-flex pointer-coarse:hidden"
+          >
             <Kbd
               meta
               size="small"

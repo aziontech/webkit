@@ -10,7 +10,7 @@
   import PanelHeader from '@aziontech/ui/panel-header'
   import SettingsGroup from '@aziontech/ui/settings-group'
   import Skeleton from '@aziontech/ui/skeleton'
-  import { toAriaKeyshortcuts, useShortcuts } from '@aziontech/ui/use-shortcuts'
+  import { useShortcuts, useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
   import { ref } from 'vue'
 
   export interface DeployDrawerFrameProps {
@@ -47,6 +47,7 @@
     'footer-start'(): unknown
   }>()
 
+  const { ariaKeyshortcuts } = useShortcutsEnabled()
   const formEl = ref<HTMLFormElement | null>(null)
 
   const onSubmit = (event: Event) => {
@@ -154,7 +155,7 @@
               data-testid="create-deploy-drawer__deploy"
               :disabled="blocked"
               :aria-describedby="reasonId || undefined"
-              :aria-keyshortcuts="toAriaKeyshortcuts('meta+enter')"
+              :aria-keyshortcuts="ariaKeyshortcuts('meta+enter')"
             >
               Deploy
               <Kbd

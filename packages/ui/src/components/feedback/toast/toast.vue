@@ -11,6 +11,7 @@
   } from 'vue'
 
   import { useDirection } from '../../../composables/use-direction'
+  import { useShortcutsEnabled } from '../../../composables/use-shortcuts'
   import { useTeleportReady } from '../../../composables/use-teleport-ready'
   import { usePortalLocale, useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
@@ -84,6 +85,8 @@
 
   const toasterReg = registerToaster()
   const isActive = computed(() => toasterReg.isActive())
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
+  const hotkeyActive = computed(() => isActive.value && shortcutsEnabled.value)
 
   const attrs = useAttrs()
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'toast')
@@ -206,7 +209,7 @@
   const { setRegionEl } = useToastRegions(
     store,
     regions,
-    isActive,
+    hotkeyActive,
     onEnter,
     onLeave,
     onFocusin,
@@ -231,7 +234,9 @@
     toastItemStyle(region, item, indexInAll, heights.value, visibleCount.value, isExpanded(region))
 
   const { t } = useTranslate({ toast: en.toast })
-  const regionLabel = computed(() => t('toast.region', { hotkey: 'Alt+T' }))
+  const regionLabel = computed(() =>
+    shortcutsEnabled.value ? t('toast.region', { hotkey: 'Alt+T' }) : t('toast.regionName')
+  )
 
   const ITEM_CLASS =
     'will-change-transform rounded-(--shape-control) outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color) ' +

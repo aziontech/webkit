@@ -14,6 +14,7 @@
   } from 'vue'
 
   import { useControllable } from '../../../composables/use-controllable'
+  import { useShortcutsEnabled } from '../../../composables/use-shortcuts'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import Dialog from '../dialog/dialog.vue'
@@ -131,8 +132,10 @@
     setOpen(false)
   }
 
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
+
   useEventListener(defaultWindow, 'keydown', (event: globalThis.KeyboardEvent) => {
-    if (!matchesShortcut(props.shortcut, event, isMac.value)) return
+    if (!shortcutsEnabled.value || !matchesShortcut(props.shortcut, event, isMac.value)) return
     event.preventDefault()
     setOpen(!isOpen.value)
   })
@@ -141,10 +144,10 @@
 
   onMounted(() => {
     watch(
-      () => props.shortcut,
-      (shortcut) => {
+      () => [props.shortcut, shortcutsEnabled.value] as const,
+      ([shortcut, enabled]) => {
         releaseShortcut()
-        releaseShortcut = claimShortcut(shortcut)
+        releaseShortcut = enabled ? claimShortcut(shortcut) : () => {}
       },
       { immediate: true }
     )

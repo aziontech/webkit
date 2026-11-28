@@ -9,6 +9,7 @@
     type PartialMessages,
     provideLocale
   } from '../../../composables/use-locale'
+  import { provideShortcutsEnabled } from '../../../composables/use-shortcuts'
   import { en } from '../../../locales/en'
 
   defineOptions({
@@ -46,6 +47,13 @@
      * browser's zone.
      */
     timeZone?: string
+    /**
+     * The user's keyboard-shortcuts preference. Off, no component, block or composable below
+     * registers or reacts to a shortcut, `aria-keyshortcuts` is dropped and every `Kbd` hint is
+     * hidden; keys that operate the focused control stay. A nested provider can only turn them
+     * off: below a provider set to `false` they stay off.
+     */
+    keyboardShortcuts?: boolean
   }
 
   const props = withDefaults(defineProps<ConfigProviderProps>(), {
@@ -54,7 +62,8 @@
     messages: undefined,
     dir: 'auto',
     now: undefined,
-    timeZone: ''
+    timeZone: '',
+    keyboardShortcuts: true
   })
 
   defineSlots<{
@@ -77,6 +86,8 @@
     timeZone: () => props.timeZone,
     pageDir: () => (mounted.value ? pageDir.value : undefined)
   })
+
+  provideShortcutsEnabled(() => props.keyboardShortcuts)
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'config-provider')
 

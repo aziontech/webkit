@@ -8,12 +8,16 @@ export type {
   ShortcutRegistry,
   ShortcutRegistryEntry,
   UseShortcutListReturn,
+  UseShortcutsEnabledReturn,
   UseShortcutsReturn
 } from './use-shortcuts'
 export {
   createShortcutRegistry,
   provideShortcuts,
+  provideShortcutsEnabled,
+  ShortcutsEnabledInjectionKey,
   ShortcutsInjectionKey,
   useShortcutList,
-  useShortcuts
+  useShortcuts,
+  useShortcutsEnabled
 } from './use-shortcuts'

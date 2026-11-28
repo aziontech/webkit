@@ -6,6 +6,7 @@
   import SaveBar from '@aziontech/ui/save-bar'
   import Skeleton from '@aziontech/ui/skeleton'
   import Tabs from '@aziontech/ui/tabs'
+  import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
   import { computed, nextTick, ref, watch } from 'vue'
 
   import ProfileAbout from './parts/profile-about.vue'
@@ -75,6 +76,8 @@
 
   const activeTab = defineModel<UserProfileTab>('activeTab', { default: 'overview' })
   const selectedYear = defineModel<number>('selectedYear', { default: 2026 })
+
+  const { enabled: shortcutsEnabled, ariaKeyshortcuts } = useShortcutsEnabled()
 
   const years = computed(() => props.years ?? (props.loading ? [] : sampleYears))
 
@@ -312,13 +315,13 @@
               variant="primary"
               size="medium"
               :aria-keyshortcuts="
-                preferencesForm.keyboardShortcuts ? 'Meta+S Control+S' : undefined
+                preferencesForm.keyboardShortcuts ? ariaKeyshortcuts('meta+s') : undefined
               "
               @click="save"
             >
               Save changes
               <span
-                v-if="preferencesForm.keyboardShortcuts"
+                v-if="preferencesForm.keyboardShortcuts && shortcutsEnabled"
                 class="inline-flex pointer-coarse:hidden"
               >
                 <Kbd

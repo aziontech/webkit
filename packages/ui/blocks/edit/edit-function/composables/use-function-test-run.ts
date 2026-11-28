@@ -1,4 +1,4 @@
-import { useShortcuts } from '@aziontech/ui/use-shortcuts'
+import { useShortcuts, useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
 import type { editor as MonacoEditor } from 'monaco-editor'
 import { computed, type ComputedRef, onScopeDispose, readonly, type Ref, ref } from 'vue'
 
@@ -78,11 +78,12 @@ export function useFunctionTestRun(): UseFunctionTestRunReturn {
     when: () => activeTab.value === 'code' && !running.value,
     handler: () => runTest()
   })
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const onEditorReady = async (editor: unknown) => {
     const { KeyCode, KeyMod } = await import('monaco-editor')
     const sourceEditor = editor as MonacoEditor.IStandaloneCodeEditor
     sourceEditor.addCommand(KeyMod.CtrlCmd | KeyCode.Enter, () => {
-      if (!running.value) runTest()
+      if (shortcutsEnabled.value && !running.value) runTest()
     })
   }
 

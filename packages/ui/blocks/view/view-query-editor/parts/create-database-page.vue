@@ -16,9 +16,10 @@
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
   import { toast } from '@aziontech/ui/toast'
-  import { toAriaKeyshortcuts, useShortcuts } from '@aziontech/ui/use-shortcuts'
+  import { useShortcuts, useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
   import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 
+  const { enabled: shortcutsEnabled, ariaKeyshortcuts } = useShortcutsEnabled()
   const breadcrumb = [{ label: 'Databases', href: '/databases' }, { label: 'Create Database' }]
 
   const blank = () => ({ name: '', active: true })
@@ -259,10 +260,11 @@
                 size="medium"
                 type="submit"
                 :loading="submitting"
-                :aria-keyshortcuts="toAriaKeyshortcuts('meta+enter')"
+                :aria-keyshortcuts="ariaKeyshortcuts('meta+enter')"
               >
                 Create Database
                 <span
+                  v-if="shortcutsEnabled"
                   class="pointer-coarse:hidden"
                   aria-hidden="true"
                   data-testid="shortcut-hint"

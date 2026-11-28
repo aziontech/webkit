@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
   import Kbd from '@aziontech/ui/kbd'
-  import { toAriaKeyshortcuts } from '@aziontech/ui/use-shortcuts'
+  import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
 
   export interface SubmitButtonProps {
     /** The save is in flight: the button spins. */
@@ -14,6 +14,7 @@
     /** The button label. */
     default(): unknown
   }>()
+  const { ariaKeyshortcuts } = useShortcutsEnabled()
 </script>
 
 <template>
@@ -22,7 +23,7 @@
     size="medium"
     :loading="loading"
     type="submit"
-    :aria-keyshortcuts="toAriaKeyshortcuts('meta+enter')"
+    :aria-keyshortcuts="ariaKeyshortcuts('meta+enter')"
   >
     <slot />
     <Kbd

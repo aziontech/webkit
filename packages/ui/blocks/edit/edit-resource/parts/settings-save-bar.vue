@@ -2,6 +2,7 @@
   import Button from '@aziontech/ui/button'
   import Kbd from '@aziontech/ui/kbd'
   import SaveBar from '@aziontech/ui/save-bar'
+  import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
 
   import SettingsLeaveDialog, { type SettingsLeaveDialogProps } from './settings-leave-dialog.vue'
 
@@ -33,6 +34,7 @@
     default(): unknown
   }>()
 
+  const { ariaKeyshortcuts } = useShortcutsEnabled()
   const onShortcut = (event: KeyboardEvent) => {
     if (!props.saving) emit('save', event)
   }
@@ -73,7 +75,7 @@
           size="medium"
           :loading="saving"
           @click="(event: MouseEvent) => emit('save', event)"
-          aria-keyshortcuts="Meta+S Control+S"
+          :aria-keyshortcuts="ariaKeyshortcuts('meta+s')"
         >
           Save
           <Kbd

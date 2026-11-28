@@ -1371,7 +1371,8 @@ export const ptBR: Messages = {
   },
   toast: {
     close: 'Fechar notificação',
-    region: 'Notificações ({hotkey})'
+    region: 'Notificações ({hotkey})',
+    regionName: 'Notificações'
   },
   toggleGroup: {
     option: 'Opção {index}'

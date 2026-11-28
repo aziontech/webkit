@@ -9,7 +9,7 @@
   import SettingsGroup from '@aziontech/ui/settings-group'
   import Textarea from '@aziontech/ui/textarea'
   import { toast } from '@aziontech/ui/toast'
-  import { toAriaKeyshortcuts, useShortcuts } from '@aziontech/ui/use-shortcuts'
+  import { useShortcuts, useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
   import { onMounted, reactive, ref } from 'vue'
 
   import { useTeamLeaveGuard } from '../composables/use-team-leave-guard'
@@ -19,6 +19,7 @@
   import TeamPermissionsField from './team-permissions-field.vue'
   import TeamStatusGroup from './team-status-group.vue'
 
+  const { ariaKeyshortcuts } = useShortcutsEnabled()
   const form = reactive({ name: '', description: '', active: true })
   const selected = ref<string[]>(['applications.view', 'domains.view', 'metrics.view'])
   const errors = reactive({ name: '', permissions: '' })
@@ -150,7 +151,7 @@
                 size="medium"
                 type="submit"
                 :loading="submitting"
-                :aria-keyshortcuts="toAriaKeyshortcuts('meta+enter')"
+                :aria-keyshortcuts="ariaKeyshortcuts('meta+enter')"
               >
                 Create
                 <Kbd

@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import { computed, defineAsyncComponent, ref, useAttrs, watch } from 'vue'
 
+  import { useShortcutsEnabled } from '../../../../composables/use-shortcuts'
   import { useTranslate } from '../../../../composables/use-translate'
   import * as en from '../../../../locales/en'
   import Button from '../../../action/button/button.vue'
@@ -51,6 +52,7 @@
 
   const attrs = useAttrs()
   const { t } = useTranslate({ promptInput: en.promptInput })
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const { disabled } = usePromptInputContext()
 
   const ModelDialog = defineAsyncComponent(() => import('../parts/prompt-input-model-dialog.vue'))
@@ -330,7 +332,7 @@
                 />
               </LazyTooltip>
               <span
-                v-if="option.shortcut"
+                v-if="option.shortcut && shortcutsEnabled"
                 class="ms-(--spacing-2xs) shrink-0 text-body-code-sm text-(--text-muted) pointer-coarse:hidden"
                 >{{ option.shortcut }}</span
               >
