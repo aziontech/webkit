@@ -25060,6 +25060,13 @@
      "default": "''",
      "required": "false",
      "doc": "IANA time zone every `Timestamp` below the provider shows its local time in, and every `DateRangePicker` with no `v-model:time-zone` formats in (`America/New_York`, `UTC`), for an app-wide time zone picker; empty inherits the provider above, and at the root reads the browser's zone."
+    },
+    {
+     "name": "keyboardShortcuts",
+     "type": "boolean",
+     "default": "true",
+     "required": "false",
+     "doc": "The user's keyboard-shortcuts preference. Off, no component, block or composable below registers or reacts to a shortcut, `aria-keyshortcuts` is dropped and every `Kbd` hint is hidden; keys that operate the focused control stay. A nested provider can only turn them off: below a provider set to `false` they stay off."
     }
    ],
    "slots": [
@@ -33394,7 +33401,8 @@
     "Textarea",
     "toast",
     "Tooltip",
-    "use-collection"
+    "use-collection",
+    "use-shortcuts"
    ],
    "imports": [
     "@aziontech/ui/accordion",
@@ -33437,7 +33445,8 @@
     "@aziontech/ui/textarea",
     "@aziontech/ui/toast",
     "@aziontech/ui/tooltip",
-    "@aziontech/ui/use-collection"
+    "@aziontech/ui/use-collection",
+    "@aziontech/ui/use-shortcuts"
    ],
    "primary": "Default",
    "guidelinesSummary": "How every deploy in the account routes. A Deployment Setting holds a binding policy (whether a version locks the resource IDs it shipped with) and a deployment policy (one live version, or a URL per version); every environment of every service publishes with exactly one, linked automatically to a setting that matches its own deployment policy. On this page an admin sets the defaults the next service starts with, sees which environment publishes with which setting, points two environments at the same setting so one deploy reaches both, and manages the settings themselves. It is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header and the `main`.",
@@ -34149,7 +34158,8 @@
     "Timeline",
     "Timestamp",
     "ToggleGroup",
-    "use-locale"
+    "use-locale",
+    "use-shortcuts"
    ],
    "imports": [
     "@aziontech/ui/alert",
@@ -34187,7 +34197,8 @@
     "@aziontech/ui/timeline",
     "@aziontech/ui/timestamp",
     "@aziontech/ui/toggle-group",
-    "@aziontech/ui/use-locale"
+    "@aziontech/ui/use-locale",
+    "@aziontech/ui/use-shortcuts"
    ],
    "primary": "Default",
    "guidelinesSummary": "One page for an Azion user's profile and every personal setting: their platform activity and how their account is set up. It is the body of `ConsoleLayout`'s default slot; the layout owns the rail, the header and the `main`.",
@@ -37559,7 +37570,8 @@
     "toast",
     "Tooltip",
     "use-collection",
-    "use-file-picker"
+    "use-file-picker",
+    "use-shortcuts"
    ],
    "imports": [
     "@aziontech/ui/alert",
@@ -37604,7 +37616,8 @@
     "@aziontech/ui/toast",
     "@aziontech/ui/tooltip",
     "@aziontech/ui/use-collection",
-    "@aziontech/ui/use-file-picker"
+    "@aziontech/ui/use-file-picker",
+    "@aziontech/ui/use-shortcuts"
    ],
    "primary": "MainSettings",
    "guidelinesSummary": "The detail page of a resource that owns a long list of records, here a DNS zone. The user arrives from the zones index to do one of two jobs: adjust the zone itself (name, nameservers, DNSSEC, status) and save, or find, add, edit and delete the records the zone answers with. A tab bar splits the two jobs so the settings form and the records table never share a scroll. It is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header, the ⌘K palette and the `main`.",
@@ -37948,6 +37961,7 @@
     "Tooltip",
     "use-collection",
     "use-locale",
+    "use-shortcuts",
     "use-unsaved-changes"
    ],
    "imports": [
@@ -37999,6 +38013,7 @@
     "@aziontech/ui/tooltip",
     "@aziontech/ui/use-collection",
     "@aziontech/ui/use-locale",
+    "@aziontech/ui/use-shortcuts",
     "@aziontech/ui/use-unsaved-changes"
    ],
    "primary": "ResourceOverview",
@@ -38666,6 +38681,7 @@
     "toast",
     "Tooltip",
     "use-locale",
+    "use-shortcuts",
     "use-unsaved-changes",
     "utils/focus-invalid"
    ],
@@ -38712,6 +38728,7 @@
     "@aziontech/ui/toast",
     "@aziontech/ui/tooltip",
     "@aziontech/ui/use-locale",
+    "@aziontech/ui/use-shortcuts",
     "@aziontech/ui/use-unsaved-changes",
     "@aziontech/ui/utils/focus-invalid"
    ],
@@ -39394,6 +39411,7 @@
     "Tag",
     "Textarea",
     "toast",
+    "use-shortcuts",
     "use-unsaved-changes"
    ],
    "imports": [
@@ -39420,6 +39438,7 @@
     "@aziontech/ui/tag",
     "@aziontech/ui/textarea",
     "@aziontech/ui/toast",
+    "@aziontech/ui/use-shortcuts",
     "@aziontech/ui/use-unsaved-changes"
    ],
    "primary": "SaveAll",
@@ -39543,7 +39562,8 @@
     "Tag",
     "toast",
     "Tooltip",
-    "use-color-mode"
+    "use-color-mode",
+    "use-shortcuts"
    ],
    "imports": [
     "@aziontech/ui/alert",
@@ -39582,7 +39602,8 @@
     "@aziontech/ui/tag",
     "@aziontech/ui/toast",
     "@aziontech/ui/tooltip",
-    "@aziontech/ui/use-color-mode"
+    "@aziontech/ui/use-color-mode",
+    "@aziontech/ui/use-shortcuts"
    ],
    "primary": "ListPage",
    "guidelinesSummary": "The application shell every signed-in page renders inside. The user browses and moves laterally between modules, so the shell keeps the whole product one step away: the navigation rail (wordmark, grouped navigation with drill-in levels, the account at its foot), one global header (breadcrumbs, search, the app's actions, the avatar) and the ⌘K palette. All of that is one component, `ConsoleLayout`: this block is the app's `App.vue` — compose it once around `RouterView` and every console page is only the body rendered through its default slot. The body here is a stand-in for `view/view-table`.",
@@ -40164,7 +40185,8 @@
     "Switch",
     "Textarea",
     "toast",
-    "Tooltip"
+    "Tooltip",
+    "use-shortcuts"
    ],
    "imports": [
     "@aziontech/ui/alert",
@@ -40193,7 +40215,8 @@
     "@aziontech/ui/switch",
     "@aziontech/ui/textarea",
     "@aziontech/ui/toast",
-    "@aziontech/ui/tooltip"
+    "@aziontech/ui/tooltip",
+    "@aziontech/ui/use-shortcuts"
    ],
    "primary": "Default",
    "guidelinesSummary": "Every state a submit can land in, on one create form. The user's job is to create a resource and, when something stops the save, to know exactly which control to touch and that nothing they typed was lost. The primary is a short Create Variable page (heading, four fields straight on the canvas, Cancel and Create); the variants walk it through validation, the in-flight lock, an unscoped failure, a conflict, success and loading. The Section variants carry the same rules to a long sectioned create page, where the server rejects the save because of one section: another user deleted the origin the form links to, so the page takes the user to that section, says what happened and that nothing else was lost, offers the one action that recovers (Reload origins) and marks the field with its own reason. The Section variants are a focused create page with their own creation header and no rail. This block is a page body for a create page: render it under the focused creation header (`top-bar/top-bar-creation`), not in `ConsoleLayout`.",
@@ -40847,7 +40870,8 @@
     "Tabs",
     "Tag",
     "toast",
-    "use-collection"
+    "use-collection",
+    "use-shortcuts"
    ],
    "imports": [
     "@aziontech/ui/alert",
@@ -40880,7 +40904,8 @@
     "@aziontech/ui/tabs",
     "@aziontech/ui/tag",
     "@aziontech/ui/toast",
-    "@aziontech/ui/use-collection"
+    "@aziontech/ui/use-collection",
+    "@aziontech/ui/use-shortcuts"
    ],
    "primary": "Default",
    "guidelinesSummary": "The page where people find something made by Azion or a partner and add it to what they run. It lists integrations, installed into an existing application; templates, which start a new project, live in `view/view-template-browser`. People browse by need (\"block bots\", \"split traffic\"), compare by publisher and context, read what an integration does and what it may touch, then install it on one application and keep working while it installs. One `useCollection` call holds the search and the filters; one drawer holds the detail and the install; the install reports by toast wherever the person is. This block is a page body: render it in the default slot of `ConsoleLayout` (`shell/shell-console`), which owns the rail, the header and the `main`.",

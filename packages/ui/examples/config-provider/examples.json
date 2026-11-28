@@ -21,6 +21,11 @@
       "name": "DeviceLocale",
       "summary": "No `locale`: the picker prints dates in the device's language and format (Portuguese or Spanish when the device uses them, `en-US` on the server and until mount), while `v-model` keeps ISO 8601 instants for the server.",
       "file": "device-locale.vue"
+    },
+    {
+      "name": "KeyboardShortcuts",
+      "summary": "`keyboard-shortcuts` bound to the user's saved preference: off, `⌘ K`, `⌘ S` and the menu commands do nothing, and every `Kbd` hint and `aria-keyshortcuts` below the provider disappears.",
+      "file": "keyboard-shortcuts.vue"
     }
   ]
 }

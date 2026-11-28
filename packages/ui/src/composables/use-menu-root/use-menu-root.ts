@@ -3,6 +3,7 @@ import { nextTick, onScopeDispose, type Ref, watch } from 'vue'
 import { nextTabbableAfter } from '../../utils/tabbable'
 import { useOverlayLayer } from '../use-overlay-layer'
 import type { Align, Side } from '../use-placement'
+import { useShortcutsEnabled } from '../use-shortcuts/use-shortcuts-enabled'
 import { useMenuLevel } from './composables/use-menu-level'
 import { createTypeahead, focusMenuItem, type MenuFocusTarget } from './lib/menu-items'
 import { registerShortcut } from './lib/shortcut-registry'
@@ -180,6 +181,7 @@ export function useMenuRoot(options: UseMenuRootOptions): UseMenuRootReturn {
   const { isOpen, disabled, panelEl, triggerEl, setOpen, focusTrigger } = options
 
   const level = useMenuLevel()
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const subPanels = new Set<() => globalThis.HTMLElement | null>()
 
   const focusFirstOption = () => focusMenuItem(panelEl.value, 'first')
@@ -217,7 +219,7 @@ export function useMenuRoot(options: UseMenuRootOptions): UseMenuRootReturn {
     registerCommand: (command, activate) =>
       registerShortcut(
         command,
-        () => !disabled.value,
+        () => shortcutsEnabled.value && !disabled.value,
         activate,
         () => shortcutPriority(options)
       ),

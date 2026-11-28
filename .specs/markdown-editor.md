@@ -6,7 +6,7 @@ status: implemented
 stability: preview
 spec_version: 2
 template: 2
-checksum: c23493b44cf4d4e4369f50ad78a7e56799adbb5a757327f0e61da652c75e40a3
+checksum: 5fcc042ff2534c9a0518856635f9407520c071ebeb5a0395f4432f2231e021ee
 created: 2026-11-23
 last_updated: 2026-11-27
 ---
@@ -151,6 +151,7 @@ Attributes: the consumer `class` and `data-testid` go on the root; every other a
   - Code: a selection inside one line becomes `` `text` ``; a selection over several lines becomes a fenced block (three backticks on their own lines around it).
 - Switching to Preview unmounts the field (a `Tabs.Content` panel renders only when active), so the browser's undo history does not survive a round trip through Preview; the value does.
 - The preview box has the field's minimum height (`minRows` lines), so switching tabs on a short reply does not change the height.
+- Shortcuts off: under a `ConfigProvider` with `keyboardShortcuts` set to `false`, ⌘B, ⌘I and ⌘K do not format, the toolbar tooltips show the label alone and `aria-keyshortcuts` is dropped; the toolbar buttons and the mention menu keys keep working.
 
 ## Motion & Animations
 

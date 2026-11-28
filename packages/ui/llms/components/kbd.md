@@ -1,6 +1,6 @@
 # Kbd
 
-> Kbd renders keyboard input — a single key or a shortcut combination — as a compact, non-interactive keycap. It reads like a real key: a bordered surface with a thicker bottom edge for depth. Modifier keys are passed as boolean props (`meta`, `shift`, `alt`, `ctrl`) and rendered with the correct OS-aware glyph (⌘ on macOS, the catalog's `Ctrl` elsewhere), and named keys (`keyName`) print their localized name, so consumers never hardcode platform symbols or English key names. The platform is read once mounted: the server and the first client render print the non-Mac names, then a Mac swaps in its glyphs, so hydration never mismatches. Use it for shortcut hints in prose, menus, and control suffixes (e.g. the ⌘K hint in `command`). A sequence can also be passed as a `keys` list (`['meta', 'shift', 'p']`, `['arrow-up', 'arrow-down']`), drawn either as one keycap (`variant="combined"`, the default) or as one keycap per key (`variant="separate"`, each a nested `<kbd>` as HTML specifies for key combinations). Arrow keys and the Return glyph (`↵`) are named keys like `escape`.
+> Kbd renders keyboard input — a single key or a shortcut combination — as a compact, non-interactive keycap. It reads like a real key: a bordered surface with a thicker bottom edge for depth. Modifier keys are passed as boolean props (`meta`, `shift`, `alt`, `ctrl`) and rendered with the correct OS-aware glyph (⌘ on macOS, the catalog's `Ctrl` elsewhere), and named keys (`keyName`) print their localized name, so consumers never hardcode platform symbols or English key names. The platform is read once mounted: the server and the first client render print the non-Mac names, then a Mac swaps in its glyphs, so hydration never mismatches. Use it for shortcut hints in prose, menus, and control suffixes (e.g. the ⌘K hint in `command`). A sequence can also be passed as a `keys` list (`['meta', 'shift', 'p']`, `['arrow-up', 'arrow-down']`), drawn either as one keycap (`variant="combined"`, the default) or as one keycap per key (`variant="separate"`, each a nested `<kbd>` as HTML specifies for key combinations). Arrow keys and the Return glyph (`↵`) are named keys like `escape`. A keycap is a shortcut hint, so it follows the user's keyboard-shortcuts preference: under a `ConfigProvider` with `keyboard-shortcuts` off it renders nothing.
 
 - Import: `import Kbd from '@aziontech/ui/kbd'`
 - Category: content · Surface: app · Structure: monolithic
@@ -56,6 +56,7 @@ Kbd is non-interactive: it has no hover, focus, active, or disabled states and e
 
 - `data-size` mirrors the `size` prop (`small` | `medium`).
 - `data-variant` mirrors the `variant` prop (`combined` | `separate`). With `separate` the root drops its keycap chrome (border, surface, shadow, padding) and each key renders as a nested `<kbd>` keycap with the same size tokens, separated by `--spacing-2xs`.
+- Shortcuts off: under a `ConfigProvider` with `keyboardShortcuts` set to `false` (`useShortcutsEnabled()` from `@aziontech/ui/use-shortcuts`), the component renders nothing, in the server render too.
 
 ## Accessibility
 

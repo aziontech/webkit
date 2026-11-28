@@ -12,6 +12,7 @@
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
+  import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
   import { computed } from 'vue'
 
   import type { DnsZoneDetailSettings, DnsZoneDetailZone } from '../detail-dns-zone.vue'
@@ -42,6 +43,7 @@
   const settings = defineModel<DnsZoneDetailSettings>('settings', { required: true })
   const errors = defineModel<{ name: string; domain: string }>('errors', { required: true })
 
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const dnssecKeys = computed(() => [
     {
       label: 'Key tag',
@@ -297,7 +299,7 @@
               variant="primary"
               size="medium"
               :loading="saving"
-              aria-keyshortcuts="Meta+S Control+S"
+              :aria-keyshortcuts="shortcutsEnabled ? 'Meta+S Control+S' : undefined"
             >
               Save
               <Kbd

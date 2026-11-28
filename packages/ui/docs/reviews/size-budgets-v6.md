@@ -3089,3 +3089,87 @@ Budget-raise: llms-full.txt 2,600,000 → 2,650,000 bytes (measured 2,600,963): 
 ## The package rename to Azion UI (2026-11-26)
 
 Budget-raise: @aziontech/ui packed tarball 9,100,000 → 9,150,000 bytes (measured 9,100,127): `migrate v6` gains the package step that moves a 5.x app to the new name (`src/cli/migrate-package.js`, `src/cli/migrations/v6-package.json`, NAME-1). No component entry grows.
+
+## Keyboard-shortcuts switch (2026-11-27, run R1 lane L6, ROADMAP 1.18)
+
+Every shortcut and key hint obeys `ConfigProvider`'s `keyboardShortcuts` (decision KB-2). The switch is a Vue-only module (`use-shortcuts-enabled.ts`, no key parsing), so each entry grows by the few bytes of reading it.
+
+Budget-raise: console-layout-root 86.85 KB → 87.05 KB (measured 87.01 KB): its key hints (`Kbd`) or its shortcut listener now read the keyboard-shortcuts switch (`useShortcutsEnabled`, KB-2).
+
+Budget-raise: doc-layout 76.05 KB → 76.2 KB (measured 76.16 KB): its key hints (`Kbd`) or its shortcut listener now read the keyboard-shortcuts switch (`useShortcutsEnabled`, KB-2).
+
+Budget-raise: search-trigger 10.3 KB → 10.4 KB (measured 10.36 KB): its key hints (`Kbd`) or its shortcut listener now read the keyboard-shortcuts switch (`useShortcutsEnabled`, KB-2).
+
+Budget-raise: property-filter 37.4 KB → 37.55 KB (measured 37.48 KB): its key hints (`Kbd`) or its shortcut listener now read the keyboard-shortcuts switch (`useShortcutsEnabled`, KB-2).
+
+Budget-raise: doc-page-header 34.55 KB → 34.65 KB (measured 34.62 KB): its key hints (`Kbd`) or its shortcut listener now read the keyboard-shortcuts switch (`useShortcutsEnabled`, KB-2).
+
+Budget-raise: console-application-scene 117.35 KB → 117.45 KB (measured 117.39 KB): its key hints (`Kbd`) or its shortcut listener now read the keyboard-shortcuts switch (`useShortcutsEnabled`, KB-2).
+
+Budget-raise: console-trace-scene 75.2 KB → 75.35 KB (measured 75.30 KB): its key hints (`Kbd`) or its shortcut listener now read the keyboard-shortcuts switch (`useShortcutsEnabled`, KB-2).
+
+Budget-raise: article-body-section 50.05 KB → 50.2 KB (measured 50.15 KB): its key hints (`Kbd`) or its shortcut listener now read the keyboard-shortcuts switch (`useShortcutsEnabled`, KB-2).
+
+Budget-raise: site-header-section 60.55 KB → 60.7 KB (measured 60.64 KB): its key hints (`Kbd`) or its shortcut listener now read the keyboard-shortcuts switch (`useShortcutsEnabled`, KB-2).
+
+Budget-raise: save-bar 4.65 KB → 4.75 KB (measured 4.71 KB): its key hints (`Kbd`) or its shortcut listener now read the keyboard-shortcuts switch (`useShortcutsEnabled`, KB-2).
+
+Budget-raise: config-provider 14.75 KB → 14.9 KB (measured 14.87 KB): `ConfigProvider` provides the keyboard-shortcuts switch (`keyboardShortcuts`, `provideShortcutsEnabled`).
+
+Budget-raise: chat-message 16.05 KB → 16.35 KB (measured 16.30 KB): its key hints (`Kbd`) or its shortcut listener now read the keyboard-shortcuts switch (`useShortcutsEnabled`, KB-2).
+
+Budget-raise: chat-message-root 9.05 KB → 9.2 KB (measured 9.15 KB): its key hints (`Kbd`) or its shortcut listener now read the keyboard-shortcuts switch (`useShortcutsEnabled`, KB-2).
+
+Budget-raise: prompt-input-model-picker 20 KB → 20.15 KB (measured 20.08 KB): its key hints (`Kbd`) or its shortcut listener now read the keyboard-shortcuts switch (`useShortcutsEnabled`, KB-2).
+
+Budget-raise: prompt-input-context-picker 16.4 KB → 16.55 KB (measured 16.48 KB): its key hints (`Kbd`) or its shortcut listener now read the keyboard-shortcuts switch (`useShortcutsEnabled`, KB-2).
+
+Budget-raise: prompt-input-tools 19.2 KB → 19.35 KB (measured 19.30 KB): its key hints (`Kbd`) or its shortcut listener now read the keyboard-shortcuts switch (`useShortcutsEnabled`, KB-2).
+
+Budget-raise: button-group 18.2 KB → 18.35 KB (measured 18.30 KB): its key hints (`Kbd`) or its shortcut listener now read the keyboard-shortcuts switch (`useShortcutsEnabled`, KB-2).
+
+Budget-raise: table-cell-actions 12.95 KB → 13.1 KB (measured 13.03 KB): its key hints (`Kbd`) or its shortcut listener now read the keyboard-shortcuts switch (`useShortcutsEnabled`, KB-2).
+
+Budget-raise: split-button 18.15 KB → 18.3 KB (measured 18.24 KB): its key hints (`Kbd`) or its shortcut listener now read the keyboard-shortcuts switch (`useShortcutsEnabled`, KB-2).
+
+Budget-raise: kbd 2.35 KB → 2.5 KB (measured 2.44 KB): `Kbd` reads the keyboard-shortcuts switch (`useShortcutsEnabled`) and renders nothing while it is off.
+
+Budget-raise: table-search 5.2 KB → 5.3 KB (measured 5.26 KB): its key hints (`Kbd`) or its shortcut listener now read the keyboard-shortcuts switch (`useShortcutsEnabled`, KB-2).
+
+Budget-raise: flow-diagram-bind 17.55 KB → 17.7 KB (measured 17.63 KB): its key hints (`Kbd`) or its shortcut listener now read the keyboard-shortcuts switch (`useShortcutsEnabled`, KB-2).
+
+Budget-raise: toast 12.1 KB → 12.25 KB (measured 12.20 KB): its key hints (`Kbd`) or its shortcut listener now read the keyboard-shortcuts switch (`useShortcutsEnabled`, KB-2).
+
+Budget-raise: toast-root 11.8 KB → 11.95 KB (measured 11.92 KB): its key hints (`Kbd`) or its shortcut listener now read the keyboard-shortcuts switch (`useShortcutsEnabled`, KB-2).
+
+Budget-raise: markdown-editor 33.25 KB → 33.45 KB (measured 33.39 KB): its key hints (`Kbd`) or its shortcut listener now read the keyboard-shortcuts switch (`useShortcutsEnabled`, KB-2).
+
+Budget-raise: context-menu 13.3 KB → 13.45 KB (measured 13.41 KB): its key hints (`Kbd`) or its shortcut listener now read the keyboard-shortcuts switch (`useShortcutsEnabled`, KB-2).
+
+Budget-raise: context-menu-root 8.1 KB → 8.15 KB (measured 8.12 KB): its key hints (`Kbd`) or its shortcut listener now read the keyboard-shortcuts switch (`useShortcutsEnabled`, KB-2).
+
+Budget-raise: dropdown-menu 14.5 KB → 14.65 KB (measured 14.59 KB): its key hints (`Kbd`) or its shortcut listener now read the keyboard-shortcuts switch (`useShortcutsEnabled`, KB-2).
+
+Budget-raise: dropdown-menu-root 8 KB → 8.1 KB (measured 8.06 KB): its key hints (`Kbd`) or its shortcut listener now read the keyboard-shortcuts switch (`useShortcutsEnabled`, KB-2).
+
+Budget-raise: dropdown-menu-item 3.9 KB → 4.05 KB (measured 3.98 KB): its key hints (`Kbd`) or its shortcut listener now read the keyboard-shortcuts switch (`useShortcutsEnabled`, KB-2).
+
+Budget-raise: sidebar 25.8 KB → 25.9 KB (measured 25.86 KB): its key hints (`Kbd`) or its shortcut listener now read the keyboard-shortcuts switch (`useShortcutsEnabled`, KB-2).
+
+Budget-raise: sidebar-root 25.6 KB → 25.7 KB (measured 25.67 KB): its key hints (`Kbd`) or its shortcut listener now read the keyboard-shortcuts switch (`useShortcutsEnabled`, KB-2).
+
+Budget-raise: breadcrumb 28.25 KB → 28.35 KB (measured 28.32 KB): its key hints (`Kbd`) or its shortcut listener now read the keyboard-shortcuts switch (`useShortcutsEnabled`, KB-2).
+
+Budget-raise: breadcrumb-root 28.2 KB → 28.35 KB (measured 28.29 KB): its key hints (`Kbd`) or its shortcut listener now read the keyboard-shortcuts switch (`useShortcutsEnabled`, KB-2).
+
+Budget-raise: command 29.45 KB → 29.6 KB (measured 29.57 KB): its key hints (`Kbd`) or its shortcut listener now read the keyboard-shortcuts switch (`useShortcutsEnabled`, KB-2).
+
+Budget-raise: command-root 22.3 KB → 22.45 KB (measured 22.38 KB): its key hints (`Kbd`) or its shortcut listener now read the keyboard-shortcuts switch (`useShortcutsEnabled`, KB-2).
+
+Budget-raise: command-input 7.65 KB → 7.75 KB (measured 7.72 KB): its key hints (`Kbd`) or its shortcut listener now read the keyboard-shortcuts switch (`useShortcutsEnabled`, KB-2).
+
+Budget-raise: command-item 4.95 KB → 5.1 KB (measured 5.03 KB): its key hints (`Kbd`) or its shortcut listener now read the keyboard-shortcuts switch (`useShortcutsEnabled`, KB-2).
+
+Budget-raise: use-shortcuts 2.5 KB → 2.6 KB (measured 2.57 KB): `useShortcuts` wraps every registration with the keyboard-shortcuts switch and re-exports `useShortcutsEnabled`.
+
+Budget-raise: shortcuts-dialog 27.45 KB → 27.6 KB (measured 27.54 KB): its key hints (`Kbd`) or its shortcut listener now read the keyboard-shortcuts switch (`useShortcutsEnabled`, KB-2).

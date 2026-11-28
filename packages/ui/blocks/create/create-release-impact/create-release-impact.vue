@@ -6,7 +6,11 @@
   import PageHeader from '@aziontech/ui/page-header'
   import SaveBar from '@aziontech/ui/save-bar'
   import { toast } from '@aziontech/ui/toast'
-  import { toAriaKeyshortcuts, useShortcuts } from '@aziontech/ui/use-shortcuts'
+  import {
+    toAriaKeyshortcuts,
+    useShortcuts,
+    useShortcutsEnabled
+  } from '@aziontech/ui/use-shortcuts'
   import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 
   import { cloneResource, plural, resolvedVersion } from './lib/release-impact'
@@ -69,6 +73,7 @@
     edit: [event: MouseEvent]
   }>()
 
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const RUN_TOAST = 'release-impact-run'
   const runToast = (description: string) => ({ id: RUN_TOAST, description })
 
@@ -346,11 +351,13 @@
                     icon="az az-cloud-upload"
                     :disabled="!canDeploy"
                     :loading="deploying"
-                    :aria-keyshortcuts="toAriaKeyshortcuts('meta+enter')"
+                    :aria-keyshortcuts="
+                      shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined
+                    "
                   >
                     {{ deploying ? 'Deploying…' : 'Deploy release' }}
                     <span
-                      v-if="!deploying"
+                      v-if="!deploying && shortcutsEnabled"
                       class="max-lg:hidden"
                       aria-hidden="true"
                     >

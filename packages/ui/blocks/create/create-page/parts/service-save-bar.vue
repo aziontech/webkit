@@ -7,7 +7,7 @@
     /** The request is in flight: Cancel is disabled. */
     submitting: boolean
     /** The submit binding from useCreateForm. */
-    submitButton: { type: 'submit'; loading: boolean; 'aria-keyshortcuts': string }
+    submitButton: { type: 'submit'; loading: boolean; 'aria-keyshortcuts': string | undefined }
   }
 
   defineProps<ServiceSaveBarProps>()

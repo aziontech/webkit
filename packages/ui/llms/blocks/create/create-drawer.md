@@ -1026,7 +1026,7 @@ export function certificateForDomain(certificates: CertificateSubject[], host: s
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
   import Kbd from '@aziontech/ui/kbd'
-  import { toAriaKeyshortcuts } from '@aziontech/ui/use-shortcuts'
+  import { toAriaKeyshortcuts, useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
 
   export interface SubmitButtonProps {
     /** The save is in flight: the button spins. */
@@ -1039,6 +1039,7 @@ export function certificateForDomain(certificates: CertificateSubject[], host: s
     /** The button label. */
     default(): unknown
   }>()
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
 </script>
 
 <template>
@@ -1047,7 +1048,7 @@ export function certificateForDomain(certificates: CertificateSubject[], host: s
     size="medium"
     :loading="loading"
     type="submit"
-    :aria-keyshortcuts="toAriaKeyshortcuts('meta+enter')"
+    :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
   >
     <slot />
     <Kbd

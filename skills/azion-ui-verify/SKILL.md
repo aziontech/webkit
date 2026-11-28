@@ -113,6 +113,9 @@ npx @aziontech/ui check --no-lint --url http://localhost:5173/policies/acme/acce
     `aria-expanded` follows;
   - closing anything returns focus to its trigger, and every shortcut shown in a menu or bar is a
     `Kbd` with `aria-keyshortcuts` on its control.
+  - with `ConfigProvider`'s `keyboard-shortcuts` set to `false` (the user turned shortcuts off),
+    `/`, `?`, `⌘ K`, `⌘ S`, `⌘ Enter` and every menu command do nothing, the `?` list is empty, and
+    no `Kbd` or `aria-keyshortcuts` is left on the page; arrows, `Enter`, `Esc` and `Tab` still work.
 
 ```js
 await page.keyboard.press('Escape')

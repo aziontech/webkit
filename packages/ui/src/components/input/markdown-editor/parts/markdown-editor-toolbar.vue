@@ -3,6 +3,7 @@
 
   import { logicalArrowKey, useDirection } from '../../../../composables/use-direction'
   import { useElementListener } from '../../../../composables/use-element-listener'
+  import { useShortcutsEnabled } from '../../../../composables/use-shortcuts/use-shortcuts-enabled'
   import { useTranslate } from '../../../../composables/use-translate'
   import * as en from '../../../../locales/en'
   import IconButton from '../../../action/icon-button/icon-button.vue'
@@ -28,6 +29,7 @@
 
   const { t } = useTranslate({ markdownEditor: en.markdownEditor, kbd: en.kbd })
   const dir = useDirection()
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
 
   type ToolKey = 'bold' | 'italic' | 'link' | 'bulletedList' | 'numberedList' | 'quote' | 'code'
 
@@ -52,15 +54,16 @@
   const tools = computed(() =>
     TOOLS.map((tool) => {
       const label = t(`markdownEditor.${tool.key}`)
-      const keys = tool.shortcut
-        ? `${apple.value ? '⌘' : `${t('kbd.ctrl')}+`}${tool.shortcut.toUpperCase()}`
+      const shortcut = shortcutsEnabled.value ? tool.shortcut : undefined
+      const keys = shortcut
+        ? `${apple.value ? '⌘' : `${t('kbd.ctrl')}+`}${shortcut.toUpperCase()}`
         : ''
       return {
         ...tool,
         label,
         tooltip: keys ? t('markdownEditor.shortcut', { label, keys }) : label,
-        ariaKeyshortcuts: tool.shortcut
-          ? `Meta+${tool.shortcut.toUpperCase()} Control+${tool.shortcut.toUpperCase()}`
+        ariaKeyshortcuts: shortcut
+          ? `Meta+${shortcut.toUpperCase()} Control+${shortcut.toUpperCase()}`
           : undefined
       }
     })

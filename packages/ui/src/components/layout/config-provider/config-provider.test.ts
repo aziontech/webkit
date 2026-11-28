@@ -6,10 +6,13 @@ import { renderToString } from 'vue/server-renderer'
 import CustomMessages from '../../../../examples/config-provider/custom-messages.vue'
 import Default from '../../../../examples/config-provider/default.vue'
 import DeviceLocale from '../../../../examples/config-provider/device-locale.vue'
+import KeyboardShortcuts from '../../../../examples/config-provider/keyboard-shortcuts.vue'
 import Rtl from '../../../../examples/config-provider/rtl.vue'
 import { LocaleInjectionKey, useLocale } from '../../../composables/use-locale'
+import { useShortcutList, useShortcuts } from '../../../composables/use-shortcuts'
 import { ptBR } from '../../../locales/pt-BR'
 import { expectNoA11yViolations } from '../../../test/axe'
+import Kbd from '../../content/kbd/kbd.vue'
 import Pagination from '../../data/pagination/pagination.vue'
 import Chip from '../../input/chip/chip.vue'
 import PasswordRequirements from '../../input/password-requirements/password-requirements.vue'
@@ -511,6 +514,135 @@ describe('ConfigProvider', () => {
       )
       expect(getByTestId('probe').textContent).toBe('en|UTC|Forward|3 days ago')
       expect(getAllByTestId('config-provider')[1]?.getAttribute('dir')).toBe('rtl')
+    })
+  })
+
+  describe('keyboardShortcuts', () => {
+    const apple = /mac/i.test(navigator.platform || navigator.userAgent || '')
+    const press = (key: string, init: globalThis.KeyboardEventInit = {}) => {
+      const event = new KeyboardEvent('keydown', {
+        key,
+        bubbles: true,
+        cancelable: true,
+        ...(apple ? { metaKey: true } : { ctrlKey: true }),
+        ...init
+      })
+      document.body.dispatchEvent(event)
+      return event
+    }
+    const status = (view: ReturnType<typeof render>) =>
+      view.getByTestId('last-action').textContent?.trim() ?? ''
+
+    it('works with the switch on: hints show and the shortcuts fire', async () => {
+      const view = render(KeyboardShortcuts)
+      await settle()
+      expect(view.getByTestId('search-trigger__shortcut')).toBeTruthy()
+      expect(view.getByTestId('search-trigger').getAttribute('aria-keyshortcuts')).toBe(
+        'Meta+K Control+K'
+      )
+      press('k')
+      await settle()
+      expect(status(view)).toBe('Search opened.')
+      press('s')
+      await settle()
+      expect(status(view)).toBe('Saved.')
+      press('d')
+      await settle()
+      expect(status(view)).toBe('Duplicated.')
+    })
+
+    it('turned off: no shortcut fires and every hint is gone', async () => {
+      const view = render(KeyboardShortcuts)
+      await settle()
+      await fireEvent.click(view.getByRole('switch', { name: 'Keyboard shortcuts' }))
+      await settle()
+      expect(view.queryAllByTestId('kbd')).toHaveLength(0)
+      expect(view.container.querySelector('kbd')).toBeNull()
+      expect(view.container.querySelector('[aria-keyshortcuts]')).toBeNull()
+      for (const key of ['k', 's', 'd', 'e']) {
+        const event = press(key)
+        await settle()
+        expect(event.defaultPrevented).toBe(false)
+      }
+      expect(status(view)).toBe('Nothing yet.')
+      await fireEvent.click(view.getByRole('button', { name: 'Domain actions' }))
+      await settle()
+      expect(document.body.querySelector('[data-testid="dropdown-menu-item__command"]')).toBeNull()
+    })
+
+    it('comes back on without a remount', async () => {
+      const view = render(KeyboardShortcuts)
+      await settle()
+      const toggle = view.getByRole('switch', { name: 'Keyboard shortcuts' })
+      await fireEvent.click(toggle)
+      await settle()
+      await fireEvent.click(toggle)
+      await settle()
+      expect(view.getByTestId('search-trigger__shortcut')).toBeTruthy()
+      press('k')
+      await settle()
+      expect(status(view)).toBe('Search opened.')
+    })
+
+    it('stops useShortcuts handlers and empties the shortcut list below a provider set to false', async () => {
+      const handler = vi.fn()
+      let groups: ReturnType<typeof useShortcutList>['groups'] | undefined
+      const Probe = defineComponent({
+        setup() {
+          useShortcuts({ keys: '/', label: 'Focus search', handler })
+          groups = useShortcutList().groups
+          return () => h(Kbd, { keyName: 'escape' })
+        }
+      })
+      const enabled = ref(false)
+      const view = render(
+        defineComponent({
+          setup: () => () => h(ConfigProvider, { keyboardShortcuts: enabled.value }, () => h(Probe))
+        })
+      )
+      await settle()
+      const slash = new KeyboardEvent('keydown', { key: '/', bubbles: true, cancelable: true })
+      document.body.dispatchEvent(slash)
+      expect(handler).not.toHaveBeenCalled()
+      expect(slash.defaultPrevented).toBe(false)
+      expect(groups?.value).toEqual([])
+      expect(view.queryByTestId('kbd')).toBeNull()
+      enabled.value = true
+      await settle()
+      document.body.dispatchEvent(
+        new KeyboardEvent('keydown', { key: '/', bubbles: true, cancelable: true })
+      )
+      expect(handler).toHaveBeenCalledTimes(1)
+      expect(groups?.value[0]?.items[0]?.label).toBe('Focus search')
+      expect(view.getByTestId('kbd')).toBeTruthy()
+    })
+
+    it('a nested provider cannot turn shortcuts back on below one set to false', () => {
+      const view = render(
+        defineComponent({
+          setup: () => () =>
+            h(ConfigProvider, { keyboardShortcuts: false }, () =>
+              h(ConfigProvider, { keyboardShortcuts: true }, () => h(Kbd, { keyName: 'enter' }))
+            )
+        })
+      )
+      expect(view.queryByTestId('kbd')).toBeNull()
+    })
+
+    it('renders no Kbd in the server render while off', async () => {
+      const app = createSSRApp({
+        render: () => h(ConfigProvider, { keyboardShortcuts: false }, () => h(Kbd, { meta: true }))
+      })
+      const html = await renderToString(app)
+      expect(html).not.toContain('<kbd')
+    })
+
+    it('has no a11y violations with shortcuts off', async () => {
+      const view = render(KeyboardShortcuts)
+      await settle()
+      await fireEvent.click(view.getByRole('switch', { name: 'Keyboard shortcuts' }))
+      await settle()
+      await expectNoA11yViolations(view.container)
     })
   })
 

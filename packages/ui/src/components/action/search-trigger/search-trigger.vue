@@ -2,6 +2,7 @@
   import { defaultWindow, useEventListener, useResizeObserver } from '@vueuse/core'
   import { computed, type FunctionalComponent, ref, useAttrs } from 'vue'
 
+  import { useShortcutsEnabled } from '../../../composables/use-shortcuts/use-shortcuts-enabled'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import Kbd from '../../content/kbd/kbd.vue'
@@ -57,9 +58,11 @@
 
   const Bare: FunctionalComponent = (_, { slots }) => slots['default']?.()
 
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
+
   const keyShortcuts = computed(() => {
     const key = props.shortcut.trim().toUpperCase()
-    return key ? `Meta+${key} Control+${key}` : undefined
+    return key && shortcutsEnabled.value ? `Meta+${key} Control+${key}` : undefined
   })
 
   function onClick(event: MouseEvent) {
@@ -69,7 +72,7 @@
 
   useEventListener(defaultWindow, 'keydown', (event: globalThis.KeyboardEvent) => {
     const key = props.shortcut.trim().toLowerCase()
-    if (!key || props.disabled || event.defaultPrevented) return
+    if (!key || !shortcutsEnabled.value || props.disabled || event.defaultPrevented) return
     if (!(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey) return
     if (event.key.toLowerCase() !== key || isShortcutClaimed(`meta+${key}`)) return
     event.preventDefault()

@@ -13,6 +13,7 @@
   import Subheader from '@aziontech/ui/subheader'
   import Switch from '@aziontech/ui/switch'
   import { toast } from '@aziontech/ui/toast'
+  import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
   import { useUnsavedChanges } from '@aziontech/ui/use-unsaved-changes'
   import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 
@@ -55,6 +56,7 @@
     discard: [event: MouseEvent]
   }>()
 
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const timezones = [
     { label: '(UTC+00:00) UTC', value: 'utc' },
     { label: '(UTC-08:00) Los Angeles', value: 'america-los_angeles' },
@@ -338,10 +340,11 @@
           :loading="submitting"
           :disabled="!dirty"
           @click="submit"
-          aria-keyshortcuts="Meta+S Control+S"
+          :aria-keyshortcuts="shortcutsEnabled ? 'Meta+S Control+S' : undefined"
         >
           Save
           <span
+            v-if="shortcutsEnabled"
             class="pointer-coarse:hidden"
             aria-hidden="true"
             data-testid="shortcut-hint"

@@ -5,9 +5,9 @@ structure: composition
 status: implemented
 spec_version: 11
 template: 2
-checksum: d3e70325cc8cde74e167debcd8a1ab6086f82cf44dd9dfac5ec25364b0f2d8ea
+checksum: 8c49feadb22c28d537df05a27b6cf4a628a67635bd6118df7cf442f27c47bb54
 created: 2026-11-11
-last_updated: 2026-11-25
+last_updated: 2026-11-27
 ---
 
 # PromptInput — Component Spec
@@ -363,6 +363,7 @@ Types: `PromptInputMenu = { trigger: string; label: string; options: PromptInput
 - Rejected files: a danger line under the box says how many were not added and why (`not an accepted type`, `larger than 10 MB`, `up to 3 files`), in a polite live region; it clears on the next accepted file, a removal or a submit.
 - Dictating (`DictateButton`): the control is a secondary `IconButton` named `Stop dictation` (`az az-stop`); a polite status reads `Listening` when it starts and `Dictation stopped` (or `Microphone access is blocked`, or `Dictation stopped. Try again`) when it ends.
 - No `loading` or `readonly` state on the composer: upload state is per file (`v-model:files`), and a composer that cannot be used is `disabled`.
+- Shortcuts off: under a `ConfigProvider` with `keyboardShortcuts` set to `false`, the model picker does not draw an option's `shortcut` hint (its `description` shows instead). `Enter` still sends, and a menu trigger typed at the start of a word still opens its menu: they are the composer's own keys, not shortcuts.
 
 ## Motion & Animations
 

@@ -13,6 +13,7 @@
   import SettingsGroup from '@aziontech/ui/settings-group'
   import Textarea from '@aziontech/ui/textarea'
   import { toast } from '@aziontech/ui/toast'
+  import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
   import { computed, reactive, ref } from 'vue'
 
   import { useTeamLeaveGuard } from '../composables/use-team-leave-guard'
@@ -22,6 +23,7 @@
   import TeamPermissionsField from './team-permissions-field.vue'
   import TeamStatusGroup from './team-status-group.vue'
 
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const accountUsers = [
     { email: 'ava.wilson@example.com', name: 'Ava Wilson' },
     { email: 'brian.hughes@example.com', name: 'Brian Hughes' },
@@ -355,7 +357,7 @@
               type="submit"
               :disabled="!dirty"
               :loading="submitting"
-              aria-keyshortcuts="Meta+S Control+S"
+              :aria-keyshortcuts="shortcutsEnabled ? 'Meta+S Control+S' : undefined"
             >
               Save changes
               <Kbd

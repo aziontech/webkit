@@ -3,8 +3,8 @@
 Composable `@aziontech/ui/use-shortcuts`. The signatures and option tables below are read from its typed source, [`src/composables/use-shortcuts/index.ts`](https://github.com/aziontech/webkit/blob/main/packages/ui/src/composables/use-shortcuts/index.ts).
 
 ```ts
-import { useShortcuts, matchesShortcut, parseShortcutKeys, shortcutKeyList, toAriaKeyshortcuts, isTypingTarget, createShortcutRegistry, provideShortcuts, useShortcutList, ShortcutsInjectionKey } from '@aziontech/ui/use-shortcuts'
-import type { UseShortcutsReturn, ShortcutCombination, Shortcut, ShortcutListGroup, ShortcutListItem, ShortcutRegistry, ShortcutRegistryEntry, UseShortcutListReturn } from '@aziontech/ui/use-shortcuts'
+import { useShortcuts, matchesShortcut, parseShortcutKeys, shortcutKeyList, toAriaKeyshortcuts, isTypingTarget, createShortcutRegistry, provideShortcuts, useShortcutList, provideShortcutsEnabled, useShortcutsEnabled, ShortcutsInjectionKey, ShortcutsEnabledInjectionKey } from '@aziontech/ui/use-shortcuts'
+import type { UseShortcutsReturn, ShortcutCombination, Shortcut, ShortcutListGroup, ShortcutListItem, ShortcutRegistry, ShortcutRegistryEntry, UseShortcutListReturn, UseShortcutsEnabledReturn } from '@aziontech/ui/use-shortcuts'
 ```
 
 ## `useShortcuts`
@@ -67,6 +67,18 @@ function provideShortcuts(): ShortcutRegistry
 
 ```ts
 function useShortcutList(): UseShortcutListReturn
+```
+
+## `provideShortcutsEnabled`
+
+```ts
+function provideShortcutsEnabled(enabled: MaybeRefOrGetter<boolean>): ComputedRef<boolean>
+```
+
+## `useShortcutsEnabled`
+
+```ts
+function useShortcutsEnabled(): UseShortcutsEnabledReturn
 ```
 
 ## `ShortcutCombination`
@@ -144,4 +156,18 @@ What `useShortcutList` returns.
 
 ```ts
 const ShortcutsInjectionKey: InjectionKey<ShortcutRegistry>
+```
+
+## `UseShortcutsEnabledReturn`
+
+What `useShortcutsEnabled` returns.
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `enabled` | `ComputedRef<boolean>` | yes | Whether keyboard shortcuts are on: the `keyboardShortcuts` of the nearest `ConfigProvider` chain, on with none. |
+
+## `ShortcutsEnabledInjectionKey`
+
+```ts
+const ShortcutsEnabledInjectionKey: InjectionKey<ComputedRef<boolean>>
 ```

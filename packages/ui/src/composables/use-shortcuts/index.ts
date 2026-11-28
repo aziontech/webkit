@@ -17,3 +17,9 @@ export {
   useShortcutList,
   useShortcuts
 } from './use-shortcuts'
+export type { UseShortcutsEnabledReturn } from './use-shortcuts-enabled'
+export {
+  provideShortcutsEnabled,
+  ShortcutsEnabledInjectionKey,
+  useShortcutsEnabled
+} from './use-shortcuts-enabled'

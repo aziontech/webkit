@@ -9,9 +9,9 @@ setup: "One-time app-level wiring before the first toast() call — service (rec
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=478-938
   node_id: 478:938
-checksum: b93d8c6e102a717772c2c0c13c52ca6baccc143355db9b2f2f26585d670150b2
+checksum: 6c2a52f8349e746b362feffd0903fa8c174ba4519635db5bda02485d09444cc3
 created: 2026-06-23
-last_updated: 2026-11-25
+last_updated: 2026-11-27
 ---
 
 # Toast — Component Spec
@@ -233,6 +233,7 @@ The imperative API is backed by a small reactive store composable, declared here
 - The dismiss control (`ToastClose`) renders, and is **always visible**, only when `closable` is set — the per-toast `closable` option, or the Toaster's `closable` default (the per-toast option overrides). When unset, no close control is shown.
 - Announcements go through the two hidden live regions: `danger` to `__live-assertive`, every other severity to `__live-polite`; items inside a Toaster carry no role of their own and the visible regions are not live, so each toast is announced once and never twice. A `ToastItem` rendered outside a Toaster keeps `role="status"` (or `role="alert"` for `danger`). Focus is never stolen (the region is not focused on mount). Tests: `toast.test.ts` › live region (spec), Escape dismisses the focused toast.
 - Visual states on interactive controls (`ToastAction`, `ToastClose`): `default`, `hover`, `focus-visible`, `active` (inherited from `Button` / `IconButton`).
+- Shortcuts off: under a `ConfigProvider` with `keyboardShortcuts` set to `false` (the root provider's value when the plugin mounts the region outside it), `Alt+T` does not move focus to the region, and the region is named `Notifications` (`toast.regionName`) instead of `Notifications (Alt+T)`.
 
 ## Motion & Animations
 
@@ -295,9 +296,11 @@ Toast motion reads its **speeds and curves only from the foundation** (`duration
 
 ## Internationalization
 
-| Key           | English source       | Override prop |
-| ------------- | -------------------- | ------------- |
-| `toast.close` | `Close notification` | —             |
+| Key                | English source             | Override prop |
+| ------------------ | -------------------------- | ------------- |
+| `toast.close`      | `Close notification`       | —             |
+| `toast.region`     | `Notifications ({hotkey})` | —             |
+| `toast.regionName` | `Notifications`            | —             |
 
 - Formatting: the `toast.progress` percentage uses `Intl.NumberFormat` (`style: 'percent'`, no decimals) with the locale from `ConfigProvider`; messages, descriptions and action labels come from the consumer.
 

@@ -11,6 +11,7 @@
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Subheader from '@aziontech/ui/subheader'
+  import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
 
   import { buildToken } from '../sample'
 
@@ -44,6 +45,7 @@
     discard: []
     'save-shortcut': []
   }>()
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
 </script>
 
 <template>
@@ -238,7 +240,7 @@
             size="medium"
             :loading="saving"
             @click="emit('save')"
-            aria-keyshortcuts="Meta+S Control+S"
+            :aria-keyshortcuts="shortcutsEnabled ? 'Meta+S Control+S' : undefined"
           >
             Save
             <Kbd

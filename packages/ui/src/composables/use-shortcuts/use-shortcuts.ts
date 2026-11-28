@@ -14,6 +14,7 @@ import {
 
 import { isSingleKey, matchesShortcut, parseShortcutKeys, shortcutKeyList } from './lib/keys'
 import { isTypingTarget } from './lib/typing-target'
+import { useShortcutsEnabled } from './use-shortcuts-enabled'
 
 /** One keyboard shortcut a screen offers. */
 export interface Shortcut {
@@ -177,7 +178,13 @@ export function useShortcuts(shortcuts: Shortcut | Shortcut[]): UseShortcutsRetu
   const list = Array.isArray(shortcuts) ? shortcuts : [shortcuts]
   if (typeof globalThis.window === 'undefined') return { stop: () => {} }
   const registry = resolveRegistry()
-  const removers = list.map((shortcut) => registry.register(shortcut))
+  const { enabled } = useShortcutsEnabled()
+  const removers = list.map((shortcut) =>
+    registry.register({
+      ...shortcut,
+      when: () => enabled.value && (shortcut.when === undefined || toValue(shortcut.when) !== false)
+    })
+  )
   const stop = () => {
     for (const remove of removers) remove()
   }

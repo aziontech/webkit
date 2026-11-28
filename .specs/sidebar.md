@@ -8,9 +8,9 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3735-14866
   node_id: 3735:14866
-checksum: 0c80ceea605a4f5350436468ea7d4f6ad4620e0309aa072b6ba9432d46728fd2
+checksum: 723221b04708ef836b00d2541b4e3cfb5dad62475dfde0cde7dc566cabe6dae2
 created: 2026-05-22
-last_updated: 2026-11-21
+last_updated: 2026-11-27
 ---
 
 # Sidebar — Component Spec
@@ -430,6 +430,7 @@ The only events are the `update:*` of the models above.
   trigger), `__handle` (the drag separator), `__expand` / `__expand-button` (the collapsed
   affordance)
 - A collapsed offcanvas rail carries `inert`, which also removes it from the accessibility tree, so it holds no tab stops while it is out; an icon rail keeps its rows reachable
+- Shortcuts off: under a `ConfigProvider` with `keyboardShortcuts` set to `false`, `shortcut` does nothing: Ctrl+B / Cmd+B is not bound and `aria-keyshortcuts` is dropped; the toggle buttons and the resize handle's arrow keys keep working.
 
 ## Motion & Animations
 

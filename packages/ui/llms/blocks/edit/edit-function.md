@@ -987,7 +987,7 @@ export function useFunctionFields(
 ## `composables/use-function-test-run.ts`
 
 ```ts
-import { useShortcuts } from '@aziontech/ui/use-shortcuts'
+import { useShortcuts, useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
 import type { editor as MonacoEditor } from 'monaco-editor'
 import { computed, type ComputedRef, onScopeDispose, readonly, type Ref, ref } from 'vue'
 
@@ -1067,11 +1067,12 @@ export function useFunctionTestRun(): UseFunctionTestRunReturn {
     when: () => activeTab.value === 'code' && !running.value,
     handler: () => runTest()
   })
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const onEditorReady = async (editor: unknown) => {
     const { KeyCode, KeyMod } = await import('monaco-editor')
     const sourceEditor = editor as MonacoEditor.IStandaloneCodeEditor
     sourceEditor.addCommand(KeyMod.CtrlCmd | KeyCode.Enter, () => {
-      if (!running.value) runTest()
+      if (shortcutsEnabled.value && !running.value) runTest()
     })
   }
 
@@ -1792,6 +1793,7 @@ export function useFunctionTestRun(): UseFunctionTestRunReturn {
   import Button from '@aziontech/ui/button'
   import Kbd from '@aziontech/ui/kbd'
   import SaveBar from '@aziontech/ui/save-bar'
+  import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
 
   export interface FunctionSaveBarProps {
     /** The bar shows: there are unsaved edits or a save is in flight. */
@@ -1809,6 +1811,7 @@ export function useFunctionTestRun(): UseFunctionTestRunReturn {
     shortcut: [event: KeyboardEvent]
     discard: [event: MouseEvent]
   }>()
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
 </script>
 
 <template>
@@ -1849,7 +1852,7 @@ export function useFunctionTestRun(): UseFunctionTestRunReturn {
           size="medium"
           :loading="saving"
           @click="(event: Event) => emit('save', event)"
-          aria-keyshortcuts="Meta+S Control+S"
+          :aria-keyshortcuts="shortcutsEnabled ? 'Meta+S Control+S' : undefined"
         >
           Save
           <Kbd

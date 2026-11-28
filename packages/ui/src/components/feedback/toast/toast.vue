@@ -12,8 +12,7 @@
 
   import { useDirection } from '../../../composables/use-direction'
   import { useTeleportReady } from '../../../composables/use-teleport-ready'
-  import { usePortalLocale, useTranslate } from '../../../composables/use-translate'
-  import * as en from '../../../locales/en'
+  import { usePortalLocale } from '../../../composables/use-translate'
   import Progress from '../progress/progress.vue'
   import { useToastRegions } from './composables/use-toast-regions'
   import type { ToastEntry, ToastPosition } from './composables/use-toast-store'
@@ -203,7 +202,7 @@
     if (hoveredPosition.value === null) store.resume()
   }
 
-  const { setRegionEl } = useToastRegions(
+  const { setRegionEl, regionLabel } = useToastRegions(
     store,
     regions,
     isActive,
@@ -229,9 +228,6 @@
 
   const toastStyle = (region: ToastRegion, item: ToastView, indexInAll: number) =>
     toastItemStyle(region, item, indexInAll, heights.value, visibleCount.value, isExpanded(region))
-
-  const { t } = useTranslate({ toast: en.toast })
-  const regionLabel = computed(() => t('toast.region', { hotkey: 'Alt+T' }))
 
   const ITEM_CLASS =
     'will-change-transform rounded-(--shape-control) outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color) ' +

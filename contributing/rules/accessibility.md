@@ -17,6 +17,7 @@ A component in this package is accessible **by construction**, not by the consum
 
 - The spec's a11y section lists the **keyboard map** (e.g. dialog: `Esc` closes, `Tab` is trapped; menu: arrows move, `Enter` selects, `Esc` closes). The component implements exactly that map.
 - Anything clickable is reachable and operable by keyboard — no `@click` on a non-interactive element without the matching key handler (enforced by `vuejs-accessibility/click-events-have-key-events`).
+- **Every shortcut obeys the keyboard-shortcuts switch** (`ConfigProvider` `keyboardShortcuts`, decision KB-2). A shortcut is a key that acts beyond the focused control's own keyboard map: a global key (`/`, `?`, `⌘ K`), or a modifier combination inside a field (`⌘ Enter`, `⌘ B`). Register it with `useShortcuts`, or check `useShortcutsEnabled().enabled` in your own listener; bind `aria-keyshortcuts` only while `useShortcutsEnabled().enabled` is true; draw the hint with `Kbd`, which renders nothing while shortcuts are off. The focused control's own keys (arrows, `Enter`, `Space`, `Esc`, `Tab`, `Delete`, typeahead) are not shortcuts and never read the switch.
 
 ### Focus
 

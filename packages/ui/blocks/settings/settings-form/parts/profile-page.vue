@@ -11,6 +11,7 @@
   import SettingsRow from '@aziontech/ui/settings-row'
   import Skeleton from '@aziontech/ui/skeleton'
   import Switch from '@aziontech/ui/switch'
+  import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
   import { computed, nextTick, reactive, ref, watch } from 'vue'
 
   import { useCardSave } from '../composables/use-card-save'
@@ -55,6 +56,7 @@
     delete: [event: Event]
   }>()
 
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const form = reactive<ProfileAccountForm>({ ...props.profile })
   const errors = reactive<ProfileAccountErrors>({ accountName: '', billingEmails: '' })
   const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -286,10 +288,11 @@
                 size="medium"
                 type="submit"
                 :loading="saving"
-                aria-keyshortcuts="Meta+S Control+S"
+                :aria-keyshortcuts="shortcutsEnabled ? 'Meta+S Control+S' : undefined"
               >
                 Save
                 <span
+                  v-if="shortcutsEnabled"
                   class="pointer-coarse:hidden"
                   aria-hidden="true"
                   data-testid="shortcut-hint"

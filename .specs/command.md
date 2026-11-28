@@ -5,7 +5,7 @@ structure: composition
 status: implemented
 spec_version: 13
 template: 2
-checksum: 0d3748a409a51e31a4e86e5daaa3d0ee69608947b86cf512e82a0c09f23677e0
+checksum: 346cefc3d92627b2aef36687d1e242d60d6cd04e706fd527194921da18ac0880
 created: 2026-07-23
 last_updated: 2026-11-27
 ---
@@ -209,6 +209,7 @@ packages/ui/src/components/overlay/command/
 - `data-page` on the input bar names the open nested page (absent on the first page)
 - `empty`: when the filter yields no visible items, the `Empty` part renders in place of the list rows
 - Position: from `md` up the panel is anchored near the top of the viewport (`md:items-start md:pt-[15dvh]` on the Dialog content, horizontally centred), not centred vertically, so its top edge and the search field stay put while the list grows and shrinks as you type. Below `md` the panel is a top sheet: the Dialog's sheet anchored to the top of the screen (`max-md:items-start`), its bottom corners rounded and sliding in from the top, so the search field and the first results stay above the on-screen keyboard.
+- Shortcuts off: under a `ConfigProvider` with `keyboardShortcuts` set to `false`, the root's `shortcut` does not open the palette (and does not claim it from `SearchTrigger`), and every item's `shortcut` hint and the input's `Esc` keycap render nothing (`Kbd`).
 
 ## Motion & Animations
 

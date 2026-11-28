@@ -10,6 +10,7 @@
   import SettingsRow from '@aziontech/ui/settings-row'
   import Subheader from '@aziontech/ui/subheader'
   import Switch from '@aziontech/ui/switch'
+  import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
   import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 
   import { sampleOriginError, sampleOrigins } from '../sample'
@@ -44,6 +45,7 @@
     'reload-origins': [event: MouseEvent]
   }>()
 
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const origins = computed<FormValidationOrigin[]>(() => props.origins ?? sampleOrigins)
   const rejection = computed(() => props.originError ?? sampleOriginError)
   const form = reactive<FormValidationService>({
@@ -336,7 +338,7 @@
               :loading="submitting"
               :disabled="reloading"
               type="submit"
-              aria-keyshortcuts="Meta+S Control+S"
+              :aria-keyshortcuts="shortcutsEnabled ? 'Meta+S Control+S' : undefined"
             >
               Save
               <Kbd

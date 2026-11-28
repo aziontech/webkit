@@ -1,5 +1,5 @@
 import { useEscapeToCancel } from '@aziontech/ui/use-escape-to-cancel'
-import { toAriaKeyshortcuts, useShortcuts } from '@aziontech/ui/use-shortcuts'
+import { toAriaKeyshortcuts, useShortcuts, useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
 import { useUnsavedChanges, type UseUnsavedChangesReturn } from '@aziontech/ui/use-unsaved-changes'
 import { focusFirstInvalid } from '@aziontech/ui/utils/focus-invalid'
 import { computed, type ComputedRef, nextTick, readonly, type Ref, ref } from 'vue'
@@ -27,7 +27,11 @@ export interface UseCreateFormReturn<T> {
   /** True while the request runs. */
   submitting: Readonly<Ref<boolean>>
   /** What makes a Button this form's submit: its type, its loading state and the shortcut it answers to. Bind it with `v-bind`. */
-  submitButton: ComputedRef<{ type: 'submit'; loading: boolean; 'aria-keyshortcuts': string }>
+  submitButton: ComputedRef<{
+    type: 'submit'
+    loading: boolean
+    'aria-keyshortcuts': string | undefined
+  }>
   /** Asks before leaving a changed draft; Cancel, Back and Escape run it. */
   leave: () => Promise<boolean>
   /** Validates the draft, sends the request, and confirms it in a toast or reports it inline. */
@@ -74,10 +78,14 @@ export function useCreateForm<T>(options: UseCreateFormOptions<T>): UseCreateFor
     }))
   )
 
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
+
   const submitButton = computed(() => ({
     type: 'submit' as const,
     loading: submitting.value,
-    'aria-keyshortcuts': `${toAriaKeyshortcuts(SUBMIT_KEYS)} ${toAriaKeyshortcuts(SAVE_KEYS)}`
+    'aria-keyshortcuts': shortcutsEnabled.value
+      ? `${toAriaKeyshortcuts(SUBMIT_KEYS)} ${toAriaKeyshortcuts(SAVE_KEYS)}`
+      : undefined
   }))
 
   const submit = async () => {

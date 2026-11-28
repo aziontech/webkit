@@ -3,6 +3,7 @@
 
   import { useAnnouncer } from '../../../composables/use-announcer'
   import { useFieldControl } from '../../../composables/use-field-control'
+  import { useShortcutsEnabled } from '../../../composables/use-shortcuts/use-shortcuts-enabled'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import Tabs from '../../navigation/tabs'
@@ -144,6 +145,7 @@
   )
 
   const SHORTCUTS: Record<string, MarkdownFormat> = { b: 'bold', i: 'italic', k: 'link' }
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
 
   function applyFormat(format: MarkdownFormat): void {
     const field = fieldEl()
@@ -154,7 +156,8 @@
 
   function onKeydown(event: KeyboardEvent): void {
     if (mention.onKeydown(event)) return
-    const modified = (event.metaKey || event.ctrlKey) && !event.altKey && !event.shiftKey
+    const modified =
+      shortcutsEnabled.value && (event.metaKey || event.ctrlKey) && !event.altKey && !event.shiftKey
     const format = modified ? SHORTCUTS[event.key.toLowerCase()] : undefined
     if (!format || !editable.value) return
     event.preventDefault()

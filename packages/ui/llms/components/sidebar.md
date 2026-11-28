@@ -124,6 +124,7 @@ with `defineModel`, so their `update:*` events are not hand-declared.
   trigger), `__handle` (the drag separator), `__expand` / `__expand-button` (the collapsed
   affordance)
 - A collapsed offcanvas rail carries `inert`, which also removes it from the accessibility tree, so it holds no tab stops while it is out; an icon rail keeps its rows reachable
+- Shortcuts off: under a `ConfigProvider` with `keyboardShortcuts` set to `false`, `shortcut` does nothing: Ctrl+B / Cmd+B is not bound and `aria-keyshortcuts` is dropped; the toggle buttons and the resize handle's arrow keys keep working.
 
 ## Accessibility
 

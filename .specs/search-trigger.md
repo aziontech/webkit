@@ -5,9 +5,9 @@ structure: monolithic
 status: implemented
 spec_version: 5
 template: 2
-checksum: 5ce9b75366cc11c41ac35df157d6570d7bd29e60f8ed71a74c66ffa112ec72ae
+checksum: 99755fc031c9c415aaa2d67c71da0ffd22f10a0204d7c97cbe2ebe2bb6519db0
 created: 2026-11-12
-last_updated: 2026-11-18
+last_updated: 2026-11-27
 ---
 
 # SearchTrigger — Component Spec
@@ -88,6 +88,7 @@ _none_
 - `data-disabled` mirrors `disabled`; `data-collapsible` mirrors `collapsible`.
 - Folded (`collapsible` in a container narrower than 47rem): a `Tooltip` (`side="bottom"`, test id `<testid>__tooltip`) shows the label on hover and focus. It is disabled while the trigger is unfolded or `disabled`; the trigger measures its own label with a `ResizeObserver` to know which form is drawn.
 - Not applicable: `loading`, `empty`, `error`, `readonly`, `invalid`, `open`/`closed` (the palette owns open state).
+- Shortcuts off: under a `ConfigProvider` with `keyboardShortcuts` set to `false`, ⌘K / Ctrl K does not emit `open`, the keycap is not drawn and `aria-keyshortcuts` is dropped; the button still opens search on click, `Enter` and `Space`.
 
 ## Motion & Animations
 

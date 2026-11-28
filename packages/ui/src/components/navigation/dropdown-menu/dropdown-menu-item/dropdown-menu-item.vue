@@ -15,6 +15,7 @@
     isMac as platformIsMac,
     shortcutLabel
   } from '../../../../composables/use-menu-root/lib/shortcut-registry'
+  import { useShortcutsEnabled } from '../../../../composables/use-shortcuts/use-shortcuts-enabled'
   import { useTranslate } from '../../../../composables/use-translate'
   import * as en from '../../../../locales/en'
   import { safeHref } from '../../../../utils/safe-href'
@@ -88,7 +89,8 @@
     () => (attrs['data-testid'] as string | undefined) ?? 'dropdown-menu-item'
   )
 
-  const hasCommand = computed(() => props.command.length > 0)
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
+  const hasCommand = computed(() => props.command.length > 0 && shortcutsEnabled.value)
   const isMac = ref(false)
   onMounted(() => {
     isMac.value = platformIsMac()

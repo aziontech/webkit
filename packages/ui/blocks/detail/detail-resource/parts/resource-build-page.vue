@@ -11,6 +11,7 @@
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Tooltip from '@aziontech/ui/tooltip'
+  import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
   import { computed, reactive, ref } from 'vue'
 
   import { buildToken, resourceTabs as tabs } from '../sample'
@@ -27,6 +28,7 @@
     connected: false
   })
 
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const activeTab = ref('build')
   const tabLabel = computed(() => tabs.find((tab) => tab.value === activeTab.value)?.label ?? '')
 
@@ -259,7 +261,7 @@
                     size="medium"
                     :loading="saving"
                     @click="save"
-                    aria-keyshortcuts="Meta+S Control+S"
+                    :aria-keyshortcuts="shortcutsEnabled ? 'Meta+S Control+S' : undefined"
                   >
                     Save
                     <Kbd

@@ -1371,7 +1371,8 @@ export const es: Messages = {
   },
   toast: {
     close: 'Cerrar notificación',
-    region: 'Notificaciones ({hotkey})'
+    region: 'Notificaciones ({hotkey})',
+    regionName: 'Notificaciones'
   },
   toggleGroup: {
     option: 'Opción {index}'

@@ -34,7 +34,7 @@
     /** Cancel is disabled while the request runs. */
     lockCancel?: boolean
     /** The submit binding from useCreateForm. */
-    submitButton: { type: 'submit'; loading: boolean; 'aria-keyshortcuts': string }
+    submitButton: { type: 'submit'; loading: boolean; 'aria-keyshortcuts': string | undefined }
     /** The unsaved-changes guard, for the discard dialog. */
     guard: Pick<
       UseUnsavedChangesReturn<unknown>,

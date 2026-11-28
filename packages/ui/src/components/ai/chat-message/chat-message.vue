@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import { computed, inject, nextTick, onMounted, provide, ref, useAttrs, watch } from 'vue'
 
+  import { useShortcutsEnabled } from '../../../composables/use-shortcuts/use-shortcuts-enabled'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import Button from '../../action/button/button.vue'
@@ -64,6 +65,7 @@
 
   const attrs = useAttrs()
   const { t } = useTranslate({ chatMessage: en.chatMessage })
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const conversation = inject(ConversationInjectionKey, null)
 
   const testId = computed<string>(
@@ -138,7 +140,11 @@
     if (event.key === 'Escape') {
       event.preventDefault()
       void closeEditor()
-    } else if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) {
+    } else if (
+      shortcutsEnabled.value &&
+      event.key === 'Enter' &&
+      (event.metaKey || event.ctrlKey)
+    ) {
       event.preventDefault()
       send(event)
     }
