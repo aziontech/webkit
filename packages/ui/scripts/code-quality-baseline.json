@@ -463,7 +463,7 @@
       "native-role:src/components/input/chip/chip.vue:button",
       "native-role:src/components/section/client-story-columns-section/client-story-columns-section.vue:list"
     ],
-    "props-type": ["props-type:doc-markdown", "props-type:table-cell-tags"],
+    "props-type": ["props-type:table-cell-tags"],
     "slot-reading": [
       "slot-reading:src/components/data/data-table/composables/use-data-table-paging.ts",
       "slot-reading:src/components/data/data-table/lib/slot-part-props.ts",
