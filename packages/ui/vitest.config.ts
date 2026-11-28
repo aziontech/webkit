@@ -11,6 +11,7 @@ import { keepConsoleLog } from './src/test/console-noise'
 import { DurationSequencer } from './src/test/duration-sequencer'
 import { emulateMedia } from './src/test/emulate-media'
 import { emulateTouch } from './src/test/emulate-touch'
+import { freePort } from './src/test/free-port'
 import { renderOnServer } from './src/test/server-render'
 import { styleTraceStart, styleTraceStop } from './src/test/style-metrics'
 
@@ -27,6 +28,8 @@ const selfExports = {
     return target ? fileURLToPath(new URL(target, import.meta.url)) : null
   }
 }
+
+const browserPort = Number(process.env.VITEST_BROWSER_PORT) || (await freePort())
 
 export default defineConfig({
   plugins: [
@@ -52,6 +55,7 @@ export default defineConfig({
       enabled: true,
       provider: playwright({ contextOptions: { locale: 'en-US', timezoneId: 'UTC' } }),
       headless: true,
+      api: { host: '127.0.0.1', port: browserPort },
       instances: [{ browser: 'chromium' }],
       commands: {
         ariaSnapshot,
