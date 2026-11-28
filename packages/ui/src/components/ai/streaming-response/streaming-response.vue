@@ -73,6 +73,7 @@
         <MarkdownInline
           :nodes="block.children"
           :sources="sources"
+          :reveal="streaming && i === lastIndex"
         /><span
           v-if="streaming && i === lastIndex"
           aria-hidden="true"
@@ -89,6 +90,7 @@
         <MarkdownInline
           :nodes="block.children"
           :sources="sources"
+          :reveal="streaming && i === lastIndex"
         /><span
           v-if="streaming && i === lastIndex"
           aria-hidden="true"
@@ -100,6 +102,7 @@
         v-else-if="block.type === 'list'"
         :list="block"
         :sources="sources"
+        :reveal="streaming && i === lastIndex"
       />
       <LazyCodeBlock
         v-else-if="block.type === 'code' && (block.closed || !streaming)"

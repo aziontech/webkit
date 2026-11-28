@@ -4,9 +4,9 @@ category: ai
 structure: monolithic
 status: implemented
 stability: preview
-spec_version: 8
+spec_version: 9
 template: 2
-checksum: 782019327d56d938767d1e3b24c023d3edda99daf68d593b63a7f9511b938aa9
+checksum: 2777348ff42904531af4a333ddfc83d2243903dc4efb74d0eb69761785df6674
 created: 2026-11-11
 last_updated: 2026-11-27
 ---
@@ -120,6 +120,7 @@ _No slots — the content is the `content` string._
 | Trigger | Animation / Transition | Token   | Reduced-motion fallback                       |
 | ------- | ---------------------- | ------- | --------------------------------------------- |
 | caret   | `animate-blink`        | `blink` | `motion-reduce:animate-none` (a steady block) |
+| each new word of the block that is streaming (a paragraph, a heading or a list) | `animate-fade-in` | `fade-in` | `motion-reduce:animate-none` (words appear at once) |
 
 ## Tokens
 

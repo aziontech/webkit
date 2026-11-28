@@ -247,6 +247,26 @@ describe('StreamingResponse', () => {
     expect(queryByTestId('streaming-response__caret')).toBeNull()
   })
 
+  it('fades in each new word of the streaming block and leaves settled text plain', async () => {
+    const { getByTestId, rerender } = render(StreamingResponse, {
+      props: { content: 'First block settled.\n\nPurge the', streaming: true }
+    })
+    const root = getByTestId('streaming-response')
+    const [settled, live] = Array.from(root.querySelectorAll('p'))
+    expect(settled!.querySelector('.animate-fade-in')).toBeNull()
+    const words = () => Array.from(live!.querySelectorAll<HTMLElement>('span.animate-fade-in'))
+    expect(words().map((word) => word.textContent)).toEqual(['Purge', 'the'])
+    expect(words()[0]!.className).toContain('motion-reduce:animate-none')
+    const first = words()[0]
+    await rerender({ content: 'First block settled.\n\nPurge the cache', streaming: true })
+    expect(words().map((word) => word.textContent)).toEqual(['Purge', 'the', 'cache'])
+    expect(words()[0]).toBe(first)
+    expect(live!.textContent).toContain('Purge the cache')
+    await rerender({ content: 'First block settled.\n\nPurge the cache.', streaming: false })
+    expect(root.querySelector('.animate-fade-in')).toBeNull()
+    expect(root.querySelectorAll('p')[1]!.textContent).toBe('Purge the cache.')
+  })
+
   it('keeps an unclosed fence plain while streaming, then hands it to CodeBlock', async () => {
     const { getByTestId, queryByTestId, rerender } = render(StreamingResponse, {
       props: { content: '```bash\nazion purge', streaming: true }

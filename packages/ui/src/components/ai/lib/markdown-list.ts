@@ -7,7 +7,12 @@ import type { MarkdownList as MarkdownListNode } from './parse-markdown'
 const LIST_CLASS =
   'm-0 flex list-disc flex-col ps-(--spacing-lg) data-[ordered]:list-decimal data-[nested]:not-data-[ordered]:list-[circle]'
 
-function renderList(list: MarkdownListNode, sources: SourcesItem[], nested: boolean): VNode {
+function renderList(
+  list: MarkdownListNode,
+  sources: SourcesItem[],
+  nested: boolean,
+  reveal: boolean
+): VNode {
   return h(
     list.ordered ? 'ol' : 'ul',
     {
@@ -18,8 +23,8 @@ function renderList(list: MarkdownListNode, sources: SourcesItem[], nested: bool
     },
     list.items.map((item, index) =>
       h('li', { key: index, class: 'ps-(--spacing-xs)' }, [
-        h(MarkdownInline, { nodes: item.children, sources }),
-        item.list ? renderList(item.list, sources, true) : null
+        h(MarkdownInline, { nodes: item.children, sources, reveal }),
+        item.list ? renderList(item.list, sources, true, reveal) : null
       ])
     )
   )
@@ -29,9 +34,10 @@ export default defineComponent({
   name: 'MarkdownList',
   props: {
     list: { type: Object as PropType<MarkdownListNode>, required: true },
-    sources: { type: Array as PropType<SourcesItem[]>, default: () => [] }
+    sources: { type: Array as PropType<SourcesItem[]>, default: () => [] },
+    reveal: { type: Boolean, default: false }
   },
   setup(props) {
-    return () => renderList(props.list, props.sources, false)
+    return () => renderList(props.list, props.sources, false, props.reveal)
   }
 })
