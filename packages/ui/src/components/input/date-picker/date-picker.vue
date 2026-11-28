@@ -133,6 +133,9 @@
     }
   })
 
+  const focusTrigger = () =>
+    triggerEl.value?.querySelector<globalThis.HTMLElement>('button')?.focus()
+
   const commitIfImmediate = () => {
     if (props.showApply) {
       return
@@ -140,6 +143,7 @@
     model.value = fromPanel(draft.value)
     if (asSingle(draft.value)) {
       setOpen(false)
+      focusTrigger()
     }
   }
 
@@ -189,12 +193,13 @@
     model.value = fromPanel(draft.value)
     emit('apply', event, fromPanel(draft.value))
     setOpen(false)
+    focusTrigger()
   }
 
   const cancelSelection = () => {
     draft.value = toPanel(model.value)
     setOpen(false)
-    triggerEl.value?.querySelector<globalThis.HTMLElement>('button')?.focus()
+    focusTrigger()
   }
 
   const clearCommitted = () => {

@@ -68,8 +68,15 @@ export function useDatePickerGridFocus(
     ctx?.selectDay(day.date)
   }
 
+  const outOfBounds = (date: Date) => {
+    const min = ctx?.min.value
+    const max = ctx?.max.value
+    return (min !== undefined && date < startOfDay(min)) || (max !== undefined && date > max)
+  }
+
   const moveFocus = (fromTime: number, deltaDays: number) => {
     const normalized = startOfDay(new Date(fromTime + deltaDays * MS_PER_DAY))
+    if (outOfBounds(normalized)) return
     focusedTime.value = normalized.getTime()
     showMonthOf(normalized)
     focusActiveCell()
@@ -84,7 +91,12 @@ export function useDatePickerGridFocus(
       moveFocus(day.time, step(day))
     } else if (page !== undefined) {
       event.preventDefault()
+      const months = event.shiftKey ? page * 12 : page
+      const target = new Date(day.date.getFullYear(), day.date.getMonth() + months, 1)
+      const lastDay = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate()
+      target.setDate(Math.min(day.date.getDate(), lastDay))
       turnPage(page, event.shiftKey)
+      if (!outOfBounds(target)) focusedTime.value = target.getTime()
       focusActiveCell()
     } else if (key === 'Enter' || key === ' ') {
       event.preventDefault()

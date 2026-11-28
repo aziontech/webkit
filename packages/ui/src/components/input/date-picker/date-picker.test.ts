@@ -265,6 +265,35 @@ describe('DatePicker', () => {
       expect(value.getDate()).toBe(12)
     })
 
+    it('returns focus to the trigger after Apply', async () => {
+      const { getByTestId } = render(DatePicker, { props: { modelValue: OCT_8 } })
+      const popover = await openDatePicker(getByTestId)
+      await fireEvent.click(findDayButton(popover, 12))
+      within(popover).getByTestId('date-picker__apply').focus()
+      await userEvent.keyboard('{Enter}')
+      const trigger = getByTestId('date-picker__trigger')
+      await waitFor(() =>
+        expect(trigger === document.activeElement || trigger.contains(document.activeElement)).toBe(
+          true
+        )
+      )
+    })
+
+    it('returns focus to the trigger after a pick that closes the calendar', async () => {
+      const { getByTestId } = render(DatePicker, {
+        props: { modelValue: OCT_8, showApply: false }
+      })
+      const popover = await openDatePicker(getByTestId)
+      findDayButton(popover, 20).focus()
+      await userEvent.keyboard('{Enter}')
+      const trigger = getByTestId('date-picker__trigger')
+      await waitFor(() =>
+        expect(trigger === document.activeElement || trigger.contains(document.activeElement)).toBe(
+          true
+        )
+      )
+    })
+
     it('has no range mode: a mode="range" attribute still picks one date', async () => {
       const { getByTestId, emitted } = render(DatePicker, {
         props: { modelValue: null, showApply: false },
@@ -592,6 +621,30 @@ describe('DatePicker', () => {
       )
       const events = emitted()['month-change'] as Array<[{ year: number; month: number }]>
       expect(events[events.length - 1][0]).toEqual({ year: 2026, month: 10 })
+    })
+
+    it('PageDown keeps the day of the month, clamped to the shorter month', async () => {
+      const { getByTestId } = render(DatePicker, {
+        props: { modelValue: new Date(2026, 9, 31) }
+      })
+      const popover = await openDatePicker(getByTestId)
+      findDayButton(popover, 31).focus()
+      await userEvent.keyboard('{PageDown}')
+      await waitFor(() => expect(document.activeElement?.textContent?.trim()).toBe('30'))
+      expect(within(popover).getByRole('grid').getAttribute('aria-label')).toBe('November 2026')
+    })
+
+    it('arrow keys stop at the min bound instead of jumping away', async () => {
+      const { getByTestId } = render(DatePicker, {
+        props: { modelValue: OCT_8, min: new Date(2026, 9, 7) }
+      })
+      const popover = await openDatePicker(getByTestId)
+      findDayButton(popover, 8).focus()
+      await userEvent.keyboard('{ArrowLeft}')
+      await waitFor(() => expect(document.activeElement?.textContent?.trim()).toBe('7'))
+      await userEvent.keyboard('{ArrowLeft}')
+      await userEvent.keyboard('{ArrowUp}')
+      expect(document.activeElement?.textContent?.trim()).toBe('7')
     })
 
     it('Home and End move to the first and last day of the week (real keyboard)', async () => {
