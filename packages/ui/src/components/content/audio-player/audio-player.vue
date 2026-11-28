@@ -240,6 +240,7 @@
 
 <template>
   <div
+    data-slot="audio-player"
     v-bind="$attrs"
     role="group"
     :aria-labelledby="title ? titleId : undefined"

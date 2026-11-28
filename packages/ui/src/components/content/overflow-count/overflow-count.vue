@@ -136,6 +136,7 @@
 <template>
   <span
     v-if="total > 0"
+    data-slot="overflow-count"
     v-bind="$attrs"
     :data-testid="testId"
     class="inline-flex shrink-0"

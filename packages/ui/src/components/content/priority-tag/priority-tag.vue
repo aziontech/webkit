@@ -58,6 +58,7 @@
 
 <template>
   <span
+    data-slot="priority-tag"
     v-bind="$attrs"
     :data-testid="testId"
     :data-priority="priority"

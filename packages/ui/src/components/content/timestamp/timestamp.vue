@@ -161,6 +161,7 @@
 <template>
   <Popover
     v-if="date && armed"
+    data-slot="timestamp"
     v-bind="$attrs"
     v-model:open="open"
     :data-testid="testId"
@@ -228,6 +229,7 @@
   </Popover>
   <span
     v-else-if="date"
+    data-slot="timestamp"
     v-bind="$attrs"
     :data-testid="testId"
     :data-format="format"
@@ -257,6 +259,7 @@
   </span>
   <span
     v-else
+    data-slot="timestamp"
     v-bind="$attrs"
     :data-testid="testId"
     :data-format="format"

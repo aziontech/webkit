@@ -43,6 +43,7 @@
 
 <template>
   <RegistrationFrame
+    data-slot="doc-call-to-action"
     v-bind="$attrs"
     :data-testid="testId"
     role="complementary"

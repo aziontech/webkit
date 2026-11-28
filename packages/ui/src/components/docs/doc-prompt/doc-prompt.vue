@@ -224,6 +224,7 @@
 
 <template>
   <div
+    data-slot="doc-prompt"
     v-bind="$attrs"
     data-doc-block
     data-doc-chrome

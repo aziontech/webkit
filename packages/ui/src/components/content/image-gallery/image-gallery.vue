@@ -179,6 +179,7 @@
 
 <template>
   <div
+    data-slot="image-gallery"
     v-bind="$attrs"
     :data-testid="testId"
     :data-layout="layout"

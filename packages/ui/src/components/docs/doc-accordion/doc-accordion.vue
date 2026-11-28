@@ -24,6 +24,7 @@
 
 <template>
   <div
+    data-slot="doc-accordion"
     v-bind="$attrs"
     :data-testid="testId"
     class="contents"

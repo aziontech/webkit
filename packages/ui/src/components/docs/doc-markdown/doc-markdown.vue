@@ -57,6 +57,7 @@
 
 <template>
   <div
+    data-slot="doc-markdown"
     v-bind="$attrs"
     :data-testid="testId"
     class="w-full min-w-0"

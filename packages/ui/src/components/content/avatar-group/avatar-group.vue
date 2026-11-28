@@ -107,6 +107,7 @@
 
 <template>
   <div
+    data-slot="avatar-group"
     v-bind="$attrs"
     role="group"
     :aria-label="groupLabel"

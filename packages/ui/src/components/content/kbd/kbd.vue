@@ -103,6 +103,7 @@
 
 <template>
   <kbd
+    data-slot="kbd"
     dir="ltr"
     v-bind="$attrs"
     :data-testid="testId"

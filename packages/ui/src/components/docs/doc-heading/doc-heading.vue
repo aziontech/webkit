@@ -59,6 +59,7 @@
 <template>
   <component
     :is="`h${level}`"
+    data-slot="doc-heading"
     ref="rootEl"
     v-bind="$attrs"
     :id="target || undefined"

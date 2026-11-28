@@ -118,6 +118,7 @@
 
 <template>
   <article
+    data-slot="pricing-card"
     v-bind="$attrs"
     :data-testid="testId"
     :data-actions-position="actionsPosition"

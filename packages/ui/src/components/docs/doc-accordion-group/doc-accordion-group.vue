@@ -52,6 +52,7 @@
 
 <template>
   <div
+    data-slot="doc-accordion-group"
     v-bind="$attrs"
     data-doc-block
     :data-testid="testId"

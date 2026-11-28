@@ -74,6 +74,7 @@
 
 <template>
   <section
+    data-slot="doc-changelog-entry"
     ref="rootEl"
     v-bind="$attrs"
     :id="anchorId"

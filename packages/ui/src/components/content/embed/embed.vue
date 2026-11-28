@@ -47,6 +47,7 @@
 
 <template>
   <section
+    data-slot="embed"
     v-bind="$attrs"
     :data-testid="testId"
     :data-ratio="ratio"

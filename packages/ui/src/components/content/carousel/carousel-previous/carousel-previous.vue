@@ -29,6 +29,7 @@
 
 <template>
   <IconButton
+    data-slot="carousel-previous"
     v-bind="$attrs"
     variant="outline"
     icon="az az-chevron-left"

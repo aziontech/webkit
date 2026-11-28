@@ -63,6 +63,7 @@
 
 <template>
   <div
+    data-slot="accordion-item"
     ref="rootEl"
     v-bind="$attrs"
     :data-testid="testId"

@@ -69,6 +69,7 @@
 
 <template>
   <span
+    data-slot="badge"
     v-bind="$attrs"
     :data-testid="testId"
     :data-severity="resolvedSeverity"

@@ -32,6 +32,7 @@
 
 <template>
   <header
+    data-slot="doc-hero"
     v-bind="$attrs"
     :data-testid="testId"
     data-doc-chrome

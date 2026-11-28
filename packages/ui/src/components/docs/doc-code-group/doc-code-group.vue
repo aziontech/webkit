@@ -72,6 +72,7 @@
 
 <template>
   <div
+    data-slot="doc-code-group"
     v-bind="$attrs"
     data-doc-block
     data-doc-chrome

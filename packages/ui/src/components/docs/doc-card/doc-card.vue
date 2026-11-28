@@ -69,6 +69,7 @@
 <template>
   <component
     :is="isLink ? 'a' : 'div'"
+    data-slot="doc-card"
     v-bind="$attrs"
     :data-testid="testId"
     data-doc-chrome

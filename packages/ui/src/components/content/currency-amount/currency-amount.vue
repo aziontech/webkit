@@ -47,6 +47,7 @@
 
 <template>
   <span
+    data-slot="currency-amount"
     v-bind="$attrs"
     :data-testid="testId"
     :data-size="size"

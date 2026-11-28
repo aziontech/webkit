@@ -40,6 +40,7 @@
 <template>
   <div
     v-if="items.length > 0"
+    data-slot="plan-feature-list"
     v-bind="$attrs"
     :data-testid="testId"
     class="@container/plan-feature-list min-w-0"

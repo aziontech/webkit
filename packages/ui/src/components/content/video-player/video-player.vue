@@ -239,6 +239,7 @@
 
 <template>
   <div
+    data-slot="video-player"
     ref="rootEl"
     v-bind="$attrs"
     role="group"

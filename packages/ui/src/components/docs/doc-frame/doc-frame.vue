@@ -229,6 +229,7 @@
 
 <template>
   <figure
+    data-slot="doc-frame"
     v-bind="$attrs"
     data-doc-block
     :data-testid="testId"

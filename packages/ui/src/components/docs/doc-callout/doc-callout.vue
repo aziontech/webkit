@@ -67,6 +67,7 @@
 
 <template>
   <Alert
+    data-slot="doc-callout"
     v-bind="$attrs"
     data-doc-block
     data-doc-chrome

@@ -93,6 +93,7 @@
 
 <template>
   <svg
+    data-slot="illustration"
     ref="rootEl"
     :viewBox="viewBox"
     :role="decorative ? undefined : 'img'"
