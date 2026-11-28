@@ -61,10 +61,6 @@
     draftFields.value = []
     removeFormOpen.value = false
   }
-
-  const FIELD_LIST_CLASS =
-    'relative flex w-full flex-col *:data-[slot=item]:rounded-none *:data-[slot=item]:border-b-(--border-muted) ' +
-    '[&>[data-slot=item]:last-child]:border-b-transparent'
 </script>
 
 <template>
@@ -182,7 +178,7 @@
             >
               <Card :padded="false">
                 <template #default>
-                  <Item.List :class="FIELD_LIST_CLASS">
+                  <Item.List>
                     <FunctionFieldItem
                       v-for="(field, index) in draftFields"
                       :key="field.id"

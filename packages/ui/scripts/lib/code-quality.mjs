@@ -188,7 +188,9 @@ function extensionFindings(pkgDir, read) {
     const missing = []
     if (!new RegExp(`\\buse${root}Context\\b`).test(text)) missing.push(`use${root}Context`)
     if (
-      !new RegExp(`\\b${root}Context\\b(?!InjectionKey)`).test(text.replace(/\buse[A-Z]\w*Context\b/g, ''))
+      !new RegExp(`\\b${root}Context\\b(?!InjectionKey)`).test(
+        text.replace(/\buse[A-Z]\w*Context\b/g, '')
+      )
     )
       missing.push(`${root}Context`)
     if (missing.length) {
