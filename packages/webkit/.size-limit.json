@@ -585,5 +585,10 @@
     "name": "closing-call-to-action-templates",
     "path": "src/components/sections/closing-call-to-action-templates/closing-call-to-action-templates.vue",
     "limit": "21 KB"
+  },
+  {
+    "name": "step-grid",
+    "path": "src/components/sections/step-grid/step-grid.vue",
+    "limit": "8 KB"
   }
 ]
