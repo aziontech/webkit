@@ -1,7 +1,7 @@
 import { fireEvent, render, waitFor, within } from '@testing-library/vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { commands } from 'vitest/browser'
-import { defineComponent, ref } from 'vue'
+import { defineComponent, nextTick, ref } from 'vue'
 
 import Default from '../../../../examples/accordion/default.vue'
 import Multiple from '../../../../examples/accordion/multiple.vue'
@@ -270,6 +270,27 @@ describe('Accordion', () => {
       expect(updates).toEqual(['support'])
       expect(trigger(view, 'Enterprise support').getAttribute('aria-expanded')).toBe('false')
       expect(regions()[0].textContent).toContain('Pay only for what you use')
+    })
+
+    it('returns focus to the trigger when a panel holding focus closes', async () => {
+      const value = ref<string | null>('overview')
+      const view = render({
+        components: { Accordion, AccordionItem, AccordionTrigger, AccordionContent },
+        setup: () => ({ value }),
+        template: `
+          <Accordion v-model="value">
+            <AccordionItem value="overview">
+              <AccordionTrigger>What is Azion?</AccordionTrigger>
+              <AccordionContent><button type="button">Read more</button></AccordionContent>
+            </AccordionItem>
+          </Accordion>
+        `
+      })
+      view.getByRole('button', { name: 'Read more' }).focus()
+      value.value = null
+      await nextTick()
+      await waitFor(() => expect(regions()).toHaveLength(0))
+      expect(document.activeElement).toBe(trigger(view, 'What is Azion'))
     })
 
     it('v-model round-trips: the view follows the model the accordion writes', async () => {

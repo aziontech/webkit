@@ -198,6 +198,29 @@ describe('Tree', () => {
     expect(view.emitted()['update:openKeys']).toHaveLength(2)
   })
 
+  it('does not expand a disabled branch from the keyboard', async () => {
+    const lockedDir: TreeItem = { id: 'vault', label: 'vault', disabled: true, children: [INDEX] }
+    const view = mount({ items: [lockedDir, CONFIG] })
+    node(view.container, 'vault').focus()
+    await userEvent.keyboard('{ArrowRight}')
+    expect(view.emitted()['update:openKeys']).toBeUndefined()
+    expect(node(view.container, 'vault').getAttribute('aria-expanded')).toBe('false')
+  })
+
+  it('leaves Alt with an arrow to the browser', async () => {
+    const view = mount()
+    node(view.container, 'src').focus()
+    const event = new KeyboardEvent('keydown', {
+      key: 'ArrowRight',
+      altKey: true,
+      bubbles: true,
+      cancelable: true
+    })
+    node(view.container, 'src').dispatchEvent(event)
+    expect(event.defaultPrevented).toBe(false)
+    expect(view.emitted()['update:openKeys']).toBeUndefined()
+  })
+
   it('activates the focused node with Enter and Space', async () => {
     const view = mount()
     node(view.container, CONFIG.id).focus()
