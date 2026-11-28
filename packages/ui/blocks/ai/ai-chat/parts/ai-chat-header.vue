@@ -71,7 +71,7 @@
           icon="az az-history"
           :aria-label="historyOpen ? 'Hide conversation history' : 'Show conversation history'"
           :aria-expanded="historyOpen"
-          :aria-controls="historyOpen && wide ? 'ai-chat-history' : undefined"
+          :aria-controls="wide ? 'ai-chat-history' : undefined"
           variant="ghost"
           size="medium"
           @click="emit('toggle-history', $event)"
