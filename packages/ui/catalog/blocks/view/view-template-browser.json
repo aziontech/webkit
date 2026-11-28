@@ -24,6 +24,10 @@
  "sfcFile": "blocks/view/view-template-browser/view-template-browser.vue",
  "guidelinesFile": "blocks/view/view-template-browser/guidelines.md",
  "fileSources": [
-  "sample.ts"
+  "sample.ts",
+  "lib/template-catalog.ts",
+  "parts/template-loading-section.vue",
+  "parts/template-preview-drawer.vue",
+  "parts/template-section.vue"
  ]
 }

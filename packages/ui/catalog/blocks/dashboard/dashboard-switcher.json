@@ -24,6 +24,10 @@
  "sfcFile": "blocks/dashboard/dashboard-switcher/dashboard-switcher.vue",
  "guidelinesFile": "blocks/dashboard/dashboard-switcher/guidelines.md",
  "fileSources": [
-  "sample.ts"
+  "sample.ts",
+  "use-dashboard-switcher.ts",
+  "parts/switcher-charts.vue",
+  "parts/switcher-controls.vue",
+  "parts/switcher-figures.vue"
  ]
 }

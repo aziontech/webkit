@@ -889,6 +889,7 @@ export const teamsLabelOf = (teams: UsersTeam[], values: string[]): string =>
             >
               <Field.Label for="invite-teams">Teams</Field.Label>
               <MultiSelect
+                :options="teamOptions"
                 v-model="invite.teams"
                 size="large"
                 class="w-full"
@@ -899,15 +900,7 @@ export const teamsLabelOf = (teams: UsersTeam[], values: string[]): string =>
                   id="invite-teams"
                   aria-label="Teams"
                 />
-                <MultiSelect.Content>
-                  <MultiSelect.Item
-                    v-for="team in teamOptions"
-                    :key="team.value"
-                    :value="team.value"
-                  >
-                    {{ team.label }}
-                  </MultiSelect.Item>
-                </MultiSelect.Content>
+                <MultiSelect.Content />
               </MultiSelect>
               <Field.Description v-if="!errors.teams"
                 >Permissions add up across teams. Change them later from the
@@ -1265,6 +1258,7 @@ export const teamsLabelOf = (teams: UsersTeam[], values: string[]): string =>
             class="w-full"
           >
             <MultiSelect
+              :options="teamOptions"
               :model-value="teamsOf(row)"
               size="small"
               class="w-full"
@@ -1275,15 +1269,7 @@ export const teamsLabelOf = (teams: UsersTeam[], values: string[]): string =>
               @update:open="(now) => now || commitTeams(row)"
             >
               <MultiSelect.Trigger :aria-label="`Teams of ${displayName(row)}`" />
-              <MultiSelect.Content>
-                <MultiSelect.Item
-                  v-for="team in teamOptions"
-                  :key="team.value"
-                  :value="team.value"
-                >
-                  {{ team.label }}
-                </MultiSelect.Item>
-              </MultiSelect.Content>
+              <MultiSelect.Content />
             </MultiSelect>
           </Tooltip>
         </template>

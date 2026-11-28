@@ -370,24 +370,25 @@ Each variant is the same screen in another state: `get_block("auth/auth-sign-in"
 
 ```vue
 <script setup lang="ts">
-  import Alert from '@aziontech/ui/alert'
-  import Button, { type ButtonVariant } from '@aziontech/ui/button'
-  import Card from '@aziontech/ui/card'
+  import Button from '@aziontech/ui/button'
   import PageHeader from '@aziontech/ui/page-header'
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 
-  import { useCardHeight } from './composables/use-card-height'
   import { fillEmail, resolveSignInCopy, type SignInCopy } from './lib/sign-in-copy'
   import { type CardNotice, emailError, newPasswordError, noticeFor } from './lib/sign-in-rules'
+  import { stepHeading, stepPrimaryAction } from './lib/sign-in-step'
   import EmailField from './parts/email-field.vue'
   import LastUsedTag from './parts/last-used-tag.vue'
-  import PasswordField from './parts/password-field.vue'
+  import NewPasswordStep from './parts/new-password-step.vue'
+  import PasswordStep from './parts/password-step.vue'
+  import ResetStep from './parts/reset-step.vue'
   import SentStep from './parts/sent-step.vue'
+  import SignInCard from './parts/sign-in-card.vue'
   import SignInFooter from './parts/sign-in-footer.vue'
   import SignInFrame from './parts/sign-in-frame.vue'
+  import SignInNotice from './parts/sign-in-notice.vue'
   import SignInProviders from './parts/sign-in-providers.vue'
-  import StepBack from './parts/step-back.vue'
 
   /** The step the card shows. */
   export type SignInStep = 'email' | 'password' | 'reset' | 'sent' | 'new-password'
@@ -488,32 +489,8 @@ Each variant is the same screen in another state: `get_block("auth/auth-sign-in"
     confirmPassword: ''
   })
 
-  const cardContentEl = ref<HTMLElement | null>(null)
-  const { height: cardHeight, resizing, onTransitionend } = useCardHeight(cardContentEl)
-
-  const heading = computed(() => {
-    if (step.value === 'reset') {
-      return { title: copy.value.resetTitle, description: copy.value.resetDescription }
-    }
-    if (step.value === 'new-password')
-      return { title: copy.value.newPasswordTitle, description: '' }
-    if (step.value === 'sent') {
-      return {
-        title: copy.value.sentTitle,
-        description: fillEmail(copy.value.sentDescription, resetEmail.value)
-      }
-    }
-    return { title: copy.value.title, description: copy.value.description }
-  })
-
-  const primaryAction = computed<{ label: string; variant: ButtonVariant }>(() => {
-    if (step.value === 'password') return { label: copy.value.signIn, variant: 'primary' }
-    if (step.value === 'reset') return { label: copy.value.sendResetLink, variant: 'primary' }
-    if (step.value === 'new-password')
-      return { label: copy.value.resetPassword, variant: 'primary' }
-    if (step.value === 'sent') return { label: copy.value.returnToSignIn, variant: 'secondary' }
-    return { label: copy.value.continueWithEmail, variant: 'primary' }
-  })
+  const heading = computed(() => stepHeading(step.value, copy.value, resetEmail.value))
+  const primaryAction = computed(() => stepPrimaryAction(step.value, copy.value))
 
   const focusField = (id: string) => nextTick(() => document.getElementById(id)?.focus())
 
@@ -642,188 +619,102 @@ Each variant is the same screen in another state: `get_block("auth/auth-sign-in"
     :docs-href="docsHref"
     :labels="copy"
   >
-    <Card
-      class="w-full max-w-(--container-sm)"
-      :padded="false"
+    <SignInCard
+      :label="copy.form"
+      :busy="verifying"
+      @submit="onPrimary"
     >
-      <template #default>
-        <div class="p-(--spacing-lg)">
-          <div
-            :style="cardHeight ? { height: `${cardHeight}px` } : undefined"
-            :data-resizing="resizing || null"
-            class="transition-[height] duration-moderate-02 ease-productive-entrance motion-safe:data-resizing:overflow-hidden motion-reduce:transition-none"
-            @transitionend.self="onTransitionend"
-          >
-            <form
-              ref="cardContentEl"
-              class="flex flex-col gap-(--spacing-lg)"
-              :aria-label="copy.form"
-              :aria-busy="verifying || undefined"
-              novalidate
-              @submit.prevent="onPrimary"
-            >
-              <PageHeader
-                :title="heading.title"
-                :description="heading.description"
-                size="small"
-              />
+      <PageHeader
+        :title="heading.title"
+        :description="heading.description"
+        size="small"
+      />
 
-              <Alert
-                v-if="cardNotice"
-                :key="cardNotice.label"
-                :severity="cardNotice.severity"
-                size="small"
-                :label="cardNotice.label"
-              >
-                <template
-                  v-if="cardNotice.retry"
-                  #actions
-                >
-                  <Button
-                    :label="copy.retry"
-                    variant="secondary"
-                    size="small"
-                    :loading="verifying"
-                    @click="signIn"
-                  />
-                </template>
-              </Alert>
+      <SignInNotice
+        v-if="cardNotice"
+        :key="cardNotice.label"
+        :notice="cardNotice"
+        :retry-label="copy.retry"
+        :loading="verifying"
+        @retry="signIn"
+      />
 
-              <fieldset
-                class="m-0 flex min-w-0 flex-col border-0 p-0"
-                :disabled="verifying"
-              >
-                <legend class="sr-only">{{ heading.title }}</legend>
-                <SignInProviders
-                  v-if="step === 'email'"
-                  :copy="copy"
-                  :loading="providersLoading"
-                  :last-used="lastUsed"
-                  @provider-click="(event, provider) => emit('provider-click', event, provider)"
-                />
+      <fieldset
+        class="m-0 flex min-w-0 flex-col border-0 p-0"
+        :disabled="verifying"
+      >
+        <legend class="sr-only">{{ heading.title }}</legend>
+        <SignInProviders
+          v-if="step === 'email'"
+          :copy="copy"
+          :loading="providersLoading"
+          :last-used="lastUsed"
+          @provider-click="(event, provider) => emit('provider-click', event, provider)"
+        />
 
-                <div v-if="step === 'email'">
-                  <EmailField
-                    id="login-email"
-                    v-model="email"
-                    name="email"
-                    :label="copy.email"
-                    autocomplete="username"
-                    :error="errors.email"
-                    @update:model-value="errors.email = ''"
-                  />
-                </div>
-
-                <div
-                  v-else-if="step === 'password'"
-                  class="flex flex-col gap-(--spacing-lg)"
-                >
-                  <StepBack
-                    :label="copy.changeEmail"
-                    :text="email"
-                    username
-                    @back="backToEmail"
-                  />
-
-                  <div class="flex flex-col items-start gap-(--spacing-xs)">
-                    <PasswordField
-                      id="login-password"
-                      v-model="password"
-                      class="w-full"
-                      name="password"
-                      :label="copy.password"
-                      autocomplete="current-password"
-                      :placeholder="copy.passwordPlaceholder"
-                      :error="errors.password"
-                      @update:model-value="errors.password = ''"
-                    />
-
-                    <Button
-                      type="button"
-                      :label="copy.forgotPassword"
-                      variant="link"
-                      @click="forgotPassword"
-                    />
-                  </div>
-                </div>
-
-                <div
-                  v-else-if="step === 'reset'"
-                  class="flex flex-col gap-(--spacing-lg)"
-                >
-                  <StepBack
-                    :label="copy.backToSignIn"
-                    :text="copy.backToSignIn"
-                    @back="backToSignIn"
-                  />
-
-                  <EmailField
-                    id="reset-email"
-                    v-model="resetEmail"
-                    name="reset-email"
-                    :label="copy.email"
-                    autocomplete="email"
-                    :error="errors.resetEmail"
-                    @update:model-value="errors.resetEmail = ''"
-                  />
-                </div>
-
-                <div
-                  v-else-if="step === 'new-password'"
-                  class="flex flex-col gap-(--spacing-lg)"
-                >
-                  <PasswordField
-                    id="new-password"
-                    v-model="newPassword"
-                    name="new-password"
-                    :label="copy.newPassword"
-                    autocomplete="new-password"
-                    :placeholder="copy.newPasswordPlaceholder"
-                    :error="errors.newPassword"
-                    show-requirements
-                    @update:model-value="errors.newPassword = ''"
-                  />
-
-                  <PasswordField
-                    id="confirm-password"
-                    v-model="confirmPassword"
-                    name="confirm-password"
-                    :label="copy.confirmPassword"
-                    autocomplete="new-password"
-                    :placeholder="copy.confirmPasswordPlaceholder"
-                    :error="errors.confirmPassword"
-                    @update:model-value="errors.confirmPassword = ''"
-                  />
-                </div>
-
-                <SentStep
-                  v-else
-                  :copy="copy"
-                  @resend="resendEmail"
-                  @open-reset="openResetLink"
-                />
-              </fieldset>
-
-              <div class="relative">
-                <Button
-                  :label="primaryAction.label"
-                  :variant="primaryAction.variant"
-                  size="large"
-                  class="w-full"
-                  type="submit"
-                  :loading="verifying"
-                />
-
-                <LastUsedTag
-                  v-if="step === 'email' && lastUsed === 'email'"
-                  :label="copy.lastUsed"
-                />
-              </div>
-            </form>
-          </div>
+        <div v-if="step === 'email'">
+          <EmailField
+            id="login-email"
+            v-model="email"
+            name="email"
+            :label="copy.email"
+            autocomplete="username"
+            :error="errors.email"
+            @update:model-value="errors.email = ''"
+          />
         </div>
-      </template>
-    </Card>
+
+        <PasswordStep
+          v-else-if="step === 'password'"
+          v-model="password"
+          v-model:error="errors.password"
+          :copy="copy"
+          :email="email"
+          @back="backToEmail"
+          @forgot-password="forgotPassword"
+        />
+
+        <ResetStep
+          v-else-if="step === 'reset'"
+          v-model="resetEmail"
+          v-model:error="errors.resetEmail"
+          :copy="copy"
+          @back="backToSignIn"
+        />
+
+        <NewPasswordStep
+          v-else-if="step === 'new-password'"
+          v-model:new-password="newPassword"
+          v-model:confirm-password="confirmPassword"
+          v-model:new-password-error="errors.newPassword"
+          v-model:confirm-password-error="errors.confirmPassword"
+          :copy="copy"
+        />
+
+        <SentStep
+          v-else
+          :copy="copy"
+          @resend="resendEmail"
+          @open-reset="openResetLink"
+        />
+      </fieldset>
+
+      <div class="relative">
+        <Button
+          :label="primaryAction.label"
+          :variant="primaryAction.variant"
+          size="large"
+          class="w-full"
+          type="submit"
+          :loading="verifying"
+        />
+
+        <LastUsedTag
+          v-if="step === 'email' && lastUsed === 'email'"
+          :label="copy.lastUsed"
+        />
+      </div>
+    </SignInCard>
 
     <SignInFooter
       :prompt="copy.noAccount"

@@ -19,6 +19,10 @@
  "sfcFile": "blocks/dashboard/dashboard-service-monitoring/dashboard-service-monitoring.vue",
  "guidelinesFile": "blocks/dashboard/dashboard-service-monitoring/guidelines.md",
  "fileSources": [
-  "sample.ts"
+  "sample.ts",
+  "use-dashboard-service-monitoring.ts",
+  "parts/service-tiles.vue",
+  "parts/metric-chart-card.vue",
+  "parts/open-alerts.vue"
  ]
 }

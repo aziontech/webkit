@@ -158,34 +158,18 @@ Each variant is the same screen in another state: `get_block("account/account-ac
 <script setup lang="ts">
   import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
-  import Card from '@aziontech/ui/card'
-  import CollectionPreferences from '@aziontech/ui/collection-preferences'
   import ConfigProvider from '@aziontech/ui/config-provider'
-  import CopyButton from '@aziontech/ui/copy-button'
-  import DataTable from '@aziontech/ui/data-table'
-  import DataTablePagination from '@aziontech/ui/data-table-pagination'
-  import type {
-    DateRangeUnit,
-    DateRangeValue,
-    RelativeOption
-  } from '@aziontech/ui/date-range-picker'
-  import DateRangePicker from '@aziontech/ui/date-range-picker'
-  import EmptyState from '@aziontech/ui/empty-state'
-  import IconButton from '@aziontech/ui/icon-button'
+  import type { DateRangeValue } from '@aziontech/ui/date-range-picker'
   import PageHeader from '@aziontech/ui/page-header'
-  import PropertyFilter from '@aziontech/ui/property-filter'
-  import { type TableColumn, type TableExposed } from '@aziontech/ui/table'
-  import TableCellTime from '@aziontech/ui/table-cell-time'
-  import Tag from '@aziontech/ui/tag'
-  import Tooltip from '@aziontech/ui/tooltip'
+  import { type TableColumn } from '@aziontech/ui/table'
   import { type FilteringProperty, useCollection } from '@aziontech/ui/use-collection'
   import { computed, ref } from 'vue'
 
+  import ActivityControls from './parts/activity-controls.vue'
+  import ActivityEmptyPeriod from './parts/activity-empty-period.vue'
+  import ActivityTable from './parts/activity-table.vue'
   import { sampleEvents, sampleNow } from './sample'
-
-  const MINUTE = 60_000
-  const HOUR = 60 * MINUTE
-  const DAY = 24 * HOUR
+  import { useAccountActivityHistory } from './use-account-activity-history'
 
   /** What kind of change an event records. */
   export type ActivityHistoryCategory = 'Sign-in' | 'Security' | 'Deploy' | 'Users' | 'Billing'
@@ -244,45 +228,11 @@ Each variant is the same screen in another state: `get_block("account/account-ac
     () => props.now ?? (props.events || props.loading || props.error ? undefined : sampleNow)
   )
 
-  const categoryIcons: Record<ActivityHistoryCategory, string> = {
-    'Sign-in': 'az az-log-in',
-    Security: 'az az-shield',
-    Deploy: 'az az-cloud-upload',
-    Users: 'az az-users',
-    Billing: 'az az-credit-card'
-  }
-
-  const relativeOptions: RelativeOption[] = [
-    { key: 'last-15-minutes', amount: 15, unit: 'minute' },
-    { key: 'last-1-hour', amount: 1, unit: 'hour' },
-    { key: 'last-24-hours', amount: 24, unit: 'hour' },
-    { key: 'last-7-days', amount: 7, unit: 'day' },
-    { key: 'last-30-days', amount: 30, unit: 'day' },
-    { key: 'last-90-days', amount: 90, unit: 'day' }
-  ]
-  const UNIT_MS: Partial<Record<DateRangeUnit, number>> = {
-    minute: MINUTE,
-    hour: HOUR,
-    day: DAY,
-    week: 7 * DAY
-  }
-  const period = computed(() => {
-    const value = range.value
-    if (value?.type === 'absolute') {
-      return { start: new Date(value.start).getTime(), end: new Date(value.end).getTime() }
-    }
-    if (value?.type === 'since') {
-      return { start: new Date(value.start).getTime(), end: Number.POSITIVE_INFINITY }
-    }
-    const span = (value?.amount ?? 30) * (UNIT_MS[value?.unit] ?? DAY)
-    return { start: referenceTime.value - span, end: Number.POSITIVE_INFINITY }
+  const { relativeOptions, inRange, widenLabel, widenRange } = useAccountActivityHistory({
+    range,
+    entries,
+    referenceTime
   })
-  const inRange = computed(() =>
-    entries.value.filter((entry) => {
-      const time = entry.at.getTime()
-      return time >= period.value.start && time <= period.value.end
-    })
-  )
 
   const optionsOf = (key: 'category' | 'user') =>
     [...new Set(entries.value.map((entry) => entry[key]))].sort().map((value) => ({ value }))
@@ -333,32 +283,8 @@ Each variant is the same screen in another state: `get_block("account/account-ac
     preferences: { storageKey: 'activity-history' }
   })
 
-  const activityTableEl = ref<TableExposed<ActivityHistoryEvent> | null>(null)
-  const exportCsv = () => activityTableEl.value?.exportCsv({ filename: 'activity-history.csv' })
-
-  const RETENTION_DAYS = 90
-  const widerRange = computed<RelativeOption | null>(() => {
-    const span =
-      period.value.end === Number.POSITIVE_INFINITY
-        ? referenceTime.value - period.value.start
-        : period.value.end - period.value.start
-    if (span >= RETENTION_DAYS * DAY) return null
-    return (
-      relativeOptions.find((option) => option.amount * (UNIT_MS[option.unit] ?? DAY) > span) ?? null
-    )
-  })
-  const widenLabel = computed(() => {
-    const next = widerRange.value
-    if (!next) return ''
-    return next.amount === 1
-      ? `Show the last ${next.unit}`
-      : `Show the last ${next.amount} ${next.unit}s`
-  })
-  const widenRange = () => {
-    const next = widerRange.value
-    if (next)
-      range.value = { type: 'relative', amount: next.amount, unit: next.unit, key: next.key }
-  }
+  const activityTableEl = ref<InstanceType<typeof ActivityTable> | null>(null)
+  const exportCsv = () => activityTableEl.value?.exportCsv()
 </script>
 
 <template>
@@ -383,54 +309,16 @@ Each variant is the same screen in another state: `get_block("account/account-ac
         </PageHeader>
 
         <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-group-gap)">
-          <header class="flex flex-wrap items-start gap-(--layout-group-gap)">
-            <div class="flex min-w-0 grow basis-(--container-2xs)">
-              <PropertyFilter
-                v-bind="propertyFilterProps"
-                placeholder="Filter activity"
-                aria-label="Filter activity"
-              />
-            </div>
-            <div class="flex shrink-0 flex-wrap items-center gap-(--spacing-xs)">
-              <DateRangePicker
-                v-model="range"
-                :relative-options="relativeOptions"
-                aria-label="Activity period"
-                :show-time-zone="false"
-                :show-refresh="false"
-              />
-              <Tooltip
-                content="Refresh"
-                class="shrink-0"
-              >
-                <IconButton
-                  icon="az az-refresh"
-                  variant="outline"
-                  size="medium"
-                  :loading="loading"
-                  aria-label="Refresh"
-                  @click="emit('refresh', $event)"
-                />
-              </Tooltip>
-              <Tooltip
-                content="Download CSV"
-                class="shrink-0"
-              >
-                <IconButton
-                  icon="az az-download"
-                  variant="outline"
-                  size="medium"
-                  :disabled="!matchingItems.length"
-                  aria-label="Download CSV"
-                  @click="exportCsv"
-                />
-              </Tooltip>
-              <CollectionPreferences
-                v-bind="preferencesProps"
-                title="Table preferences"
-              />
-            </div>
-          </header>
+          <ActivityControls
+            v-model:range="range"
+            :property-filter-props="propertyFilterProps"
+            :preferences-props="preferencesProps"
+            :relative-options="relativeOptions"
+            :loading="loading"
+            :export-disabled="!matchingItems.length"
+            @refresh="emit('refresh', $event)"
+            @export="exportCsv"
+          />
 
           <Alert
             v-if="error"
@@ -447,127 +335,22 @@ Each variant is the same screen in another state: `get_block("account/account-ac
             </template>
           </Alert>
 
-          <Card
+          <ActivityEmptyPeriod
             key="card-1"
             v-else-if="!loading && status === 'empty'"
-            :padded="false"
-          >
-            <template #default>
-              <EmptyState
-                size="medium"
-                icon="az az-history"
-                title="No activity in this period"
-                :description="
-                  widerRange
-                    ? 'Nothing happened in the account in the selected period. Select a longer period to see older events.'
-                    : 'Nothing happened in the account in the last 90 days, the longest period events are kept.'
-                "
-              >
-                <template
-                  v-if="widerRange"
-                  #actions
-                >
-                  <Button
-                    :label="widenLabel"
-                    variant="secondary"
-                    size="small"
-                    @click="widenRange"
-                  />
-                </template>
-              </EmptyState>
-            </template>
-          </Card>
+            :widen-label="widenLabel"
+            @widen="widenRange"
+          />
 
-          <Card
+          <ActivityTable
             key="card-2"
             v-else
-            :padded="false"
-          >
-            <template #default>
-              <DataTable
-                ref="activityTableEl"
-                v-bind="tableProps"
-                :loading="loading"
-                sortable
-                :bordered="false"
-                aria-label="Activity history"
-              >
-                <template #cell-category="{ value }">
-                  <Tag
-                    :label="value"
-                    :icon="categoryIcons[value as ActivityHistoryCategory] ?? 'az az-tag'"
-                    severity="neutral"
-                    size="small"
-                  />
-                </template>
-                <template #cell-event="{ row, value }">
-                  <div class="flex min-w-0 flex-col">
-                    <span class="truncate">{{ value }}</span>
-                    <div
-                      aria-hidden="true"
-                      data-slot="narrow-summary"
-                      class="mt-(--spacing-2xs) flex min-w-0 flex-col gap-(--spacing-2xs) sm:hidden"
-                    >
-                      <span
-                        class="truncate text-body-xs text-(--text-muted)"
-                        dir="auto"
-                        >{{ row.user }}</span
-                      >
-                      <TableCellTime :value="row.at" />
-                    </div>
-                  </div>
-                </template>
-                <template #cell-user="{ value }">
-                  <span
-                    class="truncate"
-                    dir="auto"
-                    >{{ value }}</span
-                  >
-                </template>
-                <template #cell-ip="{ value }">
-                  <div class="flex w-full min-w-0 items-center gap-(--spacing-xs)">
-                    <span
-                      class="min-w-0 flex-1 truncate tabular-nums"
-                      dir="ltr"
-                      >{{ value }}</span
-                    >
-                    <CopyButton
-                      variant="outline"
-                      :value="value"
-                      aria-label="Copy IP address"
-                      size="small"
-                    />
-                  </div>
-                </template>
-                <template #cell-at="{ value }">
-                  <TableCellTime :value="value" />
-                </template>
-                <template #empty>
-                  <EmptyState
-                    size="small"
-                    icon="az az-search"
-                    title="No matching events"
-                    description="No event in this period matches these filters."
-                  >
-                    <template #actions>
-                      <Button
-                        label="Clear filters"
-                        variant="outline"
-                        size="small"
-                        @click="clearFilters"
-                      />
-                    </template>
-                  </EmptyState>
-                </template>
-                <template #footer>
-                  <DataTablePagination
-                    v-bind="paginationProps"
-                    manual
-                  />
-                </template>
-              </DataTable>
-            </template>
-          </Card>
+            ref="activityTableEl"
+            :table-props="tableProps"
+            :pagination-props="paginationProps"
+            :loading="loading"
+            @clear="clearFilters"
+          />
         </section>
       </div>
     </div>
@@ -669,4 +452,393 @@ export const sampleEvents: ActivityHistoryEvent[] = [
     at: ago(21 * DAY)
   }
 ]
+```
+
+## `use-account-activity-history.ts`
+
+```ts
+import type { DateRangeUnit, DateRangeValue, RelativeOption } from '@aziontech/ui/date-range-picker'
+import { computed, type ComputedRef, type MaybeRefOrGetter, type Ref, toValue } from 'vue'
+
+import type { ActivityHistoryEvent } from './account-activity-history.vue'
+
+export interface UseAccountActivityHistoryOptions {
+  /** The selected period; widening writes the next longer preset to it. */
+  range: Ref<DateRangeValue>
+  /** Every event the block holds, before the period narrows them. */
+  entries: MaybeRefOrGetter<ActivityHistoryEvent[]>
+  /** The moment relative periods count back from, in milliseconds. */
+  referenceTime: MaybeRefOrGetter<number>
+}
+
+export interface UseAccountActivityHistoryReturn {
+  /** The relative periods the picker offers. */
+  relativeOptions: RelativeOption[]
+  /** The events inside the selected period. */
+  inRange: ComputedRef<ActivityHistoryEvent[]>
+  /** The next longer preset, or null at the retention limit. */
+  widerRange: ComputedRef<RelativeOption | null>
+  /** The label of the button that widens the period. */
+  widenLabel: ComputedRef<string>
+  /** Selects the next longer preset. */
+  widenRange: () => void
+}
+
+const MINUTE = 60_000
+const HOUR = 60 * MINUTE
+const DAY = 24 * HOUR
+const RETENTION_DAYS = 90
+
+const UNIT_MS: Partial<Record<DateRangeUnit, number>> = {
+  minute: MINUTE,
+  hour: HOUR,
+  day: DAY,
+  week: 7 * DAY
+}
+
+const relativeOptions: RelativeOption[] = [
+  { key: 'last-15-minutes', amount: 15, unit: 'minute' },
+  { key: 'last-1-hour', amount: 1, unit: 'hour' },
+  { key: 'last-24-hours', amount: 24, unit: 'hour' },
+  { key: 'last-7-days', amount: 7, unit: 'day' },
+  { key: 'last-30-days', amount: 30, unit: 'day' },
+  { key: 'last-90-days', amount: 90, unit: 'day' }
+]
+
+export function useAccountActivityHistory(
+  options: UseAccountActivityHistoryOptions
+): UseAccountActivityHistoryReturn {
+  const { range } = options
+
+  const period = computed(() => {
+    const value = range.value
+    if (value?.type === 'absolute') {
+      return { start: new Date(value.start).getTime(), end: new Date(value.end).getTime() }
+    }
+    if (value?.type === 'since') {
+      return { start: new Date(value.start).getTime(), end: Number.POSITIVE_INFINITY }
+    }
+    const span = (value?.amount ?? 30) * (UNIT_MS[value?.unit] ?? DAY)
+    return { start: toValue(options.referenceTime) - span, end: Number.POSITIVE_INFINITY }
+  })
+
+  const inRange = computed(() =>
+    toValue(options.entries).filter((entry) => {
+      const time = entry.at.getTime()
+      return time >= period.value.start && time <= period.value.end
+    })
+  )
+
+  const widerRange = computed<RelativeOption | null>(() => {
+    const span =
+      period.value.end === Number.POSITIVE_INFINITY
+        ? toValue(options.referenceTime) - period.value.start
+        : period.value.end - period.value.start
+    if (span >= RETENTION_DAYS * DAY) return null
+    return (
+      relativeOptions.find((option) => option.amount * (UNIT_MS[option.unit] ?? DAY) > span) ?? null
+    )
+  })
+
+  const widenLabel = computed(() => {
+    const next = widerRange.value
+    if (!next) return ''
+    return next.amount === 1
+      ? `Show the last ${next.unit}`
+      : `Show the last ${next.amount} ${next.unit}s`
+  })
+
+  const widenRange = () => {
+    const next = widerRange.value
+    if (next)
+      range.value = { type: 'relative', amount: next.amount, unit: next.unit, key: next.key }
+  }
+
+  return { relativeOptions, inRange, widerRange, widenLabel, widenRange }
+}
+```
+
+## `parts/activity-controls.vue`
+
+```ts
+<script setup lang="ts">
+  import CollectionPreferences from '@aziontech/ui/collection-preferences'
+  import type { DateRangeValue, RelativeOption } from '@aziontech/ui/date-range-picker'
+  import DateRangePicker from '@aziontech/ui/date-range-picker'
+  import IconButton from '@aziontech/ui/icon-button'
+  import PropertyFilter from '@aziontech/ui/property-filter'
+  import Tooltip from '@aziontech/ui/tooltip'
+  import type {
+    CollectionPreferencesProps,
+    CollectionPropertyFilterProps
+  } from '@aziontech/ui/use-collection'
+
+  export interface ActivityControlsProps {
+    /** The filter bindings from the collection. */
+    propertyFilterProps: CollectionPropertyFilterProps
+    /** The preferences bindings from the collection. */
+    preferencesProps: CollectionPreferencesProps
+    /** The relative periods the picker offers. */
+    relativeOptions: RelativeOption[]
+    /** A request is in flight; the Refresh button spins. */
+    loading: boolean
+    /** No event matches; Download CSV is disabled. */
+    exportDisabled: boolean
+  }
+
+  defineProps<ActivityControlsProps>()
+
+  const emit = defineEmits<{
+    refresh: [event: MouseEvent]
+    export: [event: MouseEvent]
+  }>()
+
+  const range = defineModel<DateRangeValue>('range', { required: true })
+</script>
+
+<template>
+  <header class="flex flex-wrap items-start gap-(--layout-group-gap)">
+    <div class="flex min-w-0 grow basis-(--container-2xs)">
+      <PropertyFilter
+        v-bind="propertyFilterProps"
+        placeholder="Filter activity"
+        aria-label="Filter activity"
+      />
+    </div>
+    <div class="flex shrink-0 flex-wrap items-center gap-(--spacing-xs)">
+      <DateRangePicker
+        v-model="range"
+        :relative-options="relativeOptions"
+        aria-label="Activity period"
+        :show-time-zone="false"
+        :show-refresh="false"
+      />
+      <Tooltip
+        content="Refresh"
+        class="shrink-0"
+      >
+        <IconButton
+          icon="az az-refresh"
+          variant="outline"
+          size="medium"
+          :loading="loading"
+          aria-label="Refresh"
+          @click="emit('refresh', $event)"
+        />
+      </Tooltip>
+      <Tooltip
+        content="Download CSV"
+        class="shrink-0"
+      >
+        <IconButton
+          icon="az az-download"
+          variant="outline"
+          size="medium"
+          :disabled="exportDisabled"
+          aria-label="Download CSV"
+          @click="emit('export', $event)"
+        />
+      </Tooltip>
+      <CollectionPreferences
+        v-bind="preferencesProps"
+        title="Table preferences"
+      />
+    </div>
+  </header>
+</template>
+```
+
+## `parts/activity-empty-period.vue`
+
+```ts
+<script setup lang="ts">
+  import Button from '@aziontech/ui/button'
+  import Card from '@aziontech/ui/card'
+  import EmptyState from '@aziontech/ui/empty-state'
+
+  export interface ActivityEmptyPeriodProps {
+    /** The label of the button that widens the period; empty at the retention limit. */
+    widenLabel: string
+  }
+
+  defineProps<ActivityEmptyPeriodProps>()
+
+  const emit = defineEmits<{
+    widen: [event: MouseEvent]
+  }>()
+</script>
+
+<template>
+  <Card :padded="false">
+    <template #default>
+      <EmptyState
+        size="medium"
+        icon="az az-history"
+        title="No activity in this period"
+        :description="
+          widenLabel
+            ? 'Nothing happened in the account in the selected period. Select a longer period to see older events.'
+            : 'Nothing happened in the account in the last 90 days, the longest period events are kept.'
+        "
+      >
+        <template
+          v-if="widenLabel"
+          #actions
+        >
+          <Button
+            :label="widenLabel"
+            variant="secondary"
+            size="small"
+            @click="emit('widen', $event)"
+          />
+        </template>
+      </EmptyState>
+    </template>
+  </Card>
+</template>
+```
+
+## `parts/activity-table.vue`
+
+```ts
+<script setup lang="ts">
+  import Button from '@aziontech/ui/button'
+  import Card from '@aziontech/ui/card'
+  import CopyButton from '@aziontech/ui/copy-button'
+  import DataTable from '@aziontech/ui/data-table'
+  import DataTablePagination from '@aziontech/ui/data-table-pagination'
+  import EmptyState from '@aziontech/ui/empty-state'
+  import { type TableColumn, type TableExposed } from '@aziontech/ui/table'
+  import TableCellTime from '@aziontech/ui/table-cell-time'
+  import Tag from '@aziontech/ui/tag'
+  import type {
+    CollectionPaginationProps,
+    CollectionTableProps
+  } from '@aziontech/ui/use-collection'
+  import { ref } from 'vue'
+
+  import type {
+    ActivityHistoryCategory,
+    ActivityHistoryEvent
+  } from '../account-activity-history.vue'
+
+  export interface ActivityTableProps {
+    /** The table bindings from the collection. */
+    tableProps: CollectionTableProps<ActivityHistoryEvent, TableColumn>
+    /** The pagination bindings from the collection. */
+    paginationProps: CollectionPaginationProps
+    /** A request is in flight; the table shows its loading rows. */
+    loading: boolean
+  }
+
+  defineProps<ActivityTableProps>()
+
+  const emit = defineEmits<{
+    clear: [event: MouseEvent]
+  }>()
+
+  const categoryIcons: Record<ActivityHistoryCategory, string> = {
+    'Sign-in': 'az az-log-in',
+    Security: 'az az-shield',
+    Deploy: 'az az-cloud-upload',
+    Users: 'az az-users',
+    Billing: 'az az-credit-card'
+  }
+
+  const activityTableEl = ref<TableExposed<ActivityHistoryEvent> | null>(null)
+
+  defineExpose({
+    /** Downloads the matching events as a CSV file. */
+    exportCsv: () => activityTableEl.value?.exportCsv({ filename: 'activity-history.csv' })
+  })
+</script>
+
+<template>
+  <Card :padded="false">
+    <template #default>
+      <DataTable
+        ref="activityTableEl"
+        v-bind="tableProps"
+        :loading="loading"
+        sortable
+        :bordered="false"
+        aria-label="Activity history"
+      >
+        <template #cell-category="{ value }">
+          <Tag
+            :label="value"
+            :icon="categoryIcons[value as ActivityHistoryCategory] ?? 'az az-tag'"
+            severity="neutral"
+            size="small"
+          />
+        </template>
+        <template #cell-event="{ row, value }">
+          <div class="flex min-w-0 flex-col">
+            <span class="truncate">{{ value }}</span>
+            <div
+              aria-hidden="true"
+              data-slot="narrow-summary"
+              class="mt-(--spacing-2xs) flex min-w-0 flex-col gap-(--spacing-2xs) sm:hidden"
+            >
+              <span
+                class="truncate text-body-xs text-(--text-muted)"
+                dir="auto"
+                >{{ row.user }}</span
+              >
+              <TableCellTime :value="row.at" />
+            </div>
+          </div>
+        </template>
+        <template #cell-user="{ value }">
+          <span
+            class="truncate"
+            dir="auto"
+            >{{ value }}</span
+          >
+        </template>
+        <template #cell-ip="{ value }">
+          <div class="flex w-full min-w-0 items-center gap-(--spacing-xs)">
+            <span
+              class="min-w-0 flex-1 truncate tabular-nums"
+              dir="ltr"
+              >{{ value }}</span
+            >
+            <CopyButton
+              variant="outline"
+              :value="value"
+              aria-label="Copy IP address"
+              size="small"
+            />
+          </div>
+        </template>
+        <template #cell-at="{ value }">
+          <TableCellTime :value="value" />
+        </template>
+        <template #empty>
+          <EmptyState
+            size="small"
+            icon="az az-search"
+            title="No matching events"
+            description="No event in this period matches these filters."
+          >
+            <template #actions>
+              <Button
+                label="Clear filters"
+                variant="outline"
+                size="small"
+                @click="emit('clear', $event)"
+              />
+            </template>
+          </EmptyState>
+        </template>
+        <template #footer>
+          <DataTablePagination
+            v-bind="paginationProps"
+            manual
+          />
+        </template>
+      </DataTable>
+    </template>
+  </Card>
+</template>
 ```

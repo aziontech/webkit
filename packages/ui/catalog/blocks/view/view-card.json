@@ -24,6 +24,9 @@
  "sfcFile": "blocks/view/view-card/view-card.vue",
  "guidelinesFile": "blocks/view/view-card/guidelines.md",
  "fileSources": [
-  "sample.ts"
+  "sample.ts",
+  "use-view-card.ts",
+  "parts/delete-applications-dialog.vue",
+  "parts/application-fields.vue"
  ]
 }

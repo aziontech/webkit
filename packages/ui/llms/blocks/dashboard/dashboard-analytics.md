@@ -1818,21 +1818,14 @@ export const hiddenForStatusForm = (form: string, series: { id: string }[]): str
         Updating
       </span>
       <Select
+        :options="options"
         variant="ghost"
         v-model="period"
         size="medium"
         :display-value="periodLabel"
       >
         <Select.Trigger aria-label="Period" />
-        <Select.Content>
-          <Select.Item
-            v-for="option in options"
-            :key="option.value"
-            :value="option.value"
-          >
-            {{ option.label }}
-          </Select.Item>
-        </Select.Content>
+        <Select.Content />
       </Select>
       <Tooltip
         v-if="refreshable"

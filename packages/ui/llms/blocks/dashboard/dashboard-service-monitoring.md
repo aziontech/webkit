@@ -205,22 +205,17 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
 ```vue
 <script setup lang="ts">
   import Alert from '@aziontech/ui/alert'
-  import Chart, { type ChartSeries } from '@aziontech/ui/chart'
-  import ChartCard from '@aziontech/ui/chart-card'
-  import EmptyState from '@aziontech/ui/empty-state'
-  import Hint from '@aziontech/ui/hint'
-  import Item from '@aziontech/ui/item'
+  import type { ChartSeries } from '@aziontech/ui/chart'
   import Link from '@aziontech/ui/link'
   import PageHeader from '@aziontech/ui/page-header'
-  import Skeleton from '@aziontech/ui/skeleton'
-  import StatTile from '@aziontech/ui/stat-tile'
-  import StatusIndicator, { type StatusIndicatorSeverity } from '@aziontech/ui/status-indicator'
-  import Tag, { type TagSeverity } from '@aziontech/ui/tag'
+  import type { StatusIndicatorSeverity } from '@aziontech/ui/status-indicator'
+  import type { TagSeverity } from '@aziontech/ui/tag'
   import ToggleGroup from '@aziontech/ui/toggle-group'
-  import { useLocale } from '@aziontech/ui/use-locale'
-  import { computed } from 'vue'
 
-  import { sampleAlerts, sampleErrorRate, sampleLatency, sampleServices } from './sample'
+  import MetricChartCard from './parts/metric-chart-card.vue'
+  import OpenAlerts from './parts/open-alerts.vue'
+  import ServiceTiles from './parts/service-tiles.vue'
+  import { useDashboardServiceMonitoring } from './use-dashboard-service-monitoring'
 
   /** The window every tile and chart reads. */
   export type ServiceMonitoringWindow = '1h' | '6h' | '24h'
@@ -295,44 +290,14 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
 
   const timeWindow = defineModel<ServiceMonitoringWindow>('window', { default: '24h' })
 
-  const blocked = computed(() => props.loading || props.error !== '')
-  const noSeries: ServiceMonitoringSeriesData = { labels: [], series: [] }
-  const PLACEHOLDER_TREND: (number | null)[] = [null]
-  const tileTrend = (trend: (number | null)[]) => (trend.length ? trend : PLACEHOLDER_TREND)
-  const services = computed(() => props.services ?? (blocked.value ? [] : sampleServices))
-  const latency = computed(
-    () => props.latency ?? (blocked.value ? noSeries : sampleLatency[timeWindow.value])
-  )
-  const errorRate = computed(
-    () => props.errorRate ?? (blocked.value ? noSeries : sampleErrorRate[timeWindow.value])
-  )
-  const alerts = computed(() => props.alerts ?? (blocked.value ? [] : sampleAlerts))
-
-  const windowNames: Record<ServiceMonitoringWindow, string> = {
-    '1h': 'hour',
-    '6h': '6 hours',
-    '24h': '24 hours'
-  }
-  const deltaLabel = computed(() => `p95 latency vs previous ${windowNames[timeWindow.value]}`)
-
-  const formatLatency = (value: number) => `${Math.round(value)} ms`
-  const { formatNumber } = useLocale()
-  const fixed = (value: number, digits: number) =>
-    formatNumber(value, { minimumFractionDigits: digits, maximumFractionDigits: digits })
-  const formatLatencyFigure = (value: number) => String(Math.round(value))
-  const formatRate = (value: number) => {
-    const digits = value === 0 || value >= 10 ? 0 : value >= 1 ? 1 : 2
-    return `${fixed(value, digits)}%`
-  }
+  const { services, latency, errorRate, alerts, deltaLabel, formatLatency, formatRate } =
+    useDashboardServiceMonitoring(() => props, timeWindow)
 
   const windows = [
     { label: '1h', value: '1h' },
     { label: '6h', value: '6h' },
     { label: '24h', value: '24h' }
   ]
-
-  const relativeTime = useLocale().formatRelativeTime
-  const ago = (value: Date | string) => (value ? relativeTime(new Date(value)) : '')
 </script>
 
 <template>
@@ -374,188 +339,42 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
             :label="`${alerts.length} open ${alerts.length === 1 ? 'alert' : 'alerts'}`"
           />
         </div>
-        <ul
-          class="m-0 grid list-none grid-cols-1 gap-(--spacing-md) p-0 lg:grid-cols-2 2xl:grid-cols-3"
-        >
-          <li
-            v-for="service in services"
-            :key="service.id"
-            class="flex min-w-0 flex-col"
-          >
-            <StatTile
-              :label="service.name"
-              :value="service.latency"
-              :format-value="formatLatencyFigure"
-              unit="ms"
-              :delta="service.status.severity === 'danger' ? null : service.delta"
-              :delta-label="deltaLabel"
-              inverse
-              :trend="tileTrend(service.trend)"
-              :loading="loading"
-              :error="error"
-            >
-              <template #aside>
-                <StatusIndicator
-                  v-if="!loading && service.latency !== null"
-                  :severity="service.status.severity"
-                  :label="service.status.label"
-                />
-              </template>
-            </StatTile>
-          </li>
-        </ul>
+        <ServiceTiles
+          :services="services"
+          :delta-label="deltaLabel"
+          :loading="loading"
+          :error="error"
+        />
 
         <div class="grid min-w-0 grid-cols-1 gap-(--spacing-md) [--chart-grid-columns:1]">
-          <ChartCard :span="12">
-            <ChartCard.Header>
-              <span class="inline-flex min-w-0 items-center gap-(--spacing-2xs)">
-                <ChartCard.Title>Latency</ChartCard.Title>
-                <Hint content="Time to the first byte, by percentile, across every service." />
-              </span>
-            </ChartCard.Header>
-            <ChartCard.Content>
-              <p
-                v-if="error"
-                class="text-body-sm text-(--text-muted)"
-              >
-                Not available.
-              </p>
-              <Chart
-                v-else
-                :series="latency.series"
-                :labels="latency.labels"
-                :format-value="formatLatency"
-                empty-title="No traffic yet"
-                empty-description="Latency appears here once a service serves requests."
-                :loading="loading"
-              >
-                <Chart.Grid />
-                <Chart.Axis type="y" />
-                <Chart.Axis type="x" />
-                <Chart.Line />
-                <Chart.Crosshair />
-                <Chart.Tooltip />
-                <Chart.Legend />
-              </Chart>
-            </ChartCard.Content>
-          </ChartCard>
+          <MetricChartCard
+            title="Latency"
+            hint="Time to the first byte, by percentile, across every service."
+            :data="latency"
+            :format-value="formatLatency"
+            empty-description="Latency appears here once a service serves requests."
+            :loading="loading"
+            :error="error"
+          />
 
-          <ChartCard :span="12">
-            <ChartCard.Header>
-              <span class="inline-flex min-w-0 items-center gap-(--spacing-2xs)">
-                <ChartCard.Title>Error rate</ChartCard.Title>
-                <Hint
-                  content="Share of responses with a 4xx or 5xx status, across every service."
-                />
-              </span>
-            </ChartCard.Header>
-            <ChartCard.Content>
-              <p
-                v-if="error"
-                class="text-body-sm text-(--text-muted)"
-              >
-                Not available.
-              </p>
-              <Chart
-                v-else
-                :series="errorRate.series"
-                :labels="errorRate.labels"
-                :format-value="formatRate"
-                empty-title="No traffic yet"
-                empty-description="Error rates appear here once a service serves requests."
-                :loading="loading"
-              >
-                <Chart.Grid />
-                <Chart.Axis type="y" />
-                <Chart.Axis type="x" />
-                <Chart.Line />
-                <Chart.Crosshair />
-                <Chart.Tooltip />
-                <Chart.Legend />
-              </Chart>
-            </ChartCard.Content>
-          </ChartCard>
+          <MetricChartCard
+            title="Error rate"
+            hint="Share of responses with a 4xx or 5xx status, across every service."
+            :data="errorRate"
+            :format-value="formatRate"
+            empty-description="Error rates appear here once a service serves requests."
+            :loading="loading"
+            :error="error"
+          />
         </div>
       </div>
     </div>
 
-    <aside
-      id="open-alerts"
-      aria-labelledby="open-alerts-title"
-      class="flex min-h-0 min-w-0 flex-col border-t border-(--border-muted) bg-(--bg-surface) xl:w-(--container-sm) xl:shrink-0 xl:border-t-0 xl:border-s"
-    >
-      <div
-        class="flex shrink-0 items-center justify-between gap-(--spacing-xs) border-b border-(--border-muted) p-(--spacing-md)"
-      >
-        <h2
-          id="open-alerts-title"
-          class="m-0 text-label-lg text-(--text-default)"
-        >
-          Open alerts
-        </h2>
-        <Tag
-          v-if="!loading && alerts.length"
-          :label="String(alerts.length)"
-          severity="neutral"
-          size="small"
-        />
-      </div>
-      <div
-        class="min-h-0 flex-1 p-(--spacing-md) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-(--ring-color) xl:overflow-y-auto"
-        role="region"
-        aria-labelledby="open-alerts-title"
-        tabindex="0"
-      >
-        <p
-          v-if="error"
-          class="text-body-sm text-(--text-muted)"
-        >
-          Not available.
-        </p>
-        <div
-          v-else-if="loading"
-          class="flex flex-col gap-(--spacing-lg)"
-        >
-          <Skeleton
-            v-for="row in 4"
-            :key="row"
-            width="100%"
-            height="3rem"
-          />
-        </div>
-        <Item.Group
-          v-else-if="alerts.length"
-          aria-label="Open alerts"
-        >
-          <Item
-            v-for="alert in alerts"
-            :key="alert.id"
-            :href="`/alerts/${alert.id}`"
-            size="small"
-          >
-            <Item.Content>
-              <Item.Title>{{ alert.title }}</Item.Title>
-              <Item.Description>{{ alert.service }}</Item.Description>
-              <Item.Description>Opened {{ ago(alert.openedAt) }}</Item.Description>
-            </Item.Content>
-            <Item.Actions>
-              <Tag
-                :label="alert.level"
-                :severity="alert.severity"
-                size="small"
-              />
-            </Item.Actions>
-          </Item>
-        </Item.Group>
-        <EmptyState
-          v-else
-          size="small"
-          icon="az az-circle-check"
-          title="No open alerts"
-          description="Alerts appear here when a service crosses a threshold."
-        />
-      </div>
-    </aside>
+    <OpenAlerts
+      :alerts="alerts"
+      :loading="loading"
+      :error="error"
+    />
   </div>
 </template>
 ```
@@ -969,4 +788,316 @@ export const sampleAlerts: ServiceMonitoringAlert[] = [
     openedAt: '2026-11-10T09:00:00Z'
   }
 ]
+```
+
+## `use-dashboard-service-monitoring.ts`
+
+```ts
+import { useLocale } from '@aziontech/ui/use-locale'
+import { computed, type ComputedRef, type Ref } from 'vue'
+
+import type {
+  ServiceMonitoringAlert,
+  ServiceMonitoringDashboardProps,
+  ServiceMonitoringSeriesData,
+  ServiceMonitoringService,
+  ServiceMonitoringWindow
+} from './dashboard-service-monitoring.vue'
+import { sampleAlerts, sampleErrorRate, sampleLatency, sampleServices } from './sample'
+
+const noSeries: ServiceMonitoringSeriesData = { labels: [], series: [] }
+
+const windowNames: Record<ServiceMonitoringWindow, string> = {
+  '1h': 'hour',
+  '6h': '6 hours',
+  '24h': '24 hours'
+}
+
+export interface UseDashboardServiceMonitoringReturn {
+  /** One tile per service. */
+  services: ComputedRef<ServiceMonitoringService[]>
+  /** Latency percentiles over the window. */
+  latency: ComputedRef<ServiceMonitoringSeriesData>
+  /** Error rates over the window. */
+  errorRate: ComputedRef<ServiceMonitoringSeriesData>
+  /** The alerts still open. */
+  alerts: ComputedRef<ServiceMonitoringAlert[]>
+  /** What a tile's delta compares against. */
+  deltaLabel: ComputedRef<string>
+  /** Formats a latency in milliseconds. */
+  formatLatency: (value: number) => string
+  /** Formats an error rate in percent. */
+  formatRate: (value: number) => string
+}
+
+export function useDashboardServiceMonitoring(
+  source: () => ServiceMonitoringDashboardProps,
+  timeWindow: Ref<ServiceMonitoringWindow>
+): UseDashboardServiceMonitoringReturn {
+  const blocked = computed(() => !!source().loading || !!source().error)
+  const services = computed(() => source().services ?? (blocked.value ? [] : sampleServices))
+  const latency = computed(
+    () => source().latency ?? (blocked.value ? noSeries : sampleLatency[timeWindow.value])
+  )
+  const errorRate = computed(
+    () => source().errorRate ?? (blocked.value ? noSeries : sampleErrorRate[timeWindow.value])
+  )
+  const alerts = computed(() => source().alerts ?? (blocked.value ? [] : sampleAlerts))
+
+  const deltaLabel = computed(() => `p95 latency vs previous ${windowNames[timeWindow.value]}`)
+
+  const formatLatency = (value: number) => `${Math.round(value)} ms`
+  const { formatNumber } = useLocale()
+  const fixed = (value: number, digits: number) =>
+    formatNumber(value, { minimumFractionDigits: digits, maximumFractionDigits: digits })
+  const formatRate = (value: number) => {
+    const digits = value === 0 || value >= 10 ? 0 : value >= 1 ? 1 : 2
+    return `${fixed(value, digits)}%`
+  }
+
+  return { services, latency, errorRate, alerts, deltaLabel, formatLatency, formatRate }
+}
+```
+
+## `parts/service-tiles.vue`
+
+```ts
+<script setup lang="ts">
+  import StatTile from '@aziontech/ui/stat-tile'
+  import StatusIndicator from '@aziontech/ui/status-indicator'
+
+  import type { ServiceMonitoringService } from '../dashboard-service-monitoring.vue'
+
+  export interface ServiceTilesProps {
+    /** One tile per service. */
+    services: ServiceMonitoringService[]
+    /** What each tile's delta compares against. */
+    deltaLabel: string
+    /** The metrics for the window are loading. */
+    loading?: boolean
+    /** Why the metrics could not load. */
+    error?: string
+  }
+
+  withDefaults(defineProps<ServiceTilesProps>(), {
+    loading: false,
+    error: ''
+  })
+
+  const PLACEHOLDER_TREND: (number | null)[] = [null]
+  const tileTrend = (trend: (number | null)[]) => (trend.length ? trend : PLACEHOLDER_TREND)
+  const formatLatencyFigure = (value: number) => String(Math.round(value))
+</script>
+
+<template>
+  <ul class="m-0 grid list-none grid-cols-1 gap-(--spacing-md) p-0 lg:grid-cols-2 2xl:grid-cols-3">
+    <li
+      v-for="service in services"
+      :key="service.id"
+      class="flex min-w-0 flex-col"
+    >
+      <StatTile
+        :label="service.name"
+        :value="service.latency"
+        :format-value="formatLatencyFigure"
+        unit="ms"
+        :delta="service.status.severity === 'danger' ? null : service.delta"
+        :delta-label="deltaLabel"
+        inverse
+        :trend="tileTrend(service.trend)"
+        :loading="loading"
+        :error="error"
+      >
+        <template #aside>
+          <StatusIndicator
+            v-if="!loading && service.latency !== null"
+            :severity="service.status.severity"
+            :label="service.status.label"
+          />
+        </template>
+      </StatTile>
+    </li>
+  </ul>
+</template>
+```
+
+## `parts/metric-chart-card.vue`
+
+```ts
+<script setup lang="ts">
+  import Chart from '@aziontech/ui/chart'
+  import ChartCard from '@aziontech/ui/chart-card'
+  import Hint from '@aziontech/ui/hint'
+
+  import type { ServiceMonitoringSeriesData } from '../dashboard-service-monitoring.vue'
+
+  export interface MetricChartCardProps {
+    /** Card title. */
+    title: string
+    /** One sentence on what the chart measures. */
+    hint: string
+    /** The lines of the chart over the window. */
+    data: ServiceMonitoringSeriesData
+    /** Formats a value of the chart. */
+    formatValue: (value: number) => string
+    /** What the chart shows before any traffic. */
+    emptyDescription: string
+    /** The metrics for the window are loading. */
+    loading?: boolean
+    /** Why the metrics could not load; the card reads Not available. */
+    error?: string
+  }
+
+  withDefaults(defineProps<MetricChartCardProps>(), {
+    loading: false,
+    error: ''
+  })
+</script>
+
+<template>
+  <ChartCard :span="12">
+    <ChartCard.Header>
+      <span class="inline-flex min-w-0 items-center gap-(--spacing-2xs)">
+        <ChartCard.Title>{{ title }}</ChartCard.Title>
+        <Hint :content="hint" />
+      </span>
+    </ChartCard.Header>
+    <ChartCard.Content>
+      <p
+        v-if="error"
+        class="text-body-sm text-(--text-muted)"
+      >
+        Not available.
+      </p>
+      <Chart
+        v-else
+        :series="data.series"
+        :labels="data.labels"
+        :format-value="formatValue"
+        empty-title="No traffic yet"
+        :empty-description="emptyDescription"
+        :loading="loading"
+      >
+        <Chart.Grid />
+        <Chart.Axis type="y" />
+        <Chart.Axis type="x" />
+        <Chart.Line />
+        <Chart.Crosshair />
+        <Chart.Tooltip />
+        <Chart.Legend />
+      </Chart>
+    </ChartCard.Content>
+  </ChartCard>
+</template>
+```
+
+## `parts/open-alerts.vue`
+
+```ts
+<script setup lang="ts">
+  import EmptyState from '@aziontech/ui/empty-state'
+  import Item from '@aziontech/ui/item'
+  import Skeleton from '@aziontech/ui/skeleton'
+  import Tag from '@aziontech/ui/tag'
+  import { useLocale } from '@aziontech/ui/use-locale'
+
+  import type { ServiceMonitoringAlert } from '../dashboard-service-monitoring.vue'
+
+  export interface OpenAlertsProps {
+    /** The alerts still open. */
+    alerts: ServiceMonitoringAlert[]
+    /** The alerts are loading. */
+    loading?: boolean
+    /** Why the alerts could not load; the rail reads Not available. */
+    error?: string
+  }
+
+  withDefaults(defineProps<OpenAlertsProps>(), {
+    loading: false,
+    error: ''
+  })
+
+  const relativeTime = useLocale().formatRelativeTime
+  const ago = (value: Date | string) => (value ? relativeTime(new Date(value)) : '')
+</script>
+
+<template>
+  <aside
+    id="open-alerts"
+    aria-labelledby="open-alerts-title"
+    class="flex min-h-0 min-w-0 flex-col border-t border-(--border-muted) bg-(--bg-surface) xl:w-(--container-sm) xl:shrink-0 xl:border-t-0 xl:border-s"
+  >
+    <div
+      class="flex shrink-0 items-center justify-between gap-(--spacing-xs) border-b border-(--border-muted) p-(--spacing-md)"
+    >
+      <h2
+        id="open-alerts-title"
+        class="m-0 text-label-lg text-(--text-default)"
+      >
+        Open alerts
+      </h2>
+      <Tag
+        v-if="!loading && alerts.length"
+        :label="String(alerts.length)"
+        severity="neutral"
+        size="small"
+      />
+    </div>
+    <div
+      class="min-h-0 flex-1 p-(--spacing-md) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-(--ring-color) xl:overflow-y-auto"
+      role="region"
+      aria-labelledby="open-alerts-title"
+      tabindex="0"
+    >
+      <p
+        v-if="error"
+        class="text-body-sm text-(--text-muted)"
+      >
+        Not available.
+      </p>
+      <div
+        v-else-if="loading"
+        class="flex flex-col gap-(--spacing-lg)"
+      >
+        <Skeleton
+          v-for="row in 4"
+          :key="row"
+          width="100%"
+          height="3rem"
+        />
+      </div>
+      <Item.Group
+        v-else-if="alerts.length"
+        aria-label="Open alerts"
+      >
+        <Item
+          v-for="alert in alerts"
+          :key="alert.id"
+          :href="`/alerts/${alert.id}`"
+          size="small"
+        >
+          <Item.Content>
+            <Item.Title>{{ alert.title }}</Item.Title>
+            <Item.Description>{{ alert.service }}</Item.Description>
+            <Item.Description>Opened {{ ago(alert.openedAt) }}</Item.Description>
+          </Item.Content>
+          <Item.Actions>
+            <Tag
+              :label="alert.level"
+              :severity="alert.severity"
+              size="small"
+            />
+          </Item.Actions>
+        </Item>
+      </Item.Group>
+      <EmptyState
+        v-else
+        size="small"
+        icon="az az-circle-check"
+        title="No open alerts"
+        description="Alerts appear here when a service crosses a threshold."
+      />
+    </div>
+  </aside>
+</template>
 ```

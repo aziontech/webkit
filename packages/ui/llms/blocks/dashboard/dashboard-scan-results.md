@@ -732,20 +732,13 @@ export const sampleSubmissions: ScanResultsSubmission[] = [
 <template>
   <div class="w-full sm:w-44">
     <Select
+      :options="options"
       v-model="value"
       size="medium"
       :display-value="displayValue"
     >
       <Select.Trigger :aria-label="label" />
-      <Select.Content>
-        <Select.Item
-          v-for="option in options"
-          :key="option.value"
-          :value="option.value"
-        >
-          {{ option.label }}
-        </Select.Item>
-      </Select.Content>
+      <Select.Content />
     </Select>
   </div>
 </template>

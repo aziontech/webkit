@@ -5,7 +5,7 @@
 - Surface: app
 - Source: `blocks/state/state-first-use/state-first-use.vue` in `@aziontech/ui`
 - MCP: `get_block("state/state-first-use")`
-- Components: `claudeMark`, `codexMark`, `cursorMark`, `geminiMark`, [Button](../../components/button.md), [Card](../../components/card.md), [CopyButton](../../components/copy-button.md), [EmptyState](../../components/empty-state.md), [Input](../../components/input.md), `InputGroupRoot`, [Item](../../components/item.md), [Link](../../components/link.md), [Skeleton](../../components/skeleton.md), [ThirdPartyLogo](../../components/third-party-logo.md)
+- Components: `claudeMark`, `codexMark`, `cursorMark`, `geminiMark`, [Button](../../components/button.md), [Card](../../components/card.md), [CopyButton](../../components/copy-button.md), [EmptyState](../../components/empty-state.md), [Input](../../components/input.md), `InputGroupRoot`, [Item](../../components/item.md), [Item](../../components/item.md), [Link](../../components/link.md), [Skeleton](../../components/skeleton.md), [ThirdPartyLogo](../../components/third-party-logo.md)
 - Skills: `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
@@ -171,27 +171,13 @@ Each variant is the same screen in another state: `get_block("state/state-first-
 
 ```vue
 <script setup lang="ts">
-  import claudeMark from '@aziontech/ui/assets/claude-symbol-color.svg'
-  import codexMark from '@aziontech/ui/assets/codex-symbol-mono.svg'
-  import cursorMark from '@aziontech/ui/assets/cursor-symbol-mono.svg'
-  import geminiMark from '@aziontech/ui/assets/gemini-symbol-color.svg'
-  import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
-  import CopyButton from '@aziontech/ui/copy-button'
   import EmptyState from '@aziontech/ui/empty-state'
-  import Input from '@aziontech/ui/input'
-  import InputGroupRoot from '@aziontech/ui/input-group-root'
-  import Item from '@aziontech/ui/item'
   import Link from '@aziontech/ui/link'
-  import Skeleton from '@aziontech/ui/skeleton'
-  import ThirdPartyLogo from '@aziontech/ui/third-party-logo'
 
-  const agentMarks = [
-    { name: 'Claude', src: claudeMark, mono: false },
-    { name: 'Codex', src: codexMark, mono: true },
-    { name: 'Gemini', src: geminiMark, mono: false },
-    { name: 'Cursor', src: cursorMark, mono: true }
-  ]
+  import FirstUseLoading from './parts/first-use-loading.vue'
+  import FirstUseMethods from './parts/first-use-methods.vue'
+  import FirstUsePromos from './parts/first-use-promos.vue'
 
   export interface FirstUseProps {
     /** The account is still loading; skeletons draw the block's footprint. */
@@ -221,29 +207,60 @@ Each variant is the same screen in another state: `get_block("state/state-first-
     import: [event: MouseEvent]
     create: [event: MouseEvent]
   }>()
+</script>
+
+<template>
+  <FirstUseLoading v-if="loading" />
+  <div
+    v-else
+    class="flex flex-col items-start gap-(--spacing-lg)"
+  >
+    <Card
+      :padded="false"
+      class="w-full"
+    >
+      <template #default>
+        <EmptyState
+          icon="az az-box"
+          :title="title"
+          :description="description"
+        >
+          <template #actions>
+            <Link
+              label="Documentation"
+              :href="docsHref"
+              target="_blank"
+            />
+          </template>
+        </EmptyState>
+
+        <FirstUseMethods
+          :command="command"
+          @import="(event: MouseEvent) => emit('import', event)"
+          @create="(event: MouseEvent) => emit('create', event)"
+        />
+      </template>
+    </Card>
+
+    <FirstUsePromos :agent-setup-href="agentSetupHref" />
+  </div>
+</template>
+```
+
+## `parts/first-use-loading.vue`
+
+```ts
+<script setup lang="ts">
+  import Card from '@aziontech/ui/card'
+  import Item from '@aziontech/ui/item'
+  import Skeleton from '@aziontech/ui/skeleton'
 
   const methods = ['github', 'cli', 'scratch']
   const promos = ['catalog', 'agent']
-
-  const CARD_BODY_CLASS = 'flex w-full flex-col items-start gap-(--spacing-md) text-start'
-
-  const MARK_STACK_CLASS =
-    'flex items-center [&>*:not(:first-child)]:-ms-2 [&>*:not(:first-child)]:transition-[margin-left] ' +
-    '[&>*:not(:first-child)]:duration-moderate-01 [&>*:not(:first-child)]:ease-productive-entrance ' +
-    'group-hover/item:[&>*:not(:first-child)]:-ms-1.5 group-focus-visible/item:[&>*:not(:first-child)]:-ms-1.5 ' +
-    'motion-reduce:[&>*:not(:first-child)]:transition-none'
-
-  const MARK_TILE_CLASS =
-    'flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-(--shape-control) border-(length:--border-width-default) border-(--border-muted) bg-(--bg-surface-raised)'
-
-  const EXTERNAL_ICON_CLASS =
-    'az az-external-link absolute end-(--spacing-md) top-(--spacing-md) text-body-sm leading-none text-(--text-muted) transition-colors duration-moderate-01 ease-productive-entrance ' +
-    'motion-reduce:transition-none group-hover/item:text-(--text-default)'
 </script>
 
 <template>
   <div
-    v-if="loading"
     class="flex flex-col items-start gap-(--spacing-lg)"
     role="status"
     aria-label="Loading resources"
@@ -331,216 +348,256 @@ Each variant is the same screen in another state: `get_block("state/state-first-
       </Card>
     </div>
   </div>
-  <div
-    v-else
-    class="flex flex-col items-start gap-(--spacing-lg)"
-  >
+</template>
+```
+
+## `parts/first-use-methods.vue`
+
+```ts
+<script setup lang="ts">
+  import Button from '@aziontech/ui/button'
+  import CopyButton from '@aziontech/ui/copy-button'
+  import Input from '@aziontech/ui/input'
+  import InputGroupRoot from '@aziontech/ui/input-group-root'
+  import Item from '@aziontech/ui/item'
+
+  export interface FirstUseMethodsProps {
+    /** The command the Via CLI row shows and copies. */
+    command: string
+  }
+
+  defineProps<FirstUseMethodsProps>()
+
+  const emit = defineEmits<{
+    import: [event: MouseEvent]
+    create: [event: MouseEvent]
+  }>()
+</script>
+
+<template>
+  <div class="border-t border-(--border-muted)">
+    <Item.List>
+      <Item>
+        <Item.Media type="icon">
+          <i
+            class="az az-github text-body-lg leading-none text-(--text-default)"
+            aria-hidden="true"
+          />
+        </Item.Media>
+        <Item.Content>
+          <Item.Title>From GitHub</Item.Title>
+          <Item.Description>Import a repository and deploy it on every push.</Item.Description>
+        </Item.Content>
+        <Item.Actions>
+          <Button
+            label="Import"
+            variant="primary"
+            size="medium"
+            @click="(event: MouseEvent) => emit('import', event)"
+          />
+        </Item.Actions>
+      </Item>
+      <Item>
+        <Item.Media type="icon">
+          <i
+            class="az az-code text-body-lg leading-none text-(--text-default)"
+            aria-hidden="true"
+          />
+        </Item.Media>
+        <Item.Content>
+          <Item.Title>Via CLI</Item.Title>
+          <Item.Description>Run azion deploy and ship the branch you are on.</Item.Description>
+        </Item.Content>
+        <div class="flex basis-full md:basis-auto md:max-w-(--container-3xs) md:flex-1 justify-end">
+          <Item.Actions class="w-full">
+            <InputGroupRoot class="w-full">
+              <Input
+                :model-value="command"
+                class="min-w-0 flex-1"
+                aria-label="Via CLI command"
+                readonly
+                monospace
+                :spellcheck="false"
+              />
+              <CopyButton
+                :value="command"
+                aria-label="Copy the Via CLI command"
+                copied-label="Command copied"
+                size="small"
+              />
+            </InputGroupRoot>
+          </Item.Actions>
+        </div>
+      </Item>
+      <Item>
+        <Item.Media type="icon">
+          <i
+            class="az az-globe text-body-lg leading-none text-(--text-default)"
+            aria-hidden="true"
+          />
+        </Item.Media>
+        <Item.Content>
+          <Item.Title>From scratch</Item.Title>
+          <Item.Description>Point a domain at a service you already run.</Item.Description>
+        </Item.Content>
+        <Item.Actions>
+          <Button
+            label="Create"
+            variant="outline"
+            size="medium"
+            @click="(event: MouseEvent) => emit('create', event)"
+          />
+        </Item.Actions>
+      </Item>
+    </Item.List>
+  </div>
+</template>
+```
+
+## `parts/first-use-promos.vue`
+
+```ts
+<script setup lang="ts">
+  import claudeMark from '@aziontech/ui/assets/claude-symbol-color.svg'
+  import codexMark from '@aziontech/ui/assets/codex-symbol-mono.svg'
+  import cursorMark from '@aziontech/ui/assets/cursor-symbol-mono.svg'
+  import geminiMark from '@aziontech/ui/assets/gemini-symbol-color.svg'
+  import Card from '@aziontech/ui/card'
+  import Item from '@aziontech/ui/item-root'
+  import ThirdPartyLogo from '@aziontech/ui/third-party-logo'
+
+  export interface FirstUsePromosProps {
+    /** Where Set up your coding agent goes. */
+    agentSetupHref: string
+  }
+
+  defineProps<FirstUsePromosProps>()
+
+  const agentMarks = [
+    { name: 'Claude', src: claudeMark, mono: false },
+    { name: 'Codex', src: codexMark, mono: true },
+    { name: 'Gemini', src: geminiMark, mono: false },
+    { name: 'Cursor', src: cursorMark, mono: true }
+  ]
+
+  const CARD_BODY_CLASS = 'flex w-full flex-col items-start gap-(--spacing-md) text-start'
+
+  const MARK_STACK_CLASS =
+    'flex items-center [&>*:not(:first-child)]:-ms-2 [&>*:not(:first-child)]:transition-[margin-left] ' +
+    '[&>*:not(:first-child)]:duration-moderate-01 [&>*:not(:first-child)]:ease-productive-entrance ' +
+    'group-hover/item:[&>*:not(:first-child)]:-ms-1.5 group-focus-visible/item:[&>*:not(:first-child)]:-ms-1.5 ' +
+    'motion-reduce:[&>*:not(:first-child)]:transition-none'
+
+  const MARK_TILE_CLASS =
+    'flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-(--shape-control) border-(length:--border-width-default) border-(--border-muted) bg-(--bg-surface-raised)'
+
+  const EXTERNAL_ICON_CLASS =
+    'az az-external-link absolute end-(--spacing-md) top-(--spacing-md) text-body-sm leading-none text-(--text-muted) transition-colors duration-moderate-01 ease-productive-entrance ' +
+    'motion-reduce:transition-none group-hover/item:text-(--text-default)'
+</script>
+
+<template>
+  <div class="grid w-full gap-(--spacing-lg) md:grid-cols-2">
     <Card
       :padded="false"
       class="w-full"
     >
       <template #default>
-        <EmptyState
-          icon="az az-box"
-          :title="title"
-          :description="description"
+        <Item
+          href="https://www.azion.com/en/documentation/platform/marketplace/templates/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="h-full"
         >
-          <template #actions>
-            <Link
-              label="Documentation"
-              :href="docsHref"
-              target="_blank"
-            />
-          </template>
-        </EmptyState>
+          <span :class="CARD_BODY_CLASS">
+            <span
+              :class="MARK_STACK_CLASS"
+              aria-hidden="true"
+            >
+              <span :class="MARK_TILE_CLASS">
+                <i
+                  class="az-color az-nextjs text-body-lg leading-none text-(--text-default)"
+                  aria-hidden="true"
+                />
+              </span>
+              <span :class="MARK_TILE_CLASS">
+                <i
+                  class="az-color az-react text-body-lg leading-none text-(--text-default)"
+                  aria-hidden="true"
+                />
+              </span>
+              <span :class="MARK_TILE_CLASS">
+                <i
+                  class="az-color az-vue text-body-lg leading-none text-(--text-default)"
+                  aria-hidden="true"
+                />
+              </span>
+              <span :class="MARK_TILE_CLASS">
+                <i
+                  class="az-color az-svelte text-body-lg leading-none text-(--text-default)"
+                  aria-hidden="true"
+                />
+              </span>
+            </span>
 
-        <div class="border-t border-(--border-muted)">
-          <Item.List>
-            <Item>
-              <Item.Media type="icon">
-                <i
-                  class="az az-github text-body-lg leading-none text-(--text-default)"
-                  aria-hidden="true"
-                />
-              </Item.Media>
-              <Item.Content>
-                <Item.Title>From GitHub</Item.Title>
-                <Item.Description
-                  >Import a repository and deploy it on every push.</Item.Description
-                >
-              </Item.Content>
-              <Item.Actions>
-                <Button
-                  label="Import"
-                  variant="primary"
-                  size="medium"
-                  @click="(event: MouseEvent) => emit('import', event)"
-                />
-              </Item.Actions>
-            </Item>
-            <Item>
-              <Item.Media type="icon">
-                <i
-                  class="az az-code text-body-lg leading-none text-(--text-default)"
-                  aria-hidden="true"
-                />
-              </Item.Media>
-              <Item.Content>
-                <Item.Title>Via CLI</Item.Title>
-                <Item.Description
-                  >Run azion deploy and ship the branch you are on.</Item.Description
-                >
-              </Item.Content>
-              <div
-                class="flex basis-full md:basis-auto md:max-w-(--container-3xs) md:flex-1 justify-end"
+            <span class="flex min-w-0 flex-col gap-(--spacing-2xs)">
+              <span class="text-heading-2xs text-(--text-default)"
+                >Start from a Catalog template</span
               >
-                <Item.Actions class="w-full">
-                  <InputGroupRoot class="w-full">
-                    <Input
-                      :model-value="command"
-                      class="min-w-0 flex-1"
-                      aria-label="Via CLI command"
-                      readonly
-                      monospace
-                      :spellcheck="false"
-                    />
-                    <CopyButton
-                      :value="command"
-                      aria-label="Copy the Via CLI command"
-                      copied-label="Command copied"
-                      size="small"
-                    />
-                  </InputGroupRoot>
-                </Item.Actions>
-              </div>
-            </Item>
-            <Item>
-              <Item.Media type="icon">
-                <i
-                  class="az az-globe text-body-lg leading-none text-(--text-default)"
-                  aria-hidden="true"
-                />
-              </Item.Media>
-              <Item.Content>
-                <Item.Title>From scratch</Item.Title>
-                <Item.Description>Point a domain at a service you already run.</Item.Description>
-              </Item.Content>
-              <Item.Actions>
-                <Button
-                  label="Create"
-                  variant="outline"
-                  size="medium"
-                  @click="(event: MouseEvent) => emit('create', event)"
-                />
-              </Item.Actions>
-            </Item>
-          </Item.List>
-        </div>
+              <span class="text-pretty text-body-sm text-(--text-muted)"
+                >Deploy a framework starter and the resource that serves it, in one step.</span
+              >
+            </span>
+
+            <i
+              :class="EXTERNAL_ICON_CLASS"
+              aria-hidden="true"
+            />
+            <span class="sr-only">(opens in a new tab)</span>
+          </span>
+        </Item>
       </template>
     </Card>
 
-    <div class="grid w-full gap-(--spacing-lg) md:grid-cols-2">
-      <Card
-        :padded="false"
-        class="w-full"
-      >
-        <template #default>
-          <Item
-            href="https://www.azion.com/en/documentation/platform/marketplace/templates/"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="h-full"
-          >
-            <span :class="CARD_BODY_CLASS">
+    <Card
+      :padded="false"
+      class="w-full"
+    >
+      <template #default>
+        <Item
+          :href="agentSetupHref"
+          class="h-full"
+        >
+          <span :class="CARD_BODY_CLASS">
+            <span
+              :class="MARK_STACK_CLASS"
+              aria-hidden="true"
+            >
               <span
-                :class="MARK_STACK_CLASS"
-                aria-hidden="true"
+                v-for="agent in agentMarks"
+                :key="agent.name"
+                :class="MARK_TILE_CLASS"
               >
-                <span :class="MARK_TILE_CLASS">
-                  <i
-                    class="az-color az-nextjs text-body-lg leading-none text-(--text-default)"
-                    aria-hidden="true"
-                  />
-                </span>
-                <span :class="MARK_TILE_CLASS">
-                  <i
-                    class="az-color az-react text-body-lg leading-none text-(--text-default)"
-                    aria-hidden="true"
-                  />
-                </span>
-                <span :class="MARK_TILE_CLASS">
-                  <i
-                    class="az-color az-vue text-body-lg leading-none text-(--text-default)"
-                    aria-hidden="true"
-                  />
-                </span>
-                <span :class="MARK_TILE_CLASS">
-                  <i
-                    class="az-color az-svelte text-body-lg leading-none text-(--text-default)"
-                    aria-hidden="true"
-                  />
-                </span>
-              </span>
-
-              <span class="flex min-w-0 flex-col gap-(--spacing-2xs)">
-                <span class="text-heading-2xs text-(--text-default)"
-                  >Start from a Catalog template</span
-                >
-                <span class="text-pretty text-body-sm text-(--text-muted)"
-                  >Deploy a framework starter and the resource that serves it, in one step.</span
-                >
-              </span>
-
-              <i
-                :class="EXTERNAL_ICON_CLASS"
-                aria-hidden="true"
-              />
-              <span class="sr-only">(opens in a new tab)</span>
-            </span>
-          </Item>
-        </template>
-      </Card>
-
-      <Card
-        :padded="false"
-        class="w-full"
-      >
-        <template #default>
-          <Item
-            :href="agentSetupHref"
-            class="h-full"
-          >
-            <span :class="CARD_BODY_CLASS">
-              <span
-                :class="MARK_STACK_CLASS"
-                aria-hidden="true"
-              >
-                <span
-                  v-for="agent in agentMarks"
-                  :key="agent.name"
-                  :class="MARK_TILE_CLASS"
-                >
-                  <ThirdPartyLogo
-                    :name="agent.name"
-                    :src="agent.src"
-                    :variant="agent.mono ? 'current' : 'color'"
-                    decorative
-                    size="small"
-                  />
-                </span>
-              </span>
-
-              <span class="flex min-w-0 flex-col gap-(--spacing-2xs)">
-                <span class="text-heading-2xs text-(--text-default)">Set up your coding agent</span>
-                <span class="text-pretty text-body-sm text-(--text-muted)"
-                  >Give your editor a prompt that teaches it to build and deploy here.</span
-                >
+                <ThirdPartyLogo
+                  :name="agent.name"
+                  :src="agent.src"
+                  :variant="agent.mono ? 'current' : 'color'"
+                  decorative
+                  size="small"
+                />
               </span>
             </span>
-          </Item>
-        </template>
-      </Card>
-    </div>
+
+            <span class="flex min-w-0 flex-col gap-(--spacing-2xs)">
+              <span class="text-heading-2xs text-(--text-default)">Set up your coding agent</span>
+              <span class="text-pretty text-body-sm text-(--text-muted)"
+                >Give your editor a prompt that teaches it to build and deploy here.</span
+              >
+            </span>
+          </span>
+        </Item>
+      </template>
+    </Card>
   </div>
 </template>
 ```
