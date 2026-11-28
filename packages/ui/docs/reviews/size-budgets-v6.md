@@ -3159,3 +3159,5 @@ Budget-raise: tutorial-panel-root 9.6 KB → 9.7 KB (measured 9.64 KB): the shar
 Budget-raise: video-player 12.85 KB → 12.95 KB (measured 12.89 KB): the shared `en` catalog and `EmptyState` grew by the 1.11 load-state strings and `EmptyState` `severity` (R1-L7-3); this entry renders one of them.
 
 Budget-raise: package unpacked 36,400,000 → 36,550,000 bytes (measured 36,404,350 before the last fixes): the 1.11 load states — the shared chart placeholder, the failed and no-match states with their examples, the new block variants and their catalog and llms pages (R1-L7-1, R1-L7-3).
+
+Budget-raise: trace 36 KB → 36.25 KB (measured 36.20 KB): its failed state is the shared `EmptyStateError` part (EmptyState with the Try again `Button`, R1-L7-3); importing it statically costs less than the async wrapper (36.47 KB).

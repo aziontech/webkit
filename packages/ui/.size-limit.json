@@ -1203,7 +1203,7 @@
   {
     "name": "trace",
     "path": "src/components/code/trace/trace.vue",
-    "limit": "36 KB",
+    "limit": "36.25 KB",
     "entryOnly": true
   },
   {
