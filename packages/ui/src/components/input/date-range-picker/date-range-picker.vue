@@ -7,10 +7,9 @@
   import Button from '../../action/button/button.vue'
   import ToggleGroup from '../../action/toggle-group/toggle-group.vue'
   import Checkbox from '../checkbox/checkbox.vue'
+  import { useDatePickerPanel } from '../date-picker/composables/use-date-picker-panel'
   import DatePickerControl from '../date-picker/parts/date-picker-control.vue'
   import DatePickerControlButton from '../date-picker/parts/date-picker-control-button.vue'
-  import DatePickerFields from '../date-picker/parts/date-picker-fields.vue'
-  import DatePickerGrid from '../date-picker/parts/date-picker-grid.vue'
   import DatePickerPopover from '../date-picker/parts/date-picker-popover.vue'
   import DatePickerTrigger from '../date-picker/parts/date-picker-trigger.vue'
   import { useDateRangeClock } from './composables/use-date-range-clock'
@@ -182,6 +181,8 @@
       })
   )
 
+  const { panel: calendar, panelOpen: calendarOpen } = useDatePickerPanel(isOpen)
+
   provideDateRangeGrid(props, panel, testId.value, isOpen, isDisabled, bounds)
   const { parsedAmount, draftValue, draftError, visibleError } = useDateRangeDraft(
     panel,
@@ -311,7 +312,7 @@
 
     <DatePickerPopover
       :test-id="testId"
-      :open="isOpen"
+      :open="calendarOpen"
       :anchor="triggerEl"
       :aria-label="t('dateRangePicker.dialog')"
       :data-size="size"
@@ -369,7 +370,10 @@
           :data-testid="`${testId}__calendar`"
         >
           <div class="mx-auto w-fit">
-            <DatePickerGrid />
+            <component
+              :is="calendar.grid"
+              v-if="calendar"
+            />
           </div>
         </div>
         <div
@@ -378,7 +382,11 @@
           class="px-(--spacing-sm) pt-(--spacing-sm)"
           :data-testid="`${testId}__bounds`"
         >
-          <DatePickerFields inline-labels />
+          <component
+            :is="calendar.fields"
+            v-if="calendar"
+            inline-labels
+          />
         </div>
         <div
           class="flex min-h-8 flex-wrap items-center justify-between gap-x-(--spacing-sm) gap-y-(--spacing-2xs) px-(--spacing-sm) pt-(--spacing-xs) pb-(--spacing-sm)"

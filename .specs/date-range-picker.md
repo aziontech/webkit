@@ -3,11 +3,11 @@ name: date-range-picker
 category: input
 structure: monolithic
 status: implemented
-spec_version: 16
+spec_version: 17
 template: 2
-checksum: 4ae449e18917bc0b844ea537e6e5159453f8ca1a7c92ac04bdabe5918ad420f4
+checksum: 0f88a243b52f96dd755daf91606a0c042121e25ed843363d1f2af55da5823dcb
 created: 2026-11-11
-last_updated: 2026-11-21
+last_updated: 2026-11-27
 ---
 
 # DateRangePicker — Component Spec
@@ -248,7 +248,7 @@ Below 640 px the same `animate-popup-scale-in` / `animate-popup-scale-out` run f
 
 ## Performance
 
-- Bundle budget: `./date-range-picker` in `.size-limit.json` (it carries the `date-picker` grid, fields and time zone selector, `select`, `combobox`, `toggle-group`, `button`, `number-input`, `checkbox` and the placement and focus-trap composables).
+- Bundle budget: `./date-range-picker` in `.size-limit.json`, measured on the initial load (`entryOnly`): it carries the `date-picker` time zone selector, `select`, `toggle-group`, `button`, `number-input`, `checkbox` and the placement and focus-trap composables. The `date-picker` calendar grid and date fields (with `combobox` behind the time fields) load the first time the panel opens, as DatePicker's do; the panel shows once they have loaded, so focus still lands where it would.
 - Runtime budget: zone conversion is two `Intl.DateTimeFormat#formatToParts` calls per boundary; nothing runs per frame. Auto refresh is one `setInterval` per picker, only while the interval is above 0, cleared on unmount.
 - Heavy parts: none; the panel renders only while open.
 
