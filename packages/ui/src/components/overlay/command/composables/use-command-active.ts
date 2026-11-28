@@ -38,6 +38,9 @@ export function useCommandActive(
     if (key === 'ArrowDown' || key === 'ArrowUp' || key === 'Home' || key === 'End') {
       event.preventDefault()
       move(key)
+    } else if (key === 'Escape' && query.value !== '' && !event.isComposing) {
+      event.preventDefault()
+      query.value = ''
     } else if (key === 'Backspace' || key === 'Escape') {
       if ((key === 'Escape' || query.value === '') && popPage()) event.preventDefault()
     } else if (key === 'Enter') {

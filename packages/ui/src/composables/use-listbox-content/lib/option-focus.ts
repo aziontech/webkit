@@ -42,10 +42,11 @@ export function createTypeahead(
     typed = now - typedAt > 500 ? key : typed + key
     typedAt = now
     const list = enabledOptions(el)
-    const query = typed.toLocaleLowerCase()
+    const lowered = typed.toLocaleLowerCase()
+    const query = [...lowered].every((char) => char === lowered[0]) ? lowered[0] : lowered
     const active = activeElement()
     const index = active ? list.indexOf(active) : -1
-    const start = index === -1 ? 0 : index + (typed.length === 1 ? 1 : 0)
+    const start = index === -1 ? 0 : index + (query.length === 1 ? 1 : 0)
     const ordered = [...list.slice(start), ...list.slice(0, start)]
     const match = ordered.find((option) =>
       (option.textContent ?? '').trim().toLocaleLowerCase().startsWith(query)

@@ -1037,6 +1037,19 @@ describe('Select', () => {
       expect(document.activeElement).toBe(options[1])
     })
 
+    it('cycles through options that start with a repeated letter', async () => {
+      render(Host, { props: { startOpen: true, extraOptions: 2 } })
+      await nextTick()
+      await nextTick()
+      const options = getOptions()
+      options[0]!.focus()
+      await userEvent.keyboard('oo')
+      expect(document.activeElement).toBe(options[2])
+      await new Promise((resolve) => setTimeout(resolve, 600))
+      await userEvent.keyboard('ee')
+      expect(document.activeElement).toBe(options[4])
+    })
+
     it('renders the leading slot and ignores the removed iconLeft slot', () => {
       const view = render({
         components: { Select, SelectTrigger },

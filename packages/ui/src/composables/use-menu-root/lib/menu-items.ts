@@ -12,6 +12,11 @@ function menuItems(container: globalThis.HTMLElement | null): globalThis.HTMLEle
   )
 }
 
+function reveal(item: globalThis.HTMLElement): void {
+  item.focus({ preventScroll: true })
+  item.scrollIntoView?.({ block: 'nearest' })
+}
+
 export function focusMenuItem(
   container: globalThis.HTMLElement | null,
   target: MenuFocusTarget
@@ -25,7 +30,7 @@ export function focusMenuItem(
   else if (target === 'last') next = items[items.length - 1]
   else if (target === 'next') next = items[(index + 1) % items.length]
   else next = items[(index <= 0 ? items.length : index) - 1]
-  next.focus({ preventScroll: true })
+  reveal(next)
 }
 
 export function createTypeahead(
@@ -52,7 +57,7 @@ export function createTypeahead(
     )
     if (match) {
       event.preventDefault()
-      match.focus({ preventScroll: true })
+      reveal(match)
     }
   }
 }

@@ -8,7 +8,7 @@ import { createTypeahead, focusMenuItem, type MenuFocusTarget } from './lib/menu
 import { registerShortcut } from './lib/shortcut-registry'
 
 export type { MenuFocusTarget }
-export { focusMenuItem, useMenuLevel }
+export { createTypeahead, focusMenuItem, useMenuLevel }
 
 /** Identifier an option emits on the root `select` event. */
 export type MenuOptionValue = string | number
@@ -109,10 +109,10 @@ function menuKeyAction(event: globalThis.KeyboardEvent, typing: boolean): MenuKe
   return !typing && isPrintable(event) ? 'type' : null
 }
 
-const isPrintable = (event: globalThis.KeyboardEvent): boolean =>
+export const isPrintable = (event: globalThis.KeyboardEvent): boolean =>
   event.key.length === 1 && event.key !== ' ' && !event.ctrlKey && !event.metaKey && !event.altKey
 
-function tabOut(panel: globalThis.HTMLElement | null): void {
+export function tabOut(panel: globalThis.HTMLElement | null): void {
   const from = globalThis.document?.activeElement as globalThis.HTMLElement | null
   if (!from || from === globalThis.document.body || panel?.contains(from)) return
   nextTabbableAfter(from, panel)?.focus()
