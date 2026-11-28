@@ -233,6 +233,7 @@
             >
               <SaveBar
                 v-if="dirty || saving"
+                shortcut="meta+s"
                 @save="onSaveShortcut"
               >
                 <template v-if="connected">

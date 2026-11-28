@@ -63,6 +63,7 @@
   >
     <SaveBar
       v-if="dirty || saving"
+      shortcut="meta+s"
       @save="onSaveShortcut"
     >
       {{ message }}

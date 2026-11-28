@@ -53,6 +53,7 @@
   >
     <SaveBar
       v-if="visible"
+      shortcut="meta+s"
       @save="onShortcut"
     >
       <span

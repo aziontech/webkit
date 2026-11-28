@@ -321,6 +321,7 @@
 
         <SaveBar
           variant="plain"
+          shortcut="meta+s"
           @save="submit"
         >
           <template #actions>

@@ -1458,6 +1458,18 @@ is `bottom` (was `top`). Pass `side="top"` to keep the old position. The glyph's
 a `Tooltip` move to a `Hint` or a field description: a `Tooltip` only names a control in a few
 words (`azion-ui/prefer-hint` flags one longer than 80 characters).
 
+### `SaveBar` binds its shortcut through `shortcut`
+
+`SaveBar` no longer looks at whether a `save` listener is bound. Set the keys with the new
+`shortcut` prop; without it the bar binds no key.
+
+```vue
+<!-- 5.x -->
+<SaveBar @save="save">…</SaveBar>
+<!-- 6.0 -->
+<SaveBar shortcut="meta+s" @save="save">…</SaveBar>
+```
+
 ### `LineFigure` is removed
 
 `LineFigure` (`@aziontech/ui/line-figure`) and its line figures are removed, with no

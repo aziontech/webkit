@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, getCurrentInstance, nextTick, onScopeDispose, ref, useAttrs, watch } from 'vue'
+  import { computed, nextTick, onScopeDispose, ref, useAttrs, watch } from 'vue'
 
   import { useShortcuts } from '../../../composables/use-shortcuts'
   import { useTranslate } from '../../../composables/use-translate'
@@ -25,15 +25,18 @@
     variant?: SaveBarVariant
     /** Lines the content of a floating or docked bar up with the page column above it; the bar itself still spans the region. */
     column?: SaveBarColumn
+    /** Keys that emit save while the bar is shown, in the useShortcuts syntax, such as meta+s; empty binds no key. */
+    shortcut?: string
   }
 
   const props = withDefaults(defineProps<SaveBarProps>(), {
     variant: 'floating',
-    column: 'full'
+    column: 'full',
+    shortcut: ''
   })
 
   const emit = defineEmits<{
-    /** Command S (Control S off Apple) was pressed while the bar is shown; the browser's own save is prevented. Bound only when listened to. */
+    /** The shortcut keys were pressed while the bar is shown; the browser's own save is prevented. */
     save: [event: KeyboardEvent]
   }>()
 
@@ -47,7 +50,6 @@
   }>()
 
   const attrs = useAttrs()
-  const instance = getCurrentInstance()
   const { t } = useTranslate({ saveBar: en.saveBar })
 
   const rootEl = ref<HTMLElement | null>(null)
@@ -59,9 +61,9 @@
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'save-bar')
 
   useShortcuts({
-    keys: 'meta+s',
+    keys: () => props.shortcut,
     label: () => t('saveBar.saveShortcut'),
-    when: () => Boolean(instance?.vnode.props?.['onSave']),
+    when: () => props.shortcut !== '',
     element: rootEl,
     handler: (event) => emit('save', event)
   })

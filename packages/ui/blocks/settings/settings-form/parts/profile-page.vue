@@ -270,6 +270,7 @@
         >
           <SaveBar
             v-if="dirty || saving"
+            shortcut="meta+s"
             @save="save"
           >
             You have unsaved changes.

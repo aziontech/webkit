@@ -22,7 +22,10 @@
     <div class="layout-boundary-inline flex-1 py-(--spacing-lg) text-body-sm text-(--text-muted)">
       The settings form scrolls under the bar.
     </div>
-    <SaveBar @save="save">
+    <SaveBar
+      shortcut="meta+s"
+      @save="save"
+    >
       You have unsaved changes.
       <template #actions>
         <Button

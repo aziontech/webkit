@@ -487,8 +487,6 @@
       "slot-reading:src/components/input/multi-select/multi-select-content/multi-select-content.vue",
       "slot-reading:src/components/input/select/lib/pending-labels.ts",
       "slot-reading:src/components/input/select/select-content/select-content.vue",
-      "slot-reading:src/components/layout/console-layout/parts/console-layout-header-start.vue",
-      "slot-reading:src/components/layout/split-stack/split-stack.vue",
       "slot-reading:src/components/marketing/media-scroll/media-scroll.vue",
       "slot-reading:src/components/overlay/command/command-item/command-item.vue"
     ],
@@ -496,8 +494,7 @@
       "vnode-props:src/components/content/audio-player/audio-player.vue",
       "vnode-props:src/components/content/image-gallery/image-gallery.vue",
       "vnode-props:src/components/content/video-player/video-player.vue",
-      "vnode-props:src/components/data/data-table/composables/use-data-table-core.ts",
-      "vnode-props:src/components/layout/save-bar/save-bar.vue"
+      "vnode-props:src/components/data/data-table/composables/use-data-table-core.ts"
     ]
   },
   "accepted": {
