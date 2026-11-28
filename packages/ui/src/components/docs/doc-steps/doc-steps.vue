@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import { computed, provide, useAttrs } from 'vue'
 
-  import { useStepRegistry } from '../../../composables/use-step-registry'
+  import { useItemRegistry } from '../../../composables/use-item-registry'
   import { DocStepsInjectionKey } from './injection-key'
 
   defineOptions({ name: 'DocSteps', inheritAttrs: false })
@@ -13,7 +13,7 @@
 
   const attrs = useAttrs()
 
-  provide(DocStepsInjectionKey, useStepRegistry())
+  provide(DocStepsInjectionKey, useItemRegistry())
 
   const testId = computed(() => (attrs['data-testid'] as string) ?? 'doc-steps')
 </script>

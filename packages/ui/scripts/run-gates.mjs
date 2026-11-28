@@ -133,6 +133,23 @@ export const GATES = [
     steps: [['node', 'scripts/check-assertions.mjs']]
   },
   {
+    id: 'extension',
+    label:
+      'Extension points (CODE_QUALITY.md 3.5): data-slot, exported props types and context; the baseline only shrinks',
+    steps: [['node', 'scripts/check-extension.mjs']]
+  },
+  {
+    id: 'slot-reading',
+    label: 'No component walks its slot vnodes (CODE_QUALITY.md 3.6); the baseline only shrinks',
+    steps: [['node', 'scripts/check-slot-reading.mjs']]
+  },
+  {
+    id: 'contracts',
+    label:
+      'List data and states, announcer, disabled reason, native elements (CODE_QUALITY.md 3.6 to 3.10); the baseline only shrinks',
+    steps: [['node', 'scripts/check-contracts.mjs']]
+  },
+  {
     id: 'sfc-type-coverage',
     label:
       'The count of identifiers typed any in component SFC scripts and templates does not grow',

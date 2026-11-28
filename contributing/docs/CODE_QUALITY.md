@@ -174,7 +174,10 @@ option labels this way). Two paths replace it:
   rows then come from data, as in Cloudscape.
 - **One shared item registry** for the composed path: a single tested composable
   (`use-item-registry`) that parts register with. Radix does the same thing in one place. No
-  component carries its own copy.
+  component carries its own copy. It exists since run R1 (R1-L1-7) and replaced the step registry
+  of Stepper and DocSteps.
+- **Shared modules only.** Vnodes are touched in `src/composables/`, `src/utils/` (the emptiness
+  check `hasRenderedContent`) and the overlay trigger host, nowhere else (R1-L1-4).
 
 ### 3.7 One state contract for anything that shows a list
 
@@ -247,16 +250,22 @@ Blocks are what an agent copies, so the same goals apply to them:
 ## 4. Gates added
 
 Each is one script in `packages/ui/scripts`, a gate in `run-gates.mjs` and a step of the
-`toolkit` job, with no baseline (decision CQ-E: until 6.0 merges into `main` everything counts as
-new, so a check starts from an empty list and the code is fixed).
+`toolkit` job. The gates of 3.1 to 3.3 and 3.11 run with no baseline (decision CQ-E: until 6.0
+merges into `main` everything counts as new, so a check starts from an empty list and the code is
+fixed). The gates of 3.5 to 3.10 hold the findings measured in run R1 in
+`scripts/code-quality-baseline.json`, which only shrinks (R1-L1-1): a new finding fails, a fixed
+one still listed fails until `--prune` removes it, and an exception is an `accepted` entry with its
+`CQ-<n>` reason. The three share one engine, `scripts/lib/code-quality.mjs`, which
+`node scripts/generate-code-quality-report.mjs` also runs to write the phase 0 page.
 
 | Gate                      | Checks                                                                                                     | State            |
 | ------------------------- | ---------------------------------------------------------------------------------------------------------- | ---------------- |
 | `check:maintainability`   | Every limit in 3.1 (lines, function length, complexity, line length, props, models)                        | gate and CI step |
 | `check:duplication`       | Cloned code in components and in one block; logic two blocks copy                                          | gate and CI step |
 | `check:look-alikes`       | Components that do the same job and neither uses the other; a shared private part counts as reuse          | gate and CI step |
-| `check:extension`         | 3.5: `data-slot` on parts, exported props types, exported context                                          | planned          |
-| `check:slot-reading`      | 3.6: no `isVNode` or slot walking outside the shared registry                                              | planned          |
+| `check:extension`         | 3.5: `data-slot` on parts, exported props types, exported context                                          | gate and CI step |
+| `check:slot-reading`      | 3.6: no `isVNode` or slot walking outside the shared registry, no reading the vnode's own listeners        | gate and CI step |
+| `check:contracts`         | 3.6 to 3.10: list data prop and states, hand-made `aria-live`, `disabledReason`, roles for native elements | gate and CI step |
 | `check:assertions`        | 3.11: no `as never` or `as unknown as` (only `undefined as never` for an unbound model), assertion count   | gate and CI step |
 | `check:blocks` (extended) | 3.12: variant size, variant imports its block, no repeated template; the consumer lint on every local file | gate and CI step |
 | `check:unused` (root)     | No unused file, export or dependency (knip)                                                                | gate and CI step |

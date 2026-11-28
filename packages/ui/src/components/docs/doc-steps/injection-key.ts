@@ -1,7 +1,7 @@
 import type { InjectionKey } from 'vue'
 
-import type { UseStepRegistryReturn } from '../../../composables/use-step-registry'
+import type { UseItemRegistryReturn } from '../../../composables/use-item-registry'
 
-export type DocStepsContext = UseStepRegistryReturn
+export type DocStepsContext = UseItemRegistryReturn
 
 export const DocStepsInjectionKey: InjectionKey<DocStepsContext> = Symbol('DocSteps')

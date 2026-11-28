@@ -499,6 +499,15 @@ jobs:
       - name: Type assertions — no as never or as unknown as, and the assertion count does not grow
         run: pnpm --filter @aziontech/ui run check:assertions
 
+      - name: Extension points — data-slot, exported props types and context (ratcheted by a baseline)
+        run: pnpm --filter @aziontech/ui run check:extension
+
+      - name: No component walks its slot vnodes (ratcheted by a baseline)
+        run: pnpm --filter @aziontech/ui run check:slot-reading
+
+      - name: List data and states, announcer, disabled reason, native elements (ratcheted by a baseline)
+        run: pnpm --filter @aziontech/ui run check:contracts
+
       - name: Install typos (pinned release binary, checksum verified)
         env:
           TYPOS_VERSION: 1.52.2

@@ -36,6 +36,12 @@ The accepted exceptions are recorded once, with their reasons, in [`rules/azion-
 
 An owner-accepted exception that the automated axe checks would flag would be listed once more, as data, in [`packages/ui/src/test/a11y-accepted.json`](../../packages/ui/src/test/a11y-accepted.json): one axe rule, the themes it applies to, and the selector of the one part that carries the colour. The list is empty: the brand-text exceptions ended on 2026-11-22, when the logo orange stopped being a text colour (it marks text with a bar, an underline or a fill instead). The a11y harness and the docs smoke test drop only listed nodes; every other finding fails. An entry there needs its row in the exceptions table and an owner decision; findings that are defects go to `a11y-known.json`, which stays empty.
 
+### Announcements, disabled reasons, native elements
+
+- **One announcer.** A component speaks to screen readers through `useAnnouncer` (one polite live region per page), never through its own `aria-live` node (`CODE_QUALITY.md` 3.8).
+- **Disabled with a reason.** Every action control takes `disabledReason`; a disabled control with a reason stays focusable (`aria-disabled`) and carries the reason in `title` (3.9).
+- **Native elements first.** A table is `table`, `tr`, `th`, `td`; a list is `ul` / `li`; a button is `button`. A `role` that stands in for a native element is a defect, except table roles inside a `grid` (3.10).
+
 ## App-level keyboard contract
 
 The keys of one control are this rule's; the keys of a whole console screen (focus when a page
@@ -57,6 +63,8 @@ checks it, and the `keyboard` check of the styled visual suite drives it over ev
 - Do not declare `ariaLabel` required, and do not teach the camelCase `ariaLabel=` attribute or a `vueCompilerOptions.htmlAttributes` override — consumers write `aria-label="…"`.
 
 ## Enforcement
+
+- **`check-contracts.mjs`** (`check:contracts`) fails a new hand-made `aria-live` node, an action control without `disabledReason` and a role standing in for a native element. Today's findings are in `scripts/code-quality-baseline.json`, which only shrinks.
 
 - **`eslint-plugin-vuejs-accessibility`** runs in the flat config ([`eslint.config.js`](../../eslint.config.js)) at `error` — today `alt-text`, `aria-props`, `aria-role`, and `click-events-have-key-events` are **blocking** in CI (`lint` job, zero warnings). Expanding to the full `flat/recommended` a11y set is a **ratchet**: enable the rest, fix the violations they surface, then keep them at `error`.
 - **Automated a11y (`axe`)** runs in every component test (`expectNoA11yViolations`), in the a11y harness over every block and example (`src/test/a11y-blocks-*.test.ts`, `src/test/a11y-known.json` stays empty; owner-accepted brand exceptions in `src/test/a11y-accepted.json`) and on a sample of docs routes (`pnpm test:docs:smoke`). Contrast and focus rings are checked with the theme in the styled visual suite (`apps/visual`). Behavioural a11y (focus, keyboard, restore) is still also checked in review.

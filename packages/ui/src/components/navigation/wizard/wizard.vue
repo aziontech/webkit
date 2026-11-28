@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import { computed, onMounted, provide, ref, useAttrs, watch } from 'vue'
 
+  import { useItemRegistry } from '../../../composables/use-item-registry'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import Button from '../../action/button/button.vue'
@@ -49,35 +50,18 @@
   const attrs = useAttrs()
   const { t } = useTranslate({ wizard: en.wizard })
 
-  const ids = ref<symbol[]>([])
-  const metas = new Map<symbol, WizardStepMeta>()
-  const elements = new Map<symbol, globalThis.HTMLElement>()
-
-  const ordered = computed<symbol[]>(() =>
-    [...ids.value].sort((a, b) => {
-      const left = elements.get(a)
-      const right = elements.get(b)
-      if (!left || !right) return 0
-      const relation = left.compareDocumentPosition(right)
-      if (relation & Node.DOCUMENT_POSITION_FOLLOWING) return -1
-      if (relation & Node.DOCUMENT_POSITION_PRECEDING) return 1
-      return 0
-    })
-  )
+  const registry = useItemRegistry<WizardStepMeta>()
 
   const steps = computed<WizardStepRecord[]>(() =>
-    ordered.value.map((id) => {
-      const meta = metas.get(id)
-      return {
-        id,
-        title: meta?.title() ?? '',
-        optional: meta?.optional() ?? false,
-        invalid: meta?.invalid() ?? false
-      }
-    })
+    registry.items.value.map(({ id, data }) => ({
+      id,
+      title: data?.title() ?? '',
+      optional: data?.optional() ?? false,
+      invalid: data?.invalid() ?? false
+    }))
   )
 
-  const total = computed<number>(() => ordered.value.length)
+  const total = computed<number>(() => registry.items.value.length)
 
   const mounted = ref(false)
   onMounted(() => {
@@ -131,26 +115,12 @@
   const testId = computed<string>(() => (attrs['data-testid'] as string | undefined) ?? 'wizard')
 
   const register = (id: symbol, meta: WizardStepMeta): WizardStepHandle => {
-    metas.set(id, meta)
-    ids.value.push(id)
-    const index = computed<number>(() => ordered.value.indexOf(id))
+    const handle = registry.register(id, meta)
+    const index = computed<number>(() => handle.index.value - 1)
     return {
       index,
       active: computed<boolean>(() => index.value === shown.value)
     }
-  }
-
-  const attach = (id: symbol, el: globalThis.HTMLElement | null) => {
-    if (el) elements.set(id, el)
-    else elements.delete(id)
-    ids.value = [...ids.value]
-  }
-
-  const unregister = (id: symbol) => {
-    metas.delete(id)
-    elements.delete(id)
-    const at = ids.value.indexOf(id)
-    if (at !== -1) ids.value.splice(at, 1)
   }
 
   provide(WizardInjectionKey, {
@@ -159,8 +129,8 @@
     total,
     loading: computed<boolean>(() => props.loading),
     register,
-    attach,
-    unregister
+    attach: registry.attach,
+    unregister: registry.unregister
   })
 
   const onPrimary = (event: MouseEvent) => {
