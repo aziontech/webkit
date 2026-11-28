@@ -1,6 +1,5 @@
 <script setup lang="ts">
-  import { useIntersectionObserver } from '@vueuse/core'
-  import { computed, ref, useAttrs } from 'vue'
+  import { computed, useAttrs } from 'vue'
 
   import { useCarouselContext } from '../composables/use-carousel-context'
 
@@ -29,17 +28,6 @@
   const context = useCarouselContext()
   const attrs = useAttrs()
 
-  const itemEl = ref<globalThis.HTMLLIElement | null>(null)
-  const outOfView = ref(false)
-
-  useIntersectionObserver(
-    itemEl,
-    ([entry]) => {
-      if (entry) outOfView.value = entry.intersectionRatio < 0.5
-    },
-    { root: context.trackEl, threshold: [0, 0.5, 1] }
-  )
-
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'carousel-item')
 
   const ROOT_CLASS =
@@ -51,9 +39,7 @@
 
 <template>
   <li
-    ref="itemEl"
     v-bind="$attrs"
-    :inert="outOfView || undefined"
     :data-testid="testId"
     :data-size="size"
     :data-variant="context.variant.value"
