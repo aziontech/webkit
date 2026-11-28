@@ -174,6 +174,12 @@
     }
   }
 
+  function onTriggerClick(event: globalThis.MouseEvent) {
+    if (!isOpen.value || (event as globalThis.PointerEvent).pointerType === 'touch') return
+    escaped = true
+    closeTooltip()
+  }
+
   function onFocusout(event: globalThis.FocusEvent) {
     const trigger = triggerEl.value
     const next = event.relatedTarget as Node | null
@@ -218,6 +224,7 @@
   useElementListener(triggerEl, 'pointerdown', onPointerdown)
   useElementListener(triggerEl, 'pointerup', onPointerup)
   useElementListener(triggerEl, 'pointercancel', onPointerup)
+  useElementListener(triggerEl, 'click', onTriggerClick)
   useElementListener(triggerEl, 'focusin', () => setOpen(true))
   useElementListener(triggerEl, 'focusout', onFocusout)
 
