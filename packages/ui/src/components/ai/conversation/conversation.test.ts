@@ -161,6 +161,7 @@ describe('Conversation', () => {
     await userEvent.click(getByTestId('conversation__scroll-to-latest'))
     await vi.waitFor(() => expect(atEnd()).toBe(true), { timeout: 2000 })
     expect(getByTestId('conversation')).toHaveAttribute('data-pinned')
+    await vi.waitFor(() => expect(queryByTestId('conversation__scroll-to-latest')).toBeNull())
   })
 
   it('names the scroll button and has no axe violations', async () => {
