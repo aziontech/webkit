@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent } from 'vue'
 
 import Default from '../../../../examples/split-button/default.vue'
+import DisabledReason from '../../../../examples/split-button/disabled-reason.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { describeMenuPattern } from '../../../test/patterns'
 import type { SplitButtonItem } from './split-button.vue'
@@ -331,3 +332,21 @@ describe('SplitButton', () => {
 })
 
 describeMenuPattern(Default)
+
+describe('SplitButton disabled reason', () => {
+  it('keeps both segments focusable with the reason and never opens the menu', async () => {
+    const reason = 'Publish is available after the first build succeeds.'
+    const view = render(DisabledReason)
+    const primary = view.getByTestId('split-button__primary')
+    const toggle = view.getByTestId('split-button__toggle-button')
+    for (const segment of [primary, toggle]) {
+      expect((segment as HTMLButtonElement).disabled).toBe(false)
+      expect(segment.getAttribute('aria-disabled')).toBe('true')
+      expect(segment.getAttribute('title')).toBe(reason)
+    }
+    expect(view.getByTestId('split-button').getAttribute('data-slot')).toBe('split-button')
+    await fireEvent.click(toggle)
+    expect(document.querySelector('[role="menu"]')).toBeNull()
+    await expectNoA11yViolations(view.container)
+  })
+})

@@ -8,9 +8,9 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=4313-20621
   node_id: 4313:20500
-checksum: 8837ba4be028114314decbb1c3e18497f7b0ddee0bc78cbdf8ac361939b89502
+checksum: 2c7308ac38a67f332668d21c898e4b569456ff32a90ded9c947b4cf501c03da5
 created: 2026-06-01
-last_updated: 2026-11-22
+last_updated: 2026-11-27
 ---
 
 # Button Highlight — Component Spec
@@ -61,15 +61,16 @@ Visually emphasized action trigger built on a brand-accent gradient with a conti
 
 ## Props
 
-| Prop       | Type                             | Default   | Required | JSDoc                                                                   |
-| ---------- | -------------------------------- | --------- | -------- | ----------------------------------------------------------------------- |
-| `label`    | `string`                         | `—`       | true     | Visible label text. Required — use `IconButton` for icon-only controls. |
-| `size`     | `'small' \| 'medium' \| 'large'` | `'large'` | false    | Size token; affects height, padding, and typography.                    |
-| `disabled` | `boolean`                        | `false`   | false    | Disables interaction and applies disabled tokens.                       |
-| `loading`  | `boolean`                        | `false`   | false    | Shows loading state and disables activation.                            |
-| `icon`     | `string`                         | `''`      | false    | Azion icon class for the leading icon.                                  |
-| `href`     | `string`                         | `''`      | false    | When set to a safe URL, renders as an anchor link; an unsafe URL is ignored (see Accessibility). |
-| `target`   | `'_blank' \| '_self'`            | `'_self'` | false    | Link target when `href` is set.                                         |
+| Prop             | Type                             | Default   | Required | JSDoc                                                                                                                                                |
+| ---------------- | -------------------------------- | --------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `label`          | `string`                         | `—`       | true     | Visible label text. Required — use `IconButton` for icon-only controls.                                                                              |
+| `size`           | `'small' \| 'medium' \| 'large'` | `'large'` | false    | Size token; affects height, padding, and typography.                                                                                                 |
+| `disabled`       | `boolean`                        | `false`   | false    | Disables interaction and applies disabled tokens.                                                                                                    |
+| `loading`        | `boolean`                        | `false`   | false    | Shows loading state and disables activation.                                                                                                         |
+| `icon`           | `string`                         | `''`      | false    | Azion icon class for the leading icon.                                                                                                               |
+| `href`           | `string`                         | `''`      | false    | When set to a safe URL, renders as an anchor link; an unsafe URL is ignored (see Accessibility).                                                     |
+| `target`         | `'_blank' \| '_self'`            | `'_self'` | false    | Link target when `href` is set.                                                                                                                      |
+| `disabledReason` | `string`                         | `''`      | false    | Why the action is unavailable. While `disabled`, the button stays focusable and carries this text as its description, shown by the browser on hover. |
 
 ## Events
 
@@ -85,6 +86,7 @@ Visually emphasized action trigger built on a brand-accent gradient with a conti
 
 - Visual states: `default`, `hover`, `focus-visible`, `active`, `disabled`, `loading`
 - `data-disabled` mirrors the `disabled` prop
+- With `disabledReason` set on a `disabled` button, the root carries `aria-disabled` instead of the native `disabled` attribute, so it keeps its place in the tab order; `click` is still suppressed and the look is the disabled one. The reason is the root's `title`: the browser shows it on hover and assistive technology reads it as the button's description. It imports no overlay for this (`CODE_QUALITY.md` 3.9); a styled `Tooltip` around it is the consumer's choice.
 - `data-loading` mirrors the `loading` prop
 - `data-size` mirrors the `size` prop
 
@@ -167,6 +169,7 @@ Visually emphasized action trigger built on a brand-accent gradient with a conti
 - Loading
 - Icon — composite story showcasing the highlight with a custom `icon`.
 - Disabled
+- DisabledReason — `disabledReason` on a disabled control, with the reason also written beside it.
 
 ## Constraints — DO NOT
 
