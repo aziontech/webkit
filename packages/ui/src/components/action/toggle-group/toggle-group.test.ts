@@ -199,6 +199,13 @@ describe('ToggleGroup', () => {
     expect(emitted()['update:modelValue'][1]).toEqual(['one'])
   })
 
+  it('leaves an arrow pressed with Alt to the browser', async () => {
+    const { getAllByTestId, emitted } = render(ToggleGroup, { props: { options: OPTIONS } })
+    const [first] = getAllByTestId('toggle-group__option')
+    await fireEvent.keyDown(first, { key: 'ArrowRight', altKey: true })
+    expect(emitted()['update:modelValue']).toBeUndefined()
+  })
+
   it('moves the selection with ArrowDown / ArrowUp and jumps with Home / End, as a radio group does', async () => {
     const { getAllByTestId, emitted } = render(ToggleGroup, {
       props: { options: OPTIONS }
