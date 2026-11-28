@@ -1574,7 +1574,6 @@ export const sampleSpeeds: PromptInputMenuOption[] = [
   <FeedbackReasonDialog
     v-if="turn.role === 'assistant'"
     v-model:open="reasonOpen"
-    class="contents"
     @submit="(_event, reason) => sendReason(reason)"
   />
 </template>

@@ -3011,7 +3011,6 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
   <FeedbackReasonDialog
     v-if="turn.role === 'assistant'"
     v-model:open="reasonOpen"
-    class="contents"
     @submit="(_event, reason) => sendReason(reason)"
   />
 </template>
