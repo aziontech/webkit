@@ -3377,3 +3377,123 @@ Budget-raise: context-menu 13.45 KB → 13.5 KB (measured 13.49 KB): both the ke
 Budget-raise: breadcrumb 28.35 KB → 28.4 KB (measured 28.37 KB): both the keyboard-shortcuts switch (`useShortcutsEnabled`, KB-2, lane L6) and the UI SDK keyboard fixes (focus return, typeahead, Escape and modifier-key handling, lane L4) land in this entry; each lane budgeted only its own part.
 
 Budget-raise: command 29.6 KB → 29.65 KB (measured 29.64 KB): both the keyboard-shortcuts switch (`useShortcutsEnabled`, KB-2, lane L6) and the UI SDK keyboard fixes (focus return, typeahead, Escape and modifier-key handling, lane L4) land in this entry; each lane budgeted only its own part.
+
+## The list state contract on the pickers (2026-11-27, run R1 wave 2, lane w2-pickers)
+
+Budget-raise: console-layout-root 87.15 KB → 90.85 KB (measured 90.77 KB): it contains a picker (Select, MultiSelect, Combobox, Command, DropdownMenu, Tree or TransferList) that now renders the list state contract through the shared `ListState` part (Button, Spinner, EmptyState, `useAnnouncer`, the `listState` catalog) and takes its list as data (R1-PICKERS-1, -9).
+
+Budget-raise: site-layout 85.15 KB → 90.1 KB (measured 90.06 KB): it contains a picker (Select, MultiSelect, Combobox, Command, DropdownMenu, Tree or TransferList) that now renders the list state contract through the shared `ListState` part (Button, Spinner, EmptyState, `useAnnouncer`, the `listState` catalog) and takes its list as data (R1-PICKERS-1, -9).
+
+Budget-raise: doc-layout 76.4 KB → 79.85 KB (measured 79.79 KB): it contains a picker (Select, MultiSelect, Combobox, Command, DropdownMenu, Tree or TransferList) that now renders the list state contract through the shared `ListState` part (Button, Spinner, EmptyState, `useAnnouncer`, the `listState` catalog) and takes its list as data (R1-PICKERS-1, -9).
+
+Budget-raise: doc-markdown 42.6 KB → 42.8 KB (measured 42.75 KB): it contains a picker (Select, MultiSelect, Combobox, Command, DropdownMenu, Tree or TransferList) that now renders the list state contract through the shared `ListState` part (Button, Spinner, EmptyState, `useAnnouncer`, the `listState` catalog) and takes its list as data (R1-PICKERS-1, -9).
+
+Budget-raise: date-picker-root 15.5 KB → 16 KB (measured 15.92 KB): it contains a picker (Select, MultiSelect, Combobox, Command, DropdownMenu, Tree or TransferList) that now renders the list state contract through the shared `ListState` part (Button, Spinner, EmptyState, `useAnnouncer`, the `listState` catalog) and takes its list as data (R1-PICKERS-1, -9).
+
+Budget-raise: date-range-picker 58.75 KB → 62.65 KB (measured 62.61 KB): it contains a picker (Select, MultiSelect, Combobox, Command, DropdownMenu, Tree or TransferList) that now renders the list state contract through the shared `ListState` part (Button, Spinner, EmptyState, `useAnnouncer`, the `listState` catalog) and takes its list as data (R1-PICKERS-1, -9).
+
+Budget-raise: doc-page-header 34.75 KB → 38.25 KB (measured 38.21 KB): it contains a picker (Select, MultiSelect, Combobox, Command, DropdownMenu, Tree or TransferList) that now renders the list state contract through the shared `ListState` part (Button, Spinner, EmptyState, `useAnnouncer`, the `listState` catalog) and takes its list as data (R1-PICKERS-1, -9).
+
+Budget-raise: console-application-scene 117.45 KB → 117.8 KB (measured 117.74 KB): it contains a picker (Select, MultiSelect, Combobox, Command, DropdownMenu, Tree or TransferList) that now renders the list state contract through the shared `ListState` part (Button, Spinner, EmptyState, `useAnnouncer`, the `listState` catalog) and takes its list as data (R1-PICKERS-1, -9).
+
+Budget-raise: article-body-section 50.3 KB → 54.35 KB (measured 54.31 KB): it contains a picker (Select, MultiSelect, Combobox, Command, DropdownMenu, Tree or TransferList) that now renders the list state contract through the shared `ListState` part (Button, Spinner, EmptyState, `useAnnouncer`, the `listState` catalog) and takes its list as data (R1-PICKERS-1, -9).
+
+Budget-raise: article-index-section 38.85 KB → 41.6 KB (measured 41.53 KB): it contains a picker (Select, MultiSelect, Combobox, Command, DropdownMenu, Tree or TransferList) that now renders the list state contract through the shared `ListState` part (Button, Spinner, EmptyState, `useAnnouncer`, the `listState` catalog) and takes its list as data (R1-PICKERS-1, -9).
+
+Budget-raise: story-index-section 36.75 KB → 39.5 KB (measured 39.46 KB): it contains a picker (Select, MultiSelect, Combobox, Command, DropdownMenu, Tree or TransferList) that now renders the list state contract through the shared `ListState` part (Button, Spinner, EmptyState, `useAnnouncer`, the `listState` catalog) and takes its list as data (R1-PICKERS-1, -9).
+
+Budget-raise: hero-form-section 53.65 KB → 56.2 KB (measured 56.12 KB): it contains a picker (Select, MultiSelect, Combobox, Command, DropdownMenu, Tree or TransferList) that now renders the list state contract through the shared `ListState` part (Button, Spinner, EmptyState, `useAnnouncer`, the `listState` catalog) and takes its list as data (R1-PICKERS-1, -9).
+
+Budget-raise: plan-comparison-section 37.95 KB → 41.35 KB (measured 41.29 KB): it contains a picker (Select, MultiSelect, Combobox, Command, DropdownMenu, Tree or TransferList) that now renders the list state contract through the shared `ListState` part (Button, Spinner, EmptyState, `useAnnouncer`, the `listState` catalog) and takes its list as data (R1-PICKERS-1, -9).
+
+Budget-raise: job-posting-section 60.05 KB → 63.15 KB (measured 63.07 KB): it contains a picker (Select, MultiSelect, Combobox, Command, DropdownMenu, Tree or TransferList) that now renders the list state contract through the shared `ListState` part (Button, Spinner, EmptyState, `useAnnouncer`, the `listState` catalog) and takes its list as data (R1-PICKERS-1, -9).
+
+Budget-raise: listing-index-section 43.8 KB → 46.75 KB (measured 46.67 KB): it contains a picker (Select, MultiSelect, Combobox, Command, DropdownMenu, Tree or TransferList) that now renders the list state contract through the shared `ListState` part (Button, Spinner, EmptyState, `useAnnouncer`, the `listState` catalog) and takes its list as data (R1-PICKERS-1, -9).
+
+Budget-raise: cli-terminal-section 42.6 KB → 42.7 KB (measured 42.63 KB): it contains a picker (Select, MultiSelect, Combobox, Command, DropdownMenu, Tree or TransferList) that now renders the list state contract through the shared `ListState` part (Button, Spinner, EmptyState, `useAnnouncer`, the `listState` catalog) and takes its list as data (R1-PICKERS-1, -9).
+
+Budget-raise: site-footer-section 43.6 KB → 48.25 KB (measured 48.20 KB): it contains a picker (Select, MultiSelect, Combobox, Command, DropdownMenu, Tree or TransferList) that now renders the list state contract through the shared `ListState` part (Button, Spinner, EmptyState, `useAnnouncer`, the `listState` catalog) and takes its list as data (R1-PICKERS-1, -9).
+
+Budget-raise: tree 11.1 KB → 15.2 KB (measured 15.16 KB): the list state contract (CODE_QUALITY 3.7): loading, failed with Try again, empty, no match and Load more now render through the shared `ListState` part (Button, Spinner, EmptyState, `useAnnouncer`, the `listState` catalog), plus the `options` / `items` data prop and item registration that replace the slot walk (R1-PICKERS-1, -3, -4, -9).
+
+Budget-raise: locales-pt-BR 13.2 KB → 13.25 KB (measured 13.20 KB): the `listState` catalog (eight keys: loading, failed, retry, load more, empty, no match, result count) of the shared list state part `ListState` (R1-PICKERS-1).
+
+Budget-raise: phone-input 35.5 KB → 41.35 KB (measured 41.29 KB): it contains a picker (Select, MultiSelect, Combobox, Command, DropdownMenu, Tree or TransferList) that now renders the list state contract through the shared `ListState` part (Button, Spinner, EmptyState, `useAnnouncer`, the `listState` catalog) and takes its list as data (R1-PICKERS-1, -9).
+
+Budget-raise: language-select 29.2 KB → 35.3 KB (measured 35.24 KB): it contains a picker (Select, MultiSelect, Combobox, Command, DropdownMenu, Tree or TransferList) that now renders the list state contract through the shared `ListState` part (Button, Spinner, EmptyState, `useAnnouncer`, the `listState` catalog) and takes its list as data (R1-PICKERS-1, -9).
+
+Budget-raise: select 23.5 KB → 30.35 KB (measured 30.30 KB): the list state contract (CODE_QUALITY 3.7): loading, failed with Try again, empty, no match and Load more now render through the shared `ListState` part (Button, Spinner, EmptyState, `useAnnouncer`, the `listState` catalog), plus the `options` / `items` data prop and item registration that replace the slot walk (R1-PICKERS-1, -3, -4, -9).
+
+Budget-raise: multi-select 31.95 KB → 37.3 KB (measured 37.24 KB): the list state contract (CODE_QUALITY 3.7): loading, failed with Try again, empty, no match and Load more now render through the shared `ListState` part (Button, Spinner, EmptyState, `useAnnouncer`, the `listState` catalog), plus the `options` / `items` data prop and item registration that replace the slot walk (R1-PICKERS-1, -3, -4, -9).
+
+Budget-raise: chat-message 16.35 KB → 17.15 KB (measured 17.10 KB): it contains a picker (Select, MultiSelect, Combobox, Command, DropdownMenu, Tree or TransferList) that now renders the list state contract through the shared `ListState` part (Button, Spinner, EmptyState, `useAnnouncer`, the `listState` catalog) and takes its list as data (R1-PICKERS-1, -9).
+
+Budget-raise: chat-message-actions 9.6 KB → 9.75 KB (measured 9.67 KB): it contains a picker (Select, MultiSelect, Combobox, Command, DropdownMenu, Tree or TransferList) that now renders the list state contract through the shared `ListState` part (Button, Spinner, EmptyState, `useAnnouncer`, the `listState` catalog) and takes its list as data (R1-PICKERS-1, -9).
+
+Budget-raise: chat-message-feedback 4.95 KB → 5.05 KB (measured 5.01 KB): it contains a picker (Select, MultiSelect, Combobox, Command, DropdownMenu, Tree or TransferList) that now renders the list state contract through the shared `ListState` part (Button, Spinner, EmptyState, `useAnnouncer`, the `listState` catalog) and takes its list as data (R1-PICKERS-1, -9).
+
+Budget-raise: prompt-input 16.25 KB → 16.35 KB (measured 16.28 KB): it contains a picker (Select, MultiSelect, Combobox, Command, DropdownMenu, Tree or TransferList) that now renders the list state contract through the shared `ListState` part (Button, Spinner, EmptyState, `useAnnouncer`, the `listState` catalog) and takes its list as data (R1-PICKERS-1, -9).
+
+Budget-raise: prompt-input-attach-button 6.95 KB → 7.1 KB (measured 7.03 KB): it contains a picker (Select, MultiSelect, Combobox, Command, DropdownMenu, Tree or TransferList) that now renders the list state contract through the shared `ListState` part (Button, Spinner, EmptyState, `useAnnouncer`, the `listState` catalog) and takes its list as data (R1-PICKERS-1, -9).
+
+Budget-raise: prompt-input-context-picker 16.55 KB → 19.9 KB (measured 19.85 KB): it contains a picker (Select, MultiSelect, Combobox, Command, DropdownMenu, Tree or TransferList) that now renders the list state contract through the shared `ListState` part (Button, Spinner, EmptyState, `useAnnouncer`, the `listState` catalog) and takes its list as data (R1-PICKERS-1, -9).
+
+Budget-raise: prompt-input-tools 19.4 KB → 23.05 KB (measured 22.97 KB): it contains a picker (Select, MultiSelect, Combobox, Command, DropdownMenu, Tree or TransferList) that now renders the list state contract through the shared `ListState` part (Button, Spinner, EmptyState, `useAnnouncer`, the `listState` catalog) and takes its list as data (R1-PICKERS-1, -9).
+
+Budget-raise: button-group 18.4 KB → 23.4 KB (measured 23.34 KB): it contains a picker (Select, MultiSelect, Combobox, Command, DropdownMenu, Tree or TransferList) that now renders the list state contract through the shared `ListState` part (Button, Spinner, EmptyState, `useAnnouncer`, the `listState` catalog) and takes its list as data (R1-PICKERS-1, -9).
+
+Budget-raise: combobox 14.1 KB → 17.8 KB (measured 17.75 KB): the list state contract (CODE_QUALITY 3.7): loading, failed with Try again, empty, no match and Load more now render through the shared `ListState` part (Button, Spinner, EmptyState, `useAnnouncer`, the `listState` catalog), plus the `options` / `items` data prop and item registration that replace the slot walk (R1-PICKERS-1, -3, -4, -9).
+
+Budget-raise: schema-form 66 KB → 69.7 KB (measured 69.64 KB): it contains a picker (Select, MultiSelect, Combobox, Command, DropdownMenu, Tree or TransferList) that now renders the list state contract through the shared `ListState` part (Button, Spinner, EmptyState, `useAnnouncer`, the `listState` catalog) and takes its list as data (R1-PICKERS-1, -9).
+
+Budget-raise: table-cell-actions 13.1 KB → 19.7 KB (measured 19.62 KB): it contains a picker (Select, MultiSelect, Combobox, Command, DropdownMenu, Tree or TransferList) that now renders the list state contract through the shared `ListState` part (Button, Spinner, EmptyState, `useAnnouncer`, the `listState` catalog) and takes its list as data (R1-PICKERS-1, -9).
+
+Budget-raise: split-button 18.3 KB → 22.4 KB (measured 22.36 KB): it contains a picker (Select, MultiSelect, Combobox, Command, DropdownMenu, Tree or TransferList) that now renders the list state contract through the shared `ListState` part (Button, Spinner, EmptyState, `useAnnouncer`, the `listState` catalog) and takes its list as data (R1-PICKERS-1, -9).
+
+Budget-raise: table-filter 6.75 KB → 6.85 KB (measured 6.80 KB): it contains a picker (Select, MultiSelect, Combobox, Command, DropdownMenu, Tree or TransferList) that now renders the list state contract through the shared `ListState` part (Button, Spinner, EmptyState, `useAnnouncer`, the `listState` catalog) and takes its list as data (R1-PICKERS-1, -9).
+
+Budget-raise: flow-diagram-bind 17.7 KB → 22.25 KB (measured 22.19 KB): it contains a picker (Select, MultiSelect, Combobox, Command, DropdownMenu, Tree or TransferList) that now renders the list state contract through the shared `ListState` part (Button, Spinner, EmptyState, `useAnnouncer`, the `listState` catalog) and takes its list as data (R1-PICKERS-1, -9).
+
+Budget-raise: transfer-list 8.1 KB → 11.2 KB (measured 11.16 KB): the list state contract (CODE_QUALITY 3.7): loading, failed with Try again, empty, no match and Load more now render through the shared `ListState` part (Button, Spinner, EmptyState, `useAnnouncer`, the `listState` catalog), plus the `options` / `items` data prop and item registration that replace the slot walk (R1-PICKERS-1, -3, -4, -9).
+
+Budget-raise: transfer-list-root 1.65 KB → 2.1 KB (measured 2.02 KB): the list state contract (CODE_QUALITY 3.7): loading, failed with Try again, empty, no match and Load more now render through the shared `ListState` part (Button, Spinner, EmptyState, `useAnnouncer`, the `listState` catalog), plus the `options` / `items` data prop and item registration that replace the slot walk (R1-PICKERS-1, -3, -4, -9).
+
+Budget-raise: transfer-list-source 4.75 KB → 8.4 KB (measured 8.36 KB): the list state contract (CODE_QUALITY 3.7): loading, failed with Try again, empty, no match and Load more now render through the shared `ListState` part (Button, Spinner, EmptyState, `useAnnouncer`, the `listState` catalog), plus the `options` / `items` data prop and item registration that replace the slot walk (R1-PICKERS-1, -3, -4, -9).
+
+Budget-raise: transfer-list-target 4.75 KB → 8.4 KB (measured 8.36 KB): the list state contract (CODE_QUALITY 3.7): loading, failed with Try again, empty, no match and Load more now render through the shared `ListState` part (Button, Spinner, EmptyState, `useAnnouncer`, the `listState` catalog), plus the `options` / `items` data prop and item registration that replace the slot walk (R1-PICKERS-1, -3, -4, -9).
+
+Budget-raise: date-picker 15.6 KB → 16.15 KB (measured 16.09 KB): it contains a picker (Select, MultiSelect, Combobox, Command, DropdownMenu, Tree or TransferList) that now renders the list state contract through the shared `ListState` part (Button, Spinner, EmptyState, `useAnnouncer`, the `listState` catalog) and takes its list as data (R1-PICKERS-1, -9).
+
+Budget-raise: context-menu 13.5 KB → 13.8 KB (measured 13.76 KB): it contains a picker (Select, MultiSelect, Combobox, Command, DropdownMenu, Tree or TransferList) that now renders the list state contract through the shared `ListState` part (Button, Spinner, EmptyState, `useAnnouncer`, the `listState` catalog) and takes its list as data (R1-PICKERS-1, -9).
+
+Budget-raise: context-menu-root 8.15 KB → 8.25 KB (measured 8.19 KB): it contains a picker (Select, MultiSelect, Combobox, Command, DropdownMenu, Tree or TransferList) that now renders the list state contract through the shared `ListState` part (Button, Spinner, EmptyState, `useAnnouncer`, the `listState` catalog) and takes its list as data (R1-PICKERS-1, -9).
+
+Budget-raise: dropdown-menu 14.65 KB → 20.6 KB (measured 20.52 KB): the list state contract (CODE_QUALITY 3.7): loading, failed with Try again, empty, no match and Load more now render through the shared `ListState` part (Button, Spinner, EmptyState, `useAnnouncer`, the `listState` catalog), plus the `options` / `items` data prop and item registration that replace the slot walk (R1-PICKERS-1, -3, -4, -9).
+
+Budget-raise: dropdown-menu-root 8.1 KB → 16.9 KB (measured 16.85 KB): the list state contract (CODE_QUALITY 3.7): loading, failed with Try again, empty, no match and Load more now render through the shared `ListState` part (Button, Spinner, EmptyState, `useAnnouncer`, the `listState` catalog), plus the `options` / `items` data prop and item registration that replace the slot walk (R1-PICKERS-1, -3, -4, -9).
+
+Budget-raise: dropdown-menu-item 4.05 KB → 4.25 KB (measured 4.18 KB): the list state contract (CODE_QUALITY 3.7): loading, failed with Try again, empty, no match and Load more now render through the shared `ListState` part (Button, Spinner, EmptyState, `useAnnouncer`, the `listState` catalog), plus the `options` / `items` data prop and item registration that replace the slot walk (R1-PICKERS-1, -3, -4, -9).
+
+Budget-raise: multi-select-root 3.55 KB → 3.75 KB (measured 3.71 KB): the list state contract (CODE_QUALITY 3.7): loading, failed with Try again, empty, no match and Load more now render through the shared `ListState` part (Button, Spinner, EmptyState, `useAnnouncer`, the `listState` catalog), plus the `options` / `items` data prop and item registration that replace the slot walk (R1-PICKERS-1, -3, -4, -9).
+
+Budget-raise: multi-select-content 22 KB → 30.2 KB (measured 30.13 KB): the list state contract (CODE_QUALITY 3.7): loading, failed with Try again, empty, no match and Load more now render through the shared `ListState` part (Button, Spinner, EmptyState, `useAnnouncer`, the `listState` catalog), plus the `options` / `items` data prop and item registration that replace the slot walk (R1-PICKERS-1, -3, -4, -9).
+
+Budget-raise: multi-select-item 3.55 KB → 3.7 KB (measured 3.62 KB): the list state contract (CODE_QUALITY 3.7): loading, failed with Try again, empty, no match and Load more now render through the shared `ListState` part (Button, Spinner, EmptyState, `useAnnouncer`, the `listState` catalog), plus the `options` / `items` data prop and item registration that replace the slot walk (R1-PICKERS-1, -3, -4, -9).
+
+Budget-raise: select-root 2.3 KB → 2.5 KB (measured 2.45 KB): the list state contract (CODE_QUALITY 3.7): loading, failed with Try again, empty, no match and Load more now render through the shared `ListState` part (Button, Spinner, EmptyState, `useAnnouncer`, the `listState` catalog), plus the `options` / `items` data prop and item registration that replace the slot walk (R1-PICKERS-1, -3, -4, -9).
+
+Budget-raise: select-content 19.9 KB → 27.45 KB (measured 27.40 KB): the list state contract (CODE_QUALITY 3.7): loading, failed with Try again, empty, no match and Load more now render through the shared `ListState` part (Button, Spinner, EmptyState, `useAnnouncer`, the `listState` catalog), plus the `options` / `items` data prop and item registration that replace the slot walk (R1-PICKERS-1, -3, -4, -9).
+
+Budget-raise: select-item 1.5 KB → 1.65 KB (measured 1.61 KB): the list state contract (CODE_QUALITY 3.7): loading, failed with Try again, empty, no match and Load more now render through the shared `ListState` part (Button, Spinner, EmptyState, `useAnnouncer`, the `listState` catalog), plus the `options` / `items` data prop and item registration that replace the slot walk (R1-PICKERS-1, -3, -4, -9).
+
+Budget-raise: console-layout 87.8 KB → 91.4 KB (measured 91.36 KB): it contains a picker (Select, MultiSelect, Combobox, Command, DropdownMenu, Tree or TransferList) that now renders the list state contract through the shared `ListState` part (Button, Spinner, EmptyState, `useAnnouncer`, the `listState` catalog) and takes its list as data (R1-PICKERS-1, -9).
+
+Budget-raise: breadcrumb 28.4 KB → 34.1 KB (measured 34.06 KB): it contains a picker (Select, MultiSelect, Combobox, Command, DropdownMenu, Tree or TransferList) that now renders the list state contract through the shared `ListState` part (Button, Spinner, EmptyState, `useAnnouncer`, the `listState` catalog) and takes its list as data (R1-PICKERS-1, -9).
+
+Budget-raise: breadcrumb-root 28.35 KB → 34.1 KB (measured 34.03 KB): it contains a picker (Select, MultiSelect, Combobox, Command, DropdownMenu, Tree or TransferList) that now renders the list state contract through the shared `ListState` part (Button, Spinner, EmptyState, `useAnnouncer`, the `listState` catalog) and takes its list as data (R1-PICKERS-1, -9).
+
+Budget-raise: command 29.65 KB → 33.75 KB (measured 33.70 KB): the list state contract (CODE_QUALITY 3.7): loading, failed with Try again, empty, no match and Load more now render through the shared `ListState` part (Button, Spinner, EmptyState, `useAnnouncer`, the `listState` catalog), plus the `options` / `items` data prop and item registration that replace the slot walk (R1-PICKERS-1, -3, -4, -9).
+
+Budget-raise: command-root 22.45 KB → 27.2 KB (measured 27.16 KB): the list state contract (CODE_QUALITY 3.7): loading, failed with Try again, empty, no match and Load more now render through the shared `ListState` part (Button, Spinner, EmptyState, `useAnnouncer`, the `listState` catalog), plus the `options` / `items` data prop and item registration that replace the slot walk (R1-PICKERS-1, -3, -4, -9).
+
+Budget-raise: command-list 1.5 KB → 6.05 KB (measured 6.01 KB): the list state contract (CODE_QUALITY 3.7): loading, failed with Try again, empty, no match and Load more now render through the shared `ListState` part (Button, Spinner, EmptyState, `useAnnouncer`, the `listState` catalog), plus the `options` / `items` data prop and item registration that replace the slot walk (R1-PICKERS-1, -3, -4, -9).
