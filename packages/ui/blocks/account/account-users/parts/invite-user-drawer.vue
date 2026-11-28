@@ -131,6 +131,7 @@
             >
               <Field.Label for="invite-teams">Teams</Field.Label>
               <MultiSelect
+                :options="teamOptions"
                 v-model="invite.teams"
                 size="large"
                 class="w-full"
@@ -141,15 +142,7 @@
                   id="invite-teams"
                   aria-label="Teams"
                 />
-                <MultiSelect.Content>
-                  <MultiSelect.Item
-                    v-for="team in teamOptions"
-                    :key="team.value"
-                    :value="team.value"
-                  >
-                    {{ team.label }}
-                  </MultiSelect.Item>
-                </MultiSelect.Content>
+                <MultiSelect.Content />
               </MultiSelect>
               <Field.Description v-if="!errors.teams"
                 >Permissions add up across teams. Change them later from the

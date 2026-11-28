@@ -141,20 +141,13 @@
         <template #actions>
           <div class="w-full sm:w-44">
             <Select
+              :options="sampleActorTimeRanges"
               variant="ghost"
               v-model="timeRange"
               size="medium"
             >
               <Select.Trigger aria-label="Time range" />
-              <Select.Content>
-                <Select.Item
-                  v-for="option in sampleActorTimeRanges"
-                  :key="String(option.value)"
-                  :value="option.value"
-                >
-                  {{ option.label }}
-                </Select.Item>
-              </Select.Content>
+              <Select.Content />
             </Select>
           </div>
           <IconButton

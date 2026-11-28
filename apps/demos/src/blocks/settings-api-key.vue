@@ -198,6 +198,7 @@
               >
                 <div class="flex w-full items-center justify-end">
                   <Select
+                    :options="providerList"
                     v-model="picked"
                     size="large"
                     class="w-full"
@@ -205,15 +206,7 @@
                     :display-value="labelOf"
                   >
                     <Select.Trigger aria-label="Provider" />
-                    <Select.Content>
-                      <Select.Item
-                        v-for="option in providerList"
-                        :key="option.value"
-                        :value="option.value"
-                      >
-                        {{ option.label }}
-                      </Select.Item>
-                    </Select.Content>
+                    <Select.Content />
                   </Select>
                 </div>
               </SettingsRow>

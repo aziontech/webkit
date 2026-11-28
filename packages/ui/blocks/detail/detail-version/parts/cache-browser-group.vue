@@ -25,21 +25,14 @@
             description="Honoring the origin passes its Cache-Control through. Overriding replaces it with the time set here."
           >
             <Select
+              :options="browserBehaviors"
               v-model="form.browserBehavior"
               size="large"
               class="w-full"
               :display-value="labelOf(browserBehaviors)"
             >
               <Select.Trigger aria-label="Browser cache behavior" />
-              <Select.Content>
-                <Select.Item
-                  v-for="option in browserBehaviors"
-                  :key="option.value"
-                  :value="option.value"
-                >
-                  {{ option.label }}
-                </Select.Item>
-              </Select.Content>
+              <Select.Content />
             </Select>
           </SettingsRow>
           <SettingsRow

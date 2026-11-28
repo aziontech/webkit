@@ -160,20 +160,13 @@
               <Field>
                 <Field.Label>Scope</Field.Label>
                 <Select
+                  :options="sampleScopes"
                   v-model="scope"
                   size="large"
                   placeholder="Select a scope"
                 >
                   <Select.Trigger />
-                  <Select.Content>
-                    <Select.Item
-                      v-for="option in sampleScopes"
-                      :key="String(option.value)"
-                      :value="option.value"
-                    >
-                      {{ option.label }}
-                    </Select.Item>
-                  </Select.Content>
+                  <Select.Content />
                 </Select>
               </Field>
 

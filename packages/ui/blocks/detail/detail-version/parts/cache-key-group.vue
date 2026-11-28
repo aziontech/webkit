@@ -36,6 +36,7 @@
             description="GET and HEAD are always cached. Adding POST or OPTIONS puts the request body in the cache key."
           >
             <MultiSelect
+              :options="methods"
               v-model="form.varyByMethod"
               size="large"
               class="w-full"
@@ -43,15 +44,7 @@
               :display-value="methodsLabel"
             >
               <MultiSelect.Trigger aria-label="Cache by HTTP method" />
-              <MultiSelect.Content>
-                <MultiSelect.Item
-                  v-for="option in methods"
-                  :key="option.value"
-                  :value="option.value"
-                >
-                  {{ option.label }}
-                </MultiSelect.Item>
-              </MultiSelect.Content>
+              <MultiSelect.Content />
             </MultiSelect>
           </SettingsRow>
           <SettingsRow
@@ -59,21 +52,14 @@
             title="Cache by query string"
           >
             <Select
+              :options="varyBehaviors"
               v-model="form.queryStringBehavior"
               size="large"
               class="w-full"
               :display-value="labelOf(varyBehaviors)"
             >
               <Select.Trigger aria-label="Cache by query string" />
-              <Select.Content>
-                <Select.Item
-                  v-for="option in varyBehaviors"
-                  :key="option.value"
-                  :value="option.value"
-                >
-                  {{ option.label }}
-                </Select.Item>
-              </Select.Content>
+              <Select.Content />
             </Select>
           </SettingsRow>
           <SettingsRow
@@ -97,21 +83,14 @@
             title="Cache by cookies"
           >
             <Select
+              :options="varyBehaviors"
               v-model="form.cookieBehavior"
               size="large"
               class="w-full"
               :display-value="labelOf(varyBehaviors)"
             >
               <Select.Trigger aria-label="Cache by cookies" />
-              <Select.Content>
-                <Select.Item
-                  v-for="option in varyBehaviors"
-                  :key="option.value"
-                  :value="option.value"
-                >
-                  {{ option.label }}
-                </Select.Item>
-              </Select.Content>
+              <Select.Content />
             </Select>
           </SettingsRow>
           <SettingsRow
@@ -136,21 +115,14 @@
             description="Vary the cached object by the device group a request belongs to, so a phone and a desktop get different content from the same URL."
           >
             <Select
+              :options="deviceBehaviors"
               v-model="form.deviceBehavior"
               size="large"
               class="w-full"
               :display-value="labelOf(deviceBehaviors)"
             >
               <Select.Trigger aria-label="Adaptive delivery" />
-              <Select.Content>
-                <Select.Item
-                  v-for="option in deviceBehaviors"
-                  :key="option.value"
-                  :value="option.value"
-                >
-                  {{ option.label }}
-                </Select.Item>
-              </Select.Content>
+              <Select.Content />
             </Select>
           </SettingsRow>
           <SettingsRow
@@ -161,6 +133,7 @@
             :depth="1"
           >
             <MultiSelect
+              :options="deviceGroupOptions"
               v-model="form.deviceGroups"
               size="large"
               class="w-full"
@@ -168,15 +141,7 @@
               :display-value="deviceGroupsLabel"
             >
               <MultiSelect.Trigger aria-label="Device groups" />
-              <MultiSelect.Content>
-                <MultiSelect.Item
-                  v-for="option in deviceGroupOptions"
-                  :key="option.value"
-                  :value="option.value"
-                >
-                  {{ option.label }}
-                </MultiSelect.Item>
-              </MultiSelect.Content>
+              <MultiSelect.Content />
             </MultiSelect>
           </SettingsRow>
         </Item.List>

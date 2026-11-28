@@ -106,6 +106,7 @@
                       description="Honoring the origin passes its Cache-Control through. Overriding replaces it with the time set here."
                     >
                       <Select
+                        :options="browserBehaviors"
                         v-model="form.browserBehavior"
                         size="large"
                         class="w-full"
@@ -113,15 +114,7 @@
                         :readonly="saving"
                       >
                         <Select.Trigger aria-label="Browser cache behavior" />
-                        <Select.Content>
-                          <Select.Item
-                            v-for="option in browserBehaviors"
-                            :key="option.value"
-                            :value="option.value"
-                          >
-                            {{ option.label }}
-                          </Select.Item>
-                        </Select.Content>
+                        <Select.Content />
                       </Select>
                     </SettingsRow>
                     <SettingsRow
@@ -172,6 +165,7 @@
                       description="Overriding sets the time the edge keeps each object, from 60 seconds up."
                     >
                       <Select
+                        :options="edgeBehaviors"
                         v-model="form.edgeBehavior"
                         size="large"
                         class="w-full"
@@ -179,15 +173,7 @@
                         :readonly="saving"
                       >
                         <Select.Trigger aria-label="Edge cache behavior" />
-                        <Select.Content>
-                          <Select.Item
-                            v-for="option in edgeBehaviors"
-                            :key="option.value"
-                            :value="option.value"
-                          >
-                            {{ option.label }}
-                          </Select.Item>
-                        </Select.Content>
+                        <Select.Content />
                       </Select>
                     </SettingsRow>
                     <SettingsRow
@@ -288,6 +274,7 @@
                       :depth="1"
                     >
                       <Select
+                        :options="topologies"
                         v-model="form.tieredTopology"
                         size="large"
                         class="w-full"
@@ -295,15 +282,7 @@
                         :readonly="saving"
                       >
                         <Select.Trigger aria-label="Tiered cache topology" />
-                        <Select.Content>
-                          <Select.Item
-                            v-for="option in topologies"
-                            :key="option.value"
-                            :value="option.value"
-                          >
-                            {{ option.label }}
-                          </Select.Item>
-                        </Select.Content>
+                        <Select.Content />
                       </Select>
                     </SettingsRow>
                   </TransitionGroup>

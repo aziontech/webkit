@@ -38,6 +38,7 @@
               description="GET and HEAD are always cached. Adding POST or OPTIONS puts the request body in the cache key."
             >
               <MultiSelect
+                :options="methods"
                 v-model="form.varyByMethod"
                 size="large"
                 class="w-full"
@@ -46,15 +47,7 @@
                 :readonly="saving"
               >
                 <MultiSelect.Trigger aria-label="Cache by HTTP method" />
-                <MultiSelect.Content>
-                  <MultiSelect.Item
-                    v-for="option in methods"
-                    :key="option.value"
-                    :value="option.value"
-                  >
-                    {{ option.label }}
-                  </MultiSelect.Item>
-                </MultiSelect.Content>
+                <MultiSelect.Content />
               </MultiSelect>
             </SettingsRow>
             <SettingsRow
@@ -62,6 +55,7 @@
               title="Cache by query string"
             >
               <Select
+                :options="varyBehaviors"
                 v-model="form.queryStringBehavior"
                 size="large"
                 class="w-full"
@@ -69,15 +63,7 @@
                 :readonly="saving"
               >
                 <Select.Trigger aria-label="Cache by query string" />
-                <Select.Content>
-                  <Select.Item
-                    v-for="option in varyBehaviors"
-                    :key="option.value"
-                    :value="option.value"
-                  >
-                    {{ option.label }}
-                  </Select.Item>
-                </Select.Content>
+                <Select.Content />
               </Select>
             </SettingsRow>
             <SettingsRow
@@ -114,6 +100,7 @@
               title="Cache by cookies"
             >
               <Select
+                :options="varyBehaviors"
                 v-model="form.cookieBehavior"
                 size="large"
                 class="w-full"
@@ -121,15 +108,7 @@
                 :readonly="saving"
               >
                 <Select.Trigger aria-label="Cache by cookies" />
-                <Select.Content>
-                  <Select.Item
-                    v-for="option in varyBehaviors"
-                    :key="option.value"
-                    :value="option.value"
-                  >
-                    {{ option.label }}
-                  </Select.Item>
-                </Select.Content>
+                <Select.Content />
               </Select>
             </SettingsRow>
             <SettingsRow

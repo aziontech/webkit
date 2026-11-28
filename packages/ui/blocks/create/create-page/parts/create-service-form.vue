@@ -194,6 +194,7 @@
                       <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
                         <div class="flex w-full flex-col gap-(--spacing-xs)">
                           <MultiSelect
+                            :options="httpPortOptions"
                             v-model="form.httpPorts"
                             size="large"
                             class="w-full"
@@ -210,15 +211,7 @@
                                 errors.httpPorts ? 'app-httpPorts-error' : undefined
                               "
                             />
-                            <MultiSelect.Content>
-                              <MultiSelect.Item
-                                v-for="option in httpPortOptions"
-                                :key="option.value"
-                                :value="option.value"
-                              >
-                                {{ option.label }}
-                              </MultiSelect.Item>
-                            </MultiSelect.Content>
+                            <MultiSelect.Content />
                           </MultiSelect>
                           <FieldError
                             v-if="errors.httpPorts"
@@ -235,6 +228,7 @@
                     >
                       <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
                         <MultiSelect
+                          :options="httpsPortOptions"
                           v-model="form.httpsPorts"
                           size="large"
                           class="w-full"
@@ -243,15 +237,7 @@
                           :display-value="portsLabel(httpsPortOptions)"
                         >
                           <MultiSelect.Trigger aria-label="HTTPS ports" />
-                          <MultiSelect.Content>
-                            <MultiSelect.Item
-                              v-for="option in httpsPortOptions"
-                              :key="option.value"
-                              :value="option.value"
-                            >
-                              {{ option.label }}
-                            </MultiSelect.Item>
-                          </MultiSelect.Content>
+                          <MultiSelect.Content />
                         </MultiSelect>
                       </div>
                     </SettingsRow>

@@ -85,21 +85,13 @@
             <Field>
               <Field.Label>Country or region</Field.Label>
               <Select
+                :options="countryOptions"
                 v-model="card.country"
                 placeholder="Select an option"
                 size="large"
               >
                 <Select.Trigger />
-                <Select.Content>
-                  <Select.Item
-                    v-for="option in countryOptions"
-                    :key="String(option.value)"
-                    :value="option.value"
-                    :disabled="option.disabled"
-                  >
-                    {{ option.label }}
-                  </Select.Item>
-                </Select.Content>
+                <Select.Content />
               </Select>
             </Field>
 

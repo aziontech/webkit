@@ -215,6 +215,7 @@
               description="Blocking rejects a matched request. Learning lets it through and records the match on the Tuning tab."
             >
               <Select
+                :options="MODES"
                 v-model="form.mode"
                 size="large"
                 class="w-full"
@@ -223,15 +224,7 @@
                 :display-value="modeLabel"
               >
                 <Select.Trigger aria-label="Mode" />
-                <Select.Content>
-                  <Select.Item
-                    v-for="mode in MODES"
-                    :key="mode.value"
-                    :value="mode.value"
-                  >
-                    {{ mode.label }}
-                  </Select.Item>
-                </Select.Content>
+                <Select.Content />
               </Select>
             </SettingsRow>
           </Item.List>
@@ -255,6 +248,7 @@
             >
               <div class="flex w-full min-w-0 items-center justify-end gap-(--spacing-sm)">
                 <Select
+                  :options="SENSITIVITIES"
                   v-model="item.sensitivity"
                   size="medium"
                   class="w-full max-w-(--container-3xs)"
@@ -263,15 +257,7 @@
                   :display-value="sensitivityLabel"
                 >
                   <Select.Trigger :aria-label="`${item.label} sensitivity`" />
-                  <Select.Content>
-                    <Select.Item
-                      v-for="level in SENSITIVITIES"
-                      :key="level.value"
-                      :value="level.value"
-                    >
-                      {{ level.label }}
-                    </Select.Item>
-                  </Select.Content>
+                  <Select.Content />
                 </Select>
                 <Switch
                   v-model="item.enabled"

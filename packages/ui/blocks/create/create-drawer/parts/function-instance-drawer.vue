@@ -214,6 +214,7 @@
         >
           <Field.Label for="instance-function">Function</Field.Label>
           <Select
+            :options="sampleFunctions"
             :model-value="form.functionId"
             size="large"
             class="w-full"
@@ -227,15 +228,7 @@
               id="instance-function"
               aria-describedby="instance-function-helper"
             />
-            <Select.Content>
-              <Select.Item
-                v-for="option in sampleFunctions"
-                :key="option.value"
-                :value="option.value"
-              >
-                {{ option.label }}
-              </Select.Item>
-            </Select.Content>
+            <Select.Content />
           </Select>
           <Field.Description id="instance-function-helper">{{
             errors.functionId ||

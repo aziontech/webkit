@@ -224,21 +224,14 @@
             <Field>
               <Field.Label>Time range</Field.Label>
               <Select
+                :options="RANGES"
                 v-model="range"
                 size="medium"
                 :display-value="rangeLabel"
                 :disabled="loading"
               >
                 <Select.Trigger />
-                <Select.Content>
-                  <Select.Item
-                    v-for="option in RANGES"
-                    :key="option.value"
-                    :value="option.value"
-                  >
-                    {{ option.label }}
-                  </Select.Item>
-                </Select.Content>
+                <Select.Content />
               </Select>
             </Field>
           </div>

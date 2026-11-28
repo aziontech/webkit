@@ -279,21 +279,14 @@
       >
         <template #actions>
           <Select
+            :options="periods"
             variant="ghost"
             v-model="period"
             size="medium"
             :display-value="periodLabel"
           >
             <Select.Trigger aria-label="Period" />
-            <Select.Content>
-              <Select.Item
-                v-for="option in periods"
-                :key="option.value"
-                :value="option.value"
-              >
-                {{ option.label }}
-              </Select.Item>
-            </Select.Content>
+            <Select.Content />
           </Select>
         </template>
       </PageHeader>

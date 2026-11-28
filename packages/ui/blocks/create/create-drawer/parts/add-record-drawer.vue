@@ -172,6 +172,7 @@
             <Field.Label for="record-type">Record type</Field.Label>
           </div>
           <Select
+            :options="recordTypes"
             v-model="form.type"
             size="large"
             class="w-full"
@@ -182,15 +183,7 @@
               id="record-type"
               aria-label="Record type"
             />
-            <Select.Content>
-              <Select.Item
-                v-for="type in recordTypes"
-                :key="type.value"
-                :value="type.value"
-              >
-                {{ type.label }}
-              </Select.Item>
-            </Select.Content>
+            <Select.Content />
           </Select>
           <FieldDescription id="record-type-helper">
             <Link
@@ -259,6 +252,7 @@
             <Field.Label for="record-policy">Policy type</Field.Label>
           </div>
           <Select
+            :options="policyTypes"
             v-model="form.policy"
             size="large"
             class="w-full"
@@ -269,15 +263,7 @@
               id="record-policy"
               aria-label="Policy type"
             />
-            <Select.Content>
-              <Select.Item
-                v-for="policy in policyTypes"
-                :key="policy.value"
-                :value="policy.value"
-              >
-                {{ policy.label }}
-              </Select.Item>
-            </Select.Content>
+            <Select.Content />
           </Select>
           <FieldDescription id="record-policy-helper"
             >Simple is standard resolution. Weighted distributes answers across records by

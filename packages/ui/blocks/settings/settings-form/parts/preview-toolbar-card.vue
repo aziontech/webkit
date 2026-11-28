@@ -87,41 +87,27 @@
             <Field>
               <Field.Label for="tb-preprod">Pre-production deployments</Field.Label>
               <Select
+                :options="toolbarOptions"
                 v-model="toolbar.preprod"
                 size="large"
                 :disabled="submitting"
                 :display-value="toolbarLabel"
               >
                 <Select.Trigger id="tb-preprod" />
-                <Select.Content>
-                  <Select.Item
-                    v-for="option in toolbarOptions"
-                    :key="option.value"
-                    :value="option.value"
-                  >
-                    {{ option.label }}
-                  </Select.Item>
-                </Select.Content>
+                <Select.Content />
               </Select>
             </Field>
             <Field>
               <Field.Label for="tb-prod">Production deployments</Field.Label>
               <Select
+                :options="toolbarOptions"
                 v-model="toolbar.prod"
                 size="large"
                 :disabled="submitting"
                 :display-value="toolbarLabel"
               >
                 <Select.Trigger id="tb-prod" />
-                <Select.Content>
-                  <Select.Item
-                    v-for="option in toolbarOptions"
-                    :key="option.value"
-                    :value="option.value"
-                  >
-                    {{ option.label }}
-                  </Select.Item>
-                </Select.Content>
+                <Select.Content />
               </Select>
             </Field>
           </div>

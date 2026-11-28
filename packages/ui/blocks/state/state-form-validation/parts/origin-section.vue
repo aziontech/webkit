@@ -109,6 +109,7 @@
                 />
                 <template v-else>
                   <Select
+                    :options="origins"
                     v-model="form.originId"
                     size="large"
                     class="w-full"
@@ -124,15 +125,7 @@
                       aria-label="Origin"
                       :aria-describedby="errors.originId ? 'ev-origin-error' : undefined"
                     />
-                    <Select.Content>
-                      <Select.Item
-                        v-for="origin in origins"
-                        :key="origin.value"
-                        :value="origin.value"
-                      >
-                        {{ origin.label }}
-                      </Select.Item>
-                    </Select.Content>
+                    <Select.Content />
                   </Select>
                   <FieldError
                     v-if="errors.originId"

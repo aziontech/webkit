@@ -78,6 +78,7 @@
               description="Each platform asks for different values."
             >
               <Select
+                :options="connectorOptions"
                 v-model="form.connector"
                 size="large"
                 class="w-full"
@@ -89,15 +90,7 @@
                   id="data-stream-connector"
                   aria-label="Connector"
                 />
-                <Select.Content>
-                  <Select.Item
-                    v-for="option in connectorOptions"
-                    :key="option.value"
-                    :value="option.value"
-                  >
-                    {{ option.label }}
-                  </Select.Item>
-                </Select.Content>
+                <Select.Content />
               </Select>
             </SettingsRow>
             <DataStreamInputRow

@@ -37,6 +37,7 @@
               description="The product the records are collected from."
             >
               <Select
+                :options="sourceOptions"
                 v-model="form.source"
                 size="large"
                 class="w-full"
@@ -45,15 +46,7 @@
                 @update:model-value="clear('source')"
               >
                 <Select.Trigger aria-label="Data source" />
-                <Select.Content>
-                  <Select.Item
-                    v-for="option in sourceOptions"
-                    :key="option.value"
-                    :value="option.value"
-                  >
-                    {{ option.label }}
-                  </Select.Item>
-                </Select.Content>
+                <Select.Content />
               </Select>
             </SettingsRow>
             <SettingsRow

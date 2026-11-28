@@ -380,6 +380,7 @@
               :title="question.label"
             >
               <Select
+                :options="question.options"
                 v-model="form[question.key]"
                 size="large"
                 placeholder="Select an option"
@@ -390,15 +391,7 @@
                   class="w-full"
                   :aria-label="question.label"
                 />
-                <Select.Content>
-                  <Select.Item
-                    v-for="option in question.options"
-                    :key="option.value"
-                    :value="option.value"
-                  >
-                    {{ option.label }}
-                  </Select.Item>
-                </Select.Content>
+                <Select.Content />
               </Select>
             </SettingsRow>
           </Item.List>

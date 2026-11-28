@@ -20,20 +20,13 @@
 
 <template>
   <Select
+    :options="options"
     v-model="model"
     size="large"
     class="w-full"
     :display-value="labelOf"
   >
     <Select.Trigger :aria-label="ariaLabel || undefined" />
-    <Select.Content>
-      <Select.Item
-        v-for="option in options"
-        :key="option.value"
-        :value="option.value"
-      >
-        {{ option.label }}
-      </Select.Item>
-    </Select.Content>
+    <Select.Content />
   </Select>
 </template>

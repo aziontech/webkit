@@ -61,6 +61,7 @@
     </template>
     <template #cell-operator="{ value, update }">
       <Select
+        :options="OPERATORS"
         :model-value="value"
         size="large"
         class="w-full"
@@ -69,15 +70,7 @@
         @update:model-value="update"
       >
         <Select.Trigger />
-        <Select.Content>
-          <Select.Item
-            v-for="op in OPERATORS"
-            :key="op.value"
-            :value="op.value"
-          >
-            {{ op.label }}
-          </Select.Item>
-        </Select.Content>
+        <Select.Content />
       </Select>
     </template>
     <template #cell-argument="{ item, value, update }">

@@ -124,6 +124,7 @@
             class="w-full"
           >
             <MultiSelect
+              :options="teamOptions"
               :model-value="teamsOf(row)"
               size="small"
               class="w-full"
@@ -134,15 +135,7 @@
               @update:open="(now) => now || commitTeams(row)"
             >
               <MultiSelect.Trigger :aria-label="`Teams of ${displayName(row)}`" />
-              <MultiSelect.Content>
-                <MultiSelect.Item
-                  v-for="team in teamOptions"
-                  :key="team.value"
-                  :value="team.value"
-                >
-                  {{ team.label }}
-                </MultiSelect.Item>
-              </MultiSelect.Content>
+              <MultiSelect.Content />
             </MultiSelect>
           </Tooltip>
         </template>

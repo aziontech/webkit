@@ -53,21 +53,13 @@
           <Field>
             <Field.Label>Country</Field.Label>
             <Select
+              :options="countryOptions"
               v-model="address.country"
               placeholder="Select an option"
               size="large"
             >
               <Select.Trigger />
-              <Select.Content>
-                <Select.Item
-                  v-for="option in countryOptions"
-                  :key="String(option.value)"
-                  :value="option.value"
-                  :disabled="option.disabled"
-                >
-                  {{ option.label }}
-                </Select.Item>
-              </Select.Content>
+              <Select.Content />
             </Select>
           </Field>
           <Field>
@@ -82,41 +74,25 @@
           <Field>
             <Field.Label>State or region</Field.Label>
             <Select
+              :options="stateOptions"
               v-model="address.state"
               placeholder="Select an option"
               size="large"
             >
               <Select.Trigger />
-              <Select.Content>
-                <Select.Item
-                  v-for="option in stateOptions"
-                  :key="String(option.value)"
-                  :value="option.value"
-                  :disabled="option.disabled"
-                >
-                  {{ option.label }}
-                </Select.Item>
-              </Select.Content>
+              <Select.Content />
             </Select>
           </Field>
           <Field>
             <Field.Label>City</Field.Label>
             <Select
+              :options="cityOptions"
               v-model="address.city"
               placeholder="Select an option"
               size="large"
             >
               <Select.Trigger />
-              <Select.Content>
-                <Select.Item
-                  v-for="option in cityOptions"
-                  :key="String(option.value)"
-                  :value="option.value"
-                  :disabled="option.disabled"
-                >
-                  {{ option.label }}
-                </Select.Item>
-              </Select.Content>
+              <Select.Content />
             </Select>
           </Field>
         </div>

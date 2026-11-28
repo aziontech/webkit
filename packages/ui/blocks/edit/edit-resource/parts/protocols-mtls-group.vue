@@ -179,6 +179,7 @@
               :depth="1"
             >
               <MultiSelect
+                :options="revocationLists"
                 v-model="form.crl"
                 size="large"
                 class="w-full"
@@ -190,15 +191,7 @@
                   id="protocols-crl"
                   aria-label="Certificate revocation lists"
                 />
-                <MultiSelect.Content>
-                  <MultiSelect.Item
-                    v-for="option in revocationLists"
-                    :key="option.value"
-                    :value="option.value"
-                  >
-                    {{ option.label }}
-                  </MultiSelect.Item>
-                </MultiSelect.Content>
+                <MultiSelect.Content />
               </MultiSelect>
             </SettingsRow>
           </TransitionGroup>

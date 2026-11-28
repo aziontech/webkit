@@ -256,6 +256,7 @@
         <template #actions>
           <div class="shrink-0">
             <Select
+              :options="periods"
               variant="ghost"
               v-model="period"
               size="medium"
@@ -264,15 +265,7 @@
               "
             >
               <Select.Trigger aria-label="Period" />
-              <Select.Content>
-                <Select.Item
-                  v-for="option in periods"
-                  :key="option.value"
-                  :value="option.value"
-                >
-                  {{ option.label }}
-                </Select.Item>
-              </Select.Content>
+              <Select.Content />
             </Select>
           </div>
           <Button

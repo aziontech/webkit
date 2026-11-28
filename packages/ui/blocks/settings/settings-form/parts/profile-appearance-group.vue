@@ -26,6 +26,7 @@
             description="The primary sans typeface across the console."
           >
             <Select
+              :options="fonts"
               v-model="font"
               size="large"
               :display-value="
@@ -36,15 +37,7 @@
                 class="w-full"
                 aria-label="Font family"
               />
-              <Select.Content>
-                <Select.Item
-                  v-for="option in fonts"
-                  :key="option.value"
-                  :value="option.value"
-                >
-                  {{ option.label }}
-                </Select.Item>
-              </Select.Content>
+              <Select.Content />
             </Select>
           </SettingsRow>
           <SettingsRow
@@ -52,6 +45,7 @@
             description="Follow the operating system, or force a light or dark theme."
           >
             <Select
+              :options="appearances"
               v-model="theme"
               size="large"
               :display-value="
@@ -62,15 +56,7 @@
                 class="w-full"
                 aria-label="System appearance"
               />
-              <Select.Content>
-                <Select.Item
-                  v-for="option in appearances"
-                  :key="option.value"
-                  :value="option.value"
-                >
-                  {{ option.label }}
-                </Select.Item>
-              </Select.Content>
+              <Select.Content />
             </Select>
           </SettingsRow>
         </Item.List>
