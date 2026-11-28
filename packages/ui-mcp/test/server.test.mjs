@@ -1,18 +1,20 @@
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
+import { createServer } from 'node:http'
+import { createRequire } from 'node:module'
 import test from 'node:test'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const PKG_ROOT = fileURLToPath(new URL('..', import.meta.url))
 const SERVER = fileURLToPath(new URL('../src/server.js', import.meta.url))
 const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
 
-function startServer() {
+function startServer({ cwd = PKG_ROOT } = {}) {
   const env = { ...process.env }
   delete env.AZION_UI_CATALOG_PATH
   const child = spawn(process.execPath, [SERVER], {
-    cwd: PKG_ROOT,
+    cwd,
     env,
     stdio: ['pipe', 'pipe', 'pipe']
   })
@@ -169,3 +171,60 @@ test('the server answers over stdio from the installed @aziontech/ui catalog', a
 
   assert.match(server.stderr(), /@aziontech\/ui-mcp ready \(Azion UI \d+\.\d+\.\d+, \d+ exports\)/)
 })
+
+const UI_ROOT = fileURLToPath(new URL('../../ui/', import.meta.url))
+const playwright = await import(
+  pathToFileURL(
+    createRequire(new URL('../../ui/package.json', import.meta.url)).resolve('playwright')
+  ).href
+)
+const chromium = playwright.chromium ?? playwright.default.chromium
+const noBrowser = existsSync(chromium.executablePath())
+  ? false
+  : 'Chromium is not installed (npx playwright install chromium)'
+
+test(
+  'check_page fills a form by role and name and returns the tree',
+  { skip: noBrowser },
+  async (t) => {
+    const fixture = readFileSync(
+      new URL('../../ui/test/cli/fixtures/page/form.html', import.meta.url)
+    )
+    const http = createServer((req, res) =>
+      res.writeHead(200, { 'content-type': 'text/html' }).end(fixture)
+    )
+    await new Promise((resolve) => http.listen(0, '127.0.0.1', resolve))
+    const server = startServer({ cwd: UI_ROOT })
+    t.after(() => {
+      server.child.kill()
+      http.close()
+    })
+    await server.request('initialize', {
+      protocolVersion: '2025-06-18',
+      capabilities: {},
+      clientInfo: { name: 'azion-ui-mcp-test', version: '0.0.0' }
+    })
+    server.notify('notifications/initialized')
+    const call = (args) =>
+      server
+        .request('tools/call', { name: 'check_page', arguments: args })
+        .then((message) => JSON.parse(message.result.content[0].text))
+    const url = `http://127.0.0.1:${http.address().port}/`
+
+    const read = await call({ url })
+    assert.equal(read.ok, true)
+    assert.deepEqual(read.steps, [])
+    assert.match(read.snapshot, /- combobox "Plan"/)
+
+    const done = await call({
+      url,
+      steps: ['type textbox "Name" "shop-api"', 'click button "Save"', 'expect text "was created"']
+    })
+    assert.equal(done.ok, true, JSON.stringify(done.steps))
+    assert.match(done.snapshot, /- status: shop-api was created/)
+
+    const failed = await call({ url, steps: ['type textbox "Email" "m@example.com"'], width: 390 })
+    assert.equal(failed.ok, false)
+    assert.equal(failed.steps[0].ok, false)
+  }
+)

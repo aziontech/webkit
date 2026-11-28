@@ -49,7 +49,8 @@ async function main() {
         'Azion UI design system. For a whole screen (login, signup, settings, list, create, ' +
         'detail), call search_blocks, then get_block, and start from that SFC — never build ' +
         'the screen from scratch. For a single piece, use suggest_component and get_component. ' +
-        'For a marketing band, suggest_component returns the page section to import.'
+        'For a marketing band, suggest_component returns the page section to import. ' +
+        'Once a page runs, check_page uses it by role and name to prove it works.'
     }
   )
 
@@ -349,6 +350,48 @@ async function main() {
     },
     async ({ import: importPath, classes, component }) =>
       json(validateUsage(catalog, { import: importPath, classes, component }))
+  )
+
+  tool(
+    'check_page',
+    {
+      title: 'Check a running page by role and name',
+      description:
+        'Use a page you built the way a person does, to check it works: opens `url` (a running ' +
+        'dev server or preview) in Chromium through the project Playwright, runs `steps` in order ' +
+        'and returns each step result plus the page accessibility tree (role, name, state, text). ' +
+        'Steps address controls by ARIA role and accessible name, never by CSS: ' +
+        'click button "Save" · type textbox "Name" "shop-api" · press Enter · ' +
+        'press textbox "Prompt" Enter · select combobox "Region" "Europe" · ' +
+        'open button "Account menu" · close · expect heading "shop-api" · ' +
+        'expect text "was created" · goto /path. Every call starts from a fresh page, so pass ' +
+        'the whole path from `url`. A step that cannot run stops the run: read the tree to fix ' +
+        'the step, or fix the page when the control has no role or name.',
+      inputSchema: {
+        url: z.string().describe('The page to open, e.g. http://localhost:5173/tokens/new.'),
+        steps: z
+          .array(z.string())
+          .optional()
+          .describe('Steps to run in order; omit to only read the accessibility tree.'),
+        width: z
+          .number()
+          .int()
+          .min(200)
+          .max(3840)
+          .optional()
+          .describe('Viewport width in CSS pixels (default 1280; 390 for a phone).')
+      }
+    },
+    async ({ url, steps, width }) => {
+      const { operatePage } = await import('@aziontech/ui/page-check')
+      const w = width ?? 1280
+      return json(
+        await operatePage(process.cwd(), url, steps ?? [], {
+          width: w,
+          height: w < 600 ? 844 : 900
+        })
+      )
+    }
   )
 
   const transport = new StdioServerTransport()
