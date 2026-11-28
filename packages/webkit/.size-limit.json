@@ -444,7 +444,7 @@
   {
     "name": "stats-band",
     "path": "src/components/sections/stats-band/stats-band.vue",
-    "limit": "5 KB"
+    "limit": "6 KB"
   },
   {
     "name": "use-case-links",

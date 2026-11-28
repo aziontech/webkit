@@ -32,6 +32,8 @@
     title: string
     /** One sentence explaining the use case. */
     description: string
+    /** When set, the whole cell renders as a link to this URL and its heading closes on a trailing arrow. */
+    href?: string
   }
 
   interface Props {
@@ -43,7 +45,7 @@
     description?: string
     /** Button pinned to the foot of the title cell; `{ label, href, trailing? }` where `trailing` adds the chevron. Omitted when absent. */
     primaryAction?: UseCasesAction
-    /** The use cases rendered as frame cells, in order; each item is `{ icon, title, description }`. */
+    /** The use cases rendered as frame cells, in order; each item is `{ icon, title, description, href? }`. */
     items?: UseCasesItem[]
   }
 
@@ -122,7 +124,7 @@
                 :icon="primaryAction.trailing ? 'pi pi-chevron-right' : ''"
                 icon-position="trailing"
                 :animated="Boolean(primaryAction.trailing)"
-                class="mt-auto"
+                class="mt-auto w-full sm:w-auto"
               />
             </div>
           </CardGridCell>
@@ -136,6 +138,7 @@
               :icon="item.icon"
               :title="item.title"
               :description="item.description"
+              :href="item.href"
             />
           </CardGridCell>
         </CardGrid>

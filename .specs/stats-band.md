@@ -5,18 +5,19 @@ structure: monolithic
 status: implemented
 spec_version: 1
 created: 2026-11-04
-last_updated: 2026-11-04
-checksum: e11d507ff431cc111ce19bad8a1a62791eca2ba9b51978b2c627118eae53ca72
+last_updated: 2026-11-28
+checksum: 918326dd8fa1662e9eb6efb978c95e9014e9450e5e921064ae33e1eb31c782a9
 ---
 # StatsBand — Component Spec
 
 ## Purpose
 
-The proof-by-numbers band of a marketing page: a framed row of big figures, each with its caption and optional prefix or unit. It is a page section — the site places it from a `{ _id: 'stats-band', props }` entry and binds `props` straight onto it — and it composes `section-module`, `frame-box` and `big-numbers`, which owns the figures' scale and layout.
+The proof-by-numbers band of a marketing page: a framed row of big figures, each with its caption and optional prefix or unit, optionally opened by a section title with up to two buttons. It is a page section — the site places it from a `{ _id: 'stats-band', props }` entry and binds `props` straight onto it — and it composes `section-module`, `section-title`, `frame-box` and `big-numbers`, which owns the figures' scale and layout. The frame draws a registration mark on all four corners.
 
 ## When to use
 
 - To state reach, scale or results in three to five figures right after a hero or a claim.
+- To open a page block with a headline whose proof is the figures under it; set `title` and, when the block leads somewhere, `primaryAction`.
 
 ## When NOT to use
 
@@ -26,12 +27,14 @@ The proof-by-numbers band of a marketing page: a framed row of big figures, each
 ## Related
 
 - `big-numbers` — the figure row this band frames.
+- `section-title` — the header the band renders when `title` is set.
 - `network-section` — the band that pairs claims with client outcomes.
 
 ## Best practices
 
 - Keep `value` short and the unit in `suffix`, so the figure reads at a glance.
 - Three to five items; more than that and the figures stop reading as a band.
+- Use the `horizontal` header with a `large` title when the headline is the statement and the figures back it up.
 
 ## Usage
 
@@ -42,6 +45,10 @@ import StatsBand from '@aziontech/webkit/stats-band'
 
 <template>
   <StatsBand
+    title="Win more deals with Azion"
+    kind="horizontal"
+    size="large"
+    :primary-action="{ label: 'Become a partner', href: '/partners', trailing: true }"
     :items="[
       { value: '100', suffix: '+', label: 'data centers' },
       { value: '30', suffix: 'ms', label: 'median latency' },
@@ -56,6 +63,13 @@ import StatsBand from '@aziontech/webkit/stats-band'
 | Prop | Type | Default | Required | JSDoc |
 |---|---|---|---|---|
 | `items` | `StatsBandItem[]` | `[]` | false | The figures rendered as cells, in order; each item is `{ value, label, prefix?, suffix? }` where `value` is the figure, `label` its caption, and `prefix` / `suffix` the qualifier and unit set beside it. |
+| `eyebrow` | `string` | `''` | false | Overline above the section title. |
+| `title` | `string` | `''` | false | Headline of the band, rendered by the section title as its `h2`; the band renders no header when empty. |
+| `description` | `string` | `''` | false | Supporting sentence under the headline. |
+| `kind` | `StatsBandKind` | `'centered'` | false | Layout of the header: `centered`, `left`, or `horizontal` with the headline and description in two columns. |
+| `size` | `StatsBandSize` | `'medium'` | false | Step of the section title on the heading scale. |
+| `primaryAction` | `StatsBandAction` | `undefined` | false | Filled button under the section title; `{ label, href, trailing?, target? }`. |
+| `secondaryAction` | `StatsBandAction` | `undefined` | false | Outlined button beside the first; `{ label, href, trailing?, target? }`. |
 
 ## Events
 
@@ -67,8 +81,9 @@ import StatsBand from '@aziontech/webkit/stats-band'
 
 ## States
 
-- Visual states: `default`
-- Empty: when `items` is empty the band renders nothing — a proof band with nothing to prove is absent from the page
+- Visual states: `default`, `with-header` (when `title` is set)
+- Empty: when `items` is empty the band renders nothing, header included — a proof band with nothing to prove is absent from the page
+- An action renders only when it has both `label` and `href`
 
 ## Motion & Animations
 
@@ -79,6 +94,7 @@ _none_
 | Region | Token (DESIGN.md) |
 |---|---|
 | frame rules and marks | `var(--border-default)` |
+| header, actions | owned by `section-title` and `button` |
 
 ## Theme gaps
 
@@ -88,16 +104,17 @@ _none_
 
 ## Accessibility (WCAG 2.1 AA)
 
-- Visible focus: nothing in the band is interactive.
-- Keyboard map: none.
-- ARIA: the band is a plain `div`; the figures' semantics (each figure paired with its caption) belong to `big-numbers`.
+- Visible focus: the actions are `button` links and carry its focus ring; nothing else is interactive.
+- Keyboard map: `Tab` reaches each action, `Enter` follows it.
+- ARIA: the band is a plain `div`; the headline is the section title's `h2`, and the figures' semantics (each figure paired with its caption) belong to `big-numbers`.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by `big-numbers`.
 - `motion-reduce:transition-none motion-reduce:transform-none` — the band adds no motion.
-- Touch target ≥40×40 px — not applicable, nothing is interactive.
+- Touch target ≥40×40 px — the actions are large buttons.
 
 ## Stories (Storybook)
 
 - Default
+- WithHeader — the band opened by a horizontal section title and one action
 
 ## Constraints — DO NOT
 

@@ -5,8 +5,8 @@ structure: monolithic
 status: implemented
 spec_version: 1
 created: 2026-11-05
-last_updated: 2026-11-13
-checksum: 0979f0380fce7c7cc4b51171d205955774b44b83dc7f1b09c9bf139a3d79d7ed
+last_updated: 2026-11-26
+checksum: e4a53abed23a3f64806270e9a130282e7498d8de8b751693ff4823be8c08f85b
 ---
 # MediaSplitBand — Component Spec
 
@@ -59,7 +59,7 @@ import MediaSplitBand from '@aziontech/webkit/media-split-band'
 | `eyebrow` | `string` | `''` | false | Short overline above the headline. |
 | `title` | `string` | `''` | false | Headline of the band, rendered by the media split as its `h2` and naming its region; the band renders nothing when empty. |
 | `description` | `string` | `''` | false | Paragraph under the headline. |
-| `size` | `MediaSplitBandSize` | `'medium'` | false | Type scale of the copy; `large` sets the headline at heading-xl and centres the copy beside the media. |
+| `size` | `MediaSplitBandSize` | `'medium'` | false | Type scale of the copy; `large` sets the headline at heading-xl, centres the copy beside the media and sets the buttons large. |
 | `scene` | `MediaSplitBandScene` | `undefined` | false | Scene drawn in the media cell, `{ component }` naming a webkit scene asset; wins over `illustration`. |
 | `illustration` | `string` | `''` | false | Registry name of the illustration drawn in the media cell when no scene is set. |
 | `illustrationAriaLabel` | `string` | `''` | false | Accessible name of the illustration; empty keeps it decorative. |
@@ -77,7 +77,7 @@ import MediaSplitBand from '@aziontech/webkit/media-split-band'
 ## States
 
 - Visual states: `default`
-- `size` is forwarded to the media split and drives its type scale and copy alignment
+- `size` is forwarded to the media split and drives its type scale and copy alignment, and sizes the buttons: `medium` buttons on a `medium` band, `large` buttons on a `large` one
 - Empty: when `title` is empty the band renders nothing but its root; with no media set the media cell is omitted
 - With exactly one action the band is a link to that action's `href`; with none or two it is not a link
 
@@ -105,7 +105,7 @@ _none_
 - ARIA: the media split's `<section>` is the band's named region (`aria-label` from `title`), so the root is a plain `div`; the headline is its `h2`; an illustration is named by `illustrationAriaLabel`, and is decorative when empty.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by `media-split` and `button`.
 - `motion-reduce:transition-none motion-reduce:transform-none` — the band adds no motion; the scenes stop under reduced motion on their own.
-- Touch target ≥40×40 px — the medium buttons meet it.
+- Touch target ≥40×40 px — the medium and large buttons meet it.
 
 ## Stories (Storybook)
 

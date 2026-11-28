@@ -127,7 +127,7 @@
                 :label="band.action.label"
                 :href="band.action.href"
                 kind="outlined"
-                size="medium"
+                size="large"
                 icon="pi pi-chevron-right"
                 icon-position="trailing"
                 animated

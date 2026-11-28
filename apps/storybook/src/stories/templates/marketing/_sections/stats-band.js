@@ -19,3 +19,25 @@ export const PARTNERS_SECTION = {
     ]
   }
 }
+
+export const MARKETPLACE_SECTION = {
+  _id: 'stats-band',
+  props: {
+    kind: 'horizontal',
+    size: 'large',
+    title: 'A catalog that grows with every publisher',
+    description:
+      'Every listing runs on the same distributed network as the applications it serves, and reaches customers inside Azion Console.',
+    primaryAction: {
+      label: 'Explore the Marketplace',
+      href: 'https://console.azion.com/marketplace',
+      trailing: true,
+      target: '_blank'
+    },
+    items: [
+      { value: '12', label: 'Software vendors already publishing' },
+      { value: '4', label: 'Ways to charge, from free to BYOL' },
+      { prefix: '+', value: '100', label: 'Data centers every listing runs on' }
+    ]
+  }
+}

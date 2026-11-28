@@ -6,7 +6,7 @@ import { COLUMN_IMPORTS, inColumn } from '../../_shared/markup'
 import { sectionMarkup } from '../../_shared/section-source'
 import { siteJsonStory } from '../../_shared/site-json'
 import { toSfc } from '../../_shared/story-source'
-import { PARTNERS_SECTION, REACH_SECTION } from './_sections/stats-band'
+import { MARKETPLACE_SECTION, PARTNERS_SECTION, REACH_SECTION } from './_sections/stats-band'
 
 const IMPORT = "import StatsBand from '@aziontech/webkit/stats-band'"
 
@@ -72,4 +72,23 @@ export const Partners = {
 export const PartnersJson = {
   tags: ['!dev'],
   ...siteJsonStory(PARTNERS_SECTION)
+}
+
+export const Marketplace = {
+  render: Template,
+  args: MARKETPLACE_SECTION.props,
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'The Marketplace page figures, opened by a horizontal section title with one action that leaves for Azion Console.'
+      },
+      source: { code: source(MARKETPLACE_SECTION) }
+    }
+  }
+}
+
+export const MarketplaceJson = {
+  tags: ['!dev'],
+  ...siteJsonStory(MARKETPLACE_SECTION)
 }
