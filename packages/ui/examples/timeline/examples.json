@@ -28,6 +28,16 @@
       "file": "loading.vue"
     },
     {
+      "name": "Empty",
+      "summary": "A history with no events: the list shows the package empty state with the page's `empty-title` and `empty-description`, and hides it as soon as one item renders. Without them it reads No activity yet.",
+      "file": "empty.vue"
+    },
+    {
+      "name": "Error",
+      "summary": "A history that failed to load shows a danger state with the message in place of the events, never the empty state. Try again shows because the page listens to `retry`; here it loads the events.",
+      "file": "error.vue"
+    },
+    {
       "name": "With marker",
       "summary": "An audit trail where the people matter: the marker slot holds a small Avatar of each actor.",
       "file": "with-marker.vue"

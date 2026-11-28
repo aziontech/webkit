@@ -66,6 +66,11 @@
       "file": "variants/only-owner.vue"
     },
     {
+      "name": "NoMatch",
+      "summary": "A search that matches no user: the filter keeps the token, Invite users stays, and the table says No matching users with Clear filters.",
+      "file": "variants/no-match.vue"
+    },
+    {
       "name": "Loading",
       "summary": "The first load: the controls row and the table's loading rows.",
       "file": "variants/loading.vue"

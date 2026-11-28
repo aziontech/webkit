@@ -4,8 +4,10 @@
 
   import { logicalArrowKey, useDirection } from '../../../composables/use-direction'
   import { useElementListener } from '../../../composables/use-element-listener'
+  import { useHasListener } from '../../../composables/use-has-listener'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
+  import Button from '../../action/button/button.vue'
   import Skeleton from '../../feedback/skeleton/skeleton.vue'
   import { categoryLayout, type ChartSemanticSeverity, colorToken } from '../lib'
   import { bucketCapacity, bucketOf, trackerBuckets } from './lib/tracker-buckets'
@@ -43,6 +45,11 @@
   /** Index of the active block, or null. Supports v-model:active-index to sync with a sibling chart. */
   const activeIndex = defineModel<number | null>('activeIndex', { default: null })
 
+  const emit = defineEmits<{
+    /** The Try again action of the error banner was pressed. Listening to it shows the action. */
+    retry: [event: MouseEvent]
+  }>()
+
   defineSlots<{
     /** Replaces the inline error banner shown in place of the blocks while `error` is set. */
     error(): unknown
@@ -50,7 +57,8 @@
 
   const attrs = useAttrs()
   const dir = useDirection()
-  const { t } = useTranslate({ tracker: en.tracker })
+  const hasListener = useHasListener()
+  const { t } = useTranslate({ tracker: en.tracker, chart: en.chart })
   const rootEl = ref<globalThis.HTMLDivElement | null>(null)
   const stripEl = ref<globalThis.HTMLDivElement | null>(null)
   const { width: stripWidth } = useElementSize(stripEl)
@@ -202,8 +210,8 @@
     'motion-reduce:transition-none motion-reduce:data-[moving]:transition-none'
 
   const EMPTY_CLASS =
-    'flex h-full min-w-0 flex-1 items-center justify-center rounded-(--shape-control) border border-dashed border-(--border-default) ' +
-    'text-label-sm text-(--text-muted)'
+    'relative flex h-full min-w-0 flex-1 items-center justify-center overflow-hidden rounded-(--shape-control)'
+  const GHOST_BLOCKS = 24
 
   const BLOCK_CLASS =
     'h-full min-w-0 flex-1 bg-(--tracker-block) forced-color-adjust-none transition-opacity duration-fast-02 ease-productive-entrance ' +
@@ -245,7 +253,15 @@
             class="az az-triangle-alert shrink-0 text-(--danger-mark)"
             aria-hidden="true"
           />
-          <span class="min-w-0 truncate">{{ error }}</span>
+          <span class="min-w-0 flex-1 truncate">{{ error }}</span>
+          <Button
+            v-if="hasListener('retry')"
+            :label="t('chart.retry')"
+            variant="link"
+            :data-testid="`${testId}__retry`"
+            class="shrink-0"
+            @click="emit('retry', $event)"
+          />
         </p>
       </slot>
     </template>
@@ -274,8 +290,22 @@
           :data-testid="`${testId}__block`"
           data-severity="none"
           :class="EMPTY_CLASS"
-          >{{ t('tracker.noData') }}</span
         >
+          <span
+            aria-hidden="true"
+            class="absolute inset-0 flex gap-0.5 opacity-40"
+          >
+            <span
+              v-for="index in GHOST_BLOCKS"
+              :key="index"
+              class="flex-1 bg-(--chart-series-other) first:rounded-s-(--shape-control) last:rounded-e-(--shape-control)"
+            />
+          </span>
+          <span
+            class="relative rounded-(--shape-control) bg-(--bg-surface) px-(--spacing-xs) text-label-sm text-(--text-muted)"
+            >{{ t('tracker.noData') }}</span
+          >
+        </span>
         <template v-else>
           <span
             v-for="(block, index) in blocks"

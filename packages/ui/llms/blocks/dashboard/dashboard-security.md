@@ -167,6 +167,7 @@ The block takes its records through props and emits every action; it fetches not
 | `loading`         | `boolean`                  | The period is loading: tiles, charts and the table show Skeletons, the card actions disable.                                   |
 | `error`           | `string`                   | Why the period could not load; one danger `Alert` under the heading shows it with Retry, and the regions show `Not available.` |
 | `v-model:period`  | `SecurityPeriod`           | The period the tiles compare against; refetch when it changes. Defaults to `24h`.                                              |
+| `defaultSearch`   | `string`                   | The Source IP search the dashboard opens with.                                                                                 |
 
 Every region empty (`[]` lists and no series) is the no-rule-set state: one `EmptyState` with `Add rule set` replaces the grid.
 
@@ -243,6 +244,7 @@ Then delete `sample.ts` and its import.
 - Empty: no rule set yet (every list `[]`, tiles with `null` values); tiles read as dashes and one bordered `EmptyState` offers `Add rule set` instead of a grid of empty charts.
 - ByActor: request activity per actor with the rule that decided each request; NoMatch is a state of it.
 - Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a quiet band and every region keeps its header over `Not available.`
+- SourceIpNoMatch: `defaultSearch="kubernetes"`, a source IP search that matches no address, network or attack; the other cards keep their figures and the table says No matching rows.
 
 ## Related
 
@@ -256,6 +258,7 @@ Then delete `sample.ts` and its import.
 - `Default` — primary (the code below)
 - `Loading` — The first load: every tile, chart and the table hold a Skeleton, and Needs attention shows three placeholder rows.
 - `Empty` — No security rules set up yet: the tiles read as dashes, and one bordered EmptyState names the reason and offers Add rule set instead of a grid of empty charts.
+- `SourceIpNoMatch` — A search of the source IP table that matches no address, network or attack: every other card keeps its figures, and the table keeps its header and search over No matching rows.
 - `Error` — The request for the period failed: one danger `Alert` under the page heading names what did not load and offers Retry; the tiles read as dashes over a quiet band and every card keeps its header over a quiet `Not available.` line.
 - `ByActor` — Request activity per actor: a Time range Select and a Refresh IconButton in the header over a FilterMenu (actor, outcome, category) with its chips and a destination Input; seven outcome StatTiles (requests, allowed, blocked, held, approved, denied, over budget), outcomes over time as stacked bars in status colors, three BarList breakdowns (actor, category, destination) and a request log DataTable with an outcome Tag, a SeverityTag and the rule that decided each request. A filter that matches nothing shows Clear filters.
 
@@ -394,6 +397,8 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
     loading?: boolean
     /** Why the period could not load, shown after what did not load in each danger alert. */
     error?: string
+    /** The Source IP search the dashboard opens with. */
+    defaultSearch?: string
   }
 
   const props = withDefaults(defineProps<SecurityDashboardProps>(), {
@@ -406,7 +411,8 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
     changes: undefined,
     range: undefined,
     loading: false,
-    error: ''
+    error: '',
+    defaultSearch: ''
   })
 
   const emit = defineEmits<{
@@ -415,6 +421,8 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
 
   const period = defineModel<SecurityPeriod>('period', { default: '24h' })
 
+  const PLACEHOLDER_TREND: (number | null)[] = [null]
+  const tileTrend = (trend?: (number | null)[]) => (trend?.length ? trend : PLACEHOLDER_TREND)
   const noMetric: SecurityMetric = { value: null, delta: null, trend: [] }
   const blocked = computed(() => props.loading || props.error !== '')
   const summary = computed<SecuritySummary>(
@@ -488,7 +496,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
 
   const form = ref('line')
   const activeIndex = ref<number | null>(null)
-  const search = ref('')
+  const search = ref(props.defaultSearch)
 
   const seriesRows = (series: readonly ChartSeries[], axis: readonly ChartLabel[]) =>
     axis.map((label, index) => ({
@@ -575,7 +583,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
             :delta="summary.blocked.delta"
             :delta-label="periodComparison"
             inverse
-            :trend="summary.blocked.trend"
+            :trend="tileTrend(summary.blocked.trend)"
             :loading="loading"
             :error="error"
           >
@@ -593,7 +601,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
             :format-value="formatCount"
             :delta="summary.inspected.delta"
             :delta-label="periodComparison"
-            :trend="summary.inspected.trend"
+            :trend="tileTrend(summary.inspected.trend)"
             :loading="loading"
             :error="error"
           >
@@ -610,7 +618,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
             :delta="summary.blockRate.delta"
             :delta-label="periodComparison"
             inverse
-            :trend="summary.blockRate.trend"
+            :trend="tileTrend(summary.blockRate.trend)"
             :loading="loading"
             :error="error"
           >

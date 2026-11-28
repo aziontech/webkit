@@ -68,12 +68,18 @@
    "doc": "Two-way value (`v-model:activeIndex`)."
   }
  ],
- "events": [],
+ "events": [
+  {
+   "name": "retry",
+   "payload": "(event: MouseEvent)",
+   "notes": "The Try again action of the error banner was pressed. The action shows only while `error` is set and the consumer listens to this event; refetch here."
+  }
+ ],
  "slots": [
   {
    "name": "error",
    "scope": "—",
-   "notes": "Replaces the inline error banner shown in place of the blocks while `error` is set. The strip is too short for the chart family's centred error card, so it keeps a banner; the slot lets a page add the family's `Try again` action (a danger `Alert` with `action-label=\"Try again\"`)."
+   "notes": "Replaces the inline error banner shown in place of the blocks while `error` is set. The strip is too short for the chart family's label card, so it keeps a banner; listening to `retry` adds the family's Try again action to it."
   }
  ],
  "styleSeam": false,

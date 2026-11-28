@@ -23,6 +23,11 @@
       "file": "no-adornment.vue"
     },
     {
+      "name": "Error",
+      "summary": "A failed load, never shown as an empty one: `severity=\"danger\"` marks the icon and title and announces the block as an alert; the cause is the description and Try again is the action.",
+      "file": "error.vue"
+    },
+    {
       "name": "Bordered",
       "summary": "Content wrapped in a bordered surface card (`bordered`).",
       "file": "bordered.vue"

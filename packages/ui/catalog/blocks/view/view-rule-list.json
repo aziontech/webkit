@@ -21,6 +21,11 @@
    "file": "blocks/view/view-rule-list/variants/searching.vue"
   },
   {
+   "name": "NoMatch",
+   "summary": "A search that matches no rule: both phases keep their header, each table says no rule in that phase matches with Clear search, and the info Alert still says reordering is off.",
+   "file": "blocks/view/view-rule-list/variants/no-match.vue"
+  },
+  {
    "name": "Empty",
    "summary": "A firewall with no rules: the Request phase panel shows a small EmptyState with Add rule instead of the table.",
    "file": "blocks/view/view-rule-list/variants/empty.vue"

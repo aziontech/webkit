@@ -61,6 +61,13 @@
    "doc": "Shows placeholder cards and sets aria-busy while true."
   },
   {
+   "name": "error",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Message of a failed load, shown in a danger state in place of the cards. Empty shows the cards."
+  },
+  {
    "name": "ariaLabel",
    "type": "string",
    "default": "''",
@@ -75,7 +82,13 @@
    "doc": "Two-way value (`v-model:selectedKeys`)."
   }
  ],
- "events": [],
+ "events": [
+  {
+   "name": "retry",
+   "payload": "(event: MouseEvent)",
+   "notes": "Try again was pressed in the failed state; the app reloads the items. The button shows only when the app listens to `retry`."
+  }
+ ],
  "slots": [
   {
    "name": "header",

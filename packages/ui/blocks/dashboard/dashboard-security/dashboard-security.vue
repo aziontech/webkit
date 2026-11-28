@@ -128,6 +128,8 @@
     loading?: boolean
     /** Why the period could not load, shown after what did not load in each danger alert. */
     error?: string
+    /** The Source IP search the dashboard opens with. */
+    defaultSearch?: string
   }
 
   const props = withDefaults(defineProps<SecurityDashboardProps>(), {
@@ -140,7 +142,8 @@
     changes: undefined,
     range: undefined,
     loading: false,
-    error: ''
+    error: '',
+    defaultSearch: ''
   })
 
   const emit = defineEmits<{
@@ -149,6 +152,8 @@
 
   const period = defineModel<SecurityPeriod>('period', { default: '24h' })
 
+  const PLACEHOLDER_TREND: (number | null)[] = [null]
+  const tileTrend = (trend?: (number | null)[]) => (trend?.length ? trend : PLACEHOLDER_TREND)
   const noMetric: SecurityMetric = { value: null, delta: null, trend: [] }
   const blocked = computed(() => props.loading || props.error !== '')
   const summary = computed<SecuritySummary>(
@@ -222,7 +227,7 @@
 
   const form = ref('line')
   const activeIndex = ref<number | null>(null)
-  const search = ref('')
+  const search = ref(props.defaultSearch)
 
   const seriesRows = (series: readonly ChartSeries[], axis: readonly ChartLabel[]) =>
     axis.map((label, index) => ({
@@ -309,7 +314,7 @@
             :delta="summary.blocked.delta"
             :delta-label="periodComparison"
             inverse
-            :trend="summary.blocked.trend"
+            :trend="tileTrend(summary.blocked.trend)"
             :loading="loading"
             :error="error"
           >
@@ -327,7 +332,7 @@
             :format-value="formatCount"
             :delta="summary.inspected.delta"
             :delta-label="periodComparison"
-            :trend="summary.inspected.trend"
+            :trend="tileTrend(summary.inspected.trend)"
             :loading="loading"
             :error="error"
           >
@@ -344,7 +349,7 @@
             :delta="summary.blockRate.delta"
             :delta-label="periodComparison"
             inverse
-            :trend="summary.blockRate.trend"
+            :trend="tileTrend(summary.blockRate.trend)"
             :loading="loading"
             :error="error"
           >

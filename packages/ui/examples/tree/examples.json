@@ -46,6 +46,11 @@
       "name": "MultiSelect",
       "summary": "`selectable=\"multiple\"` writes ids to `v-model:selected-keys` and sets `aria-multiselectable`. Click selects one node, Ctrl or Cmd+click toggles, Shift+click selects the visible range, Space toggles the focused node, Shift+Arrow extends and Ctrl+A selects every visible node.",
       "file": "multi-select.vue"
+    },
+    {
+      "name": "Error",
+      "summary": "`error` holds the message of a failed load: the nodes give way to a danger state announced as an alert, never the empty state, with a Try again button that emits `retry` when the app listens to it.",
+      "file": "error.vue"
     }
   ]
 }

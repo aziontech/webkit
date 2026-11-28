@@ -69,7 +69,7 @@
 | `height` | `number` | `240` | false | Minimum plot height in pixels; the plot grows to fill a taller container. |
 | `loading` | `boolean` | `false` | false | Renders a Skeleton sized to the plot and suppresses interaction. |
 | `refetching` | `boolean` | `false` | false | Holds the previous render at reduced opacity while new data loads. |
-| `error` | `string` | `''` | false | Error message; when set, the plot renders a danger Alert instead of marks. |
+| `error` | `string` | `''` | false | Error message; when set, the failed placeholder (danger label, message, Try again) replaces the marks. |
 | `emptyTitle` | `string` | `''` | false | Title of the empty state shown when no series has a value. Empty uses the locale catalog (`No data available`). |
 | `emptyDescription` | `string` | `''` | false | Supporting line under the empty title: why the range is empty, or what to do next. |
 | `tableView` | `boolean` | `false` | false | Shows the data table in place of the marks. The table is always present for assistive tech. |
@@ -84,15 +84,16 @@
 | --- | --- | --- |
 | `point-click` | `(event: MouseEvent \| KeyboardEvent, point: ChartPoint)` | Click or tap on the plot, or Enter / Space on the focused chart, at the active index (a tap with no active index uses the point under the finger). `point` carries the index, the label and every visible series value. |
 | `legend-toggle` | `(event: MouseEvent, series: ChartSeries)` | A legend entry toggled; `series` is the consumer's own series object. |
+| `retry` | `(event: MouseEvent)` | The Try again button of the failed placeholder was pressed. The button shows only while `error` is set and the consumer listens to this event; refetch here. |
 
 ## Slots
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
 | `default` | — | The parts: Grid, Axis, Brush, Line, Area, Bar, Scatter, Reference, Crosshair, Tooltip, Legend, in paint order. |
-| `empty` | — | Replaces the default EmptyState. |
-| `empty-actions` | — | Actions under the default EmptyState, such as a Clear filters button or a setup link. Ignored when `empty` replaces it. |
-| `error` | — | Replaces the default danger Alert. |
+| `empty` | — | Replaces the label card of the empty placeholder. |
+| `empty-actions` | — | Actions on the label card of the empty placeholder, such as a Clear filters button or a setup link. Ignored when `empty` replaces it. |
+| `error` | — | Replaces the label card of the failed placeholder. |
 
 ## Sub-component imports
 
@@ -168,8 +169,8 @@ The root `chart.vue` renders a `<figure>` with a CSS grid: the plot cell (every 
 
 ## States
 
-- Error pattern of the chart family: a chart tall enough for it shows the centred error card (a bordered small `EmptyState` with the cause and a secondary `Try again` button, as BarList, DonutChart and DataTable do) through its `error` slot; only a strip too short for the card (Tracker) keeps an inline banner. The retry label is always `Try again`.
-- Visual states: `default`, `loading` (Skeleton), `error` (Alert), `empty` (EmptyState with a chart icon, the title, the optional description and actions, filling the plot height), `refetching` (marks at reduced opacity), `table-view`, `active` (an index is hovered or focused)
+- Load states of the chart family (decision R1-L7-1, roadmap 1.11): every state keeps the chart's box, so nothing moves when data lands or fails. `loading` draws a Skeleton of the plot. Empty (`data-empty`) draws a gray placeholder in the shape of the plot (a soft line for a vertical chart, ranked bars for a horizontal one) (`--chart-series-other` at 40% opacity, decorative and hidden from assistive tech) under a label card: `emptyTitle`, the optional `emptyDescription` and the `empty-actions`. A filter that matches nothing is the same state with its own copy (a no-match `emptyTitle` and a Clear filters action). A failed load (`error`, `data-error`) is never shown as empty: the same placeholder carries a danger label, Couldn't load, with the `error` message under it in a `role="alert"` region, and a secondary Try again button when the consumer listens to `retry`. The `empty` and `error` slots replace the label card; the placeholder stays. Not enough data: one labelled value still draws (one bar, one dot), so the chart has no separate not-enough-data state; a trend too short to read belongs to `spark-chart` inside a `stat-tile`. No match: a filter or search that matches nothing is the empty state with its own copy (a no-match `emptyTitle` such as No requests match these filters, and a Clear filters action in `empty-actions`).
+- Visual states: `default`, `loading` (Skeleton), `error` (failed placeholder), `empty` (gray placeholder of the plot under the title, the optional description and actions, filling the plot height), `refetching` (marks at reduced opacity), `table-view`, `active` (an index is hovered or focused)
 - `data-loading`, `data-error`, `data-empty`, `data-refetching`, `data-table-view`, `data-active` on the root mirror the state; priority loading, then error, then empty, then marks
 - `data-orientation`: `vertical` | `horizontal`
 - `data-label-scale`: `category` | `linear`

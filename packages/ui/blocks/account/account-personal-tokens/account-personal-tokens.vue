@@ -73,6 +73,8 @@
     creating?: boolean
     /** The moment statuses, the expiry hint and the relative times count from. Left out, the sample clock with the sample, the real clock with your tokens. */
     now?: Date
+    /** Search text the filter starts with, shown as a free-text token. */
+    defaultText?: string
   }
 
   const props = withDefaults(defineProps<PersonalTokensProps>(), {
@@ -80,7 +82,8 @@
     loading: false,
     error: '',
     creating: false,
-    now: undefined
+    now: undefined,
+    defaultText: ''
   })
 
   const emit = defineEmits<{
@@ -176,7 +179,13 @@
     items: rows,
     columns,
     filtering: { fields: ['name', 'description', 'status'] },
-    propertyFiltering: { properties },
+    propertyFiltering: {
+      properties,
+      defaultQuery: {
+        tokens: props.defaultText ? [{ operator: ':', value: props.defaultText }] : [],
+        operation: 'and'
+      }
+    },
     pagination: { pageSize: 10, pageSizeOptions: [10, 25, 50] },
     preferences: { storageKey: 'personal-tokens' }
   })

@@ -2,11 +2,12 @@
   import { computed, onMounted, useAttrs } from 'vue'
 
   import { useChartEntrance } from '../../../composables/use-chart-entrance'
+  import { useHasListener } from '../../../composables/use-has-listener'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import { safeHref } from '../../../utils/safe-href'
-  import EmptyState from '../../feedback/empty-state/empty-state.vue'
   import Skeleton from '../../feedback/skeleton/skeleton.vue'
+  import ChartPlaceholder from '../chart/parts/chart-placeholder.vue'
   import { type ChartColor, colorToken, formatCompact, isFiniteNumber } from '../lib'
 
   defineOptions({ name: 'BarList', inheritAttrs: false })
@@ -41,7 +42,7 @@
     loading?: boolean
     /** Holds the previous rows at reduced opacity while new data loads. */
     refetching?: boolean
-    /** Error message; when set, the list renders an error state instead of rows. */
+    /** Error message; when set, the failed placeholder (danger label, message, Try again) replaces the rows. */
     error?: string
     /** Title of the empty state shown when items is empty. Empty uses the locale catalog (`No data available`). */
     emptyTitle?: string
@@ -68,19 +69,22 @@
   const emit = defineEmits<{
     /** A row activated: a clickable row, or a link row (the link still navigates). */
     'item-click': [event: MouseEvent, item: BarListItem]
+    /** The built-in Try again button of the failed placeholder was pressed. Listening to it shows the button. */
+    retry: [event: MouseEvent]
   }>()
 
   defineSlots<{
-    /** Replaces the default empty state. */
+    /** Replaces the label card of the empty placeholder. */
     empty(): unknown
-    /** Actions under the default empty state. */
+    /** Actions on the label card of the empty placeholder. */
     'empty-actions'(): unknown
-    /** Replaces the default error Alert. */
+    /** Replaces the label card of the failed placeholder. */
     error(): unknown
   }>()
 
   const attrs = useAttrs()
-  const { t, locale } = useTranslate({ barList: en.barList })
+  const hasListener = useHasListener()
+  const { t, locale } = useTranslate({ barList: en.barList, chart: en.chart })
   const valueText = (value: number): string =>
     props.formatValue === formatCompact
       ? formatCompact(value, locale.value)
@@ -168,37 +172,33 @@
       />
     </li>
     <li
-      v-else-if="hasError"
-      class="flex items-stretch"
+      v-else-if="hasError || isEmpty"
+      class="flex min-h-44 items-stretch"
     >
-      <div
-        role="alert"
-        class="flex min-w-0 flex-1 items-stretch"
+      <slot
+        v-if="hasError"
+        name="error"
       >
-        <slot name="error">
-          <EmptyState
-            :title="t('barList.errorTitle')"
-            :description="error"
-            icon="az az-triangle-alert"
-            size="small"
-            bordered
-            :data-testid="`${testId}__error`"
-          />
-        </slot>
-      </div>
-    </li>
-    <li
-      v-else-if="isEmpty"
-      class="flex items-stretch"
-    >
-      <slot name="empty">
-        <EmptyState
+        <ChartPlaceholder
+          type="error"
+          shape="list"
+          :title="t('barList.errorTitle')"
+          :description="error"
+          :retryable="hasListener('retry')"
+          :test-id="testId"
+          @retry="emit('retry', $event)"
+        />
+      </slot>
+      <slot
+        v-else
+        name="empty"
+      >
+        <ChartPlaceholder
+          type="empty"
+          shape="list"
           :title="emptyTitle || t('barList.emptyTitle')"
           :description="emptyDescription"
-          icon="az az-chart-bar"
-          size="small"
-          bordered
-          :data-testid="`${testId}__empty`"
+          :test-id="testId"
         >
           <template
             v-if="$slots['empty-actions']"
@@ -206,7 +206,7 @@
           >
             <slot name="empty-actions" />
           </template>
-        </EmptyState>
+        </ChartPlaceholder>
       </slot>
     </li>
     <template v-else>

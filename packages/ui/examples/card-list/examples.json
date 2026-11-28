@@ -26,6 +26,11 @@
       "name": "Empty",
       "summary": "With no items the default empty state shows; the `empty` slot replaces it with resource copy and a create action.",
       "file": "empty.vue"
+    },
+    {
+      "name": "Error",
+      "summary": "`error` holds the message of a failed load: the cards give way to a danger state announced as an alert, never the empty state, with a Try again button that emits `retry` when the app listens to it.",
+      "file": "error.vue"
     }
   ]
 }

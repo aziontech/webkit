@@ -326,7 +326,9 @@ export const es: Messages = {
     label: 'Elementos',
     selectAll: 'Seleccionar todos los elementos',
     emptyTitle: 'Aún no hay elementos',
-    emptyDescription: 'Los elementos que crees aparecen aquí.'
+    emptyDescription: 'Los elementos que crees aparecen aquí.',
+    errorTitle: 'No se pudieron cargar los elementos',
+    retry: 'Intentar de nuevo'
   },
   carousel: {
     next: 'Diapositiva siguiente',
@@ -335,6 +337,8 @@ export const es: Messages = {
   },
   chart: {
     emptyTitle: 'No hay datos disponibles',
+    loadError: 'No se pudo cargar',
+    retry: 'Intentar de nuevo',
     noData: 'sin datos',
     label: 'Etiqueta',
     roleDescription: 'gráfico',
@@ -495,6 +499,8 @@ export const es: Messages = {
     previous30: 'Últimos 30 días',
     older: 'Más antiguas',
     emptyTitle: 'Aún no hay conversaciones.',
+    errorTitle: 'No se pudieron cargar las conversaciones',
+    retry: 'Intentar de nuevo',
     emptyDescription:
       'Tus conversaciones con el asistente aparecen aquí después de que le preguntes algo.',
     delete: 'Eliminar {title}',
@@ -924,6 +930,8 @@ export const es: Messages = {
     gzip: 'gzip:',
     empty: 'Ninguna línea de registro coincide con los filtros actuales.',
     noLines: 'Todavía no hay líneas de log.',
+    errorTitle: 'No se pudieron cargar los logs',
+    retry: 'Intentar de nuevo',
     noMatch: 'Ninguna línea coincide con “{query}”.',
     clearSearch: 'Borrar búsqueda',
     copy: 'Copiar registros',
@@ -1263,7 +1271,12 @@ export const es: Messages = {
     selectRow: 'Seleccionar la fila {row}',
     emptyTitle: 'Aún no hay datos',
     emptyDescription: 'Las filas aparecen aquí cuando haya datos para mostrar.',
-    errorTitle: 'No se pudieron cargar los datos'
+    errorTitle: 'No se pudieron cargar los datos',
+    retry: 'Intentar de nuevo',
+    noMatch: 'Ninguna fila coincide',
+    noMatchDescription:
+      'Ninguna fila coincide con la búsqueda o los filtros. Bórralos para ver todas las filas.',
+    clearFilters: 'Borrar filtros'
   },
   tableExportButton: {
     label: 'Exportar CSV'
@@ -1345,7 +1358,11 @@ export const es: Messages = {
   },
   timeline: {
     label: 'Actividad',
-    loading: 'Cargando actividad'
+    loading: 'Cargando actividad',
+    emptyTitle: 'Todavía no hay actividad',
+    emptyDescription: 'Los eventos aparecen aquí a medida que ocurren.',
+    errorTitle: 'No se pudo cargar la actividad',
+    retry: 'Intentar de nuevo'
   },
 
   countdown: {
@@ -1384,6 +1401,8 @@ export const es: Messages = {
     clearSearch: 'Borrar búsqueda',
     emptyTitle: 'No hay spans en esta traza.',
     loading: 'Cargando spans',
+    errorTitle: 'No se pudo cargar la traza',
+    retry: 'Intentar de nuevo',
     details: 'Detalles de {name}',
     close: 'Cerrar',
     copyName: 'Copiar nombre del span',
@@ -1434,7 +1453,9 @@ export const es: Messages = {
     connection: '{from} a {to}',
     route: 'A {to}',
     emptyTitle: 'Aún no hay nada conectado.',
-    loading: 'Cargando el diagrama'
+    loading: 'Cargando el diagrama',
+    errorTitle: 'No se pudo cargar el diagrama',
+    retry: 'Intentar de nuevo'
   },
   tracker: {
     noData: 'Sin datos',
@@ -1448,6 +1469,8 @@ export const es: Messages = {
   tree: {
     label: 'Árbol',
     emptyTitle: 'No hay elementos',
+    errorTitle: 'No se pudieron cargar los elementos',
+    retry: 'Intentar de nuevo',
     loadingChildren: 'Cargando',
     renameLabel: 'Cambiar el nombre de {label}'
   },

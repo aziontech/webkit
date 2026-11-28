@@ -68,6 +68,11 @@
       "file": "variants/no-tables.vue"
     },
     {
+      "name": "NoMatch",
+      "summary": "A table search that matches no table: the side panel keeps its search and says no tables match with Clear search, while the selected table's rows stay in the pane.",
+      "file": "variants/no-match.vue"
+    },
+    {
       "name": "Query",
       "summary": "The Editor tab after the Select all query ran: the query history in the side panel, the statement in the editor, and its three rows in the Results band, switchable to JSON.",
       "file": "variants/query.vue"

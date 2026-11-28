@@ -3,13 +3,13 @@ name: empty-state
 category: feedback
 structure: monolithic
 status: implemented
-spec_version: 6
+spec_version: 7
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=446-864
   node_id: 446:864
-checksum: 839444ed6a87c778cde928736163130e8cefc9f39c3ca74586849e50e983bb3f
+checksum: e9948449eb102b3c6c73de679b7195dba1c681773180417a2ef67631a409bdaf
 created: 2026-06-25
-last_updated: 2026-11-15
+last_updated: 2026-11-27
 ---
 
 # Empty State — Component Spec
@@ -83,13 +83,14 @@ Centered placeholder shown when a resource list or section has no content yet. S
 
 ## Props
 
-| Prop          | Type                  | Default    | Required | JSDoc                                                                                                                                                                                                                                                                 |
-| ------------- | --------------------- | ---------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `title`       | `string`              | `—`        | true     | Primary heading announcing the empty resource.                                                                                                                                                                                                                        |
-| `description` | `string`              | `''`       | false    | Supporting body copy below the title.                                                                                                                                                                                                                                 |
-| `icon`        | `string`              | `''`       | false    | Azion icon class for the standardized adornment (e.g. `az az-inbox`). When set, renders a size-scaled featured-icon tile; when empty and the `icon` slot is unused, no adornment renders.                                                                             |
-| `size`        | `'small' \| 'medium'` | `'medium'` | false    | Size token (subset — only `small` and `medium`; no `large`). Scales the whole block on one harmonic ramp — the adornment size, the title and description typography, the surrounding padding, and the gaps between adornment, text, and actions all step up together. |
-| `bordered`    | `boolean`             | `false`    | false    | When true, wraps the content in a dashed-bordered surface card; otherwise renders on a transparent background.                                                                                                                                                        |
+| Prop          | Type                  | Default     | Required | JSDoc                                                                                                                                                                                                                                                                 |
+| ------------- | --------------------- | ----------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `title`       | `string`              | `—`         | true     | Primary heading announcing the empty resource.                                                                                                                                                                                                                        |
+| `description` | `string`              | `''`        | false    | Supporting body copy below the title.                                                                                                                                                                                                                                 |
+| `icon`        | `string`              | `''`        | false    | Azion icon class for the standardized adornment (e.g. `az az-inbox`). When set, renders a size-scaled featured-icon tile; when empty and the `icon` slot is unused, no adornment renders.                                                                             |
+| `size`        | `'small' \| 'medium'` | `'medium'`  | false    | Size token (subset — only `small` and `medium`; no `large`). Scales the whole block on one harmonic ramp — the adornment size, the title and description typography, the surrounding padding, and the gaps between adornment, text, and actions all step up together. |
+| `bordered`    | `boolean`             | `false`     | false    | When true, wraps the content in a dashed-bordered surface card; otherwise renders on a transparent background.                                                                                                                                                        |
+| `severity`    | `EmptyStateSeverity`  | `'neutral'` | false    | Tone: neutral for an empty result, danger for a failed load, which marks the icon and title and is announced as an alert.                                                                                                                                             |
 
 ## Events
 
@@ -104,9 +105,10 @@ Centered placeholder shown when a resource list or section has no content yet. S
 
 ## States
 
-- Visual states: `default`
+- Visual states: `default`, `danger` (a failed load)
 - `data-size` mirrors the `size` prop
 - `data-bordered` mirrors the `bordered` prop
+- `data-severity` mirrors the `severity` prop. `neutral` (default) is an empty result, `role="status"`. `danger` is a failed load (decision R1-L7-3, roadmap 1.11): the icon takes `--danger-mark`, the title `--text-danger`, the description stays muted, and the block is `role="alert"`, so a failed load is never read or seen as an empty one. Tables, lists and code views use it for their failed state, with a Try again action in the `actions` slot; `EmptyStateSeverity` is `Extract<Severity, 'neutral' | 'danger'>`.
 - Responsive: the actions keep their own width and stay centred at every box width, as the design sample draws them (a phone included); the action column is capped at `max-w-full`, so a long label wraps inside the box instead of overflowing it.
 
 ## Motion & Animations
@@ -163,6 +165,7 @@ _none_ — the title now uses `heading` tokens at every size (`.text-heading-2xs
 - Sizes — composite story rendering every `size` value side by side (adornment scales with `size`).
 - Icon — the standardized featured-icon tile adornment driven by the `icon` prop; justified because the tile is the primary adornment path and must be documented distinctly from custom slot content.
 - NoAdornment — omits both the `icon` prop and the `icon` slot; justified because "no adornment" is a distinct rendered state (the adornment container does not render) that the default illustration previously masked.
+- Error — `severity="danger"` with the error mark, the cause and a Try again action; justified because the failed tone is a distinct rendered state (roadmap 1.11) that tables and lists reuse.
 - Bordered — state story (args delta `bordered: true`); justified because the bordered surface card is a distinct top-level Figma frame (446:864) that materially changes the rendered container.
 
 ## Constraints — DO NOT

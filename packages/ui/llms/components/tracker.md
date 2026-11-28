@@ -42,11 +42,17 @@
 | `ariaLabel` | `string` | `''` | false | Accessible name of the strip. |
 | `activeIndex` | `number \| null` | `null` | false | Two-way value (`v-model:activeIndex`). |
 
+## Events
+
+| Event | Payload | Notes |
+| --- | --- | --- |
+| `retry` | `(event: MouseEvent)` | The Try again action of the error banner was pressed. The action shows only while `error` is set and the consumer listens to this event; refetch here. |
+
 ## Slots
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
-| `error` | — | Replaces the inline error banner shown in place of the blocks while `error` is set. The strip is too short for the chart family's centred error card, so it keeps a banner; the slot lets a page add the family's `Try again` action (a danger `Alert` with `action-label="Try again"`). |
+| `error` | — | Replaces the inline error banner shown in place of the blocks while `error` is set. The strip is too short for the chart family's label card, so it keeps a banner; listening to `retry` adds the family's Try again action to it. |
 
 ## v-model
 
@@ -56,7 +62,8 @@
 
 ## States
 
-- Visual states: `default`, `active block` (pointer or keyboard; the others dim), `loading` (Skeleton strip), `empty` (one dashed strip that reads No data on screen and is announced as No data), `error` (inline danger line, `role="alert"`)
+- Load states (decision R1-L7-1, roadmap 1.11): every state keeps the 32px strip, so nothing moves when data lands or fails; a failed load is a danger banner, never the empty strip. `loading` draws a Skeleton strip; empty (no items) draws the gray placeholder strip with No data. Not enough data: one period is one block, still data. No match: the strip has no filter; a page filter that matches nothing passes empty `items`, the empty state.
+- Visual states: `default`, `active block` (pointer or keyboard; the others dim), `loading` (Skeleton strip), `empty` (one gray placeholder strip, the family's ghost at 40% opacity, with a No data label; announced as No data), `error` (inline danger line, `role="alert"`, with a Try again link when the consumer listens to `retry`)
 - `data-loading` mirrors `loading`
 - `data-severity` on each block: `success` | `warning` | `danger` | `info` | `none`
 - `data-active` on the active block; `data-dimmed` on every other block while one is active

@@ -3,11 +3,11 @@ name: flow-diagram
 category: data
 structure: composition
 status: implemented
-spec_version: 10
+spec_version: 11
 template: 2
-checksum: d005f8b075ae7b0075cc3746bf2585450a181cb2476d588f8d051d7f7c9877aa
+checksum: d090772409b6fc9f4a6d80e37e1772e8debca69f8a33cefb143b89890f835da9
 created: 2026-06-25
-last_updated: 2026-11-25
+last_updated: 2026-11-27
 ---
 
 # FlowDiagram — Component Spec
@@ -111,16 +111,17 @@ The root is also published standalone as `@aziontech/ui/flow-diagram-root`, and 
 
 ## Props
 
-| Prop          | Type                                         | Default        | Required | JSDoc                                                                                                  |
-| ------------- | -------------------------------------------- | -------------- | -------- | ------------------------------------------------------------------------------------------------------ |
-| `nodes`       | `FlowDiagramNodeData[]`                      | `[]`           | false    | Nodes of a data-driven diagram; each renders as a full card. Leave empty to compose the parts by hand. |
-| `edges`       | `FlowDiagramEdgeData[]`                      | `[]`           | false    | Connectors between nodes by id; they also decide the columns. Empty joins each step to the next.       |
-| `orientation` | `'horizontal' \| 'vertical' \| 'responsive'` | `'responsive'` | false    | Lays the steps out in a row, in a column, or in a row that stacks when its container is narrow.        |
-| `align`       | `'start' \| 'center'`                        | `'start'`      | false    | Vertical alignment of the steps in a row.                                                              |
-| `uniform`     | `boolean`                                    | `false`        | false    | Gives every step the width and height of the largest one.                                              |
-| `loading`     | `boolean`                                    | `false`        | false    | Shows placeholder steps while the diagram loads.                                                       |
-| `showPorts`   | `boolean`                                    | `true`         | false    | Draws the port squares where connectors meet the steps; turn off for a diagram a reader only views.    |
-| `ariaLabel`   | `string`                                     | `''`           | false    | Accessible name of the diagram. Empty uses the locale catalog (`Diagram`).                             |
+| Prop          | Type                                         | Default        | Required | JSDoc                                                                                                                |
+| ------------- | -------------------------------------------- | -------------- | -------- | -------------------------------------------------------------------------------------------------------------------- |
+| `nodes`       | `FlowDiagramNodeData[]`                      | `[]`           | false    | Nodes of a data-driven diagram; each renders as a full card. Leave empty to compose the parts by hand.               |
+| `edges`       | `FlowDiagramEdgeData[]`                      | `[]`           | false    | Connectors between nodes by id; they also decide the columns. Empty joins each step to the next.                     |
+| `orientation` | `'horizontal' \| 'vertical' \| 'responsive'` | `'responsive'` | false    | Lays the steps out in a row, in a column, or in a row that stacks when its container is narrow.                      |
+| `align`       | `'start' \| 'center'`                        | `'start'`      | false    | Vertical alignment of the steps in a row.                                                                            |
+| `uniform`     | `boolean`                                    | `false`        | false    | Gives every step the width and height of the largest one.                                                            |
+| `loading`     | `boolean`                                    | `false`        | false    | Shows placeholder steps while the diagram loads.                                                                     |
+| `error`       | `string`                                     | `''`           | false    | Message of a load that failed. When set, a danger state with this message replaces the steps, never the empty state. |
+| `showPorts`   | `boolean`                                    | `true`         | false    | Draws the port squares where connectors meet the steps; turn off for a diagram a reader only views.                  |
+| `ariaLabel`   | `string`                                     | `''`           | false    | Accessible name of the diagram. Empty uses the locale catalog (`Diagram`).                                           |
 
 Types: `FlowDiagramNodeData = { id; title?; eyebrow?; icon?; description?; href?; status?; severity?; metrics?: { label; value }[]; message?; fields?: { label; value; href?; copyable? }[]; dashed?; disabled?; terminal?; bindable?; bindOptions?; boundValue?; removable? }`; `FlowDiagramEdgeData = { from; to; label?; severity? }`; `FlowDiagramSeverity = Severity`.
 
@@ -130,9 +131,11 @@ Types: `FlowDiagramNodeData = { id; title?; eyebrow?; icon?; description?; href?
 
 ## Events
 
-| _none_ | — | — |
+| Event   | Payload               | Description                                                                             |
+| ------- | --------------------- | --------------------------------------------------------------------------------------- |
+| `retry` | `(event: MouseEvent)` | The Try again action of the failed state was pressed. Listening to it shows the action. |
 
-The root emits nothing; the bind events live on the `flow-diagram-bind` companion.
+The bind events live on the `flow-diagram-bind` companion.
 
 ## Slots
 
@@ -149,6 +152,7 @@ The root emits nothing; the bind events live on the `flow-diagram-bind` companio
 - Title: every row is one small control high (`min-h-7`) with `--spacing-sm` of bottom padding, so a button in the `actions` slot sits as far from the divider below as the header text sits from the border above, and cards with and without controls keep the same anchor height (their connectors stay level).
 - Data card: `data-state="open|closed"`; an unbound bindable node is dashed with `Not bound`; a pending bind dashes it too.
 - Loading: `aria-busy`, skeleton cards, one `role="status"` line. Empty: `EmptyState` unless the `empty` slot replaces it.
+- Load states (decision R1-L7-3, roadmap 1.11): loading, empty and a failed load share one box, at least 15 rem tall (`min-h-60` on the loading scroll area, `data-loading`, and on the state box), so a row of placeholder steps, the empty state and the failed state keep the same height and nothing moves when the diagram lands or fails; a loaded diagram keeps its own height. `loading` draws skeleton steps. Empty: no nodes and no composed steps draw the small `EmptyState` (Nothing is connected yet.) or the `empty` slot. A failed load (`error`, `data-error` on the root) is never shown as empty: in the same box, the `EmptyState` with `severity="danger"` (Couldn't load the diagram, the `error` message under it, `role="alert"`) and a secondary small Try again button when the consumer listens to `retry`; it wins over nodes and composed steps, and loading wins over it. Not enough data: one node is still a diagram, so there is no separate state. No match: the diagram has no filter or search of its own, so there is no no-match state; a page that filters nodes away passes no nodes and fills the `empty` slot with its no-match copy.
 - Edge `severity` colours the connector (`--<severity>-mark`); default `--accent`.
 - Scroll area (`__viewport`): `data-overflow-start` / `data-overflow-end` while content lies past that inline edge; it fades that edge and takes `tabindex="0"`, as it does whenever its content is taller than it.
 
@@ -199,6 +203,7 @@ The root emits nothing; the bind events live on the `flow-diagram-bind` companio
 | `flowDiagram.connections` / `connection`                                 | Connections / {from} to {to}                        | —             |
 | `flowDiagram.route`                                                      | To {to}                                             | —             |
 | `flowDiagram.emptyTitle` / `loading`                                     | Nothing is connected yet. / Loading the diagram     | `empty` slot  |
+| `flowDiagram.errorTitle` / `retry`                                       | Couldn't load the diagram / Try again               | —             |
 
 - Formatting: none; metrics and labels arrive formatted.
 
@@ -215,7 +220,7 @@ The root emits nothing; the bind events live on the `flow-diagram-bind` companio
 
 ## Performance
 
-- Budgets (`.size-limit.json`): `flow-diagram-root` and `flow-diagram` are `entryOnly` — about 20 KB and 22 KB gzip, with the data-mode card as a lazy chunk (~9–11 KB, it carries `copy-button`); `flow-diagram-bind` ~15 KB (dropdown-menu, tooltip); the card parts under 2.5 KB each.
+- Budgets (`.size-limit.json`): `flow-diagram-root` and `flow-diagram` are `entryOnly` — about 20 KB and 22 KB gzip, with the data-mode card as a lazy chunk (~9–11 KB, it carries `copy-button`), and `EmptyState`, `Skeleton` and the Try again `Button` as lazy chunks; `flow-diagram-bind` ~15 KB (dropdown-menu, tooltip); the card parts under 2.5 KB each.
 - Connectors re-measure on resize, DOM mutations and edge changes, in one animation frame.
 - The row-or-rail check runs once per animation frame on resize, and at once when the steps change (a lazily loaded data card arriving): it sets the row on the list, reads the scroll width, and settles the layout before paint, so a row that does not fit is never painted or seen by assistive technology (no flicker, no second render pass).
 
@@ -225,6 +230,7 @@ The root emits nothing; the bind events live on the `flow-diagram-bind` companio
 - Composed — the naked root composed by hand. Justified: the composition is the second half of the API.
 - Request path — `uniform` and the responsive rail. Justified: the edge error page's request path, the old Uniform example.
 - Topology — the bind companion. Justified: replaces the removed TopologyDiagram's Default and Binding examples.
+- Error — a diagram that failed to load, with its message and Try again, in the box of the loading and empty states. Justified: a failed load must read as a failure, never as empty (roadmap 1.11).
 - Markdown — the same data as a `<FlowDiagram>` tag rendered by `DocMarkdown`. Justified: the docs channel (RV-F2-1).
 - Page JSON — the same data as a `FlowDiagram` scene in a `console-showcase-section` entry rendered by `SitePage`, with the JSON shown. Justified: the site channel (RV-F2-1).
 

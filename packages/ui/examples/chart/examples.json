@@ -64,12 +64,12 @@
     },
     {
       "name": "Empty",
-      "summary": "No series has a value, so the plot renders an EmptyState at full plot height and the dashboard keeps its rhythm. Name the reason in the copy: nothing in the range, filters that match nothing (offer Clear filters), or a source that is not set up yet (offer the setup action).",
+      "summary": "No series has a value, so a gray placeholder of the plot fills the plot height under a neutral label and the dashboard keeps its rhythm. Name the reason in the copy: nothing in the range, filters that match nothing (offer Clear filters), or a source that is not set up yet (offer the setup action).",
       "file": "empty.vue"
     },
     {
       "name": "ErrorState",
-      "summary": "The request failed. The error slot shows the cause and a Try again button in place of the plot, the same error state as BarList and DataTable; the card around it keeps its title and controls.",
+      "summary": "The request failed. The gray placeholder of the plot carries a danger Couldn't load label with the cause, and Try again shows because the page listens to `retry`; it is never drawn as an empty chart. The card around it keeps its title and controls.",
       "file": "error-state.vue"
     },
     {

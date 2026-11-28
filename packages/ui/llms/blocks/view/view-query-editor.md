@@ -108,6 +108,7 @@ The block takes its records through props and emits every action; it fetches not
 | `v-model:tab`          | `'tables' \| 'editor'`      | The open tab.                                                                                                       |
 | `v-model:table`        | `string \| null`            | The id of the open table; the first table when `null`.                                                              |
 | `v-model:sql`          | `string`                    | The statement in the editor.                                                                                        |
+| `defaultSearch`        | `string`                    | The table search the side panel opens with.                                                                         |
 
 | Event              | Payload                    | When                                                                                 |
 | ------------------ | -------------------------- | ------------------------------------------------------------------------------------ |
@@ -209,6 +210,7 @@ Then delete `sample.ts` and its import.
 - ImportCsv: the empty subscribers table with the import drawer open on a seven-row file: `plan_name` still on Skip (Insert asks to map `plan`), `referrer` skipped, three lines with errors (a non-boolean, an empty required email, a date that does not parse).
 - CreateDatabase: the create database page with its Name and Active fields; try `acme-store` for the name conflict and a name starting with `offline` for the failed request.
 - Error: `error`, the selected table's rows did not load; the Data view shows a danger `Alert` that names the table and offers Retry.
+- NoMatch: `defaultSearch="kubernetes"`, a table search that matches no table; the side panel says no tables match with Clear search and the pane keeps the selected table.
 
 ## Related
 
@@ -225,6 +227,7 @@ Then delete `sample.ts` and its import.
 - `Tables` — primary (the code below)
 - `Schema` — The Definition view of customers: the Columns heading with Add column over a card holding the column name, its type as a Tag, and its constraints.
 - `NoTables` — A database with no tables yet: the side panel says so and the working pane shows the Create Table empty state.
+- `NoMatch` — A table search that matches no table: the side panel keeps its search and says no tables match with Clear search, while the selected table's rows stay in the pane.
 - `Query` — The Editor tab after the Select all query ran: the query history in the side panel, the statement in the editor, and its three rows in the Results band, switchable to JSON.
 - `Templates` — The Editor tab before anything ran, with the SQL quick templates drawer open over it: a search and one outlined clickable Item per snippet; choosing one loads its SQL into the editor and closes the drawer.
 - `Loading` — The tables and the selected table's rows are loading: Skeleton lines hold the side panel and the rows DataTable shows its loading state.
@@ -296,6 +299,8 @@ Each variant is the same screen in another state: `get_block("view/view-query-ed
     defaultSelectedKeys?: string[]
     /** The SQL quick templates drawer starts open. */
     defaultTemplatesOpen?: boolean
+    /** The table search the side panel opens with. */
+    defaultSearch?: string
   }
 
   const props = withDefaults(defineProps<QueryEditorProps>(), {
@@ -307,7 +312,8 @@ Each variant is the same screen in another state: `get_block("view/view-query-ed
     error: '',
     defaultTableView: 'data',
     defaultSelectedKeys: () => [],
-    defaultTemplatesOpen: false
+    defaultTemplatesOpen: false,
+    defaultSearch: ''
   })
 
   const emit = defineEmits<{
@@ -502,6 +508,7 @@ Each variant is the same screen in another state: `get_block("view/view-query-ed
         :tables="tableList"
         :selected="selectedTable"
         :loading="loading"
+        :default-search="defaultSearch"
         @select="selectTable"
         @table-action="onTableAction"
         @refresh-tables="(event: MouseEvent) => emit('refresh-tables', event)"
@@ -1792,9 +1799,14 @@ export const SIDEBAR_FRAME_CLASS =
     selected: QueryEditorTable | null
     /** The tables are loading: skeleton lines hold the panel. */
     loading?: boolean
+    /** The table search the panel opens with. */
+    defaultSearch?: string
   }
 
-  const props = withDefaults(defineProps<TablesSidebarProps>(), { loading: false })
+  const props = withDefaults(defineProps<TablesSidebarProps>(), {
+    loading: false,
+    defaultSearch: ''
+  })
 
   const emit = defineEmits<{
     select: [id: string]
@@ -1809,7 +1821,7 @@ export const SIDEBAR_FRAME_CLASS =
   /** Whether the panel is open. */
   const open = defineModel<boolean>('open', { required: true })
 
-  const tableSearch = ref('')
+  const tableSearch = ref(props.defaultSearch)
   const filteredTables = computed(() => {
     const term = tableSearch.value.trim().toLowerCase()
     if (!term) return props.tables

@@ -80,7 +80,7 @@ export const sampleIdleServices: ServiceMonitoringService[] = sampleServices.map
   ...service,
   latency: null,
   delta: null,
-  trend: []
+  trend: service.trend.map(() => null)
 }))
 
 export const sampleLatency: Record<ServiceMonitoringWindow, ServiceMonitoringSeriesData> = {

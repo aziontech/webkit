@@ -239,6 +239,23 @@ describe('ContributionGraph', () => {
       document.documentElement.removeAttribute('dir')
     }
   })
+
+  it('tells a failed load from an empty one and retries from the Error example', async () => {
+    const empty = mount({ items: [], year: undefined })
+    expect(empty.getByTestId('contribution-graph__placeholder').getAttribute('data-type')).toBe(
+      'empty'
+    )
+    expect(empty.queryByRole('alert')).toBeNull()
+    empty.unmount()
+
+    const { default: Example } = await import('../../../../examples/contribution-graph/error.vue')
+    const view = render(Example)
+    expect(view.getByRole('alert').textContent).toContain(
+      'Platform contributions could not be loaded.'
+    )
+    await fireEvent.click(view.getByRole('button', { name: 'Try again' }))
+    expect(view.queryByRole('alert')).toBeNull()
+  })
 })
 
 describeGridPattern(DefaultExample, { corners: false })

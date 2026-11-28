@@ -1,8 +1,8 @@
 <script setup lang="ts">
   import { computed } from 'vue'
 
-  import Alert from '../../../feedback/alert/alert.vue'
-  import EmptyState from '../../../feedback/empty-state/empty-state.vue'
+  import { useHasListener } from '../../../../composables/use-has-listener'
+  import ChartPlaceholder, { type ChartPlaceholderShape } from './chart-placeholder.vue'
 
   defineOptions({ name: 'ChartFrame' })
 
@@ -11,8 +11,12 @@
     loading: boolean
     /** Holds the previous render at reduced opacity while new data loads. */
     refetching: boolean
-    /** Error message; when set, a danger Alert replaces the plot. */
+    /** Error message; when set, the failed placeholder replaces the plot. */
     error: string
+    /** Title of the failed placeholder. */
+    errorTitle: string
+    /** Shape of the gray placeholder drawn behind the empty and failed labels. */
+    shape: ChartPlaceholderShape
     /** There is a value to draw; when false the empty state replaces the plot. */
     drawable: boolean
     /** Shows the table slot in place of the plot. */
@@ -21,10 +25,10 @@
     emptyTitle: string
     /** Supporting line under the empty title. */
     emptyDescription: string
-    /** Icon of the empty state. */
-    emptyIcon: string
     /** Classes of the box that holds the error or the empty state. */
     stateClass: string
+    /** Inline style of the state box, such as the aspect ratio of the loaded content. */
+    stateStyle?: Record<string, string>
     /** Size of the chart, mirrored on the state box for its size variants. */
     stateSize?: string
     /** Id of the screen-reader summary. */
@@ -39,7 +43,16 @@
     testId: string
   }
 
-  const props = withDefaults(defineProps<Props>(), { stateSize: '', liveId: '' })
+  const props = withDefaults(defineProps<Props>(), {
+    stateSize: '',
+    stateStyle: () => ({}),
+    liveId: ''
+  })
+
+  const emit = defineEmits<{
+    /** The Try again button of the failed placeholder was pressed. */
+    retry: [event: MouseEvent]
+  }>()
 
   defineSlots<{
     /** The plot, shown when there is data and no other state. */
@@ -50,14 +63,15 @@
     table(): unknown
     /** The screen-reader copy of the data next to the plot. */
     twin(): unknown
-    /** Replaces the default danger Alert. */
+    /** Replaces the default failed placeholder. */
     error(): unknown
-    /** Replaces the default EmptyState. */
+    /** Replaces the default empty placeholder. */
     empty(): unknown
-    /** Actions under the default EmptyState. */
+    /** Actions under the default empty placeholder. */
     'empty-actions'(): unknown
   }>()
 
+  const rootListens = useHasListener({ parent: true })
   const hasError = computed(() => !props.loading && props.error.length > 0)
   const isEmpty = computed(() => !props.loading && !hasError.value && !props.drawable)
   const showPlot = computed(
@@ -85,29 +99,33 @@
       :data-error="hasError || null"
       :data-size="stateSize || null"
       :class="stateClass"
-      class="flex not-data-[error]:items-stretch data-[error]:items-center data-[error]:justify-center data-[error]:p-(--spacing-md)"
+      :style="stateStyle"
+      class="flex items-stretch"
     >
       <slot
         v-if="hasError"
         name="error"
       >
-        <Alert
-          severity="danger"
-          :label="error"
-          :data-testid="`${testId}__error`"
+        <ChartPlaceholder
+          type="error"
+          :shape="shape"
+          :title="errorTitle"
+          :description="error"
+          :retryable="rootListens('retry')"
+          :test-id="testId"
+          @retry="emit('retry', $event)"
         />
       </slot>
       <slot
         v-else
         name="empty"
       >
-        <EmptyState
+        <ChartPlaceholder
+          type="empty"
+          :shape="shape"
           :title="emptyTitle"
           :description="emptyDescription"
-          :icon="emptyIcon"
-          size="small"
-          bordered
-          :data-testid="`${testId}__empty`"
+          :test-id="testId"
         >
           <template
             v-if="$slots['empty-actions']"
@@ -115,7 +133,7 @@
           >
             <slot name="empty-actions" />
           </template>
-        </EmptyState>
+        </ChartPlaceholder>
       </slot>
     </div>
     <slot

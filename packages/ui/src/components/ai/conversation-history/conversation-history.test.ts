@@ -12,6 +12,7 @@ import { page } from 'vitest/browser'
 import { h } from 'vue'
 
 import Default from '../../../../examples/conversation-history/default.vue'
+import ErrorExample from '../../../../examples/conversation-history/error.vue'
 import Projects from '../../../../examples/conversation-history/projects.vue'
 import RichRows from '../../../../examples/conversation-history/rich-rows.vue'
 import States from '../../../../examples/conversation-history/states.vue'
@@ -213,9 +214,40 @@ describe('ConversationHistory', () => {
     expect(view.getByTestId('conversation-history__no-match')).toHaveTextContent(
       'No conversations match “zzz”.'
     )
+    expect(view.getByRole('status')).toBe(view.getByTestId('conversation-history__no-match'))
+    expect(view.queryByRole('alert')).toBeNull()
     expect(view.queryAllByTestId('conversation-history__item')).toHaveLength(0)
     await userEvent.clear(search)
     expect(view.getAllByTestId('conversation-history__item')).toHaveLength(items.length)
+  })
+
+  it('shows a failed load as a danger alert, apart from the empty and no-match notes', async () => {
+    const view = render(ConversationHistory, {
+      props: { items, now, error: 'The service did not answer.' }
+    })
+    const alert = view.getByRole('alert')
+    expect(alert).toBe(view.getByTestId('conversation-history__error'))
+    expect(alert).toHaveTextContent('Could not load the conversations')
+    expect(alert).toHaveTextContent('The service did not answer.')
+    expect(view.queryAllByTestId('conversation-history__item')).toHaveLength(0)
+    expect(view.queryByTestId('conversation-history__empty')).toBeNull()
+    expect(view.queryByRole('button', { name: 'Try again' })).toBeNull()
+    view.unmount()
+    const calls: unknown[] = []
+    const listened = render(ConversationHistory, {
+      props: { error: 'Timeout', onRetry: (event: MouseEvent) => calls.push(event) }
+    })
+    await userEvent.click(listened.getByRole('button', { name: 'Try again' }))
+    expect(calls).toHaveLength(1)
+    expect(calls[0]).toBeInstanceOf(MouseEvent)
+  })
+
+  it('renders the error example and retries into the loading state', async () => {
+    const view = render(ErrorExample)
+    await expectNoA11yViolations(view.container)
+    await userEvent.click(view.getByRole('button', { name: 'Try again' }))
+    expect(view.queryByRole('alert')).toBeNull()
+    expect(view.getByTestId('conversation-history__loading')).toBeTruthy()
   })
 
   it('moves focus to the next row after a delete', async () => {

@@ -91,6 +91,7 @@ The block takes the open folder through props and emits every action; it fetches
 | `defaultMoveOpen`       | `boolean`               | Opens the Move dialog on mount for the selected files.                                                                  |
 | `transfers`             | `FileBrowserTransfer[]` | The files in the transfer card (`UploadProgressItem` plus the `target` folder); empty hides it.                         |
 | `transferOperation`     | `'upload' \| 'move'`    | What the transfer card is running.                                                                                      |
+| `defaultSearch`         | `string`                | The search the table opens with.                                                                                        |
 
 | Event             | Payload                             | When                                                                     |
 | ----------------- | ----------------------------------- | ------------------------------------------------------------------------ |
@@ -223,6 +224,8 @@ A file's object key is `path + entry.name`. To go live on Azion Object Storage, 
 - Empty: `entries` is `[]` inside `assets/` of a build; the `..` row stays and the empty state offers Add to files.
 - Error: `error` is set; the storage name, the search row (search, Download CSV and the column settings disabled, Refresh live) and the path stay, Add to files is disabled and a danger `Alert` with the message and Retry takes the table's place. Every view block's error state follows one rule: the filter or search stays in place, disabled; Download CSV and the preferences are disabled; Refresh stays live.
 - MoveObject: `movable` with two files in `selectedKeys` and `defaultMoveOpen`; the Move dialog is open and Move emits `move`.
+- Loading: `loading` with no `entries`; the storage name, the search row and the path stay, Refresh spins and the table shows its loading rows.
+- NoMatch: `defaultSearch="kubernetes"`, a search that matches nothing in the folder; the table says No matching files with Clear search.
 
 ## Related
 

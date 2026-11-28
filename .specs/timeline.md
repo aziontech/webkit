@@ -4,11 +4,11 @@ category: content
 structure: composition
 status: implemented
 stability: preview
-spec_version: 1
+spec_version: 2
 template: 2
-checksum: 34687a20c90a2da7d6062d06643aaad6d7b4763e820a6f2df558638054fabff3
+checksum: 99256629763e813fc5453d63e3f65e4f4f49c2b255ae3103c1abfaeee6b1324b
 created: 2026-11-23
-last_updated: 2026-11-25
+last_updated: 2026-11-27
 ---
 
 # Timeline — Component Spec
@@ -44,7 +44,7 @@ It is read-only and has no current position: unlike `Stepper` it does not move a
 - `outcome-icon` — a small outcome mark the app can put in an item's `marker` slot when an event is a finished run.
 - `avatar` — the actor's picture, in an item's `marker` slot, when the people matter more than the event type.
 - `stepper` — the look-alike: a vertical rail of dots too, but for steps the reader moves through.
-- `empty-state` — what the page shows instead of a timeline that has no events.
+- `empty-state` — what the timeline shows when it has no events, and, with `severity="danger"`, when its history failed to load.
 
 ## Best practices
 
@@ -54,7 +54,8 @@ It is read-only and has no current position: unlike `Stepper` it does not move a
 - Use `Timeline.Group` for histories longer than a screen; format its `label` in the app with `useLocale` (a date, "Today", "Yesterday").
 - Put long content (a full comment, a diff) in the default slot, short and quoted; link to the full record rather than rendering it all.
 - `size="small"` is for a side panel or a drawer; the page body uses `medium`.
-- When the history is empty, render an `EmptyState` in place of the timeline, not a timeline with no items.
+- When the history is empty, keep rendering the timeline: it shows its own empty state. Set `emptyTitle` and `emptyDescription` to say what will appear ("No activity on this ticket yet").
+- When the history fails to load, pass the message in `error` and listen to `retry`; never leave a failed load looking empty.
 
 ## Usage
 
@@ -97,21 +98,21 @@ import TimelineItem from '@aziontech/ui/timeline-item'
 
 ## Sub-components
 
-The root ships a **compound API**: `index.ts` attaches `Item` and `Group` to the root so `<Timeline.Item>` and `<Timeline.Group>` resolve from one import. The timeline has no open/closed state, so there is no `Trigger` / `Content`; `Item` and `Group` are the closed-list part words for what the parts are. The root provides a read-only context (`injection-key.ts`, `TimelineInjectionKey = Symbol('Timeline')`) holding `size` and `timeFormat`; `composables/use-timeline-context.ts` exports `useTimelineContext` and the `TimelineContext` type (`CODE_QUALITY.md` § 3.5) and throws a clear error outside `<Timeline>`. No part registers itself or reads its slot: the line under the last item is hidden by CSS (`:last-child`).
+The root ships a **compound API**: `index.ts` attaches `Item` and `Group` to the root so `<Timeline.Item>` and `<Timeline.Group>` resolve from one import. The timeline has no open/closed state, so there is no `Trigger` / `Content`; `Item` and `Group` are the closed-list part words for what the parts are. The root provides a read-only context (`injection-key.ts`, `TimelineInjectionKey = Symbol('Timeline')`) holding `size` and `timeFormat`; `composables/use-timeline-context.ts` exports `useTimelineContext` and the `TimelineContext` type (`CODE_QUALITY.md` § 3.5) and throws a clear error outside `<Timeline>`. No part registers itself or reads its slot: the line under the last item is hidden by CSS (`:last-child`), and the empty state is an item placed first that shows only when it is the only child (`:only-child`).
 
 Markup: the root is an `<ol>`. An Item is an `<li>`. A Group is an `<li>` holding its label and a nested `<ol>` of Items, named by that label (`aria-labelledby`).
 
 - `timeline-item/timeline-item.vue` — one event: `<li data-slot="timeline-item">` → the marker column (`data-slot="timeline-marker"`, `aria-hidden="true"`, then the connector line `data-slot="timeline-connector"` running down to the next item) and the content column (title, then a meta line with the actor and the `Timestamp`, then the description, then the default slot in `data-slot="timeline-body"`).
   - Props:
 
-    | Prop          | Type                                                        | Default     | Required | JSDoc                                                                                                                               |
-    | ------------- | ----------------------------------------------------------- | ----------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-    | `title`       | `string`                                                    | `''`        | false    | What happened, in plain words ("Status changed to Solved").                                                                         |
-    | `description` | `string`                                                    | `''`        | false    | One or two lines of detail under the title.                                                                                         |
-    | `actor`       | `string`                                                    | `''`        | false    | Who did it (a person, a team or a system); shown before the time.                                                                    |
+    | Prop          | Type                                                        | Default     | Required | JSDoc                                                                                                                              |
+    | ------------- | ----------------------------------------------------------- | ----------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+    | `title`       | `string`                                                    | `''`        | false    | What happened, in plain words ("Status changed to Solved").                                                                        |
+    | `description` | `string`                                                    | `''`        | false    | One or two lines of detail under the title.                                                                                        |
+    | `actor`       | `string`                                                    | `''`        | false    | Who did it (a person, a team or a system); shown before the time.                                                                  |
     | `time`        | `string \| number \| Date`                                  | `undefined` | false    | When it happened, rendered by `Timestamp` in the root's `timeFormat`; a `Date`, an epoch or an ISO string. Absent renders no time. |
-    | `severity`    | `'neutral' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'neutral'` | false    | What the event means for the reader; colours the marker with its `-mark` token.                                                     |
-    | `icon`        | `string`                                                    | `''`        | false    | Icon class (`az az-clock`) drawn as the marker instead of the dot.                                                       |
+    | `severity`    | `'neutral' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'neutral'` | false    | What the event means for the reader; colours the marker with its `-mark` token.                                                    |
+    | `icon`        | `string`                                                    | `''`        | false    | Icon class (`az az-clock`) drawn as the marker instead of the dot.                                                                 |
 
   - Events: _none_.
   - Slots: `default` — content under the description (a quoted comment, a link, a small key-value list); `marker` — replaces the dot or icon (an `Avatar`, an `OutcomeIcon`), sized by the app to the marker box.
@@ -120,8 +121,8 @@ Markup: the root is an `<ol>`. An Item is an `<li>`. A Group is an `<li>` holdin
 - `timeline-group/timeline-group.vue` — the events of one period: `<li data-slot="timeline-group">` → the label (`data-slot="timeline-group-label"`, with an id from `useId()`) and an `<ol aria-labelledby="<that id>">` holding the Items. It provides `TimelineGroupInjectionKey` (`Symbol('TimelineGroup')`, `{ grouped: true }`, in `injection-key.ts`); an Item reads it with the default `{ grouped: false }` and, when the root's `timeFormat` is `local`, renders its `Timestamp` with `format="time"` (the day is in the group label; the panel still lists the full date).
   - Props:
 
-    | Prop    | Type     | Default | Required | JSDoc                                                        |
-    | ------- | -------- | ------- | -------- | ------------------------------------------------------------ |
+    | Prop    | Type     | Default | Required | JSDoc                                                                     |
+    | ------- | -------- | ------- | -------- | ------------------------------------------------------------------------- |
     | `label` | `string` | `''`    | false    | The period's header ("Today", "November 21, 2026"), formatted by the app. |
 
   - Events: _none_.
@@ -160,36 +161,41 @@ The same change rewrites the `timeline` entry of `packages/ui/src/cli/migrations
 
 ## Props
 
-| Prop           | Type                             | Default    | Required | JSDoc                                                                                                   |
-| -------------- | -------------------------------- | ---------- | -------- | ------------------------------------------------------------------------------------------------------- |
-| `size`         | `'small' \| 'medium'`            | `'medium'` | false    | Density of every item: `small` for a side panel or drawer, `medium` for a page body.                    |
-| `timeFormat`   | `'relative' \| 'local' \| 'utc'` | `'local'`  | false    | How every item's `time` reads, passed to `Timestamp` as its `format`; inside a `Timeline.Group`, `local` reads as Timestamp's `time` (hour and minute only), because the group label carries the date. |
-| `loading`      | `boolean`                        | `false`    | false    | Renders three placeholder items in place of the slot while the history loads; sets `aria-busy`.         |
-| `loadingLabel` | `string`                         | `''`       | false    | What a screen reader hears while loading. Empty uses the locale catalog (`Loading activity`).          |
-| `ariaLabel`    | `string`                         | `''`       | false    | Accessible name of the list. Empty uses the locale catalog (`Activity`).                                |
+| Prop               | Type                             | Default    | Required | JSDoc                                                                                                                                                                                                  |
+| ------------------ | -------------------------------- | ---------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `size`             | `'small' \| 'medium'`            | `'medium'` | false    | Density of every item: `small` for a side panel or drawer, `medium` for a page body.                                                                                                                   |
+| `timeFormat`       | `'relative' \| 'local' \| 'utc'` | `'local'`  | false    | How every item's `time` reads, passed to `Timestamp` as its `format`; inside a `Timeline.Group`, `local` reads as Timestamp's `time` (hour and minute only), because the group label carries the date. |
+| `loading`          | `boolean`                        | `false`    | false    | Renders three placeholder items in place of the slot while the history loads; sets `aria-busy`.                                                                                                        |
+| `loadingLabel`     | `string`                         | `''`       | false    | What a screen reader hears while loading. Empty uses the locale catalog (`Loading activity`).                                                                                                          |
+| `ariaLabel`        | `string`                         | `''`       | false    | Accessible name of the list. Empty uses the locale catalog (`Activity`).                                                                                                                               |
+| `emptyTitle`       | `string`                         | `''`       | false    | Title shown when the slot renders no item. Empty uses the locale catalog (`No activity yet`).                                                                                                          |
+| `emptyDescription` | `string`                         | `''`       | false    | Description under the empty title. Empty uses the locale catalog.                                                                                                                                      |
+| `error`            | `string`                         | `''`       | false    | Message of a load that failed. When set, a danger state with this message replaces the items, never the empty state.                                                                                   |
 
 ## Events
 
-| _none_ | — | — |
+| Event   | Payload               | Description                                                                             |
+| ------- | --------------------- | --------------------------------------------------------------------------------------- |
+| `retry` | `(event: MouseEvent)` | The Try again action of the failed state was pressed. Listening to it shows the action. |
 
-Read-only display; a `Timestamp` and any content in the slots emit their own events.
+Otherwise read-only display; a `Timestamp` and any content in the slots emit their own events.
 
 ## Slots
 
-| Slot      | Scope | Notes                                                                                          |
-| --------- | ----- | ---------------------------------------------------------------------------------------------- |
-| `default` | —     | `Timeline.Item` children, or `Timeline.Group` children, in display order. Hidden while `loading`. |
+| Slot      | Scope | Notes                                                                                                        |
+| --------- | ----- | ------------------------------------------------------------------------------------------------------------ |
+| `default` | —     | `Timeline.Item` children, or `Timeline.Group` children, in display order. Hidden while `loading` or `error`. |
 
 ## States
 
-- Visual states: `default`, `loading`. No hover, focus, selection or disabled state of its own: only the `Timestamp` and slotted content are interactive. No `readonly` or `invalid` state either: it is display-only, with no field and no validation.
+- Visual states: `default`, `loading`, `empty`, `error`. No hover, focus, selection or disabled state of its own: only the `Timestamp` and slotted content are interactive. No `readonly` or `invalid` state either: it is display-only, with no field and no validation.
 - `data-size` on the root mirrors `size`; items read it from the context and carry their own `data-size`.
-- `data-loading` on the root mirrors `loading`; `aria-busy="true"` while loading. The placeholders are three `aria-hidden` `<li>` with a circle `Skeleton` as the marker and two line `Skeleton`s as the content, plus one visually hidden `<li>` with the loading label.
+- `data-loading` on the root mirrors `loading`, `data-error` mirrors `error` while not loading; `aria-busy="true"` while loading. The placeholders are three `aria-hidden` `<li>` with a circle `Skeleton` as the marker and two line `Skeleton`s as the content, plus one visually hidden `<li>` with the loading label.
 - `data-severity` on each Item mirrors `severity`; the marker colour switches on it.
 - `data-marker="dot" | "icon" | "custom"` on each Item says which marker renders.
 - Part markers: `data-slot="timeline"`, `timeline-item`, `timeline-marker`, `timeline-connector`, `timeline-title`, `timeline-meta`, `timeline-description`, `timeline-body`, `timeline-group`, `timeline-group-label`.
 - `data-orientation="vertical"` on the root.
-- Empty: the app renders `EmptyState` instead of the timeline; the component does not inspect its slot (`CODE_QUALITY.md` § 3.6). Error: the page's `Alert` with Retry; the component fetches nothing.
+- Load states (decision R1-L7-3, roadmap 1.11): `loading` draws three placeholder items (`aria-busy`). Empty: the timeline draws its own small `EmptyState` (`emptyTitle`, default No activity yet, and `emptyDescription`) in an item placed before the slot, which CSS shows only while it is the list's only child (`hidden only:block`), so the component never reads its slot (`CODE_QUALITY.md` § 3.6) and the empty state disappears as soon as one item renders. A failed load (`error`, `data-error` on the root) is never shown as empty: the `EmptyState` with `severity="danger"` (Couldn't load the activity, the `error` message under it, `role="alert"`) replaces the items, with a secondary small Try again button when the consumer listens to `retry`; the component fetches nothing. Priority: loading, then error, then items or empty. Not enough data: one event is still a history, so there is no separate state. No match: the timeline has no filter or search of its own; a page that filters the events renders no items and passes a no-match `emptyTitle` (such as No events match these filters). Groups space themselves from a previous group (`[data-slot=timeline-group] ~`), so the hidden empty item before the first group adds no space.
 
 ## Motion & Animations
 
@@ -197,36 +203,36 @@ _none_ — the timeline is static. The loading placeholders use `Skeleton`'s own
 
 ## Tokens
 
-| Region                                | Token (TOKENS.md)                      |
-| ------------------------------------- | -------------------------------------- |
-| typography (title, medium)            | `.text-label-md`                       |
-| typography (title, small)             | `.text-label-sm`                       |
-| typography (meta, description, body, medium) | `.text-body-sm`                  |
-| typography (meta, description, body, small)  | `.text-body-xs`                  |
-| typography (group label)              | `.text-label-sm`                       |
-| title ink                             | `var(--text-default)`                  |
-| meta, description and group label ink | `var(--text-muted)`                    |
-| body ink                              | `var(--text-default)`                  |
-| marker (neutral)                      | `var(--text-muted)`                    |
-| marker (info)                         | `var(--info-mark)`                     |
-| marker (success)                      | `var(--success-mark)`                  |
-| marker (warning)                      | `var(--warning-mark)`                  |
-| marker (danger)                       | `var(--danger-mark)`                   |
-| connector line                        | `var(--border-default)`                |
-| spacing between items (medium)        | `var(--spacing-md)`                    |
-| spacing between items (small)         | `var(--spacing-sm)`                    |
-| spacing marker to content (medium)    | `var(--spacing-sm)`                    |
-| spacing marker to content (small)     | `var(--spacing-xs)`                    |
-| spacing title to meta and body        | `var(--spacing-2xs)`                   |
-| spacing above a group label           | `var(--spacing-md)`                    |
+| Region                                       | Token (TOKENS.md)       |
+| -------------------------------------------- | ----------------------- |
+| typography (title, medium)                   | `.text-label-md`        |
+| typography (title, small)                    | `.text-label-sm`        |
+| typography (meta, description, body, medium) | `.text-body-sm`         |
+| typography (meta, description, body, small)  | `.text-body-xs`         |
+| typography (group label)                     | `.text-label-sm`        |
+| title ink                                    | `var(--text-default)`   |
+| meta, description and group label ink        | `var(--text-muted)`     |
+| body ink                                     | `var(--text-default)`   |
+| marker (neutral)                             | `var(--text-muted)`     |
+| marker (info)                                | `var(--info-mark)`      |
+| marker (success)                             | `var(--success-mark)`   |
+| marker (warning)                             | `var(--warning-mark)`   |
+| marker (danger)                              | `var(--danger-mark)`    |
+| connector line                               | `var(--border-default)` |
+| spacing between items (medium)               | `var(--spacing-md)`     |
+| spacing between items (small)                | `var(--spacing-sm)`     |
+| spacing marker to content (medium)           | `var(--spacing-sm)`     |
+| spacing marker to content (small)            | `var(--spacing-xs)`     |
+| spacing title to meta and body               | `var(--spacing-2xs)`    |
+| spacing above a group label                  | `var(--spacing-md)`     |
 
 The marker box is 1.5rem square at `medium` and 1.25rem at `small`, the height of the title line, so the title centres on its marker; the dot is 0.625rem (small 0.5rem); an icon is `text-label-md` (small `text-label-sm`). The dot is a circle (`rounded-full`), as in `StatusIndicator`.
 
 ## Theme gaps
 
-| Figma variable | Temporary primitive | Follow-up |
-| -------------- | ------------------- | --------- |
-| — (no Figma frame; every region maps to a TOKENS.md token) | — | — |
+| Figma variable                                             | Temporary primitive | Follow-up |
+| ---------------------------------------------------------- | ------------------- | --------- |
+| — (no Figma frame; every region maps to a TOKENS.md token) | —                   | —         |
 
 ## Accessibility (WCAG 2.1 AA)
 
@@ -239,12 +245,16 @@ The marker box is 1.5rem square at `medium` and 1.25rem at `small`, the height o
 
 ## Internationalization
 
-| Key                | English source     | Override prop  |
-| ------------------ | ------------------ | -------------- |
-| `timeline.label`   | `Activity`         | `ariaLabel`    |
-| `timeline.loading` | `Loading activity` | `loadingLabel` |
+| Key                         | English source                        | Override prop      |
+| --------------------------- | ------------------------------------- | ------------------ |
+| `timeline.label`            | `Activity`                            | `ariaLabel`        |
+| `timeline.loading`          | `Loading activity`                    | `loadingLabel`     |
+| `timeline.emptyTitle`       | `No activity yet`                     | `emptyTitle`       |
+| `timeline.emptyDescription` | `Events show up here as they happen.` | `emptyDescription` |
+| `timeline.errorTitle`       | `Couldn't load the activity`          | —                  |
+| `timeline.retry`            | `Try again`                           | —                  |
 
-- Both keys are added to `en.ts`, `pt-BR.ts` and `es.ts`.
+- Every key is added to `en.ts`, `pt-BR.ts` and `es.ts`.
 - Formatting: times go through `Timestamp` (`Intl.DateTimeFormat` and `Intl.RelativeTimeFormat` with the `ConfigProvider` locale and time zone). Titles, descriptions, actors and group labels are the app's text, already translated.
 
 ## Right-to-left
@@ -263,7 +273,7 @@ The marker box is 1.5rem square at `medium` and 1.25rem at `small`, the height o
 
 ## Performance
 
-- Bundle budget: `timeline-root` 2.5 KB gzip (the list, the context and the translation of two strings; `Skeleton` included); `timeline-item` 21.5 KB gzip, almost all of it `Timestamp`, which a page with a timeline shows anyway; `timeline-group` 1 KB; the compound `timeline` 23.5 KB. Measured at build and set to the measure plus a small headroom in `.size-limit.json`.
+- Bundle budget: `timeline-root` 2.5 KB gzip (the list, the context and the translation of its strings; `Skeleton` included; the empty and failed states' `EmptyState` and Try again `Button` load as lazy chunks); `timeline-item` 21.5 KB gzip, almost all of it `Timestamp`, which a page with a timeline shows anyway; `timeline-group` 1 KB; the compound `timeline` 23.5 KB. Measured at build and set to the measure plus a small headroom in `.size-limit.json`.
 - Runtime budget: 200 items render in under 50 ms; every item is static markup plus one `Timestamp`, and every `Timestamp` shares the one page-wide minute clock (`useMinuteClock`).
 - Heavy parts: none lazy-loaded; a history of hundreds of events is paged by the app ("Show older activity"), not virtualised.
 
@@ -274,6 +284,8 @@ The marker box is 1.5rem square at `medium` and 1.25rem at `small`, the height o
 - Severities — composite example, one item per `severity` value, dot and icon markers side by side. File `severities.vue`.
 - Sizes — composite example, the same three events at `small` and `medium`. File `sizes.vue`.
 - Loading — the placeholder items while the history loads. File `loading.vue`.
+- Empty — a history with no events, with the page's `emptyTitle` and `emptyDescription`. File `empty.vue`. Justified: the empty state is a state the component owns (roadmap 1.11).
+- Error — a history that failed to load, with its message and Try again. File `error.vue`. Justified: a failed load must read as a failure, never as empty (roadmap 1.11).
 - With marker — the `marker` slot holding an `Avatar` of each actor (an audit trail where the people matter). File `with-marker.vue`. Justified: the slot is the only way to show a picture or an `OutcomeIcon` as the marker, and it is not visible in any other example.
 
 ## Constraints — DO NOT

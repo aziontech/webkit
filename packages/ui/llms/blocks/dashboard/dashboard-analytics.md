@@ -194,6 +194,7 @@ The block takes its figures through props and emits its actions; it fetches noth
 | `loading`         | `boolean`                        | The period is loading: every tile, chart and the table hold a `Skeleton`, Expand and Export CSV disable.                                               |
 | `error`           | `string`                         | Why the period could not load; one danger `Alert` under the heading shows it with Retry, and the regions show `Not available.`                         |
 | `refetching`      | `boolean`                        | The period is reloading over figures already shown: the data stays and every chart holds its previous render at reduced opacity.                       |
+| `defaultSearch`   | `string`                         | The Top hosts search the overview opens with.                                                                                                          |
 
 | Event           | Payload   | When                             |
 | --------------- | --------- | -------------------------------- |
@@ -303,6 +304,7 @@ Then delete `sample.ts` and its import.
 - MetricsOverview: six cross-product tiles and six highlight cards, each with a footer link to its product dashboard.
 - Usage: the Data usage page, consumption per meter and per project against the previous period.
 - Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a quiet band and every region keeps its header over `Not available.`
+- HostsNoMatch: `defaultSearch="kubernetes"`, a Top hosts search that matches no host or service; the other cards keep their figures and the table says No matching rows.
 
 ## Related
 
@@ -321,6 +323,7 @@ Then delete `sample.ts` and its import.
 - `Loading` — While the first response loads, every tile, chart and the table hold their place with a Skeleton, so the grid does not reflow when data arrives.
 - `Refetching` — The period reloads over figures already shown (a new period, a Refresh): the tiles, charts and table keep their data and every chart holds its previous render at reduced opacity, so nothing jumps to a Skeleton.
 - `Empty` — No traffic in the period. The tiles show a dash with no delta or trend, and each card keeps its box with an EmptyState that says nothing was recorded.
+- `HostsNoMatch` — A Top hosts search that matches no host or service: every other card keeps its figures, and the table keeps its header and search over No matching rows.
 - `Error` — The request for the period failed: one danger `Alert` under the page heading names what did not load and offers Retry; the tiles read as dashes over a quiet band and every card keeps its header over a quiet `Not available.` line.
 - `Metrics` — Real-time metrics per product: a PageTabs strip switches between Applications, Functions, Firewall, DNS and Data stream, and a Period Select in the page header (Last hour, Last 24 hours, Last 7 days, Last 30 days) drives every region. Each product shows its own four StatTiles with sparkline and change against the previous period, over four ChartCards of area, line or stacked bar Charts that share one crosshair. Products with more than one dashboard add a ToggleGroup under the tabs: Applications switches between Overview, Status codes (the status card over a status and upstream status table with search and an All, 2xx, 3xx, 4xx, 5xx status-class filter) and Request breakdown (an IP address table with search); Firewall adds Denied sources. Every card menu copies its GraphQL query and exports its rows as CSV.
 - `Expanded` — The Requests over time card opened from its Expand button: a large Dialog with the card title and its description, the Line or Bar ToggleGroup shared with the card, and the chart at a 420px plot (the table card opens with ten rows per page). Closing it returns focus to Expand. Every card's menu works: Copy query copies the card's GraphQL query and Export CSV downloads its rows, each confirmed by a toast.
@@ -339,7 +342,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
   import StatTile from '@aziontech/ui/stat-tile'
   import StatTileGroup from '@aziontech/ui/stat-tile-group'
   import { useLocale } from '@aziontech/ui/use-locale'
-  import { computed, ref, watch } from 'vue'
+  import { computed, ref, watchEffect } from 'vue'
 
   import { type FigureFormat, hostColumns, trafficCards, trafficFigures } from './analytics-cards'
   import {
@@ -455,6 +458,8 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
     error?: string
     /** The period is reloading over figures already shown: the data stays and every chart holds its previous render at reduced opacity. */
     refetching?: boolean
+    /** The Top hosts search the overview opens with. */
+    defaultSearch?: string
   }
 
   const props = withDefaults(defineProps<AnalyticsDashboardProps>(), {
@@ -469,7 +474,8 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
     defaultExpanded: '',
     loading: false,
     error: '',
-    refetching: false
+    refetching: false,
+    defaultSearch: ''
   })
 
   const emit = defineEmits<{ retry: [event: MouseEvent] }>()
@@ -536,13 +542,11 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
   const requestsForm = ref('line')
   const statusForm = ref('bar')
   const statusHidden = ref<string[]>([])
-  watch(
-    [statusForm, statusCodes],
-    ([form, series]) => (statusHidden.value = hiddenForStatusForm(form, series)),
-    { immediate: true }
-  )
+  watchEffect(() => {
+    statusHidden.value = hiddenForStatusForm(statusForm.value, statusCodes.value)
+  })
   const activeIndex = ref<number | null>(null)
-  const search = ref('')
+  const search = ref(props.defaultSearch)
 
   const cardRows: Record<AnalyticsDashboardCardId, () => object[]> = {
     requests: () => seriesRows(requests.value, labels.value),

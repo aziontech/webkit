@@ -297,6 +297,8 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
 
   const blocked = computed(() => props.loading || props.error !== '')
   const noSeries: ServiceMonitoringSeriesData = { labels: [], series: [] }
+  const PLACEHOLDER_TREND: (number | null)[] = [null]
+  const tileTrend = (trend: (number | null)[]) => (trend.length ? trend : PLACEHOLDER_TREND)
   const services = computed(() => props.services ?? (blocked.value ? [] : sampleServices))
   const latency = computed(
     () => props.latency ?? (blocked.value ? noSeries : sampleLatency[timeWindow.value])
@@ -388,7 +390,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
               :delta="service.status.severity === 'danger' ? null : service.delta"
               :delta-label="deltaLabel"
               inverse
-              :trend="service.trend"
+              :trend="tileTrend(service.trend)"
               :loading="loading"
               :error="error"
             >
@@ -643,7 +645,7 @@ export const sampleIdleServices: ServiceMonitoringService[] = sampleServices.map
   ...service,
   latency: null,
   delta: null,
-  trend: []
+  trend: service.trend.map(() => null)
 }))
 
 export const sampleLatency: Record<ServiceMonitoringWindow, ServiceMonitoringSeriesData> = {

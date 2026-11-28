@@ -86,6 +86,11 @@
       "file": "variants/empty.vue"
     },
     {
+      "name": "NoMatch",
+      "summary": "A search that matches no event in the period: the numbers, the chart and the table's header stay, and the table says No events match this search.",
+      "file": "variants/no-match.vue"
+    },
+    {
       "name": "Loading",
       "summary": "The first load: Skeletons hold the Events, Errors and Avg request time values and the chart band, and the event table shows its loading rows.",
       "file": "variants/loading.vue"

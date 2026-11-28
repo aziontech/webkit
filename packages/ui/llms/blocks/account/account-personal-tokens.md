@@ -71,14 +71,15 @@ Revoke asks in a danger `ConfirmDialog` that says what stops working and that it
 
 The block takes its tokens through props and emits every action; it fetches nothing and never makes a secret. `PersonalTokensToken`, `PersonalTokensCreateValues`, `PersonalTokensSecret` and `PersonalTokensProps` are exported from `account-personal-tokens.vue`, and `sample.ts` holds the sample tokens and clock the block renders when `tokens` and `now` are left out (the tokens never while `loading` or `error` is set).
 
-| Prop       | Type                           | What it does                                                                                                               |
-| ---------- | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
-| `tokens`   | `PersonalTokensToken[]`        | The rows; the filter, the sort and the pages run on them in the browser. Pass `[]` for an account with none.               |
-| `loading`  | `boolean`                      | A request is in flight. With no tokens it is the first load (the table shows its loading rows); with tokens Refresh spins. |
-| `error`    | `string`                       | Why the load failed, shown in the danger `Alert` with Retry that replaces the controls and the table.                      |
-| `creating` | `boolean`                      | The create request is in flight; the drawer's fields lock and its submit spins.                                            |
-| `now`      | `Date`                         | The moment Status and the expiry hint count from.                                                                          |
-| `secret`   | `PersonalTokensSecret \| null` | `v-model:secret`: the token the create request returned; set, the reveal dialog opens; closing it sets `null`.             |
+| Prop          | Type                           | What it does                                                                                                               |
+| ------------- | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| `tokens`      | `PersonalTokensToken[]`        | The rows; the filter, the sort and the pages run on them in the browser. Pass `[]` for an account with none.               |
+| `loading`     | `boolean`                      | A request is in flight. With no tokens it is the first load (the table shows its loading rows); with tokens Refresh spins. |
+| `error`       | `string`                       | Why the load failed, shown in the danger `Alert` with Retry that replaces the controls and the table.                      |
+| `creating`    | `boolean`                      | The create request is in flight; the drawer's fields lock and its submit spins.                                            |
+| `now`         | `Date`                         | The moment Status and the expiry hint count from.                                                                          |
+| `secret`      | `PersonalTokensSecret \| null` | `v-model:secret`: the token the create request returned; set, the reveal dialog opens; closing it sets `null`.             |
+| `defaultText` | `string`                       | Search text the filter starts with, shown as a free-text token.                                                            |
 
 | Event     | Payload                                                    | When                                                                     |
 | --------- | ---------------------------------------------------------- | ------------------------------------------------------------------------ |
@@ -166,6 +167,7 @@ Then delete `sample.ts` and its import.
 - Loading: the first load (`loading` with no `tokens`); controls row and the table's loading rows.
 - Error: the list did not load (`error` is set); a danger Alert with the message and Retry replaces the table.
 - Created: the one-time reveal dialog open after Create (`secret` holds the returned token).
+- NoMatch: `defaultText="kubernetes"`, a search that matches no token; the table says No matching tokens with Clear filters.
 
 ## Related
 
@@ -178,6 +180,7 @@ Then delete `sample.ts` and its import.
 
 - `Default` — primary (the code below)
 - `Empty` — No token yet: the heading stays and a flush card with an EmptyState and Create Personal Token replaces the controls row and the table.
+- `NoMatch` — A search that matches no token: the filter keeps the token, Create token stays, and the table says No matching tokens with Clear filters.
 - `Loading` — The first load: the controls row and the table shell with its loading rows, before the empty state can be decided.
 - `Error` — The list could not load: a danger Alert with Retry in place of the table; Retry loads the tokens.
 - `Created` — Right after Create: the one-time reveal Dialog with the warning, the masked secret with show and copy, and a confirmation that the token was copied.
@@ -262,6 +265,8 @@ Each variant is the same screen in another state: `get_block("account/account-pe
     creating?: boolean
     /** The moment statuses, the expiry hint and the relative times count from. Left out, the sample clock with the sample, the real clock with your tokens. */
     now?: Date
+    /** Search text the filter starts with, shown as a free-text token. */
+    defaultText?: string
   }
 
   const props = withDefaults(defineProps<PersonalTokensProps>(), {
@@ -269,7 +274,8 @@ Each variant is the same screen in another state: `get_block("account/account-pe
     loading: false,
     error: '',
     creating: false,
-    now: undefined
+    now: undefined,
+    defaultText: ''
   })
 
   const emit = defineEmits<{
@@ -365,7 +371,13 @@ Each variant is the same screen in another state: `get_block("account/account-pe
     items: rows,
     columns,
     filtering: { fields: ['name', 'description', 'status'] },
-    propertyFiltering: { properties },
+    propertyFiltering: {
+      properties,
+      defaultQuery: {
+        tokens: props.defaultText ? [{ operator: ':', value: props.defaultText }] : [],
+        operation: 'and'
+      }
+    },
     pagination: { pageSize: 10, pageSizeOptions: [10, 25, 50] },
     preferences: { storageKey: 'personal-tokens' }
   })

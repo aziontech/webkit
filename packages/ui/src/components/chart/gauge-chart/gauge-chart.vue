@@ -3,11 +3,11 @@
   import { computed, inject, onScopeDispose, ref, useAttrs, useId, watch } from 'vue'
 
   import { useDirection } from '../../../composables/use-direction'
+  import { useHasListener } from '../../../composables/use-has-listener'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
-  import Alert from '../../feedback/alert/alert.vue'
-  import EmptyState from '../../feedback/empty-state/empty-state.vue'
   import Skeleton from '../../feedback/skeleton/skeleton.vue'
+  import ChartPlaceholder from '../chart/parts/chart-placeholder.vue'
   import { ChartCardInjectionKey } from '../chart-card/injection-key'
   import { type ChartThreshold, formatCompact, isFiniteNumber, thresholdToken } from '../lib'
 
@@ -36,7 +36,7 @@
     loading?: boolean
     /** Holds the previous reading at reduced opacity while new data loads. */
     refetching?: boolean
-    /** Error message; when set, a danger Alert replaces the dial. */
+    /** Error message; when set, the failed placeholder (danger label, message, Try again) replaces the dial. */
     error?: string
     /** Title of the empty state shown when there is no reading. Empty uses the locale catalog (`No data available`). */
     emptyTitle?: string
@@ -62,19 +62,25 @@
     ariaLabel: ''
   })
 
+  const emit = defineEmits<{
+    /** The built-in Try again button of the failed placeholder was pressed. Listening to it shows the button. */
+    retry: [event: MouseEvent]
+  }>()
+
   defineSlots<{
     /** Replaces the reading and caption under the arc. */
     value(props: { value: number; text: string; status: string }): unknown
-    /** Replaces the default EmptyState. */
+    /** Replaces the label card of the empty placeholder. */
     empty(): unknown
-    /** Actions under the default EmptyState. */
+    /** Actions on the label card of the empty placeholder. */
     'empty-actions'(): unknown
-    /** Replaces the default danger Alert. */
+    /** Replaces the label card of the failed placeholder. */
     error(): unknown
   }>()
 
   const attrs = useAttrs()
-  const { t, locale } = useTranslate({ gaugeChart: en.gaugeChart })
+  const hasListener = useHasListener()
+  const { t, locale } = useTranslate({ gaugeChart: en.gaugeChart, chart: en.chart })
   const card = inject(ChartCardInjectionKey, null)
   const direction = useDirection()
   const reducedMotion = usePreferredReducedMotion()
@@ -218,29 +224,34 @@
       />
     </div>
     <div
-      v-else-if="hasError"
-      class="flex w-full items-center justify-center p-(--spacing-md)"
+      v-else-if="hasError || isEmpty"
+      :data-size="size"
+      class="flex aspect-[15/8] w-full data-[size=large]:max-w-72 data-[size=medium]:max-w-56 data-[size=small]:max-w-40"
     >
-      <slot name="error">
-        <Alert
-          severity="danger"
-          :label="error"
-          :data-testid="`${testId}__error`"
+      <slot
+        v-if="hasError"
+        name="error"
+      >
+        <ChartPlaceholder
+          type="error"
+          shape="gauge"
+          :title="t('chart.loadError')"
+          :description="error"
+          :retryable="hasListener('retry')"
+          :test-id="testId"
+          @retry="emit('retry', $event)"
         />
       </slot>
-    </div>
-    <div
-      v-else-if="isEmpty"
-      class="flex w-full items-stretch"
-    >
-      <slot name="empty">
-        <EmptyState
+      <slot
+        v-else
+        name="empty"
+      >
+        <ChartPlaceholder
+          type="empty"
+          shape="gauge"
           :title="emptyTitle || t('gaugeChart.emptyTitle')"
           :description="emptyDescription"
-          icon="az az-gauge"
-          size="small"
-          bordered
-          :data-testid="`${testId}__empty`"
+          :test-id="testId"
         >
           <template
             v-if="$slots['empty-actions']"
@@ -248,7 +259,7 @@
           >
             <slot name="empty-actions" />
           </template>
-        </EmptyState>
+        </ChartPlaceholder>
       </slot>
     </div>
     <div

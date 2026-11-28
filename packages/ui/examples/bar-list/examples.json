@@ -19,12 +19,12 @@
     },
     {
       "name": "Empty",
-      "summary": "No items for the range: the list shows an EmptyState instead.",
+      "summary": "No items for the range: gray ranked bars hold the list's height under a neutral label.",
       "file": "empty.vue"
     },
     {
       "name": "Error",
-      "summary": "`error` holds the message of a failed load; the error slot shows the cause and a Try again button in place of the rows, the same error state as Chart and DataTable.",
+      "summary": "`error` holds the message of a failed load: the same gray bars carry a danger label with the cause, and Try again shows because the page listens to `retry`. A failed load is never drawn as an empty list.",
       "file": "error.vue"
     },
     {

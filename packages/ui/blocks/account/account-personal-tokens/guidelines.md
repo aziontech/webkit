@@ -59,14 +59,15 @@ Revoke asks in a danger `ConfirmDialog` that says what stops working and that it
 
 The block takes its tokens through props and emits every action; it fetches nothing and never makes a secret. `PersonalTokensToken`, `PersonalTokensCreateValues`, `PersonalTokensSecret` and `PersonalTokensProps` are exported from `account-personal-tokens.vue`, and `sample.ts` holds the sample tokens and clock the block renders when `tokens` and `now` are left out (the tokens never while `loading` or `error` is set).
 
-| Prop       | Type                           | What it does                                                                                                               |
-| ---------- | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
-| `tokens`   | `PersonalTokensToken[]`        | The rows; the filter, the sort and the pages run on them in the browser. Pass `[]` for an account with none.               |
-| `loading`  | `boolean`                      | A request is in flight. With no tokens it is the first load (the table shows its loading rows); with tokens Refresh spins. |
-| `error`    | `string`                       | Why the load failed, shown in the danger `Alert` with Retry that replaces the controls and the table.                      |
-| `creating` | `boolean`                      | The create request is in flight; the drawer's fields lock and its submit spins.                                            |
-| `now`      | `Date`                         | The moment Status and the expiry hint count from.                                                                          |
-| `secret`   | `PersonalTokensSecret \| null` | `v-model:secret`: the token the create request returned; set, the reveal dialog opens; closing it sets `null`.             |
+| Prop          | Type                           | What it does                                                                                                               |
+| ------------- | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| `tokens`      | `PersonalTokensToken[]`        | The rows; the filter, the sort and the pages run on them in the browser. Pass `[]` for an account with none.               |
+| `loading`     | `boolean`                      | A request is in flight. With no tokens it is the first load (the table shows its loading rows); with tokens Refresh spins. |
+| `error`       | `string`                       | Why the load failed, shown in the danger `Alert` with Retry that replaces the controls and the table.                      |
+| `creating`    | `boolean`                      | The create request is in flight; the drawer's fields lock and its submit spins.                                            |
+| `now`         | `Date`                         | The moment Status and the expiry hint count from.                                                                          |
+| `secret`      | `PersonalTokensSecret \| null` | `v-model:secret`: the token the create request returned; set, the reveal dialog opens; closing it sets `null`.             |
+| `defaultText` | `string`                       | Search text the filter starts with, shown as a free-text token.                                                            |
 
 | Event     | Payload                                                    | When                                                                     |
 | --------- | ---------------------------------------------------------- | ------------------------------------------------------------------------ |
@@ -154,6 +155,7 @@ Then delete `sample.ts` and its import.
 - Loading: the first load (`loading` with no `tokens`); controls row and the table's loading rows.
 - Error: the list did not load (`error` is set); a danger Alert with the message and Retry replaces the table.
 - Created: the one-time reveal dialog open after Create (`secret` holds the returned token).
+- NoMatch: `defaultText="kubernetes"`, a search that matches no token; the table says No matching tokens with Clear filters.
 
 ## Related
 

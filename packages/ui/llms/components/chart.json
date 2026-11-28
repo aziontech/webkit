@@ -165,7 +165,7 @@
    "type": "string",
    "default": "''",
    "required": "false",
-   "doc": "Error message; when set, the plot renders a danger Alert instead of marks."
+   "doc": "Error message; when set, the failed placeholder (danger label, message, Try again) replaces the marks."
   },
   {
    "name": "emptyTitle",
@@ -227,6 +227,11 @@
    "name": "legend-toggle",
    "payload": "(event: MouseEvent, series: ChartSeries)",
    "notes": "A legend entry toggled; `series` is the consumer's own series object."
+  },
+  {
+   "name": "retry",
+   "payload": "(event: MouseEvent)",
+   "notes": "The Try again button of the failed placeholder was pressed. The button shows only while `error` is set and the consumer listens to this event; refetch here."
   }
  ],
  "slots": [
@@ -238,17 +243,17 @@
   {
    "name": "empty",
    "scope": "—",
-   "notes": "Replaces the default EmptyState."
+   "notes": "Replaces the label card of the empty placeholder."
   },
   {
    "name": "empty-actions",
    "scope": "—",
-   "notes": "Actions under the default EmptyState, such as a Clear filters button or a setup link. Ignored when `empty` replaces it."
+   "notes": "Actions on the label card of the empty placeholder, such as a Clear filters button or a setup link. Ignored when `empty` replaces it."
   },
   {
    "name": "error",
    "scope": "—",
-   "notes": "Replaces the default danger Alert."
+   "notes": "Replaces the label card of the failed placeholder."
   }
  ],
  "styleSeam": false,

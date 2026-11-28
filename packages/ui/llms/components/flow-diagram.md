@@ -42,9 +42,16 @@
 | `align` | `'start' \| 'center'` | `'start'` | false | Vertical alignment of the steps in a row. |
 | `uniform` | `boolean` | `false` | false | Gives every step the width and height of the largest one. |
 | `loading` | `boolean` | `false` | false | Shows placeholder steps while the diagram loads. |
+| `error` | `string` | `''` | false | Message of a load that failed. When set, a danger state with this message replaces the steps, never the empty state. |
 | `showPorts` | `boolean` | `true` | false | Draws the port squares where connectors meet the steps; turn off for a diagram a reader only views. |
 | `ariaLabel` | `string` | `''` | false | Accessible name of the diagram. Empty uses the locale catalog (`Diagram`). |
 | `openKeys` | `string[]` | `() => []` | false | Two-way value (`v-model:openKeys`). |
+
+## Events
+
+| Event | Payload | Notes |
+| --- | --- | --- |
+| `retry` | `(event: MouseEvent)` |  |
 
 ## Slots
 
@@ -87,6 +94,7 @@
 - Title: every row is one small control high (`min-h-7`) with `--spacing-sm` of bottom padding, so a button in the `actions` slot sits as far from the divider below as the header text sits from the border above, and cards with and without controls keep the same anchor height (their connectors stay level).
 - Data card: `data-state="open|closed"`; an unbound bindable node is dashed with `Not bound`; a pending bind dashes it too.
 - Loading: `aria-busy`, skeleton cards, one `role="status"` line. Empty: `EmptyState` unless the `empty` slot replaces it.
+- Load states (decision R1-L7-3, roadmap 1.11): loading, empty and a failed load share one box, at least 15 rem tall (`min-h-60` on the loading scroll area, `data-loading`, and on the state box), so a row of placeholder steps, the empty state and the failed state keep the same height and nothing moves when the diagram lands or fails; a loaded diagram keeps its own height. `loading` draws skeleton steps. Empty: no nodes and no composed steps draw the small `EmptyState` (Nothing is connected yet.) or the `empty` slot. A failed load (`error`, `data-error` on the root) is never shown as empty: in the same box, the `EmptyState` with `severity="danger"` (Couldn't load the diagram, the `error` message under it, `role="alert"`) and a secondary small Try again button when the consumer listens to `retry`; it wins over nodes and composed steps, and loading wins over it. Not enough data: one node is still a diagram, so there is no separate state. No match: the diagram has no filter or search of its own, so there is no no-match state; a page that filters nodes away passes no nodes and fills the `empty` slot with its no-match copy.
 - Edge `severity` colours the connector (`--<severity>-mark`); default `--accent`.
 - Scroll area (`__viewport`): `data-overflow-start` / `data-overflow-end` while content lies past that inline edge; it fades that edge and takes `tabindex="0"`, as it does whenever its content is taller than it.
 
@@ -115,6 +123,7 @@
 | `flowDiagram.connections` / `connection`                                 | Connections / {from} to {to}                        | —             |
 | `flowDiagram.route`                                                      | To {to}                                             | —             |
 | `flowDiagram.emptyTitle` / `loading`                                     | Nothing is connected yet. / Loading the diagram     | `empty` slot  |
+| `flowDiagram.errorTitle` / `retry`                                       | Couldn't load the diagram / Try again               | —             |
 
 - Formatting: none; metrics and labels arrive formatted.
 

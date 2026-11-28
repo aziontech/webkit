@@ -61,7 +61,7 @@
     loading?: boolean
     /** Holds the previous render at reduced opacity while new data loads. */
     refetching?: boolean
-    /** Error message; when set, the plot renders a danger Alert instead of marks. */
+    /** Error message; when set, the failed placeholder (danger label, message, Try again) replaces the marks. */
     error?: string
     /** Title of the empty state shown when no series has a value. Empty uses the locale catalog (`No data available`). */
     emptyTitle?: string
@@ -98,6 +98,9 @@
   const emit = defineEmits<{
     'point-click': [event: MouseEvent | globalThis.KeyboardEvent, point: ChartPoint]
     'legend-toggle': [event: MouseEvent, series: ChartSeries]
+
+    /** The built-in Try again button of the failed placeholder was pressed. Listening to it shows the button. */
+    retry: [event: MouseEvent]
   }>()
 
   const activeIndex = defineModel<number | null>('activeIndex', { default: null })
@@ -107,11 +110,11 @@
   defineSlots<{
     /** The parts: Grid, Axis, Brush, Line, Area, Bar, Scatter, Reference, Crosshair, Tooltip, Legend, in paint order. */
     default(): unknown
-    /** Replaces the default EmptyState. */
+    /** Replaces the default empty placeholder. */
     empty(): unknown
-    /** Actions under the default EmptyState, such as a Clear filters button or a setup link. */
+    /** Actions under the default empty placeholder, such as a Clear filters button or a setup link. */
     'empty-actions'(): unknown
-    /** Replaces the default danger Alert. */
+    /** Replaces the default failed placeholder. */
     error(): unknown
   }>()
 
@@ -126,7 +129,6 @@
     formatValue: () => props.formatValue,
     formatLabel: () => props.formatLabel
   })
-  const uid = useId()
   const direction = useDirection()
   const rtl = computed(() => direction.value === 'rtl')
   const stageEl = ref<globalThis.HTMLElement | null>(null)
@@ -135,7 +137,7 @@
   const registry = useChartRegistry(mounted)
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'chart')
-  const summaryId = `${uid}-summary`
+  const summaryId = `${useId()}-summary`
   const vertical = computed(() => props.orientation === 'vertical')
 
   const { series, hidden, visibleSeries, count, labels, resolveSeries, toggleSeries } =
@@ -259,11 +261,13 @@
     :table-view="tableView"
     :empty-title="emptyTitle || t('chart.emptyTitle')"
     :empty-description="emptyDescription"
-    :empty-icon="vertical ? 'az az-chart-line' : 'az az-chart-bar'"
+    :shape="vertical ? 'line' : 'list'"
+    :error-title="t('chart.loadError')"
+    @retry="emit('retry', $event)"
     state-class="col-start-1 row-start-1"
     :summary-id="summaryId"
     :summary="summary"
-    :live-id="`${uid}-live`"
+    :live-id="`${summaryId}-live`"
     :announcement="announcement"
     :test-id="testId"
     :style="{ '--chart-plot-min': `${height}px` }"

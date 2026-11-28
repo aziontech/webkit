@@ -16,6 +16,11 @@
    "file": "blocks/dashboard/dashboard-analytics/variants/empty.vue"
   },
   {
+   "name": "HostsNoMatch",
+   "summary": "A Top hosts search that matches no host or service: every other card keeps its figures, and the table keeps its header and search over No matching rows.",
+   "file": "blocks/dashboard/dashboard-analytics/variants/hosts-no-match.vue"
+  },
+  {
    "name": "Error",
    "summary": "The request for the period failed: one danger `Alert` under the page heading names what did not load and offers Retry; the tiles read as dashes over a quiet band and every card keeps its header over a quiet `Not available.` line.",
    "file": "blocks/dashboard/dashboard-analytics/variants/error.vue"

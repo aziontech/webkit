@@ -5,7 +5,7 @@
   import StatTile from '@aziontech/ui/stat-tile'
   import StatTileGroup from '@aziontech/ui/stat-tile-group'
   import { useLocale } from '@aziontech/ui/use-locale'
-  import { computed, ref, watch } from 'vue'
+  import { computed, ref, watchEffect } from 'vue'
 
   import { type FigureFormat, hostColumns, trafficCards, trafficFigures } from './analytics-cards'
   import {
@@ -121,6 +121,8 @@
     error?: string
     /** The period is reloading over figures already shown: the data stays and every chart holds its previous render at reduced opacity. */
     refetching?: boolean
+    /** The Top hosts search the overview opens with. */
+    defaultSearch?: string
   }
 
   const props = withDefaults(defineProps<AnalyticsDashboardProps>(), {
@@ -135,7 +137,8 @@
     defaultExpanded: '',
     loading: false,
     error: '',
-    refetching: false
+    refetching: false,
+    defaultSearch: ''
   })
 
   const emit = defineEmits<{ retry: [event: MouseEvent] }>()
@@ -202,13 +205,11 @@
   const requestsForm = ref('line')
   const statusForm = ref('bar')
   const statusHidden = ref<string[]>([])
-  watch(
-    [statusForm, statusCodes],
-    ([form, series]) => (statusHidden.value = hiddenForStatusForm(form, series)),
-    { immediate: true }
-  )
+  watchEffect(() => {
+    statusHidden.value = hiddenForStatusForm(statusForm.value, statusCodes.value)
+  })
   const activeIndex = ref<number | null>(null)
-  const search = ref('')
+  const search = ref(props.defaultSearch)
 
   const cardRows: Record<AnalyticsDashboardCardId, () => object[]> = {
     requests: () => seriesRows(requests.value, labels.value),

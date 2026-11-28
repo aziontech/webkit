@@ -28,6 +28,11 @@
       "file": "loading.vue"
     },
     {
+      "name": "Error",
+      "summary": "A load that failed shows a danger state with the message in place of the spans, never the empty state. The toolbar and the axis keep the frame, the search is disabled, and Try again shows because the page listens to `retry`; here it loads the spans.",
+      "file": "error.vue"
+    },
+    {
       "name": "Zoom",
       "summary": "A long export whose short first steps are unreadable at full scale, zoomed into its first 120 ms. Drag across the minimap to draw a window, drag its edges or move them with the arrow keys, drag the window to pan, and Reset zoom to see the whole run.",
       "file": "zoom.vue"

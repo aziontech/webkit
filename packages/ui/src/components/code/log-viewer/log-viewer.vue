@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import { computed, provide, ref, useAttrs } from 'vue'
 
+  import { useHasListener } from '../../../composables/use-has-listener'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import { cn } from '../../../utils/cn'
@@ -39,7 +40,7 @@
     loadingLabel?: string
     /** Levels the header offers as filter toggles, each with its line count; a level with no line is still offered. Empty hides the level filter. */
     levels?: LogViewerLineLevel[]
-    /** Message shown in place of the log body when the log failed to load. Empty shows the log. */
+    /** Message of a load that failed, shown in a danger state in place of the log body, never as empty. Empty shows the log. */
     error?: string
   }
 
@@ -55,20 +56,23 @@
     error: ''
   })
 
+  const emit = defineEmits<{
+    copy: [event: MouseEvent, value: string]
+    /** The Try again action of the failed state was pressed. Listening to it shows the action. */
+    retry: [event: MouseEvent]
+  }>()
+
   /** Bound to LogViewerHeader search; filters LogViewerContent when set. */
   const search = defineModel<string>('search', { default: '' })
   /** The level the log is filtered to; empty shows every level. */
   const level = defineModel<LogViewerLineLevel | ''>('level', { default: '' })
-
-  const emit = defineEmits<{
-    copy: [event: MouseEvent, value: string]
-  }>()
 
   defineSlots<{
     default(): unknown
   }>()
 
   const attrs = useAttrs()
+  const hasListener = useHasListener()
   const { t } = useTranslate({ logViewer: en.logViewer })
 
   const passthroughAttrs = computed(() => {
@@ -164,6 +168,10 @@
     emit('copy', event, value)
   }
 
+  const emitRetry = (event: MouseEvent) => {
+    emit('retry', event)
+  }
+
   const headers = ref<number>(0)
   const registerHeader = (): (() => void) => {
     headers.value += 1
@@ -192,6 +200,8 @@
     setSearch,
     toggleLevel,
     emitCopy,
+    canRetry: () => hasListener('retry'),
+    emitRetry,
     headerMounted: computed(() => headers.value > 0),
     registerHeader
   })

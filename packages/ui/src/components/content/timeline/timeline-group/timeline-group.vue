@@ -38,7 +38,7 @@
     :data-testid="testId"
     :data-size="size"
     data-slot="timeline-group"
-    class="group/timeline-group flex min-w-0 flex-col gap-(--spacing-sm) not-first:pt-(--spacing-md) data-[size=small]:gap-(--spacing-xs)"
+    class="group/timeline-group flex min-w-0 flex-col gap-(--spacing-sm) [[data-slot=timeline-group]~&]:pt-(--spacing-md) data-[size=small]:gap-(--spacing-xs)"
   >
     <span
       :id="labelId"

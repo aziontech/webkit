@@ -1,6 +1,7 @@
 <script setup lang="ts">
-  import { computed, provide, useAttrs } from 'vue'
+  import { computed, defineAsyncComponent, provide, useAttrs } from 'vue'
 
+  import { useHasListener } from '../../../composables/use-has-listener'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import Skeleton from '../../feedback/skeleton/skeleton.vue'
@@ -24,6 +25,12 @@
     loadingLabel?: string
     /** Accessible name of the list. Empty uses the locale catalog (`Activity`). */
     ariaLabel?: string
+    /** Title shown when the slot renders no item. Empty uses the locale catalog (`No activity yet`). */
+    emptyTitle?: string
+    /** Description under the empty title. Empty uses the locale catalog. */
+    emptyDescription?: string
+    /** Message of a load that failed. When set, a danger state with this message replaces the items, never the empty state. */
+    error?: string
   }
 
   const props = withDefaults(defineProps<TimelineProps>(), {
@@ -31,8 +38,16 @@
     timeFormat: 'local',
     loading: false,
     loadingLabel: '',
-    ariaLabel: ''
+    ariaLabel: '',
+    emptyTitle: '',
+    emptyDescription: '',
+    error: ''
   })
+
+  const emit = defineEmits<{
+    /** The Try again action of the failed state was pressed. Listening to it shows the action. */
+    retry: [event: MouseEvent]
+  }>()
 
   defineSlots<{
     /** Timeline.Item children, or Timeline.Group children, in display order. Hidden while loading. */
@@ -40,6 +55,11 @@
   }>()
 
   const attrs = useAttrs()
+  const hasListener = useHasListener()
+  const EmptyState = defineAsyncComponent(
+    () => import('../../feedback/empty-state/empty-state.vue')
+  )
+  const Button = defineAsyncComponent(() => import('../../action/button/button.vue'))
   const { t } = useTranslate({ timeline: en.timeline })
 
   provide(TimelineInjectionKey, {
@@ -58,6 +78,7 @@
     :data-testid="testId"
     :data-size="size"
     :data-loading="loading || null"
+    :data-error="(!loading && Boolean(error)) || null"
     :aria-busy="loading || undefined"
     :aria-label="ariaLabel || t('timeline.label')"
     data-slot="timeline"
@@ -93,6 +114,47 @@
         </span>
       </li>
     </template>
-    <slot v-else />
+    <li
+      v-else-if="error"
+      :data-testid="`${testId}__error`"
+      data-slot="timeline-error"
+    >
+      <EmptyState
+        severity="danger"
+        icon="az az-circle-alert"
+        size="small"
+        :title="t('timeline.errorTitle')"
+        :description="error"
+      >
+        <template
+          v-if="hasListener('retry')"
+          #actions
+        >
+          <Button
+            :label="t('timeline.retry')"
+            variant="secondary"
+            size="small"
+            icon="az az-refresh"
+            :data-testid="`${testId}__retry`"
+            @click="emit('retry', $event)"
+          />
+        </template>
+      </EmptyState>
+    </li>
+    <template v-else>
+      <li
+        :data-testid="`${testId}__empty`"
+        data-slot="timeline-empty"
+        class="hidden only:block"
+      >
+        <EmptyState
+          icon="az az-history"
+          size="small"
+          :title="emptyTitle || t('timeline.emptyTitle')"
+          :description="emptyDescription || t('timeline.emptyDescription')"
+        />
+      </li>
+      <slot />
+    </template>
   </ol>
 </template>

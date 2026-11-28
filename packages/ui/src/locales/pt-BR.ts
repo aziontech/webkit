@@ -326,7 +326,9 @@ export const ptBR: Messages = {
     label: 'Itens',
     selectAll: 'Selecionar todos os itens',
     emptyTitle: 'Nenhum item ainda',
-    emptyDescription: 'Os itens que você criar aparecem aqui.'
+    emptyDescription: 'Os itens que você criar aparecem aqui.',
+    errorTitle: 'Não foi possível carregar os itens',
+    retry: 'Tentar novamente'
   },
   carousel: {
     next: 'Próximo slide',
@@ -335,6 +337,8 @@ export const ptBR: Messages = {
   },
   chart: {
     emptyTitle: 'Nenhum dado disponível',
+    loadError: 'Não foi possível carregar',
+    retry: 'Tentar novamente',
     noData: 'sem dados',
     label: 'Rótulo',
     roleDescription: 'gráfico',
@@ -495,6 +499,8 @@ export const ptBR: Messages = {
     previous30: 'Últimos 30 dias',
     older: 'Mais antigas',
     emptyTitle: 'Nenhuma conversa ainda.',
+    errorTitle: 'Não foi possível carregar as conversas',
+    retry: 'Tentar novamente',
     emptyDescription:
       'Suas conversas com o assistente aparecem aqui depois que você fizer uma pergunta.',
     delete: 'Excluir {title}',
@@ -924,6 +930,8 @@ export const ptBR: Messages = {
     gzip: 'gzip:',
     empty: 'Nenhuma linha de log corresponde aos filtros atuais.',
     noLines: 'Ainda não há linhas de log.',
+    errorTitle: 'Não foi possível carregar os logs',
+    retry: 'Tentar novamente',
     noMatch: 'Nenhuma linha corresponde a “{query}”.',
     clearSearch: 'Limpar busca',
     copy: 'Copiar logs',
@@ -1263,7 +1271,12 @@ export const ptBR: Messages = {
     selectRow: 'Selecionar a linha {row}',
     emptyTitle: 'Nenhum dado ainda',
     emptyDescription: 'As linhas aparecem aqui quando houver dados para mostrar.',
-    errorTitle: 'Não foi possível carregar os dados'
+    errorTitle: 'Não foi possível carregar os dados',
+    retry: 'Tentar novamente',
+    noMatch: 'Nenhuma linha corresponde',
+    noMatchDescription:
+      'Nenhuma linha corresponde à busca ou aos filtros. Limpe-os para ver todas as linhas.',
+    clearFilters: 'Limpar filtros'
   },
   tableExportButton: {
     label: 'Exportar CSV'
@@ -1345,7 +1358,11 @@ export const ptBR: Messages = {
   },
   timeline: {
     label: 'Atividade',
-    loading: 'Carregando atividade'
+    loading: 'Carregando atividade',
+    emptyTitle: 'Nenhuma atividade ainda',
+    emptyDescription: 'Os eventos aparecem aqui conforme acontecem.',
+    errorTitle: 'Não foi possível carregar a atividade',
+    retry: 'Tentar novamente'
   },
 
   countdown: {
@@ -1384,6 +1401,8 @@ export const ptBR: Messages = {
     clearSearch: 'Limpar busca',
     emptyTitle: 'Nenhum span neste rastreamento.',
     loading: 'Carregando spans',
+    errorTitle: 'Não foi possível carregar o rastreamento',
+    retry: 'Tentar novamente',
     details: 'Detalhes de {name}',
     close: 'Fechar',
     copyName: 'Copiar nome do span',
@@ -1434,7 +1453,9 @@ export const ptBR: Messages = {
     connection: '{from} para {to}',
     route: 'Para {to}',
     emptyTitle: 'Nada conectado ainda.',
-    loading: 'Carregando o diagrama'
+    loading: 'Carregando o diagrama',
+    errorTitle: 'Não foi possível carregar o diagrama',
+    retry: 'Tentar novamente'
   },
   tracker: {
     noData: 'Sem dados',
@@ -1448,6 +1469,8 @@ export const ptBR: Messages = {
   tree: {
     label: 'Árvore',
     emptyTitle: 'Nenhum item',
+    errorTitle: 'Não foi possível carregar os itens',
+    retry: 'Tentar novamente',
     loadingChildren: 'Carregando',
     renameLabel: 'Renomear {label}'
   },

@@ -26,13 +26,15 @@
     submissions: ScanResultsSubmission[]
     /** The period is loading. */
     loading: boolean
+    /** The search the table opens with. */
+    defaultSearch?: string
   }
 
-  const props = defineProps<SubmissionsTableProps>()
+  const props = withDefaults(defineProps<SubmissionsTableProps>(), { defaultSearch: '' })
 
   const { formatNumber } = useLocale()
 
-  const search = ref('')
+  const search = ref(props.defaultSearch)
   const status = ref('all')
   const verdict = ref('all')
   const source = ref('all')

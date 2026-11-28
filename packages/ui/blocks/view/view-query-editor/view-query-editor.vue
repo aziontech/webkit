@@ -56,6 +56,8 @@
     defaultSelectedKeys?: string[]
     /** The SQL quick templates drawer starts open. */
     defaultTemplatesOpen?: boolean
+    /** The table search the side panel opens with. */
+    defaultSearch?: string
   }
 
   const props = withDefaults(defineProps<QueryEditorProps>(), {
@@ -67,7 +69,8 @@
     error: '',
     defaultTableView: 'data',
     defaultSelectedKeys: () => [],
-    defaultTemplatesOpen: false
+    defaultTemplatesOpen: false,
+    defaultSearch: ''
   })
 
   const emit = defineEmits<{
@@ -262,6 +265,7 @@
         :tables="tableList"
         :selected="selectedTable"
         :loading="loading"
+        :default-search="defaultSearch"
         @select="selectTable"
         @table-action="onTableAction"
         @refresh-tables="(event: MouseEvent) => emit('refresh-tables', event)"

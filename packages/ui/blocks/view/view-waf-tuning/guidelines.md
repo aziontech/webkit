@@ -53,6 +53,7 @@ The block takes its matches through props and emits every action; it fetches not
 | `defaultReason`       | `string`                | The reason the allow dialog opens with, as a failed submit keeps it.                                                                                           |
 | `allowing`            | `boolean`               | The allow request is in flight: the dialog locks and Allow rules spins. When it turns off with no `allowError`, the dialog closes and the success toast shows. |
 | `allowError`          | `string`                | Why the allowed rules were not created, shown at the top of the dialog; the submit reads Try again.                                                            |
+| `defaultSearch`       | `string`                | The search the table opens with.                                                                                                                               |
 
 | Event          | Payload                        | When                               |
 | -------------- | ------------------------------ | ---------------------------------- |
@@ -136,6 +137,7 @@ Then delete `sample.ts` and its import.
 - Empty: `matches` is `[]`: no match in the range; the settings row stays, the empty state names the range and offers Show the last 7 days.
 - Loading: `loading`: settings disabled, skeleton rows.
 - LoadError: `error` set: a danger `Alert` with Retry takes the table's place and Export to CSV is disabled.
+- NoMatch: `defaultSearch="kubernetes"`, a search that matches no rule, IP address, country or path; the settings row stays and the table says No matching rules with Clear search.
 
 ## Related
 

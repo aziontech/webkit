@@ -3,11 +3,11 @@ name: map-chart
 category: chart
 structure: monolithic
 status: implemented
-spec_version: 3
+spec_version: 4
 template: 2
-checksum: e02093e18cf1618d07b0ffd08aff88536af8cd921700befa1b5e9049b241320f
+checksum: b6c2e87b72dd5139c9fb926c47b29dfd5b92a688f78f2111475685abae15be27
 created: 2026-11-11
-last_updated: 2026-11-18
+last_updated: 2026-11-27
 ---
 
 # MapChart — Component Spec
@@ -86,7 +86,7 @@ The function props (`formatValue`) and the events stay Vue. `DocMarkdown` and th
 | `formatValue`      | `(value: number) => string`                                                                                  | `formatCompact` | false    | Formats values in the tooltip, legend and table.                                                                         |
 | `loading`          | `boolean`                                                                                                    | `false`         | false    | Renders a Skeleton sized to the map and suppresses interaction.                                                          |
 | `refetching`       | `boolean`                                                                                                    | `false`         | false    | Holds the previous render at reduced opacity while new data loads.                                                       |
-| `error`            | `string`                                                                                                     | `''`            | false    | Error message; when set, a danger Alert replaces the map.                                                                |
+| `error`            | `string`                                                                                                     | `''`            | false    | Error message; when set, the failed placeholder (danger label, message, Try again) replaces the map.                     |
 | `emptyTitle`       | `string`                                                                                                     | `''`            | false    | Title of the empty state shown when no region or point has a value. Empty uses the locale catalog (`No data available`). |
 | `emptyDescription` | `string`                                                                                                     | `''`            | false    | Supporting line under the empty title: why the range is empty, or what to do next.                                       |
 | `tableView`        | `boolean`                                                                                                    | `false`         | false    | Shows the data table in place of the map. The table is always present for assistive tech.                                |
@@ -102,23 +102,24 @@ The function props (`formatValue`) and the events stay Vue. `DocMarkdown` and th
 
 ## Events
 
-| Event          | Payload                                                        | Notes                                                           |
-| -------------- | -------------------------------------------------------------- | --------------------------------------------------------------- |
-| `region-click` | `(event: MouseEvent \| KeyboardEvent, region: MapChartRegion)` | Click on a shaded country, or Enter / Space while it is active. |
-| `point-click`  | `(event: MouseEvent \| KeyboardEvent, point: MapChartPoint)`   | Click on a bubble, or Enter / Space while it is active.         |
+| Event          | Payload                                                        | Notes                                                                                                                                                        |
+| -------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `region-click` | `(event: MouseEvent \| KeyboardEvent, region: MapChartRegion)` | Click on a shaded country, or Enter / Space while it is active.                                                                                              |
+| `point-click`  | `(event: MouseEvent \| KeyboardEvent, point: MapChartPoint)`   | Click on a bubble, or Enter / Space while it is active.                                                                                                      |
+| `retry`        | `(event: MouseEvent)`                                          | The Try again button of the failed placeholder was pressed. The button shows only while `error` is set and the consumer listens to this event; refetch here. |
 
 ## Slots
 
-| Slot            | Scope | Notes                                                                 |
-| --------------- | ----- | --------------------------------------------------------------------- |
-| `empty`         | —     | Replaces the default EmptyState.                                      |
-| `empty-actions` | —     | Actions under the default EmptyState, such as a Clear filters button. |
-| `error`         | —     | Replaces the default danger Alert.                                    |
+| Slot            | Scope | Notes                                                                               |
+| --------------- | ----- | ----------------------------------------------------------------------------------- |
+| `empty`         | —     | Replaces the label card of the empty placeholder.                                   |
+| `empty-actions` | —     | Actions on the label card of the empty placeholder, such as a Clear filters button. |
+| `error`         | —     | Replaces the label card of the failed placeholder.                                  |
 
 ## States
 
-- Error pattern of the chart family: a chart tall enough for it shows the centred error card (a bordered small `EmptyState` with the cause and a secondary `Try again` button, as BarList, DonutChart and DataTable do) through its `error` slot; only a strip too short for the card (Tracker) keeps an inline banner. The retry label is always `Try again`.
-- Visual states: `default`, `loading` (Skeleton at the map ratio), `error` (Alert), `empty` (EmptyState), `refetching`, `table-view`, `active` (a place is hovered or focused; the others dim)
+- Load states of the chart family (decision R1-L7-1, roadmap 1.11): every state keeps the chart's box, so nothing moves when data lands or fails. `loading` draws a Skeleton of the plot. Empty (`data-empty`) draws a gray placeholder in the shape of the map (a dot field) (`--chart-series-other` at 40% opacity, decorative and hidden from assistive tech) under a label card: `emptyTitle`, the optional `emptyDescription` and the `empty-actions`. A filter that matches nothing is the same state with its own copy (a no-match `emptyTitle` and a Clear filters action). A failed load (`error`, `data-error`) is never shown as empty: the same placeholder carries a danger label, Couldn't load, with the `error` message under it in a `role="alert"` region, and a secondary Try again button when the consumer listens to `retry`. The `empty` and `error` slots replace the label card; the placeholder stays. Not enough data: one shaded country or one bubble still reads as data, so there is no separate not-enough-data state. No match: a filter or search that matches nothing is the empty state with its own copy (a no-match `emptyTitle` such as No requests match these filters, and a Clear filters action in `empty-actions`).
+- Visual states: `default`, `loading` (Skeleton at the map ratio), `error` (failed placeholder), `empty` (gray dot-field placeholder under the title, the optional description and actions, at the map ratio), `refetching`, `table-view`, `active` (a place is hovered or focused; the others dim)
 - `data-loading`, `data-error`, `data-empty`, `data-refetching`, `data-table-view`, `data-active`, `data-view` on the root
 - `data-geometry`: `loading` | `ready` while the country shapes chunk loads (only when `regions` is set)
 - `data-bin` (0 to 4) on each shaded country; `data-entered` on marks after two animation frames

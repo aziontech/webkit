@@ -229,4 +229,18 @@ describe('Tracker', () => {
     const emptyView = mount({ items: [] })
     await expectNoA11yViolations(emptyView.container)
   })
+
+  it('offers Try again in the Error example and draws the strip once it is pressed', async () => {
+    const { default: Example } = await import('../../../../examples/tracker/error.vue')
+    const view = render(Example)
+    expect(view.getByRole('alert').textContent).toContain('Uptime could not be loaded.')
+    await fireEvent.click(view.getByTestId('tracker__retry'))
+    expect(view.queryByRole('alert')).toBeNull()
+    expect(view.getAllByTestId('tracker__block').length).toBeGreaterThan(1)
+  })
+
+  it('shows no Try again when nobody listens to retry', () => {
+    const view = mount({ error: 'Uptime could not be loaded.' })
+    expect(view.queryByTestId('tracker__retry')).toBeNull()
+  })
 })

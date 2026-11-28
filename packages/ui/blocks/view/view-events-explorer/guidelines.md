@@ -212,6 +212,7 @@ Then delete `sample.ts` and its import, and give `fields` its own list. A log th
 - Query: `level = Error AND host = api.example.com` over the last 24 hours, with two saved and two recent queries.
 - Sessions: three investigation tabs, API errors active; the tabs sit above the block, which each tab feeds through `v-model:filters` and `v-model:search`.
 - EventDocument: an error event's document open, with Host is not legacy.example.com applied.
+- NoMatch: `v-model:search` seeded with "kubernetes", a search that matches no event in the period; the table says No events match this search.
 
 ## Related
 

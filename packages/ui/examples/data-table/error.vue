@@ -1,12 +1,20 @@
 <script setup>
-  import Button from '@aziontech/ui/button'
   import DataTable from '@aziontech/ui/data-table'
+  import { ref } from 'vue'
 
   const columns = [
     { accessorKey: 'name', header: 'Name' },
     { accessorKey: 'status', header: 'Status' },
     { accessorKey: 'modified', header: 'Last Modified', grow: 2 }
   ]
+
+  const error = ref('The workloads service did not answer. Check your connection and try again.')
+  const loading = ref(false)
+
+  const onRefresh = () => {
+    error.value = ''
+    loading.value = true
+  }
 </script>
 
 <template>
@@ -14,20 +22,9 @@
     :data="[]"
     :columns="columns"
     row-key="id"
-    error="The workloads service did not answer. Check your connection and try again."
+    :error="error"
+    :loading="loading"
     bordered
-  >
-    <template #error="{ message }">
-      <div class="flex flex-col items-center gap-(--spacing-sm) p-(--spacing-lg) text-center">
-        <p class="text-body-sm text-(--text-default)">Could not load the workloads</p>
-        <p class="text-body-sm text-(--text-muted)">{{ message }}</p>
-        <Button
-          label="Try again"
-          variant="secondary"
-          size="small"
-          icon="az az-refresh"
-        />
-      </div>
-    </template>
-  </DataTable>
+    @refresh="onRefresh"
+  />
 </template>

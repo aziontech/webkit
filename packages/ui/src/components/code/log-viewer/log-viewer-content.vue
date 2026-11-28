@@ -6,7 +6,6 @@
   import * as en from '../../../locales/en'
   import Button from '../../action/button/button.vue'
   import CopyButton from '../../action/copy-button/copy-button.vue'
-  import Alert from '../../feedback/alert/alert.vue'
   import EmptyState from '../../feedback/empty-state/empty-state.vue'
   import Spinner from '../../feedback/spinner/spinner.vue'
   import ScrollArea from '../../layout/scroll-area/scroll-area.vue'
@@ -168,7 +167,7 @@
       role="status"
       aria-live="polite"
       :data-testid="`${testId}__loading`"
-      class="flex h-full min-h-0 flex-col items-center justify-center gap-(--spacing-md) bg-(--bg-canvas) py-(--spacing-xl)"
+      class="flex h-full min-h-[var(--log-viewer-state-height,15rem)] flex-col items-center justify-center gap-(--spacing-md) bg-(--bg-canvas) py-(--spacing-xl)"
     >
       <Spinner class="size-6 text-(--text-default)" />
       <span class="text-label-code-sm text-(--text-muted)">
@@ -179,12 +178,29 @@
     <div
       v-else-if="ctx.error.value"
       :data-testid="`${testId}__error`"
-      class="bg-(--bg-canvas) p-(--spacing-md)"
+      class="flex h-full min-h-[var(--log-viewer-state-height,15rem)] flex-col justify-center bg-(--bg-canvas) px-(--spacing-md) py-(--spacing-sm)"
     >
-      <Alert
+      <EmptyState
         severity="danger"
-        :label="ctx.error.value"
-      />
+        icon="az az-circle-alert"
+        size="small"
+        :title="t('logViewer.errorTitle')"
+        :description="ctx.error.value"
+      >
+        <template
+          v-if="ctx.canRetry()"
+          #actions
+        >
+          <Button
+            :label="t('logViewer.retry')"
+            variant="secondary"
+            size="small"
+            icon="az az-refresh"
+            :data-testid="`${ctx.testId.value}__retry`"
+            @click="ctx.emitRetry"
+          />
+        </template>
+      </EmptyState>
     </div>
 
     <ScrollArea
@@ -335,7 +351,7 @@
       <div
         v-else
         :data-testid="`${ctx.testId.value}__empty`"
-        class="px-(--spacing-md) py-(--spacing-sm)"
+        class="flex min-h-[var(--log-viewer-state-height,15rem)] flex-col justify-center px-(--spacing-md) py-(--spacing-sm)"
       >
         <slot name="empty">
           <EmptyState

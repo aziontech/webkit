@@ -68,14 +68,15 @@ Invitations, team changes, resends and removals end in a success toast. They are
 
 The block takes its records through props and emits every action; it fetches nothing. `UsersUser`, `UsersTeam`, `UsersInvitation` and `UsersProps` are exported from `account-users.vue`, and `sample.ts` holds the people and teams the block renders when `users` or `teams` is left out (and never while `loading` or `error` is set).
 
-| Prop                | Type          | What it does                                                                                                        |
-| ------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `users`             | `UsersUser[]` | The people of the account; filtered, sorted and paged in the browser. The owner alone shows the invite empty state. |
-| `teams`             | `UsersTeam[]` | Every team, the options of the Teams pickers.                                                                       |
-| `loading`           | `boolean`     | A request is in flight. With no rows it is the first load; with rows it is a refresh.                               |
-| `error`             | `string`      | Why the load failed, shown in the danger `Alert` with Retry that replaces the controls and the table.               |
-| `defaultInviteOpen` | `boolean`     | Opens the invite drawer on mount.                                                                                   |
-| `defaultEditRoleId` | `string`      | Opens the Edit role dialog for the user with this id on mount.                                                      |
+| Prop                | Type                  | What it does                                                                                                        |
+| ------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `users`             | `UsersUser[]`         | The people of the account; filtered, sorted and paged in the browser. The owner alone shows the invite empty state. |
+| `teams`             | `UsersTeam[]`         | Every team, the options of the Teams pickers.                                                                       |
+| `loading`           | `boolean`             | A request is in flight. With no rows it is the first load; with rows it is a refresh.                               |
+| `error`             | `string`              | Why the load failed, shown in the danger `Alert` with Retry that replaces the controls and the table.               |
+| `defaultInviteOpen` | `boolean`             | Opens the invite drawer on mount.                                                                                   |
+| `defaultEditRoleId` | `string`              | Opens the Edit role dialog for the user with this id on mount.                                                      |
+| `defaultQuery`      | `PropertyFilterQuery` | Filter tokens applied on mount, for a link that opens the list already filtered.                                    |
 
 | Event               | Payload                           | When                                                                                    |
 | ------------------- | --------------------------------- | --------------------------------------------------------------------------------------- |
@@ -158,6 +159,7 @@ Then delete `sample.ts` and its import.
 - OnlyOwner: the owner alone (`users` holds only the owner) and the invite empty state.
 - Loading: the first load (`loading` with no `users`).
 - Error: the list did not load (`error` is set); a danger Alert with the message and Retry.
+- NoMatch: a `defaultQuery` with the free text kubernetes, a search that matches no user; the table says No matching users with Clear filters.
 
 ## Related
 
@@ -172,6 +174,7 @@ Then delete `sample.ts` and its import.
 - `Invite` — The Invite User drawer open over the list: Email and Teams (Developers preselected), Cancel and Send invitation; Send with an empty, malformed or existing email or no team shows the error on that field and focuses it.
 - `EditRole` — The Edit role dialog open for Jordan Reyes: a role Select (Admin, Developer, Viewer) whose description says what the role allows, Cancel and Save role; saving changes the Role tag and raises a toast with Undo.
 - `OnlyOwner` — An account with only its owner: the owner's row, then a small EmptyState that invites the first teammate.
+- `NoMatch` — A search that matches no user: the filter keeps the token, Invite users stays, and the table says No matching users with Clear filters.
 - `Loading` — The first load: the controls row and the table's loading rows.
 - `Error` — The users did not load: a danger Alert with Retry replaces the table; Retry loads them.
 
@@ -189,7 +192,7 @@ Each variant is the same screen in another state: `get_block("account/account-us
   import EmptyState from '@aziontech/ui/empty-state'
   import IconButton from '@aziontech/ui/icon-button'
   import PageHeader from '@aziontech/ui/page-header'
-  import PropertyFilter from '@aziontech/ui/property-filter'
+  import PropertyFilter, { type PropertyFilterQuery } from '@aziontech/ui/property-filter'
   import { type TableColumn } from '@aziontech/ui/table'
   import { toast } from '@aziontech/ui/toast'
   import Tooltip from '@aziontech/ui/tooltip'
@@ -259,6 +262,8 @@ Each variant is the same screen in another state: `get_block("account/account-us
     defaultInviteOpen?: boolean
     /** Opens the Edit role dialog for the user with this id on mount. */
     defaultEditRoleId?: string
+    /** Filter tokens applied on mount, for a link that opens the list already filtered. */
+    defaultQuery?: PropertyFilterQuery
   }
 
   const props = withDefaults(defineProps<UsersProps>(), {
@@ -267,7 +272,8 @@ Each variant is the same screen in another state: `get_block("account/account-us
     loading: false,
     error: '',
     defaultInviteOpen: false,
-    defaultEditRoleId: ''
+    defaultEditRoleId: '',
+    defaultQuery: undefined
   })
 
   const emit = defineEmits<{
@@ -326,7 +332,7 @@ Each variant is the same screen in another state: `get_block("account/account-us
     items,
     columns,
     filtering: { fields: ['name', 'email', 'role', 'status'] },
-    propertyFiltering: { properties },
+    propertyFiltering: { properties, defaultQuery: props.defaultQuery },
     pagination: { pageSize: 10, pageSizeOptions: [10, 25, 50] },
     preferences: { storageKey: 'account-users' }
   })

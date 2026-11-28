@@ -3,13 +3,23 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
 import Analytics from '../../../blocks/dashboard/dashboard-analytics/dashboard-analytics.vue'
+import AnalyticsHostsNoMatch from '../../../blocks/dashboard/dashboard-analytics/variants/hosts-no-match.vue'
 import AnalyticsMetrics from '../../../blocks/dashboard/dashboard-analytics/variants/metrics.vue'
 import AnalyticsMetricsOverview from '../../../blocks/dashboard/dashboard-analytics/variants/metrics-overview.vue'
 import AnalyticsUsage from '../../../blocks/dashboard/dashboard-analytics/variants/usage.vue'
 import Composition from '../../../blocks/dashboard/dashboard-breakdown/dashboard-breakdown.vue'
 import CompositionEmpty from '../../../blocks/dashboard/dashboard-breakdown/variants/empty.vue'
+import CompositionLoading from '../../../blocks/dashboard/dashboard-breakdown/variants/loading.vue'
 import Executive from '../../../blocks/dashboard/dashboard-executive-summary/dashboard-executive-summary.vue'
+import HomeLoading from '../../../blocks/dashboard/dashboard-home/variants/loading.vue'
+import ScanResultsSubmissionsNoMatch from '../../../blocks/dashboard/dashboard-scan-results/variants/submissions-no-match.vue'
 import Security from '../../../blocks/dashboard/dashboard-security/dashboard-security.vue'
+import SecurityLoading from '../../../blocks/dashboard/dashboard-security/variants/loading.vue'
+import SecuritySourceIpNoMatch from '../../../blocks/dashboard/dashboard-security/variants/source-ip-no-match.vue'
+import ServiceMonitoring from '../../../blocks/dashboard/dashboard-service-monitoring/dashboard-service-monitoring.vue'
+import { sampleServices } from '../../../blocks/dashboard/dashboard-service-monitoring/sample'
+import ServiceMonitoringLoading from '../../../blocks/dashboard/dashboard-service-monitoring/variants/loading.vue'
+import SwitcherLoading from '../../../blocks/dashboard/dashboard-switcher/variants/loading.vue'
 import { useToastRegion } from '../toast-region'
 
 useToastRegion()
@@ -271,5 +281,98 @@ describe('dashboard/dashboard-analytics data shapes', () => {
     expect(tiles).toHaveLength(4)
     for (const tile of tiles) expect(tile.hasAttribute('data-grouped')).toBe(true)
     expect(group.querySelector('[data-testid="stat-tile__sparkline"]')).toBeTruthy()
+  })
+})
+
+describe('the load states of the dashboard blocks', () => {
+  const statusWith = (root: Element, title: string) =>
+    Array.from(root.querySelectorAll('[role="status"]')).find((node) =>
+      node.textContent?.includes(title)
+    )
+
+  it.each([
+    ['dashboard-analytics', AnalyticsHostsNoMatch, 'No matching rows'],
+    ['dashboard-scan-results', ScanResultsSubmissionsNoMatch, 'No matching items'],
+    ['dashboard-security', SecuritySourceIpNoMatch, 'No matching rows']
+  ])(
+    '%s says its table search matches nothing in a status region, never empty or failed',
+    async (_name, variant, title) => {
+      const view = render(variant)
+      await waitFor(() => expect(statusWith(view.container, title)).toBeTruthy())
+      expect(view.container.querySelector('[role="alert"]')).toBeNull()
+      expect(
+        view.container.querySelectorAll('[data-testid="stat-tile"][data-loading]')
+      ).toHaveLength(0)
+    }
+  )
+
+  it('dashboard-home holds its tiles busy on the first load, with no error and no sample figure', async () => {
+    const view = render(HomeLoading)
+    await waitFor(() =>
+      expect(
+        view.container.querySelectorAll('[data-testid="stat-tile"][aria-busy="true"]').length
+      ).toBeGreaterThan(0)
+    )
+    expect(view.container.querySelector('[role="alert"]')).toBeNull()
+  })
+
+  const tiles = (root: Element) =>
+    Array.from(root.querySelectorAll<HTMLElement>('[data-testid="stat-tile"]'))
+  const everyTileDrawsItsBand = (root: Element) => {
+    const all = tiles(root)
+    expect(all.length).toBeGreaterThan(0)
+    for (const tile of all) expect(tile.querySelector('[data-band-shown]')).not.toBeNull()
+  }
+
+  it.each([
+    ['dashboard-breakdown', CompositionLoading],
+    ['dashboard-security', SecurityLoading],
+    ['dashboard-switcher', SwitcherLoading],
+    ['dashboard-service-monitoring', ServiceMonitoringLoading]
+  ])('%s keeps the band of every tile while loading, so nothing moves', async (_name, variant) => {
+    const view = render(variant)
+    await waitFor(() => expect(tiles(view.container).length).toBeGreaterThan(0))
+    for (const tile of tiles(view.container)) expect(tile.hasAttribute('data-loading')).toBe(true)
+    everyTileDrawsItsBand(view.container)
+  })
+
+  it('draws a placeholder band on a loaded tile with no trend beside tiles with sparklines', async () => {
+    const breakdown = render(Composition, {
+      props: {
+        kpis: {
+          total: { value: 1200, delta: 2, trend: [1000, 1100, 1200] },
+          compute: { value: 400, delta: null, trend: [] },
+          database: { value: 300, delta: 1, trend: [250, 300] },
+          storage: { value: 200, delta: 1, trend: [150, 200] }
+        }
+      }
+    })
+    await waitFor(() => expect(tiles(breakdown.container)).toHaveLength(4))
+    everyTileDrawsItsBand(breakdown.container)
+    expect(breakdown.container.querySelector('[data-band="not-enough-data"]')).not.toBeNull()
+    breakdown.unmount()
+
+    const security = render(Security, {
+      props: {
+        summary: {
+          blocked: { value: 12, delta: 3, trend: [10, 11, 12] },
+          inspected: { value: 900, delta: null, trend: [] },
+          blockRate: { value: 1.3, delta: 0.2, trend: [1.1, 1.3] }
+        }
+      }
+    })
+    await waitFor(() => expect(tiles(security.container).length).toBeGreaterThan(2))
+    everyTileDrawsItsBand(security.container)
+    security.unmount()
+
+    const monitoring = render(ServiceMonitoring, {
+      props: {
+        services: sampleServices.map((service, index) =>
+          index ? service : { ...service, trend: [] }
+        )
+      }
+    })
+    await waitFor(() => expect(tiles(monitoring.container).length).toBe(sampleServices.length))
+    everyTileDrawsItsBand(monitoring.container)
   })
 })

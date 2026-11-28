@@ -23,6 +23,11 @@
       "file": "topology.vue"
     },
     {
+      "name": "Error",
+      "summary": "A diagram that failed to load shows a danger state with the message in the box of the loading and empty states, never the empty state. Try again shows because the page listens to `retry`; here it loads the request path.",
+      "file": "error.vue"
+    },
+    {
       "name": "Markdown",
       "summary": "The same data written in a docs page: `DocMarkdown` turns a `<FlowDiagram nodes={[…]} edges={[…]} />` tag into a real `FlowDiagram`. The attribute values are JSON, so a docs author copies the arrays from the API or a page entry and never imports the component.",
       "file": "markdown.vue"

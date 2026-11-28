@@ -1,5 +1,4 @@
 <script setup>
-  import Alert from '@aziontech/ui/alert'
   import Tracker from '@aziontech/ui/tracker'
   import { ref } from 'vue'
 
@@ -17,15 +16,7 @@
       :items="failed ? [] : items"
       aria-label="Application uptime, last 90 days"
       :error="failed ? 'Uptime could not be loaded.' : ''"
-    >
-      <template #error>
-        <Alert
-          severity="danger"
-          label="Uptime could not be loaded."
-          action-label="Try again"
-          @action="failed = false"
-        />
-      </template>
-    </Tracker>
+      @retry="failed = false"
+    />
   </div>
 </template>

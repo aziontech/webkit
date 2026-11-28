@@ -40,8 +40,15 @@
 | `itemKey` | `string` | `'id'` | false | Field that identifies an item; selection keys read it. |
 | `selectionMode` | `'none' \| 'single' \| 'multiple'` | `'none'` | false | No selection, one card, or several cards with a select-all above them. |
 | `loading` | `boolean` | `false` | false | Shows placeholder cards and sets aria-busy while true. |
+| `error` | `string` | `''` | false | Message of a failed load, shown in a danger state in place of the cards. Empty shows the cards. |
 | `ariaLabel` | `string` | `''` | false | Accessible name of the list. Empty uses the locale catalog. |
 | `selectedKeys` | `string[]` | `() => []` | false | Two-way value (`v-model:selectedKeys`). |
+
+## Events
+
+| Event | Payload | Notes |
+| --- | --- | --- |
+| `retry` | `(event: MouseEvent)` | Try again was pressed in the failed state; the app reloads the items. The button shows only when the app listens to `retry`. |
 
 ## Slots
 
@@ -57,7 +64,8 @@
 
 ## States
 
-- Visual states: `default`, `selected`, `loading`, `empty`
+- Visual states: `default`, `selected`, `loading`, `empty`, `error`
+- Load states (decision R1-L7-3, roadmap 1.11): precedence is loading, then error, then the cards or empty. `loading` draws six placeholder cards and sets `aria-busy`. Empty (no data) draws the neutral `EmptyState` (`cardList.emptyTitle`), or the `empty` slot. A failed load (`error` set) is never shown as empty: the cards and the select-all give way to a small danger `EmptyState` (`severity="danger"`, `role="alert"`, `__error`) with `cardList.errorTitle`, the `error` message and a secondary Try again button (`__retry`) that emits `retry`, shown only when the app listens to it. No match: CardList has no search or filter of its own, so a filter the app applies that matches nothing is the empty state, with no-match copy passed through the `empty` slot. Not enough data: one card is still data, so there is no separate not-enough-data state.
 - `data-state` on each card: `selected` | `unselected`; `data-selected` when selected
 - `data-selection` on the root mirrors `selectionMode`; `aria-busy` while loading
 
@@ -84,6 +92,8 @@
 | `cardList.selectAll`        | Select all items            | —             |
 | `cardList.emptyTitle`       | No items yet                | `empty` slot  |
 | `cardList.emptyDescription` | Items you create show here. | `empty` slot  |
+| `cardList.errorTitle`       | Could not load the items    | —             |
+| `cardList.retry`            | Try again                   | —             |
 
 - Formatting: none; the slots format the item's fields.
 

@@ -1,8 +1,12 @@
-import { render } from '@testing-library/vue'
+import '../../../test/reflow.css'
+
+import { fireEvent, render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 import { defineComponent, h } from 'vue'
 
 import Default from '../../../../examples/timeline/default.vue'
+import Empty from '../../../../examples/timeline/empty.vue'
+import ErrorExample from '../../../../examples/timeline/error.vue'
 import Groups from '../../../../examples/timeline/groups.vue'
 import Loading from '../../../../examples/timeline/loading.vue'
 import WithMarker from '../../../../examples/timeline/with-marker.vue'
@@ -157,6 +161,59 @@ describe('Timeline', () => {
     expect(getByTestId('timeline').hasAttribute('aria-busy')).toBe(false)
   })
 
+  it('shows the empty state only when the slot renders no item', async () => {
+    const filled = mount()
+    expect(filled.getByTestId('timeline__empty').checkVisibility()).toBe(false)
+    expect(filled.queryByRole('status')).toBeNull()
+    filled.unmount()
+    const empty = mount({}, () => [])
+    const status = await empty.findByRole('status')
+    expect(empty.getByTestId('timeline__empty').checkVisibility()).toBe(true)
+    expect(status.textContent).toContain('No activity yet')
+    expect(status.textContent).toContain('Events show up here as they happen.')
+  })
+
+  it('uses emptyTitle and emptyDescription over the catalog', async () => {
+    const status = await render(Empty).findByRole('status')
+    expect(status.textContent).toContain('No activity on this ticket yet')
+    expect(status.textContent).toContain('Status changes, assignments and comments show up here.')
+  })
+
+  it('keeps the space before the first group when the hidden empty item sits before it', () => {
+    const groups = render(Groups).getAllByTestId('timeline-group')
+    expect(getComputedStyle(groups[0]).paddingTop).toBe('0px')
+    expect(getComputedStyle(groups[1]).paddingTop).not.toBe('0px')
+  })
+
+  it('shows a failed load as a danger alert in place of the items, never as empty', async () => {
+    const { getByTestId, findByRole, queryByTestId, queryByText } = mount({
+      error: 'The activity service timed out.'
+    })
+    const alert = await findByRole('alert')
+    expect(getByTestId('timeline').dataset.error).toBe('true')
+    expect(alert.textContent).toContain("Couldn't load the activity")
+    expect(alert.textContent).toContain('The activity service timed out.')
+    expect(queryByTestId('timeline__empty')).toBeNull()
+    expect(queryByText('SLA breached')).toBeNull()
+  })
+
+  it('keeps loading over error', () => {
+    const { getByTestId, queryByRole } = mount({ loading: true, error: 'Timed out.' })
+    expect(getByTestId('timeline').hasAttribute('data-error')).toBe(false)
+    expect(queryByRole('alert')).toBeNull()
+  })
+
+  it('offers Try again only when the page listens to retry', async () => {
+    const silent = mount({ error: 'Timed out.' })
+    await silent.findByRole('alert')
+    expect(silent.queryByRole('button', { name: 'Try again' })).toBeNull()
+    silent.unmount()
+    const view = render(ErrorExample)
+    await fireEvent.click(await view.findByRole('button', { name: 'Try again' }))
+    expect(view.queryByRole('alert')).toBeNull()
+    expect(view.getAllByTestId('timeline-item')).toHaveLength(2)
+  })
+
   it('throws when a part is used outside a Timeline', () => {
     const Loose = defineComponent({ setup: () => () => h(TimelineItem, { title: 'Loose' }) })
     expect(() => render(Loose)).toThrow('useTimelineContext must be used within a Timeline.')
@@ -194,5 +251,11 @@ describe('Timeline', () => {
     await expectNoA11yViolations(render(Groups).container)
     await expectNoA11yViolations(render(Loading).container)
     await expectNoA11yViolations(render(WithMarker).container)
+    const empty = render(Empty)
+    await empty.findByRole('status')
+    await expectNoA11yViolations(empty.container)
+    const failed = render(ErrorExample)
+    await failed.findByRole('button', { name: 'Try again' })
+    await expectNoA11yViolations(failed.container)
   })
 })

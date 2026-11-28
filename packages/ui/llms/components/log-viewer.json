@@ -107,7 +107,7 @@
    "type": "string",
    "default": "''",
    "required": "false",
-   "doc": "Message shown in place of the log body when the log failed to load. Empty shows the log."
+   "doc": "Message of a load that failed, shown in a danger state in place of the log body, never as empty. Empty shows the log."
   },
   {
    "name": "search",
@@ -129,6 +129,11 @@
    "name": "copy",
    "payload": "(event: MouseEvent, value: string)",
    "notes": "Fires after a successful copy; payload is the copied plain text."
+  },
+  {
+   "name": "retry",
+   "payload": "(event: MouseEvent)",
+   "notes": "The Try again action of the failed state was pressed. Listening to it shows the action."
   }
  ],
  "slots": [

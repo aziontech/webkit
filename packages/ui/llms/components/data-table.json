@@ -135,7 +135,7 @@
    "type": "string",
    "default": "''",
    "required": "false",
-   "doc": "message of a failed load, shown in place of the rows in an `alert` region (an `EmptyState` with the error mark and `table.errorTitle`, the message as its description); the `error` slot replaces it. `loading` wins over it. Empty shows the rows."
+   "doc": "message of a failed load, shown in place of the rows as a danger `EmptyState` (`severity=\"danger\"`, announced as an alert, `table.errorTitle` with the message as its description, and a Try again button that emits `refresh` when the app listens to it); the `error` slot replaces it. `loading` wins over it. Empty shows the rows."
   },
   {
    "name": "stackable",
@@ -253,7 +253,7 @@
   {
    "name": "refresh",
    "payload": "(event: Event)",
-   "notes": "Refresh requested; the app refetches. `event` is the click of `TableRefreshButton`, or `new Event('refresh')` when `reload()` is called."
+   "notes": "Refresh requested; the app refetches. `event` is the click of `TableRefreshButton`, or `new Event('refresh')` when `reload()` is called, or the click of the Try again button of the default failed state (shown only when the app listens to `refresh`)."
   },
   {
    "name": "export",
@@ -295,12 +295,12 @@
   {
    "name": "empty",
    "scope": "—",
-   "notes": "shown when there are no rows. Defaults to an empty-state block (illustration + title + description) following Figma; override the slot for custom copy/actions."
+   "notes": "shown when there are no rows. Defaults to an empty-state block (illustration + title + description) following Figma, or, while a search or filter is active, to the no-match block (`table.noMatch`, `table.noMatchDescription` and a Clear filters button); when passed, the slot owns both cases."
   },
   {
    "name": "error",
    "scope": "{ message: string }",
-   "notes": "shown in place of the rows while `error` is set; `message` is the `error` prop. Defaults to a small `EmptyState` with the error mark, `table.errorTitle` and the message."
+   "notes": "shown in place of the rows while `error` is set; `message` is the `error` prop. Defaults to a small danger `EmptyState` (`role=\"alert\"`) with `table.errorTitle`, the message and, when the app listens to `refresh`, a Try again button."
   },
   {
    "name": "load-more",

@@ -1,9 +1,11 @@
 <script setup lang="ts" generic="TItem extends object = Record<string, unknown>">
   import { computed, useAttrs, useId } from 'vue'
 
+  import { useHasListener } from '../../../composables/use-has-listener'
   import { useLazyChunks } from '../../../composables/use-lazy-chunks'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
+  import Button from '../../action/button/button.vue'
   import EmptyState from '../../feedback/empty-state/empty-state.vue'
   import Skeleton from '../../feedback/skeleton/skeleton.vue'
   import Checkbox from '../../input/checkbox/checkbox.vue'
@@ -26,6 +28,8 @@
       selectionMode?: CardListSelectionMode
       /** Shows placeholder cards and sets aria-busy while true. */
       loading?: boolean
+      /** Message of a failed load, shown in a danger state in place of the cards. Empty shows the cards. */
+      error?: string
       /** Accessible name of the list. Empty uses the locale catalog. */
       ariaLabel?: string
     }>(),
@@ -34,9 +38,15 @@
       itemKey: 'id',
       selectionMode: 'none',
       loading: false,
+      error: '',
       ariaLabel: ''
     }
   )
+
+  const emit = defineEmits<{
+    /** Try again was pressed in the failed state; the app reloads the items. */
+    retry: [event: MouseEvent]
+  }>()
 
   defineSlots<{
     /** Card title; names the card and its selection control. */
@@ -50,6 +60,7 @@
   const attrs = useAttrs()
   const { t } = useTranslate({ cardList: en.cardList })
   const uid = useId()
+  const hasListener = useHasListener()
 
   const testId = computed<string>(() => (attrs['data-testid'] as string | undefined) ?? 'card-list')
   const rootAttrs = computed(() =>
@@ -118,7 +129,7 @@
     class="@container/card-list flex w-full min-w-0 flex-col gap-(--spacing-sm)"
   >
     <div
-      v-if="selectionMode === 'multiple' && !loading && items.length > 0"
+      v-if="selectionMode === 'multiple' && !loading && !error && items.length > 0"
       :data-testid="`${testId}__select-all`"
       class="flex min-h-10 items-center gap-(--spacing-xs)"
     >
@@ -158,6 +169,30 @@
         />
       </li>
     </ul>
+
+    <EmptyState
+      v-else-if="error"
+      severity="danger"
+      size="small"
+      icon="az az-circle-alert"
+      :title="t('cardList.errorTitle')"
+      :description="error"
+      :data-testid="`${testId}__error`"
+    >
+      <template
+        v-if="hasListener('retry')"
+        #actions
+      >
+        <Button
+          :label="t('cardList.retry')"
+          variant="secondary"
+          size="small"
+          icon="az az-refresh"
+          :data-testid="`${testId}__retry`"
+          @click="(event: MouseEvent) => emit('retry', event)"
+        />
+      </template>
+    </EmptyState>
 
     <ul
       v-else-if="items.length > 0"

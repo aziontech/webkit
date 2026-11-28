@@ -12,7 +12,7 @@
   import { toast } from '@aziontech/ui/toast'
   import type { UploadProgressItem } from '@aziontech/ui/upload-progress'
   import { useLocale } from '@aziontech/ui/use-locale'
-  import { computed, nextTick, ref, watch } from 'vue'
+  import { computed, nextTick, ref, watchEffect } from 'vue'
 
   import {
     addToFilesActions,
@@ -94,6 +94,8 @@
     movable?: boolean
     /** Opens the Move dialog on mount for the selected files. */
     defaultMoveOpen?: boolean
+    /** The search the table opens with. */
+    defaultSearch?: string
     /** The files in the floating transfer card; empty hides it. */
     transfers?: FileBrowserTransfer[]
     /** What the transfer card is running. */
@@ -110,6 +112,7 @@
     error: '',
     movable: false,
     defaultMoveOpen: false,
+    defaultSearch: '',
     transfers: undefined,
     transferOperation: 'upload'
   })
@@ -140,13 +143,9 @@
     () => props.entries ?? (props.loading || props.error ? [] : (sampleFolders[path.value] ?? []))
   )
   const items = ref<FileBrowserEntry[]>([])
-  watch(
-    source,
-    (next) => {
-      items.value = [...next]
-    },
-    { immediate: true }
-  )
+  watchEffect(() => {
+    items.value = [...source.value]
+  })
 
   const rows = computed<FileRow[]>(() =>
     listRows(items.value, folderPath.value.length > 0, formatFileSize)
@@ -155,7 +154,7 @@
   const sorting = ref<{ desc: boolean; id: string }[]>([])
   const sortedRows = computed<FileRow[]>(() => sortRows(rows.value, sorting.value[0]))
 
-  const search = ref('')
+  const search = ref(props.defaultSearch)
   const tableEl = ref<TableExposed<FileRow> | null>(null)
 
   const isFile = (item: FileRow) => item.kind === 'file'

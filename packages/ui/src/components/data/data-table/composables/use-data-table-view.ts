@@ -290,6 +290,15 @@ const assembleView = (host: DataTableViewHost, parts: ViewParts) => {
     stackedLabelOf,
     ...useBodyTransition(() => props.loading, layout.hasPinnedColumns),
     onRowClick: core.activateRow,
+    loadStates: {
+      refreshable: (): boolean => core.hasListener('onRefresh'),
+      filtered: computed(
+        () =>
+          core.filters.appliedFilters.value.length > 0 || core.state.globalFilter.value.value !== ''
+      ),
+      clearFilters: core.filters.clearFilters,
+      refresh: (event: Event): void => host.emit.refresh(event)
+    },
     ...useRowInteraction(host, parts)
   }
 }

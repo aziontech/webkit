@@ -3377,3 +3377,93 @@ Budget-raise: context-menu 13.45 KB → 13.5 KB (measured 13.49 KB): both the ke
 Budget-raise: breadcrumb 28.35 KB → 28.4 KB (measured 28.37 KB): both the keyboard-shortcuts switch (`useShortcutsEnabled`, KB-2, lane L6) and the UI SDK keyboard fixes (focus return, typeahead, Escape and modifier-key handling, lane L4) land in this entry; each lane budgeted only its own part.
 
 Budget-raise: command 29.6 KB → 29.65 KB (measured 29.64 KB): both the keyboard-shortcuts switch (`useShortcutsEnabled`, KB-2, lane L6) and the UI SDK keyboard fixes (focus return, typeahead, Escape and modifier-key handling, lane L4) land in this entry; each lane budgeted only its own part.
+
+## Missing or failed data, run R1 lane L7 (2026-11-27)
+
+Budget-raise: article-index-section 38.75 KB → 38.85 KB (measured 38.80 KB): the shared `en` catalog and `EmptyState` grew by the 1.11 load-state strings and `EmptyState` `severity` (R1-L7-3); this entry renders one of them.
+
+Budget-raise: bar-list 5.9 KB → 9.35 KB (measured 9.27 KB): the failed load draws the gray list placeholder with a danger label and a Try again `Button` (R1-L7-1, roadmap 1.11); the Button is the new weight.
+
+Budget-raise: card-list 8.55 KB → 11.3 KB (measured 11.26 KB): the new failed state: `EmptyState` with `severity="danger"` and a Try again `Button` (R1-L7-3, roadmap 1.11).
+
+Budget-raise: chart-tooltip 3.1 KB → 3.2 KB (measured 3.12 KB): the chart family's shared parts gain the failed-state strings (`chart.loadError`, `chart.retry`) in the locale catalog (R1-L7-1).
+
+Budget-raise: cli-terminal-section 42.6 KB → 43.45 KB (measured 43.37 KB): it renders a `FlowDiagram`, which gained the failed state switch and the stable state height (R1-L7-3).
+
+Budget-raise: config-provider 14.75 KB → 14.9 KB (measured 14.84 KB): the locale catalog gained the 1.11 failed, retry and no-match strings of the chart family, DataTable, CardList, Tree, Trace, LogViewer, Timeline, FlowDiagram and ConversationHistory (R1-L7-1, R1-L7-3).
+
+Budget-raise: console-application-scene 117.35 KB → 117.8 KB (measured 117.72 KB): the shared `en` catalog and `EmptyState` grew by the 1.11 load-state strings and `EmptyState` `severity` (R1-L7-3); this entry renders one of them.
+
+Budget-raise: console-layout-root 86.85 KB → 86.9 KB (measured 86.86 KB): the shared `en` catalog and `EmptyState` grew by the 1.11 load-state strings and `EmptyState` `severity` (R1-L7-3); this entry renders one of them.
+
+Budget-raise: console-trace-scene 75.2 KB → 76.6 KB (measured 76.53 KB): it renders `Trace`, which gained the `error` prop and its failed state (R1-L7-3).
+
+Budget-raise: contribution-graph 7.55 KB → 11.15 KB (measured 11.07 KB): the empty and failed states draw the gray grid placeholder with a danger label and a Try again `Button` instead of `EmptyState` (R1-L7-1, roadmap 1.11).
+
+Budget-raise: conversation-history 17.9 KB → 19.8 KB (measured 19.74 KB): the new failed state (a danger line with a Try again `Button`) and the no-match status line (R1-L7-3, roadmap 1.11).
+
+Budget-raise: data-grid 13.9 KB → 14 KB (measured 13.96 KB): it shares DataTable's table parts and the `table` locale group, which gained the failed and no-match strings (R1-L7-3).
+
+Budget-raise: data-table 59.4 KB → 61.55 KB (measured 61.51 KB): the default failed state is a danger `EmptyState` with a Try again `Button` on `refresh`, and a new No matching rows state with Clear filters (R1-L7-3, roadmap 1.11).
+
+Budget-raise: file-preview 8.35 KB → 8.5 KB (measured 8.43 KB): the shared `en` catalog and `EmptyState` grew by the 1.11 load-state strings and `EmptyState` `severity` (R1-L7-3); this entry renders one of them.
+
+Budget-raise: flow-diagram 22.25 KB → 23.1 KB (measured 23.03 KB): the new `error` prop and its failed state, loaded as one lazy part (`parts/flow-diagram-error.vue`), plus the stable state height (R1-L7-3, roadmap 1.11).
+
+Budget-raise: flow-diagram-root 19.95 KB → 20.45 KB (measured 20.40 KB): the new `error` prop and its failed state, loaded as one lazy part, plus the stable state height (R1-L7-3, roadmap 1.11).
+
+Budget-raise: hero-section 13.8 KB → 14.5 KB (measured 14.46 KB): its topology is a `FlowDiagram`, which gained the failed state switch and the stable state height (R1-L7-3); the failed state itself loads lazily.
+
+Budget-raise: image-gallery 27.85 KB → 27.95 KB (measured 27.91 KB): the shared `en` catalog and `EmptyState` grew by the 1.11 load-state strings and `EmptyState` `severity` (R1-L7-3); this entry renders one of them.
+
+Budget-raise: listing-index-section 43.8 KB → 43.9 KB (measured 43.82 KB): the shared `en` catalog and `EmptyState` grew by the 1.11 load-state strings and `EmptyState` `severity` (R1-L7-3); this entry renders one of them.
+
+Budget-raise: locales-es 13.35 KB → 13.5 KB (measured 13.42 KB): the locale catalog gained the 1.11 failed, retry and no-match strings of the chart family, DataTable, CardList, Tree, Trace, LogViewer, Timeline, FlowDiagram and ConversationHistory (R1-L7-1, R1-L7-3).
+
+Budget-raise: locales-pt-BR 13.2 KB → 13.35 KB (measured 13.31 KB): the locale catalog gained the 1.11 failed, retry and no-match strings of the chart family, DataTable, CardList, Tree, Trace, LogViewer, Timeline, FlowDiagram and ConversationHistory (R1-L7-1, R1-L7-3).
+
+Budget-raise: log-viewer-header 9.95 KB → 10.05 KB (measured 9.97 KB): `LogViewer` gained `retry` in its context and the failed-state strings (R1-L7-3, roadmap 1.11).
+
+Budget-raise: shortcuts-dialog 27.45 KB → 27.55 KB (measured 27.51 KB): the shared `en` catalog and `EmptyState` grew by the 1.11 load-state strings and `EmptyState` `severity` (R1-L7-3); this entry renders one of them.
+
+Budget-raise: story-index-section 36.75 KB → 36.85 KB (measured 36.80 KB): the shared `en` catalog and `EmptyState` grew by the 1.11 load-state strings and `EmptyState` `severity` (R1-L7-3); this entry renders one of them.
+
+Budget-raise: timeline 18.8 KB → 19.8 KB (measured 19.72 KB): the new empty and failed states (`EmptyState` and a Try again `Button`, loaded lazily) (R1-L7-3, roadmap 1.11).
+
+Budget-raise: timeline-root 2.25 KB → 2.8 KB (measured 2.74 KB): now `entryOnly` (it loads the empty and failed states as lazy chunks); the entry grows by the state switch and the new strings (R1-L7-3).
+
+Budget-raise: trace 35.6 KB → 36 KB (measured 35.96 KB): the new `error` prop: a danger `EmptyState` with a Try again `Button` in place of the spans (R1-L7-3, roadmap 1.11).
+
+Budget-raise: tracker 6.6 KB → 9.65 KB (measured 9.61 KB): the error banner gains a Try again `Button` (link variant) and the empty strip a gray ghost (R1-L7-1, roadmap 1.11).
+
+Budget-raise: transfer-list 8.1 KB → 8.25 KB (measured 8.19 KB): it renders `EmptyState`, which gained `severity` for failed loads (R1-L7-3).
+
+Budget-raise: tree 11.1 KB → 13.95 KB (measured 13.90 KB): the new failed state: `EmptyState` with `severity="danger"` and a Try again `Button` (R1-L7-3, roadmap 1.11).
+
+Budget-raise: tutorial-panel 10.4 KB → 10.5 KB (measured 10.42 KB): the shared `en` catalog and `EmptyState` grew by the 1.11 load-state strings and `EmptyState` `severity` (R1-L7-3); this entry renders one of them.
+
+Budget-raise: tutorial-panel-root 9.6 KB → 9.7 KB (measured 9.64 KB): the shared `en` catalog and `EmptyState` grew by the 1.11 load-state strings and `EmptyState` `severity` (R1-L7-3); this entry renders one of them.
+
+Budget-raise: video-player 12.85 KB → 12.95 KB (measured 12.89 KB): the shared `en` catalog and `EmptyState` grew by the 1.11 load-state strings and `EmptyState` `severity` (R1-L7-3); this entry renders one of them.
+
+Budget-raise: package unpacked 36,400,000 → 36,550,000 bytes (measured 36,404,350 before the last fixes): the 1.11 load states — the shared chart placeholder, the failed and no-match states with their examples, the new block variants and their catalog and llms pages (R1-L7-1, R1-L7-3).
+
+Budget-raise: trace 36 KB → 36.25 KB (measured 36.20 KB): its failed state is the shared `EmptyStateError` part (EmptyState with the Try again `Button`, R1-L7-3); importing it statically costs less than the async wrapper (36.47 KB).
+
+## Load states with the keyboard work (2026-11-27, run R1 lane L7 with L4 and L6)
+
+Budget-raise: console-layout-root 87.15 KB → 87.2 KB (measured 87.16 KB): the load states of lane L7 (a failed-load placeholder and its "Try again" action, `EmptyState` `severity="danger"`) land together with the keyboard-shortcuts switch (lane L6) or the UI SDK keyboard fixes (lane L4) in this entry; each lane budgeted only its own part.
+
+Budget-raise: console-application-scene 117.8 KB → 117.9 KB (measured 117.89 KB): the load states of lane L7 (a failed-load placeholder and its "Try again" action, `EmptyState` `severity="danger"`) land together with the keyboard-shortcuts switch (lane L6) or the UI SDK keyboard fixes (lane L4) in this entry; each lane budgeted only its own part.
+
+Budget-raise: article-index-section 38.85 KB → 38.9 KB (measured 38.85 KB): the load states of lane L7 (a failed-load placeholder and its "Try again" action, `EmptyState` `severity="danger"`) land together with the keyboard-shortcuts switch (lane L6) or the UI SDK keyboard fixes (lane L4) in this entry; each lane budgeted only its own part.
+
+Budget-raise: timeline 19.8 KB → 19.9 KB (measured 19.88 KB): the load states of lane L7 (a failed-load placeholder and its "Try again" action, `EmptyState` `severity="danger"`) land together with the keyboard-shortcuts switch (lane L6) or the UI SDK keyboard fixes (lane L4) in this entry; each lane budgeted only its own part.
+
+Budget-raise: config-provider 14.9 KB → 15.05 KB (measured 15.00 KB): the load states of lane L7 (a failed-load placeholder and its "Try again" action, `EmptyState` `severity="danger"`) land together with the keyboard-shortcuts switch (lane L6) or the UI SDK keyboard fixes (lane L4) in this entry; each lane budgeted only its own part.
+
+Budget-raise: video-player 13 KB → 13.05 KB (measured 13.03 KB): the load states of lane L7 (a failed-load placeholder and its "Try again" action, `EmptyState` `severity="danger"`) land together with the keyboard-shortcuts switch (lane L6) or the UI SDK keyboard fixes (lane L4) in this entry; each lane budgeted only its own part.
+
+Budget-raise: flow-diagram-bind 17.7 KB → 17.75 KB (measured 17.72 KB): the load states of lane L7 (a failed-load placeholder and its "Try again" action, `EmptyState` `severity="danger"`) land together with the keyboard-shortcuts switch (lane L6) or the UI SDK keyboard fixes (lane L4) in this entry; each lane budgeted only its own part.
+
+Budget-raise: shortcuts-dialog 27.6 KB → 27.65 KB (measured 27.63 KB): the load states of lane L7 (a failed-load placeholder and its "Try again" action, `EmptyState` `severity="danger"`) land together with the keyboard-shortcuts switch (lane L6) or the UI SDK keyboard fixes (lane L4) in this entry; each lane budgeted only its own part.
