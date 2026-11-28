@@ -168,7 +168,10 @@
       </TableHeader>
 
       <TableBody>
-        <LazyNodes :row-height="56">
+        <LazyNodes
+          :row-height="56"
+          tag="tr"
+        >
           <TableRow
             v-for="row in data"
             :key="row.href"

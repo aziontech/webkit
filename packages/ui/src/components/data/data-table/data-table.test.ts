@@ -49,7 +49,7 @@ const columns = [
 describe('DataTable', () => {
   it('isolates the direction of plain cell text, so an email truncates from its end in right-to-left', () => {
     const { container } = render(Default, { attrs: { dir: 'rtl' } })
-    const texts = container.querySelectorAll<HTMLElement>('[role="cell"] > span.truncate')
+    const texts = container.querySelectorAll<HTMLElement>('td > span.truncate')
     expect(texts.length).toBeGreaterThan(0)
     for (const text of texts) expect(text.getAttribute('dir')).toBe('auto')
   })
@@ -749,9 +749,7 @@ describe('DataTable', () => {
 
   describe('column resize — on by default, widths written when a drag ends', () => {
     const handles = (container: Element): HTMLElement[] =>
-      Array.from(
-        container.querySelectorAll<HTMLElement>('[role="columnheader"] > span[aria-hidden="true"]')
-      )
+      Array.from(container.querySelectorAll<HTMLElement>('th > span[aria-hidden="true"]'))
 
     const drag = async (handle: HTMLElement, by: number): Promise<void> => {
       const x = handle.getBoundingClientRect().left
@@ -933,11 +931,11 @@ describe('DataTable', () => {
       }
       await view.rerender({ columns: narrowColumns, data: rows, loading: true })
       await waitFor(() =>
-        expect(view.container.querySelector('[role="cell"] [data-testid="skeleton"]')).toBeTruthy()
+        expect(view.container.querySelector('td [data-testid="skeleton"]')).toBeTruthy()
       )
       const skeletonRow = view.container
-        .querySelector('[role="cell"] [data-testid="skeleton"]')!
-        .closest('[role="row"]') as HTMLElement
+        .querySelector('td [data-testid="skeleton"]')!
+        .closest('tr') as HTMLElement
       const skeletonCells = within(skeletonRow).getAllByRole('cell')
       expect(skeletonCells[1]?.classList.contains('@max-sm/table:hidden')).toBe(true)
     })
@@ -1035,7 +1033,7 @@ describe('DataTable', () => {
       viewport.scrollTop = 48 * 5000
       viewport.dispatchEvent(new Event('scroll'))
       await waitFor(() => expect(view.getByText('row-5000')).toBeTruthy())
-      const row = view.getByText('row-5000').closest('[role="row"]') as HTMLElement
+      const row = view.getByText('row-5000').closest('tr') as HTMLElement
       expect(Number(row.getAttribute('aria-rowindex'))).toBe(5002)
       expect(view.getAllByRole('row').length).toBeLessThan(60)
     })
@@ -1103,6 +1101,9 @@ describe('DataTable', () => {
       const host = document.createElement('div')
       host.style.width = '640px'
       document.body.appendChild(host)
+      const preflight = document.createElement('style')
+      preflight.textContent = 'table { border-collapse: collapse }'
+      host.appendChild(preflight)
       const view = render(DataTable, {
         props: { columns, data: mixed, virtual: true, wrapLines: true, maxHeight: '480px' },
         container: host
@@ -1114,8 +1115,7 @@ describe('DataTable', () => {
         for (let i = 0; i < n; i++) await new Promise((r) => requestAnimationFrame(() => r(null)))
         await nextTick()
       }
-      const bodyRows = () =>
-        Array.from(viewport.querySelectorAll<HTMLElement>('[role="row"][aria-rowindex]'))
+      const bodyRows = () => Array.from(viewport.querySelectorAll<HTMLElement>('tr[aria-rowindex]'))
       await frames()
       const heights = new Set(bodyRows().map((row) => row.offsetHeight))
       expect(heights.size).toBeGreaterThan(1)
@@ -1492,11 +1492,9 @@ describe('DataTable', () => {
     const option = (value: string): HTMLElement =>
       document.body.querySelector<HTMLElement>(`[data-testid="table-filter__option-${value}"]`)!
     const visibleNames = (container: HTMLElement): string[] =>
-      [...container.querySelectorAll('[role="row"]')]
+      [...container.querySelectorAll('tr')]
         .slice(1)
-        .map(
-          (row) => row.querySelector('[role="cell"], [role="gridcell"]')?.textContent?.trim() ?? ''
-        )
+        .map((row) => row.querySelector('td, [role="gridcell"]')?.textContent?.trim() ?? '')
 
     const settle = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 10))
     const ready = (): Promise<void> =>
@@ -1646,9 +1644,7 @@ describe('DataTable', () => {
     const panel = (): HTMLElement | null =>
       document.body.querySelector<HTMLElement>('[data-testid="collection-preferences__columns"]')
     const headers = (container: HTMLElement): string[] =>
-      [...container.querySelectorAll('[role="columnheader"]')].map(
-        (cell) => cell.textContent?.trim() ?? ''
-      )
+      [...container.querySelectorAll('th')].map((cell) => cell.textContent?.trim() ?? '')
     const open = async (view: ReturnType<typeof render>): Promise<HTMLElement> => {
       await new Promise((resolve) => setTimeout(resolve, 10))
       await fireEvent.click(view.getByTestId('collection-preferences__trigger'))
@@ -1683,7 +1679,7 @@ describe('DataTable', () => {
 
   describe('density, page sizes and data states', () => {
     const headCells = (container: HTMLElement) =>
-      Array.from(container.querySelectorAll<HTMLElement>('[role="columnheader"]'))
+      Array.from(container.querySelectorAll<HTMLElement>('th'))
 
     it('compacts the header with density', () => {
       const dense = render(DataTable, { props: { columns, data: rows, density: 'compact' } })

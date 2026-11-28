@@ -136,9 +136,7 @@ describe('detail-version resource names', () => {
         `../../../../blocks/detail/detail-version/variants/${variant}.vue`
       )) as { default: Component }
       const { container } = render(Variant)
-      const links = Array.from(
-        container.querySelectorAll<HTMLElement>('[role="cell"] [data-variant="link"]')
-      )
+      const links = Array.from(container.querySelectorAll<HTMLElement>('td [data-variant="link"]'))
       expect(links.length).toBeGreaterThan(0)
       for (const link of links) {
         expect(link.getAttribute('title')).toBe(link.textContent?.trim())

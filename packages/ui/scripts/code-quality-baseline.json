@@ -112,14 +112,7 @@
       "live-region:src/components/input/combobox/combobox.vue",
       "live-region:src/components/input/multi-select/multi-select-content/multi-select-content.vue"
     ],
-    "native-role": [
-      "native-role:src/components/data/table/table-body/table-body.vue:rowgroup",
-      "native-role:src/components/data/table/table-cell/table-cell.vue:cell",
-      "native-role:src/components/data/table/table-head-cell/table-head-cell.vue:columnheader",
-      "native-role:src/components/data/table/table-header/table-header.vue:rowgroup",
-      "native-role:src/components/data/table/table-row/table-row.vue:row",
-      "native-role:src/components/data/table/table.vue:table"
-    ],
+    "native-role": [],
     "props-type": [],
     "slot-reading": [
       "slot-reading:src/components/data/data-table/composables/use-data-table-paging.ts",

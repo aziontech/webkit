@@ -78,9 +78,9 @@
             >{{ t('table.selectAll') }}</label
           >
         </div>
-        <div
+        <table
           v-bind="tableAttrs()"
-          :role="treeActive ? 'treegrid' : 'table'"
+          :role="treeActive ? 'treegrid' : undefined"
           :data-tree="treeActive || undefined"
           :tabindex="rowFocusActive ? -1 : undefined"
           :data-focus-table="rowFocusActive || undefined"
@@ -100,7 +100,7 @@
             <DataTableSkeleton v-if="props.loading" />
             <DataTableRows />
           </template>
-        </div>
+        </table>
       </div>
       <SlotOutlet
         v-if="hasSlot('load-more')"

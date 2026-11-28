@@ -23,8 +23,8 @@ const readsLeftToRight = (el: Element, first: string, last: string): boolean => 
 }
 
 const firstCells = (root: Element) =>
-  Array.from(root.querySelectorAll('[role=row]'))
-    .map((row) => row.querySelector('[role=rowheader], [role=cell]')?.textContent?.trim() ?? '')
+  Array.from(root.querySelectorAll('tr'))
+    .map((row) => row.querySelector('[role=rowheader], td')?.textContent?.trim() ?? '')
     .filter(Boolean)
 
 const fixture: AzionStorageObjectsResponse = {
@@ -83,7 +83,7 @@ describe('view/view-file-browser azion-storage adapter', () => {
 describe('view/view-file-browser block', () => {
   it('sorts Size on bytes and keeps the parent row and the folders first', async () => {
     const view = render(InsideAFolder)
-    const head = Array.from(view.container.querySelectorAll('[role=columnheader]')).find((th) =>
+    const head = Array.from(view.container.querySelectorAll('th')).find((th) =>
       th.textContent?.includes('Size')
     )
     await fireEvent.click(head!.querySelector('button')!)
@@ -181,7 +181,7 @@ describe('view/view-file-browser block', () => {
       props: { error: "Couldn't load the files in this folder. Check your connection and retry." }
     })
     expect(view.getByText(/Couldn't load the files in this folder/)).toBeTruthy()
-    expect(view.container.querySelector('[role=row]')).toBeNull()
+    expect(view.container.querySelector('tr')).toBeNull()
     await fireEvent.click(view.getByRole('button', { name: 'Retry' }))
     expect(view.emitted('retry')).toHaveLength(1)
   })

@@ -32,7 +32,7 @@ const settle = async () => {
   await frame()
 }
 
-const rowOf = (el: Element): HTMLElement => el.closest<HTMLElement>('[role="row"]')!
+const rowOf = (el: Element): HTMLElement => el.closest<HTMLElement>('tr')!
 
 const clipped = (el: HTMLElement) => el.scrollWidth > el.clientWidth + 1
 
@@ -142,7 +142,7 @@ describe('view blocks, styled layout', () => {
     await settle()
     expect(versions.filter(clipped).map((version) => version.textContent?.trim())).toEqual([])
     for (const version of versions) {
-      const cell = version.closest<HTMLElement>('[role="cell"], [role="rowheader"]')!
+      const cell = version.closest<HTMLElement>('td, [role="rowheader"]')!
       expect(version.getBoundingClientRect().right).toBeLessThanOrEqual(
         cell.getBoundingClientRect().right + 1
       )

@@ -77,15 +77,15 @@
     end: overflowEnd,
     endInset: overflowEndInset,
     measure: measureEdges
-  } = useScrollEdges(viewportEl, { columns: '[role=columnheader]' })
+  } = useScrollEdges(viewportEl, { columns: 'th' })
 
   const ROOT_CLASS =
     '@container/table ' +
-    'data-[density=compact]:[&_[role=cell]]:min-h-9 data-[density=compact]:[&_[role=cell]]:py-(--spacing-2xs) ' +
-    'data-[wrap]:[&_[role=cell]]:whitespace-normal ' +
-    'data-[wrap]:[&_[role=cell]_.truncate:not(:is(code,kbd,samp,[dir=ltr],[class*=text-label-code]),:is(code,kbd,samp,[dir=ltr],[class*=text-label-code])_*)]:whitespace-normal ' +
-    'data-[wrap]:[&_[role=cell]_.truncate:not(:is(code,kbd,samp,[dir=ltr],[class*=text-label-code]),:is(code,kbd,samp,[dir=ltr],[class*=text-label-code])_*)]:break-words ' +
-    'data-[wrap]:[&_[role=cell]_:is(code,kbd,samp,[dir=ltr],[class*=text-label-code])]:whitespace-nowrap ' +
+    'data-[density=compact]:[&_td]:min-h-9 data-[density=compact]:[&_td]:py-(--spacing-2xs) ' +
+    'data-[wrap]:[&_td]:whitespace-normal ' +
+    'data-[wrap]:[&_td_.truncate:not(:is(code,kbd,samp,[dir=ltr],[class*=text-label-code]),:is(code,kbd,samp,[dir=ltr],[class*=text-label-code])_*)]:whitespace-normal ' +
+    'data-[wrap]:[&_td_.truncate:not(:is(code,kbd,samp,[dir=ltr],[class*=text-label-code]),:is(code,kbd,samp,[dir=ltr],[class*=text-label-code])_*)]:break-words ' +
+    'data-[wrap]:[&_td_:is(code,kbd,samp,[dir=ltr],[class*=text-label-code])]:whitespace-nowrap ' +
     'flex w-full flex-col overflow-hidden rounded-(--shape-control) bg-(--bg-surface) text-(--text-default) text-body-sm ' +
     'data-[bordered]:border-(length:--border-width-default) data-[bordered]:border-solid data-[bordered]:border-(--border-default)'
 
@@ -137,14 +137,13 @@
         @scroll.passive="measureEdges"
       >
         <div class="flex w-max min-w-full flex-col">
-          <div
+          <table
             v-bind="tableAttrs()"
-            role="table"
             :data-testid="`${testId}__table`"
             class="flex w-full flex-col"
           >
             <slot />
-          </div>
+          </table>
         </div>
       </div>
       <span

@@ -39,7 +39,7 @@ export interface UseDataTableWindowReturn {
   windowStart: ComputedRef<number>
   leanSlice: ComputedRef<DataTableRecord[]>
   renderedRows: ComputedRef<DataTableRow[]>
-  virtualPadding: ComputedRef<Record<string, string> | undefined>
+  virtualSpacers: ComputedRef<{ before: number; after: number } | undefined>
   overflowStart: Ref<number>
   overflowEnd: Ref<number>
   overflowEndInset: Readonly<Ref<number>>
@@ -110,7 +110,7 @@ const useScroll = (
   UseDataTableWindowReturn,
   'overflowStart' | 'overflowEnd' | 'overflowEndInset' | 'onViewportScroll'
 > => {
-  const edges = useScrollEdges(() => o.viewport() ?? null, { columns: '[role=columnheader]' })
+  const edges = useScrollEdges(() => o.viewport() ?? null, { columns: 'th' })
   return {
     overflowStart: edges.start,
     overflowEnd: edges.end,
@@ -171,12 +171,12 @@ export function useDataTableWindow(o: DataTableWindowOptions): UseDataTableWindo
     windowStart,
     leanSlice,
     renderedRows,
-    virtualPadding: computed(() => {
+    virtualSpacers: computed(() => {
       if (!virtualActive.value) return undefined
       const offsets = heights.rowOffsets.value
       return {
-        paddingBlockStart: `${offsets[windowStart.value]}px`,
-        paddingBlockEnd: `${offsets[o.rowTotal.value] - offsets[windowEnd.value]}px`
+        before: offsets[windowStart.value] ?? 0,
+        after: (offsets[o.rowTotal.value] ?? 0) - (offsets[windowEnd.value] ?? 0)
       }
     }),
     ...useScroll(o, scrollTop, clientHeight)

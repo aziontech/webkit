@@ -138,7 +138,7 @@
       bordered
       wrap-lines
       :aria-label="caption"
-      class="@max-xl/table:[&_div:has(>[role=table])]:w-full"
+      class="@max-xl/table:[&_div:has(>table)]:w-full"
     >
       <Table.Header class="@max-xl/table:sr-only">
         <Table.Row>

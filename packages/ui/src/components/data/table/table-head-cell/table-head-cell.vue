@@ -142,11 +142,10 @@
 </script>
 
 <template>
-  <div
+  <th
     ref="rootEl"
     data-slot="table-head-cell"
     v-bind="$attrs"
-    role="columnheader"
     :data-testid="testId"
     :data-type="type"
     :data-sortable="sortable || null"
@@ -201,5 +200,5 @@
       @touchstart.stop="resizeHandler"
       @click.stop
     />
-  </div>
+  </th>
 </template>

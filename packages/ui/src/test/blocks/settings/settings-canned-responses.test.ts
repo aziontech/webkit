@@ -39,7 +39,7 @@ const response: CannedResponsesResponse = {
 }
 
 const titles = (root: Element) =>
-  Array.from(root.querySelectorAll('[role=cell] span[class*="text-label-sm"]')).map(
+  Array.from(root.querySelectorAll('td span[class*="text-label-sm"]')).map(
     (node) => node.textContent?.trim() ?? ''
   )
 

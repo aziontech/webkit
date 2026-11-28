@@ -262,9 +262,7 @@ describe('CollectionPreferences', () => {
         })
       )
       const headers = () =>
-        [...view.container.querySelectorAll('[role="columnheader"]')].map((c) =>
-          c.textContent?.trim()
-        )
+        [...view.container.querySelectorAll('th')].map((c) => c.textContent?.trim())
       await fireEvent.click(view.getByTestId('collection-preferences__trigger'))
       const columns = await within(document.body).findByTestId('collection-preferences__columns')
       const rows = within(columns).getAllByTestId('collection-preferences__column')

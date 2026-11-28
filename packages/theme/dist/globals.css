@@ -1881,7 +1881,7 @@
     outline-offset: 2px !important;
   }
 
-  :is([role="option"][aria-selected="true"], [role="tab"][aria-selected="true"], [role="row"][aria-selected="true"], [role="gridcell"][aria-selected="true"], [role="treeitem"][aria-selected="true"], [role="menuitemradio"][aria-checked="true"], [role="menuitemcheckbox"][aria-checked="true"], [aria-current]:not([aria-current="false"]), [aria-pressed="true"]) {
+  :is([role="option"][aria-selected="true"], [role="tab"][aria-selected="true"], [role="row"][aria-selected="true"], tr[aria-selected="true"], [role="gridcell"][aria-selected="true"], [role="treeitem"][aria-selected="true"], [role="menuitemradio"][aria-checked="true"], [role="menuitemcheckbox"][aria-checked="true"], [aria-current]:not([aria-current="false"]), [aria-pressed="true"]) {
     outline: 2px solid SelectedItem;
     outline-offset: -2px;
   }

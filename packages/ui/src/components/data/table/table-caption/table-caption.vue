@@ -27,13 +27,13 @@
 </script>
 
 <template>
-  <div
+  <caption
     data-slot="table-caption"
     v-bind="$attrs"
     :id="id"
     :data-testid="testId"
-    class="px-(--spacing-sm) py-(--spacing-xs) text-label-sm text-(--text-muted)"
+    class="px-(--spacing-sm) py-(--spacing-xs) text-start text-label-sm text-(--text-muted)"
   >
     <slot />
-  </div>
+  </caption>
 </template>

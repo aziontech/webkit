@@ -89,7 +89,7 @@ describe('account/account-users', () => {
     await waitFor(() => expect(dialog()!.textContent).toContain('changes nothing'))
     await fireEvent.click(button(dialog()!, 'Save role'))
     await waitFor(() => expect(dialog()).toBeNull())
-    const row = view.getByText('Jordan Reyes').closest('[role="row"], tr') as HTMLElement
+    const row = view.getByText('Jordan Reyes').closest('tr') as HTMLElement
     expect(row.textContent).toContain('Viewer')
     expect(row.textContent).not.toMatch(/\bAdmin\b/)
   })

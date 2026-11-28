@@ -378,11 +378,12 @@
           v-for="{ entry, index, mounted: shown, height } in tableBlocks"
           :key="entry.group"
         >
-          <div
+          <tbody
             v-if="!shown"
             :ref="(el) => tableChunks.observe(el, index)"
             :data-chunk="index"
             aria-hidden="true"
+            class="block"
             :style="{ height }"
           />
           <TableBody v-else>

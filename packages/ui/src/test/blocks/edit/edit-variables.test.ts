@@ -185,7 +185,7 @@ describe('variables data contract', () => {
   it('freezes the Key column, so a value scrolled into view keeps its key beside it', async () => {
     render(VariablesList, { props: { variables: given } })
     const header = await waitFor(() => {
-      const cell = Array.from(document.querySelectorAll('[role="columnheader"]')).find((th) =>
+      const cell = Array.from(document.querySelectorAll('th')).find((th) =>
         th.textContent?.includes('Key')
       )
       expect(cell).toBeTruthy()

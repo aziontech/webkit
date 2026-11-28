@@ -12,7 +12,7 @@ export function findTightRegions(): TightRegion[] {
   const HEADINGS = 'h1, h2, h3, h4, h5, h6, [role="heading"]'
   const UNITS =
     'article, li, [role="listitem"], [role="log"], dialog, [role="dialog"], [role="alertdialog"]'
-  const ITEMS = 'li, [role="listitem"], [role="row"]'
+  const ITEMS = 'li, tr, [role="listitem"], [role="row"]'
   const MIN_WIDTH = 120
   const MIN_HEIGHT = 32
   const FIELD_HEIGHT = 64

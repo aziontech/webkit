@@ -2,7 +2,17 @@ import userEvent from '@testing-library/user-event'
 import { render, within } from '@testing-library/vue'
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { page } from 'vitest/browser'
-import { computed, createSSRApp, defineComponent, h, nextTick, onMounted, provide, ref } from 'vue'
+import {
+  computed,
+  createSSRApp,
+  defineComponent,
+  h,
+  nextTick,
+  onMounted,
+  provide,
+  ref,
+  transformVNodeArgs
+} from 'vue'
 import { renderToString, type SSRContext } from 'vue/server-renderer'
 
 import Default from '../../../../examples/console-mockup/default.vue'
@@ -427,6 +437,7 @@ describe('ConsoleMockup', () => {
 
     it('hydrates the server render without a mismatch, then shows the last frame', async () => {
       vi.stubGlobal('matchMedia', undefined)
+      transformVNodeArgs()
       const ctx: SSRContext = {}
       const html = await renderToString(createSSRApp(Scene), ctx)
       expect(html).not.toContain('data-cursor="row-.."')

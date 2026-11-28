@@ -29,7 +29,7 @@ const ticket: TicketInboxTicket = {
 }
 
 const subjects = (root: Element) =>
-  Array.from(root.querySelectorAll('[role=row] a')).map((a) => a.textContent?.trim() ?? '')
+  Array.from(root.querySelectorAll('tr a')).map((a) => a.textContent?.trim() ?? '')
 
 describe('view/view-ticket-inbox block', () => {
   it('lists the sample view, most urgent SLA first, without axe violations', async () => {
@@ -43,7 +43,7 @@ describe('view/view-ticket-inbox block', () => {
   it('renders the tickets it is given and emits open on row Enter, event first', async () => {
     const view = render(ViewTicketInbox, { props: { tickets: [ticket] } })
     await waitFor(() => expect(subjects(view.container)).toEqual(['Cannot reach the dashboard']))
-    const row = view.container.querySelector('[role=row][tabindex]') as HTMLElement
+    const row = view.container.querySelector('tr[tabindex]') as HTMLElement
     await fireEvent.keyDown(row, { key: 'Enter' })
     const opened = view.emitted<[KeyboardEvent, TicketInboxTicket]>('open')
     expect(opened).toHaveLength(1)
@@ -63,9 +63,7 @@ describe('view/view-ticket-inbox block', () => {
   it('does not open the ticket when the row checkbox is clicked', async () => {
     const view = render(ViewTicketInbox, { props: { tickets: [ticket] } })
     await waitFor(() => expect(subjects(view.container).length).toBe(1))
-    const box = view.container.querySelector(
-      '[role=row] [role=checkbox], [role=row] input[type=checkbox]'
-    )
+    const box = view.container.querySelector('tr [role=checkbox], tr input[type=checkbox]')
     await fireEvent.click(box as HTMLElement)
     expect(view.emitted('open')).toBeUndefined()
     await waitFor(() => expect(view.container.textContent).toContain('1 selected'))
@@ -137,7 +135,7 @@ describe('view/view-ticket-inbox block', () => {
     loading.unmount()
     const failed = render(TicketInboxError)
     expect(failed.container.textContent).toContain('The tickets could not be loaded.')
-    expect(failed.container.querySelector('[role=table]')).toBeNull()
+    expect(failed.container.querySelector('table')).toBeNull()
     failed.unmount()
     const view = render(ViewTicketInbox, { props: { error: 'The API answered 503.' } })
     await fireEvent.click(view.getByRole('button', { name: 'Retry' }))

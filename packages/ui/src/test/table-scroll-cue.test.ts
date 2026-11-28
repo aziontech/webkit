@@ -115,7 +115,7 @@ describe('a table that scrolls sideways shows a cue at the hidden edge', () => {
         expect(fade.width).toBeLessThanOrEqual(viewport.clientWidth / 2)
         const fadeInner = dir === 'rtl' ? fade.right : fade.left
         const columnStarts = Array.from(
-          viewport.querySelectorAll<HTMLElement>('[role=columnheader]'),
+          viewport.querySelectorAll<HTMLElement>('th, [role=columnheader]'),
           (cell) => {
             const r = cell.getBoundingClientRect()
             return dir === 'rtl' ? r.right : r.left
@@ -163,7 +163,7 @@ describe('a table that scrolls sideways shows a cue at the hidden edge', () => {
     expect(scroll.hasAttribute('data-overflow-end')).toBe(true)
     expect(shown(end)).toBe(true)
     const fadeZ = Number(getComputedStyle(end!).zIndex)
-    const rows = Array.from(container.querySelectorAll<HTMLElement>('[role="row"]'))
+    const rows = Array.from(container.querySelectorAll<HTMLElement>('tr, [role=row]'))
     const ruled = rows.filter(
       (row) => Number.parseFloat(getComputedStyle(row).borderBottomWidth) > 0
     )
@@ -203,7 +203,7 @@ describe('a table that scrolls sideways shows a cue at the hidden edge', () => {
       const { scroll, end } = parts(container, 'data-table')
       expect(scroll.hasAttribute('data-overflow-end')).toBe(true)
       const frozen = Array.from(
-        container.querySelectorAll<HTMLElement>('[role="columnheader"][data-frozen="end"]')
+        container.querySelectorAll<HTMLElement>(':is(th, [role=columnheader])[data-frozen="end"]')
       ).map((el) => el.getBoundingClientRect())
       const fade = end!.getBoundingClientRect()
       if (dir === 'rtl') expect(fade.left).toBeCloseTo(Math.max(...frozen.map((r) => r.right)), 0)
@@ -219,7 +219,7 @@ describe('a table that scrolls sideways shows a cue at the hidden edge', () => {
     await scrollTo(viewport, 'rtl', 'middle')
     expect(shown(start)).toBe(true)
     const frozen = Array.from(
-      container.querySelectorAll<HTMLElement>('[role="columnheader"][data-frozen]')
+      container.querySelectorAll<HTMLElement>(':is(th, [role=columnheader])[data-frozen]')
     )
     const innerEdge = Math.min(...frozen.map((el) => el.getBoundingClientRect().left))
     expect(start!.getBoundingClientRect().right).toBeCloseTo(innerEdge, 0)
@@ -243,9 +243,11 @@ describe('two frozen end columns keep their own places', () => {
       dir
     )
     await settle()
-    const status = container.querySelector<HTMLElement>('[role="columnheader"][data-frozen="end"]')!
+    const status = container.querySelector<HTMLElement>(
+      ':is(th, [role=columnheader])[data-frozen="end"]'
+    )!
     const heads = Array.from(
-      container.querySelectorAll<HTMLElement>('[role="columnheader"][data-frozen="end"]')
+      container.querySelectorAll<HTMLElement>(':is(th, [role=columnheader])[data-frozen="end"]')
     )
     expect(heads).toHaveLength(2)
     const [first, second] = heads.map((el) => el.getBoundingClientRect())
@@ -262,9 +264,7 @@ describe('two frozen end columns keep their own places', () => {
     } else {
       expect(first!.right).toBeCloseTo(second!.left, 0)
     }
-    const switches = Array.from(
-      container.querySelectorAll<HTMLElement>('[role="cell"][data-frozen="end"]')
-    )
+    const switches = Array.from(container.querySelectorAll<HTMLElement>('td[data-frozen="end"]'))
     for (let i = 0; i + 1 < switches.length; i += 2) {
       const a = switches[i]!.getBoundingClientRect()
       const b = switches[i + 1]!.getBoundingClientRect()
@@ -286,13 +286,11 @@ describe('view/view-rule-list on a phone', () => {
       await settle()
       await settle()
       const rowsWithSwitch = Array.from(
-        container.querySelectorAll<HTMLElement>('[role="row"]')
+        container.querySelectorAll<HTMLElement>('tr, [role=row]')
       ).filter((row) => row.querySelector('[role="switch"]'))
       expect(rowsWithSwitch.length).toBeGreaterThan(0)
       for (const row of rowsWithSwitch) {
-        const ends = Array.from(
-          row.querySelectorAll<HTMLElement>('[role="cell"][data-frozen="end"]')
-        )
+        const ends = Array.from(row.querySelectorAll<HTMLElement>('td[data-frozen="end"]'))
         expect(ends).toHaveLength(2)
         const [status, move] = ends.map((el) => el.getBoundingClientRect())
         expect(
@@ -361,7 +359,7 @@ const endEdge = (viewport: HTMLElement, dir: 'ltr' | 'rtl'): number => {
       ? box.left + viewport.clientLeft
       : box.left + viewport.clientLeft + viewport.clientWidth
   const frozen = Array.from(
-    viewport.querySelectorAll<HTMLElement>('[role="columnheader"][data-frozen="end"]')
+    viewport.querySelectorAll<HTMLElement>(':is(th, [role=columnheader])[data-frozen="end"]')
   ).map((el) => el.getBoundingClientRect())
   if (frozen.length === 0) return inner
   return dir === 'rtl'
@@ -391,7 +389,7 @@ describe('a column cut at the end edge never shows a partial value', () => {
         const edge = endEdge(viewport, dir)
         const fade = end!.getBoundingClientRect()
         const covered = dir === 'rtl' ? fade.right : fade.left
-        for (const head of viewport.querySelectorAll<HTMLElement>('[role="columnheader"]')) {
+        for (const head of viewport.querySelectorAll<HTMLElement>('th, [role=columnheader]')) {
           if (head.dataset['frozen']) continue
           const r = head.getBoundingClientRect()
           if (r.left >= edge - 0.5 || r.right <= edge + 0.5) continue
@@ -415,7 +413,7 @@ describe('a column cut at the end edge never shows a partial value', () => {
       await settle()
       const { viewport } = parts(container, 'data-table')
       const status = Array.from(
-        viewport.querySelectorAll<HTMLElement>('[role="columnheader"]')
+        viewport.querySelectorAll<HTMLElement>('th, [role=columnheader]')
       ).find((el) => el.textContent?.includes('Status'))!
       expect(status.getBoundingClientRect().right).toBeLessThanOrEqual(
         endEdge(viewport, 'ltr') + 0.5
