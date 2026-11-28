@@ -142,7 +142,7 @@ describe('AudioPlayer', () => {
     expect(root.hasAttribute('data-loading')).toBe(true)
     expect(root.getAttribute('aria-busy')).toBe('true')
     expect(view.getByTestId(`${TEST_ID}__play__loading`)).toBeTruthy()
-    expect(view.getByRole('status').textContent?.trim()).toBe('Loading audio')
+    expect(document.querySelector('[data-azion-announcer]')?.textContent).toBe('Loading audio')
     expect((view.getByRole('button', { name: 'Mute' }) as HTMLButtonElement).disabled).toBe(true)
     expect(seekInput(view).disabled).toBe(true)
     expect(view.getByTestId(`${TEST_ID}__duration`).textContent).toBe('--:--')
@@ -163,9 +163,9 @@ describe('AudioPlayer', () => {
     expect(root.hasAttribute('data-loading')).toBe(true)
   })
 
-  it('emits retry from Try again, and shows it only with a retry listener', async () => {
+  it('emits retry from Try again, and shows it only when retryable', async () => {
     const bare = render(AudioPlayer, {
-      props: { src: 'https://example.com/a.mp3', error: 'No audio.' }
+      props: { src: 'https://example.com/a.mp3', error: 'No audio.', onRetry: () => undefined }
     })
     expect(bare.queryByRole('button', { name: 'Try again' })).toBeNull()
     bare.unmount()
@@ -175,6 +175,7 @@ describe('AudioPlayer', () => {
       props: {
         src: 'https://example.com/a.mp3',
         error: 'No audio.',
+        retryable: true,
         onRetry: (event: MouseEvent) => calls.push(event)
       }
     })

@@ -164,14 +164,9 @@ describe('DocCallout', () => {
       await fireEvent.click(getByText('azion deploy --local'))
       expect(writeText).toHaveBeenCalledWith('azion deploy --local')
       await waitFor(() => expect(copyTip()?.textContent).toBe('Copied'))
-      const statuses = () =>
-        [...document.body.querySelectorAll('[data-testid="doc-callout__copy-status"]')].map(
-          (status) => status.textContent
-        )
-      expect(statuses().filter((text) => text === 'Copied')).toHaveLength(1)
-      await waitFor(() => expect(statuses().every((text) => text === '')).toBe(true), {
-        timeout: 3000
-      })
+      const regions = document.body.querySelectorAll('[data-azion-announcer]')
+      expect(regions).toHaveLength(1)
+      expect(regions[0]?.textContent).toBe('Copied')
     })
 
     it('reaches the command with Tab and copies it with Enter', async () => {

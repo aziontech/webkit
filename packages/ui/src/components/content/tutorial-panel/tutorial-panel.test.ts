@@ -338,16 +338,17 @@ describe('TutorialPanel', () => {
       expect(tasks[2]?.textContent).toContain('Not started')
     })
 
-    it('derives the progress line from the task statuses', async () => {
+    it('derives the progress line from the task statuses and announces each change', async () => {
       const view = render(Guide)
       await nextTick()
       const progress = view.getByTestId('tutorial-panel-tasks__progress')
       expect(progress.textContent?.trim()).toBe('1 of 3 complete')
-      expect(progress.getAttribute('aria-live')).toBe('polite')
+      expect(progress.hasAttribute('aria-live')).toBe(false)
 
       await view.rerender({ second: 'success', secondActive: false })
       await nextTick()
       expect(progress.textContent?.trim()).toBe('2 of 3 complete')
+      expect(document.querySelector('[data-azion-announcer]')?.textContent).toBe('2 of 3 complete')
     })
 
     it('renders the tasks inside an ordered list labelled by the tutorial heading', () => {

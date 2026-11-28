@@ -1,6 +1,7 @@
 import { computed, type ComputedRef, onScopeDispose, readonly, type Ref, ref } from 'vue'
 
 import { copyText } from '../../../utils/clipboard'
+import { useAnnouncer } from '../../use-announcer'
 import { type UseTranslateReturn } from '../../use-translate'
 import { copyShortcut } from '../lib/chip'
 
@@ -11,7 +12,6 @@ export interface UseCopyTipReturn {
   tipLabel: ComputedRef<string>
   tipLeft: Readonly<Ref<number>>
   tipTop: Readonly<Ref<number>>
-  announcement: Readonly<Ref<string>>
   show: (chip: HTMLElement) => void
   hide: (chip: HTMLElement) => void
   copy: (chip: HTMLElement) => Promise<void>
@@ -33,7 +33,7 @@ export function useCopyTip(t: UseTranslateReturn['t']): UseCopyTipReturn {
   const state = ref<InlineCodeCopyState>('copy')
   const tipLeft = ref(0)
   const tipTop = ref(0)
-  const announcement = ref('')
+  const { announce } = useAnnouncer()
   let resetTimer: ReturnType<typeof globalThis.setTimeout> | null = null
 
   const tipLabel = computed(() => tipText(state.value, t))
@@ -64,11 +64,10 @@ export function useCopyTip(t: UseTranslateReturn['t']): UseCopyTipReturn {
     anchorTip(chip)
     globalThis.getSelection()?.selectAllChildren(chip)
     state.value = (await copyText(text)) ? 'copied' : 'manual'
-    announcement.value = tipLabel.value
+    announce(tipLabel.value)
     clearReset()
     resetTimer = globalThis.setTimeout(() => {
       state.value = 'copy'
-      announcement.value = ''
       resetTimer = null
     }, FEEDBACK_MS)
   }
@@ -80,7 +79,6 @@ export function useCopyTip(t: UseTranslateReturn['t']): UseCopyTipReturn {
     tipLabel,
     tipLeft: readonly(tipLeft),
     tipTop: readonly(tipTop),
-    announcement: readonly(announcement),
     show,
     hide: (chip: HTMLElement): void => {
       if (chip !== tipFor.value) return

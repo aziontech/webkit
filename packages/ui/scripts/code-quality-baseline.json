@@ -431,12 +431,8 @@
       "live-region:src/components/chart/contribution-graph/contribution-graph.vue",
       "live-region:src/components/chart/tracker/tracker.vue",
       "live-region:src/components/code/log-viewer/log-viewer-content.vue",
-      "live-region:src/components/content/image-gallery/image-gallery.vue",
-      "live-region:src/components/content/tutorial-panel/parts/tutorial-panel-tasks.vue",
-      "live-region:src/components/content/video-player/video-player.vue",
       "live-region:src/components/data/data-grid/data-grid.vue",
       "live-region:src/components/data/property-filter/property-filter.vue",
-      "live-region:src/components/docs/doc-prose/parts/doc-prose-copy-tip.vue",
       "live-region:src/components/feedback/toast/toast.vue",
       "live-region:src/components/input/attribute-editor/attribute-editor.vue",
       "live-region:src/components/input/combobox/combobox.vue",
@@ -480,9 +476,6 @@
       "slot-reading:src/components/overlay/command/command-item/command-item.vue"
     ],
     "vnode-props": [
-      "vnode-props:src/components/content/audio-player/audio-player.vue",
-      "vnode-props:src/components/content/image-gallery/image-gallery.vue",
-      "vnode-props:src/components/content/video-player/video-player.vue",
       "vnode-props:src/components/data/data-table/composables/use-data-table-core.ts",
       "vnode-props:src/components/layout/save-bar/save-bar.vue"
     ]

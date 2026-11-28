@@ -3,11 +3,11 @@ name: video-player
 category: content
 structure: monolithic
 status: implemented
-spec_version: 3
+spec_version: 4
 template: 2
-checksum: d38770e1fae998c35749280ccccf9f83efd1effda619ffe82530073747346934
+checksum: 61e0262ee0b9425b7c17edd9a86019f66b1483f045249dd1829e3e197d72a874
 created: 2026-11-19
-last_updated: 2026-11-25
+last_updated: 2026-11-27
 ---
 
 # VideoPlayer — Component Spec
@@ -60,24 +60,25 @@ A native video player with play and pause, seek with time, mute and volume, capt
 
 ## Props
 
-| Prop        | Type                                              | Default     | Required | JSDoc                                                                                                   |
-| ----------- | ------------------------------------------------- | ----------- | -------- | ------------------------------------------------------------------------------------------------------- |
-| `src`       | `string`                                          | `''`        | false    | URL of the video: https, blob or data.  |
-| `mimeType`  | `string`                                          | `''`        | false    | Media type, such as video/mp4.      |
-| `poster`    | `string`                                          | `''`        | false    | Still image shown before play.                                                    |
-| `captions`  | `VideoPlayerCaption[]`                            | `[]`        | false    | WebVTT caption tracks.               |
-| `status`    | `'pending' \| 'running' \| 'success' \| 'error'`  | `'success'` | false    | Generation status; success plays.                          |
-| `progress`  | `number`                                          | undefined   | false    | Percent done while generating; unset is indeterminate.                             |
-| `error`     | `string`                                          | `''`        | false    | Message of the error state.                                |
-| `ariaLabel` | `string`                                          | `''`        | false    | Accessible name; empty reads Video.                                                    |
+| Prop        | Type                                             | Default     | Required | JSDoc                                                                |
+| ----------- | ------------------------------------------------ | ----------- | -------- | -------------------------------------------------------------------- |
+| `src`       | `string`                                         | `''`        | false    | URL of the video: https, blob or data.                               |
+| `mimeType`  | `string`                                         | `''`        | false    | Media type, such as video/mp4.                                       |
+| `poster`    | `string`                                         | `''`        | false    | Still image shown before play.                                       |
+| `captions`  | `VideoPlayerCaption[]`                           | `[]`        | false    | WebVTT caption tracks.                                               |
+| `status`    | `'pending' \| 'running' \| 'success' \| 'error'` | `'success'` | false    | Generation status; success plays.                                    |
+| `progress`  | `number`                                         | undefined   | false    | Percent done while generating; unset is indeterminate.               |
+| `error`     | `string`                                         | `''`        | false    | Message of the error state.                                          |
+| `retryable` | `boolean`                                        | `false`     | false    | Shows Try again in the error state; pair it with a `retry` listener. |
+| `ariaLabel` | `string`                                         | `''`        | false    | Accessible name; empty reads Video.                                  |
 
 `VideoPlayerCaption` is `{ src: string; srclang: string; label: string; default?: boolean }`. `VideoPlayerStatus` is declared as `'pending' | 'running' | 'success' | 'error'`, a subset of the shared status set. Both are exported.
 
 ## Events
 
-| Event   | Payload      | Notes |
-| ------- | ------------ | ----- |
-| `retry` | `MouseEvent` | Try again in the error state was pressed. The button renders only when this event has a listener; a file that failed to load is loaded again, and the app sets `status` back to `pending` or `running` when it generates the video again. |
+| Event   | Payload      | Notes                                                                                                                                                                                                                              |
+| ------- | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `retry` | `MouseEvent` | Try again in the error state was pressed. The button renders only when `retryable` is set; a file that failed to load is loaded again, and the app sets `status` back to `pending` or `running` when it generates the video again. |
 
 ## Slots
 
@@ -86,31 +87,31 @@ A native video player with play and pause, seek with time, mute and volume, capt
 ## States
 
 - `data-status` mirrors `status`; a file that fails to load, or no `src`, shows `error`.
-- `pending` / `running`: `Skeleton`, a `role="status"` message, `Progress` and the percentage; no controls.
-- `error`: `EmptyState` with `error` or the default message; no playback controls. With a `retry` listener it shows a Try again `Button` (`az az-refresh`, outline, medium) under the message.
+- `pending` / `running`: `Skeleton`, a message the page announcer (`useAnnouncer`) speaks on each step, `Progress` and the percentage; no controls.
+- `error`: `EmptyState` with `error` or the default message; no playback controls. With `retryable` set it shows a Try again `Button` (`az az-refresh`, outline, medium) under the message.
 - `success`: the video and its controls; `data-paused`, `data-muted`.
 
 ## Motion & Animations
 
-| Trigger                  | Animation / Transition                    | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback          |
-| ------------------------ | ----------------------------------------- | ------------------------------------------------- | -------------------------------- |
-| generating placeholder   | `Skeleton` (its own shimmer)              | semantic, owned by `Skeleton`                     | `Skeleton`'s `motion-reduce:animate-none` |
-| indeterminate bar        | `Progress` (its own indeterminate motion) | semantic, owned by `Progress`                     | `Progress`'s own reduced-motion fallback |
+| Trigger                | Animation / Transition                    | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback                   |
+| ---------------------- | ----------------------------------------- | ------------------------------------------------------ | ----------------------------------------- |
+| generating placeholder | `Skeleton` (its own shimmer)              | semantic, owned by `Skeleton`                          | `Skeleton`'s `motion-reduce:animate-none` |
+| indeterminate bar      | `Progress` (its own indeterminate motion) | semantic, owned by `Progress`                          | `Progress`'s own reduced-motion fallback  |
 
 The video never plays on its own: there is no autoplay, so nothing moves until the reader presses Play.
 
 ## Tokens
 
-| Region            | Token (TOKENS.md)                          |
-| ----------------- | ------------------------------------------ |
-| frame             | `var(--bg-surface)`, `var(--border-default)` |
-| video backdrop    | `var(--bg-canvas)`                         |
-| shape             | `var(--shape-card)`                        |
-| controls gap      | `var(--spacing-2xs)`, `var(--spacing-xs)`  |
-| time              | `.text-label-sm`, `var(--text-muted)`      |
-| generating label  | `.text-body-md`, `var(--text-default)`     |
-| percentage        | `.text-label-sm`, `var(--text-muted)`      |
-| ring              | `var(--ring-color)`                        |
+| Region           | Token (TOKENS.md)                            |
+| ---------------- | -------------------------------------------- |
+| frame            | `var(--bg-surface)`, `var(--border-default)` |
+| video backdrop   | `var(--bg-canvas)`                           |
+| shape            | `var(--shape-card)`                          |
+| controls gap     | `var(--spacing-2xs)`, `var(--spacing-xs)`    |
+| time             | `.text-label-sm`, `var(--text-muted)`        |
+| generating label | `.text-body-md`, `var(--text-default)`       |
+| percentage       | `.text-label-sm`, `var(--text-muted)`        |
+| ring             | `var(--ring-color)`                          |
 
 ## Theme gaps
 
@@ -126,23 +127,23 @@ The video never plays on its own: there is no autoplay, so nothing moves until t
 
 ## Internationalization
 
-| Key                          | English source           | Override prop |
-| ---------------------------- | ------------------------ | ------------- |
-| `videoPlayer.label`          | `Video`                  | `ariaLabel`   |
-| `videoPlayer.play`           | `Play`                   | —             |
-| `videoPlayer.pause`          | `Pause`                  | —             |
-| `videoPlayer.seek`           | `Seek`                   | —             |
-| `videoPlayer.seekValue`      | `{current} of {duration}`| —             |
-| `videoPlayer.mute`           | `Mute`                   | —             |
-| `videoPlayer.volume`         | `Volume`                 | —             |
-| `videoPlayer.captions`       | `Captions (CC)`          | —             |
-| `videoPlayer.captionsShort`  | `CC` (the visible text of the Captions button; its accessible name is `videoPlayer.captions`, which contains it) | — |
-| `videoPlayer.enterFullscreen`| `Enter full screen`      | —             |
-| `videoPlayer.exitFullscreen` | `Exit full screen`       | —             |
-| `videoPlayer.pending`        | `Waiting to generate`    | —             |
-| `videoPlayer.running`        | `Generating video`       | —             |
-| `videoPlayer.error`          | `The video could not load` | `error`     |
-| `videoPlayer.retry`          | `Try again`              | —             |
+| Key                           | English source                                                                                                   | Override prop |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------- | ------------- |
+| `videoPlayer.label`           | `Video`                                                                                                          | `ariaLabel`   |
+| `videoPlayer.play`            | `Play`                                                                                                           | —             |
+| `videoPlayer.pause`           | `Pause`                                                                                                          | —             |
+| `videoPlayer.seek`            | `Seek`                                                                                                           | —             |
+| `videoPlayer.seekValue`       | `{current} of {duration}`                                                                                        | —             |
+| `videoPlayer.mute`            | `Mute`                                                                                                           | —             |
+| `videoPlayer.volume`          | `Volume`                                                                                                         | —             |
+| `videoPlayer.captions`        | `Captions (CC)`                                                                                                  | —             |
+| `videoPlayer.captionsShort`   | `CC` (the visible text of the Captions button; its accessible name is `videoPlayer.captions`, which contains it) | —             |
+| `videoPlayer.enterFullscreen` | `Enter full screen`                                                                                              | —             |
+| `videoPlayer.exitFullscreen`  | `Exit full screen`                                                                                               | —             |
+| `videoPlayer.pending`         | `Waiting to generate`                                                                                            | —             |
+| `videoPlayer.running`         | `Generating video`                                                                                               | —             |
+| `videoPlayer.error`           | `The video could not load`                                                                                       | `error`       |
+| `videoPlayer.retry`           | `Try again`                                                                                                      | —             |
 
 - Formatting: the percentage goes through `formatNumber` with `style: 'percent'` and the `ConfigProvider` locale (so `42 %` or `%42` where a locale writes it so); the time digits through `formatNumber`, reading `m:ss` (`h:mm:ss` from one hour).
 
@@ -152,7 +153,7 @@ The video never plays on its own: there is no autoplay, so nothing moves until t
 - Icons: none mirrored (play, pause, volume and full screen glyphs are not directional).
 - Seek bar: media time does not mirror. The seek slider sits in a `dir="ltr"` box, so it fills from the left and `ArrowRight` moves forward in every direction, as Material's media progress and the browsers' own players do (spec_version 2).
 - Keyboard: the volume bar fills from the start edge; `Slider` maps `ArrowLeft` to louder under right-to-left.
-- User data: the time is wrapped in `dir="ltr"` so `1:05 / 3:20` keeps its order (the ` / ` is punctuation, the same in every shipped locale; screen readers get `videoPlayer.seekValue` instead, and the visible time is `aria-hidden`); caption text follows the track's own language.
+- User data: the time is wrapped in `dir="ltr"` so `1:05 / 3:20` keeps its order (the `/` is punctuation, the same in every shipped locale; screen readers get `videoPlayer.seekValue` instead, and the visible time is `aria-hidden`); caption text follows the track's own language.
 
 ## Responsive
 

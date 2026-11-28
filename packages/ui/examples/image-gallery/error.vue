@@ -17,6 +17,7 @@
     :error="error"
     :loading="loading"
     :expected-count="4"
+    retryable
     @retry="onRetry"
   />
 </template>

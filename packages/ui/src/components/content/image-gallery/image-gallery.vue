@@ -1,6 +1,7 @@
 <script setup lang="ts">
-  import { computed, getCurrentInstance, nextTick, ref, useAttrs, watch } from 'vue'
+  import { computed, nextTick, ref, useAttrs, watch } from 'vue'
 
+  import { useAnnouncer } from '../../../composables/use-announcer'
   import { resolveDirection } from '../../../composables/use-direction'
   import { useLocale } from '../../../composables/use-locale/use-locale'
   import * as en from '../../../locales/en'
@@ -33,30 +34,31 @@
     expectedCount?: number
     /** Why the images could not load or generate. Set, the gallery shows the error state in place of the grid, with this text under its title. */
     error?: string
+    /** Shows Try again in the error state; pair it with a retry listener. */
+    retryable?: boolean
   }
 
   const props = withDefaults(defineProps<ImageGalleryProps>(), {
     items: () => [],
     loading: false,
     expectedCount: 1,
-    error: ''
+    error: '',
+    retryable: false
   })
 
   const emit = defineEmits<{
     /** Download in the viewer was pressed for `item`; call `preventDefault()` to download it another way. */
     download: [event: MouseEvent, item: ImageGalleryItem]
-    /** Try again in the error state was pressed; the button shows only when this event has a listener. */
+    /** Try again in the error state was pressed; the button shows when retryable is set. */
     retry: [event: MouseEvent]
   }>()
 
   const attrs = useAttrs()
-  const instance = getCurrentInstance()
   const { t, formatNumber } = useLocale({ imageGallery: en.imageGallery })
 
   const open = ref(false)
   const activeIndex = ref(0)
   const brokenSources = ref<ReadonlySet<string>>(new Set())
-  const announcement = ref<'' | 'loading' | 'ready'>('')
   const footerEl = ref<HTMLElement | null>(null)
 
   const testId = computed<string>(
@@ -92,17 +94,7 @@
 
   const empty = computed(() => !props.error && tileCount.value === 0)
 
-  const retryable = computed(() => Boolean(instance?.vnode.props?.['onRetry']))
-
   const active = computed(() => tiles.value[activeIndex.value])
-
-  const statusText = computed(() =>
-    announcement.value === 'loading'
-      ? t('imageGallery.loading')
-      : announcement.value === 'ready'
-        ? t('imageGallery.ready')
-        : ''
-  )
 
   function nameOf(alt: string, position: number): string {
     return (
@@ -157,13 +149,26 @@
     if (active.value) emit('download', event, active.value.item)
   }
 
+  const { announce } = useAnnouncer()
+
   watch(
     () => props.loading,
     (loading, wasLoading) => {
-      announcement.value = loading ? 'loading' : wasLoading && total.value > 0 ? 'ready' : ''
+      if (loading) announce(t('imageGallery.loading'))
+      else if (wasLoading && total.value > 0) announce(t('imageGallery.ready'))
     },
     { immediate: true }
   )
+
+  watch([activeIndex, open], ([index, isOpen], [, wasOpen]) => {
+    if (isOpen && wasOpen && total.value > 1)
+      announce(
+        t('imageGallery.position', {
+          position: formatNumber(index + 1),
+          total: formatNumber(total.value)
+        })
+      )
+  })
 
   watch(total, (count) => {
     if (count === 0) open.value = false
@@ -189,13 +194,6 @@
     :aria-busy="loading || undefined"
     class="@container/image-gallery flex min-w-0 flex-col"
   >
-    <p
-      role="status"
-      class="sr-only"
-      :data-testid="`${testId}__status`"
-    >
-      {{ statusText }}
-    </p>
     <div
       role="alert"
       :data-testid="`${testId}__alert`"
@@ -297,7 +295,6 @@
             </DialogTitle>
             <DialogDescription
               v-if="total > 1"
-              aria-live="polite"
               :data-testid="`${testId}__position`"
             >
               {{

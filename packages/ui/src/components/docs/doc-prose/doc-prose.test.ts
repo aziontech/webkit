@@ -214,7 +214,7 @@ describe('DocProse', () => {
       expect(writeText).toHaveBeenCalledWith('azion deploy --local')
       await waitFor(() => expect(copyTip()?.textContent).toBe('Copied'))
       expect(globalThis.getSelection()?.toString()).toBe('azion deploy --local')
-      const status = document.body.querySelector('[data-testid="doc-prose__copy-status"]')
+      const status = document.body.querySelector('[data-azion-announcer]')
       expect(status?.getAttribute('aria-live')).toBe('polite')
       expect(status?.textContent).toBe('Copied')
 

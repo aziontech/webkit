@@ -63,6 +63,14 @@ describe('VideoPlayer', () => {
     expect(view.getByTestId('tour-video__generating')).toBeTruthy()
   })
 
+  it('announces the generation step through the page announcer', async () => {
+    const view = render(VideoPlayer, { props: { status: 'pending' } })
+    await view.rerender({ status: 'running' })
+    await waitFor(() =>
+      expect(document.querySelector('[data-azion-announcer]')?.textContent).toBe('Generating video')
+    )
+  })
+
   it('names the player Video when no aria-label is given', () => {
     const view = render(VideoPlayer, { props: { status: 'running' } })
     expect(view.getByRole('group', { name: 'Video' })).toBeTruthy()
@@ -157,7 +165,7 @@ describe('VideoPlayer', () => {
     expect(pending.getAttribute('data-status')).toBe('pending')
     expect(pending.getAttribute('aria-busy')).toBe('true')
     const waiting = pending.querySelector(`[data-testid="${TEST_ID}__generating"]`) as HTMLElement
-    expect(waiting.getAttribute('role')).toBe('status')
+    expect(waiting.hasAttribute('aria-live')).toBe(false)
     expect(waiting.textContent).toContain('Waiting to generate')
     expect(pending.querySelector('[role="progressbar"]')?.getAttribute('aria-valuenow')).toBeNull()
 
@@ -183,14 +191,14 @@ describe('VideoPlayer', () => {
     await waitFor(() => expect(failed.getAttribute('data-status')).toBe('pending'))
   })
 
-  it('emits retry from Try again, and shows it only with a retry listener', async () => {
-    const bare = render(VideoPlayer, { props: { status: 'error' } })
+  it('emits retry from Try again, and shows it only when retryable', async () => {
+    const bare = render(VideoPlayer, { props: { status: 'error', onRetry: () => undefined } })
     expect(bare.queryByRole('button')).toBeNull()
     bare.unmount()
 
     const calls: MouseEvent[] = []
     const view = render(VideoPlayer, {
-      props: { status: 'error', onRetry: (event: MouseEvent) => calls.push(event) }
+      props: { status: 'error', retryable: true, onRetry: (event: MouseEvent) => calls.push(event) }
     })
     await userEvent.click(view.getByRole('button', { name: 'Try again' }))
     expect(calls).toHaveLength(1)

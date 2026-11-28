@@ -17,6 +17,7 @@
     title="Deployment summary"
     :error="error"
     :loading="loading"
+    retryable
     @retry="onRetry"
   />
 </template>

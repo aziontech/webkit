@@ -23,8 +23,6 @@ export interface UseInlineCodeCopyReturn {
   tipLeft: Readonly<Ref<number>>
   /** Viewport y of the chip's top edge, in pixels. */
   tipTop: Readonly<Ref<number>>
-  /** Text for a polite live region: what the last copy did, cleared after the feedback window. */
-  announcement: Readonly<Ref<string>>
 }
 
 type ChipListeners = {
@@ -130,7 +128,6 @@ export function useInlineCodeCopy(
     tipFor: tip.tipFor,
     tipLabel: tip.tipLabel,
     tipLeft: tip.tipLeft,
-    tipTop: tip.tipTop,
-    announcement: tip.announcement
+    tipTop: tip.tipTop
   }
 }

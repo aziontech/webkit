@@ -1,7 +1,8 @@
 <script setup lang="ts">
   import { defaultDocument, useEventListener } from '@vueuse/core'
-  import { computed, getCurrentInstance, nextTick, onMounted, ref, useAttrs, watch } from 'vue'
+  import { computed, nextTick, onMounted, ref, useAttrs, watch } from 'vue'
 
+  import { useAnnouncer } from '../../../composables/use-announcer'
   import { useLocale } from '../../../composables/use-locale/use-locale'
   import * as en from '../../../locales/en'
   import Button from '../../action/button/button.vue'
@@ -44,6 +45,8 @@
     progress?: number
     /** Message of the error state. */
     error?: string
+    /** Shows Try again in the error state; pair it with a retry listener. */
+    retryable?: boolean
     /** Accessible name; empty reads Video. */
     ariaLabel?: string
   }
@@ -56,16 +59,16 @@
     status: 'success',
     progress: undefined,
     error: '',
+    retryable: false,
     ariaLabel: ''
   })
 
   const emit = defineEmits<{
-    /** Try again in the error state was pressed; the button shows only when this event has a listener. */
+    /** Try again in the error state was pressed; the button shows when retryable is set. */
     retry: [event: MouseEvent]
   }>()
 
   const attrs = useAttrs()
-  const instance = getCurrentInstance()
   const { t, formatNumber } = useLocale({ videoPlayer: en.videoPlayer })
 
   const rootEl = ref<HTMLDivElement | null>(null)
@@ -89,8 +92,6 @@
       ? 'error'
       : props.status
   )
-
-  const retryable = computed(() => Boolean(instance?.vnode.props?.['onRetry']))
 
   const generating = computed(
     () => shownStatus.value === 'pending' || shownStatus.value === 'running'
@@ -142,6 +143,11 @@
       videoEl.value?.load()
     }
   )
+
+  const { announce } = useAnnouncer()
+  watch(generatingMessage, (message) => {
+    if (generating.value) announce(message)
+  })
 
   watch(
     () => props.captions,
@@ -262,8 +268,6 @@
         />
       </div>
       <div
-        role="status"
-        aria-live="polite"
         :data-testid="`${testId}__generating`"
         class="absolute inset-0 flex flex-col items-center justify-center gap-(--spacing-xs) p-(--spacing-md) text-center"
       >
