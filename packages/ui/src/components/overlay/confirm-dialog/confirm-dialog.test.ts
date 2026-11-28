@@ -143,6 +143,22 @@ describe('ConfirmDialog', () => {
     expect(emitted()['update:open']).toContainEqual([false])
   })
 
+  it('keeps the dialog open on a backdrop press, while Escape still closes it', async () => {
+    const { emitted } = render(ConfirmDialog, { props: { open: true, title: 'Delete resource' } })
+    await settle()
+    await fireEvent.click(byTestId('confirm-dialog__panel__backdrop')!)
+    expect(emitted()['update:open']).toBeUndefined()
+    await fireEvent.keyDown(document, { key: 'Escape' })
+    expect(emitted()['update:open']).toContainEqual([false])
+  })
+
+  it('ignores Escape while an input method is composing text', async () => {
+    const { emitted } = render(ConfirmDialog, { props: { open: true, title: 'Delete resource' } })
+    await settle()
+    await fireEvent.keyDown(document, { key: 'Escape', isComposing: true })
+    expect(emitted()['update:open']).toBeUndefined()
+  })
+
   it('opens with focus on Cancel, the least destructive action, and shows no close button', async () => {
     render(ConfirmDialog, { props: { open: true, title: 'Delete resource' } })
     await settle()

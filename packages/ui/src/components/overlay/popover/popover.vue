@@ -4,6 +4,7 @@
   import { useOpenState } from '../../../composables/use-open-state'
   import { useOverlayLayer } from '../../../composables/use-overlay-layer'
   import { usePlacement } from '../../../composables/use-placement'
+  import { tabbableIn } from '../../../utils/tabbable'
   import type { PopoverAlign, PopoverSide, PopoverSize } from './injection-key'
   import { PopoverInjectionKey } from './injection-key'
 
@@ -102,7 +103,7 @@
   function getFocusable(): globalThis.HTMLElement[] {
     const panel = panelEl.value
     if (!panel) return []
-    return Array.from(panel.querySelectorAll<globalThis.HTMLElement>(FOCUSABLE_SELECTOR))
+    return tabbableIn(panel)
   }
 
   function onDocumentMousedown(event: globalThis.MouseEvent) {
@@ -175,7 +176,7 @@
     if (!isOpenRef.value || event.defaultPrevented) return
 
     if (event.key === 'Tab') onTabKey(event)
-    else if (event.key === 'Escape' && isTop.value && props.dismissible) {
+    else if (event.key === 'Escape' && isTop.value && props.dismissible && !event.isComposing) {
       event.preventDefault()
       setOpen(false)
       focusTrigger()

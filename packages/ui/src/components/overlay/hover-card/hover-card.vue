@@ -2,6 +2,7 @@
   import { computed, onBeforeUnmount, provide, ref, useAttrs, useId, watch } from 'vue'
 
   import { useControllable } from '../../../composables/use-controllable'
+  import { useOverlayLayer } from '../../../composables/use-overlay-layer'
   import { usePlacement } from '../../../composables/use-placement'
   import { triggerControl } from '../../../utils/trigger-control'
   import type { HoverCardAlign, HoverCardSide } from './injection-key'
@@ -125,8 +126,15 @@
     return Boolean(first)
   }
 
+  const { isTop } = useOverlayLayer(isOpenRef, {
+    element: panelEl,
+    transient: true
+  })
+
   function onDocumentKeydown(event: globalThis.KeyboardEvent) {
     if (event.key !== 'Escape' || !isOpenState.value) return
+    if (!isTop.value || event.defaultPrevented || event.isComposing) return
+    event.preventDefault()
     const inside = Boolean(panelEl.value?.contains(globalThis.document.activeElement))
     setOpen(false)
     if (!inside) return

@@ -7,6 +7,7 @@ import Default from '../../../../examples/hover-card/default.vue'
 import Disabled from '../../../../examples/hover-card/disabled.vue'
 import ResourcePreview from '../../../../examples/hover-card/resource-preview.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
+import Dialog from '../dialog'
 import HoverCard from './index'
 
 const card = () => document.body.querySelector<HTMLElement>('[data-testid="hover-card-content"]')
@@ -193,6 +194,28 @@ describe('HoverCard', () => {
     await nextTick()
     expect(spy.mock.calls.some(([type]) => type === 'keydown')).toBe(false)
     spy.mockRestore()
+  })
+
+  it('Escape inside an open dialog closes only the card', async () => {
+    const updates: boolean[] = []
+    render(() =>
+      h(Dialog, { open: true, 'onUpdate:open': (open: boolean) => updates.push(open) }, () =>
+        h(Dialog.Content, null, () => [
+          h(Dialog.Title, null, () => 'Members'),
+          h(HoverCard, { openDelay: 0, closeDelay: 0 }, () => [
+            h(HoverCard.Trigger, null, () => h('a', { href: '#jane' }, 'Jane Doe')),
+            h(HoverCard.Content, null, () => h('p', 'Owner of production'))
+          ])
+        ])
+      )
+    )
+    await nextTick()
+    link().focus()
+    await waitFor(() => expect(card()).not.toBeNull(), OPENS)
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(card()).toBeNull(), OPENS)
+    expect(updates).toEqual([])
+    expect(document.activeElement).toBe(link())
   })
 
   it('Escape closes the card without moving focus', async () => {

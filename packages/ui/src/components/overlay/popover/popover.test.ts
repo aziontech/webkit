@@ -299,6 +299,16 @@ describe('Popover', () => {
       await waitFor(() => expect(panel()).toBeNull())
     })
 
+    it('Escape while an input method is composing leaves the panel open', async () => {
+      render(host())
+      await fireEvent.click(byTestId('popover-trigger') as HTMLElement)
+      await waitFor(() => expect(panel()).not.toBeNull())
+
+      await fireEvent.keyDown(document, { key: 'Escape', isComposing: true })
+      await nextTick()
+      expect(panel()).not.toBeNull()
+    })
+
     it('the FilterBuilder example opens with focus on its first field', async () => {
       render(FilterBuilder)
       await userEvent.click(control())
