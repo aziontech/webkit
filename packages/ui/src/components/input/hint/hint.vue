@@ -60,6 +60,7 @@
 
 <template>
   <Popover
+    data-slot="hint"
     v-bind="$attrs"
     v-model:open="open"
     :data-testid="testId"

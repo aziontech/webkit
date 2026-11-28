@@ -60,6 +60,7 @@
 
 <template>
   <div
+    data-slot="toast-item"
     v-bind="$attrs"
     :role="role"
     :data-testid="testId"

@@ -23,6 +23,7 @@
 
 <template>
   <TriggerHost
+    data-slot="drawer-trigger"
     :aria="aria"
     as-button
     :class="attrs.class"

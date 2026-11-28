@@ -226,6 +226,7 @@
 
 <template>
   <div
+    data-slot="slider"
     :data-testid="testId"
     :data-disabled="isDisabled || null"
     :data-readonly="readonly || null"

@@ -23,6 +23,7 @@
 
 <template>
   <TriggerHost
+    data-slot="dialog-trigger"
     :aria="aria"
     as-button
     :class="attrs.class"

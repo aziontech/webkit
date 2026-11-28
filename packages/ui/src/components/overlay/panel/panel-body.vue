@@ -42,6 +42,7 @@
 
 <template>
   <ScrollArea
+    data-slot="panel-body"
     v-if="drawerScrollHost"
     :class="cn('min-h-0 min-w-0 flex-1', attrs.class as string | undefined)"
     :data-testid="testId"
@@ -54,6 +55,7 @@
     </div>
   </ScrollArea>
   <div
+    data-slot="panel-body"
     v-else
     ref="contentEl"
     :tabindex="needsFocus ? 0 : undefined"

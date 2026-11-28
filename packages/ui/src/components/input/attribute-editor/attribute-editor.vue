@@ -254,6 +254,7 @@
 
 <template>
   <div
+    data-slot="attribute-editor"
     ref="rootEl"
     v-bind="$attrs"
     class="group group/attribute-editor @container/attribute-editor flex w-full min-w-0 flex-col gap-(--spacing-md)"

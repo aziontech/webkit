@@ -32,6 +32,7 @@
 
 <template>
   <OverlayTrigger
+    data-slot="popover-trigger"
     v-bind="attrs"
     :context="ctx"
     haspopup="dialog"

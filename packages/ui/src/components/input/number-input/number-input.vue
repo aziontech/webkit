@@ -207,6 +207,7 @@
     </template>
 
     <input
+      data-slot="number-input"
       type="number"
       :id="controlId"
       :aria-describedby="describedBy"

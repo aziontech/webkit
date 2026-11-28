@@ -93,6 +93,7 @@
 
 <template>
   <svg
+    data-slot="outcome-icon"
     v-bind="rootAttrs"
     viewBox="0 0 20 20"
     fill="none"

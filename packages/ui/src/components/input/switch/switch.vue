@@ -97,6 +97,7 @@
 
 <template>
   <button
+    data-slot="switch"
     ref="buttonEl"
     type="button"
     role="switch"

@@ -137,6 +137,7 @@
 
 <template>
   <span
+    data-slot="checkbox"
     :data-testid="testId"
     :data-state="dataState"
     :data-checked="isChecked || null"

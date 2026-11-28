@@ -9,7 +9,7 @@ setup: "One-time app-level wiring before the first toast() call — service (rec
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=478-938
   node_id: 478:938
-checksum: 2b3b715cc88875d75c9ff0b289a6513e5b300e5d1c63bff869381e5844f830fd
+checksum: 234dcb9b67f0e2a22386ad6a465d1aff1f1dffff772be7daf1812b0af3549976
 created: 2026-06-23
 last_updated: 2026-11-27
 ---
@@ -192,6 +192,8 @@ The imperative API is backed by a small reactive store composable, declared here
   Public exports stay flat: ./toast (→ index.ts), ./toast-root (→ toast.vue), ./toast-item, ./toast-title,
   ./toast-description, ./toast-action, ./toast-close (each → its .vue).
   The root binding for dot-notation is PascalCase `Toast`; the same component is the named export `Toaster`, the mount-once region (6.0 removed its `Toaster` member, a second name for the root). -->
+
+**Context export.** `./toast` also exports `useToastContext` and the `ToastContext` type (the toast store the `Toaster` provides) (`composables/use-toast-context.ts`, `CODE_QUALITY.md` § 3.5), so an app can write its own context-aware part without a fork; the composable throws a clear error outside the `Toaster`.
 
 ## Props
 

@@ -303,6 +303,7 @@
 
 <template>
   <div
+    data-slot="toggle-group"
     v-bind="forwardedAttrs"
     ref="rootEl"
     role="radiogroup"

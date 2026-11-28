@@ -169,6 +169,7 @@
 
 <template>
   <div
+    data-slot="file-token-group"
     v-bind="rootAttrs"
     :data-testid="testId"
     :data-orientation="layout"

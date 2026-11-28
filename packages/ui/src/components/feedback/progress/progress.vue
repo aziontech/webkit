@@ -74,6 +74,7 @@
 
 <template>
   <div
+    data-slot="progress"
     v-bind="$attrs"
     role="progressbar"
     :aria-label="accessibleName"

@@ -20,6 +20,7 @@
 
 <template>
   <header
+    data-slot="popover-header"
     v-bind="attrs"
     role="none"
     :data-testid="testId"

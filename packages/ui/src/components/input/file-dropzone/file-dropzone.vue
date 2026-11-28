@@ -229,6 +229,7 @@
     leave-active-class="animate-fade-out motion-reduce:animate-none"
   >
     <div
+      data-slot="file-dropzone"
       v-show="isInline || isActive"
       v-bind="$attrs"
       :data-testid="testId"

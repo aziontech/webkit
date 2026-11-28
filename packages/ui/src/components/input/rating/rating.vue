@@ -172,6 +172,7 @@
 
 <template>
   <div
+    data-slot="rating"
     v-bind="$attrs"
     :role="readonly ? 'img' : 'radiogroup'"
     :id="field.controlId.value"

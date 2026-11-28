@@ -7,9 +7,9 @@ spec_version: 12
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=482-954
   node_id: 482:954
-checksum: 217eacbc23d6ac992e57dbd968688ea0acadc9319a6a7beb3ddfc27d842fa1ea
+checksum: c622ed661c1c8c6081329749c2c3aadacc4a16fc0f5abc30a12a223a26865905
 created: 2026-06-30
-last_updated: 2026-11-18
+last_updated: 2026-11-27
 ---
 
 # Popover — Component Spec
@@ -165,6 +165,8 @@ export default Object.assign(Popover, {
 })
 ```
 -->
+
+**Context export.** `./popover` also exports `usePopoverContext` and the `PopoverContext` type (`composables/use-popover-context.ts`, `CODE_QUALITY.md` § 3.5), so an app can write its own context-aware part without a fork; the composable throws a clear error outside `<Popover>`.
 
 ## Props
 

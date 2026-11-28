@@ -32,6 +32,7 @@
 
 <template>
   <IconButton
+    data-slot="drawer-close"
     v-if="ctx"
     icon="az az-x"
     variant="outline"

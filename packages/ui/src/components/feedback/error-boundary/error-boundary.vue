@@ -114,6 +114,7 @@
 
 <template>
   <div
+    data-slot="error-boundary"
     v-bind="$attrs"
     ref="rootEl"
     tabindex="-1"

@@ -65,6 +65,7 @@
 
 <template>
   <Dialog
+    data-slot="shortcuts-dialog"
     v-model:open="open"
     :default-open="defaultOpen"
     :data-testid="testId"

@@ -30,6 +30,7 @@
 
 <template>
   <p
+    data-slot="popover-description"
     v-bind="attrs"
     :id="ctx.descriptionId"
     :data-testid="testId"

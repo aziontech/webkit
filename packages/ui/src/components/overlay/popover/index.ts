@@ -26,5 +26,7 @@ export {
   PopoverTitle,
   PopoverTrigger
 }
+export { usePopoverContext } from './composables/use-popover-context'
 export type { PopoverAlign, PopoverSide, PopoverSize } from './injection-key'
+export type { PopoverContext } from './injection-key'
 export type { PopoverProps } from './popover.vue'

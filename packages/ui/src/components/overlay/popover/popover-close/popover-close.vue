@@ -25,6 +25,7 @@
 
 <template>
   <IconButton
+    data-slot="popover-close"
     v-bind="attrs"
     icon="az az-x"
     :ariaLabel="t('popover.close')"

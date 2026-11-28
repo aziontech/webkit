@@ -20,6 +20,7 @@
 
 <template>
   <footer
+    data-slot="popover-footer"
     v-bind="attrs"
     :data-testid="testId"
     class="flex items-center justify-end gap-(--spacing-xs) border-t border-(--border-default) py-(--spacing-sm) px-(--spacing-md)"

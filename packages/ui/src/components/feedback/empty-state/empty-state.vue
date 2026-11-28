@@ -67,6 +67,7 @@
 
 <template>
   <div
+    data-slot="empty-state"
     v-bind="$attrs"
     role="status"
     :data-testid="testId"

@@ -165,6 +165,7 @@
 
 <template>
   <div
+    data-slot="theme-switcher"
     ref="rootEl"
     v-bind="$attrs"
     role="radiogroup"

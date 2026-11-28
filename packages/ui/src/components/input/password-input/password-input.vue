@@ -126,6 +126,7 @@
     </template>
 
     <input
+      data-slot="password-input"
       ref="inputEl"
       :type="visible ? 'text' : 'password'"
       :id="controlId"

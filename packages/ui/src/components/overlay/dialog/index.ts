@@ -20,6 +20,8 @@ export default Object.assign(Dialog, {
 })
 
 export { DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger }
+export { useDialogContext } from './composables/use-dialog-context'
 export type { DialogProps } from './dialog.vue'
 export type { DialogCloseProps } from './dialog-close.vue'
 export type { DialogSize } from './injection-key'
+export type { DialogContext } from './injection-key'

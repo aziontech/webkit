@@ -18,6 +18,7 @@
 
 <template>
   <span
+    data-slot="input-group-addon"
     dir="auto"
     v-bind="$attrs"
     :data-testid="testId"

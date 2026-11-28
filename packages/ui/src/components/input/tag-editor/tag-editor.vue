@@ -165,6 +165,7 @@
 
 <template>
   <div
+    data-slot="tag-editor"
     v-bind="$attrs"
     :id="controlId"
     role="group"

@@ -207,6 +207,7 @@
     @after-leave="onAfterLeave"
   >
     <div
+      data-slot="alert"
       v-if="visible"
       ref="rootEl"
       v-bind="$attrs"

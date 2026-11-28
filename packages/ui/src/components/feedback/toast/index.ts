@@ -60,6 +60,8 @@ export const ToastPlugin: Plugin = {
 }
 
 export { toast, toastStore, useToast, useToastStore }
+export { useToastContext } from './composables/use-toast-context'
+export type { ToastContext } from './injection-key'
 export type { ToastProps } from './toast.vue'
 export type { ToastActionProps } from './toast-action/toast-action.vue'
 export type { ToastItemProps } from './toast-item/toast-item.vue'

@@ -35,6 +35,7 @@
 
 <template>
   <Button
+    data-slot="date-picker-clear"
     v-bind="$attrs"
     variant="ghost"
     size="small"

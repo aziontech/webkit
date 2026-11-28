@@ -90,6 +90,7 @@
         @click="onBackdropClick"
       />
       <div
+        data-slot="drawer-content"
         ref="contentEl"
         role="dialog"
         v-bind="forwardedAttrs"

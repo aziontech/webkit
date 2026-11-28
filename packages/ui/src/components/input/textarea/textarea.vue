@@ -125,6 +125,7 @@
 
 <template>
   <textarea
+    data-slot="textarea"
     ref="textareaEl"
     dir="auto"
     v-bind="passthroughAttrs"

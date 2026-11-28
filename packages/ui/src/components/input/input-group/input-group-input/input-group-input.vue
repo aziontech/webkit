@@ -57,6 +57,7 @@
 
 <template>
   <input
+    data-slot="input-group-input"
     :id="controlId"
     :aria-describedby="describedBy"
     :type="type"

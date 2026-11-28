@@ -212,6 +212,7 @@
 
 <template>
   <div
+    data-slot="button-group"
     ref="rootEl"
     v-bind="rootAttrs"
     role="toolbar"

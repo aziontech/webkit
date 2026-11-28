@@ -130,6 +130,7 @@
 
 <template>
   <span
+    data-slot="chip"
     ref="rootEl"
     v-bind="$attrs"
     :data-testid="testId"

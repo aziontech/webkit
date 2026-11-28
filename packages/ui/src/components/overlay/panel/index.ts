@@ -10,5 +10,7 @@ export default Object.assign(Panel, {
 })
 
 export { PanelBody, PanelFooter, PanelHeader }
+export { usePanelContext } from './composables/use-panel-context'
 export type { PanelSize } from './injection-key'
+export type { PanelContext } from './injection-key'
 export type { PanelProps } from './panel.vue'

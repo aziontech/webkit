@@ -54,6 +54,7 @@
 
 <template>
   <div
+    data-slot="status-indicator"
     v-bind="attrs"
     :aria-busy="loading || undefined"
     :data-testid="testId"

@@ -146,6 +146,7 @@
 
 <template>
   <Dialog
+    data-slot="confirm-dialog"
     v-model:open="open"
     :default-open="defaultOpen"
     :data-testid="testId"
