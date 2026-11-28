@@ -39,7 +39,7 @@ An owner-accepted exception that the automated axe checks would flag would be li
 ### Announcements, disabled reasons, native elements
 
 - **One announcer.** A component speaks to screen readers through `useAnnouncer` (one polite live region per page), never through its own `aria-live` node (`CODE_QUALITY.md` 3.8).
-- **Disabled with a reason.** Every action control takes `disabledReason`; a disabled control with a reason stays focusable (`aria-disabled`) and carries the reason in `title`, built by `disabledReasonAttrs` (`src/utils/disabled-reason.ts`) (3.9).
+- **Disabled with a reason.** Every action control takes `disabledReason`; a disabled control with a reason stays focusable (`aria-disabled`) and carries the reason in `title` (3.9).
 - **Native elements first.** A table is `table`, `tr`, `th`, `td`; a list is `ul` / `li`; a button is `button`. A `role` that stands in for a native element is a defect, except table roles inside a `grid` (3.10).
 
 ## App-level keyboard contract

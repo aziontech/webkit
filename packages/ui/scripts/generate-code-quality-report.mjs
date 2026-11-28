@@ -167,6 +167,9 @@ const table = (header, rows) =>
 
 const code = (text) => `\`${text}\``
 
+const excerpt = (text) =>
+  text.length > 70 ? `${text.slice(0, 70).replace(/\s+\S*$/, '')} …` : text
+
 function page(data) {
   const byRule = (rule) => data.findings.filter((f) => f.rule === rule)
   const ruleRows = Object.keys(SECTIONS).map((rule) => [
@@ -279,8 +282,7 @@ ${
   data.classStrings
     .slice(0, 25)
     .map(
-      (c) =>
-        `- ${c.units.length} units, ${code(c.value.slice(0, 70) + (c.value.length > 70 ? '…' : ''))}: ${c.units.map(code).join(', ')}`
+      (c) => `- ${c.units.length} units, ${code(excerpt(c.value))}: ${c.units.map(code).join(', ')}`
     )
     .join('\n') || '- none'
 }

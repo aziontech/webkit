@@ -1,6 +1,6 @@
 {
   "date": "2026-11-27",
-  "head": "a6ee18ea5",
+  "head": "bd96b2258",
   "limits": {
     "component-file": 400,
     "script-setup": 200,
@@ -14,7 +14,7 @@
     "models": 5
   },
   "maintainability": {
-    "files": 3764,
+    "files": 3763,
     "over": 0
   },
   "near": [
@@ -6712,18 +6712,6 @@
       "total": 3
     },
     {
-      "unit": "components/navigation/wizard",
-      "category": "components/navigation",
-      "lines": 380,
-      "files": 5,
-      "findings": {
-        "context-export": 1,
-        "data-slot": 1,
-        "live-region": 1
-      },
-      "total": 3
-    },
-    {
       "unit": "components/content/image-gallery",
       "category": "components/content",
       "lines": 374,
@@ -6732,6 +6720,18 @@
         "data-slot": 1,
         "live-region": 1,
         "vnode-props": 1
+      },
+      "total": 3
+    },
+    {
+      "unit": "components/navigation/wizard",
+      "category": "components/navigation",
+      "lines": 353,
+      "files": 5,
+      "findings": {
+        "context-export": 1,
+        "data-slot": 1,
+        "live-region": 1
       },
       "total": 3
     },
@@ -8111,6 +8111,16 @@
       "total": 1
     },
     {
+      "unit": "components/action/button",
+      "category": "components/action",
+      "lines": 160,
+      "files": 1,
+      "findings": {
+        "data-slot": 1
+      },
+      "total": 1
+    },
+    {
       "unit": "components/layout/card-grid",
       "category": "components/layout",
       "lines": 159,
@@ -8124,16 +8134,6 @@
       "unit": "components/section/media-split-stack-section",
       "category": "components/section",
       "lines": 158,
-      "files": 1,
-      "findings": {
-        "data-slot": 1
-      },
-      "total": 1
-    },
-    {
-      "unit": "components/action/button",
-      "category": "components/action",
-      "lines": 157,
       "files": 1,
       "findings": {
         "data-slot": 1
@@ -9949,14 +9949,6 @@
       "total": 0
     },
     {
-      "unit": "composables/use-item-registry",
-      "category": "src/composables",
-      "lines": 52,
-      "files": 2,
-      "findings": {},
-      "total": 0
-    },
-    {
       "unit": "composables/use-chart-entrance",
       "category": "src/composables",
       "lines": 51,
@@ -9968,6 +9960,14 @@
       "unit": "composables/use-media-query",
       "category": "src/composables",
       "lines": 49,
+      "files": 2,
+      "findings": {},
+      "total": 0
+    },
+    {
+      "unit": "composables/use-item-registry",
+      "category": "src/composables",
+      "lines": 47,
       "files": 2,
       "findings": {},
       "total": 0
