@@ -27,8 +27,3 @@ export function specAriaPatterns(body) {
   if (!match) return []
   return [...match[1].matchAll(/`([a-z-]+)`/g)].map((m) => m[1])
 }
-
-export function patternLine(ids) {
-  const list = ids.map((id) => `\`${id}\``).join(', ')
-  return `- WAI-ARIA patterns: ${list}. Each is checked by its shared pattern check (\`src/test/patterns\`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.`
-}
