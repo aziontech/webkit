@@ -447,9 +447,7 @@
       "live-region:src/components/input/combobox/combobox.vue",
       "live-region:src/components/input/multi-select/multi-select-content/multi-select-content.vue",
       "live-region:src/components/layout/dashboard-grid/dashboard-grid.vue",
-      "live-region:src/components/navigation/wizard/wizard.vue",
-      "live-region:src/components/section/closing-call-to-action-section/parts/closing-call-to-action-section-audiences.vue",
-      "live-region:src/components/section/feature-widgets-section/feature-widgets-section.vue"
+      "live-region:src/components/navigation/wizard/wizard.vue"
     ],
     "native-role": [
       "native-role:src/components/content/item/item-group.vue:list",
@@ -465,8 +463,7 @@
       "native-role:src/components/data/table/table-header/table-header.vue:rowgroup",
       "native-role:src/components/data/table/table-row/table-row.vue:row",
       "native-role:src/components/data/table/table.vue:table",
-      "native-role:src/components/input/chip/chip.vue:button",
-      "native-role:src/components/section/client-story-columns-section/client-story-columns-section.vue:list"
+      "native-role:src/components/input/chip/chip.vue:button"
     ],
     "props-type": ["props-type:doc-markdown", "props-type:table-cell-tags"],
     "slot-reading": [
@@ -481,7 +478,6 @@
       "slot-reading:src/components/input/select/select-content/select-content.vue",
       "slot-reading:src/components/layout/console-layout/parts/console-layout-header-start.vue",
       "slot-reading:src/components/layout/split-stack/split-stack.vue",
-      "slot-reading:src/components/marketing/media-scroll/media-scroll.vue",
       "slot-reading:src/components/overlay/command/command-item/command-item.vue"
     ],
     "vnode-props": [

@@ -277,58 +277,60 @@
       </RegistrationFrame>
     </template>
     <template v-else>
-      <div
-        role="list"
+      <ul
         :aria-label="ariaLabel || undefined"
-        class="grid gap-px bg-(--border-default) md:grid-cols-3"
+        class="m-0 grid list-none gap-px bg-(--border-default) p-0 md:grid-cols-3"
       >
-        <RegistrationFrame
+        <li
           v-for="cell in cells"
           :key="cell.name"
-          role="listitem"
-          borders="none"
-          marks="all"
+          class="grid"
         >
-          <div class="group/card flex h-full flex-col gap-px bg-(--border-default)">
-            <LogoWall
-              variant="rectangle"
-              :aria-label="cell.name"
-              :link-label="linkLabel"
-              :items="[{ src: cell.logo, alt: `${cell.name}: ${cell.story}`, href: cell.href }]"
-              :style="faceStyle(cell)"
-              :data-theme="faceTheme(cell)"
-              :class="LOGO_WALL_CLASS"
-            >
-              <template #mark>
-                <img
-                  :src="cell.logo"
-                  :alt="cell.name"
-                  decoding="async"
-                  :data-treatment="cell.logoTreatment ?? 'color'"
-                  :class="MARK_IMAGE_CLASS"
-                />
-              </template>
-            </LogoWall>
-            <a
-              :href="safeHref(cell.href) ?? undefined"
-              tabindex="-1"
-              aria-hidden="true"
-              :class="STORY_LINK_CLASS"
-            >
-              <p class="m-0 text-balance text-heading-sm text-(--text-default)">
-                {{ cell.story }}
-              </p>
-              <span
-                data-slot="story-cue"
-                class="mt-(--spacing-md) flex items-center gap-(--spacing-2xs) text-overline-md whitespace-nowrap text-(--text-muted) uppercase"
+          <RegistrationFrame
+            borders="none"
+            marks="all"
+          >
+            <div class="group/card flex h-full flex-col gap-px bg-(--border-default)">
+              <LogoWall
+                variant="rectangle"
+                :aria-label="cell.name"
+                :link-label="linkLabel"
+                :items="[{ src: cell.logo, alt: `${cell.name}: ${cell.story}`, href: cell.href }]"
+                :style="faceStyle(cell)"
+                :data-theme="faceTheme(cell)"
+                :class="LOGO_WALL_CLASS"
               >
-                {{ story }}
-                <i class="az az-arrow-up-right leading-none rtl:-scale-x-100" />
-              </span>
-            </a>
-          </div>
-        </RegistrationFrame>
-      </div>
+                <template #mark>
+                  <img
+                    :src="cell.logo"
+                    :alt="cell.name"
+                    decoding="async"
+                    :data-treatment="cell.logoTreatment ?? 'color'"
+                    :class="MARK_IMAGE_CLASS"
+                  />
+                </template>
+              </LogoWall>
+              <a
+                :href="safeHref(cell.href) ?? undefined"
+                tabindex="-1"
+                aria-hidden="true"
+                :class="STORY_LINK_CLASS"
+              >
+                <p class="m-0 text-balance text-heading-sm text-(--text-default)">
+                  {{ cell.story }}
+                </p>
+                <span
+                  data-slot="story-cue"
+                  class="mt-(--spacing-md) flex items-center gap-(--spacing-2xs) text-overline-md whitespace-nowrap text-(--text-muted) uppercase"
+                >
+                  {{ story }}
+                  <i class="az az-arrow-up-right leading-none rtl:-scale-x-100" />
+                </span>
+              </a>
+            </div>
+          </RegistrationFrame>
+        </li>
+      </ul>
     </template>
   </SectionBand>
 </template>

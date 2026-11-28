@@ -292,6 +292,17 @@ describe('ClosingCallToActionSection', () => {
       expect(queryByRole('link', { name: 'Start for free' })).toBeNull()
     })
 
+    it('announces the swapped line and actions through the page live region', async () => {
+      const { findByRole } = audienceBand()
+
+      await userEvent.click(await findByRole('radio', { name: 'For agents' }))
+      await nextTick()
+
+      expect(document.querySelector('[data-azion-announcer]')?.textContent).toBe(
+        `${PROMPT}, Read the agent docs`
+      )
+    })
+
     it('copies exactly the line it shows', async () => {
       const writeText = vi.fn(() => Promise.resolve())
       vi.spyOn(navigator, 'clipboard', 'get').mockReturnValue({

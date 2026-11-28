@@ -76,7 +76,7 @@ describe('ClientStoryColumnsSection', () => {
     const columnItems = Array.from(list.children)
 
     expect(columnItems).toHaveLength(cells.length)
-    columnItems.forEach((item) => expect(item.getAttribute('role')).toBe('listitem'))
+    columnItems.forEach((item) => expect(item.tagName).toBe('LI'))
   })
 
   it('lays the columns side by side from the medium breakpoint', () => {
