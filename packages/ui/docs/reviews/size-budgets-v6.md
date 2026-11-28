@@ -3479,3 +3479,18 @@ Budget-raise: client-mosaic-section 8.8 KB → 8.85 KB (measured 8.80 KB, a few 
 Budget-raise: client-story-columns-section 9.5 KB → 9.55 KB (measured 9.51 KB): `data-slot` on its root and its `LogoWall` (3.5), and its default layout renders `ul` and `li` in place of `role="list"` and `role="listitem"` (3.10).
 Budget-raise: platform-directory-section 5 KB → 5.05 KB (measured 5.01 KB): `data-slot` on its root and on the `LinkDirectory` column and item parts it renders (3.5).
 Budget-raise: subject-grid-section 8.95 KB → 9 KB (measured 8.97 KB): `data-slot` on its root and on the `CallToAction` it renders (3.5).
+
+## Code quality 3.5, 3.8 and 3.9 in ai, chart and code (2026-11-27, run R1 lane W2-AI)
+
+Thirteen components moved from their own `aria-live` node to the page's one `useAnnouncer` region, and every part carries its `data-slot`. The announcer module is the growth where a component did not load it before (Button already did); nothing else could be cut without dropping the behaviour.
+
+Budget-raise: media-split-section 18 KB → 18.05 KB (measured 18.00 KB): the `data-slot` of the `CodeBlock` it renders (3.5).
+Budget-raise: feature-tabs-section 55.45 KB → 55.5 KB (measured 55.46 KB): the `data-slot` of the `CodeBlock` and code parts it renders (3.5).
+Budget-raise: chart-card 5.85 KB → 5.9 KB (measured 5.87 KB): `data-slot` on each of its eight parts (3.5).
+Budget-raise: artifact-canvas 8 KB → 8.3 KB (measured 8.29 KB): it announces its streaming state through `useAnnouncer` instead of its own `aria-live` node (3.8), which brings the shared announcer into its bundle, and `data-slot` on its root (3.5).
+Budget-raise: prompt-input 16.25 KB → 16.65 KB (measured 16.61 KB): its rejection line, over-limit count and shortcut-menu status, its access picker and its dictate status are announced through `useAnnouncer` (3.8); the dictate control takes `disabledReason` (3.9); `data-slot` on its parts (3.5).
+Budget-raise: prompt-input-root 12.2 KB → 12.5 KB (measured 12.45 KB): its rejection line, over-limit count and shortcut-menu status are announced through `useAnnouncer` instead of three `aria-live` nodes (3.8).
+Budget-raise: prompt-input-dictate-button 5.8 KB → 6 KB (measured 5.98 KB): its listening status goes through `useAnnouncer` (3.8) and it takes `disabledReason`, handed to `IconButton` (3.9).
+Budget-raise: prompt-input-access-picker 26.05 KB → 26.1 KB (measured 26.07 KB): the chosen mode is announced through `useAnnouncer` (3.8), and `data-slot` on its trigger (3.5).
+Budget-raise: agent-activity 3.55 KB → 3.75 KB (measured 3.71 KB): its step and outcome announcements go through `useAnnouncer` instead of its own `aria-live` node (3.8), which brings the shared announcer into its bundle.
+Budget-raise: response-branches 4.55 KB → 4.85 KB (measured 4.82 KB): a change of version is announced through `useAnnouncer` (3.8), which brings the shared announcer into its bundle.
