@@ -1,6 +1,7 @@
 <script setup lang="ts">
-  import { computed, defineAsyncComponent, ref, useAttrs, useId } from 'vue'
+  import { computed, defineAsyncComponent, ref, useAttrs, useId, watch } from 'vue'
 
+  import { useAnnouncer } from '../../../composables/use-announcer/use-announcer'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import { usePromptInputAttach } from './composables/use-prompt-input-attach'
@@ -130,6 +131,7 @@
 
   const attrs = useAttrs()
   const { t } = useTranslate({ promptInput: en.promptInput })
+  const { announce } = useAnnouncer()
   const uid = useId()
   const counterId = `${uid}-counter`
   const hintId = `${uid}-hint`
@@ -197,6 +199,9 @@
       ? t('promptInput.menuResults', { count: matches.value.length })
       : t('promptInput.noMatch')
   })
+  watch(announcement, (text) => announce(text))
+  watch(rejection, (text) => announce(text))
+  watch(overBy, (count) => count > 0 && announce(t('promptInput.overLimit', { count })))
 
   function removeReference(reference: PromptInputReference): void {
     references.value = references.value.filter((item) => item !== reference)
@@ -388,7 +393,6 @@
       </div>
     </div>
     <div
-      aria-live="polite"
       :data-testid="`${testId}__rejected`"
       class="px-(--spacing-xs) text-body-xs text-(--text-danger) empty:hidden"
     >
@@ -409,21 +413,6 @@
       class="px-(--spacing-xs) text-center text-body-xs text-(--text-muted)"
     >
       <slot name="hint" />
-    </div>
-    <div
-      aria-live="polite"
-      class="sr-only"
-      :data-testid="`${testId}__limit`"
-    >
-      {{ overBy > 0 ? t('promptInput.overLimit', { count: overBy }) : '' }}
-    </div>
-    <div
-      v-if="menus.length"
-      aria-live="polite"
-      class="sr-only"
-      :data-testid="`${testId}__menu-status`"
-    >
-      {{ announcement }}
     </div>
   </div>
 </template>

@@ -6,8 +6,10 @@ import { defineComponent, h, nextTick, ref } from 'vue'
 
 import DefaultExample from '../../../../examples/prompt-input/default.vue'
 import ShortcutMenus from '../../../../examples/prompt-input/shortcut-menus.vue'
+import { announced } from '../../../test/announcer'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { LOCALES } from '../../../test/locales'
+import IconButton from '../../action/icon-button/icon-button.vue'
 import ConfigProvider from '../../layout/config-provider/config-provider.vue'
 import { filterOptions, findQuery } from './composables/use-prompt-input-menu'
 import PromptInputCompound from './index'
@@ -158,9 +160,10 @@ describe('PromptInput', () => {
     expect(textarea.getAttribute('aria-describedby')).toContain(
       getByTestId('prompt-input__counter').id
     )
-    expect(getByTestId('prompt-input__limit')).toHaveTextContent('2 characters over the limit')
     expect(getByRole('button', { name: 'Submit' })).toBeDisabled()
     await userEvent.click(textarea)
+    await userEvent.keyboard('g')
+    expect(announced()).toBe('3 characters over the limit')
     await userEvent.keyboard('{Enter}')
     expect(submitted).toEqual([])
   })
@@ -586,7 +589,8 @@ describe('PromptInput', () => {
         ['max-files', ['d.txt']]
       ])
       const line = getByTestId('prompt-input__rejected')
-      expect(line).toHaveAttribute('aria-live', 'polite')
+      expect(line).not.toHaveAttribute('aria-live')
+      expect(announced()).toContain('1 file not added: up to 2 files')
       expect(line).toHaveTextContent('1 file not added: not an accepted type')
       expect(line).toHaveTextContent('1 file not added: larger than 100')
       expect(line).toHaveTextContent('1 file not added: up to 2 files')
@@ -656,6 +660,25 @@ describe('PromptInput', () => {
       expect(events[0]!.args[0]).toBeInstanceOf(MouseEvent)
       expect(dictate).toBeEnabled()
     })
+
+    it.skipIf(!('disabledReason' in (IconButton.props ?? {})))(
+      'keeps dictate focusable with its disabledReason during a voice conversation',
+      async () => {
+        const reason = 'End the voice conversation to dictate'
+        const { getByRole } = composer({}, () => ({
+          props: { voice: true, voiceActive: true },
+          slots: {
+            end: () => h(P.DictateButton, { transcriber: 'app', disabledReason: reason })
+          }
+        }))
+        const dictate = getByRole('button', { name: 'Dictate' })
+        expect(dictate).not.toHaveAttribute('disabled')
+        expect(dictate).toHaveAttribute('aria-disabled', 'true')
+        expect(dictate).toHaveAttribute('title', reason)
+        dictate.focus()
+        expect(document.activeElement).toBe(dictate)
+      }
+    )
 
     it('moves focus to the text area when the focused control swaps', async () => {
       const { getByRole, scope } = composer({ text: 'Hello' }, (scope) => ({
@@ -886,6 +909,7 @@ describe('PromptInput', () => {
       expect(scope.access!.value).toBe('full')
       await nextTick()
       expect(panel.getByText('Allow commands and edits without prompts.')).toBeTruthy()
+      expect(announced()).toBe('Full access. Allow commands and edits without prompts.')
       expect(trigger).toHaveAccessibleName('Permissions: Full access')
       expect(screen.getByTestId('prompt-input-model-picker__panel')).toBeTruthy()
       await keys.keyboard('{Escape}')
@@ -981,19 +1005,17 @@ describe('PromptInput', () => {
     })
 
     it('toggles listening with an app transcriber and announces it', async () => {
-      const { getByRole, getByTestId, scope } = composer({ on: false }, (scope) => ({
+      const { getByRole, scope } = composer({ on: false }, (scope) => ({
         slots: {
           end: () => h(P.DictateButton, { ...bind(scope, 'on', 'listening'), transcriber: 'app' })
         }
       }))
       await userEvent.click(getByRole('button', { name: 'Dictate' }))
       expect(scope.on!.value).toBe(true)
-      expect(getByTestId('prompt-input-dictate-button__status')).toHaveTextContent('Listening')
+      expect(announced()).toBe('Listening')
       await userEvent.click(getByRole('button', { name: 'Stop dictation' }))
       expect(scope.on!.value).toBe(false)
-      expect(getByTestId('prompt-input-dictate-button__status')).toHaveTextContent(
-        'Dictation stopped'
-      )
+      expect(announced()).toBe('Dictation stopped')
     })
 
     it('writes the browser transcript into the prompt, and hides without speech recognition', async () => {
@@ -1027,11 +1049,7 @@ describe('PromptInput', () => {
         }
         abort() {}
       }
-      const {
-        getByRole,
-        getByTestId,
-        scope: state
-      } = composer({ text: 'Hello' }, (scope) => ({
+      const { getByRole, scope: state } = composer({ text: 'Hello' }, (scope) => ({
         props: bind(scope, 'text'),
         slots: { end: () => h(P.DictateButton, { lang: 'en-US' }) }
       }))
@@ -1046,9 +1064,7 @@ describe('PromptInput', () => {
       created[0]!.onresult!({ resultIndex: 0, results: [result('world again', true)] })
       await userEvent.click(getByRole('button', { name: 'Stop dictation' }))
       expect(state.text!.value).toBe('Hello world again')
-      expect(getByTestId('prompt-input-dictate-button__status')).toHaveTextContent(
-        'Dictation stopped'
-      )
+      expect(announced()).toBe('Dictation stopped')
       scope.SpeechRecognition = saved[0]
       scope.webkitSpeechRecognition = saved[1]
     })

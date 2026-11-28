@@ -1,6 +1,7 @@
 <script setup lang="ts">
-  import { computed, ref, useAttrs } from 'vue'
+  import { computed, ref, useAttrs, watch } from 'vue'
 
+  import { useAnnouncer } from '../../../../composables/use-announcer/use-announcer'
   import { useTranslate } from '../../../../composables/use-translate'
   import * as en from '../../../../locales/en'
   import Button from '../../../action/button/button.vue'
@@ -34,6 +35,7 @@
   const attrs = useAttrs()
   const { t } = useTranslate({ promptInput: en.promptInput })
   const { disabled } = usePromptInputContext()
+  const { announce } = useAnnouncer()
 
   const open = ref(false)
 
@@ -52,6 +54,10 @@
       icon: option.icon || 'az az-shield'
     }))
   )
+
+  watch(chosen, (option) => {
+    if (option) announce([option.label, option.description].filter(Boolean).join('. '))
+  })
 </script>
 
 <template>
@@ -96,7 +102,6 @@
         />
         <div
           v-if="chosen"
-          aria-live="polite"
           class="flex min-h-12 flex-col gap-(--spacing-2xs)"
         >
           <span class="text-body-md text-(--text-default)">{{ chosen.label }}</span>

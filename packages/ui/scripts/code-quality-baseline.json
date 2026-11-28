@@ -275,8 +275,6 @@
       "disabled-reason:dropdown-menu-item",
       "disabled-reason:highlight-button",
       "disabled-reason:icon-button",
-      "disabled-reason:prompt-input-attach-button",
-      "disabled-reason:prompt-input-dictate-button",
       "disabled-reason:split-button",
       "disabled-reason:table-export-button",
       "disabled-reason:table-live-button",
@@ -358,9 +356,6 @@
     ],
     "live-region": [
       "live-region:src/components/ai/conversation/conversation.vue",
-      "live-region:src/components/ai/prompt-input/prompt-input-access-picker/prompt-input-access-picker.vue",
-      "live-region:src/components/ai/prompt-input/prompt-input-dictate-button/prompt-input-dictate-button.vue",
-      "live-region:src/components/ai/prompt-input/prompt-input.vue",
       "live-region:src/components/code/log-viewer/log-viewer-content.vue",
       "live-region:src/components/content/image-gallery/image-gallery.vue",
       "live-region:src/components/content/tutorial-panel/parts/tutorial-panel-tasks.vue",
@@ -414,5 +409,7 @@
       "vnode-props:src/components/layout/save-bar/save-bar.vue"
     ]
   },
-  "accepted": {}
+  "accepted": {
+    "disabled-reason:prompt-input-attach-button": "R1-W2-AI-3: the attach control is disabled only with the whole composer, whose fieldset disables every control natively, so a reason could never be focused; the app says why next to the composer (hint slot)."
+  }
 }

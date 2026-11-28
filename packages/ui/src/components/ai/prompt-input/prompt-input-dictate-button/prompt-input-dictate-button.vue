@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import { computed, onMounted, onScopeDispose, ref, useAttrs, watch } from 'vue'
 
+  import { useAnnouncer } from '../../../../composables/use-announcer/use-announcer'
   import { useLocale } from '../../../../composables/use-locale/use-locale'
   import * as en from '../../../../locales/en'
   import IconButton from '../../../action/icon-button/icon-button.vue'
@@ -21,12 +22,15 @@
     lang?: string
     /** `browser` uses the Web Speech API and hides the control where it is missing; `app` only toggles `listening` and the app writes the text. */
     transcriber?: PromptInputDictateTranscriber
+    /** Why dictation is unavailable during a voice conversation. The control then stays focusable and carries this text as its description. */
+    disabledReason?: string
   }
 
   const props = withDefaults(defineProps<PromptInputDictateButtonProps>(), {
     ariaLabel: '',
     lang: '',
-    transcriber: 'browser'
+    transcriber: 'browser',
+    disabledReason: ''
   })
 
   /** Whether dictation is on. */
@@ -61,8 +65,9 @@
   const { t, locale } = useLocale({ promptInput: en.promptInput })
   const { disabled, voiceActive, getText, setText } = usePromptInputContext()
 
+  const { announce } = useAnnouncer()
+
   const engine = ref<RecognitionConstructor | null>(null)
-  const status = ref<string>('')
   let recognition: Recognition | null = null
   let base = ''
   let finals = ''
@@ -88,7 +93,7 @@
   }
 
   function begin(): void {
-    status.value = t('promptInput.listening')
+    announce(t('promptInput.listening'))
     if (props.transcriber === 'app' || !engine.value) return
     const text = getText()
     base = text && !/\s$/.test(text) ? `${text} ` : text
@@ -119,14 +124,14 @@
       recognition = null
       write('')
       listening.value = false
-      status.value = failure || t('promptInput.dictationEnded')
+      announce(failure || t('promptInput.dictationEnded'))
     }
     try {
       recognition.start()
     } catch {
       recognition = null
       listening.value = false
-      status.value = t('promptInput.dictationFailed')
+      announce(t('promptInput.dictationFailed'))
     }
   }
 
@@ -135,7 +140,7 @@
       recognition.stop()
       return
     }
-    status.value = t('promptInput.dictationEnded')
+    announce(t('promptInput.dictationEnded'))
   }
 
   watch(listening, (on) => (on ? begin() : end()))
@@ -163,16 +168,11 @@
       size="medium"
       :ariaLabel="listening ? t('promptInput.dictateStop') : ariaLabel || t('promptInput.dictate')"
       :disabled="disabled || voiceActive"
+      :disabled-reason="disabledReason || undefined"
       :data-testid="testId"
       data-slot="prompt-input-dictate-button"
       :data-listening="listening || null"
       @click="listening = !listening"
     />
-    <span
-      aria-live="polite"
-      class="sr-only"
-      :data-testid="`${testId}__status`"
-      >{{ status }}</span
-    >
   </template>
 </template>

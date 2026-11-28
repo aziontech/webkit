@@ -15,6 +15,7 @@
     type ContributionGraphItem,
     type ContributionGraphLevel
   } from './lib/calendar-grid'
+  import { DAY_FORMAT, MONTH_FORMAT, WEEKDAY_FORMAT } from './lib/date-formats'
 
   defineOptions({ name: 'ContributionGraph', inheritAttrs: false })
 
@@ -83,15 +84,6 @@
     },
     { immediate: true }
   )
-
-  const MONTH_FORMAT: Intl.DateTimeFormatOptions = { month: 'short', timeZone: 'UTC' }
-  const WEEKDAY_FORMAT: Intl.DateTimeFormatOptions = { weekday: 'short', timeZone: 'UTC' }
-  const DAY_FORMAT: Intl.DateTimeFormatOptions = {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-    timeZone: 'UTC'
-  }
 
   const range = computed(() => {
     const days = grid.value.days
