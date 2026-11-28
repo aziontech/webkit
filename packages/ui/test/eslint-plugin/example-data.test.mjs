@@ -149,7 +149,9 @@ test('dead-link fires on a link that goes nowhere in an example or block', () =>
     '<Link href="javascript:void(0)">Docs</Link>'
   ]) {
     assert.deepEqual(copy(content), ['dead-link'], content)
-    assert.deepEqual(copy(content, 'packages/ui/blocks/view/view-table/view-table.vue'), ['dead-link'])
+    assert.deepEqual(copy(content, 'packages/ui/blocks/view/view-table/view-table.vue'), [
+      'dead-link'
+    ])
   }
 })
 
@@ -181,10 +183,9 @@ test('misspelled-name fires on a wrongly cased name anywhere and stays silent on
 })
 
 test('new-tab-unannounced fires on a raw new-tab link with no notice', () => {
-  assert.deepEqual(
-    copy('<a href="https://example.com" target="_blank" rel="noopener">Docs</a>'),
-    ['new-tab-unannounced']
-  )
+  assert.deepEqual(copy('<a href="https://example.com" target="_blank" rel="noopener">Docs</a>'), [
+    'new-tab-unannounced'
+  ])
   assert.deepEqual(
     copy(
       '<a href="https://example.com" target="_blank">Docs<span class="sr-only">{{ t(\'common.newTab\') }}</span></a>'

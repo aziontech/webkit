@@ -26,7 +26,7 @@ By severity: of the 18 P1s, 6 are covered by existing gates, 3 by the new ones, 
 
 How the classification was made: three reviewers read every finding (title, evidence, fix, files)
 against a fixed taxonomy and wrote one row each; the rows were merged and checked for one entry per
-id in order. The taxonomy and the raw rows are in the run folder (`/data/claude/webkit-r1/l2/`).
+id in order. The taxonomy and the raw rows stay in the run folder of run R1.
 `machine: new` was given only where the defect has a mechanical signature that does not flood
 with false positives (a measured size, a forbidden string, a missing attribute).
 
