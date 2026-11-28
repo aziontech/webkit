@@ -94,6 +94,16 @@ async function awaitVideos(page) {
   )
 }
 
+async function freezeSvgAnimations(page) {
+  await page.evaluate(() => {
+    for (const svg of document.querySelectorAll('svg')) {
+      if (typeof svg.pauseAnimations !== 'function') continue
+      svg.pauseAnimations()
+      svg.setCurrentTime(0)
+    }
+  })
+}
+
 /** @type {import('@storybook/test-runner').TestRunnerConfig} */
 module.exports = {
   setup() {
@@ -157,8 +167,9 @@ module.exports = {
         await page.evaluate(() => document.fonts.ready)
         await awaitImages(page)
         await awaitVideos(page)
+        await freezeSvgAnimations(page)
 
-        const image = await page.locator('#storybook-root').screenshot({ animations: 'disabled' })
+        const image =await page.locator('#storybook-root').screenshot({ animations: 'disabled' })
         try {
           expect(image).toMatchImageSnapshot({
             customSnapshotsDir: SNAPSHOT_DIR,
