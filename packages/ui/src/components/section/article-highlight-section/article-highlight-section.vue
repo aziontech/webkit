@@ -200,6 +200,7 @@
   <SectionBand
     v-bind="$attrs"
     :data-testid="testId"
+    data-slot="article-highlight-section"
     :anchor="anchor"
     :filled="Boolean(current)"
   >

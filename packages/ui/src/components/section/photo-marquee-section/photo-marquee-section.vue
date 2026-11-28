@@ -68,6 +68,7 @@
   <SectionBand
     v-bind="$attrs"
     :data-testid="testId"
+    data-slot="photo-marquee-section"
     :anchor="anchor"
     :label="title"
     :filled="hasPhotos"

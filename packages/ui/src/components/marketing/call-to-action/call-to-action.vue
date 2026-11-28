@@ -77,6 +77,7 @@
   <section
     v-bind="$attrs"
     :data-testid="testId"
+    data-slot="call-to-action"
     :data-variant="variant"
     :aria-label="title"
   >

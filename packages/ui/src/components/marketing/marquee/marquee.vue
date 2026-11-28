@@ -145,6 +145,7 @@
   <div
     v-bind="$attrs"
     :data-testid="testId"
+    data-slot="marquee"
     :data-variant="variant"
     :data-content="isItems ? 'items' : 'marks'"
     :class="ROOT_CLASS"

@@ -139,6 +139,7 @@
   <SectionBand
     v-bind="$attrs"
     :data-testid="testId"
+    data-slot="feature-scroll-section"
     :anchor="anchor"
     :label="title"
     :eyebrow="eyebrow"

@@ -182,6 +182,7 @@
     v-bind="$attrs"
     :anchor="anchor"
     :data-testid="testId"
+    data-slot="client-mosaic-section"
     :label="ariaLabel"
     :filled="hasContent"
   >

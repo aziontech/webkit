@@ -135,6 +135,7 @@
     v-bind="$attrs"
     :anchor="anchor"
     :data-testid="testId"
+    data-slot="network-section"
     :data-variant="variant"
     :label="title"
     :filled="title.length > 0"

@@ -52,6 +52,7 @@
   <div
     v-bind="$attrs"
     :data-testid="testId"
+    data-slot="backdrop"
     :data-variant="backdrop"
     aria-hidden="true"
     class="pointer-events-none absolute inset-0 z-0 overflow-hidden [container-type:size]"

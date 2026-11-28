@@ -121,6 +121,7 @@
     v-bind="$attrs"
     :anchor="anchor"
     :data-testid="testId"
+    data-slot="newsletter-section"
     :data-loading="loading || null"
     :data-submitted="submitted || null"
     :data-failed="failed || null"

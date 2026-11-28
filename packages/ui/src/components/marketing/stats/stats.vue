@@ -88,6 +88,7 @@
   <section
     v-bind="$attrs"
     :data-testid="testId"
+    data-slot="stats"
     :data-size="size"
     :style="figureFit"
     class="group"

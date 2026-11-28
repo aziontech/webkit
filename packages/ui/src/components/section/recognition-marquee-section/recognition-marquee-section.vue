@@ -66,6 +66,7 @@
   <SectionBand
     v-bind="$attrs"
     :data-testid="testId"
+    data-slot="recognition-marquee-section"
     :anchor="anchor"
     :label="title"
     :filled="items.length > 0"

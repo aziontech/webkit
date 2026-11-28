@@ -129,6 +129,7 @@
     v-bind="$attrs"
     :anchor="anchor"
     :data-testid="testId"
+    data-slot="logo-wall-section"
     :data-variant="variant"
     :label="title"
     :filled="isQuoteBand || hasLogos"

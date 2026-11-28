@@ -113,6 +113,7 @@
     v-if="items.length"
     v-bind="$attrs"
     :data-testid="testId"
+    data-slot="capability-grid-section"
     :filled="items.length > 0"
     :framed="false"
     :anchor="anchor"

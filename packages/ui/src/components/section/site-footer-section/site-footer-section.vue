@@ -110,6 +110,7 @@
   <div
     v-bind="$attrs"
     :data-testid="testId"
+    data-slot="site-footer-section"
     :data-variant="variant"
     class="w-full data-[variant=content]:border-t data-[variant=content]:border-(--border-default)"
   >

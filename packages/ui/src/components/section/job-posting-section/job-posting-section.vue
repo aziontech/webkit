@@ -223,6 +223,7 @@
   <SectionBand
     v-bind="$attrs"
     :data-testid="testId"
+    data-slot="job-posting-section"
     :data-loading="loading || null"
     :data-submitted="submitted || null"
     :data-failed="failed || null"

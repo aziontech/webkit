@@ -225,6 +225,7 @@
     ref="rootEl"
     v-bind="$attrs"
     :data-testid="testId"
+    data-slot="quote-tabs"
     :data-autoplay="autoplayRunning || null"
     :data-paused="(autoplayEnabled && paused) || null"
     class="relative flex flex-col"

@@ -226,6 +226,7 @@
     :id="anchor || undefined"
     class="scroll-mt-(--spacing-2xl)"
     :data-testid="testId"
+    data-slot="article-body-section"
   >
     <Container max-width="site">
       <Module

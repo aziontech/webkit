@@ -188,6 +188,7 @@
   <SectionBand
     v-bind="$attrs"
     :data-testid="testId"
+    data-slot="competitor-comparison-section"
     :anchor="anchor"
     :label="title"
     :filled="hasGroups"

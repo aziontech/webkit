@@ -155,6 +155,7 @@
     v-bind="$attrs"
     :anchor="anchor"
     :data-testid="testId"
+    data-slot="console-showcase-section"
     :data-variant="variant"
     :label="title"
   >

@@ -128,6 +128,7 @@
   <figure
     v-bind="$attrs"
     :data-testid="testId"
+    data-slot="quote"
     :data-variant="variant"
     :class="ROOT_CLASS"
   >

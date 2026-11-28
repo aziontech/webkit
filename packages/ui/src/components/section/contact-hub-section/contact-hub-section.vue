@@ -106,6 +106,7 @@
     v-bind="$attrs"
     :anchor="anchor"
     :data-testid="testId"
+    data-slot="contact-hub-section"
     :filled="hasContent"
     marks="bottom"
   >

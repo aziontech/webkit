@@ -69,6 +69,7 @@
     v-bind="$attrs"
     :anchor="anchor"
     :data-testid="testId"
+    data-slot="customer-use-cases-section"
     :aria-labelledby="hasHeading ? headingId : undefined"
     :filled="hasItems"
     marks="bottom"

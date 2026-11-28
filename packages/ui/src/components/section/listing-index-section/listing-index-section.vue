@@ -230,6 +230,7 @@
   <SectionBand
     v-bind="$attrs"
     :data-testid="testId"
+    data-slot="listing-index-section"
     :anchor="anchor"
     :label="hasHeader ? title : ''"
     :filled="hasRows"

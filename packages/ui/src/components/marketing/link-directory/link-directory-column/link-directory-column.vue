@@ -34,6 +34,7 @@
   <div
     v-bind="$attrs"
     :data-testid="testId"
+    data-slot="link-directory-column"
     class="flex min-w-0 flex-col bg-(--bg-canvas)"
   >
     <div

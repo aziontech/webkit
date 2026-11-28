@@ -234,6 +234,7 @@
     ref="rootEl"
     v-bind="$attrs"
     :data-testid="testId"
+    data-slot="media-tabs"
     :data-tabs-side="tabsSide"
     :data-orientation="orientation"
     :data-size="size"

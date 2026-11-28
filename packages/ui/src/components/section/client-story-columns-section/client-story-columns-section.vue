@@ -188,6 +188,7 @@
   <SectionBand
     v-bind="$attrs"
     :data-testid="testId"
+    data-slot="client-story-columns-section"
     :anchor="anchor"
     :filled="cells.length > 0"
     :framed="reveal !== 'hover'"

@@ -113,6 +113,7 @@
   <SectionBand
     v-bind="$attrs"
     :data-testid="testId"
+    data-slot="cli-terminal-section"
     :anchor="anchor"
     :label="title"
     :eyebrow="eyebrow"

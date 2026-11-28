@@ -95,6 +95,7 @@
   <SectionBand
     v-bind="$attrs"
     :data-testid="testId"
+    data-slot="platform-directory-section"
     :anchor="anchor"
     :label="hasHeader ? title : ''"
     :filled="hasColumns"

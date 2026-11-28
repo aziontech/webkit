@@ -209,6 +209,7 @@
   <SectionBand
     v-bind="$attrs"
     :data-testid="testId"
+    data-slot="plan-comparison-section"
     :anchor="anchor"
     :filled="columns.length > 0"
     :framed="false"

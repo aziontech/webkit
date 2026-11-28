@@ -67,6 +67,7 @@
   <SectionBand
     v-bind="$attrs"
     :data-testid="testId"
+    data-slot="investor-marks-section"
     :anchor="anchor"
     :label="title"
     :eyebrow="eyebrow"

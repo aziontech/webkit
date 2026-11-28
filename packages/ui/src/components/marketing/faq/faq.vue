@@ -61,6 +61,7 @@
   <section
     v-bind="$attrs"
     :data-testid="testId"
+    data-slot="faq"
     :aria-labelledby="hasHeading ? headingId : undefined"
   >
     <component

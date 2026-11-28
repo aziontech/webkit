@@ -222,6 +222,7 @@
     ref="trackEl"
     v-bind="$attrs"
     :data-testid="testId"
+    data-slot="media-scroll"
     :data-size="size"
     :data-progress="showProgress || null"
     :style="{ '--media-scroll-span': span, '--media-scroll-dwell': dwell }"

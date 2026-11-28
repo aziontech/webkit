@@ -77,6 +77,7 @@
     v-bind="$attrs"
     :anchor="anchor"
     :data-testid="testId"
+    data-slot="compliance-logos-section"
     :filled="title.length > 0"
     :framed="false"
   >

@@ -68,6 +68,7 @@
     v-bind="$attrs"
     :href="isLink ? href : undefined"
     :data-testid="testId"
+    data-slot="feature-item"
     :data-icon="icon ? true : null"
     :data-described="hasDescription() || null"
     :data-linked="isLink || null"
