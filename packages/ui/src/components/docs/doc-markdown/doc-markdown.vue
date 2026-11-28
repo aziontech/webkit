@@ -10,10 +10,18 @@
 
   defineOptions({ name: 'DocMarkdown', inheritAttrs: false })
 
-  const props = withDefaults(defineProps<DocMarkdownProps>(), {
-    source: '',
-    components: () => ({})
-  })
+  const props = withDefaults(
+    defineProps<{
+      /** The page source: optional frontmatter, then Markdown with MDX component tags. */
+      source?: string
+      /** Replaces the component a block tag mounts, or adds a block tag, keyed by tag name. The tag's attributes become props. */
+      components?: Record<string, Component>
+    }>(),
+    {
+      source: '',
+      components: () => ({})
+    }
+  )
 
   const attrs = useAttrs()
   const { t } = useTranslate({ common: en.common })
@@ -40,13 +48,6 @@
 </script>
 
 <script lang="ts">
-  export type DocMarkdownProps = {
-    /** The page source: optional frontmatter, then Markdown with MDX component tags. */
-    source?: string
-    /** Replaces the component a block tag mounts, or adds a block tag, keyed by tag name. The tag's attributes become props. */
-    components?: Record<string, Component>
-  }
-
   export {
     type DocMarkdownHeading,
     type DocMarkdownParsed,

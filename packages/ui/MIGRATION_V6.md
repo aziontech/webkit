@@ -2508,7 +2508,7 @@ in a `computed` and rewound the page in a `watch` becomes one call:
   gone, and the progress line and the gallery counter carry no `aria-live`.
 - `Carousel`, `Item`, `KeyValueList`, `TutorialPanel` and `DocSteps` export their context
   composable and type (`useCarouselContext`, `CarouselContext`, and so on) from the compound
-  import, and `DocMarkdown` exports `DocMarkdownProps`.
+  import.
 
 ## 7. Unchanged
 

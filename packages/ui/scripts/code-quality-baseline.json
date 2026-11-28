@@ -475,6 +475,7 @@
   },
   "accepted": {
     "data-slot:doc-item": "R1-W2CD-2: DocItem is an Item row; its root keeps data-slot=\"item\" so ItemList styles it like every other row.",
-    "data-slot:tutorial-panel-provider": "R1-W2CD-1: renderless provider, it renders only its slot and has no element to carry data-slot."
+    "data-slot:tutorial-panel-provider": "R1-W2CD-1: renderless provider, it renders only its slot and has no element to carry data-slot.",
+    "props-type:doc-markdown": "R1-W2CD-9: the plain script block that re-exports parseDocMarkdown keeps vue-tsc from exporting an interface from script setup, and the spec check reads props only from script setup; the props stay an inline defineProps type."
   }
 }
