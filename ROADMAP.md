@@ -189,7 +189,7 @@ an interactive control (a dialog, a select, a table) has no meaning outside the 
 - Select.Content counts the footer "Add …" item as a row, so 6 environment/version switchers keep a hand-written "No … match" line.
 - ListState has no no-match action slot (Clear search / Clear filters) — also blocks DataTable (table lane).
 - state-async-submit and settings-api-key still over 250 lines; demos copies are page-only, splitting means re-copying.
-- ROADMAP says 27 rules; now 28 (contributing/rules/blocks.md, docs-only commit 14b2565d0 could be its own PR).
+- The rule count is now 28 (`contributing/rules/blocks.md`, fixed in the roadmap; the docs-only commit 14b2565d0 could be its own PR).
 - Many blocks have parts not in block.json "files" (only needed when a listed file is rendered by an unlisted one); integration listed the sign-in and file-browser ones. Check whether `azion-ui add` copies unlisted parts.
 - Baselines to glance: state-page-skeleton VersionDetail, account-payment-method-card.
 
@@ -1391,7 +1391,7 @@ merge of 6.0.
 | `contributing/docs/PROCESS.md`, `TOKENS.md`, `SECTIONS.md`                      | process map, tokens and animations, page sections                              |
 | `contributing/commands/component-new.md`, `block-new.md`, `component-create.md` | the AI flow, step by step                                                      |
 | `.specs/_template.md`                                                           | the spec, template 2 (languages, right-to-left, responsive, performance)       |
-| `contributing/rules/` (27) and `rules/` (34, shipped to apps)                   | each standard on its own                                                       |
+| `contributing/rules/` (28) and `rules/` (34, shipped to apps)                   | each standard on its own                                                       |
 | `contributing/skills/ui-craft` and `skills/azion-ui-*`                          | the review and the consumer guidance                                           |
 | `apps/docs/README.md`                                                           | how docs pages are written (Do / Don't)                                        |
 
