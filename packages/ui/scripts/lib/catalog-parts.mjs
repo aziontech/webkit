@@ -3,7 +3,7 @@ import { resolve } from 'node:path'
 
 import { showAtBase } from './base-ref.mjs'
 
-export function withComponentDocs(catalog, readText) {
+function withComponentDocs(catalog, readText) {
   const imports = {}
   for (const [subpath, entry] of Object.entries(catalog.imports || {})) {
     const { docsFile, ...meta } = entry

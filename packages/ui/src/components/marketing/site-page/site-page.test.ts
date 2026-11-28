@@ -218,9 +218,7 @@ describe('SitePage', () => {
         ]
       })
 
-      await waitFor(() =>
-        expect(warn.mock.calls.flat().join(' ')).toContain('"az-color az-acme-missing"')
-      )
+      await waitFor(() => expect(warn.mock.calls.flat().join(' ')).toContain('"az-acme-missing"'))
       expect(warn.mock.calls.flat().join(' ')).not.toContain('az-astro')
     } finally {
       style.remove()

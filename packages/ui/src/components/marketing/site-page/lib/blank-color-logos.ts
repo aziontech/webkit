@@ -1,6 +1,6 @@
 const LOGO_CLASS = /^az-(?!color$)[a-z0-9-]+$/
 
-export function blankColorLogos(root: globalThis.ParentNode): string[] {
+function blankColorLogos(root: globalThis.ParentNode): string[] {
   const view = globalThis.window
   if (!view) return []
   const names = new Set<string>()
@@ -21,7 +21,7 @@ export function watchBlankColorLogos(
     for (const name of blankColorLogos(root)) {
       warn(
         `logo:${name}`,
-        `the colour logo "az-color ${name}" paints nothing because its class is not in the stylesheet. Add @source inline("${name}"); to the app stylesheet.`
+        `the colour logo "${name}" paints nothing because its class is not in the stylesheet. Add @source inline("${name}"); to the app stylesheet.`
       )
     }
   }

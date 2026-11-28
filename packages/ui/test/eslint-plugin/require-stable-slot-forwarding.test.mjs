@@ -2,7 +2,8 @@ import test from 'node:test'
 import { RuleTester } from 'eslint'
 import * as vueParser from 'vue-eslint-parser'
 
-const rule = (await import('../../src/eslint-plugin/rules/require-stable-slot-forwarding.js')).default
+const rule = (await import('../../src/eslint-plugin/rules/require-stable-slot-forwarding.js'))
+  .default
 
 const vue = new RuleTester({
   languageOptions: { parser: vueParser, ecmaVersion: 2022, sourceType: 'module' }

@@ -4,8 +4,8 @@ import { chmodSync, existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-export const LYCHEE_VERSION = '0.24.2'
-export const LYCHEE_SHA256 = '73657a111819a30c47c08352896796f23d64e4eb2b3ed39b6d32149241566fc5'
+const LYCHEE_VERSION = '0.24.2'
+const LYCHEE_SHA256 = '73657a111819a30c47c08352896796f23d64e4eb2b3ed39b6d32149241566fc5'
 const ASSET = 'lychee-x86_64-unknown-linux-musl'
 const CACHE = resolve(
   dirname(fileURLToPath(import.meta.url)),

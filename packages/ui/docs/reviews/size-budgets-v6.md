@@ -3165,3 +3165,5 @@ Budget-raise: command 29.45 KB → 29.5 KB (measured 29.48 KB): Command highligh
 Budget-raise: command-item 4.95 KB → 5 KB (measured 4.96 KB): the item reads its highlight from the memoized visible range (`325b0bef8`, ROADMAP 2.3).
 
 Budget-raise: shortcuts-dialog 27.45 KB → 27.5 KB (measured 27.48 KB): `useShortcuts` gained the `element` and `priority` options the menu commands need (modal-layer ownership and tie-break, `e38fa102c`); the dialog also lists the menu commands.
+
+Budget-raise: llms-full-site.txt 760,000 → 765,000 bytes (measured 760,174): the site pages document DocFrame `width` and `height` (A5P3-030), the DocPageHeader `description` slot, the StoryIndexSection `defaultQuery` seed and the SitePage colour-logo warning.
