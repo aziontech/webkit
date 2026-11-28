@@ -21,7 +21,7 @@ Add this entry to the `sections` array of the page JSON. `_id` picks the block a
 - `anchor` is the band id for in-page links, and `title` is the band heading.
 - `items[]` are the stories, each an `id`, an `href`, a `client` with its `name` and `logo`, a `category` overline, a `description`, and `facets` listing its `industry`, `solution` and `product` values.
 - `facets[]` are the selects, each an `id`, a `label`, an `allLabel` and its `options`.
-- `searchPlaceholder` and `searchAriaLabel` set the field's placeholder and accessible name; `emptyTitle` and `emptyActionLabel` set the empty state's message and its action.
+- `searchPlaceholder` and `searchAriaLabel` set the field's placeholder and accessible name, and `defaultQuery` seeds the field; `emptyTitle` and `emptyActionLabel` set the empty state's message and its action.
 - `linkLabel` is the read cue on every card and the lead of its accessible name, `moreLabel` the button under the grid, and `ariaLabel` names the list for assistive tech.
 
 Example:
@@ -38,6 +38,8 @@ Site JSON: [`site-story-index.json`](./site-story-index.json)
 
 ### No Results
 
-The state when the search and the facets match no story: the grid gives way to an empty state whose action clears every filter. The story renders it with an empty `items`.
+The state when the search and the facets match no story: the grid gives way to an empty state whose action clears every filter. The example lists every story and opens on the search `Acme` (`defaultQuery`), which matches none of them.
+
+Site JSON: [`site-no-results.json`](./site-no-results.json)
 
 Example: [`site-no-results.vue`](./site-no-results.vue)

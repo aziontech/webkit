@@ -148,6 +148,19 @@ describe('StoryIndexSection', () => {
     expect(cardNames(getByRole)).toEqual(['Read story: Exame'])
   })
 
+  it('opens on the defaultQuery search, which the visitor can edit or clear', async () => {
+    const { getByRole, queryByRole, getByText } = band({ defaultQuery: 'Acme' })
+
+    const field = getByRole('textbox', { name: SEARCH.searchAriaLabel }) as HTMLInputElement
+    expect(field.value).toBe('Acme')
+    expect(queryByRole('list', { name: LIST })).toBeNull()
+    expect(getByText(EMPTY.emptyTitle)).toBeInTheDocument()
+
+    await userEvent.clear(field)
+
+    expect(cardNames(getByRole)).toHaveLength(items.length)
+  })
+
   it('narrows the stories by a facet, combined with another', async () => {
     const { getByRole } = band()
 

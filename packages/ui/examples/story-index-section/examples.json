@@ -27,9 +27,9 @@
     },
     {
       "name": "NoResults",
-      "summary": "Nothing matches: the grid gives way to the empty state, whose action clears every filter.",
+      "summary": "A search that matches nothing: the page opens on the query `Acme` (`default-query`), so the grid gives way to the empty state, whose action clears the search and every filter.",
       "file": "site-no-results.vue",
-      "json": "site-story-index.json"
+      "json": "site-no-results.json"
     }
   ],
   "sitePreview": {
