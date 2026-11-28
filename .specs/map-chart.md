@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 4
 template: 2
-checksum: b6c2e87b72dd5139c9fb926c47b29dfd5b92a688f78f2111475685abae15be27
+checksum: 6137dafe0e2b8964997baaa78f6d485a0f7bbf2f77c74a5227ebc3ea64b2b829
 created: 2026-11-11
 last_updated: 2026-11-27
 ---
@@ -156,7 +156,7 @@ The function props (`formatValue`) and the events stay Vue. `DocMarkdown` and th
 
 - Root is a `<figure>`; the map is one tab stop: `role="group"` with `aria-roledescription="map"`, named by `ariaLabel` or the ChartCard title, described by a summary (`5 places on the map, 104K in total.`).
 - Keyboard map: Right / Down move to the next place and Left / Up to the previous (countries first, then locations, each from the highest value), Home / End jump to the ends, Enter / Space fire `region-click` or `point-click`, Escape clears.
-- A polite live region announces the active place and its value; the tooltip follows focus as it follows the pointer.
+- The active place and its value are announced through the page's one polite live region (`useAnnouncer`); the tooltip follows focus as it follows the pointer.
 - A data table twin (name, value) is always rendered, visually hidden unless `tableView`.
 - The SVG is `aria-hidden`; value never rests on color alone — the legend states the range, the tooltip and table give each value.
 - Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color)` on the map.

@@ -1,9 +1,10 @@
 import { fireEvent, render, type RenderResult } from '@testing-library/vue'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import { nextTick } from 'vue'
 
 import DefaultExample from '../../../../examples/contribution-graph/default.vue'
+import { announced, clearAnnouncer } from '../../../test/announcer'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { describeGridPattern } from '../../../test/patterns'
 import ContributionGraph, { type ContributionGraphItem } from './contribution-graph.vue'
@@ -33,6 +34,7 @@ const cellOn = (view: RenderResult, date: string): HTMLElement => {
   return cell
 }
 
+afterEach(() => clearAnnouncer())
 describe('ContributionGraph', () => {
   it('renders the default example', () => {
     const view = render(DefaultExample)
@@ -170,13 +172,12 @@ describe('ContributionGraph', () => {
 
   it('announces only the picked day, and Enter picks it and emits the event first', async () => {
     const view = mount()
-    const live = view.getByTestId('contribution-graph__live')
     const day = cellOn(view, '2026-06-15')
     await fireEvent.pointerOver(day)
     day.focus()
-    expect(live.textContent?.trim()).toBe('')
+    expect(announced()).toBe('')
     await userEvent.keyboard('{Enter}')
-    expect(live.textContent).toContain('8 contributions')
+    expect(announced()).toContain('8 contributions')
     const [event, item] = view.emitted<unknown[]>('select')!.at(-1)!
     expect(event).toBeInstanceOf(Event)
     expect(item).toMatchObject({ date: '2026-06-15', count: 8 })

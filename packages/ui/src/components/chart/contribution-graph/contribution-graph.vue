@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import { computed, nextTick, ref, useAttrs, watch } from 'vue'
 
+  import { useAnnouncer } from '../../../composables/use-announcer/use-announcer'
   import { logicalArrowKey, useDirection } from '../../../composables/use-direction'
   import { useHasListener } from '../../../composables/use-has-listener'
   import { useLocale } from '../../../composables/use-locale'
@@ -60,6 +61,7 @@
   const { formatDate } = useLocale()
   const hasListener = useHasListener()
   const { t } = useTranslate({ contributionGraph: en.contributionGraph })
+  const { announce } = useAnnouncer()
 
   const testId = computed(() => String(attrs['data-testid'] ?? 'contribution-graph'))
   const hasError = computed(() => !props.loading && props.error.length > 0)
@@ -148,6 +150,7 @@
     if (props.loading || hasError.value) return ''
     return selectedIndex.value >= 0 ? (dayLabels.value[selectedIndex.value] ?? '') : ''
   })
+  watch(announcement, (text) => announce(text))
 
   function onGridPointer(event: globalThis.PointerEvent | globalThis.FocusEvent) {
     const cell =
@@ -400,13 +403,5 @@
         </div>
       </div>
     </div>
-
-    <p
-      aria-live="polite"
-      class="sr-only"
-      :data-testid="`${testId}__live`"
-    >
-      {{ announcement }}
-    </p>
   </div>
 </template>

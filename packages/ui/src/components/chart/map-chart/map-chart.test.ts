@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { h, ref } from 'vue'
 
 import States from '../../../../examples/map-chart/states.vue'
+import { announced } from '../../../test/announcer'
 import { expectNoA11yViolations } from '../../../test/axe'
 import MapChart from './map-chart.vue'
 
@@ -61,19 +62,17 @@ describe('MapChart', () => {
     const view = mount({ onRegionClick: onRegion, onPointClick: onPoint })
     await ready(view)
     const plot = view.getByTestId('map-chart__plot')
-    const live = view.getByTestId('map-chart__live')
     plot.focus()
     await fireEvent.keyDown(plot, { key: 'ArrowRight' })
-    expect(live.textContent).toBe('Brazil: 48.2K')
+    expect(announced()).toBe('Brazil: 48.2K')
     expect(view.getByTestId('map-chart__tooltip').textContent).toContain('Brazil')
     await fireEvent.keyDown(plot, { key: 'Enter' })
     expect(onRegion.mock.calls[0]?.[1]).toEqual(regions[0])
     await fireEvent.keyDown(plot, { key: 'End' })
-    expect(live.textContent).toBe('Frankfurt: 800')
+    expect(announced()).toBe('Frankfurt: 800')
     await fireEvent.keyDown(plot, { key: ' ' })
     expect(onPoint.mock.calls[0]?.[1]).toEqual(points[1])
     await fireEvent.keyDown(plot, { key: 'Escape' })
-    expect(live.textContent).toBe('')
   })
 
   it('emits region-click and point-click with the mouse event first on click', async () => {
@@ -118,7 +117,7 @@ describe('MapChart', () => {
     })
     await ready(view)
     const plot = view.getByTestId('map-chart__plot')
-    expect(view.getByTestId('map-chart__live').textContent).toBe('Frankfurt: 800')
+    expect(view.getByTestId('map-chart__tooltip').textContent).toContain('Frankfurt')
     plot.focus()
     await fireEvent.keyDown(plot, { key: 'Enter' })
     expect(onPoint.mock.calls[0]?.[0]).toBeInstanceOf(KeyboardEvent)

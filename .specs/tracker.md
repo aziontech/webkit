@@ -6,7 +6,7 @@ status: implemented
 spec_version: 9
 created: 2026-11-10
 last_updated: 2026-11-27
-checksum: 5d9b21ca6a485b6404ec1de201fac71800cd9547d23f02b427090a4799173c17
+checksum: 167fc3831bac11fd1cfdac8e5405fea929bae9d714eaed07b0e2ff3f31b13923
 ---
 
 # Tracker — Component Spec
@@ -107,7 +107,7 @@ The function props (`formatValue`) and the events stay Vue. `DocMarkdown` and th
 ## States
 
 - Load states (decision R1-L7-1, roadmap 1.11): every state keeps the 32px strip, so nothing moves when data lands or fails; a failed load is a danger banner, never the empty strip. `loading` draws a Skeleton strip; empty (no items) draws the gray placeholder strip with No data. Not enough data: one period is one block, still data. No match: the strip has no filter; a page filter that matches nothing passes empty `items`, the empty state.
-- Visual states: `default`, `active block` (pointer or keyboard; the others dim), `loading` (Skeleton strip), `empty` (one gray placeholder strip, the family's ghost at 40% opacity, with a No data label; announced as No data), `error` (inline danger line, `role="alert"`, with a Try again link when the consumer listens to `retry`)
+- Visual states: `default`, `active block` (pointer or keyboard; the others dim), `loading` (Skeleton strip), `empty` (one gray placeholder strip, the family's ghost at 40% opacity, with a No data label; announced as No data when the data empties), `error` (inline danger line, `role="alert"`, with a Try again link when the consumer listens to `retry`)
 - `data-loading` mirrors `loading`
 - `data-severity` on each block: `success` | `warning` | `danger` | `info` | `none`
 - `data-active` on the active block; `data-dimmed` on every other block while one is active
@@ -145,7 +145,7 @@ The function props (`formatValue`) and the events stay Vue. `DocMarkdown` and th
 - The strip is one tab stop: `role="group"` named by `ariaLabel`, with `aria-roledescription="status history"`.
 - Keyboard map: Left / Right move the active block, Home / End jump to the ends, Escape clears.
 - Touch: a tap on the strip makes the block under it active and keeps the readout open until a tap outside the tracker; the strip takes `touch-action: pan-y`, so a sideways drag scrubs across the blocks while a vertical drag still scrolls the page.
-- A polite live region reads the active block's `label`; the visual readout is `aria-hidden`.
+- The active block's `label` is announced through the page's one polite live region (`useAnnouncer`); the visual readout is `aria-hidden`.
 - Browse mode: a visually hidden list holds one entry per period label, and a visually hidden summary (`tracker.summary` / `tracker.summaryWorst`: `90 periods. Worst: Nov 8 · Partial outage`) describes the strip through `aria-describedby`, as the table twins of `chart`, `donut-chart` and `map-chart` do.
 - Severity never rests on color alone: the label names the state.
 - Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-1 focus-visible:ring-offset-(--bg-surface)` on the strip (the offset takes the surface color, so it never shows as a white gap in the dark theme).

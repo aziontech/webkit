@@ -1,6 +1,7 @@
 <script setup lang="ts">
-  import { computed } from 'vue'
+  import { computed, watch } from 'vue'
 
+  import { useAnnouncer } from '../../../../composables/use-announcer/use-announcer'
   import { useHasListener } from '../../../../composables/use-has-listener'
   import ChartPlaceholder, { type ChartPlaceholderShape } from './chart-placeholder.vue'
 
@@ -36,7 +37,6 @@
     /** Screen-reader summary of the data. */
     summary: string
     /** Id of the live region; empty leaves it without one. */
-    liveId?: string
     /** Text the live region announces. */
     announcement: string
     /** Test id of the chart, the prefix of the inner ids. */
@@ -45,8 +45,7 @@
 
   const props = withDefaults(defineProps<Props>(), {
     stateSize: '',
-    stateStyle: () => ({}),
-    liveId: ''
+    stateStyle: () => ({})
   })
 
   const emit = defineEmits<{
@@ -72,10 +71,16 @@
   }>()
 
   const rootListens = useHasListener({ parent: true })
+  const { announce } = useAnnouncer()
   const hasError = computed(() => !props.loading && props.error.length > 0)
   const isEmpty = computed(() => !props.loading && !hasError.value && !props.drawable)
   const showPlot = computed(
     () => !props.loading && !hasError.value && !isEmpty.value && !props.tableView
+  )
+
+  watch(
+    () => props.announcement,
+    (text) => announce(text)
   )
 </script>
 
@@ -147,14 +152,6 @@
       class="sr-only"
     >
       {{ summary }}
-    </p>
-    <p
-      :id="liveId || undefined"
-      aria-live="polite"
-      class="sr-only"
-      :data-testid="`${testId}__live`"
-    >
-      {{ announcement }}
     </p>
     <div
       v-if="showPlot"

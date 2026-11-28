@@ -1,6 +1,7 @@
 import { fireEvent, render } from '@testing-library/vue'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 
+import { announced, clearAnnouncer } from '../../../test/announcer'
 import { expectNoA11yViolations } from '../../../test/axe'
 import Tracker, { type TrackerItem } from './tracker.vue'
 
@@ -19,6 +20,7 @@ const mount = (props: Record<string, unknown> = {}) =>
 const activeIndexOf = (view: ReturnType<typeof mount>) =>
   view.getAllByTestId('tracker__block').findIndex((block) => block.hasAttribute('data-active'))
 
+afterEach(() => clearAnnouncer())
 describe('Tracker', () => {
   it('renders the fallback data-testid and lets a consumer override it', () => {
     const fallback = mount()
@@ -49,12 +51,11 @@ describe('Tracker', () => {
   it('walks the blocks from the keyboard and announces the active label', async () => {
     const view = mount()
     const root = view.getByTestId('tracker')
-    const live = view.getByTestId('tracker__live')
     root.focus()
 
     await fireEvent.keyDown(root, { key: 'ArrowRight' })
     expect(activeIndexOf(view)).toBe(0)
-    expect(live.textContent?.trim()).toBe('Nov 4 · Operational')
+    expect(announced()).toBe('Nov 4 · Operational')
 
     await fireEvent.keyDown(root, { key: 'ArrowRight' })
     expect(activeIndexOf(view)).toBe(1)
@@ -67,7 +68,7 @@ describe('Tracker', () => {
 
     await fireEvent.keyDown(root, { key: 'End' })
     expect(activeIndexOf(view)).toBe(3)
-    expect(live.textContent?.trim()).toBe('Nov 7 · No data')
+    expect(announced()).toBe('Nov 7 · No data')
 
     await fireEvent.keyDown(root, { key: 'ArrowRight' })
     expect(activeIndexOf(view)).toBe(3)
@@ -77,7 +78,6 @@ describe('Tracker', () => {
 
     await fireEvent.keyDown(root, { key: 'Escape' })
     expect(activeIndexOf(view)).toBe(-1)
-    expect(live.textContent?.trim()).toBe('')
 
     await fireEvent.keyDown(root, { key: 'ArrowLeft' })
     expect(activeIndexOf(view)).toBe(3)
@@ -158,15 +158,16 @@ describe('Tracker', () => {
     expect(view.queryAllByTestId('tracker__block')).toHaveLength(0)
 
     await fireEvent.keyDown(root, { key: 'ArrowRight' })
-    expect(view.getByTestId('tracker__live').textContent?.trim()).toBe('')
+    expect(announced()).toBe('')
   })
 
   it('renders one neutral block and announces No data when empty', async () => {
-    const view = mount({ items: [] })
+    const view = mount()
+    await view.rerender({ items: [] })
     const blocks = view.getAllByTestId('tracker__block')
     expect(blocks).toHaveLength(1)
     expect(blocks[0]?.getAttribute('data-severity')).toBe('none')
-    expect(view.getByTestId('tracker__live').textContent?.trim()).toBe('No data')
+    expect(announced()).toBe('No data')
     expect(blocks[0]?.textContent?.trim()).toBe('No data')
 
     await fireEvent.keyDown(view.getByTestId('tracker'), { key: 'ArrowRight' })
