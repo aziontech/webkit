@@ -1007,7 +1007,7 @@ export function ticketErrors(
         size="large"
         placeholder="Search contacts"
         aria-label="Requester"
-        empty-title="No contact matches. Add a new contact instead."
+        no-match="No contact matches. Add a new contact instead."
         required
         clearable
       >
@@ -1518,7 +1518,7 @@ export function ticketErrors(
               size="large"
               placeholder="Search agents"
               aria-label="Assignee"
-              empty-title="No agent in this group matches."
+              no-match="No agent in this group matches."
               clearable
               :disabled="disabled"
             >

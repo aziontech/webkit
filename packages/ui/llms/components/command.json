@@ -16,7 +16,7 @@
   "@aziontech/ui/command-separator",
   "@aziontech/ui/command-page"
  ],
- "purpose": "Command Menu is a ⌘K command palette: a modal overlay with a search input and a filtered, keyboard-navigable list of actions. It wraps the `Dialog` primitive for its panel, backdrop, focus trap, scroll-lock, and Escape handling, and adds the palette chrome on top — a search `Input`, a scrollable `List` of `Item`s organized into optional `Group`s, an `Empty` state, and `Separator`s. The root owns open/closed state (controlled or uncontrolled), a global open shortcut (⌘K / Ctrl+K), the ranked filter, nested pages, and roving active-item navigation. The filter is fuzzy and ranked: an item matches on its label (prefix, then word start, then anywhere, then an in-order abbreviation such as `dpl` for \"Deploy\"), its `value`, or its extra `keywords` (a keyword equal to the query, then one that starts with it, then one that contains it, all below any match in the label and above an abbreviation, since the reader cannot see why a keyword matched); better matches rise to the top of their group, groups rise by their best item, and while any label matches the query a group shows at most three matches that come only from its values or keywords (its best three), so a strong label match in a later group is not pushed under a run of hidden-keyword matches, and the matched characters of a plain-text label are emphasized. An item can open a `Page` — a nested list such as \"Switch project\" — with a back control in the search bar. It differs from `dropdown` (a small trigger-anchored menu) and `select` (a form value picker): Command Menu is a full-screen search-first launcher for actions, not a positioned menu or an input control.",
+ "purpose": "Command Menu is a ⌘K command palette: a modal overlay with a search input and a filtered, keyboard-navigable list of actions. It wraps the `Dialog` primitive for its panel, backdrop, focus trap, scroll-lock, and Escape handling, and adds the palette chrome on top — a search `Input`, a scrollable `List` of `Item`s organized into optional `Group`s, an `Empty` state, and `Separator`s. The root owns open/closed state (controlled or uncontrolled), a global open shortcut (⌘K / Ctrl+K), the ranked filter, nested pages, and roving active-item navigation. The filter is fuzzy and ranked: an item matches on its label (prefix, then word start, then anywhere, then an in-order abbreviation such as `dpl` for \"Deploy\"), its `value`, or its extra `keywords` (a keyword equal to the query, then one that starts with it, then one that contains it, all below any match in the label and above an abbreviation, since the reader cannot see why a keyword matched); better matches rise to the top of their group, groups rise by their best item, and while any label matches the query a group shows at most three matches that come only from its values or keywords (its best three), so a strong label match in a later group is not pushed under a run of hidden-keyword matches, and the matched characters of a plain-text label are emphasized. An item can open a `Page` — a nested list such as \"Switch project\" — with a back control in the search bar. The list comes either from composed `Item` parts or from the root `items` data prop (each entry rendered through `Item`, grouped through `Group` by its `group` field), and the root renders the shared list state contract (`contributing/docs/CODE_QUALITY.md` § 3.7: loading, failed with Try again, no data, no match, load more) through `ListState` (`size=\"small\"`), below the list and outside its `listbox`. It differs from `dropdown` (a small trigger-anchored menu) and `select` (a form value picker): Command Menu is a full-screen search-first launcher for actions, not a positioned menu or an input control.",
  "setup": null,
  "useWhen": [
   "Use Command for the searchable ⌘K palette of actions and destinations; a short list of actions opened from a button is a DropdownMenu.",
@@ -64,6 +64,62 @@
    "doc": "Global `'+'`-delimited keyboard shortcut that toggles the palette open (e.g. `'meta+k'`); matched against Ctrl on non-macOS platforms."
   },
   {
+   "name": "items",
+   "type": "CommandItemData[]",
+   "default": "[]",
+   "required": "false",
+   "doc": "Items as data, rendered through `Command.Item` (and `Command.Group` by their `group` field) when `Command.List` has no slot content."
+  },
+  {
+   "name": "loading",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "The list is loading: a loading row shows below the list and the list carries `aria-busy`."
+  },
+  {
+   "name": "error",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Message of a failed load. Non-empty shows it with a Try again button that emits `retry`."
+  },
+  {
+   "name": "moreRows",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "More items exist after the last one: a Load more button emits `load-more`."
+  },
+  {
+   "name": "loadingMore",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "The next items are loading: a loading-more row replaces the Load more button."
+  },
+  {
+   "name": "emptyTitle",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Title shown when there are no items and no query narrows them. Empty uses the locale catalog."
+  },
+  {
+   "name": "emptyDescription",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Supporting line under the empty title."
+  },
+  {
+   "name": "noMatch",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Text shown when the query leaves no items. Empty uses `command.noMatch` from the locale catalog."
+  },
+  {
    "name": "open",
    "type": "boolean",
    "default": "undefined",
@@ -83,6 +139,16 @@
    "name": "select",
    "payload": "(event: MouseEvent | KeyboardEvent, value: string | number)",
    "notes": "Fires when an enabled item is activated (click or `Enter`). `event` is the activation event; `value` is the item's identifier. The palette closes automatically and focus returns to the element that was focused before opening."
+  },
+  {
+   "name": "retry",
+   "payload": "(event: MouseEvent)",
+   "notes": "Fires when Try again is pressed in the failed state. The app loads the items again (or the next ones, when the failed load was a Load more)."
+  },
+  {
+   "name": "load-more",
+   "payload": "(event: MouseEvent)",
+   "notes": "Fires when Load more is pressed. The app appends the next items and sets `loadingMore` while it loads."
   }
  ],
  "slots": [

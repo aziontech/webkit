@@ -28,8 +28,9 @@
   "`table` — the flat, multi-column view of the same records; switch to it when columns matter more than nesting.",
   "`sidebar-menu` — the hierarchical list for app navigation, with routes and active state instead of selection.",
   "`accordion` — disclosure of free content panels rather than rows of one kind.",
-  "`empty-state` — what the tree renders when `items` is empty.",
-  "`skeleton` — the rows the tree renders while `loading`."
+  "`list-state` — renders the tree's loading, failed, empty, no-match and load-more states (`size=\"medium\"`), after the tree element.",
+  "`empty-state` — what `list-state` renders when `items` is empty.",
+  "`skeleton` — the rows the tree renders while `loading` (in the `list-state` `loading` slot)."
  ],
  "bestPractices": [
   "Give every node an `id` that is unique across the whole tree, not only among its siblings; `v-model:open-keys`, `v-model:selected-key` and focus are keyed by it.",
@@ -71,6 +72,27 @@
    "doc": "Renders Skeleton rows in place of the tree and sets `aria-busy`."
   },
   {
+   "name": "error",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Message of a failed load. Non-empty shows the failed state with a Try again button that emits `retry`; below the nodes when the tree has nodes, in place of the tree when it has none."
+  },
+  {
+   "name": "moreRows",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "More top-level nodes exist after the last one: a Load more button after the tree emits `load-more`. Lazy children of a node stay on `TreeItem.lazy`."
+  },
+  {
+   "name": "loadingMore",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "The next top-level nodes are loading: a loading-more row replaces the Load more button, and the tree carries `aria-busy`."
+  },
+  {
    "name": "size",
    "type": "TreeSize",
    "default": "'medium'",
@@ -90,6 +112,13 @@
    "default": "''",
    "required": "false",
    "doc": "Supporting line under the empty title."
+  },
+  {
+   "name": "noMatch",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Text shown when the app's filter leaves no nodes. Non-empty while `items` is empty shows the no-match state instead of the empty state, so set it only while a filter is applied."
   },
   {
    "name": "ariaLabel",
@@ -132,6 +161,16 @@
    "notes": "A row was double-clicked, to open or preview the node. Not fired for a `disabled` node, the chevron, the `actions` region or the rename field. The two clicks before it still fire `item-click`."
   },
   {
+   "name": "retry",
+   "payload": "(event: MouseEvent)",
+   "notes": "Try again was pressed in the failed state (`error`); the app repeats the request that failed."
+  },
+  {
+   "name": "load-more",
+   "payload": "(event: MouseEvent)",
+   "notes": "Load more was pressed after the tree (`moreRows`); the app fetches the next top-level nodes and appends them to `items`. Not fired while `loadingMore`."
+  },
+  {
    "name": "rename",
    "payload": "(event: KeyboardEvent | FocusEvent, payload: TreeRenamePayload)",
    "notes": "An in-place rename was submitted (Enter, or the field losing focus) with a trimmed label that is non-empty and differs from `item.label`. `payload.item` is the consumer's node. Escape, an empty label or an unchanged one closes the field without emitting."
@@ -151,7 +190,7 @@
   {
    "name": "empty",
    "scope": "—",
-   "notes": "Replaces the default empty state. The fallback inside the slot is `EmptyState` titled by `emptyTitle` with `emptyDescription`."
+   "notes": "Replaces the default empty state (not the no-match state). The fallback is `list-state`'s `EmptyState` titled by `emptyTitle` with `emptyDescription`."
   }
  ],
  "styleSeam": false,

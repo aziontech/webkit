@@ -1335,6 +1335,37 @@ columns in one place:
   the order back to the table. Bound to `useCollection`, keep `v-bind="preferencesProps"`.
 - `PropertyFilter` gains `show-operations` (default `true`); `:show-operations="false"` hides the Match all / Match any toggle.
 
+### Lists share one state contract and take their data as props
+
+Select, MultiSelect, Combobox, Command, DropdownMenu, Tree and TransferList take the same list
+states (`loading`, `error` with `@retry`, `moreRows` and `loadingMore` with `@load-more`,
+`emptyTitle`, `emptyDescription`, `noMatch`) and render them through one part, `ListState`
+(`@aziontech/ui/list-state`), which speaks every change through the page's one live region. A
+component no longer draws its own loading, error or empty row, and none writes an `aria-live`
+region of its own. Select, MultiSelect and TransferList take `options`, Command and DropdownMenu
+`items`, rendered through their own Item parts when you do not compose them; Select and
+MultiSelect name the selection from that data, or from the items that register, instead of
+reading the slot.
+
+| Component              | v6 before                                                           | v6 now                                                                                                                                                                        |
+| ---------------------- | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Combobox`             | `empty-title` was the text shown when nothing matches               | `no-match="…"`; `empty-title` / `empty-description` is the no-data state (shown only when set). The codemod maps v5 `emptyText` to `noMatch`; move a v6 `empty-title` by hand |
+| `MultiSelect`          | `:loading`, `:error`, `empty-title` (no-match text) on the root     | `<MultiSelect.Content :loading="…" :error="…" @retry="…" no-match="…">`; `empty-title` on Content is the no-data title                                                        |
+| `Select`               | no list states                                                      | the same props and events on `Select.Content`                                                                                                                                 |
+| `Tree`, `TransferList` | the tree's own `EmptyState`; the panel's own loading and empty rows | `ListState` at the medium size; TransferList's states are on `TransferList.Source` / `TransferList.Target`                                                                    |
+| `Command`              | `CommandEmpty` showed while nothing was typed and no item exists    | `CommandEmpty` shows only when a typed query matches nothing; an empty command list shows `emptyTitle`                                                                        |
+
+Test ids: the state rows are `ListState`'s, under the host's own id: `combobox__loading`,
+`combobox__empty` and `combobox__status` become `list-state__loading`, `list-state__no-match` /
+`list-state__empty` (the live region is gone); `multi-select-content__loading`, `__error`, `__empty`
+and `__status` become `multi-select-content__list-state__loading`, `__error`, `__no-match` /
+`__empty`; TransferList's `<list>__loading` / `__empty` become `<list>__state__loading` /
+`__state__empty`, and Tree's states are under `tree__state`. Retry and Load more are
+`…__retry` and `…__load-more`.
+
+`DropdownMenu.Item` and `Command.Item` take `disabled-reason`: a disabled item with a reason stays
+in the arrow-key order, cannot be activated, and carries the reason as its description.
+
 ### `v-model` everywhere
 
 DataTable's page is counted from 1 now, like `Pagination` (`v-model:page` on `DataTablePagination`;

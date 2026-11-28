@@ -818,11 +818,7 @@ export const multiSelect = {
   noMatch: 'No matches',
   loading: 'Loading options',
   add: 'Add "{value}"',
-  more: '+{count} more',
-  count: {
-    one: '{count} option',
-    other: '{count} options'
-  }
+  more: '+{count} more'
 } as const
 
 export const navigationMenu = {
@@ -894,8 +890,7 @@ export const transferList = {
   moveSelectedToTarget: 'Move selected to target',
   moveAllToTarget: 'Move all to target',
   moveSelectedToSource: 'Move selected to source',
-  moveAllToSource: 'Move all to source',
-  emptyTitle: 'No items'
+  moveAllToSource: 'Move all to source'
 } as const
 
 export const popover = {

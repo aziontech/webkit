@@ -13482,7 +13482,8 @@
     "@aziontech/ui/transfer-list-controls"
    ],
    "models": [
-    "modelValue"
+    "modelValue",
+    "targetKeys"
    ],
    "category": "data",
    "structure": "composition",
@@ -13509,11 +13510,25 @@
      "doc": "When true, double-clicking an item moves it to the opposite list. Set false to keep `item-double-click` firing without the move."
     },
     {
+     "name": "options",
+     "type": "TransferListOption[]",
+     "default": "() => []",
+     "required": "false",
+     "doc": "The full list of choices, `{ value: string; label: string }`. When non-empty the lists are derived from it and `v-model:targetKeys` (the bound pair is not used), rows are keyed by `value` and show `label` when no `#item` slot is given."
+    },
+    {
      "name": "modelValue",
      "type": "TransferListValue",
      "default": "—",
      "required": "false",
      "doc": "Two-way value (`v-model`)."
+    },
+    {
+     "name": "targetKeys",
+     "type": "string[]",
+     "default": "() => []",
+     "required": "false",
+     "doc": "Two-way value (`v-model:targetKeys`)."
     }
    ],
    "events": [
@@ -13549,7 +13564,8 @@
    "rootOf": "transfer-list",
    "treeShakeableImport": "@aziontech/ui/transfer-list-root",
    "models": [
-    "modelValue"
+    "modelValue",
+    "targetKeys"
    ],
    "category": "data",
    "structure": "composition",
@@ -13576,11 +13592,25 @@
      "doc": "When true, double-clicking an item moves it to the opposite list. Set false to keep `item-double-click` firing without the move."
     },
     {
+     "name": "options",
+     "type": "TransferListOption[]",
+     "default": "() => []",
+     "required": "false",
+     "doc": "The full list of choices, `{ value: string; label: string }`. When non-empty the lists are derived from it and `v-model:targetKeys` (the bound pair is not used), rows are keyed by `value` and show `label` when no `#item` slot is given."
+    },
+    {
      "name": "modelValue",
      "type": "TransferListValue",
      "default": "—",
      "required": "false",
      "doc": "Two-way value (`v-model`)."
+    },
+    {
+     "name": "targetKeys",
+     "type": "string[]",
+     "default": "() => []",
+     "required": "false",
+     "doc": "Two-way value (`v-model:targetKeys`)."
     }
    ],
    "events": [
@@ -13674,6 +13704,27 @@
      "doc": "Renders Skeleton rows in place of the tree and sets `aria-busy`."
     },
     {
+     "name": "error",
+     "type": "string",
+     "default": "''",
+     "required": "false",
+     "doc": "Message of a failed load. Non-empty shows the failed state with a Try again button that emits `retry`; below the nodes when the tree has nodes, in place of the tree when it has none."
+    },
+    {
+     "name": "moreRows",
+     "type": "boolean",
+     "default": "false",
+     "required": "false",
+     "doc": "More top-level nodes exist after the last one: a Load more button after the tree emits `load-more`. Lazy children of a node stay on `TreeItem.lazy`."
+    },
+    {
+     "name": "loadingMore",
+     "type": "boolean",
+     "default": "false",
+     "required": "false",
+     "doc": "The next top-level nodes are loading: a loading-more row replaces the Load more button, and the tree carries `aria-busy`."
+    },
+    {
      "name": "size",
      "type": "TreeSize",
      "default": "'medium'",
@@ -13693,6 +13744,13 @@
      "default": "''",
      "required": "false",
      "doc": "Supporting line under the empty title."
+    },
+    {
+     "name": "noMatch",
+     "type": "string",
+     "default": "''",
+     "required": "false",
+     "doc": "Text shown when the app's filter leaves no nodes. Non-empty while `items` is empty shows the no-match state instead of the empty state, so set it only while a filter is applied."
     },
     {
      "name": "ariaLabel",
@@ -13735,6 +13793,16 @@
      "notes": "A row was double-clicked, to open or preview the node. Not fired for a `disabled` node, the chevron, the `actions` region or the rename field. The two clicks before it still fire `item-click`."
     },
     {
+     "name": "retry",
+     "payload": "(event: MouseEvent)",
+     "notes": "Try again was pressed in the failed state (`error`); the app repeats the request that failed."
+    },
+    {
+     "name": "load-more",
+     "payload": "(event: MouseEvent)",
+     "notes": "Load more was pressed after the tree (`moreRows`); the app fetches the next top-level nodes and appends them to `items`. Not fired while `loadingMore`."
+    },
+    {
      "name": "rename",
      "payload": "(event: KeyboardEvent | FocusEvent, payload: TreeRenamePayload)",
      "notes": "An in-place rename was submitted (Enter, or the field losing focus) with a trimmed label that is non-empty and differs from `item.label`. `payload.item` is the consumer's node. Escape, an empty label or an unchanged one closes the field without emitting."
@@ -13754,7 +13822,7 @@
     {
      "name": "empty",
      "scope": "—",
-     "notes": "Replaces the default empty state. The fallback inside the slot is `EmptyState` titled by `emptyTitle` with `emptyDescription`."
+     "notes": "Replaces the default empty state (not the no-match state). The fallback is `list-state`'s `EmptyState` titled by `emptyTitle` with `emptyDescription`."
     }
    ],
    "ariaPatterns": [
@@ -18518,6 +18586,62 @@
      "doc": "Initial open state when uncontrolled (`v-model:open` unbound)."
     },
     {
+     "name": "items",
+     "type": "DropdownMenuItemData[]",
+     "default": "[]",
+     "required": "false",
+     "doc": "Menu actions rendered as items after any slotted parts; entries sharing a `group` sit under one labelled group."
+    },
+    {
+     "name": "loading",
+     "type": "boolean",
+     "default": "false",
+     "required": "false",
+     "doc": "The actions are loading: the panel shows the loading row and the menu is busy."
+    },
+    {
+     "name": "error",
+     "type": "string",
+     "default": "''",
+     "required": "false",
+     "doc": "Message of a failed load; non-empty shows it with a Try again button that emits `retry`."
+    },
+    {
+     "name": "moreRows",
+     "type": "boolean",
+     "default": "false",
+     "required": "false",
+     "doc": "More actions exist after the last one: a Load more button emits `load-more`."
+    },
+    {
+     "name": "loadingMore",
+     "type": "boolean",
+     "default": "false",
+     "required": "false",
+     "doc": "The next actions are loading: a loading-more row replaces the Load more button."
+    },
+    {
+     "name": "emptyTitle",
+     "type": "string",
+     "default": "''",
+     "required": "false",
+     "doc": "Text shown when the menu has no items; empty uses the locale catalog."
+    },
+    {
+     "name": "emptyDescription",
+     "type": "string",
+     "default": "''",
+     "required": "false",
+     "doc": "Supporting line under the empty title."
+    },
+    {
+     "name": "noMatch",
+     "type": "string",
+     "default": "''",
+     "required": "false",
+     "doc": "Text shown when a search narrows the items to none; set it only while a search is active."
+    },
+    {
      "name": "open",
      "type": "boolean",
      "default": "undefined",
@@ -18530,13 +18654,23 @@
      "name": "select",
      "payload": "(event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue)",
      "notes": "Fires when an enabled option is activated (click, `Enter`/`Space`, or a `command` shortcut). `event` is the activation event; `value` is the activated option's identifier. The panel closes automatically and focus returns to the trigger when activated from inside the open panel, except for `type=\"checkbox\"` / `type=\"radio\"` options, which keep it open. Options inside a sub-menu emit on the same root event."
+    },
+    {
+     "name": "retry",
+     "payload": "(event: MouseEvent)",
+     "notes": "Fired by Try again in the failed state; load the actions again."
+    },
+    {
+     "name": "load-more",
+     "payload": "(event: MouseEvent)",
+     "notes": "Fired by Load more while `moreRows` and not `loadingMore`; append the next actions to `items`."
     }
    ],
    "slots": [
     {
      "name": "default",
      "scope": "—",
-     "notes": "Place `<DropdownMenu.Trigger>` followed by one or more `<DropdownMenu.Group>`."
+     "notes": "Place `<DropdownMenu.Trigger>` followed by one or more `<DropdownMenu.Group>`; with `items`, only the trigger."
     },
     {
      "name": "header",
@@ -18604,6 +18738,62 @@
      "doc": "Initial open state when uncontrolled (`v-model:open` unbound)."
     },
     {
+     "name": "items",
+     "type": "DropdownMenuItemData[]",
+     "default": "[]",
+     "required": "false",
+     "doc": "Menu actions rendered as items after any slotted parts; entries sharing a `group` sit under one labelled group."
+    },
+    {
+     "name": "loading",
+     "type": "boolean",
+     "default": "false",
+     "required": "false",
+     "doc": "The actions are loading: the panel shows the loading row and the menu is busy."
+    },
+    {
+     "name": "error",
+     "type": "string",
+     "default": "''",
+     "required": "false",
+     "doc": "Message of a failed load; non-empty shows it with a Try again button that emits `retry`."
+    },
+    {
+     "name": "moreRows",
+     "type": "boolean",
+     "default": "false",
+     "required": "false",
+     "doc": "More actions exist after the last one: a Load more button emits `load-more`."
+    },
+    {
+     "name": "loadingMore",
+     "type": "boolean",
+     "default": "false",
+     "required": "false",
+     "doc": "The next actions are loading: a loading-more row replaces the Load more button."
+    },
+    {
+     "name": "emptyTitle",
+     "type": "string",
+     "default": "''",
+     "required": "false",
+     "doc": "Text shown when the menu has no items; empty uses the locale catalog."
+    },
+    {
+     "name": "emptyDescription",
+     "type": "string",
+     "default": "''",
+     "required": "false",
+     "doc": "Supporting line under the empty title."
+    },
+    {
+     "name": "noMatch",
+     "type": "string",
+     "default": "''",
+     "required": "false",
+     "doc": "Text shown when a search narrows the items to none; set it only while a search is active."
+    },
+    {
      "name": "open",
      "type": "boolean",
      "default": "undefined",
@@ -18616,13 +18806,23 @@
      "name": "select",
      "payload": "(event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue)",
      "notes": "Fires when an enabled option is activated (click, `Enter`/`Space`, or a `command` shortcut). `event` is the activation event; `value` is the activated option's identifier. The panel closes automatically and focus returns to the trigger when activated from inside the open panel, except for `type=\"checkbox\"` / `type=\"radio\"` options, which keep it open. Options inside a sub-menu emit on the same root event."
+    },
+    {
+     "name": "retry",
+     "payload": "(event: MouseEvent)",
+     "notes": "Fired by Try again in the failed state; load the actions again."
+    },
+    {
+     "name": "load-more",
+     "payload": "(event: MouseEvent)",
+     "notes": "Fired by Load more while `moreRows` and not `loadingMore`; append the next actions to `items`."
     }
    ],
    "slots": [
     {
      "name": "default",
      "scope": "—",
-     "notes": "Place `<DropdownMenu.Trigger>` followed by one or more `<DropdownMenu.Group>`."
+     "notes": "Place `<DropdownMenu.Trigger>` followed by one or more `<DropdownMenu.Group>`; with `items`, only the trigger."
     },
     {
      "name": "header",
@@ -18813,25 +19013,11 @@
      "doc": "With `searchable`, offers typed text that matches no option as an `Add \"…\"` row that emits `create`."
     },
     {
-     "name": "loading",
-     "type": "boolean",
-     "default": "false",
+     "name": "options",
+     "type": "MultiSelectOptionItem<TValue>[]",
+     "default": "[]",
      "required": "false",
-     "doc": "Shows the loading row in place of the options while they are fetched."
-    },
-    {
-     "name": "error",
-     "type": "string",
-     "default": "''",
-     "required": "false",
-     "doc": "Message shown in place of the options when they failed to load; empty shows the options."
-    },
-    {
-     "name": "emptyTitle",
-     "type": "string",
-     "default": "''",
-     "required": "false",
-     "doc": "Text of the list when no option is visible. Empty uses the locale catalog."
+     "doc": "Options as data, rendered by `MultiSelect.Content` through `MultiSelect.Item` (and `MultiSelect.Group` for entries with a `group`) when it has no default slot; their labels name the selection before the list first opens."
     },
     {
      "name": "modelValue",
@@ -18986,25 +19172,11 @@
      "doc": "With `searchable`, offers typed text that matches no option as an `Add \"…\"` row that emits `create`."
     },
     {
-     "name": "loading",
-     "type": "boolean",
-     "default": "false",
+     "name": "options",
+     "type": "MultiSelectOptionItem<TValue>[]",
+     "default": "[]",
      "required": "false",
-     "doc": "Shows the loading row in place of the options while they are fetched."
-    },
-    {
-     "name": "error",
-     "type": "string",
-     "default": "''",
-     "required": "false",
-     "doc": "Message shown in place of the options when they failed to load; empty shows the options."
-    },
-    {
-     "name": "emptyTitle",
-     "type": "string",
-     "default": "''",
-     "required": "false",
-     "doc": "Text of the list when no option is visible. Empty uses the locale catalog."
+     "doc": "Options as data, rendered by `MultiSelect.Content` through `MultiSelect.Item` (and `MultiSelect.Group` for entries with a `group`) when it has no default slot; their labels name the selection before the list first opens."
     },
     {
      "name": "modelValue",
@@ -19165,6 +19337,13 @@
      "doc": "Custom formatter used by the trigger to render the selection; receives the current `modelValue`, typed as the bound model. Unset, the trigger shows the selected options' labels."
     },
     {
+     "name": "options",
+     "type": "SelectOptionItem<TValue>[]",
+     "default": "[]",
+     "required": "false",
+     "doc": "Options as data, rendered by `Select.Content` through `Select.Item` (and `Select.Group` for entries with a `group`) when it has no default slot; their labels name the selection before the list first opens."
+    },
+    {
      "name": "name",
      "type": "string",
      "default": "''",
@@ -19275,6 +19454,13 @@
      "default": "undefined",
      "required": "false",
      "doc": "Custom formatter used by the trigger to render the selection; receives the current `modelValue`, typed as the bound model. Unset, the trigger shows the selected options' labels."
+    },
+    {
+     "name": "options",
+     "type": "SelectOptionItem<TValue>[]",
+     "default": "[]",
+     "required": "false",
+     "doc": "Options as data, rendered by `Select.Content` through `Select.Item` (and `Select.Group` for entries with a `group`) when it has no default slot; their labels name the selection before the list first opens."
     },
     {
      "name": "name",
@@ -23891,6 +24077,62 @@
      "doc": "Global `'+'`-delimited keyboard shortcut that toggles the palette open (e.g. `'meta+k'`); matched against Ctrl on non-macOS platforms."
     },
     {
+     "name": "items",
+     "type": "CommandItemData[]",
+     "default": "[]",
+     "required": "false",
+     "doc": "Items as data, rendered through `Command.Item` (and `Command.Group` by their `group` field) when `Command.List` has no slot content."
+    },
+    {
+     "name": "loading",
+     "type": "boolean",
+     "default": "false",
+     "required": "false",
+     "doc": "The list is loading: a loading row shows below the list and the list carries `aria-busy`."
+    },
+    {
+     "name": "error",
+     "type": "string",
+     "default": "''",
+     "required": "false",
+     "doc": "Message of a failed load. Non-empty shows it with a Try again button that emits `retry`."
+    },
+    {
+     "name": "moreRows",
+     "type": "boolean",
+     "default": "false",
+     "required": "false",
+     "doc": "More items exist after the last one: a Load more button emits `load-more`."
+    },
+    {
+     "name": "loadingMore",
+     "type": "boolean",
+     "default": "false",
+     "required": "false",
+     "doc": "The next items are loading: a loading-more row replaces the Load more button."
+    },
+    {
+     "name": "emptyTitle",
+     "type": "string",
+     "default": "''",
+     "required": "false",
+     "doc": "Title shown when there are no items and no query narrows them. Empty uses the locale catalog."
+    },
+    {
+     "name": "emptyDescription",
+     "type": "string",
+     "default": "''",
+     "required": "false",
+     "doc": "Supporting line under the empty title."
+    },
+    {
+     "name": "noMatch",
+     "type": "string",
+     "default": "''",
+     "required": "false",
+     "doc": "Text shown when the query leaves no items. Empty uses `command.noMatch` from the locale catalog."
+    },
+    {
      "name": "open",
      "type": "boolean",
      "default": "undefined",
@@ -23910,6 +24152,16 @@
      "name": "select",
      "payload": "(event: MouseEvent | KeyboardEvent, value: string | number)",
      "notes": "Fires when an enabled item is activated (click or `Enter`). `event` is the activation event; `value` is the item's identifier. The palette closes automatically and focus returns to the element that was focused before opening."
+    },
+    {
+     "name": "retry",
+     "payload": "(event: MouseEvent)",
+     "notes": "Fires when Try again is pressed in the failed state. The app loads the items again (or the next ones, when the failed load was a Load more)."
+    },
+    {
+     "name": "load-more",
+     "payload": "(event: MouseEvent)",
+     "notes": "Fires when Load more is pressed. The app appends the next items and sets `loadingMore` while it loads."
     }
    ],
    "slots": [
@@ -23962,6 +24214,62 @@
      "doc": "Global `'+'`-delimited keyboard shortcut that toggles the palette open (e.g. `'meta+k'`); matched against Ctrl on non-macOS platforms."
     },
     {
+     "name": "items",
+     "type": "CommandItemData[]",
+     "default": "[]",
+     "required": "false",
+     "doc": "Items as data, rendered through `Command.Item` (and `Command.Group` by their `group` field) when `Command.List` has no slot content."
+    },
+    {
+     "name": "loading",
+     "type": "boolean",
+     "default": "false",
+     "required": "false",
+     "doc": "The list is loading: a loading row shows below the list and the list carries `aria-busy`."
+    },
+    {
+     "name": "error",
+     "type": "string",
+     "default": "''",
+     "required": "false",
+     "doc": "Message of a failed load. Non-empty shows it with a Try again button that emits `retry`."
+    },
+    {
+     "name": "moreRows",
+     "type": "boolean",
+     "default": "false",
+     "required": "false",
+     "doc": "More items exist after the last one: a Load more button emits `load-more`."
+    },
+    {
+     "name": "loadingMore",
+     "type": "boolean",
+     "default": "false",
+     "required": "false",
+     "doc": "The next items are loading: a loading-more row replaces the Load more button."
+    },
+    {
+     "name": "emptyTitle",
+     "type": "string",
+     "default": "''",
+     "required": "false",
+     "doc": "Title shown when there are no items and no query narrows them. Empty uses the locale catalog."
+    },
+    {
+     "name": "emptyDescription",
+     "type": "string",
+     "default": "''",
+     "required": "false",
+     "doc": "Supporting line under the empty title."
+    },
+    {
+     "name": "noMatch",
+     "type": "string",
+     "default": "''",
+     "required": "false",
+     "doc": "Text shown when the query leaves no items. Empty uses `command.noMatch` from the locale catalog."
+    },
+    {
      "name": "open",
      "type": "boolean",
      "default": "undefined",
@@ -23981,6 +24289,16 @@
      "name": "select",
      "payload": "(event: MouseEvent | KeyboardEvent, value: string | number)",
      "notes": "Fires when an enabled item is activated (click or `Enter`). `event` is the activation event; `value` is the item's identifier. The palette closes automatically and focus returns to the element that was focused before opening."
+    },
+    {
+     "name": "retry",
+     "payload": "(event: MouseEvent)",
+     "notes": "Fires when Try again is pressed in the failed state. The app loads the items again (or the next ones, when the failed load was a Load more)."
+    },
+    {
+     "name": "load-more",
+     "payload": "(event: MouseEvent)",
+     "notes": "Fires when Load more is pressed. The app appends the next items and sets `loadingMore` while it loads."
     }
    ],
    "slots": [
@@ -32590,14 +32908,49 @@
      "type": "boolean",
      "default": "false",
      "required": "false",
-     "doc": "Shows a spinner and the loading row while options are fetched."
+     "doc": "Shows a spinner in the field and the loading row of the list while options are fetched."
+    },
+    {
+     "name": "error",
+     "type": "string",
+     "default": "''",
+     "required": "false",
+     "doc": "Message of a failed load. Non-empty shows it in the list with a Try again button that emits `retry`."
+    },
+    {
+     "name": "moreRows",
+     "type": "boolean",
+     "default": "false",
+     "required": "false",
+     "doc": "More options exist after the last one: a Load more button under the list emits `load-more`."
+    },
+    {
+     "name": "loadingMore",
+     "type": "boolean",
+     "default": "false",
+     "required": "false",
+     "doc": "The next options are loading: the Load more button shows its loading state."
     },
     {
      "name": "emptyTitle",
      "type": "string",
      "default": "''",
      "required": "false",
-     "doc": "Text of the list when nothing matches. Empty uses the locale catalog. Same name as `table`, `select` and the other empty states."
+     "doc": "Title shown when there are no options and no typed text narrows them. Empty uses the locale catalog. Set it (or `emptyDescription`) to open the list on a field with no options."
+    },
+    {
+     "name": "emptyDescription",
+     "type": "string",
+     "default": "''",
+     "required": "false",
+     "doc": "Supporting line under the empty title."
+    },
+    {
+     "name": "noMatch",
+     "type": "string",
+     "default": "''",
+     "required": "false",
+     "doc": "Text shown when the typed text matches no option. Empty uses the locale catalog."
     },
     {
      "name": "disabled",
@@ -32659,6 +33012,16 @@
      "name": "create",
      "payload": "(event: MouseEvent | KeyboardEvent | FocusEvent, value: string)",
      "notes": "A value that matches no option was committed (`allowCustom`)."
+    },
+    {
+     "name": "retry",
+     "payload": "(event: MouseEvent)",
+     "notes": "Try again was pressed in the failed state (`error`); repeat the request."
+    },
+    {
+     "name": "load-more",
+     "payload": "(event: MouseEvent)",
+     "notes": "Load more was pressed (`moreRows`); append the next page to `options`."
     }
    ],
    "slots": [

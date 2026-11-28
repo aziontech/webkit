@@ -993,11 +993,7 @@ export const ptBR: Messages = {
     noMatch: 'Nenhum resultado',
     loading: 'Carregando opções',
     add: 'Adicionar "{value}"',
-    more: '+{count} mais',
-    count: {
-      one: '{count} opção',
-      other: '{count} opções'
-    }
+    more: '+{count} mais'
   },
   navigationMenu: {
     label: 'Principal'
@@ -1060,8 +1056,7 @@ export const ptBR: Messages = {
     moveSelectedToTarget: 'Mover selecionados para o destino',
     moveAllToTarget: 'Mover todos para o destino',
     moveSelectedToSource: 'Mover selecionados para a origem',
-    moveAllToSource: 'Mover todos para a origem',
-    emptyTitle: 'Nenhum item'
+    moveAllToSource: 'Mover todos para a origem'
   },
   popover: {
     close: 'Fechar'

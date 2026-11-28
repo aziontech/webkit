@@ -993,11 +993,7 @@ export const es: Messages = {
     noMatch: 'Sin resultados',
     loading: 'Cargando opciones',
     add: 'Añadir "{value}"',
-    more: '+{count} más',
-    count: {
-      one: '{count} opción',
-      other: '{count} opciones'
-    }
+    more: '+{count} más'
   },
   navigationMenu: {
     label: 'Principal'
@@ -1060,8 +1056,7 @@ export const es: Messages = {
     moveSelectedToTarget: 'Mover seleccionados al destino',
     moveAllToTarget: 'Mover todos al destino',
     moveSelectedToSource: 'Mover seleccionados al origen',
-    moveAllToSource: 'Mover todos al origen',
-    emptyTitle: 'Sin elementos'
+    moveAllToSource: 'Mover todos al origen'
   },
   popover: {
     close: 'Cerrar'

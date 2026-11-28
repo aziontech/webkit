@@ -785,12 +785,34 @@
     "empty": "emptyTitle"
   },
   "multi-select": {
-    "emptyText": "emptyTitle",
-    "kind": "variant"
+    "kind": "variant",
+    "emptyText": {
+      "removed": "the no-match text is noMatch on the content part now: <MultiSelect.Content no-match=\"…\">; the part also imports alone from '@aziontech/ui/multi-select-content'."
+    },
+    "emptyTitle": {
+      "removed": "move it to the content part, where it is the no-data title; text shown when a search matches nothing goes in no-match: <MultiSelect.Content empty-title=\"…\" no-match=\"…\">; the part also imports alone from '@aziontech/ui/multi-select-content'."
+    },
+    "loading": {
+      "removed": "move it to the content part: <MultiSelect.Content :loading=\"…\">; the part also imports alone from '@aziontech/ui/multi-select-content'."
+    },
+    "error": {
+      "removed": "move it to the content part: <MultiSelect.Content :error=\"…\" @retry=\"…\">; the part also imports alone from '@aziontech/ui/multi-select-content'."
+    }
   },
   "multi-select-root": {
-    "emptyText": "emptyTitle",
-    "kind": "variant"
+    "emptyText": {
+      "removed": "the no-match text is noMatch on the content part now: <MultiSelect.Content no-match=\"…\">; the part also imports alone from '@aziontech/ui/multi-select-content'."
+    },
+    "kind": "variant",
+    "emptyTitle": {
+      "removed": "move it to the content part, where it is the no-data title; text shown when a search matches nothing goes in no-match: <MultiSelect.Content empty-title=\"…\" no-match=\"…\">; the part also imports alone from '@aziontech/ui/multi-select-content'."
+    },
+    "loading": {
+      "removed": "move it to the content part: <MultiSelect.Content :loading=\"…\">; the part also imports alone from '@aziontech/ui/multi-select-content'."
+    },
+    "error": {
+      "removed": "move it to the content part: <MultiSelect.Content :error=\"…\" @retry=\"…\">; the part also imports alone from '@aziontech/ui/multi-select-content'."
+    }
   },
   "sidebar-root": {
     "collapsed": {
@@ -856,7 +878,7 @@
     "kind": "variant"
   },
   "combobox": {
-    "emptyText": "emptyTitle"
+    "emptyText": "noMatch"
   },
   "console-layout": {
     "navigationExpanded": "navigationOpen",
