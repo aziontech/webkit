@@ -94,12 +94,17 @@ function responder(root, spa) {
   const locate = locator(root, spa)
   const encoded = new Map()
   const policies = new Map()
+  const version = (file) => {
+    const { mtimeMs, size } = statSync(file)
+    return `${mtimeMs}:${size}:${file}`
+  }
   const policy = (file) => {
-    if (!policies.has(file)) policies.set(file, pagePolicy(readFileSync(file, 'utf8')))
-    return policies.get(file)
+    const key = version(file)
+    if (!policies.has(key)) policies.set(key, pagePolicy(readFileSync(file, 'utf8')))
+    return policies.get(key)
   }
   const body = (file, encoding) => {
-    const key = `${encoding}:${file}`
+    const key = `${encoding}:${version(file)}`
     if (!encoded.has(key)) {
       const raw = readFileSync(file)
       encoded.set(key, encoding ? ENCODERS[encoding](raw) : raw)
