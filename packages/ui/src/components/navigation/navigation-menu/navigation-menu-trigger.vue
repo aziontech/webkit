@@ -194,6 +194,7 @@
   <component
     :is="componentTag"
     ref="controlEl"
+    :id="!isLink ? itemContext?.triggerId : undefined"
     v-bind="passthroughAttrs"
     :href="isLink ? (safeHref(href) ?? undefined) : undefined"
     :type="isLink ? undefined : 'button'"

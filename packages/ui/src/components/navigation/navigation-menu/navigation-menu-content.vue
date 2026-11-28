@@ -135,6 +135,7 @@
       :data-testid="testId"
       v-bind="contentDataAttrs"
       role="region"
+      :aria-labelledby="item.triggerId"
     >
       <slot />
     </div>
