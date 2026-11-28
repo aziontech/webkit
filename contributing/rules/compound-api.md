@@ -107,6 +107,18 @@ A companion part is still documented in its root's spec, under Sub-components, m
 
 Interactivity alone does not justify a sub-component. A clickable row is `@click` fallthrough (or a `row-click` event in data-driven mode); a clickable cell is a `clickable` prop + composed content. A part becomes a sub-component only when it owns enough of its **own** markup, a11y, or state to stand alone (`SortButton`: glyph + three sort states + focus ring + touch target).
 
+## Extension points
+
+An app extends a compound without forking it (`CODE_QUALITY.md` 3.5):
+
+- **Every exported component carries `data-slot="<its own name>"`** on its root (`table-row`, `select-item`), so an app can style any part from outside.
+- **A compound with a context exports it.** `index.ts` exports `use<Root>Context` and the `<Root>Context` type next to the default compound, so an app can write its own context-aware part:
+
+```ts
+export { useTimelineContext } from './composables/use-timeline-context'
+export type { TimelineContext } from './injection-key'
+```
+
 ## Hard prohibitions
 
 - Do not export composition sub-components without also attaching them to the root compound (`index.ts` via `Object.assign`). The one exception is a companion part (above): it is exported and never attached.
@@ -119,6 +131,8 @@ Interactivity alone does not justify a sub-component. A clickable row is `@click
 - Do not require the consumer to wire shared state by hand when a context-aware sub-component can read it from `inject`.
 
 ## Enforcement
+
+- **`check-extension.mjs`** (`check:extension`, the `extension` gate and a `toolkit` CI step) fails a new exported component without `data-slot` on its own name or an exported `<Component>Props`, and a compound with an `injection-key.ts` whose `index.ts` does not export its context composable and type. Today's findings are listed in `scripts/code-quality-baseline.json`, which only shrinks.
 
 - `component-scaffolder` emits `index.ts` for every `structure: composition` component (the exports target plus the `Object.assign` compound), adds **both** the compound root entry (`./<name>` → `index.ts`) **and** the standalone `./<name>-root` entry (→ root `.vue`) to `packages/ui/package.json#exports`, and writes no per-component `package.json` (see [`contributing/skills/component-scaffold/SKILL.md`](../skills/component-scaffold/SKILL.md)).
 - The spec's `## Usage` block (composition) **leads with the compound dot-notation** form; the standalone imports are documented as the tree-shaking alternative. See [`.specs/_template.md`](../../.specs/_template.md).

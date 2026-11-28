@@ -1,6 +1,6 @@
 # Rule: slots — typed `defineSlots`, kebab names, fallback inside the slot
 
-Slots are the **anatomy** surface of a component (where the consumer puts content), the counterpart to props (data + scalar config). This rule fixes how slots are *declared and typed*; **which** parts of a component are slots vs. sub-components vs. props is decided by [`compound-api.md`](./compound-api.md).
+Slots are the **anatomy** surface of a component (where the consumer puts content), the counterpart to props (data + scalar config). This rule fixes how slots are _declared and typed_; **which** parts of a component are slots vs. sub-components vs. props is decided by [`compound-api.md`](./compound-api.md).
 
 ## The rule
 
@@ -32,8 +32,12 @@ Slots are the **anatomy** surface of a component (where the consumer puts conten
 - **`defineSlots` is typed**, so the consumer's editor knows a slot exists and what a scoped slot yields. An untyped slot is invisible to tooling and to the spec check.
 - **Named slots are kebab-case** (`leading`, `header-actions`), matching how the consumer writes `<template #header-actions>`.
 - **Scoped-slot payload is an object** with named keys (`{ item, index }`) — never positional. It follows the same "smallest thing that identifies the subject" logic as [`event-payloads.md`](./event-payloads.md).
-- **Fallback content goes inside the `<slot>`**. Do not add a `label`/`text` prop *as a substitute* for a default slot; the slot with fallback content covers both cases. (A prop whose only role is slot-fallback display text uses `label` — see [`prop-vocabulary.md`](./prop-vocabulary.md) — but the slot is still the primary path.)
+- **Fallback content goes inside the `<slot>`**. Do not add a `label`/`text` prop _as a substitute_ for a default slot; the slot with fallback content covers both cases. (A prop whose only role is slot-fallback display text uses `label` — see [`prop-vocabulary.md`](./prop-vocabulary.md) — but the slot is still the primary path.)
 - **Only slots the spec lists.** No extra slots (see [`no-invention.md`](./no-invention.md)); the count is top-level `defineSlots` entries (scoped-slot props do not count as slots).
+
+## Never walk the slot
+
+A component never inspects its slot's vnodes to learn about its children (their labels, props, types or count) and never reads its own vnode to learn which listeners are bound. Take the list as an `options` / `items` data prop, let parts register through the shared `useItemRegistry`, or declare a prop. Only the shared modules touch vnodes: `src/composables/`, `src/utils/` (the emptiness check `hasRenderedContent`) and the overlay trigger host (`CODE_QUALITY.md` 3.6).
 
 ## Hard prohibitions
 
@@ -44,6 +48,8 @@ Slots are the **anatomy** surface of a component (where the consumer puts conten
 - Do not add a slot the spec's Slots table does not list.
 
 ## Enforcement
+
+- **`check-slot-reading.mjs`** (`check:slot-reading`, the `slot-reading` gate and a `toolkit` CI step) fails a new component file that imports `isVNode`, `Fragment`, `Comment`, `Text` or `cloneVNode`, uses a slot walker, or reads `vnode.props`, outside the shared modules. Today's findings are in `scripts/code-quality-baseline.json`, which only shrinks.
 
 - **[`validate-spec-compliance.mjs`](../hooks/validate-spec-compliance.mjs)** counts top-level `defineSlots` entries and blocks slots not in the spec's Slots table (scoped-slot props are correctly skipped).
 - The component-scaffolder emits `defineSlots` from the spec's Slots table with the declared scoped payloads.

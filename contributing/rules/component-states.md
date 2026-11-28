@@ -43,6 +43,20 @@ Not every component has every state — a `Button` has `disabled` + `loading`; a
 - **Loading / empty reuse the package's components** — `Skeleton` for placeholders, `EmptyState` for no-data. A component never hand-rolls a spinner or a "Nothing here" string that a shipped component already provides.
 - **The data that drives `loading`/`empty`/`error` comes from the consumer** (a prop, or async state the app owns). The DS ships **no** data fetching (see [`composables.md`](./composables.md) § "Out of scope"); it ships the _rendering_ of each state.
 
+## One contract for lists
+
+Select, MultiSelect, Combobox, Command, DropdownMenu, Tree, TransferList, Table and DataTable take the same state surface, on the root or one of its parts (`CODE_QUALITY.md` 3.7):
+
+| State        | Prop                             | Event       |
+| ------------ | -------------------------------- | ----------- |
+| Loading      | `loading`                        |             |
+| Failed       | `error` (the message)            | `retry`     |
+| More to load | `moreRows`, `loadingMore`        | `load-more` |
+| No data      | `emptyTitle`, `emptyDescription` |             |
+| No match     | `noMatch`                        |             |
+
+A picker also takes its list as data: an optional `options` or `items` prop (3.6).
+
 ## Hard prohibitions
 
 - Do not ship an interactive component whose spec omits its state matrix.
@@ -51,6 +65,8 @@ Not every component has every state — a `Button` has `disabled` + `loading`; a
 - Do not fetch data or own async state inside a component to drive its states — the trigger comes from the consumer.
 
 ## Enforcement
+
+- **`check-contracts.mjs`** (`check:contracts`, the `contracts` gate and a `toolkit` CI step) fails a list component that loses a state of the contract above or its data prop. Today's gaps are in `scripts/code-quality-baseline.json`, which only shrinks.
 
 - **[`validate-spec-compliance.mjs`](../hooks/validate-spec-compliance.mjs)** checks the props/events behind each state against the spec; the state-matrix section becomes a required part of the spec (see [`.specs/_template.md`](../../.specs/_template.md)).
 - **[`validate-tokens.mjs`](../hooks/validate-tokens.mjs)** + `azion-ui/no-style-override` keep state styling on `data-*` + tokens.
