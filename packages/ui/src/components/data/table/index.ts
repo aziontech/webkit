@@ -34,6 +34,7 @@ const TableRoot = Object.assign(Table, {
 }) as CompoundTable
 
 export default TableRoot
+export type { OverflowCountNoun } from '../../content/overflow-count/overflow-count.vue'
 export type { DropdownMenuItemValue } from '../../navigation/dropdown-menu/injection-key'
 export { useTableContext } from './composables/use-table-context'
 export type { TableContext } from './injection-key'
