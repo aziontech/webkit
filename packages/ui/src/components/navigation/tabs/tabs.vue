@@ -65,7 +65,6 @@
   const baseId = useId()
   const internalValue = ref<TabsValue | null>(props.defaultValue)
   const registry = useItemRegistry<TabsTabRegistration>()
-  const tabIds = new Map<TabsValue, symbol>()
   const tabs = computed(() =>
     registry.items.value.flatMap((item) => (item.data ? [item.data] : []))
   )
@@ -109,27 +108,17 @@
   }
 
   const registerTab = (registration: TabsTabRegistration) => {
-    const previous = tabIds.get(registration.value)
-    if (previous) registry.unregister(previous)
-    const id = Symbol(String(registration.value))
-    tabIds.set(registration.value, id)
-    registry.register(id, registration)
+    registry.register(registration.value, registration)
 
     if (activeValue.value === null && !registration.disabled) {
       setValue(registration.value)
     }
   }
 
-  const attachTab = (tabValue: TabsValue, el: HTMLElement | null) => {
-    const id = tabIds.get(tabValue)
-    if (id) registry.attach(id, el)
-  }
+  const attachTab = registry.attach
 
   const unregisterTab = (tabValue: TabsValue) => {
-    const id = tabIds.get(tabValue)
-    if (!id) return
-    tabIds.delete(tabValue)
-    registry.unregister(id)
+    registry.unregister(tabValue)
 
     if (activeValue.value === tabValue) {
       const next = getEnabledTabs(tabs.value)[0]?.value ?? null

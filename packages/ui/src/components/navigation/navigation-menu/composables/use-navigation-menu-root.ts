@@ -92,21 +92,10 @@ type ItemValue = NavigationMenuItemValue
 
 function createTriggerRegistry() {
   const bar = useItemRegistry<NavigationMenuBarEntry>()
-  const ids = new Map<ItemValue | HTMLElement, symbol>()
-
-  const remove = (key: ItemValue | HTMLElement) => {
-    const id = ids.get(key)
-    if (!id) return
-    ids.delete(key)
-    bar.unregister(id)
-  }
 
   const add = (key: ItemValue | HTMLElement, entry: NavigationMenuBarEntry) => {
-    remove(key)
-    const id = Symbol('navigation-menu-entry')
-    ids.set(key, id)
-    bar.register(id, entry)
-    bar.attach(id, entry.el)
+    bar.register(key, entry)
+    bar.attach(key, entry.el)
   }
 
   const entries = computed(() => bar.items.value.flatMap((item) => (item.data ? [item.data] : [])))
@@ -119,13 +108,11 @@ function createTriggerRegistry() {
     triggers,
     registerTrigger: (itemValue: ItemValue, el: HTMLElement) =>
       add(itemValue, { value: itemValue, el }),
-    unregisterTrigger: remove,
+    unregisterTrigger: bar.unregister,
     findTriggerEl: (itemValue: ItemValue) =>
       triggers.value.find((entry) => entry.value === itemValue)?.el,
-    registerLink: (el: HTMLElement) => {
-      if (!ids.has(el)) add(el, { value: null, el })
-    },
-    unregisterLink: remove
+    registerLink: (el: HTMLElement) => add(el, { value: null, el }),
+    unregisterLink: bar.unregister
   }
 }
 

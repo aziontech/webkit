@@ -82,21 +82,11 @@
   }
 
   const registry = useItemRegistry<AccordionItemRegistration>()
-  const itemIds = new Map<string, symbol>()
-
-  const unregister = (value: string) => {
-    const id = itemIds.get(value)
-    if (!id) return
-    itemIds.delete(value)
-    registry.unregister(id)
-  }
+  const { unregister } = registry
 
   const register = (registration: AccordionItemRegistration) => {
-    unregister(registration.value)
-    const id = Symbol(registration.value)
-    itemIds.set(registration.value, id)
-    registry.register(id, registration)
-    registry.attach(id, registration.el.value)
+    registry.register(registration.value, registration)
+    registry.attach(registration.value, registration.el.value)
   }
 
   const getEnabled = () =>

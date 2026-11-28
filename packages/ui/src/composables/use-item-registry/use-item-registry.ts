@@ -8,8 +8,8 @@ export interface ItemRegistryHandle {
 }
 
 export interface RegisteredItem<T> {
-  /** The id the part registered with. */
-  id: symbol
+  /** The key the part registered with: a symbol, or a value unique in the registry. */
+  id: unknown
   /** The data the part registered, such as its value and label. */
   data?: T
 }
@@ -17,17 +17,17 @@ export interface RegisteredItem<T> {
 export interface UseItemRegistryReturn<T = undefined> {
   /** Every registered item in document order. */
   items: ComputedRef<readonly RegisteredItem<T>[]>
-  /** Registers a part, with optional data, and returns its reactive handle. */
-  register: (id: symbol, data?: T) => ItemRegistryHandle
+  /** Registers a part, with optional data, replacing one with the same key, and returns its reactive handle. */
+  register: (id: unknown, data?: T) => ItemRegistryHandle
   /** Hands the part's root element over once mounted, so order is read from the DOM. */
-  attach: (id: symbol, el: HTMLElement | null) => void
+  attach: (id: unknown, el: HTMLElement | null) => void
   /** Removes a previously registered part. */
-  unregister: (id: symbol) => void
+  unregister: (id: unknown) => void
 }
 
 export function useItemRegistry<T = undefined>(): UseItemRegistryReturn<T> {
   const entries = shallowRef<RegisteredItem<T>[]>([])
-  const elements = new Map<symbol, HTMLElement>()
+  const elements = new Map<unknown, HTMLElement>()
 
   const items = computed(() =>
     [...entries.value].sort((a, b) => {
@@ -36,12 +36,12 @@ export function useItemRegistry<T = undefined>(): UseItemRegistryReturn<T> {
       return left && right ? (left.compareDocumentPosition(right) & 2) - 1 : 0
     })
   )
-  const indexOf = (id: symbol) => items.value.findIndex((item) => item.id === id)
+  const indexOf = (id: unknown) => items.value.findIndex((item) => item.id === id)
 
   return {
     items,
     register: (id, data) => {
-      entries.value = [...entries.value, { id, data }]
+      entries.value = [...entries.value.filter((item) => item.id !== id), { id, data }]
       return {
         index: computed(() => indexOf(id) + 1),
         isLast: computed(() => indexOf(id) === items.value.length - 1)
