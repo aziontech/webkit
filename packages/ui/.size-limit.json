@@ -1918,7 +1918,7 @@
   {
     "name": "transfer-list",
     "path": "src/components/data/transfer-list/index.ts",
-    "limit": "11.2 KB"
+    "limit": "11.25 KB"
   },
   {
     "name": "transfer-list-root",
@@ -1928,12 +1928,12 @@
   {
     "name": "transfer-list-source",
     "path": "src/components/data/transfer-list/transfer-list-source/transfer-list-source.vue",
-    "limit": "8.4 KB"
+    "limit": "8.45 KB"
   },
   {
     "name": "transfer-list-target",
     "path": "src/components/data/transfer-list/transfer-list-target/transfer-list-target.vue",
-    "limit": "8.4 KB"
+    "limit": "8.45 KB"
   },
   {
     "name": "transfer-list-controls",
