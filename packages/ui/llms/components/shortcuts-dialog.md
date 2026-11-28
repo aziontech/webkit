@@ -60,6 +60,7 @@
 - The list holds at least the dialog's own `shortcut` row (general group). Only with an empty `shortcut` and nothing registered is it empty: the body then shows `EmptyState` with the catalog text.
 - The dialog's `shortcut` entry follows the prop: when it changes, the old keys stop working and the new ones start.
 - Not applicable: `loading`, `error`, `disabled`, `readonly`, `invalid`. The list is read-only and has no async source; empty is the `EmptyState` case above.
+- Shortcuts off: under a `ConfigProvider` with `keyboardShortcuts` set to `false`, `?` does not open the list and the list is empty; a trigger in the `trigger` slot still opens it, showing its empty state.
 
 ## Accessibility
 
@@ -106,9 +107,10 @@
   import Button from '@aziontech/ui/button'
   import Input from '@aziontech/ui/input'
   import ShortcutsDialog from '@aziontech/ui/shortcuts-dialog'
-  import { toAriaKeyshortcuts, useShortcuts } from '@aziontech/ui/use-shortcuts'
+  import { useShortcuts, useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
   import { ref } from 'vue'
 
+  const { ariaKeyshortcuts } = useShortcutsEnabled()
   const searchEl = ref(null)
   const saved = ref(false)
 
@@ -157,7 +159,7 @@
           label="Keyboard shortcuts"
           variant="outline"
           size="medium"
-          :aria-keyshortcuts="toAriaKeyshortcuts('?')"
+          :aria-keyshortcuts="ariaKeyshortcuts('?')"
         />
       </template>
     </ShortcutsDialog>

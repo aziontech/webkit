@@ -3,8 +3,8 @@
 Composable `@aziontech/ui/use-shortcuts`. The signatures and option tables below are read from its typed source, [`src/composables/use-shortcuts/index.ts`](https://github.com/aziontech/webkit/blob/main/packages/ui/src/composables/use-shortcuts/index.ts).
 
 ```ts
-import { useShortcuts, matchesShortcut, parseShortcutKeys, shortcutKeyList, toAriaKeyshortcuts, isTypingTarget, createShortcutRegistry, provideShortcuts, useShortcutList, ShortcutsInjectionKey } from '@aziontech/ui/use-shortcuts'
-import type { UseShortcutsReturn, ShortcutCombination, Shortcut, ShortcutListGroup, ShortcutListItem, ShortcutRegistry, ShortcutRegistryEntry, UseShortcutListReturn } from '@aziontech/ui/use-shortcuts'
+import { useShortcuts, matchesShortcut, parseShortcutKeys, shortcutKeyList, toAriaKeyshortcuts, isTypingTarget, createShortcutRegistry, provideShortcuts, provideShortcutsEnabled, useShortcutList, useShortcutsEnabled, ShortcutsEnabledInjectionKey, ShortcutsInjectionKey } from '@aziontech/ui/use-shortcuts'
+import type { UseShortcutsReturn, ShortcutCombination, Shortcut, ShortcutListGroup, ShortcutListItem, ShortcutRegistry, ShortcutRegistryEntry, UseShortcutListReturn, UseShortcutsEnabledReturn } from '@aziontech/ui/use-shortcuts'
 ```
 
 ## `useShortcuts`
@@ -63,10 +63,22 @@ function createShortcutRegistry(): ShortcutRegistry
 function provideShortcuts(): ShortcutRegistry
 ```
 
+## `provideShortcutsEnabled`
+
+```ts
+function provideShortcutsEnabled(enabled: MaybeRefOrGetter<boolean>): ComputedRef<boolean>
+```
+
 ## `useShortcutList`
 
 ```ts
 function useShortcutList(): UseShortcutListReturn
+```
+
+## `useShortcutsEnabled`
+
+```ts
+function useShortcutsEnabled(): UseShortcutsEnabledReturn
 ```
 
 ## `ShortcutCombination`
@@ -139,6 +151,21 @@ What `useShortcutList` returns.
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `groups` | `ComputedRef<ShortcutListGroup[]>` | yes | Every listed shortcut that is enabled now, grouped in first-registration order. |
+
+## `UseShortcutsEnabledReturn`
+
+What `useShortcutsEnabled` returns.
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `enabled` | `ComputedRef<boolean>` | yes | Whether keyboard shortcuts are on: the `keyboardShortcuts` of the nearest `ConfigProvider` chain, on with none. |
+| `ariaKeyshortcuts` | `(keys: string) => string \| undefined` | yes | The `aria-keyshortcuts` value of a `+`-joined shortcut (`meta+s`) while shortcuts are on, `undefined` while they are off. |
+
+## `ShortcutsEnabledInjectionKey`
+
+```ts
+const ShortcutsEnabledInjectionKey: InjectionKey<ComputedRef<boolean>>
+```
 
 ## `ShortcutsInjectionKey`
 

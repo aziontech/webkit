@@ -5,7 +5,7 @@
 - Surface: app
 - Source: `blocks/settings/settings-form/settings-form.vue` in `@aziontech/ui`
 - MCP: `get_block("settings/settings-form")`
-- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [ConfirmDialog](../../components/confirm-dialog.md), [CopyButton](../../components/copy-button.md), [Field](../../components/field.md), `FieldError`, [Input](../../components/input.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [LanguageSelect](../../components/language-select.md), [Link](../../components/link.md), [PageHeader](../../components/page-header.md), [SaveBar](../../components/save-bar.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Skeleton](../../components/skeleton.md), [Subheader](../../components/subheader.md), [Switch](../../components/switch.md), [Tag](../../components/tag.md), [Textarea](../../components/textarea.md), [Toast](../../components/toast.md), `use-unsaved-changes`
+- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [ConfirmDialog](../../components/confirm-dialog.md), [CopyButton](../../components/copy-button.md), [Field](../../components/field.md), `FieldError`, [Input](../../components/input.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [LanguageSelect](../../components/language-select.md), [Link](../../components/link.md), [PageHeader](../../components/page-header.md), [SaveBar](../../components/save-bar.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Skeleton](../../components/skeleton.md), [Subheader](../../components/subheader.md), [Switch](../../components/switch.md), [Tag](../../components/tag.md), [Textarea](../../components/textarea.md), [Toast](../../components/toast.md), `use-shortcuts`, `use-unsaved-changes`
 - Skills: `azion-ui-form`, `azion-ui-errors`, `azion-ui-ux-heuristics`
 
 ## Asked as
@@ -209,6 +209,7 @@ Each variant is the same screen in another state: `get_block("settings/settings-
   import Subheader from '@aziontech/ui/subheader'
   import Switch from '@aziontech/ui/switch'
   import { toast } from '@aziontech/ui/toast'
+  import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
   import { useUnsavedChanges } from '@aziontech/ui/use-unsaved-changes'
   import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 
@@ -251,6 +252,7 @@ Each variant is the same screen in another state: `get_block("settings/settings-
     discard: [event: MouseEvent]
   }>()
 
+  const { enabled: shortcutsEnabled, ariaKeyshortcuts } = useShortcutsEnabled()
   const timezones = [
     { label: '(UTC+00:00) UTC', value: 'utc' },
     { label: '(UTC-08:00) Los Angeles', value: 'america-los_angeles' },
@@ -534,10 +536,11 @@ Each variant is the same screen in another state: `get_block("settings/settings-
           :loading="submitting"
           :disabled="!dirty"
           @click="submit"
-          aria-keyshortcuts="Meta+S Control+S"
+          :aria-keyshortcuts="ariaKeyshortcuts('meta+s')"
         >
           Save
           <span
+            v-if="shortcutsEnabled"
             class="pointer-coarse:hidden"
             aria-hidden="true"
             data-testid="shortcut-hint"

@@ -125,6 +125,7 @@ packages/ui/src/components/ai/chat-message/
 - `error`: the content (whatever streamed) stays; an error line with a danger glyph and a Try again `Button` follows.
 - `success`: the `actions` slot renders (`__actions`, `data-from`).
 - Editing (`v-model:editing` on a user message): the column takes the full width (`data-editing`) and the bubble becomes `__editor` — a filled `--shape-card` panel holding an auto-growing `Textarea` (`__field`, 1 to 12 rows, `Edit your message`) with Cancel (`__cancel`) and Send (`__send`, disabled while the text is empty). The actions are hidden meanwhile; closing returns focus to the control that opened it.
+- Shortcuts off: under a `ConfigProvider` with `keyboardShortcuts` set to `false`, ⌘ Enter / Ctrl Enter does not send an edit; Save and Cancel do, and `Esc` still cancels.
 
 ## Accessibility
 

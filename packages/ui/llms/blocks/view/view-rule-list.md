@@ -208,7 +208,7 @@ Each variant is the same screen in another state: `get_block("view/view-rule-lis
   import PageHeader from '@aziontech/ui/page-header'
   import SaveBar from '@aziontech/ui/save-bar'
   import { toast } from '@aziontech/ui/toast'
-  import { useShortcuts } from '@aziontech/ui/use-shortcuts'
+  import { useShortcuts, useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
   import { computed, reactive, ref, watch } from 'vue'
 
   import { useNarrowViewport } from './composables/use-narrow-viewport'
@@ -304,6 +304,7 @@ Each variant is the same screen in another state: `get_block("view/view-rule-lis
     save: [event: MouseEvent, rules: RuleListRule[]]
   }>()
 
+  const { enabled: shortcutsEnabled, ariaKeyshortcuts } = useShortcutsEnabled()
   const SUBJECT = computed(() => props.subject)
   const PAGE_DESCRIPTION = computed(() => pageDescription(props.subject))
   const PHASES = computed(() =>
@@ -474,7 +475,7 @@ Each variant is the same screen in another state: `get_block("view/view-rule-lis
               v-model="search"
               size="medium"
               placeholder="Search rules"
-              aria-keyshortcuts="/"
+              :aria-keyshortcuts="ariaKeyshortcuts('/')"
               aria-label="Search rules"
               class="w-full"
               :disabled="loading || loadFailed"
@@ -607,10 +608,11 @@ Each variant is the same screen in another state: `get_block("view/view-rule-lis
             size="medium"
             :disabled="saving"
             @click="openReview"
-            aria-keyshortcuts="Meta+S Control+S"
+            :aria-keyshortcuts="ariaKeyshortcuts('meta+s')"
           >
             Review changes
             <span
+              v-if="shortcutsEnabled"
               class="pointer-coarse:hidden"
               aria-hidden="true"
               data-testid="shortcut-hint"

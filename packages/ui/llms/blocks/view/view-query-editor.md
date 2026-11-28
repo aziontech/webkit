@@ -992,7 +992,7 @@ export const SIDEBAR_FRAME_CLASS =
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
   import Kbd from '@aziontech/ui/kbd'
-  import { toAriaKeyshortcuts } from '@aziontech/ui/use-shortcuts'
+  import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
 
   export interface EditorToolbarProps {
     /** A query is in flight: Run query spins and the other actions lock. */
@@ -1008,6 +1008,7 @@ export const SIDEBAR_FRAME_CLASS =
     templates: []
     'show-history': []
   }>()
+  const { enabled: shortcutsEnabled, ariaKeyshortcuts } = useShortcutsEnabled()
 </script>
 
 <template>
@@ -1032,11 +1033,12 @@ export const SIDEBAR_FRAME_CLASS =
       class="shrink-0"
       icon="az az-play"
       :loading="running"
-      :aria-keyshortcuts="toAriaKeyshortcuts('meta+enter')"
+      :aria-keyshortcuts="ariaKeyshortcuts('meta+enter')"
       @click="(event: MouseEvent) => emit('run', event)"
     >
       Run query
       <span
+        v-if="shortcutsEnabled"
         class="max-lg:hidden pointer-coarse:hidden"
         aria-hidden="true"
       >
@@ -1421,7 +1423,7 @@ export const SIDEBAR_FRAME_CLASS =
   import IconButton from '@aziontech/ui/icon-button'
   import Input from '@aziontech/ui/input'
   import Tooltip from '@aziontech/ui/tooltip'
-  import { useShortcuts } from '@aziontech/ui/use-shortcuts'
+  import { useShortcuts, useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
   import { computed, ref } from 'vue'
 
   import type { QueryEditorRow, QueryEditorTable } from '../types'
@@ -1449,6 +1451,7 @@ export const SIDEBAR_FRAME_CLASS =
   /** The selected rows, by row key. */
   const selectedKeys = defineModel<string[]>('selectedKeys', { required: true })
 
+  const { ariaKeyshortcuts } = useShortcutsEnabled()
   const rowFilter = ref('')
   const searchEl = ref<InstanceType<typeof Input> | null>(null)
   useShortcuts({
@@ -1499,7 +1502,7 @@ export const SIDEBAR_FRAME_CLASS =
           ref="searchEl"
           v-model="rowFilter"
           size="medium"
-          aria-keyshortcuts="/"
+          :aria-keyshortcuts="ariaKeyshortcuts('/')"
           class="w-full"
           :placeholder="filterPlaceholder"
           aria-label="Filter rows"

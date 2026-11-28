@@ -3540,7 +3540,7 @@ export const tokensForFilters = (
   import IconButton from '@aziontech/ui/icon-button'
   import Input from '@aziontech/ui/input'
   import Tooltip from '@aziontech/ui/tooltip'
-  import { useShortcuts } from '@aziontech/ui/use-shortcuts'
+  import { useShortcuts, useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
   import { ref } from 'vue'
 
   import type { EventsExplorerFilters } from '../view-events-explorer.vue'
@@ -3567,6 +3567,7 @@ export const tokensForFilters = (
 
   const filters = defineModel<EventsExplorerFilters>('filters', { required: true })
   const search = defineModel<string>('search', { required: true })
+  const { ariaKeyshortcuts } = useShortcutsEnabled()
   const searchEl = ref<InstanceType<typeof Input> | null>(null)
   useShortcuts({
     keys: '/',
@@ -3593,7 +3594,7 @@ export const tokensForFilters = (
           size="medium"
           :disabled="disabled"
           placeholder="Search events, hosts, paths or addresses"
-          aria-keyshortcuts="/"
+          :aria-keyshortcuts="ariaKeyshortcuts('/')"
           aria-label="Search events"
           class="w-full"
         >

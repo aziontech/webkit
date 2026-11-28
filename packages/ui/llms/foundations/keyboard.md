@@ -31,6 +31,25 @@ one control.
 shortcut once with the Apple key in code (`meta`) and let `Kbd` print the platform's key: `⌘` on
 macOS, `Ctrl` on Windows, Linux and ChromeOS.
 
+## Shortcuts can be turned off
+
+People can turn keyboard shortcuts off, and every shortcut obeys (decision KB-2). The Azion Console
+stores the choice through the user preferences API and passes it to `ConfigProvider` at the root:
+
+```vue
+<ConfigProvider :keyboard-shortcuts="preferences.keyboardShortcuts">
+  <RouterView />
+</ConfigProvider>
+```
+
+While it is off, nothing below the provider reacts to a shortcut: `/`, `?`, `⌘ K`, `⌘ S`,
+`⌘ Enter`, `⌘ B`, the menu commands, the editor and composer shortcuts and every key registered with
+`useShortcuts`. Every `Kbd` hint renders nothing, `aria-keyshortcuts` is dropped and the `?` list is
+empty. Keys that operate the focused control are not shortcuts and keep working: arrows in a list
+or a menu, `Enter` and `Space` on a row or a button, `Enter` in a single-line field, `Esc` closing
+the top layer, `Tab`, `Delete` on a closable tab, and the `/` or `@` that opens a menu while you type
+in the message box. A nested provider can turn shortcuts off for its subtree, never back on.
+
 ## Do
 
 - Put focus in the first field when a task opens. A form `Dialog` or `Drawer` already moves focus
@@ -142,8 +161,13 @@ macOS, `Ctrl` on Windows, Linux and ChromeOS.
 - Return focus to the trigger when anything closes. `Dialog`, `Drawer`, `Popover` and
   `DropdownMenu` do it for you; a panel you build yourself must do the same.
 - Show every shortcut where the action is offered: `Kbd` in the menu item or beside the control
-  (a `Tooltip` holds plain text only), and `aria-keyshortcuts` on the control
-  (`Meta+S Control+S`).
+  (a `Tooltip` holds plain text only), and `aria-keyshortcuts` on the control, from
+  `useShortcutsEnabled().ariaKeyshortcuts('meta+s')` so it drops while shortcuts are off.
+- Pass the user's saved keyboard-shortcuts preference to `ConfigProvider`'s `keyboard-shortcuts`
+  at the app root, and register your own shortcuts with `useShortcuts` (`@aziontech/ui/use-shortcuts`)
+  in a component below the provider, so they follow it. A listener of your own (a code editor
+  command, a `keydown` on `document`) checks `useShortcutsEnabled().enabled` first, and a wrapper
+  that holds only a `Kbd` hint is hidden with it.
 
 ## Don't
 
@@ -164,6 +188,9 @@ macOS, `Ctrl` on Windows, Linux and ChromeOS.
   `⌘ R`, and arrow keys outside a list, grid or menu.
 - Do not delete on `Delete` without asking first, and do not leave focus on `body` after a delete.
 - Do not print a shortcut as plain text (`Cmd+S`) or hard-code one platform's key: use `Kbd`.
+- Do not add a shortcut, a `keydown` listener for one or a key hint that ignores the
+  keyboard-shortcuts preference, and do not keep a static `aria-keyshortcuts` or a hint in tooltip
+  text (`Save (⌘ S)`) that stays while shortcuts are off.
 
 ## Enforced
 
@@ -175,5 +202,8 @@ macOS, `Ctrl` on Windows, Linux and ChromeOS.
   `?` list, and no single-key shortcut firing inside a field.
 - **In your app** — `/azion-ui-verify` runs the same keyboard pass over the routes you built, and
   review (`/azion-ui-ux-heuristics`) holds the rest.
+- **The on/off switch** — `ConfigProvider`'s browser test turns `keyboard-shortcuts` off and proves
+  `⌘ K`, `⌘ S`, `/` and the menu commands do nothing, the `?` list is empty and no `Kbd` or
+  `aria-keyshortcuts` is left.
 - **`⌘ K`** — `azion-ui/require-header-search` (ESLint) flags a `Meta+K` / `Control+K` shortcut
   outside `SearchTrigger`.

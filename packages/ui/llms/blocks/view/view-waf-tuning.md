@@ -187,7 +187,7 @@ Each variant is the same screen in another state: `get_block("view/view-waf-tuni
   import Tooltip from '@aziontech/ui/tooltip'
   import { matchesText } from '@aziontech/ui/use-collection'
   import { useLocale } from '@aziontech/ui/use-locale'
-  import { useShortcuts } from '@aziontech/ui/use-shortcuts'
+  import { useShortcuts, useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
   import { computed, ref, watch } from 'vue'
 
   import AllowDialog from './parts/allow-dialog.vue'
@@ -258,6 +258,7 @@ Each variant is the same screen in another state: `get_block("view/view-waf-tuni
 
   const range = defineModel<WafTuningRange>('range', { default: '24h' })
 
+  const { ariaKeyshortcuts } = useShortcutsEnabled()
   const RANGES: { value: WafTuningRange; label: string }[] = [
     { value: '1h', label: 'Last hour' },
     { value: '24h', label: 'Last 24 hours' },
@@ -427,7 +428,7 @@ Each variant is the same screen in another state: `get_block("view/view-waf-tuni
               v-model="search"
               size="medium"
               placeholder="Search by rule, IP, country or path"
-              aria-keyshortcuts="/"
+              :aria-keyshortcuts="ariaKeyshortcuts('/')"
               aria-label="Search matched requests"
               class="w-full"
               :disabled="loading || noMatches"
