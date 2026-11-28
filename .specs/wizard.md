@@ -3,7 +3,7 @@ name: wizard
 category: navigation
 structure: composition
 status: implemented
-checksum: 0133318ce92f35f0dd0fe174dc4509bf2de26bf8ee6e0efadb3319ae8575dbba
+checksum: 30336e243120e44451061d6228d19a4e20b4933a017d0b129f1d7ac70c115ac4
 spec_version: 9
 created: 2026-11-10
 last_updated: 2026-11-27
@@ -52,7 +52,7 @@ completion.
 
 ## Best practices
 
-- Put the wizard inside one scroll container (the console `main`); its footer sticks to that container's bottom on `--bg-canvas`. On another surface (a `Card`) set `--wizard-footer-background` on the wizard to that surface (`class="[--wizard-footer-background:var(--bg-surface)]"`), so the stuck footer does not paint a canvas band.
+- Put the wizard inside one scroll container (the console `main`); its footer sticks to that container's bottom on `--bg-canvas`. On another surface (a `Card`) set `--wizard-footer-background` to that surface on your own element around the wizard (`<div class="[--wizard-footer-background:var(--bg-surface)]">`; the variable inherits, and a class on the `Wizard` itself is a style override), so the stuck footer does not paint a canvas band.
 - Keep step state in the consumer (refs or a form store). Only the active step renders its content, so a
   field that lives only in the DOM is lost when the reader leaves its step.
 - Validate in the `next` handler and call `event.preventDefault()` synchronously to block the move. For

@@ -631,8 +631,8 @@ describe('Wizard', () => {
         defineComponent({
           components: { Wizard, WizardStep },
           template: `
-            <div style="width: 640px; --bg-probe: rgb(1, 2, 3)">
-              <Wizard aria-label="Create resource" class="[--wizard-footer-background:var(--bg-probe)]">
+            <div style="width: 640px; --bg-probe: rgb(1, 2, 3)" class="[--wizard-footer-background:var(--bg-probe)]">
+              <Wizard aria-label="Create resource">
                 <WizardStep title="Configure"><p>Fields</p></WizardStep>
               </Wizard>
             </div>`
