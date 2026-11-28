@@ -1,7 +1,6 @@
 <script setup>
   import Button from '@aziontech/ui/button'
   import ConfigProvider from '@aziontech/ui/config-provider'
-  import DropdownMenuGroup from '@aziontech/ui/dropdown-menu-group'
   import DropdownMenuItem from '@aziontech/ui/dropdown-menu-item'
   import DropdownMenuRoot from '@aziontech/ui/dropdown-menu-root'
   import DropdownMenuTrigger from '@aziontech/ui/dropdown-menu-trigger'
@@ -45,22 +44,21 @@
                 aria-label="Domain actions"
               />
             </DropdownMenuTrigger>
-            <DropdownMenuGroup>
-              <DropdownMenuItem
-                value="duplicate"
-                label="Duplicate"
-                command="mod+D"
-              />
-              <DropdownMenuItem
-                value="archive"
-                label="Archive"
-                command="mod+E"
-              />
-            </DropdownMenuGroup>
+            <DropdownMenuItem
+              value="duplicate"
+              label="Duplicate"
+              command="mod+D"
+            />
+            <DropdownMenuItem
+              value="archive"
+              label="Archive"
+              command="mod+E"
+            />
           </DropdownMenuRoot>
         </div>
         <p
           role="status"
+          data-testid="last-action"
           class="text-body-sm text-(--text-muted)"
         >
           {{ lastAction }}

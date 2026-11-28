@@ -6,9 +6,9 @@ status: implemented
 stability: preview
 spec_version: 2
 template: 2
-checksum: f39f8767659b36b23ff450f91b3c9fa2c225c0b8fab7d1f534491b520e0a5a6a
+checksum: 6d9bf46e3d4a9e8d68e275e801917be3c0d5c0cbb25aed9aafb5a0a95eb4d1a1
 created: 2026-11-23
-last_updated: 2026-11-25
+last_updated: 2026-11-27
 ---
 
 # MarkdownEditor — Component Spec
@@ -151,6 +151,7 @@ Attributes: the consumer `class` and `data-testid` go on the root; every other a
   - Code: a selection inside one line becomes `` `text` ``; a selection over several lines becomes a fenced block (three backticks on their own lines around it).
 - Switching to Preview unmounts the field (a `Tabs.Content` panel renders only when active), so the browser's undo history does not survive a round trip through Preview; the value does.
 - The preview box has the field's minimum height (`minRows` lines), so switching tabs on a short reply does not change the height.
+- Shortcuts off: under a `ConfigProvider` with `keyboardShortcuts` set to `false`, ⌘B, ⌘I and ⌘K do not format, the toolbar tooltips show the label alone and `aria-keyshortcuts` is dropped; the toolbar buttons and the mention menu keys keep working.
 
 ## Motion & Animations
 

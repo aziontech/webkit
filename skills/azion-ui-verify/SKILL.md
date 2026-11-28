@@ -2,7 +2,7 @@
 name: azion-ui-verify
 description: Drive a finished @aziontech/ui screen in a real browser (Playwright, headless Chromium) and OBSERVE before declaring it done — screenshot both themes at multiple widths, assert zero console errors, run axe-core against the live tree, check the navigation levels (no route offered twice, one agreeing current row per level), and exercise the loading/empty/error states and the primary interaction. The runtime a11y gate the accessibility rule defers to: axe on the rendered tree, focus trap/restore observed, live-region announcements. Use as the runtime gate that verifies what the other skills prescribe, before you call any route finished.
 status: active
-last_updated: 2026-11-20
+last_updated: 2026-11-27
 scope: general
 # prettier-ignore
 enforced_by: [ui-verify, azion-ui-accessibility, azion-ui-component-states, azion-ui-navigation-levels, azion-ui-keyboard]
@@ -113,6 +113,9 @@ npx @aziontech/ui check --no-lint --url http://localhost:5173/policies/acme/acce
     `aria-expanded` follows;
   - closing anything returns focus to its trigger, and every shortcut shown in a menu or bar is a
     `Kbd` with `aria-keyshortcuts` on its control.
+  - with `ConfigProvider`'s `keyboard-shortcuts` set to `false` (the user turned shortcuts off),
+    `/`, `?`, `⌘ K`, `⌘ S`, `⌘ Enter` and every menu command do nothing, the `?` list is empty, and
+    no `Kbd` or `aria-keyshortcuts` is left on the page; arrows, `Enter`, `Esc` and `Tab` still work.
 
 ```js
 await page.keyboard.press('Escape')

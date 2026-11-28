@@ -8,9 +8,9 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3775-16746&m=dev
   node_id: 3775:16746
-checksum: 881fb0aa03635b1e55be4fce23f9cc0faa886a710e2d1bf2e399418d0ae352d6
+checksum: 9c2c63703c90a2f1b59e306231f2f9c1479857d85b15bf8503020de93e7aaf7d
 created: 2026-06-26
-last_updated: 2026-11-25
+last_updated: 2026-11-27
 ---
 
 # DropdownMenu — Component Spec
@@ -243,6 +243,7 @@ Sub-menus and checkable options:
 - `data-side` / `data-align` on the panel mirror the resolved side and alignment after flipping
 - `start` and `end` follow the text direction: under `dir="rtl"`, `align="start"` lines the panel up with the trigger's right edge and `side="end"` opens on the left
 - Anchor: when an element marked `data-slot="dropdown-menu-anchor"` inside the root wraps the trigger, the panel is positioned against that element instead of the trigger (the nearest one to the trigger), so a menu opened by one segment of a compound control lines up with the whole control (`SplitButton`). Focus still returns to the trigger
+- Shortcuts off: under a `ConfigProvider` with `keyboardShortcuts` set to `false`, an option's `command` registers nothing and its key hint is not drawn; the `trailing` slot shows instead when the option has one.
 
 ## Motion & Animations
 

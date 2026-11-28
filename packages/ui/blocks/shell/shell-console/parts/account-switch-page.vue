@@ -53,7 +53,7 @@
   const accountQuery = ref('')
   const collapsed = ref(new Set<string>())
   const shortcut = ref('Ctrl+O')
-  const { enabled: shortcutsEnabled, ariaKeyshortcuts } = useShortcutsEnabled()
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const switchLabel = computed(() =>
     shortcutsEnabled.value ? `Switch account (${shortcut.value})` : 'Switch account'
   )
@@ -164,7 +164,7 @@
             variant="option"
             :aria-label="`Account: ${currentAccount.name}. Switch account`"
             aria-haspopup="dialog"
-            :aria-keyshortcuts="ariaKeyshortcuts('meta+o')"
+            :aria-keyshortcuts="shortcutsEnabled ? 'Control+O Meta+O' : undefined"
             @click="openSwitch"
           >
             <Avatar
@@ -196,7 +196,7 @@
             icon-position="trailing"
             :aria-label="`Account: ${currentAccount.name}. Switch account`"
             aria-haspopup="dialog"
-            :aria-keyshortcuts="ariaKeyshortcuts('meta+o')"
+            :aria-keyshortcuts="shortcutsEnabled ? 'Control+O Meta+O' : undefined"
             @click="openSwitch"
           >
             <template #leading>

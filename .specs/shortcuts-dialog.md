@@ -6,8 +6,8 @@ status: implemented
 spec_version: 1
 template: 2
 created: 2026-11-20
-last_updated: 2026-11-20
-checksum: d8c6f0728de129dcf01efe57ac13fc63bfc7335fe2678c523e668020ced389a4
+last_updated: 2026-11-27
+checksum: 36c8de11b420a3ae90363da7e5742917fa8a52f105c34ffafbf6e0703944dcb5
 ---
 
 # ShortcutsDialog — Component Spec
@@ -93,6 +93,7 @@ _none_ — `update:open` is the `v-model:open` signal.
 - The list holds at least the dialog's own `shortcut` row (general group). Only with an empty `shortcut` and nothing registered is it empty: the body then shows `EmptyState` with the catalog text.
 - The dialog's `shortcut` entry follows the prop: when it changes, the old keys stop working and the new ones start.
 - Not applicable: `loading`, `error`, `disabled`, `readonly`, `invalid`. The list is read-only and has no async source; empty is the `EmptyState` case above.
+- Shortcuts off: under a `ConfigProvider` with `keyboardShortcuts` set to `false`, `?` does not open the list and the list is empty; a trigger in the `trigger` slot still opens it, showing its empty state.
 
 ## Motion & Animations
 
