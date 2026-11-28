@@ -26,6 +26,8 @@ const DATA_MESSAGES = {
   'variant-fork':
     'the VARIANT variant copies 60 % or more of the primary SFC and adds its own code, so it misses every later fix to the primary. ' +
     'Import the primary and give it the prop, slot or event the state needs.',
+  'standalone-variant':
+    'the VARIANT variant imports neither the block page nor one of its parts, sample or modules, so it repeats the screen. Render the block or a part with props.',
   'variant-sibling-copy':
     'the VARIANT variant repeats 80 % or more of another variant of the block. Move the shared screen into a part or the primary and render it with props.',
   'no-props':

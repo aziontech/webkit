@@ -706,6 +706,19 @@ test('the data contract flags a primary with no props, inline records and copied
     ),
     ['view/x:variant-sibling-copy:ProfileLoading']
   )
+  assert.deepEqual(
+    dataContractKeys('view/x', {
+      sfc: primary,
+      variants: [
+        { name: 'Alone', sfc: '<template><p>a screen of its own</p></template>' },
+        {
+          name: 'Part',
+          sfc: '<script setup lang="ts">\n  import P from \'../parts/p.vue\'\n</script>\n<template><P /></template>'
+        }
+      ]
+    }).filter((key) => key.includes('standalone')),
+    ['view/x:standalone-variant:Alone']
+  )
   assert.ok(sharedLineRatio('a\nb\nc', 'a\nb\nc') === 1)
   assert.ok(sharedLineRatio('a\nb\nc', 'x\ny') === 0)
 })

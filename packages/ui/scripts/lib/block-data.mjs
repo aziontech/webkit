@@ -55,6 +55,8 @@ export function dataContractKeys(id, block) {
       sharedLineRatio(variant.sfc, block.sfc) >= FORK_RATIO
     )
       keys.push(`${id}:variant-fork:${variant.name}`)
+    else if (!/\bfrom\s+['"]\.\.?\//.test(scriptOf(variant.sfc)))
+      keys.push(`${id}:standalone-variant:${variant.name}`)
   }
   keys.push(...siblingCopyKeys(id, block.variants || []))
   return keys
