@@ -1,4 +1,27 @@
 {
+ "props": [
+  {
+   "name": "src",
+   "type": "string",
+   "default": "—",
+   "required": "true",
+   "doc": "URL of the document to embed. Only an absolute `https` URL is framed; anything else renders the title as text."
+  },
+  {
+   "name": "title",
+   "type": "string",
+   "default": "—",
+   "required": "true",
+   "doc": "Accessible name for the embedded document, announced before its content."
+  },
+  {
+   "name": "ratio",
+   "type": "'video' | 'square' | 'wide'",
+   "default": "'video'",
+   "required": "false",
+   "doc": "Aspect ratio the frame holds while it scales."
+  }
+ ],
  "purpose": "A responsive `iframe` for third-party content — a demo, a player, a status page, a form — that keeps its aspect ratio at every width and always carries the accessible name an `iframe` needs. It is the one place external content enters a page, so the attributes that are easy to forget are not optional.",
  "useWhen": [
   "Use Embed for third-party iframe content; for a screenshot in documentation use DocFrame, to run live components use BrowserFrame.",

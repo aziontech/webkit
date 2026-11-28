@@ -1,4 +1,48 @@
 {
+ "props": [
+  {
+   "name": "title",
+   "type": "string",
+   "default": "—",
+   "required": "true",
+   "doc": "The claim, rendered as the topic's heading."
+  },
+  {
+   "name": "description",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "One sentence explaining the claim; overridden by the default slot."
+  },
+  {
+   "name": "icon",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Icon class for the glyph that leads the headline."
+  },
+  {
+   "name": "href",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "When set, the whole claim renders as an anchor link to this URL and its headline closes on a trailing arrow."
+  },
+  {
+   "name": "headingLevel",
+   "type": "FeatureItemHeadingLevel",
+   "default": "2",
+   "required": "false",
+   "doc": "Level of the heading element. Keep `2` when the band has no headline of its own; drop it to `3` when a `module-header` has already opened the section, so the document outline stays in order."
+  }
+ ],
+ "slots": [
+  {
+   "name": "default",
+   "scope": "—",
+   "notes": "Description body; replaces the `description` prop when provided."
+  }
+ ],
  "purpose": "One claim stated in three parts: a glyph, a short headline it shares a line with, and a sentence under them that explains it. It is the repeated unit of a marketing claim grid — the content of a cell, not the cell itself, so it carries no surface, no padding and no rules of its own and reads the same dropped into a `card-grid` cell, a `bento-grid` cell, or a column the page lays out by hand. Given an `href` the whole claim becomes the link, and its headline closes on a trailing arrow, so a band of claims needs no separate row of \"learn more\" controls.",
  "useWhen": [
   "Use FeatureItem for one icon + headline + sentence claim inside a grid cell.",

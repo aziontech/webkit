@@ -1,4 +1,27 @@
 {
+ "props": [
+  {
+   "name": "items",
+   "type": "PromptQueueItem[]",
+   "default": "[]",
+   "required": "false",
+   "doc": "The waiting messages, in the order they will be sent."
+  },
+  {
+   "name": "ariaLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Accessible name of the list. Empty uses the locale catalog (`Queued messages`)."
+  }
+ ],
+ "events": [
+  {
+   "name": "remove",
+   "payload": "(event: MouseEvent, item: PromptQueueItem)",
+   "notes": ""
+  }
+ ],
  "purpose": "Messages sent while a response is generating, waiting above the prompt input (TanStack AI `useChat` `queue`): each shows its text in send order with a button that removes it before it is sent; changes are announced politely.",
  "useWhen": [
   "A chat that lets the reader keep typing while a response streams and holds the extra messages.",

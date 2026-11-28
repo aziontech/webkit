@@ -1,4 +1,37 @@
 {
+ "models": [
+  "open"
+ ],
+ "props": [
+  {
+   "name": "items",
+   "type": "SourcesItem[]",
+   "default": "[]",
+   "required": "false",
+   "doc": "The sources behind the response, in citation order; item `n` is what `[n]` points at."
+  },
+  {
+   "name": "title",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Label of the pill that opens the panel. Empty shows `Sources` and names the pill with the count (`3 sources`)."
+  },
+  {
+   "name": "defaultOpen",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Initial open state when uncontrolled."
+  },
+  {
+   "name": "open",
+   "type": "boolean",
+   "default": "undefined",
+   "required": "false",
+   "doc": "Two-way value (`v-model:open`)."
+  }
+ ],
  "purpose": "The sources a generative AI response drew on (ChatGPT's Sources, Cloudscape's sources section, AI Elements Sources): a small `Sources` pill with the overlapping marks of up to three cited sources that opens, in place, a `DropdownMenu` of link items, one per source. Sources the answer searched but did not cite (`cited: false`) are listed under More, after the Citations. The pill ends the message's action row (`ChatMessage.Actions` `#trailing`), on the same line as the actions. Each mark is the site's favicon (`image`), its icon, or its first letter on a colour of its own, so three sources never look alike.",
  "useWhen": [
   "A response is grounded in documents, pages or records the reader may want to open or verify."

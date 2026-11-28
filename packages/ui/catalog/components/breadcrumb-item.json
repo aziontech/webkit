@@ -1,4 +1,55 @@
 {
+ "props": [
+  {
+   "name": "label",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Visible segment label."
+  },
+  {
+   "name": "href",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Destination when the segment is a link (ignored when `active` is true); empty renders `#`."
+  },
+  {
+   "name": "active",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Marks the current page (last segment); renders as span with `aria-current=\"page\"`."
+  },
+  {
+   "name": "showIcon",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "When true, renders a leading icon before the label."
+  },
+  {
+   "name": "icon",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Azion icon class for the leading icon when `showIcon` is true; empty shows `az az-box`."
+  },
+  {
+   "name": "disabled",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Disables interaction and applies disabled tokens."
+  }
+ ],
+ "events": [
+  {
+   "name": "click",
+   "payload": "(event: MouseEvent, item: { label: string; href: string })",
+   "notes": "Fires when the segment's link is activated (the `active` segment renders a non-interactive `span`). `item` carries the segment's `label` and `href`."
+  }
+ ],
  "purpose": "Single segment in a breadcrumb trail. Ancestor segments use muted label text and optional leading icon; the current page uses default text. Hover and focus-visible states match the Azion UI navigation pattern (ghost overlay + focus ring).",
  "useWhen": [
   "Use Breadcrumb.Item only as a part of Breadcrumb; for the page trail itself use Breadcrumb.",

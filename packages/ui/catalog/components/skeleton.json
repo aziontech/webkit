@@ -1,4 +1,34 @@
 {
+ "props": [
+  {
+   "name": "variant",
+   "type": "'rectangle' | 'circle'",
+   "default": "'rectangle'",
+   "required": "false",
+   "doc": "Geometry: a rounded rectangular block (`rectangle`) or a circle."
+  },
+  {
+   "name": "width",
+   "type": "string",
+   "default": "'100%'",
+   "required": "false",
+   "doc": "CSS width (any length); a rectangle never grows past its container."
+  },
+  {
+   "name": "height",
+   "type": "string",
+   "default": "'1rem'",
+   "required": "false",
+   "doc": "CSS height (any length); for a circle, set equal to `width`."
+  },
+  {
+   "name": "animated",
+   "type": "boolean",
+   "default": "true",
+   "required": "false",
+   "doc": "Shimmer while loading; suppressed under reduced motion."
+  }
+ ],
  "purpose": "Use Skeleton when a region with a known shape (text, table rows, cards, avatars) is still loading — the default answer to 'show a loading state'. For an inline busy mark use Spinner, for work with a measurable amount use Progress, and for a generative AI answer use ResponseLoading. A loading placeholder that reserves the space of content while it loads, gently pulsing to signal activity. Use it in place of text lines, media, or avatars during fetches; unlike `status-indicator` (which communicates a settled state) the skeleton is a transient, decorative stand-in. Two geometries cover the common cases: a rounded rectangular block (`rectangle`) and a `circle` (for avatars / icons).",
  "useWhen": [
   "Content is loading and its final layout is known: text lines, cards, media blocks.",

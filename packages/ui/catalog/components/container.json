@@ -1,4 +1,34 @@
 {
+ "props": [
+  {
+   "name": "maxWidth",
+   "type": "ContainerWidth",
+   "default": "'7xl'",
+   "required": "false",
+   "doc": "Width the column is capped at; `site` is the marketing measure every band of that page frame shares."
+  },
+  {
+   "name": "bordered",
+   "type": "boolean",
+   "default": "true",
+   "required": "false",
+   "doc": "Draw the column's two vertical rules."
+  },
+  {
+   "name": "padded",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Pad the column itself. Leave off for a stack of modules that own their padding."
+  }
+ ],
+ "slots": [
+  {
+   "name": "default",
+   "scope": "—",
+   "notes": "The bands stacked inside the column, in reading order."
+  }
+ ],
  "purpose": "The framed content column: a centered, width-capped block carrying only its two vertical rules, which every section below a hero stacks inside. It is the middle layer of the page language — the hero above it owns the page's top rule, the footer below it owns the bottom, and this column owns the sides — so a page's frame is drawn once, by three components, instead of by every band that happens to need an edge.",
  "useWhen": [
   "Use Container once per marketing page as the framed column below the hero.",

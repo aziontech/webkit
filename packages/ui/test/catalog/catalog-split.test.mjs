@@ -11,12 +11,15 @@ const { loadCatalog, _resetCatalogCache } = await import('../../src/catalog/cata
 const {
   getBestPractices,
   getComponent,
+  getImport,
   getBlock,
   getUsageExample,
   listAssets,
   searchComponents,
-  searchBlocks
+  searchBlocks,
+  validateUsage
 } = await import('../../src/catalog/queries.js')
+const { readHeadCatalog } = await import('../../scripts/lib/catalog-parts.mjs')
 
 const SPLIT_PATH = fileURLToPath(new URL('../../catalog.json', import.meta.url))
 const full = await build()
@@ -37,10 +40,20 @@ rmSync(dir, { recursive: true, force: true })
 const BLOCK_IDS = Object.keys(full.blocks)
 const COMPONENT_IDS = ['button', 'field', 'table', 'select', 'chart', 'dialog', 'overline']
 
-test('catalog.json stays under 1.4 MB once the SFCs, examples and component prose move to catalog/', () => {
-  assert.ok(statSync(SPLIT_PATH).size < 1_470_000, `${statSync(SPLIT_PATH).size} bytes`)
+test('catalog.json is an index under 870 KB once the SFCs, examples, prose and API tables move to catalog/', () => {
+  assert.ok(statSync(SPLIT_PATH).size < 870_000, `${statSync(SPLIT_PATH).size} bytes`)
   for (const e of Object.values(split.imports)) {
-    for (const k of ['purpose', 'useWhen', 'avoidWhen', 'related', 'bestPractices']) {
+    for (const k of [
+      'purpose',
+      'useWhen',
+      'avoidWhen',
+      'related',
+      'bestPractices',
+      'props',
+      'events',
+      'slots',
+      'models'
+    ]) {
       assert.equal(k in e, false, `${e.import} keeps ${k}`)
     }
     if (e.docsFile) assert.match(e.docsFile, /^catalog\/components\/.+\.json$/)
@@ -58,9 +71,9 @@ function dirBytes(path) {
   }, 0)
 }
 
-test('catalog/ stays under 1.4 MB because block and example sources are read from blocks/ and examples/', () => {
+test('catalog/ stays under 2.2 MB because block and example sources are read from blocks/ and examples/', () => {
   const bytes = dirBytes(fileURLToPath(new URL('../../catalog', import.meta.url)))
-  assert.ok(bytes < 1_490_000, `${bytes} bytes`)
+  assert.ok(bytes < 2_175_000, `${bytes} bytes`)
 })
 
 test('splitCatalog points sfc, variants and guidelines at their shipped files and keeps everything else', () => {
@@ -70,6 +83,8 @@ test('splitCatalog points sfc, variants and guidelines at their shipped files an
         import: 'x',
         purpose: 'P',
         useWhen: ['u'],
+        props: [{ name: 'size' }],
+        slots: [{ name: 'default' }],
         examples: [{ name: 'A', summary: '', file: 'examples/x/a.vue', sfc: '<template/>' }]
       }
     },
@@ -103,7 +118,12 @@ test('splitCatalog points sfc, variants and guidelines at their shipped files an
     examplesFile: 'catalog/examples/x.json',
     docsFile: 'catalog/components/x.json'
   })
-  assert.deepEqual(files['catalog/components/x.json'], { purpose: 'P', useWhen: ['u'] })
+  assert.deepEqual(files['catalog/components/x.json'], {
+    purpose: 'P',
+    useWhen: ['u'],
+    props: [{ name: 'size' }],
+    slots: [{ name: 'default' }]
+  })
   assert.deepEqual(files['catalog/examples/x.json'].examples, [
     { name: 'A', summary: '', file: 'examples/x/a.vue' }
   ])
@@ -138,6 +158,23 @@ test('get_component and get_usage_example return the same examples from the spli
   ]) {
     assert.deepEqual(searchComponents(split, q), searchComponents(monolith, q), q)
   }
+  for (const id of COMPONENT_IDS) {
+    assert.deepEqual(getImport(split, id), getImport(monolith, id), id)
+    assert.deepEqual(
+      validateUsage(split, {
+        import: `@aziontech/ui/${id}`,
+        classes: 'mt-2 bg-red-500',
+        component: id
+      }),
+      validateUsage(monolith, {
+        import: `@aziontech/ui/${id}`,
+        classes: 'mt-2 bg-red-500',
+        component: id
+      }),
+      id
+    )
+  }
+  assert.ok(getComponent(split, 'button').props.length > 0)
   assert.ok(getComponent(split, 'button').purpose)
   assert.ok(getComponent(split, 'field').examples[0].sfc.includes('<template>'))
 })
@@ -162,4 +199,13 @@ test('asset parts and block parts are written under kebab-case file names in cat
   assert.equal('patterns' in catalog, false)
   assert.equal('patternAliases' in catalog, false)
   assert.ok(Object.values(catalog.blocks).every((b) => b.file.startsWith('catalog/blocks/')))
+})
+
+test('scripts that diff the public API read props, events and slots back from catalog/', () => {
+  const head = readHeadCatalog(fileURLToPath(new URL('../..', import.meta.url)))
+  for (const id of COMPONENT_IDS.filter((name) => full.imports[name])) {
+    for (const k of ['props', 'events', 'slots', 'models']) {
+      assert.deepEqual(head.imports[id][k], full.imports[id][k], `${id}.${k}`)
+    }
+  }
 })

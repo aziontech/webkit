@@ -1,4 +1,83 @@
 {
+ "props": [
+  {
+   "name": "fileName",
+   "type": "string",
+   "default": "—",
+   "required": "true",
+   "doc": "Name of the file, shown in the header and used as the image's alternative text."
+  },
+  {
+   "name": "mimeType",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Media type of the file (`image/png`, `application/json`). Empty reads the type from the file extension."
+  },
+  {
+   "name": "bytes",
+   "type": "number",
+   "default": "undefined",
+   "required": "false",
+   "doc": "Size of the whole file in bytes, shown beside the type. Unset hides the size."
+  },
+  {
+   "name": "src",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "URL of an image or PDF file to draw: https, http, blob, data or a relative path; any other scheme draws nothing. Set, it wins over `base64`."
+  },
+  {
+   "name": "base64",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Base64 bytes of the file, for an app that holds the file rather than a URL. Text and JSON are decoded into the body when `content` is empty; an image or PDF with no `src` is drawn from them."
+  },
+  {
+   "name": "content",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Text of a text or JSON file. JSON that parses is pretty-printed; JSON that does not shows as text. Set, it wins over `base64`."
+  },
+  {
+   "name": "maxLength",
+   "type": "number",
+   "default": "20000",
+   "required": "false",
+   "doc": "Characters of text shown before the rest is cut, with a note that says how much is shown."
+  },
+  {
+   "name": "loading",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Shows a placeholder in the body while the app fetches the file; the header stays."
+  },
+  {
+   "name": "error",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Why the preview could not load. Set, the body shows the error state with this text."
+  }
+ ],
+ "events": [
+  {
+   "name": "download",
+   "payload": "MouseEvent",
+   "notes": "The Download button was pressed; the app starts the download."
+  }
+ ],
+ "slots": [
+  {
+   "name": "actions",
+   "scope": "—",
+   "notes": "More actions in the header, before Download (copy link, delete)."
+  }
+ ],
  "purpose": "The preview of one stored file in a storage or object browser, or of a document in an AI conversation (a PDF the reader attaches or a model returns): a header with the file's glyph, name, type and size, a Download action, and a body that shows the file the way it can be read. An image renders as the image, a PDF in the browser's own PDF viewer, text as wrapped monospace text, JSON pretty-printed, and any other type a no-preview state that points at Download. Audio and video files are recognized (their glyph and type) and show the file card with Download; this component plays nothing. Long text is cut at `maxLength` characters with a note that says so. The file comes as a URL (`src`), as text (`content`) or as base64 bytes (`base64`, the shape a chat message carries); it renders what the app hands it and fetches nothing.",
  "useWhen": [
   "The detail pane or drawer of a file browser when a row is opened (`view/view-file-browser`, an Object Storage bucket, a KV value).",

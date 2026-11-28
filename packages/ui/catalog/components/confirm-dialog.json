@@ -1,4 +1,115 @@
 {
+ "models": [
+  "open"
+ ],
+ "props": [
+  {
+   "name": "title",
+   "type": "string",
+   "default": "—",
+   "required": "true",
+   "doc": "The question or the outcome, as the dialog title."
+  },
+  {
+   "name": "description",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "One sentence that says what happens on confirm."
+  },
+  {
+   "name": "confirmLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Label of the confirm button. Empty uses the locale catalog (`Confirm`)."
+  },
+  {
+   "name": "cancelLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Label of the cancel button. Empty uses the locale catalog (`Cancel`)."
+  },
+  {
+   "name": "variant",
+   "type": "'danger' | 'primary'",
+   "default": "'danger'",
+   "required": "false",
+   "doc": "Kind of the confirm button."
+  },
+  {
+   "name": "size",
+   "type": "'small' | 'medium'",
+   "default": "'medium'",
+   "required": "false",
+   "doc": "Width of the dialog."
+  },
+  {
+   "name": "loading",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Shows a spinner on the confirm button while the action runs; Cancel, `Esc` and the overlay stop closing the dialog until it clears."
+  },
+  {
+   "name": "disabled",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Disables the confirm button, for a confirmation that needs input first."
+  },
+  {
+   "name": "confirmationPhrase",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "A phrase the reader must type, exactly and with the same case, before confirm enables; usually the resource name. Empty asks for no typing."
+  },
+  {
+   "name": "defaultOpen",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Initial open state when uncontrolled (`v-model:open` unbound)."
+  },
+  {
+   "name": "open",
+   "type": "boolean",
+   "default": "undefined",
+   "required": "false",
+   "doc": "Two-way value (`v-model:open`)."
+  }
+ ],
+ "events": [
+  {
+   "name": "confirm",
+   "payload": "(event: MouseEvent)",
+   "notes": "The confirm button was activated; not emitted while `disabled`, `loading` or before the phrase matches."
+  },
+  {
+   "name": "cancel",
+   "payload": "(event: MouseEvent)",
+   "notes": "The cancel button was activated; the dialog closes. Not emitted while `loading`."
+  }
+ ],
+ "slots": [
+  {
+   "name": "trigger",
+   "scope": "—",
+   "notes": "The control that opens the dialog."
+  },
+  {
+   "name": "default",
+   "scope": "—",
+   "notes": "Body content under the description: a field, an alert."
+  },
+  {
+   "name": "actions",
+   "scope": "{ close: () => void }",
+   "notes": "Replaces the Cancel and confirm buttons; receives a close function."
+  }
+ ],
  "purpose": "A small confirmation dialog: a title, one sentence of description, and a Cancel plus a confirm button whose `variant` says how destructive the outcome is (`danger` for a removal or a discard, `primary` for a commit). The unsaved-changes guard uses the same shell; the `actions` slot replaces the two buttons when the guard can also save. Built from `Dialog`, `Panel` parts, `Button` and, for a typed confirmation, `Input`.",
  "useWhen": [
   "Use ConfirmDialog whenever the person must confirm an action they started (delete, discard, publish), including typed-name confirmation; an agent asking to run a tool uses ToolApproval, and a modal with your own body uses Dialog.",

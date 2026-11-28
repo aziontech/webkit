@@ -1,4 +1,69 @@
 {
+ "models": [
+  "page",
+  "pageSize"
+ ],
+ "props": [
+  {
+   "name": "total",
+   "type": "number",
+   "default": "undefined",
+   "required": "false",
+   "doc": "Total item count. When set, the Pagination runs in data-driven mode and renders its own controls."
+  },
+  {
+   "name": "pageSizeOptions",
+   "type": "number[]",
+   "default": "[10, 25, 50, 100]",
+   "required": "false",
+   "doc": "Page-size options offered in the rows-per-page selector."
+  },
+  {
+   "name": "siblingCount",
+   "type": "number",
+   "default": "1",
+   "required": "false",
+   "doc": "Page numbers shown on each side of the current page before collapsing into an overflow ellipsis."
+  },
+  {
+   "name": "ariaLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Accessible name for the navigation landmark. Empty uses the locale catalog (`Pagination`)."
+  },
+  {
+   "name": "page",
+   "type": "number",
+   "default": "1",
+   "required": "false",
+   "doc": "Two-way value (`v-model:page`)."
+  },
+  {
+   "name": "pageSize",
+   "type": "number",
+   "default": "10",
+   "required": "false",
+   "doc": "Two-way value (`v-model:pageSize`)."
+  }
+ ],
+ "slots": [
+  {
+   "name": "info",
+   "scope": "—",
+   "notes": "Left region: page-info text (typically PaginatorInfo). In data-driven mode, overrides the default \"Showing X to Y of Z entries\" text."
+  },
+  {
+   "name": "default",
+   "scope": "—",
+   "notes": "Center region: pagination navigation buttons (composition mode only — ignored in data-driven mode, where the buttons are rendered internally)."
+  },
+  {
+   "name": "controls",
+   "scope": "—",
+   "notes": "Right region: rows-per-page selector (PaginatorPageSize). In data-driven mode, overrides the internally-rendered selector."
+  }
+ ],
  "purpose": "Pagination controls for tables and lists, pixel-perfect to Figma, in two modes. **Composition mode** (default): a three-region landmark — page-info text, navigation buttons (Previous / page numbers / overflow / Next), and a rows-per-page selector — wired by hand through slots, with the consumer owning the current page, total, and page-size state. **Data-driven mode**: pass `total` (and optionally `page` / `pageSize`) and the Pagination renders its own info text, Previous / windowed page numbers / overflow ellipsis / Next, and the rows-per-page selector, emitting `update:page` / `update:pageSize` so the consumer can bind state via `v-model`. This component owns markup, tokens, and a11y; the data engine is a small internal page-window calculation — **no external pagination library**. Pairs with the [`Table`](./table.md) component.",
  "useWhen": [
   "Use Pagination to page through the rows of a table or list; alternative versions of one AI response use ResponseBranches.",

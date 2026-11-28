@@ -1,4 +1,75 @@
 {
+ "models": [
+  "open"
+ ],
+ "props": [
+  {
+   "name": "side",
+   "type": "`DropdownMenuSide | 'auto'` (`'top' | 'bottom' | 'start' | 'end'`)",
+   "default": "'bottom'",
+   "required": "false",
+   "doc": "Side of the trigger the panel opens on, flipped when it does not fit; `'auto'` picks the side with the most room at open time."
+  },
+  {
+   "name": "align",
+   "type": "`DropdownMenuAlign` (`'start' | 'center' | 'end'`)",
+   "default": "'start'",
+   "required": "false",
+   "doc": "Alignment along the trigger edge."
+  },
+  {
+   "name": "sideOffset",
+   "type": "number",
+   "default": "4",
+   "required": "false",
+   "doc": "Pixel gap between the trigger and the panel."
+  },
+  {
+   "name": "disabled",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Prevents the trigger from opening the panel and applies disabled tokens."
+  },
+  {
+   "name": "defaultOpen",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Initial open state when uncontrolled (`v-model:open` unbound)."
+  },
+  {
+   "name": "open",
+   "type": "boolean",
+   "default": "undefined",
+   "required": "false",
+   "doc": "Two-way value (`v-model:open`)."
+  }
+ ],
+ "events": [
+  {
+   "name": "select",
+   "payload": "(event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue)",
+   "notes": "Fires when an enabled option is activated (click, `Enter`/`Space`, or a `command` shortcut). `event` is the activation event; `value` is the activated option's identifier. The panel closes automatically and focus returns to the trigger when activated from inside the open panel, except for `type=\"checkbox\"` / `type=\"radio\"` options, which keep it open. Options inside a sub-menu emit on the same root event."
+  }
+ ],
+ "slots": [
+  {
+   "name": "default",
+   "scope": "—",
+   "notes": "Place `<DropdownMenu.Trigger>` followed by one or more `<DropdownMenu.Group>`."
+  },
+  {
+   "name": "header",
+   "scope": "—",
+   "notes": "Sticky region rendered above the scrollable group list (e.g. search input)."
+  },
+  {
+   "name": "footer",
+   "scope": "—",
+   "notes": "Sticky region rendered below the scrollable group list (e.g. footer action)."
+  }
+ ],
  "purpose": "Overlay menu that opens from a consumer-supplied trigger and renders a list of selectable options grouped into named sections. The root `DropdownMenu` owns open/closed state, positioning, focus return, and keyboard navigation; `DropdownMenu.Trigger` wires `aria-haspopup`/`aria-expanded`/`aria-controls` onto whatever element the consumer passes through its slot; `DropdownMenu.Group` groups options under an optional label; `DropdownMenu.Item` (the shadcn / Radix name) is the selectable row with leading/trailing/command affordances, and with `type=\"checkbox\"` or `type=\"radio\"` it becomes a checkable item (`menuitemcheckbox` / `menuitemradio`). `DropdownMenu.Sub`, `DropdownMenu.SubTrigger` and `DropdownMenu.SubContent` nest a sub-menu that opens on hover or with `ArrowRight` and nests to any depth. Replaces and removes the legacy monolithic input `dropdown` and the previous `dropdown-menu` composition — there is one `DropdownMenu` in the project, in `navigation/`.",
  "useWhen": [
   "Use DropdownMenu for a list of actions opened from a button (row actions, kebab, More); for the same actions on right-click or long-press use ContextMenu, and for a searchable palette use Command.",

@@ -1,4 +1,72 @@
 {
+ "models": [
+  "open"
+ ],
+ "props": [
+  {
+   "name": "side",
+   "type": "`HoverCardSide | 'auto'` (`'top' | 'bottom' | 'start' | 'end'`)",
+   "default": "'bottom'",
+   "required": "false",
+   "doc": "Side of the trigger the card opens on, flipped when it does not fit; `'auto'` picks the side with the most room at open time."
+  },
+  {
+   "name": "align",
+   "type": "`HoverCardAlign` (`'start' | 'center' | 'end'`)",
+   "default": "'center'",
+   "required": "false",
+   "doc": "Alignment along the trigger edge."
+  },
+  {
+   "name": "sideOffset",
+   "type": "number",
+   "default": "8",
+   "required": "false",
+   "doc": "Pixel gap between the trigger and the card."
+  },
+  {
+   "name": "openDelay",
+   "type": "number",
+   "default": "500",
+   "required": "false",
+   "doc": "Milliseconds the pointer or focus must stay on the trigger before the card opens."
+  },
+  {
+   "name": "closeDelay",
+   "type": "number",
+   "default": "300",
+   "required": "false",
+   "doc": "Milliseconds after the pointer or focus leaves the trigger and the card before the card closes."
+  },
+  {
+   "name": "disabled",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Never opens the card."
+  },
+  {
+   "name": "defaultOpen",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Initial open state while `v-model:open` is unbound."
+  },
+  {
+   "name": "open",
+   "type": "boolean",
+   "default": "undefined",
+   "required": "false",
+   "doc": "Two-way value (`v-model:open`)."
+  }
+ ],
+ "slots": [
+  {
+   "name": "default",
+   "scope": "—",
+   "notes": "Place one `<HoverCard.Trigger>` and one `<HoverCard.Content>`."
+  }
+ ],
  "purpose": "Rich preview that appears beside a link or name when the pointer rests on it or keyboard focus reaches it, and goes away when both leave. The root `HoverCard` owns the open state, the open and close delays and positioning (the shared `usePlacement`, the same engine as `Popover`); `HoverCard.Trigger` wraps the element being previewed; `HoverCard.Content` is the floating card. It sits between `Tooltip` (one line of plain text) and `Popover` (opened by a click, holds interactive content): the card shows a few lines of supplementary context, such as a person, a resource or a commit, without asking for a click.",
  "useWhen": [
   "Use HoverCard for a read-only rich preview (a definition, a user card, a link preview) shown on hover or focus; interactive content is a Popover and a one-line hint is a Tooltip.",

@@ -1,4 +1,27 @@
 {
+ "props": [
+  {
+   "name": "label",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Visible label, the default slot's fallback. Empty uses the locale catalog (`Skip to content`)."
+  },
+  {
+   "name": "href",
+   "type": "string",
+   "default": "'#main'",
+   "required": "false",
+   "doc": "In-page hash of the element to jump to; the element with that `id` receives focus on activation."
+  }
+ ],
+ "slots": [
+  {
+   "name": "default",
+   "scope": "—",
+   "notes": "The link text. Fallback: `label`, then the locale catalog."
+  }
+ ],
  "purpose": "The first focusable element of a page: a link that is visually hidden until it receives keyboard focus, then appears at the top-start corner and jumps to the page's main content, so a keyboard or screen-reader user bypasses the repeated header and navigation (WCAG 2.4.1 Bypass Blocks). On activation it also moves focus into the target, so the next `Tab` continues from the main content in every browser. It differs from `link` in that it is invisible at rest and owns its placement and focus hand-off.",
  "useWhen": [
   "Every page shell (console, marketing site, docs) that renders repeated navigation before the main content: place it as the first child of the shell.",

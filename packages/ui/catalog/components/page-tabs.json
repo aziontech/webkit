@@ -1,4 +1,42 @@
 {
+ "models": [
+  "modelValue"
+ ],
+ "props": [
+  {
+   "name": "column",
+   "type": "'full' | 'data' | 'form' | 'focused'",
+   "default": "'full'",
+   "required": "false",
+   "doc": "The page column the tab row lines up with: the full width, or the data, form or focused column below it."
+  },
+  {
+   "name": "align",
+   "type": "'start' | 'center'",
+   "default": "'start'",
+   "required": "false",
+   "doc": "Where the tab triggers sit in the row: at the start edge, or centred. Passed to `Tabs.List`."
+  },
+  {
+   "name": "modelValue",
+   "type": "TabsValue | null",
+   "default": "null",
+   "required": "false",
+   "doc": "Two-way value (`v-model`)."
+  }
+ ],
+ "slots": [
+  {
+   "name": "default",
+   "scope": "—",
+   "notes": "One Tabs.Trigger per section of the resource."
+  },
+  {
+   "name": "actions",
+   "scope": "—",
+   "notes": "The actions the whole resource owns, on the right of the strip: a staged-changes Tag, Deploy."
+  }
+ ],
  "purpose": "The second-level navigation strip of a resource detail page: a full-bleed bar ruled at the bottom, its `Tabs` at the page boundary inset, with room for the actions the whole resource owns on the right (a staged-changes `Tag`, Deploy). It is `Tabs` plus the strip and the actions region, so every detail page stops re-creating the same bar.",
  "useWhen": [
   "Use PageTabs for the second-level navigation strip of a resource detail page; to switch peer views inside a page or panel use Tabs.",

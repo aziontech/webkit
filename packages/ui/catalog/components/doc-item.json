@@ -1,4 +1,48 @@
 {
+ "props": [
+  {
+   "name": "title",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "The row's name — what the reader is choosing."
+  },
+  {
+   "name": "icon",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Azion icon class for the leading glyph."
+  },
+  {
+   "name": "href",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Destination; when set the whole row becomes the link."
+  },
+  {
+   "name": "target",
+   "type": "'_self' | '_blank'",
+   "default": "'_self'",
+   "required": "false",
+   "doc": "Where the link opens."
+  },
+  {
+   "name": "label",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Fallback copy when the default slot is empty."
+  }
+ ],
+ "slots": [
+  {
+   "name": "default",
+   "scope": "—",
+   "notes": "The row's copy: one or two sentences of inline prose."
+  }
+ ],
  "purpose": "One row of the documentation's related-content list: a leading glyph in a framed 32px tile, the row's name, and the sentence that says what the thing is. When it has an `href` the title becomes an anchor stretched over the whole row — one tab stop, the full row as the hit area — closed by a trailing chevron, or a diagonal arrow when the destination leaves the documentation. The shell keeps `role=\"listitem\"`, so a set of rows inside an `ItemList` is a real list to assistive technology.",
  "useWhen": [
   "The \"Related products\" band a page ends on — peer destinations where each entry needs a sentence to be understood.",

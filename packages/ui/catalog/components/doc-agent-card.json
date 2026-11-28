@@ -1,4 +1,74 @@
 {
+ "props": [
+  {
+   "name": "prompt",
+   "type": "string",
+   "default": "—",
+   "required": "true",
+   "doc": "The prompt `CopyPromptButton` copies."
+  },
+  {
+   "name": "title",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Card heading (an `h3`); empty uses the catalog's `Your AI agent, fluent in Azion`."
+  },
+  {
+   "name": "description",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "One or two sentences on what the prompt gives the agent; empty uses the catalog's."
+  },
+  {
+   "name": "agents",
+   "type": "CopyPromptButtonAgent[]",
+   "default": "undefined",
+   "required": "false",
+   "doc": "The agents whose marks the copy button shows; unset keeps the button's default list."
+  },
+  {
+   "name": "asideTitle",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Question over the guided action; empty uses the catalog's `Prefer the guided route?`."
+  },
+  {
+   "name": "actionLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Label of the guided action; empty uses the catalog's `Agent setup`."
+  },
+  {
+   "name": "actionHref",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Destination of the guided action; empty renders it as a button that only emits `action`."
+  }
+ ],
+ "events": [
+  {
+   "name": "copy",
+   "payload": "(event: MouseEvent, value: string)",
+   "notes": "Re-emitted from `CopyPromptButton` after a successful copy."
+  },
+  {
+   "name": "action",
+   "payload": "MouseEvent",
+   "notes": "The guided action was activated."
+  }
+ ],
+ "slots": [
+  {
+   "name": "actions",
+   "scope": "",
+   "notes": "Replaces the copy button in the left column."
+  }
+ ],
  "purpose": "The \"Your AI agent, fluent in Azion\" card that opens the first section of a documentation home. Two columns in one framed card: on the left the title, one or two sentences on what the prompt gives the agent, and the inline `CopyPromptButton` with the agent marks; on the right, behind a vertical divider, the question \"Prefer the guided route?\" over an orange `Agent setup` button, set on an orange halftone panel that fades in from the bottom corner. Below the card's `@3xl` container size the columns stack and the divider turns horizontal. All four strings default to the catalog, so `<DocAgentCard :prompt=\"…\" />` is the whole reference card.",
  "useWhen": [
   "The first block under \"Start by interface\" (or the hero) of a documentation home, to hand the reader's coding agent the platform in one prompt and offer the guided setup next to it."

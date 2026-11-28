@@ -4,10 +4,10 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { renameSubpath } from '../src/cli/migrate.js'
-import { resolveBase, showAtBase } from './lib/base-ref.mjs'
+import { resolveBase } from './lib/base-ref.mjs'
+import { readBaseCatalog, readHeadCatalog } from './lib/catalog-parts.mjs'
 
 const PKG = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const CATALOG = resolve(PKG, 'catalog.json')
 const SNAPSHOT = resolve(PKG, 'scripts/api-snapshot.json')
 const MIGRATIONS_DIR = resolve(PKG, 'src/cli/migrations')
 const COMPONENT_KINDS = new Set(['component', 'root', 'subcomponent'])
@@ -147,13 +147,13 @@ export function diffApi(before, after, migrations) {
 function readBaseApi(against) {
   if (process.argv.includes('--snapshot')) return null
   const base = resolveBase({ against })
-  const raw = base ? showAtBase(base, 'packages/ui/catalog.json') : null
-  if (!raw) {
+  const catalog = readBaseCatalog(base)
+  if (!catalog) {
     if (against) throw new Error(`cannot read packages/ui/catalog.json at ${against}`)
     return null
   }
   return {
-    api: apiFromCatalog(JSON.parse(raw)),
+    api: apiFromCatalog(catalog),
     source: `${base.ref} (${base.commit.slice(0, 9)})`
   }
 }
@@ -164,7 +164,7 @@ if (invoked) {
   const update = args.includes('--update')
   const refIndex = args.indexOf('--against')
   const against = refIndex >= 0 ? args[refIndex + 1] : null
-  const after = apiFromCatalog(JSON.parse(readFileSync(CATALOG, 'utf8')))
+  const after = apiFromCatalog(readHeadCatalog(PKG))
   const base = update ? null : readBaseApi(against)
   const ref = base ? base.source : null
   if (!ref && !existsSync(SNAPSHOT)) {

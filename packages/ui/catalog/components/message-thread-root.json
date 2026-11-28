@@ -1,4 +1,34 @@
 {
+ "props": [
+  {
+   "name": "timestampFormat",
+   "type": "TimestampFormat",
+   "default": "'local'",
+   "required": "false",
+   "doc": "How every item's sent time reads: `relative` (`2 hours ago`), `local` date and time, `utc`, or `time` (hour and minute only) — Timestamp's own union."
+  },
+  {
+   "name": "loading",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Shows three placeholder messages in place of the items while the thread loads, and marks it busy."
+  },
+  {
+   "name": "ariaLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Accessible name of the list. Empty uses the locale catalog (`Conversation`)."
+  }
+ ],
+ "slots": [
+  {
+   "name": "default",
+   "scope": "—",
+   "notes": "The `MessageThread.Item` and `MessageThread.Group` children, oldest first. Not rendered while `loading`."
+  }
+ ],
  "purpose": "The conversation of a support ticket, oldest first, as Help Scout, Front, Plain and the Zendesk Agent Workspace show it: each message names its author (avatar, name, customer or agent), the channel it came by, when it was sent and, for email, who received it; then the body, the attachments and the quoted previous messages behind a toggle. Three types of item share the list: a public reply, an internal note (a warning band labelled \"Internal note\", so it never reads as a reply sent to the customer), and a system event line (\"Jane Doe changed status to Pending\"). A long middle collapses behind \"Show 6 earlier messages\". It is not `ChatMessage`, which is the generative AI chat (decision SUP-03).",
  "useWhen": [
   "The conversation on a support ticket or a customer case: the customer's emails and chats, the agents' replies, the internal notes agents leave each other, and the status changes in between.",

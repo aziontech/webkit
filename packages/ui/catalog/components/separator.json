@@ -1,4 +1,34 @@
 {
+ "props": [
+  {
+   "name": "orientation",
+   "type": "'horizontal' | 'vertical'",
+   "default": "'horizontal'",
+   "required": "false",
+   "doc": "Layout axis of the separator line."
+  },
+  {
+   "name": "label",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Fallback centered text shown when the default slot is empty."
+  },
+  {
+   "name": "decorative",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Purely visual line: renders role none instead of separator when there is no label."
+  }
+ ],
+ "slots": [
+  {
+   "name": "default",
+   "scope": "—",
+   "notes": "Centered content; overrides `label` when provided."
+  }
+ ],
  "purpose": "Thin separator line that visually splits content into groups. Renders as a full-width hairline (`horizontal`) or full-height hairline (`vertical`), and can carry centered content (an \"Or\"-style label) when the default slot or `label` prop is set. Unlike `ScrollArea` it adds no scrolling behaviour; it is a purely decorative-yet-semantic boundary exposing `role=\"separator\"`.",
  "useWhen": [
   "Separate groups of content inside a card, form, panel or menu.",

@@ -1,4 +1,34 @@
 {
+ "props": [
+  {
+   "name": "severity",
+   "type": "'critical' | 'high' | 'medium' | 'low' | 'info'",
+   "default": "'info'",
+   "required": "false",
+   "doc": "Severity level on the findings scale (exported as `SeverityTagSeverity`, distinct from the shared status `Severity`); sets how many glyph bars fill, their colour and the default label."
+  },
+  {
+   "name": "label",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Text of the tag. Empty uses the locale catalog (`Critical`, `High`, `Medium`, `Low`, `Info`)."
+  },
+  {
+   "name": "size",
+   "type": "'small' | 'medium'",
+   "default": "'medium'",
+   "required": "false",
+   "doc": "Size token; `medium` is 24px tall, `small` is 20px."
+  }
+ ],
+ "slots": [
+  {
+   "name": "default",
+   "scope": "—",
+   "notes": "Replaces the label text."
+  }
+ ],
  "purpose": "Use SeverityTag only for a level on the critical → info scale of findings and alerts; the state of a resource is a StatusIndicator, and any other category word is a Tag. SeverityTag labels an item with its place on an ordered severity scale: critical, high, medium, low or info. The level reads from a four-bar glyph, where the filled bars count the level, and from the label, so two levels never depend on colour alone to differ. It differs from `tag`, whose `severity` prop is a colour tone (success, warning, danger) with no order between values.",
  "useWhen": [
   "Show how severe an alert, finding, detection, incident or vulnerability is, in a table cell, a list row or a detail header.",

@@ -1,4 +1,66 @@
 {
+ "props": [
+  {
+   "name": "title",
+   "type": "string",
+   "default": "—",
+   "required": "true",
+   "doc": "The page title, rendered as the page h1."
+  },
+  {
+   "name": "description",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "One sentence under the title that says what the page is for."
+  },
+  {
+   "name": "size",
+   "type": "'small' | 'medium' | 'large'",
+   "default": "'medium'",
+   "required": "false",
+   "doc": "`small` marks a deeper page (14px semibold title); `medium` and `large` are 16px"
+  },
+  {
+   "name": "titleId",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Id set on the h1, so a landmark or form can name itself with aria-labelledby."
+  }
+ ],
+ "slots": [
+  {
+   "name": "description",
+   "scope": "—",
+   "notes": "Rich description content (links, inline buttons); replaces the `description` prop."
+  },
+  {
+   "name": "actions",
+   "scope": "—",
+   "notes": "The actions the page owns, Documentation first and the create action on the outer edge."
+  },
+  {
+   "name": "breadcrumbs",
+   "scope": "—",
+   "notes": "The trail back to the parent pages, above the title row; usually a `Breadcrumb` with `items`."
+  },
+  {
+   "name": "icon",
+   "scope": "—",
+   "notes": "A leading glyph or square avatar before the title, decorative (`aria-hidden`)."
+  },
+  {
+   "name": "meta",
+   "scope": "—",
+   "notes": "Short facts beside the title, such as a status `Tag`, and the page's `Info` link (`ConsoleLayout.ToolsTrigger`, first); wraps under the title when the row is narrow."
+  },
+  {
+   "name": "tabs",
+   "scope": "—",
+   "notes": "The tabs of the page's sections, across the full width under the title and actions."
+  }
+ ],
  "purpose": "The heading that opens a console page: an h1 in the console type set: 16px medium on a top-level page, 14px semibold on a deeper page (one with `breadcrumbs`, or `size=\"small\"`), a one-line description, and the actions the page owns on the right. When the row runs out of room the actions move below the copy together; on a phone they stack, each at full width. Four optional regions complete a detail page's header without local markup: a `breadcrumbs` trail above the title, an `icon` before it, `meta` (a status tag, a version) beside it, and `tabs` across the bottom. It replaces the header markup every list, detail, settings and create page used to copy by hand.",
  "useWhen": [
   "Use PageHeader once per console page for the h1, description and page actions; a band inside the page uses Subheader.",

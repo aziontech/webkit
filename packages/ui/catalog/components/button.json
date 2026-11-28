@@ -1,4 +1,116 @@
 {
+ "props": [
+  {
+   "name": "label",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Visible label text, the fallback of the default slot (pass one or the other). Use `IconButton` for icon-only controls."
+  },
+  {
+   "name": "variant",
+   "type": "'primary' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'link'",
+   "default": "'primary'",
+   "required": "false",
+   "doc": "Visual variant. `link` draws an inline text action in the link colour, with no box."
+  },
+  {
+   "name": "size",
+   "type": "'small' | 'medium' | 'large'",
+   "default": "'large'",
+   "required": "false",
+   "doc": "Size token; affects height, padding, and typography."
+  },
+  {
+   "name": "disabled",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Disables interaction and applies disabled tokens."
+  },
+  {
+   "name": "loading",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Shows loading state and disables activation."
+  },
+  {
+   "name": "icon",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Azion icon class for the icon drawn beside the label."
+  },
+  {
+   "name": "iconPosition",
+   "type": "'leading' | 'trailing'",
+   "default": "'leading'",
+   "required": "false",
+   "doc": "Which side of the label the icon sits on. `leading` is a glyph that names the action; `trailing` is a glyph that points at where it goes."
+  },
+  {
+   "name": "animated",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Nudges a trailing icon along its axis on hover. Off by default; marketing CTAs opt in."
+  },
+  {
+   "name": "href",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "When set to a safe URL, renders as a link (`<a>`); an unsafe URL is ignored, and a `download` attribute keeps `blob:` / `data:` (see Accessibility)."
+  },
+  {
+   "name": "target",
+   "type": "'_blank' | '_self'",
+   "default": "'_self'",
+   "required": "false",
+   "doc": "Link target when `href` is set."
+  },
+  {
+   "name": "type",
+   "type": "'button' | 'submit' | 'reset'",
+   "default": "'button'",
+   "required": "false",
+   "doc": "Native button type. `submit` lets the control submit its form; `disabled` and `loading` still block it. Ignored when `href` is set."
+  },
+  {
+   "name": "disabledReason",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Why the action is unavailable. While `disabled`, the button stays focusable and carries this text as its description, shown by the browser on hover."
+  },
+  {
+   "name": "loadingLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "What a screen reader hears when `loading` starts, such as `Saving changes`. Empty announces nothing."
+  }
+ ],
+ "events": [
+  {
+   "name": "click",
+   "payload": "MouseEvent",
+   "notes": "—"
+  }
+ ],
+ "slots": [
+  {
+   "name": "default",
+   "scope": "—",
+   "notes": "The visible label, as shadcn and Radix take children; falls back to `label`. Plain text keeps the button's typography."
+  },
+  {
+   "name": "leading",
+   "scope": "—",
+   "notes": "A mark drawn before the label, ahead of a leading `icon`. It stays first when `iconPosition=\"trailing\"`, so a brand mark and a trailing chevron can share one control."
+  }
+ ],
  "purpose": "The labelled control that triggers an action. `variant` ranks the action in its view (one `primary`, the rest `secondary`, `outline`, `ghost`, `danger` for a destructive one, or `link` for an action that reads as a link), `size` fits it to its context, and `loading` and `disabled` cover the states in between. With `href` it renders an anchor that looks the same, so a call to action that navigates needs no second component.",
  "useWhen": [
   "Use Button `variant=\"link\"` when the text runs an action (no navigation) but should read like a link.",

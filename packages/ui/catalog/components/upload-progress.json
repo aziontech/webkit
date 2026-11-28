@@ -1,4 +1,75 @@
 {
+ "models": [
+  "open"
+ ],
+ "props": [
+  {
+   "name": "items",
+   "type": "UploadProgressItem[]",
+   "default": "[]",
+   "required": "false",
+   "doc": "The files in the transfer, in order, with their state and progress."
+  },
+  {
+   "name": "operation",
+   "type": "'upload' | 'move' | 'delete'",
+   "default": "'upload'",
+   "required": "false",
+   "doc": "What the transfer does; picks the header wording and the glyph."
+  },
+  {
+   "name": "title",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Overrides the header text. Empty builds it from the operation and the counts."
+  },
+  {
+   "name": "floating",
+   "type": "boolean",
+   "default": "true",
+   "required": "false",
+   "doc": "Fixes the card to the inline-end bottom corner of the viewport; false renders it in the flow."
+  },
+  {
+   "name": "cancelable",
+   "type": "boolean",
+   "default": "true",
+   "required": "false",
+   "doc": "Shows Cancel on running and waiting files and Cancel all in the header."
+  },
+  {
+   "name": "open",
+   "type": "boolean",
+   "default": "undefined",
+   "required": "false",
+   "doc": "Two-way value (`v-model:open`)."
+  }
+ ],
+ "events": [
+  {
+   "name": "cancel",
+   "payload": "(event: MouseEvent, id?: string)",
+   "notes": "Cancel on one file (its `id`) or Cancel all (no `id`). The parent stops the transfer."
+  },
+  {
+   "name": "retry",
+   "payload": "(event: MouseEvent, id?: string)",
+   "notes": "Retry on one failed file (its `id`) or Retry failed (no `id`)."
+  },
+  {
+   "name": "close",
+   "payload": "(event: MouseEvent)",
+   "notes": "Close was pressed; offered only once every file has finished."
+  }
+ ],
+ "slots": [
+  {
+   "name": "actions",
+   "scope": "—",
+   "notes": "Buttons for the finished transfer beside Close (for example `Open folder`). Shown when done."
+  }
+ ],
  "purpose": "Use UploadProgress for a floating card that tracks a background transfer while the person keeps working; the files picked in a form field are a FileTokenGroup, and one measurable task in place is a Progress. A card that follows a file transfer to its end while the person keeps working: uploading files into a bucket, moving objects between folders or deleting them. Its header says what is happening and how far it got (`Uploading 2 of 5 files`) over one overall bar; below it each file has its own bar, its state and a Cancel or Retry button. When every file has finished the header turns into the outcome (`5 files uploaded`, or `4 files uploaded, 1 failed` with Retry failed) and the card can be closed. It floats at the inline-end bottom corner by default, so it survives route changes in the console shell. Taken from the Console Kit's object storage progress card, extended with the per-file list the design sample's bucket browser needs.",
  "useWhen": [
   "A bucket upload that keeps running after the upload dialog closes.",

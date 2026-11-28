@@ -1,4 +1,20 @@
 {
+ "props": [
+  {
+   "name": "type",
+   "type": "'single' | 'multiple'",
+   "default": "'single'",
+   "required": "false",
+   "doc": "Whether one or several entries can be open at once."
+  }
+ ],
+ "slots": [
+  {
+   "name": "default",
+   "scope": "—",
+   "notes": "The `DocAccordion` children, in order. Each child's `title` and `defaultOpen` are read; its body is rendered inside the panel."
+  }
+ ],
  "purpose": "The FAQ and \"expand for detail\" block of a documentation page. It reads the `title` of each `DocAccordion` child to build the triggers and renders the child body in the panel, so an author writes only titles and prose. It always ships as a card (surface, outer rule, radius) so a run of rows reads as one closed group in an open prose column. Built on `Accordion` at `size=\"large\"`.",
  "useWhen": [
   "Use DocAccordionGroup only inside documentation pages (Markdown AccordionGroup); product UI uses Accordion.",

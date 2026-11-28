@@ -1,4 +1,27 @@
 {
+ "props": [
+  {
+   "name": "orientation",
+   "type": "'horizontal' | 'vertical'",
+   "default": "'horizontal'",
+   "required": "false",
+   "doc": "Axis the panes are laid out on; horizontal places them side by side, vertical stacks them."
+  },
+  {
+   "name": "ariaLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Accessible name for the group as a whole."
+  }
+ ],
+ "slots": [
+  {
+   "name": "default",
+   "scope": "—",
+   "notes": "On the root, the panes and handles in the order they appear. On a pane, its content. The handle takes no slot."
+  }
+ ],
  "purpose": "A group of adjacent regions whose shared edges the reader can drag. It is the layout primitive behind a workspace — an editor with a terminal under it and a preview beside it — where every region is content the reader is working in and the split between them is theirs to set. It exists because `Sidebar` was being used for both jobs. `Sidebar` is the app's NAVIGATION rail: it collapses to icons, it hides, it is the thing you leave to go somewhere. A terminal, a preview and a code editor are not places you navigate to — they are the work — and dressing two of them as navigation rails made a screen with three \"sidebars\" and one document, on an axis `Sidebar` does not even have (it has no horizontal edge, so a terminal under an editor had to hand-roll its own splitter). This component owns the EDGE; `Sidebar` goes back to owning navigation.",
  "useWhen": [
   "Two or more content regions share an edge the reader should be able to move (editor + terminal, editor + preview, list + detail).",

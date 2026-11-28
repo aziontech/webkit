@@ -1,4 +1,37 @@
 {
+ "props": [
+  {
+   "name": "ariaLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Accessible name for the scrollable track, announced before its contents."
+  },
+  {
+   "name": "variant",
+   "type": "CarouselVariant",
+   "default": "'strip'",
+   "required": "false",
+   "doc": "Layout of the row: `strip` sets the cards edge to edge as one ruled strip, `cards` separates them with a gutter and rounds each card."
+  }
+ ],
+ "slots": [
+  {
+   "name": "default",
+   "scope": "—",
+   "notes": "The slides, composed as `Carousel.Item` elements in reading order."
+  },
+  {
+   "name": "controls",
+   "scope": "—",
+   "notes": "The step controls, composed as `Carousel.Previous` and `Carousel.Next`; rendered above the track, at the row's end when a header is set."
+  },
+  {
+   "name": "header",
+   "scope": "—",
+   "notes": "Content at the start of the controls row, usually the band's title; the controls move to the row's end."
+  }
+ ],
  "purpose": "A horizontally scrollable track of cards with snap points and a pair of step controls. It is built on native scrolling and CSS scroll snap rather than a carousel runtime, so it is draggable, swipeable and keyboard-scrollable by default, and it never moves on its own. The unit is Carousel, then a `Carousel.Item` card, then its content — usually a `quote` or a `feature-item`. Two layouts, set on the root with `variant`: `strip` (the default) sets the cards edge to edge with no gutter — each draws its own hairline and the next one overlaps it by a pixel, so the row reads as one ruled strip; `cards` separates them with a gutter and rounds each one, so the row reads as a set of standalone cards. Each card takes its width from its own `size`, never from a class. The track fades at whichever end still has cards past it. An optional `header` slot shares the row the step controls sit in: the band's title goes at the start and the controls move to the end, so a titled carousel needs no hand-built row around it.",
  "useWhen": [
   "Use Carousel when the reader steps through cards themself.",

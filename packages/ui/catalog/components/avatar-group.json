@@ -1,4 +1,41 @@
 {
+ "props": [
+  {
+   "name": "items",
+   "type": "AvatarGroupItem[]",
+   "default": "() => []",
+   "required": "false",
+   "doc": "The people, in display order: `{ name, src?, label? }`; `name` is the accessible name, the hint and the initials."
+  },
+  {
+   "name": "max",
+   "type": "number",
+   "default": "4",
+   "required": "false",
+   "doc": "Avatars shown before the rest collapse into the `+N` button; `0` shows every avatar."
+  },
+  {
+   "name": "size",
+   "type": "'small' | 'medium' | 'large'",
+   "default": "'medium'",
+   "required": "false",
+   "doc": "Size of each avatar (24 / 32 / 48 px), the same steps as `Avatar`."
+  },
+  {
+   "name": "orientation",
+   "type": "'horizontal' | 'vertical'",
+   "default": "'horizontal'",
+   "required": "false",
+   "doc": "Direction the avatars stack and overlap in."
+  },
+  {
+   "name": "ariaLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Accessible name of the group; empty uses the catalog count (`5 people`)."
+  }
+ ],
  "purpose": "Shows the people behind one thing as a row of overlapping avatars: the members of a team, the owners of a resource, who is viewing a page now. It shows up to `max` avatars, each named by its person, and counts the rest in a `+N` button that opens a list of their names. It draws its avatars with the same tokens as `avatar` but without importing it, and opens the list with the native popover, so the whole group stays under 5 KB gzip.",
  "useWhen": [
   "A table cell, card or header that names the people on something: team members, owners, reviewers, collaborators.",

@@ -1,4 +1,34 @@
 {
+ "props": [
+  {
+   "name": "priority",
+   "type": "'urgent' | 'high' | 'medium' | 'low' | 'none'",
+   "default": "'none'",
+   "required": "false",
+   "doc": "Priority level (exported as `PriorityTagPriority`); sets the glyph (alert mark, filled bars or dots) and the default label."
+  },
+  {
+   "name": "label",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Text of the tag. Empty uses the locale catalog (`Urgent`, `High`, `Medium`, `Low`, `No priority`)."
+  },
+  {
+   "name": "size",
+   "type": "'small' | 'medium'",
+   "default": "'medium'",
+   "required": "false",
+   "doc": "Size token; `medium` is 24px tall, `small` is 20px."
+  }
+ ],
+ "slots": [
+  {
+   "name": "default",
+   "scope": "—",
+   "notes": "Replaces the visible label text; the hidden `Priority:` prefix remains."
+  }
+ ],
  "purpose": "Use PriorityTag only for the priority of a ticket, task or request on the urgent → low scale, or for \"no priority\"; the severity of a finding or alert is a SeverityTag, and the state of a ticket is a StatusIndicator or a Tag. PriorityTag labels a work item with how soon it should be handled: urgent, high, medium, low or none. The level reads from a three-bar signal glyph (the filled bars count the level), from a distinct alert mark for urgent, from three flat dots for none, and from the label, so no level depends on colour alone. Its accessible name always says the axis (\"Priority: High\"), which is why it is its own component and not a SeverityTag (decision SUP-05).",
  "useWhen": [
   "Show how urgent a support ticket, task, issue or request is, in a ticket list row, a table cell, a board card or a ticket detail header.",

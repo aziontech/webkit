@@ -1,4 +1,100 @@
 {
+ "props": [
+  {
+   "name": "src",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Audio source: a URL, an object URL or a data URL built from base64 audio. Empty disables the controls."
+  },
+  {
+   "name": "title",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Name of the clip, shown above the controls and used as the accessible name of the control group."
+  },
+  {
+   "name": "duration",
+   "type": "number",
+   "default": "undefined",
+   "required": "false",
+   "doc": "Length of the clip in seconds, shown until the browser reads it from the file. Unset shows a placeholder."
+  },
+  {
+   "name": "transcript",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Text the audio speaks, shown in a collapsible Transcript section under the controls. Empty hides the section."
+  },
+  {
+   "name": "playbackRates",
+   "type": "number[]",
+   "default": "[]",
+   "required": "false",
+   "doc": "Playback speeds the speed control cycles through, in order. Empty hides it; it starts at 1 when listed, else the first."
+  },
+  {
+   "name": "downloadable",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Shows a Download link to `src`."
+  },
+  {
+   "name": "fileName",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "File name the Download link saves the audio as. Empty lets the browser pick one."
+  },
+  {
+   "name": "loading",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "The audio is still being generated or fetched: the play control shows a spinner and the other controls are disabled."
+  },
+  {
+   "name": "error",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Why the audio cannot play. Set, the controls are disabled and this text replaces the time."
+  },
+  {
+   "name": "disabled",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Disables every control and applies the disabled tokens."
+  },
+  {
+   "name": "ariaLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Accessible name of the control group when there is no `title`. Empty falls back to the catalog's Audio player."
+  }
+ ],
+ "events": [
+  {
+   "name": "play",
+   "payload": "Event",
+   "notes": "Playback started (the audio element's `play` event)."
+  },
+  {
+   "name": "pause",
+   "payload": "Event",
+   "notes": "Playback paused, by the reader or because the clip reached its end (the element's `pause` event)."
+  },
+  {
+   "name": "retry",
+   "payload": "MouseEvent",
+   "notes": "Try again in the error state was pressed. The button renders only when this event has a listener; an error the audio element reported is cleared and the element loads `src` again, and the app clears or keeps `error`."
+  }
+ ],
  "purpose": "A compact player for one audio clip: play and pause, a seek bar between the current time and the duration, mute and volume, and, when asked for, a playback speed control, a download link and a transcript. It plays what the app hands it (a URL, an object URL or a `data:` URL built from base64 audio) on the browser's own audio element; it fetches and decodes nothing. It owns the generating, buffering and error states, so an AI reply that speaks, or a stored recording, looks the same everywhere.",
  "useWhen": [
   "An AI reply that carries audio: speech generated from text, generated music or sound, an audio part of a chat message.",

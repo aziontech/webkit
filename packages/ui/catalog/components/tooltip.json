@@ -1,4 +1,72 @@
 {
+ "models": [
+  "open"
+ ],
+ "props": [
+  {
+   "name": "content",
+   "type": "string",
+   "default": "—",
+   "required": "true",
+   "doc": "Plain text shown inside the tooltip."
+  },
+  {
+   "name": "side",
+   "type": "'top' | 'bottom' | 'start' | 'end' | 'auto'",
+   "default": "'top'",
+   "required": "false",
+   "doc": "Side of the trigger the tooltip opens on, flipped when it does not fit; `'auto'` picks the side with the most room at open time."
+  },
+  {
+   "name": "align",
+   "type": "'start' | 'center' | 'end'",
+   "default": "'center'",
+   "required": "false",
+   "doc": "Alignment along the trigger edge."
+  },
+  {
+   "name": "sideOffset",
+   "type": "number",
+   "default": "8",
+   "required": "false",
+   "doc": "Pixel gap between the trigger and the tooltip."
+  },
+  {
+   "name": "delay",
+   "type": "number",
+   "default": "200",
+   "required": "false",
+   "doc": "Hover-open delay in milliseconds."
+  },
+  {
+   "name": "disabled",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Disables tooltip activation."
+  },
+  {
+   "name": "defaultOpen",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Initial open state when uncontrolled."
+  },
+  {
+   "name": "open",
+   "type": "boolean",
+   "default": "undefined",
+   "required": "false",
+   "doc": "Two-way value (`v-model:open`)."
+  }
+ ],
+ "slots": [
+  {
+   "name": "default",
+   "scope": "—",
+   "notes": "The trigger element. Tooltip anchors to its bounding box."
+  }
+ ],
  "purpose": "Surfaces a short hint anchored to a trigger element when the user hovers, focuses, or long-presses it. Use for icon-only buttons, abbreviations, or any control whose meaning is not obvious from its label alone. **Not** for rich content or interactive children — use `popover` instead.",
  "useWhen": [
   "Use Tooltip for a one-line plain-text name or hint on a control, shown on hover or focus; it cannot hold links. For rich or interactive content opened by a click use Popover; for a read-only rich preview on hover use HoverCard.",

@@ -1,4 +1,27 @@
 {
+ "props": [
+  {
+   "name": "variant",
+   "type": "'note' | 'info' | 'tip' | 'check' | 'warning' | 'danger'",
+   "default": "'note'",
+   "required": "false",
+   "doc": "Which admonition this is; drives the severity color and the icon."
+  },
+  {
+   "name": "label",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Fallback copy when the default slot is empty."
+  }
+ ],
+ "slots": [
+  {
+   "name": "default",
+   "scope": "—",
+   "notes": "The callout copy: prose with links and inline code, or paragraphs and a list, laid out by the callout since `DocProse` stops at its edge. The copy region is a flow container, so server-rendered block markup stays inside the box."
+  }
+ ],
  "purpose": "The admonition a documentation page interrupts itself with — Note, Info, Tip, Check, Warning, Danger — rendered on the Azion UI `Alert` surface, so the border, the icon and the radius come from the design system rather than from this layer. Every variant sits on the calm `--bg-surface` of the reading column: the severity reads from the border and the glyph colour, never from a full status fill. Its anatomy is a glyph and a column of prose — a sentence, or a few short paragraphs and a list — nothing else: no title row.",
  "useWhen": [
   "Use DocCallout only in documentation prose (Note, Tip, Warning); console pages use Alert.",

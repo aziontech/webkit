@@ -1,4 +1,48 @@
 {
+ "props": [
+  {
+   "name": "variant",
+   "type": "'plain' | 'band'",
+   "default": "'plain'",
+   "required": "false",
+   "doc": "Whether the strip paints its own ground; `band` fills it with the page canvas so a textured hero cannot show through the marks, and the floor still reads continuous with the band above it."
+  },
+  {
+   "name": "marks",
+   "type": "string[]",
+   "default": "[]",
+   "required": "false",
+   "doc": "Registry names of the marks rendered in the row, in order; an unregistered name renders as its own typographic wordmark so the row stays complete."
+  },
+  {
+   "name": "items",
+   "type": "MarqueeItem[]",
+   "default": "[]",
+   "required": "false",
+   "doc": "Short claims printed in the row instead of marks, each with its label and an optional leading icon class; when set, `marks` is not rendered."
+  },
+  {
+   "name": "label",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Eyebrow above the row, stating the claim the marks make."
+  },
+  {
+   "name": "duration",
+   "type": "number",
+   "default": "0",
+   "required": "false",
+   "doc": "Seconds for one full pass; left at `0` it is derived from the number of marks, or of items, so every strip moves at one speed."
+  },
+  {
+   "name": "ariaLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Accessible name for the row of marks, announced instead of an unnamed list."
+  }
+ ],
  "purpose": "An endlessly looping row of brand marks — the trust strip that names the companies running on the platform, and the stack strip that names the frameworks and clouds a workload already uses. The marks come from the package's own registry and are drawn in one ink, so a strip reads as a list rather than as a dozen competing palettes. The same strip can instead print short claims, each with an optional leading icon, for the benefits line that floors a closing band. Its loop (the travelling track, the duplicate copy hidden from assistive technology, hover/focus pause and the pause control) is an internal part shared with `recognition-marquee-section` and `photo-marquee-section`.",
  "useWhen": [
   "Use Marquee for a decorative moving strip of brand marks.",

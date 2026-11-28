@@ -55,12 +55,12 @@ function escapeAttribute(text) {
 
 function entryForTag(catalog, bindings, rawName) {
   const name = rawName.includes('-') && !rawName.includes('.') ? pascal(rawName) : rawName
-  if (bindings.has(name)) return catalog.getEntry(bindings.get(name))
+  if (bindings.has(name)) return catalog.getDetails(bindings.get(name))
   const dot = name.indexOf('.')
   if (dot <= 0) return null
   const base = bindings.get(name.slice(0, dot))
   if (!base) return null
-  return catalog.getEntry(`${base}-${kebab(name.slice(dot + 1))}`)
+  return catalog.getDetails(`${base}-${kebab(name.slice(dot + 1))}`)
 }
 
 function messageFor(prop, dropped, slots) {

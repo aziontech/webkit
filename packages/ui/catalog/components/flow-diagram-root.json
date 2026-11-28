@@ -1,4 +1,89 @@
 {
+ "models": [
+  "openKeys"
+ ],
+ "props": [
+  {
+   "name": "nodes",
+   "type": "FlowDiagramNodeData[]",
+   "default": "[]",
+   "required": "false",
+   "doc": "Nodes of a data-driven diagram; each renders as a full card. Leave empty to compose the parts by hand."
+  },
+  {
+   "name": "edges",
+   "type": "FlowDiagramEdgeData[]",
+   "default": "[]",
+   "required": "false",
+   "doc": "Connectors between nodes by id; they also decide the columns. Empty joins each step to the next."
+  },
+  {
+   "name": "orientation",
+   "type": "'horizontal' | 'vertical' | 'responsive'",
+   "default": "'responsive'",
+   "required": "false",
+   "doc": "Lays the steps out in a row, in a column, or in a row that stacks when its container is narrow."
+  },
+  {
+   "name": "align",
+   "type": "'start' | 'center'",
+   "default": "'start'",
+   "required": "false",
+   "doc": "Vertical alignment of the steps in a row."
+  },
+  {
+   "name": "uniform",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Gives every step the width and height of the largest one."
+  },
+  {
+   "name": "loading",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Shows placeholder steps while the diagram loads."
+  },
+  {
+   "name": "showPorts",
+   "type": "boolean",
+   "default": "true",
+   "required": "false",
+   "doc": "Draws the port squares where connectors meet the steps; turn off for a diagram a reader only views."
+  },
+  {
+   "name": "ariaLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Accessible name of the diagram. Empty uses the locale catalog (`Diagram`)."
+  },
+  {
+   "name": "openKeys",
+   "type": "string[]",
+   "default": "() => []",
+   "required": "false",
+   "doc": "Two-way value (`v-model:openKeys`)."
+  }
+ ],
+ "slots": [
+  {
+   "name": "default",
+   "scope": "—",
+   "notes": "Composed mode: nodes and groups, in flow order."
+  },
+  {
+   "name": "actions",
+   "scope": "{ node: FlowDiagramNodeData }",
+   "notes": "Data mode: controls at the end of a node's title row."
+  },
+  {
+   "name": "empty",
+   "scope": "—",
+   "notes": "Replaces the `EmptyState` shown when there are no nodes."
+  }
+ ],
  "purpose": "The one in-product diagram (owner decision RV-Y1, 2026-11-18): it kept the old FlowDiagram parts and replaced TopologyDiagram in the 6.0 clean break. A naked root lays steps out and draws the connectors. **Data mode** (`nodes` + `edges`): edges set the columns and each node renders the richest card its data allows. **Composed mode**: hand-written parts in the default slot. `orientation=\"responsive\"` lays the steps in a row only when the whole row fits its container, and stacks them into a rail otherwise.",
  "useWhen": [
   "A request path or pipeline: steps in order joined by connectors.",

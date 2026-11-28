@@ -2380,7 +2380,8 @@ The console does not build after the run, as expected: the `MANUAL` list is the 
 
 The MCP server, the ESLint plugin and the CLI read the new layout; this section matters only for your
 own scripts that open `node_modules/@aziontech/ui/catalog.json`. The file is now metadata only
-(1.0 MB, was 7.5 MB); the source code and the component prose moved next to it into `catalog/`:
+(0.8 MB, was 7.5 MB); the source code, the component prose and the props, events and slots tables
+moved next to it into `catalog/`:
 
 | v5 field                                                                       | v6 location                                                                                           |
 | ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
@@ -2390,6 +2391,7 @@ own scripts that open `node_modules/@aziontech/ui/catalog.json`. The file is now
 | `patterns[id].guidelines`                                                      | `catalog/blocks/<id>.json` → `guidelines`                                                             |
 | `imports[subpath].examples`                                                    | `catalog/examples/<subpath>.json` → `examples` (the path is in `imports[subpath].examplesFile`)       |
 | `imports[subpath].purpose`, `useWhen`, `avoidWhen`, `related`, `bestPractices` | `catalog/components/<subpath>.json` (the path is in `imports[subpath].docsFile`)                      |
+| `imports[subpath].props`, `events`, `slots`, `models`                          | `catalog/components/<subpath>.json` (the path is in `imports[subpath].docsFile`)                      |
 
 Component categories are singular and match the source folders: `actions` → `action`, `inputs` →
 `input`, `sections` → `section`, `documentation` → `docs`, and `utils` is gone (`spinner` is

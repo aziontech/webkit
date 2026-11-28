@@ -1,4 +1,55 @@
 {
+ "props": [
+  {
+   "name": "variant",
+   "type": "CardGridVariant",
+   "default": "'gap'",
+   "required": "false",
+   "doc": "Register of the grid: gutters between self-contained cards, hairline rules drawn by the gaps, or framed cells that draw their own rules and marks."
+  },
+  {
+   "name": "columns",
+   "type": "CardGridColumns",
+   "default": "3",
+   "required": "false",
+   "doc": "How many columns the grid fans out to at the large breakpoint."
+  },
+  {
+   "name": "mobileColumns",
+   "type": "CardGridMobileColumns",
+   "default": "1",
+   "required": "false",
+   "doc": "How many columns the grid holds below the small breakpoint."
+  },
+  {
+   "name": "dividerColor",
+   "type": "CardGridDividerColor",
+   "default": "'default'",
+   "required": "false",
+   "doc": "Weight of the hairline rules in the `divider` register."
+  },
+  {
+   "name": "flush",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "In the `frame` register, the surrounding frame already draws the grid's outer rules: the grid drops its own top and left ones and lays its right and bottom ones onto the frame's, so a framed column keeps one hairline per edge."
+  },
+  {
+   "name": "layout",
+   "type": "CardGridLayout",
+   "default": "'balanced'",
+   "required": "false",
+   "doc": "How the cells fill the rows: `balanced` picks the narrowest track count that keeps the fewest rows `columns` allows, so a count that splits evenly fills every row (2 → halves, 4 → 2 × 2), and a short last row keeps the track width with its trailing tracks left empty, as azion.com does (5 → 3 + 2, 7 → 3 + 3 + 1); `fixed` keeps a strict `columns`-wide grid whatever the count."
+  }
+ ],
+ "slots": [
+  {
+   "name": "default",
+   "scope": "—",
+   "notes": "The cells, in reading order. In the `frame` register they are `CardGrid.Cell` elements; in the `divider` register each cell fills its own background."
+  }
+ ],
  "purpose": "The responsive cell grid of the page language, in three registers: spaced cards separated by real gutters, a hairline box grid whose internal rules are the gaps themselves, and a framed grid whose cells are real `registration-frame` elements. The `frame` register is the one that composes: each `CardGrid.Cell` draws its own rules and corner marks and carries its own fill, so the grid needs no background trick and nests flush inside a column that already owns the outer edges.",
  "useWhen": [
   "For a row or block of equal cells that should fan out from one column on a phone to several on a wide screen.",

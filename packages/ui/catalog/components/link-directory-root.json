@@ -1,4 +1,34 @@
 {
+ "props": [
+  {
+   "name": "ariaLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Accessible name for the navigation landmark; a page carrying more than one needs each of them named."
+  },
+  {
+   "name": "columns",
+   "type": "LinkDirectoryColumns",
+   "default": "4",
+   "required": "false",
+   "doc": "How many columns the directory fans out to at the large breakpoint."
+  },
+  {
+   "name": "mobileColumns",
+   "type": "LinkDirectoryMobileColumns",
+   "default": "1",
+   "required": "false",
+   "doc": "How many columns the directory holds below the small breakpoint."
+  }
+ ],
+ "slots": [
+  {
+   "name": "default",
+   "scope": "—",
+   "notes": "The columns, composed as `LinkDirectory.Column` elements in reading order."
+  }
+ ],
  "purpose": "A directory of destinations laid out in columns on one set of shared hairlines: each column carries an overline heading over a rule, then its rows — a glyph, the destination's name, and one line of what it is. It is the page-level navigation band a marketing page closes a section with, so a reader who got that far can leave for anything the platform holds without going back to the bar.",
  "useWhen": [
   "Use LinkDirectory for a columned directory of destinations inside a marketing band.",

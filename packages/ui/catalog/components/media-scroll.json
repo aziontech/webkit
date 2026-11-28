@@ -1,4 +1,58 @@
 {
+ "props": [
+  {
+   "name": "items",
+   "type": "MediaScrollItem[]",
+   "default": "[]",
+   "required": "false",
+   "doc": "The claims, in reading order; each item is a title, the sentence that opens with it, and the image shown while it is open."
+  },
+  {
+   "name": "size",
+   "type": "'small' | 'medium' | 'large'",
+   "default": "'medium'",
+   "required": "false",
+   "doc": "Height the open claim is held to, and so the height of the whole stack beside the media."
+  },
+  {
+   "name": "dwell",
+   "type": "number",
+   "default": "0.7",
+   "required": "false",
+   "doc": "Screen-heights of scrolling each claim holds while the band is pinned; the band's total scroll is one screen plus this much per claim."
+  },
+  {
+   "name": "showProgress",
+   "type": "boolean",
+   "default": "true",
+   "required": "false",
+   "doc": "Fills a hairline along the open claim's bottom edge as its share of the scroll is spent."
+  }
+ ],
+ "events": [
+  {
+   "name": "active-index-change",
+   "payload": "number",
+   "notes": "The open claim changed; the payload is the index now open. Fires on the scroll that moved it and on a reader selecting a claim."
+  }
+ ],
+ "slots": [
+  {
+   "name": "media",
+   "scope": "{ item: MediaScrollItem, index: number, active: boolean }",
+   "notes": "The claim's medium; replaces the image built from the item's own source. Mounted fresh on every change, so an entrance animation inside it replays."
+  },
+  {
+   "name": "actions",
+   "scope": "{ item: MediaScrollItem, index: number, active: boolean }",
+   "notes": "The claim's own controls, pinned to the bottom edge of the open claim. From `lg` up they show only while the claim is open and are out of the tab order while it is collapsed; below `lg` every claim is open and carries its own. Nothing renders when the slot is empty."
+  },
+  {
+   "name": "backdrop",
+   "scope": "—",
+   "notes": "Fills the media frame behind every claim's medium, from `lg` up. Mounted once and never swapped, so a texture or an animated surface placed here holds still while the media change over it. Nothing renders when the slot is empty."
+  }
+ ],
  "purpose": "A band that pins to the viewport and is read by scrolling through it: a stack of claims on one side, one piece of media on the other, and the scroll position — not a pointer — deciding which claim is open. Each claim expands in turn while the ones already read collapse and stack above it, so the column keeps one height and the reader always sees where they are in the run. The media beside it is replaced, not dimmed: the outgoing scene leaves and the incoming one mounts, so a scene that animates plays its entrance every time it is reached.",
  "useWhen": [
   "Use MediaScroll (primitive) for claims that open one by one as the reader scrolls past pinned media.",

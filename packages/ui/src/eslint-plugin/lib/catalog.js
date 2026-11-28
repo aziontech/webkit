@@ -52,7 +52,27 @@ function levenshtein(a, b) {
   return prev[n]
 }
 
-function build(json) {
+function detailsReader(imports, baseDir) {
+  const cache = new Map()
+  return (sub) => {
+    const e = imports[sub]
+    if (!e) return null
+    if (!e.docsFile || !baseDir) return e
+    if (!cache.has(sub)) {
+      const { docsFile, ...rest } = e
+      let part = {}
+      try {
+        part = JSON.parse(readFileSync(join(baseDir, docsFile), 'utf-8'))
+      } catch (err) {
+        warnOnce(`failed to read ${docsFile} next to the Azion UI catalog (${err.message}).`)
+      }
+      cache.set(sub, { ...rest, ...part })
+    }
+    return cache.get(sub)
+  }
+}
+
+function build(json, baseDir) {
   const imports = json.imports || {}
   const subpaths = Object.keys(imports)
   const set = new Set(subpaths)
@@ -74,6 +94,7 @@ function build(json) {
     tokens: json.tokens || {},
     has: (sub) => set.has(sub),
     getEntry: (sub) => imports[sub] || null,
+    getDetails: detailsReader(imports, baseDir),
     nearestPublishedPrefix(sub) {
       if (!sub.includes('/')) return null
       const parts = sub.split('/')
@@ -109,6 +130,7 @@ function empty() {
     tokens: {},
     has: () => false,
     getEntry: () => null,
+    getDetails: () => null,
     nearestPublishedPrefix: () => null,
     suggestSubpaths: () => []
   }
@@ -126,7 +148,7 @@ export function loadCatalog(cwd) {
     )
   } else {
     try {
-      value = build(JSON.parse(readFileSync(path, 'utf-8')))
+      value = build(JSON.parse(readFileSync(path, 'utf-8')), dirname(path))
     } catch (err) {
       value = empty()
       warnOnce(

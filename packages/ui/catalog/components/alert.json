@@ -1,4 +1,86 @@
 {
+ "props": [
+  {
+   "name": "severity",
+   "type": "'info' | 'success' | 'warning' | 'danger'",
+   "default": "'info'",
+   "required": "false",
+   "doc": "Visual severity variant."
+  },
+  {
+   "name": "size",
+   "type": "'small' | 'medium'",
+   "default": "'medium'",
+   "required": "false",
+   "doc": "Size token. Drives the banner height, inline padding, copy scale, and the trailing control sizes."
+  },
+  {
+   "name": "label",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Fallback message copy when the default slot is empty."
+  },
+  {
+   "name": "title",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Bold heading above the message copy; hidden when empty."
+  },
+  {
+   "name": "icon",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Azion icon class override for the leading icon."
+  },
+  {
+   "name": "actionLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Label for the built-in secondary action button; hidden when empty."
+  },
+  {
+   "name": "closable",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "When true, shows a close control that dismisses the message."
+  },
+  {
+   "name": "life",
+   "type": "number",
+   "default": "0",
+   "required": "false",
+   "doc": "Duration in milliseconds before auto-dismiss; `0` disables auto-dismiss."
+  }
+ ],
+ "events": [
+  {
+   "name": "action",
+   "payload": "MouseEvent",
+   "notes": "Emitted when the built-in action button is clicked."
+  },
+  {
+   "name": "close",
+   "payload": "(event: Event)",
+   "notes": "Emitted when the message is dismissed, after the fade. Carries the originating event: the close button's `MouseEvent`, the `Escape` `KeyboardEvent`, or an `Event` of type `timeout` after `life` expires."
+  }
+ ],
+ "slots": [
+  {
+   "name": "actions",
+   "scope": "—",
+   "notes": "Custom action control; replaces the built-in Button when provided."
+  },
+  {
+   "name": "default",
+   "scope": "—",
+   "notes": "Alert copy. Inline content — plain text plus anchors, which the message region styles with the `.text-link` token — or flow content such as paragraphs and a list. The copy region is a flow container (a `div`, not a `p`), so block markup arriving from a server render stays inside it instead of being closed out beside the copy. Falls back to `label` when empty."
+  }
+ ],
  "purpose": "Use Alert for a persistent message on a console page or section (info, warning, error) — the answer for 'banner' or 'notice'. A short confirmation after an action that disappears on its own is a Toast. Inline feedback banner that communicates status, alerts, or progress. Presents a severity-marked box (a neutral box for info, a soft tint for success, warning and danger, always with default text) with a leading icon, an optional bold `title` over the copy, and message copy that may carry inline links, plus an optional secondary action button.",
  "useWhen": [
   "A status, warning or error that belongs to a page, section or form and should stay visible in context.",

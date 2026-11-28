@@ -1,4 +1,27 @@
 {
+ "props": [
+  {
+   "name": "severity",
+   "type": "`Severity` (`'neutral' | 'info' | 'success' | 'warning' | 'danger'`)",
+   "default": "'success'",
+   "required": "false",
+   "doc": "Severity token driving the status dot color. `Severity` is the shared status scale, exported from this component (and from `badge` and `tag`)."
+  },
+  {
+   "name": "loading",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Transitional state: a spinner replaces the dot and the label gains a trailing ellipsis (`…`), so pass the bare verb; a trailing `…` or `...` already in the label is not doubled."
+  },
+  {
+   "name": "label",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Visible label text. Empty uses the locale catalog (`Status`)."
+  }
+ ],
  "purpose": "Use StatusIndicator for the current state of one resource (Active, Failed, Deploying) in a table column or detail header — the default answer for 'status'. A category or outcome word is a Tag, a number is a Badge, a level on the critical → info scale is a SeverityTag, and an HTTP code is a StatusCode. Shows the settled or transitional state of one resource as a colored dot (or a spinner while `loading`) beside a short label: Active, Failed, Paused, Deploying. It is the status column of tables and lists and the status line of a detail header, so it is static text, not a live region.",
  "useWhen": [
   "The state of a resource in a table cell, a list row or a detail header: Active, Failed, Paused.",

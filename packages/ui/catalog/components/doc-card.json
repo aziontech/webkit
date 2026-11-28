@@ -1,4 +1,67 @@
 {
+ "props": [
+  {
+   "name": "title",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Card heading."
+  },
+  {
+   "name": "eyebrow",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Small muted line above the title — who makes the thing, when the title does not say."
+  },
+  {
+   "name": "icon",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Azion icon class for the leading glyph. Ignored when the `icon` slot is filled."
+  },
+  {
+   "name": "href",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Destination; when set the whole card becomes the link."
+  },
+  {
+   "name": "target",
+   "type": "'_self' | '_blank'",
+   "default": "'_self'",
+   "required": "false",
+   "doc": "Where the link opens."
+  },
+  {
+   "name": "label",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Fallback copy when the default slot is empty."
+  },
+  {
+   "name": "linkLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Call-to-action text; when set the card closes on a link row. A linked card without it shows the link glyph alone in its top-end corner."
+  }
+ ],
+ "slots": [
+  {
+   "name": "default",
+   "scope": "—",
+   "notes": "Card copy."
+  },
+  {
+   "name": "icon",
+   "scope": "—",
+   "notes": "The leading mark, when a font glyph will not do. Replaces `icon`."
+  }
+ ],
  "purpose": "One cell of the grid a documentation page scans across: a leading glyph, an optional eyebrow, the title, the copy, and an optional call-to-action row at the foot. It renders as an anchor when it has an `href` and as a plain block when it does not, so a card is either a destination or a statement — never a dead link.",
  "useWhen": [
   "Use DocCard only inside DocCardGroup on documentation pages; product UI uses Card.",

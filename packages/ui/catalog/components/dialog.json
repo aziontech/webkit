@@ -1,4 +1,51 @@
 {
+ "models": [
+  "open"
+ ],
+ "props": [
+  {
+   "name": "defaultOpen",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Initial open state when uncontrolled."
+  },
+  {
+   "name": "closable",
+   "type": "boolean",
+   "default": "true",
+   "required": "false",
+   "doc": "Shows the close (X) button at the end of the dialog header. False removes it; Escape and overlay click still follow `dismissible`."
+  },
+  {
+   "name": "dismissible",
+   "type": "boolean",
+   "default": "true",
+   "required": "false",
+   "doc": "Light-dismiss: when true, overlay click and Escape close the dialog. It does not govern the close button; see `closable`."
+  },
+  {
+   "name": "size",
+   "type": "DialogSize",
+   "default": "'medium'",
+   "required": "false",
+   "doc": "Panel max-width preset passed to the inner Panel."
+  },
+  {
+   "name": "open",
+   "type": "boolean",
+   "default": "undefined",
+   "required": "false",
+   "doc": "Two-way value (`v-model:open`)."
+  }
+ ],
+ "slots": [
+  {
+   "name": "default",
+   "scope": "—",
+   "notes": "—"
+  }
+ ],
  "purpose": "Modal surface above the page, built on the shared Panel shell. `Dialog.Content` is the whole modal: it teleports to `body`, renders the dimmed overlay behind the panel, traps focus and scroll-locks the page, so the page behind cannot be clicked, scrolled or tabbed to while the dialog is open. The consumer composes a trigger and the panel regions (header, body, footer); the header gets the close (X) button on its own unless `closable` is false; the body is the only region that scrolls. Below `md` it renders as a full-width bottom sheet.",
  "useWhen": [
   "A focused, blocking modal task or confirmation that should sit centered over the page and trap focus.",

@@ -1,4 +1,46 @@
 {
+ "props": [
+  {
+   "name": "items",
+   "type": "ImageGalleryItem[]",
+   "default": "[]",
+   "required": "false",
+   "doc": "Images to show, each from a URL (`src`) or base64 `data` with its `mimeType`."
+  },
+  {
+   "name": "loading",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Images are still generating: placeholders fill the grid after the images already in `items`, up to `expectedCount`."
+  },
+  {
+   "name": "expectedCount",
+   "type": "number",
+   "default": "1",
+   "required": "false",
+   "doc": "Number of images expected while `loading`; the grid shows a placeholder for each one not in `items` yet."
+  },
+  {
+   "name": "error",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Why the images could not load or generate. Set, the gallery shows the error state in place of the grid, with this text under its title."
+  }
+ ],
+ "events": [
+  {
+   "name": "download",
+   "payload": "(event: MouseEvent, item: ImageGalleryItem)",
+   "notes": "Download in the viewer was pressed for `item`. Download is a link with the `download` attribute, so the browser saves a same-origin, `blob:` or `data:` image unless the handler calls `preventDefault()`; browsers ignore `download` on a cross-origin URL and open it instead, so an app with cross-origin images handles this event (`preventDefault()` and its own download)."
+  },
+  {
+   "name": "retry",
+   "payload": "(event: MouseEvent)",
+   "notes": "Try again in the error state was pressed. The button renders only when this event has a listener, so a gallery whose app cannot run the request again shows no dead button; the app starts the request again and clears `error`."
+  }
+ ],
  "purpose": "The images of one response: a responsive grid of thumbnails that opens one image larger in a `Dialog`, with previous, next and Download. It takes each image as a URL or as base64 data with its media type, so a chat can show the images a model returned in a message or a generation finished with. While images are generating it holds one `Skeleton` per expected image, and when the request fails it shows the error in place of the grid. It draws what the app hands it; it generates and fetches nothing.",
  "useWhen": [
   "The images in an assistant message: one or several image parts, from a URL or base64 data.",

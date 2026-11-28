@@ -1,4 +1,66 @@
 {
+ "models": [
+  "path",
+  "openKeys"
+ ],
+ "props": [
+  {
+   "name": "groups",
+   "type": "SidebarMenuGroupNode[]",
+   "default": "[]",
+   "required": "false",
+   "doc": "Data-driven navigation tree; each entry renders through `SidebarMenu.Group` and its items through `SidebarMenu.Item` / `SidebarMenu.Sub`. Composes with the `default` slot rather than replacing it."
+  },
+  {
+   "name": "activeId",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Id of the node rendered as active (`aria-current`) in data-driven mode."
+  },
+  {
+   "name": "enterOnMount",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Plays the level entrance when the stack is already populated at mount, for a restored stack whose arrival is an entrance rather than a move inside a level the user was already in."
+  },
+  {
+   "name": "ariaLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Accessible name for the navigation region. Empty uses the locale catalog (`SidebarMenu`)."
+  },
+  {
+   "name": "path",
+   "type": "string[]",
+   "default": "() => []",
+   "required": "false",
+   "doc": "Two-way value (`v-model:path`)."
+  },
+  {
+   "name": "openKeys",
+   "type": "string[]",
+   "default": "() => []",
+   "required": "false",
+   "doc": "Two-way value (`v-model:openKeys`)."
+  }
+ ],
+ "events": [
+  {
+   "name": "navigate",
+   "payload": "(event: MouseEvent, node: SidebarMenuNode)",
+   "notes": "A leaf row — or the **label** of a row that owns children, of either type, since such a row is a destination as well as a container — was activated in data-driven mode; `node` is the activated tree node. A row's **arrow** does not emit it: revealing children is a move inside the menu, not a navigation. A node with nothing to point at gives the consumer nothing to route to, which is the consumer's own check."
+  }
+ ],
+ "slots": [
+  {
+   "name": "default",
+   "scope": "—",
+   "notes": "The composed anatomy. Rendered **before** the `groups` tree, not instead of it — so a `SidebarMenu.Back` can accompany a data-driven menu, which is the one row `groups` cannot express (a drilled level would otherwise have no pointer route back)."
+  }
+ ],
  "purpose": "A vertical, hierarchical navigation menu. It owns no shell and no layout of its own: it is **injected into** a host built for it — `Sidebar`, or the rail of `ConsoleLayout` and `DocLayout` — and renders three structures through one compound: **groups** that separate rows under a title, **condensed rows** that own children and expand in place behind an indent rail, and **drill rows** that replace the menu with a second-level menu. Unlike `navigation-menu` — the horizontal megamenu — this menu is vertical, recursive, and owns a view stack. Its box model follows Cloudflare Kumo's `Sidebar` (<https://kumo-ui.com/components/sidebar/>): full-width rows, padding inside the row rather than on the list, and indentation carried by the nested list's `padding-left`. Per [`migration.md`](../contributing/rules/migration.md) only that _structure_ is adopted — every _value_ is expressed in our own tokens (see [`styling.md`](../contributing/rules/styling.md)). Kumo's raw utilities (`min-h-8.5`, `rounded-lg`, `gap-2.5`, `pl-7`, `my-3`, a `cubic-bezier` literal) are all things the token rules forbid outright; the mapping is in Tokens, and the single value with no token behind it is in Theme gaps.",
  "useWhen": [
   "Use SidebarMenu only for the navigation tree inside Sidebar, ConsoleLayout or DocLayout; a nested data hierarchy is a Tree, and row actions are a DropdownMenu.",

@@ -1,4 +1,51 @@
 {
+ "props": [
+  {
+   "name": "title",
+   "type": "string",
+   "default": "—",
+   "required": "true",
+   "doc": "The band title, rendered as an h2."
+  },
+  {
+   "name": "description",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "One sentence under the title."
+  },
+  {
+   "name": "size",
+   "type": "'small' | 'medium'",
+   "default": "'medium'",
+   "required": "false",
+   "doc": "Kept for compatibility: in the console type set (CT-1) both sizes render the title at 14px medium."
+  },
+  {
+   "name": "anchor",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Id of the h2 that a hash link targets; when set, a copy-link button appears beside the title on hover or focus."
+  }
+ ],
+ "slots": [
+  {
+   "name": "description",
+   "scope": "—",
+   "notes": "Rich description content (links, inline code); replaces the `description` prop."
+  },
+  {
+   "name": "actions",
+   "scope": "—",
+   "notes": "The band's own actions, on the right of the copy."
+  },
+  {
+   "name": "info",
+   "scope": "—",
+   "notes": "An affordance right after the title and outside the h2, before the copy-link: a help button that opens the page's `HelpPanel`."
+  }
+ ],
  "purpose": "The heading of one band inside a page: an h2 with a one-line description, a copy-link button that appears when the heading is hovered or focused (when it has an `anchor`), and the band's own actions on the right. Below `md` the actions drop under the copy.",
  "useWhen": [
   "Use Subheader for the h2 heading of one band inside a console page; for marketing pages use ModuleHeader, and for a settings band use SettingsGroup.",

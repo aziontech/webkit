@@ -1,4 +1,69 @@
 {
+ "props": [
+  {
+   "name": "meta",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Prepend the meta/command modifier glyph (⌘ on macOS, Ctrl elsewhere)."
+  },
+  {
+   "name": "ctrl",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Prepend the Control modifier glyph (⌃ on macOS, Ctrl elsewhere)."
+  },
+  {
+   "name": "shift",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Prepend the Shift modifier glyph (⇧)."
+  },
+  {
+   "name": "alt",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Prepend the Alt/Option modifier glyph (⌥ on macOS, Alt elsewhere)."
+  },
+  {
+   "name": "size",
+   "type": "'small' | 'medium'",
+   "default": "'medium'",
+   "required": "false",
+   "doc": "Size token; `small` is a denser keycap for menus, command bars, and table cells."
+  },
+  {
+   "name": "keyName",
+   "type": "'' | 'ctrl' | 'alt' | 'shift' | 'escape' | 'enter' | 'space' | 'tab' | 'backspace' | 'delete' | 'return' | 'arrowUp' | 'arrowDown' | 'arrowLeft' | 'arrowRight'",
+   "default": "''",
+   "required": "false",
+   "doc": "Named key printed from the locale catalog (`escape` → `Esc`, `enter` → `Enter`); the slot still renders after it."
+  },
+  {
+   "name": "keys",
+   "type": "string[]",
+   "default": "[]",
+   "required": "false",
+   "doc": "A key sequence drawn after the modifier props and `keyName`: `meta`/`ctrl`/`alt`/`shift` print their OS-aware glyph, a named key prints from the catalog (matched without case or hyphens, so `arrowUp`, `arrow-up` and the DOM's `ArrowUp` are one key), a single character is upper-cased, anything else prints as written."
+  },
+  {
+   "name": "variant",
+   "type": "'combined' | 'separate'",
+   "default": "'combined'",
+   "required": "false",
+   "doc": "Visual variant: one keycap holding every key, or one keycap per key."
+  }
+ ],
+ "slots": [
+  {
+   "name": "default",
+   "scope": "—",
+   "notes": "The single key or glyph rendered after any modifier glyphs (`K`, `Enter`, `Esc`)."
+  }
+ ],
  "purpose": "Kbd renders keyboard input — a single key or a shortcut combination — as a compact, non-interactive keycap. It reads like a real key: a bordered surface with a thicker bottom edge for depth. Modifier keys are passed as boolean props (`meta`, `shift`, `alt`, `ctrl`) and rendered with the correct OS-aware glyph (⌘ on macOS, the catalog's `Ctrl` elsewhere), and named keys (`keyName`) print their localized name, so consumers never hardcode platform symbols or English key names. The platform is read once mounted: the server and the first client render print the non-Mac names, then a Mac swaps in its glyphs, so hydration never mismatches. Use it for shortcut hints in prose, menus, and control suffixes (e.g. the ⌘K hint in `command`). A sequence can also be passed as a `keys` list (`['meta', 'shift', 'p']`, `['arrow-up', 'arrow-down']`), drawn either as one keycap (`variant=\"combined\"`, the default) or as one keycap per key (`variant=\"separate\"`, each a nested `<kbd>` as HTML specifies for key combinations). Arrow keys and the Return glyph (`↵`) are named keys like `escape`.",
  "useWhen": [
   "Show a keyboard shortcut or a single key inline (a ⌘K hint on a search button, an `Esc` hint in a dialog, `/` to focus search).",
