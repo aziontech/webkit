@@ -27,7 +27,13 @@
     "name": "Default",
     "file": "dashboard-service-monitoring.vue"
   },
-  "files": ["sample.ts"],
+  "files": [
+    "sample.ts",
+    "use-dashboard-service-monitoring.ts",
+    "parts/service-tiles.vue",
+    "parts/metric-chart-card.vue",
+    "parts/open-alerts.vue"
+  ],
   "variants": [
     {
       "name": "Loading",
