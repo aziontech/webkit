@@ -46,13 +46,14 @@ describe('FeedbackReasonDialog', () => {
     await waitFor(() => expect(dialog()).toHaveAccessibleName('What went wrong?'))
   })
 
-  it('puts the consumer class and data-testid on its root', async () => {
+  it('adds no box to the layout and takes the consumer class and data-testid', async () => {
     const view = render(FeedbackReasonDialog, {
-      attrs: { class: 'contents', 'data-testid': 'turn-feedback' }
+      attrs: { class: 'mt-4', 'data-testid': 'turn-feedback' }
     })
     await nextTick()
     const root = view.getByTestId('turn-feedback')
     expect(root.classList.contains('contents')).toBe(true)
+    expect(root.classList.contains('mt-4')).toBe(true)
   })
 
   it('offers the catalog reasons in a named group inside a named dialog', async () => {
