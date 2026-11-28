@@ -148,6 +148,8 @@ describe('DataGrid', () => {
     await userEvent.keyboard('{End}')
     expect(document.activeElement).toBe(cell(1, 'id'))
     await userEvent.keyboard('{Control>}{Home}{/Control}')
+    expect(document.activeElement).toBe(view.getByTestId('data-grid__head-name'))
+    await userEvent.keyboard('{ArrowDown}')
     expect(document.activeElement).toBe(cell(0, 'name'))
     await userEvent.keyboard('{ArrowUp}')
     const head = view.getByTestId('data-grid__head-name')
