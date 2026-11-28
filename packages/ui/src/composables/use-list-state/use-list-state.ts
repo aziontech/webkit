@@ -35,6 +35,23 @@ export interface UseListStateReturn {
   view: ComputedRef<ListStateView>
 }
 
+interface ListSnapshot {
+  view: ListStateView
+  count: number
+  filtered: boolean
+  loadingMore: boolean
+}
+
+const settledFrom = (next: ListSnapshot, previous: ListSnapshot): boolean =>
+  previous.view === 'loading' || (previous.loadingMore && !next.loadingMore)
+
+const spokenView = (next: ListSnapshot, previous?: ListSnapshot): ListStateView | null => {
+  if (!previous) return next.view === 'loading' ? 'loading' : null
+  const speaks = next.view !== 'ready' || next.filtered || settledFrom(next, previous)
+  if (next.view !== previous.view) return speaks ? next.view : null
+  return next.view === 'ready' && next.count !== previous.count && speaks ? 'ready' : null
+}
+
 export function useListState(options: UseListStateOptions): UseListStateReturn {
   const { announce } = useAnnouncer()
 
@@ -54,7 +71,7 @@ export function useListState(options: UseListStateOptions): UseListStateReturn {
     return messages.count(toValue(options.count))
   }
 
-  const snapshot = () => ({
+  const snapshot = (): ListSnapshot => ({
     view: view.value,
     count: toValue(options.count),
     filtered: Boolean(toValue(options.filtered)),
@@ -64,17 +81,8 @@ export function useListState(options: UseListStateOptions): UseListStateReturn {
   watch(
     snapshot,
     (next, previous) => {
-      if (!previous) {
-        if (next.view === 'loading') announce(spoken('loading'))
-        return
-      }
-      const settled = previous.view === 'loading' || (previous.loadingMore && !next.loadingMore)
-      if (next.view !== previous.view) {
-        if (next.view !== 'ready' || settled || next.filtered) announce(spoken(next.view))
-        return
-      }
-      if (next.view !== 'ready' || next.count === previous.count) return
-      if (next.filtered || settled) announce(spoken('ready'))
+      const shown = spokenView(next, previous)
+      if (shown) announce(spoken(shown))
     },
     { immediate: true }
   )
