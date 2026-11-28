@@ -6,7 +6,7 @@
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
 
-  import { provideDataStream } from '../use-data-stream'
+  import { type DataStreamRecord, provideDataStream } from '../use-data-stream'
   import DataStreamDestinationGroup from './data-stream-destination-group.vue'
   import DataStreamInputRow from './data-stream-input-row.vue'
   import DataStreamSamplingGroup from './data-stream-sampling-group.vue'
@@ -14,7 +14,28 @@
   import DataStreamTemplateGroup from './data-stream-template-group.vue'
   import SettingsSaveBar from './settings-save-bar.vue'
 
-  const { form, saving, dirty, save, discard, leave } = provideDataStream()
+  export interface DataStreamPageProps {
+    /** The save is in flight: the fields turn read-only and Save spins. */
+    loading?: boolean
+    /** Why the destination refused the test record, shown on the Destination URL; the edits are kept. */
+    error?: string
+  }
+
+  const props = withDefaults(defineProps<DataStreamPageProps>(), {
+    loading: false,
+    error: ''
+  })
+
+  const emit = defineEmits<{
+    /** A valid stream to send one test record for and save. */
+    submit: [event: Event, values: DataStreamRecord]
+  }>()
+
+  const { form, saving, dirty, save, discard, leave } = provideDataStream({
+    loading: () => props.loading,
+    error: () => props.error,
+    submit: (event, values) => emit('submit', event, values)
+  })
 </script>
 
 <template>

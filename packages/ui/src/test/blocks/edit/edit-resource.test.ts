@@ -2,10 +2,12 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/vue
 import { afterEach, describe, expect, it } from 'vitest'
 
 import EditResource from '../../../../blocks/edit/edit-resource/edit-resource.vue'
+import DataStreamPage from '../../../../blocks/edit/edit-resource/parts/data-stream-page.vue'
 import CacheSettings from '../../../../blocks/edit/edit-resource/variants/cache-settings.vue'
 import DangerZone from '../../../../blocks/edit/edit-resource/variants/danger-zone.vue'
 import DataStream from '../../../../blocks/edit/edit-resource/variants/data-stream.vue'
 import DeployableSettings from '../../../../blocks/edit/edit-resource/variants/deployable-settings.vue'
+import DestinationError from '../../../../blocks/edit/edit-resource/variants/destination-error.vue'
 import PolicySettings from '../../../../blocks/edit/edit-resource/variants/policy-settings.vue'
 import Protocols from '../../../../blocks/edit/edit-resource/variants/protocols.vue'
 import ResourceSettings from '../../../../blocks/edit/edit-resource/variants/resource-settings.vue'
@@ -344,6 +346,49 @@ describe('edit/edit-resource DataStream', () => {
     expect(ddos.getAttribute('aria-readonly')).toBe('true')
     expect(ddos.matches(':disabled')).toBe(false)
     expect(view.getByText(/Always on for every policy\./)).toBeTruthy()
+  })
+
+  it('hands a valid stream to the app and waits for its answer before it commits', async () => {
+    const view = render(DataStreamPage)
+    const name = await waitFor(() => {
+      const field = document.querySelector<HTMLInputElement>('input#data-stream-name')
+      expect(field).not.toBeNull()
+      return field!
+    }, wait)
+    await fireEvent.update(name, 'acme-stream')
+    await fireEvent.click(await screen.findByRole('button', { name: 'Save' }, wait))
+
+    const submits = view.emitted('submit') as [Event, { name: string }][]
+    expect(submits).toHaveLength(1)
+    expect(submits[0]![1].name).toBe('acme-stream')
+  })
+
+  it('reports a refused test record on the destination and keeps the edits', async () => {
+    const view = render(DataStreamPage, { props: { loading: false, error: '' } })
+    const name = await waitFor(() => {
+      const field = document.querySelector<HTMLInputElement>('input#data-stream-name')
+      expect(field).not.toBeNull()
+      return field!
+    }, wait)
+    await fireEvent.update(name, 'acme-stream')
+    await view.rerender({ loading: true, error: '' })
+    await fireEvent.click(await screen.findByRole('button', { name: 'Save' }, wait))
+    await view.rerender({ loading: false, error: 'The endpoint did not answer within 10 seconds.' })
+
+    await waitFor(() =>
+      expect(document.body.textContent).toContain('The destination refused the test record')
+    )
+    await waitFor(() => expect(document.activeElement?.getAttribute('aria-invalid')).toBe('true'))
+    expect(document.body.textContent).toContain('The endpoint did not answer within 10 seconds.')
+    expect((name as HTMLInputElement).value).toBe('acme-stream')
+  })
+
+  it('opens on a refused test record without moving the focus', async () => {
+    render(DestinationError)
+    await waitFor(() =>
+      expect(document.body.textContent).toContain('The endpoint did not answer within 10 seconds.')
+    )
+    expect(document.activeElement).toBe(document.body)
   })
 
   it('names the header cell that is missing before it saves', async () => {

@@ -1,15 +1,18 @@
 import { useUnsavedChanges, type UseUnsavedChangesReturn } from '@aziontech/ui/use-unsaved-changes'
 import { focusFirstInvalid } from '@aziontech/ui/utils/focus-invalid'
 import {
+  computed,
   type ComputedRef,
   inject,
   type InjectionKey,
   nextTick,
+  onMounted,
   provide,
   reactive,
   readonly,
   type Ref,
   ref,
+  toRaw,
   watch
 } from 'vue'
 
@@ -34,23 +37,25 @@ export interface DataStreamContext {
   clear: (id: string) => void
   /** Drops the problem of one destination field and the destination error. */
   onDestinationChange: (id: string) => void
-  /** Validates, then sends one test record and saves. */
-  save: () => void
+  /** Validates, then hands the stream to the app, which sends one test record and saves. */
+  save: (event?: Event) => void
   /** Puts the saved stream back and drops every problem. */
   discard: () => void
   /** The leave guard: warns on reload and drives the leave dialog while the form is dirty. */
   leave: UseUnsavedChangesReturn<DataStreamRecord>
 }
 
-const DataStreamInjectionKey: InjectionKey<DataStreamContext> = Symbol('DataStream')
-
-const unreachable = (value: string) => {
-  try {
-    return new URL(value).hostname.endsWith('.invalid')
-  } catch {
-    return false
-  }
+/** What the page reads from the app and hands back to it. */
+export interface DataStreamOptions {
+  /** The save is in flight. */
+  loading: () => boolean
+  /** Why the destination refused the test record; empty when the save landed. */
+  error: () => string
+  /** Hands a valid stream to the app to send its test record and save. */
+  submit: (event: Event, values: DataStreamRecord) => void
 }
+
+const DataStreamInjectionKey: InjectionKey<DataStreamContext> = Symbol('DataStream')
 
 const focusFirstError = (errors: FieldProblems) =>
   nextTick(() => {
@@ -60,7 +65,7 @@ const focusFirstError = (errors: FieldProblems) =>
     else void focusFirstInvalid(field)
   })
 
-const settled = (saving: Ref<boolean>) =>
+const settled = (saving: Readonly<Ref<boolean>>) =>
   new Promise<void>((resolve) => {
     if (!saving.value) return resolve()
     const stop = watch(saving, (next) => {
@@ -70,7 +75,11 @@ const settled = (saving: Ref<boolean>) =>
     })
   })
 
-const guardDataStream = (form: DataStreamRecord, saving: Ref<boolean>, save: () => void) =>
+const guardDataStream = (
+  form: DataStreamRecord,
+  saving: Readonly<Ref<boolean>>,
+  save: () => void
+) =>
   useUnsavedChanges(() => form, {
     onDiscard: (baseline) => Object.assign(form, baseline),
     onSave: () => {
@@ -79,9 +88,9 @@ const guardDataStream = (form: DataStreamRecord, saving: Ref<boolean>, save: () 
     }
   })
 
-export function provideDataStream(): DataStreamContext {
+export function provideDataStream(options: DataStreamOptions): DataStreamContext {
   const form = reactive(structuredClone(sampleDataStream))
-  const saving = ref(false)
+  const saving = computed(() => options.loading())
   const leave = guardDataStream(form, saving, () => save())
   const errors = reactive<FieldProblems>({})
   const destinationError = ref('')
@@ -95,32 +104,42 @@ export function provideDataStream(): DataStreamContext {
     destinationError.value = ''
   }
 
-  const land = () => {
-    saving.value = false
+  const refuse = (reason: string, focus = true) => {
     const target = form.connector === 'analytics' ? 'analyticsUrl' : 'url'
-    if (['standard', 'analytics'].includes(form.connector) && unreachable(form[target])) {
-      destinationError.value =
-        'The endpoint did not answer the test record, so the stream was not saved. Your other changes are still here.'
-      errors[target] = {
-        type: 'invalid',
-        message: 'The endpoint did not answer within 10 seconds.'
-      }
-      nextTick(() => document.getElementById('destination')?.scrollIntoView({ block: 'start' }))
-      focusFirstError(errors)
-      return
-    }
-    leave.commit()
+    destinationError.value =
+      'The destination refused the test record, so the stream was not saved. Your other changes are still here.'
+    errors[target] = { type: 'invalid', message: reason }
+    if (!focus) return
+    nextTick(() => document.getElementById('destination')?.scrollIntoView({ block: 'start' }))
+    focusFirstError(errors)
   }
 
-  function save() {
+  const land = () => {
+    const reason = options.error()
+    if (reason) refuse(reason)
+    else leave.commit()
+  }
+
+  async function save(event: Event = new Event('submit')) {
+    if (saving.value) return
     destinationError.value = ''
     if (!checkDataStream(form, errors)) {
       focusFirstError(errors)
       return
     }
-    saving.value = true
-    setTimeout(land, 900)
+    options.submit(event, structuredClone(toRaw(form)))
+    await nextTick()
+    if (!options.loading()) land()
   }
+
+  watch(saving, (now, before) => {
+    if (before && !now) land()
+  })
+
+  onMounted(() => {
+    const reason = options.error()
+    if (reason) refuse(reason, false)
+  })
 
   const discard = () => {
     leave.discard()
