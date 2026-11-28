@@ -1,6 +1,16 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync
+} from 'node:fs'
+import { createServer } from 'node:http'
+import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import test from 'node:test'
@@ -12,11 +22,18 @@ import {
   createUsageApp,
   evaluateUsage,
   formatUsageReport,
+  PAGE_CHECK_FILE,
+  pageChecks,
+  pagePrompt,
+  pageStepProblems,
   parseClaudeResult,
   parseUsageArgs,
   pinMcpToInstalledPackage,
+  playwrightVersion,
+  readPageSteps,
   readUsageTasks,
-  resolveTarget
+  resolveTarget,
+  runPageCheck
 } from '../../scripts/check-usage.mjs'
 
 const SCRIPT = resolve(dirname(fileURLToPath(import.meta.url)), '../../scripts/check-usage.mjs')
@@ -214,4 +231,112 @@ test('--task reads the target, the prompt and the other expected imports of a fi
     also: ['field']
   })
   assert.equal(verdict.pass, false)
+})
+
+test('the page check is on by default, asked for in the prompt and off with --no-page', () => {
+  assert.equal(parseUsageArgs(['button', 'x']).page, true)
+  assert.equal(parseUsageArgs(['button', 'x', '--no-page']).page, false)
+  const prompt = pagePrompt('http://127.0.0.1:5199/')
+  assert.match(prompt, /npx @aziontech\/ui page http:\/\/127\.0\.0\.1:5199\//)
+  assert.match(prompt, /check_page/)
+  assert.match(prompt, new RegExp(PAGE_CHECK_FILE.replace('.', '\\.')))
+  const dry = spawnSync(process.execPath, [SCRIPT, '--task', 'token-expiry', '--dry-run'], {
+    encoding: 'utf8'
+  })
+  assert.equal(JSON.parse(dry.stdout).page.file, PAGE_CHECK_FILE)
+  const off = spawnSync(
+    process.execPath,
+    [SCRIPT, '--task', 'token-expiry', '--dry-run', '--no-page'],
+    {
+      encoding: 'utf8'
+    }
+  )
+  assert.equal(JSON.parse(off.stdout).page, null)
+  assert.match(playwrightVersion(), /^\d+\.\d+\.\d+$/)
+})
+
+test('the steps the agent writes must use the page and end on an expect', () => {
+  const lines = readPageSteps(
+    '# token form\ntype textbox "Name" "ci"\n\nclick button "Create"\nexpect text "ci"\n'
+  )
+  assert.deepEqual(lines, ['type textbox "Name" "ci"', 'click button "Create"', 'expect text "ci"'])
+  assert.deepEqual(pageStepProblems(lines), [])
+  assert.deepEqual(pageStepProblems(['expect heading "Tokens"']), [
+    'no step uses the page (click, type, press, select or open)'
+  ])
+  assert.deepEqual(pageStepProblems(['click button "Create"']), [
+    'the last step is not an expect step'
+  ])
+  assert.match(pageStepProblems(['tap button "Create"', 'expect text "x"'])[0], /unknown action/)
+})
+
+test('pageChecks fails a missing file, a bad step list and a step the page cannot run', () => {
+  const missing = pageChecks({ lines: null, result: null })
+  assert.deepEqual(
+    missing.map((c) => [c.name, c.pass]),
+    [[`${PAGE_CHECK_FILE} written`, false]]
+  )
+  const lines = ['click button "Create"', 'expect text "ci"']
+  const passed = pageChecks({ lines, result: { ok: true, steps: [{}, {}], errors: [] } })
+  assert.deepEqual(
+    passed.map((c) => c.pass),
+    [true, true]
+  )
+  const failed = pageChecks({
+    lines,
+    result: { ok: false, steps: [{ step: 'click button "Create"', ok: false, error: 'Timeout' }] }
+  })
+  assert.equal(failed[1].pass, false)
+  assert.equal(failed[1].detail, 'click button "Create": Timeout')
+  const target = { kind: 'component', id: 'button', expected: ['button'] }
+  const scan = { files: ['src/App.vue'], imports: new Map([['button', ['src/App.vue']]]) }
+  assert.equal(evaluateUsage({ target, scan, doctorExitCode: 0 }).pass, true)
+  assert.equal(
+    evaluateUsage({ target, scan, doctorExitCode: 0, page: { lines: null } }).pass,
+    false
+  )
+})
+
+const { chromium } = await import('playwright')
+const noBrowser = existsSync(chromium.executablePath())
+  ? false
+  : 'Chromium is not installed (npx playwright install chromium)'
+
+test('runPageCheck replays the written steps on the running app', { skip: noBrowser }, async () => {
+  const fixture = readFileSync(resolve(dirname(SCRIPT), '../test/cli/fixtures/page/form.html'))
+  const http = createServer((req, res) =>
+    res.writeHead(200, { 'content-type': 'text/html' }).end(fixture)
+  )
+  await new Promise((done) => http.listen(0, '127.0.0.1', done))
+  const app = mkdtempSync(join(tmpdir(), 'usage-check-page-'))
+  try {
+    const url = `http://127.0.0.1:${http.address().port}/`
+    mkdirSync(join(app, 'node_modules'))
+    symlinkSync(
+      dirname(createRequire(SCRIPT).resolve('playwright/package.json')),
+      join(app, 'node_modules', 'playwright'),
+      'dir'
+    )
+    writeFileSync(join(app, 'package.json'), '{"name":"app","private":true}')
+    assert.deepEqual(await runPageCheck(app, url), { lines: null, result: null })
+
+    writeFileSync(
+      join(app, PAGE_CHECK_FILE),
+      'type textbox "Name" "ci"\nclick button "Save"\nexpect text "ci was created"\n'
+    )
+    const passing = await runPageCheck(app, url)
+    assert.equal(passing.result.ok, true, JSON.stringify(passing.result.steps))
+    assert.deepEqual(
+      pageChecks(passing).map((c) => c.pass),
+      [true, true]
+    )
+
+    writeFileSync(join(app, PAGE_CHECK_FILE), 'click button "Publish"\nexpect text "published"\n')
+    const failing = await runPageCheck(app, url)
+    assert.equal(failing.result.ok, false)
+    assert.equal(pageChecks(failing)[1].pass, false)
+  } finally {
+    http.close()
+    rmSync(app, { recursive: true, force: true })
+  }
 })

@@ -49,7 +49,14 @@ export function packAzionUiMcp(root, packDir) {
 
 export function writeConsumerApp(
   app,
-  { azionUiTgz, themeTgz, iconsTgz, azionUiMcpTgz = null, appVue = BLANK_APP_VUE }
+  {
+    azionUiTgz,
+    themeTgz,
+    iconsTgz,
+    azionUiMcpTgz = null,
+    appVue = BLANK_APP_VUE,
+    devDependencies = {}
+  }
 ) {
   const mcpDependency = azionUiMcpTgz ? { '@aziontech/ui-mcp': `file:${azionUiMcpTgz}` } : {}
   mkdirSync(join(app, 'src'), { recursive: true })
@@ -67,7 +74,12 @@ export function writeConsumerApp(
           '@aziontech/theme': `file:${themeTgz}`,
           '@aziontech/icons': `file:${iconsTgz}`
         },
-        devDependencies: { vite: '^6.0.0', '@vitejs/plugin-vue': '^5.0.0', ...mcpDependency }
+        devDependencies: {
+          vite: '^6.0.0',
+          '@vitejs/plugin-vue': '^5.0.0',
+          ...mcpDependency,
+          ...devDependencies
+        }
       },
       null,
       2
