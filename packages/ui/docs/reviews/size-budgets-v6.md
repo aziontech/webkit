@@ -4409,3 +4409,7 @@ Budget-raise: multi-select-content 30.25 KB → 30.3 KB (measured 30.25 KB): the
 Budget-raise: select-content 27.5 KB → 27.55 KB (measured 27.51 KB): the table lane's native table markup, `data-slot` markers, `disabledReason` and `ListState` states (R1-TABLE) land together with the pickers lane's `ListState` and the lane L4, L6, L7, L9 or wave 2 changes this entry imports; each lane budgeted only its own part.
 
 `llms-full.txt` 2,700,000 → 2,750,000 bytes (measured 2,704,412, 2026-11-28): the table lane documents the composed Table's list states, the new `DataTableEmpty` companion part and the native table markup, on top of the pickers lane's `ListState` pages.
+
+## Blocks split into parts (2026-11-28, run R1 wave 2 blocks)
+
+Budget-raise: package unpacked 36,750,000 → 36,775,000 bytes (measured 36,752,094): the blocks lane splits twelve block pages into `parts/` and `use-<block>.ts` modules and four copying variants into parts (CODE_QUALITY 3.12, R1-W2B-1). Each new part carries its own typed props interface, JSDoc and imports, so the block folders grow by about 25 KB; moving 95 hand-mapped option lists to `options` takes back about 14 KB.
