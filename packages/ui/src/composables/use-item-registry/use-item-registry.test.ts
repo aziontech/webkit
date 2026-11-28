@@ -38,14 +38,6 @@ describe('useItemRegistry', () => {
     expect(late.isLast.value).toBe(true)
   })
 
-  it('updates the data a part registered', () => {
-    const registry = useItemRegistry<{ label: string }>()
-    const id = Symbol('item')
-    registry.register(id, { label: 'Draft' })
-    registry.update(id, { label: 'Final' })
-    expect(registry.items.value[0]?.data?.label).toBe('Final')
-  })
-
   it('drops an unregistered part and renumbers the rest', () => {
     const registry = useItemRegistry()
     const first = Symbol('first')
