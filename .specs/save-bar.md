@@ -4,7 +4,7 @@ category: layout
 structure: monolithic
 status: implemented
 checksum: d4c85dd8481b8a38c209be7971a32eb78e5b674fccb53bc94a0aa8e01af3a5cb
-spec_version: 6
+spec_version: 7
 template: 2
 created: 2026-11-10
 last_updated: 2026-11-27

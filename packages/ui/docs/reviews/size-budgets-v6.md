@@ -3377,3 +3377,111 @@ Budget-raise: context-menu 13.45 KB → 13.5 KB (measured 13.49 KB): both the ke
 Budget-raise: breadcrumb 28.35 KB → 28.4 KB (measured 28.37 KB): both the keyboard-shortcuts switch (`useShortcutsEnabled`, KB-2, lane L6) and the UI SDK keyboard fixes (focus return, typeahead, Escape and modifier-key handling, lane L4) land in this entry; each lane budgeted only its own part.
 
 Budget-raise: command 29.6 KB → 29.65 KB (measured 29.64 KB): both the keyboard-shortcuts switch (`useShortcutsEnabled`, KB-2, lane L6) and the UI SDK keyboard fixes (focus return, typeahead, Escape and modifier-key handling, lane L4) land in this entry; each lane budgeted only its own part.
+
+## Navigation and layout code quality (2026-11-27, run R1 wave 2, lane navigation-layout)
+
+Shrunk first: the item registry takes any key and replaces a re-registered one, so Tabs, Accordion and NavigationMenu dropped their key-to-symbol maps. What is left is the shared registry, the announcer and the `data-slot` attribute CODE_QUALITY.md 3.5 asks of every part.
+
+Budget-raise: console-layout-root 87.15 KB → 87.35 KB (measured 87.32 KB): the compound exports its context composable and type (CODE_QUALITY.md 3.5), and its parts carry their `data-slot` (3.5).
+
+Budget-raise: site-layout 85.15 KB → 85.3 KB (measured 85.29 KB): the layout parts it renders (Container, Module, ModuleHeader, Spacer, RegistrationFrame, SplitStack, PageHeader, SiteLayout, ScrollArea, Separator) carry their `data-slot` (CODE_QUALITY.md 3.5, R1-W2NL-5).
+
+Budget-raise: doc-layout 76.4 KB → 76.6 KB (measured 76.59 KB): the layout parts it renders (Container, Module, ModuleHeader, Spacer, RegistrationFrame, SplitStack, PageHeader, SiteLayout, ScrollArea, Separator) carry their `data-slot` (CODE_QUALITY.md 3.5, R1-W2NL-5).
+
+Budget-raise: doc-markdown 42.6 KB → 42.75 KB (measured 42.71 KB): the layout parts it renders (Container, Module, ModuleHeader, Spacer, RegistrationFrame, SplitStack, PageHeader, SiteLayout, ScrollArea, Separator) carry their `data-slot` (CODE_QUALITY.md 3.5, R1-W2NL-5).
+
+Budget-raise: accordion-root 1.25 KB → 1.4 KB (measured 1.39 KB): the shared item registry (`useItemRegistry`) now orders the Accordion items instead of a local Map and sort (R1-W2NL-1); in an app it is shared with every other registry user.
+
+Budget-raise: doc-accordion-group 4.2 KB → 4.3 KB (measured 4.29 KB): the shared item registry (`useItemRegistry`) now orders the Accordion items instead of a local Map and sort (R1-W2NL-1); in an app it is shared with every other registry user.
+
+Budget-raise: site-page 10.6 KB → 10.65 KB (measured 10.60 KB): the shared item registry (`useItemRegistry`) now orders the Accordion items instead of a local Map and sort (R1-W2NL-1); in an app it is shared with every other registry user.
+
+Budget-raise: faq 4.95 KB → 5.1 KB (measured 5.07 KB): the shared item registry (`useItemRegistry`) now orders the Accordion items instead of a local Map and sort (R1-W2NL-1); in an app it is shared with every other registry user.
+
+Budget-raise: stats 2.35 KB → 2.4 KB (measured 2.35 KB): the layout parts it renders (Container, Module, ModuleHeader, Spacer, RegistrationFrame, SplitStack, PageHeader, SiteLayout, ScrollArea, Separator) carry their `data-slot` (CODE_QUALITY.md 3.5, R1-W2NL-5).
+
+Budget-raise: quote-tabs 25.4 KB → 25.45 KB (measured 25.41 KB): the shared item registry (`useItemRegistry`) now orders the triggers (R1-W2NL-1), the compound exports `useTabsContext` (3.5), and every part carries its `data-slot` (3.5).
+
+Budget-raise: console-application-scene 117.45 KB → 117.65 KB (measured 117.61 KB): the layout parts it renders (Container, Module, ModuleHeader, Spacer, RegistrationFrame, SplitStack, PageHeader, SiteLayout, ScrollArea, Separator) carry their `data-slot` (CODE_QUALITY.md 3.5, R1-W2NL-5).
+
+Budget-raise: console-trace-scene 75.4 KB → 75.55 KB (measured 75.51 KB): the layout parts it renders (Container, Module, ModuleHeader, Spacer, RegistrationFrame, SplitStack, PageHeader, SiteLayout, ScrollArea, Separator) carry their `data-slot` (CODE_QUALITY.md 3.5, R1-W2NL-5).
+
+Budget-raise: customer-use-cases-section 8.25 KB → 8.3 KB (measured 8.25 KB): the layout parts it renders (Container, Module, ModuleHeader, Spacer, RegistrationFrame, SplitStack, PageHeader, SiteLayout, ScrollArea, Separator) carry their `data-slot` (CODE_QUALITY.md 3.5, R1-W2NL-5).
+
+Budget-raise: article-body-section 50.3 KB → 50.35 KB (measured 50.31 KB): the layout parts it renders (Container, Module, ModuleHeader, Spacer, RegistrationFrame, SplitStack, PageHeader, SiteLayout, ScrollArea, Separator) carry their `data-slot` (CODE_QUALITY.md 3.5, R1-W2NL-5).
+
+Budget-raise: article-cards-section 6.5 KB → 6.55 KB (measured 6.51 KB): the layout parts it renders (Container, Module, ModuleHeader, Spacer, RegistrationFrame, SplitStack, PageHeader, SiteLayout, ScrollArea, Separator) carry their `data-slot` (CODE_QUALITY.md 3.5, R1-W2NL-5).
+
+Budget-raise: story-index-section 36.75 KB → 36.8 KB (measured 36.77 KB): the layout parts it renders (Container, Module, ModuleHeader, Spacer, RegistrationFrame, SplitStack, PageHeader, SiteLayout, ScrollArea, Separator) carry their `data-slot` (CODE_QUALITY.md 3.5, R1-W2NL-5).
+
+Budget-raise: console-showcase-section 22.45 KB → 22.5 KB (measured 22.45 KB): the layout parts it renders (Container, Module, ModuleHeader, Spacer, RegistrationFrame, SplitStack, PageHeader, SiteLayout, ScrollArea, Separator) carry their `data-slot` (CODE_QUALITY.md 3.5, R1-W2NL-5).
+
+Budget-raise: media-split-section 18 KB → 18.05 KB (measured 18.01 KB): the layout parts it renders (Container, Module, ModuleHeader, Spacer, RegistrationFrame, SplitStack, PageHeader, SiteLayout, ScrollArea, Separator) carry their `data-slot` (CODE_QUALITY.md 3.5, R1-W2NL-5).
+
+Budget-raise: site-header-section 60.85 KB → 61.05 KB (measured 61.04 KB): the shared item registry (`useItemRegistry`) now orders the bar (R1-W2NL-1), the compound exports `useNavigationMenuContext` (3.5), and every part carries its `data-slot` (3.5).
+
+Budget-raise: competitor-comparison-section 21.2 KB → 21.25 KB (measured 21.21 KB): the layout parts it renders (Container, Module, ModuleHeader, Spacer, RegistrationFrame, SplitStack, PageHeader, SiteLayout, ScrollArea, Separator) carry their `data-slot` (CODE_QUALITY.md 3.5, R1-W2NL-5).
+
+Budget-raise: pricing-plans-section 22.35 KB → 22.4 KB (measured 22.37 KB): the layout parts it renders (Container, Module, ModuleHeader, Spacer, RegistrationFrame, SplitStack, PageHeader, SiteLayout, ScrollArea, Separator) carry their `data-slot` (CODE_QUALITY.md 3.5, R1-W2NL-5).
+
+Budget-raise: feature-scroll-section 21.2 KB → 21.25 KB (measured 21.22 KB): the layout parts it renders (Container, Module, ModuleHeader, Spacer, RegistrationFrame, SplitStack, PageHeader, SiteLayout, ScrollArea, Separator) carry their `data-slot` (CODE_QUALITY.md 3.5, R1-W2NL-5).
+
+Budget-raise: feature-tiles-section 6.55 KB → 6.6 KB (measured 6.55 KB): the layout parts it renders (Container, Module, ModuleHeader, Spacer, RegistrationFrame, SplitStack, PageHeader, SiteLayout, ScrollArea, Separator) carry their `data-slot` (CODE_QUALITY.md 3.5, R1-W2NL-5).
+
+Budget-raise: network-section 28.25 KB → 28.3 KB (measured 28.25 KB): the layout parts it renders (Container, Module, ModuleHeader, Spacer, RegistrationFrame, SplitStack, PageHeader, SiteLayout, ScrollArea, Separator) carry their `data-slot` (CODE_QUALITY.md 3.5, R1-W2NL-5).
+
+Budget-raise: stats-section 5.1 KB → 5.15 KB (measured 5.12 KB): the layout parts it renders (Container, Module, ModuleHeader, Spacer, RegistrationFrame, SplitStack, PageHeader, SiteLayout, ScrollArea, Separator) carry their `data-slot` (CODE_QUALITY.md 3.5, R1-W2NL-5).
+
+Budget-raise: client-mosaic-section 8.8 KB → 8.85 KB (measured 8.83 KB): the layout parts it renders (Container, Module, ModuleHeader, Spacer, RegistrationFrame, SplitStack, PageHeader, SiteLayout, ScrollArea, Separator) carry their `data-slot` (CODE_QUALITY.md 3.5, R1-W2NL-5).
+
+Budget-raise: client-story-columns-section 9.5 KB → 9.55 KB (measured 9.53 KB): the layout parts it renders (Container, Module, ModuleHeader, Spacer, RegistrationFrame, SplitStack, PageHeader, SiteLayout, ScrollArea, Separator) carry their `data-slot` (CODE_QUALITY.md 3.5, R1-W2NL-5).
+
+Budget-raise: client-quotes-section 28.6 KB → 28.65 KB (measured 28.61 KB): the layout parts it renders (Container, Module, ModuleHeader, Spacer, RegistrationFrame, SplitStack, PageHeader, SiteLayout, ScrollArea, Separator) carry their `data-slot` (CODE_QUALITY.md 3.5, R1-W2NL-5).
+
+Budget-raise: investor-marks-section 5.1 KB → 5.15 KB (measured 5.11 KB): the layout parts it renders (Container, Module, ModuleHeader, Spacer, RegistrationFrame, SplitStack, PageHeader, SiteLayout, ScrollArea, Separator) carry their `data-slot` (CODE_QUALITY.md 3.5, R1-W2NL-5).
+
+Budget-raise: listing-index-section 43.8 KB → 43.85 KB (measured 43.80 KB): the layout parts it renders (Container, Module, ModuleHeader, Spacer, RegistrationFrame, SplitStack, PageHeader, SiteLayout, ScrollArea, Separator) carry their `data-slot` (CODE_QUALITY.md 3.5, R1-W2NL-5).
+
+Budget-raise: platform-directory-section 5 KB → 5.05 KB (measured 5.01 KB): the layout parts it renders (Container, Module, ModuleHeader, Spacer, RegistrationFrame, SplitStack, PageHeader, SiteLayout, ScrollArea, Separator) carry their `data-slot` (CODE_QUALITY.md 3.5, R1-W2NL-5).
+
+Budget-raise: subject-grid-section 8.95 KB → 9 KB (measured 8.98 KB): the layout parts it renders (Container, Module, ModuleHeader, Spacer, RegistrationFrame, SplitStack, PageHeader, SiteLayout, ScrollArea, Separator) carry their `data-slot` (CODE_QUALITY.md 3.5, R1-W2NL-5).
+
+Budget-raise: media-split-stack-section 18.35 KB → 18.6 KB (measured 18.58 KB): the layout parts it renders (Container, Module, ModuleHeader, Spacer, RegistrationFrame, SplitStack, PageHeader, SiteLayout, ScrollArea, Separator) carry their `data-slot` (CODE_QUALITY.md 3.5, R1-W2NL-5).
+
+Budget-raise: faq-section 8.65 KB → 8.75 KB (measured 8.72 KB): the shared item registry (`useItemRegistry`) now orders the Accordion items instead of a local Map and sort (R1-W2NL-1); in an app it is shared with every other registry user.
+
+Budget-raise: listing-table-section 26.8 KB → 26.85 KB (measured 26.81 KB): the layout parts it renders (Container, Module, ModuleHeader, Spacer, RegistrationFrame, SplitStack, PageHeader, SiteLayout, ScrollArea, Separator) carry their `data-slot` (CODE_QUALITY.md 3.5, R1-W2NL-5).
+
+Budget-raise: dashboard-grid 3.85 KB → 4.1 KB (measured 4.05 KB): moves and resizes are announced through the shared `useAnnouncer` instead of a hand-made live region (CODE_QUALITY.md 3.8), and `DashboardGrid.Item` carries its `data-slot` (3.5).
+
+Budget-raise: tutorial-panel-root 9.6 KB → 9.65 KB (measured 9.61 KB): the shared item registry (`useItemRegistry`) now orders the tasks instead of a local copy (R1-W2NL-1).
+
+Budget-raise: tag-editor 23.5 KB → 23.55 KB (measured 23.50 KB): ScrollArea and Separator carry their `data-slot` (CODE_QUALITY.md 3.5).
+
+Budget-raise: accordion 3.5 KB → 3.65 KB (measured 3.61 KB): the shared item registry (`useItemRegistry`) now orders the Accordion items instead of a local Map and sort (R1-W2NL-1); in an app it is shared with every other registry user.
+
+Budget-raise: log-viewer 37.25 KB → 37.35 KB (measured 37.33 KB): ScrollArea and Separator carry their `data-slot` (CODE_QUALITY.md 3.5).
+
+Budget-raise: log-viewer-steps 33.25 KB → 33.35 KB (measured 33.33 KB): ScrollArea and Separator carry their `data-slot` (CODE_QUALITY.md 3.5).
+
+Budget-raise: footer 3.9 KB → 4 KB (measured 3.96 KB): the compound exports its context composable and type (CODE_QUALITY.md 3.5), and its parts carry their `data-slot` (3.5).
+
+Budget-raise: console-layout 87.8 KB → 87.95 KB (measured 87.94 KB): the compound exports its context composable and type (CODE_QUALITY.md 3.5), and its parts carry their `data-slot` (3.5).
+
+Budget-raise: dashboard-grid-root 2.65 KB → 2.85 KB (measured 2.80 KB): moves and resizes are announced through the shared `useAnnouncer` instead of a hand-made live region (CODE_QUALITY.md 3.8), and `DashboardGrid.Item` carries its `data-slot` (3.5).
+
+Budget-raise: app-header 2.6 KB → 2.65 KB (measured 2.62 KB): the compound exports its context composable and type (CODE_QUALITY.md 3.5), and its parts carry their `data-slot` (3.5).
+
+Budget-raise: sidebar 25.9 KB → 26 KB (measured 25.97 KB): the compound exports its context composable and type (CODE_QUALITY.md 3.5), and its parts carry their `data-slot` (3.5).
+
+Budget-raise: tabs 16.55 KB → 16.65 KB (measured 16.60 KB): the shared item registry (`useItemRegistry`) now orders the triggers (R1-W2NL-1), the compound exports `useTabsContext` (3.5), and every part carries its `data-slot` (3.5).
+
+Budget-raise: tabs-root 12.3 KB → 12.35 KB (measured 12.34 KB): the shared item registry (`useItemRegistry`) now orders the triggers (R1-W2NL-1), the compound exports `useTabsContext` (3.5), and every part carries its `data-slot` (3.5).
+
+Budget-raise: navigation-menu 27.05 KB → 27.25 KB (measured 27.22 KB): the shared item registry (`useItemRegistry`) now orders the bar (R1-W2NL-1), the compound exports `useNavigationMenuContext` (3.5), and every part carries its `data-slot` (3.5).
+
+Budget-raise: navigation-menu-root 16.25 KB → 16.3 KB (measured 16.29 KB): the shared item registry (`useItemRegistry`) now orders the bar (R1-W2NL-1), the compound exports `useNavigationMenuContext` (3.5), and every part carries its `data-slot` (3.5).
+
+Budget-raise: navigation-menu-viewport 18.45 KB → 18.5 KB (measured 18.46 KB): the shared item registry (`useItemRegistry`) now orders the bar (R1-W2NL-1), the compound exports `useNavigationMenuContext` (3.5), and every part carries its `data-slot` (3.5).
+
+Budget-raise: panel 14.65 KB → 14.7 KB (measured 14.65 KB): ScrollArea and Separator carry their `data-slot` (CODE_QUALITY.md 3.5).
