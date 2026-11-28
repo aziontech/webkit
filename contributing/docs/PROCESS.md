@@ -7,7 +7,7 @@ This document is the **map of the whole system**, in two parts:
 - **[Part 2 — Implementation](#part-2--implementation)**: how a product team _adopts and
   uses_ Azion UI — one `init`, then guided (MCP + docs) and enforced (lint + CI) usage.
 
-Both parts run on the same **rule system**: 27 standards, each one a rule document paired
+Both parts run on the same **rule system**: 28 standards, each one a rule document paired
 with a blocking gate. Rules are scoped **`general`** (they apply to any Vue codebase and
 ship to consumer projects) or **`ui`** (internal to authoring the design system). The
 [roadmap](#roadmap--the-standards-pack) is to extract the `general` set into a standalone
@@ -603,7 +603,7 @@ a non-azion-ui repo can adopt the pack with one command.
 
 | Concern                          | Where                                                                                                                                                                                                                                                                                                                     |
 | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Rule documents (27)              | [`contributing/rules/`](../rules/) — index in its [README](../rules/README.md)                                                                                                                                                                                                                                            |
+| Rule documents (28)              | [`contributing/rules/`](../rules/) — index in its [README](../rules/README.md)                                                                                                                                                                                                                                            |
 | Machine registry (scope + gates) | [`contributing/hooks/lib/standards.mjs`](../hooks/lib/standards.mjs)                                                                                                                                                                                                                                                      |
 | Write-time hooks                 | [`contributing/hooks/`](../hooks/) — [README](../hooks/README.md)                                                                                                                                                                                                                                                         |
 | Shared check engines             | [`src/eslint-plugin/lib/*.js`](../../packages/ui/src/eslint-plugin/lib/) + [`contributing/hooks/lib/*.mjs`](../hooks/lib/)                                                                                                                                                                                                |
