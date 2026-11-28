@@ -317,7 +317,7 @@ describe('tap targets on a coarse pointer (styled)', () => {
       expect(hitSpan(control, 'x')).toBeGreaterThanOrEqual(44)
     })
 
-    it('the CodeBlock file tab of a scaled-down function-code mockup answers past its drawn box and never takes the taps of its neighbour', async () => {
+    it('the CodeBlock file tab of a scaled-down function-code mockup answers across 44px and never takes the taps of its neighbour', async () => {
       await touch()
       const view = await mount(ConsoleMockupLibrary)
       const tab = await waitFor(() => {
@@ -333,7 +333,7 @@ describe('tap targets on a coarse pointer (styled)', () => {
       for (const x of [r.left + 2, r.left + r.width / 2, r.right - 2])
         expect(hits(tab, x, r.top + r.height / 2)).toBe(true)
       expect(tab.getBoundingClientRect().height).toBeLessThan(24)
-      expect(hitSpan(tab, 'y')).toBeGreaterThanOrEqual(32)
+      expect(hitSpan(tab, 'y')).toBeGreaterThanOrEqual(44)
     })
 
     it('the AppLayout split-panel separator takes a finger drag across 44px', async () => {
