@@ -21,6 +21,18 @@ Fail on every run, alone too.
 
 None.
 
+## WAI-ARIA pattern exceptions
+
+A component test passes `known` to its pattern check (`packages/ui/src/test/patterns`) for a rule
+the component breaks on purpose or until a listed fix lands. The check still runs every other rule.
+Remove the row and the `known` entry in the commit that fixes it.
+
+| Test                                                                             | Rule                | Reason                                                                                                                                                                                     | Status (checked 2026-11-27) |
+| -------------------------------------------------------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------- |
+| `src/components/data/property-filter/property-filter.test.ts` › combobox pattern | `combobox-select`   | Enter on a property keeps the list open: the filter goes on to its operator and value steps, like Cloudscape's property filter. By design.                                                 | Kept.                       |
+| `src/components/navigation/page-tabs/page-tabs.test.ts` › tabs pattern           | `tab-controls`      | PageTabs switches the page below it; the page, not the component, renders the content, so there is no `tabpanel` for `aria-controls`.                                                      | Kept.                       |
+| `src/components/data/transfer-list/transfer-list.test.ts` › listbox pattern      | `listbox-typeahead` | The APG recommends typeahead in a listbox; TransferList has none and its spec keyboard map lists none. Adding it changes the spec, left to the UI SDK behaviour comparison (ROADMAP 1.13). | Open.                       |
+
 ## Flaky under load
 
 Pass alone, fail now and then in a full or sharded run on a busy host. Re-run the file alone before
