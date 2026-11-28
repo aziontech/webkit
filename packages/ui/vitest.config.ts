@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
 import vue from '@vitejs/plugin-vue'
 import { playwright } from '@vitest/browser-playwright'
-import { defineConfig } from 'vitest/config'
+import { configDefaults, defineConfig } from 'vitest/config'
 
 import { ariaSnapshot } from './src/test/aria-snapshot'
 import { keepConsoleLog } from './src/test/console-noise'
@@ -12,6 +12,7 @@ import { DurationSequencer } from './src/test/duration-sequencer'
 import { emulateMedia } from './src/test/emulate-media'
 import { emulateTouch } from './src/test/emulate-touch'
 import { freePort } from './src/test/free-port'
+import { LOAD_SENSITIVE_SUITES } from './src/test/load-sensitive'
 import { renderOnServer } from './src/test/server-render'
 import { styleTraceStart, styleTraceStop } from './src/test/style-metrics'
 
@@ -46,6 +47,9 @@ export default defineConfig({
   },
   test: {
     include: ['src/**/*.test.{ts,js}'],
+    exclude: process.env.VITEST_SKIP_LOAD_SENSITIVE
+      ? [...configDefaults.exclude, ...LOAD_SENSITIVE_SUITES]
+      : configDefaults.exclude,
     setupFiles: ['./src/test/setup.ts'],
     onConsoleLog: keepConsoleLog,
     retry: process.env.CI ? 2 : 0,

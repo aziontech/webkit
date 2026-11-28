@@ -623,6 +623,13 @@ jobs:
       - name: Run tests (shard ${{ matrix.shard }})
         run: pnpm exec vitest run --shard=${{ matrix.shard }}/4
         working-directory: packages/ui
+        env:
+          VITEST_SKIP_LOAD_SENSITIVE: '1'
+
+      - name: Run the load-sensitive styled suites one file at a time
+        if: ${{ matrix.shard == 1 }}
+        run: pnpm run test:load-sensitive
+        working-directory: packages/ui
 
   visual:
     name: Visual tests, styled (shard ${{ matrix.shard }}/4)
