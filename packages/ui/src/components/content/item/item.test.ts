@@ -366,15 +366,17 @@ describe('Item', () => {
       })
     })
 
-    describe('list structure (Item.List and Item.Group own the listitem role)', () => {
-      it('exposes Item.Group rows as listitems and hides its separators from the list', () => {
-        const { getByRole } = render(Groups)
+    describe('list structure (Item.List and Item.Group render ul and li)', () => {
+      it('renders Item.Group as a ul of li rows and hides its separators from the list', async () => {
+        const { getByRole, container } = render(Groups)
         const list = getByRole('list')
+        expect(list.tagName).toBe('UL')
         Array.from(list.children).forEach((child) => {
-          const expected =
-            child.getAttribute('data-slot') === 'item-separator' ? 'none' : 'listitem'
-          expect(child.getAttribute('role')).toBe(expected)
+          expect(child.tagName).toBe('LI')
+          const separator = child.getAttribute('data-slot') === 'item-separator'
+          expect(child.getAttribute('role')).toBe(separator ? 'none' : null)
         })
+        await expectNoA11yViolations(container)
       })
 
       it('wraps a link row of Item.List in a listitem and keeps the link a link', () => {
@@ -391,7 +393,7 @@ describe('Item', () => {
         const rows = Array.from(getByRole('list').children)
         expect(rows.length).toBe(2)
         rows.forEach((row) => {
-          expect(row.getAttribute('role')).toBe('listitem')
+          expect(row.tagName).toBe('LI')
           expect(row.firstElementChild?.tagName).toBe('A')
           expect(row.firstElementChild?.hasAttribute('role')).toBe(false)
         })
@@ -412,7 +414,8 @@ describe('Item', () => {
         `
         }
         const { getByTestId } = render(Nested)
-        expect(getByTestId('outer').getAttribute('role')).toBe('listitem')
+        expect(getByTestId('outer').tagName).toBe('LI')
+        expect(getByTestId('inner').tagName).toBe('DIV')
         expect(getByTestId('inner').hasAttribute('role')).toBe(false)
       })
 

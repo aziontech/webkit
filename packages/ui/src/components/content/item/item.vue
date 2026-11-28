@@ -51,7 +51,8 @@
   const interactive = computed(() => isLink.value || props.clickable)
   const rootTag = computed(() => {
     if (isLink.value) return 'a'
-    return props.clickable ? 'button' : 'div'
+    if (props.clickable) return 'button'
+    return isListMember ? 'li' : 'div'
   })
 
   const rootBindings = computed(() => {
@@ -60,7 +61,6 @@
     delete rest.class
 
     return {
-      role: isListMember && !interactive.value ? 'listitem' : undefined,
       type: rootTag.value === 'button' ? 'button' : undefined,
       ...rest,
       href: isLink.value ? props.href : undefined,
@@ -112,9 +112,8 @@
 </script>
 
 <template>
-  <div
+  <li
     v-if="interactive && isListMember"
-    role="listitem"
     data-slot="item-listitem"
   >
     <component
@@ -123,7 +122,7 @@
     >
       <slot />
     </component>
-  </div>
+  </li>
   <component
     :is="rootTag"
     v-else

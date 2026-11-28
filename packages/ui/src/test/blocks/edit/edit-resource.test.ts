@@ -230,7 +230,7 @@ describe('edit-resource#Protocols', () => {
   })
 
   it('asks for a trusted CA before it saves', async () => {
-    render(Protocols)
+    render(Protocols, { global: { stubs: { 'transition-group': false } } })
     await fireEvent.click(screen.getByRole('switch', { name: 'Mutual authentication' }))
     expect(await screen.findByText('Enforce')).toBeTruthy()
     await fireEvent.click(await screen.findByRole('button', { name: 'Save' }))

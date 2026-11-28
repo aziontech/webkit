@@ -182,18 +182,16 @@
             >
               <Card :padded="false">
                 <template #default>
-                  <Item.List>
-                    <div :class="FIELD_LIST_CLASS">
-                      <FunctionFieldItem
-                        v-for="(field, index) in draftFields"
-                        :key="field.id"
-                        v-model:field="draftFields[index]"
-                        :index="index"
-                        :count="draftFields.length"
-                        :form-id="formId"
-                        :fields="fields"
-                      />
-                    </div>
+                  <Item.List :class="FIELD_LIST_CLASS">
+                    <FunctionFieldItem
+                      v-for="(field, index) in draftFields"
+                      :key="field.id"
+                      v-model:field="draftFields[index]"
+                      :index="index"
+                      :count="draftFields.length"
+                      :form-id="formId"
+                      :fields="fields"
+                    />
                   </Item.List>
                 </template>
               </Card>

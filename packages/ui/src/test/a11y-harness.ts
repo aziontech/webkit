@@ -109,6 +109,8 @@ function describeViolations(violations: axe.Result[]): string {
     .join('\n')
 }
 
+const REAL_TRANSITIONS = { global: { stubs: { 'transition-group': false } } }
+
 export function runA11ySuite(scope: A11yScope, pass: A11yPass): void {
   const files = Object.keys(modules[scope]).sort()
 
@@ -148,7 +150,7 @@ export function runA11ySuite(scope: A11yScope, pass: A11yPass): void {
       async (file) => {
         const mod = await modules[scope][`../../${file}`]!()
         if (scope === 'blocks') onTestFinished(mountToastRegion())
-        render(mod.default)
+        render(mod.default, REAL_TRANSITIONS)
         await nextTick()
         await settle()
 
@@ -284,7 +286,8 @@ export function runA11yOpenSuite(scope: A11yScope, theme: 'light' | 'dark'): voi
               host = getCurrentInstance()
               return () => h(mod.default)
             }
-          })
+          }),
+          REAL_TRANSITIONS
         )
         await nextTick()
         await settle()

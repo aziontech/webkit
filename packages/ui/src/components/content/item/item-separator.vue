@@ -15,7 +15,8 @@
 </script>
 
 <template>
-  <div
+  <component
+    :is="isListMember ? 'li' : 'div'"
     v-bind="$attrs"
     :role="isListMember ? 'none' : 'separator'"
     data-slot="item-separator"

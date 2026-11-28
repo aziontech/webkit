@@ -443,9 +443,6 @@
       "live-region:src/components/section/feature-widgets-section/feature-widgets-section.vue"
     ],
     "native-role": [
-      "native-role:src/components/content/item/item-group.vue:list",
-      "native-role:src/components/content/item/item-list.vue:list",
-      "native-role:src/components/content/item/item.vue:listitem",
       "native-role:src/components/data/flow-diagram/flow-diagram-group/flow-diagram-group.vue:list",
       "native-role:src/components/data/flow-diagram/flow-diagram-group/flow-diagram-group.vue:listitem",
       "native-role:src/components/data/flow-diagram/flow-diagram-node/flow-diagram-node.vue:listitem",
