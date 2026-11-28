@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 
 import Bordered from '../../../../examples/empty-state/bordered.vue'
 import Default from '../../../../examples/empty-state/default.vue'
+import ErrorExample from '../../../../examples/empty-state/error.vue'
 import Icon from '../../../../examples/empty-state/icon.vue'
 import NoAdornment from '../../../../examples/empty-state/no-adornment.vue'
 import Sizes from '../../../../examples/empty-state/sizes.vue'
@@ -209,5 +210,20 @@ describe('EmptyState', () => {
       expect(actions.contains(view.getByRole('button', { name: 'Add domain' }))).toBe(true)
       expect(actions.contains(view.getByRole('link', { name: 'Read the docs' }))).toBe(true)
     })
+  })
+
+  it('marks a failed load as a danger alert, never as an empty status', async () => {
+    const neutral = render(EmptyState, { props: { title: 'No applications yet' } })
+    expect(neutral.getByTestId('empty-state').getAttribute('role')).toBe('status')
+    expect(neutral.getByTestId('empty-state').getAttribute('data-severity')).toBe('neutral')
+    neutral.unmount()
+
+    const view = render(ErrorExample)
+    const root = view.getByTestId('empty-state')
+    expect(root.getAttribute('role')).toBe('alert')
+    expect(root.getAttribute('data-severity')).toBe('danger')
+    expect(view.getByTestId('empty-state__title').getAttribute('data-severity')).toBe('danger')
+    expect(view.getByRole('button', { name: 'Try again' })).toBeTruthy()
+    await expectNoA11yViolations(view.container)
   })
 })

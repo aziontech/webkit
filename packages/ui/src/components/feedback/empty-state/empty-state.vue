@@ -1,7 +1,11 @@
 <script setup lang="ts">
   import { computed, useAttrs } from 'vue'
 
+  import type { Severity } from '../../../utils/severity'
+
   export type EmptyStateSize = 'small' | 'medium'
+  /** Tone of the block: neutral for no data, danger for a load that failed. */
+  export type EmptyStateSeverity = Extract<Severity, 'neutral' | 'danger'>
 
   defineOptions({
     name: 'EmptyState',
@@ -23,13 +27,16 @@
     size?: EmptyStateSize
     /** When true, wraps the content in a bordered surface card; otherwise renders on a transparent background. */
     bordered?: boolean
+    /** Tone: neutral for an empty result, danger for a failed load, which marks the icon and title and is announced as an alert. */
+    severity?: EmptyStateSeverity
   }
 
-  withDefaults(defineProps<EmptyStateProps>(), {
+  const props = withDefaults(defineProps<EmptyStateProps>(), {
     description: '',
     icon: '',
     size: 'medium',
-    bordered: false
+    bordered: false,
+    severity: 'neutral'
   })
 
   defineSlots<{
@@ -61,16 +68,17 @@
     'group-data-[size=small]:size-8 group-data-[size=medium]:size-10'
 
   const TITLE_CLASS =
-    'text-(--text-default) data-[size=small]:text-heading-2xs data-[size=medium]:text-heading-sm ' +
+    'text-(--text-default) data-[severity=danger]:text-(--text-danger) data-[size=small]:text-heading-2xs data-[size=medium]:text-heading-sm ' +
     'in-data-[type-set=console]:data-[size=small]:text-title-sm in-data-[type-set=console]:data-[size=medium]:text-title-md'
 </script>
 
 <template>
   <div
     v-bind="$attrs"
-    role="status"
+    :role="props.severity === 'danger' ? 'alert' : 'status'"
     :data-testid="testId"
     :data-size="size"
+    :data-severity="severity"
     :data-bordered="bordered || null"
     :class="ROOT_CLASS"
   >
@@ -78,6 +86,7 @@
       v-if="$slots['icon'] || icon"
       :data-testid="`${testId}__icon`"
       :data-size="size"
+      :data-severity="severity"
       aria-hidden="true"
       class="group flex items-center justify-center"
     >
@@ -90,7 +99,7 @@
           <span :class="ICON_TILE_CLASS">
             <i
               :class="icon"
-              class="leading-none text-(--text-default) group-data-[size=small]:text-[length:0.875rem] group-data-[size=medium]:text-[length:1rem]"
+              class="leading-none text-(--text-default) group-data-[severity=danger]:text-(--danger-mark) group-data-[size=small]:text-[length:0.875rem] group-data-[size=medium]:text-[length:1rem]"
             />
           </span>
         </span>
@@ -100,6 +109,7 @@
       <p
         :data-testid="`${testId}__title`"
         :data-size="size"
+        :data-severity="severity"
         :class="TITLE_CLASS"
       >
         {{ title }}
