@@ -33,6 +33,16 @@
       "file": "ranking.vue"
     },
     {
+      "name": "WithItems",
+      "summary": "The palette built from the root `items` prop inside a bare `CommandList`: entries are grouped by their `group` field, one carries a `shortcut` hint and one is disabled with a `disabledReason`, so it stays reachable by the arrow keys and describes why. Opens from a button; `shortcut=\"\"` opts out of the global binding.",
+      "file": "with-items.vue"
+    },
+    {
+      "name": "ListStates",
+      "summary": "The list state contract below the list: buttons open the palette loading, failed (Try again emits `retry`), with no data (`emptyTitle`, `emptyDescription`) or with more rows (Load more emits `load-more`); typing a project that is not there shows `noMatch`. Opens from a button; `shortcut=\"\"` opts out of the global binding.",
+      "file": "list-states.vue"
+    },
+    {
       "name": "Pages",
       "summary": "An item with `page` opens a nested \"Switch project\" list; the search bar shows a back control with the page heading, and Backspace in an empty field or Esc returns. `v-model:page-key` lets the second button open straight on the page. Opens from a button; `shortcut=\"\"` opts out of the global binding.",
       "file": "pages.vue"

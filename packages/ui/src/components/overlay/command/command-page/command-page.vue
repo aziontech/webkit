@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import { computed, onBeforeUnmount, provide, toRef, useAttrs } from 'vue'
 
-  import { useCommandMenuContext } from '../composables/use-command-menu-context'
+  import { useCommandContext } from '../composables/use-command-context'
   import { CommandPageInjectionKey } from '../injection-key'
 
   defineOptions({
@@ -25,7 +25,7 @@
   }>()
 
   const attrs = useAttrs()
-  const ctx = useCommandMenuContext()
+  const ctx = useCommandContext()
 
   provide(CommandPageInjectionKey, props.name)
 
@@ -44,6 +44,7 @@
     v-bind="attrs"
     :data-testid="testId"
     :data-page="name"
+    data-slot="command-page"
     class="contents"
   >
     <slot />

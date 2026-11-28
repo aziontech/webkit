@@ -1,22 +1,10 @@
 <script setup lang="ts">
-  import { defaultWindow, useEventListener } from '@vueuse/core'
-  import {
-    computed,
-    nextTick,
-    onBeforeUnmount,
-    onMounted,
-    provide,
-    ref,
-    shallowRef,
-    useAttrs,
-    useId,
-    watch
-  } from 'vue'
+  import { computed, nextTick, provide, ref, shallowRef, useAttrs, useId, watch } from 'vue'
 
   import { useControllable } from '../../../composables/use-controllable'
-  import { useShortcutsEnabled } from '../../../composables/use-shortcuts/use-shortcuts-enabled'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
+  import ListState from '../../feedback/list-state/list-state.vue'
   import Dialog from '../dialog/dialog.vue'
   import DialogContent from '../dialog/dialog-content.vue'
   import DialogTitle from '../dialog/dialog-title.vue'
@@ -24,13 +12,14 @@
   import { useCommandActive } from './composables/use-command-active'
   import { useCommandOrder } from './composables/use-command-order'
   import { useCommandPages } from './composables/use-command-pages'
+  import { useCommandRegistry } from './composables/use-command-registry'
+  import { useCommandShortcut } from './composables/use-command-shortcut'
   import {
     CommandInjectionKey,
+    type CommandItemData,
     type CommandItemValue,
     type CommandRegisteredItem
   } from './injection-key'
-  import { matchesShortcut } from './lib/command-order'
-  import { claimShortcut } from './shortcut-registry'
 
   defineOptions({
     name: 'Command',
@@ -44,16 +33,42 @@
     dismissible?: boolean
     /** Global `'+'`-delimited shortcut that toggles the palette (matched against Ctrl on non-macOS). */
     shortcut?: string
+    /** Items as data, rendered through Command.Item (and Command.Group by their group field) when Command.List has no slot content. */
+    items?: CommandItemData[]
+    /** The list is loading: a loading row shows below the list and the list carries aria-busy. */
+    loading?: boolean
+    /** Message of a failed load. Non-empty shows it with a Try again button that emits retry. */
+    error?: string
+    /** More items exist after the last one: a Load more button emits load-more. */
+    moreRows?: boolean
+    /** The next items are loading: a loading-more row replaces the Load more button. */
+    loadingMore?: boolean
+    /** Title shown when there are no items and no query narrows them. Empty uses the locale catalog. */
+    emptyTitle?: string
+    /** Supporting line under the empty title. */
+    emptyDescription?: string
+    /** Text shown when the query leaves no items. Empty uses the locale catalog. */
+    noMatch?: string
   }
 
   const props = withDefaults(defineProps<CommandProps>(), {
     defaultOpen: false,
     dismissible: true,
-    shortcut: 'meta+k'
+    shortcut: 'meta+k',
+    items: () => [],
+    loading: false,
+    error: '',
+    moreRows: false,
+    loadingMore: false,
+    emptyTitle: '',
+    emptyDescription: '',
+    noMatch: ''
   })
 
   const emit = defineEmits<{
     select: [event: globalThis.MouseEvent | globalThis.KeyboardEvent, value: CommandItemValue]
+    retry: [event: MouseEvent]
+    'load-more': [event: MouseEvent]
   }>()
 
   /** Controlled open state. Use with v-model:open; while unbound the palette starts at defaultOpen. */
@@ -84,24 +99,16 @@
   })
 
   const query = ref('')
-  const registry = new Set<CommandRegisteredItem>()
-  const registryVersion = shallowRef(0)
-  const items = computed<CommandRegisteredItem[]>(() => {
-    void registryVersion.value
-    return Array.from(registry)
-  })
+  const registry = useCommandRegistry()
+  const registered = registry.items
   const previousActiveEl = ref<HTMLElement | null>(null)
   let pageChangedWhileClosed = false
-
-  const isMac = computed(
-    () =>
-      typeof navigator !== 'undefined' &&
-      /mac/i.test(navigator.platform || navigator.userAgent || '')
-  )
+  const emptyParts = shallowRef(0)
 
   const { ranking, capped, groupStats, visibleItems, navigableItems } = useCommandOrder(
-    items,
-    query
+    registered,
+    query,
+    registry.refresh
   )
 
   const pages = useCommandPages(pageModel, (name) => {
@@ -117,11 +124,9 @@
   }
 
   function registerItem(item: CommandRegisteredItem) {
-    registry.add(item)
-    registryVersion.value += 1
+    const unregister = registry.register(item)
     return () => {
-      registry.delete(item)
-      registryVersion.value += 1
+      unregister()
       if (activeValue.value !== item.value) return
       if (isOpen.value) resetActive()
       else active.setActive(null)
@@ -132,35 +137,32 @@
     setOpen(false)
   }
 
-  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
+  useCommandShortcut(
+    () => props.shortcut,
+    () => setOpen(!isOpen.value)
+  )
 
-  useEventListener(defaultWindow, 'keydown', (event: globalThis.KeyboardEvent) => {
-    if (!shortcutsEnabled.value || !matchesShortcut(props.shortcut, event, isMac.value)) return
-    event.preventDefault()
-    setOpen(!isOpen.value)
-  })
+  const noMatchState = computed(
+    () => !props.loading && !props.error && ranking.value && visibleItems.value.length === 0
+  )
+  const noMatchText = computed(() => props.noMatch || t('command.noMatch'))
+  const hideListStateNoMatch = computed(() => noMatchState.value && emptyParts.value > 0)
 
-  let releaseShortcut = () => {}
+  function registerEmpty() {
+    emptyParts.value += 1
+    return () => {
+      emptyParts.value -= 1
+    }
+  }
 
-  onMounted(() => {
-    watch(
-      () => [props.shortcut, shortcutsEnabled.value] as const,
-      ([shortcut, enabled]) => {
-        releaseShortcut()
-        releaseShortcut = enabled ? claimShortcut(shortcut) : () => {}
-      },
-      { immediate: true }
-    )
-  })
-
-  onBeforeUnmount(() => releaseShortcut())
-
-  const activeId = computed(() => items.value.find((item) => item.value === activeValue.value)?.id)
+  const activeId = computed(
+    () => registered.value.find((item) => item.value === activeValue.value)?.id
+  )
 
   watch(activeValue, (value) => {
     if (value === null) return
     void nextTick(() => {
-      const item = items.value.find((entry) => entry.value === value)
+      const item = registered.value.find((entry) => entry.value === value)
       item?.el.value?.scrollIntoView?.({ block: 'nearest' })
     })
   })
@@ -218,7 +220,12 @@
     },
     leadingGroupId: computed(() =>
       ranking.value ? (visibleItems.value[0]?.groupId ?? null) : null
-    )
+    ),
+    items: computed(() => props.items),
+    busy: computed(() => props.loading || props.loadingMore),
+    noMatch: noMatchState,
+    noMatchText,
+    registerEmpty
   })
 </script>
 
@@ -246,6 +253,23 @@
         role="presentation"
       >
         <slot />
+        <ListState
+          v-show="!hideListStateNoMatch"
+          size="small"
+          :loading="loading"
+          :error="error"
+          :more-rows="moreRows"
+          :loading-more="loadingMore"
+          :empty-title="emptyTitle"
+          :empty-description="emptyDescription"
+          :no-match="noMatchText"
+          :count="visibleItems.length"
+          :filtered="ranking"
+          :data-testid="`${testId}__list-state`"
+          class="px-(--spacing-2xs) pb-(--spacing-xs)"
+          @retry="(event: MouseEvent) => emit('retry', event)"
+          @load-more="(event: MouseEvent) => emit('load-more', event)"
+        />
       </div>
     </DialogContent>
   </Dialog>

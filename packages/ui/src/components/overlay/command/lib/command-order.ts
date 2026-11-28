@@ -16,14 +16,6 @@ export function groupStatsOf(items: CommandRegisteredItem[]): CommandGroupStats 
   return stats
 }
 
-function domOrder(left: HTMLElement | null, right: HTMLElement | null) {
-  if (!left || !right) return 0
-  const position = left.compareDocumentPosition(right)
-  if (position & Node.DOCUMENT_POSITION_FOLLOWING) return -1
-  if (position & Node.DOCUMENT_POSITION_PRECEDING) return 1
-  return 0
-}
-
 function rankOrder(a: CommandRegisteredItem, b: CommandRegisteredItem, stats: CommandGroupStats) {
   const topOrder = (item: CommandRegisteredItem) =>
     item.groupId === null ? item.order.value : (stats.get(item.groupId)?.order ?? item.order.value)
@@ -36,8 +28,7 @@ function rankOrder(a: CommandRegisteredItem, b: CommandRegisteredItem, stats: Co
 export type CommandHomeOrder = Map<CommandRegisteredItem, number>
 
 export function homeOrderOf(items: CommandRegisteredItem[]): CommandHomeOrder {
-  const sorted = [...items].sort((a, b) => domOrder(a.el.value, b.el.value))
-  return new Map(sorted.map((item, index) => [item, index]))
+  return new Map(items.map((item, index) => [item, index]))
 }
 
 const homeCompare = (
@@ -56,20 +47,12 @@ export function sortVisibleItems(
   stats: CommandGroupStats,
   home: CommandHomeOrder = new Map()
 ): CommandRegisteredItem[] {
-  const inOrder =
-    !ranked &&
-    visible.every(
-      (item, index) => index === 0 || domOrder(visible[index - 1]!.el.value, item.el.value) <= 0
-    )
-  if (inOrder) return visible
+  if (!ranked) return visible
   return visible
     .map((item, index) => ({ item, index }))
     .sort(
       (a, b) =>
-        (ranked && rankOrder(a.item, b.item, stats)) ||
-        (ranked && homeCompare(a.item, b.item, home)) ||
-        domOrder(a.item.el.value, b.item.el.value) ||
-        a.index - b.index
+        rankOrder(a.item, b.item, stats) || homeCompare(a.item, b.item, home) || a.index - b.index
     )
     .map((entry) => entry.item)
 }
