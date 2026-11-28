@@ -7,18 +7,28 @@
   const states = [
     { label: 'Loading', value: 'loading' },
     { label: 'Error', value: 'error' },
-    { label: 'Empty', value: 'empty' }
+    { label: 'Empty', value: 'empty' },
+    { label: 'More', value: 'more' }
   ]
   const value = ref([])
-  const error = computed(() =>
-    state.value === 'error'
-      ? 'Could not load the domains. Close the list and open it again to retry.'
-      : ''
-  )
-  let retry = false
-  const onOpen = (open) => {
-    if (open && retry && state.value === 'error') state.value = 'loading'
-    retry = !open && state.value === 'error'
+  const domains = ref([
+    { value: 'example.com', label: 'example.com' },
+    { value: 'app.example.com', label: 'app.example.com' },
+    { value: 'api.example.com', label: 'api.example.com' }
+  ])
+  const options = computed(() => (state.value === 'more' ? domains.value : []))
+  const moreRows = computed(() => state.value === 'more' && domains.value.length < 6)
+  const error = computed(() => (state.value === 'error' ? 'Could not load the domains.' : ''))
+  const onRetry = () => {
+    state.value = 'loading'
+  }
+  const onLoadMore = () => {
+    domains.value = [
+      ...domains.value,
+      { value: 'docs.example.com', label: 'docs.example.com' },
+      { value: 'cdn.example.com', label: 'cdn.example.com' },
+      { value: 'example.org', label: 'example.org' }
+    ]
   }
 </script>
 
@@ -33,15 +43,20 @@
     <MultiSelect
       v-model="value"
       searchable
-      :loading="state === 'loading'"
-      :error="error"
-      empty-title="No domains yet"
+      :options="options"
       placeholder="Select domains"
       aria-label="Domains"
-      @update:open="onOpen"
     >
       <MultiSelect.Trigger />
-      <MultiSelect.Content />
+      <MultiSelect.Content
+        :loading="state === 'loading'"
+        :error="error"
+        :more-rows="moreRows"
+        empty-title="No domains yet"
+        empty-description="Add a domain to pick it here."
+        @retry="onRetry"
+        @load-more="onLoadMore"
+      />
     </MultiSelect>
   </div>
 </template>

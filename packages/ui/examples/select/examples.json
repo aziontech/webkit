@@ -61,6 +61,16 @@
       "name": "Disabled",
       "summary": "Disabled trigger; the dropdown cannot open.",
       "file": "disabled.vue"
+    },
+    {
+      "name": "ListStates",
+      "summary": "The list state contract on `Select.Content`: pick Loading, Error, Empty or More, then open the list. Try again emits `retry`, Load more emits `load-more`.",
+      "file": "list-states.vue"
+    },
+    {
+      "name": "WithOptions",
+      "summary": "Options passed as data through `options`; entries that share a `group` render under one heading, and `Select.Content` needs no item children.",
+      "file": "with-options.vue"
     }
   ]
 }

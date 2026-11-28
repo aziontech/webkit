@@ -20,6 +20,7 @@ Select.Item = SelectItem
 export default Select
 export { SelectContent, SelectGroup, SelectItem, SelectTrigger }
 export type { SelectOptionItem, SelectSize, SelectValue, SelectVariant } from './select.vue'
+export type { SelectContentProps } from './select-content/select-content.vue'
 export type { SelectGroupProps } from './select-group/select-group.vue'
 export type { SelectItemProps } from './select-item/select-item.vue'
 export type { SelectTriggerProps } from './select-trigger/select-trigger.vue'

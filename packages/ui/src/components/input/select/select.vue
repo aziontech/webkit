@@ -5,6 +5,7 @@
   import { FormValue } from '../parts/form-value'
   import {
     SelectInjectionKey,
+    type SelectOptionItem,
     type SelectSize,
     type SelectValue,
     type SelectVariant
@@ -38,6 +39,8 @@
       invalid?: boolean
       /** Custom formatter for the trigger label; receives the current modelValue, typed as the bound model. */
       displayValue?: (value: TValue) => string
+      /** Options as data, rendered by the content through SelectItem (and SelectGroup by group) when it has no default slot. */
+      options?: SelectOptionItem<TValue>[]
       /** Form field name: renders hidden inputs carrying the selection, so a native form submits it; required then blocks an empty submit. */
       name?: string
     }>(),
@@ -51,6 +54,7 @@
       required: false,
       invalid: false,
       displayValue: undefined,
+      options: () => [],
       name: ''
     }
   )
@@ -101,6 +105,7 @@
     toggleValue,
     isSelected,
     variant: computed(() => props.variant),
+    options: computed(() => props.options),
     placeholder: computed(() => props.placeholder),
     displayValue: displayValueComputed,
     filled,
@@ -116,6 +121,7 @@
   <div
     v-bind="root.rootAttrs.value"
     :data-testid="testId"
+    data-slot="select"
     :data-variant="variant"
     :data-filled="filled || null"
     :class="attrs.class"

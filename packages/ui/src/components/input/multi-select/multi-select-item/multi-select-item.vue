@@ -2,6 +2,7 @@
   import { computed, h, inject, onBeforeUnmount, onMounted, ref, useAttrs } from 'vue'
 
   import Checkbox from '../../checkbox/checkbox.vue'
+  import { SelectLabelProbeInjectionKey } from '../../select/injection-key'
   import SelectItemRow from '../../select/parts/select-item-row.vue'
   import { MultiSelectGroupInjectionKey, MultiSelectInjectionKey } from '../injection-key'
 
@@ -34,6 +35,8 @@
     throw new Error('MultiSelectItem must be used inside MultiSelect.')
   }
 
+  const probing = inject(SelectLabelProbeInjectionKey, false)
+
   const attrs = useAttrs()
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'multi-select-item')
@@ -47,15 +50,13 @@
     registerLabel: (value: unknown, text: string) => {
       labelText.value = text
       ctx.registerLabel(value, text)
-      ctx.registerOption(id, text)
     }
   }
   const visible = computed(() => ctx.matches(labelText.value))
-  onMounted(() => group?.register(id, visible))
-  onBeforeUnmount(() => {
-    ctx.unregisterOption(id)
-    group?.unregister(id)
-  })
+  if (group && !probing) {
+    onMounted(() => group.register(id, visible))
+    onBeforeUnmount(() => group.unregister(id))
+  }
 
   const indicator = () =>
     h('span', { inert: '', 'aria-hidden': 'true', class: 'contents' }, [
@@ -70,7 +71,7 @@
   const row = () =>
     h(
       SelectItemRow,
-      { ...attrs, ...props, ctx: rowCtx, testId: testId.value },
+      { ...attrs, ...props, ctx: rowCtx, testId: testId.value, 'data-slot': 'multi-select-item' },
       { ...slots, indicator }
     )
 </script>
@@ -78,6 +79,7 @@
 <template>
   <component
     :is="row()"
+    v-if="!probing || ctx.isSelected(value)"
     v-show="visible"
   />
 </template>

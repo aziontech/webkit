@@ -8,6 +8,8 @@ import Disabled from '../../../../examples/select/disabled.vue'
 import Ghost from '../../../../examples/select/ghost.vue'
 import Groups from '../../../../examples/select/groups.vue'
 import Invalid from '../../../../examples/select/invalid.vue'
+import ListStates from '../../../../examples/select/list-states.vue'
+import WithOptions from '../../../../examples/select/with-options.vue'
 import WithSearchAndFooter from '../../../../examples/select/with-search-and-footer.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { hostable } from '../../../test/hostable'
@@ -1207,6 +1209,166 @@ describe('Select', () => {
       expect(document.activeElement).toBe(footer)
       await userEvent.keyboard('{Tab}')
       await vi.waitFor(() => expect(panel.isConnected).toBe(false))
+    })
+  })
+
+  describe('options data and list states', () => {
+    const cleanup = () =>
+      document.body
+        .querySelectorAll('[data-testid="select-content"], [role="listbox"]')
+        .forEach((el) => el.remove())
+
+    const StateHost = defineComponent({
+      props: {
+        loading: { type: Boolean, default: false },
+        error: { type: String, default: '' },
+        moreRows: { type: Boolean, default: false },
+        loadingMore: { type: Boolean, default: false },
+        emptyTitle: { type: String, default: '' },
+        emptyDescription: { type: String, default: '' },
+        noMatch: { type: String, default: '' },
+        options: { type: Array as () => typeof OPTIONS, default: () => OPTIONS },
+        search: { type: Boolean, default: false }
+      },
+      emits: ['retry', 'load-more'],
+      render() {
+        return h(
+          Select,
+          { modelValue: '', options: this.options, defaultOpen: true, 'aria-label': 'Option' },
+          {
+            default: () => [
+              h(SelectTrigger),
+              h(
+                SelectContent,
+                {
+                  loading: this.loading,
+                  error: this.error,
+                  moreRows: this.moreRows,
+                  loadingMore: this.loadingMore,
+                  emptyTitle: this.emptyTitle,
+                  emptyDescription: this.emptyDescription,
+                  noMatch: this.noMatch,
+                  onRetry: (event: MouseEvent) => this.$emit('retry', event),
+                  onLoadMore: (event: MouseEvent) => this.$emit('load-more', event)
+                },
+                this.search ? { search: () => h('input', { 'aria-label': 'Search' }) } : {}
+              )
+            ]
+          }
+        )
+      }
+    })
+
+    const state = () =>
+      document.body.querySelector<HTMLElement>('[data-testid="select-content__list-state"]')
+
+    it('renders options through SelectItem and SelectGroup and names the selection before opening', async () => {
+      const { getByTestId } = render(WithOptions)
+      expect(getByTestId('select-trigger__value').textContent?.trim()).toBe('US East')
+      expect(document.querySelector('[data-testid="select-content__labels"]')).toBeNull()
+      await userEvent.click(getByTestId('select-trigger'))
+      const groups = await vi.waitFor(() => {
+        const found = document.body.querySelectorAll('[data-slot="select-group"]')
+        expect(found).toHaveLength(2)
+        return found
+      })
+      expect(groups[1].getAttribute('aria-label')).toBe('Europe')
+      const items = document.body.querySelectorAll('[data-slot="select-item"]')
+      expect(Array.from(items).map((i) => i.textContent?.trim())).toEqual([
+        'US East',
+        'US West',
+        'South America',
+        'Europe West',
+        'Europe Central'
+      ])
+      expect(items[4].getAttribute('aria-disabled')).toBe('true')
+      await fireEvent.click(items[3])
+      expect(getByTestId('select-trigger__value').textContent?.trim()).toBe('Europe West')
+      cleanup()
+    })
+
+    it('marks every part with its data-slot', async () => {
+      const { getByTestId } = render(StateHost)
+      await nextTick()
+      expect(getByTestId('select').getAttribute('data-slot')).toBe('select')
+      expect(getByTestId('select-trigger').getAttribute('data-slot')).toBe('select-trigger')
+      expect(document.body.querySelector('[data-slot="select-content"]')).not.toBeNull()
+      expect(document.body.querySelectorAll('[data-slot="select-item"]')).toHaveLength(3)
+      cleanup()
+    })
+
+    it('shows loading in place of the options, outside the listbox, with aria-busy', async () => {
+      render(StateHost, { props: { loading: true } })
+      await nextTick()
+      expect(state()?.getAttribute('data-type')).toBe('loading')
+      expect(state()?.closest('[role="listbox"]')).toBeNull()
+      expect(document.body.querySelector('[role="listbox"]')?.getAttribute('aria-busy')).toBe(
+        'true'
+      )
+      expect(document.body.querySelectorAll('[role="option"]')).toHaveLength(0)
+      await vi.waitFor(() =>
+        expect(document.body.querySelector('[data-azion-announcer]')?.textContent).toBe('Loading')
+      )
+      cleanup()
+    })
+
+    it('shows the failed state and emits retry with the click event', async () => {
+      const { emitted } = render(StateHost, { props: { error: 'Could not load the regions.' } })
+      await nextTick()
+      expect(state()?.textContent).toContain('Could not load the regions.')
+      await fireEvent.click(
+        document.body.querySelector('[data-testid="select-content__list-state__retry"]')!
+      )
+      expect(emitted('retry')?.[0]?.[0]).toBeInstanceOf(MouseEvent)
+      cleanup()
+    })
+
+    it('shows the empty title, or no match when a search narrows the list', async () => {
+      const { rerender } = render(StateHost, {
+        props: { options: [], emptyTitle: 'No regions yet', emptyDescription: 'Add one first.' }
+      })
+      await nextTick()
+      expect(state()?.getAttribute('data-type')).toBe('empty')
+      expect(state()?.textContent).toContain('No regions yet')
+      expect(state()?.textContent).toContain('Add one first.')
+      await rerender({ search: true, noMatch: 'No region matches' })
+      await nextTick()
+      expect(state()?.getAttribute('data-type')).toBe('no-match')
+      expect(state()?.textContent).toContain('No region matches')
+      cleanup()
+    })
+
+    it('offers Load more after the options and emits load-more', async () => {
+      const { emitted, rerender } = render(StateHost, { props: { moreRows: true } })
+      await nextTick()
+      expect(document.body.querySelectorAll('[role="option"]')).toHaveLength(3)
+      await fireEvent.click(
+        document.body.querySelector('[data-testid="select-content__list-state__load-more"]')!
+      )
+      expect(emitted('load-more')?.[0]?.[0]).toBeInstanceOf(MouseEvent)
+      await rerender({ loadingMore: true })
+      await nextTick()
+      expect(document.body.querySelector('[role="listbox"]')?.getAttribute('aria-busy')).toBe(
+        'true'
+      )
+      cleanup()
+    })
+
+    it('ListStates example: Try again loads again', async () => {
+      const { getByRole, getByTestId } = render(ListStates)
+      await userEvent.click(getByRole('radio', { name: 'Error' }))
+      await userEvent.click(getByTestId('select-trigger'))
+      await vi.waitFor(() => expect(state()?.getAttribute('data-type')).toBe('error'))
+      await userEvent.click(getByRole('button', { name: 'Try again' }))
+      await vi.waitFor(() => expect(state()?.getAttribute('data-type')).toBe('loading'))
+      cleanup()
+    })
+
+    it('has no a11y violations in the failed state', async () => {
+      const { container } = render(StateHost, { props: { error: 'Could not load the regions.' } })
+      await nextTick()
+      await expectNoA11yViolations(container)
+      cleanup()
     })
   })
 })

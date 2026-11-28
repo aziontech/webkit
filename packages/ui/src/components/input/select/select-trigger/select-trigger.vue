@@ -49,6 +49,7 @@
         ctx,
         testId: testId.value,
         isolated: true,
+        'data-slot': 'select-trigger',
         'data-variant': ctx.variant.value,
         class: [GHOST_CLASS, attrs.class]
       },

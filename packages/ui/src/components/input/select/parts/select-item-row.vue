@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, onMounted, onUpdated, ref, useAttrs } from 'vue'
+  import { computed, onBeforeUnmount, onMounted, onUpdated, ref, shallowRef, useAttrs } from 'vue'
 
   import type { SelectRootContext } from '../../../../composables/use-select-root'
 
@@ -38,10 +38,17 @@
   const selected = computed(() => props.ctx.isSelected(props.value))
 
   const labelEl = ref<globalThis.HTMLElement | null>(null)
-  const recordLabel = () =>
-    props.ctx.registerLabel(props.value, labelEl.value?.textContent?.trim() ?? '')
+  const label = shallowRef('')
+  const id = Symbol('SelectItemRow')
+  props.ctx.rows.register(id, { value: props.value, label })
+  const recordLabel = () => {
+    const text = labelEl.value?.textContent?.trim() ?? ''
+    if (label.value !== text) label.value = text
+    props.ctx.registerLabel(props.value, text)
+  }
   onMounted(recordLabel)
   onUpdated(recordLabel)
+  onBeforeUnmount(() => props.ctx.rows.unregister(id))
 
   const onClick = () => {
     if (!props.disabled) props.ctx.toggleValue(props.value)

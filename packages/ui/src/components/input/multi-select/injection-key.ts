@@ -1,11 +1,15 @@
 import type { ComputedRef, InjectionKey, Ref } from 'vue'
 
 import type { SelectRootContext } from '../../../composables/use-select-root'
+import type { SelectOptionItem } from '../select/injection-key'
 
 export type MultiSelectSize = 'small' | 'medium' | 'large'
 
 /** How the trigger shows the selection: joined labels or one removable chip per value. */
 export type MultiSelectVariant = 'summary' | 'chips'
+
+/** One entry of the options list: the value, the label text, an icon, a disabled flag and the group it sits under. */
+export type MultiSelectOptionItem<TValue = string> = SelectOptionItem<TValue>
 
 export type MultiSelectCommitEvent = MouseEvent | KeyboardEvent
 
@@ -19,17 +23,13 @@ export interface MultiSelectContext extends SelectRootContext {
   chipLimit: ComputedRef<number>
   searchable: ComputedRef<boolean>
   allowCustom: ComputedRef<boolean>
-  loading: ComputedRef<boolean>
-  error: ComputedRef<string>
-  emptyTitle: ComputedRef<string>
+  /** Options given as data, rendered by the content when it has no default slot. */
+  options: ComputedRef<readonly MultiSelectOptionItem<unknown>[]>
   /** The typed text of a searchable trigger. */
   query: Ref<string>
   setQuery: (text: string) => void
   /** Whether an option label passes the typed filter. */
   matches: (label: string) => boolean
-  /** Records a mounted option label so the panel can count visible options. */
-  registerOption: (id: symbol, label: string) => void
-  unregisterOption: (id: symbol) => void
   /** Mounted options whose label passes the typed filter. */
   visibleCount: ComputedRef<number>
   /** Whether the typed text should be offered as an Add row. */

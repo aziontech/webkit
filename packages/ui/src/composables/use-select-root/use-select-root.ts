@@ -6,12 +6,30 @@ import {
   ref,
   shallowReactive,
   useAttrs,
-  useId
+  useId,
+  watch
 } from 'vue'
 
 import { FieldInjectionKey } from '../../components/input/field/injection-key'
 import { useFieldControl } from '../use-field-control'
+import { useItemRegistry, type UseItemRegistryReturn } from '../use-item-registry'
 import type { ListboxFocusIntent } from '../use-listbox-content'
+
+/** What a mounted option registers with its root: its value and the label text it shows. */
+export interface SelectRowEntry {
+  /** Value the option writes to the selection. */
+  value: unknown
+  /** Visible label text of the option, updated when it changes. */
+  label: Readonly<Ref<string>>
+}
+
+/** One entry of a select root's options data, as far as the root reads it. */
+export interface SelectRootOption {
+  /** Value the option writes to the selection. */
+  value: unknown
+  /** Text that names the option. */
+  label: string
+}
 
 /** The state a select root owns whatever its selection holds, shared with its trigger, content and options. */
 export interface SelectRootState {
@@ -45,6 +63,8 @@ export interface SelectRootState {
   labels: ReadonlyMap<unknown, string>
   /** Records the visible label of an option so the trigger can show labels, not values. */
   registerLabel: (value: unknown, label: string) => void
+  /** The options mounted now, each registered with its value and label. */
+  rows: UseItemRegistryReturn<SelectRowEntry>
   /** The state the root and its trigger mirror as data attributes: open or closed, size, disabled, read-only, invalid and required. */
   stateAttrs: ComputedRef<Record<string, unknown>>
   /** The combobox attributes of the control that opens the list, given the attributes its own part received: its id, accessible name and state. */
@@ -74,6 +94,18 @@ export interface UseSelectRootProps {
   readonly: boolean
   required: boolean
   invalid: boolean
+  options?: readonly SelectRootOption[]
+}
+
+function useOptionLabels(options: () => readonly SelectRootOption[] | undefined) {
+  const labels = shallowReactive(new Map<unknown, string>())
+  const registerLabel = (value: unknown, label: string) => {
+    if (label && labels.get(value) !== label) labels.set(value, label)
+  }
+  watch(options, (list) => list?.forEach((option) => registerLabel(option.value, option.label)), {
+    immediate: true
+  })
+  return { labels, registerLabel }
 }
 
 export function useSelectRoot(
@@ -89,7 +121,7 @@ export function useSelectRoot(
 
   const locked = (): boolean => control.disabled.value || props.readonly
 
-  const labels = shallowReactive(new Map<unknown, string>())
+  const { labels, registerLabel } = useOptionLabels(() => props.options)
 
   const contentId = `${name}-${useId()}`
   const isOpen = computed(() => open.value ?? props.defaultOpen)
@@ -131,9 +163,8 @@ export function useSelectRoot(
       'aria-required': control.required.value || undefined,
       disabled: control.disabled.value
     }),
-    registerLabel: (value, label) => {
-      if (label && labels.get(value) !== label) labels.set(value, label)
-    },
+    registerLabel,
+    rows: useItemRegistry<SelectRowEntry>(),
     rootAttrs: computed(() => {
       const { 'aria-label': _label, 'aria-labelledby': _labelledby, ...rest } = attrs
       return { ...rest, ...stateAttrs.value }

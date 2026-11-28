@@ -19,6 +19,8 @@ export interface SelectOptionItem<TValue = string> {
   icon?: string
   /** Disables this option only. */
   disabled?: boolean
+  /** Heading of the group the option sits under; entries that share it render in one group. */
+  group?: string
 }
 
 export interface SelectContext extends SelectRootContext {
@@ -26,6 +28,10 @@ export interface SelectContext extends SelectRootContext {
   modelValue: Ref<SelectValue>
   /** Trigger look. */
   variant: ComputedRef<SelectVariant>
+  /** Options given as data, rendered by the content when it has no default slot. */
+  options: ComputedRef<readonly SelectOptionItem<unknown>[]>
 }
 
 export const SelectInjectionKey: InjectionKey<SelectContext> = Symbol('Select')
+
+export const SelectLabelProbeInjectionKey: InjectionKey<boolean> = Symbol('SelectLabelProbe')
