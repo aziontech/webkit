@@ -589,6 +589,7 @@ Each variant is the same screen in another state: `get_block("view/view-rule-lis
 
       <SaveBar
         v-if="dirty"
+        shortcut="meta+s"
         @save="onSaveShortcut"
       >
         {{ changeCount }} {{ changeCount === 1 ? 'change' : 'changes' }} to the rules, not saved

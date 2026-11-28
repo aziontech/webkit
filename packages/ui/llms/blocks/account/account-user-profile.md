@@ -451,7 +451,8 @@ Each variant is the same screen in another state: `get_block("account/account-us
         <SaveBar
           v-if="dirty"
           variant="docked"
-          v-on="preferencesForm.keyboardShortcuts ? { save } : {}"
+          :shortcut="preferencesForm.keyboardShortcuts ? 'meta+s' : ''"
+          @save="save"
         >
           You have unsaved changes.
           <template #actions>

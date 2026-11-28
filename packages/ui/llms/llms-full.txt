@@ -29668,6 +29668,8 @@ right-to-left: the start region is on the right there. 6.0 removed the physical 
 
 - `app-header-account.vue` — `AppHeaderAccount`, a **companion part**: exported on its own as `@aziontech/ui/app-header-account` and not attached to the compound, because it composes `Avatar` (and its class merging), wh…
 
+`./app-header` also exports `useAppHeaderContext` and the `AppHeaderContext` type (`CODE_QUALITY.md` § 3.5), so an app can write its own part that reads the header's context; the composable throws outside `<AppHeader>`.
+
 ## States
 
 - Visual states: `default`
@@ -30335,6 +30337,8 @@ packages/ui/src/components/layout/console-layout/
   - Events: `click` — `(event: MouseEvent)`, fired before the region toggles, so the page can set the `HelpPanel` topic first; `event.preventDefault()` keeps the region as it is.
   - Slots: _none_.
 
+`./console-layout` also exports `useConsoleLayout` and the `ConsoleLayoutContext` type, the same composable as `./use-console-layout` (`CODE_QUALITY.md` § 3.5; it keeps its own name, decision R1-W2NL-3).
+
 ## v-model
 
 | Model | Type | Default | Emits | Notes |
@@ -30667,7 +30671,7 @@ Exported types: `DashboardGridLayoutItem = { id: string; span: number; height?: 
 
 - Visible focus: the board adds no focus stop; the `ChartCard` handles carry `focus-visible:ring-2 focus-visible:ring-(--ring-color)`.
 - Keyboard map: on a card's drag handle, `ArrowUp` / `ArrowLeft` move the item one place earlier and `ArrowDown` / `ArrowRight` one place later (mirrored under `rtl`); focus stays on the moved handle. On the resize corner, `ArrowLeft` / `ArrowRight` change the span by one column, `ArrowUp` / `ArrowDown` the height by 24 px, `Home` / `End` jump to the span bounds, `Escape` cancels a pointer resize.
-- ARIA: the grid is a `<ul role="list">` named by `ariaLabel`; each item is an `<li>`. A visually hidden `<p aria-live="polite" aria-atomic="true">` announces each move (`<label> moved to position 2 of 6.`) and each resize (`<label> resized to 6 of 12 columns.`).
+- ARIA: the grid is a `<ul role="list">` named by `ariaLabel`; each item is an `<li>`. The page's one polite live region (`useAnnouncer`, `CODE_QUALITY.md` § 3.8) announces each move (`<label> moved to position 2 of 6.`) and each resize (`<label> resized to 6 of 12 columns.`).
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): the board renders no ink of its own; the drop ring uses `--ring-color`.
 - `motion-reduce:transition-none` on the drop ring transition.
 - Touch target: the handles are the card's; dragging is a pointer gesture with the keyboard as its alternative.
@@ -30822,6 +30826,8 @@ Exported types: `DashboardGridLayoutItem = { id: string; span: number; height?: 
 
 - `footer-column/footer-column.vue` — one navigation column: a muted title labelling a stacked group of `Footer.Link` items.
 - `footer-link/footer-link.vue` — one text link inside a column; the root is the anchor itself, so consumer attributes (`target`, `rel`) land on the `a`.
+
+`./footer` also exports `useFooterContext` and the `FooterContext` type (`CODE_QUALITY.md` § 3.5), so an app can write its own part that reads the footer's context; the composable throws outside `<Footer>`.
 
 ## States
 
@@ -31301,6 +31307,7 @@ context, so a consumer never wires one part to the other.
 | --- | --- | --- | --- | --- |
 | `variant` | `'floating' \| 'docked' \| 'plain' \| 'fade' \| 'centered'` | `'floating'` | false | How the bar sits at the bottom of its scroll region. See the variant table below. |
 | `column` | `'full' \| 'form' \| 'focused'` | `'full'` | false | Lines the content of a `floating` or `docked` bar up with the page column above it (`layout-column-form` / `layout-column-focused`); the bar's border and fill still span the region. Ignored by `plain`, `fade` and `centered`. |
+| `shortcut` | `string` | `''` | false | Keys that emit `save` while the bar is shown, in the `useShortcuts` syntax (`meta+s` is `⌘ S`, `Ctrl S` off Apple). Empty binds no key. |
 
 ## Events
 
@@ -31328,7 +31335,7 @@ context, so a consumer never wires one part to the other.
 ## Accessibility
 
 - Visible focus: owned by the action buttons.
-- Keyboard map: `Tab` reaches Discard, then Save, in reading order; on a phone the actions stack in the same order, Save last at the bottom nearest the thumb, so the screen order matches the focus order. With a `save` listener, `⌘ S` (`Ctrl S` off Apple) emits `save` from anywhere on the page, also while typing in a field (a shortcut with a modifier), and the browser's Save page dialog never opens; inside an open modal layer it fires only for a bar inside that layer (registered through `useShortcuts` with the bar as its element). Tests: `save-bar.test.ts` › save shortcut.
+- Keyboard map: `Tab` reaches Discard, then Save, in reading order; on a phone the actions stack in the same order, Save last at the bottom nearest the thumb, so the screen order matches the focus order. With `shortcut="meta+s"`, `⌘ S` (`Ctrl S` off Apple) emits `save` from anywhere on the page, also while typing in a field (a shortcut with a modifier), and the browser's Save page dialog never opens; inside an open modal layer it fires only for a bar inside that layer (registered through `useShortcuts` with the bar as its element). Tests: `save-bar.test.ts` › save shortcut.
 - ARIA: the root is a `footer`; the status glyph is `aria-hidden`. The message region (`__message`, the `leading` / default slot) is a polite live region (`role="status"`), so a bar that appears when the form turns dirty announces its status sentence (WCAG 4.1.3 Status Messages) without moving focus.
 - Contrast ≥4.5:1 for the status sentence.
 
@@ -31361,7 +31368,10 @@ context, so a consumer never wires one part to the other.
     <div class="layout-boundary-inline flex-1 py-(--spacing-lg) text-body-sm text-(--text-muted)">
       The settings form scrolls under the bar.
     </div>
-    <SaveBar @save="save">
+    <SaveBar
+      shortcut="meta+s"
+      @save="save"
+    >
       You have unsaved changes.
       <template #actions>
         <Button
@@ -31997,6 +32007,8 @@ them: the ring-offset surface below, and the sidebar context (`SidebarInjectionK
 `inject(…, null)` so a `SidebarMenu` outside a sidebar is unaffected), which tells the menu rows whether
 the sidebar is an icon rail, which side their tooltips open on, the `Tooltip` component to wrap a rail row in (handed down so
 `SidebarMenu` bundles no tooltip of its own), and how to expand it.
+
+`./sidebar` also exports `useSidebarContext` and the `SidebarContext` type (`CODE_QUALITY.md` § 3.5), so an app can write its own rail-aware part; the composable throws outside `<Sidebar>`.
 
 ## v-model
 
@@ -33213,6 +33225,8 @@ Every part is attached to the compound (`NavigationMenu.List`, …) and importab
 - `navigation-menu-viewport.vue` — Public sub-component `navigation-menu-viewport`, the one overlay that hosts every panel.
 - `parts/` — private, not exported: `navigation-menu-portal.vue`, `navigation-menu-positioner.vue`, `navigation-menu-popover.vue`, `navigation-menu-arrow.vue`, `navigation-menu-backdrop.vue` and `navigation-menu-viewpor…
 
+`./navigation-menu` also exports `useNavigationMenuContext` (with its `UseNavigationMenuContextReturn` type) and the `NavigationMenuContext` type (`CODE_QUALITY.md` § 3.5), so an app can write its own part that opens, closes or reads the menu; the composable throws outside `<NavigationMenu>`. Triggers and plain links register with the shared item registry (`useItemRegistry`), which keeps the bar in document order for the arrow keys.
+
 ## v-model
 
 | Model | Type | Default | Emits | Notes |
@@ -34011,6 +34025,8 @@ Exports to add to `packages/ui/package.json#exports` (flat public names; categor
 
 `./stepper` and `./stepper-step` export the type `StepperStepStatus` (`'pending' | 'running' | 'success' | 'error'`), the type of `Stepper.Step`'s `status` prop, so an owner can type the status it derives.
 
+`./stepper` also exports `useStepperContext` and the `StepperContext` and `StepperStepHandle` types (`CODE_QUALITY.md` § 3.5); the composable throws outside `<Stepper>`.
+
 ## v-model
 
 | Model | Type | Default | Emits | Notes |
@@ -34171,6 +34187,8 @@ even when the row carries nothing but its title.
 - `tabs-content.vue` — Public sub-component `tabs-content` (`@aziontech/ui/tabs-content`), attached as `Tabs.Content`.
 - The root file is `tabs.vue`; `@aziontech/ui/tabs-root` resolves to it with no part attached (the tree-shaking path).
 - Every part spreads the consumer's attributes (`id`, `aria-*`, `dir`, `data-*`, listeners) on its own root element (`inheritAttrs: false` + `v-bind="$attrs"`), with `class` merged through `cn`.
+
+`./tabs` also exports `useTabsContext` and the `TabsContext` and `TabsTabRegistration` types (`CODE_QUALITY.md` § 3.5), so an app can write its own context-aware part; the composable throws outside `<Tabs>`. Triggers register with the shared item registry (`useItemRegistry`), which keeps them in document order for the arrow keys and the slide direction.
 
 ## v-model
 
@@ -34417,6 +34435,8 @@ folder only):
 "./wizard-step": "./src/components/navigation/wizard/wizard-step/wizard-step.vue"
 ```
 
+`./wizard` also exports `useWizardContext` and the `WizardContext`, `WizardStepHandle`, `WizardStepMeta` and `WizardStepRecord` types (`CODE_QUALITY.md` § 3.5).
+
 ## v-model
 
 | Model | Type | Default | Emits | Notes |
@@ -34450,7 +34470,7 @@ State matrix:
 | next blocked | `next` handler calls `preventDefault` | The wizard stays on the step. The consumer renders the reason inside the step's slot. |
 | invalid step | `Wizard.Step` `invalid` | The step root carries `data-invalid`. Its rail step carries `data-invalid` and renders the `Stepper.Step` `error` state: the danger dot with the warning glyph and the screen-reader word `Needs attention`. |
 | step reached | the `v-model` index once held a step | That step and every step before it stay reachable from the rail after the reader goes back. |
-| narrow box | wizard box under `@2xl` | The rail is not displayed (`@max-2xl/wizard:hidden`). The root shows its own `Step n of N` progress line (`wizard.stepOf`, `aria-live="polite"`, `data-testid="<testid>__progress"`) at the top of the content column in place of the step header's counter, which hides at that width; the step title follows it and the footer stays below. |
+| narrow box | wizard box under `@2xl` | The rail is not displayed (`@max-2xl/wizard:hidden`). The root shows its own `Step n of N` progress line (`wizard.stepOf`, announced through `useAnnouncer`, `data-testid="<testid>__progress"`) at the top of the content column in place of the step header's counter, which hides at that width; the step title follows it and the footer stays below. |
 | narrow footer | wizard box under `@sm` (408 px) | The footer wraps: Cancel and Previous share the first row (Cancel at the start, Previous at the end) and the primary action takes the full width on its own row below, so a long `submitLabel` is never cut off. The order on screen is the DOM and focus order: Cancel, Previous, primary. |
 
 Layout from `@2xl` of the wizard's own box (`@container/wizard`, so a wizard in a drawer or split view follows that box): a row with the rail column (`@2xl/wizard:w-(--container-3xs) @2xl/wizard:shrink-0`) on the start
@@ -34483,10 +34503,10 @@ focus-visible:ring-offset-(--bg-canvas)`. The step heading is a programmatic foc
   - Inactive steps are `hidden`, so they are out of the accessibility tree.
   - While `loading`, the primary `Button` sets `aria-busy`, and the other actions are natively
     `disabled`.
-  - The narrow-box progress line is a polite live region (`aria-live="polite"`, `aria-atomic="true"`):
-    when the rail is hidden, a step change is also announced as `Step n of N` after the heading. At
-    `@2xl` and wider the line is `display: none`, so the live region is silent and the rail carries
-    the progress. The initial render announces nothing (the region only reads changes).
+  - When the rail is hidden, a step change is also announced as `Step n of N` through the page's one
+    polite live region (`useAnnouncer`, `CODE_QUALITY.md` § 3.8). At `@2xl` and wider the progress
+    line is `display: none`, so nothing is announced and the rail carries the progress. The initial
+    render announces nothing (only a change is spoken).
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including the disabled actions while `loading`
 - `motion-reduce:transition-none` on the step-content transition; the composed parts carry their own
 - Touch target ≥40×40 px: the footer buttons are `large` (40px), and the rail steps are full-width rows
