@@ -175,7 +175,8 @@
   }
 
   function onTriggerClick(event: globalThis.MouseEvent) {
-    if (!isOpen.value || (event as globalThis.PointerEvent).pointerType === 'touch') return
+    if (!isOpen.value) return
+    if (event instanceof globalThis.PointerEvent && event.pointerType === 'touch') return
     escaped = true
     closeTooltip()
   }
