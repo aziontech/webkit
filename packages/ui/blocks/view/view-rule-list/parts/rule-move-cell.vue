@@ -64,11 +64,8 @@
           size="medium"
           data-control="menu"
           :disabled="Boolean(lockReason)"
-          :aria-label="
-            lockReason
-              ? `Move ${row.name}, position ${position + 1} of ${total}. ${lockReason}`
-              : `Move ${row.name}, position ${position + 1} of ${total}`
-          "
+          :disabled-reason="lockReason"
+          :aria-label="`Move ${row.name}, position ${position + 1} of ${total}`"
         />
       </DropdownMenu.Trigger>
       <DropdownMenu.Group>
@@ -133,8 +130,9 @@
           variant="outline"
           size="small"
           data-control="up"
-          :aria-label="lockReason ? `Move ${row.name} up. ${lockReason}` : `Move ${row.name} up`"
+          :aria-label="`Move ${row.name} up`"
           :disabled="!canMoveUp"
+          :disabled-reason="lockReason"
           @click="emit('step', -1, 'up')"
         />
       </Tooltip>
@@ -144,10 +142,9 @@
           variant="outline"
           size="small"
           data-control="down"
-          :aria-label="
-            lockReason ? `Move ${row.name} down. ${lockReason}` : `Move ${row.name} down`
-          "
+          :aria-label="`Move ${row.name} down`"
           :disabled="!canMoveDown"
+          :disabled-reason="lockReason"
           @click="emit('step', 1, 'down')"
         />
       </Tooltip>

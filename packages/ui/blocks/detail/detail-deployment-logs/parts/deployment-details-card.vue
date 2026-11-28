@@ -70,7 +70,7 @@
             v-bind="
               live
                 ? { href: URL, target: '_blank', 'aria-label': 'Visit (opens in a new tab)' }
-                : { disabled: true }
+                : { disabled: true, disabledReason: 'Available once the deployment is live' }
             "
           />
         </Tooltip>
