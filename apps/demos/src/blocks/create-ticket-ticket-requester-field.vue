@@ -99,7 +99,7 @@
         size="large"
         placeholder="Search contacts"
         aria-label="Requester"
-        empty-title="No contact matches. Add a new contact instead."
+        no-match="No contact matches. Add a new contact instead."
         required
         clearable
       >

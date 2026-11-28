@@ -103,7 +103,7 @@
               size="large"
               placeholder="Search agents"
               aria-label="Assignee"
-              empty-title="No agent in this group matches."
+              no-match="No agent in this group matches."
               clearable
               :disabled="disabled"
             >

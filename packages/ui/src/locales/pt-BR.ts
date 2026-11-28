@@ -416,11 +416,7 @@ export const ptBR: Messages = {
     loading: 'Carregando opções',
     useValue: 'Usar "{value}"',
     clear: 'Limpar',
-    suggestions: 'Sugestões',
-    count: {
-      one: '{count} opção',
-      other: '{count} opções'
-    }
+    suggestions: 'Sugestões'
   },
   command: {
     back: 'Voltar de {page}',

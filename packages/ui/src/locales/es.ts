@@ -416,11 +416,7 @@ export const es: Messages = {
     loading: 'Cargando opciones',
     useValue: 'Usar "{value}"',
     clear: 'Borrar',
-    suggestions: 'Sugerencias',
-    count: {
-      one: '{count} opción',
-      other: '{count} opciones'
-    }
+    suggestions: 'Sugerencias'
   },
   command: {
     back: 'Volver de {page}',

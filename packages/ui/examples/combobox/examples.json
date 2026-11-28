@@ -21,6 +21,11 @@
       "name": "States",
       "summary": "`disabled`, `invalid` (inside a Field, with a Field.Error) and `loading` side by side.",
       "file": "states.vue"
+    },
+    {
+      "name": "List states",
+      "summary": "The list state contract: a failed load shows the `error` message with Try again (`retry`), and a paged list shows Load more (`moreRows`, `loadingMore`, `load-more`) under the options.",
+      "file": "list-states.vue"
     }
   ]
 }

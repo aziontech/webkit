@@ -219,11 +219,7 @@ export const combobox = {
   loading: 'Loading options',
   useValue: 'Use "{value}"',
   clear: 'Clear',
-  suggestions: 'Suggestions',
-  count: {
-    one: '{count} option',
-    other: '{count} options'
-  }
+  suggestions: 'Suggestions'
 } as const
 
 export const command = {
