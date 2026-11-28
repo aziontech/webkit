@@ -324,6 +324,7 @@
                 <h1 class="sr-only">Set up your organization</h1>
                 <Wizard
                   v-model="step"
+                  class="[--wizard-footer-background:var(--bg-surface)]"
                   aria-label="Set up your organization"
                   submit-label="Create Organization"
                   :loading="creating"

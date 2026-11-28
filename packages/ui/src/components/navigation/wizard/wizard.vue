@@ -215,7 +215,9 @@
       </Stepper>
     </div>
     <div class="flex min-w-0 flex-1 flex-col gap-(--spacing-xl)">
-      <div>
+      <div
+        class="[&_:is(a,button,input,select,textarea,[tabindex]):not([tabindex='-1'])]:scroll-mb-32"
+      >
         <p
           :data-testid="`${testId}__progress`"
           aria-live="polite"
@@ -228,7 +230,7 @@
       </div>
       <div
         :data-testid="`${testId}__footer`"
-        class="flex flex-wrap items-center justify-between gap-(--spacing-xs) border-t border-(--border-default) pt-(--spacing-md)"
+        class="sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-(--spacing-xs) border-t border-(--border-default) bg-[var(--wizard-footer-background,var(--bg-canvas))] py-(--spacing-md)"
       >
         <Button
           variant="ghost"
