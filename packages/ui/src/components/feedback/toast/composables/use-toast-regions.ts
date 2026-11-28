@@ -89,6 +89,11 @@ function regionLabelOf(shortcutsEnabled: ComputedRef<boolean>): ComputedRef<stri
   )
 }
 
+function listenToDocumentKeys(handler: (event: KeyboardEvent) => void): void {
+  onMounted(() => document.addEventListener('keydown', handler))
+  onBeforeUnmount(() => document.removeEventListener('keydown', handler))
+}
+
 export function useToastRegions(
   store: ToastStore,
   regions: ComputedRef<ToastRegion[]>,
@@ -152,8 +157,7 @@ export function useToastRegions(
     void nextTick(() => focusNextToast(regionEl, id) || returnFocus.restore())
   }
 
-  onMounted(() => document.addEventListener('keydown', onHotkey))
-  onBeforeUnmount(() => document.removeEventListener('keydown', onHotkey))
+  listenToDocumentKeys(onHotkey)
 
   return { setRegionEl, regionLabel }
 }

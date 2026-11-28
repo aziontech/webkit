@@ -3,7 +3,7 @@ name: icon-button
 category: action
 structure: monolithic
 status: implemented
-spec_version: 6
+spec_version: 7
 template: 2
 checksum: 666bcdc259f8abf3b057ebfa66c7d0deccdb3b014174c998efb11499e9f9ad2a
 created: 2026-05-22

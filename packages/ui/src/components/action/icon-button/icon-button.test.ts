@@ -329,40 +329,40 @@ describe('IconButton', () => {
       await expectNoA11yViolations(container)
     })
   })
-})
 
-describe('IconButton disabled reason', () => {
-  const reason = 'Only an account owner can delete an application.'
+  describe('disabled reason', () => {
+    const reason = 'Only an account owner can delete an application.'
 
-  it('stays focusable, carries the reason as its description and never emits click', async () => {
-    const view = render(DisabledReason)
-    const button = view.getByRole('button', { name: 'Delete application', description: reason })
-    expect((button as HTMLButtonElement).disabled).toBe(false)
-    expect(button.getAttribute('aria-disabled')).toBe('true')
-    expect(button.getAttribute('title')).toBe(reason)
-    expect(button.getAttribute('data-slot')).toBe('icon-button')
-    button.focus()
-    expect(document.activeElement).toBe(button)
-    await fireEvent.click(button)
-    await expectNoA11yViolations(view.container)
-  })
-
-  it('ignores the reason while enabled', () => {
-    const { getByTestId, emitted } = render(IconButton, {
-      props: { icon: 'az az-trash', ariaLabel: 'Delete', disabledReason: reason }
+    it('stays focusable, carries the reason as its description and never emits click', async () => {
+      const view = render(DisabledReason)
+      const button = view.getByRole('button', { name: 'Delete application', description: reason })
+      expect((button as HTMLButtonElement).disabled).toBe(false)
+      expect(button.getAttribute('aria-disabled')).toBe('true')
+      expect(button.getAttribute('title')).toBe(reason)
+      expect(button.getAttribute('data-slot')).toBe('icon-button')
+      button.focus()
+      expect(document.activeElement).toBe(button)
+      await fireEvent.click(button)
+      await expectNoA11yViolations(view.container)
     })
-    const button = getByTestId('icon-button')
-    expect(button.hasAttribute('title')).toBe(false)
-    expect(button.hasAttribute('aria-disabled')).toBe(false)
-    button.click()
-    expect(emitted('click')).toHaveLength(1)
-  })
 
-  it('lets a parent replace its data-slot', () => {
-    const { getByTestId } = render(IconButton, {
-      props: { icon: 'az az-trash', ariaLabel: 'Delete' },
-      attrs: { 'data-slot': 'button-group-item' }
+    it('ignores the reason while enabled', () => {
+      const { getByTestId, emitted } = render(IconButton, {
+        props: { icon: 'az az-trash', ariaLabel: 'Delete', disabledReason: reason }
+      })
+      const button = getByTestId('icon-button')
+      expect(button.hasAttribute('title')).toBe(false)
+      expect(button.hasAttribute('aria-disabled')).toBe(false)
+      button.click()
+      expect(emitted('click')).toHaveLength(1)
     })
-    expect(getByTestId('icon-button').getAttribute('data-slot')).toBe('button-group-item')
+
+    it('lets a parent replace its data-slot', () => {
+      const { getByTestId } = render(IconButton, {
+        props: { icon: 'az az-trash', ariaLabel: 'Delete' },
+        attrs: { 'data-slot': 'button-group-item' }
+      })
+      expect(getByTestId('icon-button').getAttribute('data-slot')).toBe('button-group-item')
+    })
   })
 })

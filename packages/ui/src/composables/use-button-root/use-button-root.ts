@@ -36,6 +36,17 @@ const aria = (on: boolean) => on || undefined
 
 const isDownload = (value: unknown) => value != null && value !== false
 
+function linkAttrs(props: UseButtonRootProps, attrs: Record<string, unknown>, href: string | null) {
+  const anchor = href !== null
+  return {
+    tag: anchor ? 'a' : 'button',
+    href,
+    target: anchor ? props.target : undefined,
+    rel: anchor && props.target === '_blank' ? 'noopener noreferrer' : attrs['rel'],
+    type: anchor ? undefined : (props.type ?? 'button')
+  }
+}
+
 export function useButtonRoot(
   props: UseButtonRootProps,
   name: string,
@@ -53,11 +64,7 @@ export function useButtonRoot(
     const reason = props.disabled ? props.disabledReason : ''
     return {
       ...attrs,
-      tag: anchor ? 'a' : 'button',
-      href,
-      target: anchor ? props.target : undefined,
-      rel: anchor && props.target === '_blank' ? 'noopener noreferrer' : attrs['rel'],
-      type: anchor ? undefined : (props.type ?? 'button'),
+      ...linkAttrs(props, attrs, href),
       disabled: !anchor && props.disabled && !reason,
       tabindex: anchor && inert && !reason ? -1 : attrs['tabindex'],
       title: reason || attrs['title'],

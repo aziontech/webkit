@@ -329,24 +329,24 @@ describe('SplitButton', () => {
       )
     })
   })
+
+  describe('disabled reason', () => {
+    it('keeps both segments focusable with the reason and never opens the menu', async () => {
+      const reason = 'Publish is available after the first build succeeds.'
+      const view = render(DisabledReason)
+      const primary = view.getByTestId('split-button__primary')
+      const toggle = view.getByTestId('split-button__toggle-button')
+      for (const segment of [primary, toggle]) {
+        expect((segment as HTMLButtonElement).disabled).toBe(false)
+        expect(segment.getAttribute('aria-disabled')).toBe('true')
+        expect(segment.getAttribute('title')).toBe(reason)
+      }
+      expect(view.getByTestId('split-button').getAttribute('data-slot')).toBe('split-button')
+      await fireEvent.click(toggle)
+      expect(document.querySelector('[role="menu"]')).toBeNull()
+      await expectNoA11yViolations(view.container)
+    })
+  })
 })
 
 describeMenuPattern(Default)
-
-describe('SplitButton disabled reason', () => {
-  it('keeps both segments focusable with the reason and never opens the menu', async () => {
-    const reason = 'Publish is available after the first build succeeds.'
-    const view = render(DisabledReason)
-    const primary = view.getByTestId('split-button__primary')
-    const toggle = view.getByTestId('split-button__toggle-button')
-    for (const segment of [primary, toggle]) {
-      expect((segment as HTMLButtonElement).disabled).toBe(false)
-      expect(segment.getAttribute('aria-disabled')).toBe('true')
-      expect(segment.getAttribute('title')).toBe(reason)
-    }
-    expect(view.getByTestId('split-button').getAttribute('data-slot')).toBe('split-button')
-    await fireEvent.click(toggle)
-    expect(document.querySelector('[role="menu"]')).toBeNull()
-    await expectNoA11yViolations(view.container)
-  })
-})
