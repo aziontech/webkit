@@ -448,7 +448,6 @@
       "native-role:src/components/data/table/table-header/table-header.vue:rowgroup",
       "native-role:src/components/data/table/table-row/table-row.vue:row",
       "native-role:src/components/data/table/table.vue:table",
-      "native-role:src/components/input/chip/chip.vue:button",
       "native-role:src/components/section/client-story-columns-section/client-story-columns-section.vue:list"
     ],
     "props-type": ["props-type:doc-markdown", "props-type:table-cell-tags"],

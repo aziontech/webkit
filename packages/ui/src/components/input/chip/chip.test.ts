@@ -1,3 +1,4 @@
+import userEvent from '@testing-library/user-event'
 import { fireEvent, render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
@@ -186,14 +187,14 @@ describe('Chip', () => {
   })
 
   describe('clickable', () => {
-    it('is a focusable role=button that emits click with the label', async () => {
+    it('is a native button that emits click with the label', async () => {
       const { getByTestId, emitted } = render(Chip, {
         props: { label: 'Pick me', clickable: true }
       })
 
       const root = getByTestId('chip')
-      expect(root).toHaveAttribute('role', 'button')
-      expect(root).toHaveAttribute('tabindex', '0')
+      expect(root.tagName).toBe('BUTTON')
+      expect(root).toHaveAttribute('type', 'button')
 
       await fireEvent.click(root)
       expect(emitted('click')).toHaveLength(1)
@@ -205,7 +206,8 @@ describe('Chip', () => {
         props: { label: 'Key', clickable: true }
       })
 
-      await fireEvent.keyDown(getByTestId('chip'), { key })
+      getByTestId('chip').focus()
+      await userEvent.keyboard(key === ' ' ? ' ' : '{Enter}')
       expect(emitted('click')).toHaveLength(1)
     })
 
@@ -213,7 +215,7 @@ describe('Chip', () => {
       const { getByTestId, emitted } = render(Chip, { props: { label: 'Inert' } })
 
       const root = getByTestId('chip')
-      expect(root).not.toHaveAttribute('role')
+      expect(root.tagName).toBe('SPAN')
       await fireEvent.click(root)
       expect(emitted().click).toBeUndefined()
     })
@@ -224,8 +226,7 @@ describe('Chip', () => {
       const { getByTestId } = render(Chip, { props: { label: 'Env', selectable: true } })
 
       const root = getByTestId('chip')
-      expect(root).toHaveAttribute('role', 'button')
-      expect(root).toHaveAttribute('tabindex', '0')
+      expect(root.tagName).toBe('BUTTON')
       expect(root).toHaveAttribute('aria-pressed', 'false')
       expect(root).not.toHaveAttribute('data-selected')
     })
@@ -261,7 +262,8 @@ describe('Chip', () => {
       const { getByTestId, emitted } = render(Chip, { props: { label: 'Env', selectable: true } })
 
       const root = getByTestId('chip')
-      await fireEvent.keyDown(root, { key })
+      root.focus()
+      await userEvent.keyboard(key === ' ' ? ' ' : '{Enter}')
 
       expect(root).toHaveAttribute('aria-pressed', 'true')
       expect(emitted('update:selected')).toEqual([[true]])
@@ -398,14 +400,12 @@ describe('Chip', () => {
       const body = getByTestId('chip__body')
       const remove = getByTestId('chip__remove')
 
-      expect(root).not.toHaveAttribute('role')
-      expect(root).not.toHaveAttribute('tabindex')
-      expect(body).toHaveAttribute('role', 'button')
-      expect(body).toHaveAttribute('tabindex', '0')
+      expect(root.tagName).toBe('SPAN')
+      expect(body.tagName).toBe('BUTTON')
       expect(body.contains(remove)).toBe(false)
 
       body.focus()
-      await fireEvent.keyDown(body, { key: 'Enter' })
+      await userEvent.keyboard('{Enter}')
       expect(emitted('click')).toHaveLength(1)
       await fireEvent.click(remove)
       expect(emitted('remove')).toHaveLength(1)
@@ -464,7 +464,7 @@ describe('Chip', () => {
     const { getByTestId } = render(Clickable)
 
     expect(getByTestId('chip')).toHaveAttribute('data-clickable')
-    expect(getByTestId('chip')).toHaveAttribute('role', 'button')
+    expect(getByTestId('chip').tagName).toBe('BUTTON')
   })
 
   it('draws an applied filter (clickable + removable) as the default filled variant, with a body and a named remove control', async () => {
@@ -475,7 +475,7 @@ describe('Chip', () => {
     const root = getByTestId('chip')
     expect(root).toHaveAttribute('data-variant', 'filled')
     expect(root).not.toHaveAttribute('data-selected')
-    expect(getByTestId('chip__body')).toHaveAttribute('role', 'button')
+    expect(getByTestId('chip__body').tagName).toBe('BUTTON')
     expect(getByTestId('chip__remove')).toHaveAccessibleName('Remove Period')
     await expectNoA11yViolations(container)
   })
