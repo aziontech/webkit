@@ -217,15 +217,13 @@
                   aria-label="Zone file preview"
                 >
                   <template #cell-name="{ value }">
-                    <span class="font-(family-name:--font-code) text-body-sm">{{
-                      value ?? '—'
-                    }}</span>
+                    <span class="text-body-code-sm">{{ value ?? '—' }}</span>
                   </template>
                   <template #cell-value="{ row }">
                     <span class="flex min-w-0 flex-col gap-(--spacing-2xs)">
                       <span
                         v-if="row.value"
-                        class="truncate font-(family-name:--font-code) text-body-sm"
+                        class="truncate text-body-code-sm"
                         >{{ row.value }}</span
                       >
                       <span

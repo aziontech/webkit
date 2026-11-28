@@ -147,7 +147,7 @@
           <template #cell-name="{ value, row }">
             <div class="flex min-w-0 items-center gap-(--spacing-xs)">
               <span
-                class="cursor-pointer truncate font-(family-name:--font-code) text-body-sm text-(--text-default) hover:underline"
+                class="cursor-pointer truncate text-body-code-sm text-(--text-default) hover:underline"
               >
                 {{ value }}
               </span>

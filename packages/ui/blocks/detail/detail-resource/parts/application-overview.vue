@@ -81,8 +81,8 @@
                 size="small"
               />
               <span
-                class="truncate text-body-sm text-(--text-default)"
-                :class="fact.code && 'font-(family-name:--font-code)'"
+                class="truncate text-body-sm text-(--text-default) data-[code]:text-body-code-sm"
+                :data-code="fact.code || null"
                 >{{
                   fact.createdAt ? `${ago(fact.createdAt)} by ${fact.author}` : fact.value
                 }}</span

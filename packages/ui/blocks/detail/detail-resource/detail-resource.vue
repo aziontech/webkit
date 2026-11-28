@@ -107,9 +107,7 @@
                     >drop your project anywhere on this page,
                   </span>
                   connect Git, or run
-                  <code class="font-(family-name:--font-code) text-body-sm text-(--text-default)"
-                    >platform deploy</code
-                  >
+                  <code class="text-body-code-sm text-(--text-default)">platform deploy</code>
                   via the CLI.
                 </p>
               </ResourceSummaryCard>
