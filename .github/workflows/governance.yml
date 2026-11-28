@@ -337,19 +337,7 @@ jobs:
       - name: Check that no docs page loads the Monaco editor up front
         run: pnpm check:docs:editor-chunks
 
-      - name: Install lychee (pinned release binary, checksum verified)
-        env:
-          LYCHEE_VERSION: 0.24.2
-          LYCHEE_SHA256: 73657a111819a30c47c08352896796f23d64e4eb2b3ed39b6d32149241566fc5
-        run: |
-          bin="$RUNNER_TEMP/lychee"
-          mkdir -p "$bin"
-          curl -fsSL -o "$RUNNER_TEMP/lychee.tar.gz" "https://github.com/lycheeverse/lychee/releases/download/lychee-v${LYCHEE_VERSION}/lychee-x86_64-unknown-linux-musl.tar.gz"
-          echo "${LYCHEE_SHA256}  $RUNNER_TEMP/lychee.tar.gz" | sha256sum -c -
-          tar -xzf "$RUNNER_TEMP/lychee.tar.gz" -C "$bin" --strip-components=1 lychee-x86_64-unknown-linux-musl/lychee
-          echo "$bin" >> "$GITHUB_PATH"
-
-      - name: Check that every external docs link resolves (lychee; bot-blocking hosts may answer 403 or 429)
+      - name: Check that every external docs link resolves (lychee, pinned and checksum verified; bot-blocking hosts may answer 403 or 429)
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: pnpm --filter @aziontech/ui-docs run check:external-links
