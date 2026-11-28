@@ -425,8 +425,6 @@
       "live-region:src/components/data/data-grid/data-grid.vue",
       "live-region:src/components/data/property-filter/property-filter.vue",
       "live-region:src/components/docs/doc-prose/parts/doc-prose-copy-tip.vue",
-      "live-region:src/components/feedback/toast/toast.vue",
-      "live-region:src/components/input/attribute-editor/attribute-editor.vue",
       "live-region:src/components/input/combobox/combobox.vue",
       "live-region:src/components/input/multi-select/multi-select-content/multi-select-content.vue",
       "live-region:src/components/layout/dashboard-grid/dashboard-grid.vue",
@@ -474,5 +472,7 @@
       "vnode-props:src/components/layout/save-bar/save-bar.vue"
     ]
   },
-  "accepted": {}
+  "accepted": {
+    "live-region:src/components/feedback/toast/toast.vue": "CQ-09: the Toaster keeps its own polite and assertive live regions: an error toast is announced assertively, which the one polite useAnnouncer region cannot do, and each region carries the locale lang of the toasts it reads out."
+  }
 }
