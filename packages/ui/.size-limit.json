@@ -107,7 +107,7 @@
   {
     "name": "data-table",
     "path": "src/components/data/data-table/data-table.vue",
-    "limit": "63.5 KB"
+    "limit": "63.55 KB"
   },
   {
     "name": "data-table-pagination",
@@ -467,7 +467,7 @@
   {
     "name": "console-application-scene",
     "path": "src/assets/scenes/console-application/console-application-scene.vue",
-    "limit": "120.2 KB",
+    "limit": "120.25 KB",
     "entryOnly": true
   },
   {
@@ -1871,7 +1871,7 @@
   {
     "name": "flow-diagram",
     "path": "src/components/data/flow-diagram/index.ts",
-    "limit": "23.1 KB",
+    "limit": "23.15 KB",
     "entryOnly": true
   },
   {

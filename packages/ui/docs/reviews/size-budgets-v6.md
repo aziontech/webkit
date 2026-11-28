@@ -4149,13 +4149,13 @@ Budget-raise: date-range-picker 56.65 KB → 56.7 KB (measured 56.66 KB): `LazyN
 
 Budget-raise: table-root 3.2 KB → 3.5 KB (measured 3.46 KB): the composed Table's list-state props and events and the lazy `ListState` loader (R1-TABLE-3).
 
-Budget-raise: data-table 62.05 KB → 63.5 KB (measured 63.49 KB): DataTable's `retry` event, `useListState` announcements with the `listState` strings, the `DataTableEmpty` part as the `empty` slot default, the virtual spacer rows and the `data-slot` markers (R1-TABLE-1, 2, 4, 6).
+Budget-raise: data-table 62.05 KB → 63.55 KB (measured 63.52 KB): DataTable's `retry` event, `useListState` announcements with the `listState` strings, the `DataTableEmpty` part as the `empty` slot default, the virtual spacer rows and the `data-slot` markers (R1-TABLE-1, 2, 4, 6).
 
 Budget-raise: data-table-load-more 5.2 KB → 5.25 KB (measured 5.21 KB): `data-slot` marker and the `loadingMore` prop name (R1-TABLE-5).
 
 Budget-raise: data-grid 14 KB → 14.15 KB (measured 14.12 KB): `data-slot` marker and paste results spoken through the shared `useAnnouncer` (CODE_QUALITY 3.8).
 
-Budget-raise: console-application-scene 118.75 KB → 120.2 KB (measured 120.19 KB): its fragments compose Table, which now carries the list-state props, the state row in `Table.Body` and `data-slot` markers, and the rule-phases fragment renders its rows in their own `table` element (R1-TABLE-1, 3).
+Budget-raise: console-application-scene 118.75 KB → 120.25 KB (measured 120.22 KB): its fragments compose Table, which now carries the list-state props, the state row in `Table.Body` and `data-slot` markers, and the rule-phases fragment renders its rows in their own `table` element (R1-TABLE-1, 3).
 
 Budget-raise: plan-comparison-section 37.95 KB → 38 KB (measured 37.96 KB): the console mock-up fragments it lazy-loads compose Table, whose parts now carry `data-slot` markers and native table elements (R1-TABLE-1).
 
@@ -4178,3 +4178,6 @@ Budget-raise: table-export-button 9.5 KB → 9.55 KB (measured 9.53 KB): the `di
 Budget-raise: pagination 5 KB → 5.05 KB (measured 5.01 KB): `data-slot` markers on its parts and the exported `usePaginationContext` (CODE_QUALITY 3.5).
 
 Budget-raise: multi-select-content 22 KB → 22.05 KB (measured 22.01 KB): `LazyNodes` takes a `tag` prop so a table can use rows for its placeholders (R1-TABLE-2).
+Budget-raise: flow-diagram 23.1 KB → 23.15 KB (measured 23.10 KB): the steps render native `ul` / `li` and the context composable is exported (R1-TABLE-1, CODE_QUALITY 3.5).
+
+Package unpacked size 36,550,000 → 36,650,000 bytes (measured 36,604,906): the table lane's specs, catalog and AI bundle pages for the list states, `DataTableEmpty` and the native table markup.
