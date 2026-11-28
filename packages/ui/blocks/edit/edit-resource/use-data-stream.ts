@@ -88,6 +88,20 @@ const guardDataStream = (
     }
   })
 
+const REFUSED =
+  'The destination refused the test record, so the stream was not saved. Your other changes are still here.'
+
+const refuseDestination =
+  (form: { connector: string }, errors: FieldProblems, destinationError: Ref<string>) =>
+  (reason: string, focus = true) => {
+    const target = form.connector === 'analytics' ? 'analyticsUrl' : 'url'
+    destinationError.value = REFUSED
+    errors[target] = { type: 'invalid', message: reason }
+    if (!focus) return
+    nextTick(() => document.getElementById('destination')?.scrollIntoView({ block: 'start' }))
+    focusFirstError(errors)
+  }
+
 export function provideDataStream(options: DataStreamOptions): DataStreamContext {
   const form = reactive(structuredClone(sampleDataStream))
   const saving = computed(() => options.loading())
@@ -104,15 +118,7 @@ export function provideDataStream(options: DataStreamOptions): DataStreamContext
     destinationError.value = ''
   }
 
-  const refuse = (reason: string, focus = true) => {
-    const target = form.connector === 'analytics' ? 'analyticsUrl' : 'url'
-    destinationError.value =
-      'The destination refused the test record, so the stream was not saved. Your other changes are still here.'
-    errors[target] = { type: 'invalid', message: reason }
-    if (!focus) return
-    nextTick(() => document.getElementById('destination')?.scrollIntoView({ block: 'start' }))
-    focusFirstError(errors)
-  }
+  const refuse = refuseDestination(form, errors, destinationError)
 
   const land = () => {
     const reason = options.error()

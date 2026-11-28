@@ -38,6 +38,7 @@
     showCustom,
     showQuick
   } from './lib/range-panel'
+  import DateRangeCalendar from './parts/date-range-calendar.vue'
   import DateRangeFooter from './parts/date-range-footer.vue'
   import DateRangeRelative from './parts/date-range-relative.vue'
 
@@ -363,31 +364,12 @@
         :class="PANEL_BODY_CLASS"
         :data-testid="`${testId}__absolute`"
       >
-        <div
-          v-if="panel.absoluteView === 'calendar'"
-          :id="`${uid}-calendar`"
-          class="px-(--spacing-sm) pt-(--spacing-sm)"
-          :data-testid="`${testId}__calendar`"
-        >
-          <div class="mx-auto w-fit">
-            <component
-              :is="calendar.grid"
-              v-if="calendar"
-            />
-          </div>
-        </div>
-        <div
-          v-else
-          :id="`${uid}-fields`"
-          class="px-(--spacing-sm) pt-(--spacing-sm)"
-          :data-testid="`${testId}__bounds`"
-        >
-          <component
-            :is="calendar.fields"
-            v-if="calendar"
-            inline-labels
-          />
-        </div>
+        <DateRangeCalendar
+          :uid="uid"
+          :test-id="testId"
+          :view="panel.absoluteView"
+          :calendar="calendar"
+        />
         <div
           class="flex min-h-8 flex-wrap items-center justify-between gap-x-(--spacing-sm) gap-y-(--spacing-2xs) px-(--spacing-sm) pt-(--spacing-xs) pb-(--spacing-sm)"
         >

@@ -50,34 +50,45 @@ export default {
     schema: [],
     messages: {
       unstable:
-        'Slot "{{slot}}" is forwarded behind a check on the slots, so every {{where}} gets dynamic slots and re-renders on any parent update. Pass the slot always and tell the child with a prop, or render it through a functional outlet.'
+        'Slot "{{slot}}" is forwarded behind a check on the slots, so every {{where}} gets dynamic slots ' +
+        'and re-renders on any parent update. Pass the slot always and tell the child with a prop, ' +
+        'or render it through a functional outlet.'
     }
   },
   create(context) {
+    const source = context.sourceCode ?? context.getSourceCode()
+    const filename = context.filename ?? context.getFilename?.()
+    const slotsCheck = (node) => {
+      if (node.rawName !== 'template' || !directive(node, 'slot')) return null
+      const condition = directive(node, 'if') ?? directive(node, 'else-if')
+      const expression = condition?.value?.expression
+      return expression && SLOTS_READ.test(source.getText(expression)) ? condition : null
+    }
+    const unstableHost = (node) => {
+      const condition = slotsCheck(node)
+      if (!condition) return null
+      const host = node.parent
+      if (!host || host.type !== 'VElement' || dynamicOtherwise(host, node, source)) return null
+      const listed = inList(host)
+      if (!listed && !selfReference(host, filename)) return null
+      return { condition, listed }
+    }
+    const slotName = (node) => {
+      const arg = directive(node, 'slot').key?.argument
+      return arg?.type === 'VIdentifier' ? arg.name : arg ? source.getText(arg) : 'default'
+    }
     const visitor = templateBodyVisitorFactory(context)
     if (!visitor) return {}
-    const filename = context.filename ?? context.getFilename?.()
-    const source = context.sourceCode ?? context.getSourceCode()
     return visitor({
       VElement(node) {
-        if (node.rawName !== 'template') return
-        const slot = directive(node, 'slot')
-        if (!slot) return
-        const condition = directive(node, 'if') ?? directive(node, 'else-if')
-        if (!condition?.value?.expression) return
-        if (!SLOTS_READ.test(source.getText(condition.value.expression))) return
-        const host = node.parent
-        if (!host || host.type !== 'VElement') return
-        if (dynamicOtherwise(host, node, source)) return
-        const listed = inList(host)
-        if (!listed && !selfReference(host, filename)) return
-        const arg = slot.key?.argument
+        const hit = unstableHost(node)
+        if (!hit) return
         context.report({
-          node: condition,
+          node: hit.condition,
           messageId: 'unstable',
           data: {
-            slot: arg?.type === 'VIdentifier' ? arg.name : arg ? source.getText(arg) : 'default',
-            where: listed ? 'row of the list' : 'level of the tree'
+            slot: slotName(node),
+            where: hit.listed ? 'row of the list' : 'level of the tree'
           }
         })
       }

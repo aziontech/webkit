@@ -184,6 +184,10 @@
     if (props.loading) return
     emit('cancel', event)
   }
+
+  const FOOTER_CLASS =
+    'sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-(--spacing-xs) py-(--spacing-md) ' +
+    'border-t border-(--border-default) bg-[var(--wizard-footer-background,var(--bg-canvas))]'
 </script>
 
 <template>
@@ -230,7 +234,7 @@
       </div>
       <div
         :data-testid="`${testId}__footer`"
-        class="sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-(--spacing-xs) border-t border-(--border-default) bg-[var(--wizard-footer-background,var(--bg-canvas))] py-(--spacing-md)"
+        :class="FOOTER_CLASS"
       >
         <Button
           variant="ghost"

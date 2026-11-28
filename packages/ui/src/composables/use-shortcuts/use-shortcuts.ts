@@ -109,15 +109,23 @@ function matchesPress(shortcut: Shortcut, event: KeyboardEvent, typing: boolean)
   return matchesShortcut(event, combination)
 }
 
+function ignoredPress(event: KeyboardEvent): boolean {
+  return event.defaultPrevented || event.isComposing || event.keyCode === 229 || event.repeat
+}
+
+function ownedByLayer(shortcut: Shortcut, layer: Element | null): boolean {
+  if (!layer) return true
+  const owner = toValue(shortcut.element)
+  return Boolean(owner && layer.contains(owner))
+}
+
 export function createShortcutRegistry(): ShortcutRegistry {
   const entries = shallowReactive<ShortcutRegistryEntry[]>([])
   let nextId = 0
   let listening = false
 
   function onKeydown(event: KeyboardEvent) {
-    if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || event.repeat) {
-      return
-    }
+    if (ignoredPress(event)) return
     const target = eventTarget(event)
     const typing = isTypingTarget(target)
     let layer: Element | null | undefined
@@ -127,10 +135,7 @@ export function createShortcutRegistry(): ShortcutRegistry {
       const { shortcut } = entries[index]!
       if (!matchesPress(shortcut, event, typing)) continue
       if (layer === undefined) layer = topModalLayer(target)
-      if (layer) {
-        const owner = toValue(shortcut.element)
-        if (!owner || !layer.contains(owner)) continue
-      }
+      if (!ownedByLayer(shortcut, layer)) continue
       const priority = toValue(shortcut.priority) ?? 0
       if (priority > bestPriority) {
         best = shortcut
