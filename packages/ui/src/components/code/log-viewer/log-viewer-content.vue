@@ -123,6 +123,7 @@
   <div
     v-bind="attrs"
     :data-testid="testId"
+    data-slot="log-viewer-content"
     :data-copyable="
       (ctx.copyable.value && !ctx.loading.value && !ctx.error.value && !ctx.headerMounted.value) ||
       null

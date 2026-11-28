@@ -22,6 +22,7 @@
   <div
     v-bind="$attrs"
     :data-testid="testId"
+    data-slot="chart-card-controls"
     class="ms-auto flex max-w-full shrink-0 flex-wrap items-center gap-(--spacing-xs)"
   >
     <slot />

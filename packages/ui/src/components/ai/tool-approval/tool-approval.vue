@@ -152,6 +152,7 @@
     :aria-labelledby="titleId"
     :aria-describedby="description ? descriptionId : undefined"
     :data-testid="testId"
+    data-slot="tool-approval"
     :data-status="status"
     :data-variant="variant"
     :class="ROOT_CLASS"

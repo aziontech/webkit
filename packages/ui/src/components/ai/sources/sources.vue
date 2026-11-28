@@ -89,6 +89,7 @@
     v-if="items.length"
     v-bind="$attrs"
     :data-testid="testId"
+    data-slot="sources"
     :data-state="isOpen ? 'open' : 'closed'"
     class="contents"
   >

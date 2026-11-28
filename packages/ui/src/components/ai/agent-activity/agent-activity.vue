@@ -151,6 +151,7 @@
     role="group"
     :aria-label="ariaLabel || t('agentActivity.label')"
     :data-testid="testId"
+    data-slot="agent-activity"
     :data-status="current?.status"
     :data-state="expandable ? (isOpen ? 'open' : 'closed') : undefined"
     class="flex w-full min-w-0 flex-col gap-(--spacing-xs)"

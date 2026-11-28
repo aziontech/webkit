@@ -117,6 +117,7 @@
   <div
     v-bind="$attrs"
     :data-testid="testId"
+    data-slot="log-viewer-steps"
     :data-view="view"
     class="flex w-full min-w-0 flex-col"
   >

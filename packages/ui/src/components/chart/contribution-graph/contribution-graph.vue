@@ -248,6 +248,7 @@
   <div
     v-bind="$attrs"
     :data-testid="testId"
+    data-slot="contribution-graph"
     data-plain-ground
     :data-loading="loading || null"
     :data-error="hasError || null"

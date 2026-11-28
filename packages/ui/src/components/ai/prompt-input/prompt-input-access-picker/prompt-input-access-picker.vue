@@ -73,6 +73,7 @@
         :aria-label="`${heading}: ${chosen?.label ?? ''}`"
         :disabled="disabled || options.length === 0"
         :data-testid="testId"
+        data-slot="prompt-input-access-picker"
         class="max-w-full min-w-0"
       >
         <i

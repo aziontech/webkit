@@ -66,6 +66,7 @@
     v-bind="$attrs"
     :aria-labelledby="titleId"
     :data-testid="testId"
+    data-slot="artifact-preview"
     :data-openable="openable || null"
     class="flex w-full min-w-0 flex-col overflow-hidden rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface)"
   >

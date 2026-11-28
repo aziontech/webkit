@@ -74,6 +74,7 @@
     :aria-labelledby="named ? `${verbId} ${ctx.titleId}` : undefined"
     :aria-describedby="hintId"
     :data-testid="testId"
+    data-slot="chart-card-drag-handle"
     :class="ROOT_CLASS"
     @pointerdown="ctx.armDrag()"
     @pointerup="ctx.disarmDrag()"

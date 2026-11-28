@@ -183,6 +183,7 @@
     v-bind="$attrs"
     ref="rootEl"
     :data-testid="testId"
+    data-slot="subagent-card"
     :data-status="status"
     :data-state="expandable() ? (isOpen ? 'open' : 'closed') : undefined"
     :tabindex="expandable() ? undefined : -1"

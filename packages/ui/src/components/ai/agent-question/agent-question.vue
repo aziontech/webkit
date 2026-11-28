@@ -192,6 +192,7 @@
     :aria-describedby="groupDescribedBy"
     :aria-busy="running || undefined"
     :data-testid="testId"
+    data-slot="agent-question"
     :data-status="status"
     :data-type="type"
     class="flex w-full flex-col gap-(--spacing-sm) rounded-(--shape-card) border border-(--border-default) p-(--spacing-md)"

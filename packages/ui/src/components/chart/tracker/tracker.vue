@@ -225,6 +225,7 @@
     ref="rootEl"
     v-bind="$attrs"
     :data-testid="testId"
+    data-slot="tracker"
     data-plain-ground
     :data-loading="loading || null"
     :aria-busy="loading || undefined"

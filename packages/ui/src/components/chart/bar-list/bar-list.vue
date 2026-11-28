@@ -150,6 +150,7 @@
   <ol
     v-bind="$attrs"
     :data-testid="testId"
+    data-slot="bar-list"
     data-plain-ground
     :data-loading="loading || null"
     :data-refetching="refetching || null"

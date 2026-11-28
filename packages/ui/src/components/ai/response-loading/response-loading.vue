@@ -62,6 +62,7 @@
     v-bind="$attrs"
     role="status"
     :data-testid="testId"
+    data-slot="response-loading"
     :data-variant="variant"
     :data-state="visible ? 'open' : 'closed'"
     class="flex w-full min-w-0 flex-col gap-(--spacing-xs) data-[variant=inline]:flex-row data-[variant=inline]:items-center"

@@ -253,6 +253,7 @@
     :class="ROOT_CLASS"
     :style="viewStyle"
     :data-testid="testId"
+    data-slot="mcp-app-frame"
     :data-loading="phase === 'loading' || null"
     :data-error="phase === 'error' || null"
     :aria-busy="phase === 'loading' ? 'true' : undefined"

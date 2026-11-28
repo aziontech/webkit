@@ -164,6 +164,7 @@
       :ariaLabel="listening ? t('promptInput.dictateStop') : ariaLabel || t('promptInput.dictate')"
       :disabled="disabled || voiceActive"
       :data-testid="testId"
+      data-slot="prompt-input-dictate-button"
       :data-listening="listening || null"
       @click="listening = !listening"
     />

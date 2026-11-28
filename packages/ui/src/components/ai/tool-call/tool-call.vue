@@ -77,6 +77,7 @@
   <div
     v-bind="$attrs"
     :data-testid="testId"
+    data-slot="tool-call"
     :data-status="status"
     :data-state="expandable() ? (isOpen ? 'open' : 'closed') : undefined"
     class="flex w-full flex-col gap-(--spacing-2xs)"

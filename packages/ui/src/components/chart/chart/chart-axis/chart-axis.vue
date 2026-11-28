@@ -144,6 +144,7 @@
   <svg
     v-bind="$attrs"
     :data-testid="testId"
+    data-slot="chart-axis"
     :data-type="type"
     aria-hidden="true"
     direction="ltr"

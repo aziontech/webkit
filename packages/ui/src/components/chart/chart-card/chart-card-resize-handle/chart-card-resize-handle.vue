@@ -134,6 +134,7 @@
     :aria-valuemax="ctx.maxSpan.value"
     :aria-valuetext="valueText"
     :data-testid="testId"
+    data-slot="chart-card-resize-handle"
     :class="ROOT_CLASS"
     @pointerdown="onPointerdown"
     @pointermove="onPointermove"

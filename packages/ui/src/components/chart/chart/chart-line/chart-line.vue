@@ -64,6 +64,7 @@
   <ChartSeriesLayer
     v-bind="$attrs"
     :data-testid="testId"
+    data-slot="chart-line"
     :series="lines"
   >
     <template #over="{ item: line }">

@@ -231,6 +231,7 @@
   <div
     v-bind="$attrs"
     :data-testid="testId"
+    data-slot="conversation"
     :data-layout="layout"
     :data-pinned="pinned || null"
     :data-loading-more="loadingMore || null"

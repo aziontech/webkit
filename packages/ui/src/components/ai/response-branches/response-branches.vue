@@ -71,6 +71,7 @@
   <div
     v-bind="$attrs"
     :data-testid="testId"
+    data-slot="response-branches"
     :data-count="count"
     :data-index="index"
     class="flex min-w-0 flex-col gap-(--spacing-xs)"

@@ -89,6 +89,7 @@
   <div
     v-bind="$attrs"
     :data-testid="testId"
+    data-slot="reasoning"
     :data-state="isOpen ? 'open' : 'closed'"
     :data-streaming="streaming || null"
     class="flex w-full flex-col gap-(--spacing-xs)"

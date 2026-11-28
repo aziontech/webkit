@@ -59,6 +59,7 @@
   <header
     v-bind="attrs"
     :data-testid="testId"
+    data-slot="log-viewer-header"
     :class="ROOT_CLASS"
   >
     <div
