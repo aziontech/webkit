@@ -91,7 +91,7 @@ type ChangeDetails = NavigationMenuChangeEventDetails
 type ItemValue = NavigationMenuItemValue
 
 function createTriggerRegistry() {
-  const bar = useItemRegistry<NavigationMenuBarEntry>()
+  const bar = useItemRegistry<NavigationMenuBarEntry, ItemValue | HTMLElement>()
 
   const add = (key: ItemValue | HTMLElement, entry: NavigationMenuBarEntry) => {
     bar.register(key, entry)

@@ -81,7 +81,7 @@
     setOpen(value)
   }
 
-  const registry = useItemRegistry<AccordionItemRegistration>()
+  const registry = useItemRegistry<AccordionItemRegistration, string>()
   const { unregister } = registry
 
   const register = (registration: AccordionItemRegistration) => {

@@ -7,27 +7,27 @@ export interface ItemRegistryHandle {
   isLast: ComputedRef<boolean>
 }
 
-export interface RegisteredItem<T> {
+export interface RegisteredItem<T, K = symbol> {
   /** The key the part registered with: a symbol, or a value unique in the registry. */
-  id: unknown
+  id: K
   /** The data the part registered, such as its value and label. */
   data?: T
 }
 
-export interface UseItemRegistryReturn<T = undefined> {
+export interface UseItemRegistryReturn<T = undefined, K = symbol> {
   /** Every registered item in document order. */
-  items: ComputedRef<readonly RegisteredItem<T>[]>
+  items: ComputedRef<readonly RegisteredItem<T, K>[]>
   /** Registers a part, with optional data, replacing one with the same key, and returns its reactive handle. */
-  register: (id: unknown, data?: T) => ItemRegistryHandle
+  register: (id: K, data?: T) => ItemRegistryHandle
   /** Hands the part's root element over once mounted, so order is read from the DOM. */
-  attach: (id: unknown, el: HTMLElement | null) => void
+  attach: (id: K, el: HTMLElement | null) => void
   /** Removes a previously registered part. */
-  unregister: (id: unknown) => void
+  unregister: (id: K) => void
 }
 
-export function useItemRegistry<T = undefined>(): UseItemRegistryReturn<T> {
-  const entries = shallowRef<RegisteredItem<T>[]>([])
-  const elements = new Map<unknown, HTMLElement>()
+export function useItemRegistry<T = undefined, K = symbol>(): UseItemRegistryReturn<T, K> {
+  const entries = shallowRef<RegisteredItem<T, K>[]>([])
+  const elements = new Map<K, HTMLElement>()
 
   const items = computed(() =>
     [...entries.value].sort((a, b) => {
@@ -36,7 +36,7 @@ export function useItemRegistry<T = undefined>(): UseItemRegistryReturn<T> {
       return left && right ? (left.compareDocumentPosition(right) & 2) - 1 : 0
     })
   )
-  const indexOf = (id: unknown) => items.value.findIndex((item) => item.id === id)
+  const indexOf = (id: K) => items.value.findIndex((item) => item.id === id)
 
   return {
     items,

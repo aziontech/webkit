@@ -64,7 +64,7 @@
 
   const baseId = useId()
   const internalValue = ref<TabsValue | null>(props.defaultValue)
-  const registry = useItemRegistry<TabsTabRegistration>()
+  const registry = useItemRegistry<TabsTabRegistration, TabsValue>()
   const tabs = computed(() =>
     registry.items.value.flatMap((item) => (item.data ? [item.data] : []))
   )
