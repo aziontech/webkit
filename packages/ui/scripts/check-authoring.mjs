@@ -15,6 +15,7 @@ import {
   EXAMPLE_DATA_DIRS,
   EXAMPLE_DATA_MESSAGES,
   exampleDataApplies,
+  scanExampleCopy,
   RETIRED_NAME_DIRS,
   scanExampleData,
   scanRetiredNames
@@ -183,7 +184,8 @@ function exampleDataViolations() {
     for (const abs of walkAll(join(ROOT, dir))) {
       const rel = relative(ROOT, abs).split('\\').join('/')
       if (!exampleDataApplies(rel)) continue
-      for (const id of scanExampleData(readFileSync(abs, 'utf-8'))) {
+      const content = readFileSync(abs, 'utf-8')
+      for (const id of [...scanExampleData(content), ...scanExampleCopy(content, rel)]) {
         keys.push(`${rel}::example-data:${id}`)
       }
     }

@@ -105,6 +105,20 @@ const RETIRED_PRODUCT = new RegExp(
 )
 
 export const EXAMPLE_DATA_MESSAGES = {
+  'dead-link':
+    'A link that goes nowhere (href="#", an empty href or javascript:) in an example or block. ' +
+    'Point it at a real route (/resources, https://example.com/docs) or use a Button for an ' +
+    'action, so a copied screen has no dead control (audit classes dead-or-fake-control, ' +
+    'docs/reviews/audit-in-ci.md).',
+  'placeholder-copy':
+    'Placeholder copy (lorem ipsum, TODO, TBD, FIXME, foo, asdf) in an example or block. Write ' +
+    'the real words a person would read; examples are copied into apps as they are.',
+  'misspelled-name':
+    'A product or language name in the wrong case (Javascript, Typescript, Github, Nodejs, ' +
+    'Postgresql…). Write JavaScript, TypeScript, GitHub, Node.js, PostgreSQL.',
+  'new-tab-unannounced':
+    'A raw link with target="_blank" says nothing about the new tab to assistive technology. ' +
+    'Use Link (it adds the common.newTab words) or add a visually hidden common.newTab span.',
   'retired-product-name':
     'Retired Azion product name in sample data. Use the official name (Functions, SQL Database, ' +
     'Cache, Applications, Firewall, Object Storage, KV Store...): the map is deprecatedNames in ' +
@@ -136,5 +150,28 @@ export function scanExampleData(content) {
   for (const _ of content.matchAll(INVENTED_BRAND)) found.push('invented-brand')
   found.push(...scanRetiredNames(content))
   for (const re of REGIONAL) for (const _ of content.matchAll(re)) found.push('regional-format')
+  return found
+}
+
+const COPY_DIRS = /^packages\/ui\/(?:examples|blocks)\//
+
+const DEAD_LINK = /(?<![\w:-])href=(?:"(?:#|javascript:[^"]*)?"|'(?:#|javascript:[^']*)?')/g
+
+const PLACEHOLDER = /\b(?:lorem|ipsum|TODO|TBD|FIXME|asdf|foo|foobar)\b/g
+
+const MISSPELLED =
+  /\b(?:Javascript|Typescript|Github|Gitlab|Nodejs|Vuejs|Postgresql|Mysql|Graphql)\b/g
+
+const RAW_NEW_TAB = /<a\b(?=[^>]*\btarget=(?:"_blank"|'_blank'))[^>]*>([\s\S]*?)<\/a>/g
+
+export function scanExampleCopy(content, rel) {
+  const found = []
+  for (const _ of content.matchAll(MISSPELLED)) found.push('misspelled-name')
+  if (!COPY_DIRS.test(rel)) return found
+  for (const _ of content.matchAll(DEAD_LINK)) found.push('dead-link')
+  for (const _ of content.matchAll(PLACEHOLDER)) found.push('placeholder-copy')
+  if (rel.endsWith('.vue'))
+    for (const match of content.matchAll(RAW_NEW_TAB))
+      if (!/newTab|new tab/i.test(match[1])) found.push('new-tab-unannounced')
   return found
 }
