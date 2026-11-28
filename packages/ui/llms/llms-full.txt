@@ -23187,7 +23187,7 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 - One tab stop: exactly one cell of the grid has `tabindex="0"` (the active cell, the first body cell at start; the header row is part of the cursor), every other cell, checkbox and resize handle `-1`. `Tab` enters the grid on the active cell and `Tab` / `Shift+Tab` leave it. The editor inside a cell takes focus while editing and returns it to the cell when it closes.
 - Keyboard map (cell cursor): `Arrow` keys move one cell, up into the header row and back (inline arrows follow the reading direction); `Home` / `End` the first / last cell of the row; `Ctrl+Home` / `Ctrl+End` the first cell of the header row / the last cell of the last row (the APG grid corners); `PageUp` / `PageDown` ten rows; `Shift` with an arrow, `Home` or `End` extends the range over body cells; `Tab` / `Shift+Tab` leave the grid. `Enter` or `F2` opens the editor of a body cell and, on a header cell, moves focus to its resize handle; typing a character opens a text or number editor with that character (select and boolean cells do not open on typing); `Space` toggles a boolean cell, the row checkbox, or Select all on its header; `Delete` / `Backspace` clears an editable text or number cell; `Ctrl+C` / `Cmd+C` copies the range; `Ctrl+V` / `Cmd+V` pastes a tab-separated block from the top-left cell of the range, or fills the range with a single value (see States); `Ctrl+A` / `Cmd+A` selects every cell.
 - Keyboard map (editing): `Enter` commits and moves down; `Tab` / `Shift+Tab` commit and move to the next / previous cell (wrapping across rows), the one case where Tab moves inside the grid; `Escape` cancels and restores the value; blur commits. A select editor is a native `select`: its arrow keys change the choice without committing, and Enter, Tab or blur commit it. An invalid number keeps the editor open (see States).
-- Paste result: a visually hidden `role="status"` `aria-live="polite"` region outside the grid's rows announces `Pasted {count} cells`, `Pasted {count} cells, {skipped} skipped`, or `Read-only, nothing pasted`.
+- Paste result: the page's one live region (`useAnnouncer`, `CODE_QUALITY.md` § 3.8) announces `Pasted {count} cells`, `Pasted {count} cells, {skipped} skipped`, or `Read-only, nothing pasted`.
 - Row checkboxes are named after the row: `dataGrid.selectRow` (`Select row {row}`) filled with the first column's text, else the row key.
 - Resize handles are `role="separator"` with `aria-orientation="vertical"`, `aria-valuenow` (the width in px), `aria-valuemin` (`minWidth`, 64 by default), `aria-valuemax` (960) and a name (`dataGrid.resize`: `Resize Name`); they are reached with Enter from their header cell, `Arrow Left` / `Arrow Right` change the width by 16 px, and `Escape` or `Enter` return focus to the header cell.
 - Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color)` inset on the active cell or header; the editor uses the same ring (`--danger-border` while invalid).
@@ -23335,7 +23335,8 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 | `row-remove` | `(event: KeyboardEvent, row: TRow)` | `Delete` (or `Backspace`, which a Mac keyboard's delete key sends) was pressed on a focused row. The table removes nothing: the app asks first (a `ConfirmDialog`) and then drops the record from `data`. |
 | `filter-apply` | `(event: Event, filters: TableAppliedFilter[])` | `TableFilter` committed a pick or a token — the explicit re-query signal for `manualFiltering`. |
 | `filter-remove` | `(event: Event, filter: TableAppliedFilter)` | One applied filter was removed (a `FilterMenu.ChipGroup` chip). |
-| `refresh` | `(event: Event)` | Refresh requested; the app refetches. `event` is the click of `TableRefreshButton`, or `new Event('refresh')` when `reload()` is called, or the click of the Try again button of the default failed state (shown only when the app listens to `refresh`). |
+| `refresh` | `(event: Event)` | Refresh requested; the app refetches. `event` is the click of `TableRefreshButton`, or `new Event('refresh')` when `reload()` is called, or the click of the Try again button of the default failed state when the app listens to `refresh` and not to `retry`. |
+| `retry` | `(event: MouseEvent)` | Try again in the default failed state was pressed (`CODE_QUALITY.md` § 3.7). Try again shows when the app listens to `retry` or `refresh`; with a `retry` listener the click emits `retry` only (decision R1-TABLE-4). |
 | `export` | `(event: Event, rows: TRow[])` | Export requested with the resolved rows; `event` is the click of `TableExportButton`, or `new Event('export')` when `exportCsv()` is called; a consumer may handle it server-side (otherwise the built-in CSV util downloads). |
 | `reorder` | `(event: KeyboardEvent \| PointerEvent, payload: { from: number; to: number; row: TRow })` | `reorderable`: a row moved from index `from` to index `to` of `data`. |
 | `column-resize` | `(event: MouseEvent \| TouchEvent, column: { id: string; width: number })` | A drag of a column's resize handle ended after moving; `column` is the column id and its new width in px. The table keeps the width for the session; to keep it across reloads save it and pass it back as the column's `width` (`useCollection` does, under `preferences.storageKey`). |
@@ -23348,20 +23349,22 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 | `title` | — | Title text shown at the start of the toolbar band, fixed above the scroll viewport. |
 | `toolbar` | { table, selectedRows, selectedCount, clearSelection, loading } | Action band (search, filter, refresh, export, column preferences) above the scroll viewport, end-aligned beside the title. `table` is the TanStack instance; `selectedRows` / `selectedCount` / `clearSelection` expose the selection for bulk-action toolbars, and `loading` mirrors the prop. |
 | `filters` | { table, selectedRows, selectedCount, clearSelection, loading } | Active-filter chips row below the toolbar; same scope as `toolbar`. |
-| `empty` | — | shown when there are no rows. Defaults to an empty-state block (illustration + title + description) following Figma, or, while a search or filter is active, to the no-match block (`table.noMatch`, `table.noMatchDescription` and a Clear filters button); when passed, the slot owns both cases. |
+| `empty` | — | shown when there are no rows. Defaults to `DataTableEmpty` (the no-data block, or while a search or filter is active the no-match block with Clear filters); place `<DataTableEmpty empty-title="…" no-match="…" />` here to change their text; any other content owns both cases. |
 | `error` | { message: string } | shown in place of the rows while `error` is set; `message` is the `error` prop. Defaults to a small danger `EmptyState` (`role="alert"`) with `table.errorTitle`, the message and, when the app listens to `refresh`, a Try again button. |
 | `load-more` | — | content after the last row that scrolls with the rows, inside the viewport: `DataTableLoadMore`. |
-| `footer` | — | band below the scroll viewport, outside `role="table"`: `DataTablePagination`. |
+| `footer` | — | band below the scroll viewport, outside the `table` element: `DataTablePagination`. |
 
 ## Sub-component imports
 
 - `@aziontech/ui/data-table-pagination`
 - `@aziontech/ui/data-table-load-more`
+- `@aziontech/ui/data-table-empty`
 
 ## Sub-components
 
 - `data-table-pagination/data-table-pagination.vue` — **companion part** (`@aziontech/ui/data-table-pagination`), placed in the `footer` slot.
 - `data-table-load-more/data-table-load-more.vue` — **companion part** (`@aziontech/ui/data-table-load-more`), placed in the `load-more` slot.
+- `data-table-empty/data-table-empty.vue` — **companion part** (`@aziontech/ui/data-table-empty`, not attached), placed in the `empty` slot (decision R1-TABLE-6, `CODE_QUALITY.md` § 3.4 and § 3.7: the root sits at 20 pr…
 
 ## v-model
 
@@ -23377,7 +23380,7 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 
 - Visual states: `default`, `hover`, `focus-visible`, `active`, `selected`
 - Data states: `loading` (skeleton rows, `aria-busy`; as many rows as are already shown, or with no rows yet the page size capped at 10, so a first load is no taller than a typical page; `DataTablePagination` states no count it does not know, see Sub-components), `error` (the `error` prop set: rows replaced by the danger `EmptyState` announced as an alert, or by the `error` slot in an `alert` region, `__error`; Try again `__retry`), `empty` (no rows: the `empty` slot, `__empty`), no match (no rows while the search text or an applied filter is set and no `empty` slot is passed: a neutral `EmptyState` in a `status` region, `__no-match`, with a Clear filters button `__clear-filters` that clears both). Precedence: loading, then error, then no match, then empty.
-- Load states (decision R1-L7-3, roadmap 1.11): the states render inside the scroll viewport under the header row, so the toolbar band and the header keep their place. `loading` draws skeleton rows of the columns. Empty (no data) draws the neutral `EmptyState` (`table.emptyTitle`). A failed load (`error`) is never shown as empty: a danger `EmptyState` (`severity="danger"`, `role="alert"`) with `table.errorTitle`, the `error` message and a Try again button that emits the existing `refresh` event when the app listens to it. No match: a search or filter that hides every row shows `table.noMatch` (No matching rows) in a `status` region with a Clear filters button, distinct from empty. Not enough data: one row is still data, so there is no separate not-enough-data state.
+- Load states (decision R1-L7-3, roadmap 1.11): the states render inside the scroll viewport under the header row, so the toolbar band and the header keep their place. `loading` draws skeleton rows of the columns. Empty (no data) draws the neutral `EmptyState` (`table.emptyTitle`). A failed load (`error`) is never shown as empty: a danger `EmptyState` (`severity="danger"`, `role="alert"`) with `table.errorTitle`, the `error` message and a Try again button that emits `retry` (or `refresh` when the app listens only to that) and shows only when the app listens to one of them. No match: a search or filter that hides every row shows `table.noMatch` (No matching rows) in a `status` region with a Clear filters button, distinct from empty. Both blocks are `DataTableEmpty`, whose `emptyTitle`, `emptyDescription` and `noMatch` change their text. Each change of state (loading starts, rows arrive, a failed load, empty, no match, a new row count under a search or filter, the next rows loaded) is spoken through the page's one live region by the shared `useListState` (`CODE_QUALITY.md` § 3.8). Not enough data: one row is still data, so there is no separate not-enough-data state.
 - Column widths across data states: a flexible column (no `width` or `minWidth`) is never narrower than its header, sort affordance included, so no header label truncates in the empty or loading table; once rows have rendered, the table keeps each flexible column's loaded width while it reloads, errors or empties, so a refresh or a filter with no match does not reflow the columns.
 - The viewport is always a scroll container (`overflow: auto`): horizontal scroll is automatic when columns overflow; vertical scroll engages only when `maxHeight` constrains the content.
 - `data-frozen` on TableHeader (`true`), TableHeadCell / TableCell (`start` | `end`), and TableRow (`true`). A frozen head/body cell renders a CSS-only fade (gradient pseudo-element) just outside its inner edge that dissolves the horizontally scrolling content into the row background (`from-transparent` → `var(--table-row-bg)`, the row-published color, so it matches the row on hover/selected) — `frozen=start` fades on the right, `frozen=end` on the left. The fade tints nothing; it only masks the content sliding under the pinned column.
@@ -23407,8 +23410,8 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 - Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)` on the sort button and any interactive cell content.
 - Keyboard map: `Tab` focuses the sort button of each sortable column (one tab stop per column, as in the APG sortable table: the header cell itself is not focusable and carries `aria-sort`) and interactive cell content; `Enter`/`Space` on the sort button toggles the sort; row click is mouse/touch (no keyboard trap). The principal column still carries a real link or button (`TableCellLink`, or the `cell-<id>` slot with an anchor, as the Default example does), which keyboard and screen-reader users reach with `Tab` (WCAG 2.1.1).
 - Keyboard rows (the console keyboard standard, `rules/azion-ui-keyboard.md`): when the table has a `row-click` or a `row-remove` listener (or tree rows), body rows become one roving tab stop (one row `tabindex="0"`, the rest `-1`, the last focused row kept as the stop) with the same inset ring as tree rows. `Arrow Down` / `Arrow Up` move between rows, `Home` / `End` go to the first / last row, `Enter` emits `row-click` with the key press, `Space` toggles the row's selection when `selectable` allows it, and `Delete` / `Backspace` emits `row-remove` (never with `⌘`, `Ctrl`, `Alt` or `Shift` held). Keys pressed on a control inside the row (a checkbox, the row menu) belong to that control. When the row that held focus leaves `data` and focus fell to the page (the delete was confirmed in a dialog that closed, or the row itself was focused), focus moves to the row now at its index, else the previous row, else the table element (`tabindex="-1"`, ring on `focus-visible`); it waits while a modal layer is open, and leaves focus alone when the person moved it elsewhere. Without those listeners body rows are not focusable. Tests: `data-table.test.ts` › keyboard rows.
-- ARIA: `role="table"` sits on the grid element inside the scroll viewport (testid `<testid>__table`), not on the root: the root also holds the toolbar, applied filters, the focusable scroll viewport, the stacked select-all, the empty state and the pagination, and any of those inside a `table` is an unallowed child (`aria-required-children`). Every `aria-*` attribute passed to `DataTable` (`aria-label`, `aria-labelledby`, `aria-describedby`…) is forwarded to that element, as are `aria-busy` (loading) and `aria-rowcount` (windowed); every other attribute stays on the root. The pagination is a plain region under the viewport (`DataTablePagination`, a `TableFooter`), not a `rowgroup`, and the `caption` slot renders as the table's first child. `table-caption` is a plain element (no `role`) that names the table through `aria-labelledby` unless the consumer names it with `aria-label`/`aria-labelledby`. `table-header`/`table-body` `role="rowgroup"`; `table-footer` has no role (it hosts pagination or an action, not rows); `table-row` `role="row"`; `table-head-cell` `role="columnheader"` with `aria-sort` when sortable; `table-cell` `role="cell"`; selected rows set `aria-selected`.
-- Virtual rows keep their position for assistive technology: `aria-rowcount` on the `role="table"` element (rows + header) and `aria-rowindex` on each rendered row.
+- ARIA and markup (`CODE_QUALITY.md` § 3.10, decision R1-TABLE-1): DataTable renders through the native `Table` parts. The grid element inside the scroll viewport (testid `<testid>__table`) is a `table` (with `role="treegrid"` for tree rows), not the root: the root also holds the toolbar, applied filters, the focusable scroll viewport, the stacked select-all, the empty state and the pagination, none of which may sit inside a `table`. Every `aria-*` attribute passed to `DataTable` (`aria-label`, `aria-labelledby`, `aria-describedby`…) is forwarded to that element, as are `aria-busy` (loading) and `aria-rowcount` (windowed); every other attribute stays on the root. The pagination is a plain region under the viewport (`DataTablePagination`, a `TableFooter`), and the `caption` slot renders as the table's `caption`. The header is a `thead`, the rows a `tbody` of `tr`, header cells `th` with `aria-sort` when sortable, body cells `td`; selected rows set `aria-selected`. Virtual rows put an `aria-hidden` spacer row before and after the rendered window (decision R1-TABLE-2), and the long-list placeholder is an `aria-hidden` row too.
+- Virtual rows keep their position for assistive technology: `aria-rowcount` on the `table` element (rows + header) and `aria-rowindex` on each rendered row.
 - Reorderable rows: each grip is a button named `Reorder <row name>, position <n> of <total>` and described by a visually hidden hint (`Drag, or press Arrow Up or Arrow Down to move.`, or the lock reason). Arrow Up / Arrow Down / Home / End move the row and keep focus on its grip; `Esc` cancels a drag. A polite `role="status"` region announces `Moved <name> to position <n> of <total>.` (keyboard) or `Dropped …` (pointer). Dragging is never the only way to reorder (WCAG 2.5.7).
 - Tree rows follow the APG treegrid row-focus pattern: `Tab` enters the grid on one row (the last one focused, else the first); `Arrow Down` / `Arrow Up` move between visible rows; `Home` / `End` go to the first / last row; `Arrow Right` (inline end, mirrored in RTL) opens a closed row or moves to the first child of an open one; `Arrow Left` closes an open row or moves to the parent; `Enter` toggles the row; `Space` toggles its selection when `selectable` allows it. Interactive content inside the row (checkbox, menus) stays reachable with `Tab`. The pointer toggle is `aria-hidden` (the row's `aria-expanded` is the accessible state), and when a row collapses while one of its descendants holds focus, focus moves to that row.
 - Stacked layout: the select-all is a visible checkbox with a `<label>`, not a screen-reader-only header cell (WCAG 2.5.3, label in name).
@@ -23841,6 +23844,8 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 - `flow-diagram-description`, `flow-diagram-footer`, `flow-diagram-item` (prop `label`).
 - `flow-diagram-bind` — companion (not attached): bind with Apply and Cancel.
 
+`./flow-diagram` also exports `useFlowDiagramContext` and the `FlowDiagramContext` type (`CODE_QUALITY.md` § 3.5); the composable throws outside a `FlowDiagram`.
+
 ## v-model
 
 - **`v-model:openKeys`** — `string[]`, default `[]`. Ids of the data-mode nodes whose details are open.
@@ -23860,7 +23865,7 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 
 ## Accessibility
 
-- Root `role="group"` named by `ariaLabel`; steps are a `list`, a group a nested list with a hidden label.
+- Root `role="group"` named by `ariaLabel`; steps are a native `ul` of `li` (each `FlowDiagramNode` and `FlowDiagramGroup` renders an `li`), a group a nested `ul` with a hidden label (`CODE_QUALITY.md` § 3.10).
 - Connectors, ports and edge labels are `aria-hidden`; data mode adds a hidden `Connections` list (`{from} to {to}, {label}`).
 - `Tab` reaches links, the Details toggle (`aria-expanded`, closed details `inert`), copy and bind controls; the scroll area is focusable only when it overflows.
 - Status is a dot plus text; the dashes stop after six runs; `motion-reduce:animate-none`; focus ring `--ring-color`.
@@ -24029,6 +24034,8 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 - `pagination-button/pagination-button.vue` — one segment of the numbers strip, 28px tall with a 28px minimum width and no horizontal padding; it carries no radius of its own except the outer corners at the two ends of…
 - `pagination-description/pagination-description.vue` — muted page-info text container (default slot), `.text-body-xs` / `var(--text-muted)`.
 - `pagination-page-size/pagination-page-size.vue` — rows-per-page selector (native `<select>`), 64×28 (same height as the numbers strip), `var(--shape-control)` radius, `var(--bg-canvas)` frame over a `var(--bg-surface)…
+
+`./pagination` also exports `usePaginationContext` and the `PaginationContext` type (`CODE_QUALITY.md` § 3.5); the composable throws outside a `Pagination`. Every part carries `data-slot` with its own name.
 
 ## v-model
 
@@ -24324,7 +24331,7 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 - Visible focus: the field's own `focus-within` ring (from `input`); tokens and buttons keep theirs.
 - Page search key: while mounted and not `disabled`, the filter registers `/` with `useShortcuts` (listed in `ShortcutsDialog` as `propertyFilter.focusShortcut`, Focus search), so `/` focuses the field from anywhere on the page, never while typing in another field, with `⌘`, `Ctrl` or `Alt` held, or from inside a modal layer that does not hold the filter (the console keyboard standard, `rules/azion-ui-keyboard.md`). Tests: `property-filter.test.ts` › page search key.
 - Keyboard map (query mode): typing opens the suggestions for the word at the caret; `ArrowDown`/`ArrowUp` move the active option (wrapping); `Enter` applies the active option (it replaces the word and moves the caret after it) or submits the query; `Escape` closes the suggestions, then clears the text; `ArrowLeft`/`ArrowRight`, `Home`/`End` and clicks move the caret and the suggestions follow it; `Backspace` only edits text.
-- In query mode an invalid query sets `aria-invalid` on the field and `aria-describedby` to the message, which sits in a polite live region under the field; the token group is not rendered.
+- In query mode an invalid query sets `aria-invalid` on the field and `aria-describedby` to the message under the field, and the message is spoken through the page's one live region (`useAnnouncer`, `CODE_QUALITY.md` § 3.8) when it appears or changes; the token group is not rendered.
 - Keyboard map (tokens mode): typing opens the suggestions; `ArrowDown`/`ArrowUp` move the active option (wrapping); `Enter` applies the active option or commits the typed text; `Escape` closes the suggestions, then clears the text; `Backspace` in an empty field removes the last token (with `grouped`: cancels a pending new group first, then removes the last token of the last group).
 - Operator suggestions sit in named `group`s (Equality, Comparison, Text match) inside the listbox; the arrows move across groups as one list.
 - `grouped`: each group is a `group` named `Filter group <n>`; its Match all / Match any toggle is named `Combine filters in group <n>`; Add group is a button that returns focus to the field.
@@ -24430,6 +24437,21 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 | `bordered` | `boolean` | `false` | false | Draw the outer card border around the table. Off by default (the table is typically framed by a surrounding surface); the internal row dividers are unaffected. |
 | `density` | `'comfortable' \| 'compact'` | `'comfortable'` | false | Density of the body cells: `compact` shrinks their height and padding. Set `density` on `Table.Header` too for a compact header. |
 | `wrapLines` | `boolean` | `false` | false | Cell text wraps onto several lines instead of truncating. Identifiers stay on one line and truncate: `code`, `kbd`, `samp`, a `dir="ltr"` span (the `TableCellId` value) and code-typography text (`text-label-code-*`). |
+| `loading` | `boolean` | `false` | false | The rows are loading: a loading row shows under the body and the table sets aria-busy. |
+| `error` | `string` | `''` | false | Message of a failed load, shown under the header with a Try again button that emits `retry`. Empty shows the rows. |
+| `moreRows` | `boolean` | `false` | false | More rows exist after the last one: a Load more button under the rows emits `load-more`. |
+| `loadingMore` | `boolean` | `false` | false | The next rows are loading: a loading-more row replaces the Load more button. |
+| `emptyTitle` | `string` | `''` | false | Title shown when the body has no rows and no search narrows it. Empty uses the locale catalog. |
+| `emptyDescription` | `string` | `''` | false | Supporting line under the empty title. |
+| `noMatch` | `string` | `''` | false | Text shown when a search or filter leaves no rows. Empty uses the locale catalog. |
+| `filtered` | `boolean` | `false` | false | The app's search or filter narrows the rows, so an empty body reads as no match. |
+
+## Events
+
+| Event | Payload | Notes |
+| --- | --- | --- |
+| `retry` | `(event: MouseEvent)` |  |
+| `load-more` | `(event: MouseEvent)` |  |
 
 ## Slots
 
@@ -24465,13 +24487,13 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 
 ## Sub-components
 
-- `table-header/table-header.vue` — `role="rowgroup"` header band.
-- `table-body/table-body.vue` — `role="rowgroup"` body band.
-- `table-footer/table-footer.vue` — footer band below the viewport, outside `role="table"` (hosts the Pagination); muted text.
+- `table-header/table-header.vue` — `thead` header band.
+- `table-body/table-body.vue` — `tbody` body band.
+- `table-footer/table-footer.vue` — footer band below the viewport, outside the `table` element (hosts the Pagination); muted text.
 - `table-caption/table-caption.vue` — caption / title line that names the table (`aria-labelledby`); `text-label-sm` muted.
-- `table-row/table-row.vue` — `role="row"`, flex container.
-- `table-head-cell/table-head-cell.vue` — `role="columnheader"`, height 44px.
-- `table-cell/table-cell.vue` — `role="cell"`, min height 48px.
+- `table-row/table-row.vue` — `tr`, flex container.
+- `table-head-cell/table-head-cell.vue` — `th`, height 44px.
+- `table-cell/table-cell.vue` — `td`, min height 48px.
 - `table-sort-button/table-sort-button.vue` — sort control used inside `table-head-cell`, rendered as the Azion UI `IconButton` (`variant="ghost"`, `size="small"` → 28×28) so size, padding, and alignment match the desig…
 - `table-toolbar/table-toolbar.vue` — flex container (end-aligned) for toolbar actions placed in the `toolbar` slot; injects the table context for its testId.
 - `table-search/table-search.vue` — Use TableSearch for one free-text search over the table's rows.
@@ -24485,6 +24507,10 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 - `table-cell-tags/table-cell-tags.vue` — tag list preset: neutral tags, as many as fit the cell (measured with a `ResizeObserver` against a hidden ruler), the rest behind an `OverflowCount`.
 - `table-cell-time/table-cell-time.vue` — last-modified preset: the author's `Avatar` (name on its tooltip; an email reads as a name) and a `<time datetime>` with the relative time (`just now` under 45 s), the absolute…
 - `table-cell-actions/table-cell-actions.vue` — row actions preset: a `DropdownMenu` (`side="bottom"` + `align="end"`) triggered by an outlined ellipsis `IconButton` named `Actions for <name>`.
+
+`./table` also exports `useTableContext` and the `TableContext` type (`CODE_QUALITY.md` § 3.5), so an app can write its own context-aware toolbar part; the composable throws outside a `Table` or `DataTable`. Every part carries `data-slot` with its own name (`table-row`, `table-cell`, `table-export-button`, …) placed before the attribute spread, so a name the app passes wins.
+
+The three toolbar controls `TableExportButton`, `TableRefreshButton` and `TableLiveButton` take `disabled` and `disabledReason` (`CODE_QUALITY.md` § 3.9): with `disabledReason` set on a control its app disabled, it stays focusable (`aria-disabled`) and carries the reason as its `title`, through the `disabledReason` of the `IconButton` or `Button` it renders. A control disabled only by the table loading carries no reason.
 
 ## States
 
@@ -24501,13 +24527,14 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 - `data-clickable` on TableCell mirrors the `clickable` prop.
 - Density and wrapping: `data-density="compact"` on the root shrinks the body cells (`min-h-9`, `--spacing-2xs` block padding); `data-wrap` lets cell text (and any `.truncate` inside a cell) wrap, except identifiers: `code`, `kbd`, `samp`, `[dir=ltr]` and `text-label-code-*` elements, and any `.truncate` inside them, keep `white-space: nowrap`, so a token such as `p-(--spacing-2xl)` or an ID never splits at a hyphen; they truncate instead. A compact header is `Table.Header density="compact"`.
 - Responsive toolbar: the root is the `@container/table`; the toolbar wraps, and below `@md` of the table the `toolbar` slot moves under the title and starts at the start edge. `Table.Toolbar` wraps its controls.
+- List states (`CODE_QUALITY.md` § 3.7, decision R1-TABLE-3): while the app sets any of `loading`, `error`, `moreRows`, `loadingMore`, `emptyTitle`, `emptyDescription`, `noMatch` or `filtered`, `Table.Body` renders one more row (`data-slot="table-body-state"`, one cell, sticky to the start edge) holding the shared `ListState` (`size="medium"`, testid `table-body__state`). It shows the loading row, the failed state with Try again (`retry`), the no-data state (`emptyTitle`, `emptyDescription`) or the no-match state (`noMatch`, when `filtered`) while the body has no rows, and Load more (`load-more`) or the loading-more row after the rows; otherwise the row is `hidden`. The body counts its rendered rows through the shared `countRenderedNodes`, and `ListState` announces each change through the page's one live region. With none of these props set, the body renders no state row, as before. `loading` and `loadingMore` set `aria-busy` on the `table` and the toolbar controls read `loading`.
 - Hover-free devices: a touch screen shows the sort glyph only on the sorted column, as on a pointer screen with no hover; tapping a sortable header sorts it, and keyboard focus reveals the sort button.
 
 ## Accessibility
 
 - Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)` on the sort button and any interactive cell content.
 - Keyboard map: `Tab` focuses the sort button of each sortable column (one tab stop per column, as in the APG sortable table: the header cell itself is not focusable and carries `aria-sort`) and interactive cell content; `Enter`/`Space` on the sort button toggles the sort; row click is mouse/touch (no keyboard trap). Body rows are not focusable, so `row-click` is never the only way to open a record: the principal column carries a real link or button (`TableCellLink`, or the `cell-<id>` slot with an anchor, as the Default example does), which keyboard and screen-reader users reach instead (WCAG 2.1.1).
-- ARIA: `role="table"` sits on the grid element inside the scroll viewport (testid `<testid>__table`), not on the root: the root also holds the toolbar band, the focusable scroll viewport and the footer, and any of those inside a `table` is an unallowed child (`aria-required-children`). Every `aria-*` attribute passed to `Table` (`aria-label`, `aria-labelledby`, `aria-describedby`…) is forwarded to that element; every other attribute stays on the root. `table-caption` is a plain element (no `role`) that names the table through `aria-labelledby` unless the consumer names it with `aria-label`/`aria-labelledby`. The default slot is the table's content, so it holds rowgroups (and a caption) only; anything else goes in `footer` or around the `Table`. `table-header`/`table-body` `role="rowgroup"`; `table-footer` has no role (it hosts pagination or an action, not rows); `table-row` `role="row"`; `table-head-cell` `role="columnheader"` with `aria-sort` when sortable; `table-cell` `role="cell"`; selected rows set `aria-selected`.
+- ARIA and markup (`CODE_QUALITY.md` § 3.10, decision R1-TABLE-1): the parts are native table elements. The grid element inside the scroll viewport (testid `<testid>__table`) is a `table`, not the root: the root also holds the toolbar band, the focusable scroll viewport and the footer, none of which may sit inside a `table`. Every `aria-*` attribute passed to `Table` (`aria-label`, `aria-labelledby`, `aria-describedby`…) is forwarded to that element; every other attribute stays on the root. `table-caption` is a `caption` that names the table, and the `table` also takes `aria-labelledby` to it unless the consumer names it with `aria-label`/`aria-labelledby`. The default slot is the table's content, so it holds `TableCaption`, `TableHeader` and `TableBody` only; anything else goes in `footer` or around the `Table`. `table-header` is a `thead`, `table-body` a `tbody`, `table-row` a `tr`, `table-head-cell` a `th` with `aria-sort` when sortable, `table-cell` a `td`; `table-footer` stays a `div` (it hosts pagination or an action, not rows); selected rows set `aria-selected`. Every part keeps its flex layout (`display: flex` on the native element), so column sizing, sticky header, frozen columns and stacked rows render as before.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including muted header text.
 - `motion-reduce:transition-none motion-reduce:transform-none` on animated states.
 - Pause, Stop, Hide (WCAG 2.2.2): the `TableLiveButton` dot pulses for as long as the live tail runs. The pulse is an essential status signal (it shows the stream is running, and stops when the stream stops), so it takes `animate-status-pulse` (the catalog's status pulse; `animate-pulse` is the Skeleton loading placeholder's); the user stops it with the same button, and `motion-reduce:animate-none` keeps it still.
@@ -24560,7 +24587,7 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 </template>
 ```
 
-1 more example(s) in [components/table.md](components/table.md).
+2 more example(s) in [components/table.md](components/table.md).
 
 ---
 
