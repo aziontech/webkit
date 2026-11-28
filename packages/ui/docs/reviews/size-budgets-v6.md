@@ -3388,9 +3388,9 @@ Budget-raise: doc-layout 76.4 KB → 76.5 KB (measured 76.46 KB): the `data-slot
 
 Budget-raise: data-table 59.4 KB → 59.5 KB (measured 59.46 KB): the `data-slot` attribute on the control, overlay and feedback parts it renders (R1-L1-2) and, where it holds an IconButton or HighlightButton, their `disabledReason` handling (R1-W2C-1).
 
-Budget-raise: collection-preferences 33.25 KB → 33.3 KB (measured 33.29 KB): the `data-slot` attribute on the control, overlay and feedback parts it renders (R1-L1-2) and, where it holds an IconButton or HighlightButton, their `disabledReason` handling (R1-W2C-1).
+Budget-raise: collection-preferences 33.25 KB → 33.35 KB (measured 33.30 KB): the `data-slot` attribute on the control, overlay and feedback parts it renders (R1-L1-2) and, where it holds an IconButton or HighlightButton, their `disabledReason` handling (R1-W2C-1).
 
-Budget-raise: doc-code-group 30.8 KB → 30.85 KB (measured 30.84 KB): the `data-slot` attribute on the control, overlay and feedback parts it renders (R1-L1-2) and, where it holds an IconButton or HighlightButton, their `disabledReason` handling (R1-W2C-1).
+Budget-raise: doc-code-group 30.8 KB → 30.9 KB (measured 30.86 KB): the `data-slot` attribute on the control, overlay and feedback parts it renders (R1-L1-2) and, where it holds an IconButton or HighlightButton, their `disabledReason` handling (R1-W2C-1).
 
 Budget-raise: media-tabs 10.55 KB → 10.6 KB (measured 10.56 KB): the `data-slot` attribute on the control, overlay and feedback parts it renders (R1-L1-2) and, where it holds an IconButton or HighlightButton, their `disabledReason` handling (R1-W2C-1).
 
@@ -3402,7 +3402,7 @@ Budget-raise: console-trace-scene 75.4 KB → 75.45 KB (measured 75.41 KB): the 
 
 Budget-raise: article-body-section 50.3 KB → 50.35 KB (measured 50.34 KB): the `data-slot` attribute on the control, overlay and feedback parts it renders (R1-L1-2) and, where it holds an IconButton or HighlightButton, their `disabledReason` handling (R1-W2C-1).
 
-Budget-raise: copy-command-section 6.05 KB → 6.1 KB (measured 6.09 KB): the `data-slot` attribute on the control, overlay and feedback parts it renders (R1-L1-2) and, where it holds an IconButton or HighlightButton, their `disabledReason` handling (R1-W2C-1).
+Budget-raise: copy-command-section 6.05 KB → 6.15 KB (measured 6.11 KB): the `data-slot` attribute on the control, overlay and feedback parts it renders (R1-L1-2) and, where it holds an IconButton or HighlightButton, their `disabledReason` handling (R1-W2C-1).
 
 Budget-raise: site-header-section 60.85 KB → 60.9 KB (measured 60.85 KB): the `data-slot` attribute on the control, overlay and feedback parts it renders (R1-L1-2) and, where it holds an IconButton or HighlightButton, their `disabledReason` handling (R1-W2C-1).
 
@@ -3412,7 +3412,7 @@ Budget-raise: photo-marquee-section 7.8 KB → 7.85 KB (measured 7.82 KB): the `
 
 Budget-raise: listing-table-section 26.8 KB → 26.85 KB (measured 26.80 KB): the `data-slot` attribute on the control, overlay and feedback parts it renders (R1-L1-2) and, where it holds an IconButton or HighlightButton, their `disabledReason` handling (R1-W2C-1).
 
-Budget-raise: timeline 18.95 KB → 19 KB (measured 18.99 KB): the `data-slot` attribute on the control, overlay and feedback parts it renders (R1-L1-2) and, where it holds an IconButton or HighlightButton, their `disabledReason` handling (R1-W2C-1).
+Budget-raise: timeline 18.95 KB → 19.05 KB (measured 19.01 KB): the `data-slot` attribute on the control, overlay and feedback parts it renders (R1-L1-2) and, where it holds an IconButton or HighlightButton, their `disabledReason` handling (R1-W2C-1).
 
 Budget-raise: timestamp 17 KB → 17.05 KB (measured 17.00 KB): the `data-slot` attribute on the control, overlay and feedback parts it renders (R1-L1-2) and, where it holds an IconButton or HighlightButton, their `disabledReason` handling (R1-W2C-1).
 
@@ -3472,9 +3472,9 @@ Budget-raise: table-export-button 9.45 KB → 9.5 KB (measured 9.49 KB): the `da
 
 Budget-raise: flow-diagram-header 2.5 KB → 2.55 KB (measured 2.51 KB): the `data-slot` attribute on the control, overlay and feedback parts it renders (R1-L1-2) and, where it holds an IconButton or HighlightButton, their `disabledReason` handling (R1-W2C-1).
 
-Budget-raise: flow-diagram-bind 17.7 KB → 17.75 KB (measured 17.75 KB): the `data-slot` attribute on the control, overlay and feedback parts it renders (R1-L1-2) and, where it holds an IconButton or HighlightButton, their `disabledReason` handling (R1-W2C-1).
+Budget-raise: flow-diagram-bind 17.7 KB → 17.8 KB (measured 17.76 KB): the `data-slot` attribute on the control, overlay and feedback parts it renders (R1-L1-2) and, where it holds an IconButton or HighlightButton, their `disabledReason` handling (R1-W2C-1).
 
-Budget-raise: transfer-list 8.1 KB → 8.15 KB (measured 8.15 KB): the `data-slot` attribute on the control, overlay and feedback parts it renders (R1-L1-2) and, where it holds an IconButton or HighlightButton, their `disabledReason` handling (R1-W2C-1).
+Budget-raise: transfer-list 8.1 KB → 8.2 KB (measured 8.16 KB): the `data-slot` attribute on the control, overlay and feedback parts it renders (R1-L1-2) and, where it holds an IconButton or HighlightButton, their `disabledReason` handling (R1-W2C-1).
 
 Budget-raise: alert 6.6 KB → 6.65 KB (measured 6.60 KB): the `data-slot` attribute on the control, overlay and feedback parts it renders (R1-L1-2) and, where it holds an IconButton or HighlightButton, their `disabledReason` handling (R1-W2C-1).
 
@@ -3506,7 +3506,7 @@ Budget-raise: dialog 23.45 KB → 23.55 KB (measured 23.51 KB): the `data-slot` 
 
 Budget-raise: dialog-content 18.25 KB → 18.3 KB (measured 18.26 KB): the `data-slot` attribute on the control, overlay and feedback parts it renders (R1-L1-2) and, where it holds an IconButton or HighlightButton, their `disabledReason` handling (R1-W2C-1).
 
-Budget-raise: drawer 23.55 KB → 23.7 KB (measured 23.69 KB): the `data-slot` attribute on the control, overlay and feedback parts it renders (R1-L1-2) and, where it holds an IconButton or HighlightButton, their `disabledReason` handling (R1-W2C-1).
+Budget-raise: drawer 23.55 KB → 23.75 KB (measured 23.70 KB): the `data-slot` attribute on the control, overlay and feedback parts it renders (R1-L1-2) and, where it holds an IconButton or HighlightButton, their `disabledReason` handling (R1-W2C-1).
 
 Budget-raise: drawer-content 18.4 KB → 18.45 KB (measured 18.42 KB): the `data-slot` attribute on the control, overlay and feedback parts it renders (R1-L1-2) and, where it holds an IconButton or HighlightButton, their `disabledReason` handling (R1-W2C-1).
 
@@ -3514,4 +3514,30 @@ Budget-raise: panel 14.65 KB → 14.75 KB (measured 14.73 KB): the `data-slot` a
 
 Budget-raise: popover 11.65 KB → 11.7 KB (measured 11.67 KB): the `data-slot` attribute on the control, overlay and feedback parts it renders (R1-L1-2) and, where it holds an IconButton or HighlightButton, their `disabledReason` handling (R1-W2C-1).
 
-Budget-raise: shortcuts-dialog 27.6 KB → 27.65 KB (measured 27.64 KB): the `data-slot` attribute on the control, overlay and feedback parts it renders (R1-L1-2) and, where it holds an IconButton or HighlightButton, their `disabledReason` handling (R1-W2C-1).
+Budget-raise: shortcuts-dialog 27.6 KB → 27.7 KB (measured 27.66 KB): the `data-slot` attribute on the control, overlay and feedback parts it renders (R1-L1-2) and, where it holds an IconButton or HighlightButton, their `disabledReason` handling (R1-W2C-1).
+
+Budget-raise: browser-frame 11 KB → 11.05 KB (measured 11.01 KB): the `disabledReason` override `useButtonRoot` now applies for every button root it holds (R1-W2C-1), and the `data-slot` attribute on the control parts it renders (R1-L1-2).
+
+Budget-raise: hero-section 13.8 KB → 13.85 KB (measured 13.80 KB): the `disabledReason` override `useButtonRoot` now applies for every button root it holds (R1-W2C-1), and the `data-slot` attribute on the control parts it renders (R1-L1-2).
+
+Budget-raise: card-carousel-section 9.5 KB → 9.55 KB (measured 9.51 KB): the `disabledReason` override `useButtonRoot` now applies for every button root it holds (R1-W2C-1), and the `data-slot` attribute on the control parts it renders (R1-L1-2).
+
+Budget-raise: donut-chart 13.95 KB → 14 KB (measured 13.96 KB): the `disabledReason` override `useButtonRoot` now applies for every button root it holds (R1-W2C-1), and the `data-slot` attribute on the control parts it renders (R1-L1-2).
+
+Budget-raise: error-boundary 7.35 KB → 7.4 KB (measured 7.35 KB): the `disabledReason` override `useButtonRoot` now applies for every button root it holds (R1-W2C-1), and the `data-slot` attribute on the control parts it renders (R1-L1-2).
+
+Budget-raise: prompt-input-dictate-button 5.8 KB → 5.85 KB (measured 5.81 KB): the `disabledReason` override `useButtonRoot` now applies for every button root it holds (R1-W2C-1), and the `data-slot` attribute on the control parts it renders (R1-L1-2).
+
+Budget-raise: prompt-input-model-picker 20.3 KB → 20.35 KB (measured 20.30 KB): the `disabledReason` override `useButtonRoot` now applies for every button root it holds (R1-W2C-1), and the `data-slot` attribute on the control parts it renders (R1-L1-2).
+
+Budget-raise: table-cell-tags 17 KB → 17.05 KB (measured 17.00 KB): the `disabledReason` override `useButtonRoot` now applies for every button root it holds (R1-W2C-1), and the `data-slot` attribute on the control parts it renders (R1-L1-2).
+
+Budget-raise: file-token-group 8.15 KB → 8.2 KB (measured 8.16 KB): the `disabledReason` override `useButtonRoot` now applies for every button root it holds (R1-W2C-1), and the `data-slot` attribute on the control parts it renders (R1-L1-2).
+
+Budget-raise: table 9.15 KB → 9.2 KB (measured 9.17 KB): the `disabledReason` override `useButtonRoot` now applies for every button root it holds (R1-W2C-1), and the `data-slot` attribute on the control parts it renders (R1-L1-2).
+
+Budget-raise: table-head-cell 5.6 KB → 5.65 KB (measured 5.61 KB): the `disabledReason` override `useButtonRoot` now applies for every button root it holds (R1-W2C-1), and the `data-slot` attribute on the control parts it renders (R1-L1-2).
+
+Budget-raise: transfer-list-controls 4.4 KB → 4.45 KB (measured 4.41 KB): the `disabledReason` override `useButtonRoot` now applies for every button root it holds (R1-W2C-1), and the `data-slot` attribute on the control parts it renders (R1-L1-2).
+
+Budget-raise: carousel 6.85 KB → 6.9 KB (measured 6.87 KB): the `disabledReason` override `useButtonRoot` now applies for every button root it holds (R1-W2C-1), and the `data-slot` attribute on the control parts it renders (R1-L1-2).

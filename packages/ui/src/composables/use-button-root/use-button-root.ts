@@ -36,17 +36,6 @@ const aria = (on: boolean) => on || undefined
 
 const isDownload = (value: unknown) => value != null && value !== false
 
-function linkAttrs(props: UseButtonRootProps, attrs: Record<string, unknown>, href: string | null) {
-  const anchor = href !== null
-  return {
-    tag: anchor ? 'a' : 'button',
-    href,
-    target: anchor ? props.target : undefined,
-    rel: anchor && props.target === '_blank' ? 'noopener noreferrer' : attrs['rel'],
-    type: anchor ? undefined : (props.type ?? 'button')
-  }
-}
-
 export function useButtonRoot(
   props: UseButtonRootProps,
   name: string,
@@ -57,23 +46,31 @@ export function useButtonRoot(
   const off = () => props.disabled || `${attrs['aria-disabled']}` === 'true'
   const blocked = () => off() || props.loading
 
+  const reasonAttrs = () =>
+    props.disabled && props.disabledReason
+      ? { disabled: false, tabindex: attrs['tabindex'], title: props.disabledReason }
+      : {}
+
   const rootAttrs = computed(() => {
     const href = safeHref(props.href, isDownload(attrs['download']))
     const anchor = href !== null
     const inert = blocked()
-    const reason = props.disabled ? props.disabledReason : ''
     return {
       ...attrs,
-      ...linkAttrs(props, attrs, href),
-      disabled: !anchor && props.disabled && !reason,
-      tabindex: anchor && inert && !reason ? -1 : attrs['tabindex'],
-      title: reason || attrs['title'],
+      tag: anchor ? 'a' : 'button',
+      href,
+      target: anchor ? props.target : undefined,
+      rel: anchor && props.target === '_blank' ? 'noopener noreferrer' : attrs['rel'],
+      type: anchor ? undefined : (props.type ?? 'button'),
+      disabled: !anchor && props.disabled,
+      tabindex: anchor && inert ? -1 : attrs['tabindex'],
       'aria-disabled': aria(inert),
       'aria-busy': aria(props.loading),
       'data-disabled': flag(off()),
       'data-loading': flag(props.loading),
       'data-inert': flag(inert),
-      'data-testid': attrs['data-testid'] ?? name
+      'data-testid': attrs['data-testid'] ?? name,
+      ...reasonAttrs()
     }
   })
 
