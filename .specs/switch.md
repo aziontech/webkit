@@ -7,9 +7,9 @@ spec_version: 19
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=2027-1247
   node_id: 2027:1247
-checksum: ee0903b21de4760bda8f6b8a244113e5c4f22ab27af67aa485b85a5ca074e734
+checksum: 236134f0a28227f8aa8300cb44dbe004c17b29e730f5f7f5a273968b1e9a98f1
 created: 2026-05-22
-last_updated: 2026-11-25
+last_updated: 2026-11-27
 ---
 
 # Switch — Component Spec
@@ -145,6 +145,7 @@ The handle slides toward the inline end when checked: `translate-x-3.5` in LTR, 
 - `motion-reduce:transition-none motion-reduce:transform-none` on animated states.
 - Touch target: the control itself is 36×20 — the consumer is responsible for placing it inside a ≥40×40 hit area (typically a horizontal `Field`, whose label extends the target). The component still exposes a clickable root.
 - Forced colors: the track border is `CanvasText` (`Highlight` when checked) and the handle opts out of forced colour adjustment (`forced-color-adjust: none`) to paint `CanvasText`, `Highlight` when checked and `GrayText` when disabled; without it the handle's background is forced to `Canvas` and disappears into the track. Tests: `src/test/forced-colors.test.ts`.
+- WAI-ARIA patterns: `switch`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Examples
 

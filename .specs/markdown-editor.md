@@ -6,9 +6,9 @@ status: implemented
 stability: preview
 spec_version: 2
 template: 2
-checksum: f39f8767659b36b23ff450f91b3c9fa2c225c0b8fab7d1f534491b520e0a5a6a
+checksum: c23493b44cf4d4e4369f50ad78a7e56799adbb5a757327f0e61da652c75e40a3
 created: 2026-11-23
-last_updated: 2026-11-25
+last_updated: 2026-11-27
 ---
 
 # MarkdownEditor — Component Spec
@@ -202,6 +202,7 @@ The panel top gap replaces `Tabs.Content`'s `--layout-group-gap` through its `cn
 - Contrast: only documented token pairs (`rules/azion-ui-tokens.md` § Contrast); the muted empty-preview text is `--text-muted` on `--bg-surface`; the disabled preview is `--text-disabled` on `--bg-disabled`, the pair `Textarea` uses (disabled text is outside the WCAG 1.4.3 minimum).
 - Motion: none of its own (see Motion).
 - Touch targets: toolbar buttons are `IconButton` size `small` with its 44 × 44 px hit area on a coarse pointer (TT01); menu options take `min-h-11` on a coarse pointer.
+- WAI-ARIA patterns: `toolbar`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Internationalization
 

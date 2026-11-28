@@ -4,9 +4,9 @@ category: input
 structure: monolithic
 status: implemented
 spec_version: 8
-checksum: 5e89d014e656cbb64908624f148c29039a43260b5a65c2e2ce0a85e26b4f7514
+checksum: 1814a557c350dd7da60edc510bb941cadad17fc4425fbb4b7ce4e0d43db6a753
 created: 2026-05-22
-last_updated: 2026-11-15
+last_updated: 2026-11-27
 ---
 
 # Checkbox — Component Spec
@@ -137,6 +137,7 @@ The checkbox is a leaf primitive — no slots. Label/description live in the enc
 - Contrast ≥4.5:1 (text) / ≥3:1 (icons + borders), including disabled state.
 - `motion-reduce:transition-none` on every transition-bearing class.
 - Touch target — the `1.125rem` size is below 40×40 px; consumers should wrap it in a horizontal `Field` (the label extends the target) or expand the parent click area when the control sits on its own.
+- WAI-ARIA patterns: `checkbox`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Examples
 

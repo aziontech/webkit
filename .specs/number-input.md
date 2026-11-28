@@ -7,9 +7,9 @@ spec_version: 6
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3714-10789&m=dev
   node_id: 3714:10789
-checksum: 8a1327f588bb77e8db68ab8a62b25227912b958b3a39b8b5aa8cdbbba5cecb93
+checksum: 9fab5a0124d2f702e11aa35d72e33cce1a4df73257f718c8f87f471742bdd2e4
 created: 2026-06-22
-last_updated: 2026-11-24
+last_updated: 2026-11-27
 ---
 
 # Input Number — Component Spec
@@ -162,6 +162,7 @@ An optional field binds a `number | null` model and sets `nullable`:
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including the disabled state.
 - `motion-reduce:transition-none` on animated state changes.
 - Touch target: on a coarse pointer the two steppers sit side by side in an 80 px column (about 40 px each), and each carries an invisible `aria-hidden` child (`data-slot="touch-target"`) shown only under `pointer-coarse:` that extends its hit area to 44 px tall (the frame stops clipping on a coarse pointer so the hit area is not cut). On a fine pointer the steppers stay stacked at the drawn size; arrow keys are the primary interaction. The field also has `Input`'s touch target; a press on the frame focuses the input.
+- WAI-ARIA patterns: `spinbutton`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Right-to-left
 

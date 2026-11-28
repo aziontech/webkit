@@ -5,9 +5,9 @@ structure: composition
 status: implemented
 spec_version: 5
 template: 2
-checksum: 2f9a8e816c837cdc1ff7ba341448ef1cbd879063ba9405fc02a4ef746125788f
+checksum: 81e08a8c47eacb325f325a69123f5503660908c8c840208529e6df34a98bb9db
 created: 2026-11-14
-last_updated: 2026-11-19
+last_updated: 2026-11-27
 ---
 
 # ContextMenu — Component Spec
@@ -183,6 +183,7 @@ _none_ — the panel uses the same tokens as `dropdown-menu`.
 - `motion-reduce:animate-none` on `animate-popup-scale-*`.
 - Teleported panel: binds `dir` and `lang` from the nearest `ConfigProvider` (`usePortalLocale`).
 - Touch target: items are the `DropdownMenu` rows: 32 px on a fine pointer, 44 px on a coarse pointer.
+- WAI-ARIA patterns: `menu-button`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Internationalization
 

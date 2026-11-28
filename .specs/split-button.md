@@ -8,9 +8,9 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=477-957&m=dev
   node_id: 477:957
-checksum: 8c79a37000ba4fb8db0a7dc0656aeb03910567da04ba8b0b5df6e9d7079c2693
+checksum: 498ab1cfe64a0f32a614394c2e8f0e863bbf7078a875b0e78341b4916cb2107d
 created: 2026-06-30
-last_updated: 2026-11-25
+last_updated: 2026-11-27
 ---
 
 # Split Button — Component Spec
@@ -156,6 +156,7 @@ A primary command button visually joined to a chevron toggle that opens an overl
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including the disabled state.
 - `motion-reduce:transition-none` on animated states.
 - Touch target ≥40×40 px at the large size.
+- WAI-ARIA patterns: `menu-button`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Right-to-left
 

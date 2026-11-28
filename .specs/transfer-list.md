@@ -4,9 +4,9 @@ category: data
 structure: composition
 status: implemented
 spec_version: 6
-checksum: d91645996eed234b323bf2e795bbd2b9ab7b7584f0d46ce4564e1783c515382b
+checksum: a20e1a8ef4a195e654cec3ca2d509cfbf88c0b2ed3968ca066e73a1850c1e4cc
 created: 2026-06-25
-last_updated: 2026-11-21
+last_updated: 2026-11-27
 ---
 
 # Transfer List — Component Spec
@@ -192,6 +192,7 @@ The root also **exposes** `move`, `moveAll`, `hasSelection`, and `count` on its 
 - Contrast ≥4.5:1 (text) / ≥3:1 (borders + icons), including the disabled state.
 - A loading list sets `aria-busy="true"`; its `Spinner` is decorative (`aria-hidden`) and carries its own reduced-motion fallback. Control hover transitions pair with `motion-reduce:transition-none`.
 - Touch target ≥40×40 px for every move control (large icon-button height).
+- WAI-ARIA patterns: `listbox`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Examples
 

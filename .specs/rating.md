@@ -6,9 +6,9 @@ status: implemented
 stability: preview
 spec_version: 2
 template: 2
-checksum: 7dc006330aa90a44749df2770f825c7a54faee1253afc7d41d538fb1b8acde5d
+checksum: 9ef6f9154389f48d4f50e8f935d5515bd7723eb86bd5056cf129971375f2671a
 created: 2026-11-23
-last_updated: 2026-11-25
+last_updated: 2026-11-27
 ---
 
 # Rating — Component Spec
@@ -160,6 +160,7 @@ The clear button is an `IconButton` (`variant="ghost"`, `size="small"` at every 
 - Contrast: star glyphs in documented icon pairs (`--warning-mark`, `--text-muted`, `--danger-mark` on the surfaces); filled and empty differ in shape as well as colour. The disabled row (50 % opacity) is an inactive control, exempt from WCAG 1.4.3 / 1.4.11, as in `radio-group` and `checkbox`.
 - `motion-reduce:transition-none` on the star glyph transition.
 - Touch target: each star target is 24, 28 or 32 px on a fine pointer and grows to 44 × 44 px on `pointer: coarse` (decision TT01, the row widens); the clear button follows `IconButton`'s coarse-pointer target.
+- WAI-ARIA patterns: `radio-group`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Internationalization
 

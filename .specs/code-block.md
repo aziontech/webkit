@@ -8,9 +8,9 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=4567-33761
   node_id: 4567:33761
-checksum: f0470d9bb9a9dca1c6ea2b027d311bd6af8bd02552031dd3cfa81de1d21dba20
+checksum: 22de56e7dfc8eb39a4ed3bb13d4a92f4bfab5420c80dd3fbeb8a7e43aebf28d0
 created: 2026-05-28
-last_updated: 2026-11-25
+last_updated: 2026-11-27
 ---
 
 # CodeBlock — Component Spec
@@ -293,6 +293,7 @@ One code size across the code components (CodeBlock, CodeEditor, LogViewer, Trac
 - `motion-reduce:transition-none motion-reduce:transform-none` on indicator and panel motion.
 - When `animateLines` is enabled, line motion is disabled under `prefers-reduced-motion` (lines render fully visible immediately).
 - Copy control uses CopyButton `size="small"` (28×28 px).
+- WAI-ARIA patterns: `tabs`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Internationalization
 

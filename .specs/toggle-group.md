@@ -8,9 +8,9 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=2904-5892
   node_id: 2904:5892
-checksum: 9398aa87a453d8276fbe80d8d107f96c0fbf387caa9e139556cf9d63bd643b76
+checksum: bf04c200630ab2985beab2580529da5e41a893499570ca00bd4ee518e7972d73
 created: 2026-11-09
-last_updated: 2026-11-25
+last_updated: 2026-11-27
 ---
 
 # ToggleGroup — Component Spec
@@ -162,6 +162,7 @@ ToggleGroup is a connected group of buttons that picks exactly one value out of 
 - Contrast ≥4.5:1 (text) / ≥3:1 (icons): selected text uses `var(--text-default)` on `var(--bg-selected)`, unselected text `var(--text-muted)` on `var(--bg-surface)`.
 - `motion-reduce:transition-none` on the segment color transition and on the indicator slide.
 - Touch target: segments fill the group height minus its padding (40px group at `size="large"`); under `pointer-coarse` a touch-target span extends each segment's hit area to 44px tall.
+- WAI-ARIA patterns: `radio-group`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Right-to-left
 

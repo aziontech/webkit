@@ -7,9 +7,9 @@ spec_version: 8
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=4281-4543
   node_id: 4281:4543
-checksum: 8e280357fec5ca4435177b32aa7731ba02d1641dc99aec65344712c27104dbc2
+checksum: 39f5312f0835c93e6fe036a7a3d0a9873d9a0de5c8d8e94663550b99ff2c0ca1
 created: 2026-06-02
-last_updated: 2026-11-23
+last_updated: 2026-11-27
 ---
 
 # Tooltip — Component Spec
@@ -151,6 +151,7 @@ The panel is positioned with the standalone **`translate`** property, never `top
 - `motion-reduce:animate-none` on the panel; reduced-motion users get instant show/hide.
 - Touch target ≥40×40 px on the trigger (the consumer's responsibility — flag in docs).
 - Teleported content: the teleported `role="tooltip"` panel binds `dir` and `lang` from the nearest `ConfigProvider` (`usePortalLocale`), so it keeps the provider's direction and language although it renders under `body`. With no provider nothing is set and the document's own `dir` and `lang` apply.
+- WAI-ARIA patterns: `tooltip`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Examples
 

@@ -5,9 +5,9 @@ structure: composition
 status: implemented
 spec_version: 6
 template: 2
-checksum: 62e8e093a48034979b793d036f3b6c91e09fc673b3d958ab50454f2e715518c5
+checksum: 6426c13775a69903b06b061ce69f6f52b1169a3953804b6d957ffe834edcfd84
 created: 2026-11-14
-last_updated: 2026-11-15
+last_updated: 2026-11-27
 ---
 
 # Radio Group — Component Spec
@@ -207,6 +207,7 @@ The root and the item add no motion of their own.
 - ARIA: root `role="radiogroup"` with `aria-labelledby` (the `Field.Title` ids) or the consumer's `aria-label`, `aria-describedby` (the `Field.Description` / `Field.Error` ids), `aria-required` and `aria-invalid`; each option is a native `type="radio"` input named by its wrapping `label`. No `aria-checked` on the native radios: the checked state is native.
 - Contrast ≥4.5:1 for the label text, ≥3:1 for the circle, including the disabled state.
 - Touch target: the whole label is clickable, and the native input extends to 44 × 44 px on a coarse pointer.
+- WAI-ARIA patterns: `radio-group`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Internationalization
 

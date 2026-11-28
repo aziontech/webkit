@@ -3,10 +3,10 @@ name: slider
 category: input
 structure: monolithic
 status: implemented
-checksum: e30aaed737e419a09653d43f4a6c4b4b557bc9bd5d711bd2a8b6fb5dd3070c69
+checksum: 2bbe9b574d84b790d503117b5ca43d48c94e02f00ae08f2fdc869ea74271a5ef
 spec_version: 2
 created: 2026-11-10
-last_updated: 2026-11-15
+last_updated: 2026-11-27
 ---
 
 # Slider — Component Spec
@@ -161,6 +161,7 @@ The fill and the thumb position are not animated: they track the pointer every f
 - Contrast: thumb border and fill against the track ≥3:1 (non-text UI), reference labels ≥4.5:1, including the disabled state per the disabled tokens.
 - `motion-reduce:transition-none` on every transitioned pseudo-element class.
 - Touch target: the native input is 40 px tall and full width, so the whole track row is the hit area (≥40×40); the 16 px thumb is a visual, not the target.
+- WAI-ARIA patterns: `slider`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Right-to-left
 

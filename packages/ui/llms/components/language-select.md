@@ -78,6 +78,7 @@
 - Contrast ≥4.5:1 for names and short codes, including the disabled trigger. The `outline` field keeps the `--border-input` outline (3:1 against the surface, WCAG 1.4.11); the `ghost` switcher is identified by its flag, code and chevron like every ghost control.
 - In `variant="ghost"` the visible short code is `aria-hidden`; the trigger's value is the full name in visually hidden text.
 - Touch target follows `size` (40px at `large`).
+- WAI-ARIA patterns: `listbox`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Right-to-left
 

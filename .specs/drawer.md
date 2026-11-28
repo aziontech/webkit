@@ -4,9 +4,9 @@ category: overlay
 structure: composition
 status: implemented
 spec_version: 10
-checksum: a30c029fc3bc2d3b893149e8db398bf1618806b95c3d126d754aac84b2e5339d
+checksum: 815ef145c1b2399d8a4f1ae56ce883bf90ba9c3785e467c7b4c92160574fd27c
 created: 2026-05-22
-last_updated: 2026-11-20
+last_updated: 2026-11-27
 ---
 
 # Drawer — Component Spec
@@ -183,6 +183,7 @@ No element sets an inline `transition`, so `motion-reduce:transition-none` wins 
 - Touch target ≥40×40 px where the control is interactive.
 - Overlay: a modal drawer (the default) always renders its overlay, so the page behind is never clickable while it is open. Tests: `drawer.test.ts` › overlay.
 - Teleported content: the portal wraps its content (overlay and panel) in a `display: contents` element that binds `dir` and `lang` from the nearest `ConfigProvider` (`usePortalLocale`), so it keeps the provider's direction and language although it renders under `body`. With no provider nothing is set and the document's own `dir` and `lang` apply.
+- WAI-ARIA patterns: `dialog`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Examples
 

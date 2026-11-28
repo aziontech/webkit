@@ -69,6 +69,7 @@
 - The control in the `trigger` slot carries `aria-keyshortcuts` for the `shortcut` keys. `DialogTrigger` forwards only `aria-haspopup` and `aria-expanded`, so the consumer sets it with `toAriaKeyshortcuts(shortcut)`; the Default example shows it.
 - Contrast ≥4.5:1 from the tokens above; `Kbd` owns its keycap contrast.
 - Touch: the trigger slot carries the touch target; the list itself has no controls besides the close button (44 px from `dialog`).
+- WAI-ARIA patterns: `dialog`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Right-to-left
 
