@@ -50,6 +50,7 @@
 
 <template>
   <div
+    data-slot="pagination-page-size"
     v-bind="$attrs"
     :data-testid="testId"
     :class="ROOT_CLASS"

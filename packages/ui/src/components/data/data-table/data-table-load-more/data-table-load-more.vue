@@ -85,6 +85,7 @@
 <template>
   <div
     v-if="shown"
+    data-slot="data-table-load-more"
     v-bind="$attrs"
     :data-testid="testId"
     class="sticky start-0 flex w-full flex-col"

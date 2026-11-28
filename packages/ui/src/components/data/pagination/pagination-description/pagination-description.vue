@@ -19,6 +19,7 @@
 
 <template>
   <span
+    data-slot="pagination-description"
     v-bind="$attrs"
     :data-testid="testId"
     class="truncate text-body-xs text-(--text-muted)"

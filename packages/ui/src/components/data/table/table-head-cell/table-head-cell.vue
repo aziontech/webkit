@@ -144,6 +144,7 @@
 <template>
   <div
     ref="rootEl"
+    data-slot="table-head-cell"
     v-bind="$attrs"
     role="columnheader"
     :data-testid="testId"

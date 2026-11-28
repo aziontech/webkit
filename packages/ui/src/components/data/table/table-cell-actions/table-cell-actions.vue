@@ -47,6 +47,7 @@
 
 <template>
   <DropdownMenu
+    data-slot="table-cell-actions"
     v-bind="$attrs"
     :data-testid="testId"
     side="bottom"

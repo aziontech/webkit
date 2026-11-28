@@ -220,6 +220,7 @@
 <template>
   <span
     ref="triggerHostEl"
+    data-slot="collection-preferences"
     v-bind="rootAttrs"
     :data-testid="testId"
     :data-state="open ? 'open' : 'closed'"

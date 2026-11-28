@@ -28,6 +28,7 @@
 
 <template>
   <div
+    data-slot="table-caption"
     v-bind="$attrs"
     :id="id"
     :data-testid="testId"

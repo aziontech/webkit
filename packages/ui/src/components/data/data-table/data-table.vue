@@ -223,6 +223,7 @@
 <template>
   <div
     ref="rootEl"
+    data-slot="data-table"
     v-bind="frameAttrs"
     :data-testid="testId"
     :data-bordered="bordered || null"

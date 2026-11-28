@@ -242,6 +242,7 @@
 
 <template>
   <div
+    data-slot="data-grid"
     v-bind="rootAttrs"
     :data-testid="testId"
     :data-readonly="readonly || null"

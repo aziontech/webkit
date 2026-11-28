@@ -31,6 +31,8 @@ const FlowDiagramRoot = Object.assign(FlowDiagram, {
 }) as CompoundFlowDiagram
 
 export default FlowDiagramRoot
+export { useFlowDiagramContext } from './composables/use-flow-diagram-context'
+export type { FlowDiagramContext } from './injection-key'
 export {
   FlowDiagramAnchor,
   FlowDiagramDescription,

@@ -84,6 +84,7 @@
 <template>
   <TransitionGroup
     v-if="chips.length"
+    data-slot="filter-menu-chip-group"
     v-bind="$attrs"
     tag="div"
     role="group"

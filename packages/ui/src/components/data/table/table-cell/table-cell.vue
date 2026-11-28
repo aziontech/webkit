@@ -75,6 +75,7 @@
 <template>
   <div
     ref="cellEl"
+    data-slot="table-cell"
     v-bind="$attrs"
     role="cell"
     :data-testid="$attrs['data-testid'] ?? fallbackTestId"

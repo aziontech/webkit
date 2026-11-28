@@ -7,9 +7,9 @@ spec_version: 25
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=2053-7649
   node_id: 2053:7649
-checksum: ff867d319433e418fdc4782f543b25056dfeee59fb2f4acb351be4637600ff25
+checksum: e660a1d97e99c5e483e2a09417a324f243316238c2c22a76c6764e2a69c52733
 created: 2026-06-16
-last_updated: 2026-11-25
+last_updated: 2026-11-27
 ---
 
 # Table — Component Spec
@@ -176,6 +176,8 @@ Each sub-component is also a standalone import (`import TableRow from '@aziontec
   └── table-cell-actions/      { table-cell-actions.vue }
 
   No per-component package.json. Public exports stay flat: ./table (→ index.ts), ./table-header, … ./table-search, ./table-filter, ./table-export-button, ./table-refresh-button, ./table-live-button, ./table-cell-link, ./table-cell-id, ./table-cell-status, ./table-cell-tags, ./table-cell-time, ./table-cell-actions, plus the CSV util ./utils/csv -->
+
+`./table` also exports `useTableContext` and the `TableContext` type (`CODE_QUALITY.md` § 3.5), so an app can write its own context-aware toolbar part; the composable throws outside a `Table` or `DataTable`. Every part carries `data-slot` with its own name (`table-row`, `table-cell`, `table-export-button`, …) placed before the attribute spread, so a name the app passes wins.
 
 ## Props
 

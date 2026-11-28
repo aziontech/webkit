@@ -122,6 +122,7 @@
 
 <template>
   <div
+    data-slot="card-list"
     v-bind="rootAttrs"
     :data-testid="testId"
     :data-selection="selectionMode"

@@ -88,6 +88,7 @@
 
 <template>
   <div
+    data-slot="table-cell-link"
     v-bind="$attrs"
     :data-testid="testId"
     class="flex w-full min-w-0 items-center gap-(--spacing-xs)"

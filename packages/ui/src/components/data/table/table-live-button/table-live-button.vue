@@ -45,6 +45,7 @@
 
 <template>
   <Button
+    data-slot="table-live-button"
     v-bind="$attrs"
     :data-testid="testId"
     :data-live="isLive || undefined"

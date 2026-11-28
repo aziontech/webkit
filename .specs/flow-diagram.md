@@ -5,7 +5,7 @@ structure: composition
 status: implemented
 spec_version: 11
 template: 2
-checksum: d090772409b6fc9f4a6d80e37e1772e8debca69f8a33cefb143b89890f835da9
+checksum: f6eed24ff4b5d1c1e3d9a54a2aa4b4c22e525b6b2e80618778c99dbaed4c7b8b
 created: 2026-06-25
 last_updated: 2026-11-27
 ---
@@ -108,6 +108,8 @@ The root is also published standalone as `@aziontech/ui/flow-diagram-root`, and 
 - `flow-diagram-title` — prop `href`; `actions` slot. Every title row is one control high with `--spacing-sm` below it, so a button keeps that space to the divider or border below and rows with and without controls line their connectors up.
 - `flow-diagram-description`, `flow-diagram-footer`, `flow-diagram-item` (prop `label`).
 - `flow-diagram-bind` — companion (not attached): bind with Apply and Cancel. Props `label`, `options`, `value`, `removable`; events `bind`, `remove`, `create`.
+
+`./flow-diagram` also exports `useFlowDiagramContext` and the `FlowDiagramContext` type (`CODE_QUALITY.md` § 3.5); the composable throws outside a `FlowDiagram`.
 
 ## Props
 

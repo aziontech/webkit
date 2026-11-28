@@ -39,6 +39,7 @@
 <template>
   <Tooltip :content="t('tableRefreshButton.label')">
     <IconButton
+      data-slot="table-refresh-button"
       v-bind="$attrs"
       :data-testid="testId"
       icon="az az-refresh"

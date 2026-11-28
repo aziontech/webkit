@@ -249,6 +249,7 @@
 
 <template>
   <div
+    data-slot="property-filter"
     v-bind="rootAttrs"
     :data-testid="testId"
     :data-disabled="disabled || null"

@@ -7,9 +7,9 @@ spec_version: 9
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=483-929
   node_id: 483:929
-checksum: b873262df3ffb4146c9cb4c7e54484e777052391f45f918aeff5e9a2f72bfaa2
+checksum: d14faca1b81e7c19fc41393fcbb219ad9e549d256d5086825d35398bed7b2e7d
 created: 2026-06-16
-last_updated: 2026-11-15
+last_updated: 2026-11-27
 ---
 
 # Pagination — Component Spec
@@ -132,6 +132,8 @@ Data-driven mode — pass `total` and bind state; the Pagination renders the con
   └── pagination-page-size/  { pagination-page-size.vue }
 
   No per-component package.json. Public exports stay flat: ./pagination (→ index.ts), ./pagination-button, ./pagination-description, ./pagination-page-size -->
+
+`./pagination` also exports `usePaginationContext` and the `PaginationContext` type (`CODE_QUALITY.md` § 3.5); the composable throws outside a `Pagination`. Every part carries `data-slot` with its own name.
 
 ## Props
 

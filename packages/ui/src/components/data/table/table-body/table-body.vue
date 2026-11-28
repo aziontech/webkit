@@ -23,6 +23,7 @@
 
 <template>
   <div
+    data-slot="table-body"
     v-bind="$attrs"
     role="rowgroup"
     :data-testid="testId"

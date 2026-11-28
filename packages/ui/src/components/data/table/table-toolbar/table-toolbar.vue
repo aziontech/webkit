@@ -19,6 +19,7 @@
 
 <template>
   <div
+    data-slot="table-toolbar"
     v-bind="$attrs"
     :data-testid="testId"
     class="flex min-w-0 flex-1 flex-wrap items-center justify-end gap-(--spacing-xs)"

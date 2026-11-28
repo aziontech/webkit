@@ -39,6 +39,7 @@
 
 <template>
   <div
+    data-slot="table-row"
     v-bind="$attrs"
     role="row"
     :data-testid="$attrs['data-testid'] ?? fallbackTestId"

@@ -41,6 +41,7 @@
 
 <template>
   <div
+    data-slot="table-header"
     v-bind="$attrs"
     role="rowgroup"
     :data-testid="testId"

@@ -66,6 +66,7 @@
   >
     <Tooltip :content="t('tableExportButton.label')">
       <IconButton
+        data-slot="table-export-button"
         v-bind="$attrs"
         :data-testid="testId"
         icon="az az-download"
