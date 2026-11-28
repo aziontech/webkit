@@ -89,12 +89,20 @@
     return text.trim()
   }
 
+  const labelRanges = computed(() => {
+    if (!ctx.ranking.value || !isVisible.value) return null
+    const { ranges } = matchCommand(ctx.query.value, itemText.value)
+    return ranges.length ? ranges : null
+  })
+
   function labelParts() {
-    if (!ctx.ranking.value) return null
+    const ranges = labelRanges.value
+    if (!ranges) return null
     const label = plainLabel(slots['default']?.() ?? [])
     if (!label) return null
-    const { ranges } = matchCommand(ctx.query.value, label)
-    return ranges.length ? splitByRanges(label, ranges) : null
+    if (label === itemText.value) return splitByRanges(label, ranges)
+    const own = matchCommand(ctx.query.value, label).ranges
+    return own.length ? splitByRanges(label, own) : null
   }
 
   const active = computed(() => ctx.activeValue.value === props.value)
