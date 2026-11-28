@@ -25,6 +25,10 @@
     dark: `${import.meta.env.BASE_URL}${blockThumbnailFile(id, 'dark')}`
   })
 
+  const lead = computed(() =>
+    format(t.value.blocksLead, { count: index.blocks.length }).split('{command}')
+  )
+
   const groups = computed(() =>
     blockGroups().map((group) => ({
       label: group.label,
@@ -45,7 +49,11 @@
 <template>
   <CardIndex
     :title="t.blocks"
-    :description="format(t.blocksLead, { count: index.blocks.length })"
+    :description="lead.join('npx @aziontech/ui add <id>')"
     :groups="groups"
-  />
+  >
+    <template #description>
+      {{ lead[0] }}<code>npx @aziontech/ui add &lt;id&gt;</code>{{ lead[1] }}
+    </template>
+  </CardIndex>
 </template>

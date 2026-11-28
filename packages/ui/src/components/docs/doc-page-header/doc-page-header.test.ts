@@ -51,6 +51,31 @@ describe('DocPageHeader', () => {
     })
   })
 
+  describe('description slot', () => {
+    it('renders rich deck content over the description prop', () => {
+      const { getByTestId } = render(DocPageHeader, {
+        props: { title: 'T', description: 'Plain deck.' },
+        slots: { description: 'Copy one with <code>npx @aziontech/ui add view/view-table</code>.' }
+      })
+      const deck = getByTestId('doc-page-header__description')
+      expect(deck.tagName).toBe('P')
+      expect(deck.querySelector('code')?.textContent).toBe('npx @aziontech/ui add view/view-table')
+      expect(deck.textContent).not.toContain('Plain deck.')
+    })
+
+    it('falls back to the description prop when the slot is empty', () => {
+      const { getByTestId } = render(DocPageHeader, {
+        props: { title: 'T', description: 'Plain deck.' }
+      })
+      expect(getByTestId('doc-page-header__description').textContent?.trim()).toBe('Plain deck.')
+    })
+
+    it('renders the command of the Slots example in code', () => {
+      const { getByTestId } = render(Slots)
+      expect(getByTestId('doc-page-header__description').querySelector('code')).not.toBeNull()
+    })
+  })
+
   describe('optional regions close up rather than render empty', () => {
     it('omits the breadcrumb when the trail is empty', () => {
       const { queryByText } = render(DocPageHeader, { props: { title: 'T' } })

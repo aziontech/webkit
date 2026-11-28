@@ -8,7 +8,6 @@
 
 <template>
   <DocPageHeader
-    description="Terminal agent that reads your codebase, runs commands, and edits files. One CLI command connects the Azion MCP server."
     :breadcrumbs="[{ label: 'Agent setup', href: '/docs/agent-setup' }, { label: 'Claude Code' }]"
     :meta-actions="[
       {
@@ -46,6 +45,10 @@
           </h1>
         </div>
       </div>
+    </template>
+    <template #description>
+      Terminal agent that reads your codebase, runs commands, and edits files.
+      <code>npx @aziontech/ui init</code> connects the Azion MCP server.
     </template>
     <template #details>
       <div class="flex flex-wrap items-center gap-(--spacing-xs)">

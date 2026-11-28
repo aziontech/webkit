@@ -32,7 +32,7 @@
   export interface DocPageHeaderProps {
     /** The page title. */
     title?: string
-    /** The deck under the title. */
+    /** The deck under the title; plain-text fallback for the description slot. */
     description?: string
     /** Ancestor trail, current page last. */
     breadcrumbs?: BreadcrumbItemData[]
@@ -62,6 +62,8 @@
     title(): unknown
     /** A control on the title's line. Empty by default; the meta line carries the page's actions. */
     actions(): unknown
+    /** Rich deck content such as a link or an inline command in code; the description prop is its plain-text fallback. */
+    description(): unknown
     /** Rows between the deck and the meta line — a page's own facts, tags or references. */
     details(): unknown
   }>()
@@ -70,6 +72,11 @@
   const { t, formatDate } = useLocale({ docPageHeader: en.docPageHeader, common: en.common })
 
   const testId = computed(() => (attrs['data-testid'] as string) ?? 'doc-page-header')
+
+  const DECK_CLASS =
+    'm-0 text-body-md text-(--text-default) [&_code]:rounded-(--shape-control) [&_code]:inset-ring [&_code]:inset-ring-(--border-default) ' +
+    '[&_code]:forced-colors:border [&_code]:bg-(--bg-hover) [&_code]:px-(--spacing-2xs) [&_code]:text-label-code-md [&_code]:text-(--text-default) ' +
+    '[&_code]:wrap-anywhere [&_code]:box-decoration-clone'
 
   const crumbs = computed(() =>
     props.breadcrumbs.map((crumb, position) => ({
@@ -120,10 +127,11 @@
       <slot name="actions" />
     </div>
     <p
-      v-if="description"
-      class="m-0 text-body-md text-(--text-default)"
+      v-if="$slots['description'] || description"
+      :data-testid="`${testId}__description`"
+      :class="DECK_CLASS"
     >
-      {{ description }}
+      <slot name="description">{{ description }}</slot>
     </p>
     <slot name="details" />
     <div
