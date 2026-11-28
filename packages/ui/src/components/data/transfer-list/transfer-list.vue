@@ -81,7 +81,7 @@
   })
 
   const valueOf = (item: unknown): string => {
-    const value = item && typeof item === 'object' ? Reflect.get(item, 'value') : item
+    const value: unknown = item && typeof item === 'object' ? Reflect.get(item, 'value') : item
     return String(value)
   }
 

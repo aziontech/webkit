@@ -1043,14 +1043,14 @@ describe('MultiSelect', () => {
       await fireEvent.click(
         document.body.querySelector('[data-testid="multi-select-content__list-state__retry"]')!
       )
-      expect(emitted('retry')?.[0]?.[0]).toBeInstanceOf(MouseEvent)
+      expect(emitted<unknown[]>('retry')?.[0]?.[0]).toBeInstanceOf(MouseEvent)
       await rerender({ error: '', moreRows: true })
       await nextTick()
       expect(visibleOptions()).toHaveLength(4)
       await fireEvent.click(
         document.body.querySelector('[data-testid="multi-select-content__list-state__load-more"]')!
       )
-      expect(emitted('load-more')?.[0]?.[0]).toBeInstanceOf(MouseEvent)
+      expect(emitted<unknown[]>('load-more')?.[0]?.[0]).toBeInstanceOf(MouseEvent)
       await rerender({ loadingMore: true })
       await nextTick()
       expect(listbox()?.getAttribute('aria-busy')).toBe('true')

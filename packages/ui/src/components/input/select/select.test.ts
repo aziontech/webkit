@@ -1319,7 +1319,7 @@ describe('Select', () => {
       await fireEvent.click(
         document.body.querySelector('[data-testid="select-content__list-state__retry"]')!
       )
-      expect(emitted('retry')?.[0]?.[0]).toBeInstanceOf(MouseEvent)
+      expect(emitted<unknown[]>('retry')?.[0]?.[0]).toBeInstanceOf(MouseEvent)
       cleanup()
     })
 
@@ -1345,7 +1345,7 @@ describe('Select', () => {
       await fireEvent.click(
         document.body.querySelector('[data-testid="select-content__list-state__load-more"]')!
       )
-      expect(emitted('load-more')?.[0]?.[0]).toBeInstanceOf(MouseEvent)
+      expect(emitted<unknown[]>('load-more')?.[0]?.[0]).toBeInstanceOf(MouseEvent)
       await rerender({ loadingMore: true })
       await nextTick()
       expect(document.body.querySelector('[role="listbox"]')?.getAttribute('aria-busy')).toBe(

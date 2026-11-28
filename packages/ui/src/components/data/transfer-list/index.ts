@@ -25,6 +25,8 @@ export type {
   TransferListMoveDirection,
   TransferListOption,
   TransferListSide,
+  TransferListSideEmits,
+  TransferListSideProps,
   TransferListValue
 } from './injection-key'
 export type { TransferListProps } from './transfer-list.vue'

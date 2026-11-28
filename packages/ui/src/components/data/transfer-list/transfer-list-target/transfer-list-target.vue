@@ -1,7 +1,12 @@
 <script setup lang="ts">
   import { h, useAttrs } from 'vue'
 
-  import type { TransferListItemSlotProps } from '../injection-key'
+  import {
+    TRANSFER_LIST_SIDE_DEFAULTS,
+    type TransferListItemSlotProps,
+    type TransferListSideEmits,
+    type TransferListSideProps
+  } from '../injection-key'
   import TransferListPanel from '../parts/transfer-list-panel.vue'
 
   defineOptions({
@@ -9,40 +14,12 @@
     inheritAttrs: false
   })
 
-  export interface TransferListTargetProps {
-    /** Heading text for the list; also its accessible name. */
-    title?: string
-    /** Shows the loading state in place of options and locks the move controls while data loads. */
-    loading?: boolean
-    /** Message of a failed load. Non-empty shows the failed state with a Try again button that emits `retry`. */
-    error?: string
-    /** More rows exist after the last one: a Load more button emits `load-more`. */
-    moreRows?: boolean
-    /** The next rows are loading: a loading-more row replaces the Load more button. */
-    loadingMore?: boolean
-    /** Title shown when the list has no rows. Empty uses the locale catalog. */
-    emptyTitle?: string
-    /** Supporting line under the empty title. */
-    emptyDescription?: string
-    /** Text shown when a search or filter leaves no rows. Empty uses the locale catalog. */
-    noMatch?: string
-  }
+  /** Props of one list: its heading and its list states. */
+  export type TransferListTargetProps = TransferListSideProps
 
-  const props = withDefaults(defineProps<TransferListTargetProps>(), {
-    title: '',
-    loading: false,
-    error: '',
-    moreRows: false,
-    loadingMore: false,
-    emptyTitle: '',
-    emptyDescription: '',
-    noMatch: ''
-  })
+  const props = withDefaults(defineProps<TransferListTargetProps>(), TRANSFER_LIST_SIDE_DEFAULTS)
 
-  const emit = defineEmits<{
-    retry: [event: MouseEvent]
-    'load-more': [event: MouseEvent]
-  }>()
+  const emit = defineEmits<TransferListSideEmits>()
 
   const slots = defineSlots<{
     item(props: TransferListItemSlotProps): unknown
