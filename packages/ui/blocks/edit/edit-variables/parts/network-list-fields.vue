@@ -178,21 +178,14 @@
       >
         <Field.Label>Countries</Field.Label>
         <MultiSelect
+          :options="COUNTRIES"
           v-model="countries"
           size="large"
           placeholder="Select countries"
           :display-value="countryDisplay"
         >
           <MultiSelect.Trigger aria-label="Countries" />
-          <MultiSelect.Content>
-            <MultiSelect.Item
-              v-for="option in COUNTRIES"
-              :key="option.value"
-              :value="option.value"
-            >
-              {{ option.label }}
-            </MultiSelect.Item>
-          </MultiSelect.Content>
+          <MultiSelect.Content />
         </MultiSelect>
         <Field.Error v-if="countriesMissing">Select at least one country.</Field.Error>
       </Field>
