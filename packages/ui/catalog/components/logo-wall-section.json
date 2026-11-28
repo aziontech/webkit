@@ -1,4 +1,76 @@
 {
+ "props": [
+  {
+   "name": "variant",
+   "type": "LogoWallSectionVariant",
+   "default": "'wall'",
+   "required": "false",
+   "doc": "Layout of the band: `wall` sets the client marks with the quote in their aside, `quote` sets the quote alone as a full-width band (the design sample's QuoteBand) and needs no logos."
+  },
+  {
+   "name": "quoteVariant",
+   "type": "LogoWallSectionQuoteVariant",
+   "default": "'signed'",
+   "required": "false",
+   "doc": "Register of the quote in the `quote` layout: the featured `highlight` or the band-sized `signed` sentence."
+  },
+  {
+   "name": "anchor",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "In-page id set on the band so a hash link can target it."
+  },
+  {
+   "name": "eyebrow",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Eyebrow above the section title."
+  },
+  {
+   "name": "title",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Headline of the band, rendered by the section title as its `h2`; the band renders no header when empty."
+  },
+  {
+   "name": "ariaLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Accessible name of the logo wall."
+  },
+  {
+   "name": "logos",
+   "type": "LogoWallSectionLogo[]",
+   "default": "[]",
+   "required": "false",
+   "doc": "The client marks, in order; each is `{ name, logo, logoLight?, logoTreatment?, artwork?, href? }` where `logoTreatment` is the shared `ThirdPartyLogoTreatment` (`'color'`, `'monochrome'` or `'knockout'`, the `ThirdPartyLogo` looks) and `artwork` is the registry's `'color'`, `'light'` or `'dark'`."
+  },
+  {
+   "name": "quote",
+   "type": "LogoWallSectionQuote",
+   "default": "undefined",
+   "required": "false",
+   "doc": "The signed quote in the wall's aside; `{ text, name, jobTitle, logo, logoAlt, logoLight?, artwork? }`. Omitted when absent."
+  },
+  {
+   "name": "primaryAction",
+   "type": "ModuleHeaderAction",
+   "default": "undefined",
+   "required": "false",
+   "doc": "Button under the quote; `{ label, href, trailing?, target? }`. Omitted when absent."
+  },
+  {
+   "name": "secondaryAction",
+   "type": "ModuleHeaderAction",
+   "default": "undefined",
+   "required": "false",
+   "doc": "Outlined button beside the primary one under the quote; `{ label, href, trailing?, target? }`. Omitted when absent."
+  }
+ ],
  "purpose": "The customers band: a section title over a framed logo wall of linked client marks with one signed quote in its aside, closed by a call to action. It is a page section — the site places it from a `{ _id: 'logo-wall-section', props }` entry and binds `props` straight onto it — and it composes `module`, `module-header`, `registration-frame`, `logo-wall`, `quote` and `button`.",
  "useWhen": [
   "Use LogoWallSection for customer logos plus one featured quote.",

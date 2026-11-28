@@ -125,6 +125,30 @@ describe('DocFrame', () => {
       expect(image.getAttribute('decoding')).toBe('async')
     })
 
+    it('passes width and height to a still and a clip so the box is reserved before load', () => {
+      const still = render(DocFrame, {
+        props: { src: '/docs/shot.png', alt: 'Shot', width: 1440, height: 900 }
+      })
+      const image = still.getByAltText('Shot')
+      expect(image.getAttribute('width')).toBe('1440')
+      expect(image.getAttribute('height')).toBe('900')
+      still.unmount()
+
+      const clip = render(DocFrame, {
+        props: { src: '/media/flow.webm', alt: 'Flow', width: 640, height: 400 }
+      })
+      const video = clip.container.querySelector('video')
+      expect(video?.getAttribute('width')).toBe('640')
+      expect(video?.getAttribute('height')).toBe('400')
+    })
+
+    it('leaves width and height unset by default', () => {
+      const { getByAltText } = render(DocFrame, { props: { src: '/docs/shot.png', alt: 'Shot' } })
+      const image = getByAltText('Shot')
+      expect(image.hasAttribute('width')).toBe(false)
+      expect(image.hasAttribute('height')).toBe(false)
+    })
+
     it('renders a plain still with no zoom trigger on a coarse pointer', () => {
       const restore = emulateMedia('pointer: coarse')
       try {

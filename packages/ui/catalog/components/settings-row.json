@@ -1,4 +1,72 @@
 {
+ "props": [
+  {
+   "name": "title",
+   "type": "string",
+   "default": "—",
+   "required": "true",
+   "doc": "The setting name; the control takes the same text as its aria-label."
+  },
+  {
+   "name": "description",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "One sentence under the title that says what the setting does."
+  },
+  {
+   "name": "variant",
+   "type": "'field' | 'compact' | 'stacked'",
+   "default": "'field'",
+   "required": "false",
+   "doc": "Where the control sits relative to the copy."
+  },
+  {
+   "name": "depth",
+   "type": "0 | 1 | 2",
+   "default": "0",
+   "required": "false",
+   "doc": "Indent depth under a rule, for a setting that only applies when its parent is on."
+  },
+  {
+   "name": "stackable",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Stack a field control under the copy below the lg container of the row instead of md, for a value that needs the full measure."
+  },
+  {
+   "name": "hint",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Extra guidance, one to three sentences, in a click-open Hint note beside the title; empty renders no glyph."
+  },
+  {
+   "name": "required",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Marks the setting as required after its title, as a required field label does."
+  }
+ ],
+ "slots": [
+  {
+   "name": "default",
+   "scope": "—",
+   "notes": "The control, plus the FieldDescription message under it when there is one."
+  },
+  {
+   "name": "title",
+   "scope": "—",
+   "notes": "Rich title content (a Tag); replaces the `title` prop. The `hint` glyph still renders after it."
+  },
+  {
+   "name": "description",
+   "scope": "—",
+   "notes": "Rich description content (links, inline code); replaces the `description` prop."
+  }
+ ],
  "purpose": "One setting inside a flush `Card`: an `Item` whose content carries the title and description, with the control placed by what it needs. A typed or picked field sits in a right cell capped at the 3xs container so every field on the card ends at the same edge (`field`); a switch or a button sits hard right at its natural width (`compact`); a textarea, list, radio group or editor drops under the copy at the full measure (`stacked`). A child setting indents one or two levels under a rule (`depth`). The copy top-aligns with the control, and the description always wraps in full, never truncated. In a narrow row (below `@md` of the row, a phone) a `field` control stacks under the copy at full width; a `compact` switch or button stays at the end side beside the wrapped copy. `stackable` moves the stacking point up to `@lg` for a field that needs the full measure in a drawer-width box.",
  "useWhen": [
   "Every row of a settings card: account settings, build settings, create pages, resource settings.",

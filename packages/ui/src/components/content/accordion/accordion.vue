@@ -10,6 +10,7 @@
     type AccordionType,
     type AccordionValue
   } from './injection-key'
+  import AccordionItems from './parts/accordion-items.vue'
 
   export type { AccordionValue } from './injection-key'
 
@@ -148,6 +149,6 @@
     :data-icon-position="iconPosition"
     class="flex w-full flex-col"
   >
-    <slot />
+    <AccordionItems><slot /></AccordionItems>
   </div>
 </template>

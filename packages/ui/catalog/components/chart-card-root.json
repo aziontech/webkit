@@ -1,4 +1,107 @@
 {
+ "models": [
+  "span",
+  "height"
+ ],
+ "props": [
+  {
+   "name": "draggable",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Shows the drag handle and lets the card be dragged to a new position."
+  },
+  {
+   "name": "resizable",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Shows the resize handle."
+  },
+  {
+   "name": "minSpan",
+   "type": "number",
+   "default": "3",
+   "required": "false",
+   "doc": "Fewest grid columns the card may span."
+  },
+  {
+   "name": "maxSpan",
+   "type": "number",
+   "default": "12",
+   "required": "false",
+   "doc": "Most grid columns the card may span."
+  },
+  {
+   "name": "minHeight",
+   "type": "number",
+   "default": "240",
+   "required": "false",
+   "doc": "Smallest height in pixels the resize handle allows."
+  },
+  {
+   "name": "maxHeight",
+   "type": "number",
+   "default": "960",
+   "required": "false",
+   "doc": "Largest height in pixels the resize handle allows."
+  },
+  {
+   "name": "ariaLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Accessible name of the card when it has no title."
+  },
+  {
+   "name": "span",
+   "type": "number",
+   "default": "6",
+   "required": "false",
+   "doc": "Two-way value (`v-model:span`)."
+  },
+  {
+   "name": "height",
+   "type": "number | undefined",
+   "default": "undefined",
+   "required": "false",
+   "doc": "Two-way value (`v-model:height`)."
+  }
+ ],
+ "events": [
+  {
+   "name": "move",
+   "payload": "(event: KeyboardEvent, direction: 'up' | 'down' | 'left' | 'right')",
+   "notes": "An arrow key on the drag handle; the page moves the card in its own order."
+  },
+  {
+   "name": "drag-start",
+   "payload": "(event: DragEvent)",
+   "notes": "Native drag began from the handle; the page records the source."
+  },
+  {
+   "name": "drag-end",
+   "payload": "(event: DragEvent)",
+   "notes": "Native drag ended, dropped or cancelled."
+  },
+  {
+   "name": "resize-start",
+   "payload": "(event: PointerEvent)",
+   "notes": "A pointer resize began on the handle."
+  },
+  {
+   "name": "resize-end",
+   "payload": "(event: PointerEvent | KeyboardEvent)",
+   "notes": "A resize finished: pointer released, or a keyboard nudge committed. A keyboard step emits only `resize-end` (no `resize-start`): pair the two only for pointer resizes, or treat each lone `resize-end` as one committed step."
+  }
+ ],
+ "slots": [
+  {
+   "name": "default",
+   "scope": "—",
+   "notes": "The parts: Header, Description, Content, Footer, ResizeHandle."
+  }
+ ],
  "purpose": "Use ChartCard as the frame of a chart on a dashboard; for one box of other content use Card, and for a collection of records as cards use CardList. The box a dashboard chart lives in: a header with the title, the description and a controls zone, a content area padded or flush, an optional footer, and two optional handles that let the person move the card and resize it on a dashboard grid. The span (grid columns) and height are two-way models applied through custom properties, so the consumer's grid lays cards out with no script, and the reorder state stays with the page that owns the grid.",
  "useWhen": [
   "Every chart on a metrics dashboard, so title, description, menu and size read the same everywhere.",

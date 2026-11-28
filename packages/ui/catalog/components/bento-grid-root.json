@@ -1,4 +1,41 @@
 {
+ "props": [
+  {
+   "name": "ariaLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Accessible name for the grid, when the surrounding section does not already name it."
+  },
+  {
+   "name": "columns",
+   "type": "BentoGridColumns",
+   "default": "2",
+   "required": "false",
+   "doc": "How many columns the mosaic lays out from the medium breakpoint up."
+  },
+  {
+   "name": "mobileColumns",
+   "type": "BentoGridMobileColumns",
+   "default": "1",
+   "required": "false",
+   "doc": "How many columns the mosaic holds below the medium breakpoint, where every cell claims one of them."
+  },
+  {
+   "name": "flush",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "The surrounding frame already draws the grid's outer rules: the grid drops its own top and left ones and lays its right and bottom ones onto the frame's, so a framed column keeps one hairline per edge."
+  }
+ ],
+ "slots": [
+  {
+   "name": "default",
+   "scope": "—",
+   "notes": "The grid's cells, composed as `BentoGrid.Cell` elements in reading order."
+  }
+ ],
  "purpose": "A mosaic of unequal cells on one set of shared rules: each cell claims a number of columns and rows, and the rules between them are drawn once so the whole block reads as a single framed surface. It is the layout a marketing page uses when several claims deserve different amounts of room — the alternative to a row of identical tiles.",
  "useWhen": [
   "When a set of claims is genuinely unequal and one or two deserve more room than the rest.",

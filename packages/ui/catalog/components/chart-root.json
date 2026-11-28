@@ -1,4 +1,204 @@
 {
+ "models": [
+  "activeIndex",
+  "hiddenSeries",
+  "range"
+ ],
+ "props": [
+  {
+   "name": "series",
+   "type": "ChartSeries[]",
+   "default": "[]",
+   "required": "false",
+   "doc": "Series to plot. The first eight take the fixed categorical slots in order; the rest fold into Other."
+  },
+  {
+   "name": "labels",
+   "type": "ChartLabel[]",
+   "default": "[]",
+   "required": "false",
+   "doc": "One category label per index: a string, a number, or a Date."
+  },
+  {
+   "name": "orientation",
+   "type": "'vertical' | 'horizontal'",
+   "default": "'vertical'",
+   "required": "false",
+   "doc": "Value axis direction. Horizontal lays categories down the side, for ordered bars."
+  },
+  {
+   "name": "labelScale",
+   "type": "'category' | 'linear'",
+   "default": "'category'",
+   "required": "false",
+   "doc": "How categories sit along their axis. `linear` places numeric or Date labels by value, for scatter plots and uneven time buckets."
+  },
+  {
+   "name": "min",
+   "type": "number",
+   "default": "0",
+   "required": "false",
+   "doc": "Floor of the value axis. Marks grow from one baseline."
+  },
+  {
+   "name": "max",
+   "type": "number",
+   "default": "undefined",
+   "required": "false",
+   "doc": "Ceiling of the value axis. When absent, the nice ceiling of the visible data."
+  },
+  {
+   "name": "cap",
+   "type": "number",
+   "default": "8",
+   "required": "false",
+   "doc": "Series kept before the rest fold into Other."
+  },
+  {
+   "name": "otherLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Name of the folded series. Empty uses the locale catalog (`Other`)."
+  },
+  {
+   "name": "formatValue",
+   "type": "(value: number) => string",
+   "default": "formatCompact",
+   "required": "false",
+   "doc": "Formats ticks, tooltip values and legend totals."
+  },
+  {
+   "name": "formatLabel",
+   "type": "(label: ChartLabel) => string",
+   "default": "formatLabel",
+   "required": "false",
+   "doc": "Formats category labels on the axis and in the tooltip."
+  },
+  {
+   "name": "timeZone",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "IANA time zone the default label format prints Date labels in. Empty prints UTC on the server and in the first client render, then the runtime's zone."
+  },
+  {
+   "name": "height",
+   "type": "number",
+   "default": "240",
+   "required": "false",
+   "doc": "Minimum plot height in pixels; the plot grows to fill a taller container."
+  },
+  {
+   "name": "loading",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Renders a Skeleton sized to the plot and suppresses interaction."
+  },
+  {
+   "name": "refetching",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Holds the previous render at reduced opacity while new data loads."
+  },
+  {
+   "name": "error",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Error message; when set, the failed placeholder (danger label, message, Try again) replaces the marks."
+  },
+  {
+   "name": "emptyTitle",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Title of the empty state shown when no series has a value. Empty uses the locale catalog (`No data available`)."
+  },
+  {
+   "name": "emptyDescription",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Supporting line under the empty title: why the range is empty, or what to do next."
+  },
+  {
+   "name": "tableView",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Shows the data table in place of the marks. The table is always present for assistive tech."
+  },
+  {
+   "name": "ariaLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Accessible name of the chart when it is not inside a ChartCard with a title."
+  },
+  {
+   "name": "activeIndex",
+   "type": "number | null",
+   "default": "null",
+   "required": "false",
+   "doc": "Two-way value (`v-model:activeIndex`)."
+  },
+  {
+   "name": "hiddenSeries",
+   "type": "string[]",
+   "default": "() => []",
+   "required": "false",
+   "doc": "Two-way value (`v-model:hiddenSeries`)."
+  },
+  {
+   "name": "range",
+   "type": "ChartRange | null",
+   "default": "null",
+   "required": "false",
+   "doc": "Two-way value (`v-model:range`)."
+  }
+ ],
+ "events": [
+  {
+   "name": "point-click",
+   "payload": "(event: MouseEvent | KeyboardEvent, point: ChartPoint)",
+   "notes": "Click or tap on the plot, or Enter / Space on the focused chart, at the active index (a tap with no active index uses the point under the finger). `point` carries the index, the label and every visible series value."
+  },
+  {
+   "name": "legend-toggle",
+   "payload": "(event: MouseEvent, series: ChartSeries)",
+   "notes": "A legend entry toggled; `series` is the consumer's own series object."
+  },
+  {
+   "name": "retry",
+   "payload": "(event: MouseEvent)",
+   "notes": "The Try again button of the failed placeholder was pressed. The button shows only while `error` is set and the consumer listens to this event; refetch here."
+  }
+ ],
+ "slots": [
+  {
+   "name": "default",
+   "scope": "—",
+   "notes": "The parts: Grid, Axis, Brush, Line, Area, Bar, Scatter, Reference, Crosshair, Tooltip, Legend, in paint order."
+  },
+  {
+   "name": "empty",
+   "scope": "—",
+   "notes": "Replaces the label card of the empty placeholder."
+  },
+  {
+   "name": "empty-actions",
+   "scope": "—",
+   "notes": "Actions on the label card of the empty placeholder, such as a Clear filters button or a setup link. Ignored when `empty` replaces it."
+  },
+  {
+   "name": "error",
+   "scope": "—",
+   "notes": "Replaces the label card of the failed placeholder."
+  }
+ ],
  "purpose": "A cartesian chart — lines, areas, stacked areas, bars, mixed bars and lines, and scatter dots over one category axis — composed from parts the consumer places by hand. The root owns the data model (series + labels), the scales, the hover/keyboard state and the loading / empty / error surface; each part (`Chart.Grid`, `Chart.Axis`, `Chart.Brush`, `Chart.Line`, `Chart.Area`, `Chart.Bar`, `Chart.Scatter`, `Chart.Reference`, `Chart.Crosshair`, `Chart.Tooltip`, `Chart.Legend`) reads that state through context, so the consumer wires nothing. Rendering is in-house SVG and every color comes from the `--chart-*` role, so a chart re-themes with no per-theme code and adds no charting dependency.",
  "useWhen": [
   "A measure over time — requests, threats, bandwidth per bucket — as one or more lines or areas.",

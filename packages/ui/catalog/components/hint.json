@@ -1,4 +1,58 @@
 {
+ "models": [
+  "open"
+ ],
+ "props": [
+  {
+   "name": "content",
+   "type": "string",
+   "default": "''",
+   "required": "true",
+   "doc": "The note, one to three sentences, shown when the glyph is clicked and read as the glyph's description."
+  },
+  {
+   "name": "side",
+   "type": "'top' | 'bottom' | 'start' | 'end' | 'auto'",
+   "default": "'bottom'",
+   "required": "false",
+   "doc": "Side of the glyph the note opens on, flipped when it does not fit; `'auto'` picks the side with the most room."
+  },
+  {
+   "name": "href",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Docs URL linked under the note; empty renders no link."
+  },
+  {
+   "name": "linkLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Text of the docs link; empty uses the locale catalog (`Learn more`)."
+  },
+  {
+   "name": "target",
+   "type": "'_blank' | '_self'",
+   "default": "'_blank'",
+   "required": "false",
+   "doc": "Where the docs link opens."
+  },
+  {
+   "name": "ariaLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Accessible name of the glyph button; empty uses the locale catalog (`More information`)."
+  },
+  {
+   "name": "open",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Two-way value (`v-model:open`)."
+  }
+ ],
  "purpose": "Click-open note (a \"toggletip\") on a small muted `az az-circle-info` glyph. A click, a tap, `Enter` or `Space` on the glyph opens a small panel, anchored below the glyph and aligned to its start, that holds one to three sentences and an optional \"Learn more\" link to the docs. It is level C of the in-product help standard: the way to attach a \"why does this matter?\" note to a field name, a setting or a column header without spending a line of vertical space on it. `Field.Label`, `SettingsRow` and `SettingsGroup` render it from their own `hint` prop.",
  "useWhen": [
   "A field, switch or setting whose name is clear but whose consequence is not (what \"Sensitive\" does to a stored value).",

@@ -1,4 +1,49 @@
 {
+ "props": [
+  {
+   "name": "title",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Heading rendered in the header when the `header` slot is empty."
+  },
+  {
+   "name": "padded",
+   "type": "boolean",
+   "default": "true",
+   "required": "false",
+   "doc": "Pads the content region. Set `false` for flush, edge-to-edge content such as an `ItemList` with full-width dividers."
+  },
+  {
+   "name": "href",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "When set, the whole card is one link to this URL: the root renders as an anchor. Keep other interactive content out of a linked card."
+  }
+ ],
+ "slots": [
+  {
+   "name": "header",
+   "scope": "—",
+   "notes": "Replaces the default header layout (title + header-actions)."
+  },
+  {
+   "name": "header-actions",
+   "scope": "—",
+   "notes": "Actions aligned to the end of the default header; visible on header hover."
+  },
+  {
+   "name": "default",
+   "scope": "—",
+   "notes": "Main card body: children passed without a slot name."
+  },
+  {
+   "name": "footer",
+   "scope": "—",
+   "notes": "Footer actions or metadata; omitted when empty."
+  }
+ ],
  "purpose": "Use Card for one bordered box of related content in product UI; for a collection of records shown as cards use CardList, for a catalog tile use IntegrationCard, and for the frame of a dashboard chart use ChartCard. A bordered surface that groups related content under a title, with a header, a body and an optional footer the consumer composes. It holds a settings block, a summary or a form section.",
  "useWhen": [
   "Group related console content into one bordered surface with a title header, a body and an optional footer, such as a settings block, a summary or a form section.",

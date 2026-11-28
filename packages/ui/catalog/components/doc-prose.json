@@ -1,4 +1,11 @@
 {
+ "slots": [
+  {
+   "name": "default",
+   "scope": "—",
+   "notes": "The document body: markdown-rendered HTML or hand-written markup."
+  }
+ ],
  "purpose": "The typography contract every documentation page inherits. A markdown or MDX pipeline compiles text to plain semantic HTML — `h2`, `p`, `ul`, `table`, `a`, `code` — and this container is what gives that HTML the Azion type scale, the semantic colors and the vertical rhythm, so an author writes markdown and never a class. It styles **descendants** rather than itself, so it works the same over any renderer's output, a slot of hand-written markup, or raw HTML from a CMS.",
  "useWhen": [
   "Wrapping the body of a documentation or changelog page, whatever produced its HTML.",

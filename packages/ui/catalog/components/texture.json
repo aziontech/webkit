@@ -1,4 +1,27 @@
 {
+ "props": [
+  {
+   "name": "variant",
+   "type": "'dots' | 'grid' | 'lines' | 'dither' | 'pixelate' | 'none'",
+   "default": "'dots'",
+   "required": "false",
+   "doc": "Which texture to paint; `none` renders the layer with no texture at all."
+  },
+  {
+   "name": "size",
+   "type": "'small' | 'medium' | 'large'",
+   "default": "'medium'",
+   "required": "false",
+   "doc": "Pitch of the tiling — how far apart the cells sit."
+  },
+  {
+   "name": "fade",
+   "type": "'none' | 'top' | 'bottom' | 'left' | 'right' | 'edges' | 'vignette'",
+   "default": "'none'",
+   "required": "false",
+   "doc": "Fades the layer out along an axis so it meets content without a hard edge."
+  }
+ ],
  "purpose": "The one decorative surface every band in the system is painted on: a full-bleed, non-interactive layer that tiles a texture behind whatever sits above it. It is a material, not a container — it takes no content and claims no space, so a band composes it into its own backdrop slot and keeps ownership of its layout.",
  "useWhen": [
   "In a band's `background` slot (`hero`), where the opening band needs the site's own lattice under its copy.",

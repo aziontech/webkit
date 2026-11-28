@@ -602,6 +602,49 @@ describe('Wizard', () => {
       expect(new Set(tops).size).toBe(1)
     })
 
+    it('keeps the footer on the bottom of a short scroll box while the step runs past it', async () => {
+      const view = render(
+        defineComponent({
+          components: { Wizard, WizardStep },
+          template: `
+            <div data-testid="scroller" style="height: 320px; width: 640px; overflow: auto">
+              <Wizard aria-label="Create resource">
+                <WizardStep title="Configure">
+                  <div style="height: 1200px"><label>Name <input type="text" /></label></div>
+                </WizardStep>
+              </Wizard>
+            </div>`
+        })
+      )
+      await nextTick()
+      await nextTick()
+      const scroller = view.getByTestId('scroller').getBoundingClientRect()
+      const footer = view.getByTestId('wizard__footer').getBoundingClientRect()
+      expect(Math.abs(footer.bottom - scroller.bottom)).toBeLessThan(1)
+      expect(getComputedStyle(view.getByTestId('wizard__footer')).backgroundColor).not.toBe(
+        'rgba(0, 0, 0, 0)'
+      )
+    })
+
+    it('paints the stuck footer with the surface the consumer names', async () => {
+      const view = render(
+        defineComponent({
+          components: { Wizard, WizardStep },
+          template: `
+            <div style="width: 640px; --bg-probe: rgb(1, 2, 3)" class="[--wizard-footer-background:var(--bg-probe)]">
+              <Wizard aria-label="Create resource">
+                <WizardStep title="Configure"><p>Fields</p></WizardStep>
+              </Wizard>
+            </div>`
+        })
+      )
+      await nextTick()
+      await nextTick()
+      expect(getComputedStyle(view.getByTestId('wizard__footer')).backgroundColor).toBe(
+        'rgb(1, 2, 3)'
+      )
+    })
+
     it('mirrors the footer under rtl: Cancel at the inline start on the right', async () => {
       const view = render(
         defineComponent({

@@ -194,7 +194,8 @@ Then delete `sample.ts` and its import.
 - ResourceSettings: a first-level resource with no tabs at its own settings route; Save checks every field before it commits.
 - UnsavedChanges: after one edit; the save bar is up with Discard and Save.
 - Saving: while the request is in flight; every field is read-only, so none can change under the save, Save is loading and Discard is disabled.
-- DataStream: a data stream at its own settings route with General, Source, Sampling, Template and Destination; the destination fields follow the connector, Custom headers are `AttributeEditor` rows of Name and Value (up to 5) whose value turns into a masked `PasswordInput` when the name reads as a credential (Authorization, Cookie, a token, key, secret or password), Save sends one test record, and an endpoint that does not answer raises the section `Alert` of the state-form-validation rule.
+- DataStream: a data stream at its own settings route with General, Source, Sampling, Template and Destination; the destination fields follow the connector, Custom headers are `AttributeEditor` rows of Name and Value (up to 5) whose value turns into a masked `PasswordInput` when the name reads as a credential (Authorization, Cookie, a token, key, secret or password), Save checks every field and emits `submit` with the stream; the app sends one test record and passes `loading` while it runs and `error` when the destination refuses it, which raises the section `Alert` of the state-form-validation rule.
+- DestinationError: the destination refused the test record (`error`); the danger Alert with Send test record sits above Destination, the URL is invalid with the reason, and every other edit stays.
 - StaleRecord: the form holds edits and the record changed elsewhere; the warning notice with Reload is up, Save asks before overwriting, Reload turns the notice into Edits discarded with Undo.
 - DangerZone: the settings end with the Danger zone; Delete project opens the typed-name confirmation, enabled only on a match, loading while the delete runs.
 - CacheSettings: one cache setting of an application; General, Browser cache, Edge cache and the collapsed Advanced cache key. Rows that only apply under a switch or an override sit one level in (`SettingsRow` `level`). An edge TTL under 60 seconds and an empty allowlist or denylist are field errors with their reason, focused on Save. Save deploys and reports through the state-async-submit toast with Edit and Redeploy.
@@ -231,7 +232,8 @@ Some settings only take effect once the resource is deployed (cache settings of 
 - `ResourceSettings` — The settings page of a first-level resource with no tabs, drawn from the same field list as its create page: here an access list at /access-lists/:id/settings, with its name under General and the type and entries under List settings. The entries field follows the selected type, and Save checks every field before it commits.
 - `UnsavedChanges` — The policy Settings tab after Debug rules was switched on: the bar is up and the Settings tab carries the unsaved-changes dot. Discard restores the record and the bar leaves, Save holds its loading state and then leaves. Switching tabs while dirty asks first, through `useUnsavedChanges`: Keep editing, Discard changes, or Save changes and go.
 - `Saving` — While the save request is in flight: Save shows its loading state and Discard is disabled.
-- `DataStream` — The settings page of a data stream at /data-stream/:id/settings: General, Source (data source and the workloads it collects from), Sampling with its rate and the warning that sampling turns off the account's other streams, Template (a preset shown read-only in a CodeBlock, or a custom data set edited as JSON in a CodeEditor and checked on Save) and Destination, whose fields follow the connector (HTTP POST, Kafka, S3-compatible storage, log analytics). Save sends one test record; when the endpoint does not answer (in this demo, any host under .invalid) a danger Alert opens above Destination with Send test record, the URL turns invalid with its reason and takes the focus, and every other change stays.
+- `DataStream` — The settings page of a data stream at /data-stream/:id/settings: General, Source (data source and the workloads it collects from), Sampling with its rate and the warning that sampling turns off the account's other streams, Template (a preset shown read-only in a CodeBlock, or a custom data set edited as JSON in a CodeEditor and checked on Save) and Destination, whose fields follow the connector (HTTP POST, Kafka, S3-compatible storage, log analytics). Save checks every field, then emits `submit` with the stream; the app sends one test record and saves, passing `loading` while the request runs and `error` when the destination refuses the record.
+- `DestinationError` — The data stream page after the destination refused the test record (`error`): a danger Alert above Destination says the stream was not saved and that the other changes are still here, with Send test record to try again, and the Destination URL turns invalid with the reason. After a Save the URL takes the focus; every other change stays.
 - `StaleRecord` — The record was saved by someone else after the form opened, and the form holds edits: a warning `Alert` above the sections says it changed elsewhere, with Reload. Save asks before it overwrites (Go back / Overwrite and save); Reload replaces the edits with the saved values and the notice turns into Edits discarded with Undo.
 - `DangerZone` — The settings page ending with the Danger zone band: a flush card row for Delete this project with a danger button. The confirmation dialog warns that it cannot be undone, links to the docs, and enables Delete only when the typed name matches exactly (`ConfirmDialog` `confirmation-phrase`), and Delete holds its loading state while the request runs.
 - `CacheSettings` — One cache setting of an application at /applications/:id/cache-settings/:name: General (the name rules pick it by), Browser cache and Edge cache (behavior `Select`, the maximum TTL `NumberInput` only while overriding, stale cache, large file optimization with its fragment size, tiered cache with its topology) and the collapsed Advanced cache key band (HTTP methods in a `MultiSelect`, query string and cookie behavior with their allowlist or denylist). Each dependent row is indented under its switch or behavior. An edge TTL under 60 seconds or an empty list marks the field invalid with its reason; Save deploys the application and reports through the state-async-submit toast with Edit and Redeploy.
@@ -2967,7 +2969,7 @@ export const ttlDuration = (
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
 
-  import { provideDataStream } from '../use-data-stream'
+  import { type DataStreamRecord, provideDataStream } from '../use-data-stream'
   import DataStreamDestinationGroup from './data-stream-destination-group.vue'
   import DataStreamInputRow from './data-stream-input-row.vue'
   import DataStreamSamplingGroup from './data-stream-sampling-group.vue'
@@ -2975,7 +2977,28 @@ export const ttlDuration = (
   import DataStreamTemplateGroup from './data-stream-template-group.vue'
   import SettingsSaveBar from './settings-save-bar.vue'
 
-  const { form, saving, dirty, save, discard, leave } = provideDataStream()
+  export interface DataStreamPageProps {
+    /** The save is in flight: the fields turn read-only and Save spins. */
+    loading?: boolean
+    /** Why the destination refused the test record, shown on the Destination URL; the edits are kept. */
+    error?: string
+  }
+
+  const props = withDefaults(defineProps<DataStreamPageProps>(), {
+    loading: false,
+    error: ''
+  })
+
+  const emit = defineEmits<{
+    /** A valid stream to send one test record for and save. */
+    submit: [event: Event, values: DataStreamRecord]
+  }>()
+
+  const { form, saving, dirty, save, discard, leave } = provideDataStream({
+    loading: () => props.loading,
+    error: () => props.error,
+    submit: (event, values) => emit('submit', event, values)
+  })
 </script>
 
 <template>
@@ -5665,15 +5688,18 @@ export function useCacheSettingsContext(): CacheSettingsContext {
 import { useUnsavedChanges, type UseUnsavedChangesReturn } from '@aziontech/ui/use-unsaved-changes'
 import { focusFirstInvalid } from '@aziontech/ui/utils/focus-invalid'
 import {
+  computed,
   type ComputedRef,
   inject,
   type InjectionKey,
   nextTick,
+  onMounted,
   provide,
   reactive,
   readonly,
   type Ref,
   ref,
+  toRaw,
   watch
 } from 'vue'
 
@@ -5698,23 +5724,25 @@ export interface DataStreamContext {
   clear: (id: string) => void
   /** Drops the problem of one destination field and the destination error. */
   onDestinationChange: (id: string) => void
-  /** Validates, then sends one test record and saves. */
-  save: () => void
+  /** Validates, then hands the stream to the app, which sends one test record and saves. */
+  save: (event?: Event) => void
   /** Puts the saved stream back and drops every problem. */
   discard: () => void
   /** The leave guard: warns on reload and drives the leave dialog while the form is dirty. */
   leave: UseUnsavedChangesReturn<DataStreamRecord>
 }
 
-const DataStreamInjectionKey: InjectionKey<DataStreamContext> = Symbol('DataStream')
-
-const unreachable = (value: string) => {
-  try {
-    return new URL(value).hostname.endsWith('.invalid')
-  } catch {
-    return false
-  }
+/** What the page reads from the app and hands back to it. */
+export interface DataStreamOptions {
+  /** The save is in flight. */
+  loading: () => boolean
+  /** Why the destination refused the test record; empty when the save landed. */
+  error: () => string
+  /** Hands a valid stream to the app to send its test record and save. */
+  submit: (event: Event, values: DataStreamRecord) => void
 }
+
+const DataStreamInjectionKey: InjectionKey<DataStreamContext> = Symbol('DataStream')
 
 const focusFirstError = (errors: FieldProblems) =>
   nextTick(() => {
@@ -5724,7 +5752,7 @@ const focusFirstError = (errors: FieldProblems) =>
     else void focusFirstInvalid(field)
   })
 
-const settled = (saving: Ref<boolean>) =>
+const settled = (saving: Readonly<Ref<boolean>>) =>
   new Promise<void>((resolve) => {
     if (!saving.value) return resolve()
     const stop = watch(saving, (next) => {
@@ -5734,7 +5762,11 @@ const settled = (saving: Ref<boolean>) =>
     })
   })
 
-const guardDataStream = (form: DataStreamRecord, saving: Ref<boolean>, save: () => void) =>
+const guardDataStream = (
+  form: DataStreamRecord,
+  saving: Readonly<Ref<boolean>>,
+  save: () => void
+) =>
   useUnsavedChanges(() => form, {
     onDiscard: (baseline) => Object.assign(form, baseline),
     onSave: () => {
@@ -5743,9 +5775,23 @@ const guardDataStream = (form: DataStreamRecord, saving: Ref<boolean>, save: () 
     }
   })
 
-export function provideDataStream(): DataStreamContext {
+const REFUSED =
+  'The destination refused the test record, so the stream was not saved. Your other changes are still here.'
+
+const refuseDestination =
+  (form: { connector: string }, errors: FieldProblems, destinationError: Ref<string>) =>
+  (reason: string, focus = true) => {
+    const target = form.connector === 'analytics' ? 'analyticsUrl' : 'url'
+    destinationError.value = REFUSED
+    errors[target] = { type: 'invalid', message: reason }
+    if (!focus) return
+    nextTick(() => document.getElementById('destination')?.scrollIntoView({ block: 'start' }))
+    focusFirstError(errors)
+  }
+
+export function provideDataStream(options: DataStreamOptions): DataStreamContext {
   const form = reactive(structuredClone(sampleDataStream))
-  const saving = ref(false)
+  const saving = computed(() => options.loading())
   const leave = guardDataStream(form, saving, () => save())
   const errors = reactive<FieldProblems>({})
   const destinationError = ref('')
@@ -5759,32 +5805,34 @@ export function provideDataStream(): DataStreamContext {
     destinationError.value = ''
   }
 
+  const refuse = refuseDestination(form, errors, destinationError)
+
   const land = () => {
-    saving.value = false
-    const target = form.connector === 'analytics' ? 'analyticsUrl' : 'url'
-    if (['standard', 'analytics'].includes(form.connector) && unreachable(form[target])) {
-      destinationError.value =
-        'The endpoint did not answer the test record, so the stream was not saved. Your other changes are still here.'
-      errors[target] = {
-        type: 'invalid',
-        message: 'The endpoint did not answer within 10 seconds.'
-      }
-      nextTick(() => document.getElementById('destination')?.scrollIntoView({ block: 'start' }))
-      focusFirstError(errors)
-      return
-    }
-    leave.commit()
+    const reason = options.error()
+    if (reason) refuse(reason)
+    else leave.commit()
   }
 
-  function save() {
+  async function save(event: Event = new Event('submit')) {
+    if (saving.value) return
     destinationError.value = ''
     if (!checkDataStream(form, errors)) {
       focusFirstError(errors)
       return
     }
-    saving.value = true
-    setTimeout(land, 900)
+    options.submit(event, structuredClone(toRaw(form)))
+    await nextTick()
+    if (!options.loading()) land()
   }
+
+  watch(saving, (now, before) => {
+    if (before && !now) land()
+  })
+
+  onMounted(() => {
+    const reason = options.error()
+    if (reason) refuse(reason, false)
+  })
 
   const discard = () => {
     leave.discard()

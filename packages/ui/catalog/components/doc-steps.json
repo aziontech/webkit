@@ -1,4 +1,11 @@
 {
+ "slots": [
+  {
+   "name": "default",
+   "scope": "—",
+   "notes": "The `DocSteps.Step` children, in the order they should be numbered."
+  }
+ ],
  "purpose": "The ordered walkthrough from the docs frame: a column of `DocSteps.Step` children joined by a rail. Each step registers itself through the context this root provides and reads its number back, so the numbering is a fact of the document order — an author writes titles, never numbers, and reordering the page renumbers it. The final registered step is marked last, which is what drops its connector and trailing space.",
  "useWhen": [
   "Use DocSteps only inside documentation prose for numbered instructions read top to bottom.",

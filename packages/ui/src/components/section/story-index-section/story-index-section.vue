@@ -74,6 +74,8 @@
     searchShortPlaceholder?: string
     /** Accessible name of the search field. */
     searchAriaLabel?: string
+    /** Seeds the search field on first render; the visitor can edit or clear it like a typed search. */
+    defaultQuery?: string
     /** Message of the no-match state; the state renders only with it. */
     emptyTitle?: string
     /** Label of the no-match state's button that clears every filter; no button renders without it. */
@@ -100,6 +102,7 @@
     searchPlaceholder: '',
     searchShortPlaceholder: '',
     searchAriaLabel: '',
+    defaultQuery: '',
     emptyTitle: '',
     emptyActionLabel: '',
     linkLabel: '',
@@ -113,7 +116,7 @@
   const attrs = useAttrs()
   const { t } = useTranslate({ storyIndexSection: en.storyIndexSection, common: en.common })
 
-  const query = ref('')
+  const query = ref(props.defaultQuery)
   const listEl = ref<HTMLElement | null>(null)
 
   const selection = ref<Record<string, string | undefined>>({})

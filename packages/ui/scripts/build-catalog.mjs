@@ -52,6 +52,7 @@ const COMPONENT_PROSE_KEYS = [
   'bestPractices',
   'channels'
 ]
+const COMPONENT_API_KEYS = ['props', 'events', 'slots', 'models']
 const V6_MIGRATION = resolve(PKG_ROOT, 'src/cli/migrations/v6.json')
 const V6_BLOCKS = resolve(PKG_ROOT, 'src/cli/migrations/v6-blocks.json')
 
@@ -836,7 +837,7 @@ export function splitCatalog(full) {
     const prose = {}
     for (const [k, v] of Object.entries(e)) {
       if (k === 'examples') continue
-      if (COMPONENT_PROSE_KEYS.includes(k)) prose[k] = v
+      if (COMPONENT_PROSE_KEYS.includes(k) || COMPONENT_API_KEYS.includes(k)) prose[k] = v
       else meta[k] = v
     }
     if (e.examples) {

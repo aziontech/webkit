@@ -105,6 +105,7 @@ One keyboard shortcut a screen offers.
 | `handler` | `(event: KeyboardEvent) => void` | no | Runs on the key press, after the browser default is prevented. Omitted, the shortcut is only listed: another part (Command, a field) binds it. |
 | `when` | `MaybeRefOrGetter<boolean>` | no | The shortcut works and is listed only while this is true. |
 | `element` | `MaybeRefOrGetter<HTMLElement \| null \| undefined>` | no | The element the shortcut belongs to. While a modal layer is open, only shortcuts whose element sits inside that layer fire. |
+| `priority` | `MaybeRefOrGetter<number>` | no | When two enabled shortcuts share keys, the higher priority runs; a tie goes to the latest registered. Defaults to 0. |
 
 ## `ShortcutListGroup`
 

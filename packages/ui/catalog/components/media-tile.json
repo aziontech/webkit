@@ -1,4 +1,74 @@
 {
+ "props": [
+  {
+   "name": "variant",
+   "type": "MediaTileVariant",
+   "default": "'frame'",
+   "required": "false",
+   "doc": "Register of the tile: `frame` draws the page's frame around the media alone, `plain` draws no rules and makes the tile itself the cell a `divider` grid separates."
+  },
+  {
+   "name": "title",
+   "type": "string",
+   "default": "—",
+   "required": "true",
+   "doc": "The caption's run-in lead, naming what the panel above it shows."
+  },
+  {
+   "name": "description",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "The sentence continuing the caption after the lead; overridden by the default slot."
+  },
+  {
+   "name": "src",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "URL of the tile's media image; ignored when the `media` slot is filled."
+  },
+  {
+   "name": "alt",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Alternative text describing what the image shows; empty keeps it decorative."
+  },
+  {
+   "name": "padded",
+   "type": "boolean",
+   "default": "true",
+   "required": "false",
+   "doc": "Inset the media — inside the frame in the `frame` register, from the cell's edges in `plain`. Turn it off for an asset that should run to the cell's edges; the caption keeps its own inset either way."
+  },
+  {
+   "name": "fluid",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Stretch the media to the frame's full width with its aspect ratio locked, so it grows and shrinks with the tile; off, slotted media keeps its own size, centred."
+  },
+  {
+   "name": "mediaScale",
+   "type": "number",
+   "default": "1",
+   "required": "false",
+   "doc": "Scale of the media inside its frame, around its centre. The frame keeps its size and clips whatever grows past it, so a scene drawn small on its canvas can be fitted to the tile without changing the band's rhythm."
+  }
+ ],
+ "slots": [
+  {
+   "name": "default",
+   "scope": "—",
+   "notes": "The caption body after the lead; replaces the `description` prop."
+  },
+  {
+   "name": "media",
+   "scope": "—",
+   "notes": "The scene the frame holds; replaces the `src` image."
+  }
+ ],
  "purpose": "One cell of a media band: a scene above, and under it a run-in caption whose lead names what the scene shows and whose sentence continues on the same line, so a row of tiles reads as one paragraph of claims under one row of panels. It comes in two registers. `frame` draws the page's frame language around the media alone — never around the copy — which is what lets the captions sit on the page column with no rules between them. `plain` draws no rules at all: the tile is itself the cell, filled and inset, for a `card-grid` in its `divider` register where the grid's own hairlines separate the columns.",
  "useWhen": [
   "Use MediaTile for a scene above a run-in caption inside a grid cell.",

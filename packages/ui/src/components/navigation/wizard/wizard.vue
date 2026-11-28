@@ -154,6 +154,10 @@
     if (props.loading) return
     emit('cancel', event)
   }
+
+  const FOOTER_CLASS =
+    'sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-(--spacing-xs) py-(--spacing-md) ' +
+    'border-t border-(--border-default) bg-[var(--wizard-footer-background,var(--bg-canvas))]'
 </script>
 
 <template>
@@ -185,7 +189,9 @@
       </Stepper>
     </div>
     <div class="flex min-w-0 flex-1 flex-col gap-(--spacing-xl)">
-      <div>
+      <div
+        class="[&_:is(a,button,input,select,textarea,[tabindex]):not([tabindex='-1'])]:scroll-mb-32"
+      >
         <p
           :data-testid="`${testId}__progress`"
           aria-live="polite"
@@ -198,7 +204,7 @@
       </div>
       <div
         :data-testid="`${testId}__footer`"
-        class="flex flex-wrap items-center justify-between gap-(--spacing-xs) border-t border-(--border-default) pt-(--spacing-md)"
+        :class="FOOTER_CLASS"
       >
         <Button
           variant="ghost"

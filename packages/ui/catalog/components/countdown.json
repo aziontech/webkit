@@ -1,4 +1,48 @@
 {
+ "props": [
+  {
+   "name": "deadline",
+   "type": "string | number | Date",
+   "default": "undefined",
+   "required": "false",
+   "doc": "The deadline: a `Date`, an epoch in milliseconds (microseconds when the number has 15 digits or more), a numeric string, or an ISO string. Empty or unparseable renders a muted dash."
+  },
+  {
+   "name": "warningThreshold",
+   "type": "number",
+   "default": "3600000",
+   "required": "false",
+   "doc": "Time left, in milliseconds, at or under which the countdown turns to warning. `0` stays neutral until the deadline passes."
+  },
+  {
+   "name": "label",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Name of what is due (`First reply`, `Certificate`), shown before the phrase. Empty shows the phrase alone."
+  },
+  {
+   "name": "type",
+   "type": "'due' | 'expiry'",
+   "default": "'due'",
+   "required": "false",
+   "doc": "The words of the phrase: `due` says `Due in` and `Overdue by` (a task, an SLA); `expiry` says `Expires in` and `Expired` (a certificate, a key, a trial)."
+  },
+  {
+   "name": "paused",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "The clock is stopped (an SLA waiting on the customer): the countdown says `Paused` with a pause icon, stays neutral and stops counting."
+  },
+  {
+   "name": "size",
+   "type": "'small' | 'medium'",
+   "default": "'medium'",
+   "required": "false",
+   "doc": "Size token of the tag; `medium` is 24px tall, `small` is 20px."
+  }
+ ],
  "purpose": "Countdown shows the time left until a deadline as a compact tag: the SLA badge of a support ticket (`Due in 2h 15m`, `Due tomorrow`, `Overdue by 15m`), or the time before a certificate or a trial expires (`Expires in 30 days`, `Expired yesterday`). It turns from neutral to warning when the time left falls under a threshold and to danger once the deadline has passed, and every step changes the icon and the words as well as the colour. It can show a paused SLA (waiting on the customer). It parses the deadline like `Timestamp`, reads the reference clock from the nearest `ConfigProvider` (`now`) and updates once a minute on the clock every Timestamp shares. It differs from `Timestamp`, which shows a moment without urgency, and from `Tag`, which it renders through: Countdown owns the time phrase and picks the tag's severity from it.",
  "useWhen": [
   "A ticket list or a ticket header shows how long the agent has before the first reply or the resolution is due, and when it is overdue.",

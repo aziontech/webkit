@@ -57,10 +57,12 @@
     group?.unregister(id)
   })
 
+  const checked = computed(() => ctx.isSelected(props.value))
+
   const indicator = () =>
     h('span', { inert: '', 'aria-hidden': 'true', class: 'contents' }, [
       h(Checkbox, {
-        modelValue: ctx.isSelected(props.value),
+        modelValue: checked.value,
         class: 'pointer-events-none',
         tabindex: -1,
         'data-testid': `${testId.value}__indicator`

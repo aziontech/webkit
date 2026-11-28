@@ -1,4 +1,41 @@
 {
+ "props": [
+  {
+   "name": "type",
+   "type": "'previous' | 'next' | 'number' | 'more'",
+   "default": "'number'",
+   "required": "false",
+   "doc": "Button role within the pagination."
+  },
+  {
+   "name": "active",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Marks the current page (filled surface + aria-current)."
+  },
+  {
+   "name": "disabled",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Disables interaction and applies disabled tokens."
+  }
+ ],
+ "events": [
+  {
+   "name": "click",
+   "payload": "MouseEvent",
+   "notes": "Fires on activation. Not emitted while `disabled` (the native `disabled` attribute also blocks it), and never for `type=\"more\"`."
+  }
+ ],
+ "slots": [
+  {
+   "name": "default",
+   "scope": "—",
+   "notes": "The page number. Rendered only when `type` is `number`."
+  }
+ ],
  "purpose": "PaginationButton is one segment of the pagination's numbers strip: a 28px-tall native `button` that renders a page number or a Previous / Next chevron, or — for `type=\"more\"` — an inert, decorative overflow ellipsis (`span`, `aria-hidden`), chosen by `type`. It is the part `pagination` renders in data-driven mode and the one consumers compose by hand in composition mode, where it is reached as `Pagination.Button` (or imported standalone from `@aziontech/ui/pagination-button`). It owns the segment's surface, current-page (`active`) and `disabled` treatment, but not the strip's frame, border or the page state, which belong to the `pagination` root and the consumer.",
  "useWhen": [
   "Compose a custom page strip inside `pagination`'s default slot (composition mode), one button per Previous, page number, overflow and Next.",

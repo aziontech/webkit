@@ -1142,6 +1142,7 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 - Always pass `alt` for a still or a clip: it labels the media, names the zoom trigger, and titles the full-screen dialog.
 - Keep the caption to one line that belongs to the picture; a paragraph of context belongs in the prose above, or in `hint` when it leads directly into the frame.
 - Use the `caption` / `hint` slots only when the sentence needs markup (a link, a bold run, a code chip); the string props cover the plain case in one attribute.
+- Pass `width` and `height` (the file's own pixel size) with every still or clip, so the page reserves its space and nothing below it moves when it loads.
 - Reach for `autoplay` only when the clip is decoration: it mutes, inlines and loops the clip and swaps its player controls for one pause control, on the prop path and for a clip written by hand in the slot alike. Under a reduced-motion preference it does not play until the reader presses play.
 
 ## Don’t
@@ -1164,6 +1165,8 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 | `src` | `string` | `''` | false | Media source; omit to frame slot content instead. |
 | `alt` | `string` | `''` | false | Alternative text for the framed media. |
 | `autoplay` | `boolean` | `false` | false | Plays the clip on its own, muted, inline and looping, with a pause control instead of the player controls; off under reduced motion. |
+| `width` | `number` | `0` | false | Intrinsic width of the still or clip in pixels; with `height` it reserves the space before the media loads. 0 leaves it unset. |
+| `height` | `number` | `0` | false | Intrinsic height of the still or clip in pixels; with `width` it reserves the space before the media loads. 0 leaves it unset. |
 
 ## Slots
 
@@ -1179,6 +1182,7 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 - The framed element is decided by data, not by a prop: a source matching a clip extension (`.mp4`, `.webm`, `.ogv`, `.ogg`, `.mov`, `.m4v`) renders a player, any other source renders a still, and no source renders the default slot.
 - The lightbox contract: only a **still** opens full screen — the picture itself is the trigger. `Escape`, the backdrop, the close control and a click on the opened picture all close it, and focus returns to the thumbnail trigger. A **clip** does not zoom (it carries controls a click would fight, and a player has fullscreen of its own), and **composed slot content** does not zoom (there is no source to open). On a coarse pointer (`(pointer: coarse)`, a phone or tablet) a still does not zoom either: the full-screen view would show it at about its inline size, so the plain picture renders and the reader pinch-zooms it.
 - A still loads lazily and decodes off the main thread (`loading="lazy"`, `decoding="async"`), so a page that stacks many screenshots loads only the ones near the view.
+- `width` and `height` land as the `width` and `height` attributes of the still and the clip (not the full-screen copy, which fits the viewport); the media keeps `width: 100%` and `height: auto`, so the browser reserves the box at the file's aspect ratio before it loads (no layout shift). Unset (0), the box grows when the media arrives.
 - While open: the overlay carries `data-state="open"`, body scroll is locked, and the full-size copy carries `data-flip="start|armed"` — the attribute that arms the FLIP transition only after the starting transform has committed.
 - `autoplay` is applied on both authoring paths: to the prop, and, once mounted, by adopting a hand-written autoplaying clip in the default slot from the DOM: the frame sets the same muted/inline/loop attributes and removes the player controls and the native `autoplay` attribute (it never reads the slot vnodes, `CODE_QUALITY.md` § 3.6). The frame starts the clip itself after mount, so it can honour the reader's preference: the clip carries `data-autoplay`, and a pause control (`IconButton`, `${testId}__pause`) sits on the frame's bottom end corner.
 - Autoplay playback: `playing` → the clip loops and the control reads "Pause animation" (`common.pauseAnimation`, icon `az-pause`); `paused` → the clip holds its current frame and the control reads "Play animation" (`common.playAnimation`, icon `az-play`). Under `prefers-reduced-motion: reduce` the clip starts paused on its first frame; the reader's own choice then wins over the preference. If the browser refuses to play, the frame falls back to `paused`. When the clip has a text — `alt` on the prop path, the hand-written clip's `aria-label` or `title` in the slot — the label carries it, so several frames on one page have distinct names: "Pause animation: {alt}" (`docFrame.pauseNamed`) and "Play animation: {alt}" (`docFrame.playNamed`).
@@ -1887,6 +1891,7 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 - Let `lastUpdated` come from the page's own frontmatter. It is the author's claim that the content changed, not the file's mtime.
 - Put the current page last in `breadcrumbs`; it is marked `active` for you.
 - Use `title` and `details` for a page ABOUT something (a tool, a product): its mark and maker are a title, and its facts belong between the deck and the meta line.
+- Fill the `description` slot only when the deck needs markup: a command the reader copies (`npx @aziontech/ui add <id>`) sits in `code`, a reference is a link. A plain sentence stays the `description` prop.
 
 ## Don’t
 
@@ -1905,7 +1910,7 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 | Prop | Type | Default | Required | Description |
 | --- | --- | --- | --- | --- |
 | `title` | `string` | `''` | false | The page title. |
-| `description` | `string` | `''` | false | The deck under the title. |
+| `description` | `string` | `''` | false | The deck under the title; plain-text fallback for the description slot. |
 | `breadcrumbs` | `BreadcrumbItemData[]` | `[]` | false | Ancestor trail, current page last. |
 | `lastUpdated` | `string` | `''` | false | When the page's content last changed. ISO date, or a ready-made string. |
 | `metaActions` | `DocPageHeaderAction[]` | `[]` | false | The controls on the meta line, in reading order. |
@@ -1922,6 +1927,7 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 | --- | --- | --- |
 | `breadcrumbs` | — | The trail; replaces the built-in `Breadcrumb` fed by the `breadcrumbs` prop. |
 | `title` | — | The page's name; replaces the built-in `h1`, for a title that is more than a string. |
+| `description` | — | Rich deck content (a link, an inline command in `code`); the `description` prop is its plain-text fallback. |
 | `actions` | — | A control on the title's line. Empty by default; the meta line carries the page's actions. |
 | `details` | — | Rows between the deck and the meta line — a page's own facts, tags or references. |
 
@@ -5568,6 +5574,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 - No state of its own; each section owns its states (`loading`, `submitted`, `error` on a form band come from its `props`).
 - An unknown `_id` or scene name renders nothing in its place and warns once per name in development.
+- A colour logo (`az-color az-<name>`) inside the page whose class the app stylesheet does not hold (the logo is named only in the page data) paints nothing; once the colour stylesheet is loaded, the page warns once per logo in development and names the `@source inline("<name>");` line that adds it.
 - A retired `_id` renders with its successor through `sitePageSectionAliases`, with the props transform applied.
 - An old prop name or value of a section (`kind: 'centered'` on a hero) renders as its 6.0 successor (`variant: 'center'`).
 - Closing bands: a closing band followed directly by another is bound with `hatch: false` (an explicit `hatch` in its `props` is overridden), so stacked closings share the lower band's closing frame; a `closing-call-to-action-section` with `variant: 'frame'` takes no gap before it; when the last column entry is a closing band that draws its frame, the trailing gap is omitted.
@@ -11883,6 +11890,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 | `searchPlaceholder` | `string` | `''` | false | Placeholder of the search field; the field is omitted when this and `searchAriaLabel` are both empty. |
 | `searchShortPlaceholder` | `string` | `''` | false | Shorter placeholder of the search field below `lg`; empty uses `searchPlaceholder`. |
 | `searchAriaLabel` | `string` | `''` | false | Accessible name of the search field. |
+| `defaultQuery` | `string` | `''` | false | Seeds the search field on first render; the visitor can edit or clear it like a typed search. |
 | `emptyTitle` | `string` | `''` | false | Message of the no-match state; the state renders only with it. |
 | `emptyActionLabel` | `string` | `''` | false | Label of the no-match state's button that clears every filter; no button renders without it. |
 | `linkLabel` | `string` | `''` | false | Read cue at the foot of each card, also the lead of its accessible name. |
@@ -11901,6 +11909,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 - Folded toolbar (below `lg`): a filter button (`aria-expanded`, `aria-controls`) beside the search field shows or hides the selects, stacked (the panel carries `data-state="open|closed"`); its label carries the number of applied facets; every facet set to a value renders a removable `chip` (`<facet label>: <option label>`) whose remove clears it; the field shows `searchShortPlaceholder` when set. From `lg` the selects sit on the toolbar row and the button and chips are hidden (CSS only for the layout; the placeholder switches after mount, so server and client markup match)
 - Option search: a select with more than seven options renders a search field above its options and a `status` line when nothing matches
 - Seeded: with `seedFromQuery`, on mount (client only) a facet takes the value of `?<id>=` in the URL when it is one of its options
+- Seeded search: `defaultQuery` fills the search field on first render (server and client alike), so a page can open on a search already applied
 - New tab: a story whose `target` is `_blank` links with `rel="noopener"`
 - Empty: when no story matches, the grid and the load-more button give way to `empty-state`, whose action clears the search and every facet; it renders only when `emptyTitle` is set
 - `data-last-row-sm` / `data-last-row-lg` mark the cards on the grid's last row so it drops its bottom rule

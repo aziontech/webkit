@@ -79,3 +79,10 @@ test('the demos are previewed through this server, so a client route carries the
     spa.close()
   }
 })
+
+test('a file rebuilt in place is served fresh, without a restart', async () => {
+  writeFileSync(join(root, 'build.txt'), 'first build')
+  assert.equal(await (await fetch(`${base}/build.txt`)).text(), 'first build')
+  writeFileSync(join(root, 'build.txt'), 'second build, longer')
+  assert.equal(await (await fetch(`${base}/build.txt`)).text(), 'second build, longer')
+})

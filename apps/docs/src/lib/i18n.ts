@@ -319,7 +319,7 @@ export const en = {
   categoryLead: '{count} components',
   componentsLead: '{count} components, each with its examples, API and guidelines.',
   blocksLead:
-    '{count} screens and fragments, each with its states, code and guidelines. Copy one with npx @aziontech/ui add <id>.',
+    '{count} screens and fragments, each with its states, code and guidelines. Copy one with {command}.',
   copyPageTip: 'Copy this page as Markdown, ready to paste into an assistant.',
   copyBlockTip: 'Copy this block as Markdown, ready to paste into an assistant.'
 }

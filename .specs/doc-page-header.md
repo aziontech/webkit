@@ -3,10 +3,10 @@ name: doc-page-header
 category: docs
 structure: monolithic
 status: implemented
-spec_version: 6
-checksum: c9fd37367743230df72111626a935b07052e94369cdfd032bf28805fa22427f4
+spec_version: 7
+checksum: 7afc521f78fa9d31fb8bbdc96a34f4f502c124aa27ff4403d910b8dee1278048
 created: 2026-08-22
-last_updated: 2026-11-24
+last_updated: 2026-11-27
 ---
 
 # DocPageHeader — Component Spec
@@ -39,6 +39,7 @@ The masthead of a documentation page: where the reader is (the breadcrumb), what
 - Let `lastUpdated` come from the page's own frontmatter. It is the author's claim that the content changed, not the file's mtime.
 - Put the current page last in `breadcrumbs`; it is marked `active` for you.
 - Use `title` and `details` for a page ABOUT something (a tool, a product): its mark and maker are a title, and its facts belong between the deck and the meta line.
+- Fill the `description` slot only when the deck needs markup: a command the reader copies (`npx @aziontech/ui add <id>`) sits in `code`, a reference is a link. A plain sentence stays the `description` prop.
 
 ## Usage
 
@@ -78,7 +79,7 @@ The masthead of a documentation page: where the reader is (the breadcrumb), what
 | Prop          | Type                    | Default | Required | JSDoc                                                                   |
 | ------------- | ----------------------- | ------- | -------- | ----------------------------------------------------------------------- |
 | `title`       | `string`                | `''`    | false    | The page title.                                                         |
-| `description` | `string`                | `''`    | false    | The deck under the title.                                               |
+| `description` | `string`                | `''`    | false    | The deck under the title; plain-text fallback for the description slot. |
 | `breadcrumbs` | `BreadcrumbItemData[]`  | `[]`    | false    | Ancestor trail, current page last.                                      |
 | `lastUpdated` | `string`                | `''`    | false    | When the page's content last changed. ISO date, or a ready-made string. |
 | `metaActions` | `DocPageHeaderAction[]` | `[]`    | false    | The controls on the meta line, in reading order.                        |
@@ -95,6 +96,7 @@ The masthead of a documentation page: where the reader is (the breadcrumb), what
 | ------------- | ----- | ------------------------------------------------------------------------------------------ |
 | `breadcrumbs` | —     | The trail; replaces the built-in `Breadcrumb` fed by the `breadcrumbs` prop.               |
 | `title`       | —     | The page's name; replaces the built-in `h1`, for a title that is more than a string.       |
+| `description` | —     | Rich deck content (a link, an inline command in `code`); the `description` prop is its plain-text fallback. |
 | `actions`     | —     | A control on the title's line. Empty by default; the meta line carries the page's actions. |
 | `details`     | —     | Rows between the deck and the meta line — a page's own facts, tags or references.          |
 
@@ -116,6 +118,7 @@ _none_
 | ------------------------- | ------------------------------------------- |
 | typography (title)        | `.text-heading-2xl` / `sm:.text-heading-xl` |
 | typography (deck)         | `.text-body-md`                             |
+| typography (deck `code`)  | `.text-label-code-md` on `--bg-hover`, `--border-default` inset ring |
 | typography (last updated) | `.text-label-sm`                            |
 | typography (meta entry)   | `Button` `variant="ghost"` `size="small"`   |
 | text                      | `var(--text-default)`                       |
@@ -145,7 +148,7 @@ _none_
 - Default — the full masthead: breadcrumb, title, deck and the meta line.
 - Actions — composite story of the belt's entry shapes in one line: a button, an in-app link, and an external link. Justified in writing here because the shapes differ only by the entry's own fields, which no single-arg story shows.
 - Undated — the meta line with no date, which is the only way to see the left compensation that keeps the first label on the column.
-- Slots — the `title` and `details` regions carrying an identity card, which is what those slots exist for.
+- Slots — the `title` and `details` regions carrying an identity card, which is what those slots exist for, and a `description` slot whose deck holds the install command in `code`.
 
 ## Constraints — DO NOT
 

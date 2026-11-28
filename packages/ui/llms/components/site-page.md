@@ -61,6 +61,7 @@
 
 - No state of its own; each section owns its states (`loading`, `submitted`, `error` on a form band come from its `props`).
 - An unknown `_id` or scene name renders nothing in its place and warns once per name in development.
+- A colour logo (`az-color az-<name>`) inside the page whose class the app stylesheet does not hold (the logo is named only in the page data) paints nothing; once the colour stylesheet is loaded, the page warns once per logo in development and names the `@source inline("<name>");` line that adds it.
 - A retired `_id` renders with its successor through `sitePageSectionAliases`, with the props transform applied.
 - An old prop name or value of a section (`kind: 'centered'` on a hero) renders as its 6.0 successor (`variant: 'center'`).
 - Closing bands: a closing band followed directly by another is bound with `hatch: false` (an explicit `hatch` in its `props` is overridden), so stacked closings share the lower band's closing frame; a `closing-call-to-action-section` with `variant: 'frame'` takes no gap before it; when the last column entry is a closing band that draws its frame, the trailing gap is omitted.

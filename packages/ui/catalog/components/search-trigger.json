@@ -1,4 +1,41 @@
 {
+ "props": [
+  {
+   "name": "label",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Visible muted text and accessible name; empty uses the catalog's `Search`."
+  },
+  {
+   "name": "shortcut",
+   "type": "string",
+   "default": "'K'",
+   "required": "false",
+   "doc": "Key that opens search with ⌘ or Ctrl: drawn in the keycap, announced through `aria-keyshortcuts` and bound on the window unless a mounted `Command` already listens for it; empty removes all three."
+  },
+  {
+   "name": "collapsible",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Folds to the magnifier alone while the nearest container is narrower than 47rem (752px, the `--container-2xl` token); the label stays the accessible name and shows as a tooltip on hover and focus."
+  },
+  {
+   "name": "disabled",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Disables the button and its shortcut; `open` is not emitted."
+  }
+ ],
+ "events": [
+  {
+   "name": "open",
+   "payload": "MouseEvent | KeyboardEvent",
+   "notes": "Fires when the button is activated (pointer, Enter or Space) and on ⌘K / Ctrl K when no mounted `Command` claims that shortcut; not while `disabled`."
+  }
+ ],
  "purpose": "The field-shaped button in a top bar that opens search: a magnifier, a muted label (`Search` by default) and the keycap of the shortcut that opens the same palette (`⌘K` on macOS, `Ctrl K` elsewhere, drawn by `Kbd`). It looks like an input so the bar reads \"you can search here\", but it is one `<button>` that emits `open` — on click and on the shortcut itself, which it binds on the window unless a mounted `Command` already listens for it. The consumer opens `Command` (or its own search) from `open`. Every app header — console, demo, docs and site — carries one: it is the single way search is offered in a top bar. With `collapsible` it folds to the magnifier alone inside a narrow container (with its label as a tooltip), so one element serves the wide and the narrow bar.",
  "useWhen": [
   "Use SearchTrigger only in the top bar to open the ⌘K palette (Command); search over one table is TableSearch.",

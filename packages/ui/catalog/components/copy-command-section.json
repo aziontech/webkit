@@ -1,4 +1,20 @@
 {
+ "props": [
+  {
+   "name": "value",
+   "type": "string",
+   "default": "—",
+   "required": "true",
+   "doc": "Text on the line, copied as written."
+  },
+  {
+   "name": "shell",
+   "type": "boolean",
+   "default": "true",
+   "required": "false",
+   "doc": "Draws the shell prompt before the text; turn off for a prompt meant for an agent."
+  }
+ ],
  "purpose": "A command or agent prompt with a copy button, under hero or section copy (\"npm create azion\", \"Ask your agent to …\"). Both are a read-only block that wraps, so the reader sees every word they copy; with `shell` a decorative `$` prompt leads the command, which breaks anywhere (a command has no spaces to break at), and without it the agent prompt wraps between words. From the design sample's site `CopyCommandSection`.",
  "useWhen": [
   "Use CopyCommandSection for a one-line command or agent prompt with a copy button on a marketing page.",

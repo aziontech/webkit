@@ -379,10 +379,7 @@
           @skip="chatTools.skip"
           @app-message="(message, part, reply) => emit('app-message', message, part, reply)"
         >
-          <template
-            v-if="slots['turn-end']"
-            #end
-          >
+          <template #end>
             <slot
               name="turn-end"
               :turn="turn"

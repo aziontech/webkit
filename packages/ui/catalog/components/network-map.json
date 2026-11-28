@@ -1,4 +1,76 @@
 {
+ "props": [
+  {
+   "name": "region",
+   "type": "'world' | 'atlantic' | 'americas' | 'north-america' | 'south-america' | 'europe' | 'africa' | 'asia' | 'oceania'",
+   "default": "'world'",
+   "required": "false",
+   "doc": "Which part of the world has its data centers lit; the map always frames the whole world."
+  },
+  {
+   "name": "density",
+   "type": "'none' | 'low' | 'medium' | 'high'",
+   "default": "'medium'",
+   "required": "false",
+   "doc": "How many data centers are lit, from `none` to `high`."
+  },
+  {
+   "name": "animated",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Pulses the data centers in three staggered waves that settle within five seconds; static when false."
+  },
+  {
+   "name": "opacity",
+   "type": "number",
+   "default": "0.4",
+   "required": "false",
+   "doc": "Opacity of the landmass dots, from 0 to 1; the data centers stay at full strength."
+  },
+  {
+   "name": "position",
+   "type": "'center' | 'top' | 'bottom' | 'left' | 'right' | 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right'",
+   "default": "'center'",
+   "required": "false",
+   "doc": "Where the map parks in the space the box leaves over."
+  },
+  {
+   "name": "scale",
+   "type": "number",
+   "default": "0.85",
+   "required": "false",
+   "doc": "Size of the map relative to the box; 1 fits it, below 1 shrinks it toward its position, above 1 enlarges it."
+  },
+  {
+   "name": "offsetX",
+   "type": "number",
+   "default": "0",
+   "required": "false",
+   "doc": "Horizontal shift as a fraction of the map width; negative moves it left, positive right, past the box edge if large enough."
+  },
+  {
+   "name": "offsetY",
+   "type": "number",
+   "default": "0",
+   "required": "false",
+   "doc": "Vertical shift as a fraction of the map height; negative moves it up, positive down, past the box edge if large enough."
+  },
+  {
+   "name": "fade",
+   "type": "'none' | 'top' | 'bottom' | 'left' | 'right' | 'edges' | 'vignette'",
+   "default": "'none'",
+   "required": "false",
+   "doc": "Fades the map out along an axis so it meets content without a hard edge."
+  },
+  {
+   "name": "traffic",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Draws traffic between lit data centers: faint links and, while `animated`, packets that cross them; the links alone under reduced motion."
+  }
+ ],
  "purpose": "A decorative, full-bleed layer that paints the dotted world map with Azion's data centers lit in the brand accent. It is a material — it takes no content and claims no space — but unlike a static illustration it is tuned by the consumer (region, data center density, landmass opacity, static or animated) to sit behind a band's copy.",
  "useWhen": [
   "Use NetworkMap as a decorative world-map backdrop; for data by location use MapChart.",

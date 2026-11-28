@@ -1,4 +1,95 @@
 {
+ "models": [
+  "selectedKey",
+  "range",
+  "view"
+ ],
+ "props": [
+  {
+   "name": "spans",
+   "type": "TraceSpan[]",
+   "default": "[]",
+   "required": "false",
+   "doc": "Spans of the trace, each `{ id, parentId?, name, service?, icon?, start, duration, status?, message?, attributes? }` in milliseconds."
+  },
+  {
+   "name": "ariaLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Accessible name of the waterfall. Empty uses the locale catalog."
+  },
+  {
+   "name": "bordered",
+   "type": "boolean",
+   "default": "true",
+   "required": "false",
+   "doc": "Draws the outer border and radius. Off for a trace inside a card or panel that has its own."
+  },
+  {
+   "name": "loading",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Shows placeholder rows while the spans load; search and selection wait."
+  },
+  {
+   "name": "error",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Message of a load that failed. When set, a danger state with this message replaces the spans, never the empty state."
+  },
+  {
+   "name": "zoomable",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Shows a minimap under the axis to zoom the waterfall into a window of the run. Supports v-model:range."
+  },
+  {
+   "name": "highlightSlowest",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Flags the span that took longest, other than the root, in its row and its details."
+  },
+  {
+   "name": "highlightCriticalPath",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Draws the critical path of the run under the bars and flags the spans on it in their rows and details."
+  },
+  {
+   "name": "selectedKey",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Two-way value (`v-model:selectedKey`)."
+  },
+  {
+   "name": "range",
+   "type": "TraceRange | null",
+   "default": "null",
+   "required": "false",
+   "doc": "Two-way value (`v-model:range`)."
+  },
+  {
+   "name": "view",
+   "type": "TraceView",
+   "default": "'waterfall'",
+   "required": "false",
+   "doc": "Two-way value (`v-model:view`)."
+  }
+ ],
+ "events": [
+  {
+   "name": "retry",
+   "payload": "(event: MouseEvent)",
+   "notes": ""
+  }
+ ],
  "purpose": "A span waterfall: one row per span of a run (a function invocation, a request through several services), indented under the span it ran inside and drawn as a bar placed against the run's own clock. The rows form a tree grid that expands and collapses, a search narrows them to the spans whose name or service matches, and selecting a row opens its details (service, start, duration, share of the run, outcome message and attributes) under the waterfall. It reads a flat `spans` list with `parentId` links and never fetches anything. With `zoomable`, a minimap under the axis draws the whole run and a window the reader drags or resizes (or moves from the keyboard) to zoom the waterfall into part of it, through `v-model:range`. A span can carry `events` — moments inside it, drawn as markers on its bar and listed in its details — and `highlightSlowest` flags the span that took longest. `highlightCriticalPath` traces the critical path — the chain of work that set the run's end, walked back from the root's end through the child that finished last before each point — and draws a line under each bar along the stretches of that span that lie on it, so the reader sees which work to shorten to make the run faster. The details of a span with children show its self time (its duration less the time its children covered), and of a span on the critical path, its time on that path. The same spans read in three views the reader picks with a `ToggleGroup` in the toolbar, bound to `v-model:view`: `waterfall` (the default: the tree of spans with a bar per row on the run clock), `timeline` (bars only, on one shared time axis: each nesting level is a band, and spans of a level that do not overlap share a lane, so a whole run fits in a few lines) and `tree` (the nesting only, with the start and duration of each span as text instead of a bar). Search, selection and the details are shared by the three views; the zoom applies to the two views with a time axis.",
  "useWhen": [
   "Use Trace for the timed span waterfall of one request or invocation; a nested data hierarchy without timing is a Tree.",

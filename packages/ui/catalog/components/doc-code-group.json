@@ -1,4 +1,34 @@
 {
+ "props": [
+  {
+   "name": "samples",
+   "type": "DocCodeGroupSample[]",
+   "default": "[]",
+   "required": "false",
+   "doc": "The samples, in tab order: `{ label?, language?, fileName?, code, output? }`. One renders a plain block, several render a joined tab strip; none renders nothing."
+  },
+  {
+   "name": "showLineNumbers",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Shows the line-number gutter."
+  },
+  {
+   "name": "showLabel",
+   "type": "boolean",
+   "default": "true",
+   "required": "false",
+   "doc": "Shows the label header (the sample label or the language name) on a single sample."
+  },
+  {
+   "name": "type",
+   "type": "'code' | 'output'",
+   "default": "'code'",
+   "required": "false",
+   "doc": "What the samples hold: `code` the reader runs, or `output` — what a command prints — drawn muted under an \"Output\" label, without a copy control."
+  }
+ ],
  "purpose": "One or more code samples of the same thing in different languages or package managers, rendered on `CodeBlock` so the docs inherit its header, copy control and syntax surface. One sample renders a block titled by a label header (the sample label, else the language's readable name: Shell, JavaScript, JSON); several render the joined tab strip. A sample's `output` — what its command prints — renders as a separate muted \"Output\" block under it, with no copy control, so the command block holds only what the reader runs.",
  "useWhen": [
   "The same install command for npm, pnpm and yarn.",

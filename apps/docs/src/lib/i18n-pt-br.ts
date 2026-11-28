@@ -311,7 +311,7 @@ export const ptBR: Messages = {
   categoryLead: '{count} componentes',
   componentsLead: '{count} componentes, cada um com seus exemplos, API e diretrizes.',
   blocksLead:
-    '{count} telas e fragmentos, cada um com seus estados, código e diretrizes. Copie um com npx @aziontech/ui add <id>.',
+    '{count} telas e fragmentos, cada um com seus estados, código e diretrizes. Copie um com {command}.',
   copyPageTip: 'Copie esta página em Markdown, pronta para colar em um assistente.',
   copyBlockTip: 'Copie este bloco em Markdown, pronto para colar em um assistente.'
 }

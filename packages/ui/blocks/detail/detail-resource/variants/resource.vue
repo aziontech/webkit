@@ -37,12 +37,10 @@
     </template>
     <p class="min-w-0 flex-1 basis-(--container-2xs) text-pretty text-body-sm text-(--text-muted)">
       Every push to
-      <code class="font-(family-name:--font-code) text-body-sm text-(--text-default)">develop</code>
+      <code class="text-body-code-sm text-(--text-default)">develop</code>
       deploys this resource to Production. To ship from your machine, drop your project anywhere on
       this page or run
-      <code class="font-(family-name:--font-code) text-body-sm text-(--text-default)"
-        >platform deploy</code
-      >
+      <code class="text-body-code-sm text-(--text-default)">platform deploy</code>
       via the CLI.
     </p>
   </ResourceSummaryCard>

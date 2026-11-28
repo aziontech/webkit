@@ -15,7 +15,7 @@ import {
   renderGuidelinesFile,
   renderMarkdownFile
 } from './content.ts'
-import { CATALOG, LLMS, readCatalog, SKILLS, THEME, walk, AZION_UI } from './paths.ts'
+import { AZION_UI, CATALOG, LLMS, readCatalog, SKILLS, THEME, walk } from './paths.ts'
 
 const INDEX = 'virtual:docs-index'
 const NAV = 'virtual:docs-nav'
@@ -81,6 +81,11 @@ function exampleFiles(): Map<string, string[]> {
 
 function loaderMap(entries: [string, string][]): string {
   return `{\n${entries.map(([key, value]) => `  ${JSON.stringify(key)}: ${value}`).join(',\n')}\n}`
+}
+
+function watchExampleIndex(context: { addWatchFile(file: string): void }, dir: string): void {
+  const index = join(EXAMPLES_DIR, dir, 'examples.json')
+  if (existsSync(index)) context.addWatchFile(index)
 }
 
 const importDefault = (id: string) => `() => import(${JSON.stringify(id)}).then((m) => m.default)`
@@ -178,12 +183,12 @@ export function docsPlugin(): Plugin {
       }
       if (id === `\0${EXAMPLE_LOADERS}`) {
         const dirs = [...exampleFiles().keys()].sort()
-        for (const dir of dirs) this.addWatchFile(join(EXAMPLES_DIR, dir))
+        for (const dir of dirs) watchExampleIndex(this, dir)
         return `export default ${loaderMap(dirs.map((dir) => [dir, `() => import(${JSON.stringify(EXAMPLES + dir)})`]))}`
       }
       if (id.startsWith(`\0${EXAMPLES}`)) {
         const dir = id.slice(EXAMPLES.length + 1)
-        this.addWatchFile(join(EXAMPLES_DIR, dir))
+        watchExampleIndex(this, dir)
         return examplesModule(dir)
       }
       if (id === `\0${BLOCK_LOADERS}`) {

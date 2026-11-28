@@ -1,4 +1,60 @@
 {
+ "props": [
+  {
+   "name": "title",
+   "type": "string",
+   "default": "—",
+   "required": "true",
+   "doc": "Primary heading announcing the empty resource."
+  },
+  {
+   "name": "description",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Supporting body copy below the title."
+  },
+  {
+   "name": "icon",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Azion icon class for the standardized adornment (e.g. `az az-inbox`). When set, renders a size-scaled featured-icon tile; when empty and the `icon` slot is unused, no adornment renders."
+  },
+  {
+   "name": "size",
+   "type": "'small' | 'medium'",
+   "default": "'medium'",
+   "required": "false",
+   "doc": "Size token (subset — only `small` and `medium`; no `large`). Scales the whole block on one harmonic ramp — the adornment size, the title and description typography, the surrounding padding, and the gaps between adornment, text, and actions all step up together."
+  },
+  {
+   "name": "bordered",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "When true, wraps the content in a dashed-bordered surface card; otherwise renders on a transparent background."
+  },
+  {
+   "name": "severity",
+   "type": "EmptyStateSeverity",
+   "default": "'neutral'",
+   "required": "false",
+   "doc": "Tone: neutral for an empty result, danger for a failed load, which marks the icon and title and is announced as an alert."
+  }
+ ],
+ "slots": [
+  {
+   "name": "icon",
+   "scope": "—",
+   "notes": "Custom adornment centered above the title, rendered inside an `aria-hidden` container. Overrides the `icon` prop's featured-icon tile. When neither this slot nor the `icon` prop is provided, no adornment renders."
+  },
+  {
+   "name": "actions",
+   "scope": "—",
+   "notes": "Action area below the description; consumer composes buttons and the documentation link."
+  }
+ ],
  "purpose": "Centered placeholder shown when a resource list or section has no content yet. Stacks an optional standardized adornment, a title, an optional description, and a consumer-composed actions area (buttons + documentation link) to guide the user toward a first action. The adornment is a standardized, size-scaled featured-icon tile driven by the `icon` prop; the consumer may instead supply custom content via the `icon` slot, or omit both for no adornment. Unlike `Alert`, which is an inline severity banner, `EmptyState` is a full-region zero-data state and renders either inside a bordered surface card or on a plain transparent background.",
  "useWhen": [
   "A list, table or section that has no items yet, with a first action that fills it.",

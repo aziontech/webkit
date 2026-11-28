@@ -1,4 +1,58 @@
 {
+ "models": [
+  "modelValue"
+ ],
+ "props": [
+  {
+   "name": "type",
+   "type": "'single' | 'multiple'",
+   "default": "'single'",
+   "required": "false",
+   "doc": "Whether one or multiple items can be open at the same time."
+  },
+  {
+   "name": "defaultValue",
+   "type": "string | string[] | null",
+   "default": "null",
+   "required": "false",
+   "doc": "Initial open item(s) when uncontrolled."
+  },
+  {
+   "name": "collapsible",
+   "type": "boolean",
+   "default": "true",
+   "required": "false",
+   "doc": "In single mode, lets the open item collapse so that no item is open."
+  },
+  {
+   "name": "size",
+   "type": "'medium' | 'large'",
+   "default": "'medium'",
+   "required": "false",
+   "doc": "Size token; affects header height, padding, and typography. Provided to every item via context."
+  },
+  {
+   "name": "iconPosition",
+   "type": "'leading' | 'trailing'",
+   "default": "'trailing'",
+   "required": "false",
+   "doc": "Side of the header the chevron sits on. Provided to every item via context."
+  },
+  {
+   "name": "modelValue",
+   "type": "AccordionValue | undefined",
+   "default": "undefined",
+   "required": "false",
+   "doc": "Two-way value (`v-model`)."
+  }
+ ],
+ "slots": [
+  {
+   "name": "default",
+   "scope": "—",
+   "notes": "The `Accordion.Item` children. Each sub-component's own `default` slot is documented in the Sub-components section."
+  }
+ ],
  "purpose": "A vertically stacked set of disclosure items: each item has a clickable header that expands or collapses its content panel. Use it to condense long content into scannable sections. Unlike `tabs` (mutually-exclusive panels shown in place), an accordion can keep one item open at a time (`type=\"single\"`) or several at once (`type=\"multiple\"`), and its content expands inline below each header.",
  "useWhen": [
   "Use Accordion for expandable sections in product UI; the marketing FAQ band is FaqSection.",

@@ -1,4 +1,37 @@
 {
+ "models": [
+  "open"
+ ],
+ "props": [
+  {
+   "name": "steps",
+   "type": "AgentActivityStep[]",
+   "default": "[]",
+   "required": "false",
+   "doc": "The steps of the work, in order: each has a `key`, a `title`, a `status` from the shared status set and an optional `description`. The current step is the first running one, else the first failed one, else the last canceled one of a stopped run, else the last one that is not pending."
+  },
+  {
+   "name": "defaultOpen",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Initial open state of the step list when uncontrolled; collapsed shows only the current step."
+  },
+  {
+   "name": "ariaLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Accessible name of the activity. Empty uses the locale catalog (`Agent activity`)."
+  },
+  {
+   "name": "open",
+   "type": "boolean",
+   "default": "undefined",
+   "required": "false",
+   "doc": "Two-way value (`v-model:open`)."
+  }
+ ],
  "purpose": "Shows what an agent is doing while it works (Cloudscape progressive steps, AI Elements Chain of Thought): the current step with a running indicator (`Searching the docs`, `Reading 3 files`) and, behind a disclosure, the list of every step with its status from the shared status set. It is the display of the short progress updates an agent streams (TanStack AI `activity` parts and `role: 'activity'` messages), filled from plain props so it stays library-neutral. Screen readers hear a step only when it has been the current one for a second, and the outcome once, never every tick.",
  "useWhen": [
   "An agent works through several steps before or while it answers, and the reader should see which step it is on (`Searching the docs`, `Reading 3 files`, `Writing the answer`).",

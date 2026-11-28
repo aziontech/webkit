@@ -113,6 +113,16 @@ describe('a table that scrolls sideways shows a cue at the hidden edge', () => {
         else expect(fade.right).toBeCloseTo(box.right, 0)
         expect(fade.width).toBeGreaterThanOrEqual(24)
         expect(fade.width).toBeLessThanOrEqual(viewport.clientWidth / 2)
+        const fadeInner = dir === 'rtl' ? fade.right : fade.left
+        const columnStarts = Array.from(
+          viewport.querySelectorAll<HTMLElement>('[role=columnheader]'),
+          (cell) => {
+            const r = cell.getBoundingClientRect()
+            return dir === 'rtl' ? r.right : r.left
+          }
+        )
+        const onColumnStart = columnStarts.some((at) => Math.abs(at - fadeInner) <= 1)
+        expect(onColumnStart || Math.round(fade.width) === 24).toBe(true)
         expect(shown(start)).toBe(false)
 
         await scrollTo(viewport, dir, 'middle')

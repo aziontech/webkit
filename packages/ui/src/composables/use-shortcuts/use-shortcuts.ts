@@ -30,6 +30,8 @@ export interface Shortcut {
   when?: MaybeRefOrGetter<boolean>
   /** The element the shortcut belongs to. While a modal layer is open, only shortcuts whose element sits inside that layer fire. */
   element?: MaybeRefOrGetter<HTMLElement | null | undefined>
+  /** When two enabled shortcuts share keys, the higher priority runs; a tie goes to the latest registered. Defaults to 0. */
+  priority?: MaybeRefOrGetter<number>
 }
 
 /** One row of the shortcuts list. */
@@ -108,30 +110,42 @@ function matchesPress(shortcut: Shortcut, event: KeyboardEvent, typing: boolean)
   return matchesShortcut(event, combination)
 }
 
+function ignoredPress(event: KeyboardEvent): boolean {
+  return event.defaultPrevented || event.isComposing || event.keyCode === 229 || event.repeat
+}
+
+function ownedByLayer(shortcut: Shortcut, layer: Element | null): boolean {
+  if (!layer) return true
+  const owner = toValue(shortcut.element)
+  return Boolean(owner && layer.contains(owner))
+}
+
 export function createShortcutRegistry(): ShortcutRegistry {
   const entries = shallowReactive<ShortcutRegistryEntry[]>([])
   let nextId = 0
   let listening = false
 
   function onKeydown(event: KeyboardEvent) {
-    if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || event.repeat) {
-      return
-    }
+    if (ignoredPress(event)) return
     const target = eventTarget(event)
     const typing = isTypingTarget(target)
     let layer: Element | null | undefined
+    let best: Shortcut | null = null
+    let bestPriority = -Infinity
     for (let index = entries.length - 1; index >= 0; index -= 1) {
       const { shortcut } = entries[index]!
       if (!matchesPress(shortcut, event, typing)) continue
       if (layer === undefined) layer = topModalLayer(target)
-      if (layer) {
-        const owner = toValue(shortcut.element)
-        if (!owner || !layer.contains(owner)) continue
+      if (!ownedByLayer(shortcut, layer)) continue
+      const priority = toValue(shortcut.priority) ?? 0
+      if (priority > bestPriority) {
+        best = shortcut
+        bestPriority = priority
       }
-      event.preventDefault()
-      shortcut.handler?.(event)
-      return
     }
+    if (!best) return
+    event.preventDefault()
+    best.handler?.(event)
   }
 
   function setListening(on: boolean) {
@@ -161,7 +175,7 @@ export function createShortcutRegistry(): ShortcutRegistry {
 
 let defaultRegistry: ShortcutRegistry | null = null
 
-function resolveRegistry(): ShortcutRegistry {
+export function useShortcutRegistry(): ShortcutRegistry {
   const provided = hasInjectionContext() ? inject(ShortcutsInjectionKey, null) : null
   if (provided) return provided
   defaultRegistry ??= createShortcutRegistry()
@@ -177,7 +191,7 @@ export function provideShortcuts(): ShortcutRegistry {
 export function useShortcuts(shortcuts: Shortcut | Shortcut[]): UseShortcutsReturn {
   const list = Array.isArray(shortcuts) ? shortcuts : [shortcuts]
   if (typeof globalThis.window === 'undefined') return { stop: () => {} }
-  const registry = resolveRegistry()
+  const registry = useShortcutRegistry()
   const { enabled } = useShortcutsEnabled()
   const removers = list.map((shortcut) =>
     registry.register({
@@ -193,7 +207,7 @@ export function useShortcuts(shortcuts: Shortcut | Shortcut[]): UseShortcutsRetu
 }
 
 export function useShortcutList(): UseShortcutListReturn {
-  const registry = resolveRegistry()
+  const registry = useShortcutRegistry()
   const groups = computed<ShortcutListGroup[]>(() => {
     const byGroup = new Map<string, ShortcutListItem[]>()
     const seen = new Set<string>()

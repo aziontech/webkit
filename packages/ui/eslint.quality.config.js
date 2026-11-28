@@ -1,4 +1,5 @@
 import typescriptParser from '@typescript-eslint/parser'
+import vue from 'eslint-plugin-vue'
 import vuejsAccessibility from 'eslint-plugin-vuejs-accessibility'
 import vueParser from 'vue-eslint-parser'
 
@@ -74,9 +75,10 @@ export default [
   },
   {
     files: ['**/*.vue'],
-    plugins: { 'vuejs-accessibility': accessibility },
+    plugins: { vue, 'vuejs-accessibility': accessibility },
     rules: {
       ...ACCESSIBILITY_RULES,
+      'vue/no-undef-components': 'error',
       'vuejs-accessibility/label-has-for': ['error', { required: { some: ['nesting', 'id'] } }],
       'vuejs-accessibility/no-redundant-roles': ['error', { ul: ['list'], ol: ['list'] }]
     }

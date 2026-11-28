@@ -28,6 +28,10 @@
     alt?: string
     /** Plays the clip on its own, muted, inline and looping, with a pause control instead of the player controls; off under reduced motion. */
     autoplay?: boolean
+    /** Intrinsic width of the still or clip in pixels; with height it reserves the space before the media loads. 0 leaves it unset. */
+    width?: number
+    /** Intrinsic height of the still or clip in pixels; with width it reserves the space before the media loads. 0 leaves it unset. */
+    height?: number
   }
 
   const props = withDefaults(defineProps<DocFrameProps>(), {
@@ -35,7 +39,9 @@
     hint: '',
     src: '',
     alt: '',
-    autoplay: false
+    autoplay: false,
+    width: 0,
+    height: 0
   })
 
   defineSlots<{
@@ -70,6 +76,9 @@
       clip.setAttribute(name, '')
     return clip.getAttribute('aria-label') ?? clip.getAttribute('title') ?? ''
   }
+
+  const mediaWidth = computed(() => props.width || undefined)
+  const mediaHeight = computed(() => props.height || undefined)
 
   onMounted(() => {
     if (props.src || !surfaceEl.value) return
@@ -239,6 +248,8 @@
         v-if="isClip"
         :src="src"
         :aria-label="alt || undefined"
+        :width="mediaWidth"
+        :height="mediaHeight"
         :data-autoplay="autoplay || undefined"
         :playsinline="autoplay || undefined"
         :loop="autoplay || undefined"
@@ -259,6 +270,8 @@
           :src="src"
           :alt="alt"
           loading="lazy"
+          :width="mediaWidth"
+          :height="mediaHeight"
           decoding="async"
           class="block h-auto w-full rounded-(--shape-control)"
         />
@@ -276,6 +289,8 @@
         :src="src"
         :alt="alt"
         loading="lazy"
+        :width="mediaWidth"
+        :height="mediaHeight"
         decoding="async"
         class="block h-auto w-full rounded-(--shape-control)"
       />

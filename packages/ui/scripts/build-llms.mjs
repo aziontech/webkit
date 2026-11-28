@@ -18,7 +18,7 @@ const SPECS_DIR = resolve(REPO_ROOT, '.specs')
 
 export const FULL_BUDGETS = {
   'llms-full.txt': 2_700_000,
-  'llms-full-site.txt': 760_000
+  'llms-full-site.txt': 765_000
 }
 
 const SPEC_SECTIONS = [

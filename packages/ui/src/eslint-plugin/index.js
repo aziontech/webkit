@@ -33,6 +33,7 @@ import requireComposableScopeCleanup from './rules/require-composable-scope-clea
 import requireContainerWidth from './rules/require-container-width.js'
 import requireHeaderSearch from './rules/require-header-search.js'
 import requireReadonlyComposableReturn from './rules/require-readonly-composable-return.js'
+import requireStableSlotForwarding from './rules/require-stable-slot-forwarding.js'
 
 const rules = {
   'no-unknown-import': noUnknownImport,
@@ -69,7 +70,8 @@ const rules = {
   'no-unowned-element': noUnownedElement,
   'prefer-hint': preferHint,
   'prefer-date-picker': preferDatePicker,
-  'no-raw-id-input': noRawIdInput
+  'no-raw-id-input': noRawIdInput,
+  'require-stable-slot-forwarding': requireStableSlotForwarding
 }
 
 const FILES = [
@@ -135,7 +137,8 @@ const RECOMMENDED = {
   'consistent-header-action-size': 'error',
   'prefer-hint': 'error',
   'prefer-date-picker': 'warn',
-  'no-raw-id-input': 'warn'
+  'no-raw-id-input': 'warn',
+  'require-stable-slot-forwarding': 'error'
 }
 
 export const HEURISTIC_RULES = Object.freeze([
@@ -153,7 +156,8 @@ const STRICT = Object.fromEntries(
 const PERFORMANCE = {
   'no-barrel-import': 'error',
   'prefer-tree-shakeable-root': 'error',
-  'no-whole-icon-set-import': 'error'
+  'no-whole-icon-set-import': 'error',
+  'require-stable-slot-forwarding': 'error'
 }
 
 plugin.configs = {

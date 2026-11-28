@@ -1,4 +1,20 @@
 {
+ "props": [
+  {
+   "name": "size",
+   "type": "'small' | 'medium' | 'large'",
+   "default": "'medium'",
+   "required": "false",
+   "doc": "How much vertical air the gap holds, as a multiple of `--spacing-2xl`: `small` is 1× (keeps two related bands close), `medium` 2× (the ordinary break), `large` 3× (opens a new part of the page). The token is responsive, so every step scales with the viewport."
+  },
+  {
+   "name": "hatch",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Draw the gap's ruled line texture — fine vertical rules at a fixed pitch."
+  }
+ ],
  "purpose": "The empty registration frame that divides two page sections. On a page with no margins between sections, this frame _is_ the gap: it holds the vertical air, and its own two rules are what separate the sections it sits between — which is why it is a frame and not an empty `div`. `size` picks how much air, on a three-step scale built from the theme's own spacing tokens.",
  "useWhen": [
   "Use Spacer only between marketing page sections inside Container; in product UI use Separator.",

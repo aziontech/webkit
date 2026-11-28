@@ -1,4 +1,48 @@
 {
+ "props": [
+  {
+   "name": "value",
+   "type": "number",
+   "default": "0",
+   "required": "false",
+   "doc": "Current progress, relative to `max`."
+  },
+  {
+   "name": "max",
+   "type": "number",
+   "default": "100",
+   "required": "false",
+   "doc": "Upper bound; percentage = `value / max * 100`."
+  },
+  {
+   "name": "variant",
+   "type": "`ProgressVariant` (`'rounded' | 'flat'`)",
+   "default": "'flat'",
+   "required": "false",
+   "doc": "Track and fill corner-radius variant."
+  },
+  {
+   "name": "size",
+   "type": "'small' | 'medium' | 'large'",
+   "default": "'medium'",
+   "required": "false",
+   "doc": "Bar height token."
+  },
+  {
+   "name": "indeterminate",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Loading state; animates a sliding segment and ignores `value`."
+  },
+  {
+   "name": "severity",
+   "type": "`ProgressSeverity` (`'neutral' | 'info' | 'success' | 'warning' | 'danger'`)",
+   "default": "—",
+   "required": "false",
+   "doc": "Status colour of the fill; unset keeps the brand fill. The values are the shared `Severity` scale."
+  }
+ ],
  "purpose": "Use Progress when the work has a measurable amount (value/max), or for a long task with no layout to reserve (indeterminate). A region with a known shape loads with Skeleton, an inline busy mark is a Spinner, and a background file transfer is an UploadProgress. Communicates the progress of an ongoing task as a horizontal bar. Use it for a determinate value within a range (`value` / `max`) or, when progress can't be measured, as an indeterminate loading indicator. Unlike `skeleton` (placeholder geometry) or `status-indicator` (discrete state), it expresses a continuous quantity.",
  "useWhen": [
   "A task with measurable progress: an upload, a build, a multi-step import.",

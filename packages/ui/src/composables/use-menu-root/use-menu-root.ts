@@ -3,10 +3,11 @@ import { nextTick, onScopeDispose, type Ref, watch } from 'vue'
 import { nextTabbableAfter } from '../../utils/tabbable'
 import { useOverlayLayer } from '../use-overlay-layer'
 import type { Align, Side } from '../use-placement'
+import { useShortcutRegistry } from '../use-shortcuts/use-shortcuts'
 import { useShortcutsEnabled } from '../use-shortcuts/use-shortcuts-enabled'
 import { useMenuLevel } from './composables/use-menu-level'
+import { commandShortcutKeys } from './lib/command-keys'
 import { createTypeahead, focusMenuItem, type MenuFocusTarget } from './lib/menu-items'
-import { registerShortcut } from './lib/shortcut-registry'
 
 export type { MenuFocusTarget }
 export { createTypeahead, focusMenuItem, useMenuLevel }
@@ -157,6 +158,10 @@ function outsidePress(
   }
 }
 
+let commandOrder = 0
+
+const earlierFirst = (order: number): number => 1 / (2 + order)
+
 function shortcutPriority(options: UseMenuRootOptions): number {
   if (options.isOpen.value) return 2
   const focused = globalThis.document?.activeElement ?? null
@@ -177,11 +182,31 @@ function selectOption(
   }
 }
 
+function commandRegistrar(
+  options: UseMenuRootOptions,
+  shortcuts: ReturnType<typeof useShortcutRegistry>,
+  enabled: Readonly<Ref<boolean>>
+): MenuContext['registerCommand'] {
+  return (command, activate) => {
+    const keys = commandShortcutKeys(command)
+    if (!keys || typeof globalThis.window === 'undefined') return () => {}
+    const tieBreak = earlierFirst(commandOrder++)
+    return shortcuts.register({
+      keys,
+      handler: activate,
+      when: () => enabled.value && !options.disabled.value,
+      element: options.triggerEl,
+      priority: () => shortcutPriority(options) + tieBreak
+    })
+  }
+}
+
 export function useMenuRoot(options: UseMenuRootOptions): UseMenuRootReturn {
   const { isOpen, disabled, panelEl, triggerEl, setOpen, focusTrigger } = options
 
   const level = useMenuLevel()
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
+  const shortcuts = useShortcutRegistry()
   const subPanels = new Set<() => globalThis.HTMLElement | null>()
 
   const focusFirstOption = () => focusMenuItem(panelEl.value, 'first')
@@ -216,13 +241,7 @@ export function useMenuRoot(options: UseMenuRootOptions): UseMenuRootReturn {
     panelBodyEl: options.panelBodyEl,
     setOpen,
     selectOption: (value, event, close) => selectOption(options, value, event, close),
-    registerCommand: (command, activate) =>
-      registerShortcut(
-        command,
-        () => shortcutsEnabled.value && !disabled.value,
-        activate,
-        () => shortcutPriority(options)
-      ),
+    registerCommand: commandRegistrar(options, shortcuts, shortcutsEnabled),
     focusFirstOption,
     focusLastOption: () => focusMenuItem(panelEl.value, 'last'),
     focusNextOption: () => focusMenuItem(panelEl.value, 'next'),

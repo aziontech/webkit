@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { useHead } from '@unhead/vue'
-  import { type Component, computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+  import { type Component, computed, h, onBeforeUnmount, onMounted, ref, watch } from 'vue'
   import { useRoute } from 'vue-router'
 
   import { cached, keys, preloadExample } from '../lib/route-data'
@@ -9,6 +9,14 @@
   const route = useRoute()
   const SSR = import.meta.env.SSR
   const mounted = ref(false)
+  const resolved = ref(false)
+  const serverHtml =
+    SSR || typeof document === 'undefined'
+      ? ''
+      : (document.querySelector('[data-example-body]')?.innerHTML ?? '')
+  const ServerBody = () =>
+    h('div', { 'data-example-body': '', class: 'contents', innerHTML: serverHtml })
+  const ServerMarkup = () => h('div', { class: 'contents', innerHTML: serverHtml })
 
   const segments = computed(() => {
     const value = route.params.path
@@ -57,7 +65,7 @@
 <template>
   <div
     :data-example="mounted && dir ? `${dir}/${file}` : undefined"
-    :data-ready="mounted && live ? '' : undefined"
+    :data-ready="mounted && live && resolved ? '' : undefined"
     data-allow-mismatch="children"
     class="min-h-screen w-full bg-(--bg-canvas) p-(--spacing-lg) [--layout-sticky-top:0]"
   >
@@ -65,9 +73,31 @@
       :is="styles"
       v-if="styles"
     />
-    <component
-      :is="live"
-      v-if="live && (SSR || mounted)"
-    />
+    <div
+      v-if="SSR"
+      data-example-body
+      class="contents"
+    >
+      <component
+        :is="live"
+        v-if="live"
+      />
+    </div>
+    <ServerBody v-else-if="!mounted" />
+    <div
+      v-else
+      data-example-body
+      class="contents"
+    >
+      <Suspense @resolve="resolved = true">
+        <component
+          :is="live"
+          v-if="live"
+        />
+        <template #fallback>
+          <ServerMarkup />
+        </template>
+      </Suspense>
+    </div>
   </div>
 </template>

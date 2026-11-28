@@ -312,7 +312,7 @@ export const es: Messages = {
   categoryLead: '{count} componentes',
   componentsLead: '{count} componentes, cada uno con sus ejemplos, API y pautas.',
   blocksLead:
-    '{count} pantallas y fragmentos, cada uno con sus estados, código y pautas. Copia uno con npx @aziontech/ui add <id>.',
+    '{count} pantallas y fragmentos, cada uno con sus estados, código y pautas. Copia uno con {command}.',
   copyPageTip: 'Copia esta página en Markdown, lista para pegar en un asistente.',
   copyBlockTip: 'Copia este bloque en Markdown, listo para pegar en un asistente.'
 }

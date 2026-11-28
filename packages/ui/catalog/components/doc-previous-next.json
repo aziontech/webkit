@@ -1,4 +1,41 @@
 {
+ "props": [
+  {
+   "name": "previous",
+   "type": "DocPreviousNextLink | null",
+   "default": "null",
+   "required": "false",
+   "doc": "The page before this one."
+  },
+  {
+   "name": "next",
+   "type": "DocPreviousNextLink | null",
+   "default": "null",
+   "required": "false",
+   "doc": "The page after this one."
+  },
+  {
+   "name": "previousLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Eyebrow over the previous link. Empty uses the locale catalog (`Previous`)."
+  },
+  {
+   "name": "nextLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Eyebrow over the next link. Empty uses the locale catalog (`Next`)."
+  }
+ ],
+ "events": [
+  {
+   "name": "navigate",
+   "payload": "(event: MouseEvent, page: DocPreviousNextLink)",
+   "notes": "Fired when either neighbour is activated; `page` is the side that was clicked. Event first, per `event-payloads.md`."
+  }
+ ],
  "purpose": "The previous / next pair that closes a documentation page. Each side is a link carrying an eyebrow and the destination's title; a side with no neighbour leaves its half of the row empty, so the remaining link stays anchored to its own edge rather than drifting to the centre.",
  "useWhen": [
   "Use DocPreviousNext only at the foot of a documentation page to link the previous and next documents.",

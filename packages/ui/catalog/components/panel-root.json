@@ -1,4 +1,27 @@
 {
+ "props": [
+  {
+   "name": "size",
+   "type": "PanelSize",
+   "default": "'medium'",
+   "required": "false",
+   "doc": "Max width of the panel shell."
+  },
+  {
+   "name": "sizeAtMd",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "When true, the `size` max-width applies from `md` up only (dialog mobile bottom sheet)."
+  }
+ ],
+ "slots": [
+  {
+   "name": "default",
+   "scope": "—",
+   "notes": "—"
+  }
+ ],
  "purpose": "The shell inside an overlay: a sized surface with a header for the title and the close control, a body that scrolls and a footer for the actions. `DialogContent` and `DrawerContent` lay their regions out with it, and a page can render it on its own as a static preview of an overlay.",
  "useWhen": [
   "Laying out the regions inside `DialogContent` or `DrawerContent`: `PanelHeader` for the title (the overlay adds its close control), `PanelBody` for the body that scrolls, `PanelFooter` for the actions.",

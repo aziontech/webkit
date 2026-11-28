@@ -195,7 +195,9 @@ any other, so a slower runner emulates the same phone instead of a slower one.
 
 `pnpm --filter @aziontech/ui-docs run check:external-links` runs `lychee` over the built
 pages: `lychee.toml` for every external link, `lychee-bot-blocked.toml` for the hosts that block
-automated clients, where a 403 or 429 is accepted. It needs `lychee` on `PATH` and the network.
+automated clients, where a 403 or 429 is accepted. It needs the network. Without `lychee` 0.24.2 on
+`PATH` it downloads that release once into `node_modules/.cache/lychee` and checks its SHA-256, the
+same binary CI runs (`scripts/lib/lychee.mjs`; Linux x64 only, elsewhere install it yourself).
 
 The page starts the app after its first paint (`src/boot.ts`), loads each component's examples,
 each block's files and the non-English messages only on the route that needs them, and hydrates

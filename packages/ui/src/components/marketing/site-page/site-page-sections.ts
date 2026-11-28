@@ -255,7 +255,8 @@ function isSitePageSectionId(id: string): id is SitePageSectionId {
   return Object.prototype.hasOwnProperty.call(sitePageSections, id)
 }
 
-const dev = (import.meta as ImportMeta & { env?: { DEV?: boolean } }).env?.DEV === true
+export const devWarnings =
+  (import.meta as ImportMeta & { env?: { DEV?: boolean } }).env?.DEV === true
 
 const sectionCache = new Map<string, Component>()
 
@@ -264,7 +265,7 @@ const warned = new Set<string>()
 const Nothing: Component = { name: 'SitePageSectionUnavailable', render: () => null }
 
 export function warnOnce(key: string, message: string) {
-  if (!dev || warned.has(key)) return
+  if (!devWarnings || warned.has(key)) return
   warned.add(key)
   console.warn(`[azion-ui] <SitePage>: ${message}`)
 }
@@ -282,7 +283,8 @@ export function resolveSection(id: string): Component | null {
       timeout: 10000,
       errorComponent: Nothing,
       onError: (error, _retry, fail) => {
-        if (dev) console.warn(`[azion-ui] <SitePage>: section "${id}" could not load.`, error)
+        if (devWarnings)
+          console.warn(`[azion-ui] <SitePage>: section "${id}" could not load.`, error)
         fail()
       }
     })

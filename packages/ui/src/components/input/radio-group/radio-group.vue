@@ -150,10 +150,7 @@
         :selected="model === option.value"
         >{{ option.label }}</slot
       >
-      <template
-        v-if="$slots['tag']"
-        #tag
-      >
+      <template #tag>
         <slot
           name="tag"
           :option="option"

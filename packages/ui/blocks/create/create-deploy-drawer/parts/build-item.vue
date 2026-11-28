@@ -45,7 +45,7 @@
     </Item.Content>
     <Item.Actions>
       <span
-        class="whitespace-nowrap font-(family-name:--font-code) text-label-sm tabular-nums text-(--text-muted)"
+        class="whitespace-nowrap text-label-code-sm tabular-nums text-(--text-muted)"
         data-testid="build-item__elapsed"
       >
         {{ build.elapsed }} s

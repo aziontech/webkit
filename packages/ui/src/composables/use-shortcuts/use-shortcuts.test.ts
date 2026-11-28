@@ -143,6 +143,20 @@ describe('useShortcuts', () => {
     expect(first).toHaveBeenCalledTimes(1)
   })
 
+  it('runs the higher priority of two shortcuts on the same keys', () => {
+    const level = ref(1)
+    const first = vi.fn()
+    const second = vi.fn()
+    scoped(() => useShortcuts({ keys: 'meta+k', handler: first, priority: level }))
+    scoped(() => useShortcuts({ keys: 'meta+k', handler: second }))
+    press(document.body, { key: 'k', ...primary })
+    expect(first).toHaveBeenCalledTimes(1)
+    level.value = 0
+    press(document.body, { key: 'k', ...primary })
+    expect(second).toHaveBeenCalledTimes(1)
+    expect(first).toHaveBeenCalledTimes(1)
+  })
+
   it('inside an open modal layer fires only the layer’s own shortcuts', () => {
     document.body.innerHTML = `
       <main><button data-testid="page">Page</button></main>

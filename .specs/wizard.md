@@ -3,10 +3,10 @@ name: wizard
 category: navigation
 structure: composition
 status: implemented
-checksum: 5825852920f2570c5854f49bb2b85bd356cc25c1118967f019f54ad95316be4e
-spec_version: 8
+checksum: 30336e243120e44451061d6228d19a4e20b4933a017d0b129f1d7ac70c115ac4
+spec_version: 9
 created: 2026-11-10
-last_updated: 2026-11-24
+last_updated: 2026-11-27
 ---
 
 # Wizard — Component Spec
@@ -52,6 +52,7 @@ completion.
 
 ## Best practices
 
+- Put the wizard inside one scroll container (the console `main`); its footer sticks to that container's bottom on `--bg-canvas`. On another surface (a `Card`) set `--wizard-footer-background` to that surface on your own element around the wizard (`<div class="[--wizard-footer-background:var(--bg-surface)]">`; the variable inherits, and a class on the `Wizard` itself is a style override), so the stuck footer does not paint a canvas band.
 - Keep step state in the consumer (refs or a form store). Only the active step renders its content, so a
   field that lives only in the DOM is lost when the reader leaves its step.
 - Validate in the `next` handler and call `event.preventDefault()` synchronously to block the move. For
@@ -282,11 +283,12 @@ State matrix:
 | step reached  | the `v-model` index once held a step  | That step and every step before it stay reachable from the rail after the reader goes back.                                                                                                                                                                                                                                                    |
 | narrow box    | wizard box under `@2xl`               | The rail is not displayed (`@max-2xl/wizard:hidden`). The root shows its own `Step n of N` progress line (`wizard.stepOf`, `aria-live="polite"`, `data-testid="<testid>__progress"`) at the top of the content column in place of the step header's counter, which hides at that width; the step title follows it and the footer stays below. |
 | narrow footer | wizard box under `@sm` (408 px)       | The footer wraps: Cancel and Previous share the first row (Cancel at the start, Previous at the end) and the primary action takes the full width on its own row below, so a long `submitLabel` is never cut off. The order on screen is the DOM and focus order: Cancel, Previous, primary.                                                    |
+| long step     | the step runs past the scroll box     | The footer sticks to the bottom of the nearest scroll container (`sticky bottom-0 z-10` on `--wizard-footer-background`, which falls back to `--bg-canvas`, `--spacing-md` above and below the buttons), so Cancel, Previous and Next stay reachable without scrolling to the end. A field the reader tabs to scrolls clear of it (`scroll-mb-32` on the step's focusable controls). |
 
 Layout from `@2xl` of the wizard's own box (`@container/wizard`, so a wizard in a drawer or split view follows that box): a row with the rail column (`@2xl/wizard:w-(--container-3xs) @2xl/wizard:shrink-0`) on the start
 side and the content column (`min-w-0 flex-1`) beside it. The content column stacks the active step,
 then the footer. The footer is a row with Cancel at the start and Previous + Next grouped at the end,
-separated from the content by a top border. The footer row wraps (`flex-wrap`, the Previous + Next group too) rather than overflow, and under `@sm` of the wizard box it stacks as the narrow footer state describes.
+separated from the content by a top border, and sticks to the bottom of the scroll container while the step is longer than the view. The footer row wraps (`flex-wrap`, the Previous + Next group too) rather than overflow, and under `@sm` of the wizard box it stacks as the narrow footer state describes.
 
 - Server render and hydration: steps register from their own setup, after the root has rendered, so until mount the root does not use the step count. The step shown, `data-active-step` and Previous follow the requested `v-model` index (clamped at 0), and the primary action reads Next; on mount the index is clamped to the registered steps and the last step reads the submit label. The server HTML and the first client render therefore match.
 
@@ -324,6 +326,8 @@ separated from the content by a top border. The footer row wraps (`flex-wrap`, t
 | spacing (header ↔ step content)           | `var(--spacing-lg)`     |
 | spacing (step content ↔ footer)           | `var(--spacing-xl)`     |
 | spacing (footer top padding)              | `var(--spacing-md)`     |
+| spacing (footer bottom padding)           | `var(--spacing-md)`     |
+| footer surface (sticky)                   | `var(--wizard-footer-background)`, falling back to `var(--bg-canvas)` |
 | spacing (between footer buttons)          | `var(--spacing-xs)`     |
 | spacing (title ↔ Optional)                | `var(--spacing-xs)`     |
 | ring (composed controls)                  | `var(--ring-color)`     |

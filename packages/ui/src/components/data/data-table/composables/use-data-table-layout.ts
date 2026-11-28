@@ -25,6 +25,7 @@ export interface DataTableLayoutOptions {
   headers: ComputedRef<DataTableHeader[]>
   resizeWidths: Ref<Record<string, number>>
   autoWidths: Readonly<Ref<Record<string, number>>>
+  floorWidths: Readonly<Ref<Record<string, number>>>
 }
 
 export interface UseDataTableLayoutReturn {
@@ -67,6 +68,24 @@ const resolvedWidthOf = (o: DataTableLayoutOptions, id: string): number | undefi
   return o.resizeWidths.value[id] ?? column?.width ?? o.autoWidths.value[id] ?? column?.minWidth
 }
 
+const widthStyleOf = (
+  o: DataTableLayoutOptions,
+  column: ColumnLike,
+  style: Record<string, string>
+): void => {
+  const meta = metaOf(column)
+  if (meta.type === 'action') return
+  const width = resolvedWidthOf(o, column.id)
+  const floorWidth = o.floorWidths.value[column.id]
+  if (width) {
+    style['flex'] = `0 0 ${width}px !important`
+    style['width'] = `${width}px !important`
+  } else if (floorWidth) {
+    style['minWidth'] =
+      (meta.grow ?? 1) > 1 ? `max(${floorWidth}px, var(--size-44))` : `${floorWidth}px`
+  }
+}
+
 export function useDataTableLayout(o: DataTableLayoutOptions): UseDataTableLayoutReturn {
   const { leftFrozen, startOf, endOf } = frozenOffsets(o)
   const selectionFrozen = computed(() => o.selectable() && leftFrozen.value.length > 0)
@@ -78,11 +97,7 @@ export function useDataTableLayout(o: DataTableLayoutOptions): UseDataTableLayou
     if (o.stacked()) return undefined
     const style: Record<string, string> = {}
     const meta = metaOf(column)
-    const width = meta.type === 'action' ? undefined : resolvedWidthOf(o, column.id)
-    if (width) {
-      style['flex'] = `0 0 ${width}px !important`
-      style['width'] = `${width}px !important`
-    }
+    widthStyleOf(o, column, style)
     if (meta.frozen === 'start') style['insetInlineStart'] = `${startOf(column.id, lead())}px`
     else if (meta.frozen === 'end') style['insetInlineEnd'] = `${endOf(column.id)}px`
     return Object.keys(style).length > 0 ? style : undefined

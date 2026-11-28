@@ -517,7 +517,7 @@ Each variant is the same screen in another state: `get_block("account/account-on
             <template #default>
               <div
                 ref="wizardEl"
-                class="p-(--spacing-md)"
+                class="p-(--spacing-md) [--wizard-footer-background:var(--bg-surface)]"
               >
                 <h1 class="sr-only">Set up your organization</h1>
                 <Wizard
@@ -1430,6 +1430,7 @@ export const roleOptions = [
 ```ts
 <script setup lang="ts">
   import Card from '@aziontech/ui/card'
+  import Separator from '@aziontech/ui/separator'
   import ToggleGroup from '@aziontech/ui/toggle-group'
 
   import type {
@@ -1645,6 +1646,7 @@ export const roleOptions = [
 
 ```ts
 <script setup lang="ts">
+  import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
   import Field from '@aziontech/ui/field'

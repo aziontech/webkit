@@ -1,4 +1,58 @@
 {
+ "models": [
+  "modelValue"
+ ],
+ "props": [
+  {
+   "name": "value",
+   "type": "unknown",
+   "default": "undefined",
+   "required": "false",
+   "doc": "Identifier for this checkbox in a group: compared against a scalar model, or added to and removed from an array model. Unset, the model is a boolean."
+  },
+  {
+   "name": "indeterminate",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Renders the indeterminate visual (horizontal bar). Does not affect `modelValue`; the parent owns the tri-state logic."
+  },
+  {
+   "name": "disabled",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Disables interaction and applies disabled tokens."
+  },
+  {
+   "name": "readonly",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Marks the field read-only; value is visible but cannot change via interaction."
+  },
+  {
+   "name": "invalid",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Marks the control invalid: sets `aria-invalid` and the danger border (unchecked). An enclosing `Field`'s `invalid` sets it too."
+  },
+  {
+   "name": "name",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "HTML name for form submission."
+  },
+  {
+   "name": "modelValue",
+   "type": "TModel",
+   "default": "undefined",
+   "required": "false",
+   "doc": "Two-way value (`v-model`)."
+  }
+ ],
  "purpose": "Binary selection control. Supports a single boolean (no `value`), a scalar paired with `value`, and array-based multi-select (adds or removes its `value` in the `modelValue` array) (used by `MultiSelect` and `DataTable` to drive bulk selection). The new `indeterminate` prop renders a third visual state (horizontal bar) and sets the native `indeterminate` property, which exposes the mixed state — used by parents that own a partial-selection summary (e.g. \"select all\" rows where some children are selected). Aligned with Figma frame `2027:7311`.",
  "useWhen": [
   "Use a Checkbox per option inside Field.Set for two to five options that all fit on screen; use Checkbox alone for an on/off choice submitted with a form. For a longer list use MultiSelect; for an on/off setting that applies at once use Switch.",

@@ -21,13 +21,15 @@ test('every example has its own prerendered frame route', () => {
   assert.match(source('vite.config.ts'), /\.\.\.exampleFrameRoutes\(\)/)
 })
 
-test('an example frame renders its example on the server and loads it before the route resolves', () => {
+test('an example frame renders its example on the server, keeps that markup until the fresh mount resolves', () => {
   const page = source('src/pages/example-frame-page.vue')
   const live = page.match(/const live = computed\(([\s\S]*?)\)\n/)?.[1] ?? ''
   assert.notEqual(live, '', 'the live example computed was not found')
   assert.doesNotMatch(live, /mounted/, 'the example must not wait for mount to render')
-  assert.match(page, /:data-ready="mounted && live/)
-  assert.match(page, /v-if="live && \(SSR \|\| mounted\)"/, 'the client mounts the example fresh')
+  assert.match(page, /:data-ready="mounted && live && resolved/)
+  assert.match(page, /<ServerBody v-else-if="!mounted" \/>/, 'hydration keeps the server markup')
+  assert.match(page, /<Suspense @resolve="resolved = true">/, 'the client mounts the example fresh')
+  assert.match(page, /#fallback>\s*<ServerMarkup \/>/, 'the server markup stays until it resolves')
   assert.match(page, /data-allow-mismatch="children"/)
   assert.match(source('src/lib/route-data.ts'), /route\.name === 'example-frame'/)
 })

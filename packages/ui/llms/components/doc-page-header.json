@@ -29,7 +29,8 @@
   "Give an entry an `href` when it has a destination, so it is a real link — then prevent the default in `action-click` if the app routes in-page.",
   "Let `lastUpdated` come from the page's own frontmatter. It is the author's claim that the content changed, not the file's mtime.",
   "Put the current page last in `breadcrumbs`; it is marked `active` for you.",
-  "Use `title` and `details` for a page ABOUT something (a tool, a product): its mark and maker are a title, and its facts belong between the deck and the meta line."
+  "Use `title` and `details` for a page ABOUT something (a tool, a product): its mark and maker are a title, and its facts belong between the deck and the meta line.",
+  "Fill the `description` slot only when the deck needs markup: a command the reader copies (`npx @aziontech/ui add <id>`) sits in `code`, a reference is a link. A plain sentence stays the `description` prop."
  ],
  "props": [
   {
@@ -44,7 +45,7 @@
    "type": "string",
    "default": "''",
    "required": "false",
-   "doc": "The deck under the title."
+   "doc": "The deck under the title; plain-text fallback for the description slot."
   },
   {
    "name": "breadcrumbs",
@@ -85,6 +86,11 @@
    "name": "title",
    "scope": "—",
    "notes": "The page's name; replaces the built-in `h1`, for a title that is more than a string."
+  },
+  {
+   "name": "description",
+   "scope": "—",
+   "notes": "Rich deck content (a link, an inline command in `code`); the `description` prop is its plain-text fallback."
   },
   {
    "name": "actions",

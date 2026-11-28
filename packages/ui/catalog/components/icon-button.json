@@ -1,4 +1,90 @@
 {
+ "props": [
+  {
+   "name": "icon",
+   "type": "string",
+   "default": "—",
+   "required": "true",
+   "doc": "Azion icon class for the leading/trailing icon."
+  },
+  {
+   "name": "ariaLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Accessible name for the icon-only control, written as the `aria-label` attribute. Empty only when `aria-labelledby` names the button; then no `aria-label` renders."
+  },
+  {
+   "name": "variant",
+   "type": "'primary' | 'secondary' | 'outline' | 'ghost' | 'danger'",
+   "default": "'primary'",
+   "required": "false",
+   "doc": "Visual variant."
+  },
+  {
+   "name": "size",
+   "type": "'small' | 'medium' | 'large'",
+   "default": "'large'",
+   "required": "false",
+   "doc": "Size token; affects height, padding, and typography."
+  },
+  {
+   "name": "disabled",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Disables interaction and applies disabled tokens."
+  },
+  {
+   "name": "loading",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Shows loading state and disables activation."
+  },
+  {
+   "name": "href",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "When set to a safe URL, renders as a link (`<a>`); an unsafe URL is ignored, and a `download` attribute keeps `blob:` / `data:` (see Accessibility)."
+  },
+  {
+   "name": "target",
+   "type": "'_blank' | '_self'",
+   "default": "'_self'",
+   "required": "false",
+   "doc": "Link target when `href` is set."
+  },
+  {
+   "name": "iconTransition",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Animates icon swaps with enter/leave transitions."
+  },
+  {
+   "name": "iconClass",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Extra classes applied to the icon glyph."
+  },
+  {
+   "name": "type",
+   "type": "'button' | 'submit' | 'reset'",
+   "default": "'button'",
+   "required": "false",
+   "doc": "Native button type. `submit` lets an icon-only control submit its form (a search submit, a chat send); `disabled` and `loading` still block it. Ignored when `href` is set."
+  }
+ ],
+ "events": [
+  {
+   "name": "click",
+   "payload": "MouseEvent",
+   "notes": "—"
+  }
+ ],
  "purpose": "A square control that triggers an action with a glyph and no visible text: close, refresh, delete, more. It shares the variants, sizes and loading state of `Button`, takes its accessible name from `aria-label`, can swap between two icons in place, and renders as an anchor when `href` is set.",
  "useWhen": [
   "Compact actions in toolbars, table rows, card headers and overlay close controls where the glyph is widely understood (close, refresh, delete, more).",

@@ -3575,3 +3575,143 @@ Budget-raise: table-cell-time 20.2 KB → 20.25 KB (measured 20.20 KB): the cont
 Budget-raise: table-cell-tags 17 KB → 17.05 KB (measured 17.00 KB): the content-docs lane's `data-slot` root marker, announcer and registry changes (R1-W2CD) land together with the lane L4, L6 or L7 changes this entry imports; each lane budgeted only its own part.
 
 Budget-raise: accordion 3.6 KB → 3.7 KB (measured 3.68 KB): the content-docs lane's `data-slot` root marker, announcer and registry changes (R1-W2CD) land together with the lane L4, L6 or L7 changes this entry imports; each lane budgeted only its own part.
+
+## DataTable column floors and the lazy range calendar (2026-11-27, run R1)
+
+Budget-raise: data-table 59.4 KB → 59.9 KB (measured 59.83 KB): a flexible column is never narrower than its header label, and the table keeps each column's loaded width while it reloads, errors or empties (A5P3-043, -139, -143), so a header label no longer truncates at 390px with no rows and a refresh no longer reflows the columns.
+
+date-range-picker drops from 58.45 KB to 56.4 KB (measured 56.29 KB, now `entryOnly`): the calendar grid and the date fields load the first time the panel opens, as DatePicker's do (A5-FU-B2-3). Counted with its lazy chunks the entry was 64.12 KB, over its budget.
+
+## Lane L9 finish pass (2026-11-27, run R1)
+
+SitePage shrank back under its 10.6 KB budget (the development colour-logo check loads on mount and no longer pulls in VueUse). The other entries grew with these features:
+
+Budget-raise: accordion-root 1.25 KB → 1.35 KB (measured 1.31 KB): Accordion forwards its items through a slot part (`parts/accordion-items.vue`) so opening one of 200 items re-renders 10 components instead of 802 (ROADMAP 2.1, `perf-budgets.json` accordion-200-open).
+
+Budget-raise: property-filter 37.4 KB → 37.45 KB (measured 37.42 KB): `useShortcuts` gained the `element` and `priority` options the menu commands need (modal-layer ownership and tie-break, `e38fa102c`).
+
+Budget-raise: doc-frame 10 KB → 10.05 KB (measured 10.04 KB): DocFrame takes `width` and `height` to reserve its media box before the media loads (A5P3-030, `164bc2e6b`).
+
+Budget-raise: doc-accordion-group 4.05 KB → 4.1 KB (measured 4.09 KB): Accordion forwards its items through a slot part (`parts/accordion-items.vue`) so opening one of 200 items re-renders 10 components instead of 802 (ROADMAP 2.1, `perf-budgets.json` accordion-200-open).
+
+Budget-raise: doc-page-header 34.55 KB → 35.75 KB (measured 35.71 KB): it renders Breadcrumb, whose DropdownMenu overflow now uses the shared shortcut registry (+1.09 KB), and it takes a `description` slot with code styling for a deck with an inline command (`8fb668a77`, +0.07 KB).
+
+Budget-raise: faq 4.8 KB → 4.9 KB (measured 4.85 KB): Accordion forwards its items through a slot part (`parts/accordion-items.vue`) so opening one of 200 items re-renders 10 components instead of 802 (ROADMAP 2.1, `perf-budgets.json` accordion-200-open).
+
+Budget-raise: console-application-scene 117.35 KB → 117.85 KB (measured 117.81 KB): the scene renders DataTable, which keeps each column at least as wide as its header label and keeps loaded widths across loading, empty and error (A5P3-043, -139, -143, `85f5054b8`).
+
+Budget-raise: article-body-section 50.05 KB → 51.2 KB (measured 51.17 KB): it renders DropdownMenu or ContextMenu, whose menus register their command shortcuts in the shared `useShortcuts` registry instead of a private one (A6, R1-L9 `e38fa102c`), so a menu shortcut is listed by the shortcuts dialog and obeys the same modal-layer and priority rules; the registry module is about 1 KB more than the private one it replaces.
+
+Budget-raise: faq-section 8.5 KB → 8.55 KB (measured 8.52 KB): Accordion forwards its items through a slot part (`parts/accordion-items.vue`) so opening one of 200 items re-renders 10 components instead of 802 (ROADMAP 2.1, `perf-budgets.json` accordion-200-open).
+
+Budget-raise: wizard 8.3 KB → 8.4 KB (measured 8.39 KB): the footer sticks to the bottom of the scroll box on a long step, on `--wizard-footer-background` (A5P3-202, `3d466a987`).
+
+Budget-raise: wizard-root 7.7 KB → 7.8 KB (measured 7.78 KB): the footer sticks to the bottom of the scroll box on a long step, on `--wizard-footer-background` (A5P3-202, `3d466a987`).
+
+Budget-raise: save-bar 4.65 KB → 4.7 KB (measured 4.66 KB): `useShortcuts` gained the `element` and `priority` options the menu commands need (modal-layer ownership and tie-break, `e38fa102c`).
+
+Budget-raise: prompt-input-context-picker 16.4 KB → 17.6 KB (measured 17.56 KB): it renders DropdownMenu or ContextMenu, whose menus register their command shortcuts in the shared `useShortcuts` registry instead of a private one (A6, R1-L9 `e38fa102c`), so a menu shortcut is listed by the shortcuts dialog and obeys the same modal-layer and priority rules; the registry module is about 1 KB more than the private one it replaces.
+
+Budget-raise: prompt-input-tools 19.2 KB → 20.4 KB (measured 20.36 KB): it renders DropdownMenu or ContextMenu, whose menus register their command shortcuts in the shared `useShortcuts` registry instead of a private one (A6, R1-L9 `e38fa102c`), so a menu shortcut is listed by the shortcuts dialog and obeys the same modal-layer and priority rules; the registry module is about 1 KB more than the private one it replaces.
+
+Budget-raise: button-group 18.2 KB → 19.3 KB (measured 19.29 KB): it renders DropdownMenu or ContextMenu, whose menus register their command shortcuts in the shared `useShortcuts` registry instead of a private one (A6, R1-L9 `e38fa102c`), so a menu shortcut is listed by the shortcuts dialog and obeys the same modal-layer and priority rules; the registry module is about 1 KB more than the private one it replaces.
+
+Budget-raise: table-cell-actions 12.95 KB → 14.05 KB (measured 14.02 KB): it renders DropdownMenu or ContextMenu, whose menus register their command shortcuts in the shared `useShortcuts` registry instead of a private one (A6, R1-L9 `e38fa102c`), so a menu shortcut is listed by the shortcuts dialog and obeys the same modal-layer and priority rules; the registry module is about 1 KB more than the private one it replaces.
+
+Budget-raise: filter-menu 38.35 KB → 40.6 KB (measured 40.57 KB): DateRangePicker now loads its calendar grid and date fields on first open (A5-FU-B2-3, `f361d4b13`; DateRangePicker itself dropped 2 KB); the split moves the date modules FilterMenu shares with the picker into a chunk FilterMenu loads up front. Opening a date filter loads the same code as before.
+
+Budget-raise: filter-menu-root 34 KB → 36.3 KB (measured 36.27 KB): DateRangePicker now loads its calendar grid and date fields on first open (A5-FU-B2-3, `f361d4b13`; DateRangePicker itself dropped 2 KB); the split moves the date modules FilterMenu shares with the picker into a chunk FilterMenu loads up front. Opening a date filter loads the same code as before.
+
+Budget-raise: split-button 18.15 KB → 19.25 KB (measured 19.20 KB): it renders DropdownMenu or ContextMenu, whose menus register their command shortcuts in the shared `useShortcuts` registry instead of a private one (A6, R1-L9 `e38fa102c`), so a menu shortcut is listed by the shortcuts dialog and obeys the same modal-layer and priority rules; the registry module is about 1 KB more than the private one it replaces.
+
+Budget-raise: accordion 3.4 KB → 3.45 KB (measured 3.41 KB): Accordion forwards its items through a slot part (`parts/accordion-items.vue`) so opening one of 200 items re-renders 10 components instead of 802 (ROADMAP 2.1, `perf-budgets.json` accordion-200-open).
+
+Budget-raise: log-viewer 37.05 KB → 37.1 KB (measured 37.09 KB): LogViewer steps pass their slots always instead of behind a slots check, so a step row no longer re-renders on every parent update (`require-stable-slot-forwarding`, `d2ae1f261`).
+
+Budget-raise: log-viewer-steps 33.1 KB → 33.15 KB (measured 33.13 KB): LogViewer steps pass their slots always instead of behind a slots check, so a step row no longer re-renders on every parent update (`require-stable-slot-forwarding`, `d2ae1f261`).
+
+Budget-raise: table-search 5.2 KB → 5.25 KB (measured 5.20 KB): `useShortcuts` gained the `element` and `priority` options the menu commands need (modal-layer ownership and tie-break, `e38fa102c`).
+
+Budget-raise: flow-diagram-bind 17.55 KB → 18.75 KB (measured 18.70 KB): it renders DropdownMenu or ContextMenu, whose menus register their command shortcuts in the shared `useShortcuts` registry instead of a private one (A6, R1-L9 `e38fa102c`), so a menu shortcut is listed by the shortcuts dialog and obeys the same modal-layer and priority rules; the registry module is about 1 KB more than the private one it replaces.
+
+Budget-raise: context-menu 13.3 KB → 14.5 KB (measured 14.46 KB): Menus register their command shortcuts in the shared `useShortcuts` registry instead of a private one (A6, R1-L9 `e38fa102c`), so a menu shortcut is listed by the shortcuts dialog and obeys the same modal-layer and priority rules; the registry module is about 1 KB more than the private one it replaces.
+
+Budget-raise: context-menu-root 8.1 KB → 9.15 KB (measured 9.10 KB): Menus register their command shortcuts in the shared `useShortcuts` registry instead of a private one (A6, R1-L9 `e38fa102c`), so a menu shortcut is listed by the shortcuts dialog and obeys the same modal-layer and priority rules; the registry module is about 1 KB more than the private one it replaces.
+
+Budget-raise: dropdown-menu 14.5 KB → 15.6 KB (measured 15.58 KB): Menus register their command shortcuts in the shared `useShortcuts` registry instead of a private one (A6, R1-L9 `e38fa102c`), so a menu shortcut is listed by the shortcuts dialog and obeys the same modal-layer and priority rules; the registry module is about 1 KB more than the private one it replaces.
+
+Budget-raise: dropdown-menu-root 8 KB → 9.05 KB (measured 9.03 KB): Menus register their command shortcuts in the shared `useShortcuts` registry instead of a private one (A6, R1-L9 `e38fa102c`), so a menu shortcut is listed by the shortcuts dialog and obeys the same modal-layer and priority rules; the registry module is about 1 KB more than the private one it replaces.
+
+Budget-raise: breadcrumb 28.25 KB → 29.3 KB (measured 29.29 KB): it renders DropdownMenu or ContextMenu, whose menus register their command shortcuts in the shared `useShortcuts` registry instead of a private one (A6, R1-L9 `e38fa102c`), so a menu shortcut is listed by the shortcuts dialog and obeys the same modal-layer and priority rules; the registry module is about 1 KB more than the private one it replaces.
+
+Budget-raise: breadcrumb-root 28.2 KB → 29.25 KB (measured 29.24 KB): it renders DropdownMenu or ContextMenu, whose menus register their command shortcuts in the shared `useShortcuts` registry instead of a private one (A6, R1-L9 `e38fa102c`), so a menu shortcut is listed by the shortcuts dialog and obeys the same modal-layer and priority rules; the registry module is about 1 KB more than the private one it replaces.
+
+Budget-raise: command 29.45 KB → 29.5 KB (measured 29.48 KB): Command highlights matches only on the visible rows from a memoized range (`325b0bef8`, ROADMAP 2.3), and `useShortcuts` gained the `element` and `priority` options.
+
+Budget-raise: command-item 4.95 KB → 5 KB (measured 4.96 KB): the item reads its highlight from the memoized visible range (`325b0bef8`, ROADMAP 2.3).
+
+Budget-raise: shortcuts-dialog 27.45 KB → 27.5 KB (measured 27.48 KB): `useShortcuts` gained the `element` and `priority` options the menu commands need (modal-layer ownership and tie-break, `e38fa102c`); the dialog also lists the menu commands.
+
+Budget-raise: llms-full-site.txt 760,000 → 765,000 bytes (measured 760,174): the site pages document DocFrame `width` and `height` (A5P3-030), the DocPageHeader `description` slot, the StoryIndexSection `defaultQuery` seed and the SitePage colour-logo warning.
+
+## Step 2 leftovers with the keyboard and load work (2026-11-27, run R1 lane L9)
+
+Budget-raise: doc-layout 76.4 KB → 76.5 KB (measured 76.46 KB): lane L9's changes (menus on the shared shortcut registry, the lazy DateRangePicker calendar, DocFrame width and height, DataTable column widths across states) land together with the lane L4, L6, L7 or wave 2 changes this entry imports; each lane budgeted only its own part.
+
+Budget-raise: accordion-root 1.45 KB → 1.55 KB (measured 1.52 KB): lane L9's changes (menus on the shared shortcut registry, the lazy DateRangePicker calendar, DocFrame width and height, DataTable column widths across states) land together with the lane L4, L6, L7 or wave 2 changes this entry imports; each lane budgeted only its own part.
+
+Budget-raise: data-table 61.55 KB → 62 KB (measured 61.98 KB): lane L9's changes (menus on the shared shortcut registry, the lazy DateRangePicker calendar, DocFrame width and height, DataTable column widths across states) land together with the lane L4, L6, L7 or wave 2 changes this entry imports; each lane budgeted only its own part.
+
+Budget-raise: property-filter 37.55 KB → 37.6 KB (measured 37.55 KB): lane L9's changes (menus on the shared shortcut registry, the lazy DateRangePicker calendar, DocFrame width and height, DataTable column widths across states) land together with the lane L4, L6, L7 or wave 2 changes this entry imports; each lane budgeted only its own part.
+
+Budget-raise: doc-page-header 35.75 KB → 35.9 KB (measured 35.87 KB): lane L9's changes (menus on the shared shortcut registry, the lazy DateRangePicker calendar, DocFrame width and height, DataTable column widths across states) land together with the lane L4, L6, L7 or wave 2 changes this entry imports; each lane budgeted only its own part.
+
+Budget-raise: site-page 10.6 KB → 10.65 KB (measured 10.60 KB): lane L9's changes (menus on the shared shortcut registry, the lazy DateRangePicker calendar, DocFrame width and height, DataTable column widths across states) land together with the lane L4, L6, L7 or wave 2 changes this entry imports; each lane budgeted only its own part.
+
+Budget-raise: faq 5.15 KB → 5.2 KB (measured 5.18 KB): lane L9's changes (menus on the shared shortcut registry, the lazy DateRangePicker calendar, DocFrame width and height, DataTable column widths across states) land together with the lane L4, L6, L7 or wave 2 changes this entry imports; each lane budgeted only its own part.
+
+Budget-raise: console-application-scene 117.95 KB → 118.5 KB (measured 118.45 KB): lane L9's changes (menus on the shared shortcut registry, the lazy DateRangePicker calendar, DocFrame width and height, DataTable column widths across states) land together with the lane L4, L6, L7 or wave 2 changes this entry imports; each lane budgeted only its own part.
+
+Budget-raise: article-body-section 51.2 KB → 51.4 KB (measured 51.37 KB): lane L9's changes (menus on the shared shortcut registry, the lazy DateRangePicker calendar, DocFrame width and height, DataTable column widths across states) land together with the lane L4, L6, L7 or wave 2 changes this entry imports; each lane budgeted only its own part.
+
+Budget-raise: prompt-input-context-picker 17.6 KB → 17.7 KB (measured 17.69 KB): lane L9's changes (menus on the shared shortcut registry, the lazy DateRangePicker calendar, DocFrame width and height, DataTable column widths across states) land together with the lane L4, L6, L7 or wave 2 changes this entry imports; each lane budgeted only its own part.
+
+Budget-raise: prompt-input-tools 20.4 KB → 20.55 KB (measured 20.50 KB): lane L9's changes (menus on the shared shortcut registry, the lazy DateRangePicker calendar, DocFrame width and height, DataTable column widths across states) land together with the lane L4, L6, L7 or wave 2 changes this entry imports; each lane budgeted only its own part.
+
+Budget-raise: button-group 19.3 KB → 19.45 KB (measured 19.42 KB): lane L9's changes (menus on the shared shortcut registry, the lazy DateRangePicker calendar, DocFrame width and height, DataTable column widths across states) land together with the lane L4, L6, L7 or wave 2 changes this entry imports; each lane budgeted only its own part.
+
+Budget-raise: table-cell-actions 14.05 KB → 14.15 KB (measured 14.12 KB): lane L9's changes (menus on the shared shortcut registry, the lazy DateRangePicker calendar, DocFrame width and height, DataTable column widths across states) land together with the lane L4, L6, L7 or wave 2 changes this entry imports; each lane budgeted only its own part.
+
+Budget-raise: filter-menu 40.6 KB → 40.85 KB (measured 40.81 KB): lane L9's changes (menus on the shared shortcut registry, the lazy DateRangePicker calendar, DocFrame width and height, DataTable column widths across states) land together with the lane L4, L6, L7 or wave 2 changes this entry imports; each lane budgeted only its own part.
+
+Budget-raise: filter-menu-root 36.3 KB → 36.5 KB (measured 36.47 KB): lane L9's changes (menus on the shared shortcut registry, the lazy DateRangePicker calendar, DocFrame width and height, DataTable column widths across states) land together with the lane L4, L6, L7 or wave 2 changes this entry imports; each lane budgeted only its own part.
+
+Budget-raise: split-button 19.25 KB → 19.35 KB (measured 19.34 KB): lane L9's changes (menus on the shared shortcut registry, the lazy DateRangePicker calendar, DocFrame width and height, DataTable column widths across states) land together with the lane L4, L6, L7 or wave 2 changes this entry imports; each lane budgeted only its own part.
+
+Budget-raise: accordion 3.7 KB → 3.75 KB (measured 3.74 KB): lane L9's changes (menus on the shared shortcut registry, the lazy DateRangePicker calendar, DocFrame width and height, DataTable column widths across states) land together with the lane L4, L6, L7 or wave 2 changes this entry imports; each lane budgeted only its own part.
+
+Budget-raise: table-search 5.3 KB → 5.35 KB (measured 5.30 KB): lane L9's changes (menus on the shared shortcut registry, the lazy DateRangePicker calendar, DocFrame width and height, DataTable column widths across states) land together with the lane L4, L6, L7 or wave 2 changes this entry imports; each lane budgeted only its own part.
+
+Budget-raise: flow-diagram-bind 18.75 KB → 18.9 KB (measured 18.87 KB): lane L9's changes (menus on the shared shortcut registry, the lazy DateRangePicker calendar, DocFrame width and height, DataTable column widths across states) land together with the lane L4, L6, L7 or wave 2 changes this entry imports; each lane budgeted only its own part.
+
+Budget-raise: context-menu 14.5 KB → 14.65 KB (measured 14.60 KB): lane L9's changes (menus on the shared shortcut registry, the lazy DateRangePicker calendar, DocFrame width and height, DataTable column widths across states) land together with the lane L4, L6, L7 or wave 2 changes this entry imports; each lane budgeted only its own part.
+
+Budget-raise: context-menu-root 9.15 KB → 9.25 KB (measured 9.20 KB): lane L9's changes (menus on the shared shortcut registry, the lazy DateRangePicker calendar, DocFrame width and height, DataTable column widths across states) land together with the lane L4, L6, L7 or wave 2 changes this entry imports; each lane budgeted only its own part.
+
+Budget-raise: dropdown-menu 15.6 KB → 15.75 KB (measured 15.71 KB): lane L9's changes (menus on the shared shortcut registry, the lazy DateRangePicker calendar, DocFrame width and height, DataTable column widths across states) land together with the lane L4, L6, L7 or wave 2 changes this entry imports; each lane budgeted only its own part.
+
+Budget-raise: dropdown-menu-root 9.05 KB → 9.15 KB (measured 9.14 KB): lane L9's changes (menus on the shared shortcut registry, the lazy DateRangePicker calendar, DocFrame width and height, DataTable column widths across states) land together with the lane L4, L6, L7 or wave 2 changes this entry imports; each lane budgeted only its own part.
+
+Budget-raise: breadcrumb 29.3 KB → 29.45 KB (measured 29.41 KB): lane L9's changes (menus on the shared shortcut registry, the lazy DateRangePicker calendar, DocFrame width and height, DataTable column widths across states) land together with the lane L4, L6, L7 or wave 2 changes this entry imports; each lane budgeted only its own part.
+
+Budget-raise: breadcrumb-root 29.25 KB → 29.4 KB (measured 29.37 KB): lane L9's changes (menus on the shared shortcut registry, the lazy DateRangePicker calendar, DocFrame width and height, DataTable column widths across states) land together with the lane L4, L6, L7 or wave 2 changes this entry imports; each lane budgeted only its own part.
+
+Budget-raise: command 29.65 KB → 29.75 KB (measured 29.70 KB): lane L9's changes (menus on the shared shortcut registry, the lazy DateRangePicker calendar, DocFrame width and height, DataTable column widths across states) land together with the lane L4, L6, L7 or wave 2 changes this entry imports; each lane budgeted only its own part.
+
+Budget-raise: use-shortcuts 2.6 KB → 2.65 KB (measured 2.61 KB): lane L9's changes (menus on the shared shortcut registry, the lazy DateRangePicker calendar, DocFrame width and height, DataTable column widths across states) land together with the lane L4, L6, L7 or wave 2 changes this entry imports; each lane budgeted only its own part.
+
+Budget-raise: shortcuts-dialog 27.65 KB → 27.7 KB (measured 27.68 KB): lane L9's changes (menus on the shared shortcut registry, the lazy DateRangePicker calendar, DocFrame width and height, DataTable column widths across states) land together with the lane L4, L6, L7 or wave 2 changes this entry imports; each lane budgeted only its own part.
+
+## DateRangePicker with the keyboard fixes (2026-11-27, run R1 lane L9)
+
+Budget-raise: date-range-picker 56.4 KB → 56.65 KB (measured 56.60 KB): lane L9 loads the calendar on open (A5-FU-B2-3) and lane L4 adds the calendar keyboard fixes (PageUp/PageDown keep the day, arrows stop at min/max, focus returns to the trigger); each lane budgeted only its own part.

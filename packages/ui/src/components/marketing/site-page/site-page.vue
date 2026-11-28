@@ -1,10 +1,19 @@
 <script setup lang="ts">
-  import { type Component, computed, type FunctionalComponent, h, useAttrs } from 'vue'
+  import {
+    type Component,
+    computed,
+    type FunctionalComponent,
+    h,
+    onBeforeUnmount,
+    onMounted,
+    ref,
+    useAttrs
+  } from 'vue'
 
   import { isBackdropScene, resolveScene } from '../../../assets/scene-registry'
   import Container from '../../layout/container/container.vue'
   import Spacer from '../../layout/spacer/spacer.vue'
-  import { resolveSection, resolveSectionEntry, warnOnce } from './site-page-sections'
+  import { devWarnings, resolveSection, resolveSectionEntry, warnOnce } from './site-page-sections'
 
   defineOptions({ name: 'SitePage', inheritAttrs: false })
 
@@ -79,6 +88,8 @@
   }>()
 
   const attrs = useAttrs()
+
+  const rootEl = ref<HTMLElement | null>(null)
 
   const testId = computed<string>(() => (attrs['data-testid'] as string | undefined) ?? 'site-page')
 
@@ -167,6 +178,20 @@
     return resolved
   }
 
+  if (devWarnings) {
+    let stopLogoCheck = () => {}
+    let unmounted = false
+    onMounted(async () => {
+      const { watchBlankColorLogos } = await import('./lib/blank-color-logos')
+      if (unmounted || !rootEl.value) return
+      stopLogoCheck = watchBlankColorLogos(rootEl.value, warnOnce)
+    })
+    onBeforeUnmount(() => {
+      unmounted = true
+      stopLogoCheck()
+    })
+  }
+
   function onSubmit(entry: SitePageSection, event: Event, values?: unknown) {
     if (typeof values !== 'object' || values === null) return
     emit('submit', event as SubmitEvent, {
@@ -178,6 +203,7 @@
 
 <template>
   <div
+    ref="rootEl"
     v-bind="$attrs"
     :data-testid="testId"
     data-slot="site-page"

@@ -1,4 +1,69 @@
 {
+ "props": [
+  {
+   "name": "label",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Visible label, the default slot's fallback. Empty uses the locale catalog (`Learn more`)."
+  },
+  {
+   "name": "size",
+   "type": "'small' | 'medium' | 'large'",
+   "default": "'large'",
+   "required": "false",
+   "doc": "Size token; affects height and typography (large 40px, medium 32px, small 28px), matching Button."
+  },
+  {
+   "name": "disabled",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Disables interaction and applies disabled tokens."
+  },
+  {
+   "name": "icon",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Azion icon class for the trailing icon; set shows it. Empty shows `az az-external-link` only when `target` is `_blank`."
+  },
+  {
+   "name": "href",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Destination URL for the anchor. Empty, or an unsafe URL (`javascript:`, `data:`), renders `#`."
+  },
+  {
+   "name": "target",
+   "type": "'_blank' | '_self'",
+   "default": "'_self'",
+   "required": "false",
+   "doc": "Link target when navigating."
+  },
+  {
+   "name": "inline",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Renders the link inside running prose: it inherits the size and line height of the text around it, wraps with it and keeps the underline at rest; `size` does not apply."
+  }
+ ],
+ "events": [
+  {
+   "name": "click",
+   "payload": "MouseEvent",
+   "notes": "—"
+  }
+ ],
+ "slots": [
+  {
+   "name": "default",
+   "scope": "",
+   "notes": "The link text. Fallback: `label`, then the locale catalog."
+  }
+ ],
  "purpose": "Helps users move between views or sections. Migrated from the existing implementation at `packages/ui/src/components/navigation/link/`. Design source: [Azion UI — Link](https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3548-578) (`Size` × `State` variants; hover handled in CSS).",
  "useWhen": [
   "Use Link when the text takes the person to another page, resource or URL.",

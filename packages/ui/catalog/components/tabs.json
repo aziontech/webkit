@@ -1,4 +1,37 @@
 {
+ "models": [
+  "modelValue"
+ ],
+ "props": [
+  {
+   "name": "defaultValue",
+   "type": "TabsValue | null",
+   "default": "null",
+   "required": "false",
+   "doc": "Initial active tab when uncontrolled."
+  },
+  {
+   "name": "activationMode",
+   "type": "'automatic' | 'manual'",
+   "default": "'automatic'",
+   "required": "false",
+   "doc": "`automatic` selects a tab as the arrow keys focus it; `manual` only moves focus, and `Enter` or `Space` selects (APG tabs with manual activation, for panels that are slow to render)."
+  },
+  {
+   "name": "modelValue",
+   "type": "TabsValue | null | undefined",
+   "default": "undefined",
+   "required": "false",
+   "doc": "Two-way value (`v-model`)."
+  }
+ ],
+ "slots": [
+  {
+   "name": "default",
+   "scope": "—",
+   "notes": "—"
+  }
+ ],
  "purpose": "Switches between peer views of one page or panel, showing one at a time: Overview, Settings and Logs on a resource page. The tab row scrolls with edge fades when it outgrows its container, items can be closable or marked dirty, and the list follows the WAI-ARIA tabs pattern with arrow-key navigation.",
  "useWhen": [
   "Use Tabs to switch between peer views of one page or panel; for the second-level navigation strip of a resource detail page use PageTabs.",

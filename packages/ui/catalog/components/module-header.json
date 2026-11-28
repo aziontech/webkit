@@ -1,4 +1,74 @@
 {
+ "props": [
+  {
+   "name": "title",
+   "type": "string",
+   "default": "—",
+   "required": "true",
+   "doc": "Headline of the section, rendered as the section's `h2`."
+  },
+  {
+   "name": "description",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Supporting sentence under the headline; overridden by the default slot."
+  },
+  {
+   "name": "eyebrow",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Short uppercase overline rendered above the headline."
+  },
+  {
+   "name": "align",
+   "type": "'start' | 'center' | 'split'",
+   "default": "'center'",
+   "required": "false",
+   "doc": "Layout of the header: `center` stacks and centers the copy, `start` stacks it at the start edge, `split` sets the headline and its description in two columns."
+  },
+  {
+   "name": "size",
+   "type": "'small' | 'medium' | 'large'",
+   "default": "'medium'",
+   "required": "false",
+   "doc": "Step of the headline on the heading scale: `small` for a subsection inside a band, `medium` for an ordinary section opener, `large` for a band whose headline is the statement."
+  },
+  {
+   "name": "framed",
+   "type": "boolean",
+   "default": "true",
+   "required": "false",
+   "doc": "Draw the header's own frame and padding. Turn it off when the header is composed inside a band that already owns both."
+  },
+  {
+   "name": "padding",
+   "type": "'small' | 'medium'",
+   "default": "'medium'",
+   "required": "false",
+   "doc": "Vertical padding of the framed header: `medium` for a section opener, `small` for a header that sits tight over its band."
+  },
+  {
+   "name": "descriptionWidth",
+   "type": "'narrow' | 'wide'",
+   "default": "'narrow'",
+   "required": "false",
+   "doc": "Width of the description in the horizontal layout: `narrow` keeps it to the third column, `wide` runs it across the middle column too."
+  }
+ ],
+ "slots": [
+  {
+   "name": "default",
+   "scope": "—",
+   "notes": "Description body; replaces the `description` prop when provided."
+  },
+  {
+   "name": "actions",
+   "scope": "—",
+   "notes": "Call-to-action row under the copy, aligned with the chosen `align`."
+  }
+ ],
  "purpose": "The framed header row that opens a page section: an optional overline, the section's `h2`, an optional description and an optional row of actions, held inside a registration frame whose bottom rule is what divides the header from the section body. `variant` picks the layout — `center` for a symmetric opener, `start` for a reading-order one, and `split` for a wide row that sets the headline against its description.",
  "useWhen": [
   "Use ModuleHeader as the header row of a marketing band; console pages use Subheader.",

@@ -125,3 +125,25 @@ mkdir -p /tmp/before && git archive HEAD apps/visual/baselines | tar -x -C /tmp/
 node apps/visual/scripts/review-baselines.mjs --before /tmp/before/apps/visual/baselines \
   --after apps/visual/baselines --out apps/visual/baseline-review
 ```
+
+## Proving a change moves no pixel
+
+A refactor that promises no visible change proves it with `scripts/compare-builds.mjs`. It builds
+the docs site at a base commit (in a git worktree under `~/.cache/azion-ui-compare/`, installed
+from the pnpm store; `--base-tree` moves it, never under a `node_modules` folder, whose files the
+docs CSS does not scan) and compares it with this checkout's build: every example of each
+touched component, in light, dark, 390px and right to left, with timers frozen. A capture passes
+only when its screenshot bytes and its accessibility tree are identical; the two images (and the two
+trees) of each difference land in `node_modules/.cache/compare-builds/report/`.
+
+```bash
+pnpm build:docs                                                    # this checkout
+node apps/visual/scripts/compare-builds.mjs --base origin/main     # components touched since the base
+node apps/visual/scripts/compare-builds.mjs --base HEAD~3 --components table,data-table --modes light,rtl
+node apps/visual/scripts/compare-builds.mjs --base-dist /tmp/a --head-dist /tmp/b --base HEAD --components button
+```
+
+`--build` rebuilds both sides; without it an existing base build is reused. An example the base
+does not have is listed as new, and the script exits 1 on any difference or error.
+`apps/docs/scripts/serve.mjs` serves a rebuilt `dist` without a restart: it keys its cache by each
+file's modification time and size.

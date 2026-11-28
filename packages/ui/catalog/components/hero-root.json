@@ -1,4 +1,152 @@
 {
+ "props": [
+  {
+   "name": "variant",
+   "type": "HeroVariant",
+   "default": "'band'",
+   "required": "false",
+   "doc": "Height of the band; `screen` fills one viewport minus `--hero-banner-offset`."
+  },
+  {
+   "name": "maxWidth",
+   "type": "HeroWidth",
+   "default": "'7xl'",
+   "required": "false",
+   "doc": "Width the inner column is capped at; `site` is the marketing measure, `full` keeps only the inset."
+  },
+  {
+   "name": "bordered",
+   "type": "boolean",
+   "default": "true",
+   "required": "false",
+   "doc": "Draw the band's bottom rule, which is the top edge of whatever follows it."
+  },
+  {
+   "name": "padded",
+   "type": "boolean",
+   "default": "true",
+   "required": "false",
+   "doc": "Apply the band's own vertical rhythm. The inline inset is always applied."
+  },
+  {
+   "name": "size",
+   "type": "HeroSize",
+   "default": "'medium'",
+   "required": "false",
+   "doc": "Vertical rhythm the band applies when `padded`, equal above and below; `large` is the opening a page leads with."
+  },
+  {
+   "name": "texture",
+   "type": "TextureVariant",
+   "default": "'none'",
+   "required": "false",
+   "doc": "Paint this texture behind the band's content; `none` leaves the backdrop to the `background` slot."
+  },
+  {
+   "name": "textureSize",
+   "type": "TextureSize",
+   "default": "'medium'",
+   "required": "false",
+   "doc": "Pitch of the tiling the `texture` prop paints — how far apart its cells sit."
+  },
+  {
+   "name": "textureFade",
+   "type": "TextureFade",
+   "default": "'none'",
+   "required": "false",
+   "doc": "Fade applied to the layer the `texture` prop paints."
+  },
+  {
+   "name": "floorTexture",
+   "type": "TextureVariant",
+   "default": "'none'",
+   "required": "false",
+   "doc": "Paint this texture standing on the band's floor, filling the `bottom` window under the brand strip."
+  },
+  {
+   "name": "floorTextureSize",
+   "type": "TextureSize",
+   "default": "'medium'",
+   "required": "false",
+   "doc": "Pitch of the tiling the `floorTexture` prop paints — how far apart its cells sit."
+  },
+  {
+   "name": "align",
+   "type": "HeroAlign",
+   "default": "'center'",
+   "required": "false",
+   "doc": "Where the content column sits vertically when the band fills a screen (`start` is the top, `end` the bottom)."
+  },
+  {
+   "name": "mediaAlign",
+   "type": "HeroMediaAlign",
+   "default": "'center'",
+   "required": "false",
+   "doc": "Where the `media` slot sits in its column: `center` balances it in the column, `end` sets its end edge on the container boundary, past the inline inset, from `md` up."
+  },
+  {
+   "name": "offset",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Height of the fixed chrome above the band, subtracted from the viewport when `variant` is `screen`; any CSS length."
+  },
+  {
+   "name": "bottomHeight",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Height of the window under the content, where the brand strip and the floor texture stand; a CSS length, never a percentage (it collapses the window)."
+  },
+  {
+   "name": "marquee",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Stand the brand marquee on the band's floor, under the `bottom` window."
+  },
+  {
+   "name": "marqueeMarks",
+   "type": "string[]",
+   "default": "[]",
+   "required": "false",
+   "doc": "Registry names of the marks the marquee shows, in order."
+  },
+  {
+   "name": "marqueeLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Eyebrow above the brand marquee, stating the claim the marks make."
+  }
+ ],
+ "slots": [
+  {
+   "name": "default",
+   "scope": "—",
+   "notes": "The band's copy, centered in the capped column above the backdrop; usually one `Hero.Title`."
+  },
+  {
+   "name": "media",
+   "scope": "—",
+   "notes": "Screenshot, diagram or form set beside the copy from `md` up. When filled, the content column becomes two equal halves from `md` up and the copy keeps the leading one; the `Hero.Title` `maxWidth` caps the copy inside its half."
+  },
+  {
+   "name": "background",
+   "scope": "—",
+   "notes": "Decorative backdrop rendered full-bleed beneath the content; marked `aria-hidden`."
+  },
+  {
+   "name": "top",
+   "scope": "—",
+   "notes": "Decorative asset window overlaying the band's top edge; clips its child, which may be larger than the window and offset inside it. It claims no space, so content still centres on the band."
+  },
+  {
+   "name": "bottom",
+   "scope": "—",
+   "notes": "Asset window standing on the band's floor; clips its child, which may be larger than the window and offset inside it. It is real content, so it **reserves its height** and `align` centres the copy in what is left. It shares the floor with the `marquee` strip, which stands under it. `floorTexture` fills this same window when the asset is one of the system's textures."
+  }
+ ],
  "purpose": "The opening band of a page: a full-bleed section spanning the whole viewport width whose copy is centered in a capped column, optionally filling one screen and optionally carrying a decorative backdrop behind it. It is the top layer of the page language and the owner of the page's first rule — the bottom hairline every column below it hangs from. `Hero.Title` is the copy block it centers.",
  "useWhen": [
   "Use the Hero primitive only in a hand-built SFC that needs slots HeroSection does not offer.",

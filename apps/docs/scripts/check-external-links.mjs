@@ -3,6 +3,8 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { lycheeBinary } from './lib/lychee.mjs'
+
 const APP = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const REPO = resolve(APP, '../..')
 const DIST = resolve(APP, 'dist')
@@ -46,9 +48,10 @@ console.log(
   `check-external-links: ${sourceLinks.size} source links point at files in the repository.`
 )
 
+const lychee = await lycheeBinary()
 for (const config of CONFIGS) {
   const run = spawnSync(
-    'lychee',
+    lychee,
     [
       '--config',
       config,
@@ -62,7 +65,7 @@ for (const config of CONFIGS) {
     { cwd: APP, stdio: 'inherit' }
   )
   if (run.error) {
-    console.error(`check-external-links: lychee is not on PATH (${run.error.message})`)
+    console.error(`check-external-links: lychee did not start (${run.error.message})`)
     process.exit(1)
   }
   if (run.status !== 0) process.exit(run.status ?? 1)

@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url'
 
 import { literalValues, loadMigrations, renamedSubpath, ruleOf } from './check-migrations.mjs'
 import { REPO_ROOT, listAtBase, resolveBase, showAtBase } from './lib/base-ref.mjs'
+import { readBaseCatalog, readHeadCatalog } from './lib/catalog-parts.mjs'
 
 const PKG = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const COMPONENT_KINDS = new Set(['component', 'root', 'subcomponent'])
@@ -370,16 +371,16 @@ export function releasedExportsAt(ref) {
 
 export function run({ against = null, env = process.env } = {}) {
   const base = resolveBase({ against, env })
-  const baseRaw = base ? showAtBase(base, 'packages/ui/catalog.json') : null
-  if (!baseRaw) {
+  const baseCatalog = readBaseCatalog(base)
+  if (!baseCatalog) {
     return {
       skipped: 'no base ref with a committed packages/ui/catalog.json',
       changes: [],
       failures: []
     }
   }
-  const headCatalog = JSON.parse(readFileSync(resolve(PKG, 'catalog.json'), 'utf8'))
-  const baseSurface = surfaceFromCatalog(JSON.parse(baseRaw))
+  const headCatalog = readHeadCatalog(PKG)
+  const baseSurface = surfaceFromCatalog(baseCatalog)
   const headSurface = surfaceFromCatalog(headCatalog)
   const changes = diffSurface(baseSurface, headSurface)
   const specOf = specOfMap(baseSurface, headSurface)

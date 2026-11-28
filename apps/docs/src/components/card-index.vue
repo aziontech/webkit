@@ -58,7 +58,14 @@
     <DocPageHeader
       :title="title"
       :description="description"
-    />
+    >
+      <template
+        v-if="$slots['description']"
+        #description
+      >
+        <slot name="description" />
+      </template>
+    </DocPageHeader>
     <div class="max-w-md">
       <Input
         v-model="query"

@@ -67,6 +67,8 @@ const CI_ONLY = {
     'packs theme, icons and ui and downloads publint and arethetypeswrong (about 40 s)',
   'pnpm --filter @aziontech/ui run check:consumer-types': 'packs and builds a consumer app',
   'pnpm exec vitest run --shard=${{ matrix.shard }}/4': 'the browser suite, minutes long',
+  'pnpm run test:load-sensitive':
+    'the load-sensitive styled suites one file at a time, part of the browser suite',
   'pnpm --filter @aziontech/ui-visual exec playwright test --shard=${{ matrix.shard }}/4':
     'the styled visual suite, needs the built sites',
   'printf \'%s\\n\' "$PR_TITLE" | pnpm exec commitlint --verbose': 'needs the PR title'

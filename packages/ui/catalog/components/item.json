@@ -1,4 +1,41 @@
 {
+ "props": [
+  {
+   "name": "variant",
+   "type": "'default' | 'outline' | 'muted' | 'inline' | 'option'",
+   "default": "'default'",
+   "required": "false",
+   "doc": "Item root surface variant. `inline` removes the row's outer padding (transparent surface) for inline placement and divided in-card lists. `option` is a compact chooser row (38 px, title at body-md) that fills when its element is pressed or selected."
+  },
+  {
+   "name": "size",
+   "type": "'small' | 'medium'",
+   "default": "'medium'",
+   "required": "false",
+   "doc": "Item root density (padding and gap)."
+  },
+  {
+   "name": "href",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "When set, the whole row renders as an anchor link to this URL."
+  },
+  {
+   "name": "clickable",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Renders the whole row as a button; bind the click handler on the Item. Ignored when href is set."
+  }
+ ],
+ "slots": [
+  {
+   "name": "default",
+   "scope": "—",
+   "notes": "Every sub-component exposes `default` for its region."
+  }
+ ],
  "purpose": "Use Item rows for a short list of mixed rows (title, description, actions) that do not share columns; read-only label/value facts about one resource are KeyValueList, records compared across columns are a Table, and what a plan includes is a PlanFeatureList. Versatile flex row for title, description, media, and actions. Mirrors the shadcn-vue Item anatomy so consumers can reorder or omit regions. Compose with `ItemGroup` for gapped off-card lists, `ItemList` for divided in-card lists (inside a `Card`), and `ItemSeparator` between rows. Reference: https://www.shadcn-vue.com/docs/components/item (adapted to Azion UI tokens and naming).",
  "useWhen": [
   "A row that pairs a title and description with leading media (icon, avatar, image) and trailing actions — settings entries, team members, next steps, notifications.",

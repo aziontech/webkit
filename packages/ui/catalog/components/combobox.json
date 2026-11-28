@@ -1,4 +1,148 @@
 {
+ "models": [
+  "modelValue",
+  "open"
+ ],
+ "props": [
+  {
+   "name": "options",
+   "type": "ComboboxOption[]",
+   "default": "[]",
+   "required": "false",
+   "doc": "Suggestions: `{ value, label?, description?, group?, disabled? }`."
+  },
+  {
+   "name": "placeholder",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Placeholder of the field."
+  },
+  {
+   "name": "icon",
+   "type": "string",
+   "default": "'az az-search'",
+   "required": "false",
+   "doc": "Leading icon of the field. Empty shows none (a time field passes `az az-clock`)."
+  },
+  {
+   "name": "ariaLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Accessible name when no `Field` label names the field."
+  },
+  {
+   "name": "size",
+   "type": "'small' | 'medium' | 'large'",
+   "default": "'medium'",
+   "required": "false",
+   "doc": "Size token, as `Input`: 28 / 32 / 40 px."
+  },
+  {
+   "name": "allowCustom",
+   "type": "boolean",
+   "default": "true",
+   "required": "false",
+   "doc": "Accepts a typed value that matches no option, offered as `Use \"…\"`."
+  },
+  {
+   "name": "filter",
+   "type": "boolean",
+   "default": "true",
+   "required": "false",
+   "doc": "Filters `options` by the typed text. Turn off when the server filters on `search`."
+  },
+  {
+   "name": "clearable",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Shows a clear button while the field has a value."
+  },
+  {
+   "name": "loading",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Shows a spinner and the loading row while options are fetched."
+  },
+  {
+   "name": "emptyTitle",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Text of the list when nothing matches. Empty uses the locale catalog. Same name as `table`, `select` and the other empty states."
+  },
+  {
+   "name": "disabled",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Disables the field."
+  },
+  {
+   "name": "readonly",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Shows the value without the list or editing."
+  },
+  {
+   "name": "required",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Marks the field required (`aria-required`)."
+  },
+  {
+   "name": "invalid",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Marks the field invalid (`aria-invalid`, danger border)."
+  },
+  {
+   "name": "defaultOpen",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Initial open state when uncontrolled (`v-model:open` unbound)."
+  },
+  {
+   "name": "modelValue",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Two-way value (`v-model`)."
+  },
+  {
+   "name": "open",
+   "type": "boolean",
+   "default": "undefined",
+   "required": "false",
+   "doc": "Two-way value (`v-model:open`)."
+  }
+ ],
+ "events": [
+  {
+   "name": "search",
+   "payload": "string",
+   "notes": "The typed text, on each keystroke while the list is open (server filters)."
+  },
+  {
+   "name": "create",
+   "payload": "(event: MouseEvent | KeyboardEvent | FocusEvent, value: string)",
+   "notes": "A value that matches no option was committed (`allowCustom`)."
+  }
+ ],
+ "slots": [
+  {
+   "name": "option",
+   "scope": "{ option: ComboboxOption, active: boolean, selected: boolean }",
+   "notes": "Replaces the content of one option row."
+  }
+ ],
  "purpose": "A text field with a list of suggestions under it: typing filters the options, picking one fills the field, and a value that is not in the list is accepted as typed. It holds one string value, after the design sample's `ComboboxInput` and the ARIA 1.2 combobox pattern. It differs from `Select`, whose value must be one of its options and whose trigger is a button, and from `Command`, which runs commands from a palette instead of filling a form field. Naming: this is the ARIA 1.2 combobox (an editable field with suggestions, free text by default). In shadcn, `Combobox` is a searchable select whose value must come from the list; get that here with `allow-custom=\"false\"` (or `Select` with a search field). `allowCustom` and `filter` default to `true` and are recorded as exceptions to the default-false rule: inverting them would break every consumer. `emptyTitle` is the empty-list text prop, the name `table` and `select` use; AttributeEditor's `empty` names the same idea.",
  "useWhen": [
   "Use Combobox when the person may type a value that is not in the list and the list only suggests. When the value must come from the list use Select; for several values use MultiSelect.",

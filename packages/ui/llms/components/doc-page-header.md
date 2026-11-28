@@ -18,6 +18,7 @@
 - Let `lastUpdated` come from the page's own frontmatter. It is the author's claim that the content changed, not the file's mtime.
 - Put the current page last in `breadcrumbs`; it is marked `active` for you.
 - Use `title` and `details` for a page ABOUT something (a tool, a product): its mark and maker are a title, and its facts belong between the deck and the meta line.
+- Fill the `description` slot only when the deck needs markup: a command the reader copies (`npx @aziontech/ui add <id>`) sits in `code`, a reference is a link. A plain sentence stays the `description` prop.
 
 ## Don’t
 
@@ -37,7 +38,7 @@
 | Prop | Type | Default | Required | Description |
 | --- | --- | --- | --- | --- |
 | `title` | `string` | `''` | false | The page title. |
-| `description` | `string` | `''` | false | The deck under the title. |
+| `description` | `string` | `''` | false | The deck under the title; plain-text fallback for the description slot. |
 | `breadcrumbs` | `BreadcrumbItemData[]` | `[]` | false | Ancestor trail, current page last. |
 | `lastUpdated` | `string` | `''` | false | When the page's content last changed. ISO date, or a ready-made string. |
 | `metaActions` | `DocPageHeaderAction[]` | `[]` | false | The controls on the meta line, in reading order. |
@@ -54,6 +55,7 @@
 | --- | --- | --- |
 | `breadcrumbs` | — | The trail; replaces the built-in `Breadcrumb` fed by the `breadcrumbs` prop. |
 | `title` | — | The page's name; replaces the built-in `h1`, for a title that is more than a string. |
+| `description` | — | Rich deck content (a link, an inline command in `code`); the `description` prop is its plain-text fallback. |
 | `actions` | — | A control on the title's line. Empty by default; the meta line carries the page's actions. |
 | `details` | — | Rows between the deck and the meta line — a page's own facts, tags or references. |
 

@@ -14,6 +14,7 @@
   import Skeleton from '../../../feedback/skeleton/skeleton.vue'
   import { TreeInjectionKey } from '../injection-key'
   import type { TreeItem } from '../tree.vue'
+  import TreeNode from './tree-node.vue'
 
   defineOptions({ name: 'TreeNode', inheritAttrs: false })
 

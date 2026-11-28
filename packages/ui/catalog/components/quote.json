@@ -1,4 +1,79 @@
 {
+ "props": [
+  {
+   "name": "text",
+   "type": "string",
+   "default": "—",
+   "required": "true",
+   "doc": "The quotation itself, rendered as the `blockquote` body; overridden by the default slot."
+  },
+  {
+   "name": "name",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Who said it — the attribution's lead, set in the accent."
+  },
+  {
+   "name": "jobTitle",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Their role and company, as one line — the attribution's second part. Named `jobTitle`, not `role`, because `role` is the ARIA attribute and a prop of that name reads as one to both tooling and the consumer."
+  },
+  {
+   "name": "photo",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "URL of the person's likeness, drawn beside the attribution by `highlight`; without one the attribution stands alone."
+  },
+  {
+   "name": "logo",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "URL of the company mark; ignored when the `mark` slot is filled."
+  },
+  {
+   "name": "logoAlt",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Alternative text for the mark; falls back to `jobTitle` when empty."
+  },
+  {
+   "name": "highlights",
+   "type": "string[]",
+   "default": "[]",
+   "required": "false",
+   "doc": "Phrases of `text` kept in the default ink while the rest of the quotation recedes to the muted one; each is matched verbatim, and an empty list leaves the whole quotation in the default ink. Ignored when the default slot is filled."
+  },
+  {
+   "name": "variant",
+   "type": "QuoteVariant",
+   "default": "'inline'",
+   "required": "false",
+   "doc": "Register of the quote: `inline` is the quiet unit inside a larger band, `signed` the band-sized client sentence, `highlight` the featured one."
+  }
+ ],
+ "slots": [
+  {
+   "name": "default",
+   "scope": "—",
+   "notes": "Quotation body; replaces the `text` prop when provided."
+  },
+  {
+   "name": "mark",
+   "scope": "—",
+   "notes": "The company mark; replaces the image built from `logo`, for a mark that owns its own theming."
+  },
+  {
+   "name": "actions",
+   "scope": "—",
+   "notes": "A trailing control under the attribution, floored so a row of quotes aligns on it; several controls sit in a row that wraps, `var(--spacing-sm)` apart."
+  }
+ ],
  "purpose": "A single customer testimonial: the quotation, who said it, and optionally the mark of the company they said it for. It is the smallest unit of social proof on a marketing page, and it is deliberately one quote — a wall of them is a layout built from several of these, not a prop on one. Three registers, one component. `inline` is the quiet unit that sits inside a cell of a larger band — the mark on a fixed band above the words, the quotation at the smallest heading size, and no quotation glyph, so a row of them reads as a row of claims. `signed` is the card-sized register a client sentence or an analyst report takes: the mark above, the quotation glyph, the quotation in body type, and the attribution stacked as the speaker (or the report) in the accent over their role (or its date). `highlight` is the featured register — the quotation set largest beside the company mark, which is given its own column at the quotation's first line; the speaker's likeness is drawn beside the attribution only when a `photo` is given. Every register attributes the same way: the name in the accent and the role in the muted ink, both in overline type, one over the other. The register changes the weight and the arrangement, never the anatomy: every register is one `figure` holding one `blockquote` and one `figcaption`, so the quotation and its attribution stay paired at the depth HTML requires.",
  "useWhen": [
   "Use Quote for one testimonial.",

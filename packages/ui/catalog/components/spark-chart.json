@@ -1,4 +1,48 @@
 {
+ "props": [
+  {
+   "name": "values",
+   "type": "(number | null)[]",
+   "default": "[]",
+   "required": "false",
+   "doc": "The series, oldest first; null leaves a gap."
+  },
+  {
+   "name": "type",
+   "type": "'area' | 'line' | 'bar'",
+   "default": "'area'",
+   "required": "false",
+   "doc": "Mark drawn for the series."
+  },
+  {
+   "name": "color",
+   "type": "ChartColor",
+   "default": "1",
+   "required": "false",
+   "doc": "Hue of the mark: a categorical slot (1–8), `other`, or a status."
+  },
+  {
+   "name": "size",
+   "type": "'small' | 'medium' | 'large'",
+   "default": "'medium'",
+   "required": "false",
+   "doc": "Height: 32, 48 or 64 pixels. Width follows the container."
+  },
+  {
+   "name": "fromZero",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Starts the value range at zero instead of the lowest value; bars always start at zero."
+  },
+  {
+   "name": "ariaLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Accessible name; when set the chart is an image, when empty it is decorative."
+  }
+ ],
  "purpose": "A word-sized chart: one series drawn as an area, a line or bars, with no axes, grid, legend or tooltip, filling the width of its container at a fixed height. It shows the shape of a recent history next to a number — in a stat tile, a table row or a marquee card — where a full `chart` would be too much.",
  "useWhen": [
   "The shape of a metric's recent history beside its current value: requests in the last hour, latency over the day.",

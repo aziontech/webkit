@@ -1,4 +1,48 @@
 {
+ "props": [
+  {
+   "name": "label",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Fallback text when the default slot is empty."
+  },
+  {
+   "name": "variant",
+   "type": "'primary' | 'accent' | 'contrast'",
+   "default": "'primary'",
+   "required": "false",
+   "doc": "Emphasis look of the tag surface and label, used when `severity` is not set: `primary` (the logo orange, one value per list), `accent` and `contrast` (`var(--bg-contrast)` / `var(--text-contrast)`)."
+  },
+  {
+   "name": "severity",
+   "type": "'neutral' | 'info' | 'success' | 'warning' | 'danger'",
+   "default": "—",
+   "required": "false",
+   "doc": "Status colour of the tag surface and label, the shared `Severity` scale exported from this component; wins over `variant` when set."
+  },
+  {
+   "name": "size",
+   "type": "'small' | 'medium'",
+   "default": "'medium'",
+   "required": "false",
+   "doc": "Size token; `medium` is 24px tall, `small` is 20px."
+  },
+  {
+   "name": "icon",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Azion icon class for the leading icon."
+  }
+ ],
+ "slots": [
+  {
+   "name": "default",
+   "scope": "—",
+   "notes": "Main content."
+  }
+ ],
  "purpose": "Use Tag for a read-only category or outcome word on an item (Production, Beta, Allowed) that is not a lifecycle state. The state of a resource is a StatusIndicator, a number is a Badge, a removable or selectable token is a Chip, and a level on the critical → info scale is a SeverityTag. A compact, read-only word on an item, colored by its brand look `variant` or its status colour `severity` so the category or outcome reads at a glance (Production in `variant=\"primary\"`, Blocked in `severity=\"danger\"`). It takes an optional leading icon and two sizes, and has one shape; it is never interactive and never counts.",
  "useWhen": [
   "Label or categorize an item with a short descriptive text, optionally with a leading icon.",

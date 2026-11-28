@@ -130,6 +130,8 @@ export function useDataTableView(host: DataTableViewHost): DataTableView {
     headers: core.headers,
     leadingCells,
     skip: () => props.loading || stacked.value,
+    skipLabels: () => stacked.value,
+    showingRows: () => !props.loading && !props.error && core.rowTotal.value > 0,
     resizeWidths,
     commit: host.emit.columnResize,
     refit: () => [
@@ -150,7 +152,8 @@ export function useDataTableView(host: DataTableViewHost): DataTableView {
     stacked: () => stacked.value,
     headers: core.headers,
     resizeWidths: resize.resizeWidths,
-    autoWidths: resize.autoWidths
+    autoWidths: resize.autoWidths,
+    floorWidths: resize.floorWidths
   })
   return assembleView(host, { stacked, viewportEl, reorderActive, resize, win, layout })
 }

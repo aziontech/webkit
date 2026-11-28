@@ -56,6 +56,7 @@
     <div class="rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface-raised)">
       <FlowDiagram
         align="start"
+        :show-ports="false"
         aria-label="Request path"
       >
         <FlowDiagram.Node

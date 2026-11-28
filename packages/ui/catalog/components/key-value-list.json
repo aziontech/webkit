@@ -1,4 +1,41 @@
 {
+ "props": [
+  {
+   "name": "variant",
+   "type": "'stacked' | 'split'",
+   "default": "'stacked'",
+   "required": "false",
+   "doc": "How each pair is laid out: `stacked` puts the label over the value, `split` puts the label at the start and the value at the end of one row."
+  },
+  {
+   "name": "columns",
+   "type": "1 | 2 | 3 | 4",
+   "default": "1",
+   "required": "false",
+   "doc": "Columns at full width; fewer columns when a cell would get narrower than `--container-3xs`."
+  },
+  {
+   "name": "loading",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Replaces every value with a skeleton while the data loads; labels stay visible."
+  },
+  {
+   "name": "ariaLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Accessible name of the list when no visible heading names it."
+  }
+ ],
+ "slots": [
+  {
+   "name": "default",
+   "scope": "—",
+   "notes": "`KeyValueList.Item` children, or `KeyValueList.Group` children — one shape per instance."
+  }
+ ],
  "purpose": "Use KeyValueList to show read-only label/value facts about one resource, including its tags; rows with their own actions are Item rows. A grid of labelled facts about one subject: each pair is a key (the term) and its value, which may be plain text or a composed component such as a `Link`, `Tag`, `CopyButton` or `StatusIndicator`. It renders a native description list laid out in 1 to 4 responsive columns, optionally split into titled groups, and owns its loading and empty-value surfaces. It replaces the hand-rolled label/value grids the resource detail templates (`ResourceSummary`, the detail Overview tabs) draw today.",
  "useWhen": [
   "The facts band of a resource detail or Overview page: ID, status, region, created at, domain.",
