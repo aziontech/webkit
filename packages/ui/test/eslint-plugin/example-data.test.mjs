@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { exampleDataApplies, scanExampleData } from '../../src/eslint-plugin/lib/example-data.js'
+import {
+  exampleDataApplies,
+  scanExampleCopy,
+  scanExampleData
+} from '../../src/eslint-plugin/lib/example-data.js'
 
 const ids = (content) => scanExampleData(content)
 
@@ -132,4 +136,62 @@ test('specs are scanned for retired names', async () => {
 
 test('the microcopy skill may name the retired products it bans', () => {
   assert.equal(exampleDataApplies('skills/azion-ui-microcopy/SKILL.md'), false)
+})
+
+const EXAMPLE = 'packages/ui/examples/card/default.vue'
+const COMPONENT = 'packages/ui/src/components/content/card/card.vue'
+const copy = (content, rel = EXAMPLE) => scanExampleCopy(content, rel)
+
+test('dead-link fires on a link that goes nowhere in an example or block', () => {
+  for (const content of [
+    '<Button href="#">Open</Button>',
+    "<a href=''>Home</a>",
+    '<Link href="javascript:void(0)">Docs</Link>'
+  ]) {
+    assert.deepEqual(copy(content), ['dead-link'], content)
+    assert.deepEqual(copy(content, 'packages/ui/blocks/view/view-table/view-table.vue'), [
+      'dead-link'
+    ])
+  }
+})
+
+test('dead-link stays silent on real routes, anchors and outside examples and blocks', () => {
+  for (const content of [
+    '<Button href="/resources">Open</Button>',
+    '<a href="#pricing">Pricing</a>',
+    ':href="link.href"',
+    'data-href="#"'
+  ]) {
+    assert.deepEqual(copy(content), [], content)
+  }
+  assert.deepEqual(copy('<a href="#">Skip</a>', COMPONENT), [])
+})
+
+test('placeholder-copy fires on lorem ipsum, TODO and foo in an example', () => {
+  assert.deepEqual(copy('<p>Lorem ipsum dolor</p>'), ['placeholder-copy'])
+  for (const content of ['<p>lorem ipsum</p>', "title: 'TODO'", '<Input value="foo" />', 'TBD'])
+    assert.ok(copy(content).includes('placeholder-copy'), content)
+  for (const content of ['<p>Deploy your first function.</p>', "name: 'food-delivery'", 'today'])
+    assert.ok(!copy(content).includes('placeholder-copy'), content)
+})
+
+test('misspelled-name fires on a wrongly cased name anywhere and stays silent on the right case', () => {
+  for (const content of ["label: 'Javascript'", 'Sign in with Github', 'Typescript'])
+    assert.deepEqual(copy(content, COMPONENT), ['misspelled-name'], content)
+  for (const content of ["label: 'JavaScript'", 'GitHub', 'TypeScript', 'Node.js', 'javascript'])
+    assert.deepEqual(copy(content, COMPONENT), [], content)
+})
+
+test('new-tab-unannounced fires on a raw new-tab link with no notice', () => {
+  assert.deepEqual(copy('<a href="https://example.com" target="_blank" rel="noopener">Docs</a>'), [
+    'new-tab-unannounced'
+  ])
+  assert.deepEqual(
+    copy(
+      '<a href="https://example.com" target="_blank">Docs<span class="sr-only">{{ t(\'common.newTab\') }}</span></a>'
+    ),
+    []
+  )
+  assert.deepEqual(copy('<Link href="https://example.com" target="_blank">Docs</Link>'), [])
+  assert.deepEqual(copy('<a href="/docs">Docs</a>'), [])
 })
