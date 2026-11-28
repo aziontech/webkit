@@ -86,7 +86,7 @@
 
 - Root is a `<figure>`; the map is one tab stop: `role="group"` with `aria-roledescription="map"`, named by `ariaLabel` or the ChartCard title, described by a summary (`5 places on the map, 104K in total.`).
 - Keyboard map: Right / Down move to the next place and Left / Up to the previous (countries first, then locations, each from the highest value), Home / End jump to the ends, Enter / Space fire `region-click` or `point-click`, Escape clears.
-- A polite live region announces the active place and its value; the tooltip follows focus as it follows the pointer.
+- The active place and its value are announced through the page's one polite live region (`useAnnouncer`); the tooltip follows focus as it follows the pointer.
 - A data table twin (name, value) is always rendered, visually hidden unless `tableView`.
 - The SVG is `aria-hidden`; value never rests on color alone — the legend states the range, the tooltip and table give each value.
 - Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color)` on the map.
