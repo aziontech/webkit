@@ -6,7 +6,7 @@ status: implemented
 spec_version: 6
 created: 2026-11-10
 last_updated: 2026-11-27
-checksum: 8f0ec41da9a1f1e58a47f05bf07ca2201966196593806a40c199d08c067dc000
+checksum: 11b59b0b6aabb9ae3aa453142378089582d9fba4841aea60076b2ef16c9dfd0b
 ---
 
 # BarList — Component Spec
@@ -110,7 +110,7 @@ The rows are data (`items`). The state surface matches `chart`, `donut-chart`, `
 
 ## States
 
-- Load states of the chart family (decision R1-L7-1, roadmap 1.11): every state keeps the component's box, so nothing moves when data lands or fails. `loading` draws a Skeleton of the content. Empty draws a gray placeholder in the shape of the list (ranked gray bars, the height of the five loading rows) (`--chart-series-other` at 40% opacity, decorative and hidden from assistive tech) under a label card: `emptyTitle`, the optional `emptyDescription` and the `empty-actions`. A failed load (`error`, `data-error`) is never shown as empty: the same placeholder carries a danger label (`barList.errorTitle`) with the `error` message under it in a `role="alert"` region, and a secondary Try again button when the consumer listens to `retry`. The `empty` and `error` slots replace the label card; the placeholder stays.
+- Load states of the chart family (decision R1-L7-1, roadmap 1.11): every state keeps the component's box, so nothing moves when data lands or fails. `loading` draws a Skeleton of the content. Empty draws a gray placeholder in the shape of the list (ranked gray bars, the height of the five loading rows) (`--chart-series-other` at 40% opacity, decorative and hidden from assistive tech) under a label card: `emptyTitle`, the optional `emptyDescription` and the `empty-actions`. A failed load (`error`, `data-error`) is never shown as empty: the same placeholder carries a danger label (`barList.errorTitle`) with the `error` message under it in a `role="alert"` region, and a secondary Try again button when the consumer listens to `retry`. The `empty` and `error` slots replace the label card; the placeholder stays. Not enough data: one row still reads as a ranking of one, so there is no separate not-enough-data state. No match: a filter or search that matches nothing is the empty state with its own copy (a no-match `emptyTitle` such as No requests match these filters, and a Clear filters action in `empty-actions`).
 - Visual states: `default`, `hover` and `focus-visible` (interactive rows only), `loading` (Skeleton rows), `refetching` (previous rows at 60% opacity), `error` (failed placeholder), `empty` (gray placeholder). Precedence: loading, then error, then empty.
 - `data-loading` mirrors `loading`; `data-refetching` mirrors `refetching`; `data-error` is set while an error shows
 - `data-interactive` on a row that is a link or a button

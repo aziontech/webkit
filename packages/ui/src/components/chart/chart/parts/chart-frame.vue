@@ -16,11 +16,7 @@
     errorTitle: string
     /** Shows the built-in Try again button on the failed placeholder. */
     retryable?: boolean
-    /** There are values, but too few to draw; the not-enough-data placeholder replaces the plot. */
-    sparse?: boolean
-    /** Title of the not-enough-data placeholder. */
-    sparseTitle?: string
-    /** Shape of the gray placeholder drawn behind the empty, sparse and failed labels. */
+    /** Shape of the gray placeholder drawn behind the empty and failed labels. */
     shape: ChartPlaceholderShape
     /** There is a value to draw; when false the empty state replaces the plot. */
     drawable: boolean
@@ -32,6 +28,8 @@
     emptyDescription: string
     /** Classes of the box that holds the error or the empty state. */
     stateClass: string
+    /** Inline style of the state box, such as the aspect ratio of the loaded content. */
+    stateStyle?: Record<string, string>
     /** Size of the chart, mirrored on the state box for its size variants. */
     stateSize?: string
     /** Id of the screen-reader summary. */
@@ -48,10 +46,9 @@
 
   const props = withDefaults(defineProps<Props>(), {
     stateSize: '',
+    stateStyle: () => ({}),
     liveId: '',
-    retryable: false,
-    sparse: false,
-    sparseTitle: ''
+    retryable: false
   })
 
   const emit = defineEmits<{
@@ -78,11 +75,8 @@
 
   const hasError = computed(() => !props.loading && props.error.length > 0)
   const isEmpty = computed(() => !props.loading && !hasError.value && !props.drawable)
-  const isSparse = computed(
-    () => !props.loading && !hasError.value && !isEmpty.value && props.sparse
-  )
   const showPlot = computed(
-    () => !props.loading && !hasError.value && !isEmpty.value && !isSparse.value && !props.tableView
+    () => !props.loading && !hasError.value && !isEmpty.value && !props.tableView
   )
 </script>
 
@@ -92,7 +86,6 @@
     :data-loading="loading || null"
     :data-error="hasError || null"
     :data-empty="isEmpty || null"
-    :data-sparse="isSparse || null"
     :data-refetching="refetching || null"
     :data-table-view="tableView || null"
     :aria-busy="loading || refetching || undefined"
@@ -103,10 +96,11 @@
       name="loading"
     />
     <div
-      v-else-if="hasError || isEmpty || isSparse"
+      v-else-if="hasError || isEmpty"
       :data-error="hasError || null"
       :data-size="stateSize || null"
       :class="stateClass"
+      :style="stateStyle"
       class="flex items-stretch"
     >
       <slot
@@ -123,13 +117,6 @@
           @retry="emit('retry', $event)"
         />
       </slot>
-      <ChartPlaceholder
-        v-else-if="isSparse"
-        kind="not-enough-data"
-        :shape="shape"
-        :title="sparseTitle"
-        :test-id="testId"
-      />
       <slot
         v-else
         name="empty"

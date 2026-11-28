@@ -257,7 +257,7 @@
     <template v-if="loading">
       <Skeleton
         width="100%"
-        height="7.5rem"
+        height="9rem"
         :data-testid="`${testId}__loading`"
       />
       <span
@@ -268,7 +268,7 @@
     </template>
     <div
       v-else-if="hasError || isEmpty"
-      class="flex min-h-30"
+      class="flex min-h-36"
     >
       <ChartPlaceholder
         :kind="hasError ? 'error' : 'empty'"

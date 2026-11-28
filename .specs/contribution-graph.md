@@ -6,7 +6,7 @@ status: implemented
 stability: preview
 spec_version: 2
 template: 2
-checksum: 1917caf1ff17bdcef7192198e6302d37b513bf90022d125b8fe7a8bc3dda0a70
+checksum: aa3bfb43a519d98dd7fba0ae5c8dce87032078dc8c89be58e6b4702045c204e0
 created: 2026-11-24
 last_updated: 2026-11-27
 ---
@@ -104,7 +104,7 @@ _No slots._
 
 ## States
 
-- Load states of the chart family (decision R1-L7-1, roadmap 1.11): every state keeps the component's box, so nothing moves when data lands or fails. `loading` draws a Skeleton of the content. Empty draws a gray placeholder in the shape of the grid (gray day cells, the loading height) (`--chart-series-other` at 40% opacity, decorative and hidden from assistive tech) under a label card (No activity recorded). A failed load (`error`, `data-error`) is never shown as empty: the same placeholder carries a danger label (`contributionGraph.errorTitle`) with the `error` message under it in a `role="alert"` region, and a secondary Try again button when the consumer listens to `retry`.
+- Load states of the chart family (decision R1-L7-1, roadmap 1.11): every state keeps the component's box, so nothing moves when data lands or fails. `loading` draws a Skeleton of the content. Empty draws a gray placeholder in the shape of the grid (gray day cells, the loading height) (`--chart-series-other` at 40% opacity, decorative and hidden from assistive tech) under a label card (No activity recorded). A failed load (`error`, `data-error`) is never shown as empty: the same placeholder carries a danger label (`contributionGraph.errorTitle`) with the `error` message under it in a `role="alert"` region, and a secondary Try again button when the consumer listens to `retry`. Not enough data: a few days draw as a few cells of the year, which is the data; there is no separate not-enough-data state. No match: the graph has no filter of its own; a page filter that matches nothing passes empty `items`, the empty state.
 - Visual states: `default`, `hover` / `focus-visible` (active cell readout), `selected` (`aria-selected="true"` / `data-selected`), `loading` (Skeleton placeholder), `empty` (a gray grid placeholder with the No activity recorded label when `items` is empty and no `year` is set; with a `year` the grid renders all at level 0), `error` (failed placeholder).
 - `data-loading` mirrors `loading` on the root; `data-error` is set when `error` is non-empty and not loading.
 - `data-level` (`0` | `1` | `2` | `3` | `4`) on each day cell; `data-selected` when the cell matches `selectedDate`.

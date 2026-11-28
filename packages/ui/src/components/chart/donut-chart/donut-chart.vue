@@ -254,7 +254,7 @@
     :error-title="t('chart.loadError')"
     :retryable="hasListener('retry')"
     @retry="emit('retry', $event)"
-    state-class="flex-1 not-data-[error]:data-[size=small]:min-h-32 not-data-[error]:data-[size=medium]:min-h-44 not-data-[error]:data-[size=large]:min-h-60"
+    state-class="flex-1 data-[size=small]:min-h-32 data-[size=medium]:min-h-44 data-[size=large]:min-h-60"
     :state-size="size"
     :summary-id="summaryId"
     :summary="summary"

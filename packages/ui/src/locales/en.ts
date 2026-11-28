@@ -121,7 +121,9 @@ export const cardList = {
   label: 'Items',
   selectAll: 'Select all items',
   emptyTitle: 'No items yet',
-  emptyDescription: 'Items you create show here.'
+  emptyDescription: 'Items you create show here.',
+  errorTitle: 'Could not load the items',
+  retry: 'Try again'
 } as const
 
 export const carousel = {
@@ -134,7 +136,6 @@ export const chart = {
   emptyTitle: 'No data available',
   loadError: "Couldn't load",
   retry: 'Try again',
-  notEnoughData: 'Not enough data',
   noData: 'no data',
   label: 'Label',
   roleDescription: 'chart',
@@ -299,6 +300,8 @@ export const conversationHistory = {
   older: 'Older',
   emptyTitle: 'No conversations yet.',
   emptyDescription: 'Your chats with the assistant appear here after you ask it something.',
+  errorTitle: 'Could not load the conversations',
+  retry: 'Try again',
   delete: 'Delete {title}',
   newChat: 'New chat',
   search: 'Search conversations',
@@ -747,6 +750,8 @@ export const logViewer = {
   gzip: 'gzip:',
   empty: 'No log lines match the current filters.',
   noLines: 'No log lines yet.',
+  errorTitle: "Couldn't load the logs",
+  retry: 'Try again',
   noMatch: 'No line matches “{query}”.',
   clearSearch: 'Clear search',
   copy: 'Copy logs',
@@ -1111,7 +1116,11 @@ export const table = {
   selectRow: 'Select row {row}',
   emptyTitle: 'No data yet',
   emptyDescription: 'Rows appear here once there is data to show.',
-  errorTitle: 'Could not load the data'
+  errorTitle: 'Could not load the data',
+  retry: 'Try again',
+  noMatch: 'No matching rows',
+  noMatchDescription: 'No rows match the search or filters. Clear them to see every row.',
+  clearFilters: 'Clear filters'
 } as const
 
 export const tableExportButton = {
@@ -1250,6 +1259,8 @@ export const trace = {
   clearSearch: 'Clear search',
   emptyTitle: 'No spans in this trace.',
   loading: 'Loading spans',
+  errorTitle: "Couldn't load the trace",
+  retry: 'Try again',
   details: 'Details of {name}',
   close: 'Close',
   copyName: 'Copy span name',
@@ -1330,6 +1341,8 @@ export const flowDiagram = {
 export const tree = {
   label: 'Tree',
   emptyTitle: 'No items',
+  errorTitle: 'Could not load the items',
+  retry: 'Try again',
   loadingChildren: 'Loading',
   renameLabel: 'Rename {label}'
 } as const

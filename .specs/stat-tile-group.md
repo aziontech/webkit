@@ -3,11 +3,11 @@ name: stat-tile-group
 category: chart
 structure: monolithic
 status: implemented
-spec_version: 5
+spec_version: 6
 template: 2
-checksum: 29e127fbdd88f4db7fd566515ae565319e2138e4dfaeff2e77ad670c14aebc80
+checksum: 85233e113e21d02e48211a3d3f97d27ad17ee6a7d919cca8eadd96d027d3d098
 created: 2026-11-12
-last_updated: 2026-11-22
+last_updated: 2026-11-27
 ---
 
 # StatTileGroup — Component Spec
@@ -113,6 +113,7 @@ _No events — the group is layout; each tile is content._
 
 ## States
 
+- Load states (ST-BAND, roadmap 1.11): loading, empty, not enough data and a failed load (`error`) are each tile's own; the group keeps every cell's band in line when one cell has no data, so a mixed row never moves. No match: the group has no filter; a page filter that matches nothing reaches each tile as a null `value`.
 - Visual states: `default` only; loading and empty are each tile's own (`loading`, a null `value`).
 - The group provides an injected context (`StatTileGroupInjectionKey`); a `StatTile` inside it sets `data-grouped`, drops its border, radius and surface, and draws `border-e` + `border-b` as dividers. The inner grid is pulled out by `-me-px -mb-px` and the root clips it (`overflow-hidden`), so the last column's end edge and the last row's bottom edge fall under the card border and every column count gets correct dividers with no `nth-child` rules.
 - The root is also `group/stat-tile-group`: when any cell shows a band (`data-band-shown`, a sparkline or a placeholder), every other cell shows its gray placeholder band too (`data-band-row` on the tile's band), so the labels and figures of a mixed row stay on one line. The group counts those cells (no `:has()`, which restyled pages on scroll) during setup, so server HTML matches.

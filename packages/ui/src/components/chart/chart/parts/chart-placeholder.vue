@@ -11,12 +11,12 @@
   export type ChartPlaceholderShape =
     'line' | 'bar' | 'list' | 'donut' | 'gauge' | 'grid' | 'strip' | 'map'
   /** Why there is nothing to draw. */
-  export type ChartPlaceholderKind = 'empty' | 'not-enough-data' | 'error'
+  export type ChartPlaceholderKind = 'empty' | 'error'
 
   interface Props {
     /** Shape of the ghost. */
     shape: ChartPlaceholderShape
-    /** Why there is nothing to draw: empty and not enough data are neutral, error is danger. */
+    /** Why there is nothing to draw: empty is neutral, error is danger. */
     kind: ChartPlaceholderKind
     /** First line: the reason in a few words. */
     title: string
