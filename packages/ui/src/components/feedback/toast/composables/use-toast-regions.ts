@@ -100,7 +100,6 @@ export function useToastRegions(
 ): UseToastRegionsReturn {
   const regionEls = new Map<ToastPosition, HTMLElement>()
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
-  const regionLabel = regionLabelOf(shortcutsEnabled)
   const regionCleanups = new Map<ToastPosition, () => void>()
 
   const setRegionEl = (position: ToastPosition, el: unknown) => {
@@ -155,5 +154,5 @@ export function useToastRegions(
   onMounted(() => document.addEventListener('keydown', onHotkey))
   onBeforeUnmount(() => document.removeEventListener('keydown', onHotkey))
 
-  return { setRegionEl, regionLabel }
+  return { setRegionEl, regionLabel: regionLabelOf(shortcutsEnabled) }
 }

@@ -3479,3 +3479,7 @@ Budget-raise: client-mosaic-section 8.8 KB → 8.85 KB (measured 8.80 KB, a few 
 Budget-raise: client-story-columns-section 9.5 KB → 9.55 KB (measured 9.51 KB): `data-slot` on its root and its `LogoWall` (3.5), and its default layout renders `ul` and `li` in place of `role="list"` and `role="listitem"` (3.10).
 Budget-raise: platform-directory-section 5 KB → 5.05 KB (measured 5.01 KB): `data-slot` on its root and on the `LinkDirectory` column and item parts it renders (3.5).
 Budget-raise: subject-grid-section 8.95 KB → 9 KB (measured 8.97 KB): `data-slot` on its root and on the `CallToAction` it renders (3.5).
+
+## Package-wide budgets after run R1 (2026-11-27)
+
+`llms-full.txt` 2,650,000 → 2,700,000 bytes (measured 2,659,368) and the packed tarball 9,200,000 → 9,300,000 bytes (measured 9,225,303): run R1 documents five new features in every component page they touch (the keyboard-shortcuts switch, the load states with "Try again", the WAI-ARIA pattern line in each spec, the UI SDK keyboard maps, and the page check for agents), and ships the `page-check` module and the new examples.
