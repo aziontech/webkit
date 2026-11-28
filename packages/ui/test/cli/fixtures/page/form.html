@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Create resource</title>
+  </head>
+  <body>
+    <main>
+      <h1>Create resource</h1>
+      <form id="form">
+        <label for="name">Name</label>
+        <input id="name" />
+        <label for="region">Region</label>
+        <select id="region">
+          <option>United States</option>
+          <option>Europe</option>
+        </select>
+        <span id="plan-label">Plan</span>
+        <button type="button" id="plan" role="combobox" aria-labelledby="plan-label" aria-expanded="false" aria-controls="plans">Free</button>
+        <ul id="plans" role="listbox" hidden>
+          <li role="option" aria-selected="true">Free</li>
+          <li role="option" aria-selected="false">Business</li>
+        </ul>
+        <button type="button" id="help" aria-expanded="false">Help</button>
+        <div id="help-dialog" role="dialog" aria-label="Help" hidden><p>Names are unique.</p></div>
+        <button type="button" id="dead">Does nothing</button>
+        <button type="submit">Save</button>
+      </form>
+      <p id="status" role="status"></p>
+    </main>
+    <script>
+      const plan = document.getElementById('plan')
+      const plans = document.getElementById('plans')
+      plan.addEventListener('click', () => {
+        plans.hidden = false
+        plan.setAttribute('aria-expanded', 'true')
+      })
+      for (const option of plans.querySelectorAll('[role=option]')) {
+        option.addEventListener('click', () => {
+          plan.textContent = option.textContent
+          plans.hidden = true
+          plan.setAttribute('aria-expanded', 'false')
+        })
+      }
+      const help = document.getElementById('help')
+      const dialog = document.getElementById('help-dialog')
+      help.addEventListener('click', () => {
+        dialog.hidden = false
+        help.setAttribute('aria-expanded', 'true')
+      })
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+          dialog.hidden = true
+          help.setAttribute('aria-expanded', 'false')
+        }
+      })
+      document.getElementById('form').addEventListener('submit', (event) => {
+        event.preventDefault()
+        const name = document.getElementById('name').value
+        const region = document.getElementById('region').value
+        document.getElementById('status').textContent = name
+          ? `${name} was created in ${region} on ${plan.textContent}.`
+          : 'Name is required.'
+      })
+    </script>
+  </body>
+</html>

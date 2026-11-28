@@ -14,6 +14,7 @@ import { runMigrate } from './commands/migrate.js'
 import { err, out } from './commands/output.js'
 import { runQuery } from './commands/query.js'
 import { runSync } from './commands/sync.js'
+import { PAGE_HELP, runPageCommand } from './page.js'
 
 const COMMANDS = new Set([
   'init',
@@ -28,7 +29,8 @@ const COMMANDS = new Set([
   'report',
   'canary',
   'sync',
-  'migrate'
+  'migrate',
+  'page'
 ])
 
 const HELP = `@aziontech/ui — adopt the design system in one command
@@ -42,6 +44,7 @@ Usage:
   npx @aziontech/ui view <id> [--variant <name>] [--example <name>] [--json]
   npx @aziontech/ui check [--json] [--max-warnings <n>] [--no-lint] [--url <url,...>]
   npx @aziontech/ui doctor
+  npx @aziontech/ui page <url> [step...] [--json] [--width <px>] [--timeout <ms>]
   npx @aziontech/ui css [--check]
   npx @aziontech/ui report [options] [patterns...]
   npx @aziontech/ui canary
@@ -63,6 +66,11 @@ Commands:
   check           CI gate: doctor + v5 names + unknown imports + ESLint + Stylelint
                    + block drift.
   doctor          Check the wiring is healthy; report resolved dependency versions.
+  page            Use a running page the way an agent does: open <url> in Chromium (this
+                   project's Playwright), run steps by role and name (click button "Save",
+                   type textbox "Name" "shop-api", press Enter, select, open, close,
+                   expect text "was created") and print the accessibility tree. Exits 1
+                   when a step fails. \`page --help\` lists the steps.
   css             Rewrite src/azion-ui.sources.css, the Azion UI files Tailwind compiles,
                    from this app's @aziontech/ui imports (the Vite plugin,
                    @aziontech/ui/vite-plugin, does it on every dev and build). --check writes nothing and
@@ -138,6 +146,7 @@ const HANDLERS = {
   check: runCheckCommand,
   report: runReportCommand,
   canary: (projectDir) => runCanaryCommand(projectDir),
+  page: (projectDir, parsed) => runPageCommand(projectDir, parsed, { out, err }),
   migrate: (projectDir, parsed) =>
     runMigrate(projectDir, parsed.args[0], { dryRun: parsed.dryRun, from: parsed.from }),
   sync: (projectDir, parsed) =>
@@ -154,6 +163,10 @@ async function run(argv) {
   const parsed = parseArgs(argv)
   const { command, help, unknown } = parsed
 
+  if (help && command === 'page') {
+    out(PAGE_HELP)
+    return 0
+  }
   if (help || !command) {
     out(HELP)
     return command || help ? 0 : 1

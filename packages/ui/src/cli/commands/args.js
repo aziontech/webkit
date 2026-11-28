@@ -25,7 +25,9 @@ const VALUE_FLAGS = new Set([
   '--variant',
   '--example',
   '--max-warnings',
-  '--url'
+  '--url',
+  '--width',
+  '--timeout'
 ])
 
 function splitValues(args) {
@@ -76,6 +78,8 @@ export function parseArgs(argv) {
     variant: values['--variant'],
     example: values['--example'],
     maxWarnings: values['--max-warnings'],
-    urls: parseUrls(values['--url'])
+    urls: parseUrls(values['--url']),
+    width: values['--width'],
+    timeout: values['--timeout']
   }
 }
