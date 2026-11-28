@@ -31,7 +31,11 @@
     alternateEmails: [account.email, 'ops@example.com']
   })
   const notifications = ref<UserProfileNotificationSettings>({ ...sampleNotifications })
-  const preferences = ref<UserProfilePreferences>({ ...samplePreferences, theme: settings.theme })
+  const preferences = ref<UserProfilePreferences>({
+    ...samplePreferences,
+    theme: settings.theme,
+    keyboardShortcuts: settings.shortcuts
+  })
   const securityPolicy = ref<UserProfileSecurityPolicy>({ ...sampleSecurityPolicy })
   const activeTab = ref<UserProfileTab>('overview')
 
@@ -40,6 +44,7 @@
     notifications.value = { ...payload.notifications }
     preferences.value = { ...payload.preferences }
     settings.theme = payload.preferences.theme
+    settings.shortcuts = payload.preferences.keyboardShortcuts
     account.name = `${payload.profile.firstName} ${payload.profile.lastName}`.trim()
     account.email = payload.profile.email.trim()
     toast.success('Your profile was saved.', { closable: true })

@@ -64,6 +64,7 @@
     :locale="settings.locale"
     :catalogs="catalogs"
     :dir="settings.dir"
+    :keyboard-shortcuts="settings.shortcuts"
     class="min-h-screen bg-(--bg-canvas) text-(--text-default)"
   >
     <RouterView v-if="route.meta.bare" />

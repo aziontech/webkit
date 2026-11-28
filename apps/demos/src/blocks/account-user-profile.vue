@@ -6,15 +6,9 @@
   import SaveBar from '@aziontech/ui/save-bar'
   import Skeleton from '@aziontech/ui/skeleton'
   import Tabs from '@aziontech/ui/tabs'
+  import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
   import { computed, nextTick, ref, watch } from 'vue'
 
-  import ProfileAbout from './account-user-profile-profile-about.vue'
-  import ProfileBioTab from './account-user-profile-profile-bio-tab.vue'
-  import ProfileHeader from './account-user-profile-profile-header.vue'
-  import ProfileNotificationsTab from './account-user-profile-profile-notifications-tab.vue'
-  import ProfileOverview from './account-user-profile-profile-overview.vue'
-  import ProfilePreferencesTab from './account-user-profile-profile-preferences-tab.vue'
-  import ProfileSecurityTab from './account-user-profile-profile-security-tab.vue'
   import {
     sampleNotifications,
     samplePreferences,
@@ -34,6 +28,13 @@
     UserProfileYearActivity
   } from './account-user-profile.user-profile-model'
   import { profileFieldErrors } from './account-user-profile.user-profile-model'
+  import ProfileAbout from './account-user-profile-profile-about.vue'
+  import ProfileBioTab from './account-user-profile-profile-bio-tab.vue'
+  import ProfileHeader from './account-user-profile-profile-header.vue'
+  import ProfileNotificationsTab from './account-user-profile-profile-notifications-tab.vue'
+  import ProfileOverview from './account-user-profile-profile-overview.vue'
+  import ProfilePreferencesTab from './account-user-profile-profile-preferences-tab.vue'
+  import ProfileSecurityTab from './account-user-profile-profile-security-tab.vue'
 
   export interface UserProfileProps {
     /** Identity, contact and visibility data. Left out, the sample profile renders. */
@@ -75,6 +76,8 @@
 
   const activeTab = defineModel<UserProfileTab>('activeTab', { default: 'overview' })
   const selectedYear = defineModel<number>('selectedYear', { default: 2026 })
+
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
 
   const years = computed(() => props.years ?? (props.loading ? [] : sampleYears))
 
@@ -296,7 +299,8 @@
         <SaveBar
           v-if="dirty"
           variant="docked"
-          v-on="preferencesForm.keyboardShortcuts ? { save } : {}"
+          :shortcut="preferencesForm.keyboardShortcuts ? 'meta+s' : ''"
+          @save="save"
         >
           You have unsaved changes.
           <template #actions>
@@ -312,13 +316,15 @@
               variant="primary"
               size="medium"
               :aria-keyshortcuts="
-                preferencesForm.keyboardShortcuts ? 'Meta+S Control+S' : undefined
+                preferencesForm.keyboardShortcuts && shortcutsEnabled
+                  ? 'Meta+S Control+S'
+                  : undefined
               "
               @click="save"
             >
               Save changes
               <span
-                v-if="preferencesForm.keyboardShortcuts"
+                v-if="preferencesForm.keyboardShortcuts && shortcutsEnabled"
                 class="inline-flex pointer-coarse:hidden"
               >
                 <Kbd

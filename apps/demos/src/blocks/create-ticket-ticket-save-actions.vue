@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
   import Kbd from '@aziontech/ui/kbd'
-  import { toAriaKeyshortcuts } from '@aziontech/ui/use-shortcuts'
+  import { toAriaKeyshortcuts, useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
 
   export interface TicketSaveActionsProps {
     /** The pickers' data is still arriving; neither create button works yet. */
@@ -22,6 +22,8 @@
     cancel: [event: MouseEvent]
     'add-another': [event: MouseEvent]
   }>()
+
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
 </script>
 
 <template>
@@ -53,10 +55,11 @@
       type="submit"
       :disabled="loading || (submitting && addAnother)"
       :loading="submitting && !addAnother"
-      :aria-keyshortcuts="toAriaKeyshortcuts('meta+enter')"
+      :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
     >
       Save
       <span
+        v-if="shortcutsEnabled"
         class="contents max-sm:hidden"
         aria-hidden="true"
       >

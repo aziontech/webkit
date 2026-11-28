@@ -14,7 +14,8 @@ export const LOCALES = [
 export const settings = reactive({
   theme: 'system' as Theme,
   locale: 'en',
-  dir: 'ltr' as Direction
+  dir: 'ltr' as Direction,
+  shortcuts: true
 })
 
 export const catalogs = shallowRef<Record<string, Catalog>>({})
@@ -63,9 +64,11 @@ export function restoreSettings() {
   const theme = params.get('theme') ?? read('theme')
   const locale = params.get('lang') ?? read('locale')
   const dir = params.get('dir') ?? read('dir')
+  const shortcuts = params.get('shortcuts') ?? read('shortcuts')
   if (theme === 'dark' || theme === 'light' || theme === 'system') settings.theme = theme
   if (locale && LOCALES.some((option) => option.value === locale)) settings.locale = locale
   if (dir === 'ltr' || dir === 'rtl') settings.dir = dir
+  if (shortcuts === 'on' || shortcuts === 'off') settings.shortcuts = shortcuts === 'on'
   apply()
   watch(
     () => ({ ...settings, resolved: resolvedTheme.value }),
@@ -73,6 +76,7 @@ export function restoreSettings() {
       write('theme', value.theme)
       write('locale', value.locale)
       write('dir', value.dir)
+      write('shortcuts', value.shortcuts ? 'on' : 'off')
       loadCatalog(value.locale)
       apply()
     }

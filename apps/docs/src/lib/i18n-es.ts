@@ -44,6 +44,9 @@ export const es: Messages = {
   keyTableTitle: 'Teclas por plataforma',
   keyTableNote:
     'El mismo atajo en cada pantalla de la consola. Los teclados Apple usan Command donde Windows, Linux y ChromeOS usan Ctrl.',
+  keyShortcuts: 'Atajos de teclado en este sitio',
+  keyShortcutsNote:
+    'Desactivados, ningún atajo de este sitio y de sus ejemplos funciona y las pistas de teclas desaparecen, como en una app que pasa keyboardShortcuts a ConfigProvider.',
   keyAction: 'Acción',
   keyApple: 'macOS',
   keyOther: 'Windows, Linux y ChromeOS',
