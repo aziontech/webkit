@@ -237,6 +237,7 @@
         <Timeline
           v-else
           :loading="loading"
+          :loading-count="5"
           time-format="utc"
           aria-label="Contribution history"
         >

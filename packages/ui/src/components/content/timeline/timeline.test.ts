@@ -1,6 +1,6 @@
 import '../../../test/reflow.css'
 
-import { fireEvent, render } from '@testing-library/vue'
+import { cleanup, fireEvent, render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 import { defineComponent, h } from 'vue'
 
@@ -149,6 +149,16 @@ describe('Timeline', () => {
       expect(row.getAttribute('aria-hidden')).toBe('true')
     expect(getByText('Loading activity').classList).toContain('sr-only')
     expect(queryByText('SLA breached')).toBeNull()
+  })
+
+  it('draws loadingCount placeholders, never fewer than one', () => {
+    expect(
+      mount({ loading: true, loadingCount: 5 }).getAllByTestId('timeline__loading')
+    ).toHaveLength(5)
+    cleanup()
+    expect(
+      mount({ loading: true, loadingCount: 0 }).getAllByTestId('timeline__loading')
+    ).toHaveLength(1)
   })
 
   it('uses loadingLabel over the catalog', () => {
