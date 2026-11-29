@@ -8,6 +8,7 @@
   import { useTeleportReady } from '../../../../composables/use-teleport-ready'
   import { usePortalLocale } from '../../../../composables/use-translate'
   import { triggerControl } from '../../../../utils/trigger-control'
+  import { claimOpenTooltip, releaseOpenTooltip } from '../lib/open-tooltip'
   import type { TooltipAlign, TooltipSide } from '../tooltip.vue'
 
   defineOptions({
@@ -115,6 +116,8 @@
   function setOpen(next: boolean) {
     if (props.disabled) return
     if (!props.content && next) return
+    if (next) claimOpenTooltip(closeTooltip)
+    else releaseOpenTooltip(closeTooltip)
     isOpen.set(next)
   }
 
@@ -218,6 +221,7 @@
   useElementListener(triggerEl, 'focusout', onFocusout)
 
   onBeforeUnmount(() => {
+    releaseOpenTooltip(closeTooltip)
     clearHoverTimer()
     clearCloseTimer()
     clearPressTimer()
