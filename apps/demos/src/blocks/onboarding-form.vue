@@ -368,7 +368,10 @@
                                   :severity="option.severity"
                                   size="small"
                                 />
-                                <span class="text-label-sm text-(--text-muted)">
+                                <span
+                                  dir="auto"
+                                  class="text-label-sm text-(--text-muted)"
+                                >
                                   {{ option.price }}
                                 </span>
                               </div>

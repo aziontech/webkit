@@ -134,7 +134,8 @@ function keyboardStart(entry: KeyboardEntry): KeyboardStart {
     return [outline, ...shadows(style.boxShadow)].filter(Boolean).join(' | ')
   }
   const layer = (style: CSSStyleDeclaration) => {
-    if (style.content === 'none' || parseFloat(style.opacity) === 0) return ''
+    if (style.content === 'none' || style.display === 'none' || parseFloat(style.opacity) === 0)
+      return ''
     const border =
       parseFloat(style.borderTopWidth) > 0 &&
       style.borderTopStyle !== 'none' &&
@@ -320,7 +321,8 @@ function keyboardStop(): KeyboardStop {
     return [outline, ...shadows(style.boxShadow)].filter(Boolean).join(' | ')
   }
   const layer = (style: CSSStyleDeclaration) => {
-    if (style.content === 'none' || parseFloat(style.opacity) === 0) return ''
+    if (style.content === 'none' || style.display === 'none' || parseFloat(style.opacity) === 0)
+      return ''
     const border =
       parseFloat(style.borderTopWidth) > 0 &&
       style.borderTopStyle !== 'none' &&
