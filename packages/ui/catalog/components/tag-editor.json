@@ -87,7 +87,8 @@
  ],
  "related": [
   "`attribute-editor` — the rows, Add, Remove, limit text, focus and announcements underneath.",
-  "`input` — key and value controls; suggestions come from a native `datalist`.",
+  "`input` — key and value controls when there is nothing to suggest.",
+  "`combobox` — key and value controls when `keySuggestions` or the row key's `valueSuggestions` are set: free text, suggestions as options.",
   "`tag` — how the saved tags read outside the editor.",
   "`state/state-form-validation` (SectionRejected) — the rule for server errors passed through `errors`."
  ],
