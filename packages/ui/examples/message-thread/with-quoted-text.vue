@@ -13,7 +13,7 @@
       v-model:quoted-open="quotedOpen"
       author="Alex Morgan"
       channel="email"
-      timestamp="2026-11-21T07:50:00Z"
+      timestamp="2026-11-09T07:50:00Z"
       :to="['support@example.com']"
       :cc="['priya.patel@example.com', 'sam.lee@example.com']"
     >

@@ -219,7 +219,7 @@ describe('BreadcrumbItem', () => {
       const { getByTestId } = render(Default)
 
       expect(getByTestId(TESTID)).toBeTruthy()
-      expect(getByTestId(`${TESTID}__label`).textContent?.trim()).toBe('Page Name')
+      expect(getByTestId(`${TESTID}__label`).textContent?.trim()).toBe('Domains')
     })
 
     it('composes the Active example as a current-page span', () => {
