@@ -149,7 +149,7 @@ describe('view blocks, styled layout', () => {
     }
   })
 
-  it('shows the triage facts in the subject and lets the next column peek on a phone (ticket inbox)', async () => {
+  it('shows the triage facts in the subject, once, across the full width on a phone (ticket inbox)', async () => {
     await atWidth(390)
     const view = render(ViewTicketInbox)
     const triage = await waitFor(() => {
@@ -160,10 +160,13 @@ describe('view blocks, styled layout', () => {
     await settle()
     expect(triage[0]!.getBoundingClientRect().height).toBeGreaterThan(0)
     expect(triage.some((line) => /Urgent|High/.test(line.textContent ?? ''))).toBe(true)
-    const status = view.getByRole('columnheader', { name: /Status/ })
-    const scroller = status.closest<HTMLElement>('[data-testid$="__scroll"]')!
-    expect(status.getBoundingClientRect().left).toBeLessThan(
-      scroller.getBoundingClientRect().right - 48
+    for (const folded of [/^Status/, /^Priority/, /^Assignee/, /^Next SLA/]) {
+      expect(view.queryByRole('columnheader', { name: folded })).toBeNull()
+    }
+    const subject = view.getByRole('columnheader', { name: /Subject/ })
+    const scroller = subject.closest<HTMLElement>('[data-testid$="__scroll"]')!
+    expect(subject.getBoundingClientRect().right).toBeGreaterThanOrEqual(
+      scroller.getBoundingClientRect().right - 1
     )
   })
 

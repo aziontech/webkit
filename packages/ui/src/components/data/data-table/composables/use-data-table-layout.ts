@@ -16,6 +16,7 @@ const STACKED_FIELD_CLASS =
 const STACKED_CELL_CLASS = 'static! before:hidden! after:hidden!'
 const STACKED_PRINCIPAL_CLASS = `${STACKED_CELL_CLASS} max-w-none!`
 const NARROW_HIDDEN_CLASS = '@max-sm/table:hidden'
+const NARROW_SOLE_CLASS = '@max-sm/table:max-w-none!'
 
 export interface DataTableLayoutOptions {
   columns: () => TableColumn[]
@@ -103,6 +104,16 @@ export function useDataTableLayout(o: DataTableLayoutOptions): UseDataTableLayou
     else if (meta.frozen === 'end') style['insetInlineEnd'] = `${endOf(column.id)}px`
     return Object.keys(style).length > 0 ? style : undefined
   }
+  const narrowSole = computed(() => {
+    const headers = o.headers.value
+    const index = headers.findIndex((header) => metaOf(header.column).principal)
+    if (index < 0) return null
+    const rest = headers.slice(index + 1).map((header) => metaOf(header.column))
+    const hidesTheRest =
+      rest.some((meta) => meta.narrow === false) &&
+      rest.every((meta) => meta.narrow === false || meta.type === 'action')
+    return hidesTheRest ? headers[index]!.column.id : null
+  })
   const viewOf = (column: ColumnLike): DataTableColumnView => {
     const meta = metaOf(column)
     const stacked = o.stacked()
@@ -121,7 +132,9 @@ export function useDataTableLayout(o: DataTableLayoutOptions): UseDataTableLayou
             : STACKED_CELL_CLASS
         : meta.narrow === false
           ? NARROW_HIDDEN_CLASS
-          : undefined,
+          : narrowSole.value === column.id
+            ? NARROW_SOLE_CLASS
+            : undefined,
       stackedField,
       principal: Boolean(meta.principal)
     }

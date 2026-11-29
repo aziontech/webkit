@@ -25,7 +25,7 @@ export const sampleFields: EventsExplorerField[] = [
   { id: 'time', label: 'Time', core: true, minWidth: 80, mono: true },
   { id: 'level', label: 'Level', core: true, minWidth: 104 },
   { id: 'sourceLabel', label: 'Source', core: true, minWidth: 80 },
-  { id: 'message', label: 'Event', core: true, principal: true, grow: 3, minWidth: 280 },
+  { id: 'message', label: 'Event', core: true, principal: true, grow: 3 },
   { id: 'host', label: 'Host', category: 'request', minWidth: 160, mono: true },
   { id: 'requestMethod', label: 'Method', category: 'request', minWidth: 80, mono: true },
   { id: 'requestUri', label: 'Path', category: 'request', grow: 2, mono: true },
