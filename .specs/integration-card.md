@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 1
 template: 2
-checksum: 08c01478fcb5a736a467f925e424e75bd59300d4c2690983e3df5e2be906993f
+checksum: 2b52116feba50eb40f0dbb1abd478e980530939fd59539ac38e9e8f6973c3953
 created: 2026-11-16
 last_updated: 2026-11-25
 ---
@@ -106,7 +106,7 @@ A catalog tile laid out from props: a logo mark, the item name, its vendor, a sh
 ## States
 
 - Visual states: `default`, `hover`, `focus-visible`
-- `hover` shades the surface, `focus-visible` rings the whole tile (the ring sits on the stretched title target), `installed` adds the success Installed tag.
+- `hover` shades the surface, `focus-visible` rings the whole tile with a 2px `--ring-color` outline 2px outside its edge, like `Button`, so focus never reads as the hover border (the tile draws it while its stretched title target holds focus), `installed` adds the success Installed tag.
 - Featured (`featured`): the surface is raised; `hover` strengthens the border and brightens the top glow instead of shading the surface; the layout is centred and the badges sit in the top end corner. `data-featured` on the root drives the styles.
 - Test ids: `integration-card` on the root, with `__logo`, `__title`, `__vendor`, `__installed`, `__actions`, and `__glow` and `__badges` when featured.
 
