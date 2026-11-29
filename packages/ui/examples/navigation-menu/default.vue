@@ -16,7 +16,7 @@
           aria-label="Acme"
           class="w-full min-w-0"
         >
-          <div class="flex min-w-0 items-center gap-(--spacing-lg)">
+          <div class="flex min-w-0 flex-wrap items-center gap-(--spacing-lg)">
             <NavigationMenu.List>
               <NavigationMenu.Item value="solutions">
                 <NavigationMenu.Trigger> Solutions </NavigationMenu.Trigger>
