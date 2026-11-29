@@ -733,7 +733,7 @@ export const sampleTrends: ExecutiveSummaryDashboardTrends = {
     change: {
       label: '+25.2%',
       severity: 'success',
-      icon: 'az az-arrow-up-right'
+      icon: 'az az-arrow-up-right rtl:-scale-x-100'
     },
     values: [
       1310000, 1340000, 1420000, 1380000, 1410000, 1470000, 1490000, 1520000, 1550000, 1570000,
@@ -744,7 +744,7 @@ export const sampleTrends: ExecutiveSummaryDashboardTrends = {
     change: {
       label: '+30.8%',
       severity: 'success',
-      icon: 'az az-arrow-up-right'
+      icon: 'az az-arrow-up-right rtl:-scale-x-100'
     },
     values: [
       98200, 101400, 104000, 103100, 107900, 111500, 114600, 117300, 122200, 124000, 126100, 128400
@@ -754,7 +754,7 @@ export const sampleTrends: ExecutiveSummaryDashboardTrends = {
     change: {
       label: '+5.7%',
       severity: 'success',
-      icon: 'az az-arrow-up-right'
+      icon: 'az az-arrow-up-right rtl:-scale-x-100'
     },
     values: [106, 106, 107, 107, 108, 109, 109, 110, 110, 111, 111, 112]
   },
@@ -762,7 +762,7 @@ export const sampleTrends: ExecutiveSummaryDashboardTrends = {
     change: {
       label: '+23.7%',
       severity: 'success',
-      icon: 'az az-arrow-up-right'
+      icon: 'az az-arrow-up-right rtl:-scale-x-100'
     },
     values: [38, 39, 41, 40, 42, 43, 42, 44, 44, 45, 46, 47]
   },
@@ -770,7 +770,7 @@ export const sampleTrends: ExecutiveSummaryDashboardTrends = {
     change: {
       label: '+0.05%',
       severity: 'success',
-      icon: 'az az-arrow-up-right'
+      icon: 'az az-arrow-up-right rtl:-scale-x-100'
     },
     values: [99.94, 99.96, 99.91, 99.97, 99.98, 99.95, 99.99, 99.95, 99.91, 99.98, 99.94, 99.99]
   },

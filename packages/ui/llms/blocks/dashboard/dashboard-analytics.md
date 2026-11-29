@@ -525,7 +525,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
       : {
           label: `${change >= 0 ? '+' : ''}${fixed(change, 2)}%`,
           severity: change >= 0 ? 'success' : 'danger',
-          icon: change >= 0 ? 'az az-arrow-up-right' : 'az az-arrow-down-right'
+          icon: change >= 0 ? 'az az-arrow-up-right rtl:-scale-x-100' : 'az az-arrow-down-right'
         }
   const variations = computed(() => {
     const changes = fallback(props.changes, sampleChanges, { requests: null, statusCodes: null })

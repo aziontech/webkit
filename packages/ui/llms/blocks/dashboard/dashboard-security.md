@@ -459,7 +459,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
     return {
       label: `${rising ? '+' : ''}${fixed(change, 2)}%`,
       severity: (rising ? 'danger' : 'success') as TagSeverity,
-      icon: rising ? 'az az-arrow-up-right' : 'az az-arrow-down-left'
+      icon: rising ? 'az az-arrow-up-right rtl:-scale-x-100' : 'az az-arrow-down-left'
     }
   }
 

@@ -4605,3 +4605,17 @@ Budget-raise: file-preview 8.5 KB → 8.7 KB (measured 8.65 KB): a blob or data 
 Budget-raise: video-player 13.05 KB → 13.1 KB (measured 13.07 KB): on phones the seek bar takes its own row so the buttons never wrap (A7-044) (lane F3, audit 7).
 
 Budget-raise: package unpacked 36,775,000 → 36,800,000 bytes (measured 36,791,476): the lane F3 audit 7 fixes add about 19 KB of shipped source: the PDF type check in FilePreview, the overflow measure and focus layer of the scroll rows, the spec, catalog and llms text for every changed component, and the examples that name their links and logos (twelve distinct marks in the logo wall).
+
+## Raises after run R1 wave 4
+
+Budget-raise: doc-layout 81.55 KB → 81.6 KB (measured 81.55 KB): the Sidebar shortcut now registers through the shared shortcut registry (F1, A7-191) and the docs chrome phone fixes (F3)
+
+Budget-raise: hero-section 14.5 KB → 14.55 KB (measured 14.51 KB): a center HeroSection with a bottom slot sizes to its content (F3)
+
+Budget-raise: template-gallery-section 30.75 KB → 30.8 KB (measured 30.77 KB): ScrollArea is a tab stop only while it overflows and Button shares one disabled look (F1)
+
+Budget-raise: cli-terminal-section 43.65 KB → 43.7 KB (measured 43.65 KB): the CodeBlock label icon moved into its own sized span (F2, A7-017) and Button shares one disabled look (F1)
+
+Budget-raise: contact-hub-section 9.95 KB → 10 KB (measured 9.96 KB): the Scale Up form shows a visible Phone label (F3)
+
+Budget-raise: video-player 13.1 KB → 13.15 KB (measured 13.12 KB): the video controls fit on phones (F3)

@@ -995,7 +995,7 @@ export const sampleContributors: BreakdownDashboardContributor[] = [
         :severity="row.change > 0 ? 'danger' : row.change < 0 ? 'success' : 'neutral'"
         :icon="
           row.change > 0
-            ? 'az az-arrow-up-right'
+            ? 'az az-arrow-up-right rtl:-scale-x-100'
             : row.change < 0
               ? 'az az-arrow-down-right'
               : 'az az-minus'
@@ -1066,14 +1066,17 @@ export const sampleContributors: BreakdownDashboardContributor[] = [
         <Hint :content="hint" />
       </span>
       <ChartCard.Action>
-        <ToggleGroup
+        <div
           v-if="forms.length"
-          v-model="form"
-          :options="forms"
-          size="small"
           class="hidden sm:flex"
-          :aria-label="`Chart form for ${title}`"
-        />
+        >
+          <ToggleGroup
+            v-model="form"
+            :options="forms"
+            size="small"
+            :aria-label="`Chart form for ${title}`"
+          />
+        </div>
         <DropdownMenu
           side="bottom"
           align="end"
