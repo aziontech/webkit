@@ -26,7 +26,7 @@ export interface UseInlineCodeCopyReturn {
 }
 
 type ChipListeners = {
-  pointerover: (event: globalThis.PointerEvent) => void
+  pointermove: (event: globalThis.PointerEvent) => void
   pointerout: (event: globalThis.PointerEvent) => void
   focusin: (event: globalThis.FocusEvent) => void
   focusout: (event: globalThis.FocusEvent) => void
@@ -39,7 +39,7 @@ function chipListeners(
   tip: UseCopyTipReturn
 ): ChipListeners {
   return {
-    pointerover: (event) => {
+    pointermove: (event) => {
       const chip = chipOf(event.target)
       if (chip) tip.show(chip)
     },
@@ -91,7 +91,7 @@ export function useInlineCodeCopy(
   }
 
   const unbind = (): void => {
-    boundEl?.removeEventListener('pointerover', listeners.pointerover)
+    boundEl?.removeEventListener('pointermove', listeners.pointermove)
     boundEl?.removeEventListener('pointerout', listeners.pointerout)
     boundEl?.removeEventListener('focusin', listeners.focusin)
     boundEl?.removeEventListener('focusout', listeners.focusout)
@@ -109,7 +109,7 @@ export function useInlineCodeCopy(
     const host = toValue(root)
     if (!host) return
     boundEl = host
-    host.addEventListener('pointerover', listeners.pointerover)
+    host.addEventListener('pointermove', listeners.pointermove)
     host.addEventListener('pointerout', listeners.pointerout)
     host.addEventListener('focusin', listeners.focusin)
     host.addEventListener('focusout', listeners.focusout)
