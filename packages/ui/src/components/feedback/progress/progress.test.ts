@@ -62,40 +62,60 @@ describe('Progress', () => {
     expect(bar.getAttribute('data-indeterminate')).toBe('true')
   })
 
-  it('clamps the fill width to 100% when value exceeds max', () => {
+  it('clamps the fill to the full track when value exceeds max', () => {
     const { getByRole } = render(Progress, {
       props: { value: 150, max: 100 }
     })
 
     const fill = getByRole('progressbar').firstElementChild as HTMLElement
-    expect(fill.style.width).toBe('100%')
+    expect(fill.style.getPropertyValue('--progress-fill-offset')).toBe('0%')
   })
 
-  it('clamps the fill width to 0% when value is negative', () => {
+  it('clamps the fill to an empty track when value is negative', () => {
     const { getByRole } = render(Progress, {
       props: { value: -20, max: 100 }
     })
 
     const fill = getByRole('progressbar').firstElementChild as HTMLElement
-    expect(fill.style.width).toBe('0%')
+    expect(fill.style.getPropertyValue('--progress-fill-offset')).toBe('-100%')
   })
 
-  it('sets the fill width from the value / max percentage', () => {
+  it('slides the fill in by the value / max percentage', () => {
     const { getByRole } = render(Progress, {
       props: { value: 30, max: 120 }
     })
 
     const fill = getByRole('progressbar').firstElementChild as HTMLElement
-    expect(fill.style.width).toBe('25%')
+    expect(fill.style.getPropertyValue('--progress-fill-offset')).toBe('-75%')
   })
 
-  it('does not set an inline fill width when indeterminate', () => {
+  it.each(['ltr', 'rtl'] as const)(
+    'paints a quarter of the track from the start edge in %s, with no width transition',
+    (dir) => {
+      const { getByRole } = render(Progress, {
+        props: { value: 25 },
+        attrs: { style: 'width: 400px', dir }
+      })
+      const track = getByRole('progressbar')
+      const fill = track.firstElementChild as HTMLElement
+      const trackBox = track.getBoundingClientRect()
+      const fillBox = fill.getBoundingClientRect()
+      const visibleStart = Math.max(trackBox.left, fillBox.left)
+      const visibleEnd = Math.min(trackBox.right, fillBox.right)
+      expect(Math.abs(visibleEnd - visibleStart - 100)).toBeLessThan(1)
+      if (dir === 'ltr') expect(Math.abs(visibleStart - trackBox.left)).toBeLessThan(1)
+      else expect(Math.abs(visibleEnd - trackBox.right)).toBeLessThan(1)
+      expect(getComputedStyle(fill).transitionProperty).toBe('translate')
+    }
+  )
+
+  it('does not offset the fill when indeterminate', () => {
     const { getByRole } = render(Progress, {
       props: { indeterminate: true }
     })
 
     const fill = getByRole('progressbar').firstElementChild as HTMLElement
-    expect(fill.style.width).toBe('')
+    expect(fill.style.getPropertyValue('--progress-fill-offset')).toBe('')
     expect(fill.getAttribute('data-indeterminate')).toBe('true')
   })
 

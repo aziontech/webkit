@@ -25,8 +25,7 @@ export const RESIZE_INDICATOR_CLASS =
   'motion-reduce:transition-none'
 
 export const EXPAND_CLASS =
-  'group absolute inset-y-0 start-0 z-20 w-(--size-6) hover:w-(--size-10) focus-within:w-(--size-10) ' +
-  'transition-[width] duration-moderate-02 ease-expressive-exit hover:ease-expressive-entrance focus-within:ease-expressive-entrance motion-reduce:transition-none'
+  'group absolute inset-y-0 start-0 z-20 w-(--size-6) hover:w-(--size-10) focus-within:w-(--size-10)'
 
 export const EXPAND_HINT_CLASS =
   'pointer-events-none absolute start-full top-1/2 -translate-y-1/2 translate-x-[calc(-1_*_var(--size-10))] ' +

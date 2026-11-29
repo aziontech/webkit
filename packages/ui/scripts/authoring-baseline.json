@@ -285,10 +285,8 @@
   "packages/ui/src/components/data/filter-menu/filter-menu.vue::token:layout-property-transition",
   "packages/ui/src/components/docs/doc-prompt/doc-prompt.vue::token:layout-property-transition",
   "packages/ui/src/components/docs/doc-table-of-contents/doc-table-of-contents.vue::token:layout-property-transition",
-  "packages/ui/src/components/feedback/progress/progress.vue::token:layout-property-transition",
   "packages/ui/src/components/feedback/toast/toast.vue::token:layout-property-transition",
   "packages/ui/src/components/feedback/toast/toast.vue::token:layout-property-transition",
-  "packages/ui/src/components/layout/sidebar/lib/sidebar-classes.ts::token:layout-property-transition",
   "packages/ui/src/components/layout/sidebar/lib/sidebar-classes.ts::token:layout-property-transition",
   "packages/ui/src/components/navigation/navigation-menu/parts/navigation-menu-popover.vue::token:layout-property-transition",
   "packages/ui/src/components/navigation/tabs/tabs-list.vue::token:layout-property-transition"

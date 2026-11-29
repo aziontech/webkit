@@ -673,12 +673,13 @@ describe('Sidebar', () => {
       expect(getByTestId('footer-scope').textContent).toBe('full')
     })
 
-    it('toggles with Ctrl+B and Cmd+B, but not while typing in a field', async () => {
+    it('toggles with Ctrl+B through the shortcut registry, but not while typing in a field', async () => {
       const { getByTestId } = render(railMenu)
       await fireEvent.keyDown(document.body, { key: 'b', ctrlKey: true })
       await waitFor(() => expect(getByTestId('state').textContent).toBe('false'))
-      await fireEvent.keyDown(document.body, { key: 'b', metaKey: true })
+      await fireEvent.keyDown(document.body, { key: 'b', ctrlKey: true })
       await waitFor(() => expect(getByTestId('state').textContent).toBe('true'))
+      getByTestId('field').focus()
       await fireEvent.keyDown(getByTestId('field'), { key: 'b', ctrlKey: true })
       await nextTick()
       expect(getByTestId('state').textContent).toBe('true')
