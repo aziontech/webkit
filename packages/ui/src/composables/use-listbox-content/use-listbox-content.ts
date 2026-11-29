@@ -117,7 +117,7 @@ export function useListboxContent(options: UseListboxContentOptions): UseListbox
   const typeahead = createTypeahead(root, lazy, options.textFieldSelector)
 
   const navigate = (key: string) => {
-    if (lazy.value?.hasHidden() && wrapsPastMounted(key, root.value)) {
+    if (lazy.value?.hasHidden() && (lazy.value.hasGap?.() || wrapsPastMounted(key, root.value))) {
       lazy.value.revealAll()
       void nextTick(() => moveFocus(key))
       return

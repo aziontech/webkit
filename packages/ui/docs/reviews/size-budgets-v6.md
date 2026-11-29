@@ -4830,3 +4830,11 @@ Budget-raise: schema-form 70.45 KB → 70.75 KB (measured 70.71 KB): a long Sele
 Budget-raise: multi-select-content 30.8 KB → 31.05 KB (measured 31.03 KB): a long Select, MultiSelect or Combobox list opened on a selected option far down mounts only that option's chunk and its neighbours instead of every option, and an arrow key that would step over an unmounted chunk mounts the rest first (R1-F11-1)
 
 Budget-raise: select-content 28.05 KB → 28.35 KB (measured 28.32 KB): a long Select, MultiSelect or Combobox list opened on a selected option far down mounts only that option's chunk and its neighbours instead of every option, and an arrow key that would step over an unmounted chunk mounts the rest first (R1-F11-1)
+
+## Raises after run R1 N6 (2026-11-29)
+
+Budget-raise: date-range-picker 61.4 KB → 61.45 KB (measured 61.43 KB): a Combobox option row is its own component that reads the highlighted row itself, so an arrow key re-renders the two rows whose highlight changes instead of every row of every lazy chunk (combobox-1k-move 15 → 4 component updates, R1-N6-3)
+
+Budget-raise: combobox 18.2 KB → 18.4 KB (measured 18.36 KB): a Combobox option row is its own component that reads the highlighted row itself, so an arrow key re-renders the two rows whose highlight changes instead of every row of every lazy chunk (combobox-1k-move 15 → 4 component updates, R1-N6-3)
+
+Budget-raise: schema-form 70.75 KB → 70.8 KB (measured 70.76 KB): a Combobox option row is its own component that reads the highlighted row itself, so an arrow key re-renders the two rows whose highlight changes instead of every row of every lazy chunk (combobox-1k-move 15 → 4 component updates, R1-N6-3)

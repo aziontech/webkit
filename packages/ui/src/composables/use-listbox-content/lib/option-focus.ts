@@ -5,8 +5,8 @@ import type { ListboxFocusIntent } from '../use-listbox-content'
 export interface ListboxLazy {
   revealAll: () => void
   hasHidden: () => boolean
-  /** Mounts only the chunks around the selected options; false when it found none. */
-  revealSelected?: () => boolean
+  /** A mounted chunk follows one that is not mounted, so an arrow key could step over options. */
+  hasGap?: () => boolean
 }
 
 const OPTION_SELECTOR = '[role="option"]:not([data-disabled])'
@@ -122,11 +122,8 @@ async function focusSelected(
       `[role="option"][aria-selected="true"]:not([data-disabled])`
     )
   if (filled && !selected() && lazy?.hasHidden()) {
-    if (lazy.revealSelected?.()) await nextTick()
-    if (!selected()) {
-      lazy.revealAll()
-      await nextTick()
-    }
+    lazy.revealAll()
+    await nextTick()
   }
   const target = selected() ?? el.querySelector<globalThis.HTMLElement>(OPTION_SELECTOR)
   target?.focus()
@@ -138,22 +135,5 @@ export function wrapsPastMounted(key: string, root: globalThis.HTMLElement | nul
   const list = enabledOptions(root)
   const active = activeElement()
   const index = active ? list.indexOf(active) : -1
-  if (key === 'ArrowDown')
-    return index === list.length - 1 || gapBetween(root, active, list[index + 1])
-  return index <= 0 || gapBetween(root, list[index - 1], active)
-}
-
-const FOLLOWING = 4
-
-function gapBetween(
-  root: globalThis.HTMLElement | null,
-  first: globalThis.HTMLElement | null | undefined,
-  last: globalThis.HTMLElement | null | undefined
-): boolean {
-  if (!root || !first || !last) return false
-  return Array.from(root.querySelectorAll('[data-chunk][aria-hidden="true"]')).some(
-    (placeholder) =>
-      Boolean(first.compareDocumentPosition(placeholder) & FOLLOWING) &&
-      Boolean(placeholder.compareDocumentPosition(last) & FOLLOWING)
-  )
+  return key === 'ArrowDown' ? index === list.length - 1 : index <= 0
 }
