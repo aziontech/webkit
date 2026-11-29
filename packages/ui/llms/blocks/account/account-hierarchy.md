@@ -846,6 +846,7 @@ export const descendantsIn = (
                     <KeyValueList
                       variant="split"
                       aria-label="Role bindings"
+                      class="max-w-(--layout-measure-form)"
                     >
                       <KeyValueList.Item
                         v-for="binding in roleBindings"
@@ -1199,7 +1200,7 @@ export const descendantsIn = (
 
   const columns: TableColumn[] = [
     { accessorKey: 'name', header: 'Name', principal: true, grow: 3 },
-    { accessorKey: 'id', header: 'ID', minWidth: 128 },
+    { accessorKey: 'id', header: 'ID', minWidth: 128, narrow: false },
     { accessorKey: 'type', header: 'Type', minWidth: 136 },
     { accessorKey: 'lastAccessed', header: 'Last accessed', minWidth: 120 },
     { accessorKey: 'status', header: 'Status', minWidth: 112 },
@@ -1247,7 +1248,16 @@ export const descendantsIn = (
               class="shrink-0 text-body-sm text-(--text-muted)"
               aria-hidden="true"
             />
-            <span class="truncate text-label-sm text-(--text-default)">{{ row.name }}</span>
+            <span class="flex min-w-0 flex-col">
+              <span class="truncate text-label-sm text-(--text-default)">{{ row.name }}</span>
+              <span
+                aria-hidden="true"
+                data-slot="narrow-summary"
+                class="truncate text-body-xs text-(--text-muted) sm:hidden"
+                dir="ltr"
+                >{{ row.id }}</span
+              >
+            </span>
             <Tooltip
               v-if="row.id === currentId"
               content="Current workspace"
@@ -1346,7 +1356,10 @@ export const descendantsIn = (
         </template>
         <template #footer>
           <TableFooter v-if="!loading">
-            <p class="px-(--spacing-sm) py-(--spacing-xs) text-body-sm text-(--text-muted)">
+            <p
+              class="px-(--spacing-sm) py-(--spacing-xs) text-body-sm text-(--text-muted)"
+              dir="auto"
+            >
               {{ plural(resourceCount, 'resource', 'resources') }}
             </p>
           </TableFooter>
@@ -1584,29 +1597,32 @@ export const descendantsIn = (
       aria-hidden="true"
     />
     <Button
-      label="Move"
       icon="az az-arrow-right-left"
       variant="outline"
       size="medium"
       :disabled="!selectedCount"
       @click="emit('move')"
-    />
+    >
+      <span class="max-sm:sr-only">Move</span>
+    </Button>
     <Button
-      label="Labels"
       icon="az az-tag"
       variant="outline"
       size="medium"
       :disabled="!selectedCount"
       @click="emit('labels')"
-    />
+    >
+      <span class="max-sm:sr-only">Labels</span>
+    </Button>
     <Button
-      label="Delete"
       icon="az az-trash"
       variant="outline"
       size="medium"
       :disabled="!selectedCount"
       @click="emit('delete')"
-    />
+    >
+      <span class="max-sm:sr-only">Delete</span>
+    </Button>
     <div class="ms-auto flex items-center gap-(--spacing-xs)">
       <Tooltip content="Refresh">
         <IconButton

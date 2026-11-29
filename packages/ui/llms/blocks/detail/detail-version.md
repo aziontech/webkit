@@ -5,7 +5,7 @@
 - Surface: app
 - Source: `blocks/detail/detail-version/detail-version.vue` in `@aziontech/ui`
 - MCP: `get_block("detail/detail-version")`
-- Components: [Avatar](../../components/avatar.md), [Breadcrumb](../../components/breadcrumb.md), [Button](../../components/button.md), [Card](../../components/card.md), [CodeEditor](../../components/code-editor.md), [ConfirmDialog](../../components/confirm-dialog.md), [ConsoleLayout](../../components/console-layout.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DrawerContent`, `DrawerDescription`, [Drawer](../../components/drawer.md), `DrawerTitle`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), `FieldError`, [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Item](../../components/item.md), [Item](../../components/item.md), [Link](../../components/link.md), [MultiSelect](../../components/multi-select.md), [NumberInput](../../components/number-input.md), [PageHeader](../../components/page-header.md), [PageTabs](../../components/page-tabs.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [Resizable](../../components/resizable.md), [SchemaForm](../../components/schema-form.md), [ScrollArea](../../components/scroll-area.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Skeleton](../../components/skeleton.md), [Spinner](../../components/spinner.md), [SplitButton](../../components/split-button.md), [Switch](../../components/switch.md), `TableCellLink`, `TableCellTime`, [Tabs](../../components/tabs.md), [Tag](../../components/tag.md), [Textarea](../../components/textarea.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-collection`, `use-locale`
+- Components: [Avatar](../../components/avatar.md), [Breadcrumb](../../components/breadcrumb.md), [Button](../../components/button.md), [Card](../../components/card.md), [CodeEditor](../../components/code-editor.md), [ConfigProvider](../../components/config-provider.md), [ConfirmDialog](../../components/confirm-dialog.md), [ConsoleLayout](../../components/console-layout.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DrawerContent`, `DrawerDescription`, [Drawer](../../components/drawer.md), `DrawerTitle`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), `FieldError`, [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Item](../../components/item.md), [Item](../../components/item.md), [Link](../../components/link.md), [MultiSelect](../../components/multi-select.md), [NumberInput](../../components/number-input.md), [PageHeader](../../components/page-header.md), [PageTabs](../../components/page-tabs.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [Resizable](../../components/resizable.md), [SchemaForm](../../components/schema-form.md), [ScrollArea](../../components/scroll-area.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Skeleton](../../components/skeleton.md), [Spinner](../../components/spinner.md), [SplitButton](../../components/split-button.md), [Switch](../../components/switch.md), `TableCellLink`, `TableCellTime`, [Tabs](../../components/tabs.md), [Tag](../../components/tag.md), [Textarea](../../components/textarea.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-collection`, `use-locale`
 - Skills: `azion-ui-layout`, `azion-ui-navigation`, `azion-ui-states`
 
 ## Asked as
@@ -71,19 +71,20 @@ While Add Version copies a built version into a new draft (`creating`), the work
 
 The block takes its versions and settings through props and emits every action; it fetches nothing. `VersionDetailVersion`, `VersionDetailSettings`, `VersionDetailProps` and the other record types are exported from `detail-version.vue`, and `sample.ts` holds the sample resource, versions, settings and revert diff the block renders when those props are left out. The viewed version's `state` decides the page: `draft` is editable, `deployed` is read-only with Redeploy, `ready` is an earlier version with Revert.
 
-| Prop / model           | Type                         | What it does                                                                                                 |
-| ---------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `resource`             | `VersionDetailResource`      | The resource name and link, used in the trail, the Back link and the page links.                             |
-| `versions`             | `VersionDetailVersion[]`     | Every version, newest first; the trail lists them and the history shows the ones older than the current one. |
-| `settings`             | `VersionDetailSettings`      | The Settings tab values of the viewed version; the form keeps a local draft of them.                         |
-| `revertDiff`           | `VersionDetailRevertDiff`    | What the revert dialog lists against the deployed version.                                                   |
-| `environments`         | `VersionDetailEnvironment[]` | When set, the trail starts with an environment crumb and each version option says where it is live.          |
-| `creating`             | `boolean`                    | A new version is being copied from the viewed one: wires in the workspace, the version bar busy.             |
-| `reverting`            | `boolean`                    | The revert is running: Revert loads and the bar reads Reverting to the version.                              |
-| `v-model:version-id`   | `string`                     | The viewed version; picking one in the trail updates it. Empty shows the first version.                      |
-| `v-model:tab`          | `VersionDetailTab`           | The open tab, `main-settings` by default.                                                                    |
-| `v-model:history-open` | `boolean`                    | Whether the Version history pane is open.                                                                    |
-| `v-model:environment`  | `string`                     | The environment crumb; picking one moves the version crumb to the version live there.                        |
+| Prop / model           | Type                         | What it does                                                                                                                                                                  |
+| ---------------------- | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `resource`             | `VersionDetailResource`      | The resource name and link, used in the trail, the Back link and the page links.                                                                                              |
+| `versions`             | `VersionDetailVersion[]`     | Every version, newest first; the trail lists them and the history shows the ones older than the current one.                                                                  |
+| `settings`             | `VersionDetailSettings`      | The Settings tab values of the viewed version; the form keeps a local draft of them.                                                                                          |
+| `revertDiff`           | `VersionDetailRevertDiff`    | What the revert dialog lists against the deployed version.                                                                                                                    |
+| `environments`         | `VersionDetailEnvironment[]` | When set, the trail starts with an environment crumb and each version option says where it is live.                                                                           |
+| `creating`             | `boolean`                    | A new version is being copied from the viewed one: wires in the workspace, the version bar busy.                                                                              |
+| `reverting`            | `boolean`                    | The revert is running: Revert loads and the bar reads Reverting to the version.                                                                                               |
+| `now`                  | `string \| number \| Date`   | A fixed reference time for the relative times in the history; left out, the real clock reads (the sample brings its own, so the server and the browser render the same text). |
+| `v-model:version-id`   | `string`                     | The viewed version; picking one in the trail updates it. Empty shows the first version.                                                                                       |
+| `v-model:tab`          | `VersionDetailTab`           | The open tab, `main-settings` by default.                                                                                                                                     |
+| `v-model:history-open` | `boolean`                    | Whether the Version history pane is open.                                                                                                                                     |
+| `v-model:environment`  | `string`                     | The environment crumb; picking one moves the version crumb to the version live there.                                                                                         |
 
 | Event              | Payload                         | When                                                                       |
 | ------------------ | ------------------------------- | -------------------------------------------------------------------------- |
@@ -214,6 +215,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-vers
 ```vue
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
+  import ConfigProvider from '@aziontech/ui/config-provider'
   import ConsoleLayout from '@aziontech/ui/console-layout'
   import type { DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import EmptyState from '@aziontech/ui/empty-state'
@@ -231,7 +233,13 @@ Each variant is the same screen in another state: `get_block("detail/detail-vers
   import VersionHistory from './parts/version-history.vue'
   import VersionSwitcher from './parts/version-switcher.vue'
   import VersionTabBar from './parts/version-tab-bar.vue'
-  import { sampleResource, sampleRevertDiff, sampleSettings, sampleVersions } from './sample'
+  import {
+    sampleNow,
+    sampleResource,
+    sampleRevertDiff,
+    sampleSettings,
+    sampleVersions
+  } from './sample'
 
   /** Where a version is in its life: an editable draft, the deployed one, or an earlier built one. */
   export type VersionDetailState = 'draft' | 'deployed' | 'ready'
@@ -336,6 +344,8 @@ Each variant is the same screen in another state: `get_block("detail/detail-vers
     creating?: boolean
     /** A revert to the viewed version is running. */
     reverting?: boolean
+    /** A fixed reference time for the relative times; left out, the real clock reads (the sample brings its own). */
+    now?: string | number | Date
   }
 
   const props = withDefaults(defineProps<VersionDetailProps>(), {
@@ -345,7 +355,8 @@ Each variant is the same screen in another state: `get_block("detail/detail-vers
     revertDiff: undefined,
     environments: undefined,
     creating: false,
-    reverting: false
+    reverting: false,
+    now: undefined
   })
 
   const emit = defineEmits<{
@@ -391,6 +402,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-vers
         createdAt: ''
       }
   )
+  const clock = computed(() => props.now ?? (props.versions === undefined ? sampleNow : undefined))
   const isDraft = computed(() => viewed.value.state === 'draft')
   const deployed = computed(() => versions.value.find((entry) => entry.state === 'deployed'))
   const version = computed(() =>
@@ -467,7 +479,8 @@ Each variant is the same screen in another state: `get_block("detail/detail-vers
 </script>
 
 <template>
-  <div
+  <ConfigProvider
+    :now="clock"
     data-layout-fill
     class="flex h-dvh min-h-0 flex-col"
   >
@@ -636,7 +649,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-vers
         </Resizable.Pane>
       </Resizable>
     </div>
-  </div>
+  </ConfigProvider>
 </template>
 ```
 
@@ -653,6 +666,8 @@ import type {
   VersionDetailVersion
 } from './detail-version.vue'
 import { blankSetting, type CacheSetting } from './detail-version-cache'
+
+export const sampleNow = new Date(Date.UTC(2026, 10, 12, 16)).toISOString()
 
 export const sampleResource: VersionDetailResource = {
   name: 'web-app',

@@ -16,7 +16,7 @@ The account's audit log. An admin or a security reviewer answers "who did this, 
 
 ## When to use
 
-- The account or organisation audit log: sign-ins, security changes, member and role changes, billing changes, deploys.
+- The account or organization audit log: sign-ins, security changes, member and role changes, billing changes, deploys.
 - Any append-only list of events people search by who, what, where and when.
 
 ## When not to use
@@ -251,12 +251,12 @@ Each variant is the same screen in another state: `get_block("account/account-ac
       principal: true,
       hideable: false,
       grow: 2,
-      minWidth: 320
+      minWidth: 240
     },
-    { accessorKey: 'category', header: 'Category', sortable: true, minWidth: 120 },
-    { accessorKey: 'user', header: 'User', sortable: true, minWidth: 200 },
-    { accessorKey: 'ip', header: 'IP address', minWidth: 150 },
-    { accessorKey: 'at', header: 'Date', sortable: true, minWidth: 150 }
+    { accessorKey: 'category', header: 'Category', sortable: true, minWidth: 120, narrow: false },
+    { accessorKey: 'user', header: 'User', sortable: true, minWidth: 200, narrow: false },
+    { accessorKey: 'ip', header: 'IP address', minWidth: 150, narrow: false },
+    { accessorKey: 'at', header: 'Date', sortable: true, minWidth: 150, narrow: false }
   ]
 
   const {
@@ -774,17 +774,29 @@ export function useAccountActivityHistory(
         </template>
         <template #cell-event="{ row, value }">
           <div class="flex min-w-0 flex-col">
-            <span class="truncate">{{ value }}</span>
+            <span
+              class="line-clamp-2 sm:truncate"
+              dir="auto"
+              >{{ value }}</span
+            >
             <div
               aria-hidden="true"
               data-slot="narrow-summary"
               class="mt-(--spacing-2xs) flex min-w-0 flex-col gap-(--spacing-2xs) sm:hidden"
             >
-              <span
-                class="truncate text-body-xs text-(--text-muted)"
-                dir="auto"
-                >{{ row.user }}</span
-              >
+              <div class="flex min-w-0 items-center gap-(--spacing-xs)">
+                <Tag
+                  :label="row.category"
+                  :icon="categoryIcons[row.category] ?? 'az az-tag'"
+                  severity="neutral"
+                  size="small"
+                />
+                <span
+                  class="min-w-0 truncate text-body-xs text-(--text-muted)"
+                  dir="auto"
+                  >{{ row.user }}</span
+                >
+              </div>
               <TableCellTime :value="row.at" />
             </div>
           </div>

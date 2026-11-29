@@ -934,7 +934,9 @@ export const formatInvocationDuration = (
       <div
         class="@container/band flex min-h-(--size-14) flex-wrap items-center gap-x-(--spacing-md) gap-y-(--spacing-xs) px-(--spacing-md) py-(--spacing-xs)"
       >
-        <div class="flex min-w-0 flex-1 basis-(--container-2xs) items-center gap-(--spacing-xs)">
+        <div
+          class="flex min-w-0 flex-1 basis-(--container-2xs) flex-wrap items-center gap-(--spacing-xs)"
+        >
           <i
             class="az az-functions shrink-0 text-body-lg text-(--text-muted)"
             aria-hidden="true"
@@ -956,7 +958,7 @@ export const formatInvocationDuration = (
             aria-hidden="true"
             >/</span
           >
-          <span class="truncate text-label-code-sm text-(--text-muted)">{{ run.id }}</span>
+          <span class="min-w-16 truncate text-label-code-sm text-(--text-muted)">{{ run.id }}</span>
           <CopyButton
             variant="outline"
             :value="run.id"
@@ -1069,7 +1071,7 @@ export const formatInvocationDuration = (
         >
           <span class="text-label-sm text-(--text-muted)">{{ fact.label }}</span>
           <div class="flex min-h-7 min-w-0 items-center">
-            <span class="truncate text-body-sm tabular-nums text-(--text-default)">
+            <span class="min-w-0 break-words text-body-sm tabular-nums text-(--text-default)">
               {{ fact.value }}
             </span>
           </div>

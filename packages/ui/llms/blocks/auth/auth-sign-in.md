@@ -2262,7 +2262,7 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
 </script>
 
 <template>
-  <div class="flex flex-col gap-(--spacing-xs)">
+  <div class="@container/signed-in-as flex flex-col gap-(--spacing-xs)">
     <h2 class="text-label-md text-(--text-muted)">Signed in as</h2>
     <Item
       variant="outline"
@@ -2283,10 +2283,15 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
           >
         </Item.Title>
         <Item.Description>
-          <span class="block wrap-anywhere">{{ account.email }}</span>
+          <span
+            class="block truncate"
+            dir="ltr"
+            :title="account.email"
+            >{{ account.email }}</span
+          >
         </Item.Description>
       </Item.Content>
-      <Item.Actions>
+      <Item.Actions class="@max-sm/signed-in-as:basis-full">
         <Button
           label="Switch account"
           variant="outline"

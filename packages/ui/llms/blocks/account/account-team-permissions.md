@@ -16,7 +16,7 @@ Who can do what in the account. An admin keeps one team per role (Administrators
 
 ## When to use
 
-- Role-based access for an account or organisation: teams, roles or groups that bundle permissions.
+- Role-based access for an account or organization: teams, roles or groups that bundle permissions.
 - Any grant of view and edit rights over a fixed list of resources.
 
 ## When not to use
@@ -467,7 +467,7 @@ Each variant is the same screen in another state: `get_block("account/account-te
               size="medium"
               icon="az az-users"
               title="No teams yet"
-              description="Create a team for each role in your organisation, then add people to it."
+              description="Create a team for each role in your organization, then add people to it."
             >
               <template #actions>
                 <Button
