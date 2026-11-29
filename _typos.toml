@@ -27,6 +27,8 @@ extend-exclude = [
   "packages/ui/docs/reviews/audit-in-ci/findings.json",
   # Lint canary: the misspelled aria-lable is the violation the canary must catch.
   "lint-canaries/eslint/accessibility/aria-props.vue",
+  # Audit-probe baselines: page text the probes cut off at a fixed length, quoted verbatim.
+  "apps/visual/*-baseline.json",
   # Lockfiles and visual baselines.
   "pnpm-lock.yaml",
   "*.snap",

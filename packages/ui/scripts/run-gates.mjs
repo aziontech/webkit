@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import { spawnSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
@@ -279,12 +280,37 @@ export function parseGateArgs(argv) {
   return opts
 }
 
-function runGate(gate) {
+export const SIX_ZERO_TITLE = 'feat(ui)!: release Azion UI 6.0, the clean break'
+
+function openPrTitle() {
+  const res = spawnSync('gh', ['pr', 'view', '--json', 'title', '--jq', '.title'], {
+    cwd: ROOT,
+    encoding: 'utf8',
+    timeout: 15000
+  })
+  return res.status === 0 ? res.stdout.trim() : ''
+}
+
+export function resolvePrTitle({ env = process.env, prTitle = openPrTitle, pkg } = {}) {
+  if (env.PR_TITLE) return { title: env.PR_TITLE, source: 'PR_TITLE' }
+  if (env.GATES_PR_TITLE) return { title: env.GATES_PR_TITLE, source: 'GATES_PR_TITLE' }
+  const open = prTitle()
+  if (open) return { title: open, source: 'the open pull request' }
+  const manifest = pkg ?? JSON.parse(readFileSync(resolve(PKG, 'package.json'), 'utf8'))
+  const major = Number.parseInt(String(manifest.version ?? '').split('.')[0], 10)
+  if (manifest.name === '@aziontech/ui' && major < 6) {
+    return { title: SIX_ZERO_TITLE, source: 'the unreleased 6.0 line' }
+  }
+  return { title: '', source: 'none' }
+}
+
+function runGate(gate, env) {
   const started = Date.now()
   let output = ''
   for (const [cmd, ...args] of gate.steps) {
     const res = spawnSync(cmd, args, {
       cwd: gate.root ? ROOT : PKG,
+      env,
       encoding: 'utf8',
       maxBuffer: 64 * 1024 * 1024
     })
@@ -313,10 +339,13 @@ export function formatTable(results) {
 
 export function runGates(opts) {
   const results = []
+  const pr = resolvePrTitle()
+  const env = pr.title ? { ...process.env, PR_TITLE: pr.title } : process.env
+  if (!opts.json) process.stderr.write(`PR title (${pr.source}): ${pr.title || '(none)'}\n`)
   for (const gate of GATES) {
     if (opts.only && !opts.only.includes(gate.id)) continue
     if (!opts.json) process.stderr.write(`… ${gate.label}\n`)
-    const result = runGate(gate)
+    const result = runGate(gate, env)
     results.push(result)
     if (!result.pass && opts.bail) break
   }
