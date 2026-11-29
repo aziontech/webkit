@@ -8,6 +8,8 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import {
+  allowedHosts,
+  checkPageUrl,
   formatPageResult,
   formatStep,
   operatePage,
@@ -101,6 +103,36 @@ test('operatePage says how to install Playwright when the project has none', asy
   } finally {
     cleanup(dir)
   }
+})
+
+test('operatePage opens only http(s) pages on a local or listed host', async () => {
+  for (const url of [
+    'file:///etc/passwd',
+    'data:text/html,<p>hi</p>',
+    'javascript:alert(1)',
+    'ftp://127.0.0.1/'
+  ]) {
+    const result = await operatePage(PKG_ROOT, url, [], { chromium: null })
+    assert.equal(result.ok, false)
+    assert.match(result.error, /only http:\/\/ and https:\/\//, url)
+  }
+  for (const url of ['https://example.com/', 'http://169.254.169.254/latest/meta-data/']) {
+    const result = await operatePage(PKG_ROOT, url, [], { chromium: null })
+    assert.match(result.error, /is not a local host/, url)
+  }
+  assert.match(
+    (await operatePage(PKG_ROOT, 'not a url', [], { chromium: null })).error,
+    /not a URL/
+  )
+  for (const url of ['http://localhost:5173/a', 'http://127.0.0.1/', 'http://[::1]:4173/']) {
+    assert.equal(checkPageUrl(url).href, new URL(url).href)
+  }
+  const hosts = allowedHosts(['preview.example.com'], {
+    AZION_UI_PAGE_HOSTS: 'Staging.Example.Org'
+  })
+  assert.equal(checkPageUrl('https://preview.example.com/x', hosts).hostname, 'preview.example.com')
+  assert.equal(checkPageUrl('https://staging.example.org/', hosts).hostname, 'staging.example.org')
+  assert.throws(() => checkPageUrl('https://example.net/', hosts), /not a local host/)
 })
 
 const require = createRequire(join(PKG_ROOT, 'package.json'))
@@ -243,5 +275,46 @@ test('azion-ui page runs the steps through the CLI', { skip: noBrowser }, async 
   } finally {
     server.close()
     cleanup(dir)
+  }
+})
+
+test('goto and navigations stay on the starting origin', { skip: noBrowser }, async () => {
+  const away = createServer((req, res) => {
+    res.writeHead(200, { 'content-type': 'text/html' }).end('<title>Away</title><h1>Secret</h1>')
+  })
+  await new Promise((resolve) => away.listen(0, '127.0.0.1', resolve))
+  const awayUrl = `http://localhost:${away.address().port}/`
+  const home = createServer((req, res) => {
+    res
+      .writeHead(200, { 'content-type': 'text/html' })
+      .end(`<title>Home</title><h1>Home</h1><a href="${awayUrl}">Away</a>`)
+  })
+  await new Promise((resolve) => home.listen(0, '127.0.0.1', resolve))
+  const url = `http://127.0.0.1:${home.address().port}/`
+  try {
+    const jump = await operatePage(PKG_ROOT, url, [`goto ${awayUrl}`], { timeout: 500 })
+    assert.equal(jump.ok, false)
+    assert.match(jump.steps[0].error, /leaves http:\/\/127\.0\.0\.1:\d+; use a path on it/)
+
+    const same = await operatePage(PKG_ROOT, url, ['goto /', 'expect heading "Home"'], {
+      timeout: 500
+    })
+    assert.equal(same.ok, true, formatPageResult(same))
+
+    const link = await operatePage(
+      PKG_ROOT,
+      url,
+      ['click link "Away"', 'expect heading "Secret"'],
+      {
+        timeout: 500
+      }
+    )
+    assert.equal(link.ok, false)
+    assert.match(link.error, /the page left http:\/\/127\.0\.0\.1:\d+ for http:\/\/localhost:\d+/)
+    assert.equal(link.snapshot, '')
+    assert.doesNotMatch(JSON.stringify(link), /Secret/)
+  } finally {
+    home.close()
+    away.close()
   }
 })
