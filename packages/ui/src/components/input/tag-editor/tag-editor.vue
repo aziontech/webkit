@@ -176,7 +176,7 @@
     :aria-invalid="isInvalid || undefined"
     :data-invalid="isInvalid || null"
     :data-disabled="isDisabled || null"
-    class="flex w-full min-w-0 flex-col"
+    class="flex w-full min-w-0 flex-col [&_input::-webkit-calendar-picker-indicator]:hidden"
     :data-testid="testId"
   >
     <AttributeEditor
