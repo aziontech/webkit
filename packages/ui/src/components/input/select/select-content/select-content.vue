@@ -103,9 +103,6 @@
 
   const listState = () => {
     const count = rowCount()
-    const needed =
-      props.loading || props.error || props.moreRows || props.loadingMore || count === 0
-    if (!needed) return null
     return h(ListState, {
       size: 'small',
       loading: props.loading,

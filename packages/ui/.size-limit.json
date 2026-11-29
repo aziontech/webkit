@@ -511,7 +511,7 @@
   {
     "name": "article-index-section",
     "path": "src/components/section/article-index-section/article-index-section.vue",
-    "limit": "41.75 KB",
+    "limit": "41.7 KB",
     "entryOnly": true
   },
   {
@@ -550,7 +550,7 @@
   {
     "name": "hero-form-section",
     "path": "src/components/section/hero-form-section/hero-form-section.vue",
-    "limit": "56.3 KB",
+    "limit": "56.25 KB",
     "entryOnly": true
   },
   {
@@ -661,7 +661,7 @@
   {
     "name": "listing-index-section",
     "path": "src/components/section/listing-index-section/listing-index-section.vue",
-    "limit": "47.85 KB",
+    "limit": "47.8 KB",
     "entryOnly": true
   },
   {
@@ -1423,7 +1423,7 @@
   {
     "name": "schema-form",
     "path": "src/components/input/schema-form/schema-form.vue",
-    "limit": "69.8 KB",
+    "limit": "69.75 KB",
     "entryOnly": true
   },
   {

@@ -4427,7 +4427,3 @@ Budget-raise: sources 4.65 KB → 4.85 KB (measured 4.84 KB): its lazy menu now 
 Budget-raise: conversation-history 20.75 KB → 21.1 KB (measured 21.08 KB): its lazy menus now load `ListState` lazily too, so shared modules move into their own chunk beside the entry (A7-034).
 Budget-raise: context-menu 15.15 KB → 15.2 KB (measured 15.19 KB): closing a pointer-opened menu walks up to the nearest focusable element of the area, or its first control, to return focus there (A7-010).
 Budget-raise: context-menu-root 9.35 KB → 9.4 KB (measured 9.38 KB): closing a pointer-opened menu walks up to the nearest focusable element of the area, or its first control, to return focus there (A7-010).
-Budget-raise: schema-form 69.75 KB → 69.8 KB (measured 69.77 KB): `Select.Content` skips mounting `ListState` while the options need no list state, so opening a Select does less work (A7-189).
-Budget-raise: article-index-section 41.7 KB → 41.75 KB (measured 41.71 KB): `Select.Content` skips mounting `ListState` while the options need no list state, so opening a Select does less work (A7-189).
-Budget-raise: hero-form-section 56.25 KB → 56.3 KB (measured 56.26 KB): `Select.Content` skips mounting `ListState` while the options need no list state, so opening a Select does less work (A7-189).
-Budget-raise: listing-index-section 47.8 KB → 47.85 KB (measured 47.81 KB): `Select.Content` skips mounting `ListState` while the options need no list state, so opening a Select does less work (A7-189).
