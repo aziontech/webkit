@@ -321,7 +321,7 @@
         size="small"
       />
       <EmptyState
-        key="empty-state-2"
+        key="empty-state-3"
         v-else-if="remote.held.value"
         :data-testid="`${testId}__remote`"
         :title="t('filePreview.remote', { host: remote.host.value })"

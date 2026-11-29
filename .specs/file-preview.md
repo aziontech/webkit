@@ -3,7 +3,7 @@ name: file-preview
 category: content
 structure: monolithic
 status: implemented
-spec_version: 2
+spec_version: 3
 template: 2
 checksum: 694275af00c2182d4a37f12ed18de3bdcbd212652ad228563a435ac8e631e06a
 created: 2026-11-16

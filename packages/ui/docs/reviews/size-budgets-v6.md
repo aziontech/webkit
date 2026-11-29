@@ -4638,3 +4638,29 @@ Budget-raise: console-layout 91.8 KB → 92.05 KB (measured 92.00 KB): its Sideb
 Budget-raise: console-layout-root 91.25 KB → 91.5 KB (measured 91.44 KB): its Sidebar holds the rail width while the panel slides out, then drops it once (useSidebarLeave, R1-F9-1)
 
 Budget-raise: doc-layout 81.6 KB → 81.75 KB (measured 81.72 KB): its Sidebar holds the rail width while the panel slides out, then drops it once (useSidebarLeave, R1-F9-1)
+
+## Component leftovers of audit 7 (2026-11-29, run R1 lane N3)
+
+Budget-raise: doc-prose 5 KB → 5.05 KB (measured 5.01 KB): the small size for prose inside a drawer or card (size prop, data-size, A7-149, R1-N3)
+
+Budget-raise: console-trace-scene 76.6 KB → 77.45 KB (measured 77.44 KB): the scene clips its page at the top of the first row its frame would cut (useSceneRowClip with its resize, mutation and animation listeners, A7-235, R1-N3-7), and FlowDiagram inside it draws branch connectors (A7-218)
+
+Budget-raise: timeline 20.05 KB → 20.1 KB (measured 20.06 KB): the configurable placeholder count (loadingCount, A7-182)
+
+Budget-raise: timeline-root 2.8 KB → 2.85 KB (measured 2.82 KB): the configurable placeholder count (loadingCount, A7-182)
+
+Budget-raise: save-bar 4.8 KB → 4.85 KB (measured 4.82 KB): the centered bar docks full width below @md of the bar (A7-263, R1-N3-3)
+
+Budget-raise: config-provider 15.05 KB → 15.15 KB (measured 15.11 KB): the en catalog gains contributionGraph.hintTouch and the FilePreview remote, remoteDetail and load strings (A7-257, A7-204)
+
+Budget-raise: locales-pt-BR 13.35 KB → 13.45 KB (measured 13.42 KB): the catalog gains contributionGraph.hintTouch and the FilePreview remote, remoteDetail and load strings (A7-257, A7-204)
+
+Budget-raise: locales-es 13.5 KB → 13.55 KB (measured 13.52 KB): the catalog gains contributionGraph.hintTouch and the FilePreview remote, remoteDetail and load strings (A7-257, A7-204)
+
+Budget-raise: tag-editor 23.55 KB → 23.6 KB (measured 23.56 KB): the en catalog it embeds gains contributionGraph.hintTouch and the FilePreview remote strings (A7-257, A7-204)
+
+Budget-raise: file-preview 8.7 KB → 9.1 KB (measured 9.05 KB): deferRemote holds a remote src behind Load preview (useFilePreviewRemote and its empty state with a Button, A7-204, R1-N3-5)
+
+Budget-raise: flow-diagram 23.15 KB → 23.45 KB (measured 23.42 KB): a stacked diagram draws the edges that skip the next step as connectors in an end gutter (branchLinks, data-routed, A7-218, R1-N3-6)
+
+Budget-raise: flow-diagram-root 20.45 KB → 20.7 KB (measured 20.68 KB): a stacked diagram draws the edges that skip the next step as connectors in an end gutter (branchLinks, data-routed, A7-218, R1-N3-6)
