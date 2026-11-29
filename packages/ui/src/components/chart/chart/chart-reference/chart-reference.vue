@@ -29,6 +29,7 @@
 
   const LABEL_GAP = 4
   const LABEL_ROOM = 16
+  const LABEL_CHAR_WIDTH = 7
 
   const attrs = useAttrs()
   const ctx = useChartContext()
@@ -72,12 +73,20 @@
     return { band: entry.band, near, far, edges, at: edges[0] ?? near }
   })
 
-  const readingsAtEnd = computed<number[]>(() => {
-    const last = ctx.category.value.count - 1
-    if (last < 0) return []
+  const readingsUnderLabel = computed<number[]>(() => {
+    const layout = ctx.category.value
+    if (layout.count < 1) return []
+    const box = plot.value
+    const width = props.label.length * LABEL_CHAR_WIDTH + LABEL_GAP * 2
+    const from = ctx.rtl.value ? box.left : box.left + box.width - width
+    const to = from + width
+    const indices = Array.from({ length: layout.count }, (_, index) => index).filter((index) => {
+      const at = layout.position(index)
+      return at >= from - layout.step && at <= to + layout.step
+    })
     return ctx.series.value
       .filter((entry) => !ctx.hidden.value.has(entry.id))
-      .map((entry) => entry.values[last])
+      .flatMap((entry) => indices.map((index) => entry.values[index]))
       .filter(isFiniteNumber)
       .map((value) => ctx.valueScale.value(value))
   })
@@ -85,7 +94,7 @@
   const bandLabelY = (near: number, far: number): { y: number; hanging: boolean } => {
     const box = plot.value
     const clear = (top: number) =>
-      readingsAtEnd.value.every((at) => at < top - 2 || at > top + LABEL_ROOM + 2)
+      readingsUnderLabel.value.every((at) => at < top - 2 || at > top + LABEL_ROOM + 2)
     const inside = near + LABEL_GAP
     if (far - near >= LABEL_ROOM + LABEL_GAP && clear(inside)) return { y: inside, hanging: true }
     const above = near - LABEL_GAP - LABEL_ROOM

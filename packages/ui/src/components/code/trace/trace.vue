@@ -300,7 +300,7 @@
           :data-testid="`${testId}__axis`"
         >
           <span
-            v-for="tick in ticks"
+            v-for="tick in spans.length && !loading && !error ? ticks : []"
             :key="tick.at"
             :data-edge="tick.edge"
             :data-density="tick.density"

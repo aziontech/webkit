@@ -76,7 +76,7 @@
   >
     <template #leading>
       <i
-        class="az az-search text-button-md"
+        class="az az-search text-body-sm"
         aria-hidden="true"
       />
     </template>

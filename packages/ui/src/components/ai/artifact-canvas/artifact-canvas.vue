@@ -5,9 +5,9 @@
   import { useElementListener } from '../../../composables/use-element-listener'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
-  import CopyButton from '../../action/copy-button/copy-button.vue'
   import IconButton from '../../action/icon-button/icon-button.vue'
   import ResponseBranches from '../response-branches/response-branches.vue'
+  import ArtifactCanvasActions from './parts/artifact-canvas-actions.vue'
 
   export type ArtifactCanvasType = 'code' | 'table' | 'document'
 
@@ -54,7 +54,7 @@
   const slots = defineSlots<{
     /** The artifact of the version shown: a `CodeBlock`, a `DataTable`, prose. Scrolls inside. */
     default?(props: { version: number }): unknown
-    /** Extra icon actions in the toolbar, before Copy and Download (Insert into editor, Run). */
+    /** Extra icon actions before Copy and Download (Insert into editor, Run), in the toolbar or, with one version, the header. */
     actions?(): unknown
   }>()
 
@@ -73,8 +73,7 @@
       ({ code: 'az az-code', table: 'az az-table', document: 'az az-file' })[props.type] ??
       'az az-file'
   )
-  const hasToolbar = () =>
-    props.versions > 1 || !!props.copyValue || !!props.downloadHref || !!slots.actions
+  const hasActions = () => !!props.copyValue || !!props.downloadHref || !!slots.actions
 
   watch(
     () => props.streaming,
@@ -136,6 +135,16 @@
           {{ meta }}
         </p>
       </div>
+      <ArtifactCanvasActions
+        v-if="versions <= 1 && hasActions()"
+        :title="title"
+        :copy-value="copyValue"
+        :download-href="downloadHref"
+        :test-id="testId"
+        @copy="(event: MouseEvent, value: string) => emit('copy', event, value)"
+      >
+        <slot name="actions" />
+      </ArtifactCanvasActions>
       <IconButton
         icon="az az-x"
         variant="ghost"
@@ -146,7 +155,7 @@
       />
     </header>
     <div
-      v-if="hasToolbar()"
+      v-if="versions > 1"
       :data-testid="`${testId}__toolbar`"
       class="flex flex-wrap items-center justify-between gap-(--spacing-xs) border-b border-(--border-default) px-(--spacing-md) py-(--spacing-2xs)"
     >
@@ -157,27 +166,17 @@
         :disabled="streaming"
         :data-testid="`${testId}__versions`"
       />
-      <div class="ms-auto flex shrink-0 items-center gap-(--spacing-2xs)">
+      <ArtifactCanvasActions
+        v-if="hasActions()"
+        :title="title"
+        :copy-value="copyValue"
+        :download-href="downloadHref"
+        :test-id="testId"
+        class="ms-auto"
+        @copy="(event: MouseEvent, value: string) => emit('copy', event, value)"
+      >
         <slot name="actions" />
-        <CopyButton
-          v-if="copyValue"
-          size="small"
-          :value="copyValue"
-          :aria-label="t('artifactCanvas.copy', { title })"
-          :data-testid="`${testId}__copy`"
-          @copy="(event, value) => emit('copy', event, value)"
-        />
-        <IconButton
-          v-if="downloadHref"
-          icon="az az-download"
-          variant="ghost"
-          size="small"
-          :href="downloadHref"
-          :ariaLabel="t('artifactCanvas.download', { title })"
-          :download="title"
-          :data-testid="`${testId}__download`"
-        />
-      </div>
+      </ArtifactCanvasActions>
     </div>
     <div
       role="region"

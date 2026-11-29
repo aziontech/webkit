@@ -78,6 +78,14 @@ describe('ArtifactCanvas', () => {
     expect(view.queryByTestId('artifact-canvas__toolbar')).toBeNull()
   })
 
+  it('puts the actions in the header and draws no toolbar row with one version', () => {
+    const view = harness({ versions: 1, copyValue: 'SELECT 1;' })
+    expect(view.queryByTestId('artifact-canvas__toolbar')).toBeNull()
+    expect(
+      view.container.querySelector('header')!.contains(view.getByTestId('artifact-canvas__copy'))
+    ).toBe(true)
+  })
+
   it('offers Download with the title as file name', () => {
     const view = harness({ downloadHref: 'data:text/plain,SELECT', versions: 1 })
     const link = view.getByRole('link', { name: 'Download top-orders.sql' })
@@ -167,16 +175,16 @@ describe('ArtifactCanvas', () => {
         setup: () => ({ shown }),
         template: `<ArtifactCanvas title="Report"><template v-if="shown" #actions><span data-testid="probe">Slotted</span></template></ArtifactCanvas>`
       })
-      expect(queryByTestId('artifact-canvas__toolbar')).toBeNull()
+      expect(queryByTestId('artifact-canvas__actions')).toBeNull()
 
       shown.value = true
       await nextTick()
-      expect(queryByTestId('artifact-canvas__toolbar')).not.toBeNull()
+      expect(queryByTestId('artifact-canvas__actions')).not.toBeNull()
       expect(queryByTestId('probe')).not.toBeNull()
 
       shown.value = false
       await nextTick()
-      expect(queryByTestId('artifact-canvas__toolbar')).toBeNull()
+      expect(queryByTestId('artifact-canvas__actions')).toBeNull()
       expect(queryByTestId('probe')).toBeNull()
     })
   })

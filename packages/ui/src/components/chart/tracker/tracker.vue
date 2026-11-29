@@ -302,7 +302,7 @@
             <span
               v-for="index in GHOST_BLOCKS"
               :key="index"
-              class="flex-1 bg-(--chart-series-other) first:rounded-s-(--shape-control) last:rounded-e-(--shape-control)"
+              class="flex-1 bg-(--chart-series-other) forced-color-adjust-none first:rounded-s-(--shape-control) last:rounded-e-(--shape-control)"
             />
           </span>
           <span

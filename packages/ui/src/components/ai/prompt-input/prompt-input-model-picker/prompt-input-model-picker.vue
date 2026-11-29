@@ -138,7 +138,7 @@
     'forced-colors:border-y-0 hover:bg-(--bg-hover) data-[selected]:bg-(--bg-selected)'
 
   const ROW_BUTTON_CLASS =
-    'min-w-0 flex-1 before:hidden after:hidden [&>[data-slot=content]]:flex-1'
+    'min-w-0 flex-auto before:hidden after:hidden [&>[data-slot=content]]:flex-1'
 
   const STAR_CLASS =
     'opacity-0 group-hover/row:opacity-100 group-focus-within/row:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100 data-[active]:opacity-100 data-[active]:text-(--text-default)'
@@ -340,7 +340,7 @@
               >
               <span
                 v-else-if="option.description"
-                class="ms-(--spacing-2xs) max-w-36 shrink-0 truncate text-body-xs text-(--text-muted)"
+                class="ms-(--spacing-2xs) min-w-0 max-w-36 shrink-[100] truncate text-body-xs text-(--text-muted)"
               >
                 {{ option.description }}
               </span>

@@ -212,6 +212,21 @@ describe('ContributionGraph', () => {
     ])
   })
 
+  it('marks the start edge while earlier weeks are scrolled out', async () => {
+    const view = mount()
+    const fade = view.getByTestId('contribution-graph__fade-start')
+    const frame = fade.parentElement as HTMLElement
+    const scroller = frame.firstElementChild as HTMLElement
+    scroller.style.overflowX = 'auto'
+    scroller.style.width = '160px'
+    scroller.scrollLeft = scroller.scrollWidth
+    await fireEvent.scroll(scroller)
+    expect(frame.hasAttribute('data-overflow-start')).toBe(true)
+    scroller.scrollLeft = 0
+    await fireEvent.scroll(scroller)
+    expect(frame.hasAttribute('data-overflow-start')).toBe(false)
+  })
+
   it('says it is loading to assistive tech', () => {
     const view = mount({ loading: true })
     expect(view.getByRole('status').textContent).toContain('Loading contributions')

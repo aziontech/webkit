@@ -163,6 +163,19 @@ describe('StatTile', () => {
     expect(root.textContent).toContain('The request timed out.')
   })
 
+  it('keeps a tile with no trend at its height on error, with the tag in the delta slot', () => {
+    const view = mount({ value: 48210, delta: 4, error: 'The request timed out.' })
+    expect(view.getByTestId('stat-tile__error-label').textContent).toContain("Couldn't load")
+    expect(view.queryByTestId('stat-tile__empty')).toBeNull()
+    expect(view.queryByTestId('stat-tile__delta')).toBeNull()
+  })
+
+  it('lays the loading lines out in the figure row', () => {
+    const view = mount({ loading: true, deltaLabel: 'vs last week' })
+    const loading = view.getByTestId('stat-tile__loading')
+    expect(loading.parentElement?.querySelectorAll('[data-testid="skeleton"]').length).toBe(1)
+  })
+
   it('keeps the Skeleton while loading even with an error set', () => {
     const view = mount({ loading: true, error: 'The request timed out.' })
     expect(view.getByTestId('stat-tile__loading')).toBeTruthy()

@@ -8,7 +8,7 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=2053-7649
   node_id: 2053:7649
-checksum: 41a6a3cbef0e34157b6c5d964ef9c5f061fa5c53db2aa1a44f5458c31caafe01
+checksum: 9c62408a2e0be00a5d0791ae6c9c9ec41029bd84a1395a57ab896ff7561bb6bc
 created: 2026-11-15
 last_updated: 2026-11-27
 ---
@@ -284,7 +284,7 @@ Per-column slots are name-computed at runtime, one per column id, so they are ty
 - `data-sortable` and `data-sort` (`none` | `ascending` | `descending`) on TableHeadCell; `aria-sort` mirrors `data-sort`.
 - `data-sort` (`none` | `ascending` | `descending`) on TableSortButton.
 - `data-clickable` on TableCell mirrors the `clickable` prop.
-- Stacked rows (opt-in `stackable`): by default the grid scrolls sideways at every width, as the console does on a phone. With `stackable`, the table measures its own box; below `--container-lg` (552 px) it sets `data-stacked` and each body row stacks its cells. Stacked rows draw no frame of their own: they keep the row rule between them and sit flush in the table, so a stacked table inside a card or a bordered table shows one frame, never a card inside a card (`styling.md`, never double a line). The checkbox, the principal column and the action column share the first line; every other column takes its own line as a label (the column `label` or `header`, `aria-hidden`) and its value. The header row stays in the DOM visually hidden, so screen readers keep the column headers; frozen offsets and fades are dropped. A hand-composed table never stacks.
+- Stacked rows (opt-in `stackable`): by default the grid scrolls sideways at every width, as the console does on a phone. With `stackable`, the table measures its own box; below `--container-lg` (552 px) it sets `data-stacked` and each body row stacks its cells. Stacked rows draw no frame of their own: they keep the row rule between them and sit flush in the table, so a stacked table inside a card or a bordered table shows one frame, never a card inside a card (`styling.md`, never double a line). The checkbox, the principal column and the action column share the first line, and the principal drops its wide-table width cap so its title truncates only at the row's edge (A7-245); every other column takes its own line as a label (the column `label` or `header`, `aria-hidden`) and its value. The header row stays in the DOM visually hidden, so screen readers keep the column headers; frozen offsets and fades are dropped. A hand-composed table never stacks.
 - Stacked select-all (`selectable`): in the stacked layout the header checkbox is not rendered; a visible, labelled **Select all rows** checkbox sits above the stacked rows (`__stacked-select-all`) and toggles the page, with the same indeterminate state.
 - Per-row selectability (`rowSelectable`): a row the function rejects renders an empty selection cell, ignores `selectOnRowClick` and is skipped by Select all; the header checkbox reads `all` when every selectable row is selected.
 - Density and wrapping: `data-density="compact"` on the root shrinks the header (through `Table.Header`'s `density`) and the body cells (`min-h-9`, `--spacing-2xs` block padding); `data-wrap` lets cell text (and any `.truncate` inside a cell) wrap. `striped` shades odd body rows with `var(--bg-surface-raised)` (selected and hover still win).

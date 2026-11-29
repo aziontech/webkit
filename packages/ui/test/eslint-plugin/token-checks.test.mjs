@@ -230,6 +230,21 @@ test('container-query-on-container stays silent when the query sits on a child',
   }
 })
 
+test('nth-child-of-selector fires on the of S form and stays silent on a plain nth-child', () => {
+  for (const content of [
+    'class="[&>tr:nth-last-child(1_of_:not([hidden]))]:border-b-0"',
+    'class="[&>li:nth-child(2n_of_.visible)]:bg-(--bg-hover)"'
+  ]) {
+    assert.ok(ids(content).includes('nth-child-of-selector'), `expected it for: ${content}`)
+  }
+  for (const content of [
+    'class="[&>tr:last-child]:border-b-0"',
+    'class="[&>li:nth-child(2n)]:bg-(--bg-hover)"'
+  ]) {
+    assert.ok(!ids(content).includes('nth-child-of-selector'), `expected silence for: ${content}`)
+  }
+})
+
 test('has-on-scroll-frame fires on a :has() variant read from the scroll frame', () => {
   for (const content of [
     // The one that shipped: the table scroll cue hid under a frozen column this way.

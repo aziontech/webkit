@@ -916,6 +916,18 @@ describe('DataTable', () => {
       ])
     })
 
+    it('lets the principal cell of a stacked row run to the card edge', async () => {
+      const principalColumns = columns.map((column, index) =>
+        index === 0 ? { ...column, principal: true } : column
+      )
+      const view = mountIn(320, { stackable: true, columns: principalColumns })
+      await waitFor(() =>
+        expect(view.getByTestId('data-table').hasAttribute('data-stacked')).toBe(true)
+      )
+      const first = within(view.getAllByRole('row')[1]!).getAllByRole('cell')[0]!
+      expect(first.classList.contains('max-w-none!')).toBe(true)
+    })
+
     it('drops a narrow: false column from the header, the rows and the skeleton below --container-sm', async () => {
       const narrowColumns = columns.map((column, index) =>
         index === 1 ? { ...column, narrow: false } : column

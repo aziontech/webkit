@@ -48,16 +48,23 @@
   const LIST = [92, 74, 58, 41, 27]
   const WAVE =
     'M0 72 C8 64 14 66 20 68 S32 56 40 58 S54 50 60 54 S74 42 80 46 S94 36 100 38 L100 100 L0 100 Z'
+  const ROOT_CLASS =
+    'relative flex h-full min-h-0 w-full flex-1 items-center justify-center overflow-hidden ' +
+    'data-[round]:flex-col data-[round]:gap-(--spacing-xs) data-[round]:py-(--spacing-sm)'
+  const CARD_CLASS =
+    'relative m-(--spacing-sm) flex max-w-(--container-xs) flex-col items-center gap-(--spacing-2xs) in-data-[round]:my-0 ' +
+    'rounded-(--shape-card) bg-(--bg-surface) px-(--spacing-sm) py-(--spacing-xs) text-center'
+  const round = computed(() => props.shape === 'donut' || props.shape === 'gauge')
   const STRIP = Array.from({ length: 30 }, (_, index) => index)
-  const GRID = Array.from({ length: 52 * 7 }, (_, index) => index)
 </script>
 
 <template>
   <div
     :data-type="type"
     :data-shape="shape"
+    :data-round="round || null"
     :data-testid="`${testId}__placeholder`"
-    class="relative flex h-full min-h-0 w-full flex-1 items-center justify-center overflow-hidden"
+    :class="ROOT_CLASS"
   >
     <svg
       v-if="shape === 'line'"
@@ -101,10 +108,11 @@
       />
     </svg>
     <svg
-      v-else-if="shape === 'donut' || shape === 'gauge'"
+      v-else-if="round"
       aria-hidden="true"
+      :data-testid="`${testId}__placeholder-ghost`"
       :viewBox="shape === 'donut' ? '0 0 100 100' : '0 0 100 56'"
-      class="absolute inset-0 m-auto size-full max-h-full fill-none stroke-(--chart-series-other) opacity-40"
+      class="relative min-h-12 w-full max-h-40 flex-1 fill-none stroke-(--chart-series-other) opacity-40"
     >
       <circle
         v-if="shape === 'donut'"
@@ -138,17 +146,26 @@
     <svg
       v-else-if="shape === 'grid'"
       aria-hidden="true"
-      viewBox="0 0 208 28"
-      preserveAspectRatio="xMinYMid meet"
       class="absolute inset-0 size-full fill-(--chart-series-other) opacity-40"
     >
+      <defs>
+        <pattern
+          :id="`${testId}__placeholder-cells`"
+          width="13"
+          height="13"
+          patternUnits="userSpaceOnUse"
+        >
+          <rect
+            width="11"
+            height="11"
+            rx="2"
+          />
+        </pattern>
+      </defs>
       <rect
-        v-for="index in GRID"
-        :key="index"
-        :x="Math.floor(index / 7) * 4"
-        :y="(index % 7) * 4"
-        width="3"
-        height="3"
+        width="100%"
+        height="100%"
+        :fill="`url(#${testId}__placeholder-cells)`"
       />
     </svg>
     <svg
@@ -180,7 +197,7 @@
     <div
       :role="failed ? 'alert' : undefined"
       :data-testid="cardId"
-      class="relative m-(--spacing-sm) flex max-w-(--container-xs) flex-col items-center gap-(--spacing-2xs) rounded-(--shape-card) bg-(--bg-surface) px-(--spacing-sm) py-(--spacing-xs) text-center"
+      :class="CARD_CLASS"
     >
       <p
         :data-testid="`${cardId}__title`"

@@ -203,6 +203,7 @@ describe('Trace', () => {
     expect(view.queryByRole('treegrid')).toBeNull()
     expect(view.queryByRole('region')).toBeNull()
     expect(view.getByTestId('trace__axis')).toBeTruthy()
+    expect(view.getByTestId('trace__axis').textContent?.trim()).toBe('')
     expect((view.getByRole('textbox', { name: 'Search spans' }) as HTMLInputElement).disabled).toBe(
       true
     )

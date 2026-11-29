@@ -27,6 +27,15 @@ describe('AgentQuestion', () => {
     ).toBeTruthy()
   })
 
+  it('keeps a short inline code token on one line and lets a long one wrap', () => {
+    const { getByTestId } = render(AgentQuestion, {
+      props: { ...base, title: 'Merge `b-4821` into `edge-firewall-production-rules-v2`?' }
+    })
+    const [short, long] = getByTestId('agent-question__title').querySelectorAll('code')
+    expect(short?.classList.contains('whitespace-nowrap')).toBe(true)
+    expect(long?.classList.contains('whitespace-nowrap')).toBe(false)
+  })
+
   it('is a group named by its question and described by its description', () => {
     const { getByRole, getByTestId, getByText } = render(AgentQuestion, {
       props: { ...base, title: 'Use `<b>x</b>`?' }

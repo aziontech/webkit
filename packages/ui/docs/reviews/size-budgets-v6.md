@@ -4413,3 +4413,33 @@ Budget-raise: select-content 27.5 KB → 27.55 KB (measured 27.51 KB): the table
 ## Blocks split into parts (2026-11-28, run R1 wave 2 blocks)
 
 Budget-raise: package unpacked 36,750,000 → 36,775,000 bytes (measured 36,752,094): the blocks lane splits twelve block pages into `parts/` and `use-<block>.ts` modules and four copying variants into parts (CODE_QUALITY 3.12, R1-W2B-1). Each new part carries its own typed props interface, JSDoc and imports, so the block folders grow by about 25 KB; moving 95 hand-mapped option lists to `options` takes back about 14 KB.
+
+## Audit 7 fixes, lane F2 (2026-11-28, run R1 wave 4)
+
+Budget-raise: data-table 63.55 KB → 64.5 KB (measured 63.85 KB): the cut column header fade (A7-046) and the stacked principal class (A7-245).
+
+Budget-raise: console-application-scene 120.35 KB → 121.9 KB (measured 120.65 KB): it imports DataTable and charts: the cut-header fade (A7-046), the stacked principal (A7-245) and the reference band label check (A7-095).
+
+Budget-raise: feature-widgets-section 21 KB → 21.25 KB (measured 21.00 KB): it imports CodeBlock, whose label-bar icon gets a sized wrapper (A7-017).
+
+Budget-raise: listing-index-section 47.8 KB → 48.35 KB (measured 47.84 KB): it imports TableBody, whose state row moved into its own tbody (A7-032).
+
+Budget-raise: feature-tabs-section 55.6 KB → 56.2 KB (measured 55.60 KB): it imports CodeBlock, whose label-bar icon gets a sized wrapper (A7-017).
+
+Budget-raise: listing-table-section 28.35 KB → 28.7 KB (measured 28.38 KB): it imports TableBody, whose state row moved into its own tbody (A7-032).
+
+Budget-raise: chart-reference 2.15 KB → 2.3 KB (measured 2.24 KB): the band label now checks every reading under its width, not only the last (A7-095).
+
+Budget-raise: bar-list 9.35 KB → 9.5 KB (measured 9.40 KB): the bars grow with scale instead of width (A7-038 layout-property key).
+
+Budget-raise: code-block 30.45 KB → 30.8 KB (measured 30.45 KB): the label-bar icon gets its own sized wrapper so the icon font applies (A7-017).
+
+Budget-raise: artifact-canvas 8.4 KB → 8.75 KB (measured 8.63 KB): a new private part puts the actions in the header when there is one version (A7-100).
+
+Budget-raise: table 10.7 KB → 10.9 KB (measured 10.75 KB): the state row moved into its own tbody (A7-032).
+
+Budget-raise: table-body 1.15 KB → 1.25 KB (measured 1.21 KB): the state row moved into its own tbody (A7-032).
+
+Budget-raise: contribution-graph 11.15 KB → 11.55 KB (measured 11.42 KB): a scroll composable fades the start edge while earlier weeks are hidden (A7-226).
+
+Budget-raise: package unpacked 36,775,000 → 36,800,000 bytes (measured 36,781,158): lane F2 adds the ContributionGraph scroll composable, the TableCellTags shared observer module, the ArtifactCanvas actions part and the regenerated llms and catalog pages of the specs it changed.

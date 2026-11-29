@@ -14,6 +14,7 @@ import {
 const STACKED_FIELD_CLASS =
   'order-1 basis-full! min-h-8! justify-start! text-start! whitespace-normal static! before:hidden! after:hidden!'
 const STACKED_CELL_CLASS = 'static! before:hidden! after:hidden!'
+const STACKED_PRINCIPAL_CLASS = `${STACKED_CELL_CLASS} max-w-none!`
 const NARROW_HIDDEN_CLASS = '@max-sm/table:hidden'
 
 export interface DataTableLayoutOptions {
@@ -115,7 +116,9 @@ export function useDataTableLayout(o: DataTableLayoutOptions): UseDataTableLayou
       cellClass: stacked
         ? stackedField
           ? STACKED_FIELD_CLASS
-          : STACKED_CELL_CLASS
+          : meta.principal
+            ? STACKED_PRINCIPAL_CLASS
+            : STACKED_CELL_CLASS
         : meta.narrow === false
           ? NARROW_HIDDEN_CLASS
           : undefined,

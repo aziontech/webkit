@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, nextTick, ref, useAttrs, watch } from 'vue'
+  import { computed, ref, useAttrs, watch } from 'vue'
 
   import { useAnnouncer } from '../../../composables/use-announcer/use-announcer'
   import { logicalArrowKey, useDirection } from '../../../composables/use-direction'
@@ -9,6 +9,7 @@
   import * as en from '../../../locales/en'
   import Skeleton from '../../feedback/skeleton/skeleton.vue'
   import ChartPlaceholder from '../chart/parts/chart-placeholder.vue'
+  import { useContributionGraphScroll } from './composables/use-contribution-graph-scroll'
   import {
     buildCalendarGrid,
     type ContributionGraphDay,
@@ -74,15 +75,10 @@
   const focusedIndex = ref<number>(0)
   const gridEl = ref<globalThis.HTMLDivElement | null>(null)
   const scrollEl = ref<globalThis.HTMLDivElement | null>(null)
-
-  watch(
-    [scrollEl, () => props.items, () => props.year, () => props.endDate],
-    async () => {
-      await nextTick()
-      const el = scrollEl.value
-      if (el) el.scrollLeft = dir.value === 'rtl' ? -el.scrollWidth : el.scrollWidth
-    },
-    { immediate: true }
+  const { overflowStart, measure } = useContributionGraphScroll(
+    scrollEl,
+    [() => props.items, () => props.year, () => props.endDate],
+    () => dir.value === 'rtl'
   )
 
   const range = computed(() => {
@@ -214,11 +210,15 @@
   const ROOT_CLASS =
     '@container/contribution-graph flex w-full min-w-0 flex-col gap-(--spacing-xs) ' +
     '[--contribution-graph-cell-gap:0.125rem] [--contribution-graph-cell-size:0.6875rem] ' +
-    'pointer-coarse:[--contribution-graph-cell-gap:0.25rem] pointer-coarse:[--contribution-graph-cell-size:1.25rem]'
+    'pointer-coarse:[--contribution-graph-cell-gap:0.25rem] pointer-coarse:[--contribution-graph-cell-size:1.5rem]'
 
   const FIT_CLASS =
     'flex w-fit max-w-full flex-col gap-(--spacing-xs) ' +
     'pointer-fine:[--contribution-graph-cell-size:clamp(0.6875rem,calc((100cqi_-_2.125rem)_/_var(--contribution-graph-week-count)_-_var(--contribution-graph-cell-gap)),1.125rem)]'
+
+  const FADE_START_CLASS =
+    'pointer-events-none absolute inset-y-0 start-0 z-5 hidden w-6 bg-gradient-to-l from-transparent to-(--bg-surface) ' +
+    'group-data-[overflow-start]/scroll:block rtl:bg-gradient-to-r forced-colors:hidden'
 
   const LEGEND_LEVELS: ContributionGraphLevel[] = [0, 1, 2, 3, 4]
 
@@ -297,74 +297,85 @@
           </span>
         </div>
         <div
-          ref="scrollEl"
-          class="min-w-0 overflow-x-auto pb-(--spacing-2xs)"
+          :data-overflow-start="overflowStart || null"
+          class="group/scroll relative min-w-0"
         >
-          <div class="inline-flex min-w-max flex-col gap-(--spacing-2xs)">
-            <div
-              :data-testid="`${testId}__months`"
-              aria-hidden="true"
-              class="grid items-center gap-(--contribution-graph-cell-gap) text-label-sm text-(--text-muted)"
-              :style="{
-                gridTemplateColumns: `repeat(${grid.weeks}, var(--contribution-graph-cell-size))`
-              }"
-            >
-              <span
-                v-for="month in monthLabels"
-                :key="month.key"
-                class="whitespace-nowrap"
-                :style="{ gridColumn: `${month.column} / span 3`, gridRow: 1 }"
-              >
-                {{ month.label }}
-              </span>
-            </div>
-            <div
-              ref="gridEl"
-              role="grid"
-              :aria-roledescription="t('contributionGraph.roleDescription')"
-              :aria-label="ariaLabel || t('contributionGraph.label')"
-              :data-testid="`${testId}__grid`"
-              class="flex flex-col gap-(--contribution-graph-cell-gap)"
-              @pointerleave="hoveredIndex = null"
-              @pointerover="onGridPointer"
-              @focusin="onGridPointer"
-              @focusout="onGridFocusout"
-            >
+          <div
+            ref="scrollEl"
+            class="min-w-0 overflow-x-auto pb-(--spacing-2xs)"
+            @scroll.passive="measure"
+          >
+            <div class="inline-flex min-w-max flex-col gap-(--spacing-2xs)">
               <div
-                v-for="(row, dow) in rows"
-                :key="dow"
-                role="row"
-                class="flex gap-(--contribution-graph-cell-gap)"
+                :data-testid="`${testId}__months`"
+                aria-hidden="true"
+                class="grid items-center gap-(--contribution-graph-cell-gap) text-label-sm text-(--text-muted)"
+                :style="{
+                  gridTemplateColumns: `repeat(${grid.weeks}, var(--contribution-graph-cell-size))`
+                }"
               >
-                <template
-                  v-for="cell in row"
-                  :key="cell.day.date"
+                <span
+                  v-for="month in monthLabels"
+                  :key="month.key"
+                  class="whitespace-nowrap"
+                  :style="{ gridColumn: `${month.column} / span 3`, gridRow: 1 }"
                 >
-                  <button
-                    v-if="cell.day.inRange"
-                    type="button"
-                    role="gridcell"
-                    :data-day-index="cell.index"
-                    :data-testid="`${testId}__cell`"
-                    :data-date="cell.day.date"
-                    :data-level="cell.day.level"
-                    :data-selected="selectedDate === cell.day.date || null"
-                    :aria-label="dayLabels[cell.index]"
-                    :aria-selected="selectedDate === cell.day.date"
-                    :tabindex="cell.index === focusedIndex ? 0 : -1"
-                    :class="CELL_CLASS"
-                    @click="toggleDay($event, cell.day, cell.index)"
-                    @keydown="onCellKeydown($event, cell.index)"
-                  />
-                  <span
-                    v-else
-                    aria-hidden="true"
-                    class="size-(--contribution-graph-cell-size) shrink-0"
-                  />
-                </template>
+                  {{ month.label }}
+                </span>
+              </div>
+              <div
+                ref="gridEl"
+                role="grid"
+                :aria-roledescription="t('contributionGraph.roleDescription')"
+                :aria-label="ariaLabel || t('contributionGraph.label')"
+                :data-testid="`${testId}__grid`"
+                class="flex flex-col gap-(--contribution-graph-cell-gap)"
+                @pointerleave="hoveredIndex = null"
+                @pointerover="onGridPointer"
+                @focusin="onGridPointer"
+                @focusout="onGridFocusout"
+              >
+                <div
+                  v-for="(row, dow) in rows"
+                  :key="dow"
+                  role="row"
+                  class="flex gap-(--contribution-graph-cell-gap)"
+                >
+                  <template
+                    v-for="cell in row"
+                    :key="cell.day.date"
+                  >
+                    <button
+                      v-if="cell.day.inRange"
+                      type="button"
+                      role="gridcell"
+                      :data-day-index="cell.index"
+                      :data-testid="`${testId}__cell`"
+                      :data-date="cell.day.date"
+                      :data-level="cell.day.level"
+                      :data-selected="selectedDate === cell.day.date || null"
+                      :aria-label="dayLabels[cell.index]"
+                      :aria-selected="selectedDate === cell.day.date"
+                      :tabindex="cell.index === focusedIndex ? 0 : -1"
+                      :class="CELL_CLASS"
+                      @click="toggleDay($event, cell.day, cell.index)"
+                      @keydown="onCellKeydown($event, cell.index)"
+                    />
+                    <span
+                      v-else
+                      aria-hidden="true"
+                      class="size-(--contribution-graph-cell-size) shrink-0"
+                    />
+                  </template>
+                </div>
               </div>
             </div>
           </div>
+          <span
+            aria-hidden="true"
+            :data-testid="`${testId}__fade-start`"
+            :class="FADE_START_CLASS"
+          />
         </div>
       </div>
 

@@ -333,8 +333,8 @@
           :aria-describedby="describedBy()"
           :aria-invalid="overBy > 0 || undefined"
           :aria-autocomplete="menus.length ? 'list' : undefined"
-          :aria-controls="menuOpen ? listId : undefined"
-          :aria-activedescendant="menuOpen ? `${listId}-${activeIndex}` : undefined"
+          :aria-controls="menuOpen && query ? listId : undefined"
+          :aria-activedescendant="menuOpen && query ? `${listId}-${activeIndex}` : undefined"
           :aria-keyshortcuts="
             menus.length ? menus.map((menu) => menu.trigger).join(' ') : undefined
           "

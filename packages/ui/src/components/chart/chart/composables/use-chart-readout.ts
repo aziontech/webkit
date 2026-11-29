@@ -54,7 +54,7 @@ export function useChartReadout(options: UseChartReadoutOptions): UseChartReadou
     ),
     announcement,
     tableColumns: computed(() => [
-      text.t('chart.label'),
+      text.t(labels.value.some((label) => label instanceof Date) ? 'chart.time' : 'chart.category'),
       ...visibleSeries.value.map((entry) => entry.name)
     ]),
     tableRows: computed(() => labels.value.map((label, index) => tableRow({ label, index }))),

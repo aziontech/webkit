@@ -51,7 +51,7 @@
     'data-root:data-[status=success]:border-(--info-border) data-root:data-[status=success]:bg-(--info) ' +
     'data-[status=running]:border-(--warning-border) data-[status=running]:bg-(--warning)'
   const BAR_DURATION_CLASS =
-    'pointer-events-none absolute start-full top-1/2 ms-(--spacing-2xs) -translate-y-1/2 text-label-sm whitespace-nowrap tabular-nums ' +
+    'pointer-events-none absolute start-full top-1/2 z-1 ms-(--spacing-2xs) -translate-y-1/2 text-label-sm whitespace-nowrap tabular-nums ' +
     'data-flip:start-auto data-flip:end-full data-flip:ms-0 data-flip:me-(--spacing-2xs) ' +
     'data-wide:start-(--spacing-xs) data-wide:ms-0 ' +
     'data-[status=error]:text-(--danger-foreground) data-[status=success]:text-(--success-foreground) ' +
