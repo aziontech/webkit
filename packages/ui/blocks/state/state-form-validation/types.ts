@@ -8,7 +8,7 @@ export interface FormValidationOrigin {
   kind: string
 }
 
-/** The entries of the Create Service form, and the values a save sends. */
+/** The entries of the Create service form, and the values a save sends. */
 export interface FormValidationService {
   /** Service name. */
   name: string

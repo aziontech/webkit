@@ -121,7 +121,7 @@
 <template>
   <FormDrawer
     :open="open"
-    title="Add Record"
+    title="Add record"
     description="A new record in example.com, and how the zone should answer requests for it."
     shortcut-label="Add record"
     :busy="submitting"
@@ -132,7 +132,7 @@
       <DrawerTrigger>
         <div class="w-full md:w-fit">
           <Button
-            label="Add Record"
+            label="Add record"
             icon="az az-plus"
             variant="outline"
             size="medium"

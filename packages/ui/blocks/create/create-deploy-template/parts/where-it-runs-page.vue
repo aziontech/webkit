@@ -227,7 +227,7 @@
                       />
                     </Item.Media>
                     <Item.Content>
-                      <Item.Title>Create Service</Item.Title>
+                      <Item.Title>Create service</Item.Title>
                     </Item.Content>
                   </Item>
                 </div>

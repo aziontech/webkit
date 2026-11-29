@@ -100,7 +100,7 @@
     >
       <template #actions>
         <Button
-          label="Add Origin"
+          label="Add origin"
           icon="az az-plus"
           variant="outline"
           size="medium"
@@ -122,7 +122,7 @@
 
     <FormDrawer
       :open="drawerOpen"
-      title="Add Origin"
+      title="Add origin"
       description="An origin is a server storefront fetches content from. Name it, then say how to reach it."
       shortcut-label="Add origin"
       :busy="submitting"

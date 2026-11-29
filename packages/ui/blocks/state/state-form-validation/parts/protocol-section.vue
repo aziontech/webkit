@@ -59,8 +59,11 @@
     <Card :padded="false">
       <template #default>
         <Item.List>
-          <SettingsRow title="Protocol usage">
-            <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
+          <SettingsRow
+            title="Protocol usage"
+            variant="stacked"
+          >
+            <div class="flex w-full min-w-0">
               <RadioGroup
                 v-model="form.protocolUsage"
                 variant="card"

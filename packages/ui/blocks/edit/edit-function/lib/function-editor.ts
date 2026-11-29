@@ -24,7 +24,7 @@ export const tabs = [
   { value: 'settings', label: 'Settings' }
 ]
 export const documents = [
-  { label: 'Code', value: 'code' },
+  { label: 'Source', value: 'code' },
   { label: 'Arguments', value: 'arguments' }
 ]
 export const fieldTypes = [

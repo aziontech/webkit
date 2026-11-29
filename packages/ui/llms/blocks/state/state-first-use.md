@@ -491,8 +491,8 @@ Each variant is the same screen in another state: `get_block("state/state-first-
   const MARK_TILE_CLASS =
     'flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-(--shape-control) border-(length:--border-width-default) border-(--border-muted) bg-(--bg-surface-raised)'
 
-  const EXTERNAL_ICON_CLASS =
-    'az az-external-link absolute end-(--spacing-md) top-(--spacing-md) text-body-sm leading-none text-(--text-muted) transition-colors duration-moderate-01 ease-productive-entrance ' +
+  const CORNER_ICON_CLASS =
+    'absolute end-(--spacing-md) top-(--spacing-md) text-body-sm leading-none text-(--text-muted) transition-colors duration-moderate-01 ease-productive-entrance ' +
     'motion-reduce:transition-none group-hover/item:text-(--text-default)'
 </script>
 
@@ -550,7 +550,8 @@ Each variant is the same screen in another state: `get_block("state/state-first-
             </span>
 
             <i
-              :class="EXTERNAL_ICON_CLASS"
+              class="az az-external-link"
+              :class="CORNER_ICON_CLASS"
               aria-hidden="true"
             />
             <span class="sr-only">(opens in a new tab)</span>
@@ -594,6 +595,12 @@ Each variant is the same screen in another state: `get_block("state/state-first-
                 >Give your editor a prompt that teaches it to build and deploy here.</span
               >
             </span>
+
+            <i
+              class="az az-arrow-right"
+              :class="CORNER_ICON_CLASS"
+              aria-hidden="true"
+            />
           </span>
         </Item>
       </template>

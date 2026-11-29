@@ -15,7 +15,7 @@
   >
     <template #actions>
       <Button
-        label="Retry"
+        label="Try again"
         variant="secondary"
         size="medium"
         icon="az az-refresh"

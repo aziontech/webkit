@@ -15,9 +15,9 @@
 
 <template>
   <CreateDrawer
-    title="Edit Domain"
+    title="Edit domain"
     description="Change where it answers, the address, or the certificate it is served with."
-    submit-label="Save Domain"
+    submit-label="Save domain"
     :default-values="{
       kind: 'own',
       domain: 'www.example.com',

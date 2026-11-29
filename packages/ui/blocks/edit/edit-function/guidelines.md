@@ -25,7 +25,7 @@ A full-bleed `PageTabs` with Code and Settings as `Tabs.Trigger`s. Each tab keep
 
 ### B. Editor toolbar — `ToggleGroup`, `Button` (required)
 
-A thin bar above the editor with a `ToggleGroup` labeled Editor document that switches between the Code and Arguments documents, and a muted line describing the active one, e.g. the runtime for Code. In TestRun a secondary medium Run test `Button` with a play icon sits at the inline end; it shows its loading state while the run is in flight and reopens the Test run pane if the user collapsed it.
+A thin bar above the editor with a `ToggleGroup` labeled Editor document that switches between the Source and Arguments documents (Source, not Code, so it never repeats the Code tab above it), and a muted line describing the active one, e.g. the runtime for Source. In TestRun a secondary medium Run test `Button` with a play icon sits at the inline end; it shows its loading state while the run is in flight and reopens the Test run pane if the user collapsed it.
 
 ### C. Code document — `CodeEditor`, `FieldError` (required)
 
@@ -146,7 +146,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
-- **Tabs and documents:** single nouns, e.g. "Code", "Settings", "Arguments".
+- **Tabs and documents:** single nouns, e.g. the tabs "Code" and "Settings", the documents "Source" and "Arguments"; a document never repeats its tab's name.
 - **Field count:** a number and the noun, e.g. "1 field", "2 fields".
 - **Buttons:** verb first, three words or fewer, e.g. "Add field", "Remove form", "Discard", "Save".
 - **Empty state:** title states the fact, e.g. "This form has no fields"; description says what to do, e.g. "Add the first argument the service reads."

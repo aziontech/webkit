@@ -7,7 +7,7 @@
   import IconButton from '@aziontech/ui/icon-button'
   import Tooltip from '@aziontech/ui/tooltip'
 
-  const breadcrumb = [{ label: 'Services', href: '/services' }, { label: 'Create Service' }]
+  const breadcrumb = [{ label: 'Services', href: '/services' }, { label: 'Create service' }]
 
   const account = { name: 'Amy Chen', email: 'amy.chen@example.com' }
 </script>

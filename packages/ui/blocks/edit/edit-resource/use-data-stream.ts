@@ -89,7 +89,7 @@ const guardDataStream = (
   })
 
 const REFUSED =
-  'The destination refused the test record, so the stream was not saved. Your other changes are still here.'
+  'The endpoint did not answer the test record, so the stream was not saved. Your other changes are still here.'
 
 const refuseDestination =
   (form: { connector: string }, errors: FieldProblems, destinationError: Ref<string>) =>

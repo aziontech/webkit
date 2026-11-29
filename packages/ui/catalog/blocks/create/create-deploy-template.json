@@ -2,7 +2,7 @@
  "variants": [
   {
    "name": "WhereItRuns",
-   "summary": "The first step, before Git: Where it runs, a search over the services with six rows at a time and an 'N more' line, an inline Create Service row that opens a New service name field with focus in it (Enter on a search with no match opens it prefilled), and Continue without a service. Picking one answers the step and shows the Connect a Git provider step naming the service it deploys to.",
+   "summary": "The first step, before Git: Where it runs, a search over the services with six rows at a time and an 'N more' line, an inline Create service row that opens a New service name field with focus in it (Enter on a search with no match opens it prefilled), and Continue without a service. Picking one answers the step and shows the Connect a Git provider step naming the service it deploys to.",
    "file": "blocks/create/create-deploy-template/variants/where-it-runs.vue"
   },
   {

@@ -77,16 +77,18 @@ A small `Kbd` (`aria-hidden`) inside the primary button shows its keyboard short
 
 The block takes the release and its impact through props and emits every action; it fetches nothing and runs no deploy of its own. `ReleaseImpactResource`, `ReleaseImpactSettings` and `ReleaseImpactProps` (with the version, dependency, environment and project types) are exported from `create-release-impact.vue`, and `sample.ts` holds the sample resources and Deployment Settings the block renders when `resources` or `impact` is left out (the impact sample never renders while `loading` or `error` is set). The switches and version selects edit a local copy of `resources`; `deploy` carries the included resources at the versions picked.
 
-| Prop          | Type                      | What it does                                                                                            |
-| ------------- | ------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `resources`   | `ReleaseImpactResource[]` | The resource cards; a resource with no `versions` blocks the deploy.                                    |
-| `impact`      | `ReleaseImpactSettings[]` | The Deployment Settings the release reaches, with their environments and projects (Tree and Flow).      |
-| `loading`     | `boolean`                 | The impact is being computed: the Impact card shows its skeleton and the footer says Computing impact…. |
-| `error`       | `string`                  | Why the impact could not be read, shown in the warning alert with Retry. The release can still deploy.  |
-| `truncated`   | `boolean`                 | The projects list came back truncated; a warning sits above the tree.                                   |
-| `deploying`   | `boolean`                 | The run is in flight: Deploy release spins, the switches lock and the loading toast shows.              |
-| `deployed`    | `boolean`                 | The last run deployed: the success `Alert` with Edit and Redeploy.                                      |
-| `deployError` | `string`                  | Why the last run failed, shown in the danger `Alert` with Edit and Redeploy.                            |
+| Prop             | Type                      | What it does                                                                                            |
+| ---------------- | ------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `resources`      | `ReleaseImpactResource[]` | The resource cards; a resource with no `versions` blocks the deploy.                                    |
+| `impact`         | `ReleaseImpactSettings[]` | The Deployment Settings the release reaches, with their environments and projects (Tree and Flow).      |
+| `loading`        | `boolean`                 | The impact is being computed: the Impact card shows its skeleton and the footer says Computing impact…. |
+| `error`          | `string`                  | Why the impact could not be read, shown in the warning alert with Retry. The release can still deploy.  |
+| `truncated`      | `boolean`                 | The projects list came back truncated; a warning sits above the tree.                                   |
+| `deploying`      | `boolean`                 | The run is in flight: Deploy release spins, the switches lock and the loading toast shows.              |
+| `deployed`       | `boolean`                 | The last run deployed: the success `Alert` with Edit and Redeploy.                                      |
+| `deployError`    | `string`                  | Why the last run failed, shown in the danger `Alert` with Edit and Redeploy.                            |
+| `failedResource` | `string`                  | The resource the last run was refused on, by name; its card's Version field turns invalid.              |
+| `failedReason`   | `string`                  | Why that resource was refused, shown under its Version field; Edit focuses that field.                  |
 
 | Event    | Payload              | When                                                                          |
 | -------- | -------------------- | ----------------------------------------------------------------------------- |
@@ -168,7 +170,7 @@ Then delete `sample.ts` and its import.
 - Loading: `loading` is set while the impact is computed.
 - Unavailable: `error` says the impact could not be read; Retry emits `retry`, and a truncated answer sets `truncated`.
 - MissingVersion: a resource in `resources` has no `versions`, which blocks the deploy.
-- Error: `deployError` says the last run was refused; the danger page `Alert` announces it with Edit and Redeploy, and no toast covers the bar.
+- Error: `deployError` says the last run was refused; the danger page `Alert` announces it with Edit and Redeploy, and no toast covers the bar. With `failedResource` the refused card's Version field shows `failedReason` under it, and Edit moves focus to that field.
 
 ## Related
 
@@ -241,6 +243,10 @@ Each variant is the same screen in another state: `get_block("create/create-rele
     deployed?: boolean
     /** Why the last run failed, shown in the danger alert with Edit and Redeploy. */
     deployError?: string
+    /** The resource the last run was refused on, by name; its card's Version field shows the reason. */
+    failedResource?: string
+    /** Why that resource was refused, shown under its Version field. */
+    failedReason?: string
   }
 
   type ImpactState = 'ready' | 'loading' | 'partial' | 'unavailable'
@@ -254,7 +260,9 @@ Each variant is the same screen in another state: `get_block("create/create-rele
     truncated: false,
     deploying: false,
     deployed: false,
-    deployError: ''
+    deployError: '',
+    failedResource: '',
+    failedReason: ''
   })
 
   const emit = defineEmits<{
@@ -292,6 +300,7 @@ Each variant is the same screen in another state: `get_block("create/create-rele
   const confirmOpen = ref(false)
   const dismissed = ref(false)
   const resourcesHeadingEl = ref<HTMLElement | null>(null)
+  const resourcesEl = ref<HTMLElement | null>(null)
 
   const deploying = computed(() => props.deploying)
   const outcome = computed<Outcome>(() => {
@@ -299,6 +308,8 @@ Each variant is the same screen in another state: `get_block("create/create-rele
     if (props.deployError) return 'failed'
     return props.deployed ? 'succeeded' : ''
   })
+
+  const refused = computed(() => !props.deploying && !!props.deployError)
 
   const included = computed(() => cards.value.filter((card) => card.enabled))
 
@@ -357,7 +368,11 @@ Each variant is the same screen in another state: `get_block("create/create-rele
     dismissed.value = true
     emit('edit', event)
     await nextTick()
-    resourcesHeadingEl.value?.focus()
+    const failedField = resourcesEl.value?.querySelector<HTMLElement>(
+      '[data-failed] [aria-invalid="true"]'
+    )
+    if (failedField) failedField.focus()
+    else resourcesHeadingEl.value?.focus()
   }
 
   const deploy = (event: MouseEvent) => {
@@ -454,6 +469,7 @@ Each variant is the same screen in another state: `get_block("create/create-rele
           class="grid min-w-0 items-start gap-(--layout-section-gap) xl:grid-cols-[minmax(0,1fr)_minmax(var(--container-xs),var(--container-sm))]"
         >
           <section
+            ref="resourcesEl"
             aria-labelledby="release-impact-resources"
             class="flex min-w-0 flex-col gap-(--layout-group-gap)"
           >
@@ -471,6 +487,7 @@ Each variant is the same screen in another state: `get_block("create/create-rele
               :key="card.type"
               v-model:card="cards[index]"
               :deploying="deploying"
+              :failure="refused && card.name === failedResource ? failedReason : ''"
             />
           </section>
 
@@ -1177,9 +1194,11 @@ export const dependencyCount = (card: ReleaseImpactResource) =>
   export interface ReleaseResourceCardProps {
     /** A deploy is running: the controls lock. */
     deploying?: boolean
+    /** Why the last run refused this resource, shown under its Version field; empty for none. */
+    failure?: string
   }
 
-  withDefaults(defineProps<ReleaseResourceCardProps>(), { deploying: false })
+  withDefaults(defineProps<ReleaseResourceCardProps>(), { deploying: false, failure: '' })
 
   /** The resource, its inclusion and the version it deploys at. */
   const card = defineModel<ReleaseImpactResource>('card', { required: true })
@@ -1193,6 +1212,7 @@ export const dependencyCount = (card: ReleaseImpactResource) =>
     :padded="false"
     :aria-label="`${resourceTypes[card.type].label} ${card.name}`"
     :data-included="card.enabled || null"
+    :data-failed="failure ? '' : null"
   >
     <template #header>
       <div class="flex min-w-0 flex-1 items-center justify-between gap-(--spacing-xs)">
@@ -1285,14 +1305,14 @@ export const dependencyCount = (card: ReleaseImpactResource) =>
             </KeyValueList.Item>
           </KeyValueList>
 
-          <Field :invalid="!card.versions.length">
+          <Field :invalid="!card.versions.length || !!failure">
             <Field.Label>Version</Field.Label>
             <Select
               v-model="card.versionId"
               size="medium"
               placeholder="Select a version"
               :disabled="deploying || !card.versions.length"
-              :invalid="!card.versions.length"
+              :invalid="!card.versions.length || !!failure"
               :display-value="(value) => versionLabel(card, value)"
             >
               <Select.Trigger class="w-full" />
@@ -1332,9 +1352,17 @@ export const dependencyCount = (card: ReleaseImpactResource) =>
                 </Select.Group>
               </Select.Content>
             </Select>
-            <Field.Error v-if="!card.versions.length">
+            <Field.Error
+              key="field.error-1"
+              v-if="!card.versions.length"
+            >
               {{ card.name }} has no Ready version, so it cannot be deployed.
             </Field.Error>
+            <Field.Error
+              key="field.error-2"
+              v-else-if="failure"
+              >{{ failure }}</Field.Error
+            >
             <Field.Description v-else-if="card.versionId === LATEST">
               Resolves to {{ resolvedVersion(card) }} when the release deploys.
             </Field.Description>

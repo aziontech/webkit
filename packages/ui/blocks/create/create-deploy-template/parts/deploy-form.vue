@@ -353,32 +353,36 @@
         </template>
 
         <template #footer>
-          <Button
-            v-if="loading"
-            key="loading"
-            class="w-full"
-            label="Deploy"
-            variant="primary"
-            size="large"
-            disabled
-          />
-          <Button
-            v-else
-            key="ready"
-            class="w-full"
-            variant="primary"
-            size="large"
-            :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
-            @click="deploy"
-          >
-            Deploy
-            <Kbd
-              meta
-              key-name="enter"
-              size="small"
-              aria-hidden="true"
-            />
-          </Button>
+          <div class="flex w-full justify-end">
+            <div class="max-sm:w-full">
+              <Button
+                v-if="loading"
+                key="loading"
+                class="w-full"
+                label="Deploy"
+                variant="primary"
+                size="large"
+                disabled
+              />
+              <Button
+                v-else
+                key="ready"
+                class="w-full"
+                variant="primary"
+                size="large"
+                :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
+                @click="deploy"
+              >
+                Deploy
+                <Kbd
+                  meta
+                  key-name="enter"
+                  size="small"
+                  aria-hidden="true"
+                />
+              </Button>
+            </div>
+          </div>
         </template>
       </Card>
 

@@ -29,7 +29,7 @@
     records: ZoneRecord[]
   }
 
-  const breadcrumb = [{ label: 'Edge DNS', href: '/edge-dns' }, { label: 'Create Zone' }]
+  const breadcrumb = [{ label: 'Edge DNS', href: '/edge-dns' }, { label: 'Create zone' }]
 
   const form = reactive({ name: 'example.com', domain: 'example.com', dnssec: false, active: true })
   const errors = reactive<CreatePageDomainErrors>({
@@ -188,7 +188,7 @@
   <CreationFrame
     back-label="Back to Edge DNS"
     :breadcrumb="breadcrumb"
-    title="Create Zone"
+    title="Create zone"
     description="A zone holds the DNS records that answer authoritatively for a domain."
     title-id="create-zone-title"
     submit-label="Save"

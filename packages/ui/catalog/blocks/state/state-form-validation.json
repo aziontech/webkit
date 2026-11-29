@@ -32,7 +32,7 @@
   },
   {
    "name": "SectionRejected",
-   "summary": "A long Create Service form whose linked origin another user deleted, after Save: the page scrolls to the Origin section, the danger Alert opens under its heading with Reload origins, and focus lands on the Origin select, which reads This origin no longer exists.",
+   "summary": "A long Create service form whose linked origin another user deleted, after Save: the page scrolls to the Origin section, the danger Alert opens under its heading with Reload origins, and focus lands on the Origin select, which reads This origin no longer exists.",
    "file": "blocks/state/state-form-validation/variants/section-rejected.vue"
   },
   {

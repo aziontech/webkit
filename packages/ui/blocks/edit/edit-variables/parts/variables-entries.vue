@@ -119,7 +119,6 @@
                   <InputGroupInput
                     :id="fieldId(entries[index], 'key')"
                     :model-value="entries[index].key"
-                    placeholder="MY_VARIABLE"
                     autocomplete="off"
                     spellcheck="false"
                     :invalid="!!keyError(entries[index])"
@@ -159,7 +158,7 @@
                     :id="fieldId(entries[index], 'value')"
                     v-model="entries[index].value"
                     :type="entries[index].secret && !entries[index].visible ? 'password' : 'text'"
-                    :placeholder="entries[index].secret ? SECRET_MASK : 'my-variable-value'"
+                    :placeholder="entries[index].secret ? SECRET_MASK : ''"
                     autocomplete="off"
                     spellcheck="false"
                     :invalid="!!valueError(entries[index])"
@@ -214,9 +213,13 @@
           </template>
           <template #limit>Edit one variable at a time.</template>
           <template #info>
-            <FieldDescription v-if="!editing"
-              >Paste JSON or .env contents into an empty key field to create one row per
-              variable.</FieldDescription
+            <FieldDescription
+              >For example, the key API_URL with the value https://api.example.com.<template
+                v-if="!editing"
+              >
+                Paste JSON or .env contents into an empty key field to create one row per
+                variable.</template
+              ></FieldDescription
             >
           </template>
         </AttributeEditor>

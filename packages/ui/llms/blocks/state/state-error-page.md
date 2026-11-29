@@ -1,6 +1,6 @@
 # StateErrorPage (`state/state-error-page`)
 
-> The error page of Azion's own surfaces (Console, the site, the docs) when a page cannot show what the user asked for. Quiet and traceable: one centred `EmptyState` column with the HTTP code as a `StatusCode` in its figure, a title in plain words, one sentence, at most two `Button`s, and a reference line with the error code, the request ID (with `CopyButton`) and the time (`Timestamp`, UTC) for support. A visually hidden h1 names the code. The primary is the 404 (Go to home and Docs); variants cover 401 (session expired, Sign in), 403 (Request access, Switch account), 429 (Try again, About rate limits), 500 (Retry, System status), 503 (scheduled maintenance) and a missing record inside the console (Back to services). A page body: render it in the default slot of ConsoleLayout (or the site and docs shells); the 401 renders signed out, without the rail. The pages Azion's edge serves to visitors of customer sites use `state/state-edge-error-page` instead.
+> The error page of Azion's own surfaces (Console, the site, the docs) when a page cannot show what the user asked for. Quiet and traceable: one centred `EmptyState` column with the HTTP code as a `StatusCode` in its figure, a title in plain words, one sentence, at most two `Button`s, and a reference line with the error code, the request ID (with `CopyButton`) and the time (`Timestamp`, UTC) for support. A visually hidden h1 names the code. The primary is the 404 (Go to home and Docs); variants cover 401 (session expired, Sign in), 403 (Request access, Switch account), 429 (Try again, About rate limits), 500 (Try again, System status), 503 (scheduled maintenance) and a missing record inside the console (Back to services). A page body: render it in the default slot of ConsoleLayout (or the site and docs shells); the 401 renders signed out, without the rail. The pages Azion's edge serves to visitors of customer sites use `state/state-edge-error-page` instead.
 
 - Surface: app
 - Source: `blocks/state/state-error-page/state-error-page.vue` in `@aziontech/ui`
@@ -52,7 +52,7 @@ The title says what happened in the user's words (`Page not found`, `Your sessio
 
 ### C. Actions — `Button`
 
-Two at most, side by side, wrapping on narrow screens. The way out is secondary (`Go to home`, `Sign in`, `Request access`, `Retry`, `Back to services`), never primary: an error page carries no orange button; the help is outlined (`Docs`, `Switch account`, `About rate limits`, `System status`, `Status page`). Links that leave the app open in a new tab. The 404 renders Go to home and Docs; a variant passes its own buttons in the `actions` slot.
+Two at most, side by side, wrapping on narrow screens. The way out is secondary (`Go to home`, `Sign in`, `Request access`, `Try again`, `Back to services`), never primary: an error page carries no orange button; the help is outlined (`Docs`, `Switch account`, `About rate limits`, `System status`, `Status page`). Links that leave the app open in a new tab. The 404 renders Go to home and Docs; a variant passes its own buttons in the `actions` slot.
 
 ### D. Reference line — `CopyButton`, `Timestamp`
 
@@ -123,7 +123,7 @@ The block shows no records and fetches nothing: the app passes the copy, the cod
 
 - **Title:** what happened, sentence case, no code: `Page not found`, `Your session expired`, `You don't have access to this page`, `Too many requests`, `Something went wrong on our side`, `Back soon: scheduled maintenance`.
 - **Description:** why, and what to do, in one sentence; on a 5xx, reassure: `Nothing you saved was lost.`
-- **Actions:** where it goes (`Go to home`, `Back to services`) or what it does (`Sign in`, `Request access`, `Retry`).
+- **Actions:** where it goes (`Go to home`, `Back to services`) or what it does (`Sign in`, `Request access`, `Try again`).
 - **Reference line:** `Code NOT_FOUND · ID req_7f3c91ab` with the time in UTC on the line below, codes in `text-label-code-sm` inside `<bdi>`, with a `CopyButton` (`Copy the request ID`).
 
 ## Accessibility
@@ -131,7 +131,7 @@ The block shows no records and fetches nothing: the app passes the copy, the cod
 - Each state has exactly one `h1` (visually hidden) naming the error code, so the page has a heading and the code is announced even though the figure is decorative.
 - Every state is a body inside the layout's `main`, with no `main` of its own.
 - The `EmptyState` is `role="status"`, so a client-side route change to this page is announced.
-- Retry shows the `Button` loading state while the page reloads; the button keeps its label.
+- Try again shows the `Button` loading state while the page reloads; the button keeps its label.
 - Buttons that open a new tab carry an icon; do not rely on colour.
 
 ## States
@@ -140,8 +140,8 @@ The block shows no records and fetches nothing: the app passes the copy, the cod
 - SessionExpired: 401 Your session expired, Sign in; rendered signed out.
 - Forbidden: 403 You don't have access to this page, Request access and Switch account.
 - RateLimited: 429 Too many requests, Try again and About rate limits.
-- ServerError: 500 Something went wrong on our side, Retry and System status.
-- Maintenance: 503 Back soon: scheduled maintenance, Retry and Status page.
+- ServerError: 500 Something went wrong on our side, Try again and System status.
+- Maintenance: 503 Back soon: scheduled maintenance, Try again and Status page.
 - ResourceNotFound: 404 for a missing record, naming the service and its ID, with Back to services.
 
 ## Related
@@ -159,8 +159,8 @@ The block shows no records and fetches nothing: the app passes the copy, the cod
 - `SessionExpired` — 401: the session ended. Your session expired, why (signed out after 12 hours for security), and Sign in, which brings the user back to the same address. Rendered signed out, without the console rail.
 - `Forbidden` — 403: the address exists but the user's role does not include it. You don't have access to this page, who can grant it, and Request access with Switch account.
 - `RateLimited` — 429: the account sent more requests than the limit allows. Too many requests, nothing was lost, and Try again with About rate limits.
-- `ServerError` — 500: the page failed on the server. Something went wrong on our side, nothing saved was lost, Retry (which shows its loading state while the page reloads) and System status in a new tab.
-- `Maintenance` — 503: scheduled maintenance. Back soon, until when, that the applications keep serving traffic, and Retry with Status page.
+- `ServerError` — 500: the page failed on the server. Something went wrong on our side, nothing saved was lost, Try again (which shows its loading state while the page reloads) and System status in a new tab.
+- `Maintenance` — 503: scheduled maintenance. Back soon, until when, that the applications keep serving traffic, and Try again with Status page.
 - `ResourceNotFound` — Inside the console: the route is valid but the record is not (deleted, or a stale link). The 404 names the resource and its ID and offers Back to services.
 
 Each variant is the same screen in another state: `get_block("state/state-error-page", { variant })`, or the file under `blocks/state/state-error-page/variants/`.

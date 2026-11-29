@@ -83,7 +83,7 @@
   }
 
   const props = withDefaults(defineProps<CreateDrawerProps>(), {
-    title: 'Add Domain',
+    title: 'Add domain',
     description:
       'A domain is what puts an environment on this resource. Say where it answers, and name the address.',
     submitLabel: '',
@@ -102,7 +102,7 @@
 
   const open = defineModel<boolean>('open', { default: false })
 
-  /** Set when Create Environment is picked; the page opens its own Create Environment drawer, and an environment it adds to environments is selected. */
+  /** Set when Create environment is picked; the page opens its own Create environment drawer, and an environment it adds to environments is selected. */
   const environmentOpen = defineModel<boolean>('environmentOpen', { default: false })
 
   defineSlots<{
@@ -313,7 +313,7 @@
                 :value="CREATE_ENVIRONMENT"
                 class="w-full"
               >
-                Create Environment
+                Create environment
               </Select.Item>
             </template>
           </Select.Content>

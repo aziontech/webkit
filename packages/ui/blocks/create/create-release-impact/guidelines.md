@@ -65,16 +65,18 @@ A small `Kbd` (`aria-hidden`) inside the primary button shows its keyboard short
 
 The block takes the release and its impact through props and emits every action; it fetches nothing and runs no deploy of its own. `ReleaseImpactResource`, `ReleaseImpactSettings` and `ReleaseImpactProps` (with the version, dependency, environment and project types) are exported from `create-release-impact.vue`, and `sample.ts` holds the sample resources and Deployment Settings the block renders when `resources` or `impact` is left out (the impact sample never renders while `loading` or `error` is set). The switches and version selects edit a local copy of `resources`; `deploy` carries the included resources at the versions picked.
 
-| Prop          | Type                      | What it does                                                                                            |
-| ------------- | ------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `resources`   | `ReleaseImpactResource[]` | The resource cards; a resource with no `versions` blocks the deploy.                                    |
-| `impact`      | `ReleaseImpactSettings[]` | The Deployment Settings the release reaches, with their environments and projects (Tree and Flow).      |
-| `loading`     | `boolean`                 | The impact is being computed: the Impact card shows its skeleton and the footer says Computing impact…. |
-| `error`       | `string`                  | Why the impact could not be read, shown in the warning alert with Retry. The release can still deploy.  |
-| `truncated`   | `boolean`                 | The projects list came back truncated; a warning sits above the tree.                                   |
-| `deploying`   | `boolean`                 | The run is in flight: Deploy release spins, the switches lock and the loading toast shows.              |
-| `deployed`    | `boolean`                 | The last run deployed: the success `Alert` with Edit and Redeploy.                                      |
-| `deployError` | `string`                  | Why the last run failed, shown in the danger `Alert` with Edit and Redeploy.                            |
+| Prop             | Type                      | What it does                                                                                            |
+| ---------------- | ------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `resources`      | `ReleaseImpactResource[]` | The resource cards; a resource with no `versions` blocks the deploy.                                    |
+| `impact`         | `ReleaseImpactSettings[]` | The Deployment Settings the release reaches, with their environments and projects (Tree and Flow).      |
+| `loading`        | `boolean`                 | The impact is being computed: the Impact card shows its skeleton and the footer says Computing impact…. |
+| `error`          | `string`                  | Why the impact could not be read, shown in the warning alert with Retry. The release can still deploy.  |
+| `truncated`      | `boolean`                 | The projects list came back truncated; a warning sits above the tree.                                   |
+| `deploying`      | `boolean`                 | The run is in flight: Deploy release spins, the switches lock and the loading toast shows.              |
+| `deployed`       | `boolean`                 | The last run deployed: the success `Alert` with Edit and Redeploy.                                      |
+| `deployError`    | `string`                  | Why the last run failed, shown in the danger `Alert` with Edit and Redeploy.                            |
+| `failedResource` | `string`                  | The resource the last run was refused on, by name; its card's Version field turns invalid.              |
+| `failedReason`   | `string`                  | Why that resource was refused, shown under its Version field; Edit focuses that field.                  |
 
 | Event    | Payload              | When                                                                          |
 | -------- | -------------------- | ----------------------------------------------------------------------------- |
@@ -156,7 +158,7 @@ Then delete `sample.ts` and its import.
 - Loading: `loading` is set while the impact is computed.
 - Unavailable: `error` says the impact could not be read; Retry emits `retry`, and a truncated answer sets `truncated`.
 - MissingVersion: a resource in `resources` has no `versions`, which blocks the deploy.
-- Error: `deployError` says the last run was refused; the danger page `Alert` announces it with Edit and Redeploy, and no toast covers the bar.
+- Error: `deployError` says the last run was refused; the danger page `Alert` announces it with Edit and Redeploy, and no toast covers the bar. With `failedResource` the refused card's Version field shows `failedReason` under it, and Edit moves focus to that field.
 
 ## Related
 

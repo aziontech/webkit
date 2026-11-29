@@ -33,7 +33,18 @@
 </script>
 
 <template>
+  <Button
+    v-if="!row.versions.length && row.buildHref"
+    :href="row.buildHref"
+    label="Build version"
+    :aria-label="`Build a version of ${row.name}`"
+    variant="outline"
+    size="small"
+    icon="az az-arrow-right"
+    icon-position="trailing"
+  />
   <DropdownMenu
+    v-else
     v-model:open="open"
     side="bottom"
     align="end"

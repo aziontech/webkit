@@ -143,7 +143,7 @@ export const sampleTemplates: CreateHubTemplateSection[] = [
       },
       {
         slug: 'image-optimization',
-        title: 'Image Optimization',
+        title: 'Image optimization',
         description: 'Resize and compress images on request, cached after the first.',
         vendor: 'Acme',
         icon: 'az az-image',

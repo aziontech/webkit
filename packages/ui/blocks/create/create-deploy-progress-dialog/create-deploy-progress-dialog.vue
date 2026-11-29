@@ -99,18 +99,22 @@
   )
 
   const percent = computed(() => {
-    const { total, settled, done } = counts.value
+    const { total, settled } = counts.value
     if (!total) return 0
-    return Math.round(((running.value ? settled : done) / total) * 100)
+    return Math.round((settled / total) * 100)
   })
 
   const partial = computed(() => !running.value && counts.value.failed > 0)
 
   const filterOptions = computed(() => [
     { value: 'all', label: 'All' },
-    { value: 'remaining', label: `Remaining ${counts.value.total - counts.value.settled}` },
-    { value: 'failed', label: `Failed ${counts.value.failed}` },
-    { value: 'done', label: `Done ${counts.value.done}` }
+    {
+      value: 'remaining',
+      label: `Remaining ${counts.value.total - counts.value.settled}`,
+      disabled: counts.value.total === counts.value.settled
+    },
+    { value: 'failed', label: `Failed ${counts.value.failed}`, disabled: !counts.value.failed },
+    { value: 'done', label: `Done ${counts.value.done}`, disabled: !counts.value.done }
   ])
 
   const visibleItems = computed(() => {
@@ -274,7 +278,10 @@
 
         <PanelBody>
           <div class="flex flex-col gap-(--spacing-md)">
-            <div class="flex min-w-0 flex-col gap-(--spacing-xs)">
+            <div
+              v-if="running"
+              class="flex min-w-0 flex-col gap-(--spacing-xs)"
+            >
               <Progress
                 :value="percent"
                 data-testid="create-deploy-progress-dialog__progress"

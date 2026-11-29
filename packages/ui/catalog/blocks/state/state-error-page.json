@@ -17,12 +17,12 @@
   },
   {
    "name": "ServerError",
-   "summary": "500: the page failed on the server. Something went wrong on our side, nothing saved was lost, Retry (which shows its loading state while the page reloads) and System status in a new tab.",
+   "summary": "500: the page failed on the server. Something went wrong on our side, nothing saved was lost, Try again (which shows its loading state while the page reloads) and System status in a new tab.",
    "file": "blocks/state/state-error-page/variants/server-error.vue"
   },
   {
    "name": "Maintenance",
-   "summary": "503: scheduled maintenance. Back soon, until when, that the applications keep serving traffic, and Retry with Status page.",
+   "summary": "503: scheduled maintenance. Back soon, until when, that the applications keep serving traffic, and Try again with Status page.",
    "file": "blocks/state/state-error-page/variants/maintenance.vue"
   },
   {

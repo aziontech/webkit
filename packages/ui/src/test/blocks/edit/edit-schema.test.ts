@@ -21,6 +21,12 @@ const submitButton = (label: string) =>
 
 const columnNames = () =>
   Array.from(drawer().querySelectorAll<HTMLInputElement>('input[placeholder="column_name"]'))
+const tableNameInput = () =>
+  within(document.querySelector<HTMLElement>('form[aria-label="Create table"]')!).getAllByRole(
+    'textbox',
+    { name: /^Name/ }
+  )[0] as HTMLInputElement
+
 describe('edit/edit-schema Create table', () => {
   it('reads a CSV into columns with guessed types and previews the rows', async () => {
     render(ImportCsv)
@@ -37,9 +43,7 @@ describe('edit/edit-schema Create table', () => {
     expect(drawer().querySelector('[aria-label="CSV preview"]')?.textContent).toContain(
       'kim, j@example.com'
     )
-    expect(drawer().querySelector<HTMLInputElement>('input[placeholder="users"]')!.value).toBe(
-      'subscribers'
-    )
+    expect(tableNameInput().value).toBe('subscribers')
   })
 
   it('draws the columns and foreign keys with AttributeEditor and moves a column', async () => {
@@ -105,7 +109,7 @@ describe('edit/edit-schema data contract', () => {
   it('emits create-table with the values and closes once the request ends', async () => {
     const { emitted, rerender } = render(EditSchema, { props: { tables: [invoices] } })
     await waitFor(() => expect(drawer()).not.toBeNull())
-    const name = drawer().querySelector<HTMLInputElement>('input[placeholder="users"]')!
+    const name = tableNameInput()
     await fireEvent.update(name, 'events')
     await fireEvent.click(submitButton('Create table'))
     const [[event, table]] = emitted('create-table') as [

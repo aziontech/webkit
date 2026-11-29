@@ -8,6 +8,7 @@
   import PanelBody from '@aziontech/ui/panel-body'
   import PanelHeader from '@aziontech/ui/panel-header'
   import SettingsGroup from '@aziontech/ui/settings-group'
+  import { focusFirstInvalid } from '@aziontech/ui/utils/focus-invalid'
   import { computed, reactive, ref, watch } from 'vue'
 
   import { useCsvImport } from '../composables/use-csv-import'
@@ -49,6 +50,8 @@
   const typeQuery = defineModel<string>('typeQuery', { required: true })
 
   const { newColumn, newRelation, blankTable } = createDraftIds()
+
+  const formEl = ref<HTMLFormElement | null>(null)
 
   const createForm = reactive(blankTable())
   if (props.defaultDraft.name !== undefined) createForm.name = props.defaultDraft.name
@@ -113,8 +116,10 @@
       duplicateNames.value.size ||
       createForm.relations.some(relationIncomplete) ||
       csv.error.value
-    )
+    ) {
+      focusFirstInvalid(formEl.value)
       return
+    }
     const columns = namedColumns.value.map((column): SchemaEditorColumn => ({
       name: column.name.trim(),
       type: column.type,
@@ -141,6 +146,7 @@
   >
     <DrawerContent>
       <form
+        ref="formEl"
         class="flex min-h-0 flex-1 flex-col"
         aria-label="Create table"
         novalidate
@@ -172,19 +178,21 @@
                   severity="danger"
                   :label="`The table wasn't created. ${serverError} Your columns are kept; pick another name and create it again.`"
                 />
-                <Field :invalid="!!tableNameError">
+                <Field
+                  :invalid="!!tableNameError"
+                  required
+                >
                   <Field.Label>Name</Field.Label>
                   <Input
                     v-model="createForm.name"
                     size="large"
                     class="w-full"
-                    placeholder="users"
                     autocomplete="off"
                     @update:model-value="serverError = ''"
                   />
                   <Field.Description
-                    >Every query addresses it, so it cannot be changed later without rewriting
-                    them.</Field.Description
+                    >For example, users. Every query addresses it, so it cannot be changed later
+                    without rewriting them.</Field.Description
                   >
                   <Field.Error v-if="tableNameError">{{ tableNameError }}</Field.Error>
                 </Field>

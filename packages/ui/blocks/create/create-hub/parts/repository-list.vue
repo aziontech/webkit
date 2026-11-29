@@ -156,7 +156,7 @@
                 <Item.Actions>
                   <Button
                     label="Import"
-                    variant="secondary"
+                    variant="outline"
                     size="small"
                     :aria-label="`Import ${repo.name}`"
                     @click="(event: MouseEvent) => emit('import', event, repo)"

@@ -23,7 +23,7 @@
 </script>
 
 <template>
-  <CreateDrawer title="Add Environment">
+  <CreateDrawer title="Add environment">
     <template #trigger="{ open }">
       <Tooltip
         content="Select an environment to see its deployment and settings, or add another one"
@@ -54,7 +54,7 @@
           <DropdownMenuGroup>
             <DropdownMenuItem
               :value="ADD_ENVIRONMENT"
-              label="Add Environment"
+              label="Add environment"
             >
               <template #leading
                 ><i

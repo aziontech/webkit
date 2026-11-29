@@ -18,7 +18,7 @@
     message: string
   }
 
-  const breadcrumb = [{ label: 'Cache', href: '/cache' }, { label: 'Create Purge' }]
+  const breadcrumb = [{ label: 'Cache', href: '/cache' }, { label: 'Create purge' }]
   const layers = [
     {
       value: 'cache',
@@ -134,7 +134,7 @@
   <CreationFrame
     back-label="Back to Cache"
     :breadcrumb="breadcrumb"
-    title="Create Purge"
+    title="Create purge"
     description="Evict cached objects from every location. Each one is fetched from your origin again on its next request."
     title-id="create-purge-title"
     submit-label="Purge"

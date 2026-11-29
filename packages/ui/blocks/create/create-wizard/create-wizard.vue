@@ -79,7 +79,7 @@
 
   const breadcrumb = [
     { label: 'Access Lists', href: '/access-lists' },
-    { label: 'Create Access List' }
+    { label: 'Create access list' }
   ]
   const policies = computed<CreateWizardPolicy[]>(() => props.policies ?? samplePolicies)
 
@@ -243,9 +243,9 @@
     v-model="stepIndex"
     back-label="Back to Access Lists"
     :breadcrumb="breadcrumb"
-    title="Create Access List"
+    title="Create access list"
     description="An access list groups IP addresses, countries or ASNs that policy rules match on. Answer each step, review, then create it."
-    submit-label="Create Access List"
+    submit-label="Create access list"
     :shortcut-label="stepIndex === definitions.length - 1 ? 'Create access list' : 'Next step'"
     :loading="loading"
     :guard="guard"

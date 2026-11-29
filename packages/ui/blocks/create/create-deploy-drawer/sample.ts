@@ -586,6 +586,7 @@ const geoRedirect = (prefix: string, ready: boolean): DeployDrawerDependency => 
   icon: 'az az-code',
   note: '',
   sharedWith: [],
+  buildHref: '/modules/geo-redirect/versions',
   total: ready ? 11 : 0,
   versions: ready
     ? [

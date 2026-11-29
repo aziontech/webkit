@@ -201,7 +201,7 @@ describe('screen-reader smoke · form blocks', () => {
     render(FormValidationSectionRejected)
     await settle()
     expect(await commands.ariaSnapshot('form')).toMatchInlineSnapshot(`
-      "- form "Create Service":
+      "- form "Create service":
         - group "Create service":
           - text: Create service
           - heading "General" [level=2]
@@ -291,11 +291,11 @@ describe('screen-reader smoke · form blocks', () => {
     render(SinglePageCreate)
     await settle()
     expect(await commands.ariaSnapshot('form')).toMatchInlineSnapshot(`
-      "- form "Create Domain":
-        - heading "Create Domain" [level=1]
+      "- form "Create domain":
+        - heading "Create domain" [level=1]
         - paragraph: A domain holds the DNS records that answer authoritatively for a hostname.
-        - group "Create Domain":
-          - text: Create Domain
+        - group "Create domain":
+          - text: Create domain
           - heading "General" [level=2]
           - button "More information"
           - list:

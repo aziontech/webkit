@@ -375,17 +375,32 @@
                           v-for="mod in sampleSubscriptionModules"
                           :key="mod.key"
                           :title="mod.title"
-                          :description="mod.description"
                           variant="compact"
                         >
+                          <template #description>
+                            <span class="flex flex-col items-start gap-(--spacing-2xs)">
+                              <span>{{ mod.description }}</span>
+                              <span class="sm:hidden">
+                                <Link
+                                  label="Contact sales"
+                                  href="https://example.com/contact-sales"
+                                  target="_blank"
+                                  size="small"
+                                  :aria-label="`Contact sales about ${mod.title}`"
+                                />
+                              </span>
+                            </span>
+                          </template>
                           <div class="flex items-center gap-(--spacing-sm)">
-                            <Link
-                              label="Contact sales"
-                              href="https://example.com/contact-sales"
-                              target="_blank"
-                              size="small"
-                              :aria-label="`Contact sales about ${mod.title}`"
-                            />
+                            <span class="max-sm:hidden">
+                              <Link
+                                label="Contact sales"
+                                href="https://example.com/contact-sales"
+                                target="_blank"
+                                size="small"
+                                :aria-label="`Contact sales about ${mod.title}`"
+                              />
+                            </span>
                             <Tooltip content="Contact sales to activate this module.">
                               <Switch
                                 v-model="form.modules[mod.key]"

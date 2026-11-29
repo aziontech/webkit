@@ -66,7 +66,7 @@ export const wireSubWidths = ['84%', '66%', '78%', '58%', '72%']
 export const labelFor = (options: ServiceWizardOption[]) => (value: string) =>
   options.find((option) => option.value === value)?.label ?? ''
 
-/** The domain and deployment answers of the Create Service wizard. */
+/** The domain and deployment answers of the Create service wizard. */
 export interface ServiceWizardForm {
   domainType: string
   domainPrefix: string

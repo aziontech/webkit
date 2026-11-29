@@ -61,19 +61,26 @@ describe('create-deploy-progress-dialog', () => {
     expect(failed).toEqual(samplePartialItems.filter((item) => item.status === 'failed'))
   })
 
-  it('leads a partial failure with Retry failed and leaves the failed share out of the bar', async () => {
+  it('leads a partial failure with Retry failed and drops the bar once the run is over', async () => {
     render(CreateDeployProgressDialog, { props: { items: samplePartialItems } })
     const dialog = await screen.findByRole('dialog')
     const retry = within(dialog).getByRole('button', { name: 'Retry failed' })
     const close = footerButton(dialog, 'Close')
     expect(retry.getAttribute('data-variant')).toBe('secondary')
     expect(close.getAttribute('data-variant')).toBe('outline')
-    const bar = within(dialog).getByTestId('create-deploy-progress-dialog__progress')
-    const value = Number(
-      bar.querySelector('[role="progressbar"]')?.getAttribute('aria-valuenow') ??
-        bar.getAttribute('aria-valuenow')
-    )
-    expect(value).toBe(80)
+    expect(within(dialog).queryByTestId('create-deploy-progress-dialog__progress')).toBeNull()
+  })
+
+  it('disables a status filter with nothing in it, keeping All', async () => {
+    render(CreateDeployProgressDialog, { props: { items: samplePartialItems } })
+    const dialog = await screen.findByRole('dialog')
+    const option = (name: RegExp) =>
+      within(dialog)
+        .getAllByTestId('toggle-group__option')
+        .find((element) => name.test((element.textContent ?? '').trim())) as HTMLElement
+    expect(option(/^All$/).hasAttribute('disabled')).toBe(false)
+    expect(option(/Remaining 0/).hasAttribute('disabled')).toBe(true)
+    expect(option(/Failed 1/).hasAttribute('disabled')).toBe(false)
   })
 
   it('drops the filter and the partial-failure sentence when every deploy succeeded', async () => {
