@@ -75,6 +75,32 @@ describe('ContextMenu', () => {
     expect(document.body.textContent).toContain('Last action: rename · production')
   })
 
+  it('closing a pointer-opened menu returns focus to the focusable area instead of the page body', async () => {
+    render(WithSubMenu)
+    const region = document.body.querySelector<HTMLElement>('[aria-label="site-assets"]')!
+    const rect = region.getBoundingClientRect()
+    const event = new MouseEvent('contextmenu', {
+      bubbles: true,
+      cancelable: true,
+      clientX: rect.left + 20,
+      clientY: rect.top + 20
+    })
+    region.dispatchEvent(event)
+    await waitFor(() => expect(panel()).not.toBeNull())
+    await waitFor(() => expect(panel()?.contains(document.activeElement)).toBe(true))
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(panel()).toBeNull())
+    expect(document.activeElement).toBe(region)
+  })
+
+  it('Shift+F10 opens the with-sub-menu area from the keyboard', async () => {
+    render(WithSubMenu)
+    const region = document.body.querySelector<HTMLElement>('[aria-label="site-assets"]')!
+    region.focus()
+    await userEvent.keyboard('{Shift>}{F10}{/Shift}')
+    await waitFor(() => expect(panel()).not.toBeNull())
+  })
+
   it('emits select with (event, value)', async () => {
     const calls: unknown[][] = []
     const Host = defineComponent({

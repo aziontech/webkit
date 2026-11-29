@@ -16,9 +16,12 @@
   >
     <ContextMenu.Trigger>
       <div
-        class="flex h-40 w-full max-w-(--container-sm) items-center justify-center rounded-(--shape-card) border border-dashed border-(--border-default) text-body-sm text-(--text-muted)"
+        tabindex="0"
+        role="group"
+        aria-label="site-assets"
+        class="flex h-40 w-full max-w-(--container-sm) items-center justify-center rounded-(--shape-card) border border-dashed border-(--border-default) text-body-sm text-(--text-muted) outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)"
       >
-        Right-click site-assets
+        Right-click site-assets, or focus it and press Shift+F10
       </div>
     </ContextMenu.Trigger>
 

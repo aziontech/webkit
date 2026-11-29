@@ -4413,3 +4413,21 @@ Budget-raise: select-content 27.5 KB → 27.55 KB (measured 27.51 KB): the table
 ## Blocks split into parts (2026-11-28, run R1 wave 2 blocks)
 
 Budget-raise: package unpacked 36,750,000 → 36,775,000 bytes (measured 36,752,094): the blocks lane splits twelve block pages into `parts/` and `use-<block>.ts` modules and four copying variants into parts (CODE_QUALITY 3.12, R1-W2B-1). Each new part carries its own typed props interface, JSDoc and imports, so the block folders grow by about 25 KB; moving 95 hand-mapped option lists to `options` takes back about 14 KB.
+
+## DropdownMenu loads ListState only for a list state (2026-11-28, run R1 wave 4 F1, A7-034)
+
+The DropdownMenu root loads `ListState` with `defineAsyncComponent` and mounts it only while the menu is loading, failed, has more rows, is filtered or is empty, so a composed menu no longer carries it: `dropdown-menu-root` 18 KB → 14.1 KB, `dropdown-menu` 21.7 KB → 17.75 KB, and the entries that import the menu statically drop 1 to 4 KB. A component that already loads its menu lazily now splits the shared catalog and `useTranslate` into a chunk of their own, which costs a few hundred bytes of chunk overhead there.
+
+Budget-raise: chat-message 17.15 KB → 17.6 KB (measured 17.55 KB): its lazy menu now loads `ListState` lazily too, so the shared `useTranslate` and locale catalog move into their own chunk beside the entry (A7-034).
+Budget-raise: chat-message-actions 9.75 KB → 10.1 KB (measured 10.06 KB): its lazy menu now loads `ListState` lazily too, so the shared `useTranslate` and locale catalog move into their own chunk beside the entry (A7-034).
+Budget-raise: chat-message-feedback 5.1 KB → 5.45 KB (measured 5.41 KB): its lazy menu now loads `ListState` lazily too, so the shared `useTranslate` and locale catalog move into their own chunk beside the entry (A7-034).
+Budget-raise: prompt-input 16.7 KB → 16.8 KB (measured 16.76 KB): its lazy menus now load `ListState` lazily too, so shared modules move into their own chunk beside the entry (A7-034).
+Budget-raise: prompt-input-attach-button 7.1 KB → 7.45 KB (measured 7.42 KB): its lazy menu now loads `ListState` lazily too, so the shared `useTranslate` and locale catalog move into their own chunk beside the entry (A7-034).
+Budget-raise: sources 4.65 KB → 4.85 KB (measured 4.84 KB): its lazy menu now loads `ListState` lazily too, so the shared `useTranslate`, locale catalog and `safeHref` move into their own chunk beside the entry (A7-034).
+Budget-raise: conversation-history 20.75 KB → 21.1 KB (measured 21.08 KB): its lazy menus now load `ListState` lazily too, so shared modules move into their own chunk beside the entry (A7-034).
+Budget-raise: context-menu 15.15 KB → 15.2 KB (measured 15.19 KB): closing a pointer-opened menu walks up to the nearest focusable element of the area, or its first control, to return focus there (A7-010).
+Budget-raise: context-menu-root 9.35 KB → 9.4 KB (measured 9.38 KB): closing a pointer-opened menu walks up to the nearest focusable element of the area, or its first control, to return focus there (A7-010).
+Budget-raise: schema-form 69.75 KB → 69.8 KB (measured 69.77 KB): `Select.Content` skips mounting `ListState` while the options need no list state, so opening a Select does less work (A7-189).
+Budget-raise: article-index-section 41.7 KB → 41.75 KB (measured 41.71 KB): `Select.Content` skips mounting `ListState` while the options need no list state, so opening a Select does less work (A7-189).
+Budget-raise: hero-form-section 56.25 KB → 56.3 KB (measured 56.26 KB): `Select.Content` skips mounting `ListState` while the options need no list state, so opening a Select does less work (A7-189).
+Budget-raise: listing-index-section 47.8 KB → 47.85 KB (measured 47.81 KB): `Select.Content` skips mounting `ListState` while the options need no list state, so opening a Select does less work (A7-189).
