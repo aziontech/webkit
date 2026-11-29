@@ -188,7 +188,11 @@ export function probeAudit(rules: string[]): AuditHit[] {
   const ignored = (el: Element) =>
     !!el.closest('[aria-hidden="true"], [inert], [data-audit-ignore]')
   const text = (el: Element) =>
-    (el.getAttribute('aria-label') || el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40)
+    (el.getAttribute('aria-label') || el.textContent || '')
+      .replace(/[\u200B-\u200D\u2060\uFEFF]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 40)
   const describe = (el: Element) => {
     const testId = el.getAttribute('data-testid')
     const role = el.getAttribute('role')
