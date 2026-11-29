@@ -60,6 +60,9 @@ const isPrintable = (event: KeyboardEvent) =>
 
 const focusById = (id: string) => document.getElementById(id)?.focus()
 
+const optionElement = (key: string | undefined, id: (key: string) => string) =>
+  key ? document.getElementById(id(key)) : null
+
 function centerInList(option: HTMLElement | null): void {
   const list = option?.closest('[role="listbox"]')
   if (!option || !(list instanceof HTMLElement)) return
@@ -168,8 +171,7 @@ export function useSelectSearch(options: UseSelectSearchOptions): UseSelectSearc
     return item && !item.disabled ? item.key : undefined
   })
 
-  const activeOption = () =>
-    activeKey.value ? document.getElementById(optionId(activeKey.value)) : null
+  const activeOption = () => optionElement(activeKey.value, optionId)
 
   const scrollActiveIntoView = async () => {
     await nextTick()

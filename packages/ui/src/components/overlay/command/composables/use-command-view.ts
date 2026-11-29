@@ -5,7 +5,7 @@ export interface UseCommandViewReturn {
   observeView: (id: string, el: HTMLElement) => () => void
 }
 
-export function useCommandView(rootMargin = '200px 0px'): UseCommandViewReturn {
+export function useCommandView(rootMargin = '200px 0%'): UseCommandViewReturn {
   const inside = shallowReactive(new Set<string>())
   const ids = new WeakMap<Element, string>()
   const supported = typeof IntersectionObserver !== 'undefined'

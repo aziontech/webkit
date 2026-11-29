@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { ref, type StyleValue, useAttrs } from 'vue'
+  import { ref, type StyleValue, useAttrs, useSlots } from 'vue'
 
   import LazyNodes from '../../../../composables/use-lazy-chunks/lib/lazy-nodes'
   import {
@@ -37,7 +37,7 @@
   }
   const props = defineProps<SelectPanelProps>()
 
-  const slots = defineSlots<{
+  defineSlots<{
     /** The options; left out while a row stands in for them. */
     default(): unknown
     /** Rows after the options, inside the list. */
@@ -52,9 +52,9 @@
 
   const attrs = useAttrs()
 
-  const lazyChunks = (slots as Record<string, unknown>)['search']
+  const lazyChunks = useSlots()['search']
     ? {}
-    : { threshold: 16, chunkSize: 16, rootMargin: '256px 0px' }
+    : { threshold: 16, chunkSize: 16, rootMargin: '256px 0%' }
 
   const rootEl = ref<globalThis.HTMLDivElement | null>(null)
   const lazy = ref<{ revealAll: () => void; hasHidden: () => boolean } | null>(null)

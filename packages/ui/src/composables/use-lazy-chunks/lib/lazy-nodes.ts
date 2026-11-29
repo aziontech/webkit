@@ -3,10 +3,10 @@ import {
   computed,
   defineComponent,
   Fragment,
+  type FunctionalComponent,
   h,
   isVNode,
   onBeforeUpdate,
-  type PropType,
   shallowRef,
   type VNode,
   type VNodeArrayChildren
@@ -26,15 +26,8 @@ function flatten(children: VNodeArrayChildren, out: VNode[] = []): VNode[] {
   return out
 }
 
-const LazyChunk = defineComponent({
-  name: 'LazyChunk',
-  props: {
-    nodes: { type: Array as PropType<VNode[]>, required: true }
-  },
-  setup(props) {
-    return () => props.nodes
-  }
-})
+const LazyChunk: FunctionalComponent<{ nodes: VNode[] }> = (props) => props.nodes
+LazyChunk.props = ['nodes']
 
 export default defineComponent({
   name: 'LazyNodes',

@@ -1,6 +1,6 @@
 <script setup lang="ts" generic="TRow extends object = Record<string, unknown>">
   import type { SortingState, VisibilityState } from '@tanstack/vue-table'
-  import { computed, onBeforeUpdate, type Ref, ref, type Slots, useAttrs } from 'vue'
+  import { computed, onBeforeUpdate, type Ref, ref, type Slots, useAttrs, useSlots } from 'vue'
 
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
@@ -191,7 +191,7 @@
   }
   const rootEl = ref<HTMLElement | null>(null)
   const slotsVersion = ref<number>(0)
-  const slotTable = slots as Record<string, unknown>
+  const slotTable = useSlots()
   let seenSlots: Record<string, unknown> = { ...slotTable }
   onBeforeUpdate(() => {
     const names = Object.keys(slotTable)

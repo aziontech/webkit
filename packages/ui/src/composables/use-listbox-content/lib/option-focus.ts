@@ -107,6 +107,14 @@ export async function focusOnOpen(
   }
   if (intent === 'first' || intent === 'last') return focusEdge(intent, lazy, moveFocus)
   if (intent.startsWith('type:') && typeahead(intent.slice(5))) return
+  await focusSelected(el, lazy, filled)
+}
+
+async function focusSelected(
+  el: globalThis.HTMLElement,
+  lazy: ListboxLazy | null,
+  filled: boolean
+): Promise<void> {
   const selected = () =>
     el.querySelector<globalThis.HTMLElement>(
       `[role="option"][aria-selected="true"]:not([data-disabled])`
@@ -117,4 +125,13 @@ export async function focusOnOpen(
   }
   const target = selected() ?? el.querySelector<globalThis.HTMLElement>(OPTION_SELECTOR)
   target?.focus()
+}
+
+export function wrapsPastMounted(key: string, root: globalThis.HTMLElement | null): boolean {
+  if (key === 'Home') return false
+  if (key === 'End') return true
+  const list = enabledOptions(root)
+  const active = activeElement()
+  const index = active ? list.indexOf(active) : -1
+  return key === 'ArrowDown' ? index === list.length - 1 : index <= 0
 }

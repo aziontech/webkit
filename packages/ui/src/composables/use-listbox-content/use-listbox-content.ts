@@ -18,7 +18,8 @@ import {
   isTypeaheadKey,
   type ListboxLazy,
   outsidePress,
-  stepIndex
+  stepIndex,
+  wrapsPastMounted
 } from './lib/option-focus'
 
 export type ListboxFocusIntent = '' | 'first' | 'last' | `type:${string}`
@@ -115,16 +116,8 @@ export function useListboxContent(options: UseListboxContentOptions): UseListbox
 
   const typeahead = createTypeahead(root, lazy, options.textFieldSelector)
 
-  const wraps = (key: string) => {
-    if (key === 'Home') return false
-    if (key === 'End') return true
-    const list = enabledOptions(root.value)
-    const index = list.indexOf(activeElement() as globalThis.HTMLElement)
-    return key === 'ArrowDown' ? index === list.length - 1 : index <= 0
-  }
-
   const navigate = (key: string) => {
-    if (lazy.value?.hasHidden() && wraps(key)) {
+    if (lazy.value?.hasHidden() && wrapsPastMounted(key, root.value)) {
       lazy.value.revealAll()
       void nextTick(() => moveFocus(key))
       return

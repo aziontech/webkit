@@ -1,11 +1,10 @@
-import type { FunctionalComponent, VNodeChild } from 'vue'
+import type { FunctionalComponent, Slot, VNodeChild } from 'vue'
 
 export interface StateOutletProps {
-  render?: () => unknown
+  render?: Slot
 }
 
-const StateOutlet: FunctionalComponent<StateOutletProps> = (props): VNodeChild =>
-  props.render?.() as VNodeChild
+const StateOutlet: FunctionalComponent<StateOutletProps> = (props): VNodeChild => props.render?.()
 
 StateOutlet.props = ['render']
 
