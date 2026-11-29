@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdtempSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -207,5 +207,21 @@ test('scripts that diff the public API read props, events and slots back from ca
     for (const k of ['props', 'events', 'slots', 'models']) {
       assert.deepEqual(head.imports[id][k], full.imports[id][k], `${id}.${k}`)
     }
+  }
+})
+
+test('a -root entry shares its compound docs file, and no two docs files are the same', () => {
+  const index = JSON.parse(readFileSync(SPLIT_PATH, 'utf8'))
+  assert.equal(index.imports['table-root'].docsFile, 'catalog/components/table.json')
+  assert.equal(
+    load(SPLIT_PATH).getDetails('table-root').purpose,
+    full.imports['table-root'].purpose
+  )
+  const dir = fileURLToPath(new URL('../../catalog/components', import.meta.url))
+  const seen = new Map()
+  for (const name of readdirSync(dir)) {
+    const text = readFileSync(join(dir, name), 'utf8')
+    assert.equal(seen.get(text), undefined, `${name} repeats ${seen.get(text)}`)
+    seen.set(text, name)
   }
 })

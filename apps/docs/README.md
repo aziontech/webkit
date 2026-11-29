@@ -201,6 +201,8 @@ pages: `lychee.toml` for every external link, `lychee-bot-blocked.toml` for the 
 automated clients, where a 403 or 429 is accepted. It needs the network. Without `lychee` 0.24.2 on
 `PATH` it downloads that release once into `node_modules/.cache/lychee` and checks its SHA-256, the
 same binary CI runs (`scripts/lib/lychee.mjs`; Linux x64 only, elsewhere install it yourself).
+When it can neither find nor download `lychee` outside CI (no network, another platform), it checks
+the source links, says why it skipped the external ones and exits 0; in CI (`CI` set) it fails.
 
 The page starts the app after its first paint (`src/boot.ts`), loads each component's examples,
 each block's files and the non-English messages only on the route that needs them, and hydrates

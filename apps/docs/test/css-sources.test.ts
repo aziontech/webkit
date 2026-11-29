@@ -34,9 +34,12 @@ test('the app stylesheet holds no utilities: each page loads one utility sheet, 
       `full-utilities.css must hold everything docs-utilities.css does: ${line}`
     )
   assert.match(vue('components/docs-shell.vue'), /import '\.\.\/styles\/docs-utilities\.css'/)
-  for (const file of ['pages/component-page.vue', 'components/component-grid.vue'])
-    assert.match(vue(file), /import '\.\.\/styles\/full-utilities\.css'/, file)
-  for (const file of ['pages/example-frame-page.vue', 'pages/block-frame-page.vue'])
+  assert.match(vue('components/component-grid.vue'), /import '\.\.\/styles\/full-utilities\.css'/)
+  for (const file of [
+    'pages/component-page.vue',
+    'pages/example-frame-page.vue',
+    'pages/block-frame-page.vue'
+  ])
     assert.doesNotMatch(vue(file), /utilities\.css/, `${file} must load only its frame sheet`)
 })
 
@@ -65,4 +68,27 @@ test('the source closure follows relative and package imports', () => {
   const closure = sourceClosure([join(AZION_UI, 'examples/button/default.vue')])
   assert.ok(closure.includes(join(AZION_UI, 'src/components/action/button/button.vue')))
   assert.ok(closure.every((path) => !/\.(test|spec)\.[jt]s$/.test(path)))
+})
+
+test('a component page loads the frame sheet of its own examples', () => {
+  assert.match(
+    vue('pages/component-page.vue'),
+    /keys\.frameStyles\(`examples\/\$\{doc\.value\.exampleDir\}`\)/
+  )
+  assert.match(
+    readFileSync(resolve(HERE, '../src/lib/route-data.ts'), 'utf8'),
+    /remember\(keys\.frameStyles\(`examples\/\$\{dir\}`\), frameStyles\[`examples\/\$\{dir\}`\]\),\n\s+\.\.\.doc\.examples/
+  )
+})
+
+test('a page JSON example pulls in only the sections and scenes its data names', () => {
+  const files = sources(writeFrameStyles('examples', 'accordion').replace(/\.vue$/, '.css'))
+  assert.ok(files.some((path) => path.endsWith('/console-showcase-section.vue')))
+  assert.ok(files.some((path) => path.endsWith('/accordion/accordion.vue')))
+  assert.ok(
+    files.every((path) => !path.endsWith('/hero-section.vue') && !path.endsWith('/chart.vue')),
+    'the page JSON example pulls in sections and scenes it does not name'
+  )
+  const network = sources(writeFrameStyles('examples', 'network-map').replace(/\.vue$/, '.css'))
+  assert.ok(network.length > 1)
 })

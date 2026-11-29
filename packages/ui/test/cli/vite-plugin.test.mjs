@@ -4,12 +4,15 @@ import { EventEmitter } from 'node:events'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, unlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { setTimeout as sleep } from 'node:timers/promises'
 
 import { SOURCES_FILE } from '../../src/cli/css-sources.js'
 import azionUi from '../../src/vite-plugin.js'
 
 const SETTLE = 30
+
+function advance(t, ms) {
+  for (let i = 0; i < ms; i++) t.mock.timers.tick(1)
+}
 
 function put(dir, rel, content) {
   const path = join(dir, rel)
@@ -52,7 +55,8 @@ function start(dir) {
 const sources = (dir) => readFileSync(join(dir, SOURCES_FILE), 'utf8')
 const page = (dir) => join(dir, 'src/page.vue')
 
-test('a read of a file mid-write (empty) does not drop its components', async () => {
+test('a read of a file mid-write (empty) does not drop its components', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
   const dir = makeApp()
   try {
     put(dir, 'src/page.vue', PAGE)
@@ -60,10 +64,10 @@ test('a read of a file mid-write (empty) does not drop its components', async ()
     assert.match(sources(dir), /button\.vue/)
     writeFileSync(page(dir), '')
     watcher.emit('change', page(dir))
-    await sleep(SETTLE * 1.5)
+    advance(t, SETTLE * 1.5)
     assert.match(sources(dir), /button\.vue/)
     writeFileSync(page(dir), PAGE)
-    await sleep(SETTLE * 3)
+    advance(t, SETTLE * 3)
     assert.match(sources(dir), /button\.vue/)
     plugin.buildEnd()
   } finally {
@@ -71,17 +75,18 @@ test('a read of a file mid-write (empty) does not drop its components', async ()
   }
 })
 
-test('a partial write that cuts an import keeps the list until the file settles', async () => {
+test('a partial write that cuts an import keeps the list until the file settles', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
   const dir = makeApp()
   try {
     put(dir, 'src/page.vue', BOTH)
     const { plugin, watcher } = start(dir)
     writeFileSync(page(dir), BOTH.slice(0, 60))
     watcher.emit('change', page(dir))
-    await sleep(SETTLE * 1.5)
+    advance(t, SETTLE * 1.5)
     assert.match(sources(dir), /dialog\.vue/)
     writeFileSync(page(dir), BOTH)
-    await sleep(SETTLE * 3)
+    advance(t, SETTLE * 3)
     assert.match(sources(dir), /dialog\.vue/)
     assert.match(sources(dir), /button\.vue/)
     plugin.buildEnd()
@@ -90,14 +95,15 @@ test('a partial write that cuts an import keeps the list until the file settles'
   }
 })
 
-test('a removed import shrinks the list once the file reads the same twice', async () => {
+test('a removed import shrinks the list once the file reads the same twice', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
   const dir = makeApp()
   try {
     put(dir, 'src/page.vue', BOTH)
     const { watcher } = start(dir)
     writeFileSync(page(dir), PAGE)
     watcher.emit('change', page(dir))
-    await sleep(SETTLE * 4)
+    advance(t, SETTLE * 4)
     assert.doesNotMatch(sources(dir), /dialog\.vue/)
     assert.match(sources(dir), /button\.vue/)
   } finally {
@@ -105,45 +111,48 @@ test('a removed import shrinks the list once the file reads the same twice', asy
   }
 })
 
-test('a new import grows the list after the next change', async () => {
+test('a new import grows the list after the next change', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
   const dir = makeApp()
   try {
     put(dir, 'src/page.vue', PAGE)
     const { watcher } = start(dir)
     writeFileSync(page(dir), BOTH)
     watcher.emit('change', page(dir))
-    await sleep(SETTLE * 2)
+    advance(t, SETTLE * 2)
     assert.match(sources(dir), /dialog\.vue/)
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }
 })
 
-test('an atomic rename (unlink then add) keeps the components', async () => {
+test('an atomic rename (unlink then add) keeps the components', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
   const dir = makeApp()
   try {
     put(dir, 'src/page.vue', PAGE)
     const { watcher } = start(dir)
     unlinkSync(page(dir))
     watcher.emit('unlink', page(dir))
-    await sleep(SETTLE / 3)
+    advance(t, SETTLE / 3)
     writeFileSync(page(dir), PAGE)
     watcher.emit('add', page(dir))
-    await sleep(SETTLE * 3)
+    advance(t, SETTLE * 3)
     assert.match(sources(dir), /button\.vue/)
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }
 })
 
-test('a deleted file leaves the list once it stays gone', async () => {
+test('a deleted file leaves the list once it stays gone', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
   const dir = makeApp()
   try {
     put(dir, 'src/page.vue', PAGE)
     const { watcher } = start(dir)
     unlinkSync(page(dir))
     watcher.emit('unlink', page(dir))
-    await sleep(SETTLE * 4)
+    advance(t, SETTLE * 4)
     assert.doesNotMatch(sources(dir), /button\.vue/)
   } finally {
     rmSync(dir, { recursive: true, force: true })

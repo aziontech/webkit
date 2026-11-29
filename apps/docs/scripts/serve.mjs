@@ -90,6 +90,13 @@ function locator(root, spa) {
   return locate
 }
 
+const HASHED_ASSET = /^\/_app\/.+-[\w-]{8}\.[a-z0-9]+$/
+
+export function cachePolicy(pathname, type) {
+  if (HASHED_ASSET.test(pathname)) return 'public, max-age=31536000, immutable'
+  return type === '.html' ? 'no-cache' : null
+}
+
 function responder(root, spa) {
   const locate = locator(root, spa)
   const encoded = new Map()
@@ -123,7 +130,9 @@ function responder(root, spa) {
     const type = extname(target)
     const encoding = COMPRESSIBLE.has(type) ? pickEncoding(req.headers['accept-encoding']) : null
     const payload = body(target, encoding)
+    const cache = file ? cachePolicy(pathname, type) : null
     res.writeHead(file ? 200 : 404, {
+      ...(cache ? { 'Cache-Control': cache } : {}),
       ...SECURITY_HEADERS,
       ...(type === '.html' ? { 'Content-Security-Policy': policy(target) } : {}),
       'Content-Type': TYPES[type] ?? 'application/octet-stream',

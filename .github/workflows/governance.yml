@@ -345,6 +345,9 @@ jobs:
       - name: Build the demos
         run: pnpm build:demos
 
+      - name: Check that the docs and demos builds ship no build files, host paths or doubled stylesheets, and no page over its size budget
+        run: pnpm --filter @aziontech/ui-docs run check:dist
+
       - name: Lighthouse — accessibility 100, LCP at most 2.5 s, CLS at most 0.1, TBT at most 200 ms (docs home, one component page, one demo)
         env:
           LIGHTHOUSE_OUT: ${{ runner.temp }}/lighthouse

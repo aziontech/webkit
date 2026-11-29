@@ -195,3 +195,21 @@ test('new-tab-unannounced fires on a raw new-tab link with no notice', () => {
   assert.deepEqual(copy('<Link href="https://example.com" target="_blank">Docs</Link>'), [])
   assert.deepEqual(copy('<a href="/docs">Docs</a>'), [])
 })
+
+test('autocomplete-token fires on a value that is not an HTML autofill token', () => {
+  for (const value of ['password', 'emails', 'phone', 'on email', 'billing'])
+    assert.deepEqual(copy(`<Input autocomplete="${value}" />`), ['autocomplete-token'], value)
+})
+
+test('autocomplete-token stays silent on autofill tokens, bound values and aria-autocomplete', () => {
+  for (const content of [
+    '<Input autocomplete="off" />',
+    '<input autocomplete="current-password" />',
+    '<Input autocomplete="shipping postal-code" />',
+    '<Input autocomplete="section-work billing work tel" />',
+    '<Input autocomplete="username webauthn" />',
+    '<Input :autocomplete="field.autocomplete" />',
+    '<input aria-autocomplete="list" />'
+  ])
+    assert.deepEqual(copy(content), [], content)
+})

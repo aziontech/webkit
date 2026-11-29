@@ -116,6 +116,10 @@ export const EXAMPLE_DATA_MESSAGES = {
   'misspelled-name':
     'A product or language name in the wrong case (Javascript, Typescript, Github, Nodejs, ' +
     'Postgresql…). Write JavaScript, TypeScript, GitHub, Node.js, PostgreSQL.',
+  'autocomplete-token':
+    'An autocomplete value that is not an HTML autofill token (off, on, email, username, ' +
+    'new-password, current-password, one-time-code, tel, postal-code, cc-number…). The browser ' +
+    'ignores a value it does not know, so the field fills nothing.',
   'new-tab-unannounced':
     'A raw link with target="_blank" says nothing about the new tab to assistive technology. ' +
     'Use Link (it adds the common.newTab words) or add a visually hidden common.newTab span.',
@@ -164,9 +168,41 @@ const MISSPELLED =
 
 const RAW_NEW_TAB = /<a\b(?=[^>]*\btarget=(?:"_blank"|'_blank'))[^>]*>([\s\S]*?)<\/a>/g
 
+const AUTOFILL_FIELDS = new Set(
+  (
+    'name honorific-prefix given-name additional-name family-name honorific-suffix nickname ' +
+    'username new-password current-password one-time-code organization-title organization ' +
+    'street-address address-line1 address-line2 address-line3 address-level4 address-level3 ' +
+    'address-level2 address-level1 country country-name postal-code cc-name cc-given-name ' +
+    'cc-additional-name cc-family-name cc-number cc-exp cc-exp-month cc-exp-year cc-csc cc-type ' +
+    'transaction-currency transaction-amount language bday bday-day bday-month bday-year sex url ' +
+    'photo tel tel-country-code tel-national tel-area-code tel-local tel-local-prefix ' +
+    'tel-local-suffix tel-extension email impp'
+  ).split(' ')
+)
+
+const AUTOFILL_CONTACT = new Set(['home', 'work', 'mobile', 'fax', 'pager'])
+
+function validAutocomplete(value) {
+  const tokens = value.trim().toLowerCase().split(/\s+/)
+  if (tokens.length === 1 && (tokens[0] === 'on' || tokens[0] === 'off')) return true
+  if (tokens.at(-1) === 'webauthn') tokens.pop()
+  const field = tokens.pop()
+  if (!AUTOFILL_FIELDS.has(field)) return false
+  if (AUTOFILL_CONTACT.has(tokens.at(-1))) tokens.pop()
+  if (tokens.at(-1) === 'shipping' || tokens.at(-1) === 'billing') tokens.pop()
+  if (tokens[0]?.startsWith('section-')) tokens.shift()
+  return tokens.length === 0
+}
+
+const AUTOCOMPLETE = /(?<![\w:.-])autocomplete=(?:"([^"{}]*)"|'([^'{}]*)')/g
+
 export function scanExampleCopy(content, rel) {
   const found = []
   for (const _ of content.matchAll(MISSPELLED)) found.push('misspelled-name')
+  if (rel.endsWith('.vue'))
+    for (const match of content.matchAll(AUTOCOMPLETE))
+      if (!validAutocomplete(match[1] ?? match[2])) found.push('autocomplete-token')
   if (!COPY_DIRS.test(rel)) return found
   for (const _ of content.matchAll(DEAD_LINK)) found.push('dead-link')
   for (const _ of content.matchAll(PLACEHOLDER)) found.push('placeholder-copy')
