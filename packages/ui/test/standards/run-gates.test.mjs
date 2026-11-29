@@ -195,3 +195,27 @@ test('the pre-push hook prints the full output of a failing gate', () => {
   const hook = readFileSync(resolve(ROOT, '.husky/pre-push'), 'utf8')
   assert.match(hook, /run gates -- --bail --full/)
 })
+
+test('the gates build the icons package when its dist is missing, or name the one command', async () => {
+  const { ensureIconsBuild, ICONS_HINT } = await import('../../scripts/run-gates.mjs')
+  const quiet = () => {}
+  assert.deepEqual(
+    ensureIconsBuild({ built: () => true, build: () => assert.fail('no build'), log: quiet }),
+    { ok: true, built: false }
+  )
+  let done = false
+  const built = ensureIconsBuild({
+    built: () => done,
+    build: () => {
+      done = true
+      return { status: 0 }
+    },
+    log: quiet
+  })
+  assert.deepEqual(built, { ok: true, built: true })
+  const failed = ensureIconsBuild({ built: () => false, build: () => ({ status: 1 }), log: quiet })
+  assert.equal(failed.ok, false)
+  assert.equal(failed.message, ICONS_HINT)
+  assert.match(ICONS_HINT, /pnpm build:icons/)
+  assert.equal(ICONS_HINT.split('\n').length, 1)
+})

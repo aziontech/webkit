@@ -1,13 +1,16 @@
 #!/usr/bin/env node
 
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const PKG = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const ROOT = resolve(PKG, '../..')
 const GATE_LOG_DIR = resolve(ROOT, 'node_modules/.cache/gates')
+const ICONS_BUILD = resolve(ROOT, 'packages/icons/dist/index.css')
+export const ICONS_HINT =
+  'The icons package is not built: run `pnpm build:icons` at the repo root, then the gates again.'
 
 export const GATES = [
   {
@@ -359,8 +362,30 @@ export function failureReport(result, { full = false, logDir = GATE_LOG_DIR } = 
   return [head, ...shown, ...(log ? [`Full output: ${log}`] : [])].join('\n') + '\n'
 }
 
+export function ensureIconsBuild({
+  built = () => existsSync(ICONS_BUILD),
+  build = () =>
+    spawnSync('pnpm', ['--filter', '@aziontech/icons', 'run', 'build'], {
+      cwd: ROOT,
+      encoding: 'utf8',
+      maxBuffer: 64 * 1024 * 1024
+    }),
+  log = (line) => process.stderr.write(line)
+} = {}) {
+  if (built()) return { ok: true, built: false }
+  log('… Building @aziontech/icons (its dist is missing)\n')
+  const res = build()
+  if (res.status === 0 && built()) return { ok: true, built: true }
+  return { ok: false, built: false, message: ICONS_HINT }
+}
+
 export function runGates(opts) {
   const results = []
+  const icons = ensureIconsBuild({ log: opts.json ? () => {} : undefined })
+  if (!icons.ok) {
+    process.stderr.write(`gates: ${icons.message}\n`)
+    process.exit(2)
+  }
   const pr = resolvePrTitle()
   const env = pr.title ? { ...process.env, PR_TITLE: pr.title } : process.env
   if (!opts.json) process.stderr.write(`PR title (${pr.source}): ${pr.title || '(none)'}\n`)
