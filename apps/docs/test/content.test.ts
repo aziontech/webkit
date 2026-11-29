@@ -321,3 +321,13 @@ test('a foundation page drops the Enforcement section written for maintainers', 
   assert.match(kept, /## Do/)
   assert.match(kept, /## Why/)
 })
+
+test('a link to a repository file opens a new tab and says so', async () => {
+  const file = fileURLToPath(new URL('../../../README.md', import.meta.url))
+  const html = (await markdown(file)).render('See [the rules](rules/) and [the start](#start).')
+  assert.match(
+    html,
+    /<a href="https:\/\/github\.com\/aziontech\/webkit\/[^"]+" target="_blank" rel="noopener noreferrer">the rules<span class="sr-only"> \(opens in a new tab\)<\/span><\/a>/
+  )
+  assert.match(html, /<a href="#start">the start<\/a>/)
+})

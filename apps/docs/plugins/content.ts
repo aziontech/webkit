@@ -45,6 +45,7 @@ export function highlight(hl: Highlighter, code: string, lang: string): string {
 }
 
 const REPOSITORY = 'https://github.com/aziontech/webkit/'
+const NEW_TAB_NOTICE = '(opens in a new tab)'
 const SOURCE_REF = process.env.DOCS_SOURCE_REF || 'main'
 const SOURCE_URL = `${REPOSITORY}blob/${SOURCE_REF}/`
 const REPOSITORY_LINK =
@@ -193,11 +194,33 @@ export async function markdown(
         if (next.startsWith(REPOSITORY)) {
           token.attrSet('target', '_blank')
           token.attrSet('rel', 'noopener noreferrer')
+          token.meta = { ...token.meta, newTab: true }
         }
       }
       return render
         ? render(tokens, index, options, env, self)
         : self.renderToken(tokens, index, options)
+    }
+    const close = md.renderer.rules.link_close
+    md.renderer.rules.link_close = (tokens, index, options, env, self) => {
+      let depth = 0
+      let open = undefined as (typeof tokens)[number] | undefined
+      for (let at = index - 1; at >= 0; at -= 1) {
+        const type = tokens[at]?.type
+        if (type === 'link_close') depth += 1
+        if (type === 'link_open') {
+          if (depth === 0) {
+            open = tokens[at]
+            break
+          }
+          depth -= 1
+        }
+      }
+      const notice = open?.meta?.newTab ? `<span class="sr-only"> ${NEW_TAB_NOTICE}</span>` : ''
+      return (
+        notice +
+        (close ? close(tokens, index, options, env, self) : self.renderToken(tokens, index, options))
+      )
     }
   }
   return md
