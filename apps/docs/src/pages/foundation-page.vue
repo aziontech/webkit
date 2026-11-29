@@ -23,6 +23,10 @@
   )
 
   const toc = computed(() => doc.value?.toc ?? [])
+  const docTitle = computed(() => {
+    const plain = (doc.value?.title ?? '').replace(/^(rule|skill):\s*/i, '')
+    return plain.charAt(0).toUpperCase() + plain.slice(1)
+  })
 
   const llms = computed(() => (page.value ? index.foundationLlms[page.value.slug] : undefined))
   const metaActions = computed(() =>
@@ -78,7 +82,7 @@
           v-if="page.tokens"
           class="text-heading-md"
         >
-          {{ doc.title }}
+          {{ docTitle }}
         </h2>
         <MarkdownParts :parts="doc.parts" />
       </section>

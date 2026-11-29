@@ -77,7 +77,7 @@ groups go in their `search` slot; a page opens the console palette with
 - Do not add search to a focused task header (sign-in, a create flow: back, brand, breadcrumb,
   avatar). It has no navigation and stays on the task.
 
-## Enforced
+## Enforcement
 
 `azion-ui/require-header-search` (ESLint, in the recommended preset and in `azion-ui check`) flags a
 `AppHeader` with navigation (`AppHeader.Center`, `NavigationMenu`, or a `Sidebar` in the same
