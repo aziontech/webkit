@@ -179,15 +179,17 @@
         </div>
         <EmptyState
           v-else
+          severity="danger"
           size="small"
-          icon="az az-triangle-alert"
+          icon="az az-circle-alert"
           :title="t('listState.errorTitle')"
           :description="error"
         >
           <template #actions>
             <Button
-              variant="outline"
+              variant="secondary"
               size="small"
+              icon="az az-refresh"
               :label="t('listState.retry')"
               :data-testid="`${testId}__retry`"
               @click="retry"

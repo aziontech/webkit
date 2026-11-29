@@ -168,7 +168,7 @@ one load-more part a virtual table uses.
 | small row         | `min-h-8`, padding `var(--spacing-xs)`, gap `var(--spacing-xs)`                                                                                                               |
 | small text        | `.text-body-sm`, `var(--text-muted)`; the error message `var(--text-default)`                                                                                                 |
 | small error glyph | `az az-circle-alert`, `var(--danger-mark)`                                                                                                                                    |
-| medium block      | `EmptyState` `size="small"` (ListState's `medium` is EmptyState's `small`, on purpose: it sits inside a list's frame); failed `az az-triangle-alert`, no match `az az-search` |
+| medium block      | `EmptyState` `size="small"` (ListState's `medium` is EmptyState's `small`, on purpose: it sits inside a list's frame); failed `severity="danger"` with `az az-circle-alert` and a `secondary` small Try again (`az az-refresh`), the same anatomy as DataTable's failed load; no match `az az-search` |
 | load more row     | `min-h-10`, padding `var(--spacing-sm)` / `var(--spacing-xs)`, `Button` `ghost` `small`                                                                                       |
 | focus ring (root) | `focus-visible:ring-2 ring-inset ring-(--ring-color)`                                                                                                                         |
 
