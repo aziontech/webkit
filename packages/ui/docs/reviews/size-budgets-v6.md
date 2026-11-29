@@ -4638,3 +4638,15 @@ Budget-raise: console-layout 91.8 KB → 92.05 KB (measured 92.00 KB): its Sideb
 Budget-raise: console-layout-root 91.25 KB → 91.5 KB (measured 91.44 KB): its Sidebar holds the rail width while the panel slides out, then drops it once (useSidebarLeave, R1-F9-1)
 
 Budget-raise: doc-layout 81.6 KB → 81.75 KB (measured 81.72 KB): its Sidebar holds the rail width while the panel slides out, then drops it once (useSidebarLeave, R1-F9-1)
+
+## Raises after run R1 N2 (2026-11-29)
+
+Budget-raise: data-table 64.5 KB → 64.75 KB (measured 64.72 KB): the DataTable WAI-ARIA grid keyboard model and narrow loading summary (A7-074, A7-181), TableCellLink wrapLines and description (A7-265, A7-056), and the shared linked-cell fill and focus ring in the index sections (roadmap 2.13)
+
+Budget-raise: article-index-section 41.85 KB → 41.9 KB (measured 41.87 KB): the DataTable WAI-ARIA grid keyboard model and narrow loading summary (A7-074, A7-181), TableCellLink wrapLines and description (A7-265, A7-056), and the shared linked-cell fill and focus ring in the index sections (roadmap 2.13)
+
+Budget-raise: story-index-section 39.8 KB → 39.85 KB (measured 39.82 KB): the DataTable WAI-ARIA grid keyboard model and narrow loading summary (A7-074, A7-181), TableCellLink wrapLines and description (A7-265, A7-056), and the shared linked-cell fill and focus ring in the index sections (roadmap 2.13)
+
+Budget-raise: template-gallery-section 30.8 KB → 30.85 KB (measured 30.81 KB): the DataTable WAI-ARIA grid keyboard model and narrow loading summary (A7-074, A7-181), TableCellLink wrapLines and description (A7-265, A7-056), and the shared linked-cell fill and focus ring in the index sections (roadmap 2.13)
+
+Budget-raise: table-cell-link 20.4 KB → 20.55 KB (measured 20.50 KB): the DataTable WAI-ARIA grid keyboard model and narrow loading summary (A7-074, A7-181), TableCellLink wrapLines and description (A7-265, A7-056), and the shared linked-cell fill and focus ring in the index sections (roadmap 2.13)

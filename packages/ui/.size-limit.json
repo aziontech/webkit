@@ -107,7 +107,7 @@
   {
     "name": "data-table",
     "path": "src/components/data/data-table/data-table.vue",
-    "limit": "64.5 KB"
+    "limit": "64.75 KB"
   },
   {
     "name": "data-table-pagination",
@@ -511,13 +511,13 @@
   {
     "name": "article-index-section",
     "path": "src/components/section/article-index-section/article-index-section.vue",
-    "limit": "41.85 KB",
+    "limit": "41.9 KB",
     "entryOnly": true
   },
   {
     "name": "story-index-section",
     "path": "src/components/section/story-index-section/story-index-section.vue",
-    "limit": "39.8 KB",
+    "limit": "39.85 KB",
     "entryOnly": true
   },
   {
@@ -677,7 +677,7 @@
   {
     "name": "template-gallery-section",
     "path": "src/components/section/template-gallery-section/template-gallery-section.vue",
-    "limit": "30.8 KB",
+    "limit": "30.85 KB",
     "entryOnly": true
   },
   {
@@ -1499,7 +1499,7 @@
   {
     "name": "table-cell-link",
     "path": "src/components/data/table/table-cell-link/table-cell-link.vue",
-    "limit": "20.4 KB",
+    "limit": "20.55 KB",
     "entryOnly": true
   },
   {
