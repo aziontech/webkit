@@ -5,7 +5,7 @@ structure: composition
 status: implemented
 spec_version: 11
 template: 2
-checksum: 603efce911536d7cc7fe5131e1a60ddc0796739bf1df0954ec0b87dda7a6e115
+checksum: 95ae672cc51a6c07158313cc402cbba6379508db68ff43fcbed7e43943abb157
 created: 2026-06-25
 last_updated: 2026-11-27
 ---
@@ -166,7 +166,7 @@ The bind events live on the `flow-diagram-bind` companion.
 | -------------------- | ------------------------------------------------------------------------------- | --------------------------------------------------- | ------------------------------- |
 | connectors, on mount | `animate-flow-dash-settle`                                                      | catalog `flow-dash-settle` (700ms × 6)              | `motion-reduce:animate-none`    |
 | details open / close | `transition-[grid-template-rows] duration-moderate-01 ease-productive-entrance` | duration `moderate-01`, curve `productive-entrance` | `motion-reduce:transition-none` |
-| chevron, hover       | `transition-transform` / `transition-colors` `duration-moderate-01`             | duration `moderate-01`                              | `motion-reduce:transition-none` |
+| chevron, hover       | `transition-[rotate]` / `transition-colors` `duration-moderate-01`             | duration `moderate-01`                              | `motion-reduce:transition-none` |
 
 ## Tokens
 

@@ -572,6 +572,44 @@ describe('Tooltip', () => {
     })
   })
 
+  describe('one tooltip at a time', () => {
+    const pair = defineComponent({
+      components: { Tooltip },
+      template: `
+        <div>
+          <Tooltip content="Open first" data-testid="first"><button type="button">First</button></Tooltip>
+          <Tooltip content="Open second" data-testid="second"><button type="button">Second</button></Tooltip>
+        </div>
+      `
+    })
+
+    it('Tab from one trigger to the next leaves only the second tooltip open', async () => {
+      const { getByRole } = render(pair)
+      await settle()
+      getByRole('button', { name: 'First' }).focus()
+      await settle()
+      expect(byTestId('first__panel')).not.toBeNull()
+      await userEvent.tab()
+      await settle()
+      expect(document.activeElement).toBe(getByRole('button', { name: 'Second' }))
+      expect(document.body.querySelectorAll('[role="tooltip"]')).toHaveLength(1)
+      expect(byTestId('second__panel')).not.toBeNull()
+      expect(byTestId('first')?.getAttribute('data-state')).toBe('closed')
+    })
+
+    it('hovering a second trigger closes the first one, which still has focus', async () => {
+      const { getByRole } = render(pair)
+      await settle()
+      getByRole('button', { name: 'First' }).focus()
+      await settle()
+      await userEvent.hover(getByRole('button', { name: 'Second' }))
+      await vi.waitFor(() => expect(byTestId('second__panel')).not.toBeNull())
+      await settle()
+      expect(byTestId('first')?.getAttribute('data-state')).toBe('closed')
+      expect(document.body.querySelectorAll('[role="tooltip"]')).toHaveLength(1)
+    })
+  })
+
   describe('global listeners', () => {
     it('listens for Escape on the document only while open', async () => {
       const add = vi.spyOn(document, 'addEventListener')

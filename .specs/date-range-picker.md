@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 17
 template: 2
-checksum: 5dd42e1b68fecaa54d0f1d604a4299728b087256c4dda64a7f6e7d2bcada9499
+checksum: 8aed02c23f3fef78ba819722661d203f5821a19d1dfb08e9d7d9db94f0d2fd32
 created: 2026-11-11
 last_updated: 2026-11-27
 ---
@@ -158,7 +158,7 @@ _none_ — the trigger, the panel and its two tabs are fixed parts.
 | --------------- | -------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
 | panel open      | `animate-popup-scale-in`                     | semantic (150ms · cubic-bezier)                        | `motion-reduce:animate-none`    |
 | panel close     | `animate-popup-scale-out`                    | semantic (110ms · cubic-bezier)                        | `motion-reduce:animate-none`    |
-| chevron         | `transition-transform duration-150 ease-out` | inline (matches `date-picker`)                         | `motion-reduce:transition-none` |
+| chevron         | `transition-[rotate] duration-150 ease-out` | inline (matches `date-picker`)                         | `motion-reduce:transition-none` |
 | hover / options | `transition-colors duration-150 ease-out`    | inline (matches `date-picker`)                         | `motion-reduce:transition-none` |
 
 Below 640 px the same `animate-popup-scale-in` / `animate-popup-scale-out` run from the bottom centre of the sheet (`transform-origin: bottom center`); the backdrop appears and disappears with the panel, without motion.

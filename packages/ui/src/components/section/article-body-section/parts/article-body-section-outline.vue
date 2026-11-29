@@ -33,7 +33,7 @@
       {{ t('docTableOfContents.title') }}
       <i
         aria-hidden="true"
-        class="az az-chevron-down leading-none transition-transform duration-moderate-01 ease-productive-entrance group-open/outline:rotate-180 motion-reduce:transition-none"
+        class="az az-chevron-down leading-none transition-[rotate] duration-moderate-01 ease-productive-entrance group-open/outline:rotate-180 motion-reduce:transition-none"
       />
     </summary>
     <div class="px-(--spacing-md) pb-(--spacing-md) [&_[data-toc-title]]:sr-only">

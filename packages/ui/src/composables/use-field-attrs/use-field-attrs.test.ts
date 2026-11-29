@@ -65,6 +65,7 @@ describe('useFieldAttrs', () => {
     const context = {
       controlId: 'field-control',
       describedBy: computed(() => 'field-error'),
+      labelId: computed(() => undefined),
       labelledBy: computed(() => 'field-label'),
       invalid: computed(() => true),
       disabled: computed(() => true),

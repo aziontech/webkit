@@ -347,6 +347,22 @@ describe('DropdownMenu', () => {
       expect(document.activeElement).toBe(control())
     })
 
+    it('returns focus to the trigger after a pointer-opened menu closes on Escape or a pick', async () => {
+      const { container } = render(Host)
+      await userEvent.click(control())
+      await waitForOpen(3)
+      await waitFor(() => expect(getPanel()?.contains(document.activeElement)).toBe(true))
+      await userEvent.keyboard('{Escape}')
+      await waitFor(() => expect(getPanel()).toBeNull())
+      expect(document.activeElement).toBe(control())
+
+      await openFromTrigger(container)
+      await waitForOpen(3)
+      await userEvent.click(getOptions()[1] as HTMLElement)
+      await waitFor(() => expect(getPanel()).toBeNull())
+      expect(document.activeElement).toBe(control())
+    })
+
     it('opens from the trigger on ArrowDown, Enter and Space', async () => {
       for (const key of ['ArrowDown', 'Enter', ' ']) {
         const view = render(Host)

@@ -30,19 +30,17 @@
       card: boolean
       /** Connectors that leave this node for a step that is not the next one in a stacked layout. */
       routes?: { to: string; label: string; severity: FlowDiagramSeverity | null }[]
-      /** Renders the actions slot in the title. */
-      actionable?: boolean
+      /** Renders the diagram's actions slot for a node in the title. */
+      renderActions?: (node: FlowDiagramNodeData) => unknown
     }>(),
-    { routes: () => [], actionable: false }
+    { routes: () => [], renderActions: undefined }
   )
 
   const emit = defineEmits<{
-    toggle: [event: globalThis.MouseEvent]
+    toggle: [event: globalThis.MouseEvent, id: string]
   }>()
 
-  defineSlots<{
-    actions(): unknown
-  }>()
+  const NodeActions = (): unknown => props.renderActions?.(props.node)
 
   const { t } = useTranslate({ flowDiagram: en.flowDiagram })
   const uid = useId()
@@ -65,7 +63,7 @@
     'motion-reduce:transition-none'
 
   const TOGGLE_CHEVRON_CLASS =
-    'az az-chevron-down ms-auto shrink-0 text-body-xs transition-transform duration-moderate-01 ease-productive-entrance ' +
+    'az az-chevron-down ms-auto shrink-0 text-body-xs transition-[rotate] duration-moderate-01 ease-productive-entrance ' +
     'group-data-[state=open]/toggle:rotate-180 ' +
     'motion-reduce:transition-none'
 
@@ -105,10 +103,10 @@
         >
         <template v-else>{{ node.title }}</template>
         <template
-          v-if="actionable"
+          v-if="renderActions"
           #actions
         >
-          <slot name="actions" />
+          <NodeActions />
         </template>
       </FlowDiagramTitle>
     </FlowDiagramAnchor>
@@ -153,7 +151,7 @@
         :data-state="open ? 'open' : 'closed'"
         :data-testid="`${testId}__node-toggle`"
         :class="NODE_TOGGLE_CLASS"
-        @click="(event: globalThis.MouseEvent) => emit('toggle', event)"
+        @click="(event: globalThis.MouseEvent) => emit('toggle', event, node.id)"
       >
         <span class="sr-only">{{ node.title || kind }}</span>
         {{ t('flowDiagram.details') }}

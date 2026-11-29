@@ -76,6 +76,7 @@
   provide(FieldInjectionKey, {
     controlId: '',
     describedBy: computed(() => undefined),
+    labelId: computed(() => undefined),
     labelledBy: computed(() => undefined),
     invalid: field.invalid,
     disabled: field.disabled,

@@ -117,7 +117,7 @@
         <span :data-testid="`${testId}__label`">{{ label }}</span>
         <i
           :data-state="isOpen ? 'open' : 'closed'"
-          class="az az-chevron-down text-body-xs transition-transform duration-fast-02 ease-productive-entrance motion-reduce:transition-none data-[state=open]:rotate-180"
+          class="az az-chevron-down text-body-xs transition-[rotate] duration-fast-02 ease-productive-entrance motion-reduce:transition-none data-[state=open]:rotate-180"
           aria-hidden="true"
         />
         <span

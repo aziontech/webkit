@@ -867,8 +867,11 @@ describe('Command', () => {
       const row = [...document.body.querySelectorAll('[role="option"]')].find(
         (node) => node.textContent?.trim() === 'Deploy Project'
       ) as HTMLElement
-      const marks = [...row.querySelectorAll('mark')].map((node) => node.textContent)
-      expect(marks.join('')).toBe('dpl'.replace('d', 'D'))
+      await vi.waitFor(() =>
+        expect([...row.querySelectorAll('mark')].map((node) => node.textContent).join('')).toBe(
+          'Dpl'
+        )
+      )
       await fireEvent.update(input(), '')
       await settle()
       expect(row.querySelector('mark')).toBeNull()
@@ -909,6 +912,34 @@ describe('Command', () => {
       expect(visible.length).toBeGreaterThan(0)
       expect(visible.length).toBeLessThan(1000)
       expect(elapsed).toBeLessThan(1000)
+    })
+
+    it('highlights the match only on rows near the screen, and on a row once it scrolls into view', async () => {
+      const style = document.head.appendChild(document.createElement('style'))
+      style.textContent = '[data-slot="command-list"] { max-height: 240px; overflow-y: auto }'
+      const Long = defineComponent({
+        components: { Command, CommandInput, CommandList, CommandItem },
+        setup: () => ({ open: ref(true), rows: Array.from({ length: 300 }, (_, i) => i) }),
+        template: `
+        <Command v-model:open="open" shortcut="">
+          <CommandInput placeholder="Search" />
+          <CommandList>
+            <CommandItem v-for="i in rows" :key="i" :value="'r' + i">Resource {{ i }}</CommandItem>
+          </CommandList>
+        </Command>
+      `
+      })
+      render(Long)
+      await settle()
+      await fireEvent.update(input(), 'res')
+      const rows = () => [...document.body.querySelectorAll<HTMLElement>('[role="option"]')]
+      await vi.waitFor(() => expect(rows()[0].querySelector('mark')).not.toBeNull())
+      const last = rows().at(-1) as HTMLElement
+      expect(last.querySelector('mark')).toBeNull()
+      last.scrollIntoView()
+      await vi.waitFor(() => expect(last.querySelector('mark')?.textContent).toBe('Res'))
+      expect(last.textContent?.trim()).toBe('Resource 299')
+      style.remove()
     })
   })
 

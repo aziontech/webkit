@@ -51,7 +51,7 @@ export interface SelectRootState {
   controlId: ComputedRef<string | undefined>
   /** Description and error ids of the enclosing Field, for the trigger's aria-describedby. */
   describedBy: ComputedRef<string | undefined>
-  /** Label ids of the enclosing Field; they name the list when the root has no aria-label. */
+  /** Title ids, else the label id, of the enclosing Field; they name the list when the root has no aria-label. */
   labelledBy: ComputedRef<string | undefined>
   /** Where focus lands when the list opens: the selected option, the first, the last, or the first match of a typed character. */
   pendingFocus: Ref<ListboxFocusIntent>
@@ -137,6 +137,7 @@ export function useSelectRoot(
 
   return {
     ...control,
+    labelledBy: computed(() => control.labelledBy.value ?? control.field?.labelId.value),
     contentId,
     triggerEl: ref<globalThis.HTMLElement | null>(null),
     open: isOpen,

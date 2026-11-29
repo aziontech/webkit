@@ -103,6 +103,21 @@ const Harness = defineComponent({
 })
 
 describe('MultiSelect', () => {
+  it('names the open list after the Field label', async () => {
+    const view = render(Invalid)
+    await nextTick()
+    await userEvent.click(view.getByRole('combobox', { name: 'Regions' }))
+    const list = await vi.waitFor(() => {
+      const el = document.body.querySelector<HTMLElement>('[role="listbox"]')
+      expect(el).not.toBeNull()
+      return el as HTMLElement
+    })
+    const label = document.getElementById(list.getAttribute('aria-labelledby') ?? '')
+    expect(label?.tagName).toBe('LABEL')
+    expect(label?.textContent).toContain('Regions')
+    await userEvent.keyboard('{Escape}')
+  })
+
   it('pairs the Invalid example with a Field.Error the trigger is described by', async () => {
     const view = render(Invalid)
     await nextTick()
@@ -114,7 +129,7 @@ describe('MultiSelect', () => {
   })
 
   describe('composition / overlay', () => {
-    it('mounts a 1,000-option list in chunks and mounts every option on the first arrow key', async () => {
+    it('mounts a 1,000-option list in chunks, keeps them on ArrowDown, and mounts every option on End', async () => {
       cleanupTeleported()
       render({
         render: () =>
@@ -138,7 +153,12 @@ describe('MultiSelect', () => {
       const options = () => listbox()?.querySelectorAll('[role="option"]').length ?? 0
       expect(options()).toBeGreaterThan(0)
       expect(options()).toBeLessThan(1000)
+      const atOpen = options()
       await fireEvent.keyDown(listbox() as HTMLElement, { key: 'ArrowDown' })
+      await nextTick()
+      await nextTick()
+      expect(options()).toBe(atOpen)
+      await fireEvent.keyDown(listbox() as HTMLElement, { key: 'End' })
       await nextTick()
       await nextTick()
       expect(options()).toBe(1000)

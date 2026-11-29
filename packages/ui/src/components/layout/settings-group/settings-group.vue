@@ -89,7 +89,7 @@
     'focus-visible:ring-offset-(--bg-canvas) motion-reduce:transition-none'
 
   const CHEVRON_CLASS =
-    'az az-chevron-down shrink-0 text-body-xs leading-none text-(--text-muted) transition-transform duration-fast-02 ease-productive-entrance ' +
+    'az az-chevron-down shrink-0 text-body-xs leading-none text-(--text-muted) transition-[rotate] duration-fast-02 ease-productive-entrance ' +
     'group-data-[state=open]/disclosure:rotate-180 ' +
     'motion-reduce:transition-none'
 

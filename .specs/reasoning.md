@@ -6,7 +6,7 @@ status: implemented
 stability: preview
 spec_version: 4
 template: 2
-checksum: 9b3430de1fbe17c119bb605ed85f522842901953fe6fc74e0dfc74625fb260dd
+checksum: d97c1bf203956c30a299cf061561a15913fd9e11a5c5118b56722ad1a01a2414
 created: 2026-11-11
 last_updated: 2026-11-27
 ---
@@ -100,7 +100,7 @@ _None. Exports: `"./reasoning"`. Composed DS components: `button` (Skip thinking
 | Trigger            | Animation / Transition                                           | Token          | Reduced-motion fallback         |
 | ------------------ | ---------------------------------------------------------------- | -------------- | ------------------------------- |
 | streaming glyph    | `animate-status-pulse`                                           | `status-pulse` | `motion-reduce:animate-none`    |
-| chevron open/close | `transition-transform duration-fast-02 ease-productive-entrance` | `fast-02`      | `motion-reduce:transition-none` |
+| chevron open/close | `transition-[rotate] duration-fast-02 ease-productive-entrance` | `fast-02`      | `motion-reduce:transition-none` |
 | label color hover  | `transition-colors`                                              | `fast-02`      | `motion-reduce:transition-none` |
 
 ## Tokens

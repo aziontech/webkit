@@ -4680,3 +4680,99 @@ Budget-raise: flow-diagram-root 20.45 KB → 20.7 KB (measured 20.68 KB): a stac
 ## Raises after run R1 N3 and N4 (2026-11-29)
 
 Budget-raise: console-application-scene 121.9 KB → 122.25 KB (measured 122.20 KB): the console scene cuts its page at the first row its frame would slice (A7-235, R1-N3), on top of the sentence-case labels in the console widgets it imports (A7-115, R1-N4-1)
+
+## TagEditor suggestions in a Combobox (2026-11-29, run R1 lane N1)
+
+Budget-raise: tag-editor 23.55 KB → 25.1 KB (measured 25.06 KB): the key and value suggestions open in a Combobox instead of a native datalist (A7-082); the Combobox itself loads as a lazy chunk only when a field has suggestions
+
+## One tooltip at a time (2026-11-29, run R1 lane N1)
+
+Budget-raise: search-trigger 10.45 KB → 10.5 KB (measured 10.47 KB): its Tooltip closes the tooltip that was open when another opens (A7-071), about 0.05 KB of shared open-tooltip state
+
+Budget-raise: copy-prompt-button 9.8 KB → 9.9 KB (measured 9.84 KB): its Tooltip closes the tooltip that was open when another opens (A7-071), about 0.05 KB of shared open-tooltip state
+
+Budget-raise: doc-agent-card 15.85 KB → 15.95 KB (measured 15.89 KB): its Tooltip closes the tooltip that was open when another opens (A7-071), about 0.05 KB of shared open-tooltip state
+
+Budget-raise: button-group 21.75 KB → 21.85 KB (measured 21.81 KB): its Tooltip closes the tooltip that was open when another opens (A7-071), about 0.05 KB of shared open-tooltip state
+
+Budget-raise: table-cell-time 20.25 KB → 20.3 KB (measured 20.26 KB): its Tooltip closes the tooltip that was open when another opens (A7-071), about 0.05 KB of shared open-tooltip state
+
+Budget-raise: table-export-button 9.55 KB → 9.65 KB (measured 9.60 KB): its Tooltip closes the tooltip that was open when another opens (A7-071), about 0.05 KB of shared open-tooltip state
+
+Budget-raise: table-refresh-button 9.5 KB → 9.55 KB (measured 9.51 KB): its Tooltip closes the tooltip that was open when another opens (A7-071), about 0.05 KB of shared open-tooltip state
+
+Budget-raise: flow-diagram-bind 21.15 KB → 21.2 KB (measured 21.16 KB): its Tooltip closes the tooltip that was open when another opens (A7-071), about 0.05 KB of shared open-tooltip state
+
+Budget-raise: theme-switcher 18.75 KB → 18.85 KB (measured 18.80 KB): its Tooltip closes the tooltip that was open when another opens (A7-071), about 0.05 KB of shared open-tooltip state
+
+Budget-raise: markdown-editor 33.55 KB → 33.6 KB (measured 33.55 KB): its Tooltip closes the tooltip that was open when another opens (A7-071), about 0.05 KB of shared open-tooltip state
+
+Budget-raise: console-layout 92.05 KB → 92.1 KB (measured 92.08 KB): its Tooltip closes the tooltip that was open when another opens (A7-071), about 0.05 KB of shared open-tooltip state
+
+Budget-raise: sidebar 27.75 KB → 27.8 KB (measured 27.77 KB): its Tooltip closes the tooltip that was open when another opens (A7-071), about 0.05 KB of shared open-tooltip state
+
+## Select first screen, list render updates, Command highlight (2026-11-29, run R1 lane N1)
+
+Budget-raise: console-layout-root 91.5 KB → 91.8 KB (measured 91.76 KB): a Command item highlights from the ranges of its own match, and only near the screen (roadmap 2.3); Command tracks which rows are near the screen with one IntersectionObserver so off-screen rows skip the match highlight (roadmap 2.3); its Tooltip closes the tooltip that was open when another opens (A7-071), about 0.05 KB of shared open-tooltip state
+
+Budget-raise: site-layout 90.55 KB → 91.25 KB (measured 91.23 KB): its Tooltip closes the tooltip that was open when another opens (A7-071), about 0.05 KB of shared open-tooltip state; arrow keys mount every option only when they would wrap, and opening on an unmounted selected option mounts them (A7-189); the Select list mounts its first 16 options on open and renders its list state in its own outlet (A7-189); LazyNodes renders each mounted chunk as its own component and keeps its nodes while the slot is unchanged, so revealing a chunk no longer re-renders the shown options (roadmap 2.1); useSelectSearch opens on the selected row in the middle of the list; a Command item highlights from the ranges of its own match, and only near the screen (roadmap 2.3); Command tracks which rows are near the screen with one IntersectionObserver so off-screen rows skip the match highlight (roadmap 2.3)
+
+Budget-raise: doc-layout 81.75 KB → 82.05 KB (measured 82.01 KB): its Tooltip closes the tooltip that was open when another opens (A7-071), about 0.05 KB of shared open-tooltip state; a Command item highlights from the ranges of its own match, and only near the screen (roadmap 2.3); Command tracks which rows are near the screen with one IntersectionObserver so off-screen rows skip the match highlight (roadmap 2.3)
+
+Budget-raise: date-range-picker 60.7 KB → 61.15 KB (measured 61.10 KB): arrow keys mount every option only when they would wrap, and opening on an unmounted selected option mounts them (A7-189); the Select list mounts its first 16 options on open and renders its list state in its own outlet (A7-189); LazyNodes renders each mounted chunk as its own component and keeps its nodes while the slot is unchanged, so revealing a chunk no longer re-renders the shown options (roadmap 2.1)
+
+Budget-raise: property-filter 37.65 KB → 37.7 KB (measured 37.66 KB): its Tooltip closes the tooltip that was open when another opens (A7-071), about 0.05 KB of shared open-tooltip state
+
+Budget-raise: article-index-section 41.85 KB → 42.25 KB (measured 42.24 KB): arrow keys mount every option only when they would wrap, and opening on an unmounted selected option mounts them (A7-189); the Select list mounts its first 16 options on open and renders its list state in its own outlet (A7-189); LazyNodes renders each mounted chunk as its own component and keeps its nodes while the slot is unchanged, so revealing a chunk no longer re-renders the shown options (roadmap 2.1)
+
+Budget-raise: story-index-section 39.8 KB → 40.2 KB (measured 40.15 KB): its Tooltip closes the tooltip that was open when another opens (A7-071), about 0.05 KB of shared open-tooltip state; arrow keys mount every option only when they would wrap, and opening on an unmounted selected option mounts them (A7-189); the Select list mounts its first 16 options on open and renders its list state in its own outlet (A7-189); LazyNodes renders each mounted chunk as its own component and keeps its nodes while the slot is unchanged, so revealing a chunk no longer re-renders the shown options (roadmap 2.1)
+
+Budget-raise: hero-form-section 56.85 KB → 57.25 KB (measured 57.22 KB): arrow keys mount every option only when they would wrap, and opening on an unmounted selected option mounts them (A7-189); the Select list mounts its first 16 options on open and renders its list state in its own outlet (A7-189); LazyNodes renders each mounted chunk as its own component and keeps its nodes while the slot is unchanged, so revealing a chunk no longer re-renders the shown options (roadmap 2.1); useSelectSearch opens on the selected row in the middle of the list; InputGroup passes the Field label id on to its control; Field.Label carries an id the Field records, so a Select list is named by its label
+
+Budget-raise: competitor-comparison-section 21.25 KB → 21.3 KB (measured 21.29 KB): its Tooltip closes the tooltip that was open when another opens (A7-071), about 0.05 KB of shared open-tooltip state
+
+Budget-raise: plan-comparison-section 41.7 KB → 42.15 KB (measured 42.11 KB): its Tooltip closes the tooltip that was open when another opens (A7-071), about 0.05 KB of shared open-tooltip state; arrow keys mount every option only when they would wrap, and opening on an unmounted selected option mounts them (A7-189); the Select list mounts its first 16 options on open and renders its list state in its own outlet (A7-189); LazyNodes renders each mounted chunk as its own component and keeps its nodes while the slot is unchanged, so revealing a chunk no longer re-renders the shown options (roadmap 2.1)
+
+Budget-raise: job-posting-section 63.95 KB → 64.35 KB (measured 64.31 KB): arrow keys mount every option only when they would wrap, and opening on an unmounted selected option mounts them (A7-189); the Select list mounts its first 16 options on open and renders its list state in its own outlet (A7-189); LazyNodes renders each mounted chunk as its own component and keeps its nodes while the slot is unchanged, so revealing a chunk no longer re-renders the shown options (roadmap 2.1); InputGroup passes the Field label id on to its control; useSelectSearch opens on the selected row in the middle of the list; Field.Label carries an id the Field records, so a Select list is named by its label
+
+Budget-raise: listing-index-section 48.35 KB → 48.4 KB (measured 48.38 KB): its Tooltip closes the tooltip that was open when another opens (A7-071), about 0.05 KB of shared open-tooltip state; arrow keys mount every option only when they would wrap, and opening on an unmounted selected option mounts them (A7-189); the Select list mounts its first 16 options on open and renders its list state in its own outlet (A7-189); LazyNodes renders each mounted chunk as its own component and keeps its nodes while the slot is unchanged, so revealing a chunk no longer re-renders the shown options (roadmap 2.1)
+
+Budget-raise: site-footer-section 48.55 KB → 49.05 KB (measured 49.04 KB): arrow keys mount every option only when they would wrap, and opening on an unmounted selected option mounts them (A7-189); the Select list mounts its first 16 options on open and renders its list state in its own outlet (A7-189); LazyNodes renders each mounted chunk as its own component and keeps its nodes while the slot is unchanged, so revealing a chunk no longer re-renders the shown options (roadmap 2.1); useSelectSearch opens on the selected row in the middle of the list
+
+Budget-raise: field 4.1 KB → 4.15 KB (measured 4.14 KB): Field.Label carries an id the Field records, so a Select list is named by its label
+
+Budget-raise: field-label 2.4 KB → 2.45 KB (measured 2.42 KB): Field.Label carries an id the Field records, so a Select list is named by its label
+
+Budget-raise: phone-input 41.8 KB → 42.15 KB (measured 42.12 KB): arrow keys mount every option only when they would wrap, and opening on an unmounted selected option mounts them (A7-189); the Select list mounts its first 16 options on open and renders its list state in its own outlet (A7-189); LazyNodes renders each mounted chunk as its own component and keeps its nodes while the slot is unchanged, so revealing a chunk no longer re-renders the shown options (roadmap 2.1); InputGroup passes the Field label id on to its control; useSelectSearch opens on the selected row in the middle of the list
+
+Budget-raise: language-select 35.55 KB → 36.05 KB (measured 36.03 KB): arrow keys mount every option only when they would wrap, and opening on an unmounted selected option mounts them (A7-189); the Select list mounts its first 16 options on open and renders its list state in its own outlet (A7-189); LazyNodes renders each mounted chunk as its own component and keeps its nodes while the slot is unchanged, so revealing a chunk no longer re-renders the shown options (roadmap 2.1); useSelectSearch opens on the selected row in the middle of the list
+
+Budget-raise: select 30.6 KB → 31 KB (measured 30.96 KB): arrow keys mount every option only when they would wrap, and opening on an unmounted selected option mounts them (A7-189); the Select list mounts its first 16 options on open and renders its list state in its own outlet (A7-189); LazyNodes renders each mounted chunk as its own component and keeps its nodes while the slot is unchanged, so revealing a chunk no longer re-renders the shown options (roadmap 2.1)
+
+Budget-raise: multi-select 37.6 KB → 38.05 KB (measured 38.01 KB): arrow keys mount every option only when they would wrap, and opening on an unmounted selected option mounts them (A7-189); the Select list mounts its first 16 options on open and renders its list state in its own outlet (A7-189); LazyNodes renders each mounted chunk as its own component and keeps its nodes while the slot is unchanged, so revealing a chunk no longer re-renders the shown options (roadmap 2.1); its Tooltip closes the tooltip that was open when another opens (A7-071), about 0.05 KB of shared open-tooltip state
+
+Budget-raise: feedback-reason-dialog 30.9 KB → 30.95 KB (measured 30.94 KB): Field.Label carries an id the Field records, so a Select list is named by its label
+
+Budget-raise: attribute-editor 21.65 KB → 21.75 KB (measured 21.74 KB): Field.Label carries an id the Field records, so a Select list is named by its label; its Tooltip closes the tooltip that was open when another opens (A7-071), about 0.05 KB of shared open-tooltip state
+
+Budget-raise: combobox 17.95 KB → 18.1 KB (measured 18.09 KB): LazyNodes renders each mounted chunk as its own component and keeps its nodes while the slot is unchanged, so revealing a chunk no longer re-renders the shown options (roadmap 2.1)
+
+Budget-raise: schema-form 70 KB → 70.45 KB (measured 70.43 KB): arrow keys mount every option only when they would wrap, and opening on an unmounted selected option mounts them (A7-189); the Select list mounts its first 16 options on open and renders its list state in its own outlet (A7-189); LazyNodes renders each mounted chunk as its own component and keeps its nodes while the slot is unchanged, so revealing a chunk no longer re-renders the shown options (roadmap 2.1); its Tooltip closes the tooltip that was open when another opens (A7-071), about 0.05 KB of shared open-tooltip state; Field.Label carries an id the Field records, so a Select list is named by its label
+
+Budget-raise: flow-diagram 23.15 KB → 23.2 KB (measured 23.19 KB): its Tooltip closes the tooltip that was open when another opens (A7-071), about 0.05 KB of shared open-tooltip state; FlowDiagram memoizes the routes per node and hands its cards one stable actions renderer and toggle handler (roadmap 2.1)
+
+Budget-raise: flow-diagram-root 20.45 KB → 20.5 KB (measured 20.45 KB): FlowDiagram memoizes the routes per node and hands its cards one stable actions renderer and toggle handler (roadmap 2.1); its Tooltip closes the tooltip that was open when another opens (A7-071), about 0.05 KB of shared open-tooltip state
+
+Budget-raise: input-group-root 1.4 KB → 1.45 KB (measured 1.40 KB): InputGroup passes the Field label id on to its control
+
+Budget-raise: multi-select-content 30.45 KB → 30.8 KB (measured 30.78 KB): arrow keys mount every option only when they would wrap, and opening on an unmounted selected option mounts them (A7-189); the Select list mounts its first 16 options on open and renders its list state in its own outlet (A7-189); LazyNodes renders each mounted chunk as its own component and keeps its nodes while the slot is unchanged, so revealing a chunk no longer re-renders the shown options (roadmap 2.1)
+
+Budget-raise: select-content 27.7 KB → 28.05 KB (measured 28.04 KB): arrow keys mount every option only when they would wrap, and opening on an unmounted selected option mounts them (A7-189); the Select list mounts its first 16 options on open and renders its list state in its own outlet (A7-189); LazyNodes renders each mounted chunk as its own component and keeps its nodes while the slot is unchanged, so revealing a chunk no longer re-renders the shown options (roadmap 2.1)
+
+Budget-raise: console-layout 92.1 KB → 92.4 KB (measured 92.36 KB): a Command item highlights from the ranges of its own match, and only near the screen (roadmap 2.3); Command tracks which rows are near the screen with one IntersectionObserver so off-screen rows skip the match highlight (roadmap 2.3); its Tooltip closes the tooltip that was open when another opens (A7-071), about 0.05 KB of shared open-tooltip state
+
+Budget-raise: command 33.95 KB → 34.2 KB (measured 34.17 KB): a Command item highlights from the ranges of its own match, and only near the screen (roadmap 2.3); Command tracks which rows are near the screen with one IntersectionObserver so off-screen rows skip the match highlight (roadmap 2.3)
+
+Budget-raise: command-root 27.35 KB → 27.6 KB (measured 27.55 KB): Command tracks which rows are near the screen with one IntersectionObserver so off-screen rows skip the match highlight (roadmap 2.3)
+
+Budget-raise: command-item 5.1 KB → 5.15 KB (measured 5.10 KB): a Command item highlights from the ranges of its own match, and only near the screen (roadmap 2.3)

@@ -5,7 +5,7 @@ structure: composition
 status: implemented
 spec_version: 14
 template: 2
-checksum: 025c229ced113438b593e6ccfe93e0ac6c2f193d506ff5a7f5b7862cb1ed53b6
+checksum: e69a847130192f9774ff377dd0cf857df6b55985fa318ef7973b290dedc72758
 created: 2026-07-23
 last_updated: 2026-11-27
 ---
@@ -151,7 +151,7 @@ packages/ui/src/components/overlay/command/
   - Props: `label: string` default `''` — section label; omit for an unlabeled group.
   - Events: _none_.
   - Slots: `default` — one or more `<Command.Item>`.
-- `command-item/command-item.vue` — a selectable command row. `role="option"`. Registers itself with the context (value + searchable text + score) so the root can filter, rank and track the active item. Activated by click, `Enter` while active, or a full-row pointer; activation calls the context, which emits the root `select` and closes the palette — or, when the item names a `page`, opens that page instead (no `select`, the palette stays open). Shows an optional keyboard-shortcut hint rendered with `Kbd`, or a trailing `chevron-right` (mirrored under `dir="rtl"`) when it opens a page. When the label is plain text and the query matches it, the matched characters render in `<mark>` with `font-semibold` on a transparent fill (weight, not color, so the emphasis survives the active row's `--bg-selected` and forced colors); a rich label (elements in the slot) still filters and ranks but is not highlighted. The item learns its label from the rendered label element once mounted (its `textContent`, and whether it holds any element), never by reading the slot's vnodes.
+- `command-item/command-item.vue` — a selectable command row. `role="option"`. Registers itself with the context (value + searchable text + score) so the root can filter, rank and track the active item. Activated by click, `Enter` while active, or a full-row pointer; activation calls the context, which emits the root `select` and closes the palette — or, when the item names a `page`, opens that page instead (no `select`, the palette stays open). Shows an optional keyboard-shortcut hint rendered with `Kbd`, or a trailing `chevron-right` (mirrored under `dir="rtl"`) when it opens a page. When the label is plain text and the query matches it, the matched characters render in `<mark>` with `font-semibold` on a transparent fill (weight, not color, so the emphasis survives the active row's `--bg-selected` and forced colors); a rich label (elements in the slot) still filters and ranks but is not highlighted. Only rows on or near the screen (within 200 px of the viewport, tracked by one `IntersectionObserver` for the palette) render the highlight, reusing the ranges of their own match; a row scrolled into view gets it within a frame, so typing over a long list re-renders only the rows a reader can see. The item learns its label from the rendered label element once mounted (its `textContent`, and whether it holds any element), never by reading the slot's vnodes.
   - Props:
     - `value: string | number` (required) — identifier emitted on the root `select` event when the item is activated; also part of the searchable text.
     - `disabled: boolean` default `false` — disables interaction and applies disabled tokens; the item is skipped by roving navigation and never activates.

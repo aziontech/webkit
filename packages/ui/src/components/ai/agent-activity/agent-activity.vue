@@ -172,7 +172,7 @@
       >
         <i
           :data-state="isOpen ? 'open' : 'closed'"
-          class="az az-chevron-down text-body-xs transition-transform duration-fast-02 ease-productive-entrance motion-reduce:transition-none data-[state=open]:rotate-180"
+          class="az az-chevron-down text-body-xs transition-[rotate] duration-fast-02 ease-productive-entrance motion-reduce:transition-none data-[state=open]:rotate-180"
         />
       </span>
       <span>{{ t('agentActivity.steps', { count: steps.length }) }}</span>

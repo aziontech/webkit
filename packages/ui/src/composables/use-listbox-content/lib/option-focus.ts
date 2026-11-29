@@ -91,7 +91,8 @@ export async function focusOnOpen(
   keepFocus: boolean | undefined,
   lazy: ListboxLazy | null,
   moveFocus: (key: string) => void,
-  typeahead: (key: string) => boolean
+  typeahead: (key: string) => boolean,
+  filled = false
 ): Promise<void> {
   if (!el) return
   const intent = pendingFocus.value
@@ -106,9 +107,31 @@ export async function focusOnOpen(
   }
   if (intent === 'first' || intent === 'last') return focusEdge(intent, lazy, moveFocus)
   if (intent.startsWith('type:') && typeahead(intent.slice(5))) return
-  const target =
+  await focusSelected(el, lazy, filled)
+}
+
+async function focusSelected(
+  el: globalThis.HTMLElement,
+  lazy: ListboxLazy | null,
+  filled: boolean
+): Promise<void> {
+  const selected = () =>
     el.querySelector<globalThis.HTMLElement>(
       `[role="option"][aria-selected="true"]:not([data-disabled])`
-    ) ?? el.querySelector<globalThis.HTMLElement>(OPTION_SELECTOR)
+    )
+  if (filled && !selected() && lazy?.hasHidden()) {
+    lazy.revealAll()
+    await nextTick()
+  }
+  const target = selected() ?? el.querySelector<globalThis.HTMLElement>(OPTION_SELECTOR)
   target?.focus()
+}
+
+export function wrapsPastMounted(key: string, root: globalThis.HTMLElement | null): boolean {
+  if (key === 'Home') return false
+  if (key === 'End') return true
+  const list = enabledOptions(root)
+  const active = activeElement()
+  const index = active ? list.indexOf(active) : -1
+  return key === 'ArrowDown' ? index === list.length - 1 : index <= 0
 }

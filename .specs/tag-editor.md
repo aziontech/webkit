@@ -5,9 +5,9 @@ structure: monolithic
 status: implemented
 spec_version: 5
 template: 2
-checksum: 7ee9dc0beb60074c0c0a25eb45a25d2e49c359b52a0b9feb5be4b10ec98a3069
+checksum: 8e2c251856c86d32ce2a26c9928ba40c4ea5c00f830158ca6bf99884ccb6ebd8
 created: 2026-11-11
-last_updated: 2026-11-25
+last_updated: 2026-11-29
 ---
 
 # TagEditor — Component Spec
@@ -31,7 +31,8 @@ Key and value tags of one resource, after Cloudscape's tag editor, built on `Att
 ## Related
 
 - `attribute-editor` — the rows, Add, Remove, limit text, focus and announcements underneath.
-- `input` — key and value controls; suggestions come from a native `datalist`.
+- `input` — key and value controls when there is nothing to suggest.
+- `combobox` — key and value controls when `keySuggestions` or the row key's `valueSuggestions` are set: free text, suggestions as options.
 - `tag` — how the saved tags read outside the editor.
 - `state/state-form-validation` (SectionRejected) — the rule for server errors passed through `errors`.
 
@@ -125,7 +126,7 @@ _none_
 ## Accessibility (WCAG 2.1 AA)
 
 - Visible focus: every control keeps its own ring.
-- Keyboard map: as `attribute-editor`; suggestions open with the browser's native `datalist` keys (ArrowDown, Enter, Escape).
+- Keyboard map: as `attribute-editor`; a field with suggestions is a `combobox` and opens its list on focus and ArrowDown, Enter picks the highlighted suggestion, Escape closes the list (as `combobox`).
 - ARIA: rows, labels, errors and announcements come from `attribute-editor`; Remove and Undo are named by the tag key ("Remove tag env", "Undo removal of tag env"), by position only while the key is empty; a marked tag keeps a visible note ("This tag will be removed when you save.").
 - Contrast ≥4.5:1 from the semantic text tokens.
 - Touch target: Remove and Undo are 32 px buttons (`medium`).
@@ -183,7 +184,7 @@ _none_
 
 ## Decisions and open questions
 
-- **Suggestions use a native `datalist`.** It is accessible and costs nothing; the `Combobox` component being built in parallel can replace it later without changing the API. The browser's datalist indicator glyph (`::-webkit-calendar-picker-indicator`) is hidden in the key and value fields, so a focused field shows no native triangle; the suggestion popup still opens while typing and on ArrowDown, and its look stays the browser's until the Combobox swap.
+- **Suggestions use `Combobox`** (audit 7, A7-082; it replaced the native `datalist`, whose popup and indicator glyph could not follow the theme). A field with suggestions is a `Combobox` with free text allowed and no leading icon; every keystroke updates the tag, so the checks still run while typing. A field with nothing to suggest stays a plain `Input`, so no `Use "…"` row appears without suggestions.
 - **Saved keys are read-only.** Renaming a saved key is a remove plus an add, as in Cloudscape.
 - **Empty keys are flagged on `validate()`, not while typing**, so a new row does not start red (form-validation rule: show required errors after Save).
 

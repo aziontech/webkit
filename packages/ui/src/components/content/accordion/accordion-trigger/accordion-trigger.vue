@@ -81,7 +81,7 @@
     'data-[disabled]:cursor-not-allowed data-[disabled]:text-(--text-disabled)'
 
   const CHEVRON_CLASS =
-    'az az-chevron-down w-[1em] shrink-0 text-center text-(--text-muted) transition-transform duration-150 ease-out ' +
+    'az az-chevron-down w-[1em] shrink-0 text-center text-(--text-muted) transition-[rotate] duration-150 ease-out ' +
     'motion-reduce:transition-none ' +
     'group-data-[state=open]:rotate-180 ' +
     'group-data-[disabled]:text-(--text-disabled)'

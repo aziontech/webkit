@@ -30,7 +30,8 @@
 ## Related
 
 - [attribute-editor](attribute-editor.md) — the rows, Add, Remove, limit text, focus and announcements underneath.
-- [input](input.md) — key and value controls; suggestions come from a native `datalist`.
+- [input](input.md) — key and value controls when there is nothing to suggest.
+- [combobox](combobox.md) — key and value controls when `keySuggestions` or the row key's `valueSuggestions` are set: free text, suggestions as options.
 - [tag](tag.md) — how the saved tags read outside the editor.
 - `state/state-form-validation` (SectionRejected) — the rule for server errors passed through `errors`.
 
@@ -63,7 +64,7 @@
 ## Accessibility
 
 - Visible focus: every control keeps its own ring.
-- Keyboard map: as `attribute-editor`; suggestions open with the browser's native `datalist` keys (ArrowDown, Enter, Escape).
+- Keyboard map: as `attribute-editor`; a field with suggestions is a `combobox` and opens its list on focus and ArrowDown, Enter picks the highlighted suggestion, Escape closes the list (as `combobox`).
 - ARIA: rows, labels, errors and announcements come from `attribute-editor`; Remove and Undo are named by the tag key ("Remove tag env", "Undo removal of tag env"), by position only while the key is empty; a marked tag keeps a visible note ("This tag will be removed when you save.").
 - Contrast ≥4.5:1 from the semantic text tokens.
 - Touch target: Remove and Undo are 32 px buttons (`medium`).

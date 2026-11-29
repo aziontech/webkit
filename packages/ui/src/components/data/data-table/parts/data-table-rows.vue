@@ -1,6 +1,5 @@
 <script setup lang="ts">
   import IconButton from '../../../action/icon-button/icon-button.vue'
-  import Checkbox from '../../../input/checkbox/checkbox.vue'
   import SlotOutlet from '../../table/parts/slot-outlet'
   import TableBody from '../../table/table-body/table-body.vue'
   import TableCell from '../../table/table-cell/table-cell.vue'
@@ -8,6 +7,7 @@
   import { useDataTableContext } from '../composables/use-data-table-context'
   import { principalIndexOf } from '../lib/column-meta'
   import { EXPAND_TOGGLE_CLASS } from '../lib/data-table-classes'
+  import DataTableRowCheckbox from './data-table-row-checkbox.vue'
 
   defineOptions({ name: 'DataTableRows' })
 
@@ -184,11 +184,10 @@
           :style="selectionStyle"
           :class="stacked ? STACKED_CELL_CLASS : undefined"
         >
-          <Checkbox
+          <DataTableRowCheckbox
             v-if="row.getCanSelect()"
-            :model-value="row.getIsSelected()"
-            :aria-label="t('table.selectRow', { row: rowNameOf(row.original, row.id) })"
-            @update:model-value="(v) => row.toggleSelected(!!v)"
+            :row="row"
+            :label="t('table.selectRow', { row: rowNameOf(row.original, row.id) })"
           />
         </TableCell>
         <TableCell

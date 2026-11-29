@@ -7,7 +7,7 @@ spec_version: 13
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=5993-33335
   node_id: '5993:33335'
-checksum: a294d5413ac177c9824ff0b43876abdb8dbede36e6f08f2a68ee3f52fbc47f65
+checksum: 171cab8977962019f4a130fadab733533d70e4eb488fcd475c5cc4f96c4944e3
 created: 2026-08-03
 last_updated: 2026-11-27
 ---
@@ -434,7 +434,7 @@ both are load-bearing:
    on top of the one replacing it.
    | row hover | `::before` ghost layer, `before:transition-opacity` | `duration-fast-02` · `ease-productive-entrance` | `motion-reduce:before:transition-none` |
    | row active | `::after` ghost layer, `after:transition-opacity` | `duration-fast-02` · `ease-productive-entrance` | `motion-reduce:after:transition-none` |
-   | inline chevron rotates on open | `transition-transform` | `duration-fast-02` · `ease-productive-entrance` | `motion-reduce:transition-none motion-reduce:transform-none` |
+   | inline chevron rotates on open | `transition-[rotate]` | `duration-fast-02` · `ease-productive-entrance` | `motion-reduce:transition-none motion-reduce:transform-none` |
 
 ## Tokens
 

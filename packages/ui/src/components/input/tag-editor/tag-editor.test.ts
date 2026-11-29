@@ -184,19 +184,62 @@ describe('TagEditor', () => {
     view.unmount()
   })
 
-  it('offers key suggestions through a datalist', () => {
+  it('offers key suggestions in a Combobox list, not a native datalist', async () => {
     const view = render(Harness([{ key: '', value: '' }], { keySuggestions: ['team', 'owner'] }))
-    const list = keys(view)[0]?.getAttribute('list')
-    expect(list).toBeTruthy()
-    const options = document.getElementById(list as string)?.querySelectorAll('option')
-    expect(options).toHaveLength(2)
+    await view.findAllByRole('combobox')
+    const key = keys(view)[0] as HTMLInputElement
+    expect(key.getAttribute('role')).toBe('combobox')
+    expect(key.hasAttribute('list')).toBe(false)
+    expect(document.querySelector('datalist')).toBeNull()
+    await fireEvent.focus(key)
+    const listbox = document.getElementById(key.getAttribute('aria-controls') as string)
+    expect(listbox?.querySelectorAll('[role="option"]')).toHaveLength(2)
+    view.unmount()
   })
 
-  it('hides the native datalist indicator glyph in its fields', () => {
-    const view = render(Harness([{ key: '', value: '' }], { keySuggestions: ['team'] }))
-    expect(view.getByTestId('tag-editor').classList).toContain(
-      '[&_input::-webkit-calendar-picker-indicator]:hidden'
+  it('keeps a typed key that matches no suggestion and validates it while typing', async () => {
+    const view = render(
+      Harness(
+        [
+          { key: 'team', value: '' },
+          { key: '', value: '' }
+        ],
+        { keySuggestions: ['team', 'owner'] }
+      )
     )
+    await view.findAllByRole('combobox')
+    const key = keys(view)[1] as HTMLInputElement
+    await fireEvent.update(key, 'team')
+    await nextTick()
+    expect(errorOf(keys(view)[1] as HTMLElement)).toContain('already used')
+    await fireEvent.update(keys(view)[1] as HTMLInputElement, 'cost-center')
+    await fireEvent.blur(keys(view)[1] as HTMLInputElement)
+    await nextTick()
+    expect((keys(view)[1] as HTMLInputElement).value).toBe('cost-center')
+    view.unmount()
+  })
+
+  it('picks a value suggestion for the row key', async () => {
+    const view = render(
+      Harness([{ key: 'env', value: '' }], { valueSuggestions: { env: ['dev', 'prod'] } })
+    )
+    await view.findAllByRole('combobox')
+    const value = view.getAllByLabelText(/^Value/)[0] as HTMLInputElement
+    expect(value.getAttribute('role')).toBe('combobox')
+    await fireEvent.focus(value)
+    const listbox = document.getElementById(value.getAttribute('aria-controls') as string)
+    const prod = [...(listbox?.querySelectorAll<HTMLElement>('[role="option"]') ?? [])].find(
+      (option) => option.textContent?.includes('prod')
+    )
+    await fireEvent.click(prod as HTMLElement)
+    await nextTick()
+    expect((view.getAllByLabelText(/^Value/)[0] as HTMLInputElement).value).toBe('prod')
+    view.unmount()
+  })
+
+  it('keeps plain fields when there is nothing to suggest', () => {
+    const view = render(Harness([{ key: '', value: '' }]))
+    expect(keys(view)[0]?.getAttribute('role')).not.toBe('combobox')
   })
 
   it('renders under dir="rtl" with no axe violations', async () => {
@@ -210,8 +253,9 @@ describe('TagEditor', () => {
   it.each([
     ['Default', Default],
     ['Validation', Validation]
-  ])('renders the %s example with no axe violations', async (_name, Example) => {
-    const { container } = render(Example)
-    await expectNoA11yViolations(container)
+  ])('renders the %s example with no axe violations', async (name, Example) => {
+    const view = render(Example)
+    if (name === 'Default') await view.findAllByRole('combobox')
+    await expectNoA11yViolations(view.container)
   })
 })

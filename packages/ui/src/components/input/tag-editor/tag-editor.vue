@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, ref, useAttrs, useId } from 'vue'
+  import { computed, defineAsyncComponent, ref, useAttrs } from 'vue'
 
   import { useFieldControl } from '../../../composables/use-field-control'
   import { useTranslate } from '../../../composables/use-translate'
@@ -62,7 +62,6 @@
 
   const attrs = useAttrs()
   const { t } = useTranslate({ tagEditor: en.tagEditor })
-  const baseId = useId()
   const {
     controlId,
     describedBy,
@@ -78,6 +77,8 @@
     disabled: () => props.disabled
   })
   const checkEmpty = ref(false)
+
+  const Combobox = defineAsyncComponent(() => import('../combobox/combobox.vue'))
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'tag-editor')
 
@@ -139,14 +140,11 @@
 
   const newTag = (): TagEditorTag => ({ key: '', value: '' })
 
-  const valueKeys = computed(() => Object.keys(props.valueSuggestions))
+  const asOptions = (values: string[] | undefined) => (values ?? []).map((value) => ({ value }))
 
-  const valueListId = (key: unknown) => {
-    const index = valueKeys.value.indexOf(String(key ?? '').trim())
-    return index >= 0 && props.valueSuggestions[valueKeys.value[index] as string]?.length
-      ? `${baseId}-values-${index}`
-      : undefined
-  }
+  const keyOptions = computed(() => asOptions(props.keySuggestions))
+
+  const valueOptions = (key: unknown) => asOptions(props.valueSuggestions[String(key ?? '').trim()])
 
   const validate = () => {
     checkEmpty.value = true
@@ -176,7 +174,7 @@
     :aria-invalid="isInvalid || undefined"
     :data-invalid="isInvalid || null"
     :data-disabled="isDisabled || null"
-    class="flex w-full min-w-0 flex-col [&_input::-webkit-calendar-picker-indicator]:hidden"
+    class="flex w-full min-w-0 flex-col"
     :data-testid="testId"
   >
     <AttributeEditor
@@ -194,23 +192,46 @@
       @update:items="setTags"
     >
       <template #cell-key="{ item, value, update }">
+        <Combobox
+          v-if="keyOptions.length"
+          :model-value="String(value ?? '')"
+          :options="keyOptions"
+          icon=""
+          :placeholder="t('tagEditor.keyPlaceholder')"
+          :disabled="isDisabled || Boolean(item.markedForRemoval)"
+          :readonly="Boolean(item.existing)"
+          :data-testid="`${testId}__key`"
+          @search="update"
+          @update:model-value="update"
+        />
         <Input
+          v-else
           :model-value="String(value ?? '')"
           :placeholder="t('tagEditor.keyPlaceholder')"
           :disabled="isDisabled || Boolean(item.markedForRemoval)"
           :readonly="Boolean(item.existing)"
-          :list="keySuggestions.length ? `${baseId}-keys` : undefined"
           autocomplete="off"
           :spellcheck="false"
           @update:model-value="update"
         />
       </template>
       <template #cell-value="{ item, value, update }">
+        <Combobox
+          v-if="valueOptions(item['key']).length"
+          :model-value="String(value ?? '')"
+          :options="valueOptions(item['key'])"
+          icon=""
+          :placeholder="t('tagEditor.valuePlaceholder')"
+          :disabled="isDisabled || Boolean(item.markedForRemoval)"
+          :data-testid="`${testId}__value`"
+          @search="update"
+          @update:model-value="update"
+        />
         <Input
+          v-else
           :model-value="String(value ?? '')"
           :placeholder="t('tagEditor.valuePlaceholder')"
           :disabled="isDisabled || Boolean(item.markedForRemoval)"
-          :list="valueListId(item['key'])"
           autocomplete="off"
           :spellcheck="false"
           @update:model-value="update"
@@ -257,26 +278,5 @@
         }}
       </template>
     </AttributeEditor>
-    <datalist
-      v-if="keySuggestions.length"
-      :id="`${baseId}-keys`"
-    >
-      <option
-        v-for="suggestion in keySuggestions"
-        :key="suggestion"
-        :value="suggestion"
-      />
-    </datalist>
-    <datalist
-      v-for="(key, index) in valueKeys"
-      :id="`${baseId}-values-${index}`"
-      :key="key"
-    >
-      <option
-        v-for="suggestion in valueSuggestions[key]"
-        :key="suggestion"
-        :value="suggestion"
-      />
-    </datalist>
   </div>
 </template>

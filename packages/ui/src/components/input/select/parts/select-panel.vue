@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { ref, type StyleValue, useAttrs } from 'vue'
+  import { ref, type StyleValue, useAttrs, useSlots } from 'vue'
 
   import LazyNodes from '../../../../composables/use-lazy-chunks/lib/lazy-nodes'
   import {
@@ -11,6 +11,7 @@
   import { useTeleportReady } from '../../../../composables/use-teleport-ready'
   import { usePortalLocale } from '../../../../composables/use-translate'
   import ScrollArea from '../../../layout/scroll-area/scroll-area.vue'
+  import StateOutlet from './state-outlet'
 
   defineOptions({
     name: 'SelectPanel',
@@ -50,6 +51,10 @@
   }>()
 
   const attrs = useAttrs()
+
+  const lazyChunks = useSlots()['search']
+    ? {}
+    : { threshold: 16, chunkSize: 16, rootMargin: '256px 0%' }
 
   const rootEl = ref<globalThis.HTMLDivElement | null>(null)
   const lazy = ref<{ revealAll: () => void; hasHidden: () => boolean } | null>(null)
@@ -136,12 +141,13 @@
             v-if="$slots['default']"
             ref="lazy"
             :row-height="32"
+            v-bind="lazyChunks"
           >
             <slot />
           </LazyNodes>
           <slot name="rows" />
         </ScrollArea>
-        <slot name="state" />
+        <StateOutlet :render="$slots['state']" />
         <div
           v-if="$slots['footer']"
           class="flex shrink-0 items-center justify-center p-(--spacing-2xs)"
