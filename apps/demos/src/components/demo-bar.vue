@@ -11,6 +11,7 @@
 
   const SUPPORT_TICKET = '4812'
   const SUPPORT_CUSTOMER = 'alex-morgan'
+  const AGENT_CHAT = 'security-review'
 
   const router = useRouter()
   const expanded = ref(false)
@@ -29,8 +30,11 @@
       remove: 'Delete a resource',
       deploy: 'Deploy with a toast',
       settings: 'Account settings',
+      profile: 'Profile',
+      networkLists: 'Network lists',
       onboarding: 'Onboarding',
       assistant: 'Agent',
+      conversation: 'Agent: a conversation',
       inbox: 'Support: ticket inbox',
       newTicket: 'Support: create a ticket',
       ticket: 'Support: ticket',
@@ -54,8 +58,11 @@
       remove: 'Excluir um recurso',
       deploy: 'Deploy com toast',
       settings: 'Configurações da conta',
+      profile: 'Perfil',
+      networkLists: 'Listas de rede',
       onboarding: 'Onboarding',
       assistant: 'Agente',
+      conversation: 'Agente: uma conversa',
       inbox: 'Suporte: caixa de tickets',
       newTicket: 'Suporte: criar um ticket',
       ticket: 'Suporte: ticket',
@@ -84,9 +91,16 @@
       label: t.value.deploy,
       icon: 'az az-cloud-upload'
     },
+    { value: '/network-lists', label: t.value.networkLists, icon: 'az az-network-lists' },
     { value: '/settings', label: t.value.settings, icon: 'az az-settings' },
+    { value: '/profile', label: t.value.profile, icon: 'az az-user' },
     { value: '/onboarding', label: t.value.onboarding, icon: 'az az-flag' },
     { value: '/assistant', label: t.value.assistant, icon: 'az az-ask-azion' },
+    {
+      value: `/assistant/c/${AGENT_CHAT}`,
+      label: t.value.conversation,
+      icon: 'az az-comments'
+    },
     { value: '/support', label: t.value.inbox, icon: 'az az-ticket' },
     { value: '/support/tickets/new', label: t.value.newTicket, icon: 'az az-plus' },
     { value: `/support/tickets/${SUPPORT_TICKET}`, label: t.value.ticket, icon: 'az az-comments' },
