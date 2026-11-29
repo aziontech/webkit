@@ -56,7 +56,7 @@
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
-| `media` | { item: MediaTabsItem, index: number, active: boolean } | The tab's media; replaces the image built from `item.src`. |
+| `media` | { item: MediaTabsItem, index: number, active: boolean } | The tab's media; replaces the image built from `item.src`. In the vertical layout its root fills the media cell's width (never past its height), so a scene sizes to the cell. |
 
 ## v-model
 

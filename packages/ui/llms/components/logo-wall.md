@@ -62,7 +62,7 @@
 | Slot | Scope | Notes |
 | --- | --- | --- |
 | `aside` | — | Content set beside the wall from `lg` up, centred in a panel that never sets the band's height (keep it short enough to fit two rows of squares from `xl`), such as one customer's `quote`, on a `--bg-canvas` panel padded by `--spacing-xl` and framed with a registration mark in each corner; its child fills the panel's width. When it is empty the wall spans the full width. |
-| `mark` | { item: LogoWallItem; index: number } | One cell's mark, replacing the image built from the item — for a mark that owns its own theming (a per-theme asset swap, a silhouette filter). The slotted content carries its own alternative text and sits in a 28px-tall box; on a linked cell it lifts with the built image's motion. |
+| `mark` | { item: LogoWallItem; index: number } | One cell's mark, replacing the image built from the item — for a mark that owns its own theming (a per-theme asset swap, a silhouette filter). The slotted content carries its own alternative text and sits in a 32px-tall box; on a linked cell it lifts with the built image's motion. |
 
 ## States
 
@@ -70,7 +70,7 @@
 - `data-aside` is present when the `aside` slot is filled; from `lg` up it splits the band into two columns and narrows the wall from six columns to two, and to three from `xl`, so a cell is the same size in both layouts
 - `data-variant` on the root is `square` or `rectangle`; `rectangle` sets every cell at 3:2 instead of 1:1
 - Columns: three below `sm` and from `sm`, six from `lg` (with `aside`: two from `lg`, three from `xl`), so a wall of six or twelve marks stays short on a phone and never leaves a ragged row; a `rectangle` wall holds three from `lg` beside `aside`
-- `data-shape` on the built image is `wide` or `compact`; `compact` sets the mark 28px tall instead of 20px
+- `data-shape` on the built image is `wide` or `compact`; `compact` sets the mark 32px tall instead of 20px (1.6 times a wordmark), so a square mark carries the same optical weight as the wordmarks beside it
 - A cell's mark is the `mark` slot's content when it is filled, and the image built from the item otherwise
 - Empty: when `items` is empty the wall renders no grid, so a page with no customers to name shows nothing rather than an empty frame — an `aside` given without items still renders, since a statement stands on its own
 
@@ -166,14 +166,26 @@
 
 ```vue
 <script setup>
+  import americanasLogo from '@aziontech/ui/assets/americanas-extended-color.svg'
+  import americanasLogoDark from '@aziontech/ui/assets/americanas-extended-reversed.svg'
+  import arezzoLogo from '@aziontech/ui/assets/arezzo-extended-color.svg'
+  import arezzoLogoDark from '@aziontech/ui/assets/arezzo-extended-reversed.svg'
+  import caixaLogo from '@aziontech/ui/assets/caixa-extended-color.svg'
+  import caixaLogoDark from '@aziontech/ui/assets/caixa-extended-reversed.svg'
+  import exameLogo from '@aziontech/ui/assets/exame-extended-color.svg'
+  import exameLogoDark from '@aziontech/ui/assets/exame-extended-reversed.svg'
   import ifoodLogo from '@aziontech/ui/assets/ifood-extended-color.svg'
   import ifoodLogoDark from '@aziontech/ui/assets/ifood-extended-reversed.svg'
   import itauLogo from '@aziontech/ui/assets/itau-extended-color.svg'
   import itauLogoDark from '@aziontech/ui/assets/itau-extended-reversed.webp'
   import magaluLogo from '@aziontech/ui/assets/magalu-extended-color.svg'
   import magaluLogoDark from '@aziontech/ui/assets/magalu-extended-reversed.svg'
+  import marisaLogo from '@aziontech/ui/assets/marisa-extended-color.svg'
+  import marisaLogoDark from '@aziontech/ui/assets/marisa-extended-reversed.svg'
   import netshoesLogo from '@aziontech/ui/assets/netshoes-extended-color.svg'
   import netshoesLogoDark from '@aziontech/ui/assets/netshoes-extended-reversed.svg'
+  import rennerLogo from '@aziontech/ui/assets/renner-extended-color.svg'
+  import rennerLogoDark from '@aziontech/ui/assets/renner-extended-reversed.svg'
   import stoneLogo from '@aziontech/ui/assets/stone-extended-color.svg'
   import zoopLogo from '@aziontech/ui/assets/zoop-extended-color.svg'
   import LogoWall from '@aziontech/ui/logo-wall'
@@ -216,35 +228,26 @@
           shape: 'compact'
         },
         {
-          src: magaluLogo,
-          srcDark: magaluLogoDark,
-          alt: 'Magalu',
-          href: 'https://www.azion.com/en/success-case/magalu/'
+          src: exameLogo,
+          srcDark: exameLogoDark,
+          alt: 'Exame',
+          href: 'https://www.azion.com/en/success-case/exame/'
         },
         {
-          src: ifoodLogo,
-          srcDark: ifoodLogoDark,
-          alt: 'iFood',
-          shape: 'compact'
-        },
-        { src: stoneLogo, alt: 'Stone' },
-        {
-          src: netshoesLogo,
-          srcDark: netshoesLogoDark,
-          alt: 'Netshoes',
-          href: 'https://www.azion.com/en/success-case/netshoes/'
+          src: rennerLogo,
+          srcDark: rennerLogoDark,
+          alt: 'Renner',
+          href: 'https://www.azion.com/en/success-case/renner/'
         },
         {
-          src: zoopLogo,
-          alt: 'Zoop',
-          href: 'https://www.azion.com/en/success-case/zoop-case-performance-at-scale/'
+          src: marisaLogo,
+          srcDark: marisaLogoDark,
+          alt: 'Marisa',
+          href: 'https://www.azion.com/en/success-case/marisa/'
         },
-        {
-          src: itauLogo,
-          srcDark: itauLogoDark,
-          alt: 'Itaú',
-          shape: 'compact'
-        }
+        { src: americanasLogo, srcDark: americanasLogoDark, alt: 'Americanas' },
+        { src: arezzoLogo, srcDark: arezzoLogoDark, alt: 'Arezzo' },
+        { src: caixaLogo, srcDark: caixaLogoDark, alt: 'Caixa' }
       ]"
     />
   </RegistrationFrame>

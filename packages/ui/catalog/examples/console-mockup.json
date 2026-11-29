@@ -2,7 +2,7 @@
  "examples": [
   {
    "name": "Default",
-   "summary": "A framed widget, the workloads list, filling a panel the host sizes.",
+   "summary": "A framed widget, the workloads list, filling a panel the host sizes. The plate scales to the panel width, so cap the panel near the console's own width (here `--container-lg`) and the scene keeps its real proportions instead of zooming in on two rows.",
    "file": "examples/console-mockup/default.vue"
   },
   {

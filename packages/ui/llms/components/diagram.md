@@ -275,6 +275,10 @@
     },
     edges: [
       {
+        from: 'app',
+        to: 'user'
+      },
+      {
         from: 'user',
         to: 'gateway',
         label: 'prompt',

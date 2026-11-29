@@ -61,7 +61,7 @@
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
-| `media` | { item: MediaScrollItem, index: number, active: boolean } | The claim's medium; replaces the image built from the item's own source. Mounted fresh on every change, so an entrance animation inside it replays. |
+| `media` | { item: MediaScrollItem, index: number, active: boolean } | The claim's medium; replaces the image built from the item's own source. Mounted fresh on every change, so an entrance animation inside it replays. Its root fills the media frame's width (and never its height), so a scene sizes to the cell instead of keeping its phone size. |
 | `actions` | { item: MediaScrollItem, index: number, active: boolean } | The claim's own controls, pinned to the bottom edge of the open claim. From `lg` up they show only while the claim is open and are out of the tab order while it is collapsed; below `lg` every claim is open and carries its own. Nothing renders when the slot is empty. |
 | `backdrop` | — | Fills the media frame behind every claim's medium, from `lg` up. Mounted once and never swapped, so a texture or an animated surface placed here holds still while the media change over it. Nothing renders when the slot is empty. |
 

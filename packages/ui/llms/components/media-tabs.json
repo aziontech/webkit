@@ -119,7 +119,7 @@
   {
    "name": "media",
    "scope": "{ item: MediaTabsItem, index: number, active: boolean }",
-   "notes": "The tab's media; replaces the image built from `item.src`."
+   "notes": "The tab's media; replaces the image built from `item.src`. In the vertical layout its root fills the media cell's width (never past its height), so a scene sizes to the cell."
   }
  ],
  "styleSeam": false,

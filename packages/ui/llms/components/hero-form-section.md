@@ -443,9 +443,7 @@ No built-in strings: every label, placeholder, message and action is a prop from
       name: 'mobilephone',
       type: 'phone',
       label: 'Phone',
-      placeholder: '555-0100',
-      country: 'US',
-      visuallyHiddenLabel: true
+      country: 'US'
     }
   ]
 
