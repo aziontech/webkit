@@ -5,9 +5,8 @@ tooling that keeps every project using them on-pattern: an ESLint plugin (every 
 `error`), a Stylelint config, an MCP server that guides AI coding tools, and a CLI that
 wires it all in one command.
 
-- **Docs site:** every component with its examples live beside their source, every block in every state, and the foundations (`apps/docs`, `pnpm dev:docs`). Full flows built from blocks run in `apps/demos` (`pnpm dev:demos`).
-- **Styleguide:** [`docs/STYLEGUIDE.md`](./docs/STYLEGUIDE.md) — every code standard in full, with the gate that blocks each one.
-- **Guidelines:** [`docs/GUIDELINES.md`](./docs/GUIDELINES.md) — the one-page digest (build & use on-pattern).
+- **Docs site:** every component with its examples live beside their source, every block in every state, and the foundations.
+- **Guidelines:** the one-page digest of how to use Azion UI on-pattern ships in the package, at `node_modules/@aziontech/ui/docs/GUIDELINES.md`.
 
 Install it and render a first component with the first three steps below. Using Claude Code, Cursor or
 another AI coding tool? Do step 1, then read "Using Azion UI with an AI agent" further down.
@@ -27,7 +26,7 @@ npx @aziontech/ui init
 ```
 
 `init` reads your project first and never clobbers existing files — run with `--dry-run`
-to preview the plan. See [`docs/toolkit/CLI.md`](./docs/toolkit/CLI.md).
+to preview the plan. Every command is described in `node_modules/@aziontech/ui/docs/toolkit/CLI.md`.
 
 ### 2 · Add the theme CSS
 
@@ -118,15 +117,8 @@ tree-shakeable root (`@aziontech/ui/table-root`) when you only need the root.
 
 The docs site is the playground: every component page renders its examples live beside the
 exact source file, which runs as-is when pasted into your app, and every block page shows each
-state in a resizable frame. The demos assemble blocks into routed flows on mock data.
-
-```bash
-# in this repo
-pnpm dev:docs     # components, blocks, foundations
-pnpm dev:demos    # list → create → detail → edit → delete, settings, onboarding, deploy, AI assistant
-```
-
-Local setup for contributors is in the [repository README](../../README.md#run-the-docs-site).
+state in a resizable frame. Copy a block into your app with `npx @aziontech/ui add <block-id>`
+(step 6) and change only its content.
 
 ### 5 · Stay on-pattern (the lint does the remembering)
 
@@ -137,11 +129,11 @@ deprecated components fail your lint instead of shipping:
 ```js
 // eslint.config.js
 import azionUi from '@aziontech/ui/eslint-plugin'
-export default [...ui.configs.recommended]
+export default [...azionUi.configs.recommended]
 ```
 
-The full pattern catalog — how to build a component by hand and how to use ours — is in
-[`docs/GUIDELINES.md`](./docs/GUIDELINES.md).
+The full pattern catalog, how to build a component by hand and how to use ours, is in
+`node_modules/@aziontech/ui/docs/GUIDELINES.md`.
 
 ### 6 · Explore from the terminal
 
@@ -176,13 +168,11 @@ No MCP? The package ships the same content as plain files for any agent or reade
 `node_modules/@aziontech/ui/llms/llms.txt` (in the [llms.txt](https://llmstxt.org) format)
 links one Markdown page per block, component and foundation, a JSON API per component
 (`llms/components/<name>.json`), `llms-full.txt` holds the foundations, blocks and product
-components in one file and `llms-full-site.txt` the site and docs components. They are
-generated from `catalog.json` (`pnpm --filter @aziontech/ui build:llms`).
+components in one file and `llms-full-site.txt` the site and docs components.
 
 ### Steps for an agent building a screen
 
-Creating or changing Azion UI itself? Skip to "Changing Azion UI (contribute)" below. Building a
-screen or an app with Azion UI? Follow these steps.
+Building a screen or an app with Azion UI? Follow these steps.
 
 1. Run `npx @aziontech/ui init`. It installs the `azion-ui` MCP server, the lint, the skills and
    rules (in `.agents/`), and writes the Azion UI block into `AGENTS.md`.
@@ -209,25 +199,14 @@ screen or an app with Azion UI? Follow these steps.
    `npx @aziontech/ui page <url> <steps>` (or the MCP tool `check_page`), by role and accessible
    name, and the `azion-ui-verify` skill.
 
-Rules for this path: [`skills/`](https://github.com/aziontech/webkit/tree/main/skills) and [`rules/`](https://github.com/aziontech/webkit/tree/main/rules). Do not use `contributing/`,
-`.specs/` or `apps/` to build screens; they belong to the people who maintain Azion UI.
+The skills and rules for this path ship in the package (`node_modules/@aziontech/ui/skills`
+and `rules`), and `init` copies them into `.agents/`.
 
-## Changing Azion UI (contribute)
+## Changing Azion UI
 
-This package lives in the [`aziontech/webkit`](https://github.com/aziontech/webkit) monorepo.
-
-1. Read [`contributing/AGENTS.md`](https://github.com/aziontech/webkit/blob/main/contributing/AGENTS.md).
-2. Every component starts from a spec in `.specs/`, through `/component-create`.
-3. Every block in `blocks/` is a screen agents copy and every folder in `examples/` documents a component.
-   Changed one? Run `pnpm --filter @aziontech/ui build:catalog`; the docs page and the styled
-   visual test follow from the files.
-4. A new or moved export is written as a plain path and then typed by
-   `pnpm --filter @aziontech/ui build:exports` (`check:exports` fails until it is). `pnpm pack`
-   builds `types/` (`build:types`) and removes it afterwards; `check:consumer-types` packs the three
-   packages, installs them into a fresh Vite `vue-ts` app and runs its `npm run build` (needs the
-   network; CI job `consumer-types`).
-5. Before the PR: "What to update when Azion UI changes", in
-   [CONTRIBUTING.md](https://github.com/aziontech/webkit/blob/main/CONTRIBUTING.md).
+Azion UI is open source in the [`aziontech/webkit`](https://github.com/aziontech/webkit)
+repository. How to propose a change is in its
+[CONTRIBUTING.md](https://github.com/aziontech/webkit/blob/main/CONTRIBUTING.md).
 
 ## Packages
 
