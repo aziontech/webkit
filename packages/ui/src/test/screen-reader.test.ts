@@ -131,7 +131,7 @@ describe('screen-reader smoke · overlays', () => {
       "- group:
         - text: Region
         - combobox "Region" [expanded]: Select a region
-      - listbox:
+      - listbox "Region":
         - option "US East (us-east-1)"
         - option "US West (us-west-2)"
         - option "South America (sa-east-1)"
@@ -145,7 +145,7 @@ describe('screen-reader smoke · overlays', () => {
       "- group:
         - text: Regions
         - combobox "Regions" [expanded]: US East (us-east-1)
-      - listbox:
+      - listbox "Regions":
         - option "US East (us-east-1)" [selected]
         - option "US West (us-west-2)"
         - option "South America (sa-east-1)"
