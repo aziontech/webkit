@@ -1,7 +1,4 @@
 [
-  "packages/ui/blocks/create/create-hub/create-hub.vue::example-data:dead-link",
-  "packages/ui/blocks/detail/detail-resource/parts/resource-build-repository.vue::example-data:dead-link",
-  "packages/ui/blocks/shell/shell-docs/shell-docs.vue::example-data:dead-link",
   "packages/ui/src/components/code/code-block/code-block.vue::token:layout-property-transition",
   "packages/ui/src/components/content/console-mockup/parts/cli-terminal.vue::i18n:hardcoded-ui-string",
   "packages/ui/src/components/content/console-mockup/parts/console-mockup-shell.vue::i18n:hardcoded-ui-string",

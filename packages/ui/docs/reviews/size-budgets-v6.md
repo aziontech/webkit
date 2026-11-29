@@ -4619,3 +4619,5 @@ Budget-raise: cli-terminal-section 43.65 KB → 43.7 KB (measured 43.65 KB): the
 Budget-raise: contact-hub-section 9.95 KB → 10 KB (measured 9.96 KB): the Scale Up form shows a visible Phone label (F3)
 
 Budget-raise: video-player 13.1 KB → 13.15 KB (measured 13.12 KB): the video controls fit on phones (F3)
+
+Budget-raise: package unpacked 36,850,000 → 36,925,000 bytes (measured 36,899,297): the audit-7 fixes of lanes F1 and F4 to F7 add block and component source (the profile leave guard, the refused-release and used-by props of the edit blocks, the phone summaries of the account tables, the server-rendered chat history), their guidelines and specs, and the catalog and llms pages rebuilt from them.

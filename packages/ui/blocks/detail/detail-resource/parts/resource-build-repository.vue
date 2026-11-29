@@ -165,7 +165,7 @@
               />
               <Link
                 label="Manage connected providers"
-                href="#"
+                href="https://example.com/settings/integrations"
                 size="large"
               />
             </template>

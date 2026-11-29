@@ -191,7 +191,7 @@
             <Footer.Link
               v-for="link in column.links"
               :key="link"
-              href="#"
+              :href="`https://example.com/docs/${link.toLowerCase().replaceAll(' ', '-')}`"
               >{{ link }}</Footer.Link
             >
           </Footer.Column>
