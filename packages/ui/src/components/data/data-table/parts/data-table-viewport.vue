@@ -1,12 +1,12 @@
 <script setup lang="ts">
-  import { computed } from 'vue'
+  import { computed, ref, watch } from 'vue'
 
   import Checkbox from '../../../input/checkbox/checkbox.vue'
   import ScrollArea from '../../../layout/scroll-area/scroll-area.vue'
   import SlotOutlet from '../../table/parts/slot-outlet'
   import TableCaption from '../../table/table-caption/table-caption.vue'
   import { useDataTableContext } from '../composables/use-data-table-context'
-  import { FADE_END_CLASS, FADE_START_CLASS } from '../lib/data-table-classes'
+  import { FADE_END_CLASS, FADE_END_HEAD_CLASS, FADE_START_CLASS } from '../lib/data-table-classes'
   import DataTableHead from './data-table-head.vue'
   import DataTableRows from './data-table-rows.vue'
   import DataTableSkeleton from './data-table-skeleton.vue'
@@ -41,10 +41,26 @@
   const stateShown = computed<boolean>(
     () => !props.loading && (Boolean(props.error) || rowTotal.value === 0)
   )
+
+  const frameEl = ref<HTMLElement | null>(null)
+  const headBox = ref<{ top: number; height: number }>({ top: 0, height: 0 })
+  watch(
+    [overflowEnd, overflowEndInset, stacked],
+    () => {
+      const frame = frameEl.value
+      const head = frame?.querySelector('thead')
+      if (!frame || !head || overflowEnd.value === 0 || stacked.value) return
+      const outer = frame.getBoundingClientRect()
+      const box = head.getBoundingClientRect()
+      headBox.value = { top: Math.round(box.top - outer.top), height: Math.round(box.height) }
+    },
+    { flush: 'post' }
+  )
 </script>
 
 <template>
   <div
+    ref="frameEl"
     :data-testid="`${testId}__scroll`"
     :data-overflow-start="overflowStart > 0 && !stateShown ? '' : undefined"
     :data-overflow-end="overflowEnd > 0 && !stateShown ? '' : undefined"
@@ -120,6 +136,18 @@
       :data-testid="`${testId}__fade-end`"
       :style="{ insetInlineEnd: `${overflowEndInset}px`, width: `${overflowEnd}px` }"
       :class="FADE_END_CLASS"
+    />
+    <span
+      v-if="headBox.height > 0 && !stacked"
+      aria-hidden="true"
+      :data-testid="`${testId}__fade-end-head`"
+      :style="{
+        insetInlineEnd: `${overflowEndInset}px`,
+        top: `${headBox.top}px`,
+        width: `${overflowEnd}px`,
+        height: `${headBox.height}px`
+      }"
+      :class="FADE_END_HEAD_CLASS"
     />
   </div>
 </template>

@@ -400,6 +400,16 @@ describe('a column cut at the end edge never shows a partial value', () => {
             const detail = `${label} fade=${fade.left}..${fade.right} head=${r.left}..${r.right} edge=${edge}`
             if (dir === 'rtl') expect(covered, detail).toBeGreaterThanOrEqual(r.right - 1)
             else expect(covered, detail).toBeLessThanOrEqual(r.left + 1)
+            if (id === 'data-table') {
+              const headFade = container.querySelector<HTMLElement>(
+                '[data-testid="data-table__fade-end-head"]'
+              )!
+              headFade.style.pointerEvents = 'auto'
+              const x = dir === 'rtl' ? (edge + r.right) / 2 : (r.left + edge) / 2
+              const top = document.elementFromPoint(x, r.top + r.height / 2)
+              headFade.style.pointerEvents = ''
+              expect(top, `${detail} header shows`).toBe(headFade)
+            }
           }
         }
         unmount()
