@@ -63,7 +63,7 @@ page it visits:
   the `h1`, or inside the overlay it opens. A block is a task when it is in the `create` group, and
   its `block.json` can say otherwise with `"keyboard": { "entry": "field" | "page" }`.
 - **Esc**: a block whose `block.json` has `"keyboard": { "escape": "cancel" }`, and the demo's
-  Create Resource page, open the unsaved-changes guard when Esc is pressed on a dirty form; the demo
+  Create resource page, open the unsaved-changes guard when Esc is pressed on a dirty form; the demo
   also leaves on Esc when the form is clean.
 
 Known violations are listed per page in `keyboard-baseline.json`, which only shrinks: a new
