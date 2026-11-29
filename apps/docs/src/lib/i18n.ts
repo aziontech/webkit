@@ -35,7 +35,7 @@ export const en = {
   demoLocaleNote:
     'The sign-in block under ConfigProvider: its copy and every Azion UI string follow the language.',
   demoDirectionNote:
-    'The sign-in block under ConfigProvider: every side, gap and arrow mirrors with the direction.',
+    'The sign-in block under ConfigProvider: every side, gap and arrow mirrors with the direction. The copy stays English, and each line keeps its own direction, as dir="auto" does for user text.',
   keyTableTitle: 'Keys by platform',
   keyTableNote:
     'The same shortcut on every console screen. Apple keyboards use Command where Windows, Linux and ChromeOS use Ctrl.',

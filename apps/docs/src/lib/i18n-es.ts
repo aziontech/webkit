@@ -40,7 +40,7 @@ export const es: Messages = {
   demoLocaleNote:
     'El bloque de inicio de sesión dentro de ConfigProvider: su texto y todo texto de Azion UI siguen el idioma.',
   demoDirectionNote:
-    'El bloque de inicio de sesión dentro de ConfigProvider: cada lado, espacio y flecha se refleja con la dirección.',
+    'El bloque de inicio de sesión dentro de ConfigProvider: cada lado, espacio y flecha se refleja con la dirección. El texto sigue en inglés, y cada línea conserva su propia dirección, como hace dir="auto" con el texto del usuario.',
   keyTableTitle: 'Teclas por plataforma',
   keyTableNote:
     'El mismo atajo en cada pantalla de la consola. Los teclados Apple usan Command donde Windows, Linux y ChromeOS usan Ctrl.',
