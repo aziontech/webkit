@@ -4677,7 +4677,7 @@ Budget-raise: site-layout 90.55 KB → 91.25 KB (measured 91.23 KB): its Tooltip
 
 Budget-raise: doc-layout 81.75 KB → 82.05 KB (measured 82.01 KB): its Tooltip closes the tooltip that was open when another opens (A7-071), about 0.05 KB of shared open-tooltip state; a Command item highlights from the ranges of its own match, and only near the screen (roadmap 2.3); Command tracks which rows are near the screen with one IntersectionObserver so off-screen rows skip the match highlight (roadmap 2.3)
 
-Budget-raise: date-range-picker 60.7 KB → 61.1 KB (measured 61.08 KB): arrow keys mount every option only when they would wrap, and opening on an unmounted selected option mounts them (A7-189); the Select list mounts its first 16 options on open and renders its list state in its own outlet (A7-189); LazyNodes renders each mounted chunk as its own component and keeps its nodes while the slot is unchanged, so revealing a chunk no longer re-renders the shown options (roadmap 2.1)
+Budget-raise: date-range-picker 60.7 KB → 61.15 KB (measured 61.10 KB): arrow keys mount every option only when they would wrap, and opening on an unmounted selected option mounts them (A7-189); the Select list mounts its first 16 options on open and renders its list state in its own outlet (A7-189); LazyNodes renders each mounted chunk as its own component and keeps its nodes while the slot is unchanged, so revealing a chunk no longer re-renders the shown options (roadmap 2.1)
 
 Budget-raise: property-filter 37.65 KB → 37.7 KB (measured 37.66 KB): its Tooltip closes the tooltip that was open when another opens (A7-071), about 0.05 KB of shared open-tooltip state
 

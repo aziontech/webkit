@@ -95,7 +95,7 @@
   {
     "name": "date-range-picker",
     "path": "src/components/input/date-range-picker/date-range-picker.vue",
-    "limit": "61.1 KB",
+    "limit": "61.15 KB",
     "entryOnly": true
   },
   {
