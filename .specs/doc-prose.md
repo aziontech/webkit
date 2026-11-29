@@ -3,7 +3,7 @@ name: doc-prose
 category: docs
 structure: monolithic
 status: implemented
-spec_version: 6
+spec_version: 7
 checksum: 8ad7abf63f619ab90bc92470ea108d9aeebad15dec6c6f337fd93f66e30e2d3e
 created: 2026-08-21
 last_updated: 2026-11-27
