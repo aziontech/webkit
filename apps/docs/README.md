@@ -179,6 +179,9 @@ script-src 'self'` plus the `sha256` hash of each inline script the page carries
   with `TLS_KEY` and `TLS_CERT` set it speaks HTTP/2.
 - Links to repository files point at `main`; set `DOCS_SOURCE_REF` (a branch or commit) at build
   time to point them at another ref. CI builds with the pull request's head commit.
+- The review proposals under `/proposal/` (`packages/ui/docs/reviews/*.html`) are served by the dev
+  server and left out of the build; set `DOCS_PROPOSALS=1` at build time to ship them, as a
+  review host does.
 
 ## Performance and external links
 

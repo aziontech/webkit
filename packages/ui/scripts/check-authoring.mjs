@@ -4,6 +4,8 @@ import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join, relative, resolve } from 'node:path'
 
+import { baselineGrowth } from './lib/baseline-growth.mjs'
+
 import { CONTENT_CHECKS, scanFile, MESSAGES } from '../src/eslint-plugin/lib/authoring-checks.js'
 import {
   scanTokens,
@@ -361,6 +363,18 @@ if (introduced.length) {
   }
   console.error(
     '\nFix the pattern (see contributing/rules/). Re-baselining is only for a deliberate, reviewed exception.'
+  )
+  process.exit(1)
+}
+
+const growth = baselineGrowth('packages/ui/scripts/authoring-baseline.json', baseline)
+if (growth.grown.length) {
+  console.error(
+    `\n✖ authoring-baseline.json gained ${growth.grown.length} key(s) against ${growth.base.ref} (${growth.base.commit.slice(0, 9)}); the baseline only shrinks:\n`
+  )
+  for (const k of growth.grown) console.error(`  + ${k}`)
+  console.error(
+    '\nFix these violations and remove their keys. A new check lands with its violations fixed, not baselined.'
   )
   process.exit(1)
 }

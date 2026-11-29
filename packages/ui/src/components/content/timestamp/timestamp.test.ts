@@ -166,7 +166,7 @@ describe('Timestamp', () => {
     expect(rows[1]).toHaveTextContent('UTC')
     expect(rows[2]).toHaveTextContent('5 minutes ago')
     expect(rows[3]).toHaveTextContent(String(raw))
-    for (const name of ['Copy UTC', 'Copy Local', 'Copy Relative', 'Copy Raw value'])
+    for (const name of ['Copy UTC', 'Copy Time zone', 'Copy Relative', 'Copy Raw value'])
       expect(screen.getByRole('button', { name })).toBeInTheDocument()
 
     await user.keyboard('{Escape}')

@@ -1383,7 +1383,7 @@ export const es: Messages = {
   timestamp: {
     title: 'Detalles de la marca de tiempo',
     utc: 'UTC',
-    local: 'Local',
+    local: 'Zona horaria',
     browser: 'Tu navegador',
     relative: 'Relativo',
     raw: 'Valor sin procesar',

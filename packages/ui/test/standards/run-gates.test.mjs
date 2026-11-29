@@ -4,7 +4,13 @@ import { dirname, resolve } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-import { GATES, formatTable, parseGateArgs } from '../../scripts/run-gates.mjs'
+import {
+  GATES,
+  SIX_ZERO_TITLE,
+  formatTable,
+  parseGateArgs,
+  resolvePrTitle
+} from '../../scripts/run-gates.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..')
 const workflow = readFileSync(resolve(ROOT, '.github/workflows/governance.yml'), 'utf8')
@@ -134,4 +140,25 @@ test('a pre-push hook runs the gates, so a push never skips them', () => {
 test('the type coverage gate names its scope, .ts files only', () => {
   const gate = GATES.find((g) => g.id === 'type-coverage')
   assert.match(gate.label, /\.ts files/)
+})
+
+test('the API diff gets a PR title: env first, then the open PR, then the 6.0 line', () => {
+  const none = () => ''
+  const ui5 = { name: '@aziontech/ui', version: '5.13.0' }
+  const ui6 = { name: '@aziontech/ui', version: '6.0.0' }
+  assert.equal(
+    resolvePrTitle({ env: { PR_TITLE: 'fix(ui): a' }, prTitle: () => 'feat!: b', pkg: ui5 }).title,
+    'fix(ui): a'
+  )
+  assert.equal(
+    resolvePrTitle({ env: { GATES_PR_TITLE: 'fix(ui): c' }, prTitle: none, pkg: ui5 }).title,
+    'fix(ui): c'
+  )
+  assert.equal(
+    resolvePrTitle({ env: {}, prTitle: () => 'feat(ui): d', pkg: ui5 }).title,
+    'feat(ui): d'
+  )
+  assert.equal(resolvePrTitle({ env: {}, prTitle: none, pkg: ui5 }).title, SIX_ZERO_TITLE)
+  assert.match(SIX_ZERO_TITLE, /^[a-z]+\([a-z-]+\)!: /)
+  assert.equal(resolvePrTitle({ env: {}, prTitle: none, pkg: ui6 }).title, '')
 })

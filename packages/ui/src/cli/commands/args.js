@@ -27,7 +27,8 @@ const VALUE_FLAGS = new Set([
   '--max-warnings',
   '--url',
   '--width',
-  '--timeout'
+  '--timeout',
+  '--allow-host'
 ])
 
 function splitValues(args) {
@@ -80,6 +81,7 @@ export function parseArgs(argv) {
     maxWarnings: values['--max-warnings'],
     urls: parseUrls(values['--url']),
     width: values['--width'],
-    timeout: values['--timeout']
+    timeout: values['--timeout'],
+    allowHost: values['--allow-host']
   }
 }

@@ -1,4 +1,5 @@
 import { quote } from './page-steps.js'
+import { sameOrigin } from './page-url.js'
 
 const OVERLAY_SELECTOR =
   '[role=dialog],[role=alertdialog],[role=menu],[role=listbox],[role=tooltip],dialog[open]'
@@ -74,6 +75,9 @@ async function selectNative(element, option, timeout) {
 const ACTIONS = {
   async goto(page, step, { timeout, baseUrl }) {
     const url = baseUrl ? new URL(step.url, baseUrl).href : step.url
+    if (baseUrl && !sameOrigin(url, baseUrl)) {
+      throw new Error(`goto ${quote(step.url)} leaves ${new URL(baseUrl).origin}; use a path on it`)
+    }
     await page.goto(url, { waitUntil: 'networkidle', timeout: timeout * 6 })
     return {}
   },

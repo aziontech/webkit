@@ -1383,7 +1383,7 @@ export const ptBR: Messages = {
   timestamp: {
     title: 'Detalhes do horário',
     utc: 'UTC',
-    local: 'Local',
+    local: 'Fuso horário',
     browser: 'Seu navegador',
     relative: 'Relativo',
     raw: 'Valor bruto',

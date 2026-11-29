@@ -141,7 +141,6 @@ describe('screen-reader smoke · overlays', () => {
     const snapshot = await openAndRead(MultiSelectDefault, () => byRole('combobox'), 'body')
     expect(snapshot).toMatchInlineSnapshot(`
       "- combobox "Options" [expanded]: Option 1
-      - status
       - listbox "Options":
         - option "Option 1" [selected]
         - option "Option 2"
@@ -222,7 +221,6 @@ describe('screen-reader smoke · form blocks', () => {
               - text: HTTP ports
               - paragraph: The ports the service listens on for HTTP traffic.
               - combobox "HTTP ports": 80 (default)
-              - status
           - heading "Features" [level=2]
           - list:
             - listitem:
@@ -310,7 +308,6 @@ describe('screen-reader smoke · form blocks', () => {
             - paragraph: No tags associated with the resource.
             - button "Add new tag"
             - paragraph: You can add 50 more tags.
-            - status
           - heading "Advanced" [level=2]:
             - button "Advanced"
         - button "Cancel"
