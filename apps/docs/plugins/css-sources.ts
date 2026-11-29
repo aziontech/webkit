@@ -4,12 +4,14 @@ import { fileURLToPath } from 'node:url'
 
 import type { Plugin } from 'vite'
 
+import { routeSheetMarker } from '../src/lib/route-sheet.ts'
 import { AZION_UI, readBlocks, REPO, walk } from './paths.ts'
 
 const APP = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const CSS_DIR = join(APP, '.build/css')
 export const DOCS_SOURCES = join(CSS_DIR, 'docs.css')
 const SRC = join(APP, 'src')
+const ROUTE_SHEET = join(SRC, 'composables/use-route-sheet.ts')
 const EXAMPLES_DIR = join(AZION_UI, 'examples')
 const BLOCKS_DIR = join(AZION_UI, 'blocks')
 const FRAME_PAGES = {
@@ -199,12 +201,26 @@ export function writeFrameStyles(kind: FrameKind, dir: string): string {
           ...sourceLines(css, DOCS_PAGE_SOURCES)
         ]
       : []
-  write(css, [...UTILITIES_HEADER, ...sourceLines(css, [root, ...files]), ...docs, ''].join('\n'))
+  const group = `${kind}/${dir}`
+  write(
+    css,
+    [
+      ...UTILITIES_HEADER,
+      ...sourceLines(css, [root, ...files]),
+      ...docs,
+      routeSheetMarker(group),
+      ''
+    ].join('\n')
+  )
   const wrapper = css.replace(/\.css$/, '.vue')
   const stylesheet = `./${dir.split('/').at(-1)}.css`
+  const composable = relative(dirname(wrapper), ROUTE_SHEET)
+    .split(sep)
+    .join('/')
+    .replace(/\.ts$/, '')
   write(
     wrapper,
-    `<script setup lang="ts">\nimport ${JSON.stringify(stylesheet)}\n</script>\n\n<template><slot /></template>\n`
+    `<script setup lang="ts">\nimport ${JSON.stringify(stylesheet)}\nimport { useRouteSheet } from ${JSON.stringify(composable)}\nuseRouteSheet(${JSON.stringify(group)})\n</script>\n\n<template><slot /></template>\n`
   )
   return wrapper
 }

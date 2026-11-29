@@ -6,3 +6,7 @@
 @source '../../../../packages/ui/blocks';
 @source '../../../../packages/ui/examples';
 @source '../../../../packages/ui/catalog.json';
+
+[data-docs-route-sheet='full'] {
+  --docs-route-sheet: 1;
+}

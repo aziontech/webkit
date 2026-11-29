@@ -9,6 +9,7 @@
   import Tag from '@aziontech/ui/tag'
   import { computed, ref } from 'vue'
 
+  import { useRouteSheet } from '../composables/use-route-sheet'
   import { index } from '../lib/data'
   import { format, messages } from '../lib/i18n'
   import { CATEGORY_LEADS, componentGroups } from '../lib/nav'
@@ -16,6 +17,8 @@
   import LivePreview from './live-preview.vue'
 
   const t = messages
+
+  useRouteSheet('full')
   const query = ref('')
 
   const byPath = new Map(index.components.map((item) => [`/components/${item.name}`, item]))
@@ -99,9 +102,7 @@
             :padded="false"
             class="w-full min-w-0 transition-colors duration-fast-02 ease-productive-entrance focus-within:border-(--border-strong) hover:border-(--border-strong) motion-reduce:transition-none"
           >
-            <p
-              class="line-clamp-2 p-(--spacing-md) text-body-sm text-(--text-muted) md:hidden"
-            >
+            <p class="line-clamp-2 p-(--spacing-md) text-body-sm text-(--text-muted) md:hidden">
               {{ item.entry?.purpose }}
             </p>
             <div

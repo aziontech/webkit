@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
@@ -12,6 +12,7 @@ import {
   writeFrameStyles
 } from '../plugins/css-sources.ts'
 import { AZION_UI } from '../plugins/paths.ts'
+import { ROUTE_SHEET_SELECTOR, routeSheetMarker } from '../src/lib/route-sheet.ts'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 
@@ -109,4 +110,21 @@ test('a page JSON example pulls in only the sections and scenes its data names',
   )
   const network = sources(writeFrameStyles('examples', 'network-map').replace(/\.vue$/, '.css'))
   assert.ok(network.length > 1)
+})
+
+test('every route stylesheet carries its marker, and its page enables only that sheet when it mounts (R1-N6-5)', () => {
+  const wrapper = writeFrameStyles('examples', 'button')
+  const css = readFileSync(wrapper.replace(/\.vue$/, '.css'), 'utf8')
+  assert.ok(css.includes(routeSheetMarker('examples/button')))
+  const source = readFileSync(wrapper, 'utf8')
+  assert.match(source, /useRouteSheet\("examples\/button"\)/)
+  const composable = /from "([^"]+use-route-sheet)"/.exec(source)?.[1]
+  assert.ok(composable && existsSync(resolve(dirname(wrapper), `${composable}.ts`)))
+  assert.match(styles('full-utilities.css'), /\[data-docs-route-sheet=['"]full['"]\]/)
+  assert.match(vue('components/component-grid.vue'), /useRouteSheet\('full'\)/)
+  const marker = routeSheetMarker('blocks/view/view-table')
+  assert.equal(
+    ROUTE_SHEET_SELECTOR.exec(marker.slice(0, marker.indexOf('{')))?.[1],
+    'blocks/view/view-table'
+  )
 })
