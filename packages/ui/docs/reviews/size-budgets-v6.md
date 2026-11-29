@@ -4541,3 +4541,5 @@ Budget-raise: toast 12.45 KB → 12.5 KB (measured 12.45 KB, 12.42 KB before the
 Budget-raise: sidebar-menu-root 21.65 KB → 21.7 KB (measured 21.65 KB, 21.64 KB before the lane): IconButton (one disabled look, R1-F1-1), the locale catalog (uploadProgress.processing).
 Budget-raise: sidebar-menu-sub-trigger 16.05 KB → 16.1 KB (measured 16.05 KB, 16.04 KB before the lane): IconButton (one disabled look, R1-F1-1), the locale catalog (uploadProgress.processing).
 Budget-raise: command-input 7.75 KB → 7.8 KB (measured 7.75 KB, 7.73 KB before the lane): Button (one disabled look, R1-F1-1), the locale catalog (uploadProgress.processing).
+Budget-raise: css-button 11.2 KB → 11.3 KB (measured 11.25 KB, 11.19 KB before the lane): Button's one disabled look adds the outline and ghost inert classes (R1-F1-1).
+Budget-raise: css-icons 15.5 KB → 15.6 KB (measured 15.55 KB, 15.50 KB before the lane): the same Button inert classes (R1-F1-1).

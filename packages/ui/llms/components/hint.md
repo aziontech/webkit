@@ -88,20 +88,16 @@
   import Input from '@aziontech/ui/input'
   import { ref } from 'vue'
 
-  const secret = ref('')
+  const cacheKey = ref('')
 </script>
 
 <template>
   <Field class="max-w-(--container-xs)">
     <Field.Label>
-      Secret value
-      <Hint content="Values are encrypted at rest and never displayed again after saving." />
+      Cache key
+      <Hint content="Requests with the same cache key share one cached response." />
     </Field.Label>
-    <Input
-      v-model="secret"
-      type="password"
-      autocomplete="off"
-    />
+    <Input v-model="cacheKey" />
   </Field>
 </template>
 ```

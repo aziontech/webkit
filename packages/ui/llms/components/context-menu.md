@@ -203,6 +203,11 @@ No built-in strings: item labels and the panel's `aria-label` come from the cons
   import ContextMenu from '@aziontech/ui/context-menu'
   import { reactive } from 'vue'
 
+  const AREA_CLASS =
+    'flex h-40 w-full max-w-(--container-sm) items-center justify-center rounded-(--shape-card) ' +
+    'border border-dashed border-(--border-default) text-body-sm text-(--text-muted) outline-none ' +
+    'focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)'
+
   const view = reactive({ hidden: false, grid: true })
 
   const onSelect = (event, value) => {
@@ -220,7 +225,7 @@ No built-in strings: item labels and the panel's `aria-label` come from the cons
         tabindex="0"
         role="group"
         aria-label="site-assets"
-        class="flex h-40 w-full max-w-(--container-sm) items-center justify-center rounded-(--shape-card) border border-dashed border-(--border-default) text-body-sm text-(--text-muted) outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)"
+        :class="AREA_CLASS"
       >
         Right-click site-assets, or focus it and press Shift+F10
       </div>

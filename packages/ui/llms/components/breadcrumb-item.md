@@ -83,7 +83,7 @@
 <template>
   <BreadcrumbItem
     label="Page Name"
-    href="#"
+    href="/domains"
   />
 </template>
 ```
@@ -113,7 +113,7 @@
 <template>
   <BreadcrumbItem
     label="Page Name"
-    href="#"
+    href="/"
     show-icon
     icon="az az-box"
   />

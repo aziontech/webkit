@@ -2273,7 +2273,7 @@ Generated from `src/cli/migrations/*.json` by `scripts/build-migration-maps.mjs`
 |  | `navigation-navigation-menu__content` | `navigation-menu-content` |
 |  | `navigation-navigation-menu__item` | `navigation-menu-item` |
 |  | `navigation-navigation-menu__list` | `navigation-menu-list` |
-|  | `navigation-navigation-menu__popup` | `navigation-menu-popover` |
+|  | `navigation-navigation-menu__popup` | `navigation-menu-viewport` |
 |  | `navigation-navigation-menu__portal` | `navigation-menu-portal` |
 |  | `navigation-navigation-menu__positioner` | `navigation-menu-positioner` |
 |  | `navigation-navigation-menu__trigger` | `navigation-menu-trigger` |
