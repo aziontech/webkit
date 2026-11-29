@@ -252,7 +252,7 @@
     shape="donut"
     :error-title="t('chart.loadError')"
     @retry="emit('retry', $event)"
-    state-class="flex-1 data-[size=small]:min-h-32 data-[size=medium]:min-h-44 data-[size=large]:min-h-60"
+    state-class="flex-1 data-[size=small]:h-32 data-[size=medium]:h-44 data-[size=large]:h-60"
     :state-size="size"
     :summary-id="summaryId"
     :summary="summary"

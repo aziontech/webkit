@@ -112,7 +112,7 @@
       aria-hidden="true"
       :data-testid="`${testId}__placeholder-ghost`"
       :viewBox="shape === 'donut' ? '0 0 100 100' : '0 0 100 56'"
-      class="relative min-h-12 w-full max-h-40 flex-1 fill-none stroke-(--chart-series-other) opacity-40"
+      class="relative min-h-0 w-full max-h-40 flex-1 fill-none stroke-(--chart-series-other) opacity-40"
     >
       <circle
         v-if="shape === 'donut'"

@@ -234,6 +234,7 @@ describe('ContributionGraph', () => {
 
   it('keeps the focused day in the readout when Escape clears the selection', async () => {
     const view = mount({ selectedDate: '2026-06-15' })
+    await userEvent.hover(view.getByTestId('contribution-graph__readout'))
     const day = cellOn(view, '2026-06-15')
     day.focus()
     await userEvent.keyboard('{Escape}')
