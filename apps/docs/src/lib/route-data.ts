@@ -50,15 +50,16 @@ async function preloadComponent(name: string) {
   const dir = doc.exampleDir
   const files = await exampleLoaders[dir]?.()
   if (!files) return
-  await Promise.all(
-    doc.examples.flatMap((example) => [
+  await Promise.all([
+    remember(keys.frameStyles(`examples/${dir}`), frameStyles[`examples/${dir}`]),
+    ...doc.examples.flatMap((example) => [
       remember(keys.example(dir, example.file), files.components[example.file]),
       remember(keys.exampleSource(dir, example.file), files.sources[example.file]),
       ...(example.json
         ? [remember(keys.exampleSource(dir, example.json), files.sources[example.json])]
         : [])
     ])
-  )
+  ])
 }
 
 export async function loadExample(dir: string, file: string): Promise<Component | undefined> {

@@ -1,13 +1,11 @@
 <script setup lang="ts">
-  import '../styles/full-utilities.css'
-
   import CodeBlock from '@aziontech/ui/code-block'
   import CopyText from '@aziontech/ui/copy-text'
   import DocPageHeader from '@aziontech/ui/doc-page-header'
   import DocProse from '@aziontech/ui/doc-prose'
   import Tag from '@aziontech/ui/tag'
   import { useHead } from '@unhead/vue'
-  import { computed, defineAsyncComponent, hydrateOnIdle } from 'vue'
+  import { type Component, computed, defineAsyncComponent, hydrateOnIdle } from 'vue'
   import { useRoute } from 'vue-router'
 
   import ExampleCard from '../components/example-card.vue'
@@ -44,6 +42,11 @@
   })
   const item = computed(() => index.components.find((entry) => entry.name === name.value))
   const doc = computed(() => cached<ComponentDoc>(keys.component(name.value)))
+  const styles = computed(() =>
+    doc.value?.exampleDir
+      ? cached<Component>(keys.frameStyles(`examples/${doc.value.exampleDir}`))
+      : undefined
+  )
 
   useHead({
     title: computed(() => (item.value ? `${item.value.title} — Brand` : 'Brand')),
@@ -130,6 +133,10 @@
     v-else
     class="flex w-full gap-(--spacing-xl) px-(--spacing-md) py-(--spacing-lg) lg:px-(--spacing-xl)"
   >
+    <component
+      :is="styles"
+      v-if="styles"
+    />
     <article
       class="flex min-w-0 flex-1 flex-col gap-(--spacing-xl) 2xl:max-w-[calc(100%-var(--container-3xs)-var(--spacing-xl))]"
     >

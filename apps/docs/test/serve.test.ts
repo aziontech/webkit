@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { after, before, test } from 'node:test'
 
-const { SECURITY_HEADERS, pagePolicy, serve } = await import('../scripts/serve.mjs')
+const { SECURITY_HEADERS, cachePolicy, pagePolicy, serve } = await import('../scripts/serve.mjs')
 
 const INLINE = "document.documentElement.dataset.theme='dark'"
 const PAGE = `<!doctype html><title>Docs</title><script>${INLINE}</script><script type="module" src="/app.js"></script><script type="application/ld+json">{}</script>`
@@ -85,4 +85,20 @@ test('a file rebuilt in place is served fresh, without a restart', async () => {
   assert.equal(await (await fetch(`${base}/build.txt`)).text(), 'first build')
   writeFileSync(join(root, 'build.txt'), 'second build, longer')
   assert.equal(await (await fetch(`${base}/build.txt`)).text(), 'second build, longer')
+})
+
+test('hashed app assets are cached for good, so a preview frame reuses the page stylesheet', () => {
+  assert.equal(
+    cachePolicy('/_app/main-BmiKplRZ.css', '.css'),
+    'public, max-age=31536000, immutable'
+  )
+  assert.equal(cachePolicy('/_app/app-BSxDwI2_.js', '.js'), 'public, max-age=31536000, immutable')
+  assert.equal(cachePolicy('/components/button/index.html', '.html'), 'no-cache')
+  assert.equal(cachePolicy('/notes.txt', '.txt'), null)
+  assert.equal(cachePolicy('/_app/logo.svg', '.svg'), null)
+})
+
+test('a page is served no-cache', async () => {
+  const response = await fetch(`${base}/`)
+  assert.equal(response.headers.get('cache-control'), 'no-cache')
 })
