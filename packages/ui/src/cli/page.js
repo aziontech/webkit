@@ -4,7 +4,7 @@ import { pathToFileURL } from 'node:url'
 
 import { runStep } from './page-actions.js'
 import { formatStep, parseStep } from './page-steps.js'
-import { allowedHosts, checkPageUrl, sameOrigin } from './page-url.js'
+import { allowedHosts, checkPageUrl, guardOrigin } from './page-url.js'
 import { PACKAGE_NAME } from './source.js'
 
 export { runStep } from './page-actions.js'
@@ -62,6 +62,39 @@ export const NO_PLAYWRIGHT_MESSAGE =
   `\`npm i -D playwright && npx playwright install chromium\`, then run \`npx ${PACKAGE_NAME} ` +
   `page <url>\` again.`
 
+async function launch(projectDir, chromium) {
+  const engine = chromium ?? (await loadChromium(projectDir))
+  if (!engine) return { error: NO_PLAYWRIGHT_MESSAGE }
+  try {
+    return { browser: await engine.launch() }
+  } catch (error) {
+    return {
+      error: `Chromium did not start (${firstLine(error)}): run \`npx playwright install chromium\`.`
+    }
+  }
+}
+
+async function visit(page, start, steps, timeout, result) {
+  page.on('pageerror', (error) => result.errors.push(firstLine(error)))
+  const leftOrigin = await guardOrigin(page, start)
+  try {
+    await page.goto(start.href, { waitUntil: 'networkidle', timeout: timeout * 6 })
+  } catch (error) {
+    result.error = leftOrigin() || `could not open ${result.url}: ${firstLine(error)}`
+    return result
+  }
+  result.steps = await runSteps(page, steps, { timeout, baseUrl: start.href, leftOrigin })
+  if (leftOrigin()) {
+    result.error = leftOrigin()
+    return result
+  }
+  result.url = page.url()
+  result.title = await page.title()
+  result.snapshot = await snapshotPage(page).catch((error) => `(no snapshot: ${firstLine(error)})`)
+  result.ok = result.steps.every((s) => s.ok) && !result.errors.length
+  return result
+}
+
 export async function operatePage(
   projectDir,
   url,
@@ -76,16 +109,9 @@ export async function operatePage(
     result.error = firstLine(error)
     return result
   }
-  const engine = chromium ?? (await loadChromium(projectDir))
-  if (!engine) {
-    result.error = NO_PLAYWRIGHT_MESSAGE
-    return result
-  }
-  let browser
-  try {
-    browser = await engine.launch()
-  } catch (error) {
-    result.error = `Chromium did not start (${firstLine(error)}): run \`npx playwright install chromium\`.`
+  const { browser, error } = await launch(projectDir, chromium)
+  if (error) {
+    result.error = error
     return result
   }
   try {
@@ -93,41 +119,7 @@ export async function operatePage(
       viewport: { width, height },
       ...(colorScheme ? { colorScheme } : {})
     })
-    page.on('pageerror', (error) => result.errors.push(firstLine(error)))
-    let offOrigin = ''
-    const leftOrigin = () =>
-      offOrigin && `the page left ${start.origin} for ${offOrigin}; the page check stays on it`
-    await page.route('**/*', (route) => {
-      const request = route.request()
-      if (!request.isNavigationRequest() || sameOrigin(request.url(), start.href)) {
-        return route.continue()
-      }
-      if (request.frame() === page.mainFrame()) offOrigin ||= new URL(request.url()).origin
-      return route.abort('blockedbyclient')
-    })
-    page.on('framenavigated', (frame) => {
-      const at = frame.url()
-      if (frame !== page.mainFrame() || at === 'about:blank' || sameOrigin(at, start.href)) return
-      offOrigin ||= at.startsWith('http') ? new URL(at).origin : at.split(':')[0] + ':'
-    })
-    try {
-      await page.goto(start.href, { waitUntil: 'networkidle', timeout: timeout * 6 })
-    } catch (error) {
-      result.error = leftOrigin() || `could not open ${url}: ${firstLine(error)}`
-      return result
-    }
-    result.steps = await runSteps(page, steps, { timeout, baseUrl: start.href, leftOrigin })
-    if (leftOrigin()) {
-      result.error = leftOrigin()
-      return result
-    }
-    result.url = page.url()
-    result.title = await page.title()
-    result.snapshot = await snapshotPage(page).catch(
-      (error) => `(no snapshot: ${firstLine(error)})`
-    )
-    result.ok = result.steps.every((s) => s.ok) && !result.errors.length
-    return result
+    return await visit(page, start, steps, timeout, result)
   } finally {
     await browser.close()
   }
@@ -176,6 +168,16 @@ Steps (a role is an ARIA role; a name is the accessible name in quotes, or /a re
   goto <url-or-path>                    goto /resources/new
 `
 
+function sizeProblem(width, timeout) {
+  if (!Number.isInteger(width) || width < 200) {
+    return '--width must be a whole number of pixels, 200 or more.\n'
+  }
+  if (!Number.isInteger(timeout) || timeout < 100) {
+    return '--timeout must be a whole number of milliseconds, 100 or more.\n'
+  }
+  return ''
+}
+
 export async function runPageCommand(projectDir, parsed, { out, err, chromium } = {}) {
   const [url, ...steps] = parsed.args
   if (!url) {
@@ -184,12 +186,9 @@ export async function runPageCommand(projectDir, parsed, { out, err, chromium } 
   }
   const width = parsed.width ? Number(parsed.width) : 1280
   const timeout = parsed.timeout ? Number(parsed.timeout) : 5000
-  if (!Number.isInteger(width) || width < 200) {
-    err('--width must be a whole number of pixels, 200 or more.\n')
-    return 1
-  }
-  if (!Number.isInteger(timeout) || timeout < 100) {
-    err('--timeout must be a whole number of milliseconds, 100 or more.\n')
+  const problem = sizeProblem(width, timeout)
+  if (problem) {
+    err(problem)
     return 1
   }
   const result = await operatePage(projectDir, url, steps, {

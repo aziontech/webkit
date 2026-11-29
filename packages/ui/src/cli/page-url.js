@@ -1,6 +1,6 @@
 export const LOCAL_HOSTS = ['localhost', '127.0.0.1', '[::1]']
 
-export const ALLOW_HOSTS_ENV = 'AZION_UI_PAGE_HOSTS'
+const ALLOW_HOSTS_ENV = 'AZION_UI_PAGE_HOSTS'
 
 export function allowedHosts(extra = [], env = process.env) {
   const listed = String(env[ALLOW_HOSTS_ENV] ?? '')
@@ -39,4 +39,24 @@ export function sameOrigin(target, start) {
   } catch {
     return false
   }
+}
+
+const originOf = (at) => (at.startsWith('http') ? new URL(at).origin : `${at.split(':')[0]}:`)
+
+export async function guardOrigin(page, start) {
+  let left = ''
+  await page.route('**/*', (route) => {
+    const request = route.request()
+    if (!request.isNavigationRequest() || sameOrigin(request.url(), start.href)) {
+      return route.continue()
+    }
+    if (request.frame() === page.mainFrame()) left ||= originOf(request.url())
+    return route.abort('blockedbyclient')
+  })
+  page.on('framenavigated', (frame) => {
+    const at = frame.url()
+    if (frame !== page.mainFrame() || at === 'about:blank' || sameOrigin(at, start.href)) return
+    left ||= originOf(at)
+  })
+  return () => left && `the page left ${start.origin} for ${left}; the page check stays on it`
 }
