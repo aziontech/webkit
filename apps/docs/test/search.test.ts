@@ -14,7 +14,7 @@ const ranked = (query: string) =>
       name: item.name,
       score: matchCommand(query, item.title, [
         `/components/${item.name}`,
-        ...searchKeywords(item.title, item.purpose, item.aliases)
+        ...searchKeywords(item.title, '', item.aliases)
       ]).score
     }))
     .filter((row) => row.score > 0)
@@ -33,6 +33,15 @@ test('an exact alias ranks above a description that mentions the word', () => {
   assert.equal(ranked('sheet')[0], 'drawer')
   assert.equal(ranked('data table')[0], 'data-table')
   assert.equal(ranked('dialog')[0], 'dialog')
+})
+
+test('a component matches on its name and aliases, never only on its description', () => {
+  const hits = ranked('table')
+  assert.ok(hits.includes('table'))
+  assert.ok(hits.includes('data-table'))
+  assert.ok(!hits.includes('artifact-canvas'))
+  assert.ok(!hits.includes('attribute-editor'))
+  assert.deepEqual(searchKeywords('Table', ''), ['Table'])
 })
 
 test('no search hint carries a benchmark note meant for reviewers', () => {
