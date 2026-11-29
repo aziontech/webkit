@@ -117,35 +117,64 @@ trend is visible between audit rounds, and fails when an armed baseline gains a 
 In the shared engines, so `check:authoring` (the `authoring` gate and the `toolkit` job) runs them
 with the existing ratchet baseline (`packages/ui/scripts/authoring-baseline.json`):
 
-| Check                              | Scope                     | Fires on                                                                          | Known today |
-| ---------------------------------- | ------------------------- | --------------------------------------------------------------------------------- | ----------: |
-| `example-data:dead-link`           | examples, blocks          | `href="#"`, an empty `href`, `javascript:`                                        |          30 |
-| `example-data:placeholder-copy`    | examples, blocks          | lorem ipsum, TODO, TBD, FIXME, foo, asdf                                          |           0 |
-| `example-data:new-tab-unannounced` | examples, blocks (`.vue`) | a raw `<a target="_blank">` with no `common.newTab` words inside                  |           0 |
-| `example-data:misspelled-name`     | every example-data folder | Javascript, Typescript, Github, Gitlab, Nodejs, Vuejs, Postgresql, Mysql, Graphql |           0 |
-| `token:layout-property-transition` | component sources         | `transition-[…]` naming width, height, an inset, margin or padding                |          14 |
+| Check                              | Scope                            | Fires on                                                                           | Known today |
+| ---------------------------------- | -------------------------------- | ---------------------------------------------------------------------------------- | ----------: |
+| `example-data:dead-link`           | examples, blocks                 | `href="#"`, an empty `href`, `javascript:`                                         |          30 |
+| `example-data:placeholder-copy`    | examples, blocks                 | lorem ipsum, TODO, TBD, FIXME, foo, asdf                                           |           0 |
+| `example-data:new-tab-unannounced` | examples, blocks (`.vue`)        | a raw `<a target="_blank">` with no `common.newTab` words inside                   |           0 |
+| `example-data:misspelled-name`     | every example-data folder        | Javascript, Typescript, Github, Gitlab, Nodejs, Vuejs, Postgresql, Mysql, Graphql  |           0 |
+| `token:layout-property-transition` | component sources                | `transition-[…]` naming width, height, an inset, margin or padding                 |          14 |
+| `example-data:autocomplete-token`  | examples, blocks, `src` (`.vue`) | an `autocomplete` value that is not an HTML autofill token (`password`, `phone`)   |           0 |
+| `scroll-listener-options`          | `packages/ui/src`                | a `scroll`, `wheel`, `touchstart` or `touchmove` listener with no options argument |           0 |
 
 Each is pinned both ways (fires / stays silent) in `test/eslint-plugin/example-data.test.mjs` and
 `token-checks.test.mjs`.
 
 ## Proposed: deterministic, not built yet
 
-105 findings (12 %). Grouped by the check that would catch them:
+105 findings (12 %). Run R1 lane N5 built the cheap, deterministic ones (static or probe-based)
+and left the rest with the reason.
 
-- **Clipped content inside its own box** (13): a scene or column cut at a card edge, a badge under
-  a button. Needs a rule for when clipping is intended (a horizontally scrolling table is fine),
-  so it is the next probe rule to design.
-- **Hydration mismatch** (4): the docs smoke test could fail on Vue's mismatch warning if the
-  docs build enabled `__VUE_PROD_HYDRATION_MISMATCH_DETAILS__`.
-- **DOM and asset budgets** (6): nodes per example, SVG paths per logo, prerendered HTML size.
+**Built (run R1, lane N5):**
+
+- **`autocomplete` tokens**: `example-data:autocomplete-token` (examples, blocks and `src`
+  templates) fails an `autocomplete` value that is not an HTML autofill token; 0 today.
+- **Passive scroll listeners**: `scroll-listener-options` (authoring ratchet, `packages/ui/src`)
+  fails a `scroll`, `wheel`, `touchstart` or `touchmove` listener added with no options; 0 today.
+- **Dist leaks and prerendered HTML size**: `check:dist` (`apps/docs/scripts/check-dist.mjs`, in
+  the docs CI job after the demos build) fails a `.vite/` folder, a source map or a `.env` file in
+  the docs or demos build, a file that holds the build host's repository path, a page that links
+  the same stylesheet twice, and a page over 3.4 MB of HTML (the largest today is
+  `/foundations/color`, 3.35 MB: A7-188).
+- **An `h1` per page and one load per stylesheet**: the docs smoke test fails a docs route
+  (frames excepted) with no visible `h1` or more than one, and a page that requests the same
+  stylesheet twice.
+- **Already covered, found while building**: `font-display` on the icon font is pinned by
+  `packages/icons/test/package.test.mjs`; the docs build drops `dist/.vite` after the build
+  (`moveBuildManifests`); `serve.mjs` sends the security headers and a per-page CSP and never
+  serves `/.vite/` (`apps/docs/test/serve.test.ts`); a hydration mismatch already fails the docs
+  smoke test, because Vue's production build logs "Hydration completed but contains mismatches."
+  as a console error, which the smoke test counts (the mismatch details flag only adds detail).
+
+**Left, with the reason:**
+
+- **Clipped content inside its own box** (13): needs a rule for when clipping is intended (a
+  horizontally scrolling table is fine); designing it is judgment, so it is the next probe rule.
+- **DOM budgets** (nodes per example, SVG paths per logo): a budget per example needs a measured
+  baseline from the full visual sweep the lead runs; the probe can carry it once armed.
 - **Repository settings** (6): the `npm` environment, a tag ruleset, private vulnerability
-  reporting, Dependabot alerts; needs a token that can read settings.
-- **Security headers and dist leaks** (4): CSP on the docs and demos servers, no `.vite/` in dist.
-- **One-off lint rules** (each 1 to 2): `autocomplete` tokens, `autocapitalize` on identifier
-  fields, `touch-action` on drag handles, a field with no label in an example, passive scroll
-  listeners, `font-display` on the icon font, a block slot inside a `p`.
-- **One-off probes** (each 1): the current page marked and scrolled into view in a rail, an `h1`
-  per page, focus order against visual order, focus kept on load, axis labels that collide.
+  reporting, Dependabot alerts; reading them needs a token with admin read on the repository
+  (owner).
+- **Security headers on the deployed hosts**: the repository servers send them; the hosts are
+  configured outside the repository (owner, A6-299).
+- **`autocapitalize` on identifier fields, a field with no label in an example**: which field holds
+  an identifier, and whether a visible label is needed, are meaning, not syntax; axe already
+  fails a field with no accessible name.
+- **`touch-action` on drag handles, a block slot inside a `p`**: one finding each, and no stable
+  signature (a drag handle is any element with pointer handlers); kept for review.
+- **One-off probes** (the current page marked in a rail, focus order against visual order, focus
+  kept on load, colliding axis labels): each needs per-page knowledge of the intended order or the
+  current item; the keyboard visual check covers the focus cases it can.
 
 ## Not done in this lane (left for the roadmap)
 
@@ -154,6 +183,6 @@ Each is pinned both ways (fires / stays silent) in `test/eslint-plugin/example-d
   block's primary state on every pull request (about 1,450 page passes across the four shards);
   limiting it to what a diff changes through the catalog's dependency graph is not built.
 - **AI review on pull requests** (step 5): needs the owner's budget and scope.
-- **The proposed checks** above.
+- **The proposed checks** left above.
 - **Done line** (step 6): the next audit round should find nothing in the `existing` and
   `gated-r1` classes.
