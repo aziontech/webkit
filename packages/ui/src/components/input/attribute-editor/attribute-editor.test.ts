@@ -90,6 +90,17 @@ describe('AttributeEditor', () => {
         })
       )
       expect(reorder.getByTestId('attribute-editor').dataset['fit']).toBe('3xl')
+      reorder.unmount()
+      const criteria = [
+        { key: 'variable', label: 'Variable' },
+        { key: 'operator', label: 'Operator' },
+        { key: 'argument', label: 'Argument' }
+      ]
+      const medium = render(Harness([{ variable: 'uri' }], { definition: criteria }))
+      expect(medium.getByTestId('attribute-editor').dataset['fit']).toBe('md')
+      medium.unmount()
+      const large = render(Harness([{ variable: 'uri' }], { definition: criteria, size: 'large' }))
+      expect(large.getByTestId('attribute-editor').dataset['fit']).toBe('xl')
     })
 
     it('shows the empty text with no rows', () => {

@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 7
 template: 2
-checksum: 86c6ed723fb46bc028f46df16037fd39bff180ad05f7280358eb06ff624706d2
+checksum: 44e297284dfbc518a6a3657c2608f7ef6403e209e88dc05013513ece7a1f9e4d
 created: 2026-11-11
 last_updated: 2026-11-27
 ---
@@ -209,7 +209,7 @@ Rows appear and leave without animation; the controls keep their own transitions
 
 ## Responsive
 
-- Container queries: `@container/attribute-editor` on the root. The cells sit in one grid row under a shared header once the box can give every column at least 128 px beside the row actions; below that every cell stacks with its own visible label and rows are divided by a line. The root states which width that is in `data-fit`: `md` (472 px) for a row up to 472 px wide, `xl` (644 px) up to 644 px, `3xl` (876 px) beyond, where a row is 140 px per column plus the row actions (Remove, and the grip and Move up / Move down when `reorderable`) at the control size. Two columns with Remove switch at `@md`; four columns with the reorder controls stack until `@3xl`, so a select in a cell is never squeezed to a few characters.
+- Container queries: `@container/attribute-editor` on the root. The cells sit in one grid row under a shared header once the box can give every column at least 128 px beside the row actions; below that every cell stacks with its own visible label and rows are divided by a line. The root states which width that is in `data-fit`: `md` (472 px) for a row up to 472 px wide, `xl` (644 px) up to 644 px, `3xl` (876 px) beyond, where a row is 140 px per column (168 px at `size="large"`, whose controls and a Combobox's toggle need the room, decision R1-N3-4) plus the row actions (Remove, and the grip and Move up / Move down when `reorderable`) at the control size. Two columns with Remove switch at `@md`; four columns with the reorder controls stack until `@3xl`, so a select in a cell is never squeezed to a few characters.
 - Narrow (≤ 640 px or a narrow container): stacked cells, Remove at the end of the row.
 - Touch: buttons follow `size`; nothing depends on hover (the Remove and Move tooltips repeat their accessible names). Dragging needs a pointer; on touch the Move up / Move down buttons reorder.
 - Reflow: no horizontal scroll at 320 px and 200 % zoom.

@@ -62,7 +62,8 @@ export const fitOf = (
   size: AttributeEditorSize
 ): AttributeEditorFit => {
   const control = size === 'small' ? 28 : size === 'medium' ? 32 : 40
-  const row = columns * 140 + actions * control + (actions - 1) * 4
+  const cell = size === 'large' ? 168 : 140
+  const row = columns * cell + actions * control + (actions - 1) * 4
   if (row <= 472) return 'md'
   return row <= 644 ? 'xl' : '3xl'
 }
