@@ -8,8 +8,17 @@
   defineOptions({ name: 'DataTableSkeleton' })
 
   const { view } = useDataTableContext()
-  const { props, stacked, headers, skeletonRowCount, viewOf, selectionFrozen, selectionStyle } =
-    view
+  const {
+    testId,
+    props,
+    stacked,
+    headers,
+    skeletonRowCount,
+    viewOf,
+    selectionFrozen,
+    selectionStyle,
+    narrowSummaryLines
+  } = view
   const { active: reorderActive, frozen: reorderFrozen } = view.reorder
 </script>
 
@@ -52,8 +61,25 @@
         :type="viewOf(header.column.id).type"
         :class="viewOf(header.column.id).cellClass"
       >
+        <div
+          v-if="viewOf(header.column.id).principal && narrowSummaryLines > 0"
+          class="flex w-full min-w-0 flex-col gap-(--spacing-2xs)"
+        >
+          <Skeleton height="0.875rem" />
+          <div
+            :data-testid="`${testId}__loading-summary`"
+            class="hidden min-w-0 flex-col gap-(--spacing-2xs) @max-sm/table:flex"
+          >
+            <Skeleton
+              v-for="line in narrowSummaryLines"
+              :key="'summary-' + line"
+              :width="line === 1 ? '60%' : '40%'"
+              :height="line === 1 ? '1.25rem' : '1rem'"
+            />
+          </div>
+        </div>
         <Skeleton
-          v-if="viewOf(header.column.id).type !== 'action'"
+          v-else-if="viewOf(header.column.id).type !== 'action'"
           height="0.875rem"
         />
       </TableCell>

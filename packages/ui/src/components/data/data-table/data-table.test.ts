@@ -954,6 +954,36 @@ describe('DataTable', () => {
       expect(skeletonCells[1]?.classList.contains('@max-sm/table:hidden')).toBe(true)
     })
 
+    it('drops a narrow: false field from a stacked card below --container-sm', async () => {
+      const narrowColumns = columns.map((column, index) =>
+        index === 1 ? { ...column, narrow: false } : column
+      )
+      const view = mountIn(320, { stackable: true, columns: narrowColumns })
+      await waitFor(() =>
+        expect(view.getByTestId('data-table').hasAttribute('data-stacked')).toBe(true)
+      )
+      for (const row of view.getAllByRole('row').slice(1)) {
+        const cells = within(row).getAllByRole('cell')
+        expect(cells[1]?.classList.contains('@max-sm/table:hidden')).toBe(true)
+        expect(cells[0]?.classList.contains('@max-sm/table:hidden')).toBe(false)
+      }
+    })
+
+    it('gives the principal loading cell the summary lines of the narrow: false columns', async () => {
+      const narrowColumns = columns.map((column, index) =>
+        index === 1 ? { ...column, narrow: false } : column
+      )
+      const view = mountIn(320, { columns: narrowColumns, loading: true })
+      await waitFor(() =>
+        expect(view.getAllByTestId('data-table__loading-summary').length).toBeGreaterThan(0)
+      )
+      const summary = view.getAllByTestId('data-table__loading-summary')[0]!
+      expect(summary.classList.contains('@max-sm/table:flex')).toBe(true)
+      expect(summary.querySelectorAll('[data-testid="skeleton"]')).toHaveLength(1)
+      await view.rerender({ columns, data: rows, loading: true })
+      await waitFor(() => expect(view.queryByTestId('data-table__loading-summary')).toBeNull())
+    })
+
     it('keeps the scrolling grid in a wide box when stackable', async () => {
       const view = mountIn(1024, { stackable: true })
       await waitFor(() => expect(view.getAllByRole('row').length).toBe(rows.length + 1))

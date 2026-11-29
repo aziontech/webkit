@@ -8,7 +8,8 @@ import {
   frozenEdgeOf,
   isStackedField,
   metaOf,
-  SELECTION_WIDTH
+  SELECTION_WIDTH,
+  type TableColumnMeta
 } from '../lib/column-meta'
 
 const STACKED_FIELD_CLASS =
@@ -37,6 +38,7 @@ export interface UseDataTableLayoutReturn {
   hasPinnedColumns: ComputedRef<boolean>
   cellStyleOf: (column: ColumnLike) => Record<string, string> | undefined
   columnViews: ComputedRef<Map<string, DataTableColumnView>>
+  narrowSummaryLines: ComputedRef<number>
 }
 
 const frozenOffsets = (
@@ -88,6 +90,15 @@ const widthStyleOf = (
   }
 }
 
+const NARROW_SUMMARY_MAX_LINES = 2
+
+const narrowSummaryLinesOf = (headers: DataTableHeader[]): number => {
+  const metas = headers.map((header) => metaOf(header.column))
+  if (!metas.some((meta) => meta.principal)) return 0
+  const hidden = metas.filter((meta) => meta.narrow === false && meta.type !== 'action').length
+  return Math.min(hidden, NARROW_SUMMARY_MAX_LINES)
+}
+
 const narrowSoleColumnOf = (headers: DataTableHeader[]): string | null => {
   const index = headers.findIndex((header) => metaOf(header.column).principal)
   if (index < 0) return null
@@ -96,6 +107,15 @@ const narrowSoleColumnOf = (headers: DataTableHeader[]): string | null => {
     rest.some((meta) => meta.narrow === false) &&
     rest.every((meta) => meta.narrow === false || meta.type === 'action')
   return hidesTheRest ? headers[index]!.column.id : null
+}
+
+const stackedClassOf = (stackedField: boolean, meta: TableColumnMeta): string => {
+  const base = stackedField
+    ? STACKED_FIELD_CLASS
+    : meta.principal
+      ? STACKED_PRINCIPAL_CLASS
+      : STACKED_CELL_CLASS
+  return meta.narrow === false ? `${base} ${NARROW_HIDDEN_CLASS}` : base
 }
 
 export function useDataTableLayout(o: DataTableLayoutOptions): UseDataTableLayoutReturn {
@@ -126,11 +146,7 @@ export function useDataTableLayout(o: DataTableLayoutOptions): UseDataTableLayou
       frozen: meta.frozen,
       style: cellStyleOf(column),
       cellClass: stacked
-        ? stackedField
-          ? STACKED_FIELD_CLASS
-          : meta.principal
-            ? STACKED_PRINCIPAL_CLASS
-            : STACKED_CELL_CLASS
+        ? stackedClassOf(stackedField, meta)
         : meta.narrow === false
           ? NARROW_HIDDEN_CLASS
           : narrowSole.value === column.id
@@ -155,6 +171,7 @@ export function useDataTableLayout(o: DataTableLayoutOptions): UseDataTableLayou
     cellStyleOf,
     columnViews: computed(
       () => new Map(o.headers.value.map((header) => [header.column.id, viewOf(header.column)]))
-    )
+    ),
+    narrowSummaryLines: computed(() => narrowSummaryLinesOf(o.headers.value))
   }
 }
