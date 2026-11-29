@@ -29,7 +29,7 @@
           label="Docs"
           icon="az az-arrow-right"
           size="medium"
-          href="#"
+          href="https://example.com/docs"
         />
       </template>
     </EmptyState>

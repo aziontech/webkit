@@ -13,14 +13,14 @@
       <li class="inline-flex items-center">
         <Breadcrumb.Item
           label="Workloads"
-          href="#"
+          href="/workloads"
         />
       </li>
       <Breadcrumb.Separator />
       <li class="inline-flex items-center">
         <Breadcrumb.Item
           label="workload_01"
-          href="#"
+          href="/workloads/workload_01"
         />
       </li>
       <Breadcrumb.Separator />
