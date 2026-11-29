@@ -10,7 +10,7 @@
 
   defineProps<Props>()
 
-  const IMAGE_CLASS = 'h-5 w-auto max-w-full object-contain data-[shape=compact]:h-7 sm:max-w-24'
+  const IMAGE_CLASS = 'h-5 w-auto max-w-full object-contain data-[shape=compact]:h-8 sm:max-w-24'
 </script>
 
 <template>

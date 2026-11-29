@@ -34,7 +34,7 @@
     },
     {
       "name": "Backdrops",
-      "summary": "Every texture the system ships, named on the band itself. `texture` is the short path for the common case — the band builds the decorative layer for you, so there is nothing to wire. Reach for the `background` slot instead when the backdrop is artwork rather than a texture. Quiet one with `--texture-ink` rather than with `opacity`, so the ground keeps showing through at full strength.",
+      "summary": "Every texture the system ships, named on the band itself. `texture` is the short path for the common case — the band builds the decorative layer for you, so there is nothing to wire. Reach for the `background` slot instead when the backdrop is artwork rather than a texture. The dense textures (`dither`, `pixelate`) take a `textureFade` that clears them before the copy, so the text never sits on full-density dots. Quiet one with `--texture-ink` rather than with `opacity`, so the ground keeps showing through at full strength.",
       "file": "backdrops.vue"
     },
     {
