@@ -1417,7 +1417,7 @@
   {
     "name": "tag-editor",
     "path": "src/components/input/tag-editor/tag-editor.vue",
-    "limit": "23.55 KB",
+    "limit": "25.1 KB",
     "entryOnly": true
   },
   {

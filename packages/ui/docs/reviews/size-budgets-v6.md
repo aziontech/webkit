@@ -4638,3 +4638,7 @@ Budget-raise: console-layout 91.8 KB → 92.05 KB (measured 92.00 KB): its Sideb
 Budget-raise: console-layout-root 91.25 KB → 91.5 KB (measured 91.44 KB): its Sidebar holds the rail width while the panel slides out, then drops it once (useSidebarLeave, R1-F9-1)
 
 Budget-raise: doc-layout 81.6 KB → 81.75 KB (measured 81.72 KB): its Sidebar holds the rail width while the panel slides out, then drops it once (useSidebarLeave, R1-F9-1)
+
+## TagEditor suggestions in a Combobox (2026-11-29, run R1 lane N1)
+
+Budget-raise: tag-editor 23.55 KB → 25.1 KB (measured 25.06 KB): the key and value suggestions open in a Combobox instead of a native datalist (A7-082); the Combobox itself loads as a lazy chunk only when a field has suggestions
