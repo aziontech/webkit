@@ -1847,3 +1847,4 @@ The comparison is `packages/ui/docs/reviews/ui-sdk-behavior.md`. Rows `UI-06` to
 | ID      | Decision | Status | Where |
 | ------- | -------- | ------ | ----- |
 | R1-N3-1 | SettingsGroup hides its copy-link button where the pointer cannot hover (`@media (hover: none)`) instead of drawing it inline after the Hint; on a phone it read as a stray icon, and the heading keeps its id for hash links (A7-258). | active | `.specs/settings-group.md`, `settings-group.vue` |
+| R1-N3-2 | In a three- or four-column `DocCardGroup`, from `lg`, a DocCard pads `--spacing-lg` (`--spacing-8` at the inline end, clear of the link glyph) instead of the band inset `--spacing-xl` (48px at 1280), so a narrow cell does not indent its copy like an empty icon column (A7-170). | active | `.specs/doc-card.md`, `doc-card.vue` |
