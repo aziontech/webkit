@@ -136,13 +136,14 @@
           unit="days"
           :loading="loading"
         />
-        <StatTile
-          label="Current streak"
-          class="@md/stat-tile-group:@max-3xl/stat-tile-group:col-span-2"
-          :value="activeYear?.currentStreakDays ?? 0"
-          unit="days"
-          :loading="loading"
-        />
+        <div class="grid @md/stat-tile-group:@max-3xl/stat-tile-group:col-span-2">
+          <StatTile
+            label="Current streak"
+            :value="activeYear?.currentStreakDays ?? 0"
+            unit="days"
+            :loading="loading"
+          />
+        </div>
       </StatTileGroup>
     </div>
 

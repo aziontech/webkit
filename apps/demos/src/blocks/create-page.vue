@@ -180,10 +180,9 @@
             size="small"
           />
         </AppHeader.Brand>
-        <Breadcrumb
-          :items="breadcrumb"
-          class="max-sm:hidden"
-        />
+        <div class="min-w-0 max-sm:hidden">
+          <Breadcrumb :items="breadcrumb" />
+        </div>
       </AppHeader.Start>
       <AppHeader.Center />
       <AppHeader.End>
