@@ -4642,3 +4642,29 @@ Budget-raise: doc-layout 81.6 KB → 81.75 KB (measured 81.72 KB): its Sidebar h
 ## TagEditor suggestions in a Combobox (2026-11-29, run R1 lane N1)
 
 Budget-raise: tag-editor 23.55 KB → 25.1 KB (measured 25.06 KB): the key and value suggestions open in a Combobox instead of a native datalist (A7-082); the Combobox itself loads as a lazy chunk only when a field has suggestions
+
+## One tooltip at a time (2026-11-29, run R1 lane N1)
+
+Budget-raise: search-trigger 10.45 KB → 10.5 KB (measured 10.47 KB): its Tooltip closes the tooltip that was open when another opens (A7-071), about 0.05 KB of shared open-tooltip state
+
+Budget-raise: copy-prompt-button 9.8 KB → 9.9 KB (measured 9.84 KB): its Tooltip closes the tooltip that was open when another opens (A7-071), about 0.05 KB of shared open-tooltip state
+
+Budget-raise: doc-agent-card 15.85 KB → 15.95 KB (measured 15.89 KB): its Tooltip closes the tooltip that was open when another opens (A7-071), about 0.05 KB of shared open-tooltip state
+
+Budget-raise: button-group 21.75 KB → 21.85 KB (measured 21.81 KB): its Tooltip closes the tooltip that was open when another opens (A7-071), about 0.05 KB of shared open-tooltip state
+
+Budget-raise: table-cell-time 20.25 KB → 20.3 KB (measured 20.26 KB): its Tooltip closes the tooltip that was open when another opens (A7-071), about 0.05 KB of shared open-tooltip state
+
+Budget-raise: table-export-button 9.55 KB → 9.65 KB (measured 9.60 KB): its Tooltip closes the tooltip that was open when another opens (A7-071), about 0.05 KB of shared open-tooltip state
+
+Budget-raise: table-refresh-button 9.5 KB → 9.55 KB (measured 9.51 KB): its Tooltip closes the tooltip that was open when another opens (A7-071), about 0.05 KB of shared open-tooltip state
+
+Budget-raise: flow-diagram-bind 21.15 KB → 21.2 KB (measured 21.16 KB): its Tooltip closes the tooltip that was open when another opens (A7-071), about 0.05 KB of shared open-tooltip state
+
+Budget-raise: theme-switcher 18.75 KB → 18.85 KB (measured 18.80 KB): its Tooltip closes the tooltip that was open when another opens (A7-071), about 0.05 KB of shared open-tooltip state
+
+Budget-raise: markdown-editor 33.55 KB → 33.6 KB (measured 33.55 KB): its Tooltip closes the tooltip that was open when another opens (A7-071), about 0.05 KB of shared open-tooltip state
+
+Budget-raise: console-layout 92.05 KB → 92.1 KB (measured 92.08 KB): its Tooltip closes the tooltip that was open when another opens (A7-071), about 0.05 KB of shared open-tooltip state
+
+Budget-raise: sidebar 27.75 KB → 27.8 KB (measured 27.77 KB): its Tooltip closes the tooltip that was open when another opens (A7-071), about 0.05 KB of shared open-tooltip state
