@@ -1,13 +1,5 @@
 <script setup lang="ts">
-  import {
-    type ComponentPublicInstance,
-    computed,
-    defineAsyncComponent,
-    nextTick,
-    ref,
-    useAttrs,
-    watch
-  } from 'vue'
+  import { computed, defineAsyncComponent, nextTick, ref, useAttrs, watch } from 'vue'
 
   import { useElementListener } from '../../../composables/use-element-listener'
   import Button from '../../action/button/button.vue'
@@ -19,7 +11,6 @@
   import PopoverContent from '../../overlay/popover/popover-content/popover-content.vue'
   import PopoverTitle from '../../overlay/popover/popover-title/popover-title.vue'
   import PopoverTrigger from '../../overlay/popover/popover-trigger/popover-trigger.vue'
-  import { useAnimatedHeight } from './composables/use-animated-height'
   import { useFilterMenuChannel } from './composables/use-filter-menu-channel'
   import { useFilterMenuLabels } from './composables/use-filter-menu-labels'
   import { hasFocusIn, levelRows, moveRowFocus, returnFocus } from './lib/panel-focus'
@@ -70,7 +61,6 @@
   const attrs = useAttrs()
   const { t, dir, locale, optionsOf, summaryText } = useFilterMenuLabels()
   const { request } = useFilterMenuChannel(() => props.fields, { listen: true })
-  const { regionEl, height: regionHeight, animateHeight } = useAnimatedHeight()
 
   const activeId = ref<string | null>(null)
   const customId = ref<string | null>(null)
@@ -129,7 +119,7 @@
 
   const toLevel = (next: 'forward' | 'back', mutate: () => void): void => {
     direction.value = next
-    void animateHeight(mutate)
+    mutate()
   }
 
   const enter = (fieldId: string): void => {
@@ -213,10 +203,6 @@
     if (hadFocus) void nextTick(() => returnFocus(origin, triggerEl()))
   })
 
-  const setRegion = (el: Element | ComponentPublicInstance | null): void => {
-    regionEl.value = el instanceof HTMLElement ? el : null
-  }
-
   useElementListener(panelEl, 'keydown', (event: KeyboardEvent) =>
     moveRowFocus(event, () => levelRows(panelEl.value, levelKey.value))
   )
@@ -284,11 +270,7 @@
         ref="panelEl"
         class="flex flex-col"
       >
-        <div
-          :ref="setRegion"
-          :style="{ height: regionHeight }"
-          class="relative overflow-hidden transition-[height] duration-moderate-01 ease-productive-entrance motion-reduce:transition-none"
-        >
+        <div class="relative overflow-hidden">
           <Transition
             :enter-from-class="enterFrom"
             enter-active-class="transition-[translate,opacity] duration-moderate-01 ease-productive-entrance motion-reduce:transition-none"

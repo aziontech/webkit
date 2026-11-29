@@ -343,6 +343,35 @@ describe('Sidebar', () => {
       expect(getByTestId('sidebar__panel').getAttribute('data-state')).toBe('closed')
     })
 
+    it('an off-canvas collapse holds the width while the panel slides out, then lets it drop once', async () => {
+      const { getByTestId } = render(Sidebar, {
+        props: { collapsible: true },
+        slots: { default: '<a href="/">Home</a>' }
+      })
+      const root = getByTestId('sidebar')
+      await waitFor(() => expect(root.hasAttribute('data-settled')).toBe(true))
+      expect(root.hasAttribute('data-leaving')).toBe(false)
+
+      await fireEvent.click(getByTestId('sidebar__collapse'))
+
+      expect(root.getAttribute('data-state')).toBe('closed')
+      expect(root.hasAttribute('data-leaving')).toBe(true)
+      await waitFor(() => expect(root.hasAttribute('data-leaving')).toBe(false), { timeout: 1000 })
+    })
+
+    it('an icon rail collapse drops the width at once, with no hold', async () => {
+      const { getByTestId } = render(Sidebar, {
+        props: { collapsible: 'icon' },
+        slots: { default: '<a href="/">Home</a>' }
+      })
+      const root = getByTestId('sidebar')
+      await waitFor(() => expect(root.hasAttribute('data-settled')).toBe(true))
+
+      await fireEvent.click(getByTestId('sidebar__collapse'))
+
+      expect(root.hasAttribute('data-leaving')).toBe(false)
+    })
+
     it('the panel carries the collapsed state that drives the CSS motion, with no hidden control', () => {
       const { getByTestId } = render(Sidebar, {
         props: { collapsible: true, open: false },

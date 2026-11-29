@@ -9,7 +9,7 @@ import {
   watch
 } from 'vue'
 
-import { animateHeight, layoutHeight, prefersReducedMotion, slideDirectionOf } from '../lib/layout'
+import { slideDirectionOf } from '../lib/layout'
 import type { CodeBlockLineMotionMode, CodeBlockSlideDirection } from '../presets/transitions'
 
 export interface UseCodeBlockMotionOptions {
@@ -61,10 +61,8 @@ export function useCodeBlockMotion(options: UseCodeBlockMotionOptions): UseCodeB
     if (value === previous && (code ?? '').startsWith(body.slice(0, body.lastIndexOf('\n') + 1)))
       return
     slide.value = slideDirectionOf(options.indexOf(previous), options.activeIndex())
-    const from = prefersReducedMotion() ? null : layoutHeight(el)
     version.value += 1
     run('swap')
-    if (from !== null) void nextTick(() => animateHeight(el, from, flush))
   })
 
   watch(options.lineCount, (length, previous) => {

@@ -1,12 +1,5 @@
 import { cn } from '../../../../utils/cn'
 
-export const RAIL_MOTION_CLASS =
-  'transition-[width,min-width] duration-moderate-02 ease-expressive-entrance ' +
-  'has-[>div[data-state=closed]]:ease-productive-exit ' +
-  'data-[resizing]:transition-none ' +
-  'not-data-[settled]:transition-none ' +
-  'motion-reduce:transition-none'
-
 export const NAV_CLASS =
   'flex h-full min-h-0 flex-1 flex-col [--sidebar-menu-item-ring-offset:var(--bg-surface)] [--sidebar-menu-ring-offset:var(--bg-surface)]'
 

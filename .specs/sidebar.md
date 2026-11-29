@@ -8,7 +8,7 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3735-14866
   node_id: 3735:14866
-checksum: 7e9e9f43d291721e19b278cc34e0d1b8bd4e512c265f6970018eaf4d96c712df
+checksum: fa88571964eacd709d4270359dfe640a6b1c3b058b25596b43fe5bf74e4a5666
 created: 2026-05-22
 last_updated: 2026-11-27
 ---
@@ -334,8 +334,8 @@ this the only trace of a fully collapsed rail would be a 1 px line down the page
 </template>
 ```
 
-The page beside it needs nothing: the sidebar's width animates and a `flex-1` sibling morphs to fill
-the freed space on the same frames.
+The page beside it needs nothing: the sidebar's width changes in one step and a `flex-1` sibling
+reflows to fill the freed space once.
 
 ## Sub-components
 
@@ -424,6 +424,8 @@ The only events are the `update:*` of the models above.
 - `data-settled` on the root and on the panel two frames after mount — internal only (gates the
   rail's motion off until then, so a state restored at mount lands in place; see Motion &
   Animations); not a documented consumer styling hook.
+- `data-leaving` on the root while an off-canvas rail's panel slides out, before the width drops —
+  internal only (see Motion & Animations); not a documented consumer styling hook.
 - `data-state="closed"` on the panel (`__panel`) whenever the rail is collapsed (`!open`), **including
   during a drag**, `data-state="open"` otherwise; absent when the rail can neither collapse nor resize.
   It is the motion driver; the root's `data-state` is the committed, reported state (gated on
@@ -452,26 +454,27 @@ restructuring this component does not take on.
 
 | Trigger                                                                                        | Animation / Transition                                                                                                                                                                                               | Mechanism                                                                                                                                                                                                                                             | Reduced-motion fallback                                                                         |
 | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| rail expands                                                                                   | `width` 0 → sized **and `min-width` 0 → the min token, on the same curve**, `translate` -100% → 0, `opacity` → 1                                                                                                     | root `has-[>div[data-state=closed]]:` off — base classes: `duration-moderate-02` · `ease-expressive-entrance`                                                                                                                                         | `motion-reduce:transition-none motion-reduce:translate-none`                                    |
-| rail collapses                                                                                 | `width` sized → 0 **and `min-width` → 0 with it**, `translate` 0 → -100%, `opacity` → floor                                                                                                                          | root `has-[>div[data-state=closed]]:` on — `ease-productive-exit` (same duration)                                                                                                                                                                     | same                                                                                            |
+| rail expands                                                                                   | `width` and `min-width` take the sized values in one step (the page reflows once), then the panel slides in: `translate` -100% → 0, `opacity` → 1                                                                  | root `has-[>div[data-state=closed]]:` off; panel base classes `duration-moderate-02` · `ease-expressive-entrance`                                                                                                                                     | `motion-reduce:transition-none motion-reduce:translate-none`                                    |
+| rail collapses                                                                                 | the panel slides out inside the held width (`translate` 0 → -100%, `opacity` → floor), then `width` and `min-width` drop to 0 in one step (the page reflows once)                                                  | `useSidebarLeave` sets `data-leaving` on the root for the slide (until the panel's `translate` ends, 400 ms at most); `not-data-[leaving]:has-[>div[data-state=closed]]:` holds the zero width back; panel `ease-productive-exit` (same duration)       | no hold: the width drops at once                                                                |
 | state restored at mount (a host seeding its persisted `open` / `width` in its own `onMounted`) | none — the restored rail lands in place                                                                                                                                                                              | `not-data-[settled]:transition-none` on the root **and the panel**: `data-settled` is set two frames after mount, so the first frame paints the restored state with motion off and the second gives every later change a rendered style to tween from | —                                                                                               |
 | drag in flight                                                                                 | none — width tracks the pointer frame for frame; the panel's `translate` + `opacity` track the **pull progress** (`next / min`), so the pull is legible below the minimum where the rail itself can no longer narrow | `data-resizing` forces `transition-none` on the root **and the panel**; the panel's `translate`/`opacity` come from an inline style for the length of the drag                                                                                        | —                                                                                               |
 | collapsed edge affordance appears                                                              | `opacity` 0 → 1                                                                                                                                                                                                      | Vue `<Transition>`, unchanged                                                                                                                                                                                                                         | `motion-reduce:transition-none`                                                                 |
-| collapsed rail previews / retracts                                                             | `width` 0 ↔ `--size-10` (the panel does not move — the sliver is surface only)                                                                                                                                       | JS-computed inline `transition` (`duration['moderate-02']` · `curve['expressive-entrance']`) while entering; CSS `has-[>div[data-state=closed]]:` exit curve takes over the instant the inline style is cleared on leave                              | `prefers-reduced-motion` short-circuit while entering; `motion-reduce:transition-none` on leave |
+| collapsed rail previews / retracts                                                             | `width` 0 ↔ `--size-10` (the panel does not move — the sliver is surface only)                                                                                                                                       | JS-computed inline `transition` (`duration['moderate-02']` · `curve['expressive-entrance']`) while entering; the sliver snaps back the instant the inline style is cleared on leave                              | `prefers-reduced-motion` short-circuit while entering                                            |
 | preview zone widens to the sliver                                                              | `width` `--size-6` ↔ `--size-10`, snapped (the zone is an invisible hit area, so no layout property animates)                                                                                                        | pure CSS `hover:` / `focus-within:` on the zone itself — no JS, no transition                                                                                                                                                                         | —                                                                                               |
 | expand affordance rides the sliver in                                                          | `translate` `calc(-1 * --size-10)` ↔ 0, `opacity` 0 ↔ 1                                                                                                                                                              | pure CSS `group-hover:` / `group-focus-within:` — no JS                                                                                                                                                                                               | `motion-reduce:transition-none motion-reduce:translate-none`                                    |
 | rail trailing-edge line on hover / focus / drag / preview                                      | `transition-opacity`                                                                                                                                                                                                 | Tailwind default (see note)                                                                                                                                                                                                                           | `motion-reduce:transition-none`                                                                 |
 
-An eased width would lag behind the cursor and read as a broken handle, so the transition is
-suppressed for the duration of a drag (`data-[resizing]:transition-none`) and handed back on
-release — whatever fraction the rail was pulled to then animates to fully in or fully out.
+The rail's own `width` and `min-width` never transition (R1-F9-1): an animated width lays the
+page out again on every frame. The width takes its target in one step, timed so the page column
+reflows once: at the start of an expand, and at the end of a collapse, after the panel has slid
+out inside the held width. On release after a drag the panel's `translate` and `opacity` finish
+from wherever the pull left them, and the rail takes its final width at once. Icon mode
+(`collapsible="icon"`) has no hold: the panel already switches to the rail layout at once, so the
+width changes with it.
 
-`min-width` is transitioned alongside `width`. The root carries both `min-w-(--sidebar-min-width)`
-(the clamp a server-rendered rail lands in before any JS runs) and `has-[>div[data-state=closed]]:min-w-0`, so the
-floor flips between 0 and the min token on every collapse/expand. `min-width` is not an animatable
-default: left out of `transition-property`, it snaps, and the used width — `max(width, min-width)`
-— jumps the whole floor in a single frame on expand while `width` is still near 0. Both properties
-run the same duration and curve, so the used width interpolates end to end.
+The root carries both `min-w-(--sidebar-min-width)` (the clamp a server-rendered rail lands in
+before any JS runs) and `not-data-[leaving]:has-[>div[data-state=closed]]:min-w-0`, so the floor
+flips between 0 and the min token with the width, in the same step.
 
 **The gesture has three phases: resize, fade, remove.** Between `min-width` and `max-width` the
 rail resizes and nothing fades. Once the pull reaches the **minimum** and the user persists, the

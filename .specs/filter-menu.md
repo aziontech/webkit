@@ -5,7 +5,7 @@ structure: composition
 status: implemented
 spec_version: 10
 template: 2
-checksum: 884deb159948fc9438f296b57270b506e8f5a19a488ac846aa4a9cdcd2f495aa
+checksum: c40c752549986ebe06262adca22e5de89a7c8b4514de4b695709fb21ae77e9ab
 created: 2026-11-14
 last_updated: 2026-11-17
 ---
@@ -19,7 +19,7 @@ opens a drill-in menu. The first level lists the fields, each with a summary of 
 it; picking a field slides to its values (check rows for a `multiple` field, radio rows for a `single`
 one, an optional avatar per value, a search box and a no-match line), and a `date` field offers
 periods plus a custom whole-day range on a `DateRangePicker` (`range-selector-mode="absolute-only"`, no times, no zone selector). Back returns to the fields, Clear removes the field's
-filter, and the panel's height follows each level. `FilterMenu.ChipGroup` shows the applied fields as
+filter, and the panel takes each level's height in one step while the level content slides. `FilterMenu.ChipGroup` shows the applied fields as
 chips under the controls row: the field label in muted ink, an avatar stack, the first value and
 `+N`; activating a chip reopens the menu at that field, removing it clears the field. The value is a
 `Record<fieldId, values[]>` bound with `v-model`; the menu never filters anything itself.
@@ -144,8 +144,7 @@ packages/ui/src/components/data/filter-menu/
 ├── summarize.ts                     (field summaries shared by the menu rows and the chips)
 ├── composables/
 │   ├── use-filter-menu-channel.ts   (open requests from chips to the menu sharing their fields)
-│   ├── use-filter-menu-labels.ts    (period options, range and summary text from the locale)
-│   └── use-animated-height.ts       (height transition between levels; cleans up on scope dispose)
+│   └── use-filter-menu-labels.ts    (period options, range and summary text from the locale)
 └── filter-menu-chip-group/
     └── filter-menu-chip-group.vue
 ```
@@ -212,7 +211,7 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 | open / close the panel                  | `Popover` owns its open and close motion on `Popover.Content`                                            | semantic                                                                                               | handled by `Popover`                                                                       |
 | count badge appears / goes              | `transition-[transform,scale,opacity]` from `scale-75 opacity-0`                                         | `duration-fast-02` · `ease-productive-entrance` / `ease-productive-exit`                               | `motion-reduce:transition-none`                                                            |
 | level change (fields ↔ values ↔ custom) | `transition-[translate,opacity]`, entering from 12 % toward the direction of travel (mirrored under rtl) | `duration-moderate-01` · `ease-productive-entrance`; leave `duration-fast-02` · `ease-productive-exit` | `motion-reduce:transition-none`                                                            |
-| panel height between levels             | `transition-[height]` on the level region                                                                | `duration-moderate-01` · `ease-productive-entrance`                                                    | `motion-reduce:transition-none`; the composable skips the measurement under reduced motion |
+| panel height between levels             | none: the region takes the new level's height in one step, so no layout property animates (R1-F9-2)      | —                                                                                                      | —                                                                                          |
 | row hover / focus                       | `transition-colors`                                                                                      | `duration-fast-02` · `ease-productive-entrance`                                                        | `motion-reduce:transition-none`                                                            |
 | chip enters / leaves / reflows          | `TransitionGroup`: `transition-[transform,translate,scale,opacity]` from `scale-90 opacity-0`            | `duration-moderate-01` · `ease-productive-entrance`; leave `duration-fast-02` · `ease-productive-exit` | `motion-reduce:transition-none`                                                            |
 

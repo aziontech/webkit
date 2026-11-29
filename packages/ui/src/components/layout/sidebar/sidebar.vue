@@ -8,6 +8,7 @@
   import Tooltip from '../../overlay/tooltip/tooltip.vue'
   import ScrollArea from '../scroll-area/scroll-area.vue'
   import { useSidebarKeys } from './composables/use-sidebar-keys'
+  import { useSidebarLeave } from './composables/use-sidebar-leave'
   import { SIDEBAR_ICON_RAIL_TOKEN, useSidebarRail } from './composables/use-sidebar-rail'
   import { SidebarInjectionKey } from './injection-key'
   import {
@@ -15,7 +16,6 @@
     EXPAND_HINT_CLASS,
     INNER_MOTION_CLASS,
     NAV_CLASS,
-    RAIL_MOTION_CLASS,
     RESIZE_INDICATOR_CLASS,
     sidebarFooterBandClass,
     sidebarFooterSlotClass,
@@ -121,6 +121,13 @@
     collapsedWidthToken: () => (iconMode.value ? SIDEBAR_ICON_RAIL_TOKEN : '')
   })
 
+  const { leaving, onPanelTransitionend } = useSidebarLeave({
+    collapsed,
+    resizing,
+    enabled: () => collapseMode.value === 'offcanvas',
+    settled: () => settled.value
+  })
+
   const rail = computed(() => iconMode.value && collapsed.value)
 
   provide(SidebarInjectionKey, {
@@ -198,10 +205,9 @@
             'relative shrink-0 overflow-hidden',
             iconMode.value
               ? 'w-(--sidebar-width) has-[>div[data-state=closed]]:w-(--sidebar-rail-width) min-w-(--sidebar-min-width) has-[>div[data-state=closed]]:min-w-(--sidebar-rail-width)'
-              : 'data-[state=closed]:border-e-0 has-[>div[data-state=closed]]:border-e-0 w-(--sidebar-width) ' +
-                  'has-[>div[data-state=closed]]:w-0 min-w-(--sidebar-min-width) has-[>div[data-state=closed]]:min-w-0',
+              : 'not-data-[leaving]:data-[state=closed]:border-e-0 not-data-[leaving]:has-[>div[data-state=closed]]:border-e-0 w-(--sidebar-width) ' +
+                  'not-data-[leaving]:has-[>div[data-state=closed]]:w-0 min-w-(--sidebar-min-width) not-data-[leaving]:has-[>div[data-state=closed]]:min-w-0',
             'data-[resizing]:min-w-0 max-w-(--sidebar-max-width)',
-            RAIL_MOTION_CLASS,
             props.resizable ? 'resize-x data-[hydrated]:resize-none' : undefined
           )
         : undefined,
@@ -254,6 +260,7 @@
     :data-resizing="resizing ? '' : undefined"
     :data-hydrated="hydrated ? '' : undefined"
     :data-settled="settled ? '' : undefined"
+    :data-leaving="leaving ? '' : undefined"
     :inert="isOut ? true : undefined"
   >
     <div
@@ -263,6 +270,7 @@
       :data-settled="settled ? '' : undefined"
       :data-state="panelState"
       :data-testid="`${testId}__panel`"
+      @transitionend="onPanelTransitionend"
     >
       <div
         v-if="$slots['header']"

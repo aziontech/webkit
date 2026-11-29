@@ -1,5 +1,4 @@
 [
-  "packages/ui/src/components/code/code-block/code-block.vue::token:layout-property-transition",
   "packages/ui/src/components/content/console-mockup/parts/cli-terminal.vue::i18n:hardcoded-ui-string",
   "packages/ui/src/components/content/console-mockup/parts/console-mockup-shell.vue::i18n:hardcoded-ui-string",
   "packages/ui/src/components/content/console-mockup/parts/console-mockup-shell.vue::i18n:hardcoded-ui-string",
@@ -248,6 +247,5 @@
   "packages/ui/src/components/content/console-mockup/widgets/workloads-list-widget.vue::i18n:hardcoded-ui-string",
   "packages/ui/src/components/content/console-mockup/widgets/workloads-list-widget.vue::i18n:hardcoded-ui-string",
   "packages/ui/src/components/content/pricing-card/pricing-card.vue::i18n:hardcoded-default-string",
-  "packages/ui/src/components/content/pricing-card/pricing-card.vue::i18n:hardcoded-default-string",
-  "packages/ui/src/components/data/filter-menu/filter-menu.vue::token:layout-property-transition"
+  "packages/ui/src/components/content/pricing-card/pricing-card.vue::i18n:hardcoded-default-string"
 ]

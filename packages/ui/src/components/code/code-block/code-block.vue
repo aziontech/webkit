@@ -222,14 +222,8 @@
     lineCount: () => displayLines.value.length
   })
 
-  const onContentTransitionend = (event: globalThis.TransitionEvent) => {
-    const el = contentEl.value
-    if (el && event.propertyName === 'height' && event.target === el) el.style.height = ''
-  }
-
   const CONTENT_CLASS =
-    'relative flex max-h-[var(--code-block-max-height,320px)] min-h-0 shrink flex-col overflow-hidden transition-[height] duration-moderate-02 ease-productive-entrance ' +
-    'motion-reduce:transition-none'
+    'relative flex max-h-[var(--code-block-max-height,320px)] min-h-0 shrink flex-col overflow-hidden'
 
   const LABEL_CLASS =
     'sticky top-0 z-3 flex h-10 shrink-0 items-center gap-(--spacing-xs) overflow-hidden bg-inherit ps-(--spacing-lg) pe-(--spacing-sm) ' +
@@ -349,7 +343,6 @@
       dir="ltr"
       :class="CONTENT_CLASS"
       :data-testid="`${testId}__content`"
-      @transitionend="onContentTransitionend"
     >
       <div
         v-if="copyGutter"
