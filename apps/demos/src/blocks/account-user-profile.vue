@@ -1,13 +1,16 @@
 <script setup lang="ts">
   import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
+  import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import Kbd from '@aziontech/ui/kbd'
   import PageTabs from '@aziontech/ui/page-tabs'
   import SaveBar from '@aziontech/ui/save-bar'
   import Skeleton from '@aziontech/ui/skeleton'
   import Tabs from '@aziontech/ui/tabs'
   import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
+  import { useUnsavedChanges } from '@aziontech/ui/use-unsaved-changes'
   import { computed, nextTick, ref, watch } from 'vue'
+  import { onBeforeRouteLeave } from 'vue-router'
 
   import {
     sampleNotifications,
@@ -112,22 +115,31 @@
     preferencesForm.value = { ...props.preferences }
   }
 
+  const guard = useUnsavedChanges(snapshot, { onDiscard: () => discard() })
+  const leaveDialog = guard.dialogProps
+  const leaveLabels = guard.labels
+
+  onBeforeRouteLeave(() => guard.confirmLeave())
+
   watch(
     () => props.profile,
     (saved) => {
       profileForm.value = { ...saved }
+      guard.commit()
     }
   )
   watch(
     () => props.notifications,
     (saved) => {
       notificationForm.value = { ...saved }
+      guard.commit()
     }
   )
   watch(
     () => props.preferences,
     (saved) => {
       preferencesForm.value = { ...saved }
+      guard.commit()
     }
   )
 
@@ -339,5 +351,22 @@
         </SaveBar>
       </div>
     </div>
+    <ConfirmDialog v-bind="leaveDialog">
+      <template #actions>
+        <Button
+          :label="leaveLabels.keepEditing"
+          variant="ghost"
+          size="medium"
+          data-autofocus
+          @click="guard.keepEditing"
+        />
+        <Button
+          :label="leaveLabels.discard"
+          variant="danger"
+          size="medium"
+          @click="guard.discardAndLeave"
+        />
+      </template>
+    </ConfirmDialog>
   </div>
 </template>

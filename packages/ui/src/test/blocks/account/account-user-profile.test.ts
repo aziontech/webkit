@@ -108,6 +108,24 @@ describe('account/account-user-profile', () => {
     expect(payload.profile.firstName).toBe('Janet')
   })
 
+  it('asks the browser before a reload drops an unsaved edit, and not once it is discarded', async () => {
+    const view = render(UserProfile, { props: { activeTab: 'profile' } })
+    const unload = () => {
+      const event = new Event('beforeunload', { cancelable: true })
+      window.dispatchEvent(event)
+      return event.defaultPrevented
+    }
+    expect(unload()).toBe(false)
+    const first = view.getByLabelText('First name') as HTMLInputElement
+    await userEvent.clear(first)
+    await userEvent.type(first, 'Janet')
+    await waitFor(() => expect(saveBar()).not.toBeNull())
+    expect(unload()).toBe(true)
+    await fireEvent.click(view.getByRole('button', { name: 'Discard' }))
+    await waitFor(() => expect(saveBar()).toBeNull())
+    expect(unload()).toBe(false)
+  })
+
   it.each([
     [true, 1],
     [false, 0]
