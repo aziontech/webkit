@@ -107,7 +107,8 @@
       v-if="resolvedIcon"
       aria-hidden="true"
       class="whitespace-nowrap"
-      >&#8288;<i
+      >{{ '\u2060'
+      }}<i
         :class="[resolvedIcon, directionalIconClass(resolvedIcon)]"
         class="ms-(--spacing-2xs) inline-block text-[length:inherit] leading-none"
         aria-hidden="true"
