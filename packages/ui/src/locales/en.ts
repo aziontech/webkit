@@ -1323,6 +1323,7 @@ export const contributionGraph = {
   noData: 'No activity recorded',
   errorTitle: "Contributions didn't load",
   hint: 'Select a day to see its activity',
+  hintTouch: 'Tap a day to see its activity',
   less: 'Less',
   more: 'More',
   dayLabel: {

@@ -1647,6 +1647,7 @@ export const es: Messages = {
     noData: 'Sin actividad registrada',
     errorTitle: 'No se cargaron las contribuciones',
     hint: 'Selecciona un día para ver su actividad',
+    hintTouch: 'Toca un día para ver su actividad',
     less: 'Menos',
     more: 'Más',
     dayLabel: {

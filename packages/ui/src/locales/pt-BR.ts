@@ -1645,6 +1645,7 @@ export const ptBR: Messages = {
     noData: 'Nenhuma atividade registrada',
     errorTitle: 'As contribuições não carregaram',
     hint: 'Selecione um dia para ver a atividade',
+    hintTouch: 'Toque em um dia para ver a atividade',
     less: 'Menos',
     more: 'Mais',
     dayLabel: {

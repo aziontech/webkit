@@ -20,6 +20,7 @@ import CodeBlockUnevenTabs from '../../examples/code-block/uneven-tabs.vue'
 import CompetitorComparisonDefault from '../../examples/competitor-comparison-section/default.vue'
 import ConsoleMockupLibrary from '../../examples/console-mockup/library.vue'
 import ConsoleShowcaseDefault from '../../examples/console-showcase-section/default.vue'
+import ContributionGraphDefault from '../../examples/contribution-graph/default.vue'
 import DashboardGridEditing from '../../examples/dashboard-grid/editing.vue'
 import DatePickerDefault from '../../examples/date-picker/default.vue'
 import DocTableOfContentsDefault from '../../examples/doc-table-of-contents/default.vue'
@@ -183,6 +184,16 @@ describe('tap targets on a coarse pointer (styled)', () => {
         expect(hitSpan(toggle, 'x')).toBeGreaterThanOrEqual(44)
         expect(hitSpan(toggle, 'y')).toBeGreaterThanOrEqual(44)
       }
+    })
+
+    it('ContributionGraph asks to tap a day on a touch screen, with 24px days', async () => {
+      await touch()
+      const view = await mount(ContributionGraphDefault)
+      const root = view.container as HTMLElement
+      const readout = byTestId(root, 'contribution-graph__readout')[0]!
+      expect(readout.innerText.trim()).toBe('Tap a day to see its activity')
+      const cell = byTestId(root, 'contribution-graph__cell')[0]!
+      expect(cell.getBoundingClientRect().width).toBeGreaterThanOrEqual(24)
     })
 
     it('SettingsGroup hides its copy-link where the pointer cannot hover', async () => {
