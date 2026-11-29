@@ -50,23 +50,17 @@
       class="flex min-w-0 flex-col gap-(--spacing-xs) xl:min-h-0"
       :class="panel.recent ? 'sm:col-span-2 lg:col-span-3 xl:col-span-2' : ''"
     >
-      <h2
-        class="flex min-h-(--size-6) items-center gap-(--spacing-xs) text-label-sm text-(--text-default)"
-      >
-        <span
-          v-if="panel.marked || panel.recent"
-          class="shrink-0"
-          aria-hidden="true"
-        />
+      <div class="flex min-h-(--size-6) items-center justify-between gap-(--spacing-xs)">
+        <h2 class="text-label-sm text-(--text-default)">{{ panel.label }}</h2>
         <Link
           v-if="panel.path"
           :href="panel.path"
-          :label="panel.label"
+          label="View all"
+          :aria-label="`View all ${panel.label.toLowerCase()}`"
           size="small"
           icon="az az-chevron-right"
         />
-        <span v-else>{{ panel.label }}</span>
-      </h2>
+      </div>
 
       <div class="min-w-0 xl:min-h-0 xl:flex-1 xl:overflow-y-auto xl:overscroll-contain">
         <p

@@ -943,6 +943,7 @@ export interface RealUserVital {
   unit: string
   decimals: number
   description: string
+  thresholds?: [number, number]
 }
 
 export interface RealUserTrend {
@@ -967,15 +968,19 @@ export const sampleVitals: RealUserVital[] = [
     value: 1.86,
     unit: 's',
     decimals: 2,
-    description: 'Median time until the largest element on the page is painted, across sessions.'
+    description:
+      'Median time until the largest element on the page is painted, across sessions. Good is 2.5 s or less, poor over 4 s.',
+    thresholds: [2.5, 4]
   },
   {
-    id: 'first-input-delay',
-    label: 'First input delay',
-    value: 18,
+    id: 'interaction-to-next-paint',
+    label: 'Interaction to next paint',
+    value: 140,
     unit: 'ms',
     decimals: 0,
-    description: 'Median delay between the first interaction and the page responding to it.'
+    description:
+      'Median time from a click, tap or key press to the next frame the page paints. Good is 200 ms or less, poor over 500 ms.',
+    thresholds: [200, 500]
   },
   {
     id: 'sessions',
@@ -995,7 +1000,12 @@ export const sampleTrends: RealUserTrend[] = [
     unit: 's',
     range: [1.2, 3.1]
   },
-  { id: 'first-input-delay', label: 'First input delay', unit: 'ms', range: [8, 46] },
+  {
+    id: 'interaction-to-next-paint',
+    label: 'Interaction to next paint',
+    unit: 'ms',
+    range: [70, 240]
+  },
   { id: 'sessions', label: 'Sessions', unit: 'K', range: [8, 32] }
 ]
 

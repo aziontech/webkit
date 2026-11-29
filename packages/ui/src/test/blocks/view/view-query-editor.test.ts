@@ -76,6 +76,9 @@ describe('view/view-query-editor Import data from CSV', () => {
     await waitFor(() => expect(drawer.contains(document.activeElement)).toBe(true))
     expect(document.activeElement?.getAttribute('aria-label')).not.toBe('Search templates')
     expect(document.activeElement?.tagName).not.toBe('INPUT')
+    expect(drawer.querySelector('[data-slot="panel-body"]')?.contains(document.activeElement)).toBe(
+      false
+    )
   })
 
   it('focuses Filter rows on / with nothing focused', async () => {

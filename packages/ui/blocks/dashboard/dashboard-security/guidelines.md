@@ -49,7 +49,7 @@ and `Blocked requests by country` share the next; `Top source IPs by blocked req
 
 ### E. Tags — `Tag` (required)
 
-`Sum` and the signed change in each chart header, the open count on Needs attention, and the kind of
+The signed change in each chart header (after the aggregation, a muted `Sum` caption, as on Analytics: it is a caption, not a status), the open count on Needs attention, and the kind of
 each attention entry (`Log only`, `Spike`, `No rules`) with its severity.
 
 ### F. Line or Bar — `ToggleGroup` (optional)
@@ -118,7 +118,7 @@ labelled `Filters`, its `FilterMenu.ChipGroup` on the row below, and a destinati
 they match nothing, the chart and the log show `No requests match these filters` with an outlined
 `Clear filters` `Button`, and the tiles show a dash.
 
-Seven outcome `StatTile`s in a grid labelled `Outcomes` (requests, allowed, blocked, held, approved,
+Seven outcome `StatTile`s in a `StatTileGroup` labelled `Outcomes` (one band that fills its rows, never a grid with an empty cell) (requests, allowed, blocked, held, approved,
 denied, over budget), each with its delta and a `Hint`; pass `inverse` on every outcome where a rise
 is bad. Outcomes over time are stacked bars, one series per exclusive outcome in its status color
 (allowed success, blocked danger, held warning) — here the color means a state. Three `BarList`s rank

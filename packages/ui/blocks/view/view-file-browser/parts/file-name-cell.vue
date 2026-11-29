@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
+  import TableCellTime from '@aziontech/ui/table-cell-time'
 
   import type { FileRow } from '../lib/file-rows'
 
@@ -46,11 +47,29 @@
       class="min-w-0"
       @click.stop="(event: MouseEvent) => emit('open', event, item)"
     />
-    <span
+    <div
       v-else
-      dir="ltr"
-      class="truncate"
-      >{{ value }}</span
+      class="flex min-w-0 flex-col"
     >
+      <span
+        dir="ltr"
+        class="truncate"
+        >{{ value }}</span
+      >
+      <span
+        data-slot="narrow-summary"
+        class="flex min-w-0 items-center gap-(--spacing-xs) text-body-xs text-(--text-muted) @sm/table:hidden"
+      >
+        <span
+          dir="ltr"
+          class="shrink-0"
+          >{{ item.size }}</span
+        >
+        <TableCellTime
+          v-if="item.modifiedAt"
+          :value="item.modifiedAt"
+        />
+      </span>
+    </div>
   </div>
 </template>

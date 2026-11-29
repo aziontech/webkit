@@ -52,8 +52,9 @@ so the two controls never nest.
 
 ### E. Resource rows — `Item`, `Link`, `EmptyState` (required)
 
-The `Projects`, `Resources`, `Domains` and `Recents` panels in a region labelled `Resources`. A panel
-heading with a list page is a `Link` to it. Every row is an `Item` with `href` to the resource
+The `Projects`, `Resources`, `Domains` and `Recents` panels in a region labelled `Resources`. Every panel
+heading is the same plain `h2` on the column edge; a panel with a list page adds a small `View all` `Link`
+to it at the end of the heading row (named `View all projects`). Every row is an `Item` with `href` to the resource
 (`/projects/4410203040`), so the whole row is one link with its own hover and focus ring; edit and
 delete live on the resource's page, never as buttons inside the row. An empty panel is a small `EmptyState` (`No domains yet`, `Nothing opened yet`
 for Recents).

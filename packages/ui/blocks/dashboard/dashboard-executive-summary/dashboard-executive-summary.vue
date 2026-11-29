@@ -354,6 +354,11 @@
                 <Hint :content="trend.description" />
               </span>
               <ChartCard.Action>
+                <span
+                  v-if="trend.change && !loading"
+                  class="text-label-sm text-(--text-muted)"
+                  >over {{ months.length }} months</span
+                >
                 <Tag
                   v-if="trend.change && !loading"
                   :label="trend.change.label"

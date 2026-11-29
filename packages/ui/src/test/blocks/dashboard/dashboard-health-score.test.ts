@@ -52,6 +52,12 @@ describe('dashboard/dashboard-health-score', () => {
     const view = render(HealthRealUser)
     expect(view.getByRole('heading', { level: 1, name: 'Real-user monitoring' })).toBeTruthy()
     expect(view.container.textContent).toContain('Largest contentful paint')
+    expect(view.container.textContent).toContain('Interaction to next paint')
+    expect(view.container.textContent).not.toContain('First input delay')
+    const vital = view
+      .getAllByRole('group')
+      .find((group) => group.textContent?.trim().startsWith('Interaction to next paint'))!
+    expect(vital.textContent).toMatch(/Good|Needs improvement|Poor/)
   })
 
   it('drives the vital tiles and their trend cards from the same period', async () => {

@@ -71,7 +71,9 @@ export function useDashboardSwitcher(
   const { period, filters } = options
 
   watch(filters, (next) => {
-    period.value = pickedPeriod(next)
+    const picked = pickedPeriod(next)
+    period.value = picked
+    if (next['period']?.[0] !== picked) filters.value = { ...next, period: [picked] }
   })
   watch(period, (next) => {
     if (pickedPeriod(filters.value) !== next) filters.value = { ...filters.value, period: [next] }

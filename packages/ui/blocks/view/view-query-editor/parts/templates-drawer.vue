@@ -47,18 +47,18 @@
   >
     <DrawerContent>
       <PanelHeader class="w-full">
-        <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
+        <div
+          class="flex min-w-0 flex-col gap-(--spacing-2xs) outline-none"
+          tabindex="-1"
+          data-autofocus
+        >
           <DrawerTitle>SQL quick templates</DrawerTitle>
           <p class="text-body-sm text-(--text-muted)">Pick a snippet to load it into the editor.</p>
         </div>
       </PanelHeader>
 
       <PanelBody>
-        <div
-          class="flex flex-col gap-(--spacing-md) outline-none"
-          tabindex="-1"
-          data-autofocus
-        >
+        <div class="flex flex-col gap-(--spacing-md)">
           <Input
             v-model="templateQuery"
             size="large"

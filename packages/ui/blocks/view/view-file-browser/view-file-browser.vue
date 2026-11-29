@@ -8,6 +8,7 @@
   import type { SplitButtonItem } from '@aziontech/ui/split-button'
   import TableCellTime from '@aziontech/ui/table-cell-time'
   import type { UploadProgressItem } from '@aziontech/ui/upload-progress'
+  import { matchesText } from '@aziontech/ui/use-collection'
   import { computed, nextTick, ref } from 'vue'
 
   import { fileColumns, type FileRow } from './lib/file-rows'
@@ -222,6 +223,18 @@
   if (props.defaultMoveOpen) {
     openMove(selectedKeys.value.flatMap((name) => rows.value.filter((item) => item.id === name)))
   }
+
+  const hasListedRows = computed(() =>
+    sortedRows.value.some(
+      (row) =>
+        row.kind !== 'parent' &&
+        matchesText({ ...row, bytes: String(row.bytes) }, search.value, [
+          'name',
+          'bytes',
+          'modifiedAt'
+        ])
+    )
+  )
 </script>
 
 <template>
@@ -330,7 +343,10 @@
                   @add-item="onAddItem"
                 />
               </template>
-              <template #footer>
+              <template
+                v-if="hasListedRows"
+                #footer
+              >
                 <DataTablePagination
                   :page-size="50"
                   :page-size-options="[25, 50, 100]"

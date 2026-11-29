@@ -22,9 +22,16 @@ const readsLeftToRight = (el: Element, first: string, last: string): boolean => 
   return box(first).left < box(last).left
 }
 
+const nameOf = (cell: Element | null) => {
+  if (!cell) return ''
+  const copy = cell.cloneNode(true) as Element
+  copy.querySelectorAll('[data-slot="narrow-summary"]').forEach((summary) => summary.remove())
+  return copy.textContent?.trim() ?? ''
+}
+
 const firstCells = (root: Element) =>
   Array.from(root.querySelectorAll('tr'))
-    .map((row) => row.querySelector('[role=rowheader], td')?.textContent?.trim() ?? '')
+    .map((row) => nameOf(row.querySelector('[role=rowheader], td')))
     .filter(Boolean)
 
 const fixture: AzionStorageObjectsResponse = {
@@ -109,8 +116,10 @@ describe('view/view-file-browser block', () => {
     await fireEvent.update(search, 'kubernetes')
     await waitFor(() => expect(view.getByText('No matching files')).toBeTruthy())
     expect(view.queryByText('This folder is empty')).toBeNull()
+    expect(view.queryByTestId('data-table-pagination')).toBeNull()
     await fireEvent.click(view.getByRole('button', { name: 'Clear search' }))
     await waitFor(() => expect(firstCells(view.container as HTMLElement)).toContain('robots.txt'))
+    expect(view.getByTestId('data-table-pagination')).toBeTruthy()
   })
 
   it('renders the entries an Azion listing gives it instead of the sample', async () => {
@@ -131,7 +140,7 @@ describe('view/view-file-browser block', () => {
         'index.html'
       ])
     )
-    expect(view.getByText('17.8 kB')).toBeTruthy()
+    expect(view.getAllByText('17.8 kB').length).toBeGreaterThan(0)
     expect(view.queryByText('robots.txt')).toBeNull()
     expect(view.queryByText('favicon.svg')).toBeNull()
   })
@@ -165,7 +174,7 @@ describe('view/view-file-browser block', () => {
     document.documentElement.dir = 'rtl'
     try {
       const view = render(ViewFileBrowser)
-      const size = await waitFor(() => view.getByText('64 B'))
+      const size = await waitFor(() => view.getAllByText('64 B')[0]!)
       expect(readsLeftToRight(size, '64', 'B')).toBe(true)
       const time = view.container.querySelector('time')!
       expect(time.getAttribute('dir')).toBe('auto')

@@ -10,6 +10,7 @@
   import PageHeader from '@aziontech/ui/page-header'
   import Select from '@aziontech/ui/select'
   import StatTile from '@aziontech/ui/stat-tile'
+  import StatTileGroup from '@aziontech/ui/stat-tile-group'
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed, ref } from 'vue'
 
@@ -136,20 +137,18 @@
     <div class="layout-column flex flex-col gap-(--layout-group-gap)">
       <PageHeader
         title="Request activity"
-        description="What each actor requested through the rules: what was allowed, blocked or held for approval, and what went over budget, per actor, category and destination."
+        description="What each actor requested through the rules and what the rules decided."
       >
         <template #actions>
-          <div class="w-full sm:w-44">
-            <Select
-              :options="sampleActorTimeRanges"
-              variant="ghost"
-              v-model="timeRange"
-              size="medium"
-            >
-              <Select.Trigger aria-label="Time range" />
-              <Select.Content />
-            </Select>
-          </div>
+          <Select
+            :options="sampleActorTimeRanges"
+            variant="ghost"
+            v-model="timeRange"
+            size="medium"
+          >
+            <Select.Trigger aria-label="Time range" />
+            <Select.Content />
+          </Select>
           <IconButton
             icon="az az-refresh"
             variant="outline"
@@ -193,28 +192,22 @@
         />
       </section>
 
-      <section aria-label="Outcomes">
-        <ul class="grid grid-cols-2 gap-(--spacing-md) sm:grid-cols-4 2xl:grid-cols-7">
-          <li
-            v-for="figure in visibleFigures"
-            :key="figure.id"
-            class="flex min-w-0 flex-col"
-          >
-            <StatTile
-              :label="figure.label"
-              :value="figure.value"
-              :format-value="formatCount"
-              :delta="figure.delta"
-              :delta-label="comparison"
-              :inverse="figure.inverse"
-            >
-              <template #aside>
-                <Hint :content="figure.description" />
-              </template>
-            </StatTile>
-          </li>
-        </ul>
-      </section>
+      <StatTileGroup aria-label="Outcomes">
+        <StatTile
+          v-for="figure in visibleFigures"
+          :key="figure.id"
+          :label="figure.label"
+          :value="figure.value"
+          :format-value="formatCount"
+          :delta="figure.delta"
+          :delta-label="comparison"
+          :inverse="figure.inverse"
+        >
+          <template #aside>
+            <Hint :content="figure.description" />
+          </template>
+        </StatTile>
+      </StatTileGroup>
 
       <div
         class="grid grid-cols-1 gap-(--spacing-md) [--chart-grid-columns:1] lg:grid-cols-12 lg:[--chart-grid-columns:12]"

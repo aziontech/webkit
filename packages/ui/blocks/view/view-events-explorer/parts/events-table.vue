@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import Button from '@aziontech/ui/button'
   import DataTable, { type TableColumn, type TableExposed } from '@aziontech/ui/data-table'
   import DataTableLoadMore from '@aziontech/ui/data-table-load-more'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
@@ -50,6 +51,7 @@
   const emit = defineEmits<{
     open: [event: MouseEvent | KeyboardEvent, row: EventRow]
     'load-more': [event: Event]
+    'clear-search': [event: MouseEvent]
   }>()
 
   const page = defineModel<number>('page', { required: true })
@@ -185,7 +187,16 @@
             icon="az az-search"
             title="No events match this search"
             description="Clear the search, or widen the period to cover more of the log."
-          />
+          >
+            <template #actions>
+              <Button
+                label="Clear search"
+                variant="outline"
+                size="small"
+                @click="(event: MouseEvent) => emit('clear-search', event)"
+              />
+            </template>
+          </EmptyState>
           <EmptyState
             v-else
             key="no-events"
@@ -202,7 +213,10 @@
             @load-more="(event: Event) => emit('load-more', event)"
           />
         </template>
-        <template #footer>
+        <template
+          v-if="(total ?? events.length) > 0"
+          #footer
+        >
           <DataTablePagination
             v-model:page="page"
             v-model:page-size="pageSize"
