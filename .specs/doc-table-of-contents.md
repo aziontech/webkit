@@ -4,7 +4,7 @@ category: docs
 structure: monolithic
 status: implemented
 spec_version: 4
-checksum: 5d7783173a109ffa9350aed03f46e38aba733d752b60beab080a7b1a164ce184
+checksum: 44503decc2110811f1634eaa1a58765dbfe6a5e5ffddc24fee4b48b46565283b
 created: 2026-08-22
 last_updated: 2026-11-24
 ---
@@ -93,10 +93,10 @@ The "On this page" rail: the page's own headings, the active one lit, nested hea
 
 ## Motion & Animations
 
-| Trigger                       | Animation / Transition                                                                                                  | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
-| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
-| active heading changes        | the dash travels along the path (`stroke-dasharray` / `stroke-dashoffset`)                                              | `duration-moderate-02` · `ease-productive-entrance`    | `motion-reduce:transition-none` |
-| pointer moves between entries | `transition-[translate,width,height,opacity]` on the hover highlight (placed with `translate` from the list's top left) | inline (matches catalog)                               | `motion-reduce:transition-none` |
+| Trigger                       | Animation / Transition                                                                                                                                                                        | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
+| active heading changes        | the dash travels along the path (`stroke-dasharray` / `stroke-dashoffset`)                                                                                                                    | `duration-moderate-02` · `ease-productive-entrance`    | `motion-reduce:transition-none` |
+| pointer moves between entries | `transition-[translate,opacity]` on the hover highlight (placed with `translate` from the list's top left; its size follows the entry at once, since a layout property is never transitioned) | inline (matches catalog)                               | `motion-reduce:transition-none` |
 
 ## Tokens
 

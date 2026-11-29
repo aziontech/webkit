@@ -164,7 +164,7 @@ describe('Accordion', () => {
       expect(updates).toEqual(['support'])
     })
 
-    describe('height reveal with motion allowed', () => {
+    describe('fade reveal with motion allowed', () => {
       afterEach(async () => {
         await commands.emulateMedia({ reducedMotion: null })
       })
@@ -197,7 +197,8 @@ describe('Accordion', () => {
         const region = regions()[0]
         expect(region).toBeTruthy()
         expect(region.style.transition).toBe('')
-        await waitFor(() => expect(region.style.height).toBe(''))
+        await waitFor(() => expect(region.style.opacity).toBe(''))
+        expect(region.style.height).toBe('')
         await fireEvent.click(trigger(view, 'What is Azion'))
         await waitFor(() => expect(regions()).toHaveLength(0))
       })
