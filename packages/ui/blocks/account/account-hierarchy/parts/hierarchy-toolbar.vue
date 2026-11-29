@@ -44,29 +44,32 @@
       aria-hidden="true"
     />
     <Button
-      label="Move"
       icon="az az-arrow-right-left"
       variant="outline"
       size="medium"
       :disabled="!selectedCount"
       @click="emit('move')"
-    />
+    >
+      <span class="max-sm:sr-only">Move</span>
+    </Button>
     <Button
-      label="Labels"
       icon="az az-tag"
       variant="outline"
       size="medium"
       :disabled="!selectedCount"
       @click="emit('labels')"
-    />
+    >
+      <span class="max-sm:sr-only">Labels</span>
+    </Button>
     <Button
-      label="Delete"
       icon="az az-trash"
       variant="outline"
       size="medium"
       :disabled="!selectedCount"
       @click="emit('delete')"
-    />
+    >
+      <span class="max-sm:sr-only">Delete</span>
+    </Button>
     <div class="ms-auto flex items-center gap-(--spacing-xs)">
       <Tooltip content="Refresh">
         <IconButton

@@ -4,6 +4,7 @@
   import ContributionGraph from '@aziontech/ui/contribution-graph'
   import EmptyState from '@aziontech/ui/empty-state'
   import Select from '@aziontech/ui/select'
+  import Skeleton from '@aziontech/ui/skeleton'
   import StatTile from '@aziontech/ui/stat-tile'
   import StatTileGroup from '@aziontech/ui/stat-tile-group'
   import Tag from '@aziontech/ui/tag'
@@ -110,6 +111,16 @@
         <Select.Trigger aria-label="Contribution year" />
         <Select.Content />
       </Select>
+    </div>
+    <div
+      v-else-if="loading"
+      class="flex"
+      data-slot="year-loading"
+    >
+      <Skeleton
+        width="12rem"
+        height="1.75rem"
+      />
     </div>
     <div class="max-md:hidden">
       <StatTileGroup aria-label="Platform contribution metrics">
@@ -224,6 +235,7 @@
         <Timeline
           v-else
           :loading="loading"
+          time-format="utc"
           aria-label="Contribution history"
         >
           <Timeline.Group

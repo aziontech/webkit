@@ -199,4 +199,11 @@ describe('account/account-hierarchy', () => {
     expect(view.queryByRole('heading', { name: 'No resource selected' })).toBeNull()
     expect(view.queryByRole('link', { name: 'Resources pending deletion' })).toBeNull()
   })
+
+  it('repeats the id under the name for the narrow table and sets the count in its own direction', () => {
+    const view = render(ManageResources)
+    const summary = row('org-1001').querySelector('[data-slot="narrow-summary"]')
+    expect(summary?.textContent?.trim()).toBe('org-1001')
+    expect(view.getByText(/\d+ resources?$/).getAttribute('dir')).toBe('auto')
+  })
 })

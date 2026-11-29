@@ -44,7 +44,7 @@
 
   const columns: TableColumn[] = [
     { accessorKey: 'name', header: 'Name', principal: true, grow: 3 },
-    { accessorKey: 'id', header: 'ID', minWidth: 128 },
+    { accessorKey: 'id', header: 'ID', minWidth: 128, narrow: false },
     { accessorKey: 'type', header: 'Type', minWidth: 136 },
     { accessorKey: 'lastAccessed', header: 'Last accessed', minWidth: 120 },
     { accessorKey: 'status', header: 'Status', minWidth: 112 },
@@ -92,7 +92,16 @@
               class="shrink-0 text-body-sm text-(--text-muted)"
               aria-hidden="true"
             />
-            <span class="truncate text-label-sm text-(--text-default)">{{ row.name }}</span>
+            <span class="flex min-w-0 flex-col">
+              <span class="truncate text-label-sm text-(--text-default)">{{ row.name }}</span>
+              <span
+                aria-hidden="true"
+                data-slot="narrow-summary"
+                class="truncate text-body-xs text-(--text-muted) sm:hidden"
+                dir="ltr"
+                >{{ row.id }}</span
+              >
+            </span>
             <Tooltip
               v-if="row.id === currentId"
               content="Current workspace"
@@ -191,7 +200,10 @@
         </template>
         <template #footer>
           <TableFooter v-if="!loading">
-            <p class="px-(--spacing-sm) py-(--spacing-xs) text-body-sm text-(--text-muted)">
+            <p
+              class="px-(--spacing-sm) py-(--spacing-xs) text-body-sm text-(--text-muted)"
+              dir="auto"
+            >
               {{ plural(resourceCount, 'resource', 'resources') }}
             </p>
           </TableFooter>
