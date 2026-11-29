@@ -311,7 +311,7 @@
             @click="clearCommitted"
           >
             <i
-              class="az az-x text-[length:inherit] leading-none"
+              class="az az-x scale-80 text-[length:inherit] leading-none"
               aria-hidden="true"
             />
           </DatePickerControlButton>

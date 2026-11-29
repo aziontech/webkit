@@ -414,9 +414,11 @@ describe('Switch', () => {
     it('extends its hit area to 24px, and 44px on coarse pointers', () => {
       const view = render(Switch, { attrs: { 'aria-label': 'Enabled' } })
 
-      expect(view.getByRole('switch').className).toContain(
-        'pointer-coarse:after:inset-[min(0rem,calc(50%-22px))]'
-      )
+      const target = view.getByRole('switch').querySelector('[data-slot="touch-target"]')!
+
+      expect(target.getAttribute('aria-hidden')).toBe('true')
+      expect(target.className).toContain('inset-[min(0rem,calc(50%-12px))]')
+      expect(target.className).toContain('pointer-coarse:inset-[min(0rem,calc(50%-22px))]')
     })
   })
 
