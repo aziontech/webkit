@@ -13,7 +13,7 @@ export interface CreateWizardPolicy {
   ready: boolean
 }
 
-/** The values of the Create Access List form. */
+/** The values of the Create access list form. */
 export interface CreateWizardValues {
   /** The list name. */
   name: string

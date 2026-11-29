@@ -356,11 +356,24 @@
                           v-for="mod in sampleSubscriptionModules"
                           :key="mod.key"
                           :title="mod.title"
-                          :description="mod.description"
                           variant="compact"
                         >
+                          <template #description>
+                            <span class="flex flex-col items-start gap-(--spacing-2xs)">
+                              <span>{{ mod.description }}</span>
+                              <Link
+                                class="sm:hidden"
+                                label="Contact sales"
+                                href="https://example.com/contact-sales"
+                                target="_blank"
+                                size="small"
+                                :aria-label="`Contact sales about ${mod.title}`"
+                              />
+                            </span>
+                          </template>
                           <div class="flex items-center gap-(--spacing-sm)">
                             <Link
+                              class="max-sm:hidden"
                               label="Contact sales"
                               href="https://example.com/contact-sales"
                               target="_blank"

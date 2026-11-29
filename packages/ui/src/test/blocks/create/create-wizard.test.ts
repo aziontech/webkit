@@ -102,7 +102,7 @@ describe('create-wizard#CreateAndDeploy', () => {
 describe('create-wizard', () => {
   it('moves from List settings to Review with Next, so every flow reaches the create', async () => {
     render(MultipageListSettings)
-    expect(screen.queryByRole('button', { name: 'Create Access List' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Create access list' })).toBeNull()
     expect(screen.getByRole('button', { name: 'Cancel' })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Next' })).toBeTruthy()
   })
@@ -115,7 +115,7 @@ describe('create-wizard', () => {
         defaultValues: { name: 'office-ranges', items: '13335\n13335\n64512' }
       }
     })
-    await fireEvent.click(await screen.findByRole('button', { name: 'Create Access List' }))
+    await fireEvent.click(await screen.findByRole('button', { name: 'Create access list' }))
     const [event, values] = view.emitted<unknown[]>('submit')?.[0] ?? []
     expect(event).toBeInstanceOf(MouseEvent)
     expect(values).toEqual({
@@ -182,7 +182,7 @@ describe('create-wizard', () => {
         loading: true
       }
     })
-    const create = await screen.findByRole('button', { name: 'Create Access List' }, wait)
+    const create = await screen.findByRole('button', { name: 'Create access list' }, wait)
     expect(create.getAttribute('aria-busy')).toBe('true')
     await fireEvent.click(create)
     expect(busy.emitted<unknown[]>('submit')).toBeUndefined()
@@ -191,7 +191,7 @@ describe('create-wizard', () => {
   it('runs on the Wizard: Next needs an answer, and a host with the module off adds a step', async () => {
     render(MultipageCreate)
     expect(screen.getByTestId('wizard')).toBeTruthy()
-    expect(screen.getByRole('heading', { level: 1, name: 'Create Access List' })).toBeTruthy()
+    expect(screen.getByRole('heading', { level: 1, name: 'Create access list' })).toBeTruthy()
     await fireEvent.click(screen.getByRole('button', { name: 'Next' }))
     expect(await screen.findByText('Select a policy, or continue without one.')).toBeTruthy()
     await fireEvent.click(screen.getByRole('radio', { name: /acme-staging/ }))
@@ -280,7 +280,7 @@ describe('create-wizard keyboard', () => {
         defaultValues: { name: 'office-ranges', items: '13335' }
       }
     })
-    await screen.findByRole('button', { name: 'Create Access List' })
+    await screen.findByRole('button', { name: 'Create access list' })
     pressSubmitShortcut(document.body)
     await waitFor(() => expect(view.emitted('submit')).toHaveLength(1), wait)
     const [event, values] = view.emitted<unknown[]>('submit')?.[0] ?? []

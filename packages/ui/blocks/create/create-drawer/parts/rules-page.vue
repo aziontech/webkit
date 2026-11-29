@@ -122,7 +122,7 @@
     >
       <template #actions>
         <Button
-          label="Add Rule"
+          label="Add rule"
           icon="az az-plus"
           variant="outline"
           size="medium"
@@ -144,7 +144,7 @@
 
     <FormDrawer
       :open="parentOpen"
-      title="Add Rule"
+      title="Add rule"
       description="A rule sends the requests it matches to one origin of this resource. Select the origin, or create it here."
       shortcut-label="Add rule"
       :busy="submitting"
@@ -232,7 +232,7 @@
                             icon="az az-circle-plus"
                             class="w-full"
                           >
-                            Create Origin
+                            Create origin
                           </Select.Item>
                         </template>
                       </Select.Content>
@@ -253,7 +253,7 @@
 
     <FormDrawer
       :open="childOpen"
-      title="Create Origin"
+      title="Create origin"
       description="An origin is a host this resource fetches content from. Once saved, the rule sends its requests to it."
       shortcut-label="Create origin"
       :busy="childSubmitting"

@@ -28,7 +28,7 @@
     options: { value: string; label: string }[]
   }
 
-  const breadcrumb = [{ label: 'Organizations' }, { label: 'Create Organization' }]
+  const breadcrumb = [{ label: 'Organizations' }, { label: 'Create organization' }]
   const OWNER = { name: 'Jane Doe', email: 'jane.doe@example.com' }
   const EXISTING_ORGANIZATIONS = ['Acme Inc.', 'Acme Labs']
   const DEFAULT_WORKSPACE = 'Default workspace'
@@ -174,7 +174,7 @@
     back-label="Back to console"
     :breadcrumb="breadcrumb"
     account-label="JD"
-    title="Create Organization"
+    title="Create organization"
     description="An organization is the outermost space you work in: it owns the workspaces and every resource deployed in them."
     title-id="create-organization-title"
     submit-label="Save"

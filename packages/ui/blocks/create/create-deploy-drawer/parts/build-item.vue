@@ -2,6 +2,7 @@
   import Item from '@aziontech/ui/item'
   import Spinner from '@aziontech/ui/spinner'
   import Tag from '@aziontech/ui/tag'
+  import { useLocale } from '@aziontech/ui/use-locale'
 
   import type { DeployDrawerBuild } from '../types'
 
@@ -11,6 +12,10 @@
   }
 
   defineProps<BuildItemProps>()
+
+  const { formatNumber } = useLocale()
+  const seconds = (value: number) =>
+    formatNumber(value, { style: 'unit', unit: 'second', unitDisplay: 'narrow' })
 </script>
 
 <template>
@@ -47,9 +52,8 @@
       <span
         class="whitespace-nowrap text-label-code-sm tabular-nums text-(--text-muted)"
         data-testid="build-item__elapsed"
+        >{{ seconds(build.elapsed) }}</span
       >
-        {{ build.elapsed }} s
-      </span>
       <span class="flex size-4 shrink-0 text-(--text-default)">
         <Spinner class="w-full" />
       </span>

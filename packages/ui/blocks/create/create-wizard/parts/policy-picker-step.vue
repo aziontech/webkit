@@ -54,7 +54,7 @@
 </script>
 
 <template>
-  <section class="flex w-full max-w-(--container-md) flex-col gap-(--spacing-lg)">
+  <section class="flex w-full flex-col gap-(--spacing-lg)">
     <div class="flex w-full min-w-0 flex-col gap-(--spacing-xs)">
       <Input
         v-model="query"

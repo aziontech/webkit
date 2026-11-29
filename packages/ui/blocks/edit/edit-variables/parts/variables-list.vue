@@ -45,7 +45,7 @@
       frozen: 'start'
     },
     { accessorKey: 'id', header: 'ID', minWidth: 80 },
-    { accessorKey: 'value', header: 'Value', grow: 2 },
+    { accessorKey: 'value', header: 'Value', grow: 2, minWidth: 120 },
     { accessorKey: 'scope', header: 'Scope', minWidth: 80 },
     { accessorKey: 'lastModified', header: 'Last modified', sortable: true, minWidth: 80 },
     { id: 'actions', type: 'action', hideable: false }
@@ -197,7 +197,11 @@
                     class="az az-key shrink-0 text-body-lg text-(--text-muted)"
                     aria-hidden="true"
                   />
-                  <span class="min-w-0 truncate">{{ value }}</span>
+                  <span
+                    class="min-w-0 truncate text-start"
+                    dir="ltr"
+                    >{{ value }}</span
+                  >
                 </div>
               </template>
 

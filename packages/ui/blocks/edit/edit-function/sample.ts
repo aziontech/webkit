@@ -195,7 +195,7 @@ export const sampleRunLines: LogViewerLine[] = [
 export const sampleRunDetails = [
   { label: 'Started', value: 'Nov 10, 2026, 14:28' },
   { label: 'Duration', value: '412 ms' },
-  { label: 'Data center', value: 'US East (Washington)' },
+  { label: 'Data center', value: 'Ashburn, US (IAD)' },
   { label: 'Memory', value: '38 MB of 128 MB' }
 ]
 

@@ -26,7 +26,7 @@
     cancel: [event: MouseEvent | KeyboardEvent]
   }>()
 
-  const breadcrumb = [{ label: 'Services', href: '/services' }, { label: 'Create Service' }]
+  const breadcrumb = [{ label: 'Services', href: '/services' }, { label: 'Create service' }]
   const PAGE_SIZE = 5
 
   const usePicker = (
@@ -235,7 +235,7 @@
     v-model="stepIndex"
     back-label="Back to Services"
     :breadcrumb="breadcrumb"
-    title="Create Service"
+    title="Create service"
     description="A service is the public entry point: what it serves, and the domain traffic arrives on. The last step provisions both."
     submit-label="Create and deploy"
     :shortcut-label="stepIndex === 1 ? 'Create and deploy' : 'Next step'"

@@ -48,7 +48,7 @@ describe('create blocks, styled', () => {
     expect(Math.abs(headingStart('Start from template') - edge)).toBeLessThan(1)
   })
 
-  it('starts the Create Service group headings on the edge of their cards', async () => {
+  it('starts the Create service group headings on the edge of their cards', async () => {
     await atWidth(390)
     render(CreateService)
     for (const name of ['General', 'Delivery settings']) {
@@ -121,10 +121,10 @@ describe('create blocks, styled', () => {
     ).toBeLessThan(2)
   })
 
-  it('ends the Add Origin drawer on an end-aligned button, not a full-width bar, on a phone', async () => {
+  it('ends the Add origin drawer on an end-aligned button, not a full-width bar, on a phone', async () => {
     await atWidth(390)
     render(CreateDrawerItemRows)
-    await fireEvent.click(screen.getByRole('button', { name: 'Add Origin' }))
+    await fireEvent.click(screen.getByRole('button', { name: 'Add origin' }))
     const dialog = await screen.findByRole('dialog')
     const submit = [...dialog.querySelectorAll<HTMLButtonElement>('button[type="submit"]')].at(-1)!
     const footer = submit.parentElement!

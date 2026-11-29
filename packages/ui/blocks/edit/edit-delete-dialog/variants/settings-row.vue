@@ -46,8 +46,8 @@
           class="text-balance text-body-sm text-(--text-muted)"
         >
           Permanently removes
-          <span class="text-label-code-sm">{{ resource.name }}</span> and all associated settings.
-          This cannot be undone.
+          <span class="whitespace-nowrap text-label-code-sm">{{ resource.name }}</span> and all
+          associated settings. This cannot be undone.
         </p>
       </Item.Content>
 

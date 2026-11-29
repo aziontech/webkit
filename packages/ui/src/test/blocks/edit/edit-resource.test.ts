@@ -100,13 +100,13 @@ describe('edit-resource#StaleRecord', () => {
   it('reloads the saved values and brings the edits back on Undo', async () => {
     const view = render(StaleRecord)
     const detection = () =>
-      view.getByRole('switch', { name: 'Device Detection' }).getAttribute('aria-checked')
+      view.getByRole('switch', { name: 'Device detection' }).getAttribute('aria-checked')
     expect(detection()).toBe('true')
     await fireEvent.click(button('Reload')!)
     await waitFor(() => expect(view.getByTestId('stale-record-reloaded')).toBeTruthy())
     expect(detection()).toBe('false')
     expect(
-      view.getByRole('switch', { name: 'Image Optimization' }).getAttribute('aria-checked')
+      view.getByRole('switch', { name: 'Image optimization' }).getAttribute('aria-checked')
     ).toBe('true')
     await fireEvent.click(button('Undo')!)
     await waitFor(() => expect(detection()).toBe('true'))
@@ -376,7 +376,7 @@ describe('edit/edit-resource DataStream', () => {
     await view.rerender({ loading: false, error: 'The endpoint did not answer within 10 seconds.' })
 
     await waitFor(() =>
-      expect(document.body.textContent).toContain('The destination refused the test record')
+      expect(document.body.textContent).toContain('The endpoint did not answer the test record')
     )
     await waitFor(() => expect(document.activeElement?.getAttribute('aria-invalid')).toBe('true'))
     expect(document.body.textContent).toContain('The endpoint did not answer within 10 seconds.')

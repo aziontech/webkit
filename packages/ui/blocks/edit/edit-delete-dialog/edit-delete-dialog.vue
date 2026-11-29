@@ -17,13 +17,24 @@
     error?: string
     /** Whether the dialog starts open when open is not bound. */
     defaultOpen?: boolean
+    /** What still uses the resource when the delete is refused; set, the alert links there and Delete stays disabled until it is free. */
+    usedBy?: DeleteDialogUsage
+  }
+
+  /** A place that still uses the resource. */
+  export interface DeleteDialogUsage {
+    /** The link text, e.g. View workloads. */
+    label: string
+    /** Where the users of the resource are listed. */
+    href: string
   }
 
   const props = withDefaults(defineProps<DeleteDialogProps>(), {
     name: '',
     loading: false,
     error: '',
-    defaultOpen: false
+    defaultOpen: false,
+    usedBy: undefined
   })
 
   const emit = defineEmits<{
@@ -36,6 +47,7 @@
   const name = computed(() => props.name || sampleResourceName)
   const deleting = computed(() => props.loading)
   const deleteError = computed(() => props.error)
+  const inUse = computed(() => Boolean(props.error && props.usedBy))
 
   watch(
     () => props.loading,
@@ -60,7 +72,8 @@
     confirm-label="Delete resource"
     cancel-label="Cancel"
     :loading="deleting"
-    :confirmation-phrase="name"
+    :disabled="inUse"
+    :confirmation-phrase="inUse ? '' : name"
     @confirm="confirm"
   >
     <template #trigger>
@@ -76,7 +89,19 @@
         key="delete-error"
         severity="danger"
         :label="deleteError"
-      />
+      >
+        <template
+          v-if="usedBy"
+          #actions
+        >
+          <Button
+            :label="usedBy.label"
+            :href="usedBy.href"
+            variant="outline"
+            size="small"
+          />
+        </template>
+      </Alert>
       <Alert
         v-else
         key="delete-warning"

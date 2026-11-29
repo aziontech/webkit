@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import FieldDescription from '@aziontech/ui/field-description'
   import FieldError from '@aziontech/ui/field-error'
   import Input from '@aziontech/ui/input'
   import InputGroupAddon from '@aziontech/ui/input-group-addon'
@@ -35,13 +36,13 @@
           :invalid="scopeError(scope)"
         >
           <InputGroupAddon>
-            <span class="w-20">{{ scope.label }}</span>
+            <span class="sm:w-20">{{ scope.label }}</span>
           </InputGroupAddon>
           <span
             v-if="scope.type === 'global'"
             class="flex h-full min-w-0 flex-1 items-center bg-(--bg-canvas) px-(--spacing-md) text-label-sm text-(--text-default)"
           >
-            The entire account. Turns off by itself when another scope is on
+            The entire account
           </span>
           <div
             v-else
@@ -95,6 +96,9 @@
             />
           </InputGroupAddon>
         </InputGroupRoot>
+        <FieldDescription v-if="scope.type === 'global'"
+          >Turns off by itself when another scope is on.</FieldDescription
+        >
         <FieldError
           v-if="scopeError(scope)"
           :id="formId + '-scope-' + scope.type"

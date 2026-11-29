@@ -10,7 +10,7 @@
   import { toast } from '@aziontech/ui/toast'
   import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 
-  /** A field of the Create Variable form. */
+  /** A field of the Create variable form. */
   export type FormValidationField = 'key' | 'value' | 'environment' | 'description'
 
   /** The entries of the form, and the values a submit sends. */
@@ -181,7 +181,7 @@
       @submit.prevent="submit"
     >
       <PageHeader
-        title="Create Variable"
+        title="Create variable"
         description="Add a key-value pair your services read at runtime."
         size="small"
         title-id="create-variable-title"

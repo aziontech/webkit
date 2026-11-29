@@ -159,10 +159,13 @@
               data-testid="create-deploy-drawer__deploy"
               :disabled="blocked"
               :aria-describedby="reasonId || undefined"
-              :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
+              :aria-keyshortcuts="
+                shortcutsEnabled && !blocked ? toAriaKeyshortcuts('meta+enter') : undefined
+              "
             >
               Deploy
               <Kbd
+                v-if="!blocked"
                 meta
                 key-name="enter"
                 size="small"

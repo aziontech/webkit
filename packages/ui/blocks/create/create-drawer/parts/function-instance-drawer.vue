@@ -59,7 +59,7 @@
   const functionLabel = (value: string) =>
     sampleFunctions.find((option) => option.value === value)?.label ?? ''
   const title = computed(() =>
-    editingId.value ? 'Edit Function Instance' : 'Add Function Instance'
+    editingId.value ? 'Edit Function Instance' : 'Add function instance'
   )
 
   const stringify = (value: Record<string, unknown>) => JSON.stringify(value, null, 2)
@@ -159,7 +159,7 @@
       <h2 class="m-0 text-title-sm text-(--text-default)">Function instances</h2>
       <Button
         type="button"
-        label="Add Function Instance"
+        label="Add function instance"
         variant="outline"
         size="medium"
         icon="az az-plus"
@@ -197,7 +197,7 @@
     :open="open"
     :title="title"
     description="An instance runs a function on this resource with its own arguments."
-    :submit-label="editingId ? 'Save' : 'Add Function Instance'"
+    :submit-label="editingId ? 'Save' : 'Add function instance'"
     :shortcut-label="editingId ? 'Save function instance' : 'Add function instance'"
     :busy="submitting"
     @update:open="onOpenChange"

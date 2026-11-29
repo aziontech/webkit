@@ -38,13 +38,14 @@ The visible `variant="danger"` trigger in `#trigger`. The dialog's own footer ca
 
 The block takes the resource name and the request state through props and emits the delete; it fetches nothing. `DeleteDialogProps` is exported from `edit-delete-dialog.vue`, and `sample.ts` holds the sample name the block shows when `name` is left out.
 
-| Prop           | Type      | What it does                                                                                                                            |
-| -------------- | --------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `name`         | `string`  | The resource to delete; the user types it to confirm.                                                                                   |
-| `loading`      | `boolean` | The delete is in flight: Delete spins, Cancel and the input lock. When it ends with no error, the dialog closes with the success toast. |
-| `error`        | `string`  | Why the server refused the delete, shown in the danger `Alert` in place of the warning; the dialog stays open.                          |
-| `defaultOpen`  | `boolean` | Whether the dialog starts open when `v-model:open` is not bound.                                                                        |
-| `v-model:open` | `boolean` | Whether the dialog is open.                                                                                                             |
+| Prop           | Type              | What it does                                                                                                                            |
+| -------------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`         | `string`          | The resource to delete; the user types it to confirm.                                                                                   |
+| `loading`      | `boolean`         | The delete is in flight: Delete spins, Cancel and the input lock. When it ends with no error, the dialog closes with the success toast. |
+| `error`        | `string`          | Why the server refused the delete, shown in the danger `Alert` in place of the warning; the dialog stays open.                          |
+| `usedBy`       | `{ label, href }` | What still uses the resource; with `error`, the `Alert` links there and Delete stays disabled with no typed name until it is free.      |
+| `defaultOpen`  | `boolean`         | Whether the dialog starts open when `v-model:open` is not bound.                                                                        |
+| `v-model:open` | `boolean`         | Whether the dialog is open.                                                                                                             |
 
 | Event    | Payload         | When                                                           |
 | -------- | --------------- | -------------------------------------------------------------- |
@@ -111,7 +112,7 @@ Then delete `sample.ts` and its import.
 
 - Default: the danger trigger is visible (`v-model:open` false); opening it shows the warning, the name chip and the empty input with Delete resource disabled.
 - SettingsRow: the settings-page danger zone; an outlined `Item` row opens the medium `ConfirmDialog` asking for the name through `confirmation-phrase`, with Delete resource disabled until it matches and loading while it runs.
-- Error: `error` set with `defaultOpen`: the server refuses the delete (the resource is still used by two workloads); the dialog stays open, a danger `Alert` says why, and Delete can run again (in a live flow the typed name stays in the field).
+- Error: `error` set with `defaultOpen` and `usedBy`: the server refuses the delete because the resource is still used by two workloads; the dialog stays open, a danger `Alert` says why with View workloads, and Delete stays disabled with no typed name until the workloads let it go. A refusal with no `usedBy` keeps Delete live (in a live flow the typed name stays in the field).
 
 ## Related
 

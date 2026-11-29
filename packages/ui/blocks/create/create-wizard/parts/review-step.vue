@@ -75,7 +75,42 @@
 
     <section class="flex min-w-0 flex-col gap-(--layout-group-gap)">
       <Subheader
-        title="What gets created"
+        title="General"
+        description="The name the new access list is listed under."
+        size="small"
+      >
+        <template #actions>
+          <Button
+            type="button"
+            label="Edit"
+            variant="outline"
+            size="small"
+            aria-label="Edit name"
+            @click="emit('edit', 'general')"
+          />
+        </template>
+      </Subheader>
+      <Card :padded="false">
+        <template #default>
+          <Item.List>
+            <Item>
+              <Item.Content>
+                <Item.Title>Name</Item.Title>
+              </Item.Content>
+              <Item.Actions>
+                <span class="max-w-80 truncate text-label-sm text-(--text-default)">{{
+                  name
+                }}</span>
+              </Item.Actions>
+            </Item>
+          </Item.List>
+        </template>
+      </Card>
+    </section>
+
+    <section class="flex min-w-0 flex-col gap-(--layout-group-gap)">
+      <Subheader
+        title="List settings"
         description="What the new access list holds."
         size="small"
       >
@@ -93,24 +128,6 @@
       <Card :padded="false">
         <template #default>
           <Item.List>
-            <Item>
-              <Item.Content>
-                <Item.Title>Name</Item.Title>
-              </Item.Content>
-              <Item.Actions>
-                <span class="max-w-80 truncate text-label-sm text-(--text-default)">{{
-                  name
-                }}</span>
-                <Button
-                  type="button"
-                  label="Edit"
-                  variant="ghost"
-                  size="small"
-                  aria-label="Edit name"
-                  @click="emit('edit', 'general')"
-                />
-              </Item.Actions>
-            </Item>
             <Item>
               <Item.Content>
                 <Item.Title>Type</Item.Title>

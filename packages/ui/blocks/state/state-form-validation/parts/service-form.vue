@@ -139,7 +139,7 @@
     <main class="animate-page-enter motion-reduce:animate-none min-h-0 flex-1 overflow-auto">
       <form
         class="flex min-h-full flex-col"
-        aria-label="Create Service"
+        aria-label="Create service"
         novalidate
         @submit.prevent="submit"
       >

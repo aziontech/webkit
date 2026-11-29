@@ -136,14 +136,14 @@ describe.each([
   ['LoadError', LoadError],
   ['NoEnvironment', NoEnvironment]
 ])('create-deploy-drawer#%s', (_name, Variant) => {
-  it('keeps the disabled Deploy with the Cmd Enter keycap the drawer submits with', async () => {
+  it('drops the Cmd Enter keycap and shortcut from a disabled Deploy', async () => {
     render(Variant)
     await fireEvent.click(screen.getByRole('button', { name: 'Deploy' }))
     const dialog = await screen.findByRole('dialog')
     const deploy = within(dialog).getByRole('button', { name: 'Deploy' }) as HTMLButtonElement
     expect(deploy.disabled).toBe(true)
-    expect(deploy.getAttribute('aria-keyshortcuts')).toBe('Meta+Enter Control+Enter')
-    expect(deploy.querySelector('kbd')).not.toBeNull()
+    expect(deploy.getAttribute('aria-keyshortcuts')).toBeNull()
+    expect(deploy.querySelector('kbd')).toBeNull()
   })
 })
 

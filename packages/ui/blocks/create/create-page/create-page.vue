@@ -30,7 +30,7 @@
 
   import { type CreatePageDomainErrors, validateDomainForm } from './domain-validation'
 
-  /** The values of the Create Domain form. */
+  /** The values of the Create domain form. */
   export interface CreatePageValues {
     /** What the domain is called in the list. */
     name: string
@@ -65,7 +65,7 @@
   }>()
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
-  const breadcrumb = [{ label: 'Domains', href: '/domains' }, { label: 'Create Domain' }]
+  const breadcrumb = [{ label: 'Domains', href: '/domains' }, { label: 'Create domain' }]
 
   const form = reactive<Omit<CreatePageValues, 'tags'> & { tags: TagEditorTag[] }>({
     name: '',
@@ -200,7 +200,7 @@
             class="layout-column-form layout-boundary-inline flex flex-1 flex-col pb-(--layout-section-gap) pt-(--layout-section-gap)"
           >
             <PageHeader
-              title="Create Domain"
+              title="Create domain"
               description="A domain holds the DNS records that answer authoritatively for a hostname."
               size="small"
               title-id="create-domain-title"
@@ -220,7 +220,7 @@
               :disabled="loading"
               class="mx-0 mt-(--layout-section-gap) flex min-w-0 flex-col border-0 p-0"
             >
-              <legend class="sr-only">Create Domain</legend>
+              <legend class="sr-only">Create domain</legend>
 
               <SettingsGroup
                 label="General"

@@ -36,7 +36,7 @@
 
   const props = withDefaults(defineProps<CreateServiceProps>(), { validated: false })
 
-  const breadcrumb = [{ label: 'Services', href: '/services' }, { label: 'Create Service' }]
+  const breadcrumb = [{ label: 'Services', href: '/services' }, { label: 'Create service' }]
 
   const portsLabel = (list: PortOption[]) => (values: unknown[]) =>
     (values ?? [])
@@ -95,13 +95,13 @@
       <form
         ref="formEl"
         class="flex min-h-full flex-col"
-        aria-label="Create Service"
+        aria-label="Create service"
         novalidate
         @submit.prevent="submit"
       >
         <div class="layout-column-form layout-boundary flex flex-1 flex-col">
           <PageHeader
-            title="Create Service"
+            title="Create service"
             size="small"
             description="A service answers requests on its domains and forwards them to its origins."
           />
@@ -119,7 +119,7 @@
             class="mx-0 flex min-w-0 flex-col border-0 p-0"
             :disabled="submitting"
           >
-            <legend class="sr-only">Create Service</legend>
+            <legend class="sr-only">Create service</legend>
 
             <section class="layout-section-start flex flex-col gap-(--layout-group-gap)">
               <h2 class="text-title-sm text-(--text-default)">General</h2>

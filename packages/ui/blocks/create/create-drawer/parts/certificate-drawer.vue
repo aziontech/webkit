@@ -163,7 +163,7 @@
 <template>
   <FormDrawer
     :open="open"
-    title="Create Certificate"
+    title="Create certificate"
     description="Import a TLS certificate to serve your domains or to verify client certificates."
     submit-label="Save"
     shortcut-label="Save certificate"
@@ -175,7 +175,7 @@
       <DrawerTrigger>
         <div class="w-full md:w-fit">
           <Button
-            label="Create Certificate"
+            label="Create certificate"
             icon="az az-plus"
             variant="primary"
             size="large"

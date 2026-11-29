@@ -17,11 +17,11 @@
     :code="500"
     error-code="INTERNAL_ERROR"
     title="Something went wrong on our side"
-    description="This page could not load. Nothing you saved was lost. Retry in a moment; if it keeps failing, check the system status."
+    description="This page could not load. Nothing you saved was lost. Try again in a moment; if it keeps failing, check the system status."
   >
     <template #actions>
       <Button
-        label="Retry"
+        label="Try again"
         variant="secondary"
         size="medium"
         icon="az az-refresh"

@@ -164,9 +164,9 @@ describe('create-page', () => {
     for (const row of rows) expect(row.getAttribute('data-row-variant')).toBe('stacked')
   })
 
-  it('gives Create Service a page heading and one h2 per group', () => {
+  it('gives Create service a page heading and one h2 per group', () => {
     render(CreateService)
-    expect(screen.getByRole('heading', { level: 1, name: 'Create Service' })).toBeTruthy()
+    expect(screen.getByRole('heading', { level: 1, name: 'Create service' })).toBeTruthy()
     expect(screen.getByRole('heading', { level: 2, name: 'General' })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Back to Services' })).toBeTruthy()
   })
@@ -181,7 +181,7 @@ describe('create-page', () => {
 describe('create-page#CreateZone', () => {
   it('lists the imported records with Import in the bar, without axe findings', async () => {
     const view = render(CreateZone)
-    expect(screen.getByRole('heading', { name: 'Create Zone' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'Create zone' })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Import' })).toBeTruthy()
     expect(recordRows()).toHaveLength(5)
     await expectNoA11yViolations(view.container as HTMLElement)

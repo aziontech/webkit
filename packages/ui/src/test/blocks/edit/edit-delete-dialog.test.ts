@@ -53,8 +53,27 @@ describe('edit/edit-delete-dialog', () => {
 
   it('Failed: shows the reason in a danger alert', async () => {
     render(DeleteFailed)
-    const panel = await confirmPanel()
+    const panel = await waitFor(() => {
+      const found = document.querySelector<HTMLElement>('[role="alertdialog"]')
+      expect(found).toBeTruthy()
+      return found as HTMLElement
+    })
     expect(panel.textContent).toContain('resource-01 is still used by 2 workloads')
+  })
+
+  it('links to the workloads and keeps Delete disabled while the resource is in use', async () => {
+    render(DeleteFailed)
+    const panel = await waitFor(() => {
+      const found = document.querySelector<HTMLElement>('[role="alertdialog"]')
+      expect(found).toBeTruthy()
+      return found as HTMLElement
+    })
+    const link = Array.from(panel.querySelectorAll('a')).find(
+      (a) => a.textContent?.trim() === 'View workloads'
+    )
+    expect(link?.getAttribute('href')).toBe('/workloads')
+    expect(panel.querySelector('input')).toBeNull()
+    expect(deleteButton(panel).disabled).toBe(true)
   })
 
   it('keeps the dialog and the typed name when the delete is refused', async () => {

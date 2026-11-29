@@ -142,7 +142,7 @@
       <div class="flex flex-wrap items-center gap-(--spacing-sm)">
         <Button
           type="button"
-          label="Create Environment"
+          label="Create environment"
           variant="outline"
           size="medium"
           icon="az az-plus"
@@ -150,7 +150,7 @@
         />
         <Button
           type="button"
-          label="Add Domain"
+          label="Add domain"
           variant="outline"
           size="medium"
           icon="az az-plus"
@@ -162,7 +162,7 @@
 
   <FormDrawer
     :open="environmentOpen"
-    title="Create Environment"
+    title="Create environment"
     description="An environment is where a deployment lands. Its deployment policy decides which Deployment Settings can serve it."
     shortcut-label="Create environment"
     :busy="environmentSubmitting"

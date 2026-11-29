@@ -47,7 +47,7 @@ const lastDialog = () => dialogs()[dialogs().length - 1] as HTMLElement
 describe('create-drawer#Certificate', () => {
   it('reads the pasted certificate and flags the missing private key only after Save', async () => {
     render(Certificate)
-    const panel = await openDrawer(/Create Certificate/)
+    const panel = await openDrawer(/Create certificate/)
     const details = await waitFor(() => {
       const node = panel.querySelector('[data-testid="certificate-details"]')
       expect(node).not.toBeNull()
@@ -67,7 +67,7 @@ describe('create-drawer#Certificate', () => {
 
   it('sets the certificate and the private key in the monospace face through the Textarea prop', async () => {
     render(Certificate)
-    const panel = await openDrawer(/Create Certificate/)
+    const panel = await openDrawer(/Create certificate/)
     const pems = Array.from(panel.querySelectorAll('textarea'))
     expect(pems).toHaveLength(2)
     for (const pem of pems) expect(pem.closest('[data-monospace]')).toBeTruthy()
@@ -75,7 +75,7 @@ describe('create-drawer#Certificate', () => {
 
   it('asks before Escape discards an edited certificate; Escape on the alert keeps the drawer', async () => {
     render(Certificate)
-    const panel = await openDrawer(/Create Certificate/)
+    const panel = await openDrawer(/Create certificate/)
     const name = within(panel).getByRole('textbox', { name: /^Name\b/ }) as HTMLInputElement
     await fireEvent.update(name, 'store.example.com')
     await userEvent.keyboard('{Escape}')
@@ -93,7 +93,7 @@ describe('create-drawer#Certificate', () => {
 
   it('closes at once on Escape when the prefilled certificate is untouched', async () => {
     render(Certificate)
-    await openDrawer(/Create Certificate/)
+    await openDrawer(/Create certificate/)
     await userEvent.keyboard('{Escape}')
     await waitFor(() => expect(document.querySelector('[role="dialog"]')).toBeNull(), wait)
     expect(document.querySelector('[role="alertdialog"]')).toBeNull()
@@ -103,12 +103,12 @@ describe('create-drawer#Certificate', () => {
 describe('create-drawer', () => {
   it('marks the fields required up front and shows Field.Error alerts after an empty submit', async () => {
     render(CreateInDrawer)
-    await fireEvent.click(screen.getByRole('button', { name: 'Add Domain' }))
+    await fireEvent.click(screen.getByRole('button', { name: 'Add domain' }))
     const dialog = await screen.findByRole('dialog')
     const domain = within(dialog).getByRole('textbox', { name: /Domain/ })
     expect(domain.hasAttribute('required')).toBe(true)
     expect(domain.getAttribute('aria-invalid')).not.toBe('true')
-    await fireEvent.click(within(dialog).getByRole('button', { name: 'Add Domain' }))
+    await fireEvent.click(within(dialog).getByRole('button', { name: 'Add domain' }))
     const alerts = await within(dialog).findAllByRole('alert')
     expect(alerts.length).toBe(2)
     expect(domain.getAttribute('aria-invalid')).toBe('true')
@@ -127,7 +127,7 @@ describe('create-drawer', () => {
     await fireEvent.update(within(dialog).getByRole('textbox', { name: /Domain/ }), 'acme-store')
     await fireEvent.click(within(dialog).getByRole('combobox', { name: /Environment/ }))
     await fireEvent.click(await screen.findByRole('option', { name: 'Production' }))
-    await fireEvent.click(within(dialog).getByRole('button', { name: 'Add Domain' }))
+    await fireEvent.click(within(dialog).getByRole('button', { name: 'Add domain' }))
     const submits = view.emitted('submit') as [Event, Record<string, string>][]
     expect(submits).toHaveLength(1)
     expect(submits[0][0]).toBeInstanceOf(Event)
@@ -145,7 +145,7 @@ describe('create-drawer', () => {
 
   it('closes at once on Escape while the form is clean', async () => {
     render(CreateInDrawer)
-    await fireEvent.click(screen.getByRole('button', { name: 'Add Domain' }))
+    await fireEvent.click(screen.getByRole('button', { name: 'Add domain' }))
     await screen.findByRole('dialog')
     await userEvent.keyboard('{Escape}')
     await waitFor(() => expect(document.querySelector('[role="dialog"]')).toBeNull(), wait)
@@ -154,7 +154,7 @@ describe('create-drawer', () => {
 
   it('asks before Escape discards typed input, and keeps it on Keep editing', async () => {
     render(CreateInDrawer)
-    await fireEvent.click(screen.getByRole('button', { name: 'Add Domain' }))
+    await fireEvent.click(screen.getByRole('button', { name: 'Add domain' }))
     const dialog = await screen.findByRole('dialog')
     const domain = within(dialog).getByRole('textbox', { name: /Domain/ }) as HTMLInputElement
     await fireEvent.update(domain, 'acme-store')
@@ -169,7 +169,7 @@ describe('create-drawer', () => {
 
   it('closes the drawer when the user discards the typed input', async () => {
     const view = render(CreateInDrawer)
-    await fireEvent.click(screen.getByRole('button', { name: 'Add Domain' }))
+    await fireEvent.click(screen.getByRole('button', { name: 'Add domain' }))
     const dialog = await screen.findByRole('dialog')
     await fireEvent.update(within(dialog).getByRole('textbox', { name: /Domain/ }), 'acme-store')
     await fireEvent.click(within(dialog).getByRole('button', { name: /Close/ }))
@@ -192,7 +192,7 @@ describe('create-drawer', () => {
     expect(screen.queryByRole('option', { name: 'Production' })).toBeNull()
   })
 
-  it('asks the page for Create Environment and selects the environment it adds', async () => {
+  it('asks the page for Create environment and selects the environment it adds', async () => {
     const environments = [
       { value: 'Production', label: 'Production', deploymentPolicy: 'single_version' as const }
     ]
@@ -200,7 +200,7 @@ describe('create-drawer', () => {
     const dialog = await screen.findByRole('dialog')
     const select = within(dialog).getByRole('combobox', { name: /Environment/ })
     await fireEvent.click(select)
-    await fireEvent.click(await screen.findByRole('option', { name: 'Create Environment' }))
+    await fireEvent.click(await screen.findByRole('option', { name: 'Create environment' }))
     expect(view.emitted('update:environmentOpen')?.[0]).toEqual([true])
     await view.rerender({
       environments: [
@@ -254,7 +254,7 @@ describe('create-drawer', () => {
 describe('create-drawer#CreateEnvironment', () => {
   it('reveals the allowlist and branch fields and checks them only on submit', async () => {
     render(CreateEnvironment)
-    await fireEvent.click(screen.getByRole('button', { name: 'Create Environment' }))
+    await fireEvent.click(screen.getByRole('button', { name: 'Create environment' }))
     const drawer = await waitFor(() => {
       expect(dialogs()).toHaveLength(1)
       return lastDialog()
@@ -270,27 +270,27 @@ describe('create-drawer#CreateEnvironment', () => {
     ).toBe('main')
     await fireEvent.update(panel.getByRole('textbox', { name: /^Name\b/ }), 'Preview')
     expect(panel.queryByText(/Invalid IPv4 address/)).toBeNull()
-    await fireEvent.click(panel.getByRole('button', { name: 'Create Environment' }))
+    await fireEvent.click(panel.getByRole('button', { name: 'Create environment' }))
     expect(panel.getByText('An environment with this name already exists.')).toBeTruthy()
     expect(panel.getByText('Invalid IPv4 address or CIDR range: 198.51.100.300.')).toBeTruthy()
     await expectNoA11yViolations(drawer)
   })
 
-  it('stacks above Add Domain and selects the new environment back', async () => {
+  it('stacks above Add domain and selects the new environment back', async () => {
     render(CreateEnvironment)
-    await fireEvent.click(screen.getByRole('button', { name: 'Add Domain' }))
+    await fireEvent.click(screen.getByRole('button', { name: 'Add domain' }))
     const domain = await waitFor(() => {
       expect(dialogs()).toHaveLength(1)
       return lastDialog()
     })
     await fireEvent.click(within(domain).getByRole('combobox', { name: /^Environment/ }))
-    await fireEvent.click(await screen.findByRole('option', { name: 'Create Environment' }))
+    await fireEvent.click(await screen.findByRole('option', { name: 'Create environment' }))
     const stacked = await waitFor(() => {
       expect(dialogs()).toHaveLength(2)
       return lastDialog()
     })
     await fireEvent.update(within(stacked).getByRole('textbox', { name: /^Name\b/ }), 'Canary')
-    await fireEvent.click(within(stacked).getByRole('button', { name: 'Create Environment' }))
+    await fireEvent.click(within(stacked).getByRole('button', { name: 'Create environment' }))
     await waitFor(() => expect(dialogs()).toHaveLength(1), wait)
     expect(within(domain).getByRole('combobox', { name: /^Environment/ }).textContent).toContain(
       'Canary'
@@ -301,7 +301,7 @@ describe('create-drawer#CreateEnvironment', () => {
 describe('create-drawer#FunctionInstance', () => {
   it('builds the argument fields from the chosen function and flags required ones after submit', async () => {
     render(FunctionInstance)
-    await fireEvent.click(screen.getByRole('button', { name: 'Add Function Instance' }))
+    await fireEvent.click(screen.getByRole('button', { name: 'Add function instance' }))
     const drawer = await waitFor(() => {
       expect(dialogs()).toHaveLength(1)
       return lastDialog()
@@ -314,14 +314,14 @@ describe('create-drawer#FunctionInstance', () => {
     expect(panel.getByLabelText(/Width/)).toBeTruthy()
     await fireEvent.update(panel.getByRole('textbox', { name: /^Name\b/ }), 'thumbnails')
     expect(panel.queryByText('This field is required.')).toBeNull()
-    await fireEvent.click(panel.getByRole('button', { name: 'Add Function Instance' }))
+    await fireEvent.click(panel.getByRole('button', { name: 'Add function instance' }))
     await waitFor(() => expect(panel.getByText('This field is required.')).toBeTruthy())
     await expectNoA11yViolations(drawer)
   })
 
   it('opens with the function helper as plain guidance, not an error', async () => {
     render(FunctionInstance)
-    await fireEvent.click(screen.getByRole('button', { name: 'Add Function Instance' }))
+    await fireEvent.click(screen.getByRole('button', { name: 'Add function instance' }))
     const drawer = await waitFor(() => {
       expect(dialogs()).toHaveLength(1)
       return lastDialog()
@@ -331,7 +331,7 @@ describe('create-drawer#FunctionInstance', () => {
     expect(panel.queryAllByRole('alert')).toHaveLength(0)
     const trigger = panel.getByRole('combobox', { name: /^Function\b/ })
     expect(trigger.getAttribute('aria-invalid')).not.toBe('true')
-    await fireEvent.click(panel.getByRole('button', { name: 'Add Function Instance' }))
+    await fireEvent.click(panel.getByRole('button', { name: 'Add function instance' }))
     await waitFor(() => expect(panel.getByText('Select a function.')).toBeTruthy())
     expect(trigger.getAttribute('aria-invalid')).toBe('true')
   })
@@ -380,7 +380,7 @@ describe('create-drawer keyboard', () => {
     const dialog = await screen.findByRole('dialog')
     const environment = within(dialog).getByRole('combobox', { name: /Environment/ })
     await waitFor(() => expect(document.activeElement).toBe(environment), wait)
-    const submit = within(dialog).getByRole('button', { name: 'Add Domain' })
+    const submit = within(dialog).getByRole('button', { name: 'Add domain' })
     expect(submit.getAttribute('aria-keyshortcuts')).toBe('Meta+Enter Control+Enter')
     const domain = within(dialog).getByRole('textbox', { name: /Domain/ })
     await fireEvent.update(domain, 'acme-store')
@@ -403,15 +403,15 @@ describe('create-drawer keyboard', () => {
     expect(view.emitted('submit')).toBeUndefined()
   })
 
-  it('submits only the top drawer when Create Environment stacks above Add Domain', async () => {
+  it('submits only the top drawer when Create environment stacks above Add domain', async () => {
     render(CreateEnvironment)
-    await fireEvent.click(screen.getByRole('button', { name: 'Add Domain' }))
+    await fireEvent.click(screen.getByRole('button', { name: 'Add domain' }))
     const domain = await waitFor(() => {
       expect(dialogs()).toHaveLength(1)
       return lastDialog()
     })
     await fireEvent.click(within(domain).getByRole('combobox', { name: /^Environment/ }))
-    await fireEvent.click(await screen.findByRole('option', { name: 'Create Environment' }))
+    await fireEvent.click(await screen.findByRole('option', { name: 'Create environment' }))
     const stacked = await waitFor(() => {
       expect(dialogs()).toHaveLength(2)
       return lastDialog()

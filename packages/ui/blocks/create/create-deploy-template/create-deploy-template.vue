@@ -111,7 +111,10 @@
             size="small"
           />
         </AppHeader.Brand>
-        <Breadcrumb :items="breadcrumb" />
+        <Breadcrumb
+          :items="breadcrumb"
+          class="[&_[data-slot=label]]:[unicode-bidi:plaintext]"
+        />
       </AppHeader.Start>
       <AppHeader.Center />
       <AppHeader.End>

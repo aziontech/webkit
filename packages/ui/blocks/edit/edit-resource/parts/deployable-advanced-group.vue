@@ -39,7 +39,7 @@
           <Alert
             severity="info"
             size="small"
-            action-label="Manage Deployment Settings"
+            action-label="Manage deployment settings"
           >
             Deployment Settings centralize the services, policies and error pages that environments
             share. Every environment a domain answers in is linked to one automatically, matching

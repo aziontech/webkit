@@ -78,9 +78,9 @@ describe('create-deploy-template#WhereItRuns', () => {
     expect(screen.getByText(/deployed to web-prod on every push/)).toBeTruthy()
   })
 
-  it('focuses the new service name field when Create Service opens it', async () => {
+  it('focuses the new service name field when Create service opens it', async () => {
     render(WhereItRuns)
-    await fireEvent.click(screen.getByRole('button', { name: 'Create Service' }))
+    await fireEvent.click(screen.getByRole('button', { name: 'Create service' }))
     const name = await screen.findByRole('textbox', { name: 'New service' })
     await waitFor(() => expect(document.activeElement).toBe(name))
   })
