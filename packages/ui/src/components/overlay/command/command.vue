@@ -14,6 +14,7 @@
   import { useCommandPages } from './composables/use-command-pages'
   import { useCommandRegistry } from './composables/use-command-registry'
   import { useCommandShortcut } from './composables/use-command-shortcut'
+  import { useCommandView } from './composables/use-command-view'
   import {
     CommandInjectionKey,
     type CommandItemData,
@@ -213,6 +214,7 @@
     hasVisibleItems: computed(() => visibleItems.value.length > 0),
     groupHasVisibleItems: (groupId: string) => groupStats.value.get(groupId)?.visible ?? false,
     isCapped: (itemId: string) => capped.value.has(itemId),
+    ...useCommandView(),
     ranking,
     groupOrder: (groupId: string) => {
       const order = groupStats.value.get(groupId)?.order ?? 0

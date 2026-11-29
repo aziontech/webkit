@@ -78,6 +78,10 @@ export interface CommandContext {
   groupHasVisibleItems: (groupId: string) => boolean
   /** Whether a hint-only match is hidden because its group already shows enough of them. */
   isCapped: (itemId: string) => boolean
+  /** Whether the item is on or near the screen, so its label shows the match highlight. */
+  inView: (itemId: string) => boolean
+  /** Starts tracking whether the item is on or near the screen; returns the function that stops it. */
+  observeView: (itemId: string, el: HTMLElement) => () => void
   /** Whether the query is not empty, so the list shows items in ranked order. */
   ranking: Ref<boolean>
   /** The CSS `order` of a group: the order of its best visible item. */

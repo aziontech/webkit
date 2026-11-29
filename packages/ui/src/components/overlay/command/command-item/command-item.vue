@@ -81,8 +81,8 @@
 
   const labelParts = computed(() => {
     const label = plainLabel.value
-    if (!ctx.ranking.value || !label) return null
-    const { ranges } = matchCommand(ctx.query.value, label)
+    if (!ctx.ranking.value || !label || !isVisible.value || !ctx.inView(itemId)) return null
+    const { ranges } = match.value
     return ranges.length ? splitByRanges(label, ranges) : null
   })
 
@@ -141,9 +141,11 @@
   }
 
   let unregister: (() => void) | null = null
+  let unobserve: (() => void) | null = null
 
   onMounted(() => {
     readLabel()
+    if (rootEl.value) unobserve = ctx.observeView(itemId, rootEl.value)
     unregister = ctx.registerItem({
       value: props.value,
       id: itemId,
@@ -161,6 +163,7 @@
   onUpdated(readLabel)
 
   onBeforeUnmount(() => {
+    unobserve?.()
     unregister?.()
   })
 
