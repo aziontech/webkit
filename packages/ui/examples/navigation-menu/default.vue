@@ -106,7 +106,7 @@
                         Cache
                       </NavigationMenu.Item>
                     </NavigationMenu.List>
-                    <div class="min-[24rem]:hidden">
+                    <div class="sm:hidden">
                       <NavigationMenu.List label="Company">
                         <NavigationMenu.Item
                           layout="entry"
@@ -129,7 +129,7 @@
               </NavigationMenu.Item>
             </NavigationMenu.List>
 
-            <div class="ms-auto hidden items-center gap-(--spacing-xs) min-[24rem]:flex">
+            <div class="ms-auto hidden items-center gap-(--spacing-xs) sm:flex">
               <NavigationMenu.Trigger href="https://example.com/contact/">
                 Contact
               </NavigationMenu.Trigger>
