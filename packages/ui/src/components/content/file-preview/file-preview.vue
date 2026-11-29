@@ -7,6 +7,7 @@
   import Button from '../../action/button/button.vue'
   import EmptyState from '../../feedback/empty-state/empty-state.vue'
   import Skeleton from '../../feedback/skeleton/skeleton.vue'
+  import { useFilePreviewRemote } from './composables/use-file-preview-remote'
   import {
     decodeBase64,
     decodeBase64Text,
@@ -45,6 +46,8 @@
     content?: string
     /** Characters of text shown before the rest is cut, with a note that says how much is shown. */
     maxLength?: number
+    /** Holds an http or https src from another origin behind a Load button, so the browser fetches nothing until the reader asks. */
+    deferRemote?: boolean
     /** Shows a placeholder in the body while the app fetches the file; the header stays. */
     loading?: boolean
     /** Why the preview could not load. Set, the body shows the error state with this text. */
@@ -58,6 +61,7 @@
     base64: '',
     content: '',
     maxLength: 20000,
+    deferRemote: false,
     loading: false,
     error: ''
   })
@@ -91,10 +95,12 @@
   const declaredType = computed(() => filePreviewType(props.mimeType, props.fileName))
 
   const safeSrc = computed(() => safeHref(props.src, true) ?? '')
-  const drawnSrc = computed(() => safeSrc.value || objectUrl.value)
+  const remote = useFilePreviewRemote(safeSrc, () => props.deferRemote)
+  const loadableSrc = computed(() => (remote.held.value ? '' : safeSrc.value))
+  const drawnSrc = computed(() => loadableSrc.value || objectUrl.value)
 
   const shownType = computed(() =>
-    declaredType.value === 'image' && (!drawnSrc.value || imageFailed.value)
+    declaredType.value === 'image' && !remote.held.value && (!drawnSrc.value || imageFailed.value)
       ? 'unknown'
       : declaredType.value
   )
@@ -167,7 +173,7 @@
     const request = ++pdfRequest
     releasePdfUrl()
     if (!mounted.value || declaredType.value !== 'pdf') return
-    const source = safeSrc.value
+    const source = loadableSrc.value
     if (!source) {
       pdfUrl.value = objectUrl.value
       return
@@ -203,7 +209,10 @@
     mounted.value = true
   })
 
-  watch(() => [mounted.value, safeSrc.value, objectUrl.value, declaredType.value], resolvePdfUrl)
+  watch(
+    () => [mounted.value, loadableSrc.value, objectUrl.value, declaredType.value],
+    resolvePdfUrl
+  )
 
   onScopeDispose(() => {
     pdfRequest += 1
@@ -311,6 +320,25 @@
         icon="az az-triangle-alert"
         size="small"
       />
+      <EmptyState
+        key="empty-state-2"
+        v-else-if="remote.held.value"
+        :data-testid="`${testId}__remote`"
+        :title="t('filePreview.remote', { host: remote.host.value })"
+        :description="t('filePreview.remoteDetail')"
+        icon="az az-shield"
+        size="small"
+      >
+        <template #actions>
+          <Button
+            :data-testid="`${testId}__load`"
+            :label="t('filePreview.load')"
+            variant="outline"
+            size="small"
+            @click="remote.load"
+          />
+        </template>
+      </EmptyState>
       <div
         v-else-if="shownType === 'image'"
         class="flex items-center justify-center p-(--spacing-md)"

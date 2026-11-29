@@ -563,7 +563,10 @@ export const filePreview = {
   error: 'The preview could not load',
   empty: 'This file is empty.',
   document: 'Preview of {name}',
-  truncated: 'Showing the first {shown} characters. Download the file to see all of it.'
+  truncated: 'Showing the first {shown} characters. Download the file to see all of it.',
+  remote: 'This file loads from {host}',
+  remoteDetail: 'Loading it sends a request to that site.',
+  load: 'Load preview'
 } as const
 
 export const imageGallery = {

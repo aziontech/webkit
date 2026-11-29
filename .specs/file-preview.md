@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 2
 template: 2
-checksum: 5d3f3d86f4841dd65fe9049755c9ff029140a7e6c74806b59fae44de1d4271a0
+checksum: 694275af00c2182d4a37f12ed18de3bdcbd212652ad228563a435ac8e631e06a
 created: 2026-11-16
 last_updated: 2026-11-25
 ---
@@ -79,6 +79,7 @@ The preview of one stored file in a storage or object browser, or of a document 
 | `base64`    | `string`  | `''`      | false    | Base64 bytes of the file, for an app that holds the file rather than a URL. Text and JSON are decoded into the body when `content` is empty; an image or PDF with no `src` is drawn from them.                       |
 | `content`   | `string`  | `''`      | false    | Text of a text or JSON file. JSON that parses is pretty-printed; JSON that does not shows as text. Set, it wins over `base64`.                                                                                       |
 | `maxLength` | `number`  | `20000`   | false    | Characters of text shown before the rest is cut, with a note that says how much is shown.                                                                                                                            |
+| `deferRemote` | `boolean` | `false` | false | Holds an http or https `src` from another origin behind a Load button, so the browser fetches nothing until the reader asks. Set it when the file comes from model or tool output, or any source the page does not control. |
 | `loading`   | `boolean` | `false`   | false    | Shows a placeholder in the body while the app fetches the file; the header stays.                                                                                                                                    |
 | `error`     | `string`  | `''`      | false    | Why the preview could not load. Set, the body shows the error state with this text.                                                                                                                                  |
 
@@ -102,6 +103,7 @@ The preview of one stored file in a storage or object browser, or of a document 
 - Server render: `navigator` and `URL.createObjectURL` exist only in the browser, so the server and the first client render show a PDF's body as the no-preview state, and an image or PDF given only as `base64` with no source yet. After mount the component makes the object URL from `base64` and swaps the PDF `object` in when a viewer exists and a source resolves.
 - An audio or video file keeps its `data-type` and glyph and shows the no-preview body; no player.
 - `base64` is plain base64 or a base64 data URL (`data:application/pdf;base64,…`, the prefix is dropped). Text is decoded as UTF-8. `base64` that does not decode draws nothing: an image falls back to the no-preview state, a PDF shows the no-preview body, text shows the empty-file line.
+- Held remote file: with `deferRemote`, an `src` that is http or https on another origin than the page draws no image or PDF; the body is a small `EmptyState` (shield glyph) that names the host (`This file loads from media.example.org`) with a Load preview button, and the file loads only when it is pressed. A relative, `blob:` or `data:` source, a same-origin URL and `base64` never wait. The page origin is read after mount, so the server and the first client render hold any absolute http(s) URL. A new `src` waits again. This keeps model or tool output from making the browser call an outside address on render (A7-204); a Content-Security-Policy is the second line: list the media hosts the page trusts in `img-src` and `object-src` (or `default-src`), and `'self'` plus `data:` and `blob:` for files the app holds.
 - `data-loading` mirrors `loading`; the body is a `Skeleton` in a `role="status"` region and `aria-busy` is set.
 - `error` set: the body is an `EmptyState` with the error text; Download stays available.
 - An image that fails to load, or has no source, falls back to the no-preview state.
@@ -140,6 +142,7 @@ _none_
 - The PDF `object` is named `Preview of <file>` (`title` and `aria-label`), so a screen reader announces the embedded document; the browser's viewer owns the keyboard inside it.
 - The text body is a focusable, scrollable region (`tabindex="0"`, `role="region"`, named `Contents of <file>`) so a keyboard user can scroll it.
 - Loading is a `role="status"` region named `Loading preview`; the root has `aria-busy`.
+- A held remote file's Load preview is a real `Button` with a visible label, and the host it names is plain text in the empty state.
 - Download is a real `Button` with a visible label; the glyph is decorative (`aria-hidden`).
 - Keyboard: `Tab` reaches the `actions` slot, Download, the text body and the PDF viewer; arrow keys scroll the text body.
 - Contrast ≥4.5:1 for the name, the meta line and the text.
@@ -156,6 +159,9 @@ _none_
 | `filePreview.error`           | `The preview could not load`                                                | `error`       |
 | `filePreview.empty`           | `This file is empty.`                                                       | —             |
 | `filePreview.document`        | `Preview of {name}`                                                         | —             |
+| `filePreview.remote`          | `This file loads from {host}`                                               | —             |
+| `filePreview.remoteDetail`    | `Loading it sends a request to that site.`                                  | —             |
+| `filePreview.load`            | `Load preview`                                                              | —             |
 | `filePreview.truncated`       | `Showing the first {shown} characters. Download the file to see all of it.` | —             |
 
 - Formatting: `formatFileSize` (`Intl.NumberFormat` units, the byte step as `B`: `182 B`, then `kB`, `MB`) for `bytes`, `formatNumber` for the truncation count, both with the `ConfigProvider` locale.
@@ -192,6 +198,7 @@ The component has no `variant` or `size`; its axis is the file type it is given,
 - Text — a long text file cut at `maxLength`, with the truncation note.
 - Unknown — a binary file with the no-preview state and Download.
 - Loading — the placeholder while the file loads.
+- Remote — an image from another site held behind Load preview (`deferRemote`).
 - Error — the error state with the app's message (a preview failure that Download does not share, such as a timed-out preview service).
 
 ## Constraints — DO NOT
