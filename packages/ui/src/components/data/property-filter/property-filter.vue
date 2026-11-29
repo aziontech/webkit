@@ -105,9 +105,7 @@
   const attrs = useAttrs()
   const { t } = useTranslate({ propertyFilter: en.propertyFilter })
 
-  const testId = computed<string>(
-    () => (attrs['data-testid'] as string | undefined) ?? 'property-filter'
-  )
+  const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'property-filter')
   const rootAttrs = computed(() =>
     Object.fromEntries(Object.entries(attrs).filter(([key]) => key !== 'data-testid'))
   )

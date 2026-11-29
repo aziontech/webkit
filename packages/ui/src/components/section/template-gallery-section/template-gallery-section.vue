@@ -102,6 +102,11 @@
     '@min-[60rem]/template-gallery:not-data-[few]:absolute @min-[60rem]/template-gallery:not-data-[few]:inset-0 ' +
     '@min-[60rem]/template-gallery:not-data-[few]:mask-t-from-[calc(100%_-_2rem)] @min-[60rem]/template-gallery:not-data-[few]:mask-b-from-[calc(100%_-_6rem)]'
 
+  const CARD_CLASS =
+    'group/template relative flex h-full min-w-0 flex-col gap-(--spacing-md) bg-(--bg-surface) p-(--spacing-xl) ' +
+    'transition-colors duration-moderate-01 ease-productive-entrance motion-reduce:transition-none ' +
+    'data-[linked]:cursor-pointer has-[>a:hover]:bg-(--bg-hover) has-[>a:focus-visible]:bg-(--bg-hover)'
+
   const CARD_LINK_CLASS =
     'absolute inset-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-inset'
 </script>
@@ -149,7 +154,7 @@
               >
                 <div
                   :data-linked="template.href ? true : null"
-                  class="group/template relative flex h-full min-w-0 flex-col gap-(--spacing-md) bg-(--bg-surface) p-(--spacing-xl) transition-colors duration-moderate-01 ease-productive-entrance data-[linked]:cursor-pointer has-[>a:hover]:bg-(--bg-hover) has-[>a:focus-visible]:bg-(--bg-hover) motion-reduce:transition-none"
+                  :class="CARD_CLASS"
                 >
                   <span
                     class="flex size-10 shrink-0 items-center justify-center rounded-(--shape-control) border border-(--border-muted) bg-(--bg-surface-raised)"
