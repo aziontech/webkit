@@ -317,6 +317,7 @@
               row-key="ruleId"
               selectable
               sortable
+              stackable
               :bordered="false"
               :loading="loading"
             >

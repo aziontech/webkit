@@ -85,7 +85,7 @@ describe('the no-match state of the view blocks', () => {
     ['view-table', TableNoMatch, 'No matching resources', 'Clear filters'],
     ['view-waf-tuning', WafTuningNoMatch, 'No matching rules', 'Clear search'],
     ['view-rule-list', RuleListNoMatch, 'rule matches “kubernetes”', 'Clear search'],
-    ['view-events-explorer', EventsExplorerNoMatch, 'No events match this search', ''],
+    ['view-events-explorer', EventsExplorerNoMatch, 'No events match this search', 'Clear search'],
     ['view-file-browser', FileBrowserNoMatch, 'No matching files', 'Clear search'],
     ['view-query-editor', QueryEditorNoMatch, 'No tables match “kubernetes”', 'Clear search']
   ])(

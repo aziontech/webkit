@@ -136,6 +136,7 @@ describe('view/view-ticket-inbox block', () => {
     const failed = render(TicketInboxError)
     expect(failed.container.textContent).toContain('The tickets could not be loaded.')
     expect(failed.container.querySelector('table')).toBeNull()
+    expect(failed.getByRole('combobox', { name: 'View' }).textContent?.trim()).not.toBe('')
     failed.unmount()
     const view = render(ViewTicketInbox, { props: { error: 'The API answered 503.' } })
     await fireEvent.click(view.getByRole('button', { name: 'Retry' }))

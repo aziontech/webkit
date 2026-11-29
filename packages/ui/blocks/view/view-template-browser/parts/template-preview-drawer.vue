@@ -78,7 +78,6 @@
             <Card>
               <template #default>
                 <DocProse>
-                  <p>{{ template.description }}</p>
                   <h4>Deploy</h4>
                   <p>
                     Deploy creates a copy of this repository in your Git account, builds it and

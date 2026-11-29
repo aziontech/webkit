@@ -342,6 +342,9 @@ describe('view/view-rule-list block', () => {
     await fireEvent.click(view.getByRole('button', { name: 'Edit Docs rewrite' }))
     await waitFor(() => expect(document.querySelector('[role="dialog"]')).not.toBeNull())
     const drawer = document.querySelector('[role="dialog"]') as HTMLElement
+    expect(drawer.querySelector('[role="radiogroup"][aria-label="Phase"]')).toBeNull()
+    expect(drawer.textContent).toContain('Request phase')
+    expect(drawer.textContent).toContain('Choose when this rule runs and what it does.')
     await fireEvent.update(drawer.querySelector<HTMLInputElement>('#rule-name')!, 'Docs moved')
     const submit = (root: HTMLElement) =>
       Array.from(root.querySelectorAll('button')).find(
