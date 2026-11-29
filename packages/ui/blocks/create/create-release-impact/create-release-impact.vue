@@ -48,6 +48,10 @@
     deployed?: boolean
     /** Why the last run failed, shown in the danger alert with Edit and Redeploy. */
     deployError?: string
+    /** The resource the last run was refused on, by name; its card's Version field shows the reason. */
+    failedResource?: string
+    /** Why that resource was refused, shown under its Version field. */
+    failedReason?: string
   }
 
   type ImpactState = 'ready' | 'loading' | 'partial' | 'unavailable'
@@ -61,7 +65,9 @@
     truncated: false,
     deploying: false,
     deployed: false,
-    deployError: ''
+    deployError: '',
+    failedResource: '',
+    failedReason: ''
   })
 
   const emit = defineEmits<{
@@ -99,6 +105,7 @@
   const confirmOpen = ref(false)
   const dismissed = ref(false)
   const resourcesHeadingEl = ref<HTMLElement | null>(null)
+  const resourcesEl = ref<HTMLElement | null>(null)
 
   const deploying = computed(() => props.deploying)
   const outcome = computed<Outcome>(() => {
@@ -106,6 +113,8 @@
     if (props.deployError) return 'failed'
     return props.deployed ? 'succeeded' : ''
   })
+
+  const refused = computed(() => !props.deploying && !!props.deployError)
 
   const included = computed(() => cards.value.filter((card) => card.enabled))
 
@@ -164,7 +173,11 @@
     dismissed.value = true
     emit('edit', event)
     await nextTick()
-    resourcesHeadingEl.value?.focus()
+    const failedField = resourcesEl.value?.querySelector<HTMLElement>(
+      '[data-failed] [aria-invalid="true"]'
+    )
+    if (failedField) failedField.focus()
+    else resourcesHeadingEl.value?.focus()
   }
 
   const deploy = (event: MouseEvent) => {
@@ -261,6 +274,7 @@
           class="grid min-w-0 items-start gap-(--layout-section-gap) xl:grid-cols-[minmax(0,1fr)_minmax(var(--container-xs),var(--container-sm))]"
         >
           <section
+            ref="resourcesEl"
             aria-labelledby="release-impact-resources"
             class="flex min-w-0 flex-col gap-(--layout-group-gap)"
           >
@@ -278,6 +292,7 @@
               :key="card.type"
               v-model:card="cards[index]"
               :deploying="deploying"
+              :failure="refused && card.name === failedResource ? failedReason : ''"
             />
           </section>
 

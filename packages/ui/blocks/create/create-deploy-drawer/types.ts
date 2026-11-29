@@ -32,6 +32,8 @@ export interface DeployDrawerDependency {
   total: number
   /** The most recent Ready versions, newest first. */
   versions: DeployDrawerVersion[]
+  /** Where a version of it is built; set, a row with no Ready version links there in place of the version menu. */
+  buildHref?: string
 }
 
 /** A top-level resource with the resources it references. */

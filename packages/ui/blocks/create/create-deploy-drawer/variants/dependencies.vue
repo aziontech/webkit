@@ -41,7 +41,7 @@
       (dependency) => !dependency.note && !dependency.versions.length
     )
     return missing
-      ? `${missing.name} has no ready version. Pick another service version, or build ${missing.name} first.`
+      ? `${missing.name} has no ready version. Pick another service version, or build ${missing.name} first with Build version.`
       : ''
   })
 

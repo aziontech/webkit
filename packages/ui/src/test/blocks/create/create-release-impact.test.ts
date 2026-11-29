@@ -88,6 +88,26 @@ describe('create-release-impact', () => {
     expect(view.emitted('retry')).toHaveLength(1)
   })
 
+  it('marks the refused resource on its card and focuses its Version on Edit', async () => {
+    render(CreateReleaseImpact, {
+      props: {
+        deployError: 'edge-policy was refused.',
+        failedResource: 'edge-policy',
+        failedReason: 'A rule points at an integration that does not exist.'
+      }
+    })
+    const card = screen.getByRole('region', { name: /edge-policy/ })
+    expect(card.textContent).toContain('A rule points at an integration that does not exist.')
+    const field = card.querySelector<HTMLElement>('[aria-invalid="true"]')
+    expect(field).toBeTruthy()
+    const edit = screen
+      .getAllByRole('button', { name: 'Edit' })
+      .find((button) => button.closest('[role="alert"], [data-testid="alert"]'))
+    await fireEvent.click(edit ?? screen.getAllByRole('button', { name: 'Edit' })[0])
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(document.activeElement).toBe(field)
+  })
+
   it('selects settings with an overflow chip and a no-match EmptyState', async () => {
     render(ReleaseImpactSettings)
     expect(
