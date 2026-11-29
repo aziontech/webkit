@@ -26,11 +26,11 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 
 ### B. Tables panel — `Sidebar`, `Tooltip`, `IconButton`, `Input`, `DropdownMenu` (required)
 
-A resizable, collapsible start `Sidebar` named Tables, 288px at rest. Below `md` it starts collapsed (set on mount, so the server render matches) in every state, the empty database included, and when reopened it slides over the pane as an overlay (with a `--spacing-2xl` strip of the pane still showing) instead of pushing it aside, so the pane always keeps the width of the phone; the same holds for the Editor tab's query history. While it is collapsed below `md`, an outlined small Tables `Button` leads the open table's header (an outlined History `Button` leads the Editor toolbar) and reopens it, and picking a table closes it again, so a phone always sees how to switch tables. Its header carries Refresh tables and Create Table `IconButton`s, each named by a `Tooltip`, over a Search tables `Input`. Each table row is an `Item` (`clickable`, `variant="option"`, `aria-pressed` on the open table) that opens it in the pane, beside an `Actions for <table>` `DropdownMenu` with Delete table. While the tables load, `Skeleton` lines hold the list; a search that matches nothing shows a small `EmptyState` with Clear search.
+A resizable, collapsible start `Sidebar` named Tables, 288px at rest. Below `md` it starts collapsed (set on mount, so the server render matches) in every state, the empty database included, and when reopened it slides over the pane as an overlay (with a `--spacing-2xl` strip of the pane still showing) instead of pushing it aside, so the pane always keeps the width of the phone; the same holds for the Editor tab's query history. While it is collapsed below `md`, an outlined small Tables `Button` leads the open table's header (an outlined History `Button` leads the Editor toolbar) and reopens it, and picking a table closes it again, so a phone always sees how to switch tables. Its header carries Refresh tables and Create table `IconButton`s, each named by a `Tooltip`, over a Search tables `Input`. Each table row is an `Item` (`clickable`, `variant="option"`, `aria-pressed` on the open table) that opens it in the pane, beside an `Actions for <table>` `DropdownMenu` with Delete table. While the tables load, `Skeleton` lines hold the list; a search that matches nothing shows a small `EmptyState` with Clear search.
 
 ### C. Empty database — `EmptyState`, `Button` (required)
 
-A database with no tables replaces the pane with a `Card` holding an `EmptyState` (No tables yet) and a secondary Create Table `Button`. The side panel says the same thing in its own words; the tabs stay.
+A database with no tables replaces the pane with a `Card` holding an `EmptyState` (No tables yet) and a secondary Create table `Button`. The side panel says the same thing in its own words; the tabs stay.
 
 ### D. Table data — `ToggleGroup`, `Input`, `Button`, `Tooltip`, `IconButton`, `DataTable` (required)
 
@@ -64,7 +64,7 @@ With rows selected, a selection bar opens under the Data toolbar: `2 selected`, 
 
 Variant CreateDatabase only; it is its own focused page outside `ConsoleLayout`, with the creation header (`AppHeader` with `Breadcrumb`), and adds `PageHeader`, `SettingsGroup`, `SettingsRow`, `Item`, `FieldDescription`, `Switch` and `SaveBar`, and raises its toasts with `toast`. Being outside `ConsoleLayout` does not make it an app root: it is still a route of the same app, so its toasts ride the app's one region like every other page's.
 
-The page the Databases list's Create opens, taken from the design sample's create database page: a back `IconButton` and the `Databases / Create Database` crumb, a small `PageHeader` (`Create Database`, `A SQL database that applications, functions and APIs can query at the edge.`), a General section with one Name row (6 to 50 letters, numbers and hyphens; it cannot be changed later) and a collapsible Advanced section with the Active `Switch`. The `SaveBar` is `variant="centered"`, the create-page footer: a raised card centred over the bottom of the scroll region, always shown, that says `Unsaved changes` while the form differs from its last saved state and holds Cancel and the primary `Create Database` (`:loading` while it runs; the fieldset is disabled meanwhile). Validation runs on submit: an empty or malformed name turns the field invalid with its reason and focus returns to it. The server's answer follows the state-form-validation rule: a name that already exists comes back on the field (`A database named acme-store already exists. Pick another name.`); a request that never arrived is a danger toast with Retry that keeps the entries. Success is a toast `Database orders-eu created.` with the actions that fit a new, empty database: Open database and Create Table. Provisioning a database is not a deploy, so Edit and Redeploy do not apply.
+The page the Databases list's Create opens, taken from the design sample's create database page: a back `IconButton` and the `Databases / Create database` crumb, a small `PageHeader` (`Create database`, `A SQL database that applications, functions and APIs can query at the edge.`), a General section with one Name row (6 to 50 letters, numbers and hyphens; it cannot be changed later) and a collapsible Advanced section with the Active `Switch`. The `SaveBar` is `variant="centered"`, the create-page footer: a raised card centred over the bottom of the scroll region, always shown, that says `Unsaved changes` while the form differs from its last saved state and holds Cancel and the primary `Create database` (`:loading` while it runs; the fieldset is disabled meanwhile). Validation runs on submit: an empty or malformed name turns the field invalid with its reason and focus returns to it. The server's answer follows the state-form-validation rule: a name that already exists comes back on the field (`A database named acme-store already exists. Pick another name.`); a request that never arrived is a danger toast with Retry that keeps the entries. Success is a toast `Database orders-eu created.` with the actions that fit a new, empty database: Open database and Create table. Provisioning a database is not a deploy, so Edit and Redeploy do not apply.
 
 ### L. Import data from CSV — `Drawer`, `Alert`, `DataTable`, `Button` (optional)
 
@@ -102,7 +102,7 @@ The block takes its records through props and emits every action; it fetches not
 | ------------------ | -------------------------- | ------------------------------------------------------------------------------------ |
 | `run`              | `(event, sql)`             | Run query, Refresh results, or Run query in a history row's menu.                    |
 | `refresh-tables`   | `(event)`                  | Refresh tables in the side panel.                                                    |
-| `create-table`     | `(event)`                  | Create Table, in the side panel or the empty database.                               |
+| `create-table`     | `(event)`                  | Create table, in the side panel or the empty database.                               |
 | `delete-table`     | `(event, table)`           | Delete table in a table's menu, once the table name is typed in its `ConfirmDialog`. |
 | `refresh`          | `(event)`                  | Refresh in the Data toolbar.                                                         |
 | `retry`            | `(event)`                  | Retry in the rows error alert.                                                       |
@@ -164,7 +164,7 @@ Then delete `sample.ts` and its import.
 ## Copy
 
 - **Tabs:** one noun each, e.g. "Tables", "Editor".
-- **Create action:** `Create <Object>`, e.g. "Create Table", the same in the panel and the empty state.
+- **Create action:** `Create <Object>`, e.g. "Create table", the same in the panel and the empty state.
 - **Editor toolbar:** verb-first, e.g. "Run query", "Prettify", "Templates".
 - **Editor placeholder:** one instruction, e.g. "Write your SQL query here".
 - **Search:** names the scope, e.g. "Search tables", "Search queries", "Search templates".
@@ -179,18 +179,18 @@ Then delete `sample.ts` and its import.
 - Each side `Sidebar` is named (Tables, Query history) with its own collapse, expand and resize labels.
 - The `CodeEditor` has the `aria-label` "SQL editor"; its markers are listed in its problems list as text, not by colour.
 - Every icon-only button has an `aria-label` that matches its `Tooltip`; the rows table is named `Rows of <table>` and its selection checkboxes come from `DataTable`, named per row.
-- On Create Database, the Name error is the input's `aria-describedby` and focus returns to the input after a failed submit.
+- On Create database, the Name error is the input's `aria-describedby` and focus returns to the input after a failed submit.
 - `ToggleGroup`s are named ("Table view", "Result view") and each paged table names its own pagination.
 - The templates drawer traps focus while open and closes on Escape.
 - In the import drawer each mapping `Select` is named `Table column for <CSV column>`, the mapping and the per-line errors are named lists, and the ready count is a polite live region, so changing a mapping announces the new count.
 - `⌘ Enter` (`Ctrl Enter` off Apple) runs the query from anywhere on the page, the SQL editor included, where a bare `Enter` stays a new line; it does nothing while a query runs. Run query carries `aria-keyshortcuts` and a `Kbd` keycap.
-- Create Database opens with focus in the Name field, and `⌘ Enter` (`Ctrl Enter` off Apple) submits it from any field, the same as Create Database.
+- Create database opens with focus in the Name field, and `⌘ Enter` (`Ctrl Enter` off Apple) submits it from any field, the same as Create database.
 
 ## States
 
 - Tables: the Tables tab with the tables listed in the side panel and the selected table's Data view in the pane (the sample, or `tables`).
 - Schema: `defaultTableView="definition"`, the Definition view of customers, with the Columns heading, Add column and a card of column name, type and constraints.
-- NoTables: `:tables="[]"`, a database with no tables; the side panel says so and the pane shows the Create Table empty state.
+- NoTables: `:tables="[]"`, a database with no tables; the side panel says so and the pane shows the Create table empty state.
 - Query: `tab="editor"` with `sql`, `history` and `result`, the Editor tab after a query ran, with the history in the side panel, the statement in the editor and its rows in Results.
 - Templates: `tab="editor"` and `defaultTemplatesOpen`, the Editor tab before anything ran, with Results ready to execute and the SQL quick templates drawer open over it.
 - Loading: `loading`, the tables list and the selected table's rows are loading; `Skeleton` lines hold the side panel and the rows table shows its loading state.
@@ -205,7 +205,7 @@ Then delete `sample.ts` and its import.
 - `view/view-table` — the database list this workspace is opened from.
 - `edit/edit-delete-dialog` — the dialog behind Delete table.
 - `edit/edit-function` — editing code that is not a query.
-- `edit/edit-schema` — the Create Table, Add column, Add row, Alter column and Truncate table drawers and dialogs behind this page's buttons.
-- `state/state-form-validation` (SectionRejected) — the rule the Create Database name conflict follows.
+- `edit/edit-schema` — the Create table, Add column, Add row, Alter column and Truncate table drawers and dialogs behind this page's buttons.
+- `state/state-form-validation` (SectionRejected) — the rule the Create database name conflict follows.
 - `detail/detail-dns-zone` — records of a resource without SQL.
 - `DataTable` — the definition and results tables; see `skills/azion-ui-tables` and `skills/azion-ui-layout`.

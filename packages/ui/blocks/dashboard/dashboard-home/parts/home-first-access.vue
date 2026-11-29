@@ -77,7 +77,7 @@
                 </div>
                 <div class="flex items-center gap-(--spacing-xs)">
                   <Button
-                    label="Create Project"
+                    label="Create project"
                     variant="outline"
                     size="medium"
                     @click="(event) => emit('create-project', event)"

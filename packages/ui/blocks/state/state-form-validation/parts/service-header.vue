@@ -16,12 +16,12 @@
   <AppHeader aria-label="Console">
     <AppHeader.Start>
       <Tooltip
-        content="Back to Services"
+        content="Back to services"
         side="bottom"
       >
         <IconButton
           icon="az az-chevron-left"
-          aria-label="Back to Services"
+          aria-label="Back to services"
           variant="outline"
           size="small"
           href="/services"

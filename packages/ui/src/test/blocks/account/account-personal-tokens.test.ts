@@ -44,23 +44,23 @@ describe('account/tokens', () => {
 
   it('creates a token, shows it once, and clears it on close', async () => {
     const view = render(Tokens)
-    await fireEvent.click(buttonByText('Create Personal Token'))
+    await fireEvent.click(buttonByText('Create personal token'))
     const drawer = await waitFor(() => {
       expect(dialog()).not.toBeNull()
       return dialog() as HTMLElement
     })
-    expect(within(drawer).getByRole('heading', { name: 'Create Personal Token' })).toBeTruthy()
-    await fireEvent.click(buttonByText('Create Personal Token', drawer))
+    expect(within(drawer).getByRole('heading', { name: 'Create personal token' })).toBeTruthy()
+    await fireEvent.click(buttonByText('Create personal token', drawer))
     await waitFor(() => expect(drawer.textContent).toContain('This field is required.'))
     await userEvent.type(within(drawer).getByLabelText(/^Name/), 'Local CLI')
-    await fireEvent.click(buttonByText('Create Personal Token', drawer))
+    await fireEvent.click(buttonByText('Create personal token', drawer))
     await waitFor(() =>
       expect(drawer.textContent).toContain('A token with this name already exists.')
     )
     const name = within(drawer).getByLabelText(/^Name/) as HTMLInputElement
     await userEvent.clear(name)
     await userEvent.type(name, 'Release bot')
-    await fireEvent.click(buttonByText('Create Personal Token', drawer))
+    await fireEvent.click(buttonByText('Create personal token', drawer))
     await waitFor(() => expect(view.emitted<unknown[]>('create')).toHaveLength(1))
     const created = view.emitted<unknown[]>('create')![0][1] as {
       expiresAt: Date
@@ -104,7 +104,7 @@ describe('account/tokens', () => {
 
   it('asks for a date and time in a DatePicker when the expiry is custom', async () => {
     const view = render(Tokens)
-    await fireEvent.click(buttonByText('Create Personal Token'))
+    await fireEvent.click(buttonByText('Create personal token'))
     const drawer = await waitFor(() => {
       expect(dialog()).not.toBeNull()
       return dialog() as HTMLElement
@@ -123,7 +123,7 @@ describe('account/tokens', () => {
       return trigger as HTMLElement
     })
     expect(within(drawer).getByLabelText(/^Expires at/)).toBe(picker)
-    await fireEvent.click(buttonByText('Create Personal Token', drawer))
+    await fireEvent.click(buttonByText('Create personal token', drawer))
     await waitFor(() =>
       expect(drawer.textContent).toContain('Pick the date and time the token expires.')
     )

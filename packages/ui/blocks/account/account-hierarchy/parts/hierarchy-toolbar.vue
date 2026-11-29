@@ -33,7 +33,7 @@
     class="layout-section-start flex flex-wrap items-center gap-(--spacing-xs)"
   >
     <Button
-      label="Create Group"
+      label="Create group"
       icon="az az-folder"
       variant="outline"
       size="medium"

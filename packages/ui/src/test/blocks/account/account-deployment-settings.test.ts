@@ -193,9 +193,9 @@ describe('account/account-deployment-settings', () => {
 
   it('creates a Deployment Setting from the drawer after the name is filled', async () => {
     const view = render(BuildDeployment)
-    await fireEvent.click(buttonByText('Create Deployment Setting', view.container as HTMLElement)!)
+    await fireEvent.click(buttonByText('Create deployment setting', view.container as HTMLElement)!)
     await waitFor(() => expect(dialog()).not.toBeNull())
-    expect(dialog()!.textContent).toContain('Create Deployment Setting')
+    expect(dialog()!.textContent).toContain('Create deployment setting')
     const submit = Array.from(dialog()!.querySelectorAll('button[type="submit"]'))[0] as HTMLElement
     await fireEvent.click(submit)
     await waitFor(() => expect(dialog()!.textContent).toContain('This field is required.'))

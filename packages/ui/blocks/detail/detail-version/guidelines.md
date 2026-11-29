@@ -37,7 +37,7 @@ The open tab scrolls in a fading `ScrollArea`. A small `PageHeader` names the ta
 
 ### E. Version bar — `Tag`, `SplitButton`, `Button`, `Spinner` (required)
 
-A bar pinned to the bottom of the settings pane, aligned with the column above it. It names the state with a `Tag` and one sentence. On a draft it holds a primary medium `SplitButton` that saves and deploys, with Save and build and Save in its menu. On a built version it reads Viewing a deployed version with a Read-only tag and offers Add Version and Redeploy.
+A bar pinned to the bottom of the settings pane, aligned with the column above it. It names the state with a `Tag` and one sentence. On a draft it holds a primary medium `SplitButton` that saves and deploys, with Save and build and Save in its menu. On a built version it reads Viewing a deployed version with a Read-only tag and offers Add version and Redeploy.
 
 ### F. Version history — `IconButton`, `Tag`, `Field`, `Textarea`, `Button`, `Avatar` (optional)
 
@@ -53,11 +53,11 @@ A `ConfigProvider` under the page root passes `now` to every relative time on th
 
 ## List tabs
 
-Source, Device Groups, Cache Settings and Functions Instances are lists inside the version: a small `PageHeader` with an outlined add action, the controls row of `view/view-table` (search, Refresh, Download CSV, Columns) and a flush `DataTable` in a `Card`, paginated at 10. Its `#empty` slot tells a search that matches nothing (No matching, with Clear search) apart from a list with nothing yet (the add action). The name cell is a button that opens the edit `Drawer`, the same drawer the add action opens, built as in `create/create-drawer`: `SettingsGroup`s of `Field`s (Device Groups, Functions Instances) or of `SettingsRow`s in a `Card` (Cache Settings, reusing the rows of `edit/edit-resource#CacheSettings` plus Adaptive delivery and a Device groups `MultiSelect`). Functions Instances renders the arguments as a `SchemaForm` when the function declares a schema and as a JSON `CodeEditor` when it does not, and its function `Select` ends on Create Function. Source embeds the file browser: Upload Files in the heading, Open in Object Storage in the controls row, the folder path as a `Breadcrumb` and an `EmptyState` with Upload Files and Open Bucket. Saving a drawer changes the draft only; the version bar still deploys it.
+Source, Device Groups, Cache Settings and Functions Instances are lists inside the version: a small `PageHeader` with an outlined add action, the controls row of `view/view-table` (search, Refresh, Download CSV, Columns) and a flush `DataTable` in a `Card`, paginated at 10. Its `#empty` slot tells a search that matches nothing (No matching, with Clear search) apart from a list with nothing yet (the add action). The name cell is a button that opens the edit `Drawer`, the same drawer the add action opens, built as in `create/create-drawer`: `SettingsGroup`s of `Field`s (Device Groups, Functions Instances) or of `SettingsRow`s in a `Card` (Cache Settings, reusing the rows of `edit/edit-resource#CacheSettings` plus Adaptive delivery and a Device groups `MultiSelect`). Functions Instances renders the arguments as a `SchemaForm` when the function declares a schema and as a JSON `CodeEditor` when it does not, and its function `Select` ends on Create function. Source embeds the file browser: Upload files in the heading, Open in Object Storage in the controls row, the folder path as a `Breadcrumb` and an `EmptyState` with Upload files and Open bucket. Saving a drawer changes the draft only; the version bar still deploys it.
 
 ## Creating and not found
 
-While Add Version copies a built version into a new draft (`creating`), the workspace is drawn as `Skeleton` wires in a busy status region named "Creating a new version from <id>." and the version bar shows a `Spinner`, "Creating new version…", the copy line, Add Version loading and Redeploy disabled. A version link that points nowhere keeps the trail and renders a bordered `EmptyState` with View Versions.
+While Add version copies a built version into a new draft (`creating`), the workspace is drawn as `Skeleton` wires in a busy status region named "Creating a new version from <id>." and the version bar shows a `Spinner`, "Creating new version…", the copy line, Add version loading and Redeploy disabled. A version link that points nowhere keeps the trail and renders a bordered `EmptyState` with View versions.
 
 ## Data
 
@@ -82,8 +82,8 @@ The block takes its versions and settings through props and emits every action; 
 | ------------------ | ------------------------------- | -------------------------------------------------------------------------- |
 | `save`             | `(event, { action, settings })` | The Save split button on a draft; `action` is `deploy`, `build` or `save`. |
 | `save-description` | `(event, description)`          | Save under the description editor in the history.                          |
-| `add-version`      | `(event)`                       | Add Version in the bar or the version picker footer.                       |
-| `add-environment`  | `(event)`                       | Add Environment in the environment picker footer.                          |
+| `add-version`      | `(event)`                       | Add version in the bar or the version picker footer.                       |
+| `add-environment`  | `(event)`                       | Add environment in the environment picker footer.                          |
 | `redeploy`         | `(event)`                       | Redeploy on a deployed version.                                            |
 | `revert`           | `(event, version)`              | The revert dialog was confirmed.                                           |
 
@@ -141,11 +141,11 @@ Then delete `sample.ts` and its import.
 - **Version state tags:** one word, e.g. "Draft", "Deployed", "Ready", "Editable", "Read-only".
 - **Version bar:** one sentence on what the user can do, e.g. "This version is open for editing. Deploy it when ready." or "Viewing a deployed version".
 - **Save actions:** verb first, three words or fewer, e.g. "Save and deploy", "Save and build", "Save".
-- **Built version actions:** "Add Version", "Redeploy"; on an earlier version "Revert to <id>".
+- **Built version actions:** "Add version", "Redeploy"; on an earlier version "Revert to <id>".
 - **Revert:** bar "Viewing an earlier version"; dialog title "Revert to <id>?", description "Reverting deploys <id> to Production in place of <deployed>. <deployed> stays in the version history, so you can redeploy it later."; diff heading "What changes against <deployed>"; toasts "Reverting to <id>…" then "<id> is deployed.", actions "Edit" and "Redeploy".
-- **List tabs:** add actions name the object, e.g. "Add Device Group", "Add Cache Settings", "Add Functions Instance"; drawer titles "Add …" or "Edit …"; success toasts "Device group \"mobile\" saved." with "The change is part of this draft until you deploy it."
-- **Creating and not found:** "Creating new version…", "Copying <id> into a new draft."; "Version not found" with "View Versions".
-- **Version picker:** search placeholder "Search versions", no-match line `No versions match "<query>".`, footer "Add Version".
+- **List tabs:** add actions name the object, e.g. "Add device group", "Add cache settings", "Add Functions Instance"; drawer titles "Add …" or "Edit …"; success toasts "Device group \"mobile\" saved." with "The change is part of this draft until you deploy it."
+- **Creating and not found:** "Creating new version…", "Copying <id> into a new draft."; "Version not found" with "View versions".
+- **Version picker:** search placeholder "Search versions", no-match line `No versions match "<query>".`, footer "Add version".
 - **Setting rows:** a noun title and one sentence with a period, e.g. "Active" with "When disabled, the resource stops serving traffic."
 - **History:** "Current version", an empty changes line, e.g. "No changes yet. Each change you save shows up here.", description placeholder "What changed in this version?".
 - Follow `skills/azion-ui-microcopy`: sentence case, no em dash, no "please", no exclamation marks.
@@ -163,12 +163,12 @@ Then delete `sample.ts` and its import.
 ## States
 
 - Draft: the default render, a version with `state: 'draft'` on its Settings tab, with the Editable tag and the Save and deploy split button in the version bar.
-- Deployed: `version-id` on the version with `state: 'deployed'`, read-only, the fieldset disabled and the version bar offering Add Version and Redeploy.
+- Deployed: `version-id` on the version with `state: 'deployed'`, read-only, the fieldset disabled and the version bar offering Add version and Redeploy.
 - Revert: `version-id` on an earlier version with `state: 'ready'` and `history-open`, read-only, Revert to <id> in the bar and a confirmation with the `revertDiff`; `reverting` shows the run.
 - VersionHistory: `history-open` on the draft, the current version, the empty changes entry and the five newest earlier versions.
-- EnvironmentCrumb: `environments` set, for a resource that is deployed to several environments. The page's `ConsoleLayout.Breadcrumb` ends on two control crumbs, environment then version, each a small transparent `Select` with a search field (`Switch environment`, `Switch version`). Environments carry their deployment policy as a `Tag` and Add Environment in the footer; picking an environment moves the version crumb to the version live there, and each version option says where it is live (Live in Production). The environment always comes before the version, because a version is chosen within an environment.
+- EnvironmentCrumb: `environments` set, for a resource that is deployed to several environments. The page's `ConsoleLayout.Breadcrumb` ends on two control crumbs, environment then version, each a small transparent `Select` with a search field (`Switch environment`, `Switch version`). Environments carry their deployment policy as a `Tag` and Add environment in the footer; picking an environment moves the version crumb to the version live there, and each version option says where it is live (Live in Production). The environment always comes before the version, because a version is chosen within an environment.
 - Creating: `creating` on the deployed AEO25I38, the workspace as `Skeleton` wires and the version bar busy.
-- NotFound: a version that does not exist, a bordered `EmptyState` with View Versions.
+- NotFound: a version that does not exist, a bordered `EmptyState` with View versions.
 - Source: `tab="source"` with its panel in the `#source` slot, the file list of the version bucket with its folder path and Open in Object Storage.
 - DeviceGroups: `tab="device-groups"` with its panel in the `#device-groups` slot, the groups table and the add or edit drawer with the User-Agent expression.
 - CacheSettings: `tab="cache-settings"` with its panel in the `#cache-settings` slot, the cache settings table and the add or edit drawer with Adaptive delivery and Device groups.

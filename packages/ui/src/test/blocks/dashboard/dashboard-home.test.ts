@@ -84,7 +84,7 @@ describe('dashboard/dashboard-home data', () => {
   it('shows the first-access screen when every list is empty, and emits its actions', async () => {
     const view = render(Home, { props: { projects: [], resources: [], domains: [], recents: [] } })
     expect(view.container.textContent).toContain("Let's build something new.")
-    await fireEvent.click(view.getByRole('button', { name: 'Create Project' }))
+    await fireEvent.click(view.getByRole('button', { name: 'Create project' }))
     await fireEvent.click(view.getByRole('button', { name: 'Copy prompt' }))
     expect(view.emitted('create-project')).toHaveLength(1)
     expect(view.emitted('copy-prompt')).toHaveLength(1)

@@ -38,10 +38,10 @@ const footerOf = (root: globalThis.ParentNode) =>
 const buttonsOf = (footer: HTMLElement) => [...footer.querySelectorAll<HTMLElement>('button')]
 
 describe('Wizard footer in the blocks at narrow widths', () => {
-  it.each([320, 390])('fits Create Organization in the onboarding card at %i px', async (width) => {
+  it.each([320, 390])('fits Create organization in the onboarding card at %i px', async (width) => {
     await atWidth(width)
     const view = render(Profile)
-    const create = await view.findByRole('button', { name: 'Create Organization' })
+    const create = await view.findByRole('button', { name: 'Create organization' })
     await frame()
     const footer = footerOf(view.container)
     expect(inside(create.getBoundingClientRect(), footer.getBoundingClientRect())).toBe(true)

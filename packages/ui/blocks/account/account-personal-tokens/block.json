@@ -3,7 +3,7 @@
   "name": "AccountPersonalTokens",
   "title": "Blocks/Account/AccountPersonalTokens",
   "surface": "app",
-  "summary": "The Personal tokens page of the account settings: a `PageHeader` with Documentation and Create Personal Token, the view-table controls row (`PropertyFilter` over name, description and status, Refresh and Download CSV as `IconButton`s, `CollectionPreferences`) over a `DataTable` of tokens (name, description, `TableCellStatus` for Active, Expires in N days, Expired or Revoked, the expiry date, `TableCellTime` for last use and creation, `TableCellActions` with Revoke or Delete), all on one `useCollection`. Create opens a `Drawer` (name, description, expiry `Select` that states the date, or a custom date and time picked in a `DatePickerRoot` (the DatePicker) with `show-time`), and the new secret appears once in a `Dialog` with a warning `Alert`, a read-only `PasswordInput` and a `CopyButton`. Revoke and Delete go through `ConfirmDialog`, and their outcome is a toast. A page body for ConsoleLayout, rendered in its default slot.",
+  "summary": "The Personal tokens page of the account settings: a `PageHeader` with Documentation and Create personal token, the view-table controls row (`PropertyFilter` over name, description and status, Refresh and Download CSV as `IconButton`s, `CollectionPreferences`) over a `DataTable` of tokens (name, description, `TableCellStatus` for Active, Expires in N days, Expired or Revoked, the expiry date, `TableCellTime` for last use and creation, `TableCellActions` with Revoke or Delete), all on one `useCollection`. Create opens a `Drawer` (name, description, expiry `Select` that states the date, or a custom date and time picked in a `DatePickerRoot` (the DatePicker) with `show-time`), and the new secret appears once in a `Dialog` with a warning `Alert`, a read-only `PasswordInput` and a `CopyButton`. Revoke and Delete go through `ConfirmDialog`, and their outcome is a toast. A page body for ConsoleLayout, rendered in its default slot.",
   "preview": {
     "layout": "fullscreen",
     "background": "dark"
@@ -46,7 +46,7 @@
   "variants": [
     {
       "name": "Empty",
-      "summary": "No token yet: the heading stays and a flush card with an EmptyState and Create Personal Token replaces the controls row and the table.",
+      "summary": "No token yet: the heading stays and a flush card with an EmptyState and Create personal token replaces the controls row and the table.",
       "file": "variants/empty.vue"
     },
     {

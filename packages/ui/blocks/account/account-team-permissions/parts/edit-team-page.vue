@@ -143,7 +143,7 @@
     ref="pageEl"
     class="flex h-dvh flex-col bg-(--bg-canvas)"
   >
-    <TeamFormHeader page="Edit Team" />
+    <TeamFormHeader page="Edit team" />
 
     <main
       class="animate-page-enter motion-reduce:animate-none flex min-h-0 flex-1 flex-col overflow-auto"
@@ -159,7 +159,7 @@
             class="layout-column-form layout-boundary-inline flex flex-col pb-(--layout-section-gap) pt-(--layout-section-gap)"
           >
             <PageHeader
-              title="Edit Team"
+              title="Edit team"
               description="A team is a named set of permissions. People added to it get exactly what it grants."
               size="small"
               title-id="edit-team-title"
@@ -169,7 +169,7 @@
               class="mx-0 mt-(--layout-section-gap) flex min-w-0 flex-col border-0 p-0"
               :disabled="submitting"
             >
-              <legend class="sr-only">Edit Team</legend>
+              <legend class="sr-only">Edit team</legend>
 
               <SettingsGroup
                 label="General"

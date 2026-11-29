@@ -7,7 +7,7 @@ export const sampleSteps: ProductionChecklistStep[] = [
     title: 'Add a custom domain',
     description:
       'Serve this service on a domain of your own, with a free HTTPS certificate, instead of the generated hostname.',
-    actionLabel: 'Add Domain',
+    actionLabel: 'Add domain',
     done: true,
     doneNote: 'Serving shop.example.com.'
   },
@@ -17,7 +17,7 @@ export const sampleSteps: ProductionChecklistStep[] = [
     title: 'Enable a security policy',
     description:
       'Attach a policy so requests are inspected before they reach the service. Rate limiting, access rules, and IP allowlists.',
-    actionLabel: 'Attach Policy',
+    actionLabel: 'Attach policy',
     done: false,
     doneNote: ''
   },
@@ -26,7 +26,7 @@ export const sampleSteps: ProductionChecklistStep[] = [
     icon: 'az az-file',
     title: 'Set custom error pages',
     description: 'Answer 4xx and 5xx with your own page instead of the default response.',
-    actionLabel: 'Add Error Page',
+    actionLabel: 'Add error page',
     done: false,
     doneNote: ''
   }

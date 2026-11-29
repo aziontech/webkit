@@ -125,7 +125,7 @@ export const productionSteps: ProductionStep[] = [
     title: 'Add a custom domain',
     description:
       'Serve this service on a domain of your own, with a free HTTPS certificate, instead of the generated hostname.',
-    actionLabel: 'Add Domain',
+    actionLabel: 'Add domain',
     done: false
   },
   {

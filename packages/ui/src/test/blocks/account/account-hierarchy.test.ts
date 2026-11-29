@@ -48,7 +48,7 @@ describe('account/account-hierarchy', () => {
 
   it('finds a nested resource by name and keeps its ancestors open', async () => {
     const view = render(ManageResources)
-    expect(view.getByRole('link', { name: 'Create Workspace' })).toBeTruthy()
+    expect(view.getByRole('link', { name: 'Create workspace' })).toBeTruthy()
     await userEvent.type(view.getByRole('textbox', { name: 'Search resources' }), 'media')
     await waitFor(() => expect(rowNames()).toEqual(['org-1001', 'grp-2102', 'ws-30455']))
   })

@@ -24,7 +24,7 @@
   import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
-  const breadcrumb = [{ label: 'Databases', href: '/databases' }, { label: 'Create Database' }]
+  const breadcrumb = [{ label: 'Databases', href: '/databases' }, { label: 'Create database' }]
 
   const blank = () => ({ name: '', active: true })
   const form = reactive(blank())
@@ -95,7 +95,7 @@
         description: 'It is empty. Create a table or run a query to add one.',
         actions: [
           { label: 'Open database', onClick: () => {} },
-          { label: 'Create Table', onClick: () => {} }
+          { label: 'Create table', onClick: () => {} }
         ]
       })
     }, 900)
@@ -131,7 +131,7 @@
       <AppHeader.Start>
         <IconButton
           icon="az az-chevron-left"
-          aria-label="Back to Databases"
+          aria-label="Back to databases"
           variant="outline"
           size="small"
         />
@@ -168,7 +168,7 @@
             class="layout-column-form layout-boundary-inline flex flex-col pb-(--layout-section-gap) pt-(--layout-section-gap)"
           >
             <PageHeader
-              title="Create Database"
+              title="Create database"
               description="A SQL database that applications, functions and APIs can query at the edge."
               size="small"
               title-id="create-database-title"
@@ -178,7 +178,7 @@
               class="mx-0 mt-(--layout-section-gap) flex min-w-0 flex-col border-0 p-0"
               :disabled="submitting"
             >
-              <legend class="sr-only">Create Database</legend>
+              <legend class="sr-only">Create database</legend>
 
               <SettingsGroup
                 label="General"

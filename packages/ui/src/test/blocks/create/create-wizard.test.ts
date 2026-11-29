@@ -83,7 +83,7 @@ describe('create-wizard#CreateAndDeploy', () => {
     expect(dirty.emitted('cancel')).toBeUndefined()
   })
 
-  it('asks before Cancel or Back to Services discards the answers', async () => {
+  it('asks before Cancel or Back to services discards the answers', async () => {
     const view = render(MultipageCreateAndDeploy)
     await fireEvent.click(screen.getByRole('radio', { name: /web-app/ }))
     await fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
@@ -92,7 +92,7 @@ describe('create-wizard#CreateAndDeploy', () => {
     await fireEvent.click(within(confirm).getByRole('button', { name: 'Keep editing' }))
     await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull(), wait)
     expect(view.emitted('cancel')).toBeUndefined()
-    await fireEvent.click(screen.getByRole('button', { name: 'Back to Services' }))
+    await fireEvent.click(screen.getByRole('button', { name: 'Back to services' }))
     const again = await screen.findByRole('alertdialog')
     await fireEvent.click(within(again).getByRole('button', { name: 'Discard changes' }))
     await waitFor(() => expect(view.emitted('cancel')).toHaveLength(1), wait)
@@ -158,7 +158,7 @@ describe('create-wizard', () => {
     await fireEvent.click(within(confirm).getByRole('button', { name: 'Keep editing' }))
     await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull(), wait)
     expect(view.emitted('cancel')).toBeUndefined()
-    await fireEvent.click(screen.getByRole('button', { name: 'Back to Access Lists' }))
+    await fireEvent.click(screen.getByRole('button', { name: 'Back to access lists' }))
     const again = await screen.findByRole('alertdialog')
     await fireEvent.click(within(again).getByRole('button', { name: 'Discard changes' }))
     await waitFor(() => expect(view.emitted('cancel')).toHaveLength(1), wait)

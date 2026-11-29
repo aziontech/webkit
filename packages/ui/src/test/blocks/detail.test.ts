@@ -61,15 +61,15 @@ describe('the load states of the detail blocks', () => {
     const labels = Array.from(status.querySelectorAll('button')).map((button) =>
       button.textContent?.trim()
     )
-    expect(labels).toEqual(expect.arrayContaining(['Add Record', 'Import zone file']))
+    expect(labels).toEqual(expect.arrayContaining(['Add record', 'Import zone file']))
   })
 
-  it('detail-domains-card keeps its footer with 0 domains and Add Domain when there are none', async () => {
+  it('detail-domains-card keeps its footer with 0 domains and Add domain when there are none', async () => {
     const view = render(DomainsCardEmpty)
     await waitFor(() => expect(view.container.textContent).toContain('0 domains'))
     expect(view.container.textContent).toContain('No domains yet')
     expect(view.container.textContent).not.toContain('No data yet')
-    expect(view.getAllByRole('button', { name: 'Add Domain' })).toHaveLength(1)
+    expect(view.getAllByRole('button', { name: 'Add domain' })).toHaveLength(1)
     expect(view.container.querySelector('[role="alert"]')).toBeNull()
   })
 })

@@ -47,7 +47,7 @@ describe('detail and top-bar blocks on a phone', () => {
     const view = at(320, TopBarCreation)
     const shown = (label: string) =>
       view.queryAllByText(label).filter((el) => el.getClientRects().length > 0)
-    const [current] = shown('Create Resource')
+    const [current] = shown('Create resource')
     expect(current).toBeTruthy()
     expect(current!.scrollWidth).toBeLessThanOrEqual(current!.clientWidth + 1)
   })

@@ -17,7 +17,7 @@ describe('detail/detail-production-checklist', () => {
     const view = render(DetailProductionChecklist)
     await fireEvent.click(view.getByRole('button', { name: /Enable a security policy/ }))
     const drawer = await waitFor(() => view.getByRole('dialog', { name: /Ship to production/ }))
-    expect(drawer.textContent).toContain('Attach Policy')
+    expect(drawer.textContent).toContain('Attach policy')
     await fireEvent.click(buttonByText('Done', drawer))
     await waitFor(() => expect(view.queryByRole('dialog')).toBeNull())
     await fireEvent.click(view.getByRole('button', { name: 'Expand the production checklist' }))
@@ -33,7 +33,7 @@ describe('detail/detail-production-checklist', () => {
         icon: 'az az-globe',
         title: 'Point the Acme domain',
         description: 'Serve acme-store on www.example.com.',
-        actionLabel: 'Add Domain',
+        actionLabel: 'Add domain',
         done: false,
         doneNote: ''
       }
@@ -43,7 +43,7 @@ describe('detail/detail-production-checklist', () => {
     expect(drawer.textContent).toContain('0 of 1')
     expect(drawer.textContent).toContain('Point the Acme domain')
     expect(drawer.textContent).not.toContain('Enable a security policy')
-    await fireEvent.click(buttonByText('Add Domain', drawer))
+    await fireEvent.click(buttonByText('Add domain', drawer))
     const emitted = view.emitted('step-action')
     expect(emitted).toHaveLength(1)
     expect((emitted[0] as unknown[])[1]).toEqual(steps[0])

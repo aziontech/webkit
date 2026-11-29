@@ -29,7 +29,7 @@ test('consistent-header-action-size', () => {
     valid: [
       {
         code: sfc(
-          '<Button label="Documentation" variant="outline" size="medium" /><Button label="Create Resource" variant="primary" size="medium" />'
+          '<Button label="Documentation" variant="outline" size="medium" /><Button label="Create resource" variant="primary" size="medium" />'
         )
       },
       { code: sfc('<IconButton icon="az az-refresh" aria-label="Refresh" size="medium" />') },
@@ -44,12 +44,12 @@ test('consistent-header-action-size', () => {
     invalid: [
       {
         code: sfc(
-          '<Button label="Documentation" variant="outline" size="medium" /><Button label="Create Resource" variant="primary" size="large" />'
+          '<Button label="Documentation" variant="outline" size="medium" /><Button label="Create resource" variant="primary" size="large" />'
         ),
         errors: [{ messageId: 'size' }]
       },
       {
-        code: sfc('<Button label="Create Resource" variant="primary" />'),
+        code: sfc('<Button label="Create resource" variant="primary" />'),
         errors: [{ messageId: 'size' }]
       },
       {

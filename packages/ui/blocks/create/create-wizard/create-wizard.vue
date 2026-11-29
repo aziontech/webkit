@@ -241,7 +241,7 @@
 <template>
   <WizardFrame
     v-model="stepIndex"
-    back-label="Back to Access Lists"
+    back-label="Back to access lists"
     :breadcrumb="breadcrumb"
     title="Create access list"
     description="An access list groups IP addresses, countries or ASNs that policy rules match on. Answer each step, review, then create it."

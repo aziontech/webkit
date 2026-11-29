@@ -116,7 +116,7 @@
   const tableEl = ref<TableExposed | null>(null)
 
   const upload = () =>
-    toast.info('Upload Files', {
+    toast.info('Upload files', {
       description: `Files you upload land in ${bucket} and ship with the next build of this version.`
     })
   const matchingRows = computed(() =>
@@ -142,7 +142,7 @@
         <ListTabHeader
           title="Source"
           :description="`Files this version serves, stored in the ${bucket} bucket.`"
-          action-label="Upload Files"
+          action-label="Upload files"
           action-icon="az az-upload"
           @action="upload"
         />
@@ -233,14 +233,14 @@
                   >
                     <template #actions>
                       <Button
-                        label="Upload Files"
+                        label="Upload files"
                         variant="outline"
                         size="medium"
                         icon="az az-upload"
                         @click="upload"
                       />
                       <Button
-                        label="Open Bucket"
+                        label="Open bucket"
                         variant="ghost"
                         size="medium"
                         :href="`/object-storage/${bucket}`"

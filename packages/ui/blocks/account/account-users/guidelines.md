@@ -18,7 +18,7 @@ Who can sign in to the account, with which role and through which teams. An admi
 
 ### A. Page heading — `PageHeader`, `Button` (required)
 
-Title `Users` and one sentence that names both sources of access: the role decides what a person can do on the account, their teams which resources they reach. Actions: Documentation and the primary `Invite User` at `size="medium"`, which opens the invite drawer.
+Title `Users` and one sentence that names both sources of access: the role decides what a person can do on the account, their teams which resources they reach. Actions: Documentation and the primary `Invite user` at `size="medium"`, which opens the invite drawer.
 
 ### B. Controls row — `PropertyFilter`, `IconButton`, `Tooltip`, `CollectionPreferences` (required)
 
@@ -121,7 +121,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
-- **Title:** `Users`. **Action:** `Invite User`; the drawer title `Invite User`, the submit `Send invitation`.
+- **Title:** `Users`. **Action:** `Invite user`; the drawer title `Invite user`, the submit `Send invitation`.
 - **Roles:** `Owner`, `Admin`, `Developer`, `Viewer`; the dialog `Edit role` with `Save role`.
 - **Statuses:** `Active`, `Invited`, `Inactive`; **Last active** for an invitation: `Not signed in yet`.
 - **Errors:** `Enter the email address to invite.`, `Enter an email address like name@example.com.`, `This person is already in the account.`, `Choose at least one team, or they get no access.`
@@ -133,7 +133,7 @@ Then delete `sample.ts` and its import.
 - The filter is named Filter users; Refresh and Download CSV are icon buttons with an accessible name and a tooltip.
 - Each Teams control is named `Teams of <person>`; the row menu is named `Actions for <person>`.
 - The role form is a `form` named Edit role; the `Select` is labelled Role and described by what the role allows.
-- The invite form is a `form` named Invite User; each `Field` ties its label, description and error to the control, and `Field.Error` is announced when it appears.
+- The invite form is a `form` named Invite user; each `Field` ties its label, description and error to the control, and `Field.Error` is announced when it appears.
 - After a failed Send, focus moves to the first invalid control.
 - The owner's locked controls are disabled and the reason is on the tooltip, not only in color.
 - `/` focuses the property filter from anywhere on the page, except while typing in a field.

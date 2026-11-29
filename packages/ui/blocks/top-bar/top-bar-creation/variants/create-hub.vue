@@ -5,7 +5,7 @@
 <template>
   <TopBarCreation
     back-href="/home"
-    back-label="Back to Home"
+    back-label="Back to home"
     :breadcrumb="[{ label: 'Creation Center', active: true }]"
   />
 </template>

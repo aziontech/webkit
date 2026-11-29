@@ -76,16 +76,16 @@ describe('view/view-table block', () => {
     view.unmount()
     const empty = render(TableViewEmpty)
     await waitFor(() => expect(empty.container.textContent).toContain('No resources yet'))
-    expect(empty.getAllByRole('button', { name: 'Create Resource' })).toHaveLength(1)
+    expect(empty.getAllByRole('button', { name: 'Create resource' })).toHaveLength(1)
     expect(empty.getAllByRole('link', { name: 'Documentation (opens in a new tab)' })).toHaveLength(
       1
     )
-    await fireEvent.click(empty.getByRole('button', { name: 'Create Resource' }))
+    await fireEvent.click(empty.getByRole('button', { name: 'Create resource' }))
   })
 
   it('emits create, refresh and the row actions instead of faking them', async () => {
     const view = render(ViewTable)
-    await fireEvent.click(view.getByRole('button', { name: 'Create Resource' }))
+    await fireEvent.click(view.getByRole('button', { name: 'Create resource' }))
     await fireEvent.click(view.getByRole('button', { name: 'Refresh' }))
     expect(view.emitted<unknown[]>('create')).toHaveLength(1)
     expect(view.emitted<unknown[]>('refresh')).toHaveLength(1)

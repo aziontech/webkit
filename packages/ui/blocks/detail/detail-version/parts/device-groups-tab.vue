@@ -33,7 +33,7 @@
   const editingId = ref('')
   const form = reactive({ name: '', userAgent: '' })
   const errors = reactive({ name: '', userAgent: '' })
-  const drawerTitle = computed(() => (editingId.value ? 'Edit Device Group' : 'Add Device Group'))
+  const drawerTitle = computed(() => (editingId.value ? 'Edit device group' : 'Add device group'))
 
   const openGroup = (group?: DeviceGroup) => {
     editingId.value = group?.id ?? ''
@@ -106,7 +106,7 @@
         <ListTabHeader
           title="Device Groups"
           description="Group requests by their User-Agent, then vary cache and rules by group."
-          action-label="Add Device Group"
+          action-label="Add device group"
           action-icon="az az-plus"
           @action="openGroup()"
         />
@@ -154,7 +154,7 @@
                     no-match="No matching device groups"
                     empty-title="No device groups yet"
                     icon="az az-mobile"
-                    empty-action-label="Add Device Group"
+                    empty-action-label="Add device group"
                     @clear="search = ''"
                     @add="openGroup()"
                   />
@@ -172,7 +172,7 @@
         v-model:open="drawerOpen"
         :title="drawerTitle"
         description="Requests whose User-Agent matches the expression belong to the group."
-        :submit-label="editingId ? 'Save' : 'Add Device Group'"
+        :submit-label="editingId ? 'Save' : 'Add device group'"
         @submit="submit"
       >
         <SettingsGroup

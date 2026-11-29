@@ -188,7 +188,7 @@
           />
           <Button
             v-if="error || loading || status !== 'empty'"
-            label="Create Network List"
+            label="Create network list"
             icon="az az-plus"
             variant="primary"
             size="medium"
@@ -230,7 +230,7 @@
                 >
                   <template #actions>
                     <Button
-                      label="Create Network List"
+                      label="Create network list"
                       icon="az az-plus"
                       variant="primary"
                       size="medium"

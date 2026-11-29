@@ -162,7 +162,7 @@
       <AppHeader.Start>
         <IconButton
           icon="az az-chevron-left"
-          aria-label="Back to Domains"
+          aria-label="Back to domains"
           variant="outline"
           size="small"
           @click="onCancel"

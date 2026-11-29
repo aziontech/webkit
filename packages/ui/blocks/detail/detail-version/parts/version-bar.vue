@@ -130,7 +130,7 @@
           />
           <template v-else>
             <Button
-              label="Add Version"
+              label="Add version"
               variant="outline"
               size="medium"
               icon="az az-plus"

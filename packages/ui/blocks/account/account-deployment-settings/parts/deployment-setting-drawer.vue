@@ -53,7 +53,7 @@
   const nameError = ref('')
   const formEl = ref<HTMLFormElement | null>(null)
   const drawerTitle = computed(() =>
-    editingId.value ? 'Edit Deployment Setting' : 'Create Deployment Setting'
+    editingId.value ? 'Edit deployment setting' : 'Create deployment setting'
   )
 
   const openCreate = () => {
@@ -238,7 +238,7 @@
             />
             <Button
               type="submit"
-              :label="editingId ? 'Save changes' : 'Create Deployment Setting'"
+              :label="editingId ? 'Save changes' : 'Create deployment setting'"
               variant="primary"
               size="medium"
             />

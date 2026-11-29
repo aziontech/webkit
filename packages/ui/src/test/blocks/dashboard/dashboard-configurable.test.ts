@@ -53,7 +53,7 @@ describe('dashboard/dashboard-configurable', () => {
     expect(
       view.container.querySelector('[data-testid="dashboard-configurable__empty"]')
     ).not.toBeNull()
-    expect(view.getByRole('link', { name: 'Create Application' }).getAttribute('href')).toBe(
+    expect(view.getByRole('link', { name: 'Create application' }).getAttribute('href')).toBe(
       '/applications/new'
     )
     expect(view.queryByRole('button', { name: 'Edit layout' })).toBeNull()

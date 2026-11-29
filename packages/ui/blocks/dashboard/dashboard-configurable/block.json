@@ -47,7 +47,7 @@
     },
     {
       "name": "Empty",
-      "summary": "Nothing recorded yet. One bordered page-level EmptyState, No requests yet with Create Application as the next step, replaces the grid and its layout controls instead of repeating the same empty card six times.",
+      "summary": "Nothing recorded yet. One bordered page-level EmptyState, No requests yet with Create application as the next step, replaces the grid and its layout controls instead of repeating the same empty card six times.",
       "file": "variants/empty.vue"
     },
     {

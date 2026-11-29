@@ -69,7 +69,7 @@
   }>()
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
-  const breadcrumb = [{ label: 'Resources', href: '/resources' }, { label: 'Create Resource' }]
+  const breadcrumb = [{ label: 'Resources', href: '/resources' }, { label: 'Create resource' }]
 
   const form = reactive<Omit<CreatePageValues, 'tags'> & { tags: TagEditorTag[] }>({
     name: '',
@@ -166,7 +166,7 @@
       <AppHeader.Start>
         <IconButton
           icon="az az-chevron-left"
-          aria-label="Back to Resources"
+          aria-label="Back to resources"
           variant="outline"
           size="small"
           @click="onCancel"
@@ -207,7 +207,7 @@
             class="layout-column-form layout-boundary-inline flex flex-1 flex-col pb-(--layout-section-gap) pt-(--layout-section-gap)"
           >
             <PageHeader
-              title="Create Resource"
+              title="Create resource"
               description="A resource serves your app on its domains."
               size="small"
               title-id="create-resource-title"
@@ -227,7 +227,7 @@
               :disabled="loading"
               class="mx-0 mt-(--layout-section-gap) flex min-w-0 flex-col border-0 p-0"
             >
-              <legend class="sr-only">Create Resource</legend>
+              <legend class="sr-only">Create resource</legend>
 
               <SettingsGroup
                 label="General"

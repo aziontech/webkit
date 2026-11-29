@@ -315,7 +315,7 @@
             target="_blank"
           />
           <Button
-            label="Invite User"
+            label="Invite user"
             icon="az az-user-plus"
             variant="primary"
             size="medium"
@@ -408,7 +408,7 @@
         >
           <template #actions>
             <Button
-              label="Invite User"
+              label="Invite user"
               icon="az az-user-plus"
               variant="secondary"
               size="small"

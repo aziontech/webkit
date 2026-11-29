@@ -255,7 +255,7 @@
               target="_blank"
             />
             <Button
-              label="Create Personal Token"
+              label="Create personal token"
               icon="az az-plus"
               variant="primary"
               size="medium"
@@ -339,7 +339,7 @@
               >
                 <template #actions>
                   <Button
-                    label="Create Personal Token"
+                    label="Create personal token"
                     icon="az az-plus"
                     variant="secondary"
                     size="small"

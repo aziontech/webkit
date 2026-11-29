@@ -29,7 +29,7 @@ describe('settings/settings-form · Profile', () => {
   it('shows Client ID as copyable text and marks the GitHub tab link as external', () => {
     const view = render(Profile)
     expect(view.queryByRole('textbox', { name: 'Client ID' })).toBeNull()
-    expect(view.getByRole('button', { name: 'Copy Client ID' })).toBeTruthy()
+    expect(view.getByRole('button', { name: 'Copy client ID' })).toBeTruthy()
     expect(view.getByTestId('profile-general-group__client-id').textContent).toContain('9757a')
     expect(view.queryByTestId('copy-text')).toBeNull()
     const github = view.getByRole('link', { name: 'Manage GitHub (opens in a new tab)' })

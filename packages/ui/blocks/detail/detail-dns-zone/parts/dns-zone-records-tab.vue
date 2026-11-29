@@ -95,7 +95,7 @@
             @click="(event: MouseEvent) => emit('import', event)"
           />
           <Button
-            label="Add Record"
+            label="Add record"
             icon="az az-plus"
             variant="outline"
             size="medium"
@@ -260,7 +260,7 @@
                     <template #actions>
                       <div class="flex flex-wrap items-center justify-center gap-(--spacing-xs)">
                         <Button
-                          label="Add Record"
+                          label="Add record"
                           icon="az az-plus"
                           variant="secondary"
                           size="small"

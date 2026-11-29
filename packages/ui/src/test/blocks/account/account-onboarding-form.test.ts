@@ -146,9 +146,9 @@ describe('account/account-onboarding-form', () => {
     expect(within(list).getAllByRole('listitem').length).toBeGreaterThan(3)
   })
 
-  it('ends on Create Organization, which asks for both answers first', async () => {
+  it('ends on Create organization, which asks for both answers first', async () => {
     const view = render(Profile)
-    const create = await view.findByRole('button', { name: 'Create Organization' })
+    const create = await view.findByRole('button', { name: 'Create organization' })
     await fireEvent.click(create)
     expect(view.getAllByText('Select one to continue.')).toHaveLength(2)
   })
@@ -166,7 +166,7 @@ describe('account/account-onboarding-form', () => {
         }
       }
     })
-    await fireEvent.click(await view.findByRole('button', { name: 'Create Organization' }))
+    await fireEvent.click(await view.findByRole('button', { name: 'Create organization' }))
     const [event, values] = view.emitted('submit')![0] as [MouseEvent, Record<string, unknown>]
     expect(event).toBeInstanceOf(MouseEvent)
     expect(values).toMatchObject({

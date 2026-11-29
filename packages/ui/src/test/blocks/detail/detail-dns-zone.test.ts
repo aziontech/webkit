@@ -62,7 +62,7 @@ describe('detail/detail-dns-zone', () => {
     expect(root.textContent).toContain('docs.example.net')
     expect(root.textContent).not.toContain('192.0.2.1')
     await fireEvent.click(view.getByRole('button', { name: 'Refresh' }))
-    await fireEvent.click(buttonByText('Add Record', root))
+    await fireEvent.click(buttonByText('Add record', root))
     expect(view.emitted<unknown[]>('refresh')?.[0]?.[0]).toBeInstanceOf(MouseEvent)
     expect(view.emitted<unknown[]>('create')).toHaveLength(1)
   })

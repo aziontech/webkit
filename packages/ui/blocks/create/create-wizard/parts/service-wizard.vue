@@ -233,7 +233,7 @@
 <template>
   <WizardFrame
     v-model="stepIndex"
-    back-label="Back to Services"
+    back-label="Back to services"
     :breadcrumb="breadcrumb"
     title="Create service"
     description="A service is the public entry point: what it serves, and the domain traffic arrives on. The last step provisions both."

@@ -56,12 +56,12 @@ describe('view/view-card block', () => {
     view.unmount()
     const empty = render(CardViewEmpty)
     await waitFor(() => expect(empty.container.textContent).toContain('No applications yet'))
-    expect(empty.getAllByRole('button', { name: 'Create Application' })).toHaveLength(1)
+    expect(empty.getAllByRole('button', { name: 'Create application' })).toHaveLength(1)
   })
 
   it('emits create and delete with the selected applications', async () => {
     const view = render(ViewCard)
-    await fireEvent.click(view.getByRole('button', { name: 'Create Application' }))
+    await fireEvent.click(view.getByRole('button', { name: 'Create application' }))
     expect(view.emitted('create')).toHaveLength(1)
     await fireEvent.click(view.getByRole('checkbox', { name: 'storefront' }))
     await fireEvent.click(view.getByRole('button', { name: 'Delete (1)' }))

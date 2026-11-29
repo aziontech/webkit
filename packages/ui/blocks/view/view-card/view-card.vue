@@ -100,7 +100,7 @@
           />
           <Button
             v-if="error || loading || status !== 'empty'"
-            label="Create Application"
+            label="Create application"
             icon="az az-plus"
             variant="primary"
             size="medium"
@@ -155,7 +155,7 @@
               >
                 <template #actions>
                   <Button
-                    label="Create Application"
+                    label="Create application"
                     icon="az az-plus"
                     variant="primary"
                     size="medium"

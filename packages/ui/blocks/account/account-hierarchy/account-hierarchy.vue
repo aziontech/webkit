@@ -291,7 +291,7 @@
       >
         <template #actions>
           <Button
-            label="Create Workspace"
+            label="Create workspace"
             icon="az az-plus"
             variant="primary"
             size="medium"

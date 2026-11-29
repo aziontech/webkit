@@ -7,7 +7,7 @@ afterEach(() => cleanup())
 describe('top-bar/top-bar-creation', () => {
   it('makes the back control a link to the list it came from', () => {
     const view = render(TopBarCreation)
-    const back = view.getByRole('link', { name: 'Back to Resources' })
+    const back = view.getByRole('link', { name: 'Back to resources' })
     expect(back.getAttribute('href')).toBe('/resources')
   })
 
@@ -16,20 +16,20 @@ describe('top-bar/top-bar-creation', () => {
       props: {
         account: { name: 'Jane Doe', email: 'jane.doe@example.com' },
         backHref: '/domains',
-        backLabel: 'Back to Domains',
+        backLabel: 'Back to domains',
         breadcrumb: [{ label: 'Domains', href: '/domains' }, { label: 'Create Domain' }]
       }
     })
-    expect(view.getByRole('link', { name: 'Back to Domains' }).getAttribute('href')).toBe(
+    expect(view.getByRole('link', { name: 'Back to domains' }).getAttribute('href')).toBe(
       '/domains'
     )
     expect(view.getAllByText('Create Domain').length).toBeGreaterThan(0)
-    expect(view.container.textContent).not.toContain('Create Resource')
+    expect(view.container.textContent).not.toContain('Create resource')
   })
 
   it('drops the back control and the crumb on a terminal screen', () => {
     const view = render(TopBarCreation, { props: { backHref: '', breadcrumb: [] } })
-    expect(view.queryByRole('link', { name: 'Back to Resources' })).toBeNull()
+    expect(view.queryByRole('link', { name: 'Back to resources' })).toBeNull()
     expect(view.queryByRole('navigation')).toBeNull()
     expect(view.getByRole('link', { name: 'Azion home' })).toBeTruthy()
   })
