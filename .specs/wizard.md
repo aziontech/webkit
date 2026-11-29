@@ -3,7 +3,7 @@ name: wizard
 category: navigation
 structure: composition
 status: implemented
-checksum: 292dd2e511e3c09f824657af8424ee27856fb94441a7aad758c920198fd74f2b
+checksum: 23f20de005075e8748f2412b994aeb884323a47468de71c1d6968293224bbaea
 spec_version: 8
 created: 2026-11-10
 last_updated: 2026-11-27
@@ -171,7 +171,7 @@ The root composes, and does not re-implement:
     `error` state with the danger tokens and reads its error word (`stepper.error`, `Needs attention`)
     to screen readers.
 
-  An `optional` step shows the word `Optional` in the `Stepper.Step` default slot. The rail's `v-model`
+  An `optional` step passes the word `Optional` as the `Stepper.Step` description, so it sits directly under the title. The rail's `v-model`
   is the active index as a string, and a rail activation writes `Number(value)` back to the `v-model` index.
 
 - `Button` (`@aziontech/ui/button`) for the three footer actions, all at the house default size
@@ -316,7 +316,7 @@ separated from the content by a top border, and sticks to the bottom of the scro
 | typography (step heading)                 | `.text-heading-sm`      |
 | typography (step description)             | `.text-body-sm`         |
 | typography (Optional, header)             | `.text-body-sm`         |
-| typography (Optional, rail)               | `.text-body-xs`         |
+| typography (Optional, rail)               | `.text-body-sm`         |
 | counter ink                               | `var(--text-muted)`     |
 | heading ink                               | `var(--text-default)`   |
 | description ink                           | `var(--text-muted)`     |
