@@ -7,7 +7,7 @@ spec_version: 6
 template: 2
 created: 2026-11-05
 last_updated: 2026-11-24
-checksum: 33ab77abb122ceb7c7cbadb632ef87adcc5512e478568227708c34c4b6875dfb
+checksum: bf816e2a49519481567d024940703c792981b7dfddd06a8ea9883f8f9bc969c1
 ---
 
 # CompetitorComparisonSection — Component Spec
@@ -167,7 +167,7 @@ _none_
 
 ## Responsive
 
-- Container queries: none; below `sm` the head row names the two platforms in `text-label-sm` text instead of their logos, which would shrink past legibility; from `sm` the logos show at 16 px, and at 24 px from `md`.
+- Container queries: none; below `sm` the head row names the two platforms in `text-label-sm` text instead of their logos, which would shrink past legibility; from `sm` the logos show at one optical height: the Azion wordmark at 16 px and the competitor's logo (a symbol beside a smaller word) in a 20 px box, then 24 px and 32 px from `md`, so the two names read at the same size.
 - Narrow: the capability column keeps its text, the two platform columns narrow to their glyphs.
 - Touch: the hint glyph is a secondary affordance next to the capability name; its touch target grows on a coarse pointer.
 - Reflow: no horizontal scroll at 320 px; the head row stays pinned under the site header at `top: var(--layout-sticky-top)` (the header height by default; `0` inside a scroller with no header above it, so the head row never covers the first category at rest).

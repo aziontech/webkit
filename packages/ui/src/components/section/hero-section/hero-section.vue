@@ -182,7 +182,9 @@
 
   const BANDS: HeroSectionVariant[] = ['title-band', 'center-band', 'compact-band']
 
-  const isScreen = computed(() => !BANDS.includes(props.variant))
+  const isScreen = computed(
+    () => !BANDS.includes(props.variant) && !(props.variant === 'center' && slots.bottom)
+  )
 
   const isCentered = computed(
     () => props.variant !== 'copy-beside-art' && props.variant !== 'compact-band'

@@ -198,6 +198,7 @@
       flush
       variant="frame"
       :columns="3"
+      :class="lanes.length > 0 ? 'border-t border-(--border-default)' : undefined"
     >
       <CardGridCell
         v-for="channel in channels"

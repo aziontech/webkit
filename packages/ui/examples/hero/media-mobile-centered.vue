@@ -14,7 +14,7 @@
 
     <template #media>
       <div
-        class="flex aspect-video w-full items-center justify-center text-center border border-(--border-default) bg-(--bg-surface) text-body-sm text-(--text-muted)"
+        class="flex aspect-video w-full items-center justify-center border border-(--border-default) bg-(--bg-surface) p-(--spacing-md) text-center text-body-sm text-(--text-muted)"
       >
         Any asset — a screenshot, a diagram, a signup form
       </div>

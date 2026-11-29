@@ -6,7 +6,7 @@ status: implemented
 spec_version: 14
 created: 2026-11-05
 last_updated: 2026-11-19
-checksum: a67f0f7d9a6fe50252c5d1476355dd685044ef98d4000560b1d9cb0077f5b859
+checksum: 25da130a2c09f6a4c1f87e08a28c82c1b44f44c578e17a20474af6c7752302d0
 template: 2
 ---
 
@@ -101,10 +101,10 @@ The opening band of a marketing page: the page `h1` with its overline, accent ph
 
 ## Slots
 
-| Slot     | Scope | Notes                                                                                                                                                                  |
-| -------- | ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `top`    | —     | A scene in the window above the copy (`ConsoleMockup`, a diagram). The design sample's hero scenes render here.                                                        |
-| `bottom` | —     | A scene in the window under the copy; it enters after the copy (`animate-content-enter`, off under reduced motion) and fades at the inline edges on narrow containers. |
+| Slot     | Scope | Notes                                                                                                                                                                                                                                                                                                                                          |
+| -------- | ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `top`    | —     | A scene in the window above the copy (`ConsoleMockup`, a diagram). The design sample's hero scenes render here.                                                                                                                                                                                                                                |
+| `bottom` | —     | A scene in the window under the copy; it enters after the copy (`animate-content-enter`, off under reduced motion) and fades at the inline edges on narrow containers. In the `center` layout the band then sizes to its content instead of filling a screen, so the scene sits right under the actions rather than at the foot of the screen. |
 
 ## States
 

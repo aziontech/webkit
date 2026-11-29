@@ -267,7 +267,7 @@
               :src-light="competitorMark.logoLight"
               :artwork="competitorMark.artwork"
               :data-testid="`${testId}__competitor-logo`"
-              class="max-sm:hidden sm:h-4 md:h-6"
+              class="max-sm:hidden sm:h-5 md:h-8"
             />
             <span
               aria-hidden="true"

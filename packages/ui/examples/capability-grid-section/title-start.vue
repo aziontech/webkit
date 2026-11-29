@@ -1,5 +1,6 @@
 <script setup>
   import CapabilityGridSection from '@aziontech/ui/capability-grid-section'
+  import Container from '@aziontech/ui/container'
 
   const items = [
     {
@@ -22,10 +23,12 @@
 </script>
 
 <template>
-  <CapabilityGridSection
-    title-align="start"
-    title="Why you should be a partner"
-    description="Build, sell and deliver modern applications with the Azion team beside you."
-    :items="items"
-  />
+  <Container max-width="site">
+    <CapabilityGridSection
+      title-align="start"
+      title="Why you should be a partner"
+      description="Build, sell and deliver modern applications with the Azion team beside you."
+      :items="items"
+    />
+  </Container>
 </template>

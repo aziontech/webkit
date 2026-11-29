@@ -4,7 +4,7 @@ category: marketing
 structure: monolithic
 status: implemented
 spec_version: 5
-checksum: a79e7e79078c662708bb15b1be360710ed9ba03f0ccc412940fd52c22b57b6b0
+checksum: 0343dd6bd5ea873baeada2bf3cf9427ee188d6bf1ea5212c64b8b1ae450b1ff8
 created: 2026-10-21
 last_updated: 2026-11-18
 ---
@@ -147,7 +147,7 @@ _None — every node is drawn from `spec`._
 | Region                          | Token (TOKENS.md)                                                                                                                                            |
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | root padding                    | `var(--spacing-md)`, `var(--spacing-xl)` at the `3xl` container width                                                                                        |
-| layout gap                      | `var(--spacing-xl)`, `var(--spacing-2xl)` for a wide row                                                                                                     |
+| layout gap                      | stacked: `var(--spacing-2xl)`, so a label chip fits between the nodes; side by side: `var(--spacing-xl)`, `var(--spacing-2xl)` for a wide row                |
 | branch indent (stacked)         | `var(--spacing-12)`                                                                                                                                          |
 | grid gap                        | `var(--spacing-xs)`                                                                                                                                          |
 | connector stroke                | `var(--border-default)` at `var(--border-width-default)`                                                                                                     |
