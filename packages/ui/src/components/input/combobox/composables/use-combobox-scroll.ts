@@ -1,11 +1,11 @@
-import { type ComputedRef, nextTick, onBeforeUpdate, type Ref, watch } from 'vue'
+import { type ComputedRef, nextTick, type Ref, watch } from 'vue'
 
 import type { ComboboxRow } from '../lib/combobox-rows'
 
 type LazyList = { revealAll: () => void }
 
 export interface UseComboboxScrollReturn {
-  setLazy: (el: unknown) => void
+  setLazy: (key: string, el: unknown) => void
   scrollActiveIntoView: () => void
 }
 
@@ -17,12 +17,11 @@ export function useComboboxScroll(
   expanded: ComputedRef<boolean>,
   typing: Ref<boolean>
 ): UseComboboxScrollReturn {
-  const lazyLists = new Set<LazyList>()
-  onBeforeUpdate(() => lazyLists.clear())
-  const setLazy = (el: unknown) => {
+  const lazyLists = new Map<string, LazyList>()
+  const setLazy = (key: string, el: unknown) => {
     if (el && typeof (el as { revealAll?: unknown }).revealAll === 'function') {
-      lazyLists.add(el as LazyList)
-    }
+      lazyLists.set(key, el as LazyList)
+    } else lazyLists.delete(key)
   }
 
   const scrollActiveIntoView = () => {

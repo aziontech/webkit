@@ -1,14 +1,8 @@
 <script setup lang="ts">
   import LazyNodes from '../../../../composables/use-lazy-chunks/lib/lazy-nodes'
-  import { useTranslate } from '../../../../composables/use-translate'
-  import * as en from '../../../../locales/en'
-  import {
-    type ComboboxRow,
-    type ComboboxSection,
-    isDisabledRow,
-    optionLabel
-  } from '../lib/combobox-rows'
-  import type { ComboboxOption } from '../types'
+  import type { ComboboxRow, ComboboxSection } from '../lib/combobox-rows'
+  import type { ComboboxOptionRender } from '../types'
+  import ComboboxOption from './combobox-option.vue'
 
   defineOptions({ name: 'ComboboxSections' })
 
@@ -17,39 +11,29 @@
     sections: ComboboxSection[]
     /** The committed value; its option row is marked selected. */
     selected: string
-    /** Id of the highlighted row. */
-    activeId?: string
+    /** Whether a row id is the highlighted row; only the option rows call it. */
+    isActive: (id: string) => boolean
+    /** Renders the host's option slot, which then replaces the content of every option row. */
+    renderOption?: ComboboxOptionRender
     /** Test id of the host; rows and group titles take it as their prefix. */
     testId: string
-    /** Collects the lazy row lists so the host can mount every chunk. */
-    setLazy: (el: unknown) => void
+    /** Collects the lazy row list of each section, by section id, so the host can mount every chunk. */
+    setLazy: (key: string, el: unknown) => void
   }
 
-  const props = withDefaults(defineProps<ComboboxSectionsProps>(), { activeId: '' })
+  const props = defineProps<ComboboxSectionsProps>()
 
   const emit = defineEmits<{
     commit: [event: MouseEvent | KeyboardEvent, row: ComboboxRow]
     hover: [row: ComboboxRow]
   }>()
 
-  defineSlots<{
-    /** Replaces the content of one option row. */
-    option(props: { option: ComboboxOption; active: boolean; selected: boolean }): unknown
-  }>()
-
-  const { t } = useTranslate({ combobox: en.combobox })
-
   const isSelected = (row: ComboboxRow) =>
     row.kind === 'option' && row.option.value === props.selected
 
-  const OPTION_CLASS =
-    'flex min-h-8 cursor-pointer select-none items-center gap-(--spacing-sm) rounded-(--shape-control) border-y border-transparent bg-clip-padding ' +
-    'forced-colors:border-y-0 px-(--spacing-sm) py-(--spacing-2xs) text-start text-label-sm text-(--text-default) transition-colors duration-150 ease-out ' +
-    'hover:bg-(--bg-hover) ' +
-    'data-[active]:bg-(--bg-hover) ' +
-    'data-[selected]:bg-(--bg-selected) ' +
-    'data-[disabled]:cursor-not-allowed data-[disabled]:text-(--text-disabled) data-[disabled]:hover:bg-transparent ' +
-    'motion-reduce:transition-none pointer-coarse:min-h-11'
+  const onCommit = (event: MouseEvent | KeyboardEvent, row: ComboboxRow) =>
+    emit('commit', event, row)
+  const onHover = (row: ComboboxRow) => emit('hover', row)
 </script>
 
 <template>
@@ -72,59 +56,20 @@
       class="m-0 flex list-none flex-col p-0"
     >
       <LazyNodes
-        :ref="setLazy"
+        :ref="(el) => setLazy(section.id, el)"
         :row-height="32"
       >
-        <li
+        <ComboboxOption
           v-for="row in section.rows"
-          :id="row.id"
           :key="row.id"
-          role="option"
-          tabindex="-1"
-          :aria-selected="isSelected(row)"
-          :aria-disabled="isDisabledRow(row) || undefined"
-          :data-active="(activeId === row.id && !isDisabledRow(row)) || null"
-          :data-selected="isSelected(row) || null"
-          :data-disabled="isDisabledRow(row) || null"
-          :data-type="row.kind"
-          :data-testid="`${testId}__option`"
-          :class="OPTION_CLASS"
-          @click="emit('commit', $event, row)"
-          @keydown.enter.prevent="emit('commit', $event, row)"
-          @mousemove="emit('hover', row)"
-        >
-          <template v-if="row.kind === 'option'">
-            <slot
-              name="option"
-              :option="row.option"
-              :active="activeId === row.id"
-              :selected="isSelected(row)"
-            >
-              <span class="min-w-0 flex-1 truncate"
-                ><bdi>{{ optionLabel(row.option) }}</bdi></span
-              >
-              <span
-                v-if="row.option.description"
-                class="shrink-0 truncate text-label-sm text-(--text-muted)"
-                >{{ row.option.description }}</span
-              >
-            </slot>
-            <i
-              v-if="isSelected(row)"
-              class="az az-check shrink-0 text-body-xs text-(--text-default)"
-              aria-hidden="true"
-            />
-          </template>
-          <template v-else>
-            <i
-              class="az az-plus shrink-0 text-body-xs text-(--text-muted)"
-              aria-hidden="true"
-            />
-            <span class="min-w-0 flex-1 truncate">{{
-              t('combobox.useValue', { value: row.value })
-            }}</span>
-          </template>
-        </li>
+          :row="row"
+          :selected="isSelected(row)"
+          :is-active="isActive"
+          :render-option="renderOption"
+          :test-id="`${testId}__option`"
+          @commit="onCommit"
+          @hover="onHover"
+        />
       </LazyNodes>
     </ul>
   </li>

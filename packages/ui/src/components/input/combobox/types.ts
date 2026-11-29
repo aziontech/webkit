@@ -14,3 +14,10 @@ export type ComboboxOption = {
 
 /** Size token, as `Input`: 28 / 32 / 40 px. */
 export type ComboboxSize = 'small' | 'medium' | 'large'
+
+/** Renders the option slot of one row: the option, whether it is highlighted and whether it is the value. */
+export type ComboboxOptionRender = (scope: {
+  option: ComboboxOption
+  active: boolean
+  selected: boolean
+}) => unknown

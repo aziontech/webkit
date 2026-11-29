@@ -1,7 +1,7 @@
 import userEvent from '@testing-library/user-event'
 import { fireEvent, render, waitFor } from '@testing-library/vue'
 import { describe, expect, it, vi } from 'vitest'
-import { defineComponent, nextTick, ref } from 'vue'
+import { defineComponent, h, nextTick, ref } from 'vue'
 
 import Default from '../../../../examples/combobox/default.vue'
 import Groups from '../../../../examples/combobox/groups.vue'
@@ -479,6 +479,49 @@ describe('Combobox', () => {
       )
       await waitFor(() => expect(optionEls()).toHaveLength(6), { timeout: 2000 })
       view.unmount()
+    })
+  })
+
+  describe('option slot', () => {
+    it('replaces the option content and follows the highlighted and selected row', async () => {
+      const view = render(Combobox, {
+        props: { options, ariaLabel: 'Variable', modelValue: 'API_TOKEN' },
+        slots: {
+          option: (scope: { option: { value: string }; active: boolean; selected: boolean }) =>
+            h(
+              'span',
+              {
+                'data-testid': 'custom',
+                'data-active': String(scope.active),
+                'data-selected': String(scope.selected)
+              },
+              scope.option.value
+            )
+        }
+      })
+      const input = view.getByRole('combobox')
+      await fireEvent.focus(input)
+      await waitFor(() =>
+        expect(document.body.querySelectorAll('[data-testid="custom"]').length).toBe(4)
+      )
+      const custom = () =>
+        Array.from(document.body.querySelectorAll<HTMLElement>('[data-testid="custom"]'))
+      expect(custom().map((el) => el.dataset['selected'])).toEqual([
+        'false',
+        'true',
+        'false',
+        'false'
+      ])
+      await fireEvent.keyDown(input, { key: 'ArrowDown' })
+      await fireEvent.keyDown(input, { key: 'ArrowDown' })
+      await waitFor(() =>
+        expect(custom().map((el) => el.dataset['active'])).toEqual([
+          'false',
+          'true',
+          'false',
+          'false'
+        ])
+      )
     })
   })
 

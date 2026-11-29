@@ -16,7 +16,7 @@
   import { useComboboxScroll } from './composables/use-combobox-scroll'
   import { type ComboboxRow, hasListState, isDisabledRow, optionLabel } from './lib/combobox-rows'
   import ComboboxSections from './parts/combobox-sections.vue'
-  import type { ComboboxOption, ComboboxSize } from './types'
+  import type { ComboboxOption, ComboboxOptionRender, ComboboxSize } from './types'
 
   export type { ComboboxOption, ComboboxSize } from './types'
 
@@ -162,6 +162,9 @@
   const activeId = computed(() =>
     expanded.value && active.value >= 0 ? rows.value[active.value]?.id : undefined
   )
+
+  const isActive = (id: string) => activeId.value === id
+  const renderOption: ComboboxOptionRender = (scope) => slots.option?.(scope)
 
   const { resolvedSide, resolvedAlign, panelSizing, measureAnchor } = useComboboxPanel(
     anchorEl,
@@ -354,22 +357,13 @@
             <ComboboxSections
               :sections="sections"
               :selected="model"
-              :active-id="activeId"
+              :is-active="isActive"
+              :render-option="slots.option ? renderOption : undefined"
               :test-id="testId"
               :set-lazy="setLazy"
               @commit="commit.commitRow"
               @hover="onHover"
-            >
-              <template
-                v-if="slots.option"
-                #option="slotProps"
-              >
-                <slot
-                  name="option"
-                  v-bind="slotProps"
-                />
-              </template>
-            </ComboboxSections>
+            />
           </ul>
           <ListState
             v-if="open"
