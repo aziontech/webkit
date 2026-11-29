@@ -208,7 +208,7 @@
           v-if="doc.related.length"
           class="flex flex-col gap-(--spacing-xs)"
         >
-          <h3 class="text-heading-xs">{{ t.related }}</h3>
+          <h3 class="text-heading-sm">{{ t.related }}</h3>
           <ul class="flex list-disc flex-col gap-(--spacing-2xs) ps-(--spacing-md) text-body-sm">
             <RawHtml
               v-for="line in doc.related"
@@ -227,11 +227,12 @@
       >
         <h2 class="text-heading-md">{{ t.moreExamples }}</h2>
         <LaterExampleCard
-          v-for="example in moreExamples"
+          v-for="(example, position) in moreExamples"
           :key="example.file"
           :dir="doc.exampleDir"
           :example="example"
           :anchor="anchor(example.name)"
+          :defer-code="position > 0"
         />
       </section>
 

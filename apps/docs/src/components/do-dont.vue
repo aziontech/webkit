@@ -91,7 +91,8 @@
         <component
           :is="heading"
           :id="column.id || undefined"
-          class="flex scroll-mt-20 items-center gap-(--spacing-xs) text-label-md text-(--text-default)"
+          :data-level="level"
+          class="flex scroll-mt-20 items-center gap-(--spacing-xs) text-label-md text-(--text-default) data-[level=2]:text-heading-sm data-[level=3]:text-heading-sm"
         >
           <i
             v-if="type !== 'usage'"

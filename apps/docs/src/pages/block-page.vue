@@ -293,7 +293,7 @@
           v-if="related"
           class="flex flex-col gap-(--spacing-xs)"
         >
-          <h3 class="text-heading-xs">{{ t.related }}</h3>
+          <h3 class="text-heading-sm">{{ t.related }}</h3>
           <DocProse>
             <RawHtml :html="related" />
           </DocProse>
