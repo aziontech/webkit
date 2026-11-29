@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, nextTick, onMounted, provide, shallowRef, useAttrs, useId, watch } from 'vue'
+  import { computed, onMounted, provide, shallowRef, useAttrs, useId, watch } from 'vue'
 
   import { useAnnouncer } from '../../../composables/use-announcer'
   import { useFieldAttrs } from '../../../composables/use-field-attrs'
@@ -180,21 +180,6 @@
   const filteredCountries = computed(() => {
     const keys = new Set(filtered.value.map((item) => item.key))
     return props.countries.filter((c) => keys.has(c.code))
-  })
-
-  const centerSelectedCountry = () => {
-    const option = document.getElementById(optionId(selectedCountry.value.code))
-    const list = option?.closest('[role="listbox"]')
-    if (!option || !(list instanceof HTMLElement)) return
-    const offset = option.getBoundingClientRect().top - list.getBoundingClientRect().top
-    list.scrollTop += offset - (list.clientHeight - option.offsetHeight) / 2
-  }
-
-  watch(open, async (isOpen) => {
-    if (!isOpen) return
-    await nextTick()
-    await nextTick()
-    centerSelectedCountry()
   })
 
   watch(

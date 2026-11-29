@@ -60,6 +60,13 @@ const isPrintable = (event: KeyboardEvent) =>
 
 const focusById = (id: string) => document.getElementById(id)?.focus()
 
+function centerInList(option: HTMLElement | null): void {
+  const list = option?.closest('[role="listbox"]')
+  if (!option || !(list instanceof HTMLElement)) return
+  const offset = option.getBoundingClientRect().top - list.getBoundingClientRect().top
+  list.scrollTop += offset - (list.clientHeight - option.offsetHeight) / 2
+}
+
 function nextEnabled(items: SelectSearchItem[], from: number, step: 1 | -1): number {
   for (let i = 1; i <= items.length; i++) {
     const index = (((from + step * i) % items.length) + items.length) % items.length
@@ -161,10 +168,12 @@ export function useSelectSearch(options: UseSelectSearchOptions): UseSelectSearc
     return item && !item.disabled ? item.key : undefined
   })
 
+  const activeOption = () =>
+    activeKey.value ? document.getElementById(optionId(activeKey.value)) : null
+
   const scrollActiveIntoView = async () => {
     await nextTick()
-    if (activeKey.value)
-      document.getElementById(optionId(activeKey.value))?.scrollIntoView({ block: 'nearest' })
+    activeOption()?.scrollIntoView({ block: 'nearest' })
   }
 
   const moveActive = (from: number, step: 1 | -1) => {
@@ -191,7 +200,8 @@ export function useSelectSearch(options: UseSelectSearchOptions): UseSelectSearc
     activeIndex.value = openIndex(filtered.value, toValue(options.selectedKeys), query.value)
     await nextTick()
     focusById(searchId)
-    scrollActiveIntoView()
+    await nextTick()
+    centerInList(activeOption())
   })
 
   return {

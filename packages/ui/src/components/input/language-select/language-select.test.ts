@@ -179,6 +179,29 @@ describe('LanguageSelect', () => {
     expect(flags.map((flag) => flag.dataset.country)).toEqual(['US', 'CA', 'SA'])
   })
 
+  it('opens with the selected language in the middle of the list, not at its edge', async () => {
+    const user = userEvent.setup()
+    const options = Array.from({ length: 30 }, (_, i) => ({
+      value: `x-l${i}`,
+      label: `Language ${i}`
+    }))
+    const style = document.head.appendChild(document.createElement('style'))
+    style.textContent = '[role="listbox"] { max-height: 240px; overflow-y: auto }'
+    const { getByRole } = render(LanguageSelect, { props: { modelValue: 'x-l20', options } })
+    await user.click(getByRole('combobox'))
+    await waitFor(() => items().length === 30)
+    await new Promise((resolve) => requestAnimationFrame(() => resolve(null)))
+    const list = content()!.querySelector<HTMLElement>('[role="listbox"]')!
+    const option = items()[20]
+    const listBox = list.getBoundingClientRect()
+    const optionBox = option.getBoundingClientRect()
+    expect(list.scrollTop).toBeGreaterThan(0)
+    expect(
+      Math.abs(optionBox.top + optionBox.height / 2 - (listBox.top + listBox.height / 2))
+    ).toBeLessThanOrEqual(optionBox.height)
+    style.remove()
+  })
+
   it('names an option with no label in its own language', async () => {
     const user = userEvent.setup()
     const { getByRole } = render(LanguageSelect, {
