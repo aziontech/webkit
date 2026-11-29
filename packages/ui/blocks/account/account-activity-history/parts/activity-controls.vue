@@ -38,6 +38,7 @@
     <div class="flex min-w-0 grow basis-(--container-2xs)">
       <PropertyFilter
         v-bind="propertyFilterProps"
+        :show-clear="loading || propertyFilterProps.totalCount > 0"
         placeholder="Filter activity"
         aria-label="Filter activity"
       />

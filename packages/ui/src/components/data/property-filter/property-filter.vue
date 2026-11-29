@@ -62,6 +62,8 @@
     loadValues?: (property: FilteringProperty, text: string) => Promise<PropertyFilterOption[]>
     /** Shows the Match all / Match any toggle; false keeps the tokens combined with AND (a model that holds only AND conditions, such as a table's filters). */
     showOperations?: boolean
+    /** Shows the Clear filters button and the match count beside the tokens; false while the host shows its own no-match state with the way back. */
+    showClear?: boolean
   }
 
   const props = withDefaults(defineProps<PropertyFilterProps>(), {
@@ -76,7 +78,8 @@
     suggest: undefined,
     grouped: false,
     loadValues: undefined,
-    showOperations: true
+    showOperations: true,
+    showClear: true
   })
 
   const emit = defineEmits<{
@@ -335,7 +338,7 @@
         >
       </div>
       <span
-        v-if="totalCount !== undefined"
+        v-if="totalCount !== undefined && showClear"
         role="status"
         :data-testid="`${testId}__count`"
         class="ms-auto text-label-sm text-(--text-muted) tabular-nums"
@@ -346,7 +349,8 @@
       v-if="showTokenRow"
       :filter="tokenState"
       :label-of="labelOf"
-      :total-count="totalCount"
+      :total-count="showClear ? totalCount : undefined"
+      :show-clear="showClear"
       :disabled="disabled"
       :grouped="grouped"
       :show-operations="showOperations"

@@ -118,6 +118,23 @@ describe('PropertyFilter', () => {
     expect(lastQuery(view.emitted())?.tokens).toEqual([])
   })
 
+  it('hides its Clear filters and count with showClear false, keeping the tokens', () => {
+    const view = render(PropertyFilter, {
+      props: {
+        properties,
+        totalCount: 0,
+        showClear: false,
+        query: {
+          tokens: [{ propertyKey: 'status', operator: '=', value: 'Active' }],
+          operation: 'and'
+        }
+      }
+    })
+    expect(view.getByRole('button', { name: 'Remove Status = Active' })).toBeTruthy()
+    expect(view.queryByTestId('property-filter__clear')).toBeNull()
+    expect(view.queryByTestId('property-filter__count')).toBeNull()
+  })
+
   it('closes the suggestions on Escape and removes the last token on Backspace', async () => {
     const view = render(PropertyFilter, {
       props: {

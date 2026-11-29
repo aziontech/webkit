@@ -24,6 +24,8 @@
     grouped: boolean
     /** Shows the Match all / Match any toggle. */
     showOperations: boolean
+    /** Shows the Clear filters button. */
+    showClear: boolean
     /** Test id of the filter. */
     testId: string
   }
@@ -153,6 +155,8 @@
       @update:model-value="filter.setOperation"
     />
     <Button
+      key="button-2"
+      v-if="showClear"
       :label="t('propertyFilter.clear')"
       :disabled="disabled"
       :data-testid="`${testId}__clear`"
