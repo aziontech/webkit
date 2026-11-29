@@ -307,6 +307,7 @@ describe('PromptInput', () => {
       render(ShortcutMenus)
       const input = textbox()
       expect(input).toHaveAttribute('aria-keyshortcuts', '/ @')
+      expect(input).not.toHaveAttribute('aria-controls')
       await typeInto(input, 'Check @im')
       expect(listbox()).toHaveAccessibleName('Resources')
       const options = [...listbox()!.querySelectorAll('[role="option"]')]
