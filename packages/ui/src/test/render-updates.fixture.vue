@@ -5,6 +5,8 @@
   import Trace from '../components/code/trace/trace.vue'
   import Accordion from '../components/content/accordion'
   import CardList from '../components/data/card-list/card-list.vue'
+  import DataTable from '../components/data/data-table/data-table.vue'
+  import FlowDiagram from '../components/data/flow-diagram/flow-diagram.vue'
   import Tree from '../components/data/tree/tree.vue'
   import MultiSelect from '../components/input/multi-select'
   import Select from '../components/input/select'
@@ -50,6 +52,21 @@
     }))
   }))
   const options = range(1000).map((i) => ({ value: `v${i}`, label: `Option ${i}` }))
+  const rows = range(500).map((i) => ({
+    id: `r${i}`,
+    name: `resource-${i}`,
+    owner: `owner-${i % 9}`
+  }))
+  const columns = [
+    { accessorKey: 'name', header: 'Name' },
+    { accessorKey: 'owner', header: 'Owner' }
+  ]
+  const steps = range(200).map((i) => ({
+    id: `n${i}`,
+    eyebrow: 'Function',
+    title: `step-${i}`,
+    message: `Runs step ${i}.`
+  }))
 </script>
 
 <template>
@@ -139,6 +156,26 @@
       </Command.Group>
     </Command.List>
   </Command>
+  <DataTable
+    v-else-if="scenario === 'data-table'"
+    v-model:selected-keys="state.selectedKeys"
+    :data="rows"
+    :columns="columns"
+    row-key="id"
+    selectable
+    aria-label="Resources"
+  >
+    <template #cell-name="{ value }">
+      <strong>{{ value }}</strong>
+    </template>
+  </DataTable>
+  <FlowDiagram
+    v-else-if="scenario === 'flow-diagram'"
+    v-model:open-keys="state.selectedKeys"
+    :nodes="steps"
+    orientation="vertical"
+    aria-label="Pipeline"
+  />
   <Select
     v-else-if="scenario === 'select'"
     v-model="state.value"

@@ -11,7 +11,12 @@
   import FlowDiagramNode from './flow-diagram-node/flow-diagram-node.vue'
   import { FlowDiagramInjectionKey } from './injection-key'
   import { rankColumns } from './lib/rank'
-  import type { FlowDiagramAlign, FlowDiagramEdgeData, FlowDiagramNodeData } from './types'
+  import type {
+    FlowDiagramAlign,
+    FlowDiagramEdgeData,
+    FlowDiagramNodeData,
+    FlowDiagramSeverity
+  } from './types'
 
   export type {
     FlowDiagramAlign,
@@ -123,19 +128,21 @@
   }
 
   const order = computed<string[]>(() => columns.value.flat().map((node) => node.id))
-  const routesFrom = (id: string) =>
-    vertical.value
-      ? props.edges
-          .filter(
-            (edge) =>
-              edge.from === id && order.value.indexOf(edge.to) !== order.value.indexOf(id) + 1
-          )
-          .map((edge) => ({
-            to: titleOf(edge.to),
-            label: edge.label ?? '',
-            severity: edge.severity ?? null
-          }))
-      : []
+  type FlowDiagramRoute = { to: string; label: string; severity: FlowDiagramSeverity | null }
+  const NO_ROUTES: FlowDiagramRoute[] = []
+  const routes = computed(() => {
+    const byNode = new Map<string, FlowDiagramRoute[]>()
+    if (!vertical.value) return byNode
+    const position = new Map(order.value.map((id, index) => [id, index]))
+    for (const edge of props.edges) {
+      if (position.get(edge.to) === (position.get(edge.from) ?? -2) + 1) continue
+      const list = byNode.get(edge.from) ?? []
+      list.push({ to: titleOf(edge.to), label: edge.label ?? '', severity: edge.severity ?? null })
+      byNode.set(edge.from, list)
+    }
+    return byNode
+  })
+  const routesFrom = (id: string): FlowDiagramRoute[] => routes.value.get(id) ?? NO_ROUTES
 
   const scrollEl = ref<HTMLElement | null>(null)
   const containerEl = ref<HTMLElement | null>(null)
@@ -163,6 +170,8 @@
       ? openKeys.value.filter((entry) => entry !== key)
       : [...openKeys.value, key]
   }
+  const onCardToggle = (_event: MouseEvent, key: string): void => toggle(key)
+  const renderActions = (node: FlowDiagramNodeData): unknown => slots['actions']?.({ node })
 
   const rootClass = computed(() =>
     cn('@container/flow-diagram w-full min-w-0 text-(--text-default)', attrs.class as string)
@@ -335,16 +344,9 @@
                     :test-id="testId"
                     :routes="routesFrom(node.id)"
                     card
-                    :actionable="Boolean($slots['actions'])"
-                    @toggle="() => toggle(node.id)"
-                  >
-                    <template #actions>
-                      <slot
-                        name="actions"
-                        :node="node"
-                      />
-                    </template>
-                  </FlowDiagramCard>
+                    :render-actions="$slots['actions'] ? renderActions : undefined"
+                    @toggle="onCardToggle"
+                  />
                 </template>
               </FlowDiagramGroup>
               <FlowDiagramCard
@@ -356,16 +358,9 @@
                 :test-id="testId"
                 :routes="routesFrom(node.id)"
                 :card="uniform"
-                :actionable="Boolean($slots['actions'])"
-                @toggle="() => toggle(node.id)"
-              >
-                <template #actions>
-                  <slot
-                    name="actions"
-                    :node="node"
-                  />
-                </template>
-              </FlowDiagramCard>
+                :render-actions="$slots['actions'] ? renderActions : undefined"
+                @toggle="onCardToggle"
+              />
             </template>
           </template>
         </ul>

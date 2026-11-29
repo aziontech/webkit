@@ -13,6 +13,7 @@ interface UpdateCase {
   state?: Partial<RenderUpdatesState>
   open?: (state: RenderUpdatesState) => Promise<void> | void
   change: (state: RenderUpdatesState) => void
+  changed?: () => boolean
 }
 
 const settle = async () => {
@@ -26,6 +27,9 @@ const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
 const keyDown = (key: string) =>
   document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
+
+const optionCount = () => document.querySelectorAll('[role="option"]').length
+let shownBefore = 0
 
 const focusFirst = async (selector: string) => {
   await settle()
@@ -65,6 +69,9 @@ async function countUpdates(c: UpdateCase): Promise<number> {
   counter.updates = 0
   c.change(state)
   await settle()
+  for (let i = 0; c.changed && !c.changed() && i < 50; i++) await pause(20)
+  await settle()
+  if (c.changed) expect(c.changed(), 'the change took effect').toBe(true)
   return counter.updates
 }
 
@@ -87,6 +94,7 @@ const CASES: Record<Scenario, UpdateCase> = {
   'trace-1k-select': {
     view: 'trace',
     state: { selectedKey: 's1' },
+    open: () => {},
     change: (state) => (state.selectedKey = 's500')
   },
   'sidebar-menu-1k-active': {
@@ -119,7 +127,33 @@ const CASES: Record<Scenario, UpdateCase> = {
       state.open = true
       await focusFirst('[role="option"]')
     },
-    change: () => keyDown('ArrowDown')
+    change: () => keyDown('ArrowDown'),
+    changed: () => document.activeElement?.textContent?.trim() === 'Option 1'
+  },
+  'select-1k-reveal': {
+    view: 'select',
+    state: { value: 'v1' },
+    open: async (state) => {
+      state.open = true
+      await settle()
+      const list = document.querySelector<HTMLElement>('[role="listbox"]')
+      if (list) Object.assign(list.style, { maxHeight: '240px', overflowY: 'auto' })
+    },
+    change: () => {
+      shownBefore = optionCount()
+      document.querySelector('[role="listbox"] [data-chunk]')?.scrollIntoView()
+    },
+    changed: () => shownBefore > 0 && optionCount() > shownBefore
+  },
+  'data-table-500-select-one': {
+    view: 'data-table',
+    state: { selectedKeys: ['r1'] },
+    change: (state) => (state.selectedKeys = ['r1', 'r3'])
+  },
+  'flow-diagram-200-open': {
+    view: 'flow-diagram',
+    state: { selectedKeys: ['n1'] },
+    change: (state) => (state.selectedKeys = ['n1', 'n100'])
   },
   'multi-select-1k-toggle-one': {
     view: 'multi-select',
@@ -131,11 +165,7 @@ const CASES: Record<Scenario, UpdateCase> = {
   }
 }
 
-// A template slot whose items read the v-for variable is dynamic, so when LazyNodes reveals its
-// next chunk it re-patches the 100 options already shown (201 updates). Fix in LazyNodes first.
-const KNOWN_GAPS: Partial<Record<Scenario, string>> = {
-  'select-1k-move': 'LazyNodes re-patches the shown chunk when it reveals the next one'
-}
+const KNOWN_GAPS: Partial<Record<Scenario, string>> = {}
 
 afterEach(() => cleanup())
 

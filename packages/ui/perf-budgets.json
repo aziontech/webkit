@@ -317,6 +317,18 @@
     "multi-select-1k-toggle-one": {
       "maxUpdates": 8,
       "update_is": "add one shown option to the selection of an open list of 1k options"
+    },
+    "select-1k-reveal": {
+      "maxUpdates": 4,
+      "update_is": "scroll an open list of 1k options until its next chunk mounts"
+    },
+    "data-table-500-select-one": {
+      "maxUpdates": 12,
+      "update_is": "add one row to the selection of 500 rows with a cell slot"
+    },
+    "flow-diagram-200-open": {
+      "maxUpdates": 6,
+      "update_is": "open the details of one more step of 200"
     }
   }
 }

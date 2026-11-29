@@ -191,7 +191,17 @@
   }
   const rootEl = ref<HTMLElement | null>(null)
   const slotsVersion = ref<number>(0)
-  onBeforeUpdate(() => slotsVersion.value++)
+  const slotTable = slots as Record<string, unknown>
+  let seenSlots: Record<string, unknown> = { ...slotTable }
+  onBeforeUpdate(() => {
+    const names = Object.keys(slotTable)
+    const same =
+      names.length === Object.keys(seenSlots).length &&
+      names.every((name) => seenSlots[name] === slotTable[name])
+    if (same) return
+    seenSlots = { ...slotTable }
+    slotsVersion.value++
+  })
   const core = useDataTableCore(host)
   const view = useDataTableView({ ...host, core, testId, t, tableAttrs, rootEl, slotsVersion })
   const { exposed, toolbarScope } = useDataTableProvide({
