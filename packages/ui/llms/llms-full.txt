@@ -3349,7 +3349,7 @@ What each prop and event does, and the go-live code: [blocks/account/account-tea
 - Source: `blocks/account/account-user-profile/account-user-profile.vue` in `@aziontech/ui`
 - MCP: `get_block("account/account-user-profile")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
-- Components: Alert, Avatar, Button, Card, ConfirmDialog, ContributionGraph, EmptyState, `FieldError`, Input, Item, Kbd, KeyValueList, LanguageSelect, Link, PageTabs, PasswordInput, PasswordRequirements, PasswordRequirements, PhoneInput, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, StatTile, StatTileGroup, StatusIndicator, Switch, Tabs, Tag, Textarea, ThemeSwitcher, Timeline, Timestamp, ToggleGroup, `use-locale`, `use-shortcuts`
+- Components: Alert, Avatar, Button, Card, ConfirmDialog, ContributionGraph, EmptyState, `FieldError`, Input, Item, Kbd, KeyValueList, LanguageSelect, Link, PageTabs, PasswordInput, PasswordRequirements, PasswordRequirements, PhoneInput, SaveBar, Select, SettingsGroup, SettingsRow, Skeleton, StatTile, StatTileGroup, StatusIndicator, Switch, Tabs, Tag, Textarea, ThemeSwitcher, Timeline, Timestamp, ToggleGroup, `use-locale`, `use-shortcuts`, `use-unsaved-changes`
 - Skills: `azion-ui-form`, `azion-ui-layout`, `azion-ui-states`, `azion-ui-data-viz`, `azion-ui-microcopy`
 
 ## Asked as
@@ -3380,7 +3380,7 @@ One page for an Azion user's profile and every personal setting: their platform 
 - D. Contribution graph — `Card`, `ContributionGraph`, `ToggleGroup` (required)
 - E. Contribution history — `Card`, `Timeline`, `Tag`, `Button`, `EmptyState` (required)
 - F. Settings tabs — `SettingsGroup`, `SettingsRow`, `Card`, `Item`, `Input`, `Textarea`, `Select`, `PhoneInput`, `LanguageSelect`, `Switch`, `PasswordInput`, `PasswordRequirements`, `Alert`, `Link`, `ThemeSwitcher` (required)
-- G. Unsaved changes — `SaveBar`, `Button`, `Kbd` (required)
+- G. Unsaved changes — `SaveBar`, `ConfirmDialog`, `Button`, `Kbd` (required)
 
 What each part takes: [blocks/account/account-user-profile.md](blocks/account/account-user-profile.md).
 
@@ -3414,7 +3414,7 @@ What each prop and event does, and the go-live code: [blocks/account/account-use
 ## Copy
 
 - History titles are past tense and name the product: "Deployed 14 releases across 3 Applications".
-- Product names follow the Azion catalog: Applications, Functions, Object Storage, Web Application Firewall, AI Copilot.
+- Product names follow the Azion catalog: Applications, Functions, Object Storage, Web Application Firewall, Agent.
 
 ## Accessibility
 
@@ -7898,7 +7898,7 @@ What each prop and event does, and the go-live code: [blocks/detail/detail-ticke
 - Announcements: the viewing line is a polite status; Send and Add note announce their busy state; a failed send is the `Alert`; a successful send comes from the app's toast. Switching to Internal note renames the composer and describes the editor with the lock line.
 - Presence is part of each avatar's accessible name (`Sam Lee, online`). Priority and status are text, never colour alone.
 - Names keep their own direction (`bdi`) and the ticket number and addresses read left to right (`dir="ltr"`) inside a right-to-left page.
-- At 320 px the side column stacks under the composer, the header actions wrap, the file tokens take their own line and Send stays at the inline end; nothing scrolls sideways.
+- From a tablet width (the page's `@2xl` container) the Properties sit beside the conversation; below it, at 320 px, the side column stacks under the composer, the header actions wrap, the file tokens take their own line and Send stays at the inline end; nothing scrolls sideways.
 
 ## States
 
@@ -25393,7 +25393,7 @@ The three toolbar controls `TableExportButton`, `TableRefreshButton` and `TableL
 
 # List State
 
-> The one rendering of the list state contract (`contributing/docs/CODE_QUALITY.md` § 3.7) that every component showing a list shares: Select, MultiSelect, Combobox, Command, DropdownMenu, Tree, TransferList, Table and DataTable. It takes the contract's props (`loading`, `error`, `moreRows`, `loadingMore`, `emptyTitle`, `emptyDescription`, `noMatch`) plus the number of rows the list shows (`count`) and whether a search narrows it (`filtered`), decides which one state to show, renders it and announces it through the page's one live region (`useAnnouncer`, through the shared `useListState` composable in `src/composables/use-list-state`, delivered with this part: `useListState({ loading, error, count, filtered?, loadingMore?, messages })` returns a read-only `view` — `loading`, `error`, `empty`, `no-match` or `ready` — and speaks each change). It shows, in this order: the loading row, the failed row with Try again (`retry`), the no-data or no-match message, and after the rows the loading-more row or a Load more button (`load-more`). It fetches nothing: the app owns the data and answers the two events. Cloudscape gives every collection component the same `statusType` (`loading`, `error`, `finished`) with `loadingText`, `errorText`, `recoveryText` and `onLoadItems`; shadcn leaves the states to the app. ListState is the Cloudscape coverage with our prop names, in one part a component composes instead of a copy per component. What it replaces: the hand-made loading, error and empty rows of Combobox, MultiSelect, Select, Tree and TransferList, and `CommandEmpty`'s text, are rebuilt on it in the pickers lane of run R1. `DataTableStates` (failed and empty) is rebuilt on it in the table lane; `DataTableLoadMore` keeps its scroll-triggered loading and its end line, which a click-only part does not cover, and is the one load-more part a virtual table uses.
+> The loading, empty, no-match and error rows every component showing a list shares: Select, MultiSelect, Combobox, Command, DropdownMenu, Tree, TransferList, Table and DataTable. It is the one rendering of the list state contract (`contributing/docs/CODE_QUALITY.md` § 3.7). It takes the contract's props (`loading`, `error`, `moreRows`, `loadingMore`, `emptyTitle`, `emptyDescription`, `noMatch`) plus the number of rows the list shows (`count`) and whether a search narrows it (`filtered`), decides which one state to show, renders it and announces it through the page's one live region (`useAnnouncer`, through the shared `useListState` composable in `src/composables/use-list-state`, delivered with this part: `useListState({ loading, error, count, filtered?, loadingMore?, messages })` returns a read-only `view` — `loading`, `error`, `empty`, `no-match` or `ready` — and speaks each change). It shows, in this order: the loading row, the failed row with Try again (`retry`), the no-data or no-match message, and after the rows the loading-more row or a Load more button (`load-more`). It fetches nothing: the app owns the data and answers the two events. Cloudscape gives every collection component the same `statusType` (`loading`, `error`, `finished`) with `loadingText`, `errorText`, `recoveryText` and `onLoadItems`; shadcn leaves the states to the app. ListState is the Cloudscape coverage with our prop names, in one part a component composes instead of a copy per component. What it replaces: the hand-made loading, error and empty rows of Combobox, MultiSelect, Select, Tree and TransferList, and `CommandEmpty`'s text, are rebuilt on it in the pickers lane of run R1. `DataTableStates` (failed and empty) is rebuilt on it in the table lane; `DataTableLoadMore` keeps its scroll-triggered loading and its end line, which a click-only part does not cover, and is the one load-more part a virtual table uses.
 
 - Import: `import ListState from '@aziontech/ui/list-state'`
 - Category: feedback · Surface: app · Structure: monolithic

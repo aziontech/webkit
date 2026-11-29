@@ -19,7 +19,7 @@
   import { account, navigation } from './lib/navigation'
   import { catalogs, resolvedTheme, settings } from './lib/settings'
   import { resources } from './lib/store'
-  import { announcement } from './router'
+  import { announcement, firstMeta } from './router'
 
   const CopilotHistory = defineAsyncComponent(() => import('./components/copilot-history.vue'))
 
@@ -31,8 +31,9 @@
 
   const route = useRoute()
   const router = useRouter()
-  const focused = computed(() => route.meta.shell === 'focused')
-  const copilot = computed(() => route.meta.shell === 'copilot')
+  const meta = computed(() => (route.matched.length ? route.meta : firstMeta))
+  const focused = computed(() => meta.value.shell === 'focused')
+  const copilot = computed(() => meta.value.shell === 'copilot')
   const chats = shallowRef<ConversationHistoryItem[]>([])
   watch(
     copilot,
@@ -43,7 +44,7 @@
     },
     { immediate: true }
   )
-  const breadcrumbs = computed(() => (route.meta.breadcrumbs ?? []) as BreadcrumbItemData[])
+  const breadcrumbs = computed(() => (meta.value.breadcrumbs ?? []) as BreadcrumbItemData[])
 
   const recents = computed(() =>
     resources.value.slice(0, 3).map((resource) => ({

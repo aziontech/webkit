@@ -55,7 +55,7 @@ export interface UserProfileYearActivity {
   contributionsDelta: number
   /** Application and Function deployments in the year. */
   deployments: number
-  /** Completed AI Copilot and agent tasks in the year. */
+  /** Completed Agent tasks in the year. */
   copilotTasks: number
   /** Longest run of consecutive active days. */
   longestStreakDays: number
@@ -159,7 +159,7 @@ export interface UserProfileNotificationSettings {
   mentionsChannel: UserProfileAlertChannel
   /** Which deployments raise an alert. */
   deployAlertsChannel: UserProfileDeployAlertChannel
-  /** Channel for AI Copilot and agent sessions. */
+  /** Channel for Agent sessions. */
   copilotSessionsChannel: UserProfileAlertChannel
   /** Email when a personal token is created or expires. */
   tokenAlerts: boolean
@@ -306,7 +306,7 @@ export const DIGESTS: UserProfileDigest[] = [
     key: 'activityAi',
     title: 'Account Activity and AI Adoption Digest',
     description:
-      'Team and permission changes, personal token audits and AI Copilot usage across your accounts.',
+      'Team and permission changes, personal token audits and Agent usage across your accounts.',
     cadence: 'activityAiDigestCadence',
     channel: 'activityAiDigestChannel'
   }

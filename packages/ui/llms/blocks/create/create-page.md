@@ -363,7 +363,9 @@ Each variant is the same screen in another state: `get_block("create/create-page
             size="small"
           />
         </AppHeader.Brand>
-        <Breadcrumb :items="breadcrumb" />
+        <div class="min-w-0 max-sm:hidden">
+          <Breadcrumb :items="breadcrumb" />
+        </div>
       </AppHeader.Start>
       <AppHeader.Center />
       <AppHeader.End>

@@ -40,7 +40,7 @@ export const ptBR: Messages = {
   demoLocaleNote:
     'O bloco de login dentro do ConfigProvider: o texto dele e todo texto do Azion UI seguem o idioma.',
   demoDirectionNote:
-    'O bloco de login dentro do ConfigProvider: cada lado, espaço e seta espelha com a direção.',
+    'O bloco de login dentro do ConfigProvider: cada lado, espaço e seta espelha com a direção. O texto continua em inglês, e cada linha mantém a própria direção, como dir="auto" faz com texto do usuário.',
   keyTableTitle: 'Teclas por plataforma',
   keyTableNote:
     'O mesmo atalho em toda tela do console. Teclados Apple usam Command onde Windows, Linux e ChromeOS usam Ctrl.',
@@ -66,13 +66,13 @@ export const ptBR: Messages = {
   github: 'Azion UI no GitHub',
   newTab: '(abre em uma nova aba)',
   footer: 'Rodapé',
-  footerAzionUi: 'Brand',
+  footerAzionUi: 'Azion UI',
   footerAzion: 'Azion',
   footerGithub: 'GitHub',
   footerNpm: 'npm',
   footerAzionDocs: 'Documentação da Azion',
   footerConsole: 'Azion Console',
-  home: 'Início do Brand',
+  home: 'Início do Azion UI',
   examples: 'Exemplos',
   preview: 'Prévia',
   code: 'Código',

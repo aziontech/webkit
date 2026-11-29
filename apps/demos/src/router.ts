@@ -174,6 +174,8 @@ export const router = createRouter({
   scrollBehavior: () => ({ top: 0 })
 })
 
+export const firstMeta = router.resolve(router.options.history.location).meta
+
 async function supportTitle(route: RouteLocationNormalized): Promise<string> {
   const { findCustomer, findTicket } = await import('./lib/support')
   const id = String(route.params.id ?? '')

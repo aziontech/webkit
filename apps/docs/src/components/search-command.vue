@@ -77,7 +77,7 @@
         to: `/components/${item.name}`,
         title: item.title,
         hint: item.purpose,
-        keywords: searchKeywords(item.title, item.purpose, item.aliases)
+        keywords: searchKeywords(item.title, '', item.aliases)
       }))
     },
     {

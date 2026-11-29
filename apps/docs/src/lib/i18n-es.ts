@@ -40,7 +40,7 @@ export const es: Messages = {
   demoLocaleNote:
     'El bloque de inicio de sesión dentro de ConfigProvider: su texto y todo texto de Azion UI siguen el idioma.',
   demoDirectionNote:
-    'El bloque de inicio de sesión dentro de ConfigProvider: cada lado, espacio y flecha se refleja con la dirección.',
+    'El bloque de inicio de sesión dentro de ConfigProvider: cada lado, espacio y flecha se refleja con la dirección. El texto sigue en inglés, y cada línea conserva su propia dirección, como hace dir="auto" con el texto del usuario.',
   keyTableTitle: 'Teclas por plataforma',
   keyTableNote:
     'El mismo atajo en cada pantalla de la consola. Los teclados Apple usan Command donde Windows, Linux y ChromeOS usan Ctrl.',
@@ -66,13 +66,13 @@ export const es: Messages = {
   github: 'Azion UI en GitHub',
   newTab: '(se abre en una pestaña nueva)',
   footer: 'Pie de página',
-  footerAzionUi: 'Brand',
+  footerAzionUi: 'Azion UI',
   footerAzion: 'Azion',
   footerGithub: 'GitHub',
   footerNpm: 'npm',
   footerAzionDocs: 'Documentación de Azion',
   footerConsole: 'Azion Console',
-  home: 'Inicio de Brand',
+  home: 'Inicio de Azion UI',
   examples: 'Ejemplos',
   preview: 'Vista previa',
   code: 'Código',

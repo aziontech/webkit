@@ -4,5 +4,5 @@ export const searchKeywords = (title: string, hint: string, aliases: string[] = 
   titleWords(title),
   ...aliases,
   ...aliases.map((alias) => alias.replace(/-/g, ' ')),
-  hint
+  ...(hint ? [hint] : [])
 ]

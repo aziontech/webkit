@@ -54,7 +54,8 @@
       :catalogs="catalogs"
       :dir="kind === 'direction' ? dir : 'auto'"
       data-example="auth/auth-sign-in"
-      class="h-144 overflow-hidden rounded-(--shape-card) border border-(--border-default) *:h-full!"
+      :data-plain-text="kind === 'direction' || null"
+      class="h-144 overflow-hidden rounded-(--shape-card) border border-(--border-default) *:h-full! data-[plain-text]:[&_*]:[unicode-bidi:plaintext]"
     >
       <AuthSignIn :autofocus="false" />
     </ConfigProvider>

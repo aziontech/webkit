@@ -20,10 +20,10 @@ export const samplePlans: OnboardingFormPlan[] = [
     value: 'free',
     label: "I'm working on personal projects",
     description: 'Start free for personal projects and experimentation',
-    ariaLabel: "I'm working on personal projects. Free plan, Free.",
+    ariaLabel: "I'm working on personal projects. Free plan, $0/mo.",
     name: 'Free',
     variant: 'contrast',
-    price: 'Free'
+    price: '$0/mo'
   },
   {
     value: 'pro',

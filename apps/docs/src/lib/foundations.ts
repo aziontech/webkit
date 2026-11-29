@@ -88,8 +88,7 @@ export const FOUNDATIONS: FoundationPage[] = [
   {
     slug: 'keyboard',
     title: 'Keyboard',
-    summary:
-      'One set of keys on every console screen: focus on open, Esc, save, search and the ? list.',
+    summary: 'The same keys on every console screen: Esc, save, search and the ? list.',
     markdown: 'rules/azion-ui-keyboard.md',
     demo: 'keyboard'
   },

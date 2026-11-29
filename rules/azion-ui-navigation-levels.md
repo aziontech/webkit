@@ -131,7 +131,7 @@ const navigation = [
 ]
 ```
 
-## Enforced
+## Enforcement
 
 - `azion-ui/no-page-navigation-menu` (ESLint, warning) flags a `SidebarMenu` rendered in a page body (under
   `views/` or `pages/`, or with a `PageHeader` / `PageTabs` import) outside a navigation host

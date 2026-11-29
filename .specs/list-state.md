@@ -6,18 +6,18 @@ status: implemented
 stability: preview
 spec_version: 1
 template: 2
-checksum: 24d49c01a579e84a1b96fd82becd0f6477631a9494c13d00f8a79bbbd9ac72c7
+checksum: b8994dc0d1e9c31f616513d2ba0e969a4f156a048033d2d6813b58e4d76297b5
 created: 2026-11-27
-last_updated: 2026-11-27
+last_updated: 2026-11-28
 ---
 
 # ListState — Component Spec
 
 ## Purpose
 
-The one rendering of the list state contract (`contributing/docs/CODE_QUALITY.md` § 3.7) that every
-component showing a list shares: Select, MultiSelect, Combobox, Command, DropdownMenu, Tree,
-TransferList, Table and DataTable. It takes the contract's props (`loading`, `error`, `moreRows`,
+The loading, empty, no-match and error rows every component showing a list shares: Select,
+MultiSelect, Combobox, Command, DropdownMenu, Tree, TransferList, Table and DataTable. It is the one
+rendering of the list state contract (`contributing/docs/CODE_QUALITY.md` § 3.7). It takes the contract's props (`loading`, `error`, `moreRows`,
 `loadingMore`, `emptyTitle`, `emptyDescription`, `noMatch`) plus the number of rows the list shows
 (`count`) and whether a search narrows it (`filtered`), decides which one state to show, renders it
 and announces it through the page's one live region (`useAnnouncer`, through the shared

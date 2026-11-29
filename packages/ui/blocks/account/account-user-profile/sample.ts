@@ -144,7 +144,7 @@ const sampleYearsSource: UserProfileYearActivity[] = [
           },
           {
             id: '2026-10-copilot',
-            title: 'Completed 19 AI Copilot workflows',
+            title: 'Completed 19 Agent workflows',
             description: 'Cache policy review (11 tasks) and staging migration (8 tasks)',
             category: 'function',
             severity: 'neutral',

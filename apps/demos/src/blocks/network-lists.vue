@@ -110,10 +110,10 @@
 
   const columns: TableColumn[] = [
     { accessorKey: 'name', header: 'Name', sortable: true, principal: true, hideable: false },
+    { accessorKey: 'status', header: 'Status', sortable: true, minWidth: 104 },
     { accessorKey: 'id', header: 'ID', sortable: true, minWidth: 80 },
     { accessorKey: 'type', header: 'Type', sortable: true, minWidth: 104 },
     { accessorKey: 'items', header: 'Entries', grow: 2 },
-    { accessorKey: 'status', header: 'Status', sortable: true, minWidth: 104 },
     { accessorKey: 'modifiedAt', header: 'Last modified', sortable: true, minWidth: 80 },
     { id: 'actions', type: 'action', hideable: false }
   ]
@@ -251,6 +251,7 @@
                   v-bind="tableProps"
                   :loading="loading || fetching"
                   sortable
+                  stackable
                   :bordered="false"
                   @row-click="onRowOpen"
                   @row-remove="(_event, row) => askDelete(row)"

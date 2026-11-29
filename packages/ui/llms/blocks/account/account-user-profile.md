@@ -6,7 +6,7 @@
 - Source: `blocks/account/account-user-profile/account-user-profile.vue` in `@aziontech/ui`
 - MCP: `get_block("account/account-user-profile")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
-- Components: [Alert](../../components/alert.md), [Avatar](../../components/avatar.md), [Button](../../components/button.md), [Card](../../components/card.md), [ConfirmDialog](../../components/confirm-dialog.md), [ContributionGraph](../../components/contribution-graph.md), [EmptyState](../../components/empty-state.md), `FieldError`, [Input](../../components/input.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [KeyValueList](../../components/key-value-list.md), [LanguageSelect](../../components/language-select.md), [Link](../../components/link.md), [PageTabs](../../components/page-tabs.md), [PasswordInput](../../components/password-input.md), [PasswordRequirements](../../components/password-requirements.md), [PasswordRequirements](../../components/password-requirements.md), [PhoneInput](../../components/phone-input.md), [SaveBar](../../components/save-bar.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Skeleton](../../components/skeleton.md), [StatTile](../../components/stat-tile.md), [StatTileGroup](../../components/stat-tile-group.md), [StatusIndicator](../../components/status-indicator.md), [Switch](../../components/switch.md), [Tabs](../../components/tabs.md), [Tag](../../components/tag.md), [Textarea](../../components/textarea.md), [ThemeSwitcher](../../components/theme-switcher.md), [Timeline](../../components/timeline.md), [Timestamp](../../components/timestamp.md), [ToggleGroup](../../components/toggle-group.md), `use-locale`, `use-shortcuts`
+- Components: [Alert](../../components/alert.md), [Avatar](../../components/avatar.md), [Button](../../components/button.md), [Card](../../components/card.md), [ConfirmDialog](../../components/confirm-dialog.md), [ContributionGraph](../../components/contribution-graph.md), [EmptyState](../../components/empty-state.md), `FieldError`, [Input](../../components/input.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [KeyValueList](../../components/key-value-list.md), [LanguageSelect](../../components/language-select.md), [Link](../../components/link.md), [PageTabs](../../components/page-tabs.md), [PasswordInput](../../components/password-input.md), [PasswordRequirements](../../components/password-requirements.md), [PasswordRequirements](../../components/password-requirements.md), [PhoneInput](../../components/phone-input.md), [SaveBar](../../components/save-bar.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Skeleton](../../components/skeleton.md), [StatTile](../../components/stat-tile.md), [StatTileGroup](../../components/stat-tile-group.md), [StatusIndicator](../../components/status-indicator.md), [Switch](../../components/switch.md), [Tabs](../../components/tabs.md), [Tag](../../components/tag.md), [Textarea](../../components/textarea.md), [ThemeSwitcher](../../components/theme-switcher.md), [Timeline](../../components/timeline.md), [Timestamp](../../components/timestamp.md), [ToggleGroup](../../components/toggle-group.md), `use-locale`, `use-shortcuts`, `use-unsaved-changes`
 - Skills: `azion-ui-form`, `azion-ui-layout`, `azion-ui-states`, `azion-ui-data-viz`, `azion-ui-microcopy`
 
 ## Asked as
@@ -47,7 +47,7 @@ Five tabs on `v-model:active-tab`: Overview, Profile and bio, Security and acces
 
 ### C. Year filter and metrics — `ToggleGroup`, `StatTileGroup`, `StatTile` (required)
 
-The year `ToggleGroup` opens Overview, above everything it changes: the metrics, the graph and the history. With more than five years it becomes a ghost `Select`, since a `ToggleGroup` holds two to five segments. Five tiles for the selected year: Contributions (with the change against last year), Deployments, AI Copilot tasks, Longest streak, Current streak. Below the `md` breakpoint the tiles are hidden: stacked one per row they push the graph off the first screen of a phone.
+The year `ToggleGroup` opens Overview, above everything it changes: the metrics, the graph and the history. With more than five years it becomes a ghost `Select`, since a `ToggleGroup` holds two to five segments. Five tiles for the selected year: Contributions (with the change against last year), Deployments, Agent tasks, Longest streak, Current streak. Below the `md` breakpoint the tiles are hidden: stacked one per row they push the graph off the first screen of a phone.
 
 ### D. Contribution graph — `Card`, `ContributionGraph`, `ToggleGroup` (required)
 
@@ -63,12 +63,12 @@ Each tab is `SettingsGroup`s over flush `Card`s of `SettingsRow`s in an `Item.Li
 
 - **Profile and bio:** picture, names, handle, bio, time zone, local time, language, email, phone, website, and two visibility switches.
 - **Security and access:** current, new and confirm password with live `PasswordRequirements` and its own Change password button, multi-factor and personal tokens. These act on their own and never ride the `SaveBar`: Change password checks the three fields and puts each error on its field (`FieldError`) before it sends `change-password`; turning multi-factor off asks first in a `ConfirmDialog`. When `securityPolicy.ssoManaged` is on, an info `Alert` names the identity provider in place of the password fields; when `mfaEnforced` is on, a warning `Tag` says the organization requires it and the switch is disabled.
-- **Notifications:** the notification email, the Application Security, Platform and Delivery, and Account Activity and AI Adoption digests (frequency and channel), and real-time alerts for watched resources, mentions, deployments and AI Copilot sessions.
+- **Notifications:** the notification email, the Application Security, Platform and Delivery, and Account Activity and AI Adoption digests (frequency and channel), and real-time alerts for watched resources, mentions, deployments and Agent sessions.
 - **Preferences:** `ThemeSwitcher` and Keyboard shortcuts.
 
-### G. Unsaved changes — `SaveBar`, `Button`, `Kbd` (required)
+### G. Unsaved changes — `SaveBar`, `ConfirmDialog`, `Button`, `Kbd` (required)
 
-Any edit in the Profile, Notifications or Preferences tab shows one `SaveBar` with Discard and Save changes, `docked`, so it takes its own row under the content and never covers the last row. Save first checks the first and last name, the handle and the email: each error shows under its field (`FieldError`), the Profile tab opens and the first wrong field takes focus. After Discard or a save, focus goes back to the field you last edited. Command S saves only while Keyboard shortcuts is on, and its `Kbd` hint hides with it. When one record comes back saved, only that tab resets; edits in the other tabs stay.
+Any edit in the Profile, Notifications or Preferences tab shows one `SaveBar` with Discard and Save changes, `docked`, so it takes its own row under the content and never covers the last row. Save first checks the first and last name, the handle and the email: each error shows under its field (`FieldError`), the Profile tab opens and the first wrong field takes focus. After Discard or a save, focus goes back to the field you last edited. Command S saves only while Keyboard shortcuts is on, and its `Kbd` hint hides with it. When one record comes back saved, only that tab resets; edits in the other tabs stay. `useUnsavedChanges` tracks the three forms: a reload or a tab close with edits asks first, and in a router app `onBeforeRouteLeave(() => guard.confirmLeave())` opens the `ConfirmDialog` (Keep editing, Discard changes) before a link leaves the page.
 
 ## Data
 
@@ -108,7 +108,7 @@ Events: `save` (profile, notifications and preferences), `change-password` (`eve
 ## Copy
 
 - History titles are past tense and name the product: "Deployed 14 releases across 3 Applications".
-- Product names follow the Azion catalog: Applications, Functions, Object Storage, Web Application Firewall, AI Copilot.
+- Product names follow the Azion catalog: Applications, Functions, Object Storage, Web Application Firewall, Agent.
 
 ## Accessibility
 
@@ -153,12 +153,14 @@ Each variant is the same screen in another state: `get_block("account/account-us
 <script setup lang="ts">
   import Alert from '@aziontech/ui/alert'
   import Button from '@aziontech/ui/button'
+  import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import Kbd from '@aziontech/ui/kbd'
   import PageTabs from '@aziontech/ui/page-tabs'
   import SaveBar from '@aziontech/ui/save-bar'
   import Skeleton from '@aziontech/ui/skeleton'
   import Tabs from '@aziontech/ui/tabs'
   import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
+  import { useUnsavedChanges } from '@aziontech/ui/use-unsaved-changes'
   import { computed, nextTick, ref, watch } from 'vue'
 
   import ProfileAbout from './parts/profile-about.vue'
@@ -264,22 +266,29 @@ Each variant is the same screen in another state: `get_block("account/account-us
     preferencesForm.value = { ...props.preferences }
   }
 
+  const guard = useUnsavedChanges(snapshot, { onDiscard: () => discard() })
+  const leaveDialog = guard.dialogProps
+  const leaveLabels = guard.labels
+
   watch(
     () => props.profile,
     (saved) => {
       profileForm.value = { ...saved }
+      guard.commit()
     }
   )
   watch(
     () => props.notifications,
     (saved) => {
       notificationForm.value = { ...saved }
+      guard.commit()
     }
   )
   watch(
     () => props.preferences,
     (saved) => {
       preferencesForm.value = { ...saved }
+      guard.commit()
     }
   )
 
@@ -491,6 +500,23 @@ Each variant is the same screen in another state: `get_block("account/account-us
         </SaveBar>
       </div>
     </div>
+    <ConfirmDialog v-bind="leaveDialog">
+      <template #actions>
+        <Button
+          :label="leaveLabels.keepEditing"
+          variant="ghost"
+          size="medium"
+          data-autofocus
+          @click="guard.keepEditing"
+        />
+        <Button
+          :label="leaveLabels.discard"
+          variant="danger"
+          size="medium"
+          @click="guard.discardAndLeave"
+        />
+      </template>
+    </ConfirmDialog>
   </div>
 </template>
 ```
@@ -644,7 +670,7 @@ const sampleYearsSource: UserProfileYearActivity[] = [
           },
           {
             id: '2026-10-copilot',
-            title: 'Completed 19 AI Copilot workflows',
+            title: 'Completed 19 Agent workflows',
             description: 'Cache policy review (11 tasks) and staging migration (8 tasks)',
             category: 'function',
             severity: 'neutral',
@@ -830,7 +856,7 @@ export interface UserProfileYearActivity {
   contributionsDelta: number
   /** Application and Function deployments in the year. */
   deployments: number
-  /** Completed AI Copilot and agent tasks in the year. */
+  /** Completed Agent tasks in the year. */
   copilotTasks: number
   /** Longest run of consecutive active days. */
   longestStreakDays: number
@@ -934,7 +960,7 @@ export interface UserProfileNotificationSettings {
   mentionsChannel: UserProfileAlertChannel
   /** Which deployments raise an alert. */
   deployAlertsChannel: UserProfileDeployAlertChannel
-  /** Channel for AI Copilot and agent sessions. */
+  /** Channel for Agent sessions. */
   copilotSessionsChannel: UserProfileAlertChannel
   /** Email when a personal token is created or expires. */
   tokenAlerts: boolean
@@ -1081,7 +1107,7 @@ export const DIGESTS: UserProfileDigest[] = [
     key: 'activityAi',
     title: 'Account Activity and AI Adoption Digest',
     description:
-      'Team and permission changes, personal token audits and AI Copilot usage across your accounts.',
+      'Team and permission changes, personal token audits and Agent usage across your accounts.',
     cadence: 'activityAiDigestCadence',
     channel: 'activityAiDigestChannel'
   }
@@ -1449,7 +1475,7 @@ export function filterHistory(
           :loading="loading"
         />
         <StatTile
-          label="AI Copilot tasks"
+          label="Agent tasks"
           :value="activeYear?.copilotTasks ?? 0"
           :loading="loading"
         />
@@ -1459,12 +1485,14 @@ export function filterHistory(
           unit="days"
           :loading="loading"
         />
-        <StatTile
-          label="Current streak"
-          :value="activeYear?.currentStreakDays ?? 0"
-          unit="days"
-          :loading="loading"
-        />
+        <div class="grid @md/stat-tile-group:@max-3xl/stat-tile-group:col-span-2">
+          <StatTile
+            label="Current streak"
+            :value="activeYear?.currentStreakDays ?? 0"
+            unit="days"
+            :loading="loading"
+          />
+        </div>
       </StatTileGroup>
     </div>
 
@@ -1476,7 +1504,7 @@ export function filterHistory(
               Platform contributions in {{ shownYear }}
             </h2>
             <p class="text-body-sm text-(--text-muted)">
-              Deploys, Functions, firewall rules and AI Copilot workflows, one square per day.
+              Deploys, Functions, firewall rules and Agent workflows, one square per day.
             </p>
           </div>
           <ToggleGroup
@@ -2260,7 +2288,7 @@ export function filterHistory(
             />
           </SettingsRow>
           <SettingsRow
-            title="AI Copilot sessions"
+            title="Agent sessions"
             description="When a long agent task finishes or waits for your approval."
           >
             <ProfileSelect
@@ -2269,7 +2297,7 @@ export function filterHistory(
                 form.copilotSessionsChannel = pickOption(ALERT_CHANNEL_OPTIONS, $event, 'off')
               "
               :options="ALERT_CHANNEL_OPTIONS"
-              aria-label="AI Copilot sessions channel"
+              aria-label="Agent sessions channel"
             />
           </SettingsRow>
           <SettingsRow

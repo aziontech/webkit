@@ -15,8 +15,9 @@
       example: { name: string; summary: string; file: string; json?: string }
       anchor: string
       headingLevel?: 2 | 3
+      deferCode?: boolean
     }>(),
-    { headingLevel: 3 }
+    { headingLevel: 3, deferCode: false }
   )
 
   const live = computed(() => cached<Component>(keys.example(props.dir, props.example.file)))
@@ -30,17 +31,20 @@
   )
   const stageEl = ref<HTMLElement | null>(null)
   const shown = ref(false)
+  const near = ref(!props.deferCode)
   let observer: IntersectionObserver | null = null
   let cancel: (() => void) | null = null
 
   onMounted(() => {
     if (!stageEl.value || typeof IntersectionObserver !== 'function') {
       shown.value = true
+      near.value = true
       return
     }
     observer = new IntersectionObserver(
       (entries) => {
         if (!entries.some((entry) => entry.isIntersecting) || cancel) return
+        near.value = true
         observer?.disconnect()
         observer = null
         cancel = scheduleMount(() => {
@@ -101,13 +105,13 @@
         </div>
       </div>
       <CodeView
-        v-if="source"
+        v-if="source && near"
         :source="source"
         :label="`examples/${dir}/${example.file}`"
       />
       <CodeView
         key="code-view-2"
-        v-if="data && example.json"
+        v-if="data && example.json && near"
         :source="data"
         :label="`examples/${dir}/${example.json}`"
       />
