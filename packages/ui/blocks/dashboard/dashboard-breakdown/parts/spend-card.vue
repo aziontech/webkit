@@ -54,14 +54,17 @@
         <Hint :content="hint" />
       </span>
       <ChartCard.Action>
-        <ToggleGroup
+        <div
           v-if="forms.length"
-          v-model="form"
-          :options="forms"
-          size="small"
           class="hidden sm:flex"
-          :aria-label="`Chart form for ${title}`"
-        />
+        >
+          <ToggleGroup
+            v-model="form"
+            :options="forms"
+            size="small"
+            :aria-label="`Chart form for ${title}`"
+          />
+        </div>
         <DropdownMenu
           side="bottom"
           align="end"

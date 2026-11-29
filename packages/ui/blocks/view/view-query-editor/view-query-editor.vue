@@ -328,12 +328,13 @@
                 selectedTable.name
               }}</span>
             </div>
-            <ToggleGroup
-              v-model="tableView"
-              :options="tableViewOptions"
-              class="shrink-0 flex-nowrap"
-              aria-label="Table view"
-            />
+            <div class="flex shrink-0 [&>[data-slot=toggle-group]]:flex-nowrap">
+              <ToggleGroup
+                v-model="tableView"
+                :options="tableViewOptions"
+                aria-label="Table view"
+              />
+            </div>
           </div>
 
           <TableDataView
