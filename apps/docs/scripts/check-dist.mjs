@@ -10,6 +10,9 @@ const PAGE_BUDGET = 3_400_000
 const TEXT = /\.(html|js|css|json|txt|md|xml|svg)$/
 const LEAK = /(^|\/)(\.vite|\.env[^/]*|[^/]+\.map)$/
 const STYLESHEET = /<link\b[^>]*\brel="stylesheet"[^>]*\bhref="([^"]+)"/g
+const CLASS_ATTRIBUTE = /\bclass="([^"]*)"/g
+const CLASS_SELECTOR = /\.((?:\\[0-9a-fA-F]{1,6} ?|\\[^0-9a-fA-F]|[\w-])+)/g
+const UTILITIES = /\/\*! tailwindcss v/
 
 function files(dir, out = []) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -20,8 +23,47 @@ function files(dir, out = []) {
   return out
 }
 
+const unescape = (name) =>
+  name.replace(/\\([0-9a-fA-F]{1,6}) ?|\\(.)/g, (_, hex, char) =>
+    hex ? String.fromCodePoint(parseInt(hex, 16)) : char
+  )
+
+function sheetClasses(cache, file) {
+  let entry = cache.get(file)
+  if (!entry) {
+    const css = existsSync(file) ? readFileSync(file, 'utf8') : ''
+    entry = {
+      utilities: UTILITIES.test(css),
+      classes: new Set([...css.matchAll(CLASS_SELECTOR)].map(([, name]) => unescape(name)))
+    }
+    cache.set(file, entry)
+  }
+  return entry
+}
+
+export function cascadeProblems(dist, html, text, cache = new Map()) {
+  const sheets = [...text.matchAll(STYLESHEET)]
+    .slice(1)
+    .map(([, href]) => ({ href, ...sheetClasses(cache, join(dist, href.split(/[?#]/)[0])) }))
+    .filter((sheet) => sheet.utilities)
+  if (sheets.length < 2) return []
+  const last = sheets.at(-1)
+  const rendered = new Set(
+    [...text.matchAll(CLASS_ATTRIBUTE)].flatMap(([, value]) => value.split(/\s+/).filter(Boolean))
+  )
+  const missing = [...rendered].filter(
+    (name) =>
+      !last.classes.has(name) && sheets.slice(0, -1).some((sheet) => sheet.classes.has(name))
+  )
+  if (!missing.length) return []
+  return [
+    `${html}: renders ${missing.length} class(es) its last utility sheet ${last.href} does not define, so that sheet's rules can override them (${missing.slice(0, 5).join(' ')})`
+  ]
+}
+
 export function distProblems(dist, { repo = REPO, pageBudget = PAGE_BUDGET } = {}) {
   const problems = []
+  const sheets = new Map()
   for (const path of files(dist)) {
     const rel = relative(dist, path).split(sep).join('/')
     if (LEAK.test(rel)) problems.push(`${rel}: a build file that must not ship`)
@@ -36,6 +78,7 @@ export function distProblems(dist, { repo = REPO, pageBudget = PAGE_BUDGET } = {
       if (seen.has(href)) problems.push(`${rel}: links ${href} twice`)
       seen.add(href)
     }
+    problems.push(...cascadeProblems(dist, rel, text, sheets))
   }
   return problems
 }

@@ -50,7 +50,7 @@ test('the docs utility sheet scans only the docs app and the Azion UI files it i
   assert.ok(files.every((file) => !file.includes('/packages/ui/examples/')))
 })
 
-test('a frame compiles only its own example folder, the frame page and what they import', () => {
+test('a frame compiles its own example folder, the frame page and what they import (and an example the docs chrome)', () => {
   const files = sources(writeFrameStyles('examples', 'button').replace(/\.vue$/, '.css'))
   assert.equal(files[0], join(AZION_UI, 'examples/button'))
   assert.ok(files.includes(join(AZION_UI, 'src/components/action/button/button.vue')))
@@ -79,6 +79,24 @@ test('a component page loads the frame sheet of its own examples', () => {
     readFileSync(resolve(HERE, '../src/lib/route-data.ts'), 'utf8'),
     /remember\(keys\.frameStyles\(`examples\/\$\{dir\}`\), frameStyles\[`examples\/\$\{dir\}`\]\),\n\s+\.\.\.doc\.examples/
   )
+})
+
+test('an example sheet also covers the docs chrome, so on a component page it never reorders the shell sheet', () => {
+  const sheet = writeFrameStyles('examples', 'table').replace(/\.vue$/, '.css')
+  const text = readFileSync(sheet, 'utf8')
+  const files = sources(sheet)
+  const docs = styles('docs-utilities.css')
+  assert.match(docs, /^@source '\.\.\/';$/m)
+  assert.match(docs, /^@source '[./]+packages\/ui\/catalog\.json';$/m)
+  assert.match(docs, /^@import '[./]+\.build\/css\/docs\.css';$/m)
+  assert.ok(files.includes(resolve(HERE, '../src')), 'the example sheet scans the docs app')
+  assert.ok(files.includes(join(AZION_UI, 'catalog.json')))
+  assert.match(text, /^@import '[./]+docs\.css';$/m)
+  const block = readFileSync(
+    writeFrameStyles('blocks', 'view/view-table').replace(/\.vue$/, '.css'),
+    'utf8'
+  )
+  assert.doesNotMatch(block, /docs\.css|@source '[./]+src';/, 'a block frame loads alone')
 })
 
 test('a page JSON example pulls in only the sections and scenes its data names', () => {

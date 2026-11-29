@@ -183,6 +183,8 @@ export function writeDocsSources(): void {
 const frameStylesheet = (kind: FrameKind, dir: string) =>
   join(CSS_DIR, 'frames', kind, `${dir}.css`)
 
+const DOCS_PAGE_SOURCES = [SRC, join(AZION_UI, 'catalog.json')]
+
 export function writeFrameStyles(kind: FrameKind, dir: string): string {
   const root = join(kind === 'examples' ? EXAMPLES_DIR : BLOCKS_DIR, dir)
   const css = frameStylesheet(kind, dir)
@@ -190,7 +192,14 @@ export function writeFrameStyles(kind: FrameKind, dir: string): string {
   const files = sourceClosure(entries, { narrowRegistries: true }).filter(
     (path) => !path.startsWith(root + sep)
   )
-  write(css, [...UTILITIES_HEADER, ...sourceLines(css, [root, ...files]), ''].join('\n'))
+  const docs =
+    kind === 'examples'
+      ? [
+          `@import '${relative(dirname(css), DOCS_SOURCES).split(sep).join('/')}';`,
+          ...sourceLines(css, DOCS_PAGE_SOURCES)
+        ]
+      : []
+  write(css, [...UTILITIES_HEADER, ...sourceLines(css, [root, ...files]), ...docs, ''].join('\n'))
   const wrapper = css.replace(/\.css$/, '.vue')
   const stylesheet = `./${dir.split('/').at(-1)}.css`
   write(
