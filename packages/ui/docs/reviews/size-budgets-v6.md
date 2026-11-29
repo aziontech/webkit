@@ -4413,3 +4413,35 @@ Budget-raise: select-content 27.5 KB → 27.55 KB (measured 27.51 KB): the table
 ## Blocks split into parts (2026-11-28, run R1 wave 2 blocks)
 
 Budget-raise: package unpacked 36,750,000 → 36,775,000 bytes (measured 36,752,094): the blocks lane splits twelve block pages into `parts/` and `use-<block>.ts` modules and four copying variants into parts (CODE_QUALITY 3.12, R1-W2B-1). Each new part carries its own typed props interface, JSDoc and imports, so the block folders grow by about 25 KB; moving 95 hand-mapped option lists to `options` takes back about 14 KB.
+
+## Audit 7 fixes in content, marketing, sections and docs (2026-11-28, run R1 wave 4, lane F3)
+
+Budget-raise: doc-layout 80 KB → 80.05 KB (measured 80.02 KB): the drawer footer keeps the theme switch at its own width on phones (A7-101), and the page header and outline it imports mark new-tab links with the diagonal arrow (A7-171) (lane F3, audit 7).
+
+Budget-raise: doc-item 13.8 KB → 13.85 KB (measured 13.80 KB): below sm an internal link drops its chevron column (A7-230) (lane F3, audit 7).
+
+Budget-raise: doc-page-header 39.6 KB → 39.7 KB (measured 39.67 KB): a meta action that opens a new tab ends with the diagonal arrow, and on phones the actions wrap under the date on its start edge (A7-171, A7-232) (lane F3, audit 7).
+
+Budget-raise: doc-table-of-contents 4.25 KB → 4.3 KB (measured 4.28 KB): an external group link ends with the diagonal arrow (A7-171) (lane F3, audit 7).
+
+Budget-raise: media-tabs 10.6 KB → 10.65 KB (measured 10.60 KB): in the vertical layout the media slot fills its cell (A7-209) (lane F3, audit 7).
+
+Budget-raise: console-showcase-section 22.5 KB → 22.55 KB (measured 22.50 KB): the phone view switcher sizes its columns to the labels and never breaks a word, and a diagram scene takes its own height below md (A7-050, A7-111) (lane F3, audit 7).
+
+Budget-raise: process-scroll-section 6.2 KB → 6.4 KB (measured 6.39 KB): the step row measures its overflow to be a tab stop only while it scrolls, and draws its focus ring on a layer above the cards (A7-002) (lane F3, audit 7).
+
+Budget-raise: photo-marquee-section 7.9 KB → 7.95 KB (measured 7.90 KB): the marquee loop draws its focus ring on a layer above the faded strip (A7-002) (lane F3, audit 7).
+
+Budget-raise: subject-grid-section 9 KB → 9.05 KB (measured 9.01 KB): article links grow to a 44 px row on a coarse pointer (A7-051) (lane F3, audit 7).
+
+Budget-raise: template-gallery-section 30.6 KB → 30.65 KB (measured 30.62 KB): the integration card draws its focus ring 2px outside the tile, like Button (A7-072) (lane F3, audit 7).
+
+Budget-raise: contact-hub-section 9.9 KB → 9.95 KB (measured 9.92 KB): a rule between the lanes and the channel row (A7-108) (lane F3, audit 7).
+
+Budget-raise: audio-player 10.75 KB → 10.85 KB (measured 10.80 KB): the transcript toggle hides the browser marker and draws a chevron that turns (A7-086) (lane F3, audit 7).
+
+Budget-raise: file-preview 8.5 KB → 8.7 KB (measured 8.65 KB): a blob or data PDF is read and drawn only when its bytes are typed application/pdf, through its own PDF-typed object URL (A7-205) (lane F3, audit 7).
+
+Budget-raise: video-player 13.05 KB → 13.1 KB (measured 13.07 KB): on phones the seek bar takes its own row so the buttons never wrap (A7-044) (lane F3, audit 7).
+
+Budget-raise: package unpacked 36,775,000 → 36,800,000 bytes (measured 36,791,476): the lane F3 audit 7 fixes add about 19 KB of shipped source: the PDF type check in FilePreview, the overflow measure and focus layer of the scroll rows, the spec, catalog and llms text for every changed component, and the examples that name their links and logos (twelve distinct marks in the logo wall).

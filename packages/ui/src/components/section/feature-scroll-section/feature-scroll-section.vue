@@ -162,7 +162,8 @@
       <CardGrid
         flush
         variant="frame"
-        :columns="hasCode ? 1 : 3"
+        :columns="3"
+        :class="hasCode ? 'sm:[--card-grid-columns:1]!' : undefined"
       >
         <CardGridCell
           v-for="(item, index) in items"

@@ -1391,7 +1391,7 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
         label="Get started"
         variant="primary"
         size="large"
-        href="#"
+        href="https://example.com/docs/get-started"
       />
       <CopyPromptButton :value="prompt" />
     </template>
@@ -2150,7 +2150,7 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 - Keyboard map: the `line` shape takes a tab stop because it is a scroll container — a scroll container holding no focusable child is unreachable by keyboard (and an axe `scrollable-region-focusable` violation); arrow keys then scroll it. The `block` shape scrolls nothing, so it takes no tab stop. `Tab` reaches the copy control, then the disclosure control, which sits in a full-width row under the prompt and the copy control, so focus order matches reading order; `Enter` / `Space` activate them.
 - ARIA: the full prompt text is in the DOM in every state, so the cap hides nothing from a screen reader — the disclosure is a visual convenience and the state it reports is the change in its own label (`Show more` / `Show less`). Every fade gradient is `aria-hidden="true"`; the title glyph is `aria-hidden="true"`. The copy control carries its own accessible name.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons) — the prompt is `--text-default`, not the muted body ink, because the prompt IS the payload and everything around it is chrome
-- `motion-reduce:transition-none` on both animated states; the disclosure move is skipped rather than shortened
+- `motion-reduce:transition-none` on the cap fade; the disclosure itself does not move
 - Touch target ≥40×40 px on both controls (both are `size="small"` Azion UI controls, which meet the floor)
 
 ## Examples

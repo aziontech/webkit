@@ -97,7 +97,8 @@
   }
 
   const COMMUNITY_LINK_CLASS =
-    'flex items-center gap-(--spacing-sm) rounded-(--shape-flat) py-(--spacing-2xs) pointer-coarse:min-h-11 text-body-sm text-(--text-muted) transition-colors duration-fast-02 ease-productive-entrance ' +
+    'flex items-center gap-(--spacing-sm) rounded-(--shape-flat) py-(--spacing-2xs) pointer-coarse:min-h-11 text-body-sm text-(--text-muted) ' +
+    'transition-colors duration-fast-02 ease-productive-entrance ' +
     'hover:text-(--text-default) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ring-color) motion-reduce:transition-none'
 </script>
 

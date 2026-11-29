@@ -1,6 +1,5 @@
 <script setup lang="ts">
-  import { useResizeObserver } from '@vueuse/core'
-  import { computed, ref, useAttrs } from 'vue'
+  import { computed, onScopeDispose, ref, useAttrs, watch } from 'vue'
 
   import { usePinnedRow } from '../../../composables/use-pinned-row'
   import Texture from '../../content/texture/texture.vue'
@@ -90,7 +89,18 @@
     overflowing.value = scrollable && viewport.scrollWidth > viewport.clientWidth + 1
   }
 
-  useResizeObserver([viewportEl, trackEl], measureOverflow)
+  let overflowObserver: globalThis.ResizeObserver | null = null
+
+  watch([viewportEl, trackEl], ([viewport, track]) => {
+    overflowObserver?.disconnect()
+    overflowObserver = null
+    if (!viewport || typeof globalThis.ResizeObserver !== 'function') return
+    overflowObserver = new globalThis.ResizeObserver(measureOverflow)
+    overflowObserver.observe(viewport)
+    if (track) overflowObserver.observe(track)
+  })
+
+  onScopeDispose(() => overflowObserver?.disconnect())
 
   const TEXTURE = {
     '--texture-pool-a': '50% 112%',
@@ -116,6 +126,10 @@
   const TRACK_CLASS =
     'm-0 grid h-full min-h-56 w-max list-none auto-cols-[min(22rem,80vw)] grid-flow-col grid-rows-[1fr_auto_auto] p-0 ' +
     'lg:min-h-96 lg:w-full lg:auto-cols-fr lg:motion-safe:group-data-[pinned]/process:w-max lg:motion-safe:group-data-[pinned]/process:auto-cols-[26rem]'
+
+  const STEP_SHADE_CLASS =
+    'pointer-events-none absolute inset-0 ' +
+    '[background-image:linear-gradient(to_top,var(--bg-surface)_0%,color-mix(in_srgb,var(--bg-surface)_92%,transparent)_34%,transparent_62%)]'
 
   const STEP_CLASS =
     'relative row-span-3 grid min-w-0 snap-start grid-rows-subgrid gap-y-(--spacing-sm) overflow-hidden border-(--border-default) bg-(--bg-surface) p-(--spacing-xl) ' +
@@ -186,7 +200,7 @@
                   />
                   <div
                     aria-hidden="true"
-                    class="pointer-events-none absolute inset-0 [background-image:linear-gradient(to_top,var(--bg-surface)_0%,color-mix(in_srgb,var(--bg-surface)_92%,transparent)_34%,transparent_62%)]"
+                    :class="STEP_SHADE_CLASS"
                   />
                   <span
                     aria-hidden="true"

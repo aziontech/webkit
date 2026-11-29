@@ -4,7 +4,7 @@ category: content
 structure: composition
 status: implemented
 stability: preview
-spec_version: 2
+spec_version: 3
 template: 2
 checksum: 3094cf6774b6bd0c4127fcf3e33bcd3731c269388531f70452ef993efa30b51a
 created: 2026-11-23

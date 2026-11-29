@@ -319,26 +319,26 @@ describe('Marquee', () => {
 
     await expectNoA11yViolations(container)
   })
-})
 
-describe('MarqueeLoop', () => {
-  const renderLoop = () =>
-    render(MarqueeLoop, {
-      props: { ariaLabel: 'Customer photos', reduced: 'scroll' },
-      slots: {
-        default: () =>
-          h('ul', { style: 'display:flex;width:max-content;margin:0' }, [
-            h('li', { style: 'width:400px;flex:none' }, 'One'),
-            h('li', { style: 'width:400px;flex:none' }, 'Two')
-          ])
-      }
+  describe('MarqueeLoop', () => {
+    const renderLoop = () =>
+      render(MarqueeLoop, {
+        props: { ariaLabel: 'Customer photos', reduced: 'scroll' },
+        slots: {
+          default: () =>
+            h('ul', { style: 'display:flex;width:max-content;margin:0' }, [
+              h('li', { style: 'width:400px;flex:none' }, 'One'),
+              h('li', { style: 'width:400px;flex:none' }, 'Two')
+            ])
+        }
+      })
+
+    it('draws the strip focus ring on a layer above the faded strip', () => {
+      const { getByRole } = renderLoop()
+      const frame = getByRole('region', { name: 'Customer photos' }).parentElement
+      expect(frame?.className).toContain(
+        'has-[[data-slot=marquee-loop-viewport]:focus-visible]:after:block'
+      )
     })
-
-  it('draws the strip focus ring on a layer above the faded strip', () => {
-    const { getByRole } = renderLoop()
-    const frame = getByRole('region', { name: 'Customer photos' }).parentElement
-    expect(frame?.className).toContain(
-      'has-[[data-slot=marquee-loop-viewport]:focus-visible]:after:block'
-    )
   })
 })
