@@ -369,6 +369,7 @@
 @source "../node_modules/@aziontech/ui/src/components/input/combobox/composables/use-combobox-rows.ts";
 @source "../node_modules/@aziontech/ui/src/components/input/combobox/composables/use-combobox-scroll.ts";
 @source "../node_modules/@aziontech/ui/src/components/input/combobox/lib/combobox-rows.ts";
+@source "../node_modules/@aziontech/ui/src/components/input/combobox/parts/combobox-option.vue";
 @source "../node_modules/@aziontech/ui/src/components/input/combobox/parts/combobox-sections.vue";
 @source "../node_modules/@aziontech/ui/src/components/input/combobox/types.ts";
 @source "../node_modules/@aziontech/ui/src/components/input/date-picker/composables/use-date-picker-grid-focus.ts";
