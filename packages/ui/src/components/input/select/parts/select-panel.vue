@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { ref, type StyleValue, useAttrs, useSlots } from 'vue'
+  import { computed, ref, type StyleValue, useAttrs, useSlots, type VNode } from 'vue'
 
   import LazyNodes from '../../../../composables/use-lazy-chunks/lib/lazy-nodes'
   import {
@@ -57,7 +57,20 @@
     : { threshold: 16, chunkSize: 16, rootMargin: '256px 0%' }
 
   const rootEl = ref<globalThis.HTMLDivElement | null>(null)
-  const lazy = ref<{ revealAll: () => void; hasHidden: () => boolean } | null>(null)
+  const lazyEl = ref<{
+    revealAll: () => void
+    hasHidden: () => boolean
+    revealWhere: (test: (node: VNode) => boolean) => boolean
+  } | null>(null)
+  const lazy = computed(() => {
+    const nodes = lazyEl.value
+    if (!nodes) return null
+    return {
+      revealAll: nodes.revealAll,
+      hasHidden: nodes.hasHidden,
+      revealSelected: () => nodes.revealWhere((node) => props.ctx.isSelected(node.props?.['value']))
+    }
+  })
 
   const { resolvedSide, resolvedAlign, panelStyle } = usePlacement({
     triggerRef: props.ctx.triggerEl,
@@ -139,7 +152,7 @@
         >
           <LazyNodes
             v-if="$slots['default']"
-            ref="lazy"
+            ref="lazyEl"
             :row-height="32"
             v-bind="lazyChunks"
           >

@@ -39,7 +39,7 @@ export default defineComponent({
     tag: { type: String, default: 'div' }
   },
   setup(props, { slots, expose }) {
-    const { split, observe, revealAll } = useLazyChunks({
+    const { split, observe, reveal, revealAll } = useLazyChunks({
       rowHeight: props.rowHeight,
       threshold: props.threshold,
       chunkSize: props.chunkSize,
@@ -60,7 +60,19 @@ export default defineComponent({
       return out
     })
     let chunked = false
-    expose({ revealAll, hasHidden: () => chunked })
+    const revealWhere = (test: (node: VNode) => boolean): boolean => {
+      const all = chunkNodes.value
+      if (all.length < 2) return false
+      const hits = new Set<number>()
+      all.forEach((chunk, index) => {
+        if (!chunk.some(test)) return
+        for (const near of [index - 1, index, index + 1])
+          if (near >= 0 && near < all.length) hits.add(near)
+      })
+      if (hits.size) reveal([...hits])
+      return hits.size > 0
+    }
+    expose({ revealAll, revealWhere, hasHidden: () => chunked })
     return () => {
       const chunks = split(nodes.value)
       chunked = chunks.some((chunk) => !chunk.mounted)

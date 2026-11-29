@@ -224,6 +224,19 @@ describe('Select', () => {
       )
     })
 
+    it('opens a 1,000-option list on a selected option far down without mounting every option', async () => {
+      render(Host, { props: { initial: 'extra-900', extraOptions: 997 } })
+      await userEvent.click(document.querySelector<HTMLElement>('[data-testid="select-trigger"]')!)
+      await vi.waitFor(() =>
+        expect(document.activeElement?.textContent).toContain('Extra option 900')
+      )
+      expect(getOptions().length).toBeLessThan(200)
+      for (let step = 0; step < 40; step += 1) await userEvent.keyboard('{ArrowUp}')
+      await vi.waitFor(() =>
+        expect(document.activeElement?.textContent?.trim()).toBe('Extra option 860')
+      )
+    })
+
     it('mounts a 1,000-option list in chunks and mounts every option on End', async () => {
       render(Host, { props: { startOpen: true, extraOptions: 997 } })
       await nextTick()

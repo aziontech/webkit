@@ -5,6 +5,8 @@ import type { ListboxFocusIntent } from '../use-listbox-content'
 export interface ListboxLazy {
   revealAll: () => void
   hasHidden: () => boolean
+  /** Mounts only the chunks around the selected options; false when it found none. */
+  revealSelected?: () => boolean
 }
 
 const OPTION_SELECTOR = '[role="option"]:not([data-disabled])'
@@ -27,7 +29,7 @@ export function stepIndex(key: string, currentIndex: number, length: number): nu
 
 export function createTypeahead(
   root: Ref<globalThis.HTMLElement | null>,
-  lazy: Ref<ListboxLazy | null>,
+  lazy: Readonly<Ref<ListboxLazy | null>>,
   textFieldSelector: string
 ): (key: string) => boolean {
   let typed = ''
@@ -120,8 +122,11 @@ async function focusSelected(
       `[role="option"][aria-selected="true"]:not([data-disabled])`
     )
   if (filled && !selected() && lazy?.hasHidden()) {
-    lazy.revealAll()
-    await nextTick()
+    if (lazy.revealSelected?.()) await nextTick()
+    if (!selected()) {
+      lazy.revealAll()
+      await nextTick()
+    }
   }
   const target = selected() ?? el.querySelector<globalThis.HTMLElement>(OPTION_SELECTOR)
   target?.focus()
@@ -133,5 +138,22 @@ export function wrapsPastMounted(key: string, root: globalThis.HTMLElement | nul
   const list = enabledOptions(root)
   const active = activeElement()
   const index = active ? list.indexOf(active) : -1
-  return key === 'ArrowDown' ? index === list.length - 1 : index <= 0
+  if (key === 'ArrowDown')
+    return index === list.length - 1 || gapBetween(root, active, list[index + 1])
+  return index <= 0 || gapBetween(root, list[index - 1], active)
+}
+
+const FOLLOWING = 4
+
+function gapBetween(
+  root: globalThis.HTMLElement | null,
+  first: globalThis.HTMLElement | null | undefined,
+  last: globalThis.HTMLElement | null | undefined
+): boolean {
+  if (!root || !first || !last) return false
+  return Array.from(root.querySelectorAll('[data-chunk][aria-hidden="true"]')).some(
+    (placeholder) =>
+      Boolean(first.compareDocumentPosition(placeholder) & FOLLOWING) &&
+      Boolean(placeholder.compareDocumentPosition(last) & FOLLOWING)
+  )
 }

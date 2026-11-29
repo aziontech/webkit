@@ -28,7 +28,7 @@ export interface UseListboxContentOptions {
   /** The floating panel element. */
   root: Ref<globalThis.HTMLElement | null>
   /** The lazy option renderer, revealed before keyboard moves that need every option. */
-  lazy: Ref<ListboxLazy | null>
+  lazy: Readonly<Ref<ListboxLazy | null>>
   open: MaybeRefOrGetter<boolean>
   setOpen: (value: boolean) => void
   triggerEl: Ref<globalThis.HTMLElement | null>
