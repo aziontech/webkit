@@ -392,7 +392,7 @@
         </PanelHeader>
         <PanelBody>
           <div
-            class="@container w-full outline-none"
+            class="@container w-full scroll-mt-(--spacing-lg) outline-none"
             tabindex="-1"
             data-autofocus
           >

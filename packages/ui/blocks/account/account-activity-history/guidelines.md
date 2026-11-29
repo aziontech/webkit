@@ -4,7 +4,7 @@ The account's audit log. An admin or a security reviewer answers "who did this, 
 
 ## When to use
 
-- The account or organisation audit log: sign-ins, security changes, member and role changes, billing changes, deploys.
+- The account or organization audit log: sign-ins, security changes, member and role changes, billing changes, deploys.
 - Any append-only list of events people search by who, what, where and when.
 
 ## When not to use

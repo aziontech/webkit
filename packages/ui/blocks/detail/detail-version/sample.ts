@@ -9,6 +9,8 @@ import type {
 } from './detail-version.vue'
 import { blankSetting, type CacheSetting } from './detail-version-cache'
 
+export const sampleNow = new Date(Date.UTC(2026, 10, 12, 16)).toISOString()
+
 export const sampleResource: VersionDetailResource = {
   name: 'web-app',
   href: '/resources/1784552864'

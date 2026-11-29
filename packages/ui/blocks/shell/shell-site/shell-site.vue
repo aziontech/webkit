@@ -84,8 +84,6 @@
           </RegistrationFrame>
         </Module>
 
-        <Spacer hatch />
-
         <RegistrationFrame
           borders="none"
           marks="all"

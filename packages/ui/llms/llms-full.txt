@@ -2298,7 +2298,7 @@ The account's audit log. An admin or a security reviewer answers "who did this, 
 
 ## When to use
 
-- The account or organisation audit log: sign-ins, security changes, member and role changes, billing changes, deploys.
+- The account or organization audit log: sign-ins, security changes, member and role changes, billing changes, deploys.
 - Any append-only list of events people search by who, what, where and when.
 
 ## When not to use
@@ -2398,7 +2398,7 @@ What the account pays, what it paid and which card it is charged to. An admin ch
 
 ## When to use
 
-- The billing page of an account or organisation: plan, invoice history and payment methods.
+- The billing page of an account or organization: plan, invoice history and payment methods.
 - Downloading or exporting past invoices.
 - Choosing the card invoices are charged to.
 
@@ -2569,7 +2569,7 @@ What each prop and event does, and the go-live code: [blocks/account/account-cha
 - **Plan actions:** a verb and the destination: `Continue with Pro`, `Contact sales`, `Current plan`.
 - **Feature list title:** what the tier adds: `All Pro features, plus:`.
 - **Field labels:** 1 to 3 words, sentence case, no parentheses; put formats in the description: `Expiration date` with `Month and year, as MM/YY.`, `Security code` with `3 or 4 digits on the back.`, `Address line 2` with `Optional. Apartment, suite or floor.`
-- **Charge rows:** `Next charge`, `Subtotal`, `Yearly discount`, `Total`.
+- **Charge rows:** `Renews on <date>`, `Subtotal`, `Yearly discount`, `Total`.
 - **Card on file:** `Ending in 8888`.
 - **Declined card:** `The card was declined, so the account is still on Free. Check the number or use another card, then select Upgrade again.`
 - **Unscoped failure:** a toast with Retry: `The upgrade failed. The account is still on Free.`, described by `The payment service did not answer. Your entries are kept.`
@@ -2835,7 +2835,7 @@ Multi-factor authentication for a whole account. An admin sees who signs in with
 
 ## When to use
 
-- An account or organisation page where admins enforce or audit multi-factor authentication.
+- An account or organization page where admins enforce or audit multi-factor authentication.
 - Helping a person who lost the device that holds their factor.
 
 ## When not to use
@@ -3241,7 +3241,7 @@ Who can do what in the account. An admin keeps one team per role (Administrators
 
 ## When to use
 
-- Role-based access for an account or organisation: teams, roles or groups that bundle permissions.
+- Role-based access for an account or organization: teams, roles or groups that bundle permissions.
 - Any grant of view and edit rights over a fixed list of resources.
 
 ## When not to use
@@ -3465,7 +3465,7 @@ Who can sign in to the account, with which role and through which teams. An admi
 
 ## When to use
 
-- Inviting people to an account or organisation, choosing their role and assigning them to teams.
+- Inviting people to an account or organization, choosing their role and assigning them to teams.
 - Following pending invitations: resend or cancel.
 - Removing a person's access.
 
@@ -3741,6 +3741,8 @@ An activity step reads, by convention, `content.title` (else its `activityType`)
 
 What TanStack AI does not carry, the app adds in `metadata`: `sources` (the documents the response cites, numbered in order), `reasoningSeconds` (left out, the block measures the thinking time) and `stopped` (the block also marks the response that Stop ended). A message's time is its `createdAt`, formatted in the reader's locale.
 
+Media from the model or a tool can point anywhere, so an `image`, `audio`, `video` or `document` part of an assistant message whose source is an `http` or `https` URL draws as a placeholder that names its host, and loads only when the reader picks Load. Parts the reader attached, base64 data and same-origin paths load on render. Give the page a Content-Security-Policy whose `img-src` and `media-src` list only the hosts you serve media from, so a part that is loaded still cannot reach another host.
+
 Prop: `messages`, `suggestions`, `followUps`, `loading`, `error`, `tools`, `interrupts`, `interruptErrors`, `queue`, `moreMessages`, `loadingMore`, `connection`, `resuming`, `hydrating`, `sessionGenerating`, `attachable`, `voice`, `accept`, `maxFiles`, `maxFileSize`, `resolveAppUrl`, `models`, `toolOptions`.
 
 The open conversation of the history is `v-model:activeKey` (`string | null`): picking a row sets it, New chat clears it; load that conversation's messages when it changes. The model of the composer is `v-model:modelKey` and the tools turned on in the "+" menu are `v-model:toolKeys`: pass both with each message, `sendMessage(content, { body: { model: modelKey, tools: toolKeys } })`, and read them from `forwardedProps` on the server.
@@ -3890,6 +3892,8 @@ The block draws a conversation in the message shape of TanStack AI: each message
 An activity step reads, by convention, `content.title` (else its `activityType`), `content.status` (`pending`, `running`, `success` or `complete`, `error`, `canceled` or `cancelled`, `skipped`; left out, running) and `content.detail` as the line under it.
 
 What TanStack AI does not carry, the app adds in `metadata`: `sources` (the documents the response cites, numbered in order), `reasoningSeconds` (left out, the block measures the thinking time) and `stopped` (the block also marks the response that Stop ended). A message's time is its `createdAt`, formatted in the reader's locale.
+
+Media from the model or a tool can point anywhere, so an `image`, `audio`, `video` or `document` part of an assistant message whose source is an `http` or `https` URL draws as a placeholder that names its host, and loads only when the reader picks Load. Parts the reader attached, base64 data and same-origin paths load on render. Give the page a Content-Security-Policy whose `img-src` and `media-src` list only the hosts you serve media from, so a part that is loaded still cannot reach another host.
 
 Prop: `messages`, `suggestions`, `followUps`, `loading`, `error`, `tools`, `interrupts`, `interruptErrors`, `queue`, `moreMessages`, `loadingMore`, `connection`, `resuming`, `hydrating`, `sessionGenerating`, `attachable`, `accept`, `maxFiles`, `maxFileSize`, `resolveAppUrl`, `toolOptions`, `v-model:open`.
 
@@ -7235,7 +7239,7 @@ What each prop and event does, and the go-live code: [blocks/detail/detail-dns-z
 - Surface: app
 - Source: `blocks/detail/detail-domains-card/detail-domains-card.vue` in `@aziontech/ui`
 - MCP: `get_block("detail/detail-domains-card")`
-- Components: Alert, Button, Card, DataTable, `DropdownMenuGroup`, `DropdownMenuItem`, `TableCellActions`, Tag
+- Components: Alert, Button, Card, DataTable, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, `TableCellActions`, Tag
 - Skills: `azion-ui-tables`
 
 ## Asked as
@@ -7266,6 +7270,7 @@ A short list of the things one resource is attached to, shown in place inside it
 - D. Row actions — `TableCellActions`, `DropdownMenuGroup`, `DropdownMenuItem` (required)
 - E. Footer — `Button` (required)
 - F. Load failure — `Alert` (optional)
+- G. No domains — `EmptyState` (optional)
 
 What each part takes: [blocks/detail/detail-domains-card.md](blocks/detail/detail-domains-card.md).
 
@@ -7312,13 +7317,14 @@ What each prop and event does, and the go-live code: [blocks/detail/detail-domai
 - The action column has no visible header; its cells hold only the labeled trigger.
 - The menu is reachable by keyboard, opens on Enter or Space and returns focus to its trigger on close.
 - The count is plain text, read after the table, before the Add button.
+- Hostnames and certificate names render `dir="ltr"`, so `*.example.com` keeps its order in right-to-left.
 
 ## States
 
 - Default: three domains from `domains`, one generated by the platform with no row menu, two the user added with Edit and Delete, and the footer counting them beside Add Domain; `loading` shows the table's loading state and `error` the danger `Alert` with Retry.
 - Loading: `loading`; the table shows its loading rows and the footer keeps Add Domain.
-- Empty: `domains` is `[]`; the table shows its empty state and the footer counts 0 domains.
-- Error: `error` set; a danger `Alert` with Retry takes the table's place and the footer keeps Add Domain.
+- Empty: `domains` is `[]`; the table's `#empty` slot holds a medium `EmptyState` ("No domains yet", "Add a domain so this resource answers on your own hostname.") and the footer counts 0 domains beside Add Domain, the one way to add.
+- Error: `error` set; a danger `Alert` with Retry takes the table's place and the footer keeps Add Domain with no count.
 
 ## Related
 
@@ -7694,6 +7700,8 @@ What each part takes: [blocks/detail/detail-resource.md](blocks/detail/detail-re
 ## Topology tab
 
 - Use `FlowDiagram` (`nodes` + `edges`, with `FlowDiagramBind` in its `actions` slot) for the path a request takes to the resource (Application and ServiceOverview both do). A pick from a node's bind menu is pending on the node until its Apply control confirms it (Cancel or Escape drops it); only the confirmed `bind`, a change or a removal is staged on the node, counted beside Deploy and listed in the deploy `Drawer`; the run ends in the state-async-submit toast with Edit and Redeploy. A detail-production-checklist step that binds a slot (Bind Policy, Bind Error Page) scrolls to the topology and expands that node instead of opening a separate form.
+- From a 64rem viewport the diagram is `orientation="horizontal"`, so the branches (Policy to Error Page, Resource to Origin and Storage) keep their connectors and the row scrolls sideways when it is wider than the page; below it stays `responsive` and stacks.
+- Count the service's hostnames from one list: the `+N` popover, its heading and the Domains node read the same `serviceDomains`. The aliases are generated hostnames, so Custom domains stays None until the user adds one.
 - Bind, create and remove act on staged state only. Nothing reaches Production until Deploy, and the deploy drawer lists every staged change before it runs.
 - Show the staged count on the tab row next to Deploy, so it stays visible from every tab.
 - Report the deploy through the state-async-submit toast (Edit and Redeploy) and clear the staged marks once it succeeds.
@@ -7706,6 +7714,10 @@ The primary (ResourceOverview) takes the resource through a prop, owns the open 
 Prop / model: `resource`, `v-model:tab`.
 
 Event: `resource-action`, `connect-repository`.
+
+The Build pages (`parts/resource-build-page.vue` behind ResourceBuild and ResourceBuildConnected, `parts/application-build-page.vue` behind ApplicationBuild) report the repository's danger action:
+
+Event: `disconnect`.
 
 What each prop and event does, and the go-live code: [blocks/detail/detail-resource.md](blocks/detail/detail-resource.md).
 
@@ -7919,7 +7931,7 @@ What each prop and event does, and the go-live code: [blocks/detail/detail-ticke
 - Surface: app
 - Source: `blocks/detail/detail-version/detail-version.vue` in `@aziontech/ui`
 - MCP: `get_block("detail/detail-version")`
-- Components: Avatar, Breadcrumb, Button, Card, CodeEditor, ConfirmDialog, ConsoleLayout, DataTable, `DataTablePagination`, `DrawerContent`, `DrawerDescription`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, `FieldError`, IconButton, Input, Item, Item, Link, MultiSelect, NumberInput, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, Resizable, SchemaForm, ScrollArea, Select, SettingsGroup, SettingsRow, Skeleton, Spinner, SplitButton, Switch, `TableCellLink`, `TableCellTime`, Tabs, Tag, Textarea, Toast, Tooltip, `use-collection`, `use-locale`
+- Components: Avatar, Breadcrumb, Button, Card, CodeEditor, ConfigProvider, ConfirmDialog, ConsoleLayout, DataTable, `DataTablePagination`, `DrawerContent`, `DrawerDescription`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, `FieldError`, IconButton, Input, Item, Item, Link, MultiSelect, NumberInput, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, Resizable, SchemaForm, ScrollArea, Select, SettingsGroup, SettingsRow, Skeleton, Spinner, SplitButton, Switch, `TableCellLink`, `TableCellTime`, Tabs, Tag, Textarea, Toast, Tooltip, `use-collection`, `use-locale`
 - Skills: `azion-ui-layout`, `azion-ui-navigation`, `azion-ui-states`
 
 ## Asked as
@@ -7950,6 +7962,7 @@ One version of a resource, opened from its Versions tab. The user is here to cha
 - E. Version bar — `Tag`, `SplitButton`, `Button`, `Spinner` (required)
 - F. Version history — `IconButton`, `Tag`, `Field`, `Textarea`, `Button`, `Avatar` (optional)
 - G. Revert — `ConfirmDialog`, `Button`, `Tag` (optional, on an earlier Ready version)
+- H. Clock — `ConfigProvider` (required)
 
 What each part takes: [blocks/detail/detail-version.md](blocks/detail/detail-version.md).
 
@@ -7965,7 +7978,7 @@ While Add Version copies a built version into a new draft (`creating`), the work
 
 The block takes its versions and settings through props and emits every action; it fetches nothing. `VersionDetailVersion`, `VersionDetailSettings`, `VersionDetailProps` and the other record types are exported from `detail-version.vue`, and `sample.ts` holds the sample resource, versions, settings and revert diff the block renders when those props are left out. The viewed version's `state` decides the page: `draft` is editable, `deployed` is read-only with Redeploy, `ready` is an earlier version with Revert.
 
-Prop / model: `resource`, `versions`, `settings`, `revertDiff`, `environments`, `creating`, `reverting`, `v-model:version-id`, `v-model:tab`, `v-model:history-open`, `v-model:environment`.
+Prop / model: `resource`, `versions`, `settings`, `revertDiff`, `environments`, `creating`, `reverting`, `now`, `v-model:version-id`, `v-model:tab`, `v-model:history-open`, `v-model:environment`.
 
 Event: `save`, `save-description`, `add-version`, `add-environment`, `redeploy`, `revert`.
 

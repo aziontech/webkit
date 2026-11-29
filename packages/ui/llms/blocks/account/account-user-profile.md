@@ -1138,10 +1138,13 @@ export function filterHistory(
   const fullName = computed(() => `${props.profile.firstName} ${props.profile.lastName}`.trim())
   const details = computed(() =>
     [
-      props.profile.handle && `@${props.profile.handle}`,
-      props.profile.location,
-      props.profile.memberSince && `On Azion since ${props.profile.memberSince}`
-    ].filter((detail): detail is string => Boolean(detail))
+      { text: props.profile.handle && `@${props.profile.handle}`, dir: 'ltr' },
+      { text: props.profile.location, dir: 'auto' },
+      {
+        text: props.profile.memberSince && `On Azion since ${props.profile.memberSince}`,
+        dir: 'auto'
+      }
+    ].filter((detail): detail is { text: string; dir: string } => Boolean(detail.text))
   )
 </script>
 
@@ -1189,11 +1192,11 @@ export function filterHistory(
       >
         <li
           v-for="(detail, index) in details"
-          :key="detail"
+          :key="detail.text"
           :data-listed="index > 0 || null"
           class="not-last:after:px-(--spacing-2xs) not-last:after:content-['·'_/_''] @5xl/profile:not-last:after:hidden @5xl/profile:data-[listed]:hidden"
         >
-          {{ detail }}
+          <bdi :dir="detail.dir">{{ detail.text }}</bdi>
         </li>
       </ul>
       <p
@@ -1313,6 +1316,7 @@ export function filterHistory(
   import ContributionGraph from '@aziontech/ui/contribution-graph'
   import EmptyState from '@aziontech/ui/empty-state'
   import Select from '@aziontech/ui/select'
+  import Skeleton from '@aziontech/ui/skeleton'
   import StatTile from '@aziontech/ui/stat-tile'
   import StatTileGroup from '@aziontech/ui/stat-tile-group'
   import Tag from '@aziontech/ui/tag'
@@ -1419,6 +1423,16 @@ export function filterHistory(
         <Select.Trigger aria-label="Contribution year" />
         <Select.Content />
       </Select>
+    </div>
+    <div
+      v-else-if="loading"
+      class="flex"
+      data-slot="year-loading"
+    >
+      <Skeleton
+        width="12rem"
+        height="1.75rem"
+      />
     </div>
     <div class="max-md:hidden">
       <StatTileGroup aria-label="Platform contribution metrics">
@@ -1533,6 +1547,7 @@ export function filterHistory(
         <Timeline
           v-else
           :loading="loading"
+          time-format="utc"
           aria-label="Contribution history"
         >
           <Timeline.Group

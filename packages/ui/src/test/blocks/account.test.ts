@@ -2,6 +2,7 @@ import { cleanup, render, waitFor } from '@testing-library/vue'
 import { afterEach, describe, expect, it } from 'vitest'
 import type { Component } from 'vue'
 
+import AccountActivityHistory from '../../../blocks/account/account-activity-history/account-activity-history.vue'
 import ActivityHistoryNoMatch from '../../../blocks/account/account-activity-history/variants/no-match.vue'
 import AccountMfaSettings from '../../../blocks/account/account-mfa-settings/account-mfa-settings.vue'
 import AccountPersonalTokens from '../../../blocks/account/account-personal-tokens/account-personal-tokens.vue'
@@ -18,7 +19,8 @@ afterEach(() => cleanup())
 const NARROW_HIDDEN = '@max-sm/table:hidden'
 
 const cases: [string, Component, string[]][] = [
-  ['account-mfa-settings', AccountMfaSettings, ['MFA']],
+  ['account-activity-history', AccountActivityHistory, ['Category', 'User', 'IP address', 'Date']],
+  ['account-mfa-settings', AccountMfaSettings, ['MFA', 'Method', 'Set up']],
   ['account-personal-tokens', AccountPersonalTokens, ['Status']],
   ['account-team-permissions', AccountTeamPermissions, ['Status']],
   ['account-users', AccountUsers, ['Role', 'Status']]

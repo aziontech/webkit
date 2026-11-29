@@ -51,7 +51,7 @@ One per section; here unpadded and undivided around a framed figure row.
 
 ### G. Framed area — `RegistrationFrame` (required)
 
-Draws borders and corner marks; the closing frame uses `borders="none"` so it draws no rule of its own and hands the corner to the footer. When the page ends on a closing section (`ClosingCallToActionSection`, `NewsletterSection`, or `TemplateGallerySection` with `closing`), drop both the trailing `Spacer` and this closing frame: the section draws its own, and a second one doubles the close (`azion-ui/no-gap-after-closing-section`).
+Draws borders and corner marks; the closing frame uses `borders="none"` so it draws no rule of its own and hands the corner to the footer. It follows the last section with no `Spacer` before it: its fill is the one band between the last section and the footer. When the page ends on a closing section (`ClosingCallToActionSection`, `NewsletterSection`, or `TemplateGallerySection` with `closing`), drop both the trailing `Spacer` and this closing frame: the section draws its own, and a second one doubles the close (`azion-ui/no-gap-after-closing-section`).
 
 ### H. Figures — `Stats` (optional)
 
@@ -196,8 +196,6 @@ Each variant is the same screen in another state: `get_block("shell/shell-site",
             <Stats :items="sampleFigures" />
           </RegistrationFrame>
         </Module>
-
-        <Spacer hatch />
 
         <RegistrationFrame
           borders="none"

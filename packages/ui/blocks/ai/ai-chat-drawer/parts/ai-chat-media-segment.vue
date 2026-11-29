@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import Alert from '@aziontech/ui/alert'
   import AudioPlayer from '@aziontech/ui/audio-player'
+  import Button from '@aziontech/ui/button'
   import CodeBlock from '@aziontech/ui/code-block'
   import FilePreview from '@aziontech/ui/file-preview'
   import ImageGallery from '@aziontech/ui/image-gallery'
@@ -16,13 +17,71 @@
     subagentTextOf
   } from '@aziontech/ui/utils/ai-chat'
   import VideoPlayer from '@aziontech/ui/video-player'
+  import { computed, ref } from 'vue'
 
-  defineProps<{ segment: AiChatSegment }>()
+  const props = withDefaults(defineProps<{ segment: AiChatSegment; trusted?: boolean }>(), {
+    trusted: false
+  })
+
+  const loaded = ref(false)
+
+  const remoteUrls = computed(() => {
+    const segment = props.segment
+    if (segment.type === 'gallery') return segment.images.map((image) => image.src ?? '')
+    if (segment.type === 'audio' || segment.type === 'video') return [segment.src]
+    if (segment.type === 'document' && segment.part.source.type === 'url')
+      return [segment.part.source.value]
+    return []
+  })
+
+  const remoteOrigin = computed(() => {
+    const url = remoteUrls.value.find((value) => /^https?:\/\//i.test(value))
+    if (!url) return ''
+    try {
+      return new URL(url).host
+    } catch {
+      return url
+    }
+  })
+
+  const held = computed(() => !props.trusted && !loaded.value && remoteOrigin.value !== '')
+
+  const mediaWord = computed(() => {
+    const type = props.segment.type
+    if (type === 'gallery') return 'image'
+    if (type === 'document') return 'document'
+    return type
+  })
 </script>
 
 <template>
+  <div
+    v-if="held"
+    class="flex flex-wrap items-center gap-(--spacing-xs) rounded-(--shape-card) border border-dashed border-(--border-default) p-(--spacing-sm)"
+    data-testid="ai-chat-media-segment__held"
+  >
+    <i
+      class="az az-shield text-(--text-muted)"
+      aria-hidden="true"
+    />
+    <span class="min-w-0 flex-1 text-body-sm text-(--text-muted)">
+      This {{ mediaWord }} loads from
+      <bdi
+        dir="ltr"
+        class="text-(--text-default)"
+        >{{ remoteOrigin }}</bdi
+      >
+    </span>
+    <Button
+      :label="`Load ${mediaWord}`"
+      variant="outline"
+      size="small"
+      data-testid="ai-chat-media-segment__load"
+      @click="loaded = true"
+    />
+  </div>
   <ImageGallery
-    v-if="segment.type === 'gallery'"
+    v-else-if="segment.type === 'gallery'"
     :items="segment.images"
   />
   <AudioPlayer

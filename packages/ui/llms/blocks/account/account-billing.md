@@ -16,7 +16,7 @@ What the account pays, what it paid and which card it is charged to. An admin ch
 
 ## When to use
 
-- The billing page of an account or organisation: plan, invoice history and payment methods.
+- The billing page of an account or organization: plan, invoice history and payment methods.
 - Downloading or exporting past invoices.
 - Choosing the card invoices are charged to.
 
@@ -888,7 +888,10 @@ export const statusSeverity = (status: BillingInvoiceStatus): TagSeverity =>
               </template>
             </EmptyState>
           </template>
-          <template #footer>
+          <template
+            v-if="matchingItems.length > 0"
+            #footer
+          >
             <DataTablePagination
               v-bind="paginationProps"
               manual

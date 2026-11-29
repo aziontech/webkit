@@ -97,6 +97,7 @@
                     <KeyValueList
                       variant="split"
                       aria-label="Role bindings"
+                      class="max-w-(--layout-measure-form)"
                     >
                       <KeyValueList.Item
                         v-for="binding in roleBindings"

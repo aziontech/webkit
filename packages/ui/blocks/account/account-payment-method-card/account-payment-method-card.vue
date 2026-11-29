@@ -73,6 +73,7 @@
   <Card
     title="Payment method"
     :padded="false"
+    class="w-full max-w-(--layout-measure-form)"
   >
     <template #default>
       <div class="flex flex-col gap-(--spacing-lg) px-(--spacing-lg) py-(--spacing-lg)">

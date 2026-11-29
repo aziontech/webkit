@@ -94,12 +94,12 @@
       principal: true,
       hideable: false,
       grow: 2,
-      minWidth: 320
+      minWidth: 240
     },
-    { accessorKey: 'category', header: 'Category', sortable: true, minWidth: 120 },
-    { accessorKey: 'user', header: 'User', sortable: true, minWidth: 200 },
-    { accessorKey: 'ip', header: 'IP address', minWidth: 150 },
-    { accessorKey: 'at', header: 'Date', sortable: true, minWidth: 150 }
+    { accessorKey: 'category', header: 'Category', sortable: true, minWidth: 120, narrow: false },
+    { accessorKey: 'user', header: 'User', sortable: true, minWidth: 200, narrow: false },
+    { accessorKey: 'ip', header: 'IP address', minWidth: 150, narrow: false },
+    { accessorKey: 'at', header: 'Date', sortable: true, minWidth: 150, narrow: false }
   ]
 
   const {

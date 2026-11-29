@@ -120,6 +120,34 @@ describe('ai/ai-chat Artifact', () => {
 })
 
 describe('ai/ai-chat', () => {
+  it('holds remote media from the model until the reader loads it', async () => {
+    const messages: AiChatMessage[] = [
+      {
+        id: 'u1',
+        role: 'user',
+        parts: [
+          { type: 'text', content: 'Here is my chart' },
+          { type: 'image', source: { type: 'url', value: 'https://example.com/mine.png' } }
+        ]
+      },
+      {
+        id: 'a1',
+        role: 'assistant',
+        parts: [{ type: 'image', source: { type: 'url', value: 'https://example.org/b.png' } }]
+      }
+    ]
+    const view = render(AiChat, { props: { messages } })
+    await waitFor(() =>
+      expect(view.getByTestId('ai-chat-media-segment__held')).toHaveTextContent('example.org')
+    )
+    const sources = () => Array.from(document.querySelectorAll('img')).map((img) => img.src)
+    expect(sources()).not.toContain('https://example.org/b.png')
+    expect(document.querySelectorAll('[data-testid="ai-chat-media-segment__held"]')).toHaveLength(1)
+    await userEvent.click(view.getByRole('button', { name: 'Load image' }))
+    await waitFor(() => expect(sources()).toContain('https://example.org/b.png'))
+    expect(view.queryByTestId('ai-chat-media-segment__held')).toBeNull()
+  })
+
   it('loads no third-party image for its sample sources', async () => {
     const view = render(LongThread)
     await waitFor(() =>
@@ -445,13 +473,14 @@ describe('ai/ai-chat', () => {
     })
   })
 
-  it('mounts no history panel on a phone, where the drawer holds the history', async () => {
+  it('renders the history panel before mount and hides it below md, where the drawer holds the history', async () => {
     const view = render(AiChat, { props: { messages: thread } })
+    const panel = view.container.querySelector<HTMLElement>('#ai-chat-history')
+    expect(panel).not.toBeNull()
+    expect(panel!.classList.contains('max-md:hidden')).toBe(true)
     await waitFor(() =>
       expect(view.getByRole('button', { name: 'Open conversation history' })).toBeTruthy()
     )
-    await nextTick()
-    expect(view.container.querySelector('#ai-chat-history')).toBeNull()
   })
 
   it('folds the history panel away from the header', async () => {
@@ -459,7 +488,9 @@ describe('ai/ai-chat', () => {
     const toggle = view.getByRole('button', { name: 'Hide conversation history' })
     expect(toggle).toHaveAttribute('aria-expanded', 'true')
     await userEvent.click(toggle)
-    expect(view.container.querySelector('#ai-chat-history')).toBeNull()
+    const panel = view.container.querySelector<HTMLElement>('#ai-chat-history')
+    expect(panel).toHaveAttribute('data-state', 'closed')
+    expect(panel!.inert).toBe(true)
     expect(view.getByRole('button', { name: 'Show conversation history' })).toHaveAttribute(
       'aria-expanded',
       'false'
@@ -680,7 +711,7 @@ describe('ai/ai-chat', () => {
     { id: 'a1', role: 'assistant', parts }
   ]
 
-  it('draws image, audio, video and document parts with their components', () => {
+  it('draws image, audio, video and document parts with their components', async () => {
     const view = render(AiChat, {
       props: {
         messages: answer([
@@ -705,13 +736,6 @@ describe('ai/ai-chat', () => {
       }
     })
     const root = view.container
-    expect(root.querySelectorAll('[data-testid="image-gallery"]')).toHaveLength(1)
-    expect(root.querySelectorAll('[data-testid="image-gallery"] img')).toHaveLength(2)
-    expect(root.querySelector('[data-testid="image-gallery"] img[alt="Second chart"]')).toBeTruthy()
-    expect(root.querySelector('[data-testid="audio-player"] audio')).toHaveAttribute(
-      'src',
-      'https://example.com/a.webm'
-    )
     expect(
       root.querySelector('[data-testid="video-player"] video')?.getAttribute('src') ??
         root.querySelector('[data-testid="video-player"] source')?.getAttribute('src')
@@ -719,6 +743,22 @@ describe('ai/ai-chat', () => {
     expect(root.querySelectorAll('[data-testid="file-preview"]')).toHaveLength(1)
     expect(root.textContent).toContain('notes.txt')
     expect(root.textContent).toContain('hello')
+    expect(root.querySelector('[data-testid="audio-player"]')).toBeNull()
+    await userEvent.click(view.getByRole('button', { name: 'Load audio' }))
+    expect(root.querySelector('[data-testid="audio-player"] audio')).toHaveAttribute(
+      'src',
+      'https://example.com/a.webm'
+    )
+    await userEvent.click(view.getByRole('button', { name: 'Load image' }))
+    expect(root.querySelectorAll('[data-testid="image-gallery"]')).toHaveLength(1)
+    expect(root.querySelectorAll('[data-testid="image-gallery__item"]')).toHaveLength(2)
+    expect(
+      Array.from(root.querySelectorAll('[data-testid="image-gallery__item"]')).some(
+        (item) =>
+          item.querySelector('img[alt="Second chart"]') !== null ||
+          item.textContent?.includes('Second chart')
+      )
+    ).toBe(true)
   })
 
   it('renders the Media variant', () => {

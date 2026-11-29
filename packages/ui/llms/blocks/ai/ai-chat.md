@@ -113,6 +113,8 @@ An activity step reads, by convention, `content.title` (else its `activityType`)
 
 What TanStack AI does not carry, the app adds in `metadata`: `sources` (the documents the response cites, numbered in order), `reasoningSeconds` (left out, the block measures the thinking time) and `stopped` (the block also marks the response that Stop ended). A message's time is its `createdAt`, formatted in the reader's locale.
 
+Media from the model or a tool can point anywhere, so an `image`, `audio`, `video` or `document` part of an assistant message whose source is an `http` or `https` URL draws as a placeholder that names its host, and loads only when the reader picks Load. Parts the reader attached, base64 data and same-origin paths load on render. Give the page a Content-Security-Policy whose `img-src` and `media-src` list only the hosts you serve media from, so a part that is loaded still cannot reach another host.
+
 | Prop                | Type                                      | What it does                                                                                                                                                                                                                  |
 | ------------------- | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `messages`          | `AiChatMessage[]`                         | The conversation, oldest first, as `useChat` returns it. Empty, the empty state renders.                                                                                                                                      |
@@ -1864,7 +1866,6 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
   import IconButton from '@aziontech/ui/icon-button'
   import { computed, ref } from 'vue'
 
-  import { useWideScreen } from '../composables/use-wide-screen'
   import { sampleThreads } from '../sample'
   import AiChatRemoveDialog from './ai-chat-remove-dialog.vue'
 
@@ -1883,7 +1884,6 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
     action: [event: MouseEvent | KeyboardEvent, action: AiChatHeaderAction]
   }>()
 
-  const wide = useWideScreen()
   const title = computed(
     () =>
       sampleThreads.find((thread) => thread.id === props.conversationKey)?.title ?? 'AI assistant'
@@ -1905,7 +1905,7 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
 
   const HEADER_CLASS =
     'pointer-events-none absolute inset-x-0 top-0 z-2 flex items-center justify-between gap-(--spacing-sm) p-(--spacing-sm) ' +
-    'md:bg-[linear-gradient(to_bottom,var(--bg-canvas)_55%,transparent)] md:px-(--spacing-md)'
+    'bg-[linear-gradient(to_bottom,var(--bg-canvas)_55%,transparent)] md:px-(--spacing-md)'
 
   const FLOATING_CLASS =
     'pointer-events-auto inline-flex items-center overflow-hidden rounded-(--shape-button) border border-(--border-default) ' +
@@ -1928,7 +1928,7 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
           icon="az az-history"
           :aria-label="historyOpen ? 'Hide conversation history' : 'Show conversation history'"
           :aria-expanded="historyOpen"
-          :aria-controls="wide ? 'ai-chat-history' : undefined"
+          aria-controls="ai-chat-history"
           variant="ghost"
           size="medium"
           @click="emit('toggle-history', $event)"
@@ -2026,12 +2026,12 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
         </DropdownMenu>
       </span>
     </div>
-    <AiChatRemoveDialog
-      v-model:open="removeOpen"
-      :conversation-key="conversationKey"
-      @confirm="(event: MouseEvent) => emit('action', event, 'remove')"
-    />
   </header>
+  <AiChatRemoveDialog
+    v-model:open="removeOpen"
+    :conversation-key="conversationKey"
+    @confirm="(event: MouseEvent) => emit('action', event, 'remove')"
+  />
 </template>
 ```
 
@@ -2055,7 +2055,6 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
   import Tooltip from '@aziontech/ui/tooltip'
   import { computed, ref, watch } from 'vue'
 
-  import { useWideScreen } from '../composables/use-wide-screen'
   import { type AiChatProject, type AiChatThread, sampleProjects, sampleThreads } from '../sample'
   import AiChatHistoryList from './ai-chat-history-list.vue'
   import AiChatProjectFilter from './ai-chat-project-filter.vue'
@@ -2066,8 +2065,6 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
 
   const active = defineModel<string | null>({ required: true })
   const drawerOpen = defineModel<boolean>('drawerOpen', { required: true })
-
-  const wide = useWideScreen()
 
   const projects = ref<AiChatProject[]>(sampleProjects.map((item) => ({ ...item })))
   const threads = ref<AiChatThread[]>(sampleThreads.map((item) => ({ ...item })))
@@ -2195,7 +2192,6 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
 
 <template>
   <aside
-    v-if="wide"
     id="ai-chat-history"
     aria-label="Conversation history"
     :data-state="panelOpen ? 'open' : 'closed'"
@@ -2509,6 +2505,7 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
 <script setup lang="ts">
   import Alert from '@aziontech/ui/alert'
   import AudioPlayer from '@aziontech/ui/audio-player'
+  import Button from '@aziontech/ui/button'
   import CodeBlock from '@aziontech/ui/code-block'
   import FilePreview from '@aziontech/ui/file-preview'
   import ImageGallery from '@aziontech/ui/image-gallery'
@@ -2524,13 +2521,71 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
     subagentTextOf
   } from '@aziontech/ui/utils/ai-chat'
   import VideoPlayer from '@aziontech/ui/video-player'
+  import { computed, ref } from 'vue'
 
-  defineProps<{ segment: AiChatSegment }>()
+  const props = withDefaults(defineProps<{ segment: AiChatSegment; trusted?: boolean }>(), {
+    trusted: false
+  })
+
+  const loaded = ref(false)
+
+  const remoteUrls = computed(() => {
+    const segment = props.segment
+    if (segment.type === 'gallery') return segment.images.map((image) => image.src ?? '')
+    if (segment.type === 'audio' || segment.type === 'video') return [segment.src]
+    if (segment.type === 'document' && segment.part.source.type === 'url')
+      return [segment.part.source.value]
+    return []
+  })
+
+  const remoteOrigin = computed(() => {
+    const url = remoteUrls.value.find((value) => /^https?:\/\//i.test(value))
+    if (!url) return ''
+    try {
+      return new URL(url).host
+    } catch {
+      return url
+    }
+  })
+
+  const held = computed(() => !props.trusted && !loaded.value && remoteOrigin.value !== '')
+
+  const mediaWord = computed(() => {
+    const type = props.segment.type
+    if (type === 'gallery') return 'image'
+    if (type === 'document') return 'document'
+    return type
+  })
 </script>
 
 <template>
+  <div
+    v-if="held"
+    class="flex flex-wrap items-center gap-(--spacing-xs) rounded-(--shape-card) border border-dashed border-(--border-default) p-(--spacing-sm)"
+    data-testid="ai-chat-media-segment__held"
+  >
+    <i
+      class="az az-shield text-(--text-muted)"
+      aria-hidden="true"
+    />
+    <span class="min-w-0 flex-1 text-body-sm text-(--text-muted)">
+      This {{ mediaWord }} loads from
+      <bdi
+        dir="ltr"
+        class="text-(--text-default)"
+        >{{ remoteOrigin }}</bdi
+      >
+    </span>
+    <Button
+      :label="`Load ${mediaWord}`"
+      variant="outline"
+      size="small"
+      data-testid="ai-chat-media-segment__load"
+      @click="loaded = true"
+    />
+  </div>
   <ImageGallery
-    v-if="segment.type === 'gallery'"
+    v-else-if="segment.type === 'gallery'"
     :items="segment.images"
   />
   <AudioPlayer
@@ -3014,6 +3069,7 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
       <AiChatMediaSegment
         v-else-if="isMedia(segment)"
         :segment="segment"
+        :trusted="turn.role === 'user'"
       />
       <McpAppFrame
         v-else-if="segment.type === 'app'"

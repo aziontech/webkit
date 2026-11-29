@@ -50,7 +50,7 @@
     {
       "name": "Profile",
       "summary": "The Profile and bio tab: personal information, contact and links, and contribution visibility.",
-      "file": "variants/settings.vue"
+      "file": "variants/profile.vue"
     },
     {
       "name": "Security",
@@ -60,7 +60,7 @@
     {
       "name": "SecuritySso",
       "summary": "The Security and access tab when the organization's SSO and SCIM provider manages the password and requires multi-factor: the controls are locked and say why.",
-      "file": "variants/security-scim.vue"
+      "file": "variants/security-sso.vue"
     },
     {
       "name": "Notifications",

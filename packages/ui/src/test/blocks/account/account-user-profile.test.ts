@@ -235,4 +235,26 @@ describe('account/account-user-profile', () => {
     await fireEvent.click(view.getByRole('button', { name: 'Retry' }))
     expect(view.emitted('retry')).toHaveLength(1)
   })
+
+  it('isolates the handle as left-to-right text so it reads the same in right-to-left', () => {
+    const view = render(UserProfile)
+    const handle = view.getByText('@jane.doe')
+    expect(handle.tagName).toBe('BDI')
+    expect(handle.getAttribute('dir')).toBe('ltr')
+  })
+
+  it('keeps the year row in place while the activity loads', () => {
+    const view = render(UserProfile, { props: { loading: true } })
+    expect(view.container.querySelector('[data-slot="year-loading"]')).not.toBeNull()
+  })
+
+  it('dates every history entry, not only its time', () => {
+    const view = render(UserProfile)
+    const times = Array.from(
+      view.container.querySelectorAll<HTMLElement>('[data-slot="timeline-meta"]')
+    ).map((meta) => meta.textContent ?? '')
+    expect(times.length).toBeGreaterThan(0)
+    for (const time of times)
+      expect(time).toMatch(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b/)
+  })
 })

@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
+  import ConfigProvider from '@aziontech/ui/config-provider'
   import ConsoleLayout from '@aziontech/ui/console-layout'
   import type { DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import EmptyState from '@aziontech/ui/empty-state'
@@ -17,7 +18,13 @@
   import VersionHistory from './parts/version-history.vue'
   import VersionSwitcher from './parts/version-switcher.vue'
   import VersionTabBar from './parts/version-tab-bar.vue'
-  import { sampleResource, sampleRevertDiff, sampleSettings, sampleVersions } from './sample'
+  import {
+    sampleNow,
+    sampleResource,
+    sampleRevertDiff,
+    sampleSettings,
+    sampleVersions
+  } from './sample'
 
   /** Where a version is in its life: an editable draft, the deployed one, or an earlier built one. */
   export type VersionDetailState = 'draft' | 'deployed' | 'ready'
@@ -122,6 +129,8 @@
     creating?: boolean
     /** A revert to the viewed version is running. */
     reverting?: boolean
+    /** A fixed reference time for the relative times; left out, the real clock reads (the sample brings its own). */
+    now?: string | number | Date
   }
 
   const props = withDefaults(defineProps<VersionDetailProps>(), {
@@ -131,7 +140,8 @@
     revertDiff: undefined,
     environments: undefined,
     creating: false,
-    reverting: false
+    reverting: false,
+    now: undefined
   })
 
   const emit = defineEmits<{
@@ -177,6 +187,7 @@
         createdAt: ''
       }
   )
+  const clock = computed(() => props.now ?? (props.versions === undefined ? sampleNow : undefined))
   const isDraft = computed(() => viewed.value.state === 'draft')
   const deployed = computed(() => versions.value.find((entry) => entry.state === 'deployed'))
   const version = computed(() =>
@@ -257,170 +268,177 @@
     data-layout-fill
     class="flex h-dvh min-h-0 flex-col"
   >
-    <ConsoleLayout.Breadcrumb
-      :items="[
-        { label: 'Resources', href: '/resources' },
-        { label: resource.name, href: resource.href }
-      ]"
+    <ConfigProvider
+      :now="clock"
+      class="min-h-0 flex-1"
     >
-      <EnvironmentSwitcher
-        v-if="environments.length"
-        v-model:query="environmentQuery"
-        variant="ghost"
-        size="small"
-        :environments="environments"
-        :environment-name="environmentName"
-        @pick="pickEnvironment"
-        @add="(event) => emit('add-environment', event)"
-      />
-      <VersionSwitcher
-        v-model:query="query"
-        variant="ghost"
-        size="small"
-        :versions="versions"
-        :environments="environments"
-        :viewed-id="viewed.id"
-        @pick="pickVersion"
-        @add="(event) => emit('add-version', event)"
-      />
-    </ConsoleLayout.Breadcrumb>
-    <nav
-      aria-label="Breadcrumb"
-      class="flex min-w-0 items-center gap-(--spacing-xs) border-b border-(--border-default) bg-(--bg-surface) px-(--spacing-md) py-(--spacing-xs) md:hidden"
-    >
-      <Tooltip :content="`Back to ${resource.name} versions`">
-        <IconButton
-          icon="az az-arrow-left"
-          variant="ghost"
-          size="medium"
-          :href="`${resource.href}?tab=versions`"
-          :aria-label="`Back to ${resource.name} versions`"
-        />
-      </Tooltip>
-      <div
-        v-if="environments.length"
-        class="min-w-0 flex-1"
-      >
-        <EnvironmentSwitcher
-          v-model:query="environmentQuery"
-          class="w-full"
-          :environments="environments"
-          :environment-name="environmentName"
-          @pick="pickEnvironment"
-          @add="(event) => emit('add-environment', event)"
-        />
-      </div>
-      <div class="min-w-0 flex-1">
-        <VersionSwitcher
-          v-model:query="query"
-          class="w-full"
-          :versions="versions"
-          :environments="environments"
-          :viewed-id="viewed.id"
-          @pick="pickVersion"
-          @add="(event) => emit('add-version', event)"
-        />
-      </div>
-    </nav>
-    <div class="grid min-h-0 flex-1">
-      <Resizable
-        :orientation="phone ? 'vertical' : 'horizontal'"
-        aria-label="Version workspace"
-      >
-        <Resizable.Pane aria-label="Version settings">
-          <div class="flex min-h-0 min-w-0 flex-1 flex-col">
-            <VersionTabBar
-              v-model:tab="activeTab"
-              :viewed="viewed"
-              :history-expanded="historyExpanded"
-              :creating="creating"
-              @select="openHistory"
+      <div class="flex h-full min-h-0 flex-col">
+        <ConsoleLayout.Breadcrumb
+          :items="[
+            { label: 'Resources', href: '/resources' },
+            { label: resource.name, href: resource.href }
+          ]"
+        >
+          <EnvironmentSwitcher
+            v-if="environments.length"
+            v-model:query="environmentQuery"
+            variant="ghost"
+            size="small"
+            :environments="environments"
+            :environment-name="environmentName"
+            @pick="pickEnvironment"
+            @add="(event) => emit('add-environment', event)"
+          />
+          <VersionSwitcher
+            v-model:query="query"
+            variant="ghost"
+            size="small"
+            :versions="versions"
+            :environments="environments"
+            :viewed-id="viewed.id"
+            @pick="pickVersion"
+            @add="(event) => emit('add-version', event)"
+          />
+        </ConsoleLayout.Breadcrumb>
+        <nav
+          aria-label="Breadcrumb"
+          class="flex min-w-0 items-center gap-(--spacing-xs) border-b border-(--border-default) bg-(--bg-surface) px-(--spacing-md) py-(--spacing-xs) md:hidden"
+        >
+          <Tooltip :content="`Back to ${resource.name} versions`">
+            <IconButton
+              icon="az az-arrow-left"
+              variant="ghost"
+              size="medium"
+              :href="`${resource.href}?tab=versions`"
+              :aria-label="`Back to ${resource.name} versions`"
             />
-
-            <SettingsPanel
-              v-if="activeTab === 'main-settings' && !creating"
-              :form="form"
-              :resource-name="resource.name"
-              :version-name="viewed.name"
-              :is-draft="isDraft"
-            />
-            <CreatingWire
-              v-else-if="activeTab === 'main-settings'"
-              :version-name="viewed.name"
-            />
-            <section
-              v-else-if="$slots[activeTab]"
-              :class="TAB_PANEL_CLASS"
-            >
-              <slot
-                :name="activeTab"
-                :label="tabLabel"
-              />
-            </section>
-            <section
-              v-else
-              :class="TAB_PANEL_CLASS"
-            >
-              <div class="layout-column layout-boundary flex min-w-0 flex-col">
-                <div class="layout-section-start">
-                  <EmptyState
-                    size="medium"
-                    icon="az az-external-link"
-                    :title="tabLabel"
-                    :description="`${tabLabel} opens on its own page.`"
-                  >
-                    <template #actions>
-                      <Button
-                        :label="`Open ${tabLabel}`"
-                        variant="outline"
-                        size="small"
-                        :href="`/resources/${resource.name}/${activeTab}`"
-                      />
-                    </template>
-                  </EmptyState>
-                </div>
-              </div>
-            </section>
-
-            <VersionBar
-              :viewed="viewed"
-              :version="version"
-              :revert-diff="revertDiff"
-              :creating="creating"
-              :reverting="reverting"
-              @save="save"
-              @add-version="(event) => emit('add-version', event)"
-              @redeploy="(event) => emit('redeploy', event)"
-              @revert="confirmRevert"
+          </Tooltip>
+          <div
+            v-if="environments.length"
+            class="min-w-0 flex-1"
+          >
+            <EnvironmentSwitcher
+              v-model:query="environmentQuery"
+              class="w-full"
+              :environments="environments"
+              :environment-name="environmentName"
+              @pick="pickEnvironment"
+              @add="(event) => emit('add-environment', event)"
             />
           </div>
-        </Resizable.Pane>
-        <Resizable.Handle
-          v-if="historyExpanded"
-          aria-label="Resize the version history"
-        />
-        <Resizable.Pane
-          v-model:basis="historyBasis"
-          v-model:open="historyExpanded"
-          collapsible
-          :min="280"
-          :max="560"
-          aria-label="Version history"
-          @keydown.esc="historyExpanded = false"
-        >
-          <VersionHistory
-            v-model:open="historyExpanded"
-            v-model:editing="editing"
-            v-model:draft-text="draftText"
-            :resource-name="resource.name"
-            :viewed-id="viewed.id"
-            :version="version"
-            :earlier="earlier"
-            :description="description"
-            @save="saveDescription"
-          />
-        </Resizable.Pane>
-      </Resizable>
-    </div>
+          <div class="min-w-0 flex-1">
+            <VersionSwitcher
+              v-model:query="query"
+              class="w-full"
+              :versions="versions"
+              :environments="environments"
+              :viewed-id="viewed.id"
+              @pick="pickVersion"
+              @add="(event) => emit('add-version', event)"
+            />
+          </div>
+        </nav>
+        <div class="grid min-h-0 flex-1">
+          <Resizable
+            :orientation="phone ? 'vertical' : 'horizontal'"
+            aria-label="Version workspace"
+          >
+            <Resizable.Pane aria-label="Version settings">
+              <div class="flex min-h-0 min-w-0 flex-1 flex-col">
+                <VersionTabBar
+                  v-model:tab="activeTab"
+                  :viewed="viewed"
+                  :history-expanded="historyExpanded"
+                  :creating="creating"
+                  @select="openHistory"
+                />
+
+                <SettingsPanel
+                  v-if="activeTab === 'main-settings' && !creating"
+                  :form="form"
+                  :resource-name="resource.name"
+                  :version-name="viewed.name"
+                  :is-draft="isDraft"
+                />
+                <CreatingWire
+                  v-else-if="activeTab === 'main-settings'"
+                  :version-name="viewed.name"
+                />
+                <section
+                  v-else-if="$slots[activeTab]"
+                  :class="TAB_PANEL_CLASS"
+                >
+                  <slot
+                    :name="activeTab"
+                    :label="tabLabel"
+                  />
+                </section>
+                <section
+                  v-else
+                  :class="TAB_PANEL_CLASS"
+                >
+                  <div class="layout-column layout-boundary flex min-w-0 flex-col">
+                    <div class="layout-section-start">
+                      <EmptyState
+                        size="medium"
+                        icon="az az-external-link"
+                        :title="tabLabel"
+                        :description="`${tabLabel} opens on its own page.`"
+                      >
+                        <template #actions>
+                          <Button
+                            :label="`Open ${tabLabel}`"
+                            variant="outline"
+                            size="small"
+                            :href="`/resources/${resource.name}/${activeTab}`"
+                          />
+                        </template>
+                      </EmptyState>
+                    </div>
+                  </div>
+                </section>
+
+                <VersionBar
+                  :viewed="viewed"
+                  :version="version"
+                  :revert-diff="revertDiff"
+                  :creating="creating"
+                  :reverting="reverting"
+                  @save="save"
+                  @add-version="(event) => emit('add-version', event)"
+                  @redeploy="(event) => emit('redeploy', event)"
+                  @revert="confirmRevert"
+                />
+              </div>
+            </Resizable.Pane>
+            <Resizable.Handle
+              v-if="historyExpanded"
+              aria-label="Resize the version history"
+            />
+            <Resizable.Pane
+              v-model:basis="historyBasis"
+              v-model:open="historyExpanded"
+              collapsible
+              :min="280"
+              :max="560"
+              aria-label="Version history"
+              @keydown.esc="historyExpanded = false"
+            >
+              <VersionHistory
+                v-model:open="historyExpanded"
+                v-model:editing="editing"
+                v-model:draft-text="draftText"
+                :resource-name="resource.name"
+                :viewed-id="viewed.id"
+                :version="version"
+                :earlier="earlier"
+                :description="description"
+                @save="saveDescription"
+              />
+            </Resizable.Pane>
+          </Resizable>
+        </div>
+      </div>
+    </ConfigProvider>
   </div>
 </template>

@@ -5,7 +5,7 @@
 - Surface: app
 - Source: `blocks/detail/detail-version/detail-version.vue` in `@aziontech/ui`
 - MCP: `get_block("detail/detail-version")`
-- Components: [Avatar](../../components/avatar.md), [Breadcrumb](../../components/breadcrumb.md), [Button](../../components/button.md), [Card](../../components/card.md), [CodeEditor](../../components/code-editor.md), [ConfirmDialog](../../components/confirm-dialog.md), [ConsoleLayout](../../components/console-layout.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DrawerContent`, `DrawerDescription`, [Drawer](../../components/drawer.md), `DrawerTitle`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), `FieldError`, [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Item](../../components/item.md), [Item](../../components/item.md), [Link](../../components/link.md), [MultiSelect](../../components/multi-select.md), [NumberInput](../../components/number-input.md), [PageHeader](../../components/page-header.md), [PageTabs](../../components/page-tabs.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [Resizable](../../components/resizable.md), [SchemaForm](../../components/schema-form.md), [ScrollArea](../../components/scroll-area.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Skeleton](../../components/skeleton.md), [Spinner](../../components/spinner.md), [SplitButton](../../components/split-button.md), [Switch](../../components/switch.md), `TableCellLink`, `TableCellTime`, [Tabs](../../components/tabs.md), [Tag](../../components/tag.md), [Textarea](../../components/textarea.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-collection`, `use-locale`
+- Components: [Avatar](../../components/avatar.md), [Breadcrumb](../../components/breadcrumb.md), [Button](../../components/button.md), [Card](../../components/card.md), [CodeEditor](../../components/code-editor.md), [ConfigProvider](../../components/config-provider.md), [ConfirmDialog](../../components/confirm-dialog.md), [ConsoleLayout](../../components/console-layout.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DrawerContent`, `DrawerDescription`, [Drawer](../../components/drawer.md), `DrawerTitle`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), `FieldError`, [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Item](../../components/item.md), [Item](../../components/item.md), [Link](../../components/link.md), [MultiSelect](../../components/multi-select.md), [NumberInput](../../components/number-input.md), [PageHeader](../../components/page-header.md), [PageTabs](../../components/page-tabs.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [Resizable](../../components/resizable.md), [SchemaForm](../../components/schema-form.md), [ScrollArea](../../components/scroll-area.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Skeleton](../../components/skeleton.md), [Spinner](../../components/spinner.md), [SplitButton](../../components/split-button.md), [Switch](../../components/switch.md), `TableCellLink`, `TableCellTime`, [Tabs](../../components/tabs.md), [Tag](../../components/tag.md), [Textarea](../../components/textarea.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-collection`, `use-locale`
 - Skills: `azion-ui-layout`, `azion-ui-navigation`, `azion-ui-states`
 
 ## Asked as
@@ -59,6 +59,10 @@ The side pane titled "Version history", closed with an `IconButton`. It starts o
 
 An earlier version opened from Version history keeps the page read-only and says Viewing an earlier version, with the entry in history marked by a Viewing `Tag` and `aria-current="page"`. The version bar's primary action is Revert to <id>, the trigger of a `ConfirmDialog` with `variant="primary"` and `size="medium"`. Its body is the diff against the deployed version: a bordered list of the settings that change, each with its old and new value in words, a line with the rules added and removed, and a description saying that reverting deploys <id> to Production and that the deployed version stays in history. Confirm closes the dialog and emits `revert`. The page then runs the state-async-submit pattern: it sets `reverting` (Revert loads, the bar reads "Reverting to <id>…") and raises one toast id that turns from a loading toast ("Reverting to <id>…", "It keeps running if you leave.") into the outcome, which stays until closed and carries **Edit** and **Redeploy**, never View deployments. On success it passes the version back with `state: 'deployed'`, so its `Tag` reads Deployed in the breadcrumb, the tab row and the history, and the bar offers Redeploy.
 
+### H. Clock — `ConfigProvider` (required)
+
+A `ConfigProvider` under the page root passes `now` to every relative time on the page (the version bar, the tab bar's Created line and the history), so the server and the browser render the same text.
+
 ## List tabs
 
 Source, Device Groups, Cache Settings and Functions Instances are lists inside the version: a small `PageHeader` with an outlined add action, the controls row of `view/view-table` (search, Refresh, Download CSV, Columns) and a flush `DataTable` in a `Card`, paginated at 10. Its `#empty` slot tells a search that matches nothing (No matching, with Clear search) apart from a list with nothing yet (the add action). The name cell is a button that opens the edit `Drawer`, the same drawer the add action opens, built as in `create/create-drawer`: `SettingsGroup`s of `Field`s (Device Groups, Functions Instances) or of `SettingsRow`s in a `Card` (Cache Settings, reusing the rows of `edit/edit-resource#CacheSettings` plus Adaptive delivery and a Device groups `MultiSelect`). Functions Instances renders the arguments as a `SchemaForm` when the function declares a schema and as a JSON `CodeEditor` when it does not, and its function `Select` ends on Create Function. Source embeds the file browser: Upload Files in the heading, Open in Object Storage in the controls row, the folder path as a `Breadcrumb` and an `EmptyState` with Upload Files and Open Bucket. Saving a drawer changes the draft only; the version bar still deploys it.
@@ -71,19 +75,20 @@ While Add Version copies a built version into a new draft (`creating`), the work
 
 The block takes its versions and settings through props and emits every action; it fetches nothing. `VersionDetailVersion`, `VersionDetailSettings`, `VersionDetailProps` and the other record types are exported from `detail-version.vue`, and `sample.ts` holds the sample resource, versions, settings and revert diff the block renders when those props are left out. The viewed version's `state` decides the page: `draft` is editable, `deployed` is read-only with Redeploy, `ready` is an earlier version with Revert.
 
-| Prop / model           | Type                         | What it does                                                                                                 |
-| ---------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `resource`             | `VersionDetailResource`      | The resource name and link, used in the trail, the Back link and the page links.                             |
-| `versions`             | `VersionDetailVersion[]`     | Every version, newest first; the trail lists them and the history shows the ones older than the current one. |
-| `settings`             | `VersionDetailSettings`      | The Settings tab values of the viewed version; the form keeps a local draft of them.                         |
-| `revertDiff`           | `VersionDetailRevertDiff`    | What the revert dialog lists against the deployed version.                                                   |
-| `environments`         | `VersionDetailEnvironment[]` | When set, the trail starts with an environment crumb and each version option says where it is live.          |
-| `creating`             | `boolean`                    | A new version is being copied from the viewed one: wires in the workspace, the version bar busy.             |
-| `reverting`            | `boolean`                    | The revert is running: Revert loads and the bar reads Reverting to the version.                              |
-| `v-model:version-id`   | `string`                     | The viewed version; picking one in the trail updates it. Empty shows the first version.                      |
-| `v-model:tab`          | `VersionDetailTab`           | The open tab, `main-settings` by default.                                                                    |
-| `v-model:history-open` | `boolean`                    | Whether the Version history pane is open.                                                                    |
-| `v-model:environment`  | `string`                     | The environment crumb; picking one moves the version crumb to the version live there.                        |
+| Prop / model           | Type                         | What it does                                                                                                                                                                  |
+| ---------------------- | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `resource`             | `VersionDetailResource`      | The resource name and link, used in the trail, the Back link and the page links.                                                                                              |
+| `versions`             | `VersionDetailVersion[]`     | Every version, newest first; the trail lists them and the history shows the ones older than the current one.                                                                  |
+| `settings`             | `VersionDetailSettings`      | The Settings tab values of the viewed version; the form keeps a local draft of them.                                                                                          |
+| `revertDiff`           | `VersionDetailRevertDiff`    | What the revert dialog lists against the deployed version.                                                                                                                    |
+| `environments`         | `VersionDetailEnvironment[]` | When set, the trail starts with an environment crumb and each version option says where it is live.                                                                           |
+| `creating`             | `boolean`                    | A new version is being copied from the viewed one: wires in the workspace, the version bar busy.                                                                              |
+| `reverting`            | `boolean`                    | The revert is running: Revert loads and the bar reads Reverting to the version.                                                                                               |
+| `now`                  | `string \| number \| Date`   | A fixed reference time for the relative times in the history; left out, the real clock reads (the sample brings its own, so the server and the browser render the same text). |
+| `v-model:version-id`   | `string`                     | The viewed version; picking one in the trail updates it. Empty shows the first version.                                                                                       |
+| `v-model:tab`          | `VersionDetailTab`           | The open tab, `main-settings` by default.                                                                                                                                     |
+| `v-model:history-open` | `boolean`                    | Whether the Version history pane is open.                                                                                                                                     |
+| `v-model:environment`  | `string`                     | The environment crumb; picking one moves the version crumb to the version live there.                                                                                         |
 
 | Event              | Payload                         | When                                                                       |
 | ------------------ | ------------------------------- | -------------------------------------------------------------------------- |
@@ -214,6 +219,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-vers
 ```vue
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
+  import ConfigProvider from '@aziontech/ui/config-provider'
   import ConsoleLayout from '@aziontech/ui/console-layout'
   import type { DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import EmptyState from '@aziontech/ui/empty-state'
@@ -231,7 +237,13 @@ Each variant is the same screen in another state: `get_block("detail/detail-vers
   import VersionHistory from './parts/version-history.vue'
   import VersionSwitcher from './parts/version-switcher.vue'
   import VersionTabBar from './parts/version-tab-bar.vue'
-  import { sampleResource, sampleRevertDiff, sampleSettings, sampleVersions } from './sample'
+  import {
+    sampleNow,
+    sampleResource,
+    sampleRevertDiff,
+    sampleSettings,
+    sampleVersions
+  } from './sample'
 
   /** Where a version is in its life: an editable draft, the deployed one, or an earlier built one. */
   export type VersionDetailState = 'draft' | 'deployed' | 'ready'
@@ -336,6 +348,8 @@ Each variant is the same screen in another state: `get_block("detail/detail-vers
     creating?: boolean
     /** A revert to the viewed version is running. */
     reverting?: boolean
+    /** A fixed reference time for the relative times; left out, the real clock reads (the sample brings its own). */
+    now?: string | number | Date
   }
 
   const props = withDefaults(defineProps<VersionDetailProps>(), {
@@ -345,7 +359,8 @@ Each variant is the same screen in another state: `get_block("detail/detail-vers
     revertDiff: undefined,
     environments: undefined,
     creating: false,
-    reverting: false
+    reverting: false,
+    now: undefined
   })
 
   const emit = defineEmits<{
@@ -391,6 +406,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-vers
         createdAt: ''
       }
   )
+  const clock = computed(() => props.now ?? (props.versions === undefined ? sampleNow : undefined))
   const isDraft = computed(() => viewed.value.state === 'draft')
   const deployed = computed(() => versions.value.find((entry) => entry.state === 'deployed'))
   const version = computed(() =>
@@ -471,171 +487,178 @@ Each variant is the same screen in another state: `get_block("detail/detail-vers
     data-layout-fill
     class="flex h-dvh min-h-0 flex-col"
   >
-    <ConsoleLayout.Breadcrumb
-      :items="[
-        { label: 'Resources', href: '/resources' },
-        { label: resource.name, href: resource.href }
-      ]"
+    <ConfigProvider
+      :now="clock"
+      class="min-h-0 flex-1"
     >
-      <EnvironmentSwitcher
-        v-if="environments.length"
-        v-model:query="environmentQuery"
-        variant="ghost"
-        size="small"
-        :environments="environments"
-        :environment-name="environmentName"
-        @pick="pickEnvironment"
-        @add="(event) => emit('add-environment', event)"
-      />
-      <VersionSwitcher
-        v-model:query="query"
-        variant="ghost"
-        size="small"
-        :versions="versions"
-        :environments="environments"
-        :viewed-id="viewed.id"
-        @pick="pickVersion"
-        @add="(event) => emit('add-version', event)"
-      />
-    </ConsoleLayout.Breadcrumb>
-    <nav
-      aria-label="Breadcrumb"
-      class="flex min-w-0 items-center gap-(--spacing-xs) border-b border-(--border-default) bg-(--bg-surface) px-(--spacing-md) py-(--spacing-xs) md:hidden"
-    >
-      <Tooltip :content="`Back to ${resource.name} versions`">
-        <IconButton
-          icon="az az-arrow-left"
-          variant="ghost"
-          size="medium"
-          :href="`${resource.href}?tab=versions`"
-          :aria-label="`Back to ${resource.name} versions`"
-        />
-      </Tooltip>
-      <div
-        v-if="environments.length"
-        class="min-w-0 flex-1"
-      >
-        <EnvironmentSwitcher
-          v-model:query="environmentQuery"
-          class="w-full"
-          :environments="environments"
-          :environment-name="environmentName"
-          @pick="pickEnvironment"
-          @add="(event) => emit('add-environment', event)"
-        />
-      </div>
-      <div class="min-w-0 flex-1">
-        <VersionSwitcher
-          v-model:query="query"
-          class="w-full"
-          :versions="versions"
-          :environments="environments"
-          :viewed-id="viewed.id"
-          @pick="pickVersion"
-          @add="(event) => emit('add-version', event)"
-        />
-      </div>
-    </nav>
-    <div class="grid min-h-0 flex-1">
-      <Resizable
-        :orientation="phone ? 'vertical' : 'horizontal'"
-        aria-label="Version workspace"
-      >
-        <Resizable.Pane aria-label="Version settings">
-          <div class="flex min-h-0 min-w-0 flex-1 flex-col">
-            <VersionTabBar
-              v-model:tab="activeTab"
-              :viewed="viewed"
-              :history-expanded="historyExpanded"
-              :creating="creating"
-              @select="openHistory"
+      <div class="flex h-full min-h-0 flex-col">
+        <ConsoleLayout.Breadcrumb
+          :items="[
+            { label: 'Resources', href: '/resources' },
+            { label: resource.name, href: resource.href }
+          ]"
+        >
+          <EnvironmentSwitcher
+            v-if="environments.length"
+            v-model:query="environmentQuery"
+            variant="ghost"
+            size="small"
+            :environments="environments"
+            :environment-name="environmentName"
+            @pick="pickEnvironment"
+            @add="(event) => emit('add-environment', event)"
+          />
+          <VersionSwitcher
+            v-model:query="query"
+            variant="ghost"
+            size="small"
+            :versions="versions"
+            :environments="environments"
+            :viewed-id="viewed.id"
+            @pick="pickVersion"
+            @add="(event) => emit('add-version', event)"
+          />
+        </ConsoleLayout.Breadcrumb>
+        <nav
+          aria-label="Breadcrumb"
+          class="flex min-w-0 items-center gap-(--spacing-xs) border-b border-(--border-default) bg-(--bg-surface) px-(--spacing-md) py-(--spacing-xs) md:hidden"
+        >
+          <Tooltip :content="`Back to ${resource.name} versions`">
+            <IconButton
+              icon="az az-arrow-left"
+              variant="ghost"
+              size="medium"
+              :href="`${resource.href}?tab=versions`"
+              :aria-label="`Back to ${resource.name} versions`"
             />
-
-            <SettingsPanel
-              v-if="activeTab === 'main-settings' && !creating"
-              :form="form"
-              :resource-name="resource.name"
-              :version-name="viewed.name"
-              :is-draft="isDraft"
-            />
-            <CreatingWire
-              v-else-if="activeTab === 'main-settings'"
-              :version-name="viewed.name"
-            />
-            <section
-              v-else-if="$slots[activeTab]"
-              :class="TAB_PANEL_CLASS"
-            >
-              <slot
-                :name="activeTab"
-                :label="tabLabel"
-              />
-            </section>
-            <section
-              v-else
-              :class="TAB_PANEL_CLASS"
-            >
-              <div class="layout-column layout-boundary flex min-w-0 flex-col">
-                <div class="layout-section-start">
-                  <EmptyState
-                    size="medium"
-                    icon="az az-external-link"
-                    :title="tabLabel"
-                    :description="`${tabLabel} opens on its own page.`"
-                  >
-                    <template #actions>
-                      <Button
-                        :label="`Open ${tabLabel}`"
-                        variant="outline"
-                        size="small"
-                        :href="`/resources/${resource.name}/${activeTab}`"
-                      />
-                    </template>
-                  </EmptyState>
-                </div>
-              </div>
-            </section>
-
-            <VersionBar
-              :viewed="viewed"
-              :version="version"
-              :revert-diff="revertDiff"
-              :creating="creating"
-              :reverting="reverting"
-              @save="save"
-              @add-version="(event) => emit('add-version', event)"
-              @redeploy="(event) => emit('redeploy', event)"
-              @revert="confirmRevert"
+          </Tooltip>
+          <div
+            v-if="environments.length"
+            class="min-w-0 flex-1"
+          >
+            <EnvironmentSwitcher
+              v-model:query="environmentQuery"
+              class="w-full"
+              :environments="environments"
+              :environment-name="environmentName"
+              @pick="pickEnvironment"
+              @add="(event) => emit('add-environment', event)"
             />
           </div>
-        </Resizable.Pane>
-        <Resizable.Handle
-          v-if="historyExpanded"
-          aria-label="Resize the version history"
-        />
-        <Resizable.Pane
-          v-model:basis="historyBasis"
-          v-model:open="historyExpanded"
-          collapsible
-          :min="280"
-          :max="560"
-          aria-label="Version history"
-          @keydown.esc="historyExpanded = false"
-        >
-          <VersionHistory
-            v-model:open="historyExpanded"
-            v-model:editing="editing"
-            v-model:draft-text="draftText"
-            :resource-name="resource.name"
-            :viewed-id="viewed.id"
-            :version="version"
-            :earlier="earlier"
-            :description="description"
-            @save="saveDescription"
-          />
-        </Resizable.Pane>
-      </Resizable>
-    </div>
+          <div class="min-w-0 flex-1">
+            <VersionSwitcher
+              v-model:query="query"
+              class="w-full"
+              :versions="versions"
+              :environments="environments"
+              :viewed-id="viewed.id"
+              @pick="pickVersion"
+              @add="(event) => emit('add-version', event)"
+            />
+          </div>
+        </nav>
+        <div class="grid min-h-0 flex-1">
+          <Resizable
+            :orientation="phone ? 'vertical' : 'horizontal'"
+            aria-label="Version workspace"
+          >
+            <Resizable.Pane aria-label="Version settings">
+              <div class="flex min-h-0 min-w-0 flex-1 flex-col">
+                <VersionTabBar
+                  v-model:tab="activeTab"
+                  :viewed="viewed"
+                  :history-expanded="historyExpanded"
+                  :creating="creating"
+                  @select="openHistory"
+                />
+
+                <SettingsPanel
+                  v-if="activeTab === 'main-settings' && !creating"
+                  :form="form"
+                  :resource-name="resource.name"
+                  :version-name="viewed.name"
+                  :is-draft="isDraft"
+                />
+                <CreatingWire
+                  v-else-if="activeTab === 'main-settings'"
+                  :version-name="viewed.name"
+                />
+                <section
+                  v-else-if="$slots[activeTab]"
+                  :class="TAB_PANEL_CLASS"
+                >
+                  <slot
+                    :name="activeTab"
+                    :label="tabLabel"
+                  />
+                </section>
+                <section
+                  v-else
+                  :class="TAB_PANEL_CLASS"
+                >
+                  <div class="layout-column layout-boundary flex min-w-0 flex-col">
+                    <div class="layout-section-start">
+                      <EmptyState
+                        size="medium"
+                        icon="az az-external-link"
+                        :title="tabLabel"
+                        :description="`${tabLabel} opens on its own page.`"
+                      >
+                        <template #actions>
+                          <Button
+                            :label="`Open ${tabLabel}`"
+                            variant="outline"
+                            size="small"
+                            :href="`/resources/${resource.name}/${activeTab}`"
+                          />
+                        </template>
+                      </EmptyState>
+                    </div>
+                  </div>
+                </section>
+
+                <VersionBar
+                  :viewed="viewed"
+                  :version="version"
+                  :revert-diff="revertDiff"
+                  :creating="creating"
+                  :reverting="reverting"
+                  @save="save"
+                  @add-version="(event) => emit('add-version', event)"
+                  @redeploy="(event) => emit('redeploy', event)"
+                  @revert="confirmRevert"
+                />
+              </div>
+            </Resizable.Pane>
+            <Resizable.Handle
+              v-if="historyExpanded"
+              aria-label="Resize the version history"
+            />
+            <Resizable.Pane
+              v-model:basis="historyBasis"
+              v-model:open="historyExpanded"
+              collapsible
+              :min="280"
+              :max="560"
+              aria-label="Version history"
+              @keydown.esc="historyExpanded = false"
+            >
+              <VersionHistory
+                v-model:open="historyExpanded"
+                v-model:editing="editing"
+                v-model:draft-text="draftText"
+                :resource-name="resource.name"
+                :viewed-id="viewed.id"
+                :version="version"
+                :earlier="earlier"
+                :description="description"
+                @save="saveDescription"
+              />
+            </Resizable.Pane>
+          </Resizable>
+        </div>
+      </div>
+    </ConfigProvider>
   </div>
 </template>
 ```
@@ -653,6 +676,8 @@ import type {
   VersionDetailVersion
 } from './detail-version.vue'
 import { blankSetting, type CacheSetting } from './detail-version-cache'
+
+export const sampleNow = new Date(Date.UTC(2026, 10, 12, 16)).toISOString()
 
 export const sampleResource: VersionDetailResource = {
   name: 'web-app',

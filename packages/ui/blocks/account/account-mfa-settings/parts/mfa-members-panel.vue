@@ -47,8 +47,8 @@
   const columns: TableColumn[] = [
     { accessorKey: 'name', header: 'Name', sortable: true, principal: true, hideable: false },
     { accessorKey: 'status', header: 'MFA', minWidth: 120, narrow: false },
-    { accessorKey: 'method', header: 'Method', minWidth: 160 },
-    { accessorKey: 'since', header: 'Set up', minWidth: 160 },
+    { accessorKey: 'method', header: 'Method', minWidth: 160, narrow: false },
+    { accessorKey: 'since', header: 'Set up', minWidth: 160, narrow: false },
     { id: 'actions', type: 'action', hideable: false }
   ]
   const rows = computed(() =>
@@ -219,7 +219,7 @@
               :name="row.name"
               @select="(event, value) => onAction(event, value, row)"
             >
-              <DropdownMenu.Group>
+              <DropdownMenu.Group :label="row.name">
                 <DropdownMenu.Item
                   key="dropdown-menu.option-1"
                   v-if="row.enabled"

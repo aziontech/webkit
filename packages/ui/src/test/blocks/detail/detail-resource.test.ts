@@ -3,10 +3,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { type Component, defineComponent, h } from 'vue'
 
 import DetailsPage from '../../../../blocks/detail/detail-resource/detail-resource.vue'
+import ApplicationBuildPage from '../../../../blocks/detail/detail-resource/parts/application-build-page.vue'
+import ResourceBuildPage from '../../../../blocks/detail/detail-resource/parts/resource-build-page.vue'
 import Application from '../../../../blocks/detail/detail-resource/variants/application.vue'
 import ApplicationBuild from '../../../../blocks/detail/detail-resource/variants/application-build.vue'
 import FirstDeploy from '../../../../blocks/detail/detail-resource/variants/first-deploy.vue'
 import NoDeployment from '../../../../blocks/detail/detail-resource/variants/no-deployment.vue'
+import Policy from '../../../../blocks/detail/detail-resource/variants/policy.vue'
 import ResourceBuild from '../../../../blocks/detail/detail-resource/variants/resource-build.vue'
 import ResourceVersions from '../../../../blocks/detail/detail-resource/variants/resource-versions.vue'
 import Service from '../../../../blocks/detail/detail-resource/variants/service.vue'
@@ -160,7 +163,8 @@ describe('detail/detail-resource', () => {
 
   it('opens the other domains from a native button with the touch layer', () => {
     const view = render(Service)
-    const more = view.getByRole('button', { name: 'Show all 8 domains' })
+    const more = view.getByRole('button', { name: 'Show all 8 generated hostnames' })
+    expect(more.textContent).toContain('+7')
     expect(more.tagName).toBe('BUTTON')
     expect(more.querySelector('[data-slot="touch-target"]')).toBeTruthy()
   })
@@ -221,6 +225,42 @@ describe('detail-resource#ResourceVersions', () => {
     } finally {
       vi.useRealTimers()
     }
+  })
+})
+
+describe('detail-resource#Policy', () => {
+  it('reads Last modified from the sample clock, so a prerendered page hydrates the same text', () => {
+    const modified = () => screen.getByText(/by Ethan Brooks/).textContent?.trim()
+    render(Policy)
+    const now = modified()
+    cleanup()
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2031-01-01T00:00:00Z'))
+    try {
+      render(Policy)
+      expect(modified()).toEqual(now)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+})
+
+describe('detail-resource Disconnect', () => {
+  it('reports Disconnect on the connected resource build page', async () => {
+    const view = render(ResourceBuildPage, { props: { connected: true } })
+    await fireEvent.click(view.getByRole('button', { name: 'Disconnect' }))
+    const emitted = view.emitted<unknown[]>('disconnect')
+    expect(emitted).toHaveLength(1)
+    expect(emitted?.[0]?.[0]).toBeInstanceOf(MouseEvent)
+  })
+
+  it('reports Disconnect on the application build tab', async () => {
+    const view = render(ApplicationBuildPage)
+    await fireEvent.click(view.getByRole('tab', { name: 'Build' }))
+    await fireEvent.click(await view.findByRole('button', { name: 'Disconnect' }))
+    const emitted = view.emitted<unknown[]>('disconnect')
+    expect(emitted).toHaveLength(1)
+    expect(emitted?.[0]?.[0]).toBeInstanceOf(MouseEvent)
   })
 })
 

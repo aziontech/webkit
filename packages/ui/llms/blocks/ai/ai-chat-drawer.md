@@ -103,6 +103,8 @@ An activity step reads, by convention, `content.title` (else its `activityType`)
 
 What TanStack AI does not carry, the app adds in `metadata`: `sources` (the documents the response cites, numbered in order), `reasoningSeconds` (left out, the block measures the thinking time) and `stopped` (the block also marks the response that Stop ended). A message's time is its `createdAt`, formatted in the reader's locale.
 
+Media from the model or a tool can point anywhere, so an `image`, `audio`, `video` or `document` part of an assistant message whose source is an `http` or `https` URL draws as a placeholder that names its host, and loads only when the reader picks Load. Parts the reader attached, base64 data and same-origin paths load on render. Give the page a Content-Security-Policy whose `img-src` and `media-src` list only the hosts you serve media from, so a part that is loaded still cannot reach another host.
+
 | Prop                | Type                                      | What it does                                                                                                                                                                                                                   |
 | ------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `messages`          | `AiChatMessage[]`                         | The conversation, oldest first, as `useChat` returns it. Empty, the empty state renders.                                                                                                                                       |
@@ -1084,6 +1086,7 @@ export const sampleSpeeds: PromptInputMenuOption[] = [
 <script setup lang="ts">
   import Alert from '@aziontech/ui/alert'
   import AudioPlayer from '@aziontech/ui/audio-player'
+  import Button from '@aziontech/ui/button'
   import CodeBlock from '@aziontech/ui/code-block'
   import FilePreview from '@aziontech/ui/file-preview'
   import ImageGallery from '@aziontech/ui/image-gallery'
@@ -1099,13 +1102,71 @@ export const sampleSpeeds: PromptInputMenuOption[] = [
     subagentTextOf
   } from '@aziontech/ui/utils/ai-chat'
   import VideoPlayer from '@aziontech/ui/video-player'
+  import { computed, ref } from 'vue'
 
-  defineProps<{ segment: AiChatSegment }>()
+  const props = withDefaults(defineProps<{ segment: AiChatSegment; trusted?: boolean }>(), {
+    trusted: false
+  })
+
+  const loaded = ref(false)
+
+  const remoteUrls = computed(() => {
+    const segment = props.segment
+    if (segment.type === 'gallery') return segment.images.map((image) => image.src ?? '')
+    if (segment.type === 'audio' || segment.type === 'video') return [segment.src]
+    if (segment.type === 'document' && segment.part.source.type === 'url')
+      return [segment.part.source.value]
+    return []
+  })
+
+  const remoteOrigin = computed(() => {
+    const url = remoteUrls.value.find((value) => /^https?:\/\//i.test(value))
+    if (!url) return ''
+    try {
+      return new URL(url).host
+    } catch {
+      return url
+    }
+  })
+
+  const held = computed(() => !props.trusted && !loaded.value && remoteOrigin.value !== '')
+
+  const mediaWord = computed(() => {
+    const type = props.segment.type
+    if (type === 'gallery') return 'image'
+    if (type === 'document') return 'document'
+    return type
+  })
 </script>
 
 <template>
+  <div
+    v-if="held"
+    class="flex flex-wrap items-center gap-(--spacing-xs) rounded-(--shape-card) border border-dashed border-(--border-default) p-(--spacing-sm)"
+    data-testid="ai-chat-media-segment__held"
+  >
+    <i
+      class="az az-shield text-(--text-muted)"
+      aria-hidden="true"
+    />
+    <span class="min-w-0 flex-1 text-body-sm text-(--text-muted)">
+      This {{ mediaWord }} loads from
+      <bdi
+        dir="ltr"
+        class="text-(--text-default)"
+        >{{ remoteOrigin }}</bdi
+      >
+    </span>
+    <Button
+      :label="`Load ${mediaWord}`"
+      variant="outline"
+      size="small"
+      data-testid="ai-chat-media-segment__load"
+      @click="loaded = true"
+    />
+  </div>
   <ImageGallery
-    v-if="segment.type === 'gallery'"
+    v-else-if="segment.type === 'gallery'"
     :items="segment.images"
   />
   <AudioPlayer
@@ -1471,6 +1532,7 @@ export const sampleSpeeds: PromptInputMenuOption[] = [
       <AiChatMediaSegment
         v-else-if="isMedia(segment)"
         :segment="segment"
+        :trusted="turn.role === 'user'"
       />
       <McpAppFrame
         v-else-if="segment.type === 'app'"

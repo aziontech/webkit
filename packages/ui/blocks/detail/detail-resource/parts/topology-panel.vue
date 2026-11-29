@@ -1,9 +1,13 @@
 <script setup lang="ts">
   import FlowDiagramBind from '@aziontech/ui/flow-diagram-bind'
-  import type { FlowDiagramEdgeData, FlowDiagramNodeData } from '@aziontech/ui/flow-diagram-root'
+  import type {
+    FlowDiagramEdgeData,
+    FlowDiagramNodeData,
+    FlowDiagramOrientation
+  } from '@aziontech/ui/flow-diagram-root'
   import FlowDiagram from '@aziontech/ui/flow-diagram-root'
   import Subheader from '@aziontech/ui/subheader'
-  import { ref } from 'vue'
+  import { computed, onMounted, onScopeDispose, ref } from 'vue'
 
   export interface TopologyPanelProps {
     /** The element the panel renders as. */
@@ -38,6 +42,21 @@
 
   const panelEl = ref<HTMLElement | null>(null)
 
+  const wide = ref(false)
+  let media: MediaQueryList | null = null
+  const onMediaChange = () => {
+    wide.value = Boolean(media?.matches)
+  }
+  onMounted(() => {
+    media = globalThis.matchMedia?.('(min-width: 64rem)') ?? null
+    onMediaChange()
+    media?.addEventListener('change', onMediaChange)
+  })
+  onScopeDispose(() => media?.removeEventListener('change', onMediaChange))
+  const orientation = computed<FlowDiagramOrientation>(() =>
+    wide.value ? 'horizontal' : 'responsive'
+  )
+
   defineExpose({
     /** Scrolls the panel into view. */
     reveal: () => panelEl.value?.scrollIntoView({ block: 'start' })
@@ -59,6 +78,7 @@
         v-model:open-keys="openKeys"
         :nodes="nodes"
         :edges="edges"
+        :orientation="orientation"
         aria-label="Deployment topology"
       >
         <template #actions="{ node }">

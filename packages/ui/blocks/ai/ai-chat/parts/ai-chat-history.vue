@@ -15,7 +15,6 @@
   import Tooltip from '@aziontech/ui/tooltip'
   import { computed, ref, watch } from 'vue'
 
-  import { useWideScreen } from '../composables/use-wide-screen'
   import { type AiChatProject, type AiChatThread, sampleProjects, sampleThreads } from '../sample'
   import AiChatHistoryList from './ai-chat-history-list.vue'
   import AiChatProjectFilter from './ai-chat-project-filter.vue'
@@ -26,8 +25,6 @@
 
   const active = defineModel<string | null>({ required: true })
   const drawerOpen = defineModel<boolean>('drawerOpen', { required: true })
-
-  const wide = useWideScreen()
 
   const projects = ref<AiChatProject[]>(sampleProjects.map((item) => ({ ...item })))
   const threads = ref<AiChatThread[]>(sampleThreads.map((item) => ({ ...item })))
@@ -155,7 +152,6 @@
 
 <template>
   <aside
-    v-if="wide"
     id="ai-chat-history"
     aria-label="Conversation history"
     :data-state="panelOpen ? 'open' : 'closed'"

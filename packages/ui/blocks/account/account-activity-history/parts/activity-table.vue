@@ -71,17 +71,29 @@
         </template>
         <template #cell-event="{ row, value }">
           <div class="flex min-w-0 flex-col">
-            <span class="truncate">{{ value }}</span>
+            <span
+              class="line-clamp-2 sm:truncate"
+              dir="auto"
+              >{{ value }}</span
+            >
             <div
               aria-hidden="true"
               data-slot="narrow-summary"
               class="mt-(--spacing-2xs) flex min-w-0 flex-col gap-(--spacing-2xs) sm:hidden"
             >
-              <span
-                class="truncate text-body-xs text-(--text-muted)"
-                dir="auto"
-                >{{ row.user }}</span
-              >
+              <div class="flex min-w-0 items-center gap-(--spacing-xs)">
+                <Tag
+                  :label="row.category"
+                  :icon="categoryIcons[row.category] ?? 'az az-tag'"
+                  severity="neutral"
+                  size="small"
+                />
+                <span
+                  class="min-w-0 truncate text-body-xs text-(--text-muted)"
+                  dir="auto"
+                  >{{ row.user }}</span
+                >
+              </div>
               <TableCellTime :value="row.at" />
             </div>
           </div>

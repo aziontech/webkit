@@ -37,7 +37,14 @@
           size="small"
         />
       </AppHeader.Brand>
-      <Breadcrumb :items="breadcrumb" />
+      <div class="min-w-0 max-sm:hidden">
+        <Breadcrumb :items="breadcrumb" />
+      </div>
+      <span
+        aria-hidden="true"
+        class="min-w-0 truncate text-label-md text-(--text-default) sm:hidden"
+        >Teams and permissions</span
+      >
     </AppHeader.Start>
     <AppHeader.Center />
   </AppHeader>

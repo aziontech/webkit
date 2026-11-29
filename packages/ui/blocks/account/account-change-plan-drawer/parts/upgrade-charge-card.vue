@@ -25,7 +25,7 @@
 <template>
   <Card :padded="false">
     <template #header>
-      <p class="text-label-lg text-(--text-default)">Charged</p>
+      <p class="text-label-lg text-(--text-default)">Summary</p>
       <ToggleGroup
         v-model="upgradePeriod"
         :options="billingPeriods"
@@ -34,6 +34,22 @@
     </template>
     <template #default>
       <div class="flex flex-col">
+        <template v-if="terms">
+          <div class="flex flex-col gap-(--spacing-2xs) px-(--spacing-lg) py-(--spacing-md)">
+            <div class="flex flex-wrap items-baseline justify-between gap-(--spacing-sm)">
+              <span class="text-label-md text-(--text-default)">Due today</span>
+              <span class="text-label-md text-(--text-default)">{{
+                chargeCards[upgradePeriod].dueToday
+              }}</span>
+            </div>
+            <p class="text-body-xs text-(--text-muted)">
+              Taxes are calculated from the address below and shown on the invoice. The plan renews
+              {{ upgradePeriod === 'yearly' ? 'every year' : 'every month' }}
+              on the day you upgrade; cancel any time from Billing.
+            </p>
+          </div>
+          <Separator />
+        </template>
         <div class="flex flex-col gap-(--spacing-md) px-(--spacing-lg) py-(--spacing-lg)">
           <div
             v-for="row in chargeCards[upgradePeriod].rows"
@@ -65,22 +81,6 @@
             }}</span>
           </span>
         </div>
-        <template v-if="terms">
-          <Separator />
-          <div class="flex flex-col gap-(--spacing-2xs) px-(--spacing-lg) py-(--spacing-md)">
-            <div class="flex flex-wrap items-baseline justify-between gap-(--spacing-sm)">
-              <span class="text-label-md text-(--text-default)">Due today</span>
-              <span class="text-label-md text-(--text-default)">{{
-                chargeCards[upgradePeriod].dueToday
-              }}</span>
-            </div>
-            <p class="text-body-xs text-(--text-muted)">
-              Taxes are calculated from the address below and shown on the invoice. The plan renews
-              {{ upgradePeriod === 'yearly' ? 'every year' : 'every month' }}
-              on the day you upgrade; cancel any time from Billing.
-            </p>
-          </div>
-        </template>
       </div>
     </template>
   </Card>
