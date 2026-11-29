@@ -1,6 +1,6 @@
 # AccountPersonalTokens (`account/account-personal-tokens`)
 
-> The Personal tokens page of the account settings: a `PageHeader` with Documentation and Create Personal Token, the view-table controls row (`PropertyFilter` over name, description and status, Refresh and Download CSV as `IconButton`s, `CollectionPreferences`) over a `DataTable` of tokens (name, description, `TableCellStatus` for Active, Expires in N days, Expired or Revoked, the expiry date, `TableCellTime` for last use and creation, `TableCellActions` with Revoke or Delete), all on one `useCollection`. Create opens a `Drawer` (name, description, expiry `Select` that states the date, or a custom date and time picked in a `DatePickerRoot` (the DatePicker) with `show-time`), and the new secret appears once in a `Dialog` with a warning `Alert`, a read-only `PasswordInput` and a `CopyButton`. Revoke and Delete go through `ConfirmDialog`, and their outcome is a toast. A page body for ConsoleLayout, rendered in its default slot.
+> The Personal tokens page of the account settings: a `PageHeader` with Documentation and Create personal token, the view-table controls row (`PropertyFilter` over name, description and status, Refresh and Download CSV as `IconButton`s, `CollectionPreferences`) over a `DataTable` of tokens (name, description, `TableCellStatus` for Active, Expires in N days, Expired or Revoked, the expiry date, `TableCellTime` for last use and creation, `TableCellActions` with Revoke or Delete), all on one `useCollection`. Create opens a `Drawer` (name, description, expiry `Select` that states the date, or a custom date and time picked in a `DatePickerRoot` (the DatePicker) with `show-time`), and the new secret appears once in a `Dialog` with a warning `Alert`, a read-only `PasswordInput` and a `CopyButton`. Revoke and Delete go through `ConfirmDialog`, and their outcome is a toast. A page body for ConsoleLayout, rendered in its default slot.
 
 - Surface: app
 - Source: `blocks/account/account-personal-tokens/account-personal-tokens.vue` in `@aziontech/ui`
@@ -29,7 +29,7 @@ The Personal tokens page of the account settings. A person creates a token for a
 
 ### A. Page heading — `ConfigProvider`, `PageHeader`, `Button` (required)
 
-Title `Personal tokens` and one sentence that says what a token does and that it is shown once. Actions: the outlined Documentation button and the primary `Create Personal Token` at `size="medium"`. `ConfigProvider` only fixes the clock (`now`) for the sample, a test or a server render, so the expiry dates and relative times read the same everywhere; with live data and no `now` they read the real clock.
+Title `Personal tokens` and one sentence that says what a token does and that it is shown once. Actions: the outlined Documentation button and the primary `Create personal token` at `size="medium"`. `ConfigProvider` only fixes the clock (`now`) for the sample, a test or a server render, so the expiry dates and relative times read the same everywhere; with live data and no `now` they read the real clock.
 
 ### B. Controls row — `PropertyFilter`, `Tooltip`, `IconButton`, `CollectionPreferences` (required)
 
@@ -45,7 +45,7 @@ One `useCollection` over the rows, `DataTable` bound with `v-bind="tableProps"` 
 
 ### E. No match and empty — `EmptyState` (required)
 
-The table's `#empty` slot holds `No matching tokens` with Clear filters; an account without tokens shows `No personal tokens yet` with Create Personal Token in a flush `Card` instead of the controls row and the table.
+The table's `#empty` slot holds `No matching tokens` with Clear filters; an account without tokens shows `No personal tokens yet` with Create personal token in a flush `Card` instead of the controls row and the table.
 
 ### F. Load failure — `Alert` (conditional)
 
@@ -53,7 +53,7 @@ When the list does not load, a danger `Alert` with Retry takes the table's place
 
 ### G. Create drawer — `Drawer`, `DrawerContent`, `PanelHeader`, `DrawerTitle`, `PanelBody`, `SettingsGroup`, `PanelFooter` (required)
 
-A large right `Drawer` with one `form`: General (Name, Description) and Expiration. Titled `Create Personal Token`. Footer: Cancel and `Create Personal Token`, so the label does not change on the way in. Create emits `create` with the values; the fields lock while `creating` is set.
+A large right `Drawer` with one `form`: General (Name, Description) and Expiration. Titled `Create personal token`. Footer: Cancel and `Create personal token`, so the label does not change on the way in. Create emits `create` with the values; the fields lock while `creating` is set.
 
 ### H. Fields — `Field`, `Input`, `Textarea`, `Select`, `DatePickerRoot`, `FieldDescription` (required)
 
@@ -145,7 +145,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
-- **Title:** `Personal tokens`. **Create:** `Create Personal Token` on the page, as the drawer title and on the footer submit.
+- **Title:** `Personal tokens`. **Create:** `Create personal token` on the page, as the drawer title and on the footer submit.
 - **Status:** `Active`, `Expires in 3 days`, `Expired`, `Revoked`. **Last used:** relative time, or `Never used`.
 - **Reveal:** title `Copy your new token`; warning `Copy the token and store it somewhere safe, such as a secret manager. After you close this dialog, it cannot be shown again; create a new one if it is lost.`
 - **Revoke:** title `Revoke token`; description `Scripts and tools that use “<name>” stop working right away. You cannot undo this.`; button `Revoke token`; toast `Token “<name>” revoked. Requests that use it are now refused.`
@@ -163,7 +163,7 @@ Then delete `sample.ts` and its import.
 ## States
 
 - Default: `tokens` holds four tokens (active, expiring in 5 days, expired, revoked) with the property filter, Refresh, Download CSV, preferences, sorting, row menus, the create drawer, the reveal, revoke and delete wired.
-- Empty: no token (`tokens` is `[]`); the heading and a flush empty state with Create Personal Token.
+- Empty: no token (`tokens` is `[]`); the heading and a flush empty state with Create personal token.
 - Loading: the first load (`loading` with no `tokens`); controls row and the table's loading rows.
 - Error: the list did not load (`error` is set); a danger Alert with the message and Retry replaces the table.
 - Created: the one-time reveal dialog open after Create (`secret` holds the returned token).
@@ -179,7 +179,7 @@ Then delete `sample.ts` and its import.
 ## Variants
 
 - `Default` — primary (the code below)
-- `Empty` — No token yet: the heading stays and a flush card with an EmptyState and Create Personal Token replaces the controls row and the table.
+- `Empty` — No token yet: the heading stays and a flush card with an EmptyState and Create personal token replaces the controls row and the table.
 - `NoMatch` — A search that matches no token: the filter keeps the token, Create token stays, and the table says No matching tokens with Clear filters.
 - `Loading` — The first load: the controls row and the table shell with its loading rows, before the empty state can be decided.
 - `Error` — The list could not load: a danger Alert with Retry in place of the table; Retry loads the tokens.
@@ -447,7 +447,7 @@ Each variant is the same screen in another state: `get_block("account/account-pe
               target="_blank"
             />
             <Button
-              label="Create Personal Token"
+              label="Create personal token"
               icon="az az-plus"
               variant="primary"
               size="medium"
@@ -531,7 +531,7 @@ Each variant is the same screen in another state: `get_block("account/account-pe
               >
                 <template #actions>
                   <Button
-                    label="Create Personal Token"
+                    label="Create personal token"
                     icon="az az-plus"
                     variant="secondary"
                     size="small"
@@ -756,13 +756,13 @@ export const sampleTokens: PersonalTokensToken[] = [
     <DrawerContent>
       <form
         class="flex min-h-0 flex-1 flex-col"
-        aria-label="Create Personal Token"
+        aria-label="Create personal token"
         novalidate
         @submit.prevent="submit"
       >
         <PanelHeader class="w-full">
           <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
-            <DrawerTitle>Create Personal Token</DrawerTitle>
+            <DrawerTitle>Create personal token</DrawerTitle>
             <p class="text-body-sm text-(--text-muted)">
               The token acts as you, with your permissions, until it expires or you revoke it.
             </p>
@@ -774,7 +774,7 @@ export const sampleTokens: PersonalTokensToken[] = [
             class="m-0 flex min-w-0 flex-col border-0 p-0"
             :disabled="submitting"
           >
-            <legend class="sr-only">Create Personal Token</legend>
+            <legend class="sr-only">Create personal token</legend>
             <SettingsGroup
               label="General"
               hint="How you will recognise the token in this list."
@@ -858,7 +858,7 @@ export const sampleTokens: PersonalTokensToken[] = [
               @click="open = false"
             />
             <Button
-              label="Create Personal Token"
+              label="Create personal token"
               variant="primary"
               size="medium"
               type="submit"

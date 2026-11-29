@@ -37,7 +37,7 @@ In the bar, inside `AppHeader.Brand` linked home through its `href` with `aria-l
 
 ### C. Actions — `Button` (required)
 
-Documentation in the bar. The step's actions are the `Wizard` footer: Cancel, Previous from step 2 on, and Next, which becomes `Create Organization` on the last step. Cancel clears every answer and returns to the first step; an app that has somewhere to send the person back to (the sign-in page) routes there in the `cancel` handler instead.
+Documentation in the bar. The step's actions are the `Wizard` footer: Cancel, Previous from step 2 on, and Next, which becomes `Create organization` on the last step. Cancel clears every answer and returns to the first step; an app that has somewhere to send the person back to (the sign-in page) routes there in the `cancel` handler instead.
 
 ### D. Step card — `Card` (required)
 
@@ -45,7 +45,7 @@ Flush card capped at `--container-xl`, holding the `Wizard`.
 
 ### E. Steps — `Wizard` (required)
 
-One `Wizard` (`aria-label="Set up your organization"`, `submit-label="Create Organization"`, `loading` bound to the create request) with three `Wizard.Step`s: Create your organization, Select your plan, Tell us about your work. It owns the step state, the `Step 1 of 3` line, the step heading and the footer; the card is narrower than the Wizard's rail breakpoint, so the rail stays hidden and only the step line shows. Next is gated in the `next` handler: it calls `preventDefault()` while a required answer is missing and the step shows why.
+One `Wizard` (`aria-label="Set up your organization"`, `submit-label="Create organization"`, `loading` bound to the create request) with three `Wizard.Step`s: Create your organization, Select your plan, Tell us about your work. It owns the step state, the `Step 1 of 3` line, the step heading and the footer; the card is narrower than the Wizard's rail breakpoint, so the rail stays hidden and only the step line shows. Next is gated in the `next` handler: it calls `preventDefault()` while a required answer is missing and the step shows why.
 
 ### F. Fields — `Field` (required)
 
@@ -89,12 +89,12 @@ The block takes the signed-in account, the plans and the create request's state 
 | `plans`         | `OnboardingFormPlan[]`  | The plan rows. A plan with `charge` opens the upgrade drawer (its `features` and charge per period); one without selects directly.                    |
 | `defaultValues` | `OnboardingFormDraft`   | Answers the form opens with (a draft restored from storage).                                                                                          |
 | `step`          | `number`                | The open step, `0` to `2` (`v-model:step` to own it, for a route per step).                                                                           |
-| `loading`       | `boolean`               | The create request is in flight: the last step locks and Create Organization spins. When it turns off with no `error`, `Organization created.` shows. |
+| `loading`       | `boolean`               | The create request is in flight: the last step locks and Create organization spins. When it turns off with no `error`, `Organization created.` shows. |
 | `error`         | `string`                | Why the organization was not created, shown in the danger `Alert` with Retry; the answers are kept.                                                   |
 
 | Event         | Payload           | When                                                                                           |
 | ------------- | ----------------- | ---------------------------------------------------------------------------------------------- |
-| `submit`      | `(event, values)` | Create Organization (or Retry in the alert) with both answers given; `values` is every answer. |
+| `submit`      | `(event, values)` | Create organization (or Retry in the alert) with both answers given; `values` is every answer. |
 | `cancel`      | `(event)`         | Cancel; the answers are already cleared and the form is back on the first step.                |
 | `update:step` | `(step)`          | The open step changed.                                                                         |
 
@@ -157,7 +157,7 @@ Then delete `sample.ts` and its import.
 - **Step line:** `Step 1 of 3`. **Heading:** the task: `Create your organization`.
 - **Field descriptions:** why it is asked: `How the app will greet you.`, `Usually your company. Everyone you invite will see it.`
 - **Required:** `This field is required.`
-- **Final action:** names what is created: `Create Organization`.
+- **Final action:** names what is created: `Create organization`.
 
 ## Accessibility
 
@@ -170,7 +170,7 @@ Then delete `sample.ts` and its import.
 
 - Organization: step 1 of 3 (`step` is `0`, the default), name fields and the organization mark.
 - Plan: step 2 of 3 (`step` is `1`), the plans as rows; Free selects directly, Pro or Enterprise opens the upgrade drawer and selects only once Upgrade is pressed. The drawer is the Checkout of `account/account-change-plan-drawer` (What's included as a `PlanFeatureList`, the charge, the payment method and the billing address); keep its fields and copy identical to that block rather than diverging.
-- Profile: step 3 of 3 (`step` is `2`), the usage and role questions, the onboarding-session switch and Create Organization, which emits `submit` and locks the step while `loading` is set, then answers in one `Alert` in the card: `Organization created.` when `loading` turns off with no `error`, or the `error` message (`The organization wasn't created. Check your connection, then retry. Your answers are kept.`) with Retry.
+- Profile: step 3 of 3 (`step` is `2`), the usage and role questions, the onboarding-session switch and Create organization, which emits `submit` and locks the step while `loading` is set, then answers in one `Alert` in the card: `Organization created.` when `loading` turns off with no `error`, or the `error` message (`The organization wasn't created. Check your connection, then retry. Your answers are kept.`) with Retry.
 
 ## Related
 
@@ -189,7 +189,7 @@ Then delete `sample.ts` and its import.
 
 - `Organization` — primary (the code below)
 - `Plan` — Step 2 of 3: the three plans as full-width rows; Free selects directly, while Pro or Enterprise opens the upgrade drawer (the `account/account-change-plan-drawer#Checkout` form, What's included as a `PlanFeatureList`) and only selects once Upgrade is pressed.
-- `Profile` — Step 3 of 3: the usage and role questions, the onboarding-session switch and the Create Organization action, which asks for both answers first.
+- `Profile` — Step 3 of 3: the usage and role questions, the onboarding-session switch and the Create organization action, which asks for both answers first.
 
 Each variant is the same screen in another state: `get_block("account/account-onboarding-form", { variant })`, or the file under `blocks/account/account-onboarding-form/variants/`.
 
@@ -523,7 +523,7 @@ Each variant is the same screen in another state: `get_block("account/account-on
                 <Wizard
                   v-model="step"
                   aria-label="Set up your organization"
-                  submit-label="Create Organization"
+                  submit-label="Create organization"
                   :loading="creating"
                   @next="onNext"
                   @submit="createOrganization"
@@ -702,14 +702,14 @@ export const samplePlans: OnboardingFormPlan[] = [
     charge: {
       monthly: {
         rows: [
-          { label: 'Next charge', value: '$25', suffix: 'on Dec 16, 2026' },
+          { label: 'Renews on Dec 16, 2026', value: '$25', suffix: '' },
           { label: 'Subtotal', value: '$25', suffix: 'per month' }
         ],
         total: { value: '$25', suffix: 'per month' }
       },
       yearly: {
         rows: [
-          { label: 'Next charge', value: '$240', suffix: 'on Nov 16, 2027' },
+          { label: 'Renews on Nov 16, 2027', value: '$240', suffix: '' },
           { label: 'Subtotal', value: '$300', suffix: 'per year' },
           { label: 'Yearly discount', value: '−$60', suffix: 'per year' }
         ],
@@ -743,14 +743,14 @@ export const samplePlans: OnboardingFormPlan[] = [
     charge: {
       monthly: {
         rows: [
-          { label: 'Next charge', value: '$2,000', suffix: 'on Dec 16, 2026' },
+          { label: 'Renews on Dec 16, 2026', value: '$2,000', suffix: '' },
           { label: 'Subtotal', value: '$2,000', suffix: 'per month' }
         ],
         total: { value: '$2,000', suffix: 'per month' }
       },
       yearly: {
         rows: [
-          { label: 'Next charge', value: '$19,200', suffix: 'on Nov 16, 2027' },
+          { label: 'Renews on Nov 16, 2027', value: '$19,200', suffix: '' },
           { label: 'Subtotal', value: '$24,000', suffix: 'per year' },
           { label: 'Yearly discount', value: '−$4,800', suffix: 'per year' }
         ],
@@ -1426,7 +1426,7 @@ export const roleOptions = [
 <template>
   <Card :padded="false">
     <template #header>
-      <p class="text-label-lg text-(--text-default)">Charged</p>
+      <p class="text-label-lg text-(--text-default)">Summary</p>
       <ToggleGroup
         v-model="period"
         :options="periods"

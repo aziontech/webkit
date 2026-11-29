@@ -1,6 +1,6 @@
 # AccountTeamPermissions (`account/account-team-permissions`)
 
-> Teams and their permissions. The primary is the Teams and permissions list: a `PageHeader` with Create Team, the view-table controls row (`PropertyFilter`, Refresh and Download CSV as `IconButton`s, `CollectionPreferences`) over a `Table` of teams (name as `TableCellLink` with a square `Avatar` and the description, permissions as `TableCellTags` with `+N`, members, `TableCellStatus`, and `TableCellActions` with Edit, Duplicate and Delete behind a `ConfirmDialog`), on one `useCollection`. The CreateTeam variant is the permission matrix: General (name, description), a Permissions table grouped by area with View and Edit columns, a group `Checkbox` that is indeterminate when partly checked, filter, Select all and Clear, Edit implying View, and a `SaveBar`. The EditTeam variant fills it with a saved team and adds Members (add from the account's users, remove) and Delete team. The list and its states are a page body for ConsoleLayout, rendered in its default slot; CreateTeam and EditTeam are full pages in the creation frame of `create/create-page` (a `AppHeader` with Back to Teams and permissions, no rail).
+> Teams and their permissions. The primary is the Teams and permissions list: a `PageHeader` with Create team, the view-table controls row (`PropertyFilter`, Refresh and Download CSV as `IconButton`s, `CollectionPreferences`) over a `Table` of teams (name as `TableCellLink` with a square `Avatar` and the description, permissions as `TableCellTags` with `+N`, members, `TableCellStatus`, and `TableCellActions` with Edit, Duplicate and Delete behind a `ConfirmDialog`), on one `useCollection`. The CreateTeam variant is the permission matrix: General (name, description), a Permissions table grouped by area with View and Edit columns, a group `Checkbox` that is indeterminate when partly checked, filter, Select all and Clear, Edit implying View, and a `SaveBar`. The EditTeam variant fills it with a saved team and adds Members (add from the account's users, remove) and Delete team. The list and its states are a page body for ConsoleLayout, rendered in its default slot; CreateTeam and EditTeam are full pages in the creation frame of `create/create-page` (a `AppHeader` with Back to Teams and permissions, no rail).
 
 - Surface: app
 - Source: `blocks/account/account-team-permissions/account-team-permissions.vue` in `@aziontech/ui`
@@ -12,7 +12,7 @@
 
 teams; teams and permissions; roles; roles and permissions; permission matrix; access control; rbac; create team; user groups; times e permissões; papéis e permissões; matriz de permissões; controle de acesso; criar time; edit team; team members; editar time; membros do time
 
-Who can do what in the account. An admin keeps one team per role (Administrators, Developers, Security, Finance), sees what each grants and how many people it covers, and creates or edits a team by ticking View and Edit per resource in one matrix. Two parts make up access, said the same way here and in `account/account-users`: a person's role decides what they can do on the account, and their teams decide which resources they reach, so the list of teams is the whole resource model. The list is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header and the `main`. Create Team and Edit Team are full pages in the creation frame instead (building block I).
+Who can do what in the account. An admin keeps one team per role (Administrators, Developers, Security, Finance), sees what each grants and how many people it covers, and creates or edits a team by ticking View and Edit per resource in one matrix. Two parts make up access, said the same way here and in `account/account-users`: a person's role decides what they can do on the account, and their teams decide which resources they reach, so the list of teams is the whole resource model. The list is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header and the `main`. Create team and Edit team are full pages in the creation frame instead (building block I).
 
 ## When to use
 
@@ -29,7 +29,7 @@ Who can do what in the account. An admin keeps one team per role (Administrators
 
 ### A. Page heading — `PageHeader`, `Button` (required)
 
-Title `Teams and permissions` and the sentence that states the model. Actions: Documentation and the primary `Create Team` at `size="medium"`, which opens the CreateTeam page.
+Title `Teams and permissions` and the sentence that states the model. Actions: Documentation and the primary `Create team` at `size="medium"`, which opens the CreateTeam page.
 
 ### B. Controls row — `PropertyFilter`, `Tooltip`, `IconButton`, `CollectionPreferences` (required)
 
@@ -45,7 +45,7 @@ The view-table controls row (`view/view-table`): a `PropertyFilter` bound with `
 
 ### E. No match and empty — `EmptyState` (required)
 
-`No matching teams` with Clear filters in the table's `#empty` slot; `No teams yet` with Create Team in a flush `Card` when the account has none.
+`No matching teams` with Clear filters in the table's `#empty` slot; `No teams yet` with Create team in a flush `Card` when the account has none.
 
 ### F. Load failure — `Alert` (conditional)
 
@@ -55,7 +55,7 @@ When the teams do not load, a danger `Alert` with Retry takes the table's place 
 
 Variant EditTeam only; it adds `Combobox`, `Field`, `SettingsGroup`, `Switch`, `Textarea`, `Checkbox`, `Alert` and `SaveBar`.
 
-On the Edit Team page, a Members section above the matrix: an Add member `Combobox` over the account's users (`allow-custom` off, each option the name with the email as its description) with an Add button, then the members as a list with a square `Avatar`, name, email and a Remove `IconButton` named `Remove <name>`. With no member, a dashed sentence says the team grants nothing until someone joins. Members join from existing users only; inviting a new person belongs to `account/account-users`.
+On the Edit team page, a Members section above the matrix: an Add member `Combobox` over the account's users (`allow-custom` off, each option the name with the email as its description) with an Add button, then the members as a list with a square `Avatar`, name, email and a Remove `IconButton` named `Remove <name>`. With no member, a dashed sentence says the team grants nothing until someone joins. Members join from existing users only; inviting a new person belongs to `account/account-users`.
 
 ### H. Delete team and save — `ConfirmDialog`, `Button` (EditTeam)
 
@@ -65,7 +65,7 @@ A Delete team section at the end of the form opens a `ConfirmDialog` that says h
 
 Variants CreateTeam and EditTeam only; they add `AppHeader`, `Brand` and `Breadcrumb`.
 
-Creating or editing a team is a full page in the creation frame of `create/create-page`, not a page body in `ConsoleLayout`: a `AppHeader` with no rail, a small outlined `IconButton` named `Back to Teams and permissions` that returns to the list, the `Brand` linking home, a `Breadcrumb` (`Teams and permissions` › `Create Team` or `Edit Team`) and nothing on the right: the frame is for one task, so it carries no account control that does nothing. The form scrolls in the `main` under it, and its `SaveBar variant="centered"` floats at the bottom of that scroll region on both pages.
+Creating or editing a team is a full page in the creation frame of `create/create-page`, not a page body in `ConsoleLayout`: a `AppHeader` with no rail, a small outlined `IconButton` named `Back to Teams and permissions` that returns to the list, the `Brand` linking home, a `Breadcrumb` (`Teams and permissions` › `Create team` or `Edit team`) and nothing on the right: the frame is for one task, so it carries no account control that does nothing. The form scrolls in the `main` under it, and its `SaveBar variant="centered"` floats at the bottom of that scroll region on both pages.
 
 ### J. Permission matrix — `EmptyState` (CreateTeam, EditTeam)
 
@@ -131,11 +131,11 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
-- **Title:** `Teams and permissions`. **Create:** `Create Team`; the page title is `Create Team`, the save button `Create`.
+- **Title:** `Teams and permissions`. **Create:** `Create team`; the page title is `Create team`, the save button `Create`.
 - **Permissions:** `View <Resource>`, `Edit <Resource>`; the whole set reads `All permissions`.
 - **Matrix hint:** `What this team can see and change. 3 of 15 selected.`
 - **Errors:** `This field is required.` under Name; `Select at least one permission.` above the matrix.
-- **Edit:** the page title is `Edit Team`, the save button `Save changes`; `Team "Developers" updated.` after saving.
+- **Edit:** the page title is `Edit team`, the save button `Save changes`; `Team "Developers" updated.` after saving.
 - **Members:** `Add member`, `Search users of this account`, `Remove <name>`; `Choose a user to add.` when Add is pressed with nothing chosen.
 - **Delete:** `Delete team`; `The 12 members of “Developers” lose the permissions it grants, unless another team grants them.`
 - Follow `skills/azion-ui-microcopy`: sentence case, no "please", no exclamation marks.
@@ -151,16 +151,16 @@ Then delete `sample.ts` and its import.
 - Table name links say where they go on their tooltip; the row menu is named `Actions for <team>`.
 - `/` focuses the property filter from anywhere on the page, except while typing in a field.
 - The team rows are one tab stop: Arrow Up and Arrow Down move between rows, Home and End jump to the first and last, Enter edits the focused team as the row menu's Edit does, and Delete or Backspace opens the delete dialog. After a delete, focus lands on the next row.
-- Create Team opens with focus in the Name field.
-- `⌘ Enter` (`Ctrl Enter` off Apple) submits Create Team from any field, the same as Create.
-- In Edit Team, `⌘ S` (`Ctrl S` off Apple) saves while the team has unsaved changes, the same as Save changes; with no changes it does nothing. Both buttons carry `aria-keyshortcuts` and a `Kbd` keycap.
+- Create team opens with focus in the Name field.
+- `⌘ Enter` (`Ctrl Enter` off Apple) submits Create team from any field, the same as Create.
+- In Edit team, `⌘ S` (`Ctrl S` off Apple) saves while the team has unsaved changes, the same as Save changes; with no changes it does nothing. Both buttons carry `aria-keyshortcuts` and a `Kbd` keycap.
 
 ## States
 
 - Default: `teams` holds five teams (one with every permission, one inactive with no members) with the property filter, Refresh, Download CSV, preferences, sorting, row menus, duplicate and delete wired.
-- CreateTeam: the create page in the creation frame (Back to Teams and permissions, no rail) with three permissions preselected; the matrix filter, Select all, Clear, Edit-implies-View, required name and at-least-one-permission errors, and a success toast on Create. Cancel and Create sit in a `SaveBar variant="centered"`, a raised card centred over the bottom of the scroll region, as on Edit Team. A filter with no match shows a small `EmptyState` with Clear filter.
+- CreateTeam: the create page in the creation frame (Back to Teams and permissions, no rail) with three permissions preselected; the matrix filter, Select all, Clear, Edit-implies-View, required name and at-least-one-permission errors, and a success toast on Create. Cancel and Create sit in a `SaveBar variant="centered"`, a raised card centred over the bottom of the scroll region, as on Edit team. A filter with no match shows a small `EmptyState` with Clear filter.
 - EditTeam: in the same creation frame, a saved team with three members and six permissions; add and remove members, Discard, Save changes with a success toast, Delete team behind a `ConfirmDialog`.
-- Empty: no team yet (`teams` is `[]`); the heading and an empty state with Create Team.
+- Empty: no team yet (`teams` is `[]`); the heading and an empty state with Create team.
 - Loading: the first load (`loading` with no `teams`); the controls row and the table's loading rows.
 - Error: the teams did not load (`error` is set); a danger Alert with the message and Retry.
 
@@ -175,9 +175,9 @@ Then delete `sample.ts` and its import.
 ## Variants
 
 - `Default` — primary (the code below)
-- `CreateTeam` — The Create Team page in the creation frame (a `AppHeader` with Back to Teams and permissions, the brand and a breadcrumb; no rail): name and description, the View and Edit permission matrix as a `Table` grouped by area with group checkboxes (a small `EmptyState` with Clear filter when the filter matches nothing), filter, Select all and Clear, a status Switch, and Cancel and Create in a centered SaveBar floating over the bottom of the form; errors on the name field and above the matrix.
-- `EditTeam` — The Edit Team page in the same creation frame: the CreateTeam form filled with a saved team, a Members section (Add member `Combobox` over the account's users with Add, each member with Remove), Delete team behind a `ConfirmDialog`, and the same centered `SaveBar`, which offers Discard and Save changes only once something changed.
-- `Empty` — No team yet: the heading and a flush EmptyState with Create Team replace the controls row and the table.
+- `CreateTeam` — The Create team page in the creation frame (a `AppHeader` with Back to Teams and permissions, the brand and a breadcrumb; no rail): name and description, the View and Edit permission matrix as a `Table` grouped by area with group checkboxes (a small `EmptyState` with Clear filter when the filter matches nothing), filter, Select all and Clear, a status Switch, and Cancel and Create in a centered SaveBar floating over the bottom of the form; errors on the name field and above the matrix.
+- `EditTeam` — The Edit team page in the same creation frame: the CreateTeam form filled with a saved team, a Members section (Add member `Combobox` over the account's users with Add, each member with Remove), Delete team behind a `ConfirmDialog`, and the same centered `SaveBar`, which offers Discard and Save changes only once something changed.
+- `Empty` — No team yet: the heading and a flush EmptyState with Create team replace the controls row and the table.
 - `Loading` — The first load: the controls row and the table's loading rows.
 - `Error` — The teams did not load: a danger Alert with Retry replaces the table; Retry loads them.
 
@@ -259,23 +259,23 @@ Each variant is the same screen in another state: `get_block("account/account-te
   type TeamRow = TeamPermissionsTeam & { permissionNames: string[] }
 
   const permissionLabels: Record<string, string> = {
-    'applications.view': 'View Applications',
-    'applications.edit': 'Edit Applications',
-    'domains.view': 'View Domains',
-    'domains.edit': 'Edit Domains',
-    'firewall.view': 'View Firewall',
-    'firewall.edit': 'Edit Firewall',
-    'certificates.view': 'View Certificates',
-    'certificates.edit': 'Edit Certificates',
-    'storage.view': 'View Storage',
-    'storage.edit': 'Edit Storage',
-    'metrics.view': 'View Metrics',
-    'logs.view': 'View Logs',
-    'billing.view': 'View Billing',
-    'billing.edit': 'Edit Billing',
-    'users.view': 'View Users',
-    'users.edit': 'Edit Users',
-    'tokens.edit': 'Manage Personal Tokens'
+    'applications.view': 'View applications',
+    'applications.edit': 'Edit applications',
+    'domains.view': 'View domains',
+    'domains.edit': 'Edit domains',
+    'firewall.view': 'View firewall',
+    'firewall.edit': 'Edit firewall',
+    'certificates.view': 'View certificates',
+    'certificates.edit': 'Edit certificates',
+    'storage.view': 'View storage',
+    'storage.edit': 'Edit storage',
+    'metrics.view': 'View metrics',
+    'logs.view': 'View logs',
+    'billing.view': 'View billing',
+    'billing.edit': 'Edit billing',
+    'users.view': 'View users',
+    'users.edit': 'Edit users',
+    'tokens.edit': 'Manage personal tokens'
   }
   const allPermissions = Object.keys(permissionLabels)
 
@@ -387,7 +387,7 @@ Each variant is the same screen in another state: `get_block("account/account-te
             target="_blank"
           />
           <Button
-            label="Create Team"
+            label="Create team"
             icon="az az-plus"
             variant="primary"
             size="medium"
@@ -471,7 +471,7 @@ Each variant is the same screen in another state: `get_block("account/account-te
             >
               <template #actions>
                 <Button
-                  label="Create Team"
+                  label="Create team"
                   icon="az az-plus"
                   variant="secondary"
                   size="small"

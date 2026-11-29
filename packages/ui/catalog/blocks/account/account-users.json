@@ -2,7 +2,7 @@
  "variants": [
   {
    "name": "Invite",
-   "summary": "The Invite User drawer open over the list: Email and Teams (Developers preselected), Cancel and Send invitation; Send with an empty, malformed or existing email or no team shows the error on that field and focuses it.",
+   "summary": "The Invite user drawer open over the list: Email and Teams (Developers preselected), Cancel and Send invitation; Send with an empty, malformed or existing email or no team shows the error on that field and focuses it.",
    "file": "blocks/account/account-users/variants/invite.vue"
   },
   {

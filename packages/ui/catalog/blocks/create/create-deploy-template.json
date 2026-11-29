@@ -32,7 +32,7 @@
   },
   {
    "name": "InstallIntegration",
-   "summary": "An integration template (Origin Proxy) on service-01: the preview card says what it adds to, Configure Origin Proxy asks for the required Origin address and the optional Host header, What gets added previews the origin record, the Proxy every path rule tagged Request phase and the behaviors, and Add to service-01 checks the form and shows the required message under the empty origin.",
+   "summary": "An integration template (Origin Proxy) on service-01: the preview card says what it adds to, Configure origin proxy asks for the required Origin address and the optional Host header, What gets added previews the origin record, the Proxy every path rule tagged Request phase and the behaviors, and Add to service-01 checks the form and shows the required message under the empty origin.",
    "file": "blocks/create/create-deploy-template/variants/install-integration.vue"
   }
  ],

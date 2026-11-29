@@ -1,6 +1,6 @@
 # DetailDnsZone (`detail/detail-dns-zone`)
 
-> A DNS zone detail page, opened from its index: a full-bleed tab bar with Main settings and Records over a scrolling tab panel. Main settings is a settings form in the form column: four stacked sections (General, Configure your nameserver, DNSSEC, Status), each an anchored heading with a hint glyph over a flush `Card` of `ItemList` rows. Name and Domain Name are required `Input`s that show a required `FieldError` only after a failed save; the three nameservers and, while DNSSEC is on, the key tag, algorithm, digest type and digest are read-only code `Input`s in an `InputGroupRoot` with a transparent `CopyButton`; DNSSEC and Active are `Switch`es; editing anything raises the save bar at the bottom. Records is a small-heading list inside the tab (Documentation and Add Record actions) with the TableView controls row (`PropertyFilter` over Name, Type, Policy and Value, Refresh, Download CSV and `CollectionPreferences`, all driven by `useCollection`) and a records table paginated at 10: the value cell pins a copy button, Weight and Description stay blank when they do not apply, the row menu carries Edit and Delete, and the empty slot separates no records (Add Record, Import zone file) from no match (Clear filters). Built from `PageHeader`, `PageTabs`, `SettingsGroup`, `SettingsRow`, `SaveBar`, `Tabs`, `Card`, `ItemList`, `Input`, `InputGroupRoot`, `CopyButton`, `Switch`, `FieldError`, `Button`, `PropertyFilter`, `CollectionPreferences`, `DataTable` and `EmptyState`. A page body for ConsoleLayout.
+> A DNS zone detail page, opened from its index: a full-bleed tab bar with Main settings and Records over a scrolling tab panel. Main settings is a settings form in the form column: four stacked sections (General, Configure your nameserver, DNSSEC, Status), each an anchored heading with a hint glyph over a flush `Card` of `ItemList` rows. Name and Domain Name are required `Input`s that show a required `FieldError` only after a failed save; the three nameservers and, while DNSSEC is on, the key tag, algorithm, digest type and digest are read-only code `Input`s in an `InputGroupRoot` with a transparent `CopyButton`; DNSSEC and Active are `Switch`es; editing anything raises the save bar at the bottom. Records is a small-heading list inside the tab (Documentation and Add record actions) with the TableView controls row (`PropertyFilter` over Name, Type, Policy and Value, Refresh, Download CSV and `CollectionPreferences`, all driven by `useCollection`) and a records table paginated at 10: the value cell pins a copy button, Weight and Description stay blank when they do not apply, the row menu carries Edit and Delete, and the empty slot separates no records (Add record, Import zone file) from no match (Clear filters). Built from `PageHeader`, `PageTabs`, `SettingsGroup`, `SettingsRow`, `SaveBar`, `Tabs`, `Card`, `ItemList`, `Input`, `InputGroupRoot`, `CopyButton`, `Switch`, `FieldError`, `Button`, `PropertyFilter`, `CollectionPreferences`, `DataTable` and `EmptyState`. A page body for ConsoleLayout.
 
 - Surface: app
 - Source: `blocks/detail/detail-dns-zone/detail-dns-zone.vue` in `@aziontech/ui`
@@ -51,7 +51,7 @@ A docked `SaveBar` slides up at the bottom of the form on the first edit, with t
 
 ### F. Records heading — `PageHeader`, `Button` (required)
 
-The Records tab opens with a small `PageHeader` titled Records with a one-sentence description, and two outlined medium actions: Documentation and Add Record. Inside a resource no action is primary and the create verb is Add.
+The Records tab opens with a small `PageHeader` titled Records with a one-sentence description, and two outlined medium actions: Documentation and Add record. Inside a resource no action is primary and the create verb is Add.
 
 ### G. Controls row — `PropertyFilter`, `Tooltip`, `IconButton`, `CollectionPreferences` (required)
 
@@ -63,7 +63,7 @@ One row above the table: a `PropertyFilter` ("Filter records") that takes free t
 
 ### I. Empty and no-match — `EmptyState`, `Button` (required)
 
-The table's `#empty` slot tells the two cases apart through `useCollection`'s `status`. A filter that matches nothing shows "No matching records" with Clear filters; a zone with no records shows "No records yet" with Add Record and Import zone file.
+The table's `#empty` slot tells the two cases apart through `useCollection`'s `status`. A filter that matches nothing shows "No matching records" with Clear filters; a zone with no records shows "No records yet" with Add record and Import zone file.
 
 ### J. Row actions — `TableCellActions`, `DropdownMenuGroup`, `DropdownMenuItem` (required)
 
@@ -88,14 +88,14 @@ The page takes the zone, its records and both requests' state through props and 
 | `loading`     | `boolean`                      | The records request is in flight: Refresh spins and the table shows its loading state.                            |
 | `error`       | `string`                       | Why the records failed to load, shown in a danger `Alert` with Retry in place of the table.                       |
 | `saving`      | `boolean`                      | The save is in flight: the form locks and Save spins.                                                             |
-| `importable`  | `boolean`                      | Shows Import zone file beside Add Record in the Records heading.                                                  |
+| `importable`  | `boolean`                      | Shows Import zone file beside Add record in the Records heading.                                                  |
 | `v-model:tab` | `'main-settings' \| 'records'` | The open tab.                                                                                                     |
 
 | Event        | Payload                      | When                                                                  |
 | ------------ | ---------------------------- | --------------------------------------------------------------------- |
 | `submit`     | `(event, values)`            | Save with a valid draft; `values` is name, domain, DNSSEC and Active. |
 | `discard`    | `(event)`                    | Discard; the draft is already back to `zone`.                         |
-| `create`     | `(event)`                    | Add Record, in the heading or the empty state.                        |
+| `create`     | `(event)`                    | Add record, in the heading or the empty state.                        |
 | `import`     | `(event)`                    | Import zone file, in the heading or the empty state.                  |
 | `refresh`    | `(event)`                    | Refresh.                                                              |
 | `retry`      | `(event)`                    | Retry in the error alert.                                             |
@@ -148,12 +148,12 @@ Then delete `sample.ts` and its import.
 - Raise the save bar only when something changed, and keep it until Save lands or Discard restores the record.
 - Reuse the table view controls row and table recipe in the Records tab so filters, search and columns behave the same as on index pages.
 - Rewind pagination to the first page when the filter changes.
-- Tell an empty zone (Add Record, Import zone file) apart from a filter that matches nothing (Clear filters).
+- Tell an empty zone (Add record, Import zone file) apart from a filter that matches nothing (Clear filters).
 - Raise toasts with `toast` only; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so this page body never renders a `Toaster`.
 
 ## Don't
 
-- Don't put a primary or large Create button in the Records heading; it is `Add Record`, outlined.
+- Don't put a primary or large Create button in the Records heading; it is `Add record`, outlined.
 - Don't validate on first render or on blur; the form is quiet until Save.
 - Don't make nameservers or digests editable text the user could change by accident.
 - Don't save Main settings from a button inside each section; one save bar covers the whole form.
@@ -166,7 +166,7 @@ Then delete `sample.ts` and its import.
 - **Row descriptions:** one sentence that ends with a period, e.g. "Give a unique and descriptive name to identify your zone."
 - **Required error:** "This field is required."
 - **Save bar:** the label states the fact, e.g. "You have unsaved changes."; buttons "Discard" and "Save".
-- **Records heading:** title "Records", description one sentence, e.g. "The authoritative records this zone answers with."; actions "Documentation" and "Add Record".
+- **Records heading:** title "Records", description one sentence, e.g. "The authoritative records this zone answers with."; actions "Documentation" and "Add record".
 - **Copy buttons:** name the value, e.g. "Copy nameserver 1", "Copy record value".
 - Follow `skills/azion-ui-microcopy`: sentence case, no em dash, no "please", no exclamation marks.
 
@@ -184,9 +184,9 @@ Then delete `sample.ts` and its import.
 
 - MainSettings: the default `tab`, the Main settings tab with General, nameservers, DNSSEC and Status from `zone`; the save bar appears on the first edit and Save spins while `saving`.
 - Records: `tab="records"`, the Records tab with the zone's one A record from `records`, the ID column hidden by default; `loading` spins Refresh and loads the table, `error` swaps the table for a danger `Alert` with Retry, and `[]` shows No records yet.
-- ImportZoneFile: `importable` puts Import zone file beside Add Record; the page listens to `import` and opens a large `Drawer`. The file comes from a `FileDropzone` (one `.zone`, `.txt` or `.db` file; a rejected or empty file shows an invalid `FieldError` under it) or is pasted into a `Textarea`. Every line is previewed in a `DataTable` paginated at ten lines: line number, name relative to the origin, type, value and a Ready, Skipped or Error `Tag`, with the reason under the value. The counts sit in a polite status line, errors add a danger `Alert` above the preview, and Import N records (disabled at zero) adds only the ready lines, then a toast says how many were imported and how many lines were left out.
+- ImportZoneFile: `importable` puts Import zone file beside Add record; the page listens to `import` and opens a large `Drawer`. The file comes from a `FileDropzone` (one `.zone`, `.txt` or `.db` file; a rejected or empty file shows an invalid `FieldError` under it) or is pasted into a `Textarea`. Every line is previewed in a `DataTable` paginated at ten lines: line number, name relative to the origin, type, value and a Ready, Skipped or Error `Tag`, with the reason under the value. The counts sit in a polite status line, errors add a danger `Alert` above the preview, and Import N records (disabled at zero) adds only the ready lines, then a toast says how many were imported and how many lines were left out.
 - Loading: `tab="records"` and `loading`; the heading stays, the controls disable, Refresh spins and the table shows its loading rows.
-- Empty: `tab="records"` and `records` is `[]`; the table says No records yet with Add Record and Import zone file.
+- Empty: `tab="records"` and `records` is `[]`; the table says No records yet with Add record and Import zone file.
 - Error: `tab="records"` and `error` set; a danger `Alert` with Retry takes the table's place.
 
 ## Importing a zone file
@@ -209,7 +209,7 @@ Then delete `sample.ts` and its import.
 - `MainSettings` — primary (the code below)
 - `Records` — The Records tab with the zone’s one A record, the ID column hidden by default.
 - `Loading` — The Records tab on its first load: the heading and its actions stay, the controls disable, Refresh spins, and the table shows its loading rows with aria-busy.
-- `Empty` — A zone with no records: the heading and the controls stay, and the table says No records yet with Add Record and Import zone file.
+- `Empty` — A zone with no records: the heading and the controls stay, and the table says No records yet with Add record and Import zone file.
 - `Error` — The records could not load: the heading stays, the controls disable, and a danger Alert with Retry takes the table's place.
 - `ImportZoneFile` — The Records tab with Import zone file open: a large `Drawer` that takes one BIND zone file from a `FileDropzone` (or Browse files) or pasted into a `Textarea`, parses it once typing pauses ($ORIGIN, $TTL with units, inherited names, quoted TXT) and previews every line in a `DataTable` paginated at 10 with its line number, name, type, value and a Ready, Skipped or Error `Tag`, the reason under the value. A polite status line counts ready, skipped and errors; errors raise a danger `Alert` saying the ready records still import. The SOA, the apex NS and unsupported types are skipped with their reason; a bad address or a missing value is an error. Import N records adds the ready ones to the table and reports through a toast that counts what was left out.
 
@@ -624,7 +624,7 @@ export const dnsZonePolicyLabel = (value: string) =>
             @click="(event: MouseEvent) => emit('import', event)"
           />
           <Button
-            label="Add Record"
+            label="Add record"
             icon="az az-plus"
             variant="outline"
             size="medium"
@@ -789,7 +789,7 @@ export const dnsZonePolicyLabel = (value: string) =>
                     <template #actions>
                       <div class="flex flex-wrap items-center justify-center gap-(--spacing-xs)">
                         <Button
-                          label="Add Record"
+                          label="Add record"
                           icon="az az-plus"
                           variant="secondary"
                           size="small"

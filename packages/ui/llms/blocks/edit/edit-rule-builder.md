@@ -372,7 +372,7 @@ Each variant is the same screen in another state: `get_block("edit/edit-rule-bui
           <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
             <DrawerTitle>{{ title }}</DrawerTitle>
             <p class="text-body-sm text-(--text-muted)">
-              Handle the conditional execution of behaviors through logical operators.
+              Choose when this rule runs and what it does.
             </p>
           </div>
         </PanelHeader>

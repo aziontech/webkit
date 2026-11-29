@@ -12,7 +12,7 @@
   },
   {
    "name": "Empty",
-   "summary": "A zone with no records: the heading and the controls stay, and the table says No records yet with Add Record and Import zone file.",
+   "summary": "A zone with no records: the heading and the controls stay, and the table says No records yet with Add record and Import zone file.",
    "file": "blocks/detail/detail-dns-zone/variants/empty.vue"
   },
   {

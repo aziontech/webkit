@@ -34,7 +34,7 @@ The page a first-level resource is created on when everything it needs fits on o
 
 ### A. Creation header — `AppHeader`, `IconButton`, `Brand`, `Breadcrumb`, `AppHeaderAccount` (required)
 
-`AppHeader` with no sidebar: a small outlined `IconButton` back to the module ("Back to Domains"), the `Brand` linking home, a `Breadcrumb` of the module and the page title, and the account `AppHeaderAccount` on the right. The breadcrumb's last item repeats the create button's label exactly.
+`AppHeader` with no sidebar: a small outlined `IconButton` back to the module ("Back to domains"), the `Brand` linking home, a `Breadcrumb` of the module and the page title, and the account `AppHeaderAccount` on the right. The breadcrumb's last item repeats the create button's label exactly.
 
 ### B. Page heading — `PageHeader` (required)
 
@@ -349,7 +349,7 @@ Each variant is the same screen in another state: `get_block("create/create-page
       <AppHeader.Start>
         <IconButton
           icon="az az-chevron-left"
-          aria-label="Back to Domains"
+          aria-label="Back to domains"
           variant="outline"
           size="small"
           @click="onCancel"

@@ -34,7 +34,7 @@ A ticket creates on a page, not in a drawer: it is a first-level resource the in
 
 ### A. Creation header — `AppHeader`, `AppHeaderAccount`, `Brand`, `Breadcrumb`, `IconButton` (required)
 
-`parts/ticket-creation-header.vue`: the outline Back `IconButton` (`Back to Tickets`, the same path as Cancel), the `Brand`, a `Breadcrumb` `Tickets › Create ticket` and the account. No sidebar: creating is the whole task.
+`parts/ticket-creation-header.vue`: the outline Back `IconButton` (`Back to tickets`, the same path as Cancel), the `Brand`, a `Breadcrumb` `Tickets › Create ticket` and the account. No sidebar: creating is the whole task.
 
 ### B. Heading — `PageHeader` (required)
 
@@ -759,7 +759,7 @@ export function ticketErrors(
     <AppHeader.Start>
       <IconButton
         icon="az az-chevron-left"
-        aria-label="Back to Tickets"
+        aria-label="Back to tickets"
         variant="outline"
         size="small"
         @click="(event: MouseEvent) => emit('back', event)"

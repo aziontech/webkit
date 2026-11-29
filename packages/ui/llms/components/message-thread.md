@@ -209,7 +209,7 @@ Exports: `./message-thread` → `index.ts`, `./message-thread-root` → `message
       author="Alex Morgan"
       from="customer"
       channel="email"
-      timestamp="2026-11-20T09:12:00Z"
+      timestamp="2026-11-08T09:12:00Z"
       :to="['support@example.com']"
       :cc="['sam.lee@example.com']"
     >
@@ -225,7 +225,7 @@ Exports: `./message-thread` → `index.ts`, `./message-thread-root` → `message
     </MessageThread.Item>
     <MessageThread.Item
       type="event"
-      timestamp="2026-11-20T09:40:00Z"
+      timestamp="2026-11-08T09:40:00Z"
     >
       Jane Doe changed status to Pending
     </MessageThread.Item>
@@ -233,7 +233,7 @@ Exports: `./message-thread` → `index.ts`, `./message-thread-root` → `message
       author="Jane Doe"
       from="agent"
       channel="email"
-      timestamp="2026-11-20T10:02:00Z"
+      timestamp="2026-11-08T10:02:00Z"
       :to="['alex.morgan@example.com']"
     >
       Hi Alex, thanks for letting us know. The refund for the second payment is on its way and will
@@ -285,7 +285,7 @@ Exports: `./message-thread` → `index.ts`, `./message-thread-root` → `message
       author="Priya Patel"
       from="customer"
       channel="chat"
-      timestamp="2026-11-21T14:05:00Z"
+      timestamp="2026-11-09T14:05:00Z"
     >
       My site returns a 502 error since this morning.
     </MessageThread.Item>
@@ -293,13 +293,13 @@ Exports: `./message-thread` → `index.ts`, `./message-thread-root` → `message
       type="note"
       author="John Smith"
       from="agent"
-      timestamp="2026-11-21T14:09:00Z"
+      timestamp="2026-11-09T14:09:00Z"
     >
       The origin for acme-store is timing out. Escalating to the networking team.
     </MessageThread.Item>
     <MessageThread.Item
       type="event"
-      timestamp="2026-11-21T14:10:00Z"
+      timestamp="2026-11-09T14:10:00Z"
     >
       John Smith assigned the ticket to Networking
     </MessageThread.Item>
@@ -319,7 +319,7 @@ Exports: `./message-thread` → `index.ts`, `./message-thread-root` → `message
     <MessageThread.Item
       author="Alex Morgan"
       channel="email"
-      timestamp="2026-11-19T08:00:00Z"
+      timestamp="2026-11-07T08:00:00Z"
       :to="['support@example.com']"
     >
       Sent by email.
@@ -327,7 +327,7 @@ Exports: `./message-thread` → `index.ts`, `./message-thread-root` → `message
     <MessageThread.Item
       author="Sam Lee"
       channel="chat"
-      timestamp="2026-11-19T09:00:00Z"
+      timestamp="2026-11-07T09:00:00Z"
     >
       Sent from the chat on example.com.
     </MessageThread.Item>
@@ -335,21 +335,21 @@ Exports: `./message-thread` → `index.ts`, `./message-thread-root` → `message
       author="Jane Doe"
       from="agent"
       channel="phone"
-      timestamp="2026-11-19T10:00:00Z"
+      timestamp="2026-11-07T10:00:00Z"
     >
       Call summary: the customer confirmed the new billing address.
     </MessageThread.Item>
     <MessageThread.Item
       author="Priya Patel"
       channel="web"
-      timestamp="2026-11-19T11:00:00Z"
+      timestamp="2026-11-07T11:00:00Z"
     >
       Sent from the contact form at example.com/support.
     </MessageThread.Item>
     <MessageThread.Item
       author="Acme Monitoring"
       channel="api"
-      timestamp="2026-11-19T12:00:00Z"
+      timestamp="2026-11-07T12:00:00Z"
     >
       Created through the API by the monitoring integration.
     </MessageThread.Item>

@@ -60,7 +60,7 @@ The block takes its gates through props and emits every action; it fetches nothi
 
 | Event         | Payload         | When                                                                             |
 | ------------- | --------------- | -------------------------------------------------------------------------------- |
-| `step-action` | `(event, step)` | A gate's action in the drawer (Add Domain, Attach Policy...); the drawer closes. |
+| `step-action` | `(event, step)` | A gate's action in the drawer (Add domain, Attach policy...); the drawer closes. |
 | `done`        | `(event)`       | The drawer's Done button; the drawer closes.                                     |
 
 To go live, render the block from the Overview tab that knows which gates are done:
@@ -108,7 +108,7 @@ Then delete `sample.ts` and its import.
 - **Progress:** "<done> of <total>", e.g. "1 of 3"; when complete, "Ready for production".
 - **Gate titles:** verb first, sentence case, no period, e.g. "Add a custom domain", "Enable a security policy".
 - **Gate descriptions (drawer):** one or two sentences on what the gate gives the service, e.g. "Answer 4xx and 5xx with your own page instead of the default response."
-- **Gate actions (drawer):** `Add <Module>` or a verb and noun, three words or fewer, e.g. "Add Domain", "Attach Policy", "Add Error Page".
+- **Gate actions (drawer):** `Add <Module>` or a verb and noun, three words or fewer, e.g. "Add domain", "Attach policy", "Add error page".
 - **Done note:** a muted sentence beside the Done tag naming what the gate now serves, ending with a period, e.g. "Serving shop.example.com."; the tag itself reads "Done".
 - **Drawer description:** one plain sentence on where the service stands, e.g. "This service is live on a generated hostname. These steps take it to production."
 - Follow `skills/azion-ui-microcopy`: no em dash, no "please", no exclamation marks.
@@ -410,7 +410,7 @@ export const sampleSteps: ProductionChecklistStep[] = [
     title: 'Add a custom domain',
     description:
       'Serve this service on a domain of your own, with a free HTTPS certificate, instead of the generated hostname.',
-    actionLabel: 'Add Domain',
+    actionLabel: 'Add domain',
     done: true,
     doneNote: 'Serving shop.example.com.'
   },
@@ -420,7 +420,7 @@ export const sampleSteps: ProductionChecklistStep[] = [
     title: 'Enable a security policy',
     description:
       'Attach a policy so requests are inspected before they reach the service. Rate limiting, access rules, and IP allowlists.',
-    actionLabel: 'Attach Policy',
+    actionLabel: 'Attach policy',
     done: false,
     doneNote: ''
   },
@@ -429,7 +429,7 @@ export const sampleSteps: ProductionChecklistStep[] = [
     icon: 'az az-file',
     title: 'Set custom error pages',
     description: 'Answer 4xx and 5xx with your own page instead of the default response.',
-    actionLabel: 'Add Error Page',
+    actionLabel: 'Add error page',
     done: false,
     doneNote: ''
   }

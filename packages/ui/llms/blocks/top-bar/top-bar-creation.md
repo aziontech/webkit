@@ -34,7 +34,7 @@ Default `content` placement spanning the whole window, `aria-label="Console"`. T
 
 ### B. Back — `IconButton` (required until the flow is terminal)
 
-Small, outlined, chevron icon, a link (`href`) to the list the flow started from, with an `aria-label` that names the destination (`Back to Resources`) and a `Tooltip` with the same text. Drop it only on terminal screens (provisioning, success), where there is nothing left to go back to.
+Small, outlined, chevron icon, a link (`href`) to the list the flow started from, with an `aria-label` that names the destination (`Back to resources`) and a `Tooltip` with the same text. Drop it only on terminal screens (provisioning, success), where there is nothing left to go back to.
 
 ### C. Brand — `Brand` (required)
 
@@ -42,7 +42,7 @@ Inside `AppHeader.Brand`, linked to the home route through its `href` with `aria
 
 ### D. Breadcrumb — `Breadcrumb` (required until the flow is terminal)
 
-Where the flow lives: the module with an `href`, then the current page with none (`Resources › Create Resource`). The crumb links are a way out alongside the back button. A step of a wizard is not a crumb.
+Where the flow lives: the module with an `href`, then the current page with none (`Resources › Create resource`). The crumb links are a way out alongside the back button. A step of a wizard is not a crumb.
 
 ### E. Account — `DropdownMenu` + `AppHeaderAccount` (required)
 
@@ -50,7 +50,7 @@ The signed-in user, inside a button labelled `Account menu` that opens the accou
 
 ### F. Hint — `Tooltip` (required)
 
-Names the icon-only back link with the same text as its `aria-label` (`Back to Resources`).
+Names the icon-only back link with the same text as its `aria-label` (`Back to resources`).
 
 ## Data
 
@@ -60,9 +60,9 @@ The block fetches nothing; it takes the signed-in user and the way out through p
 | ------------ | -------------------- | ------------------------------------------------------------------------------- |
 | `account`    | `CreationBarAccount` | The signed-in user: the avatar initials and the name and email in the menu.     |
 | `backHref`   | `string`             | Where the back control goes (`/resources`); empty hides it on terminal screens. |
-| `backLabel`  | `string`             | The back control's name and tooltip (`Back to Resources`).                      |
+| `backLabel`  | `string`             | The back control's name and tooltip (`Back to resources`).                      |
 | `homeHref`   | `string`             | Where the brand goes (`/home`).                                                 |
-| `breadcrumb` | `CreationBarCrumb[]` | The trail beside the brand (`Resources › Create Resource`); `[]` hides it.      |
+| `breadcrumb` | `CreationBarCrumb[]` | The trail beside the brand (`Resources › Create resource`); `[]` hides it.      |
 
 | Event            | Payload          | When                                                                |
 | ---------------- | ---------------- | ------------------------------------------------------------------- |
@@ -85,7 +85,7 @@ To go live, pass the session's user and the list the flow started from:
   <TopBarCreation
     :account="{ name: user.name, email: user.email }"
     back-href="/domains"
-    back-label="Back to Domains"
+    back-label="Back to domains"
     :breadcrumb="[{ label: 'Domains', href: '/domains' }, { label: 'Create Domain' }]"
     @account-select="onAccount"
   />
@@ -108,8 +108,8 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
-- **Back label:** `Back to` plus the list name, matching the first crumb: `Back to Resources`.
-- **Breadcrumb:** the module as the sidebar names it, then the create action with the entity capitalized: `Create Resource`, `Create Network List`.
+- **Back label:** `Back to` plus the list name, matching the first crumb: `Back to resources`.
+- **Breadcrumb:** the module as the sidebar names it, then the create action with the entity capitalized: `Create resource`, `Create network list`.
 - **Avatar label:** `Account menu`.
 
 ## Accessibility
@@ -121,7 +121,7 @@ Then delete `sample.ts` and its import.
 ## States
 
 - Default: back button, brand, breadcrumb to the list, and the avatar of `account`.
-- CreateHub: `back-href="/home"` and `back-label="Back to Home"` return Home, and `breadcrumb` is the single current page.
+- CreateHub: `back-href="/home"` and `back-label="Back to home"` return Home, and `breadcrumb` is the single current page.
 - Terminal: `back-href=""` and `:breadcrumb="[]"` keep only the brand and the avatar on the provisioning and success screens, with no back control and no crumb.
 
 ## Related
@@ -180,9 +180,9 @@ Each variant is the same screen in another state: `get_block("top-bar/top-bar-cr
   const props = withDefaults(defineProps<CreationBarProps>(), {
     account: undefined,
     backHref: '/resources',
-    backLabel: 'Back to Resources',
+    backLabel: 'Back to resources',
     homeHref: '/home',
-    breadcrumb: () => [{ label: 'Resources', href: '/resources' }, { label: 'Create Resource' }]
+    breadcrumb: () => [{ label: 'Resources', href: '/resources' }, { label: 'Create resource' }]
   })
 
   const emit = defineEmits<{

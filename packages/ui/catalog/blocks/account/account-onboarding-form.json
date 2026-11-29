@@ -7,7 +7,7 @@
   },
   {
    "name": "Profile",
-   "summary": "Step 3 of 3: the usage and role questions, the onboarding-session switch and the Create Organization action, which asks for both answers first.",
+   "summary": "Step 3 of 3: the usage and role questions, the onboarding-session switch and the Create organization action, which asks for both answers first.",
    "file": "blocks/account/account-onboarding-form/variants/profile.vue"
   }
  ],
