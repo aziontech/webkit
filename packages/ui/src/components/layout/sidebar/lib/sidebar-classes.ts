@@ -48,6 +48,17 @@ export const sidebarFooterSlotClass = (collapsible: boolean, rail: boolean): str
   return rail ? 'flex min-w-0 justify-center' : 'min-w-0 flex-1'
 }
 
+export const sidebarRailClass = (iconMode: boolean, resizable: boolean): string =>
+  cn(
+    'relative shrink-0 overflow-hidden',
+    iconMode
+      ? 'w-(--sidebar-width) has-[>div[data-state=closed]]:w-(--sidebar-rail-width) min-w-(--sidebar-min-width) has-[>div[data-state=closed]]:min-w-(--sidebar-rail-width)'
+      : 'not-data-[leaving]:data-[state=closed]:border-e-0 not-data-[leaving]:has-[>div[data-state=closed]]:border-e-0 w-(--sidebar-width) ' +
+          'not-data-[leaving]:has-[>div[data-state=closed]]:w-0 min-w-(--sidebar-min-width) not-data-[leaving]:has-[>div[data-state=closed]]:min-w-0',
+    'data-[resizing]:min-w-0 max-w-(--sidebar-max-width)',
+    resizable ? 'resize-x data-[hydrated]:resize-none' : undefined
+  )
+
 export const sidebarScrollClass = (hasHeader: boolean, rail: boolean): string =>
   cn(
     'flex min-h-0 flex-1 flex-col gap-(--spacing-md) p-(--spacing-md)',

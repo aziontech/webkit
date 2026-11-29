@@ -19,6 +19,7 @@
     RESIZE_INDICATOR_CLASS,
     sidebarFooterBandClass,
     sidebarFooterSlotClass,
+    sidebarRailClass,
     sidebarScrollClass
   } from './lib/sidebar-classes'
 
@@ -200,17 +201,7 @@
     cn(
       'flex h-full min-h-0 w-full min-w-0 flex-col',
       'border-e border-(--border-muted) bg-(--bg-surface)',
-      railEnabled.value
-        ? cn(
-            'relative shrink-0 overflow-hidden',
-            iconMode.value
-              ? 'w-(--sidebar-width) has-[>div[data-state=closed]]:w-(--sidebar-rail-width) min-w-(--sidebar-min-width) has-[>div[data-state=closed]]:min-w-(--sidebar-rail-width)'
-              : 'not-data-[leaving]:data-[state=closed]:border-e-0 not-data-[leaving]:has-[>div[data-state=closed]]:border-e-0 w-(--sidebar-width) ' +
-                  'not-data-[leaving]:has-[>div[data-state=closed]]:w-0 min-w-(--sidebar-min-width) not-data-[leaving]:has-[>div[data-state=closed]]:min-w-0',
-            'data-[resizing]:min-w-0 max-w-(--sidebar-max-width)',
-            props.resizable ? 'resize-x data-[hydrated]:resize-none' : undefined
-          )
-        : undefined,
+      railEnabled.value ? sidebarRailClass(iconMode.value, props.resizable) : undefined,
       attrs.class
     )
   )
