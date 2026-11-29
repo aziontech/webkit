@@ -47,6 +47,38 @@ const slotPresenceSites = (text) =>
 
 const isShippedComponent = (rel) => /(^|\/)packages\/ui\/src\/components\/.+\.vue$/.test(rel)
 
+const isShippedSource = (rel) =>
+  /(^|\/)packages\/ui\/src\/.+\.(vue|ts|js)$/.test(rel) && !/\.(test|spec)\.[tj]s$/.test(rel)
+
+const SCROLL_LISTENER =
+  /\b(addEventListener|useEventListener)\s*\(\s*(?:([^'"`(),]+),\s*)?['"](scroll|wheel|touchstart|touchmove)['"]/g
+
+function topLevelArguments(text, open) {
+  let depth = 0
+  let count = 1
+  for (let i = open; i < text.length; i++) {
+    const c = text[i]
+    if (c === '(' || c === '[' || c === '{') depth++
+    else if (c === ')' || c === ']' || c === '}') {
+      depth--
+      if (depth === 0) return count
+    } else if (c === ',' && depth === 1) count++
+  }
+  return count
+}
+
+function scrollListenerSites(text) {
+  const sites = []
+  SCROLL_LISTENER.lastIndex = 0
+  let match
+  while ((match = SCROLL_LISTENER.exec(text))) {
+    const open = text.indexOf('(', match.index)
+    const wanted = match[1] === 'useEventListener' && match[2] ? 4 : 3
+    if (topLevelArguments(text, open) < wanted) sites.push(match.index)
+  }
+  return sites
+}
+
 const COMPONENT_TAG = /<([A-Z][\w.]*|[a-z][a-z0-9]*-[\w-]*)(?=[\s/>])/g
 
 function doubleSlashAttributeSites(text) {
@@ -127,6 +159,17 @@ export const CONTENT_CHECKS = [
       '(`:prefix="EYEBROW_PREFIX"`).'
   },
   {
+    id: 'scroll-listener-options',
+    applies: isShippedSource,
+    violated: (t) => scrollListenerSites(t).length > 0,
+    count: (t) => scrollListenerSites(t).length,
+    locate: (t) => scrollListenerSites(t),
+    message:
+      'A scroll, wheel or touch listener with no options. Without `{ passive: true }` the browser ' +
+      'waits for the handler before it scrolls. Pass the options: `{ passive: true }`, or ' +
+      '`{ passive: false }` where the handler calls preventDefault.'
+  },
+  {
     id: 'composable-return-reactive',
     applies: isComposable,
     violated: (t) => /return\s+reactive\s*\(/.test(t),
@@ -180,6 +223,7 @@ export const STANDARD_BY_CHECK = {
   'slot-without-defineslots': 'slots',
   'computed-slot-presence': 'slots',
   'component-attr-double-slash': 'props',
+  'scroll-listener-options': 'composables',
   'composable-return-reactive': 'composables',
   'composable-js': 'composables',
   'deprecated-without-replacement': 'deprecation',
