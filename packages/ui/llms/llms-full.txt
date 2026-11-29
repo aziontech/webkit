@@ -4821,6 +4821,7 @@ The Creation Center, where a new project starts. The user arrives from Home or a
 - D. Repository search — `Select`, `Input` (required once connected)
 - E. Repository list — `Card`, `Item`, `Button`, `Skeleton`, `Alert`, `EmptyState` (required once connected)
 - F. Template gallery — `Input`, `ScrollArea`, `Card`, `IntegrationCard`, `EmptyState` (required)
+- G. Clock — `ConfigProvider` (required)
 
 What each part takes: [blocks/create/create-hub.md](blocks/create/create-hub.md).
 
