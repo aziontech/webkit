@@ -8,12 +8,12 @@ import '@aziontech/ui/styles/country-flags'
 import { ViteSSG } from 'vite-ssg'
 
 import App from './app.vue'
+import { loadAzionUiCatalog } from './lib/azion-ui-catalogs'
 import { loadDocsShell } from './lib/docs-shell-loader'
 import { loadMessages } from './lib/i18n'
 import { splitLocalePath } from './lib/locale-path'
 import { preloadRoute } from './lib/route-data'
 import { settings } from './lib/settings'
-import { loadAzionUiCatalog } from './lib/azion-ui-catalogs'
 import { routes } from './router'
 
 if (typeof window !== 'undefined' && !window.location.pathname.startsWith('/frame/')) {

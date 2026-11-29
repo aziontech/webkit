@@ -10,6 +10,7 @@ import { FOUNDATIONS } from '../src/lib/foundations.ts'
 import { PATTERNS } from '../src/lib/patterns.ts'
 import { spacedTitle } from '../src/lib/words.ts'
 import {
+  AZION_UI,
   type Catalog,
   type CatalogEntry,
   componentNames,
@@ -19,8 +20,7 @@ import {
   REPO,
   SPECS,
   THEME,
-  walk,
-  AZION_UI
+  walk
 } from './paths.ts'
 
 const LANGS = ['vue', 'ts', 'js', 'json', 'bash', 'shell', 'css', 'html', 'md', 'yaml', 'diff']

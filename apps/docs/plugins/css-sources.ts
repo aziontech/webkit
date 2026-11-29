@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 
 import type { Plugin } from 'vite'
 
-import { readBlocks, REPO, walk, AZION_UI } from './paths.ts'
+import { AZION_UI, readBlocks, REPO, walk } from './paths.ts'
 
 const APP = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const CSS_DIR = join(APP, '.build/css')

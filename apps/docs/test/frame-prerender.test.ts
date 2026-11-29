@@ -5,7 +5,7 @@ import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 
 import { exampleFrameRoutes } from '../plugins/content.ts'
-import { walk, AZION_UI } from '../plugins/paths.ts'
+import { AZION_UI, walk } from '../plugins/paths.ts'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const source = (file: string) => readFileSync(resolve(HERE, '..', file), 'utf8')
