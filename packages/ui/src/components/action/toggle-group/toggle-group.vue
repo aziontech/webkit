@@ -270,7 +270,7 @@
   }
 
   const INDICATOR_CLASS =
-    'pointer-events-none absolute top-0 z-0 rounded-(--shape-button) bg-(--bg-selected) transition-[transform,width,height] duration-moderate-02 ease-productive-entrance ' +
+    'pointer-events-none absolute top-0 z-0 rounded-(--shape-button) bg-(--bg-selected) transition-transform duration-moderate-02 ease-productive-entrance ' +
     'motion-reduce:transition-none'
 
   const OPTION_CLASS =

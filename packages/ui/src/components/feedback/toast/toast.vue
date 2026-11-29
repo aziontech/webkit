@@ -231,7 +231,7 @@
 
   const ITEM_CLASS =
     'will-change-transform rounded-(--shape-control) outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color) ' +
-    'transition-[transform,opacity,height] duration-moderate-02 ease-productive-entrance ' +
+    'transition-[transform,opacity] duration-moderate-02 ease-productive-entrance ' +
     'data-[removing]:duration-slow-01 data-[removing]:ease-productive-exit ' +
     'motion-reduce:transition-none'
 
@@ -277,7 +277,6 @@
         :aria-label="region.all.length ? regionLabel : undefined"
         :ref="(el) => setRegionEl(region.position, el)"
         :style="regionStyle(region)"
-        class="transition-[height] duration-moderate-02 ease-productive-entrance motion-reduce:transition-none"
       >
         <div
           v-for="(item, indexInAll) in region.all"

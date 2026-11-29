@@ -7,7 +7,7 @@ spec_version: 13
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3374-6191
   node_id: 3374:6191
-checksum: 6a7d0660ba522d1954117ea8b38b3c92e8d7c9f8c706a038a3fe15f072591dc0
+checksum: b530b2c33a1f939788223296442b9cbe4ea8393569f394cce36e53c1e463467c
 created: 2026-05-22
 last_updated: 2026-11-27
 ---
@@ -181,7 +181,7 @@ animation silently snaps. Only the positioner, whose placement is an inline
 | ----------------------------------- | ------------------------------------------------------------------------------------------------ | --------------------------------------------------- | ------------------------------- |
 | trigger / entry hover, focus, press | `transition-colors`                                                                              | `duration-moderate-02` · `ease-productive-entrance` | `motion-reduce:transition-none` |
 | popup open / close                  | `transition-[opacity,scale]` — fade + `scale-95`, origin `--popup-origin` (the active trigger)   | `duration-moderate-02` · `ease-productive-entrance` | `motion-reduce:transition-none` |
-| popup box morph between panels      | `transition-[width,height]` driven by `--popup-width` / `--popup-height`                         | `duration-moderate-02` · `ease-productive-entrance` | `motion-reduce:transition-none` |
+| popup box resizes between panels    | none: the box takes `--popup-width` / `--popup-height` at once (no layout transition)            | `duration-moderate-02` · `ease-productive-entrance` | `motion-reduce:transition-none` |
 | positioner move between triggers    | `transition-[transform]` (placement is a `translate3d`); suppressed on the first placement       | `duration-moderate-02` · `ease-productive-entrance` | `motion-reduce:transition-none` |
 | panel content swap                  | `transition-[opacity,translate]`, directional 24px slide keyed on `data-activation-direction`    | `duration-moderate-01` · `ease-productive-entrance` | `motion-reduce:transition-none` |
 | trigger chevron                     | `transition-[rotate]` (180° on open)                                                             | `duration-moderate-02` · `ease-productive-entrance` | `motion-reduce:transition-none` |
