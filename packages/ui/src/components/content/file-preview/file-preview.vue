@@ -29,7 +29,7 @@
     mimeType?: string
     /** Size of the whole file in bytes, shown beside the type. Unset hides the size. */
     bytes?: number
-    /** URL of an image or PDF file to draw: https, http, blob, data or a relative path; any other scheme draws nothing. Set, it wins over `base64`. */
+    /** URL of an image or PDF file to draw: https, http, blob, data or a relative path; any other scheme draws nothing. A blob or data PDF draws only when its bytes are typed application/pdf. Set, it wins over `base64`. */
     src?: string
     /**
      * Base64 bytes of the file, for an app that holds the file rather than a URL. Text and JSON
@@ -76,6 +76,9 @@
   const mounted = ref(false)
   const pdfViewer = ref(false)
   const objectUrl = ref('')
+  const pdfUrl = ref('')
+  const pdfObjectUrl = ref('')
+  let pdfRequest = 0
 
   const testId = computed<string>(
     () => (attrs['data-testid'] as string | undefined) ?? 'file-preview'
@@ -93,7 +96,7 @@
   )
 
   const pdfShown = computed(
-    () => shownType.value === 'pdf' && mounted.value && pdfViewer.value && !!drawnSrc.value
+    () => shownType.value === 'pdf' && mounted.value && pdfViewer.value && !!pdfUrl.value
   )
 
   const sourceText = computed(() =>
@@ -143,8 +146,40 @@
     if (declaredType.value !== 'image' && declaredType.value !== 'pdf') return
     const bytes = decodeBase64(props.base64)
     if (!bytes) return
-    const type = props.mimeType || (declaredType.value === 'pdf' ? 'application/pdf' : '')
+    const type = declaredType.value === 'pdf' ? PDF_TYPE : props.mimeType
     objectUrl.value = URL.createObjectURL(new Blob([bytes], { type }))
+  }
+
+  const PDF_TYPE = 'application/pdf'
+  const SCHEME = /^[a-z][a-z0-9+.-]*:/i
+
+  function releasePdfUrl() {
+    if (pdfObjectUrl.value) URL.revokeObjectURL(pdfObjectUrl.value)
+    pdfObjectUrl.value = ''
+    pdfUrl.value = ''
+  }
+
+  async function resolvePdfUrl() {
+    const request = ++pdfRequest
+    releasePdfUrl()
+    if (!mounted.value || declaredType.value !== 'pdf') return
+    const source = safeSrc.value
+    if (!source) {
+      pdfUrl.value = objectUrl.value
+      return
+    }
+    if (/^https?:/i.test(source) || !SCHEME.test(source)) {
+      pdfUrl.value = source
+      return
+    }
+    try {
+      const blob = await (await fetch(source)).blob()
+      if (request !== pdfRequest || blob.type !== PDF_TYPE) return
+      pdfObjectUrl.value = URL.createObjectURL(new Blob([blob], { type: PDF_TYPE }))
+      pdfUrl.value = pdfObjectUrl.value
+    } catch {
+      pdfUrl.value = ''
+    }
   }
 
   watch(
@@ -164,7 +199,13 @@
     mounted.value = true
   })
 
-  onScopeDispose(releaseObjectUrl)
+  watch(() => [mounted.value, safeSrc.value, objectUrl.value, declaredType.value], resolvePdfUrl)
+
+  onScopeDispose(() => {
+    pdfRequest += 1
+    releaseObjectUrl()
+    releasePdfUrl()
+  })
 
   const TEXT_CLASS =
     'm-0 min-h-0 flex-1 overflow-auto whitespace-pre-wrap break-words p-(--spacing-md) text-start text-body-code-sm text-(--text-default) ' +
@@ -281,7 +322,7 @@
       <object
         v-else-if="pdfShown"
         :data-testid="`${testId}__document`"
-        :data="drawnSrc"
+        :data="pdfUrl"
         type="application/pdf"
         :title="t('filePreview.document', { name: fileName })"
         :aria-label="t('filePreview.document', { name: fileName })"

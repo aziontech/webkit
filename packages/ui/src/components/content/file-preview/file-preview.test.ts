@@ -232,6 +232,36 @@ describe('FilePreview', () => {
     )
   })
 
+  it('never draws an HTML or SVG blob as a PDF, even when its file name says pdf', async () => {
+    setPdfViewer(true)
+    const html = URL.createObjectURL(
+      new Blob(['<script>parent.pwned = true</script>'], { type: 'text/html' })
+    )
+    const svg = URL.createObjectURL(new Blob(['<svg/>'], { type: 'image/svg+xml' }))
+    for (const src of [html, svg, 'data:text/html,<script>parent.pwned=true</script>']) {
+      const view = render(FilePreview, {
+        props: { fileName: 'invoice.pdf', mimeType: 'application/pdf', src }
+      })
+      await waitFor(() => expect(view.getByTestId(`${TEST_ID}__unsupported`)).toBeTruthy())
+      expect(view.queryByTestId(`${TEST_ID}__document`)).toBeNull()
+      view.unmount()
+    }
+    URL.revokeObjectURL(html)
+    URL.revokeObjectURL(svg)
+    expect((window as unknown as { pwned?: boolean }).pwned).toBeUndefined()
+  })
+
+  it('draws a PDF blob URL through its own PDF-typed copy', async () => {
+    setPdfViewer(true)
+    const source = URL.createObjectURL(new Blob(['%PDF-1.4'], { type: 'application/pdf' }))
+    const view = render(FilePreview, { props: { fileName: 'invoice.pdf', src: source } })
+    const document = await view.findByTestId(`${TEST_ID}__document`)
+    expect(document.getAttribute('data')).toMatch(/^blob:/)
+    expect(document.getAttribute('data')).not.toBe(source)
+    view.unmount()
+    URL.revokeObjectURL(source)
+  })
+
   it('revokes the object URL it made when the source changes and on unmount', async () => {
     setPdfViewer(true)
     const revoke = vi.spyOn(URL, 'revokeObjectURL')

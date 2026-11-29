@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 2
 template: 2
-checksum: c01741cbe018b372b2e9bb0afcb9a3a97c59caf5f9691dd3f7c7fd01aa9ba9a6
+checksum: 5d3f3d86f4841dd65fe9049755c9ff029140a7e6c74806b59fae44de1d4271a0
 created: 2026-11-16
 last_updated: 2026-11-25
 ---
@@ -14,7 +14,7 @@ last_updated: 2026-11-25
 
 ## Purpose
 
-The preview of one stored file in a storage or object browser, or of a document in an AI conversation (a PDF the reader attaches or a model returns): a header with the file's glyph, name, type and size, a Download action, and a body that shows the file the way it can be read. An image renders as the image, a PDF in the browser's own PDF viewer, text as wrapped monospace text, JSON pretty-printed, and any other type a no-preview state that points at Download. Audio and video files are recognized (their glyph and type) and show the file card with Download; this component plays nothing. Long text is cut at `maxLength` characters with a note that says so. The file comes as a URL (`src`), as text (`content`) or as base64 bytes (`base64`, the shape a chat message carries); it renders what the app hands it and fetches nothing.
+The preview of one stored file in a storage or object browser, or of a document in an AI conversation (a PDF the reader attaches or a model returns): a header with the file's glyph, name, type and size, a Download action, and a body that shows the file the way it can be read. An image renders as the image, a PDF in the browser's own PDF viewer, text as wrapped monospace text, JSON pretty-printed, and any other type a no-preview state that points at Download. Audio and video files are recognized (their glyph and type) and show the file card with Download; this component plays nothing. Long text is cut at `maxLength` characters with a note that says so. The file comes as a URL (`src`), as text (`content`) or as base64 bytes (`base64`, the shape a chat message carries); it renders what the app hands it and fetches nothing from the network (a `blob:` or `data:` PDF is read locally to check its type).
 
 ## When to use
 
@@ -70,17 +70,17 @@ The preview of one stored file in a storage or object browser, or of a document 
 
 ## Props
 
-| Prop        | Type      | Default   | Required | JSDoc                                                                                                                                                                                          |
-| ----------- | --------- | --------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `fileName`  | `string`  | —         | true     | Name of the file, shown in the header and used as the image's alternative text.                                                                                                                |
-| `mimeType`  | `string`  | `''`      | false    | Media type of the file (`image/png`, `application/json`). Empty reads the type from the file extension.                                                                                        |
-| `bytes`     | `number`  | undefined | false    | Size of the whole file in bytes, shown beside the type. Unset hides the size.                                                                                                                  |
-| `src`       | `string`  | `''`      | false    | URL of an image or PDF file to draw: https, http, blob, data or a relative path; any other scheme draws nothing. Set, it wins over `base64`. |
-| `base64`    | `string`  | `''`      | false    | Base64 bytes of the file, for an app that holds the file rather than a URL. Text and JSON are decoded into the body when `content` is empty; an image or PDF with no `src` is drawn from them. |
-| `content`   | `string`  | `''`      | false    | Text of a text or JSON file. JSON that parses is pretty-printed; JSON that does not shows as text. Set, it wins over `base64`.                                                                 |
-| `maxLength` | `number`  | `20000`   | false    | Characters of text shown before the rest is cut, with a note that says how much is shown.                                                                                                      |
-| `loading`   | `boolean` | `false`   | false    | Shows a placeholder in the body while the app fetches the file; the header stays.                                                                                                              |
-| `error`     | `string`  | `''`      | false    | Why the preview could not load. Set, the body shows the error state with this text.                                                                                                            |
+| Prop        | Type      | Default   | Required | JSDoc                                                                                                                                                                                                                |
+| ----------- | --------- | --------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `fileName`  | `string`  | —         | true     | Name of the file, shown in the header and used as the image's alternative text.                                                                                                                                      |
+| `mimeType`  | `string`  | `''`      | false    | Media type of the file (`image/png`, `application/json`). Empty reads the type from the file extension.                                                                                                              |
+| `bytes`     | `number`  | undefined | false    | Size of the whole file in bytes, shown beside the type. Unset hides the size.                                                                                                                                        |
+| `src`       | `string`  | `''`      | false    | URL of an image or PDF file to draw: https, http, blob, data or a relative path; any other scheme draws nothing. A blob or data PDF draws only when its bytes are typed application/pdf. Set, it wins over `base64`. |
+| `base64`    | `string`  | `''`      | false    | Base64 bytes of the file, for an app that holds the file rather than a URL. Text and JSON are decoded into the body when `content` is empty; an image or PDF with no `src` is drawn from them.                       |
+| `content`   | `string`  | `''`      | false    | Text of a text or JSON file. JSON that parses is pretty-printed; JSON that does not shows as text. Set, it wins over `base64`.                                                                                       |
+| `maxLength` | `number`  | `20000`   | false    | Characters of text shown before the rest is cut, with a note that says how much is shown.                                                                                                                            |
+| `loading`   | `boolean` | `false`   | false    | Shows a placeholder in the body while the app fetches the file; the header stays.                                                                                                                                    |
+| `error`     | `string`  | `''`      | false    | Why the preview could not load. Set, the body shows the error state with this text.                                                                                                                                  |
 
 ## Events
 
@@ -98,7 +98,7 @@ The preview of one stored file in a storage or object browser, or of a document 
 
 - `data-type`: `image` | `pdf` | `audio` | `video` | `text` | `json` | `unknown`, the kind of file the body draws (derived from `mimeType`, then the extension: `application/pdf` or `.pdf`, `audio/*` or an audio extension, `video/*` or a video extension).
 - Header glyph per type: `image` `az az-image`, `pdf` `az az-file-pdf`, `audio` `az az-headphones`, `video` `az az-video`, `json` `az az-json`, `text` and `unknown` `az az-file`.
-- A PDF with a source is an `object` (`type="application/pdf"`) of that source in the browser's PDF viewer, `var(--container-lg)` tall, with the ring token on keyboard focus; its fallback content is the no-preview state. Where the browser reports no PDF viewer (`navigator.pdfViewerEnabled` is `false`), or the PDF has no source, `data-type` stays `pdf` (glyph and type in the header) and only the body shows the no-preview state.
+- A PDF with a source is an `object` (`type="application/pdf"`) in the browser's PDF viewer. An http(s) or relative source is drawn as given; a `blob:` or `data:` source is read and drawn only when its bytes are typed `application/pdf`, through the component's own PDF-typed copy (revoked like the base64 one), and base64 bytes always become a PDF-typed object URL, so an HTML or SVG file never runs as a document under a `.pdf` name or a PDF `mimeType` (no script runs with the page's origin, with or without a Content-Security-Policy). The `object` is `var(--container-lg)` tall, with the ring token on keyboard focus; its fallback content is the no-preview state. Where the browser reports no PDF viewer (`navigator.pdfViewerEnabled` is `false`), or the PDF has no source, `data-type` stays `pdf` (glyph and type in the header) and only the body shows the no-preview state.
 - Server render: `navigator` and `URL.createObjectURL` exist only in the browser, so the server and the first client render show a PDF's body as the no-preview state, and an image or PDF given only as `base64` with no source yet. After mount the component makes the object URL from `base64` and swaps the PDF `object` in when a viewer exists and a source resolves.
 - An audio or video file keeps its `data-type` and glyph and shows the no-preview body; no player.
 - `base64` is plain base64 or a base64 data URL (`data:application/pdf;base64,…`, the prefix is dropped). Text is decoded as UTF-8. `base64` that does not decode draws nothing: an image falls back to the no-preview state, a PDF shows the no-preview body, text shows the empty-file line.
