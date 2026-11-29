@@ -15,7 +15,7 @@ export function useDataTableRowTabOrder(host: DataTableRowTabOrderHost): void {
   let observer: globalThis.MutationObserver | null = null
   const sync = (): void => {
     if (!within) return
-    if (toValue(host.active)) syncRowTabOrder(host.root(), toValue(host.tabStop))
+    if (toValue(host.active)) syncRowTabOrder(host.root())
     else releaseRowTabOrder(host.root())
   }
   const schedule = (): void => {

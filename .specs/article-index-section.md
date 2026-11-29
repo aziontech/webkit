@@ -6,8 +6,8 @@ status: implemented
 spec_version: 5
 template: 2
 created: 2026-11-15
-last_updated: 2026-11-24
-checksum: 83d3ff3d4da4d96c1516c1a45b0b7373141e0d7c0f610cd550430dd00b601af1
+last_updated: 2026-11-29
+checksum: 0abdf0621a8f490d7dd7dbad2df32e38e34e5b5b5dbaa79357fcffc6c70517be
 ---
 
 # ArticleIndexSection — Component Spec
@@ -149,21 +149,21 @@ Every article or resource of a blog or a resource hub as one ruled list, with th
 - `data-variant` on the list mirrors the row layout: `byline` spreads the copy so the byline sits at the foot, `center` centres it
 - A row with no `image` draws its `mark` (the client's logo, flattened to one ink that inverts in the dark theme); an author with an `avatar` URL shows the photo, otherwise the initials
 - Broken cover: an `image` that fails to load is dropped, so the cover shows its `mark` when it has one and otherwise the plain `--bg-surface` panel, never the browser's broken-image glyph.
-- A row whose `target` is `_blank` opens in a new tab (with `rel="noopener"`)
+- A row whose `target` is `_blank` opens in a new tab (with `rel="noopener noreferrer"`)
 - `categoryParam` (`category-search`): on mount (client only) a query value that matches one of `categories` selects it and scrolls the band into view
 
 ## Motion & Animations
 
-| Trigger                              | Animation / Transition                                                         | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
-| ------------------------------------ | ------------------------------------------------------------------------------ | ------------------------------------------------------ | ------------------------------- |
-| hover fill of a row                  | `transition-colors duration-fast-02 ease-productive-entrance`                  | inline (matches catalog)                               | `motion-reduce:transition-none` |
-| read cue rising in on hover or focus | `transition-[opacity,translate] duration-moderate-01 ease-productive-entrance` | inline (matches catalog)                               | `motion-reduce:transition-none` |
+| Trigger                                                 | Animation / Transition                                                         | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------ | ------------------------------- |
+| hover and focus fill of a row (shared linked-cell fill) | `transition-colors duration-moderate-01 ease-productive-entrance`              | inline (matches catalog)                               | `motion-reduce:transition-none` |
+| read cue rising in on hover or focus                    | `transition-[opacity,translate] duration-moderate-01 ease-productive-entrance` | inline (matches catalog)                               | `motion-reduce:transition-none` |
 
 ## Tokens
 
 | Region                 | Token (TOKENS.md)                                                                          |
 | ---------------------- | ------------------------------------------------------------------------------------------ |
-| row fill               | hover `var(--bg-hover)`                                                                    |
+| row fill               | hover and focus `var(--bg-hover)`                                                          |
 | cover cell             | `var(--bg-surface)`, rule `var(--border-default)`                                          |
 | headline               | `text-heading-sm`, `var(--text-default)`                                                   |
 | overline, deck, byline | `text-overline-sm` / `text-body-sm` (`text-body-lg` deck in `facets`), `var(--text-muted)` |

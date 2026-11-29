@@ -183,7 +183,8 @@ export const scanColumns: TableColumn[] = [
     header: 'Type',
     align: 'start',
     sortable: true,
-    minWidth: 128
+    minWidth: 128,
+    narrow: false
   },
   {
     accessorKey: 'size',
@@ -191,7 +192,8 @@ export const scanColumns: TableColumn[] = [
     header: 'Size',
     align: 'end',
     sortable: true,
-    minWidth: 88
+    minWidth: 88,
+    narrow: false
   },
   {
     accessorKey: 'source',
@@ -199,7 +201,8 @@ export const scanColumns: TableColumn[] = [
     header: 'Source',
     align: 'start',
     sortable: true,
-    minWidth: 128
+    minWidth: 128,
+    narrow: false
   },
   {
     accessorKey: 'submitter',
@@ -207,7 +210,8 @@ export const scanColumns: TableColumn[] = [
     header: 'First submitter',
     align: 'start',
     sortable: true,
-    minWidth: 128
+    minWidth: 128,
+    narrow: false
   },
   {
     accessorKey: 'lastSeen',

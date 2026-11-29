@@ -3,11 +3,11 @@ name: property-filter
 category: data
 structure: monolithic
 status: implemented
-spec_version: 8
+spec_version: 9
 template: 2
-checksum: 844a0e8cf46bf133d4cb833414d29ea387830d31deadfc7cc6659516960994ae
+checksum: 8b3a9fa5257a6593bd63538c8716102a1a1da527a38663a026191a566cb3dc63
 created: 2026-11-11
-last_updated: 2026-11-27
+last_updated: 2026-11-29
 ---
 
 # PropertyFilter — Component Spec
@@ -139,6 +139,7 @@ Query mode:
 | `grouped`        | `boolean`                                                                        | `false`    | false    | Tokens mode: tokens go into groups with their own Match all / Match any; Add group starts the next one.                                               |
 | `showOperations` | `boolean`                                                                        | `true`     | false    | Shows the Match all / Match any toggle; false keeps the tokens combined with AND (a model that holds only AND conditions, such as a table's filters). |
 | `loadValues`     | `(property: FilteringProperty, text: string) => Promise<PropertyFilterOption[]>` | undefined  | false    | Fetches the values of a property for the typed text, after the operator. Replaces its `options` in the suggestions.                                   |
+| `showClear`      | `boolean`                                                                        | `true`     | false    | Shows the Clear filters button and the match count beside the tokens; false while the host shows its own no-match state with the way back, so the page offers one Clear filters, not two (A7-144, A7-154). |
 
 Types (from `@aziontech/ui/use-collection`): `PropertyFilterQuery = { tokens: PropertyFilterToken[]; operation: 'and' | 'or' }`; `PropertyFilterToken = { propertyKey?: string; operator: '=' | '!=' | ':' | '!:' | '^' | '!^' | '>' | '<' | '>=' | '<='; value: string }`; `FilteringProperty = { key: string; label: string; operators?: PropertyFilterOperator[]; options?: PropertyFilterOption[]; type?: 'text' | 'number' | 'date'; customValue?: boolean }`; `PropertyFilterOption = { value: string; label?: string; count?: number }`. Since v4, `PropertyFilterQuery` may carry `groups?: PropertyFilterTokenGroup[]` (`{ tokens, operation }`): each group is one condition next to the tokens, combined with the query's `operation`; `useCollection` matches it, sends it to `fetch` and keeps it in the URL (`groups` key). From `@aziontech/ui/property-filter`: `PropertyFilterQuerySuggestion = { label: string; insert: string; description?: string }` (`insert` replaces the word at the caret); `PropertyFilterSubmit = { text: string; query: PropertyFilterQuery | null }`.
 

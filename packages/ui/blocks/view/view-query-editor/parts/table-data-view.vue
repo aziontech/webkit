@@ -70,7 +70,7 @@
       sortable: true,
       minWidth: 160
     })),
-    { id: '__actions', type: 'action', hideable: false }
+    { id: '__actions', type: 'action', hideable: false, narrow: false }
   ])
   const isNull = (value: unknown) => value === null || value === undefined || value === ''
   const displayCell = (value: unknown) => (isNull(value) ? 'NULL' : String(value))

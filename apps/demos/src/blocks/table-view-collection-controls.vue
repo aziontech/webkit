@@ -31,6 +31,7 @@
     <div class="flex min-w-0 grow">
       <PropertyFilter
         v-bind="propertyFilterProps"
+        :show-clear="loading || propertyFilterProps.totalCount > 0"
         :placeholder="label"
         :aria-label="label"
         :disabled="disabled"

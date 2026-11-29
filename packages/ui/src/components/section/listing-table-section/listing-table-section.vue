@@ -18,6 +18,7 @@
   import TableHeader from '../../data/table/table-header/table-header.vue'
   import TableRow from '../../data/table/table-row/table-row.vue'
   import type { ModuleHeaderAction } from '../../layout/module-header/module-header.vue'
+  import { LINKED_SURFACE_CLASS, STRETCHED_LINK_CLASS } from '../lib/linked-cell'
   import SectionBand from '../parts/section-band.vue'
 
   defineOptions({
@@ -112,13 +113,15 @@
             v-for="row in data"
             :key="row.href"
             role="listitem"
-            class="relative px-(--spacing-xl)! py-(--spacing-lg)! hover:bg-(--bg-hover)"
+            class="relative px-(--spacing-xl)! py-(--spacing-lg)!"
+            :class="LINKED_SURFACE_CLASS"
           >
             <ItemContent class="gap-(--spacing-xs)">
               <ItemTitle>
                 <a
                   :href="safeHref(row.href) ?? undefined"
-                  class="text-pretty text-label-lg text-(--text-default) after:absolute after:inset-0 after:content-['']"
+                  class="text-pretty text-label-lg text-(--text-default)"
+                  :class="STRETCHED_LINK_CLASS"
                 >
                   {{ row.values[titleKey] }}
                 </a>
@@ -192,7 +195,7 @@
               <a
                 v-if="index === 0"
                 :href="safeHref(row.href) ?? undefined"
-                class="text-label-lg text-(--text-default)"
+                class="text-label-lg text-(--text-default) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color)"
                 >{{ row.values[column.key] }}</a
               >
               <span

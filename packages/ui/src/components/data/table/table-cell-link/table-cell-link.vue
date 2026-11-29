@@ -34,6 +34,10 @@
     more?: OverflowCountItem[]
     /** What the `more` values are (`{ one: 'domain', other: 'domains' }`), the same name as CellTags. */
     noun?: OverflowCountNoun
+    /** Muted second line under the name (the requester, the region), outside the link. */
+    description?: string
+    /** Lets the name wrap onto two lines, breaking a long address anywhere, instead of truncating to one. */
+    wrapLines?: boolean
   }
 
   const props = withDefaults(defineProps<TableCellLinkProps>(), {
@@ -45,7 +49,9 @@
     copyable: false,
     copyValue: '',
     more: () => [],
-    noun: undefined
+    noun: undefined,
+    description: '',
+    wrapLines: false
   })
 
   const attrs = useAttrs()
@@ -100,37 +106,50 @@
       class="shrink-0 text-body-lg leading-none text-(--text-muted)"
       aria-hidden="true"
     />
-    <LazyTooltip
-      :content="tooltip"
-      :disabled="!isLink"
-      class="min-w-0 shrink!"
+    <div
+      :data-testid="`${testId}__text`"
+      class="flex min-w-0 shrink flex-col items-start"
     >
-      <component
-        :is="tag"
-        v-bind="linkAttrs"
-        :data-link="isLink || null"
-        :data-testid="`${testId}__link`"
-        :class="LINK_CLASS"
-        @click.stop
+      <LazyTooltip
+        :content="tooltip"
+        :disabled="!isLink"
+        class="min-w-0 shrink!"
       >
-        <span
-          dir="auto"
+        <component
+          :is="tag"
+          v-bind="linkAttrs"
           :data-link="isLink || null"
-          class="truncate underline-offset-2 data-[link]:group-hover/link:underline"
-          >{{ label }}</span
+          :data-testid="`${testId}__link`"
+          :class="LINK_CLASS"
+          @click.stop
         >
-        <span
-          v-if="external"
-          class="sr-only"
-          >{{ ` ${t('common.newTab')}` }}</span
-        >
-        <i
-          v-if="external"
-          class="az az-external-link shrink-0 text-body-xs leading-none"
-          aria-hidden="true"
-        />
-      </component>
-    </LazyTooltip>
+          <span
+            dir="auto"
+            :data-link="isLink || null"
+            :data-wrap="wrapLines || null"
+            class="truncate underline-offset-2 data-[link]:group-hover/link:underline data-[wrap]:line-clamp-2 data-[wrap]:whitespace-normal data-[wrap]:break-words"
+            >{{ label }}</span
+          >
+          <span
+            v-if="external"
+            class="sr-only"
+            >{{ ` ${t('common.newTab')}` }}</span
+          >
+          <i
+            v-if="external"
+            class="az az-external-link shrink-0 text-body-xs leading-none"
+            aria-hidden="true"
+          />
+        </component>
+      </LazyTooltip>
+      <span
+        v-if="description"
+        dir="auto"
+        :data-testid="`${testId}__description`"
+        class="truncate text-body-xs text-(--text-muted)"
+        >{{ description }}</span
+      >
+    </div>
     <OverflowCount
       v-if="more.length > 0"
       :items="more"

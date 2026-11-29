@@ -12,6 +12,7 @@ import {
 } from 'vue'
 
 import { eventDirection, logicalArrowKey } from '../../../../composables/use-direction'
+import { rowControls } from '../lib/row-tab-order'
 import { useDataTableRowTabOrder } from './use-data-table-row-tab-order'
 
 type RowRecord = Record<string, unknown>
@@ -87,6 +88,14 @@ const MOVES: Partial<Record<string, (index: number, count: number) => number>> =
   End: (_, count) => count - 1
 }
 
+const enterControls = (event: KeyboardEvent): void => {
+  const rowEl = event.currentTarget
+  const first = rowEl instanceof HTMLElement ? rowControls(rowEl)[0] : undefined
+  if (!first) return
+  event.preventDefault()
+  first.focus()
+}
+
 const enterKey = (
   host: DataTableRowFocusHost,
   event: KeyboardEvent,
@@ -99,8 +108,84 @@ const enterKey = (
   } else if (host.canActivate()) {
     event.preventDefault()
     host.activate(event, row)
-  }
+  } else enterControls(event)
 }
+
+const TEXT_ENTRY = 'textarea, select, [contenteditable], input:not([type=checkbox], [type=radio])'
+
+const moveAcross = (
+  event: KeyboardEvent,
+  key: string,
+  rowEl: HTMLElement,
+  controls: HTMLElement[],
+  at: number
+): void => {
+  event.preventDefault()
+  const next = key === 'ArrowRight' ? controls[at + 1] : controls[at - 1]
+  if (next) next.focus()
+  else if (key === 'ArrowLeft') rowEl.focus()
+}
+
+const moveDown = (
+  host: DataTableRowFocusHost,
+  event: KeyboardEvent,
+  key: string,
+  row: TableRowItem,
+  at: number,
+  focus: (id: string) => void
+): void => {
+  const index = host.index.value.get(row.id) ?? -1
+  const other = toValue(host.rows)[key === 'ArrowDown' ? index + 1 : index - 1]
+  if (!other) return
+  event.preventDefault()
+  const otherEl = rowIn(host.root(), other.id)
+  const control = otherEl ? rowControls(otherEl)[at] : undefined
+  if (control) control.focus()
+  else focus(other.id)
+}
+
+const controlKeydown = (
+  host: DataTableRowFocusHost,
+  event: KeyboardEvent,
+  row: TableRowItem,
+  focus: (id: string) => void
+): void => {
+  const rowEl = event.currentTarget
+  const target = event.target
+  if (!(rowEl instanceof HTMLElement) || !(target instanceof HTMLElement)) return
+  const key = logicalArrowKey(event.key, eventDirection(event))
+  if (key === 'Escape') {
+    event.preventDefault()
+    rowEl.focus()
+    return
+  }
+  if (target.closest(TEXT_ENTRY)) return
+  const controls = rowControls(rowEl)
+  const at = controls.findIndex((el) => el.contains(target))
+  if (at < 0) return
+  if (key === 'ArrowRight' || key === 'ArrowLeft') moveAcross(event, key, rowEl, controls, at)
+  else if (key === 'ArrowDown' || key === 'ArrowUp') moveDown(host, event, key, row, at, focus)
+}
+
+const sideKey = (
+  host: DataTableRowFocusHost,
+  event: KeyboardEvent,
+  key: string,
+  row: TableRowItem,
+  next: TableRowItem | undefined,
+  toggle: (row: TableRowItem, open?: boolean) => void,
+  focus: (id: string) => void
+): void => {
+  if (!toValue(host.tree)) {
+    if (key === 'ArrowRight') enterControls(event)
+    return
+  }
+  event.preventDefault()
+  treeKey(key, row, next, toggle, focus)
+}
+
+const ignoredKey = (host: DataTableRowFocusHost, event: KeyboardEvent): boolean =>
+  !toValue(host.active) || event.altKey || event.ctrlKey || event.metaKey
 
 const rowKeydown = (
   host: DataTableRowFocusHost,
@@ -109,8 +194,11 @@ const rowKeydown = (
   toggle: (row: TableRowItem, open?: boolean) => void,
   focus: (id: string) => void
 ): void => {
-  if (!toValue(host.active) || event.target !== event.currentTarget) return
-  if (event.altKey || event.ctrlKey || event.metaKey) return
+  if (ignoredKey(host, event)) return
+  if (event.target !== event.currentTarget) {
+    if (!event.defaultPrevented && !event.shiftKey) controlKeydown(host, event, row, focus)
+    return
+  }
   const list = toValue(host.rows)
   const index = host.index.value.get(row.id) ?? -1
   const key = logicalArrowKey(event.key, eventDirection(event))
@@ -119,11 +207,9 @@ const rowKeydown = (
     event.preventDefault()
     const target = list[move(index, list.length)]
     if (target) focus(target.id)
-  } else if (key === 'ArrowRight' || key === 'ArrowLeft') {
-    if (!toValue(host.tree)) return
-    event.preventDefault()
-    treeKey(key, row, list[index + 1], toggle, focus)
-  } else actionKey(host, event, key, row, toggle)
+  } else if (key === 'ArrowRight' || key === 'ArrowLeft')
+    sideKey(host, event, key, row, list[index + 1], toggle, focus)
+  else actionKey(host, event, key, row, toggle)
 }
 
 const waitForFocusLoss = (attempt: number): boolean =>
@@ -159,6 +245,7 @@ const actionKey = (
   toggle: (row: TableRowItem, open?: boolean) => void
 ): void => {
   if (key === 'Enter') enterKey(host, event, row, toggle)
+  else if (key === 'F2') enterControls(event)
   else if (key === ' ' && host.selectable() && row.getCanSelect()) {
     event.preventDefault()
     row.toggleSelected()

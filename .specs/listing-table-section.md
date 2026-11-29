@@ -6,8 +6,8 @@ status: implemented
 spec_version: 7
 template: 2
 created: 2026-11-05
-last_updated: 2026-11-18
-checksum: 9f3c9243ae646ef19e89e12957b0de8a948df383d1487c2b5088a1c5e524e0fe
+last_updated: 2026-11-29
+checksum: 329700803b64318ea0665ca5c43f2b85320ffbadbe6ea0c24b8d4fb13177696f
 ---
 
 # ListingTableSection — Component Spec
@@ -95,18 +95,21 @@ A titled preview of a longer listing: a few linked rows in columns, and one outl
 
 ## Motion & Animations
 
-_none_
+| Trigger                                  | Animation / Transition                                            | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
+| ---------------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
+| hover and focus fill of a phone list row | `transition-colors duration-moderate-01 ease-productive-entrance` | inline (matches catalog), the shared linked-cell fill  | `motion-reduce:transition-none` |
 
 ## Tokens
 
-| Region                | Token (TOKENS.md)                        |
-| --------------------- | ---------------------------------------- |
-| column headers        | `.text-overline-md`, `var(--text-muted)` |
-| row title             | `.text-label-lg`, `var(--text-default)`  |
-| row values            | `.text-overline-sm`, `var(--text-muted)` |
-| row hover             | `var(--bg-hover)`                        |
-| cell insets           | `var(--spacing-xl)`, `var(--spacing-lg)` |
-| frame rules and marks | `var(--border-default)`                  |
+| Region                | Token (TOKENS.md)                                                        |
+| --------------------- | ------------------------------------------------------------------------ |
+| column headers        | `.text-overline-md`, `var(--text-muted)`                                 |
+| row title             | `.text-label-lg`, `var(--text-default)`                                  |
+| row values            | `.text-overline-sm`, `var(--text-muted)`                                 |
+| row hover             | `var(--bg-hover)`                                                        |
+| link focus            | `var(--ring-color)` ring (the phone row's stretched link draws it inset) |
+| cell insets           | `var(--spacing-xl)`, `var(--spacing-lg)`                                 |
+| frame rules and marks | `var(--border-default)`                                                  |
 
 ## Theme gaps
 

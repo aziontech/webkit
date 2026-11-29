@@ -71,6 +71,37 @@ describe('Table', () => {
       expect(bare.container.querySelector('[data-testid="table-cell-link__icon"]')).toBeNull()
     })
 
+    it('CellLink: a description adds a muted second line outside the link', () => {
+      const view = render(TableCellLink, {
+        props: { label: 'Custom domain returns 404', to: '/tickets/1', description: 'Jane Doe' }
+      })
+      const description = view.getByTestId('table-cell-link__description')
+      expect(description.textContent).toBe('Jane Doe')
+      expect(view.getByRole('link').contains(description)).toBe(false)
+      expect(view.getByRole('link').textContent).not.toContain('Jane Doe')
+
+      const bare = render(TableCellLink, { props: { label: 'draft' } })
+      expect(
+        bare.container.querySelector('[data-testid="table-cell-link__description"]')
+      ).toBeNull()
+    })
+
+    it('CellLink: wrapLines lets the name wrap instead of truncating', () => {
+      const view = render(TableCellLink, {
+        props: {
+          label: 'resource-01.example.com',
+          href: 'https://resource-01.example.com',
+          wrapLines: true
+        }
+      })
+      const name = view.getByText('resource-01.example.com')
+      expect(name.hasAttribute('data-wrap')).toBe(true)
+      expect(name.classList.contains('data-[wrap]:line-clamp-2')).toBe(true)
+
+      const single = render(TableCellLink, { props: { label: 'storefront' } })
+      expect(single.getByText('storefront').hasAttribute('data-wrap')).toBe(false)
+    })
+
     it('CellLink: no destination renders plain text with no mark', () => {
       const view = render(TableCellLink, { props: { label: 'draft' } })
       expect(view.queryByRole('link')).toBeNull()

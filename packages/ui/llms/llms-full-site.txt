@@ -6375,7 +6375,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 - `data-variant` on the list mirrors the row layout: `byline` spreads the copy so the byline sits at the foot, `center` centres it
 - A row with no `image` draws its `mark` (the client's logo, flattened to one ink that inverts in the dark theme); an author with an `avatar` URL shows the photo, otherwise the initials
 - Broken cover: an `image` that fails to load is dropped, so the cover shows its `mark` when it has one and otherwise the plain `--bg-surface` panel, never the browser's broken-image glyph.
-- A row whose `target` is `_blank` opens in a new tab (with `rel="noopener"`)
+- A row whose `target` is `_blank` opens in a new tab (with `rel="noopener noreferrer"`)
 - `categoryParam` (`category-search`): on mount (client only) a query value that matches one of `categories` selects it and scrolls the band into view
 
 ## Accessibility
@@ -11912,7 +11912,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## States
 
-- Visual states: `default`, `hover` (a card lifts to the raised surface, the read cue brightens and its arrow nudges), `focus-visible` (inset ring)
+- Visual states: `default`, `hover` (a card fills with `var(--bg-hover)`, the shared linked-cell fill, the read cue brightens and its arrow nudges), `focus-visible` (inset ring)
 - Filtered: the search matches the client name and the description; each facet keeps the stories whose `facets[id]` holds the selected value; all filters combine
 - Paged: with `moreLabel` set, the first `pageSize` matches render and the load-more button, shown while more remain, adds the next `pageSize` and moves keyboard focus to the link of the first revealed item, so focus never drops to the page when the button leaves and a screen reader reads the new item; changing the search or a facet returns to the first page
 - Clearing one facet: every select starts with an option labelled by its `allLabel` that clears that facet
@@ -11920,7 +11920,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 - Option search: a select with more than seven options renders a search field above its options and a `status` line when nothing matches
 - Seeded: with `seedFromQuery`, on mount (client only) a facet takes the value of `?<id>=` in the URL when it is one of its options
 - Seeded search: `defaultQuery` fills the search field on first render (server and client alike), so a page can open on a search already applied
-- New tab: a story whose `target` is `_blank` links with `rel="noopener"`
+- New tab: a story whose `target` is `_blank` links with `rel="noopener noreferrer"`
 - Empty: when no story matches, the grid and the load-more button give way to `empty-state`, whose action clears the search and every facet; it renders only when `emptyTitle` is set
 - `data-last-row-sm` / `data-last-row-lg` mark the cards on the grid's last row so it drops its bottom rule
 - Client mark: drawn at the mark row's height, at most `9rem` wide, keeping its aspect ratio; when the card is narrower than that (two columns at 200% zoom) the mark shrinks to the card's width (`min-w-0`) and stays start-aligned, so a mark of any size or aspect ratio never pushes the card past its column
@@ -12189,7 +12189,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 - Visual states: `default`
 - Four templates or fewer fit without scrolling: the wall (`data-few`) sizes to its cards instead of holding the 44rem scrolling panel, so no empty framed space sits under them.
-- A card with an `href` is a link target as a whole: a click anywhere on it follows the `href` (and a modified or middle click opens it in a new tab, as any link does), the pointer turns to the hand over it, and hovering it lights its deploy button. With a deploy button the card keeps one tab stop — the button — and the card-wide link is a pointer-only target hidden from assistive technology; without a deploy button the card-wide link is the card's one tab stop, named by the template title
+- A card with an `href` is a link target as a whole: a click anywhere on it follows the `href` (and a modified or middle click opens it in a new tab, as any link does), the pointer turns to the hand over it, and hovering or focusing its link fills it with `var(--bg-hover)`, the shared linked-cell fill (roadmap 2.13), and lights its deploy button. With a deploy button the card keeps one tab stop — the button — and the card-wide link is a pointer-only target hidden from assistive technology; without a deploy button the card-wide link is the card's one tab stop, named by the template title
 - A card without an `href` is not interactive: no hand pointer, no hover light
 - Empty: when no template carries a title the band renders nothing — not the split, not the marquee, not the closing frame
 - `closing`: the tall hatched closing frame (`data-hatch="true"`, decorative) follows the band; `hatch` off drops it

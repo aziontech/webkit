@@ -322,7 +322,7 @@ describe('StoryIndexSection', () => {
 
     const link = getByRole('link', { name: 'Read story: GPA (opens in a new tab)' })
     expect(link.getAttribute('target')).toBe('_blank')
-    expect(link.getAttribute('rel')).toBe('noopener')
+    expect(link.getAttribute('rel')).toBe('noopener noreferrer')
     expect(getByRole('link', { name: 'Read story: Axur' }).hasAttribute('target')).toBe(false)
   })
 

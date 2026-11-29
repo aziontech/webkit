@@ -6,8 +6,8 @@ status: implemented
 spec_version: 8
 template: 2
 created: 2026-11-05
-last_updated: 2026-11-27
-checksum: e53ae1d92c72cf657bdb8d0259f5f433917a5965cbf8421fb7079a262c924e1e
+last_updated: 2026-11-29
+checksum: ea235559a2ebbb5b2e73fe50654a63a93e0b50c83a7cc6ece827c1b2f1c03c9e
 ---
 
 # StoryIndexSection — Component Spec
@@ -88,7 +88,7 @@ Every success story of a company as one filterable library. A left-aligned title
 | `searchPlaceholder`      | `string`                   | `''`    | false    | Placeholder of the search field; the field is omitted when this and `searchAriaLabel` are both empty.                                                  |
 | `searchShortPlaceholder` | `string`                   | `''`    | false    | Shorter placeholder of the search field below `lg`; empty uses `searchPlaceholder`.                                                                    |
 | `searchAriaLabel`        | `string`                   | `''`    | false    | Accessible name of the search field.                                                                                                                   |
-| `defaultQuery`           | `string`                   | `''`    | false    | Seeds the search field on first render; the visitor can edit or clear it like a typed search.                                                         |
+| `defaultQuery`           | `string`                   | `''`    | false    | Seeds the search field on first render; the visitor can edit or clear it like a typed search.                                                          |
 | `emptyTitle`             | `string`                   | `''`    | false    | Message of the no-match state; the state renders only with it.                                                                                         |
 | `emptyActionLabel`       | `string`                   | `''`    | false    | Label of the no-match state's button that clears every filter; no button renders without it.                                                           |
 | `linkLabel`              | `string`                   | `''`    | false    | Read cue at the foot of each card, also the lead of its accessible name.                                                                               |
@@ -108,7 +108,7 @@ Every success story of a company as one filterable library. A left-aligned title
 
 ## States
 
-- Visual states: `default`, `hover` (a card lifts to the raised surface, the read cue brightens and its arrow nudges), `focus-visible` (inset ring)
+- Visual states: `default`, `hover` (a card fills with `var(--bg-hover)`, the shared linked-cell fill, the read cue brightens and its arrow nudges), `focus-visible` (inset ring)
 - Filtered: the search matches the client name and the description; each facet keeps the stories whose `facets[id]` holds the selected value; all filters combine
 - Paged: with `moreLabel` set, the first `pageSize` matches render and the load-more button, shown while more remain, adds the next `pageSize` and moves keyboard focus to the link of the first revealed item, so focus never drops to the page when the button leaves and a screen reader reads the new item; changing the search or a facet returns to the first page
 - Clearing one facet: every select starts with an option labelled by its `allLabel` that clears that facet
@@ -116,23 +116,24 @@ Every success story of a company as one filterable library. A left-aligned title
 - Option search: a select with more than seven options renders a search field above its options and a `status` line when nothing matches
 - Seeded: with `seedFromQuery`, on mount (client only) a facet takes the value of `?<id>=` in the URL when it is one of its options
 - Seeded search: `defaultQuery` fills the search field on first render (server and client alike), so a page can open on a search already applied
-- New tab: a story whose `target` is `_blank` links with `rel="noopener"`
+- New tab: a story whose `target` is `_blank` links with `rel="noopener noreferrer"`
 - Empty: when no story matches, the grid and the load-more button give way to `empty-state`, whose action clears the search and every facet; it renders only when `emptyTitle` is set
 - `data-last-row-sm` / `data-last-row-lg` mark the cards on the grid's last row so it drops its bottom rule
 - Client mark: drawn at the mark row's height, at most `9rem` wide, keeping its aspect ratio; when the card is narrower than that (two columns at 200% zoom) the mark shrinks to the card's width (`min-w-0`) and stays start-aligned, so a mark of any size or aspect ratio never pushes the card past its column
 
 ## Motion & Animations
 
-| Trigger                                  | Animation / Transition                                                 | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
-| ---------------------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
-| hover fill of a card and of its read cue | `transition-colors duration-fast-02 ease-productive-entrance`          | inline (matches catalog)                               | `motion-reduce:transition-none` |
-| hover nudge of the read arrow            | `transition-[translate] duration-moderate-02 ease-expressive-entrance` | inline (matches catalog)                               | `motion-reduce:transition-none` |
+| Trigger                                              | Animation / Transition                                                                  | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback                |
+| ---------------------------------------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------ | -------------------------------------- |
+| hover color of the read cue                          | `transition-colors duration-fast-02 ease-productive-entrance`                           | inline (matches catalog)                               | `motion-reduce:transition-none`        |
+| hover and focus fill of a card (shared `linkedCell`) | `before:transition-opacity before:duration-moderate-01 before:ease-productive-entrance` | inline (matches catalog)                               | `motion-reduce:before:transition-none` |
+| hover nudge of the read arrow                        | `transition-[translate] duration-moderate-02 ease-expressive-entrance`                  | inline (matches catalog)                               | `motion-reduce:transition-none`        |
 
 ## Tokens
 
 | Region                          | Token (TOKENS.md)                                                                                                                                   |
 | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| card fill                       | hover `var(--bg-surface-raised)`                                                                                                                    |
+| card fill                       | hover and focus `var(--bg-hover)`, the shared linked-cell fill (roadmap 2.13)                                                                       |
 | rules                           | `var(--border-default)`                                                                                                                             |
 | overline, description, read cue | `text-overline-sm` / `text-body-sm`; overline and read cue `var(--text-muted)` (cue hover `var(--text-default)`), description `var(--text-default)` |
 | no-match text                   | `text-label-sm`, `var(--text-muted)`                                                                                                                |

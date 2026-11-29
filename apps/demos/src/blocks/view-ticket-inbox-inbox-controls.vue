@@ -75,6 +75,7 @@
       <div class="flex min-w-0 grow">
         <PropertyFilter
           v-bind="propertyFilterProps"
+          :show-clear="loading || propertyFilterProps.totalCount > 0"
           placeholder="Filter tickets"
           aria-label="Filter tickets"
           :disabled="disabled"

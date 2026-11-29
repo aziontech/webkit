@@ -79,6 +79,8 @@ describe('the load-error state of the view blocks', () => {
   )
 })
 
+const ONE_WAY_BACK = new Set(['view-card', 'view-table'])
+
 describe('the no-match state of the view blocks', () => {
   it.each([
     ['view-card', CardNoMatch, 'No matching applications', 'Clear filters'],
@@ -90,7 +92,7 @@ describe('the no-match state of the view blocks', () => {
     ['view-query-editor', QueryEditorNoMatch, 'No tables match “kubernetes”', 'Clear search']
   ])(
     '%s says nothing matches in a status region, never empty or failed, and offers the way back',
-    async (_name, variant, title, action) => {
+    async (name, variant, title, action) => {
       const view = render(variant)
       const status = await waitFor(() => {
         const found = Array.from(view.container.querySelectorAll('[role="status"]')).find((node) =>
@@ -105,6 +107,10 @@ describe('the no-match state of the view blocks', () => {
           (button) => button.textContent?.trim() === action
         )
         expect(clear).toBeTruthy()
+        const clears = Array.from(view.container.querySelectorAll('button')).filter(
+          (button) => button.textContent?.trim() === action
+        )
+        if (ONE_WAY_BACK.has(name)) expect(clears).toHaveLength(1)
       }
     }
   )

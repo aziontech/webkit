@@ -70,7 +70,7 @@ Templates opens a large right `Drawer` titled SQL quick templates with a one-lin
 
 ### J. Bulk row delete — `Button`, `ConfirmDialog` (optional)
 
-With rows selected, a selection bar opens under the Data toolbar: `2 selected`, Clear selection, and an outlined `Delete 2 rows` `Button` at its end. Sort never moves, so a second tap meant for Sort cannot land on Delete. TableData opens with two rows selected (`defaultSelectedKeys`). Delete N rows asks first in a small `ConfirmDialog` naming the count and the table; confirming removes the rows from the table and emits `delete-rows`; the page sends the request and raises the success toast `2 rows deleted from events.` whose action fits the rows, Undo, which puts them back. Deleting rows is not a deploy: never View deployments, Edit or Redeploy.
+On a narrow table (below `--container-sm`) the row Delete column is `narrow: false`: no frozen column covers half of a data column while the grid scrolls sideways, and a phone deletes rows through the selection bar. With rows selected, a selection bar opens under the Data toolbar: `2 selected`, Clear selection, and an outlined `Delete 2 rows` `Button` at its end. Sort never moves, so a second tap meant for Sort cannot land on Delete. TableData opens with two rows selected (`defaultSelectedKeys`). Delete N rows asks first in a small `ConfirmDialog` naming the count and the table; confirming removes the rows from the table and emits `delete-rows`; the page sends the request and raises the success toast `2 rows deleted from events.` whose action fits the rows, Undo, which puts them back. Deleting rows is not a deploy: never View deployments, Edit or Redeploy.
 
 ### K. Create database page — `Input`, `Button` (optional)
 
@@ -1495,7 +1495,7 @@ export const SIDEBAR_FRAME_CLASS =
       sortable: true,
       minWidth: 160
     })),
-    { id: '__actions', type: 'action', hideable: false }
+    { id: '__actions', type: 'action', hideable: false, narrow: false }
   ])
   const isNull = (value: unknown) => value === null || value === undefined || value === ''
   const displayCell = (value: unknown) => (isNull(value) ? 'NULL' : String(value))

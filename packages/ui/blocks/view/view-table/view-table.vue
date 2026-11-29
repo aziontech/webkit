@@ -283,6 +283,7 @@
                       "
                       :noun="{ one: 'domain', other: 'domains' }"
                       copyable
+                      wrap-lines
                     />
                   </template>
                   <template #cell-status="{ value }">

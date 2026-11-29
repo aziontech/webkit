@@ -10,20 +10,20 @@ one control.
 
 ## The contract
 
-| Moment                                             | Behaviour                                                                                                                                                            |
-| -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Opening a task (create page, drawer, form dialog)  | Focus lands in the first field.                                                                                                                                      |
-| Opening a chat (assistant page, chat drawer)       | Focus lands in the message box, the field the next message is typed in.                                                                                              |
-| Opening a page you browse (list, detail, settings) | Focus lands on the page `h1` (`tabindex="-1"`, no visible ring), so a screen reader announces the page.                                                              |
-| `Esc`                                              | Closes the top layer only: menu, then dialog, then drawer. On a full-page task it means Cancel, through the unsaved-changes guard. On a browse page it does nothing. |
-| `Enter`, `⌘ Enter` (`Ctrl Enter` off Apple)        | `Enter` submits a short single-line form; `⌘ Enter` submits from a textarea or the code editor.                                                                      |
-| `⌘ S` (`Ctrl S`)                                   | Saves a page that has a `SaveBar`, and stops the browser's own save.                                                                                                 |
-| `⌘ K` (`Ctrl K`)                                   | Opens the command palette (rule [`azion-ui-header-search`](./azion-ui-header-search.md)).                                                                            |
-| `/`                                                | Focuses the page's search field, when the page has one.                                                                                                              |
-| `?` (`Shift /`)                                    | Opens the list of every shortcut the current screen offers.                                                                                                          |
-| Lists and tables                                   | Arrow keys move between rows, `Enter` opens, `Space` selects, `Delete` asks before it deletes.                                                                       |
-| After an action                                    | Closing returns focus to the trigger; deleting moves focus to the next row, else the previous row, else the list.                                                    |
-| Always                                             | A single-key shortcut never fires while typing in a field (`input`, `textarea`, `contenteditable`, a combobox) or with a modifier held.                              |
+| Moment                                             | Behaviour                                                                                                                                                               |
+| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Opening a task (create page, drawer, form dialog)  | Focus lands in the first field.                                                                                                                                         |
+| Opening a chat (assistant page, chat drawer)       | Focus lands in the message box, the field the next message is typed in.                                                                                                 |
+| Opening a page you browse (list, detail, settings) | Focus lands on the page `h1` (`tabindex="-1"`, no visible ring), so a screen reader announces the page.                                                                 |
+| `Esc`                                              | Closes the top layer only: menu, then dialog, then drawer. On a full-page task it means Cancel, through the unsaved-changes guard. On a browse page it does nothing.    |
+| `Enter`, `⌘ Enter` (`Ctrl Enter` off Apple)        | `Enter` submits a short single-line form; `⌘ Enter` submits from a textarea or the code editor.                                                                         |
+| `⌘ S` (`Ctrl S`)                                   | Saves a page that has a `SaveBar`, and stops the browser's own save.                                                                                                    |
+| `⌘ K` (`Ctrl K`)                                   | Opens the command palette (rule [`azion-ui-header-search`](./azion-ui-header-search.md)).                                                                               |
+| `/`                                                | Focuses the page's search field, when the page has one.                                                                                                                 |
+| `?` (`Shift /`)                                    | Opens the list of every shortcut the current screen offers.                                                                                                             |
+| Lists and tables                                   | Arrow keys move between rows, `Enter` opens, `Space` selects, `Delete` asks before it deletes; `→` or `F2` moves into a row's links and buttons, `Esc` back to the row. |
+| After an action                                    | Closing returns focus to the trigger; deleting moves focus to the next row, else the previous row, else the list.                                                       |
+| Always                                             | A single-key shortcut never fires while typing in a field (`input`, `textarea`, `contenteditable`, a combobox) or with a modifier held.                                 |
 
 `⌘` is the Command key on Apple platforms; everywhere else the same shortcut is `Ctrl`. Write the
 shortcut once with the Apple key in code (`meta`) and let `Kbd` print the platform's key: `⌘` on
@@ -153,6 +153,8 @@ in the message box. A nested provider can turn shortcuts off for its subtree, ne
   renders the one `ShortcutsDialog`; an app without it mounts one `ShortcutsDialog` in its shell.
 - Let a `DataTable` move with the arrow keys, open the row with `Enter` and select it with
   `Space`: the rows take the keys once the table has a `row-click` or `row-remove` listener.
+  A row is one `Tab` stop: `→` or `F2` moves into its links and buttons and `Esc` returns to
+  the row, so a list of rows with five controls each is not five stops per row.
   `Delete` (`Backspace` on a Mac keyboard, whose delete key sends it) emits `row-remove`; open a
   `ConfirmDialog` from it, never delete on the key alone. After the delete the table moves focus to
   the next row, else the previous row, else the table.
