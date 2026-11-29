@@ -178,11 +178,11 @@ describe('SettingsGroup', () => {
       expect(view.getByText('Rows').className).toContain('@container/settings-group')
     })
 
-    it('shows the copy-link inline where there is no hover', () => {
+    it('hides the copy-link where there is no hover', () => {
       const view = render(SettingsGroup, { props: { label: 'Cache', anchor: 'cache' } })
 
       expect(view.getByTestId('settings-group__copy-link').className).toContain(
-        '[@media(hover:none)]:opacity-100'
+        '[@media(hover:none)]:hidden'
       )
     })
   })

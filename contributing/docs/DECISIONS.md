@@ -1841,3 +1841,9 @@ The comparison is `packages/ui/docs/reviews/ui-sdk-behavior.md`. Rows `UI-06` to
 | R1-F10-2 | DonutChart's loading, empty and failed boxes are one fixed height per size (the Skeleton's), and the round placeholder ghost may shrink to nothing above its label card, so the ghost-above-card layout (A7-092) keeps the box of R1-L7-1.                  | active | `donut-chart.vue`, `chart/parts/chart-placeholder.vue`                    |
 | R1-F10-3 | The events explorer's Event column grows into the width the fixed columns leave instead of holding a measured 280 px floor, so every shown column still fits at 1280 with the fields panel open; Host keeps its content width (narrows R1-F5's A7-217 fix). | active | `blocks/view/view-events-explorer/sample.ts`, `guidelines.md`             |
 | R1-F10-4 | The NavigationMenu example's header row wraps, so the Contact trigger moves under the menu instead of overflowing when the text is enlarged (the A7-048 phone Contact stays).                                                                               | active | `examples/navigation-menu/default.vue`                                    |
+
+## 2026-11-29 — Run R1, lane N3 (component leftovers of audit 7)
+
+| ID      | Decision | Status | Where |
+| ------- | -------- | ------ | ----- |
+| R1-N3-1 | SettingsGroup hides its copy-link button where the pointer cannot hover (`@media (hover: none)`) instead of drawing it inline after the Hint; on a phone it read as a stray icon, and the heading keeps its id for hash links (A7-258). | active | `.specs/settings-group.md`, `settings-group.vue` |
