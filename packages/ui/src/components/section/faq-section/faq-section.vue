@@ -4,8 +4,8 @@
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import { safeHref } from '../../../utils/safe-href'
+  import Module from '../../layout/module/module.vue'
   import Faq from '../../marketing/faq/faq.vue'
-  import SectionBand from '../parts/section-band.vue'
 
   defineOptions({
     name: 'FaqSection',
@@ -135,87 +135,91 @@
 </script>
 
 <template>
-  <SectionBand
+  <div
     v-bind="$attrs"
-    :anchor="anchor"
+    :id="anchor || undefined"
     :data-testid="testId"
     data-slot="faq-section"
-    :region="false"
-    :filled="items.length > 0"
-    :framed="false"
+    class="scroll-mt-(--spacing-2xl)"
   >
-    <Faq
-      framed
-      :title="title"
-      :items="faqItems"
+    <Module
+      v-if="items.length > 0"
+      :divided="false"
+      :padded="false"
     >
-      <template #answer="{ item }">
-        <p v-if="answersByValue.get(item.value)?.flat ?? true">
-          <template
-            v-for="(run, runIndex) in answersByValue.get(item.value)?.runs ?? []"
-            :key="runIndex"
-          >
-            <a
-              v-if="run.href"
-              :href="run.href"
-              :target="run.external ? '_blank' : undefined"
-              :rel="run.external ? 'noopener noreferrer' : undefined"
-              class="text-link"
-              >{{ run.text
-              }}<span
-                v-if="run.external"
-                class="sr-only"
-                >{{ ' ' + t('common.newTab') }}</span
-              ></a
+      <Faq
+        framed
+        :title="title"
+        :items="faqItems"
+      >
+        <template #answer="{ item }">
+          <p v-if="answersByValue.get(item.value)?.flat ?? true">
+            <template
+              v-for="(run, runIndex) in answersByValue.get(item.value)?.runs ?? []"
+              :key="runIndex"
             >
-            <strong v-else-if="run.strong">{{ run.text }}</strong>
-            <em v-else-if="run.emphasis">{{ run.text }}</em>
-            <template v-else>{{ run.text }}</template>
-          </template>
-        </p>
-        <span
-          v-else
-          class="flex flex-col gap-(--spacing-sm)"
-        >
+              <a
+                v-if="run.href"
+                :href="run.href"
+                :target="run.external ? '_blank' : undefined"
+                :rel="run.external ? 'noopener noreferrer' : undefined"
+                class="text-link"
+                >{{ run.text
+                }}<span
+                  v-if="run.external"
+                  class="sr-only"
+                  >{{ ' ' + t('common.newTab') }}</span
+                ></a
+              >
+              <strong v-else-if="run.strong">{{ run.text }}</strong>
+              <em v-else-if="run.emphasis">{{ run.text }}</em>
+              <template v-else>{{ run.text }}</template>
+            </template>
+          </p>
           <span
-            v-for="(block, blockIndex) in answersByValue.get(item.value)?.blocks ?? []"
-            :key="blockIndex"
-            :role="block.list ? 'list' : undefined"
-            :data-list="block.list || null"
-            class="block data-[list]:space-y-(--spacing-2xs) data-[list]:ps-(--spacing-lg)"
+            v-else
+            class="flex flex-col gap-(--spacing-sm)"
           >
             <span
-              v-for="(entry, entryIndex) in block.entries"
-              :key="entryIndex"
-              :role="block.list ? 'listitem' : undefined"
+              v-for="(block, blockIndex) in answersByValue.get(item.value)?.blocks ?? []"
+              :key="blockIndex"
+              :role="block.list ? 'list' : undefined"
               :data-list="block.list || null"
-              class="block data-[list]:list-item data-[list]:list-disc"
+              class="block data-[list]:space-y-(--spacing-2xs) data-[list]:ps-(--spacing-lg)"
             >
-              <template
-                v-for="(run, runIndex) in entry"
-                :key="runIndex"
+              <span
+                v-for="(entry, entryIndex) in block.entries"
+                :key="entryIndex"
+                :role="block.list ? 'listitem' : undefined"
+                :data-list="block.list || null"
+                class="block data-[list]:list-item data-[list]:list-disc"
               >
-                <a
-                  v-if="run.href"
-                  :href="run.href"
-                  :target="run.external ? '_blank' : undefined"
-                  :rel="run.external ? 'noopener noreferrer' : undefined"
-                  class="text-link"
-                  >{{ run.text
-                  }}<span
-                    v-if="run.external"
-                    class="sr-only"
-                    >{{ ' ' + t('common.newTab') }}</span
-                  ></a
+                <template
+                  v-for="(run, runIndex) in entry"
+                  :key="runIndex"
                 >
-                <strong v-else-if="run.strong">{{ run.text }}</strong>
-                <em v-else-if="run.emphasis">{{ run.text }}</em>
-                <template v-else>{{ run.text }}</template>
-              </template>
+                  <a
+                    v-if="run.href"
+                    :href="run.href"
+                    :target="run.external ? '_blank' : undefined"
+                    :rel="run.external ? 'noopener noreferrer' : undefined"
+                    class="text-link"
+                    >{{ run.text
+                    }}<span
+                      v-if="run.external"
+                      class="sr-only"
+                      >{{ ' ' + t('common.newTab') }}</span
+                    ></a
+                  >
+                  <strong v-else-if="run.strong">{{ run.text }}</strong>
+                  <em v-else-if="run.emphasis">{{ run.text }}</em>
+                  <template v-else>{{ run.text }}</template>
+                </template>
+              </span>
             </span>
           </span>
-        </span>
-      </template>
-    </Faq>
-  </SectionBand>
+        </template>
+      </Faq>
+    </Module>
+  </div>
 </template>

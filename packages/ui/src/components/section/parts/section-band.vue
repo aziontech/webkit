@@ -20,8 +20,6 @@
     anchor?: string
     /** Accessible name of the band; the band is a named region only when it is set. */
     label?: string
-    /** Renders the band as a section element; false renders a plain div, for a band whose content is its own landmark. */
-    region?: boolean
     /** Renders the module; false leaves an empty band. */
     filled?: boolean
     /** Eyebrow above the heading. */
@@ -47,7 +45,6 @@
   withDefaults(defineProps<SectionBandProps>(), {
     anchor: '',
     label: '',
-    region: true,
     filled: true,
     eyebrow: '',
     title: '',
@@ -73,8 +70,7 @@
 </script>
 
 <template>
-  <component
-    :is="region ? 'section' : 'div'"
+  <section
     v-bind="$attrs"
     :id="anchor || undefined"
     :aria-label="label || undefined"
@@ -120,5 +116,5 @@
       <slot v-else />
     </Module>
     <slot name="after" />
-  </component>
+  </section>
 </template>

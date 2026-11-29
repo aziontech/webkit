@@ -3,9 +3,9 @@
 
   import Button from '../../action/button/button.vue'
   import Texture from '../../content/texture/texture.vue'
+  import Module from '../../layout/module/module.vue'
   import type { ModuleHeaderAction } from '../../layout/module-header/module-header.vue'
   import CallToAction from '../../marketing/call-to-action/call-to-action.vue'
-  import SectionBand from '../parts/section-band.vue'
   import SectionHatch from '../parts/section-hatch.vue'
 
   defineOptions({
@@ -136,81 +136,83 @@
 </script>
 
 <template>
-  <SectionBand
+  <div
     v-bind="$attrs"
-    :anchor="anchor"
+    :id="anchor || undefined"
     :data-testid="testId"
     data-slot="closing-call-to-action-section"
     :data-variant="variant"
-    class="group"
-    :region="false"
-    :filled="Boolean(title) && !isFrame"
-    :framed="false"
+    class="group scroll-mt-(--spacing-2xl)"
   >
-    <CallToAction
-      framed
-      :variant="bandKind"
-      :eyebrow="isPrimary ? '' : eyebrow"
-      :title="title"
-      :description="hasAudiences ? '' : description"
-    >
-      <template
-        v-if="isPrimary"
-        #background
+    <template v-if="title && !isFrame">
+      <Module
+        :divided="false"
+        :padded="false"
       >
-        <Texture
-          variant="pixelate"
-          size="small"
-          fade="bottom"
-        />
-      </template>
-      <template
-        v-if="hasActions"
-        #actions
-      >
-        <ClosingCallToActionSectionAudiences
-          v-if="hasAudiences"
-          :audiences="audiences"
-          :typed-lead="typedLead"
-          :typed-words="typedWords"
-          :description="description"
-          :audiences-aria-label="audiencesAriaLabel"
-          :line-aria-label="lineAriaLabel"
-        />
-        <template v-else>
-          <CopyCommandSection
-            v-if="command"
-            :value="command"
-          />
-          <Button
-            v-if="primaryAction"
-            :label="primaryAction.label"
-            :href="primaryAction.href"
-            variant="secondary"
-            size="large"
-            :icon="primaryAction.trailing ? 'az az-chevron-right' : ''"
-            icon-position="trailing"
-            :animated="Boolean(primaryAction.trailing)"
-          />
-          <Button
-            key="button-2"
-            v-if="secondaryAction"
-            :label="secondaryAction.label"
-            :href="secondaryAction.href"
-            variant="outline"
-            size="large"
-            :icon="secondaryAction.trailing ? 'az az-chevron-right' : ''"
-            icon-position="trailing"
-            :animated="Boolean(secondaryAction.trailing)"
-          />
-        </template>
-      </template>
-    </CallToAction>
-    <template
-      v-if="isFrame || (title && hatch)"
-      #after
-    >
-      <SectionHatch class="group-data-[variant=panel]:h-(--spacing-2xl)" />
+        <CallToAction
+          framed
+          :variant="bandKind"
+          :eyebrow="isPrimary ? '' : eyebrow"
+          :title="title"
+          :description="hasAudiences ? '' : description"
+        >
+          <template
+            v-if="isPrimary"
+            #background
+          >
+            <Texture
+              variant="pixelate"
+              size="small"
+              fade="bottom"
+            />
+          </template>
+          <template
+            v-if="hasActions"
+            #actions
+          >
+            <ClosingCallToActionSectionAudiences
+              v-if="hasAudiences"
+              :audiences="audiences"
+              :typed-lead="typedLead"
+              :typed-words="typedWords"
+              :description="description"
+              :audiences-aria-label="audiencesAriaLabel"
+              :line-aria-label="lineAriaLabel"
+            />
+            <template v-else>
+              <CopyCommandSection
+                v-if="command"
+                :value="command"
+              />
+              <Button
+                v-if="primaryAction"
+                :label="primaryAction.label"
+                :href="primaryAction.href"
+                variant="secondary"
+                size="large"
+                :icon="primaryAction.trailing ? 'az az-chevron-right' : ''"
+                icon-position="trailing"
+                :animated="Boolean(primaryAction.trailing)"
+              />
+              <Button
+                key="button-2"
+                v-if="secondaryAction"
+                :label="secondaryAction.label"
+                :href="secondaryAction.href"
+                variant="outline"
+                size="large"
+                :icon="secondaryAction.trailing ? 'az az-chevron-right' : ''"
+                icon-position="trailing"
+                :animated="Boolean(secondaryAction.trailing)"
+              />
+            </template>
+          </template>
+        </CallToAction>
+      </Module>
     </template>
-  </SectionBand>
+    <SectionHatch
+      v-if="isFrame || (title && hatch)"
+      class="group-data-[variant=panel]:h-(--spacing-2xl)"
+    />
+  </div>
 </template>
