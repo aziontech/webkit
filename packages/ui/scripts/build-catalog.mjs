@@ -832,24 +832,36 @@ export function splitCatalog(full) {
     assets[kind] = { ...meta, file }
   }
   const imports = {}
+  const docsFiles = new Map()
+  const byOwnName = Object.keys(full.imports).sort(
+    (a, b) => Number(a.endsWith('-root')) - Number(b.endsWith('-root'))
+  )
+  for (const subpath of byOwnName) {
+    const prose = {}
+    for (const [k, v] of Object.entries(full.imports[subpath])) {
+      if (COMPONENT_PROSE_KEYS.includes(k) || COMPONENT_API_KEYS.includes(k)) prose[k] = v
+    }
+    if (!Object.keys(prose).length) continue
+    const text = serialize(prose)
+    if (!docsFiles.has(text)) {
+      const file = `catalog/components/${subpath}.json`
+      docsFiles.set(text, file)
+      files[file] = prose
+    }
+    docsFiles.set(subpath, docsFiles.get(text))
+  }
   for (const [subpath, e] of Object.entries(full.imports)) {
     const meta = {}
-    const prose = {}
     for (const [k, v] of Object.entries(e)) {
       if (k === 'examples') continue
-      if (COMPONENT_PROSE_KEYS.includes(k) || COMPONENT_API_KEYS.includes(k)) prose[k] = v
-      else meta[k] = v
+      if (!COMPONENT_PROSE_KEYS.includes(k) && !COMPONENT_API_KEYS.includes(k)) meta[k] = v
     }
     if (e.examples) {
       const file = `catalog/examples/${subpath}.json`
       meta.examplesFile = file
       files[file] = { examples: e.examples.map(({ sfc, ...x }) => x) }
     }
-    if (Object.keys(prose).length) {
-      const file = `catalog/components/${subpath}.json`
-      meta.docsFile = file
-      files[file] = prose
-    }
+    if (docsFiles.has(subpath)) meta.docsFile = docsFiles.get(subpath)
     imports[subpath] = meta
   }
   return { catalog: { ...full, imports, assets, blocks }, files }

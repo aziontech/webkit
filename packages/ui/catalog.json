@@ -4658,7 +4658,7 @@
    "structure": "composition",
    "stability": "preview",
    "surface": "app",
-   "docsFile": "catalog/components/chat-message-root.json"
+   "docsFile": "catalog/components/chat-message.json"
   },
   "chat-message-actions": {
    "import": "@aziontech/ui/chat-message-actions",
@@ -4756,7 +4756,7 @@
    "category": "ai",
    "structure": "composition",
    "surface": "app",
-   "docsFile": "catalog/components/prompt-input-root.json"
+   "docsFile": "catalog/components/prompt-input.json"
   },
   "prompt-input-attach-button": {
    "import": "@aziontech/ui/prompt-input-attach-button",
@@ -4765,7 +4765,7 @@
    "parent": "prompt-input",
    "treeShakeableImport": "@aziontech/ui/prompt-input-attach-button",
    "surface": "app",
-   "docsFile": "catalog/components/prompt-input-attach-button.json"
+   "docsFile": "catalog/components/chat-message-feedback.json"
   },
   "prompt-input-dictate-button": {
    "import": "@aziontech/ui/prompt-input-dictate-button",
@@ -4794,7 +4794,7 @@
    "treeShakeableImport": "@aziontech/ui/prompt-input-context-picker",
    "attached": false,
    "surface": "app",
-   "docsFile": "catalog/components/prompt-input-context-picker.json"
+   "docsFile": "catalog/components/chat-message-feedback.json"
   },
   "prompt-input-access-picker": {
    "import": "@aziontech/ui/prompt-input-access-picker",
@@ -4804,7 +4804,7 @@
    "treeShakeableImport": "@aziontech/ui/prompt-input-access-picker",
    "attached": false,
    "surface": "app",
-   "docsFile": "catalog/components/prompt-input-access-picker.json"
+   "docsFile": "catalog/components/chat-message-feedback.json"
   },
   "prompt-input-tools": {
    "import": "@aziontech/ui/prompt-input-tools",
@@ -4814,7 +4814,7 @@
    "treeShakeableImport": "@aziontech/ui/prompt-input-tools",
    "attached": false,
    "surface": "app",
-   "docsFile": "catalog/components/prompt-input-tools.json"
+   "docsFile": "catalog/components/chat-message-feedback.json"
   },
   "prompt-queue": {
    "import": "@aziontech/ui/prompt-queue",
@@ -5057,7 +5057,7 @@
    "category": "chart",
    "structure": "composition",
    "surface": "app",
-   "docsFile": "catalog/components/chart-root.json"
+   "docsFile": "catalog/components/chart.json"
   },
   "chart-area": {
    "import": "@aziontech/ui/chart-area",
@@ -5189,7 +5189,7 @@
    "category": "chart",
    "structure": "composition",
    "surface": "app",
-   "docsFile": "catalog/components/chart-card-root.json"
+   "docsFile": "catalog/components/chart-card.json"
   },
   "chart-card-content": {
    "import": "@aziontech/ui/chart-card-content",
@@ -5449,7 +5449,7 @@
    "structure": "composition",
    "stability": "preview",
    "surface": "app",
-   "docsFile": "catalog/components/timeline-root.json"
+   "docsFile": "catalog/components/timeline.json"
   },
   "timeline-item": {
    "import": "@aziontech/ui/timeline-item",
@@ -5568,7 +5568,7 @@
     "accordion"
    ],
    "surface": "app",
-   "docsFile": "catalog/components/accordion-root.json"
+   "docsFile": "catalog/components/accordion.json"
   },
   "accordion-item": {
    "import": "@aziontech/ui/accordion-item",
@@ -5656,7 +5656,7 @@
    "category": "content",
    "structure": "composition",
    "surface": "app",
-   "docsFile": "catalog/components/help-panel-root.json"
+   "docsFile": "catalog/components/help-panel.json"
   },
   "help-panel-header": {
    "import": "@aziontech/ui/help-panel-header",
@@ -5707,7 +5707,7 @@
    "category": "content",
    "structure": "composition",
    "surface": "app",
-   "docsFile": "catalog/components/tutorial-panel-root.json"
+   "docsFile": "catalog/components/tutorial-panel.json"
   },
   "tutorial-panel-provider": {
    "import": "@aziontech/ui/tutorial-panel-provider",
@@ -5780,7 +5780,7 @@
    "category": "content",
    "structure": "composition",
    "surface": "app",
-   "docsFile": "catalog/components/item-root.json"
+   "docsFile": "catalog/components/item.json"
   },
   "item-group": {
    "import": "@aziontech/ui/item-group",
@@ -5975,7 +5975,7 @@
    "category": "content",
    "structure": "composition",
    "surface": "app",
-   "docsFile": "catalog/components/key-value-list-root.json"
+   "docsFile": "catalog/components/key-value-list.json"
   },
   "key-value-list-item": {
    "import": "@aziontech/ui/key-value-list-item",
@@ -6020,7 +6020,7 @@
    "structure": "composition",
    "stability": "preview",
    "surface": "app",
-   "docsFile": "catalog/components/message-thread-root.json"
+   "docsFile": "catalog/components/message-thread.json"
   },
   "message-thread-item": {
    "import": "@aziontech/ui/message-thread-item",
@@ -6091,7 +6091,7 @@
    "category": "code",
    "structure": "composition",
    "surface": "app",
-   "docsFile": "catalog/components/log-viewer-root.json"
+   "docsFile": "catalog/components/log-viewer.json"
   },
   "log-viewer-content": {
    "import": "@aziontech/ui/log-viewer-content",
@@ -6183,7 +6183,7 @@
    "category": "data",
    "structure": "composition",
    "surface": "app",
-   "docsFile": "catalog/components/table-root.json"
+   "docsFile": "catalog/components/table.json"
   },
   "data-table": {
    "import": "@aziontech/ui/data-table",
@@ -6377,7 +6377,7 @@
    "treeShakeableImport": "@aziontech/ui/table-search",
    "attached": false,
    "surface": "app",
-   "docsFile": "catalog/components/table-search.json"
+   "docsFile": "catalog/components/chat-message-feedback.json"
   },
   "table-filter": {
    "import": "@aziontech/ui/table-filter",
@@ -6387,7 +6387,7 @@
    "treeShakeableImport": "@aziontech/ui/table-filter",
    "attached": false,
    "surface": "app",
-   "docsFile": "catalog/components/table-filter.json"
+   "docsFile": "catalog/components/chat-message-feedback.json"
   },
   "table-export-button": {
    "import": "@aziontech/ui/table-export-button",
@@ -6415,7 +6415,7 @@
    "treeShakeableImport": "@aziontech/ui/table-live-button",
    "attached": false,
    "surface": "app",
-   "docsFile": "catalog/components/table-live-button.json"
+   "docsFile": "catalog/components/chat-message-feedback.json"
   },
   "property-filter": {
    "import": "@aziontech/ui/property-filter",
@@ -6479,7 +6479,7 @@
    "category": "data",
    "structure": "composition",
    "surface": "app",
-   "docsFile": "catalog/components/pagination-root.json"
+   "docsFile": "catalog/components/pagination.json"
   },
   "pagination-button": {
    "import": "@aziontech/ui/pagination-button",
@@ -6507,7 +6507,7 @@
    "parent": "pagination",
    "treeShakeableImport": "@aziontech/ui/pagination-page-size",
    "surface": "app",
-   "docsFile": "catalog/components/pagination-page-size.json"
+   "docsFile": "catalog/components/chat-message-feedback.json"
   },
   "flow-diagram": {
    "import": "@aziontech/ui/flow-diagram",
@@ -6541,7 +6541,7 @@
    "category": "data",
    "structure": "composition",
    "surface": "app",
-   "docsFile": "catalog/components/flow-diagram-root.json"
+   "docsFile": "catalog/components/flow-diagram.json"
   },
   "flow-diagram-node": {
    "import": "@aziontech/ui/flow-diagram-node",
@@ -6648,7 +6648,7 @@
     "listbox"
    ],
    "surface": "app",
-   "docsFile": "catalog/components/transfer-list-root.json"
+   "docsFile": "catalog/components/transfer-list.json"
   },
   "transfer-list-source": {
    "import": "@aziontech/ui/transfer-list-source",
@@ -6875,7 +6875,7 @@
    "category": "docs",
    "structure": "composition",
    "surface": "docs",
-   "docsFile": "catalog/components/doc-steps-root.json"
+   "docsFile": "catalog/components/doc-steps.json"
   },
   "doc-changelog-entry": {
    "import": "@aziontech/ui/doc-changelog-entry",
@@ -7018,7 +7018,7 @@
    "structure": "composition",
    "setup": "One-time app-level wiring before the first toast() call — service (recommended): import { ToastPlugin } from '@aziontech/ui/toast' and chain .use(ToastPlugin) onto createApp() in the app entry; the plugin mounts the toast region automatically. Alternative: mount a Toaster component once near the app root. `azion-ui doctor` flags toast usage with no wired region.",
    "surface": "app",
-   "docsFile": "catalog/components/toast-root.json"
+   "docsFile": "catalog/components/toast.json"
   },
   "toast-item": {
    "import": "@aziontech/ui/toast-item",
@@ -7148,7 +7148,7 @@
     "grid"
    ],
    "surface": "app",
-   "docsFile": "catalog/components/date-picker-root.json"
+   "docsFile": "catalog/components/date-picker.json"
   },
   "date-picker-clear": {
    "import": "@aziontech/ui/date-picker-clear",
@@ -7194,7 +7194,7 @@
    "category": "input",
    "structure": "composition",
    "surface": "app",
-   "docsFile": "catalog/components/input-group-root.json"
+   "docsFile": "catalog/components/input-group.json"
   },
   "input-group-addon": {
    "import": "@aziontech/ui/input-group-addon",
@@ -7211,7 +7211,7 @@
    "parent": "input-group",
    "treeShakeableImport": "@aziontech/ui/input-group-input",
    "surface": "app",
-   "docsFile": "catalog/components/input-group-input.json"
+   "docsFile": "catalog/components/chat-message-feedback.json"
   },
   "number-input": {
    "import": "@aziontech/ui/number-input",
@@ -7259,7 +7259,7 @@
    "category": "input",
    "structure": "composition",
    "surface": "app",
-   "docsFile": "catalog/components/field-root.json"
+   "docsFile": "catalog/components/field.json"
   },
   "field-label": {
    "import": "@aziontech/ui/field-label",
@@ -7437,7 +7437,7 @@
    "category": "data",
    "structure": "composition",
    "surface": "app",
-   "docsFile": "catalog/components/filter-menu-root.json"
+   "docsFile": "catalog/components/filter-menu.json"
   },
   "filter-menu-chip-group": {
    "import": "@aziontech/ui/filter-menu-chip-group",
@@ -7447,7 +7447,7 @@
    "treeShakeableImport": "@aziontech/ui/filter-menu-chip-group",
    "attached": false,
    "surface": "app",
-   "docsFile": "catalog/components/filter-menu-chip-group.json"
+   "docsFile": "catalog/components/chat-message-feedback.json"
   },
   "password-requirements": {
    "import": "@aziontech/ui/password-requirements",
@@ -7471,7 +7471,7 @@
    "category": "input",
    "structure": "monolithic",
    "surface": "app",
-   "docsFile": "catalog/components/password-requirements-root.json"
+   "docsFile": "catalog/components/password-requirements.json"
   },
   "radio-group": {
    "import": "@aziontech/ui/radio-group",
@@ -7511,7 +7511,7 @@
     "radio-group"
    ],
    "surface": "app",
-   "docsFile": "catalog/components/radio-group-root.json"
+   "docsFile": "catalog/components/radio-group.json"
   },
   "rating": {
    "import": "@aziontech/ui/rating",
@@ -7651,7 +7651,7 @@
     "menu-button"
    ],
    "surface": "app",
-   "docsFile": "catalog/components/context-menu-root.json"
+   "docsFile": "catalog/components/context-menu.json"
   },
   "context-menu-trigger": {
    "import": "@aziontech/ui/context-menu-trigger",
@@ -7697,7 +7697,7 @@
     "menu-button"
    ],
    "surface": "app",
-   "docsFile": "catalog/components/dropdown-menu-root.json"
+   "docsFile": "catalog/components/dropdown-menu.json"
   },
   "dropdown-menu-trigger": {
    "import": "@aziontech/ui/dropdown-menu-trigger",
@@ -7786,7 +7786,7 @@
     "listbox"
    ],
    "surface": "app",
-   "docsFile": "catalog/components/multi-select-root.json"
+   "docsFile": "catalog/components/multi-select.json"
   },
   "multi-select-trigger": {
    "import": "@aziontech/ui/multi-select-trigger",
@@ -7857,7 +7857,7 @@
     "listbox"
    ],
    "surface": "app",
-   "docsFile": "catalog/components/select-root.json"
+   "docsFile": "catalog/components/select.json"
   },
   "select-trigger": {
    "import": "@aziontech/ui/select-trigger",
@@ -7931,7 +7931,7 @@
    "category": "layout",
    "structure": "composition",
    "surface": "app",
-   "docsFile": "catalog/components/footer-root.json"
+   "docsFile": "catalog/components/footer.json"
   },
   "footer-column": {
    "import": "@aziontech/ui/footer-column",
@@ -8008,7 +8008,7 @@
    "category": "layout",
    "structure": "composition",
    "surface": "app",
-   "docsFile": "catalog/components/console-layout-root.json"
+   "docsFile": "catalog/components/console-layout.json"
   },
   "console-layout-breadcrumb": {
    "import": "@aziontech/ui/console-layout-breadcrumb",
@@ -8068,7 +8068,7 @@
    "category": "layout",
    "structure": "composition",
    "surface": "app",
-   "docsFile": "catalog/components/dashboard-grid-root.json"
+   "docsFile": "catalog/components/dashboard-grid.json"
   },
   "dashboard-grid-item": {
    "import": "@aziontech/ui/dashboard-grid-item",
@@ -8104,7 +8104,7 @@
    "category": "layout",
    "structure": "composition",
    "surface": "app",
-   "docsFile": "catalog/components/resizable-root.json"
+   "docsFile": "catalog/components/resizable.json"
   },
   "resizable-handle": {
    "import": "@aziontech/ui/resizable-handle",
@@ -8215,7 +8215,7 @@
    "category": "layout",
    "structure": "composition",
    "surface": "app",
-   "docsFile": "catalog/components/app-header-root.json"
+   "docsFile": "catalog/components/app-header.json"
   },
   "app-header-account": {
    "import": "@aziontech/ui/app-header-account",
@@ -8251,7 +8251,7 @@
    "category": "layout",
    "structure": "composition",
    "surface": "app",
-   "docsFile": "catalog/components/sidebar-root.json"
+   "docsFile": "catalog/components/sidebar.json"
   },
   "sidebar-header": {
    "import": "@aziontech/ui/sidebar-header",
@@ -8337,7 +8337,7 @@
    "category": "layout",
    "structure": "composition",
    "surface": "site",
-   "docsFile": "catalog/components/bento-grid-root.json"
+   "docsFile": "catalog/components/bento-grid.json"
   },
   "bento-grid-cell": {
    "import": "@aziontech/ui/bento-grid-cell",
@@ -8406,7 +8406,7 @@
    "category": "content",
    "structure": "composition",
    "surface": "site",
-   "docsFile": "catalog/components/carousel-root.json"
+   "docsFile": "catalog/components/carousel.json"
   },
   "carousel-item": {
    "import": "@aziontech/ui/carousel-item",
@@ -8467,7 +8467,7 @@
    "category": "marketing",
    "structure": "composition",
    "surface": "site",
-   "docsFile": "catalog/components/hero-root.json"
+   "docsFile": "catalog/components/hero.json"
   },
   "media-scroll": {
    "import": "@aziontech/ui/media-scroll",
@@ -8549,7 +8549,7 @@
    "category": "marketing",
    "structure": "composition",
    "surface": "site",
-   "docsFile": "catalog/components/link-directory-root.json"
+   "docsFile": "catalog/components/link-directory.json"
   },
   "link-directory-column": {
    "import": "@aziontech/ui/link-directory-column",
@@ -8591,7 +8591,7 @@
    "category": "navigation",
    "structure": "composition",
    "surface": "app",
-   "docsFile": "catalog/components/breadcrumb-root.json"
+   "docsFile": "catalog/components/breadcrumb.json"
   },
   "breadcrumb-item": {
    "import": "@aziontech/ui/breadcrumb-item",
@@ -8662,7 +8662,7 @@
     "disclosure"
    ],
    "surface": "app",
-   "docsFile": "catalog/components/sidebar-menu-root.json"
+   "docsFile": "catalog/components/sidebar-menu.json"
   },
   "sidebar-menu-group": {
    "import": "@aziontech/ui/sidebar-menu-group",
@@ -8681,7 +8681,7 @@
    "treeShakeableImport": "@aziontech/ui/sidebar-menu-sub",
    "attached": false,
    "surface": "app",
-   "docsFile": "catalog/components/sidebar-menu-sub.json"
+   "docsFile": "catalog/components/message-thread-group.json"
   },
   "sidebar-menu-sub-trigger": {
    "import": "@aziontech/ui/sidebar-menu-sub-trigger",
@@ -8751,7 +8751,7 @@
     "tabs"
    ],
    "surface": "app",
-   "docsFile": "catalog/components/tabs-root.json"
+   "docsFile": "catalog/components/tabs.json"
   },
   "tabs-list": {
    "import": "@aziontech/ui/tabs-list",
@@ -8815,7 +8815,7 @@
    "category": "navigation",
    "structure": "composition",
    "surface": "app",
-   "docsFile": "catalog/components/stepper-root.json"
+   "docsFile": "catalog/components/stepper.json"
   },
   "stepper-step": {
    "import": "@aziontech/ui/stepper-step",
@@ -8849,7 +8849,7 @@
    "category": "navigation",
    "structure": "composition",
    "surface": "app",
-   "docsFile": "catalog/components/wizard-root.json"
+   "docsFile": "catalog/components/wizard.json"
   },
   "wizard-step": {
    "import": "@aziontech/ui/wizard-step",
@@ -8894,7 +8894,7 @@
     "disclosure"
    ],
    "surface": "app",
-   "docsFile": "catalog/components/navigation-menu-root.json"
+   "docsFile": "catalog/components/navigation-menu.json"
   },
   "navigation-menu-list": {
    "import": "@aziontech/ui/navigation-menu-list",
@@ -8996,7 +8996,7 @@
     "combobox"
    ],
    "surface": "app",
-   "docsFile": "catalog/components/command-root.json"
+   "docsFile": "catalog/components/command.json"
   },
   "command-input": {
    "import": "@aziontech/ui/command-input",
@@ -9098,7 +9098,7 @@
     "dialog"
    ],
    "surface": "app",
-   "docsFile": "catalog/components/dialog-root.json"
+   "docsFile": "catalog/components/dialog.json"
   },
   "dialog-close": {
    "import": "@aziontech/ui/dialog-close",
@@ -9215,7 +9215,7 @@
     "dialog"
    ],
    "surface": "app",
-   "docsFile": "catalog/components/drawer-root.json"
+   "docsFile": "catalog/components/drawer.json"
   },
   "drawer-close": {
    "import": "@aziontech/ui/drawer-close",
@@ -9307,7 +9307,7 @@
    "category": "overlay",
    "structure": "composition",
    "surface": "app",
-   "docsFile": "catalog/components/panel-root.json"
+   "docsFile": "catalog/components/panel.json"
   },
   "panel-body": {
    "import": "@aziontech/ui/panel-body",
@@ -9358,7 +9358,7 @@
    "category": "overlay",
    "structure": "composition",
    "surface": "app",
-   "docsFile": "catalog/components/hover-card-root.json"
+   "docsFile": "catalog/components/hover-card.json"
   },
   "hover-card-trigger": {
    "import": "@aziontech/ui/hover-card-trigger",
@@ -9408,7 +9408,7 @@
    "category": "overlay",
    "structure": "composition",
    "surface": "app",
-   "docsFile": "catalog/components/popover-root.json"
+   "docsFile": "catalog/components/popover.json"
   },
   "popover-trigger": {
    "import": "@aziontech/ui/popover-trigger",
@@ -12717,7 +12717,7 @@
    "structure": "composition",
    "styleSeam": true,
    "surface": "site",
-   "docsFile": "catalog/components/card-grid-root.json"
+   "docsFile": "catalog/components/card-grid.json"
   },
   "card-grid-cell": {
    "import": "@aziontech/ui/card-grid-cell",
