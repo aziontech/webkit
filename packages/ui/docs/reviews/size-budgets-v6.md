@@ -4792,3 +4792,41 @@ Budget-raise: listing-index-section 48.4 KB → 48.45 KB (measured 48.43 KB): N1
 Budget-raise: flow-diagram 23.45 KB → 23.55 KB (measured 23.51 KB): N1's stable slot forwarding and per-row active state (roadmap 2.1) and the named chevron transitions, in parts that also carry the DataTable grid keyboard model (A7-074), the FlowDiagram skip connectors (A7-218) and the console scene row clipping (A7-235) or the shared linked-cell fill (roadmap 2.13)
 
 Budget-raise: flow-diagram-root 20.7 KB → 20.8 KB (measured 20.77 KB): N1's stable slot forwarding and per-row active state (roadmap 2.1) and the named chevron transitions, in parts that also carry the DataTable grid keyboard model (A7-074), the FlowDiagram skip connectors (A7-218) and the console scene row clipping (A7-235) or the shared linked-cell fill (roadmap 2.13)
+
+## Raises after run R1 F11 (2026-11-29)
+
+Budget-raise: site-layout 91.25 KB → 91.55 KB (measured 91.53 KB): a long Select, MultiSelect or Combobox list opened on a selected option far down mounts only that option's chunk and its neighbours instead of every option, and an arrow key that would step over an unmounted chunk mounts the rest first (R1-F11-1)
+
+Budget-raise: date-range-picker 61.15 KB → 61.4 KB (measured 61.38 KB): a long Select, MultiSelect or Combobox list opened on a selected option far down mounts only that option's chunk and its neighbours instead of every option, and an arrow key that would step over an unmounted chunk mounts the rest first (R1-F11-1)
+
+Budget-raise: article-index-section 42.25 KB → 42.55 KB (measured 42.51 KB): a long Select, MultiSelect or Combobox list opened on a selected option far down mounts only that option's chunk and its neighbours instead of every option, and an arrow key that would step over an unmounted chunk mounts the rest first (R1-F11-1)
+
+Budget-raise: story-index-section 40.25 KB → 40.5 KB (measured 40.48 KB): a long Select, MultiSelect or Combobox list opened on a selected option far down mounts only that option's chunk and its neighbours instead of every option, and an arrow key that would step over an unmounted chunk mounts the rest first (R1-F11-1)
+
+Budget-raise: hero-form-section 57.25 KB → 57.55 KB (measured 57.54 KB): a long Select, MultiSelect or Combobox list opened on a selected option far down mounts only that option's chunk and its neighbours instead of every option, and an arrow key that would step over an unmounted chunk mounts the rest first (R1-F11-1)
+
+Budget-raise: plan-comparison-section 42.15 KB → 42.4 KB (measured 42.39 KB): a long Select, MultiSelect or Combobox list opened on a selected option far down mounts only that option's chunk and its neighbours instead of every option, and an arrow key that would step over an unmounted chunk mounts the rest first (R1-F11-1)
+
+Budget-raise: job-posting-section 64.35 KB → 64.6 KB (measured 64.60 KB): a long Select, MultiSelect or Combobox list opened on a selected option far down mounts only that option's chunk and its neighbours instead of every option, and an arrow key that would step over an unmounted chunk mounts the rest first (R1-F11-1)
+
+Budget-raise: listing-index-section 48.45 KB → 48.75 KB (measured 48.73 KB): a long Select, MultiSelect or Combobox list opened on a selected option far down mounts only that option's chunk and its neighbours instead of every option, and an arrow key that would step over an unmounted chunk mounts the rest first (R1-F11-1)
+
+Budget-raise: listing-table-section 28.7 KB → 28.8 KB (measured 28.78 KB): a long Select, MultiSelect or Combobox list opened on a selected option far down mounts only that option's chunk and its neighbours instead of every option, and an arrow key that would step over an unmounted chunk mounts the rest first (R1-F11-1)
+
+Budget-raise: site-footer-section 49.05 KB → 49.35 KB (measured 49.31 KB): a long Select, MultiSelect or Combobox list opened on a selected option far down mounts only that option's chunk and its neighbours instead of every option, and an arrow key that would step over an unmounted chunk mounts the rest first (R1-F11-1)
+
+Budget-raise: phone-input 42.15 KB → 42.4 KB (measured 42.38 KB): a long Select, MultiSelect or Combobox list opened on a selected option far down mounts only that option's chunk and its neighbours instead of every option, and an arrow key that would step over an unmounted chunk mounts the rest first (R1-F11-1)
+
+Budget-raise: language-select 36.05 KB → 36.35 KB (measured 36.32 KB): a long Select, MultiSelect or Combobox list opened on a selected option far down mounts only that option's chunk and its neighbours instead of every option, and an arrow key that would step over an unmounted chunk mounts the rest first (R1-F11-1)
+
+Budget-raise: select 31 KB → 31.25 KB (measured 31.24 KB): a long Select, MultiSelect or Combobox list opened on a selected option far down mounts only that option's chunk and its neighbours instead of every option, and an arrow key that would step over an unmounted chunk mounts the rest first (R1-F11-1)
+
+Budget-raise: multi-select 38.05 KB → 38.3 KB (measured 38.26 KB): a long Select, MultiSelect or Combobox list opened on a selected option far down mounts only that option's chunk and its neighbours instead of every option, and an arrow key that would step over an unmounted chunk mounts the rest first (R1-F11-1)
+
+Budget-raise: combobox 18.1 KB → 18.2 KB (measured 18.19 KB): a long Select, MultiSelect or Combobox list opened on a selected option far down mounts only that option's chunk and its neighbours instead of every option, and an arrow key that would step over an unmounted chunk mounts the rest first (R1-F11-1)
+
+Budget-raise: schema-form 70.45 KB → 70.75 KB (measured 70.71 KB): a long Select, MultiSelect or Combobox list opened on a selected option far down mounts only that option's chunk and its neighbours instead of every option, and an arrow key that would step over an unmounted chunk mounts the rest first (R1-F11-1)
+
+Budget-raise: multi-select-content 30.8 KB → 31.05 KB (measured 31.03 KB): a long Select, MultiSelect or Combobox list opened on a selected option far down mounts only that option's chunk and its neighbours instead of every option, and an arrow key that would step over an unmounted chunk mounts the rest first (R1-F11-1)
+
+Budget-raise: select-content 28.05 KB → 28.35 KB (measured 28.32 KB): a long Select, MultiSelect or Combobox list opened on a selected option far down mounts only that option's chunk and its neighbours instead of every option, and an arrow key that would step over an unmounted chunk mounts the rest first (R1-F11-1)
