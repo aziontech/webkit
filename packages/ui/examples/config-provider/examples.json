@@ -4,7 +4,7 @@
   "examples": [
     {
       "name": "Default",
-      "summary": "Interactive controls for `locale`, `timeZone`, and `dir` with a fixed `now`: switch them to see `Timestamp`, `Pagination`, and the teleported `ConfirmDialog` update together.",
+      "summary": "Interactive controls for `locale`, `timeZone`, and `dir` with a fixed `now`, starting from English and UTC: switch to Portuguese or Spanish, another zone or right to left to see `Timestamp`, `Pagination`, the teleported `ConfirmDialog` and the card's own strings update together.",
       "file": "default.vue"
     },
     {

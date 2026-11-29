@@ -1,7 +1,7 @@
 import '../../../test/reflow.css'
 
 import { fireEvent, render } from '@testing-library/vue'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import { defineComponent, nextTick, ref } from 'vue'
 
@@ -12,6 +12,7 @@ import Fieldset from '../../../../examples/field/fieldset.vue'
 import Horizontal from '../../../../examples/field/horizontal.vue'
 import InputGroupExample from '../../../../examples/field/input-group.vue'
 import RequiredAndDisabled from '../../../../examples/field/required-and-disabled.vue'
+import Validation from '../../../../examples/field/validation.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { hostable } from '../../../test/hostable'
 import Checkbox from '../checkbox/checkbox.vue'
@@ -388,5 +389,12 @@ describe('Field', () => {
       const view = render(RequiredAndDisabled)
       await expectNoA11yViolations(view.container)
     })
+  })
+
+  it('moves focus to the first invalid field after a failed submit in the Validation example', async () => {
+    const view = render(Validation)
+    await userEvent.click(view.getByRole('button', { name: 'Save' }))
+    await vi.waitFor(() => expect(document.activeElement).toBe(view.getByLabelText(/^Name/)))
+    expect(document.activeElement?.getAttribute('aria-invalid')).toBe('true')
   })
 })

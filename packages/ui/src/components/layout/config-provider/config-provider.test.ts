@@ -649,7 +649,7 @@ describe('ConfigProvider', () => {
   describe('examples', () => {
     it('Default renders interactive controls and updates direction live', async () => {
       const { getByLabelText, getByRole, getByTestId } = render(Default)
-      expect(getByLabelText('Próxima página')).toBeTruthy()
+      expect(getByLabelText('Next page')).toBeTruthy()
       expect(getByTestId('config-provider').getAttribute('dir')).toBe('ltr')
       await fireEvent.click(getByRole('radio', { name: 'RTL' }))
       await settle()

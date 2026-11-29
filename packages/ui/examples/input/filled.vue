@@ -3,7 +3,7 @@
   import Input from '@aziontech/ui/input'
   import { ref } from 'vue'
 
-  const value = ref('Example value')
+  const value = ref('acme-store')
 </script>
 
 <template>

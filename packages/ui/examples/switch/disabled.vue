@@ -1,22 +1,33 @@
 <script setup>
+  import Field from '@aziontech/ui/field'
   import Switch from '@aziontech/ui/switch'
   import { ref } from 'vue'
 
-  const lockedOff = ref(false)
-  const lockedOn = ref(true)
+  const auditLog = ref(false)
+  const mfa = ref(true)
 </script>
 
 <template>
-  <div class="flex flex-wrap items-center gap-(--spacing-4)">
-    <Switch
-      v-model="lockedOff"
+  <Field.Group class="max-w-(--container-xs)">
+    <Field
+      orientation="horizontal"
       disabled
-      aria-label="Locked off"
-    />
-    <Switch
-      v-model="lockedOn"
+    >
+      <Switch
+        v-model="auditLog"
+        disabled
+      />
+      <Field.Label>Export the audit log</Field.Label>
+    </Field>
+    <Field
+      orientation="horizontal"
       disabled
-      aria-label="Locked on"
-    />
-  </div>
+    >
+      <Switch
+        v-model="mfa"
+        disabled
+      />
+      <Field.Label>Require multi-factor authentication</Field.Label>
+    </Field>
+  </Field.Group>
 </template>

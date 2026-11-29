@@ -1,32 +1,33 @@
 <script setup>
+  import Field from '@aziontech/ui/field'
   import Select from '@aziontech/ui/select'
   import { ref } from 'vue'
 
   const value = ref('')
   const groups = [
     {
-      label: 'Group A',
+      label: 'Americas',
       options: [
-        { value: 'a-1', label: 'Option 1' },
-        { value: 'a-2', label: 'Option 2' }
+        { value: 'us-east-1', label: 'US East (us-east-1)' },
+        { value: 'sa-east-1', label: 'South America (sa-east-1)' }
       ]
     },
     {
-      label: 'Group B',
+      label: 'Europe',
       options: [
-        { value: 'b-1', label: 'Option 1' },
-        { value: 'b-2', label: 'Option 2' }
+        { value: 'eu-central-1', label: 'Europe Central (eu-central-1)' },
+        { value: 'eu-west-1', label: 'Europe West (eu-west-1)' }
       ]
     }
   ]
 </script>
 
 <template>
-  <div class="w-[280px]">
+  <Field class="w-[280px]">
+    <Field.Label>Region</Field.Label>
     <Select
-      aria-label="Option"
       v-model="value"
-      placeholder="Select an option"
+      placeholder="Select a region"
     >
       <Select.Trigger />
       <Select.Content>
@@ -44,5 +45,5 @@
         </Select.Group>
       </Select.Content>
     </Select>
-  </div>
+  </Field>
 </template>

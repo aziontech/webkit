@@ -1,4 +1,5 @@
 <script setup>
+  import Field from '@aziontech/ui/field'
   import MultiSelectContent from '@aziontech/ui/multi-select-content'
   import MultiSelectItem from '@aziontech/ui/multi-select-item'
   import MultiSelectRoot from '@aziontech/ui/multi-select-root'
@@ -7,19 +8,19 @@
 
   const value = ref([])
   const options = [
-    { value: 'opt-1', label: 'Option 1' },
-    { value: 'opt-2', label: 'Option 2' },
-    { value: 'opt-3', label: 'Option 3' },
-    { value: 'opt-4', label: 'Option 4' }
+    { value: 'us-east-1', label: 'US East (us-east-1)' },
+    { value: 'us-west-2', label: 'US West (us-west-2)' },
+    { value: 'sa-east-1', label: 'South America (sa-east-1)' },
+    { value: 'eu-central-1', label: 'Europe Central (eu-central-1)' }
   ]
 </script>
 
 <template>
-  <div class="w-full max-w-70">
+  <Field class="w-full max-w-70">
+    <Field.Label>Regions</Field.Label>
     <MultiSelectRoot
-      aria-label="Options"
       v-model="value"
-      placeholder="Select options"
+      placeholder="Select regions"
       disabled
     >
       <MultiSelectTrigger />
@@ -32,5 +33,5 @@
         >
       </MultiSelectContent>
     </MultiSelectRoot>
-  </div>
+  </Field>
 </template>

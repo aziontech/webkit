@@ -16,7 +16,7 @@
       <InputGroup.Addon>https://</InputGroup.Addon>
       <InputGroup.Input
         v-model="value"
-        placeholder="domain"
+        placeholder="example"
       />
       <InputGroup.Addon>.com</InputGroup.Addon>
     </InputGroup>

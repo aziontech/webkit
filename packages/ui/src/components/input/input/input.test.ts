@@ -311,7 +311,7 @@ describe('Input', () => {
 
     it('Filled story mounts with a value', () => {
       const { getByTestId } = render(Filled)
-      expect((getByTestId('input') as HTMLInputElement).value).toBe('Example value')
+      expect((getByTestId('input') as HTMLInputElement).value).toBe('acme-store')
     })
 
     it('Invalid story sets aria-invalid', () => {

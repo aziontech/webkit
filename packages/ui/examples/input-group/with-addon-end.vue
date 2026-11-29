@@ -1,16 +1,14 @@
 <script setup>
+  import Field from '@aziontech/ui/field'
   import InputGroup from '@aziontech/ui/input-group'
 </script>
 
 <template>
-  <InputGroup
-    dir="ltr"
-    class="w-full max-w-(--container-xs)"
-  >
-    <InputGroup.Input
-      aria-label="Domain"
-      placeholder="domain"
-    />
-    <InputGroup.Addon>.com</InputGroup.Addon>
-  </InputGroup>
+  <Field class="w-full max-w-(--container-xs)">
+    <Field.Label>Domain</Field.Label>
+    <InputGroup dir="ltr">
+      <InputGroup.Input placeholder="example" />
+      <InputGroup.Addon>.com</InputGroup.Addon>
+    </InputGroup>
+  </Field>
 </template>
