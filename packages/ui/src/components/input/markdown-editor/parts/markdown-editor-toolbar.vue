@@ -97,7 +97,7 @@
     :aria-controls="controls"
     :data-testid="`${testId}__toolbar`"
     data-slot="toolbar"
-    class="ms-auto flex flex-wrap items-center gap-(--spacing-2xs)"
+    class="flex flex-wrap items-center gap-(--spacing-2xs)"
   >
     <Tooltip
       v-for="(tool, index) in tools"

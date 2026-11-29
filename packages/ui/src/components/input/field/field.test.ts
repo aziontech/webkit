@@ -229,6 +229,19 @@ describe('Field', () => {
     expect(getByRole('alert').textContent?.trim()).toBe('Enter a name.')
   })
 
+  it('keeps the error icon on the first line of a message that wraps', () => {
+    const { getByTestId } = mount(
+      '<div style="width: 160px"><Field><Input /><FieldError>Enter a name between 3 and 63 characters, letters and hyphens only.</FieldError></Field></div>'
+    )
+    const icon = getByTestId('field-error__icon').getBoundingClientRect()
+    const text = getByTestId('field-error__text')
+    const lineHeight = parseFloat(getComputedStyle(text).lineHeight)
+    const textBox = text.getBoundingClientRect()
+    expect(textBox.height).toBeGreaterThan(lineHeight * 1.5)
+    expect(Math.abs(icon.top - textBox.top)).toBeLessThanOrEqual(1)
+    expect(icon.height).toBeLessThanOrEqual(lineHeight + 1)
+  })
+
   it('wires the Select trigger as the control and isolates its inner parts', async () => {
     const { getByLabelText } = mount(
       '<Field invalid><FieldLabel>Region</FieldLabel><Select><SelectTrigger /><SelectContent><SelectItem value="a">a</SelectItem></SelectContent></Select><FieldDescription>Pick one</FieldDescription></Field>'
