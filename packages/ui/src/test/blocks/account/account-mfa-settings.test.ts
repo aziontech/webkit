@@ -69,9 +69,15 @@ describe('account/account-mfa-settings', () => {
     expect(view.container.textContent).not.toContain('Avery Stone')
     expect(view.container.textContent).toMatch(/1 of 2 people sign in with a password only/)
     await fireEvent.click(view.getByRole('button', { name: /Actions for John Smith/ }))
-    await fireEvent.click(
-      await waitFor(() => view.getByRole('menuitem', { name: 'Send setup reminder' }))
+    const reminder = await waitFor(() =>
+      view.getByRole('menuitem', { name: 'Send setup reminder' })
     )
+    expect(reminder.closest('[role="group"]')?.getAttribute('aria-labelledby')).toBeTruthy()
+    const groupLabel = document.getElementById(
+      reminder.closest('[role="group"]')!.getAttribute('aria-labelledby')!
+    )
+    expect(groupLabel?.textContent?.trim()).toBe('John Smith')
+    await fireEvent.click(reminder)
     expect(view.emitted<unknown[]>('remind')![0][1]).toMatchObject({ id: 'u-2' })
     await fireEvent.click(view.getByRole('button', { name: /Actions for Jane Doe/ }))
     await fireEvent.click(await waitFor(() => view.getByRole('menuitem', { name: 'Reset MFA' })))

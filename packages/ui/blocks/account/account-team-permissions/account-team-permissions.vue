@@ -279,7 +279,7 @@
               size="medium"
               icon="az az-users"
               title="No teams yet"
-              description="Create a team for each role in your organisation, then add people to it."
+              description="Create a team for each role in your organization, then add people to it."
             >
               <template #actions>
                 <Button

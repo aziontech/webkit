@@ -4,7 +4,7 @@ Multi-factor authentication for a whole account. An admin sees who signs in with
 
 ## When to use
 
-- An account or organisation page where admins enforce or audit multi-factor authentication.
+- An account or organization page where admins enforce or audit multi-factor authentication.
 - Helping a person who lost the device that holds their factor.
 
 ## When not to use

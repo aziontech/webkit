@@ -45,7 +45,7 @@ Says why the user is here before the cards: `Compare what each tier includes bef
 
 ### H. Billing period — `ToggleGroup` (required)
 
-`Monthly` or `Yearly`, `aria-label="Billing period"`, defaulting to Yearly. In the plan drawer it reprices the cards; in the upgrade drawer it sits in the Charged card's header and switches the charge rows.
+`Monthly` or `Yearly`, `aria-label="Billing period"`, defaulting to Yearly. In the plan drawer it reprices the cards; in the upgrade drawer it sits in the Summary card's header and switches the charge rows.
 
 ### I. Plan — `PricingCard` (required)
 
@@ -61,7 +61,7 @@ Above the pricing links and above the Total row.
 
 ### L. Sections — `Card` (required)
 
-Flush cards for Charged (rows, then Total), Payment method and Address information.
+Flush cards for Summary (Due today at checkout, the rows, then Total), Payment method and Address information.
 
 ### M. Field — `Field` (required)
 
@@ -107,7 +107,7 @@ The block takes its plans and prices through props and emits the upgrade; it fet
 | ----------------- | --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
 | `plans`           | `ChangePlanDrawerPlan[]`                                  | The tiers in the plan drawer, each with its price per billing period, its features and what its button does.                      |
 | `upgradeFeatures` | `ChangePlanDrawerFeature[]`                               | What's included in the upgrade drawer.                                                                                            |
-| `charges`         | `Record<ChangePlanDrawerPeriod, ChangePlanDrawerCharges>` | The Charged rows, the Total and Due today per billing period.                                                                     |
+| `charges`         | `Record<ChangePlanDrawerPeriod, ChangePlanDrawerCharges>` | The Summary rows, the Total and Due today per billing period.                                                                     |
 | `accountAddress`  | `ChangePlanDrawerAddress`                                 | The account address the billing address starts from.                                                                              |
 | `cardLast4`       | `string`                                                  | The last four digits of the card on file.                                                                                         |
 | `open`            | `boolean` (`v-model:open`)                                | The plan drawer.                                                                                                                  |
@@ -169,7 +169,7 @@ Then delete `sample.ts` and its import.
 - **Plan actions:** a verb and the destination: `Continue with Pro`, `Contact sales`, `Current plan`.
 - **Feature list title:** what the tier adds: `All Pro features, plus:`.
 - **Field labels:** 1 to 3 words, sentence case, no parentheses; put formats in the description: `Expiration date` with `Month and year, as MM/YY.`, `Security code` with `3 or 4 digits on the back.`, `Address line 2` with `Optional. Apartment, suite or floor.`
-- **Charge rows:** `Next charge`, `Subtotal`, `Yearly discount`, `Total`.
+- **Charge rows:** `Renews on <date>`, `Subtotal`, `Yearly discount`, `Total`.
 - **Card on file:** `Ending in 8888`.
 - **Declined card:** `The card was declined, so the account is still on Free. Check the number or use another card, then select Upgrade again.`
 - **Unscoped failure:** a toast with Retry: `The upgrade failed. The account is still on Free.`, described by `The payment service did not answer. Your entries are kept.`

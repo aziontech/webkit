@@ -125,7 +125,7 @@ export const sampleUpgradeFeatures: ChangePlanDrawerFeature[] = [
 export const sampleCharges: Record<ChangePlanDrawerPeriod, ChangePlanDrawerCharges> = {
   monthly: {
     rows: [
-      { label: 'Next charge', value: '$25', suffix: 'on Dec 16, 2026' },
+      { label: 'Renews on Dec 16, 2026', value: '$25' },
       { label: 'Subtotal', value: '$25', suffix: 'per month' }
     ],
     total: { value: '$25', suffix: 'per month' },
@@ -133,7 +133,7 @@ export const sampleCharges: Record<ChangePlanDrawerPeriod, ChangePlanDrawerCharg
   },
   yearly: {
     rows: [
-      { label: 'Next charge', value: '$240', suffix: 'on Nov 16, 2027' },
+      { label: 'Renews on Nov 16, 2027', value: '$240' },
       { label: 'Subtotal', value: '$300', suffix: 'per year' },
       { label: 'Yearly discount', value: '−$60', suffix: 'per year' }
     ],

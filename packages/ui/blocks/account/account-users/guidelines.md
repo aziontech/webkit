@@ -4,7 +4,7 @@ Who can sign in to the account, with which role and through which teams. An admi
 
 ## When to use
 
-- Inviting people to an account or organisation, choosing their role and assigning them to teams.
+- Inviting people to an account or organization, choosing their role and assigning them to teams.
 - Following pending invitations: resend or cancel.
 - Removing a person's access.
 
