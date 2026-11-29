@@ -129,7 +129,7 @@
   })
   const bandShown = computed(() => {
     if (props.loading) return props.trend.length > 0
-    return props.trend.length > 0 || band.value === 'error' || band.value === 'no-data'
+    return props.trend.length > 0 || band.value === 'no-data'
   })
   let releaseBand: (() => void) | null = null
   watch(
@@ -150,6 +150,10 @@
     if (band.value === 'not-enough-data') return t('statTile.notEnoughData')
     return ''
   })
+
+  const FIGURE_ROW_CLASS =
+    'flex min-w-0 flex-col items-start gap-x-(--spacing-xs) gap-y-(--spacing-2xs) ' +
+    '@3xs/stat-tile:flex-row @3xs/stat-tile:items-center group-data-[grouped]/stat-tile:justify-between'
 
   const ROOT_CLASS =
     'group/stat-tile @container/stat-tile flex min-w-0 flex-col overflow-hidden border-(--border-default) ' +
@@ -186,7 +190,10 @@
         <slot name="aside" />
       </div>
 
-      <template v-if="loading">
+      <div
+        v-if="loading"
+        :class="FIGURE_ROW_CLASS"
+      >
         <Skeleton
           width="60%"
           height="1.5rem"
@@ -197,11 +204,11 @@
           width="40%"
           height="1.25rem"
         />
-      </template>
+      </div>
       <div
         v-else
         :data-testid="`${testId}__figure-row`"
-        class="flex min-w-0 flex-col items-start gap-x-(--spacing-xs) gap-y-(--spacing-2xs) @3xs/stat-tile:flex-row @3xs/stat-tile:items-center group-data-[grouped]/stat-tile:justify-between"
+        :class="FIGURE_ROW_CLASS"
       >
         <span
           aria-hidden="true"
@@ -228,8 +235,15 @@
         </span>
         <span class="sr-only">{{ finalFigure }}</span>
 
+        <Tag
+          v-if="failed && !bandShown"
+          severity="neutral"
+          size="small"
+          :label="t('statTile.loadError')"
+          :data-testid="`${testId}__error-label`"
+        />
         <span
-          v-if="trendKind"
+          v-else-if="trendKind"
           class="flex min-w-0 max-w-full items-center gap-(--spacing-xs)"
           :data-testid="`${testId}__delta`"
         >
