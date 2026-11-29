@@ -181,15 +181,16 @@ describe.each([
   ['OauthConsent', OauthConsent],
   ['DeviceAuthorization', DeviceAuthorization]
 ])('auth/auth-sign-in#%s signed-in account', (_, Variant) => {
-  it('ends a long name on an ellipsis with its title, and wraps the email so all of it shows', () => {
+  it('ends a long name and a long email on an ellipsis with their titles, never breaking the email', () => {
     const view = render(Variant)
     const name = view.getByText('Jane Doe')
     expect(name).toHaveAttribute('title', 'Jane Doe')
     expect(name.classList.contains('truncate')).toBe(true)
     const email = view.getByText('jane.doe@example.com')
-    expect(email.classList.contains('truncate')).toBe(false)
-    expect(email.classList.contains('break-all')).toBe(false)
-    expect(email.classList.contains('wrap-anywhere')).toBe(true)
+    expect(email).toHaveAttribute('title', 'jane.doe@example.com')
+    expect(email).toHaveAttribute('dir', 'ltr')
+    expect(email.classList.contains('truncate')).toBe(true)
+    expect(email.classList.contains('wrap-anywhere')).toBe(false)
   })
 })
 
