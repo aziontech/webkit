@@ -168,3 +168,23 @@ describe('code blocks are not inline code chips', () => {
     }
   })
 })
+
+describe('DocProse sizes', () => {
+  it('sets paragraphs and list items smaller at size small, headings unchanged', () => {
+    const html = '<h4>Deploy</h4><p>Body copy.</p><ul><li>One item.</li></ul>'
+    const medium = render(DocProse, { slots: { default: html } }).container
+    const small = render(DocProse, {
+      props: { size: 'small' },
+      attrs: { 'data-testid': 'readme' },
+      slots: { default: html }
+    }).container
+    const size = (root: Element, selector: string) =>
+      parseFloat(globalThis.getComputedStyle(root.querySelector(selector)!).fontSize)
+    const smallRoot = small.querySelector('[data-testid="readme"]')!
+    const mediumRoot = medium.querySelector('[data-testid="doc-prose"]')!
+    expect(size(smallRoot, 'p')).toBe(14)
+    expect(size(smallRoot, 'li')).toBe(14)
+    expect(size(mediumRoot, 'p')).toBeGreaterThan(14)
+    expect(size(smallRoot, 'h4')).toBe(size(mediumRoot, 'h4'))
+  })
+})

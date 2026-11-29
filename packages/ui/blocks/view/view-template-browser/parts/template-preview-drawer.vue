@@ -77,7 +77,7 @@
             </h3>
             <Card>
               <template #default>
-                <DocProse>
+                <DocProse size="small">
                   <h4>Deploy</h4>
                   <p>
                     Deploy creates a copy of this repository in your Git account, builds it and

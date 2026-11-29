@@ -7,6 +7,16 @@
 
   defineOptions({ name: 'DocProse', inheritAttrs: false })
 
+  /** Size of the running text. */
+  export type DocProseSize = 'small' | 'medium'
+
+  export interface DocProseProps {
+    /** Running text size: `medium` for a documentation page, `small` for prose inside a drawer, a card or a panel. */
+    size?: DocProseSize
+  }
+
+  withDefaults(defineProps<DocProseProps>(), { size: 'medium' })
+
   defineSlots<{
     /** The document body: markdown-rendered HTML or hand-written markup. */
     default(): unknown
@@ -79,6 +89,7 @@
     '[&_ul:not([data-doc-chrome],[data-doc-chrome]_*)]:list-disc [&_ol:not([data-doc-chrome],[data-doc-chrome]_*)]:list-decimal ' +
     '[&_ul:not([data-doc-chrome],[data-doc-chrome]_*)]:ps-(--spacing-lg) [&_ol:not([data-doc-chrome],[data-doc-chrome]_*)]:ps-(--spacing-lg) ' +
     '[&_li:not([data-doc-chrome],[data-doc-chrome]_*)]:text-body-prose-md [&_li:not([data-doc-chrome],[data-doc-chrome]_*)]:text-(--text-muted) ' +
+    'data-[size=small]:[&_:is(p,li):not([data-doc-chrome],[data-doc-chrome]_*)]:text-body-sm ' +
     '[&_li:not([data-doc-chrome],[data-doc-chrome]_*)]:marker:text-(--text-muted) [&_li+li:not([data-doc-chrome],[data-doc-chrome]_*)]:pt-(--spacing-xs) ' +
     '[&_li>p:not([data-doc-chrome],[data-doc-chrome]_*)]:pt-(--spacing-sm) [&_li_ul:not([data-doc-chrome],[data-doc-chrome]_*)]:pt-(--spacing-sm) ' +
     '[&_li_ol:not([data-doc-chrome],[data-doc-chrome]_*)]:pt-(--spacing-sm) [&_blockquote:not([data-doc-chrome],[data-doc-chrome]_*)]:mt-(--spacing-lg) ' +
@@ -102,6 +113,7 @@
     ref="proseEl"
     v-bind="$attrs"
     :data-testid="testId"
+    :data-size="size"
     data-code-copy
     :class="ROOT_CLASS"
   >
