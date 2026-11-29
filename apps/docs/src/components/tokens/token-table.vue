@@ -94,6 +94,23 @@
   const steps = (token: Token) =>
     BREAKPOINT_ORDER.filter((name) => token.responsive?.[name] !== undefined)
 
+  function layers(value: string): string[] {
+    const parts: string[] = []
+    let depth = 0
+    let start = 0
+    for (let index = 0; index < value.length; index += 1) {
+      const char = value[index]
+      if (char === '(') depth += 1
+      else if (char === ')') depth -= 1
+      else if (char === ',' && depth === 0) {
+        parts.push(value.slice(start, index + 1).trim())
+        start = index + 1
+      }
+    }
+    parts.push(value.slice(start).trim())
+    return props.sample === 'shadow' ? parts.filter(Boolean) : [value]
+  }
+
   function isLive(token: Token, step: string): boolean {
     const map = token.responsive ?? {}
     const upTo = BREAKPOINT_ORDER.slice(0, BREAKPOINT_ORDER.indexOf(breakpoint.value) + 1)
@@ -214,11 +231,13 @@
                 <CopyText
                   :value="row.name"
                   size="small"
+                  wrap-lines
                 />
                 <CopyText
                   v-if="tailwindClass(row.name, kind)"
                   :value="tailwindClass(row.name, kind)"
                   size="small"
+                  wrap-lines
                 />
               </span>
             </Table.Cell>
@@ -232,17 +251,27 @@
                   class="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-(--spacing-xs) gap-y-(--spacing-2xs)"
                 >
                   <span class="text-body-xs text-(--text-muted)">{{ t.light }}</span>
-                  <code
-                    :title="row.value"
-                    class="min-w-0 truncate py-px text-label-code-sm text-(--text-default)"
-                    >{{ row.value }}</code
-                  >
+                  <span class="flex min-w-0 flex-col">
+                    <code
+                      v-for="layer in layers(row.value)"
+                      :key="layer"
+                      :title="row.value"
+                      :data-layer="sample === 'shadow' || null"
+                      class="min-w-0 truncate py-px text-label-code-sm text-(--text-default) data-[layer]:whitespace-normal data-[layer]:wrap-anywhere"
+                      >{{ layer }}</code
+                    >
+                  </span>
                   <span class="text-body-xs text-(--text-muted)">{{ t.dark }}</span>
-                  <code
-                    :title="row.dark"
-                    class="min-w-0 truncate py-px text-label-code-sm text-(--text-default)"
-                    >{{ row.dark }}</code
-                  >
+                  <span class="flex min-w-0 flex-col">
+                    <code
+                      v-for="layer in layers(row.dark)"
+                      :key="layer"
+                      :title="row.dark"
+                      :data-layer="sample === 'shadow' || null"
+                      class="min-w-0 truncate py-px text-label-code-sm text-(--text-default) data-[layer]:whitespace-normal data-[layer]:wrap-anywhere"
+                      >{{ layer }}</code
+                    >
+                  </span>
                 </span>
                 <span
                   v-else-if="row.responsive"
@@ -274,12 +303,19 @@
                     />
                   </span>
                 </span>
-                <code
+                <span
                   v-else
-                  :title="row.value"
-                  class="min-w-0 truncate py-px text-label-code-sm text-(--text-default)"
-                  >{{ row.value }}</code
+                  class="flex min-w-0 flex-col"
                 >
+                  <code
+                    v-for="layer in layers(row.value)"
+                    :key="layer"
+                    :title="row.value"
+                    class="min-w-0 truncate py-px text-label-code-sm text-(--text-default) data-[layer]:whitespace-normal data-[layer]:wrap-anywhere"
+                    :data-layer="sample === 'shadow' || null"
+                    >{{ layer }}</code
+                  >
+                </span>
               </span>
             </Table.Cell>
             <Table.Cell
