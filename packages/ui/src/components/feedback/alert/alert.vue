@@ -115,9 +115,30 @@
     }
   }
 
+  const FOCUSABLE =
+    'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"]), [contenteditable="true"]'
+
+  const focusNeighbour = (root: HTMLElement) => {
+    const candidates = Array.from(document.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
+      (el) => !root.contains(el) && el.getClientRects().length > 0
+    )
+    const next = candidates.find(
+      (el) => root.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING
+    )
+    const previous = [...candidates]
+      .reverse()
+      .find((el) => root.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_PRECEDING)
+    const region = root.parentElement?.closest<HTMLElement>('[tabindex]')
+    ;(next ?? previous ?? region)?.focus({ preventScroll: true })
+  }
+
   const dismiss = (event?: Event) => {
     if (!visible.value) {
       return
+    }
+
+    if (rootEl.value?.contains(document.activeElement)) {
+      focusNeighbour(rootEl.value)
     }
 
     dismissEvent = event
@@ -180,7 +201,7 @@
   })
 
   const ROOT_CLASS =
-    '@container/alert relative box-border flex w-full flex-wrap items-center gap-(--spacing-sm) break-words rounded-(--shape-button) border ' +
+    '@container/alert relative box-border flex outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas) w-full flex-wrap items-center gap-(--spacing-sm) break-words rounded-(--shape-button) border ' +
     'border-[length:var(--border-width-default,1px)] py-1.5 shadow-(--shadow-xs) ' +
     'data-[size=small]:min-h-8 data-[size=small]:px-(--spacing-xs) data-[size=medium]:min-h-9 data-[size=medium]:px-(--spacing-sm) ' +
     'data-[trailing]:pe-(--spacing-xs) ' +
