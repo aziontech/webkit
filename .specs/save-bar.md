@@ -3,7 +3,7 @@ name: save-bar
 category: layout
 structure: monolithic
 status: implemented
-checksum: d4c85dd8481b8a38c209be7971a32eb78e5b674fccb53bc94a0aa8e01af3a5cb
+checksum: 5d461a7ebb602ea39ef48e314d5e9cb94006a5197322bda8256710e94fceb0cb
 spec_version: 7
 template: 2
 created: 2026-11-10
@@ -120,7 +120,7 @@ Each `variant` is one placement plus one surface, named for what a reader sees:
 - `data-variant` mirrors the `variant` prop on the root
 - `data-column` mirrors the `column` prop on the content row of a `floating` or `docked` bar
 - Floating inset: while a `floating` bar is mounted it publishes its measured height on the document root as `--save-bar-inset` (for a scroll region of its own, such as a code editor, to pad its bottom) and `--save-bar-height` (so the `toaster` stacks above the bar, on top of any `--toast-offset-bottom` the app sets for its own bottom chrome, which the bar never overwrites), and updates both when the bar resizes. When the bar would cover the end of the content, the root grows to the bar's height so the last field can scroll clear of it, whether the content scrolls in a scroll region of its own or the page itself scrolls; when there is nothing left to cover, the root stays at zero height. Both properties are removed when the bar unmounts or changes to another `variant`. Every other variant sits at the bottom too, so it publishes `--save-bar-height` the same way (a toast never covers its Save or Discard) but no `--save-bar-inset` and no reserved height.
-- Responsive: the root is the `@container/save-bar`. `floating` and `docked` put the message and the actions on one row from `@xl` of the bar; below it the actions stack full width under the message, Discard above Save, so the screen order is the focus order. `plain` stacks the same way below `@md`. `fade` keeps `leading` (Back) and the actions on one row at every width, the actions at the inline end. `centered` keeps the card centred and one row at every width: the optional `leading` or `default` content first, then the actions; the card never grows wider than the bar and lets clicks through around it. The bar keeps `env(safe-area-inset-bottom)` clear on phones.
+- Responsive: the root is the `@container/save-bar`. `floating` and `docked` put the message and the actions on one row from `@xl` of the bar; below it the actions stack full width under the message, Discard above Save, so the screen order is the focus order. `plain` stacks the same way below `@md`. `fade` keeps `leading` (Back) and the actions on one row at every width, the actions at the inline end. `centered` keeps the card centred and one row: the optional `leading` or `default` content first, then the actions; the card never grows wider than the bar and lets clicks through around it. Below `@md` of the bar (a phone) the card docks: the row becomes a full-width opaque strip with a top border (`var(--bg-canvas)`, `var(--border-default)`), the card drops its border, fill, radius and shadow, and the actions sit at the inline end, so the bar reads as the bottom of the screen instead of a card floating over the form (decision R1-N3-3, A7-263). The bar keeps `env(safe-area-inset-bottom)` clear on phones.
 - Shortcuts off: under a `ConfigProvider` with `keyboardShortcuts` set to `false`, ⌘ S / Ctrl S does not emit `save`, the browser's own save is not prevented and the shortcut is not listed.
 
 ## Motion & Animations
@@ -134,7 +134,7 @@ _none_ — the consumer wraps the bar in a `Transition` when it appears with the
 | floating/docked surface | `var(--bg-canvas)` · border `var(--border-default)`                                                    |
 | plain surface           | `var(--bg-surface)` · border `var(--border-muted)`                                                     |
 | fade surface            | gradient `transparent` to `var(--bg-canvas)`, no border                                                |
-| centered card           | `var(--bg-surface-raised)` · border `var(--border-default)` · `var(--shape-card)` · `var(--shadow-lg)` |
+| centered card           | `var(--bg-surface-raised)` · border `var(--border-default)` · `var(--shape-card)` · `var(--shadow-lg)`; docked below `@md`: `var(--bg-canvas)` · top border `var(--border-default)` |
 | status text             | `.text-body-sm` · `var(--text-default)`                                                                |
 | status glyph            | `var(--text-muted)`                                                                                    |
 | gaps                    | `var(--spacing-xs)` · `var(--spacing-sm)` · `var(--spacing-xl)`                                        |
