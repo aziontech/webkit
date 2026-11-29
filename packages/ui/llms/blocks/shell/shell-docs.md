@@ -336,7 +336,7 @@ Each variant is the same screen in another state: `get_block("shell/shell-docs",
             <Footer.Link
               v-for="link in column.links"
               :key="link"
-              href="#"
+              :href="`https://example.com/docs/${link.toLowerCase().replaceAll(' ', '-')}`"
               >{{ link }}</Footer.Link
             >
           </Footer.Column>

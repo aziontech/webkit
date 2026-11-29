@@ -1,5 +1,7 @@
 import { type MaybeRefOrGetter, onScopeDispose, readonly, type Ref, ref, toValue, watch } from 'vue'
 
+import { prefersReducedMotion } from './use-sidebar-rail'
+
 export interface UseSidebarLeaveOptions {
   collapsed: MaybeRefOrGetter<boolean>
   resizing: MaybeRefOrGetter<boolean>
@@ -12,40 +14,28 @@ export interface UseSidebarLeaveReturn {
   onPanelTransitionend: (event: TransitionEvent) => void
 }
 
-const LEAVE_FALLBACK_MS = 400
-
-const prefersReducedMotion = (): boolean =>
-  typeof globalThis.matchMedia === 'function' &&
-  globalThis.matchMedia('(prefers-reduced-motion: reduce)').matches
-
 export function useSidebarLeave(options: UseSidebarLeaveOptions): UseSidebarLeaveReturn {
   const leaving = ref(false)
   let timer: ReturnType<typeof setTimeout> | undefined
 
   const finish = (): void => {
-    if (timer !== undefined) globalThis.clearTimeout(timer)
-    timer = undefined
+    globalThis.clearTimeout(timer)
     leaving.value = false
   }
 
   watch(
-    () => [toValue(options.collapsed), toValue(options.resizing)] as const,
-    ([collapsed, resizing], [wasCollapsed, wasResizing]) => {
-      if (!collapsed || resizing) {
-        finish()
-        return
-      }
-      if (wasCollapsed || wasResizing) return
-      if (!toValue(options.enabled) || !toValue(options.settled) || prefersReducedMotion()) return
+    () => toValue(options.collapsed),
+    (collapsed) => {
+      finish()
+      if (!collapsed || toValue(options.resizing) || !toValue(options.enabled)) return
+      if (!toValue(options.settled) || prefersReducedMotion()) return
       leaving.value = true
-      if (timer !== undefined) globalThis.clearTimeout(timer)
-      timer = globalThis.setTimeout(finish, LEAVE_FALLBACK_MS)
+      timer = globalThis.setTimeout(finish, 400)
     }
   )
 
   const onPanelTransitionend = (event: TransitionEvent): void => {
-    if (leaving.value && event.target === event.currentTarget && event.propertyName === 'translate')
-      finish()
+    if (event.target === event.currentTarget && event.propertyName === 'translate') finish()
   }
 
   onScopeDispose(finish)

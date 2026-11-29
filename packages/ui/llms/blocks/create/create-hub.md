@@ -397,10 +397,9 @@ Each variant is the same screen in another state: `get_block("create/create-hub"
                       </div>
                       <Link
                         label="Manage connected providers"
-                        href="#"
+                        href="https://example.com/settings/integrations"
                         size="large"
                         class="self-center"
-                        @click.prevent
                       />
                     </template>
                   </EmptyState>

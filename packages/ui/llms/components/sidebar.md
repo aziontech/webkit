@@ -118,6 +118,8 @@ with `defineModel`, so their `update:*` events are not hand-declared.
 - `data-settled` on the root and on the panel two frames after mount — internal only (gates the
   rail's motion off until then, so a state restored at mount lands in place; see Motion &
   Animations); not a documented consumer styling hook.
+- `data-leaving` on the root while an off-canvas rail's panel slides out, before the width drops —
+  internal only (see Motion & Animations); not a documented consumer styling hook.
 - `data-state="closed"` on the panel (`__panel`) whenever the rail is collapsed (`!open`), **including
   during a drag**, `data-state="open"` otherwise; absent when the rail can neither collapse nor resize.
   It is the motion driver; the root's `data-state` is the committed, reported state (gated on

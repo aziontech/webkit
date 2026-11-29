@@ -23583,7 +23583,7 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 
 # Filter Menu
 
-> The list filter of a console list: a Filter button that carries the number of applied filters and opens a drill-in menu. The first level lists the fields, each with a summary of what is applied to it; picking a field slides to its values (check rows for a `multiple` field, radio rows for a `single` one, an optional avatar per value, a search box and a no-match line), and a `date` field offers periods plus a custom whole-day range on a `DateRangePicker` (`range-selector-mode="absolute-only"`, no times, no zone selector). Back returns to the fields, Clear removes the field's filter, and the panel's height follows each level. `FilterMenu.ChipGroup` shows the applied fields as chips under the controls row: the field label in muted ink, an avatar stack, the first value and `+N`; activating a chip reopens the menu at that field, removing it clears the field. The value is a `Record<fieldId, values[]>` bound with `v-model`; the menu never filters anything itself. Inside a DataTable, `TableFilter type="menu"` renders it and `FilterMenu.ChipGroup` with no `fields` renders its chips, both mapped onto the table's `filters` model. It differs from `property-filter` (one text field that builds `property operator value` tokens and combines them with operators and and/or): this menu offers only the values a field has, one click each, which is what most lists need.
+> The list filter of a console list: a Filter button that carries the number of applied filters and opens a drill-in menu. The first level lists the fields, each with a summary of what is applied to it; picking a field slides to its values (check rows for a `multiple` field, radio rows for a `single` one, an optional avatar per value, a search box and a no-match line), and a `date` field offers periods plus a custom whole-day range on a `DateRangePicker` (`range-selector-mode="absolute-only"`, no times, no zone selector). Back returns to the fields, Clear removes the field's filter, and the panel takes each level's height in one step while the level content slides. `FilterMenu.ChipGroup` shows the applied fields as chips under the controls row: the field label in muted ink, an avatar stack, the first value and `+N`; activating a chip reopens the menu at that field, removing it clears the field. The value is a `Record<fieldId, values[]>` bound with `v-model`; the menu never filters anything itself. Inside a DataTable, `TableFilter type="menu"` renders it and `FilterMenu.ChipGroup` with no `fields` renders its chips, both mapped onto the table's `filters` model. It differs from `property-filter` (one text field that builds `property operator value` tokens and combines them with operators and and/or): this menu offers only the values a field has, one click each, which is what most lists need.
 
 - Import: `import FilterMenuRoot from '@aziontech/ui/filter-menu-root'`
 - Compound import (dot notation, not tree-shakeable): `import FilterMenu from '@aziontech/ui/filter-menu'`
@@ -23669,8 +23669,7 @@ packages/ui/src/components/data/filter-menu/
 ├── summarize.ts                     (field summaries shared by the menu rows and the chips)
 ├── composables/
 │   ├── use-filter-menu-channel.ts   (open requests from chips to the menu sharing their fields)
-│   ├── use-filter-menu-labels.ts    (period options, range and summary text from the locale)
-│   └── use-animated-height.ts       (height transition between levels; cleans up on scope dispose)
+│   └── use-filter-menu-labels.ts    (period options, range and summary text from the locale)
 └── filter-menu-chip-group/
     └── filter-menu-chip-group.vue
 ```
@@ -32443,6 +32442,8 @@ with `defineModel`, so their `update:*` events are not hand-declared.
 - `data-settled` on the root and on the panel two frames after mount — internal only (gates the
   rail's motion off until then, so a state restored at mount lands in place; see Motion &
   Animations); not a documented consumer styling hook.
+- `data-leaving` on the root while an off-canvas rail's panel slides out, before the width drops —
+  internal only (see Motion & Animations); not a documented consumer styling hook.
 - `data-state="closed"` on the panel (`__panel`) whenever the rail is collapsed (`!open`), **including
   during a drag**, `data-state="open"` otherwise; absent when the rail can neither collapse nor resize.
   It is the motion driver; the root's `data-state` is the committed, reported state (gated on

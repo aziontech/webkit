@@ -4621,3 +4621,20 @@ Budget-raise: contact-hub-section 9.95 KB → 10 KB (measured 9.96 KB): the Scal
 Budget-raise: video-player 13.1 KB → 13.15 KB (measured 13.12 KB): the video controls fit on phones (F3)
 
 Budget-raise: package unpacked 36,850,000 → 36,925,000 bytes (measured 36,899,297): the audit-7 fixes of lanes F1 and F4 to F7 add block and component source (the profile leave guard, the refused-release and used-by props of the edit blocks, the phone summaries of the account tables, the server-rendered chat history), their guidelines and specs, and the catalog and llms pages rebuilt from them.
+
+## Layout properties stop transitioning (2026-11-28, run R1 lane F9)
+
+The off-canvas Sidebar no longer animates `width` and `min-width`: it holds its width while the
+panel slides out and then drops it once (`useSidebarLeave`, decision R1-F9-1). The hold is new
+code in the Sidebar and in every layout that renders it. CodeBlock and FilterMenu shrank (their
+height tweens are gone).
+
+Budget-raise: sidebar 27.55 KB → 27.75 KB (measured 27.72 KB): the off-canvas collapse holds the rail width while the panel slides out, then drops it once (useSidebarLeave, R1-F9-1)
+
+Budget-raise: sidebar-root 27.25 KB → 27.5 KB (measured 27.45 KB): the off-canvas collapse holds the rail width while the panel slides out, then drops it once (useSidebarLeave, R1-F9-1)
+
+Budget-raise: console-layout 91.8 KB → 92.05 KB (measured 92.00 KB): its Sidebar holds the rail width while the panel slides out, then drops it once (useSidebarLeave, R1-F9-1)
+
+Budget-raise: console-layout-root 91.25 KB → 91.5 KB (measured 91.44 KB): its Sidebar holds the rail width while the panel slides out, then drops it once (useSidebarLeave, R1-F9-1)
+
+Budget-raise: doc-layout 81.6 KB → 81.75 KB (measured 81.72 KB): its Sidebar holds the rail width while the panel slides out, then drops it once (useSidebarLeave, R1-F9-1)

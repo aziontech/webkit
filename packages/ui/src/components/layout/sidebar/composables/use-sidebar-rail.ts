@@ -62,7 +62,7 @@ const readTokenPx = (token: string, fallback: number): number => {
   return Number.isFinite(value) && value > 0 ? value : fallback
 }
 
-const prefersReducedMotion = (): boolean => {
+export const prefersReducedMotion = (): boolean => {
   if (typeof globalThis.matchMedia === 'undefined') return false
   return globalThis.matchMedia('(prefers-reduced-motion: reduce)').matches
 }
