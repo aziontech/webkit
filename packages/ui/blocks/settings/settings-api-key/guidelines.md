@@ -31,7 +31,7 @@ The card footer carries Remove key (outline) at the inline start (`me-auto`), an
 
 ### D. Failure — `Alert` (Error only)
 
-`error` with `status="error"` is a failed test: a danger `Alert` under the card says `The key didn't work.` with the provider's message and Test again, which emits `test`. `error` with any other status is a failed save: the same `Alert` says `The key wasn't saved.` with the message and no action, since the typed key stays in the field and Save key or Replace key is the retry.
+`error` with `status="error"` is a failed test: a danger `Alert` under the card says `The key didn't work.` with the provider's message and Enter a new key, which moves focus to the API key field: a refused key is fixed by replacing it, and Test connection in the card footer stays the retry for a timeout. `error` with any other status is a failed save: the same `Alert` says `The key wasn't saved.` with the message and no action, since the typed key stays in the field and Save key or Replace key is the retry.
 
 ### E. Remove confirmation — `ConfirmDialog` (required)
 
@@ -60,7 +60,7 @@ The block takes the providers, the saved keys' masked tails and the request stat
 | Event    | Payload                      | When                                                                     |
 | -------- | ---------------------------- | ------------------------------------------------------------------------ |
 | `save`   | `(event, { provider, key })` | Save key or Replace key with a key typed; the key leaves the block here. |
-| `test`   | `(event, provider)`          | Test connection or Test again.                                           |
+| `test`   | `(event, provider)`          | Test connection.                                                         |
 | `remove` | `(event, provider)`          | Remove key, after the confirmation.                                      |
 
 To go live with a platform integration store (such as GitHub, observability tools, or AI providers stored on your server), bind `providers`, `savedKeys` and the handlers to your API:
@@ -168,9 +168,9 @@ For browser-only AI bring-your-own-key (BYOK) with TanStack AI, wire the same ev
 - **Title:** `Integration keys`; description: `Connect external services and integrations with your own API keys.` (Override per integration or surface.)
 - **Card heading:** `Connection`. **Rows:** `Provider` — `The integration or service the key belongs to.`; `API key` — the storage note, by default `Encrypted and stored for your workspace; sent only with requests to the selected provider.`; `Status` — `Whether a key is saved for this provider and if it works.`
 - **Status:** `No key saved`, `Saved`, `Testing`, `Connected`, `Connection failed`; the masked tail as given, e.g. `••••3f9a`.
-- **Actions:** `Save key` (`Replace key` once a key is saved), `Test connection`, `Remove key`; in the `Alert`, `Test again`.
+- **Actions:** `Save key` (`Replace key` once a key is saved), `Test connection`, `Remove key`; in the `Alert`, `Enter a new key`.
 - **Field error:** `Enter an API key.`
-- **Failure:** title `The key didn't work.` with the provider's message and the action `Test again` (test); title `The key wasn't saved.` with the message and no action (save).
+- **Failure:** title `The key didn't work.` with the provider's message and the action `Enter a new key` (focuses the key field); title `The key wasn't saved.` with the message and no action (save).
 - **Remove:** title `Remove the <provider> key?`; description `Features and integrations that use <provider> stop working until you save a new key.`; confirm `Remove key`.
 - Follow `skills/azion-ui-microcopy`: sentence case, no "please", no exclamation marks.
 
@@ -178,7 +178,7 @@ For browser-only AI bring-your-own-key (BYOK) with TanStack AI, wire the same ev
 
 - No `main` of its own (the layout's is the only one); the `PageHeader` title is the only `h1`, the card's `Subheader` is an `h2`.
 - The `form` is named by the page title; the Select trigger and the key field carry `aria-label`s matching their row titles, and the field's description is tied with `aria-describedby`.
-- Focus order: Provider, API key, its reveal toggle, Remove key, Test connection, Save key / Replace key, then the `Alert`'s Test again.
+- Focus order: Provider, API key, its reveal toggle, Remove key, Test connection, Save key / Replace key, then the `Alert`'s Enter a new key.
 - An empty submit sets `aria-invalid` on the field, adds the `FieldError` to its `aria-describedby` and moves focus to it.
 - Focus is never lost: Save key / Replace key keeps focus while it spins; after a save or a confirmed removal, focus moves to the API key field.
 - The status row is a `role="status"` region, so test results are announced; the `Alert` is announced when it appears.
@@ -191,7 +191,7 @@ For browser-only AI bring-your-own-key (BYOK) with TanStack AI, wire the same ev
 - Saving: `loading` with a typed replacement key (`v-model:apiKey`), the only way a save starts; every control but Replace key locks and Replace key spins.
 - Testing: `status="running"`; Testing with a spinner, Remove key and the Provider lock, Replace key stays available.
 - Success: `status="success"`; the status reads Connected.
-- Error: `status="error"` with `error`; the status reads Connection failed and the danger `Alert` gives the provider's message with Test again.
+- Error: `status="error"` with `error`; the status reads Connection failed and the danger `Alert` gives the provider's message with Enter a new key.
 - SaveError: `error` with `status="pending"` and the typed key still in the field (`v-model:apiKey`); the `Alert` says `The key wasn't saved.` with no action; Replace key retries.
 
 ## Related

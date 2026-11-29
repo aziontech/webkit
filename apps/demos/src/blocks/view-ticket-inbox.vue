@@ -174,10 +174,10 @@
 
   const columns: TableColumn[] = [
     { accessorKey: 'subject', header: 'Subject', principal: true, hideable: false, grow: 3 },
-    { accessorKey: 'status', header: 'Status', sortable: true, minWidth: 112 },
-    { accessorKey: 'priority', header: 'Priority', sortable: true, minWidth: 120 },
-    { accessorKey: 'assignee', header: 'Assignee', sortable: true, minWidth: 168 },
-    { accessorKey: 'slaDueAt', header: 'Next SLA', sortable: true, minWidth: 152 },
+    { accessorKey: 'status', header: 'Status', sortable: true, minWidth: 112, narrow: false },
+    { accessorKey: 'priority', header: 'Priority', sortable: true, minWidth: 120, narrow: false },
+    { accessorKey: 'assignee', header: 'Assignee', sortable: true, minWidth: 168, narrow: false },
+    { accessorKey: 'slaDueAt', header: 'Next SLA', sortable: true, minWidth: 152, narrow: false },
     { accessorKey: 'updatedAt', header: 'Updated', sortable: true, minWidth: 120 },
     { accessorKey: 'group', header: 'Group', minWidth: 120 },
     { accessorKey: 'channel', header: 'Channel', minWidth: 112 }

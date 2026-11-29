@@ -42,7 +42,7 @@ The controls band (`parts/inbox-controls.vue`). A `Select` labelled View leads i
 
 ### D. Ticket table — `Card`, `DataTable`, `DataTablePagination`, `TableCellLink`, `TableCellStatus`, `PriorityTag`, `Countdown`, `TableCellTime`, `useCollection` (required)
 
-One `useCollection` over the view's tickets (selection on, sorted by Next SLA, most urgent first; tickets with no SLA last), `DataTable` bound with `v-bind="tableProps"` in a flush `Card`. Columns: Subject (`parts/ticket-subject-cell.vue`: a `TableCellLink` to the ticket, an unread mark in `--info-mark` with the hidden word Unread, then the requester's avatar, name and `#number` in muted text; below `sm` a third line carries the triage facts, the status, the `PriorityTag` and the running SLA `Countdown`, and the cell takes 60% of the screen so the Status column visibly peeks), Status as `TableCellStatus` (New warning, since it waits for triage; Open info; Pending and On hold neutral; Solved success), Priority as a small `PriorityTag` sorted by rank, Assignee (`parts/ticket-assignee-cell.vue`: the `Avatar` with presence and the name, or muted Unassigned), Next SLA as a small `Countdown` (paused while Pending or On hold, a dash when no target runs), then the hidden Updated as `TableCellTime`, Group and Channel. The Subject cell stops at `--container-xs` from `sm` up, so the visible columns stay whole at 1280 with the rail open. A row click or Enter on a focused row emits `open`; clicks on the link, the checkbox or a button do not.
+One `useCollection` over the view's tickets (selection on, sorted by Next SLA, most urgent first; tickets with no SLA last), `DataTable` bound with `v-bind="tableProps"` in a flush `Card`. Columns: Subject (`parts/ticket-subject-cell.vue`: a `TableCellLink` to the ticket, an unread mark in `--info-mark` with the hidden word Unread, then the requester's avatar, name and `#number` in muted text; while the table is narrower than `--container-sm` a third line carries the triage facts, the status, the `PriorityTag` and the running SLA `Countdown`, and the Status, Priority, Assignee and Next SLA columns hide (`narrow: false`), so each fact shows once and the subject takes the full width), Status as `TableCellStatus` (New warning, since it waits for triage; Open info; Pending and On hold neutral; Solved success), Priority as a small `PriorityTag` sorted by rank, Assignee (`parts/ticket-assignee-cell.vue`: the `Avatar` with presence and the name, or muted Unassigned), Next SLA as a small `Countdown` (paused while Pending or On hold, a dash when no target runs), then the hidden Updated as `TableCellTime`, Group and Channel. The Subject cell stops at `--container-xs` once the table is `--container-sm` wide, so the visible columns stay whole at 1280 with the rail open. A row click or Enter on a focused row emits `open`; clicks on the link, the checkbox or a button do not.
 
 ### E. Empty view and no match — `EmptyState` (required)
 
@@ -54,7 +54,7 @@ A danger `Alert` with Retry takes the table's place; the controls stay, disabled
 
 ## Data
 
-The block takes its records through props and emits every action; it fetches nothing. `TicketInboxTicket`, `TicketInboxView`, `TicketInboxAgent`, `TicketInboxBulkPayload` and `TicketInboxProps` are exported from `view-ticket-inbox.vue`. `sample.ts` holds the sample tickets, views, agents and clock the block renders when `tickets`, `views` and `agents` are left out (none of it while `loading` or `error` is set); `sampleTicketsOf` stands in for the server deciding which tickets a view holds. `lib/ticket-fields.ts` holds the statuses, the status colours, the priority order and the sort comparators.
+The block takes its records through props and emits every action; it fetches nothing. `TicketInboxTicket`, `TicketInboxView`, `TicketInboxAgent`, `TicketInboxBulkPayload` and `TicketInboxProps` are exported from `view-ticket-inbox.vue`. `sample.ts` holds the sample tickets, views, agents and clock the block renders when `tickets`, `views` and `agents` are left out (none of it while `loading` is set, and only the views while `error` is set: the views load before the tickets, so the View select keeps naming the view that failed); `sampleTicketsOf` stands in for the server deciding which tickets a view holds. `lib/ticket-fields.ts` holds the statuses, the status colours, the priority order and the sort comparators.
 
 | Prop                  | Type                  | What it does                                                                                                    |
 | --------------------- | --------------------- | --------------------------------------------------------------------------------------------------------------- |
@@ -316,7 +316,9 @@ Each variant is the same screen in another state: `get_block("view/view-ticket-i
   const items = computed<TicketInboxTicket[]>(
     () => props.tickets ?? fallback(sampleTicketsOf(viewKey.value))
   )
-  const viewList = computed<TicketInboxView[]>(() => props.views ?? fallback(sampleViews))
+  const viewList = computed<TicketInboxView[]>(
+    () => props.views ?? (props.loading ? [] : sampleViews)
+  )
   const clock = computed(
     () => props.now ?? (props.tickets || props.loading || props.error ? undefined : sampleNow)
   )
@@ -340,10 +342,10 @@ Each variant is the same screen in another state: `get_block("view/view-ticket-i
 
   const columns: TableColumn[] = [
     { accessorKey: 'subject', header: 'Subject', principal: true, hideable: false, grow: 3 },
-    { accessorKey: 'status', header: 'Status', sortable: true, minWidth: 112 },
-    { accessorKey: 'priority', header: 'Priority', sortable: true, minWidth: 120 },
-    { accessorKey: 'assignee', header: 'Assignee', sortable: true, minWidth: 168 },
-    { accessorKey: 'slaDueAt', header: 'Next SLA', sortable: true, minWidth: 152 },
+    { accessorKey: 'status', header: 'Status', sortable: true, minWidth: 112, narrow: false },
+    { accessorKey: 'priority', header: 'Priority', sortable: true, minWidth: 120, narrow: false },
+    { accessorKey: 'assignee', header: 'Assignee', sortable: true, minWidth: 168, narrow: false },
+    { accessorKey: 'slaDueAt', header: 'Next SLA', sortable: true, minWidth: 152, narrow: false },
     { accessorKey: 'updatedAt', header: 'Updated', sortable: true, minWidth: 120 },
     { accessorKey: 'group', header: 'Group', minWidth: 120 },
     { accessorKey: 'channel', header: 'Channel', minWidth: 112 }
@@ -1192,9 +1194,7 @@ export const ticketHiddenColumns = [
 </script>
 
 <template>
-  <div
-    class="flex min-w-0 items-start gap-(--spacing-xs) max-sm:w-[60vw] sm:max-w-(--container-xs)"
-  >
+  <div class="flex min-w-0 items-start gap-(--spacing-xs) @sm/table:max-w-(--container-xs)">
     <span
       class="mt-(--spacing-xs) size-2 shrink-0 rounded-full data-[unread]:bg-(--info-mark)"
       :data-unread="ticket.unread || null"
@@ -1232,7 +1232,7 @@ export const ticketHiddenColumns = [
       </div>
       <div
         data-testid="ticket-triage"
-        class="flex min-w-0 flex-wrap items-center gap-(--spacing-xs) sm:hidden"
+        class="flex min-w-0 flex-wrap items-center gap-(--spacing-xs) @sm/table:hidden"
       >
         <TableCellStatus
           :label="ticket.status"

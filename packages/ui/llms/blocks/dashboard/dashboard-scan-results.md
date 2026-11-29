@@ -5,7 +5,7 @@
 - Surface: app
 - Source: `blocks/dashboard/dashboard-scan-results/dashboard-scan-results.vue` in `@aziontech/ui`
 - MCP: `get_block("dashboard/dashboard-scan-results")`
-- Components: [Alert](../../components/alert.md), [BarList](../../components/bar-list.md), [Card](../../components/card.md), [ChartCard](../../components/chart-card.md), [DataTable](../../components/data-table.md), `DataTablePagination`, [DonutChart](../../components/donut-chart.md), [EmptyState](../../components/empty-state.md), [Hint](../../components/hint.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Link](../../components/link.md), [PageHeader](../../components/page-header.md), [Select](../../components/select.md), [Skeleton](../../components/skeleton.md), [StatTile](../../components/stat-tile.md), `TableCellStatus`, `use-collection`, `use-locale`
+- Components: [Alert](../../components/alert.md), [BarList](../../components/bar-list.md), [Button](../../components/button.md), [Card](../../components/card.md), [ChartCard](../../components/chart-card.md), [DataTable](../../components/data-table.md), `DataTablePagination`, [DonutChart](../../components/donut-chart.md), [EmptyState](../../components/empty-state.md), [Hint](../../components/hint.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Link](../../components/link.md), [PageHeader](../../components/page-header.md), [Select](../../components/select.md), [Skeleton](../../components/skeleton.md), [StatTile](../../components/stat-tile.md), `TableCellStatus`, `use-collection`, `use-locale`
 - Skills: `azion-ui-data-viz`, `azion-ui-tables`, `azion-ui-states`
 
 ## Asked as
@@ -827,6 +827,7 @@ export const sampleSubmissions: ScanResultsSubmission[] = [
 
 ```ts
 <script setup lang="ts">
+  import Button from '@aziontech/ui/button'
   import DataTable from '@aziontech/ui/data-table'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
   import EmptyState from '@aziontech/ui/empty-state'
@@ -866,6 +867,13 @@ export const sampleSubmissions: ScanResultsSubmission[] = [
   const status = ref('all')
   const verdict = ref('all')
   const source = ref('all')
+
+  const clearFilters = () => {
+    search.value = ''
+    status.value = 'all'
+    verdict.value = 'all'
+    source.value = 'all'
+  }
 
   const rows = computed(() =>
     props.submissions.filter(
@@ -937,7 +945,16 @@ export const sampleSubmissions: ScanResultsSubmission[] = [
           icon="az az-search"
           title="No matching items"
           description="Change the search or the filters."
-        />
+        >
+          <template #actions>
+            <Button
+              label="Clear filters"
+              variant="outline"
+              size="small"
+              @click="clearFilters"
+            />
+          </template>
+        </EmptyState>
       </template>
       <template #cell-name="{ row }">
         <div class="flex min-w-0 items-center gap-(--spacing-xs)">

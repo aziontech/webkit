@@ -129,11 +129,11 @@
               <KeyValueList.Item label="Context">{{ contextLabel }}</KeyValueList.Item>
               <KeyValueList.Item label="Version">{{ integration.version }}</KeyValueList.Item>
               <KeyValueList.Item label="Updated">{{ integration.updated }}</KeyValueList.Item>
-              <KeyValueList.Item label="Installed on">{{
-                integration.installedOn.length
-                  ? integration.installedOn.join(', ')
-                  : 'Not installed'
-              }}</KeyValueList.Item>
+              <KeyValueList.Item
+                v-if="integration.installedOn.length"
+                label="Installed on"
+                >{{ integration.installedOn.join(', ') }}</KeyValueList.Item
+              >
             </KeyValueList>
 
             <section

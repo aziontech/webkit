@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import Button from '@aziontech/ui/button'
   import IntegrationCard from '@aziontech/ui/integration-card'
 
   import type { MarketplaceContext, MarketplaceIntegration } from '../view-marketplace.vue'
@@ -51,7 +52,17 @@
           :badges="[{ label: contextLabels[item.context] }]"
           :installed="item.installedOn.length > 0"
           @select="(event: MouseEvent) => emit('select', event, item)"
-        />
+        >
+          <template #actions>
+            <Button
+              :label="item.installedOn.length ? 'Configure' : 'Install'"
+              :aria-label="`${item.installedOn.length ? 'Configure' : 'Install'} ${item.name}`"
+              variant="outline"
+              size="small"
+              @click="(event: MouseEvent) => emit('select', event, item)"
+            />
+          </template>
+        </IntegrationCard>
       </li>
     </ul>
   </section>

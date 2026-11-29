@@ -140,7 +140,7 @@
         :severity="row.change > 0 ? 'danger' : row.change < 0 ? 'success' : 'neutral'"
         :icon="
           row.change > 0
-            ? 'az az-arrow-up-right'
+            ? 'az az-arrow-up-right rtl:-scale-x-100'
             : row.change < 0
               ? 'az az-arrow-down-right'
               : 'az az-minus'

@@ -10,7 +10,7 @@
   import Resizable from '@aziontech/ui/resizable'
   import Tooltip from '@aziontech/ui/tooltip'
   import type { TraceSpan, TraceView } from '@aziontech/ui/trace'
-  import { computed, ref } from 'vue'
+  import { computed, ref, watch } from 'vue'
 
   import { useEventsExplorerColumns } from './composables/use-events-explorer-columns'
   import { useEventsExplorerDocument } from './composables/use-events-explorer-document'
@@ -223,6 +223,21 @@
     emit('select', event, log.sourceEvents.value.find((record) => record.id === row.id) ?? row)
   )
   const { documentEvent, documentDrawerOpen, documentPaneExpanded, closeDocument } = selection
+
+  const ROOMY_WIDTH = 1440
+  let fieldsFolded = false
+  watch(documentPaneExpanded, (open) => {
+    if (open) {
+      const width = explorerEl.value?.offsetWidth ?? 0
+      if (width > 0 && width < ROOMY_WIDTH && fieldsOpen.value) {
+        fieldsOpen.value = false
+        fieldsFolded = true
+      }
+    } else if (fieldsFolded) {
+      fieldsOpen.value = true
+      fieldsFolded = false
+    }
+  })
   const { documentFields, documentRows, documentTabs } = useEventsExplorerDocument(
     log,
     selection.selectedEvent,
@@ -345,6 +360,7 @@
                 :format-clock="format.formatEventClockSeconds"
                 @open="selection.openDocument"
                 @load-more="(event: Event) => emit('load-more', event)"
+                @clear-search="search = ''"
               />
             </div>
           </div>

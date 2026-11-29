@@ -5,7 +5,7 @@
 - Surface: app
 - Source: `blocks/view/view-file-browser/view-file-browser.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-file-browser")`
-- Components: [Alert](../../components/alert.md), [Breadcrumb](../../components/breadcrumb.md), [Button](../../components/button.md), [Card](../../components/card.md), [CollectionPreferences](../../components/collection-preferences.md), [Combobox](../../components/combobox.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DialogContent`, `DialogDescription`, [Dialog](../../components/dialog.md), `DialogTitle`, `DropdownMenuGroup`, `DropdownMenuItem`, [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), [FileDropzone](../../components/file-dropzone.md), [FileTokenGroup](../../components/file-token-group.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [SplitButton](../../components/split-button.md), `TableCellActions`, `TableCellTime`, `TableSearch`, [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), [UploadProgress](../../components/upload-progress.md), `use-file-picker`, `use-locale`
+- Components: [Alert](../../components/alert.md), [Breadcrumb](../../components/breadcrumb.md), [Button](../../components/button.md), [Card](../../components/card.md), [CollectionPreferences](../../components/collection-preferences.md), [Combobox](../../components/combobox.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DialogContent`, `DialogDescription`, [Dialog](../../components/dialog.md), `DialogTitle`, `DropdownMenuGroup`, `DropdownMenuItem`, [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), [FileDropzone](../../components/file-dropzone.md), [FileTokenGroup](../../components/file-token-group.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [SplitButton](../../components/split-button.md), `TableCellActions`, `TableCellTime`, `TableSearch`, [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), [UploadProgress](../../components/upload-progress.md), `use-collection`, `use-file-picker`, `use-locale`
 - Skills: `azion-ui-tables`, `azion-ui-lists`, `azion-ui-states`
 
 ## Asked as
@@ -34,7 +34,7 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 
 ### A. Surface — `Card`, `DataTable`, `DataTablePagination` (required)
 
-One `Card :padded="false"` around a `DataTable :bordered="false"` with `row-key`, `sortable` with `manual-sorting` and `v-model:sorting` (the block orders the rows so `..` and the folders stay first: Size sorts on a numeric `bytes` field and Last modified on the `modifiedAt` timestamp, within folders and within files), the search text bound to the toolbar `TableSearch` `v-model` (through `FolderSearchRow` `v-model:search`), `DataTablePagination` in the `footer` slot at 50 rows (25, 50, 100), and `:loading`; Download CSV calls `exportCsv({ filename: 'files.csv' })`. Name is the `principal` column; actions are `type: 'action'` and not hideable. Everything above the rows lives in the table's `#toolbar` slot, so there is no separate page heading.
+One `Card :padded="false"` around a `DataTable :bordered="false"` with `row-key`, `sortable` with `manual-sorting` and `v-model:sorting` (the block orders the rows so `..` and the folders stay first: Size sorts on a numeric `bytes` field and Last modified on the `modifiedAt` timestamp, within folders and within files), the search text bound to the toolbar `TableSearch` `v-model` (through `FolderSearchRow` `v-model:search`), `DataTablePagination` in the `footer` slot at 50 rows (25, 50, 100), shown only while a row is listed (an empty folder or a search with no match prints no `0 of 0` pager), and `:loading`; Download CSV calls `exportCsv({ filename: 'files.csv' })`. Name is the `principal` column; actions are `type: 'action'` and not hideable. Everything above the rows lives in the table's `#toolbar` slot, so there is no separate page heading.
 
 ### B. Storage title and search — `TableSearch` (required)
 
@@ -50,11 +50,11 @@ The last toolbar control is `CollectionPreferences` with only its columns sectio
 
 ### E. Path and create — `Breadcrumb`, `SplitButton` (required)
 
-A `Breadcrumb` of the folder path starts at the storage name; each crumb jumps back to that depth. Beside it the primary medium Add to files `SplitButton` offers Upload file and Add folder. It is the page's only primary action.
+A `Breadcrumb` of the folder path starts at the storage name; each crumb jumps back to that depth. Beside it the primary medium Add to files `SplitButton` offers Upload file and Add folder; while the toolbar is narrower than `--container-md` the breadcrumb takes its own row above it, so the current folder is never cut to a few letters. It is the page's only primary action.
 
 ### F. Cell recipes — `TableCellTime` (optional)
 
-Folders sort first with a link-coloured folder glyph; the folder name is a `Button variant="link"` that opens it (a row click does the same for a pointer), and the `..` name is a link button named Go up to the parent folder; a `..` row leads back up once inside a folder; files take a glyph by extension. Size is muted. Last modified is `TableCellTime`: the editor's avatar and a relative time that updates every minute, with the absolute time in its tooltip.
+Folders sort first with a link-coloured folder glyph; the folder name is a `Button variant="link"` that opens it (a row click does the same for a pointer), and the `..` name is a link button named Go up to the parent folder; a `..` row leads back up once inside a folder; files take a glyph by extension (`az-json` for JSON, the generic `az-file` for a font or any type without its own glyph). Size (96 px) is muted. Last modified (176 px) is `TableCellTime`: the editor's avatar and a relative time that updates every minute, with the absolute time in its tooltip; both columns have fixed widths, so the loading rows lay out like the loaded table. While the table is narrower than `--container-sm` both columns hide (`narrow: false`) and a file's size and relative time move under its name, so the frozen actions column never covers half a cell.
 
 ### G. Row actions — `TableCellActions`, `DropdownMenuGroup`, `DropdownMenuItem` (required)
 
@@ -275,6 +275,7 @@ Each variant is the same screen in another state: `get_block("view/view-file-bro
   import type { SplitButtonItem } from '@aziontech/ui/split-button'
   import TableCellTime from '@aziontech/ui/table-cell-time'
   import type { UploadProgressItem } from '@aziontech/ui/upload-progress'
+  import { matchesText } from '@aziontech/ui/use-collection'
   import { computed, nextTick, ref } from 'vue'
 
   import { fileColumns, type FileRow } from './lib/file-rows'
@@ -489,6 +490,18 @@ Each variant is the same screen in another state: `get_block("view/view-file-bro
   if (props.defaultMoveOpen) {
     openMove(selectedKeys.value.flatMap((name) => rows.value.filter((item) => item.id === name)))
   }
+
+  const hasListedRows = computed(() =>
+    sortedRows.value.some(
+      (row) =>
+        row.kind !== 'parent' &&
+        matchesText({ ...row, bytes: String(row.bytes) }, search.value, [
+          'name',
+          'bytes',
+          'modifiedAt'
+        ])
+    )
+  )
 </script>
 
 <template>
@@ -597,7 +610,10 @@ Each variant is the same screen in another state: `get_block("view/view-file-bro
                   @add-item="onAddItem"
                 />
               </template>
-              <template #footer>
+              <template
+                v-if="hasListedRows"
+                #footer
+              >
                 <DataTablePagination
                   :page-size="50"
                   :page-size-options="[25, 50, 100]"
@@ -810,8 +826,8 @@ const GLYPHS: Record<string, string> = {
   html: 'az az-code',
   js: 'az az-code',
   css: 'az az-code',
-  json: 'az az-database',
-  woff2: 'az az-star',
+  json: 'az az-json',
+  woff2: 'az az-file',
   log: 'az az-align-left',
   txt: 'az az-file'
 }
@@ -825,8 +841,14 @@ export const fileColumns: TableColumn[] = [
     hideable: false,
     grow: 3
   },
-  { accessorKey: 'bytes', header: 'Size', sortable: true, minWidth: 80 },
-  { accessorKey: 'modifiedAt', header: 'Last modified', sortable: true, minWidth: 80 },
+  { accessorKey: 'bytes', header: 'Size', sortable: true, width: 96, narrow: false },
+  {
+    accessorKey: 'modifiedAt',
+    header: 'Last modified',
+    sortable: true,
+    width: 176,
+    narrow: false
+  },
   { id: 'actions', type: 'action', hideable: false }
 ]
 
@@ -986,6 +1008,7 @@ export const destinationOptionsOf = (paths: string[]) => [
 ```ts
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
+  import TableCellTime from '@aziontech/ui/table-cell-time'
 
   import type { FileRow } from '../lib/file-rows'
 
@@ -1032,12 +1055,30 @@ export const destinationOptionsOf = (paths: string[]) => [
       class="min-w-0"
       @click.stop="(event: MouseEvent) => emit('open', event, item)"
     />
-    <span
+    <div
       v-else
-      dir="ltr"
-      class="truncate"
-      >{{ value }}</span
+      class="flex min-w-0 flex-col"
     >
+      <span
+        dir="ltr"
+        class="truncate"
+        >{{ value }}</span
+      >
+      <span
+        data-slot="narrow-summary"
+        class="flex min-w-0 items-center gap-(--spacing-xs) text-body-xs text-(--text-muted) @sm/table:hidden"
+      >
+        <span
+          dir="ltr"
+          class="shrink-0"
+          >{{ item.size }}</span
+        >
+        <TableCellTime
+          v-if="item.modifiedAt"
+          :value="item.modifiedAt"
+        />
+      </span>
+    </div>
   </div>
 </template>
 ```
@@ -1780,7 +1821,7 @@ export const destinationOptionsOf = (paths: string[]) => [
 <template>
   <div
     ref="selectionHostEl"
-    class="flex w-full flex-col gap-(--spacing-sm)"
+    class="@container/files-toolbar flex w-full flex-col gap-(--spacing-sm)"
   >
     <StorageTitle :name="rootName" />
 
@@ -1792,8 +1833,8 @@ export const destinationOptionsOf = (paths: string[]) => [
       @download="(event) => emit('download', event)"
     />
 
-    <div class="flex w-full items-center justify-between gap-(--spacing-xs)">
-      <div class="min-w-0 flex-1">
+    <div class="flex w-full flex-wrap items-center justify-between gap-(--spacing-xs)">
+      <div class="min-w-0 basis-full @md/files-toolbar:basis-0 @md/files-toolbar:grow">
         <Breadcrumb
           :items="crumbs"
           class="w-full"

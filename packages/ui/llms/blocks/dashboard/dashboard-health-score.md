@@ -1,6 +1,6 @@
 # DashboardHealthScore (`dashboard/dashboard-health-score`)
 
-> A health score dashboard: how well something performs for the people who use it, read as one score out of 100 and its bands. A page heading with the period Select sits over the overall score, a ChartCard with the figure, its band Tag (Good at 80 or more, Fair from 50 to 79, Poor under 50), the top cause of poor samples and a Line Chart of the score per hour. Two ChartCards rank the score per application and per location in a BarList, lowest first, each row naming its top cause. An hourly score card gives every application a Tracker strip, one block per hour colored by band, with its current band Tag at the end of the row. Under the grid, a Card lists the open incidents as Item rows: what is affected, the cause, how many devices and what share of samples, when it opened, and its band. Built from `BarList`, `Card`, `Chart`, `ChartCard`, `EmptyState`, `Hint`, `Item`, `PageHeader`, `Select`, `Skeleton`, `StatTile`, `Tag`, `Tracker` and `Alert`. The RealUser variant shows the real-user web vitals behind such a score: median page load time, largest contentful paint, first input delay and sessions, with a trend tile per vital. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main.
+> A health score dashboard: how well something performs for the people who use it, read as one score out of 100 and its bands. A page heading with the period Select sits over the overall score, a ChartCard with the figure, its band Tag (Good at 80 or more, Fair from 50 to 79, Poor under 50), the top cause of poor samples and a Line Chart of the score per hour. Two ChartCards rank the score per application and per location in a BarList, lowest first, each row naming its top cause. An hourly score card gives every application a Tracker strip, one block per hour colored by band, with its current band Tag at the end of the row. Under the grid, a Card lists the open incidents as Item rows: what is affected, the cause, how many devices and what share of samples, when it opened, and its band. Built from `BarList`, `Card`, `Chart`, `ChartCard`, `EmptyState`, `Hint`, `Item`, `PageHeader`, `Select`, `Skeleton`, `StatTile`, `Tag`, `Tracker` and `Alert`. The RealUser variant shows the real-user web vitals behind such a score: median page load time, largest contentful paint, interaction to next paint and sessions, the two Core Web Vitals rated Good, Needs improvement or Poor, with a trend tile per vital. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main.
 
 - Surface: app
 - Source: `blocks/dashboard/dashboard-health-score/dashboard-health-score.vue` in `@aziontech/ui`
@@ -110,9 +110,12 @@ and its band.
 Variant RealUser only: the timings measured in the reader's browsers that such a score is built
 from. Title `Real-user monitoring`, and a medium Period `Select` (`Last hour`, `Last 24 hours`,
 `Last 7 days`, `Last 30 days`) in the `PageHeader` actions drives every figure. Four vitals
-`StatTile`s (`variant="sans"`) lead: `Page load time`, `Largest contentful paint`, `First input delay`,
-`Sessions`, each a median value beside its unit (`s`, `ms`, `K`) with no delta, and a `Hint` in the
-aside that defines the timing. Under them, a two-column grid of trend `StatTile`s, one per vital,
+`StatTile`s (`variant="sans"`) lead: `Page load time`, `Largest contentful paint`, `Interaction to next paint`
+(the Core Web Vital that replaced First input delay in 2024), `Sessions`, each a median value beside
+its unit (`s`, `ms`, `K`) with no delta, and a `Hint` in the aside that defines the timing and its
+thresholds. The two Core Web Vitals carry their rating as a small `Tag` in the aside: `Good` (success),
+`Needs improvement` (warning) or `Poor` (danger), at 2.5 s and 4 s for Largest contentful paint and
+200 ms and 500 ms for Interaction to next paint. Under them, a two-column grid of trend `StatTile`s, one per vital,
 each with the latest value, its unit, a sparkline of the period and the period name in the aside.
 A timing has no "previous period" the reader acts on here, so these tiles carry no delta and no
 `inverse`.
@@ -187,7 +190,7 @@ Then delete `sample.ts` and its import.
 - **Title:** `Experience score`.
 - **Band words:** one word each. `Good`, `Fair`, `Poor`.
 - **Cause:** subject, a middle dot, the cause in lowercase. `CRM · slow DNS lookups`.
-- **RealUser:** title `Real-user monitoring`, description `Real-user timings collected in the browser, for the selected period.`; tile labels are the timing in sentence case (`First input delay`); the aside of a trend tile is the period name (`Last 24 hours`).
+- **RealUser:** title `Real-user monitoring`, description `Real-user timings collected in the browser, for the selected period.`; tile labels are the timing in sentence case (`Interaction to next paint`); the aside of a trend tile is the period name (`Last 24 hours`).
 - **Empty state:** name the period. `No open incidents in the last 24 hours` / `An incident opens when an application or a location stays poor for several samples in a row.`
 
 ## Accessibility
@@ -218,7 +221,7 @@ Then delete `sample.ts` and its import.
 - `Loading` — While the period loads, the chart, the rankings and the trackers render their own Skeleton and the incidents hold Skeleton rows, so the page does not reflow when data arrives.
 - `Empty` — A period with no samples. The score shows a dash with no band, and every region keeps its box with an empty state that names the period and says what fills it.
 - `Error` — The request for the period failed: one danger `Alert` under the page heading names what did not load and offers Retry; the tiles read as dashes over a quiet band and every card keeps its header over a quiet `Not available.` line.
-- `RealUser` — Real-user monitoring: a Period Select in the header drives four vitals StatTiles (page load time, largest contentful paint, first input delay, sessions) that read a median value beside its unit with no delta and a Hint on the label, over a two-column grid of trend StatTiles with the latest value, a sparkline of the period and the period name in the aside.
+- `RealUser` — Real-user monitoring: a Period Select in the header drives four vitals StatTiles (page load time, largest contentful paint, interaction to next paint, sessions) that read a median value beside its unit with no delta and a Hint on the label, over a two-column grid of trend StatTiles with the latest value, a sparkline of the period and the period name in the aside.
 
 Each variant is the same screen in another state: `get_block("dashboard/dashboard-health-score", { variant })`, or the file under `blocks/dashboard/dashboard-health-score/variants/`.
 
@@ -1528,6 +1531,7 @@ export interface RealUserVital {
   unit: string
   decimals: number
   description: string
+  thresholds?: [number, number]
 }
 
 export interface RealUserTrend {
@@ -1552,15 +1556,19 @@ export const sampleVitals: RealUserVital[] = [
     value: 1.86,
     unit: 's',
     decimals: 2,
-    description: 'Median time until the largest element on the page is painted, across sessions.'
+    description:
+      'Median time until the largest element on the page is painted, across sessions. Good is 2.5 s or less, poor over 4 s.',
+    thresholds: [2.5, 4]
   },
   {
-    id: 'first-input-delay',
-    label: 'First input delay',
-    value: 18,
+    id: 'interaction-to-next-paint',
+    label: 'Interaction to next paint',
+    value: 140,
     unit: 'ms',
     decimals: 0,
-    description: 'Median delay between the first interaction and the page responding to it.'
+    description:
+      'Median time from a click, tap or key press to the next frame the page paints. Good is 200 ms or less, poor over 500 ms.',
+    thresholds: [200, 500]
   },
   {
     id: 'sessions',
@@ -1580,7 +1588,12 @@ export const sampleTrends: RealUserTrend[] = [
     unit: 's',
     range: [1.2, 3.1]
   },
-  { id: 'first-input-delay', label: 'First input delay', unit: 'ms', range: [8, 46] },
+  {
+    id: 'interaction-to-next-paint',
+    label: 'Interaction to next paint',
+    unit: 'ms',
+    range: [70, 240]
+  },
   { id: 'sessions', label: 'Sessions', unit: 'K', range: [8, 32] }
 ]
 

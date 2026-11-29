@@ -3,10 +3,11 @@
   import PageHeader from '@aziontech/ui/page-header'
   import Select from '@aziontech/ui/select'
   import StatTile from '@aziontech/ui/stat-tile'
+  import Tag, { type TagSeverity } from '@aziontech/ui/tag'
   import { useLocale } from '@aziontech/ui/use-locale'
   import { computed, ref } from 'vue'
 
-  import { sampleFractions, sampleTrends, sampleVitals } from '../sample'
+  import { type RealUserVital, sampleFractions, sampleTrends, sampleVitals } from '../sample'
 
   const periods: { value: string; label: string }[] = [
     { value: '1h', label: 'Last hour' },
@@ -60,6 +61,16 @@
     })
   )
 
+  const rating = (
+    vital: Omit<RealUserVital, 'value'> & { value: number | null }
+  ): { label: string; severity: TagSeverity } | null => {
+    if (!vital.thresholds || vital.value === null) return null
+    const [good, poor] = vital.thresholds
+    if (vital.value <= good) return { label: 'Good', severity: 'success' }
+    if (vital.value <= poor) return { label: 'Needs improvement', severity: 'warning' }
+    return { label: 'Poor', severity: 'danger' }
+  }
+
   const trendTitle = (panel: { id: string; label: string }) =>
     panel.id === 'sessions' ? `${panel.label} per hour` : `${panel.label}, hourly median`
 </script>
@@ -103,6 +114,12 @@
               :format-value="formatFixed(vital.decimals)"
             >
               <template #aside>
+                <Tag
+                  v-if="rating(vital)"
+                  :label="rating(vital)!.label"
+                  :severity="rating(vital)!.severity"
+                  size="small"
+                />
                 <Hint :content="vital.description" />
               </template>
             </StatTile>

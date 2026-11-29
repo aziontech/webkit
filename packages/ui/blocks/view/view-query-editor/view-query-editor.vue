@@ -305,9 +305,9 @@
           class="flex min-h-0 flex-1 flex-col"
         >
           <div
-            class="flex items-center justify-between gap-(--spacing-sm) border-b border-(--border-default) px-(--spacing-sm) py-(--spacing-xs)"
+            class="flex flex-wrap items-center justify-between gap-(--spacing-sm) border-b border-(--border-default) px-(--spacing-sm) py-(--spacing-xs)"
           >
-            <div class="flex min-w-0 items-center gap-(--spacing-xs)">
+            <div class="flex min-w-0 grow basis-40 items-center gap-(--spacing-xs)">
               <div
                 v-if="!leftOpen"
                 class="flex shrink-0 md:hidden"
@@ -328,11 +328,13 @@
                 selectedTable.name
               }}</span>
             </div>
-            <ToggleGroup
-              v-model="tableView"
-              :options="tableViewOptions"
-              aria-label="Table view"
-            />
+            <div class="flex shrink-0 [&>[data-slot=toggle-group]]:flex-nowrap">
+              <ToggleGroup
+                v-model="tableView"
+                :options="tableViewOptions"
+                aria-label="Table view"
+              />
+            </div>
           </div>
 
           <TableDataView

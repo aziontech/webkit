@@ -5,6 +5,8 @@
   import IconButton from '@aziontech/ui/icon-button'
   import ToggleGroup, { type ToggleGroupOption } from '@aziontech/ui/toggle-group'
 
+  import { useNarrowViewport } from '../composables/use-narrow-viewport'
+
   export interface SpendCardProps {
     /** Columns of the 12-column grid the card spans. */
     span: number
@@ -20,7 +22,7 @@
     error: string
   }
 
-  withDefaults(defineProps<SpendCardProps>(), { forms: () => [] })
+  const props = withDefaults(defineProps<SpendCardProps>(), { forms: () => [] })
 
   const emit = defineEmits<{
     select: [event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue]
@@ -29,6 +31,19 @@
   const form = defineModel<string>('form', { default: '' })
 
   defineSlots<{ default(): unknown }>()
+
+  const narrow = useNarrowViewport('(width < 40rem)')
+
+  const FORM_PREFIX = 'form:'
+
+  const onSelect = (event: MouseEvent | KeyboardEvent, value: DropdownMenuItemValue) => {
+    const picked =
+      typeof value === 'string' && value.startsWith(FORM_PREFIX)
+        ? props.forms.find((option) => `${FORM_PREFIX}${option.value}` === value)
+        : undefined
+    if (picked) form.value = String(picked.value)
+    else emit('select', event, value)
+  }
 </script>
 
 <template>
@@ -39,17 +54,21 @@
         <Hint :content="hint" />
       </span>
       <ChartCard.Action>
-        <ToggleGroup
+        <div
           v-if="forms.length"
-          v-model="form"
-          :options="forms"
-          size="small"
-          :aria-label="`Chart form for ${title}`"
-        />
+          class="hidden sm:flex"
+        >
+          <ToggleGroup
+            v-model="form"
+            :options="forms"
+            size="small"
+            :aria-label="`Chart form for ${title}`"
+          />
+        </div>
         <DropdownMenu
           side="bottom"
           align="end"
-          @select="(event, value) => emit('select', event, value)"
+          @select="onSelect"
         >
           <DropdownMenu.Trigger>
             <IconButton
@@ -59,6 +78,19 @@
               :aria-label="`More options for ${title}`"
             />
           </DropdownMenu.Trigger>
+          <DropdownMenu.Group
+            v-if="narrow && forms.length"
+            label="Chart form"
+          >
+            <DropdownMenu.Item
+              v-for="option in forms"
+              :key="String(option.value)"
+              type="radio"
+              :value="`${FORM_PREFIX}${option.value}`"
+              :label="String(option.label ?? option.value)"
+              :selected="form === String(option.value)"
+            />
+          </DropdownMenu.Group>
           <DropdownMenu.Group>
             <DropdownMenu.Item
               value="export"

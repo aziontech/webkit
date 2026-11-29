@@ -29,7 +29,7 @@
       <Link
         label="View all usage"
         size="medium"
-        href="#"
+        href="/usage"
       />
     </template>
   </Card>

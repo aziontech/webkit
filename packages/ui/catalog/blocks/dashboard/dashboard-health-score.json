@@ -17,7 +17,7 @@
   },
   {
    "name": "RealUser",
-   "summary": "Real-user monitoring: a Period Select in the header drives four vitals StatTiles (page load time, largest contentful paint, first input delay, sessions) that read a median value beside its unit with no delta and a Hint on the label, over a two-column grid of trend StatTiles with the latest value, a sparkline of the period and the period name in the aside.",
+   "summary": "Real-user monitoring: a Period Select in the header drives four vitals StatTiles (page load time, largest contentful paint, interaction to next paint, sessions) that read a median value beside its unit with no delta and a Hint on the label, over a two-column grid of trend StatTiles with the latest value, a sparkline of the period and the period name in the aside.",
    "file": "blocks/dashboard/dashboard-health-score/variants/real-user.vue"
   }
  ],

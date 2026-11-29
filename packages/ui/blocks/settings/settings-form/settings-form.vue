@@ -15,7 +15,7 @@
   import { toast } from '@aziontech/ui/toast'
   import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
   import { useUnsavedChanges } from '@aziontech/ui/use-unsaved-changes'
-  import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
+  import { computed, nextTick, reactive, ref, watch } from 'vue'
 
   import { sampleProfile } from './sample'
 
@@ -40,7 +40,7 @@
     defaultDraft?: Partial<SettingsFormProfile>
     /** The save is in flight: the fieldset and Discard lock and Save spins. */
     loading?: boolean
-    /** Why the save failed, shown in the error toast with Retry; the edits are kept. */
+    /** Why the save failed, shown in the save bar beside Save, which retries; the edits are kept. */
     error?: string
   }
 
@@ -112,33 +112,13 @@
     submit(event)
   }
 
-  const showFailure = () => {
-    toast.error("The profile wasn't saved.", {
-      id: SAVE_TOAST,
-      description: props.error,
-      action: { label: 'Retry', onClick: (event: MouseEvent) => submit(event) }
-    })
-  }
-
-  onMounted(() => {
-    if (props.error) showFailure()
-  })
-
-  watch(
-    () => props.error,
-    (next) => {
-      if (next && !props.loading) showFailure()
-    }
-  )
+  const failed = computed(() => props.error !== '' && !props.loading)
 
   watch(
     () => props.loading,
     (now, before) => {
       if (!before || now) return
-      if (props.error) {
-        showFailure()
-        return
-      }
+      if (props.error) return
       commit()
       submitted.value = false
       toast.success('Profile saved.', { id: SAVE_TOAST })
@@ -319,6 +299,22 @@
       shortcut="meta+s"
       @save="onSaveShortcut"
     >
+      <template
+        v-if="failed"
+        #leading
+      >
+        <i
+          class="az az-circle-alert mt-0.5 shrink-0 text-body-sm text-(--danger-mark)"
+          aria-hidden="true"
+        />
+        <p
+          role="alert"
+          class="min-w-0 text-body-sm text-(--text-default)"
+        >
+          <span class="text-label-sm">The profile wasn't saved.</span>
+          {{ error }}
+        </p>
+      </template>
       <template #actions>
         <Button
           type="button"

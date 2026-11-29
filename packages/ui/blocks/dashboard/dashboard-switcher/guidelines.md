@@ -59,7 +59,7 @@ An outlined medium `IconButton` at the end of the row, named Refresh by its `Too
 
 ### F. Applied period — `FilterMenu.ChipGroup` (required)
 
-The applied period as a chip under the controls (`Period: Last 24 hours`), bound to the same model as the menu. Removing it returns the dashboard to the default period (Last 24 hours) and the chip leaves. Hidden with the filter.
+The applied period as a chip under the controls (`Period: Last 24 hours`), bound to the same model as the menu. The period is required: removing the chip writes the default period (Last 24 hours) back into the model, so the chip comes back naming it and the screen always says which period the figures read. Hidden with the filter.
 
 ### G. Dashboard body — `StatTile`, `Hint`, `ChartCard`, `Chart`, `BarList`, `Alert` (required)
 
@@ -149,7 +149,7 @@ Then delete `sample.ts` and its import.
 - Default: Traffic over the last 24 hours.
 - OwnPeriod: `v-model:view` set to Executive summary; the shared filter and chip are hidden and the quarter `ToggleGroup` shows.
 - Loading: `loading` with no `data`; tiles, chart and list render their Skeletons.
-- Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a quiet band and every region keeps its header over `Not available.`
+- Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a `Couldn't load` band (each `StatTile` takes the `error`) and every region keeps its header over `Not available.`
 - Empty: `data` with no series and no bars; the tiles show dashes, the chart and the ranked list show their empty state (`No data in this period`).
 - Refetching: `loading` while `data` is shown, after a period change or Refresh; the chart holds the previous render at reduced opacity and Refresh shows its spinner.
 

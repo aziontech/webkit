@@ -55,7 +55,7 @@
 <template>
   <div
     ref="selectionHostEl"
-    class="flex w-full flex-col gap-(--spacing-sm)"
+    class="@container/files-toolbar flex w-full flex-col gap-(--spacing-sm)"
   >
     <StorageTitle :name="rootName" />
 
@@ -67,8 +67,8 @@
       @download="(event) => emit('download', event)"
     />
 
-    <div class="flex w-full items-center justify-between gap-(--spacing-xs)">
-      <div class="min-w-0 flex-1">
+    <div class="flex w-full flex-wrap items-center justify-between gap-(--spacing-xs)">
+      <div class="min-w-0 basis-full @md/files-toolbar:basis-0 @md/files-toolbar:grow">
         <Breadcrumb
           :items="crumbs"
           class="w-full"

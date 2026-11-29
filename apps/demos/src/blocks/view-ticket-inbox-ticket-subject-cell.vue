@@ -17,9 +17,7 @@
 </script>
 
 <template>
-  <div
-    class="flex min-w-0 items-start gap-(--spacing-xs) max-sm:w-[60vw] sm:max-w-(--container-xs)"
-  >
+  <div class="flex min-w-0 items-start gap-(--spacing-xs) @sm/table:max-w-(--container-xs)">
     <span
       class="mt-(--spacing-xs) size-2 shrink-0 rounded-full data-[unread]:bg-(--info-mark)"
       :data-unread="ticket.unread || null"
@@ -57,7 +55,7 @@
       </div>
       <div
         data-testid="ticket-triage"
-        class="flex min-w-0 flex-wrap items-center gap-(--spacing-xs) sm:hidden"
+        class="flex min-w-0 flex-wrap items-center gap-(--spacing-xs) @sm/table:hidden"
       >
         <TableCellStatus
           :label="ticket.status"

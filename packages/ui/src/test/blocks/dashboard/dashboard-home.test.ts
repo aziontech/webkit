@@ -29,7 +29,9 @@ describe('dashboard/dashboard-home', () => {
     const view = render(Home)
     const rows = view.getAllByRole('link', { name: /marketing-site/ })
     expect(rows.every((row) => row.getAttribute('href') === '/projects/4410203040')).toBe(true)
-    expect(view.getByRole('link', { name: 'Projects' }).getAttribute('href')).toBe('/projects')
+    expect(view.getByRole('link', { name: 'View all projects' }).getAttribute('href')).toBe(
+      '/projects'
+    )
     expect(view.getByRole('link', { name: /Set up your coding agent/ }).getAttribute('href')).toBe(
       '/agents/setup'
     )

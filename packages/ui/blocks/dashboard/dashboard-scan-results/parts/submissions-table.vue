@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import Button from '@aziontech/ui/button'
   import DataTable from '@aziontech/ui/data-table'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
   import EmptyState from '@aziontech/ui/empty-state'
@@ -38,6 +39,13 @@
   const status = ref('all')
   const verdict = ref('all')
   const source = ref('all')
+
+  const clearFilters = () => {
+    search.value = ''
+    status.value = 'all'
+    verdict.value = 'all'
+    source.value = 'all'
+  }
 
   const rows = computed(() =>
     props.submissions.filter(
@@ -109,7 +117,16 @@
           icon="az az-search"
           title="No matching items"
           description="Change the search or the filters."
-        />
+        >
+          <template #actions>
+            <Button
+              label="Clear filters"
+              variant="outline"
+              size="small"
+              @click="clearFilters"
+            />
+          </template>
+        </EmptyState>
       </template>
       <template #cell-name="{ row }">
         <div class="flex min-w-0 items-center gap-(--spacing-xs)">

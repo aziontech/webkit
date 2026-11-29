@@ -53,6 +53,9 @@
   const form = reactive(blankForm())
   const formEl = ref<HTMLElement | null>(null)
   const editing = computed(() => Boolean(props.seed))
+  const phaseLabel = computed(
+    () => BUILDER_PHASES.find((phase) => phase.value === form.phase)?.label ?? form.phase
+  )
 
   const { submitting, nameError, criteriaErrors, argumentMissing, submit } = useRuleBuilderForm(
     form,
@@ -83,7 +86,7 @@
           <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
             <DrawerTitle>{{ editing ? 'Edit rule' : 'Add rule' }}</DrawerTitle>
             <p class="text-body-sm text-(--text-muted)">
-              Handle the conditional execution of behaviors through logical operators.
+              Choose when this rule runs and what it does.
             </p>
           </div>
         </PanelHeader>
@@ -138,12 +141,19 @@
                 <template #default>
                   <div class="flex flex-col gap-(--spacing-md) p-(--spacing-md)">
                     <div class="flex flex-col gap-(--spacing-xs)">
+                      <p
+                        v-if="editing"
+                        class="m-0 text-label-md text-(--text-default)"
+                      >
+                        {{ phaseLabel }}
+                      </p>
                       <RadioGroup
+                        v-else
                         v-model="form.phase"
                         variant="card"
                         name="rule-phase"
                         aria-label="Phase"
-                        :disabled="submitting || editing"
+                        :disabled="submitting"
                       >
                         <RadioGroup.Item
                           v-for="phase in BUILDER_PHASES"

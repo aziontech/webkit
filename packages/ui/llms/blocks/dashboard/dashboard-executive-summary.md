@@ -66,7 +66,8 @@ the reader compares shapes, not axes.
 
 ### G. Twelve-month change — `Tag` (required)
 
-The trend card's change over twelve months (`+25.2%`), and each goal's status (`On track`, `At risk`,
+The trend card's change over twelve months (`+25.2%`), after a muted `over 12 months` caption that names
+its window, so it never reads as the tile's change against last quarter beside it; and each goal's status (`On track`, `At risk`,
 `Off track`).
 
 ### H. Compact trends — `Chart` (required)
@@ -565,6 +566,11 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
                 <Hint :content="trend.description" />
               </span>
               <ChartCard.Action>
+                <span
+                  v-if="trend.change && !loading"
+                  class="text-label-sm text-(--text-muted)"
+                  >over {{ months.length }} months</span
+                >
                 <Tag
                   v-if="trend.change && !loading"
                   :label="trend.change.label"

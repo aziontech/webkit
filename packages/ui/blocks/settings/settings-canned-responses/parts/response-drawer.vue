@@ -234,7 +234,7 @@
               </Field>
 
               <Field.Set>
-                <Field.Legend>Visibility</Field.Legend>
+                <Field.Legend type="label">Visibility</Field.Legend>
                 <RadioGroup
                   v-model="form.visibility"
                   :name="ids.visibility"

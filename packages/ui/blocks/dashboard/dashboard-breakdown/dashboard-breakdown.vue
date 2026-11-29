@@ -92,10 +92,13 @@
 
   const period = defineModel<string>('period', { default: '12m' })
 
-  const comparison = 'this month vs previous month'
+  const comparison = 'vs last month'
   const kpisHeadingId = useId()
   const PLACEHOLDER_TREND: (number | null)[] = [null]
-  const tileTrend = (trend?: (number | null)[]) => (trend?.length ? trend : PLACEHOLDER_TREND)
+  const tileTrend = (trend?: (number | null)[]) => {
+    if (trend?.length) return trend
+    return nothing.value ? [] : PLACEHOLDER_TREND
+  }
 
   const tiles: { metric: BreakdownDashboardMetric; label: string; description: string }[] = [
     {

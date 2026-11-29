@@ -52,11 +52,11 @@ A resizable, collapsible start `Sidebar` named Fields with its own Search fields
 
 ### E. Log — `Chart`, `Skeleton`, `DataTable`, `Tag`, `EmptyState`, `Alert` (required)
 
-Above the table, a summary `dl` of Events, Errors and Avg request time, and the stacked volume `Chart` by level (`Chart.Bar type="histogram" stacked`: solid columns that touch, one per time bucket, with `Chart.Brush`, bound to `v-model:range`). Each level wears its step of the severity ramp (Error `severity-critical`, Warning `severity-medium`, Info `severity-low`, Debug `severity-info`), a `Chart.Legend` under the bars names each level (so a touch reader, who never sees the tooltip, still reads the colours), and `Chart.Tooltip total` lists every level in the bucket with a Total row under them and a footer hint: Click to filter to this bucket, or drag to select a span. Dragging across the chart selects a span and filters the period to it; from the keyboard the arrow keys step through buckets, Shift with the arrows extends a span and Enter applies it. The primary and every variant (Query, Sessions, EventDocument included) use this same `Chart`; no variant draws its own bars. Below it the event `DataTable`, `paginated` at 25 rows, with a detail column first, Level as a small `Tag` in the level's severity, and the columns chosen in the fields panel. While the explorer is too narrow for the document pane, Time, Level and Source fold into the Event cell: Level `Tag`, the clock time and the source on top, the event message wrapped under them, so a phone or tablet reads what happened without scrolling sideways. Its empty slot picks one small `EmptyState`: no traffic yet, no match for the search, or nothing in the window. When `error` is set, a danger `Alert` with the message and Retry takes the place of the summary, the chart and the table; the fields panel stays.
+Above the table, a summary `dl` of Events, Errors and Avg request time, and the stacked volume `Chart` by level (`Chart.Bar type="histogram" stacked`: solid columns that touch, one per time bucket, with `Chart.Brush`, bound to `v-model:range`). Each level wears its step of the severity ramp (Error `severity-critical`, Warning `severity-medium`, Info `severity-low`, Debug `severity-info`), a `Chart.Legend` under the bars names each level (so a touch reader, who never sees the tooltip, still reads the colours), and `Chart.Tooltip total` lists every level in the bucket with a Total row under them and a footer hint: Click to filter to this bucket, or drag to select a span. Dragging across the chart selects a span and filters the period to it; from the keyboard the arrow keys step through buckets, Shift with the arrows extends a span and Enter applies it. The primary and every variant (Query, Sessions, EventDocument included) use this same `Chart`; no variant draws its own bars. Below it the event `DataTable`, `paginated` at 25 rows, with a detail column first, Level as a small `Tag` in the level's severity, and the columns chosen in the fields panel. While the explorer is too narrow for the document pane, Time, Level and Source fold into the Event cell: Level `Tag`, the clock time and the source on top, the event message wrapped under them, so a phone or tablet reads what happened without scrolling sideways. Its empty slot picks one small `EmptyState`: no traffic yet, no match for the search (with a Clear search `Button` that empties it), or nothing in the window; while no event matches, the pagination footer hides. When `error` is set, a danger `Alert` with the message and Retry takes the place of the summary, the chart and the table; the fields panel stays.
 
 ### F. Event document — `Resizable`, `Tooltip`, `IconButton`, `Tag`, `Trace`, `CodeBlock` (required)
 
-Each row's detail cell is an `IconButton` named from what the reader sees, Open event: <message>, <time>, with `aria-expanded`, so a keyboard user opens an event with Tab and Enter; a row click does the same for a pointer. When the explorer is wide enough for the fields panel, the log and the document, the event opens in the end pane of a horizontal `Resizable` (`Resizable.Handle` named Resize the event panel, the pane 320 to 512 px, collapsed while no event is open), so the handle sits on the inner edge and dragging it inward widens the document. Its header holds the Event heading and a small Close `IconButton` in a `Tooltip`; the body shows the level and source as small `Tag`s, lists the fields and ends with the full event in a `CodeBlock` that copies it as JSON. When the event carries the `spans` of its request, a Trace section sits between the fields and the JSON: an unbordered `Trace` with `highlight-critical-path`, named Trace of request <request id>, so the reader goes from "this request was slow or failed" to the step that held it up without leaving the log.
+Each row's detail cell is an `IconButton` named from what the reader sees, Open event: <message>, <time>, with `aria-expanded`, so a keyboard user opens an event with Tab and Enter; a row click does the same for a pointer. When the explorer is wide enough for the fields panel, the log and the document, the event opens in the end pane of a horizontal `Resizable` (`Resizable.Handle` named Resize the event panel, the pane 320 to 512 px, collapsed while no event is open), so the handle sits on the inner edge and dragging it inward widens the document. Opening it below 1440 px folds the fields panel, and closing it opens the panel again, so the Event column keeps its width; the Event column is the principal, growing column with a 280 px floor, and Host stays at its content width. Its header holds the Event heading and a small Close `IconButton` in a `Tooltip`; the body shows the level and source as small `Tag`s, lists the fields and ends with the full event in a `CodeBlock` that copies it as JSON. When the event carries the `spans` of its request, a Trace section sits between the fields and the JSON: an unbordered `Trace` with `highlight-critical-path`, named Trace of request <request id>, so the reader goes from "this request was slow or failed" to the step that held it up without leaving the log.
 
 ### G. Narrow document — `Drawer`, `DrawerContent`, `PanelHeader`, `DrawerTitle`, `Tag`, `Trace`, `CodeBlock` (required)
 
@@ -263,7 +263,7 @@ Each variant is the same screen in another state: `get_block("view/view-events-e
   import Resizable from '@aziontech/ui/resizable'
   import Tooltip from '@aziontech/ui/tooltip'
   import type { TraceSpan, TraceView } from '@aziontech/ui/trace'
-  import { computed, ref } from 'vue'
+  import { computed, ref, watch } from 'vue'
 
   import { useEventsExplorerColumns } from './composables/use-events-explorer-columns'
   import { useEventsExplorerDocument } from './composables/use-events-explorer-document'
@@ -476,6 +476,21 @@ Each variant is the same screen in another state: `get_block("view/view-events-e
     emit('select', event, log.sourceEvents.value.find((record) => record.id === row.id) ?? row)
   )
   const { documentEvent, documentDrawerOpen, documentPaneExpanded, closeDocument } = selection
+
+  const ROOMY_WIDTH = 1440
+  let fieldsFolded = false
+  watch(documentPaneExpanded, (open) => {
+    if (open) {
+      const width = explorerEl.value?.offsetWidth ?? 0
+      if (width > 0 && width < ROOMY_WIDTH && fieldsOpen.value) {
+        fieldsOpen.value = false
+        fieldsFolded = true
+      }
+    } else if (fieldsFolded) {
+      fieldsOpen.value = true
+      fieldsFolded = false
+    }
+  })
   const { documentFields, documentRows, documentTabs } = useEventsExplorerDocument(
     log,
     selection.selectedEvent,
@@ -598,6 +613,7 @@ Each variant is the same screen in another state: `get_block("view/view-events-e
                 :format-clock="format.formatEventClockSeconds"
                 @open="selection.openDocument"
                 @load-more="(event: Event) => emit('load-more', event)"
+                @clear-search="search = ''"
               />
             </div>
           </div>
@@ -736,8 +752,8 @@ export const sampleFields: EventsExplorerField[] = [
   { id: 'time', label: 'Time', core: true, minWidth: 80, mono: true },
   { id: 'level', label: 'Level', core: true, minWidth: 104 },
   { id: 'sourceLabel', label: 'Source', core: true, minWidth: 80 },
-  { id: 'message', label: 'Event', core: true, principal: true, grow: 3 },
-  { id: 'host', label: 'Host', category: 'request', grow: 2, mono: true },
+  { id: 'message', label: 'Event', core: true, principal: true, grow: 3, minWidth: 280 },
+  { id: 'host', label: 'Host', category: 'request', minWidth: 160, mono: true },
   { id: 'requestMethod', label: 'Method', category: 'request', minWidth: 80, mono: true },
   { id: 'requestUri', label: 'Path', category: 'request', grow: 2, mono: true },
   { id: 'status', label: 'Status', category: 'response', align: 'end', minWidth: 80, mono: true },
@@ -3316,6 +3332,7 @@ export const tokensForFilters = (
 
 ```ts
 <script setup lang="ts">
+  import Button from '@aziontech/ui/button'
   import DataTable, { type TableColumn, type TableExposed } from '@aziontech/ui/data-table'
   import DataTableLoadMore from '@aziontech/ui/data-table-load-more'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
@@ -3367,6 +3384,7 @@ export const tokensForFilters = (
   const emit = defineEmits<{
     open: [event: MouseEvent | KeyboardEvent, row: EventRow]
     'load-more': [event: Event]
+    'clear-search': [event: MouseEvent]
   }>()
 
   const page = defineModel<number>('page', { required: true })
@@ -3502,7 +3520,16 @@ export const tokensForFilters = (
             icon="az az-search"
             title="No events match this search"
             description="Clear the search, or widen the period to cover more of the log."
-          />
+          >
+            <template #actions>
+              <Button
+                label="Clear search"
+                variant="outline"
+                size="small"
+                @click="(event: MouseEvent) => emit('clear-search', event)"
+              />
+            </template>
+          </EmptyState>
           <EmptyState
             v-else
             key="no-events"
@@ -3519,7 +3546,10 @@ export const tokensForFilters = (
             @load-more="(event: Event) => emit('load-more', event)"
           />
         </template>
-        <template #footer>
+        <template
+          v-if="(total ?? events.length) > 0"
+          #footer
+        >
           <DataTablePagination
             v-model:page="page"
             v-model:page-size="pageSize"

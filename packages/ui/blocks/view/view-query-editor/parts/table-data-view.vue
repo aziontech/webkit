@@ -79,9 +79,9 @@
 <template>
   <div class="flex min-h-0 flex-1 flex-col">
     <div
-      class="flex items-center gap-(--spacing-xs) border-b border-(--border-default) p-(--spacing-xs)"
+      class="flex flex-wrap items-center gap-(--spacing-xs) border-b border-(--border-default) p-(--spacing-xs)"
     >
-      <div class="flex min-w-0 flex-1 md:max-w-(--container-lg)">
+      <div class="flex min-w-40 flex-1 md:max-w-(--container-lg)">
         <Input
           ref="searchEl"
           v-model="rowFilter"

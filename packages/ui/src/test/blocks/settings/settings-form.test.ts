@@ -131,20 +131,19 @@ describe('settings/settings-form', () => {
     )
   })
 
-  it('shows the save error in a toast whose Retry emits submit again', async () => {
+  it('shows the save error in the save bar, not a toast over it, and Save retries', async () => {
     const view = render(SettingsForm, {
       props: {
         defaultDraft: { email: 'alex.morgan@example.com' },
         error: "The request didn't reach the server. Your changes are kept."
       }
     })
-    await waitFor(() =>
-      expect(document.body.textContent).toContain("The request didn't reach the server.")
-    )
-    const retry = Array.from(document.body.querySelectorAll('button')).find(
-      (button) => button.textContent?.trim() === 'Retry'
-    ) as HTMLButtonElement
-    await fireEvent.click(retry)
+    const bar = view.getByTestId('save-bar')
+    const alert = within(bar).getByRole('alert')
+    expect(alert.textContent).toContain("The profile wasn't saved.")
+    expect(alert.textContent).toContain("The request didn't reach the server.")
+    expect(document.body.textContent?.split("The profile wasn't saved.").length).toBe(2)
+    await fireEvent.click(within(bar).getByRole('button', { name: /^Save/ }))
     expect(view.emitted<unknown[]>('submit')?.[0]?.[1]).toMatchObject({
       email: 'alex.morgan@example.com'
     })

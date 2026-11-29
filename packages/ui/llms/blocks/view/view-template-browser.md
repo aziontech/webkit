@@ -60,7 +60,7 @@ Under the description, a two-column `KeyValueList` named "Template details": Fra
 
 ### G. README — `Card`, `DocProse` (required)
 
-A `section` labelled by its "README" heading, with the template's README in a `Card` through `DocProse`, so markdown rendered to plain HTML gets the documentation type scale. Headings inside start at `h4`, under the drawer's own headings.
+A `section` labelled by its "README" heading, with the template's README in a `Card` through `DocProse`, so markdown rendered to plain HTML gets the documentation type scale. Headings inside start at `h4`, under the drawer's own headings. The sample README starts at its first section: the one-line description already sits under the drawer header, so it is not repeated as the README's first paragraph.
 
 ### H. Loading catalog — `Card`, `Skeleton` (required)
 
@@ -712,7 +712,6 @@ export const categoryLabel = (id: string): string =>
             <Card>
               <template #default>
                 <DocProse>
-                  <p>{{ template.description }}</p>
                   <h4>Deploy</h4>
                   <p>
                     Deploy creates a copy of this repository in your Git account, builds it and

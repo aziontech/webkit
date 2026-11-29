@@ -107,9 +107,8 @@
               >{{ excerpt(row.body) }}</span
             >
             <div
-              aria-hidden="true"
               data-slot="narrow-summary"
-              class="flex flex-wrap items-center gap-(--spacing-xs) sm:hidden"
+              class="flex flex-wrap items-center gap-(--spacing-xs) @sm/table:hidden"
             >
               <Tag
                 v-if="row.folder"

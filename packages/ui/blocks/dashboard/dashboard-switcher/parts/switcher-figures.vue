@@ -19,6 +19,8 @@
     deltaLabel: string
     /** The first load is in flight; the tiles show their loading state. */
     loading: boolean
+    /** Why the dashboard could not load; each tile shows a dash over a Couldn't load band. */
+    error: string
   }
 
   const props = defineProps<SwitcherFiguresProps>()
@@ -47,6 +49,7 @@
         :inverse="figure.inverse"
         :trend="tileTrend(figureValue(figure.id)?.trend)"
         :loading="loading"
+        :error="error"
       >
         <template #aside>
           <Hint :content="figure.hint" />

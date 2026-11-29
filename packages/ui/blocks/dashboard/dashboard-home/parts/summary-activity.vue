@@ -78,7 +78,7 @@
         <Link
           label="View all activity"
           size="medium"
-          href="#"
+          href="/activity"
         />
       </template>
     </Card>

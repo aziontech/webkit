@@ -55,7 +55,7 @@
     },
     {
       "name": "Error",
-      "summary": "The test failed: the status reads Connection failed and an Alert gives the reason with Test again.",
+      "summary": "The test failed: the status reads Connection failed and an Alert gives the reason with Enter a new key.",
       "file": "variants/error.vue"
     },
     {

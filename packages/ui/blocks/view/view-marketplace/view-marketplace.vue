@@ -155,6 +155,9 @@
   })
 
   const featured = computed(() => catalog.value.filter((item) => item.featured))
+  const gridItems = computed(() =>
+    filtersActive.value ? items.value : items.value.filter((item) => !item.featured)
+  )
 
   const detailOpen = ref(props.defaultIntegration !== '')
   const application = ref(props.defaultApplication)
@@ -231,7 +234,7 @@
               id="marketplace-all"
               class="text-title-sm text-(--text-default)"
             >
-              All integrations
+              {{ filtersActive ? 'All integrations' : 'More integrations' }}
             </h2>
             <PropertyFilter
               v-bind="propertyFilterProps"
@@ -261,7 +264,7 @@
               class="m-0 grid list-none grid-cols-1 gap-(--spacing-md) p-0 sm:grid-cols-2 xl:grid-cols-3"
             >
               <li
-                v-for="item in items"
+                v-for="item in gridItems"
                 :key="item.id"
                 class="flex min-w-0"
               >

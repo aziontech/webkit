@@ -21,23 +21,37 @@ const buttonByText = (text: string, root: Document | HTMLElement = document) =>
     (button) => button.textContent?.trim() === text
   ) as HTMLButtonElement | undefined
 describe('dashboard/dashboard-switcher', () => {
-  it('sets the shared period with FilterMenu and shows it as a removable chip', async () => {
-    const view = render(Switcher)
+  it('sets the shared period with FilterMenu and puts the default back when its chip is removed', async () => {
+    const view = render(Switcher, { props: { period: '7d' } })
     const trigger = byTestId('filter-menu', view.container as HTMLElement)
     expect(trigger).not.toBeNull()
     expect(view.container.querySelector('[aria-label="Filter, 1 applied"]')).not.toBeNull()
     const chip = byTestId('filter-menu-chip-group__chip-period', view.container as HTMLElement)!
-    expect(chip.textContent).toContain('Last 24 hours')
+    expect(chip.textContent).toContain('Last 7 days')
     const remove =
       chip.querySelector<HTMLElement>('[data-testid$="__remove"]') ??
       [...chip.querySelectorAll<HTMLElement>('button')].at(-1)!
     await fireEvent.click(remove)
     await waitFor(() =>
       expect(
-        byTestId('filter-menu-chip-group__chip-period', view.container as HTMLElement)
-      ).toBeNull()
+        byTestId('filter-menu-chip-group__chip-period', view.container as HTMLElement)?.textContent
+      ).toContain('Last 24 hours')
     )
     expect(view.container.textContent).toContain('vs previous 24 hours')
+  })
+
+  it('keeps the period chip when the default period is removed', async () => {
+    const view = render(Switcher)
+    const chip = byTestId('filter-menu-chip-group__chip-period', view.container as HTMLElement)!
+    const remove =
+      chip.querySelector<HTMLElement>('[data-testid$="__remove"]') ??
+      [...chip.querySelectorAll<HTMLElement>('button')].at(-1)!
+    await fireEvent.click(remove)
+    await waitFor(() =>
+      expect(
+        byTestId('filter-menu-chip-group__chip-period', view.container as HTMLElement)?.textContent
+      ).toContain('Last 24 hours')
+    )
   })
 
   it('hides the shared filter for a dashboard that owns its period', () => {
@@ -103,6 +117,9 @@ describe('dashboard/dashboard-switcher', () => {
     expect(view.container.textContent).toContain(
       "Couldn't load the dashboard. Check your connection and retry."
     )
+    const figures = view.getByRole('list', { name: 'Key figures' })
+    expect(figures.textContent).toContain("Couldn't load")
+    expect(figures.textContent).not.toContain('No data')
   })
 
   it('seeds the FilterMenu chip and the comparison from the period model', () => {

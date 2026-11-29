@@ -59,7 +59,7 @@
       : {
           label: (rise ? '+' : '') + fixed(comparison.delta, 2) + '%',
           severity: rise ? 'success' : 'danger',
-          icon: rise ? 'az az-arrow-up-right' : 'az az-arrow-down-left'
+          icon: rise ? 'az az-arrow-up-right rtl:-scale-x-100' : 'az az-arrow-down-left'
         }
 
   const column = (id: string, header: string, align: 'start' | 'end'): TableColumn => ({

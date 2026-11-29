@@ -38,7 +38,7 @@
           <Link
             :label="featured.name"
             size="medium"
-            href="#"
+            :href="`/marketplace/${featured.id}`"
           />
         </div>
         <p class="text-body-xs text-pretty text-(--text-muted)">

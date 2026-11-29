@@ -179,6 +179,7 @@
           :formatters="formatters"
           :delta-label="active.ownPeriod ? 'vs previous quarter' : periodInfo.comparison"
           :loading="firstLoad"
+          :error="error"
         />
 
         <SwitcherCharts

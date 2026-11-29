@@ -35,8 +35,8 @@ const GLYPHS: Record<string, string> = {
   html: 'az az-code',
   js: 'az az-code',
   css: 'az az-code',
-  json: 'az az-database',
-  woff2: 'az az-star',
+  json: 'az az-json',
+  woff2: 'az az-file',
   log: 'az az-align-left',
   txt: 'az az-file'
 }
@@ -50,8 +50,14 @@ export const fileColumns: TableColumn[] = [
     hideable: false,
     grow: 3
   },
-  { accessorKey: 'bytes', header: 'Size', sortable: true, minWidth: 80 },
-  { accessorKey: 'modifiedAt', header: 'Last modified', sortable: true, minWidth: 80 },
+  { accessorKey: 'bytes', header: 'Size', sortable: true, width: 96, narrow: false },
+  {
+    accessorKey: 'modifiedAt',
+    header: 'Last modified',
+    sortable: true,
+    width: 176,
+    narrow: false
+  },
   { id: 'actions', type: 'action', hideable: false }
 ]
 
