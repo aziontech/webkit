@@ -5634,7 +5634,7 @@ What each prop and event does, and the go-live code: [blocks/dashboard/dashboard
 - Surface: app
 - Source: `blocks/dashboard/dashboard-analytics/dashboard-analytics.vue` in `@aziontech/ui`
 - MCP: `get_block("dashboard/dashboard-analytics")`
-- Components: Alert, Chart, ChartCard, DataTable, `DataTablePagination`, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, DropdownMenu, EmptyState, Hint, IconButton, Input, Link, PageHeader, PageTabs, `PanelBody`, `PanelHeader`, Select, Spinner, StatTile, StatTileGroup, Tabs, Tag, Toast, ToggleGroup, Tooltip, `use-collection`, `use-locale`, `utils/clipboard`, `utils/csv`
+- Components: Alert, Button, Chart, ChartCard, DataTable, `DataTablePagination`, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, DropdownMenu, EmptyState, Hint, IconButton, Input, Link, PageHeader, PageTabs, `PanelBody`, `PanelHeader`, Select, Spinner, StatTile, StatTileGroup, Tabs, Tag, Toast, ToggleGroup, Tooltip, `use-collection`, `use-locale`, `utils/clipboard`, `utils/csv`
 - Skills: `azion-ui-data-viz`, `azion-ui-tables`, `azion-ui-states`
 
 ## Asked as
@@ -6225,7 +6225,7 @@ What each prop and event does, and the go-live code: [blocks/dashboard/dashboard
 - **Title:** `Experience score`.
 - **Band words:** one word each. `Good`, `Fair`, `Poor`.
 - **Cause:** subject, a middle dot, the cause in lowercase. `CRM · slow DNS lookups`.
-- **RealUser:** title `Real-user monitoring`, description `Real-user timings collected in the browser, for the selected period.`; tile labels are the timing in sentence case (`First input delay`); the aside of a trend tile is the period name (`Last 24 hours`).
+- **RealUser:** title `Real-user monitoring`, description `Real-user timings collected in the browser, for the selected period.`; tile labels are the timing in sentence case (`Interaction to next paint`); the aside of a trend tile is the period name (`Last 24 hours`).
 - **Empty state:** name the period. `No open incidents in the last 24 hours` / `An incident opens when an application or a location stays poor for several samples in a row.`
 
 ## Accessibility
@@ -6390,7 +6390,7 @@ What each prop and event does, and the go-live code: [blocks/dashboard/dashboard
 - Surface: app
 - Source: `blocks/dashboard/dashboard-scan-results/dashboard-scan-results.vue` in `@aziontech/ui`
 - MCP: `get_block("dashboard/dashboard-scan-results")`
-- Components: Alert, BarList, Card, ChartCard, DataTable, `DataTablePagination`, DonutChart, EmptyState, Hint, IconButton, Input, Link, PageHeader, Select, Skeleton, StatTile, `TableCellStatus`, `use-collection`, `use-locale`
+- Components: Alert, BarList, Button, Card, ChartCard, DataTable, `DataTablePagination`, DonutChart, EmptyState, Hint, IconButton, Input, Link, PageHeader, Select, Skeleton, StatTile, `TableCellStatus`, `use-collection`, `use-locale`
 - Skills: `azion-ui-data-viz`, `azion-ui-tables`, `azion-ui-states`
 
 ## Asked as
@@ -6506,7 +6506,7 @@ What each prop and event does, and the go-live code: [blocks/dashboard/dashboard
 - Surface: app
 - Source: `blocks/dashboard/dashboard-security/dashboard-security.vue` in `@aziontech/ui`
 - MCP: `get_block("dashboard/dashboard-security")`
-- Components: Alert, BarList, Button, Chart, ChartCard, DataTable, `DataTablePagination`, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, DropdownMenu, EmptyState, FilterMenu, Hint, IconButton, Input, Item, Link, PageHeader, `PanelBody`, `PanelHeader`, Select, SeverityTag, Skeleton, StatTile, `TableCellStatus`, Tag, Toast, ToggleGroup, Tooltip, `use-collection`, `use-locale`, `utils/clipboard`, `utils/csv`
+- Components: Alert, BarList, Button, Chart, ChartCard, DataTable, `DataTablePagination`, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, DropdownMenu, EmptyState, FilterMenu, Hint, IconButton, Input, Item, Link, PageHeader, `PanelBody`, `PanelHeader`, Select, SeverityTag, Skeleton, StatTile, StatTileGroup, `TableCellStatus`, Tag, Toast, ToggleGroup, Tooltip, `use-collection`, `use-locale`, `utils/clipboard`, `utils/csv`
 - Skills: `azion-ui-data-viz`, `azion-ui-tables`, `azion-ui-states`
 
 ## Asked as
@@ -6645,7 +6645,7 @@ its state in words; latency percentiles and error rates sit in two charts read o
 open alerts live in a rail on the right that scrolls on its own, so the alerts stay in view while the
 reader studies a chart.
 
-This block is a page body: render it in the default slot of `ConsoleLayout` (`shell/shell-console`), which owns the rail, the header and the `main`. Its root carries `data-layout-fill`, so the layout's `main` stops scrolling and the root fills it: from `xl` the charts column and the alerts rail scroll on their own; below `xl` the root itself scrolls, so the page still scrolls as one (`h-dvh` only sizes a standalone preview).
+This block is a page body: render it in the default slot of `ConsoleLayout` (`shell/shell-console`), which owns the rail, the header and the `main`. Its root carries `data-layout-fill`, so the layout's `main` stops scrolling and the root fills it: from `xl` the charts column and the alerts rail scroll on their own; below `xl` the root itself scrolls, so the page still scrolls as one (`h-dvh` only sizes a standalone preview). The root is `relative`, so an absolutely positioned descendant (a visually hidden label, a chart tooltip) stays inside the scroller instead of stretching the document under it, and the root is the only scroller on a phone.
 
 ## When to use
 
@@ -6844,7 +6844,7 @@ What each prop and event does, and the go-live code: [blocks/dashboard/dashboard
 - Default: Traffic over the last 24 hours.
 - OwnPeriod: `v-model:view` set to Executive summary; the shared filter and chip are hidden and the quarter `ToggleGroup` shows.
 - Loading: `loading` with no `data`; tiles, chart and list render their Skeletons.
-- Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a quiet band and every region keeps its header over `Not available.`
+- Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a `Couldn't load` band (each `StatTile` takes the `error`) and every region keeps its header over `Not available.`
 - Empty: `data` with no series and no bars; the tiles show dashes, the chart and the ranked list show their empty state (`No data in this period`).
 - Refetching: `loading` while `data` is shown, after a period change or Refresh; the chart holds the previous render at reduced opacity and Refresh shows its spinner.
 
@@ -8902,9 +8902,9 @@ What each prop and event does, and the go-live code: [blocks/settings/settings-a
 - **Title:** `Integration keys`; description: `Connect external services and integrations with your own API keys.` (Override per integration or surface.)
 - **Card heading:** `Connection`. **Rows:** `Provider` — `The integration or service the key belongs to.`; `API key` — the storage note, by default `Encrypted and stored for your workspace; sent only with requests to the selected provider.`; `Status` — `Whether a key is saved for this provider and if it works.`
 - **Status:** `No key saved`, `Saved`, `Testing`, `Connected`, `Connection failed`; the masked tail as given, e.g. `••••3f9a`.
-- **Actions:** `Save key` (`Replace key` once a key is saved), `Test connection`, `Remove key`; in the `Alert`, `Test again`.
+- **Actions:** `Save key` (`Replace key` once a key is saved), `Test connection`, `Remove key`; in the `Alert`, `Enter a new key`.
 - **Field error:** `Enter an API key.`
-- **Failure:** title `The key didn't work.` with the provider's message and the action `Test again` (test); title `The key wasn't saved.` with the message and no action (save).
+- **Failure:** title `The key didn't work.` with the provider's message and the action `Enter a new key` (focuses the key field); title `The key wasn't saved.` with the message and no action (save).
 - **Remove:** title `Remove the <provider> key?`; description `Features and integrations that use <provider> stop working until you save a new key.`; confirm `Remove key`.
 - Follow `skills/azion-ui-microcopy`: sentence case, no "please", no exclamation marks.
 
@@ -8912,7 +8912,7 @@ What each prop and event does, and the go-live code: [blocks/settings/settings-a
 
 - No `main` of its own (the layout's is the only one); the `PageHeader` title is the only `h1`, the card's `Subheader` is an `h2`.
 - The `form` is named by the page title; the Select trigger and the key field carry `aria-label`s matching their row titles, and the field's description is tied with `aria-describedby`.
-- Focus order: Provider, API key, its reveal toggle, Remove key, Test connection, Save key / Replace key, then the `Alert`'s Test again.
+- Focus order: Provider, API key, its reveal toggle, Remove key, Test connection, Save key / Replace key, then the `Alert`'s Enter a new key.
 - An empty submit sets `aria-invalid` on the field, adds the `FieldError` to its `aria-describedby` and moves focus to it.
 - Focus is never lost: Save key / Replace key keeps focus while it spins; after a save or a confirmed removal, focus moves to the API key field.
 - The status row is a `role="status"` region, so test results are announced; the `Alert` is announced when it appears.
@@ -8925,7 +8925,7 @@ What each prop and event does, and the go-live code: [blocks/settings/settings-a
 - Saving: `loading` with a typed replacement key (`v-model:apiKey`), the only way a save starts; every control but Replace key locks and Replace key spins.
 - Testing: `status="running"`; Testing with a spinner, Remove key and the Provider lock, Replace key stays available.
 - Success: `status="success"`; the status reads Connected.
-- Error: `status="error"` with `error`; the status reads Connection failed and the danger `Alert` gives the provider's message with Test again.
+- Error: `status="error"` with `error`; the status reads Connection failed and the danger `Alert` gives the provider's message with Enter a new key.
 - SaveError: `error` with `status="pending"` and the typed key still in the field (`v-model:apiKey`); the `Alert` says `The key wasn't saved.` with no action; Replace key retries.
 
 ## Related
@@ -9168,7 +9168,7 @@ What each prop and event does, and the go-live code: [blocks/settings/settings-f
 
 - SaveAll: the default props (`profile` left out renders the sample); Profile with General, Preferences and Notifications in one fieldset and one sticky Discard and Save footer.
 - Saving: `loading` with an edit in `defaultDraft`; the whole fieldset and Discard are disabled and Save shows its loading state.
-- SaveError: `error` with an edit in `defaultDraft`; the server rejects the save; an error toast with Retry says the changes are kept, and the form stays dirty with every entry.
+- SaveError: `error` with an edit in `defaultDraft`; the server rejects the save; the save bar says the profile wasn't saved with the reason beside Save, and the form stays dirty with every entry.
 - SavePerGroup: Preferences split into General and Notifications cards, each with its own secondary Save, disabled until that card changes.
 - SavingOneGroup: General has an edit in flight (`loading` with a `defaultDraft`), its rows disabled while Notifications stays editable.
 - SavePerCard: Project settings with Preview Toolbar and Deployment Protection cards, each with an info `Alert`, its fields and its own Save.
@@ -10784,7 +10784,7 @@ What each prop and event does, and the go-live code: [blocks/view/view-events-ex
 - Surface: app
 - Source: `blocks/view/view-file-browser/view-file-browser.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-file-browser")`
-- Components: Alert, Breadcrumb, Button, Card, CollectionPreferences, Combobox, ConfirmDialog, DataTable, `DataTablePagination`, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, Field, FileDropzone, FileTokenGroup, IconButton, Input, `PanelBody`, `PanelFooter`, `PanelHeader`, SplitButton, `TableCellActions`, `TableCellTime`, `TableSearch`, Toast, Tooltip, UploadProgress, `use-file-picker`, `use-locale`
+- Components: Alert, Breadcrumb, Button, Card, CollectionPreferences, Combobox, ConfirmDialog, DataTable, `DataTablePagination`, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, Field, FileDropzone, FileTokenGroup, IconButton, Input, `PanelBody`, `PanelFooter`, `PanelHeader`, SplitButton, `TableCellActions`, `TableCellTime`, `TableSearch`, Toast, Tooltip, UploadProgress, `use-collection`, `use-file-picker`, `use-locale`
 - Skills: `azion-ui-tables`, `azion-ui-lists`, `azion-ui-states`
 
 ## Asked as
@@ -11004,7 +11004,7 @@ What each prop and event does, and the go-live code: [blocks/view/view-marketpla
 ## Copy
 
 - **Title:** "Marketplace". Description: "Find integrations that run on your applications."
-- **Sections:** "Featured", "All integrations".
+- **Sections:** "Featured", "More integrations" ("All integrations" while a filter is set).
 - **Filter:** placeholder and `aria-label` "Search integrations".
 - **Tile action:** "Install" or "Configure"; its `aria-label` adds the name.
 - **Drawer:** the name, "by <publisher>", "Overview", "Permissions", "Install" or "Install on another application", the field "Application" with "Select an application".
@@ -11028,7 +11028,7 @@ What each prop and event does, and the go-live code: [blocks/view/view-marketpla
 
 ## States
 
-- Default: `integrations`, or the sample; Featured, All integrations, the filter and the tiles; a tile opens the drawer and Install emits `install`; `installing`, `error` and `installedApplication` show its outcome.
+- Default: `integrations`, or the sample; Featured, More integrations, the filter and the tiles; a tile opens the drawer and Install emits `install`; `installing`, `error` and `installedApplication` show its outcome.
 - Detail: `defaultIntegration="request-signer"`; the drawer is open on Request Signer with its details, overview, permissions and the install form.
 - Installing: `installing`, with `defaultApplication="storefront"`; Install is running on storefront; the button is `loading`, the field disabled and the progress toast says it keeps running.
 - Installed: `installedApplication="storefront"`; Request Signer is installed on storefront; the success Alert, the Installed tag, Configure in the footer and the success toast with Configure and Open application.
@@ -11294,7 +11294,7 @@ What each prop and event does, and the go-live code: [blocks/view/view-rule-list
 - Empty: `subject="firewall"` and `rules` `[]`: the Request phase shows its `EmptyState`.
 - Loading: `loading`: skeleton rows in each phase, the search and Add rule disabled.
 - LoadError: `error` set: a danger `Alert` with Retry replaces the phases.
-- EditRule: the list composed with `edit/edit-rule-builder`, opening on the builder for Docs rewrite. A rule's name is a button ("Edit Docs rewrite") that opens the builder `Drawer` as Edit rule, seeded with the rule and its phase locked; Add rule in the header or in an empty phase opens it as Add rule in that phase. Saving an edit updates the row and says so in a toast; a new rule lands last in its phase with a toast that offers Edit. Neither is an order change, so the `SaveBar` still counts only moves and switches. Product pages (an application's or a firewall's Rules tab) compose the two the same way.
+- EditRule: the list composed with `edit/edit-rule-builder`, opening on the builder for Docs rewrite. A rule's name is a button ("Edit Docs rewrite") that opens the builder `Drawer` as Edit rule, seeded with the rule; its phase reads as plain text (Request phase) with the note that a phase is set when a rule is created, and the two phase radio cards appear only for Add rule; the drawer's subtitle says what it is for, Choose when this rule runs and what it does; Add rule in the header or in an empty phase opens it as Add rule in that phase. Saving an edit updates the row and says so in a toast; a new rule lands last in its phase with a toast that offers Edit. Neither is an order change, so the `SaveBar` still counts only moves and switches. Product pages (an application's or a firewall's Rules tab) compose the two the same way.
 - NoMatch: `defaultSearch` "kubernetes", a search that matches no rule; each phase keeps its header and says no rule in it matches, with Clear search.
 
 ## Related
@@ -11610,7 +11610,7 @@ What each part takes: [blocks/view/view-ticket-inbox.md](blocks/view/view-ticket
 
 ## Data
 
-The block takes its records through props and emits every action; it fetches nothing. `TicketInboxTicket`, `TicketInboxView`, `TicketInboxAgent`, `TicketInboxBulkPayload` and `TicketInboxProps` are exported from `view-ticket-inbox.vue`. `sample.ts` holds the sample tickets, views, agents and clock the block renders when `tickets`, `views` and `agents` are left out (none of it while `loading` or `error` is set); `sampleTicketsOf` stands in for the server deciding which tickets a view holds. `lib/ticket-fields.ts` holds the statuses, the status colours, the priority order and the sort comparators.
+The block takes its records through props and emits every action; it fetches nothing. `TicketInboxTicket`, `TicketInboxView`, `TicketInboxAgent`, `TicketInboxBulkPayload` and `TicketInboxProps` are exported from `view-ticket-inbox.vue`. `sample.ts` holds the sample tickets, views, agents and clock the block renders when `tickets`, `views` and `agents` are left out (none of it while `loading` is set, and only the views while `error` is set: the views load before the tickets, so the View select keeps naming the view that failed); `sampleTicketsOf` stands in for the server deciding which tickets a view holds. `lib/ticket-fields.ts` holds the statuses, the status colours, the priority order and the sort comparators.
 
 Prop: `tickets`, `views`, `agents`, `viewKey`, `now`, `loading`, `error`, `defaultQuery`, `defaultSelectedKeys`.
 

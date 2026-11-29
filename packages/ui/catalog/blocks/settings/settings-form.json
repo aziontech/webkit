@@ -7,7 +7,7 @@
   },
   {
    "name": "SaveError",
-   "summary": "The server rejects the save: Save stops loading, an error toast says the profile was not saved and that the changes are kept, with Retry; the form stays dirty with every entry in place.",
+   "summary": "The server rejects the save: Save stops loading, the save bar says the profile was not saved with the reason beside Save, which retries; no toast covers the bar, and the form stays dirty with every entry in place.",
    "file": "blocks/settings/settings-form/variants/save-error.vue"
   },
   {

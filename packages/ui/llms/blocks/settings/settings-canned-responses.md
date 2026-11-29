@@ -31,7 +31,7 @@ The admin page for the saved replies support agents insert into a ticket. Zendes
 
 ### A. Page heading — `ConfigProvider`, `PageHeader`, `Button` (required)
 
-Title `Canned responses` and one sentence that says what they are. One action, the primary `New response` at `size="medium"`. A `ConfigProvider` around the page sets the sample clock (`now`) so Last used reads the same in every render; with real data it stays unset and the real clock applies.
+Title `Canned responses` and one sentence that says what they are. One action, the primary `New response` at `size="medium"`, shown once the account has a response (the empty state owns it before that). A `ConfigProvider` around the page sets the sample clock (`now`) so Last used reads the same in every render; with real data it stays unset and the real clock applies.
 
 ### B. Search row — `PropertyFilter`, `Tooltip`, `IconButton` (required)
 
@@ -43,11 +43,11 @@ When the list does not load, a danger `Alert` with the message and a Retry actio
 
 ### D. First use — `Card`, `EmptyState` (conditional)
 
-An account with no response yet sees a flush `Card` with an `EmptyState`: what canned responses are, why they save time, and `New response`. No search row: there is nothing to search.
+An account with no response yet sees a flush `Card` with an `EmptyState`: what canned responses are, why they save time, and the primary `New response`. The heading drops its own `New response` while the list is empty, so the page offers the action once. No search row: there is nothing to search.
 
 ### E. Response table — `DataTable`, `DataTablePagination`, `Tag`, `TableCellTime`, `useCollection`, `useLocale` (required)
 
-One `useCollection` over the responses, `DataTable` bound with `v-bind="tableProps"` inside a flush `Card`, sorted by Uses (most used first) and paged by `DataTablePagination`. Columns: Title (the title, then the line of the reply after the greeting as plain text, muted; from `sm` up the cell stops at `--container-sm` and both lines truncate, so the other columns stay whole at 1280), Folder (a neutral small `Tag`; `No folder` when empty), Visibility (an icon and Personal, Team or Everyone), Last used (`TableCellTime`, relative with the exact time on its tooltip; `Never used`), Uses (end-aligned, formatted with `formatNumber` from `useLocale`), and the row menu. Below the `sm` width the Folder tag, the visibility and the count move under the title. A row click or Enter on a focused row opens Edit.
+One `useCollection` over the responses, `DataTable` bound with `v-bind="tableProps"` inside a flush `Card`, sorted by Uses (most used first) and paged by `DataTablePagination`. Columns: Title (the title, then the line of the reply after the greeting as plain text, muted; from `sm` up the cell stops at `--container-sm` and both lines truncate, so the other columns stay whole at 1280), Folder (a neutral small `Tag`; `No folder` when empty), Visibility (an icon and Personal, Team or Everyone), Last used (`TableCellTime`, relative with the exact time on its tooltip; `Never used`), Uses (end-aligned, formatted with `formatNumber` from `useLocale`), and the row menu. Below the `sm` width the Folder tag, the visibility and the count move under the title, and their columns hide (`narrow: false`), so each shows once. A row click or Enter on a focused row opens Edit.
 
 ### F. Row actions — `TableCellActions`, `DropdownMenu` (required)
 
@@ -65,7 +65,7 @@ A large `Drawer` on the end side with one `form`, titled `New response` or `Edit
 
 - Title, required and unique in the list (case-insensitive); the error sits under the field and takes focus.
 - Folder, a `Combobox` of the existing folders that accepts a typed name as a new folder (`allowCustom`, on by default); empty means no folder.
-- Visibility, a `RadioGroup` in a `Field.Set` with a legend: Personal (only you), Team (your team), Everyone (every agent of the account), each with a one-line description.
+- Visibility, a `RadioGroup` in a `Field.Set` with a label-weight legend (`Field.Legend type="label"`, the size of the other field labels): Personal (only you), Team (your team), Everyone (every agent of the account), each with a one-line description.
 - Also set the ticket status to, a `Select` of `Don't change the status` and the ticket statuses New, Open, Pending, On hold and Solved; applied when the agent sends the reply.
 
 ### J. Reply and placeholders — `MarkdownEditor`, `DropdownMenu`, `Button` (required)
@@ -397,10 +397,17 @@ Each variant is the same screen in another state: `get_block("settings/settings-
 
   const columns: TableColumn[] = [
     { accessorKey: 'title', header: 'Title', sortable: true, principal: true, hideable: false },
-    { accessorKey: 'folder', header: 'Folder', sortable: true, minWidth: 140 },
-    { accessorKey: 'visibility', header: 'Visibility', minWidth: 120 },
+    { accessorKey: 'folder', header: 'Folder', sortable: true, minWidth: 140, narrow: false },
+    { accessorKey: 'visibility', header: 'Visibility', minWidth: 120, narrow: false },
     { accessorKey: 'lastUsedAt', header: 'Last used', sortable: true, minWidth: 130 },
-    { accessorKey: 'usageCount', header: 'Uses', sortable: true, align: 'end', minWidth: 88 },
+    {
+      accessorKey: 'usageCount',
+      header: 'Uses',
+      sortable: true,
+      align: 'end',
+      minWidth: 88,
+      narrow: false
+    },
     { id: 'actions', type: 'action', hideable: false }
   ]
 
@@ -483,7 +490,10 @@ Each variant is the same screen in another state: `get_block("settings/settings-
           title="Canned responses"
           description="Saved replies agents insert into a ticket, with the requester's details filled in."
         >
-          <template #actions>
+          <template
+            v-if="!firstUse"
+            #actions
+          >
             <Button
               label="New response"
               icon="az az-plus"
@@ -545,7 +555,7 @@ Each variant is the same screen in another state: `get_block("settings/settings-
                   <Button
                     label="New response"
                     icon="az az-plus"
-                    variant="secondary"
+                    variant="primary"
                     size="small"
                     @click="openEditor(null)"
                   />
@@ -943,7 +953,7 @@ export const samplePlaceholders: CannedResponsesPlaceholder[] = [
               </Field>
 
               <Field.Set>
-                <Field.Legend>Visibility</Field.Legend>
+                <Field.Legend type="label">Visibility</Field.Legend>
                 <RadioGroup
                   v-model="form.visibility"
                   :name="ids.visibility"
@@ -1180,9 +1190,8 @@ export const samplePlaceholders: CannedResponsesPlaceholder[] = [
               >{{ excerpt(row.body) }}</span
             >
             <div
-              aria-hidden="true"
               data-slot="narrow-summary"
-              class="flex flex-wrap items-center gap-(--spacing-xs) sm:hidden"
+              class="flex flex-wrap items-center gap-(--spacing-xs) @sm/table:hidden"
             >
               <Tag
                 v-if="row.folder"

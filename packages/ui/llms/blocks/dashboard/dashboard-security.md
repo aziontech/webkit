@@ -5,7 +5,7 @@
 - Surface: app
 - Source: `blocks/dashboard/dashboard-security/dashboard-security.vue` in `@aziontech/ui`
 - MCP: `get_block("dashboard/dashboard-security")`
-- Components: [Alert](../../components/alert.md), [BarList](../../components/bar-list.md), [Button](../../components/button.md), [Chart](../../components/chart.md), [ChartCard](../../components/chart-card.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DialogContent`, `DialogDescription`, [Dialog](../../components/dialog.md), `DialogTitle`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [FilterMenu](../../components/filter-menu.md), [Hint](../../components/hint.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Item](../../components/item.md), [Link](../../components/link.md), [PageHeader](../../components/page-header.md), `PanelBody`, `PanelHeader`, [Select](../../components/select.md), [SeverityTag](../../components/severity-tag.md), [Skeleton](../../components/skeleton.md), [StatTile](../../components/stat-tile.md), `TableCellStatus`, [Tag](../../components/tag.md), [Toast](../../components/toast.md), [ToggleGroup](../../components/toggle-group.md), [Tooltip](../../components/tooltip.md), `use-collection`, `use-locale`, `utils/clipboard`, `utils/csv`
+- Components: [Alert](../../components/alert.md), [BarList](../../components/bar-list.md), [Button](../../components/button.md), [Chart](../../components/chart.md), [ChartCard](../../components/chart-card.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DialogContent`, `DialogDescription`, [Dialog](../../components/dialog.md), `DialogTitle`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [FilterMenu](../../components/filter-menu.md), [Hint](../../components/hint.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Item](../../components/item.md), [Link](../../components/link.md), [PageHeader](../../components/page-header.md), `PanelBody`, `PanelHeader`, [Select](../../components/select.md), [SeverityTag](../../components/severity-tag.md), [Skeleton](../../components/skeleton.md), [StatTile](../../components/stat-tile.md), [StatTileGroup](../../components/stat-tile-group.md), `TableCellStatus`, [Tag](../../components/tag.md), [Toast](../../components/toast.md), [ToggleGroup](../../components/toggle-group.md), [Tooltip](../../components/tooltip.md), `use-collection`, `use-locale`, `utils/clipboard`, `utils/csv`
 - Skills: `azion-ui-data-viz`, `azion-ui-tables`, `azion-ui-states`
 
 ## Asked as
@@ -61,7 +61,7 @@ and `Blocked requests by country` share the next; `Top source IPs by blocked req
 
 ### E. Tags — `Tag` (required)
 
-`Sum` and the signed change in each chart header, the open count on Needs attention, and the kind of
+The signed change in each chart header (after the aggregation, a muted `Sum` caption, as on Analytics: it is a caption, not a status), the open count on Needs attention, and the kind of
 each attention entry (`Log only`, `Spike`, `No rules`) with its severity.
 
 ### F. Line or Bar — `ToggleGroup` (optional)
@@ -130,7 +130,7 @@ labelled `Filters`, its `FilterMenu.ChipGroup` on the row below, and a destinati
 they match nothing, the chart and the log show `No requests match these filters` with an outlined
 `Clear filters` `Button`, and the tiles show a dash.
 
-Seven outcome `StatTile`s in a grid labelled `Outcomes` (requests, allowed, blocked, held, approved,
+Seven outcome `StatTile`s in a `StatTileGroup` labelled `Outcomes` (one band that fills its rows, never a grid with an empty cell) (requests, allowed, blocked, held, approved,
 denied, over budget), each with its delta and a `Hint`; pass `inverse` on every outcome where a rise
 is bad. Outcomes over time are stacked bars, one series per exclusive outcome in its status color
 (allowed success, blocked danger, held warning) — here the color means a state. Three `BarList`s rank
@@ -1571,12 +1571,7 @@ export const sampleActorRows: ActorActivityRow[] = [
           :data-wide="wide ? '' : undefined"
           class="hidden items-center gap-(--spacing-xs) sm:flex lg:hidden xl:flex data-wide:lg:flex"
         >
-          <Tag
-            label="Sum"
-            severity="neutral"
-            size="small"
-            icon="az az-calculator"
-          />
+          <span class="text-label-sm text-(--text-muted)">Sum</span>
           <Tag
             v-if="change"
             :label="change.label"

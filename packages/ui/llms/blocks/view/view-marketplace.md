@@ -1,6 +1,6 @@
 # ViewMarketplace (`view/view-marketplace`)
 
-> The marketplace page: a medium page heading with the outlined Documentation action over the integration catalog, the integrations installed into an existing application (templates live in `view/view-template-browser`): a Featured row of three `featured` `IntegrationCard`s (centred, raised, the context badge in the corner) while no filter is set, then All integrations: one `PropertyFilter` (free text over name, publisher and description; Publisher, Category, Context and Status as properties, all in the URL through `useCollection`) over a grid of `IntegrationCard` tiles with the logo, the name, by the publisher, two lines of description, the category badge, the Installed tag and an Install or Configure action. A tile opens the integration in a large right `Drawer`: name and publisher in the header, the description, `KeyValueList` (publisher, category, context, version, last update, the applications it runs on), an Overview of what installing adds, the permissions it needs, and the install form, a required Application `Field` with a `Select` of the applications it is not on yet. Install is an async run (`state/state-async-submit`): the button shows `loading`, a progress toast follows the user, and the outcome lands as a toast and an inline `Alert` in the drawer; success carries Configure and Open application, failure is permanent and carries Edit and Reinstall. A search that matches nothing shows No matching integrations with Clear filters; while the catalog loads the tiles are skeletons. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main.
+> The marketplace page: a medium page heading with the outlined Documentation action over the integration catalog, the integrations installed into an existing application (templates live in `view/view-template-browser`): a Featured row of three `featured` `IntegrationCard`s (centred, raised, the context badge in the corner, each with its Install or Configure action) while no filter is set, then More integrations, the rest of the catalog (All integrations, featured ones included, while a filter is set): one `PropertyFilter` (free text over name, publisher and description; Publisher, Category, Context and Status as properties, all in the URL through `useCollection`) over a grid of `IntegrationCard` tiles with the logo, the name, by the publisher, two lines of description, the category badge, the Installed tag and an Install or Configure action. A tile opens the integration in a large right `Drawer`: name and publisher in the header, the description, `KeyValueList` (publisher, category, context, version, last update, and the applications it runs on once it runs on one), an Overview of what installing adds, the permissions it needs, and the install form, a required Application `Field` with a `Select` of the applications it is not on yet. Install is an async run (`state/state-async-submit`): the button shows `loading`, a progress toast follows the user, and the outcome lands as a toast and an inline `Alert` in the drawer; success carries Configure and Open application, failure is permanent and carries Edit and Reinstall. A search that matches nothing shows No matching integrations with Clear filters; while the catalog loads the tiles are skeletons. A page body: render it in the default slot of ConsoleLayout, which owns the rail, the header and the main.
 
 - Surface: app
 - Source: `blocks/view/view-marketplace/view-marketplace.vue` in `@aziontech/ui`
@@ -37,11 +37,11 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 
 ### B. Featured — `IntegrationCard` (required)
 
-While no filter is set (`filtersActive` is false), a "Featured" `h2` over three `IntegrationCard featured` tiles in a row (below `md` a horizontal snap row, one card and a peek of the next, so the search is reached within a screen instead of after three stacked cards): the mark, the name, the publisher and the description centred on a raised surface with a primary glow at the top, and the context as a primary badge in the corner. They carry no action, so the row reads as a recommendation; the tile opens the drawer. Searching hides the row, so the results start at the top.
+While no filter is set (`filtersActive` is false), a "Featured" `h2` over three `IntegrationCard featured` tiles in a row (below `md` a horizontal snap row, one card and a peek of the next, so the search is reached within a screen instead of after three stacked cards): the mark, the name, the publisher and the description centred on a raised surface with a primary glow at the top, and the context as a primary badge in the corner. Each carries its outlined small Install or Configure action, like a tile, so the card height carries content; the tile opens the drawer too. The grid under it leaves the featured integrations out, so no integration shows twice. Searching hides the row and brings them back into the grid, so the results start at the top.
 
 ### C. Search and filter — `PropertyFilter` (required)
 
-Under the "All integrations" `h2`, one `PropertyFilter` bound with `v-bind="propertyFilterProps"`. Free text searches the name, the publisher and the description; Publisher and Category list the values in the catalog, Context is Application or Firewall, and Status is Installed or Available. Every token lives in the URL (`url: true`).
+Under the "More integrations" `h2` ("All integrations" while a filter is set, when the grid holds the featured ones too), one `PropertyFilter` bound with `v-bind="propertyFilterProps"`. Free text searches the name, the publisher and the description; Publisher and Category list the values in the catalog, Context is Application or Firewall, and Status is Installed or Available. Every token lives in the URL (`url: true`).
 
 ### D. Integration tiles — `IntegrationCard`, `Button` (required)
 
@@ -61,7 +61,7 @@ The inline half of the state-async-submit outcome, at the top of the drawer: a s
 
 ### H. Integration facts — `KeyValueList` (required)
 
-A two-column `KeyValueList` named "Integration details": Publisher (in `bdi`), Category, Context, Version, Updated and Installed on (the applications, or "Not installed").
+A two-column `KeyValueList` named "Integration details": Publisher (in `bdi`), Category, Context, Version, Updated and, once it runs on an application, Installed on (the applications); an integration installed nowhere leaves the row out.
 
 Under the facts, an "Overview" `h3` over what installing adds to the application, at `text-body-sm` like the rest of the drawer. The publisher's description already sits under the header, so the Overview never repeats it. Then a "Permissions" `h3` with the list of what the integration may read or add, each line led by a check glyph.
 
@@ -172,7 +172,7 @@ Then delete `sample.ts` and its import.
 ## Copy
 
 - **Title:** "Marketplace". Description: "Find integrations that run on your applications."
-- **Sections:** "Featured", "All integrations".
+- **Sections:** "Featured", "More integrations" ("All integrations" while a filter is set).
 - **Filter:** placeholder and `aria-label` "Search integrations".
 - **Tile action:** "Install" or "Configure"; its `aria-label` adds the name.
 - **Drawer:** the name, "by <publisher>", "Overview", "Permissions", "Install" or "Install on another application", the field "Application" with "Select an application".
@@ -196,7 +196,7 @@ Then delete `sample.ts` and its import.
 
 ## States
 
-- Default: `integrations`, or the sample; Featured, All integrations, the filter and the tiles; a tile opens the drawer and Install emits `install`; `installing`, `error` and `installedApplication` show its outcome.
+- Default: `integrations`, or the sample; Featured, More integrations, the filter and the tiles; a tile opens the drawer and Install emits `install`; `installing`, `error` and `installedApplication` show its outcome.
 - Detail: `defaultIntegration="request-signer"`; the drawer is open on Request Signer with its details, overview, permissions and the install form.
 - Installing: `installing`, with `defaultApplication="storefront"`; Install is running on storefront; the button is `loading`, the field disabled and the progress toast says it keeps running.
 - Installed: `installedApplication="storefront"`; Request Signer is installed on storefront; the success Alert, the Installed tag, Configure in the footer and the success toast with Configure and Open application.
@@ -388,6 +388,9 @@ Each variant is the same screen in another state: `get_block("view/view-marketpl
   })
 
   const featured = computed(() => catalog.value.filter((item) => item.featured))
+  const gridItems = computed(() =>
+    filtersActive.value ? items.value : items.value.filter((item) => !item.featured)
+  )
 
   const detailOpen = ref(props.defaultIntegration !== '')
   const application = ref(props.defaultApplication)
@@ -464,7 +467,7 @@ Each variant is the same screen in another state: `get_block("view/view-marketpl
               id="marketplace-all"
               class="text-title-sm text-(--text-default)"
             >
-              All integrations
+              {{ filtersActive ? 'All integrations' : 'More integrations' }}
             </h2>
             <PropertyFilter
               v-bind="propertyFilterProps"
@@ -494,7 +497,7 @@ Each variant is the same screen in another state: `get_block("view/view-marketpl
               class="m-0 grid list-none grid-cols-1 gap-(--spacing-md) p-0 sm:grid-cols-2 xl:grid-cols-3"
             >
               <li
-                v-for="item in items"
+                v-for="item in gridItems"
                 :key="item.id"
                 class="flex min-w-0"
               >
@@ -1098,11 +1101,11 @@ export const sampleSolutionApplications = ['storefront', 'checkout', 'docs', 'ap
               <KeyValueList.Item label="Context">{{ contextLabel }}</KeyValueList.Item>
               <KeyValueList.Item label="Version">{{ integration.version }}</KeyValueList.Item>
               <KeyValueList.Item label="Updated">{{ integration.updated }}</KeyValueList.Item>
-              <KeyValueList.Item label="Installed on">{{
-                integration.installedOn.length
-                  ? integration.installedOn.join(', ')
-                  : 'Not installed'
-              }}</KeyValueList.Item>
+              <KeyValueList.Item
+                v-if="integration.installedOn.length"
+                label="Installed on"
+                >{{ integration.installedOn.join(', ') }}</KeyValueList.Item
+              >
             </KeyValueList>
 
             <section

@@ -1,6 +1,6 @@
 # SettingsForm (`settings/settings-form`)
 
-> A settings form and its save strategy, one variant per strategy. SaveAll, the default (a form that is one logical unit has one save): account-level settings as `Item` rows saved as one unit, a page body for ConsoleLayout (the layout owns the shell and the main landmark): the form column opening with a small page heading, topic sections each a `Subheader` (an h2) over a flush `Card` of rows, and one full-bleed sticky footer with Discard and Save, both disabled until the form differs from what was saved (dirty tracking through `useUnsavedChanges`); a successful save confirms with a `Profile saved.` toast and a rejected one shows an error toast with Retry, the entries kept (SaveError); Profile is the example, with General (Full name, Email), Preferences (Timezone, Language) and Notifications (Product updates), and Full name and Email flag only after Save is pressed. SavePerGroup splits the page into topic groups whose `Card` footers each carry a secondary Save for that group only. SavePerCard splits a long configuration page into titled cards, each with an info `Alert`, its stacked fields and its own Save beside an optional docs `Link`. Profile is the full profile page of a signed-in account, and the layout every account settings page follows: seven `SettingsGroup`s of flush `Card`s of rows with the unsaved-changes `SaveBar`, MFA linked to `account/account-mfa-settings`, and Delete account behind a type-to-confirm `ConfirmDialog`; ProfileLoading and ProfileError are its first load and its load failure. Each group or card is its own form: its Save stays disabled until that card changes, emits `submit` with the card's values, and its `loading` and `error` props drive the spinner, the success toast and an error toast with Retry; saving one disables just its own fieldset while the others stay editable. Built from `PageHeader`, `Subheader`, `SettingsGroup`, `SettingsRow`, `SaveBar`, `Card`, `Item`, `Alert`, `Field`, `Input`, `Textarea`, `Select`, `Switch`, `Tag`, `Link`, `FieldError`, `ConfirmDialog`, `CopyButton`, `Skeleton` and `Button`.
+> A settings form and its save strategy, one variant per strategy. SaveAll, the default (a form that is one logical unit has one save): account-level settings as `Item` rows saved as one unit, a page body for ConsoleLayout (the layout owns the shell and the main landmark): the form column opening with a small page heading, topic sections each a `Subheader` (an h2) over a flush `Card` of rows, and one full-bleed sticky footer with Discard and Save, both disabled until the form differs from what was saved (dirty tracking through `useUnsavedChanges`); a successful save confirms with a `Profile saved.` toast and a rejected one says the profile wasn't saved in the save bar beside Save, which retries, the entries kept (SaveError); Profile is the example, with General (Full name, Email), Preferences (Timezone, Language) and Notifications (Product updates), and Full name and Email flag only after Save is pressed. SavePerGroup splits the page into topic groups whose `Card` footers each carry a secondary Save for that group only. SavePerCard splits a long configuration page into titled cards, each with an info `Alert`, its stacked fields and its own Save beside an optional docs `Link`. Profile is the full profile page of a signed-in account, and the layout every account settings page follows: seven `SettingsGroup`s of flush `Card`s of rows with the unsaved-changes `SaveBar`, MFA linked to `account/account-mfa-settings`, and Delete account behind a type-to-confirm `ConfirmDialog`; ProfileLoading and ProfileError are its first load and its load failure. Each group or card is its own form: its Save stays disabled until that card changes, emits `submit` with the card's values, and its `loading` and `error` props drive the spinner, the success toast and an error toast with Retry; saving one disables just its own fieldset while the others stay editable. Built from `PageHeader`, `Subheader`, `SettingsGroup`, `SettingsRow`, `SaveBar`, `Card`, `Item`, `Alert`, `Field`, `Input`, `Textarea`, `Select`, `Switch`, `Tag`, `Link`, `FieldError`, `ConfirmDialog`, `CopyButton`, `Skeleton` and `Button`.
 
 - Surface: app
 - Source: `blocks/settings/settings-form/settings-form.vue` in `@aziontech/ui`
@@ -46,7 +46,7 @@ One `SettingsRow` per setting, with a `title` and a one-sentence `description`. 
 
 ### D. Save — `SaveBar`, `Button` (required)
 
-SaveAll ends with one full-bleed sticky `SaveBar variant="plain"` holding an outlined Discard and the primary Save, both medium. While saving, the `fieldset` and Discard are disabled and Save takes `:loading`. Discard and Save stay disabled until the form differs from what was saved (`useUnsavedChanges` tracks the baseline and `commit()` moves it on a successful save). Discard puts back the last saved values and clears the errors. A successful save shows a `Profile saved.` success toast; a rejected one shows an error toast (`The profile wasn't saved.`, the changes kept) with Retry, and leaves the form dirty. In SavePerGroup and SavePerCard there is no `SaveBar`: each group or card is its own `form` with its own baseline (`useUnsavedChanges`, through the block's `useCardSave`), and its `Card` footer carries a secondary submit Save for that card only, disabled until that card differs from what was saved. Save emits `submit` with the card's values; the card's `loading` locks its fieldset and spins its Save, and when `loading` falls with no `error` the card's values become its baseline and a toast naming the card confirms; with an `error` an error toast with Retry says the card wasn't saved and the edits stay. A dirty card asks the browser to confirm a reload or a tab close. SavePerCard puts an optional docs `Link` on the footer's start.
+SaveAll ends with one full-bleed sticky `SaveBar variant="plain"` holding an outlined Discard and the primary Save, both medium. While saving, the `fieldset` and Discard are disabled and Save takes `:loading`. Discard and Save stay disabled until the form differs from what was saved (`useUnsavedChanges` tracks the baseline and `commit()` moves it on a successful save). Discard puts back the last saved values and clears the errors. A successful save shows a `Profile saved.` success toast; a rejected one says `The profile wasn't saved.` with the reason in the `SaveBar`'s leading slot (a danger icon and an `alert`), beside the Save that retries, and leaves the form dirty; no toast, which would land on the bar it points to. In SavePerGroup and SavePerCard there is no `SaveBar`: each group or card is its own `form` with its own baseline (`useUnsavedChanges`, through the block's `useCardSave`), and its `Card` footer carries a secondary submit Save for that card only, disabled until that card differs from what was saved. Save emits `submit` with the card's values; the card's `loading` locks its fieldset and spins its Save, and when `loading` falls with no `error` the card's values become its baseline and a toast naming the card confirms; with an `error` an error toast with Retry says the card wasn't saved and the edits stay. A dirty card asks the browser to confirm a reload or a tab close. SavePerCard puts an optional docs `Link` on the footer's start.
 
 ### E. Profile sections — `SettingsRow`, `Card`, `Item`, `Input`, `Select`, `Switch`, `Button` (Profile only)
 
@@ -67,12 +67,12 @@ The SaveAll form takes the saved profile and the save request's state through pr
 | `profile`      | `SettingsFormProfile`          | The saved values the form opens on and compares against; Save and Discard stay disabled until the draft differs.                                                                      |
 | `defaultDraft` | `Partial<SettingsFormProfile>` | Unsaved edits the form opens with on top of `profile`, so it starts dirty (a draft restored from storage).                                                                            |
 | `loading`      | `boolean`                      | The save is in flight: the fieldset and Discard disable and Save spins. When it turns off with no `error`, the draft becomes the saved baseline and the `Profile saved.` toast shows. |
-| `error`        | `string`                       | Why the save failed, the description of the `The profile wasn't saved.` error toast with Retry; the draft stays dirty.                                                                |
+| `error`        | `string`                       | Why the save failed, shown after `The profile wasn't saved.` in the save bar beside Save, which retries; the draft stays dirty.                                                       |
 
-| Event     | Payload           | When                                                                                  |
-| --------- | ----------------- | ------------------------------------------------------------------------------------- |
-| `submit`  | `(event, values)` | Save (or Retry in the error toast) with a valid draft; `values` is the whole profile. |
-| `discard` | `(event)`         | Discard; the draft is already back to `profile`.                                      |
+| Event     | Payload           | When                                                                                         |
+| --------- | ----------------- | -------------------------------------------------------------------------------------------- |
+| `submit`  | `(event, values)` | Save (also the retry after a failed save) with a valid draft; `values` is the whole profile. |
+| `discard` | `(event)`         | Discard; the draft is already back to `profile`.                                             |
 
 To go live, render the form from a page that owns the request and pass what it returns:
 
@@ -158,7 +158,7 @@ Then delete `sample.ts` and its import.
 
 - SaveAll: the default props (`profile` left out renders the sample); Profile with General, Preferences and Notifications in one fieldset and one sticky Discard and Save footer.
 - Saving: `loading` with an edit in `defaultDraft`; the whole fieldset and Discard are disabled and Save shows its loading state.
-- SaveError: `error` with an edit in `defaultDraft`; the server rejects the save; an error toast with Retry says the changes are kept, and the form stays dirty with every entry.
+- SaveError: `error` with an edit in `defaultDraft`; the server rejects the save; the save bar says the profile wasn't saved with the reason beside Save, and the form stays dirty with every entry.
 - SavePerGroup: Preferences split into General and Notifications cards, each with its own secondary Save, disabled until that card changes.
 - SavingOneGroup: General has an edit in flight (`loading` with a `defaultDraft`), its rows disabled while Notifications stays editable.
 - SavePerCard: Project settings with Preview Toolbar and Deployment Protection cards, each with an info `Alert`, its fields and its own Save.
@@ -180,7 +180,7 @@ Then delete `sample.ts` and its import.
 
 - `SaveAll` — primary (the code below)
 - `Saving` — While the save is in flight: the whole fieldset is disabled, Discard is disabled and Save shows its loading state.
-- `SaveError` — The server rejects the save: Save stops loading, an error toast says the profile was not saved and that the changes are kept, with Retry; the form stays dirty with every entry in place.
+- `SaveError` — The server rejects the save: Save stops loading, the save bar says the profile was not saved with the reason beside Save, which retries; no toast covers the bar, and the form stays dirty with every entry in place.
 - `SavePerGroup` — A settings page split into topic groups that each save on their own: a page heading, then one section per topic, each a `Subheader` over a flush `Card` of `Item` rows whose footer carries a secondary Save for that group only, disabled until that group changes; Save emits `submit(event, { group, values })` and each group takes its own `loading` and `error`. Saving one group disables just its own fieldset; the other stays editable. Preferences is the example, with General (Full name, Language) and Notifications (Product updates, Security alerts). Built from `PageHeader`, `Subheader`, `SettingsRow`, `Card`, `Item`, `Input`, `Select`, `Switch` and `Button`.
 - `SavingOneGroup` — General is saving: its Save shows the loading state and its rows are disabled, while Notifications stays editable and can be saved on its own.
 - `SavePerCard` — A long configuration page split into titled cards that each own their save: a page heading, then one `Card` per topic with an info `Alert`, stacked label-and-control fields inside a fieldset, and a footer whose secondary Save commits that card alone, beside an optional docs `Link`; Save is disabled until that card changes and emits `submit(event, { card, values })`, and each card takes its own `loading` and `error`. Project settings is the example, with Preview Toolbar and Deployment Protection. Built from `PageHeader`, `Card`, `Alert`, `Field`, `Select`, `Switch`, `Link` and `Button`.
@@ -211,7 +211,7 @@ Each variant is the same screen in another state: `get_block("settings/settings-
   import { toast } from '@aziontech/ui/toast'
   import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
   import { useUnsavedChanges } from '@aziontech/ui/use-unsaved-changes'
-  import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
+  import { computed, nextTick, reactive, ref, watch } from 'vue'
 
   import { sampleProfile } from './sample'
 
@@ -236,7 +236,7 @@ Each variant is the same screen in another state: `get_block("settings/settings-
     defaultDraft?: Partial<SettingsFormProfile>
     /** The save is in flight: the fieldset and Discard lock and Save spins. */
     loading?: boolean
-    /** Why the save failed, shown in the error toast with Retry; the edits are kept. */
+    /** Why the save failed, shown in the save bar beside Save, which retries; the edits are kept. */
     error?: string
   }
 
@@ -308,33 +308,13 @@ Each variant is the same screen in another state: `get_block("settings/settings-
     submit(event)
   }
 
-  const showFailure = () => {
-    toast.error("The profile wasn't saved.", {
-      id: SAVE_TOAST,
-      description: props.error,
-      action: { label: 'Retry', onClick: (event: MouseEvent) => submit(event) }
-    })
-  }
-
-  onMounted(() => {
-    if (props.error) showFailure()
-  })
-
-  watch(
-    () => props.error,
-    (next) => {
-      if (next && !props.loading) showFailure()
-    }
-  )
+  const failed = computed(() => props.error !== '' && !props.loading)
 
   watch(
     () => props.loading,
     (now, before) => {
       if (!before || now) return
-      if (props.error) {
-        showFailure()
-        return
-      }
+      if (props.error) return
       commit()
       submitted.value = false
       toast.success('Profile saved.', { id: SAVE_TOAST })
@@ -515,6 +495,22 @@ Each variant is the same screen in another state: `get_block("settings/settings-
       shortcut="meta+s"
       @save="onSaveShortcut"
     >
+      <template
+        v-if="failed"
+        #leading
+      >
+        <i
+          class="az az-circle-alert mt-0.5 shrink-0 text-body-sm text-(--danger-mark)"
+          aria-hidden="true"
+        />
+        <p
+          role="alert"
+          class="min-w-0 text-body-sm text-(--text-default)"
+        >
+          <span class="text-label-sm">The profile wasn't saved.</span>
+          {{ error }}
+        </p>
+      </template>
       <template #actions>
         <Button
           type="button"

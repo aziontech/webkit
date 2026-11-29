@@ -548,9 +548,9 @@ Each variant is the same screen in another state: `get_block("view/view-query-ed
           class="flex min-h-0 flex-1 flex-col"
         >
           <div
-            class="flex items-center justify-between gap-(--spacing-sm) border-b border-(--border-default) px-(--spacing-sm) py-(--spacing-xs)"
+            class="flex flex-wrap items-center justify-between gap-(--spacing-sm) border-b border-(--border-default) px-(--spacing-sm) py-(--spacing-xs)"
           >
-            <div class="flex min-w-0 items-center gap-(--spacing-xs)">
+            <div class="flex min-w-0 grow basis-40 items-center gap-(--spacing-xs)">
               <div
                 v-if="!leftOpen"
                 class="flex shrink-0 md:hidden"
@@ -574,6 +574,7 @@ Each variant is the same screen in another state: `get_block("view/view-query-ed
             <ToggleGroup
               v-model="tableView"
               :options="tableViewOptions"
+              class="shrink-0 flex-nowrap"
               aria-label="Table view"
             />
           </div>
@@ -1502,9 +1503,9 @@ export const SIDEBAR_FRAME_CLASS =
 <template>
   <div class="flex min-h-0 flex-1 flex-col">
     <div
-      class="flex items-center gap-(--spacing-xs) border-b border-(--border-default) p-(--spacing-xs)"
+      class="flex flex-wrap items-center gap-(--spacing-xs) border-b border-(--border-default) p-(--spacing-xs)"
     >
-      <div class="flex min-w-0 flex-1 md:max-w-(--container-lg)">
+      <div class="flex min-w-40 flex-1 md:max-w-(--container-lg)">
         <Input
           ref="searchEl"
           v-model="rowFilter"
@@ -2030,18 +2031,18 @@ export const SIDEBAR_FRAME_CLASS =
   >
     <DrawerContent>
       <PanelHeader class="w-full">
-        <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
+        <div
+          class="flex min-w-0 flex-col gap-(--spacing-2xs) outline-none"
+          tabindex="-1"
+          data-autofocus
+        >
           <DrawerTitle>SQL quick templates</DrawerTitle>
           <p class="text-body-sm text-(--text-muted)">Pick a snippet to load it into the editor.</p>
         </div>
       </PanelHeader>
 
       <PanelBody>
-        <div
-          class="flex flex-col gap-(--spacing-md) outline-none"
-          tabindex="-1"
-          data-autofocus
-        >
+        <div class="flex flex-col gap-(--spacing-md)">
           <Input
             v-model="templateQuery"
             size="large"

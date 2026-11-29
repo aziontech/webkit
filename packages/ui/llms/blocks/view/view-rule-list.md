@@ -171,7 +171,7 @@ Then delete `sample.ts` and its import.
 - Empty: `subject="firewall"` and `rules` `[]`: the Request phase shows its `EmptyState`.
 - Loading: `loading`: skeleton rows in each phase, the search and Add rule disabled.
 - LoadError: `error` set: a danger `Alert` with Retry replaces the phases.
-- EditRule: the list composed with `edit/edit-rule-builder`, opening on the builder for Docs rewrite. A rule's name is a button ("Edit Docs rewrite") that opens the builder `Drawer` as Edit rule, seeded with the rule and its phase locked; Add rule in the header or in an empty phase opens it as Add rule in that phase. Saving an edit updates the row and says so in a toast; a new rule lands last in its phase with a toast that offers Edit. Neither is an order change, so the `SaveBar` still counts only moves and switches. Product pages (an application's or a firewall's Rules tab) compose the two the same way.
+- EditRule: the list composed with `edit/edit-rule-builder`, opening on the builder for Docs rewrite. A rule's name is a button ("Edit Docs rewrite") that opens the builder `Drawer` as Edit rule, seeded with the rule; its phase reads as plain text (Request phase) with the note that a phase is set when a rule is created, and the two phase radio cards appear only for Add rule; the drawer's subtitle says what it is for, Choose when this rule runs and what it does; Add rule in the header or in an empty phase opens it as Add rule in that phase. Saving an edit updates the row and says so in a toast; a new rule lands last in its phase with a toast that offers Edit. Neither is an order change, so the `SaveBar` still counts only moves and switches. Product pages (an application's or a firewall's Rules tab) compose the two the same way.
 - NoMatch: `defaultSearch` "kubernetes", a search that matches no rule; each phase keeps its header and says no rule in it matches, with Clear search.
 
 ## Related
@@ -2598,6 +2598,9 @@ export const pageDescription = (subject: string) =>
   const form = reactive(blankForm())
   const formEl = ref<HTMLElement | null>(null)
   const editing = computed(() => Boolean(props.seed))
+  const phaseLabel = computed(
+    () => BUILDER_PHASES.find((phase) => phase.value === form.phase)?.label ?? form.phase
+  )
 
   const { submitting, nameError, criteriaErrors, argumentMissing, submit } = useRuleBuilderForm(
     form,
@@ -2628,7 +2631,7 @@ export const pageDescription = (subject: string) =>
           <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
             <DrawerTitle>{{ editing ? 'Edit rule' : 'Add rule' }}</DrawerTitle>
             <p class="text-body-sm text-(--text-muted)">
-              Handle the conditional execution of behaviors through logical operators.
+              Choose when this rule runs and what it does.
             </p>
           </div>
         </PanelHeader>
@@ -2683,12 +2686,19 @@ export const pageDescription = (subject: string) =>
                 <template #default>
                   <div class="flex flex-col gap-(--spacing-md) p-(--spacing-md)">
                     <div class="flex flex-col gap-(--spacing-xs)">
+                      <p
+                        v-if="editing"
+                        class="m-0 text-label-md text-(--text-default)"
+                      >
+                        {{ phaseLabel }}
+                      </p>
                       <RadioGroup
+                        v-else
                         v-model="form.phase"
                         variant="card"
                         name="rule-phase"
                         aria-label="Phase"
-                        :disabled="submitting || editing"
+                        :disabled="submitting"
                       >
                         <RadioGroup.Item
                           v-for="phase in BUILDER_PHASES"
