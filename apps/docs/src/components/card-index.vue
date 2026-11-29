@@ -133,7 +133,11 @@
               severity="info"
               size="small"
             />
-            <span class="line-clamp-3">{{ item.text }}</span>
+            <span
+              :data-long="item.text.length > 120 || null"
+              class="data-[long]:line-clamp-3"
+              >{{ item.text }}</span
+            >
           </span>
         </DocCard>
       </DocCardGroup>

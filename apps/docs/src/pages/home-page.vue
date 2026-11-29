@@ -115,9 +115,10 @@
 
 <template>
   <div
-    class="flex w-full max-w-(--container-7xl) flex-col gap-(--spacing-2xl) px-(--spacing-md) pt-(--spacing-xl) pb-(--spacing-2xl) lg:px-(--spacing-xl)"
+    class="flex w-full max-w-(--container-7xl) flex-col gap-(--layout-section-gap) px-(--spacing-md) pt-(--spacing-xl) pb-(--spacing-2xl) lg:px-(--spacing-xl)"
   >
     <DocHero
+      class="pb-0!"
       :title="t.homeTitle"
       :description="t.homeLead"
     >
