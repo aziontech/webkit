@@ -176,7 +176,10 @@
             size="small"
           />
         </AppHeader.Brand>
-        <Breadcrumb :items="breadcrumb" />
+        <Breadcrumb
+          :items="breadcrumb"
+          class="max-sm:hidden"
+        />
       </AppHeader.Start>
       <AppHeader.Center />
       <AppHeader.End>
