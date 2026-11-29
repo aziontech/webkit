@@ -40,7 +40,7 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 
 ### B. Property filter — `PropertyFilter` (required)
 
-One `PropertyFilter` bound with `v-bind="propertyFilterProps"` grows to fill the controls row. Status and Region are properties with `options`, in the domain's order (Active, Degraded, Inactive); Requests is `type: 'number'`, which adds `>`, `<`, `>=` and `<=`; Name is a plain property. Text typed without a property is a free-text token over the name, domain and owner. Two tokens or more offer Match all or Match any; the row ends on Clear filters and the match count. Every change rewinds to the first page.
+One `PropertyFilter` bound with `v-bind="propertyFilterProps"` grows to fill the controls row. Status and Region are properties with `options`, in the domain's order (Active, Degraded, Inactive); Requests is `type: 'number'`, which adds `>`, `<`, `>=` and `<=`; Name is a plain property. Text typed without a property is a free-text token over the name, domain and owner. Two tokens or more offer Match all or Match any; the row ends on Clear filters and the match count. Every change rewinds to the first page. While nothing matches, it takes `:show-clear="loading || propertyFilterProps.totalCount > 0"`, so its own Clear filters and "0 matches" give way to the no-match state, and the page offers one way back.
 
 ### C. Bulk action — `Button` (required)
 
@@ -302,6 +302,7 @@ Each variant is the same screen in another state: `get_block("view/view-card", {
             <div class="flex min-w-0 grow">
               <PropertyFilter
                 v-bind="propertyFilterProps"
+                :show-clear="loading || propertyFilterProps.totalCount > 0"
                 placeholder="Filter applications"
                 aria-label="Filter applications"
                 :disabled="blocked"

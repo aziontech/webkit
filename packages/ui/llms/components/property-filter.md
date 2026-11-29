@@ -57,6 +57,7 @@
 | `grouped` | `boolean` | `false` | false | Tokens mode: tokens go into groups with their own Match all / Match any; Add group starts the next one. |
 | `showOperations` | `boolean` | `true` | false | Shows the Match all / Match any toggle; false keeps the tokens combined with AND (a model that holds only AND conditions, such as a table's filters). |
 | `loadValues` | `(property: FilteringProperty, text: string) => Promise<PropertyFilterOption[]>` | `undefined` | false | Fetches the values of a property for the typed text, after the operator. Replaces its `options` in the suggestions. |
+| `showClear` | `boolean` | `true` | false | Shows the Clear filters button and the match count beside the tokens; false while the host shows its own no-match state with the way back, so the page offers one Clear filters, not two (A7-144, A7-154). |
 | `query` | `PropertyFilterQuery` | `—` | false | Two-way value (`v-model:query`). |
 | `text` | `string` | `''` | false | Two-way value (`v-model:text`). |
 

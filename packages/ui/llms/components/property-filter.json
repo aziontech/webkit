@@ -126,6 +126,13 @@
    "doc": "Fetches the values of a property for the typed text, after the operator. Replaces its `options` in the suggestions."
   },
   {
+   "name": "showClear",
+   "type": "boolean",
+   "default": "true",
+   "required": "false",
+   "doc": "Shows the Clear filters button and the match count beside the tokens; false while the host shows its own no-match state with the way back, so the page offers one Clear filters, not two (A7-144, A7-154)."
+  },
+  {
    "name": "query",
    "type": "PropertyFilterQuery",
    "default": "—",

@@ -940,6 +940,7 @@ export const ticketHiddenColumns = [
       <div class="flex min-w-0 grow">
         <PropertyFilter
           v-bind="propertyFilterProps"
+          :show-clear="loading || propertyFilterProps.totalCount > 0"
           placeholder="Filter tickets"
           aria-label="Filter tickets"
           :disabled="disabled"
@@ -1211,6 +1212,7 @@ export const ticketHiddenColumns = [
           :label="ticket.subject"
           :to="`/tickets/${ticket.id}`"
           destination="Tickets"
+          wrap-lines
         />
       </div>
       <div class="flex min-w-0 items-center gap-(--spacing-xs) text-body-xs text-(--text-muted)">
