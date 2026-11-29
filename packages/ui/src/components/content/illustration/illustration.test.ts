@@ -167,6 +167,26 @@ describe('Illustration', () => {
     expect(stops).toEqual(['rgb(7, 8, 9)'])
   })
 
+  it('paints a danger badge with the danger fill, so its label reads in either theme', async () => {
+    const host = await drawnFixture(
+      '--danger: rgb(7, 8, 9); --illustration-danger: rgb(1, 2, 3)',
+      '<rect width="4" height="4" fill="#5B0B0B"/><path d="M0 0h1v1z" fill="#ED7878"/>'
+    )
+    expect(fills(host, 'rect')).toEqual(['rgb(7, 8, 9)'])
+    expect(fills(host, 'path')).toEqual(['rgb(1, 2, 3)'])
+  })
+
+  it('fades the ai-gateway floor with a mask instead of a black overlay', async () => {
+    const scene = await loadIllustrationScene(await urlOf('ai-gateway'))
+    const host = globalThis.document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+    host.append(...scene.draw('floor'))
+    expect(host.querySelector('mask rect[fill^="url("]')).not.toBeNull()
+    const overlays = [...host.querySelectorAll('rect')].filter(
+      (rect) => !rect.closest('mask') && rect.getAttribute('height') === '160'
+    )
+    expect(overlays).toEqual([])
+  })
+
   it('never repaints a mask', async () => {
     const view = themed('--illustration-highlight: rgb(7, 8, 9)', 'runtime')
     await drawsScene(view, await sceneOf('runtime'))

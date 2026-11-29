@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 5
 template: 2
-checksum: bb5b385ce63018fd2efcf047f33439c67db5035c77f24c2ad48abc3c0b60e8d3
+checksum: 9b6bb454988fe0dae8d4c3d2c751c3c9b08a7a1149b727a81977ce57d5bc4787
 created: 2026-11-12
 last_updated: 2026-11-18
 ---
@@ -101,7 +101,7 @@ _none_
 
 | Region                  | Token (TOKENS.md)                          |
 | ----------------------- | ------------------------------------------ |
-| check glyph             | `az az-check`, `var(--success-foreground)` |
+| check glyph             | `az az-check`, `var(--success-mark)`       |
 | label                   | `.text-label-sm`, `var(--text-default)`    |
 | description             | `.text-body-xs`, `var(--text-muted)`       |
 | row gap / column gap    | `var(--spacing-sm)` / `var(--spacing-lg)`  |

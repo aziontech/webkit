@@ -139,7 +139,7 @@
         </div>
         <div class="flex flex-col">
           <dt class="text-label-sm text-(--text-muted)">Errors</dt>
-          <dd class="m-0 text-heading-xs tabular-nums text-(--danger-foreground)">
+          <dd class="m-0 text-heading-xs tabular-nums text-(--text-danger)">
             {{ formatNumber(ERRORS) }}
           </dd>
         </div>
