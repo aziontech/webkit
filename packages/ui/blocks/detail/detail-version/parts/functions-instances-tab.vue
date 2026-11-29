@@ -307,7 +307,7 @@
                           class="az az-circle-plus"
                           aria-hidden="true"
                         />
-                        Create Function
+                        Create function
                       </span>
                     </Select.Item>
                   </template>

@@ -183,7 +183,7 @@
               aria-hidden="true"
             />
           </template>
-          Create Application
+          Create application
         </Command.Item>
         <Command.Item value="action:theme">
           <template #leading>

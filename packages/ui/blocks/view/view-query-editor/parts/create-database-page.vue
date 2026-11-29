@@ -266,7 +266,7 @@
                 :loading="submitting"
                 :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
               >
-                Create Database
+                Create database
                 <span
                   v-if="shortcutsEnabled"
                   class="pointer-coarse:hidden"
