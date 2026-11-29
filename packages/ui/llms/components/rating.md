@@ -125,7 +125,7 @@
 </script>
 
 <template>
-  <div class="flex items-center gap-(--spacing-sm)">
+  <div class="flex flex-wrap items-center gap-(--spacing-sm)">
     <Rating
       v-model="score"
       name="satisfaction"
@@ -133,7 +133,7 @@
       clearable
     />
     <span
-      class="text-body-sm text-(--text-muted)"
+      class="whitespace-nowrap text-body-sm text-(--text-muted)"
       aria-live="polite"
       >{{ score ? `${score} of 5` : 'No score yet' }}</span
     >

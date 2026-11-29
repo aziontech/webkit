@@ -22,7 +22,7 @@
 - The `Viewport` teleports to `container` when set and to `body` otherwise, passing the selector through so the server renders the same tree the client hydrates.
 - Pin a wide panel to the page column with the viewport's `collision-padding`, not with override classes on the popup.
 - Set `aria-label` on the root (default `'Main'`) when the page has more than one navigation landmark.
-- Test ids: root fallback `navigation-menu` (its own name); every part uses its own name (`navigation-menu-list`, `navigation-menu-item`, `navigation-menu-trigger` with its chevron `navigation-menu__icon`, `navigation-menu-content`, `navigation-menu-viewport` and the viewport's inner `__portal`, `__positioner`, `__popup`, `__arrow`, `__backdrop`), and a consumer `data-testid` wins on every part; one set on the `Viewport` lands on its popup.
+- Test ids: root fallback `navigation-menu` (its own name); every part uses its own name (`navigation-menu-list`, `navigation-menu-item`, `navigation-menu-trigger` with its chevron `navigation-menu__icon`, `navigation-menu-link`, `navigation-menu-content`, `navigation-menu-viewport` and the viewport's inner `__portal`, `__positioner`, `__popup`, `__arrow`, `__backdrop`), and a consumer `data-testid` wins on every part; one set on the `Viewport` lands on its popup.
 - Attributes on the root (`id`, `aria-labelledby`, `data-*`, listeners) land on the `nav` landmark.
 - The compound has the shadcn parts only: `List`, `Item`, `Trigger`, `Content`, `Link`, `Viewport`. 6.0 folded the Base UI overlay chain (`Portal`, `Positioner`, `Popup`, `Arrow`, `Backdrop`) into `Viewport` props, and the `Icon` part into the trigger, which renders its own chevron.
 - `NavigationMenu.Trigger` always renders a `button` (or an anchor with `href`); 6.0 removed its `native-button` prop.
@@ -235,6 +235,19 @@ Every part is attached to the compound (`NavigationMenu.List`, …) and importab
                         Cache
                       </NavigationMenu.Item>
                     </NavigationMenu.List>
+                    <NavigationMenu.List
+                      label="Company"
+                      class="min-[24rem]:hidden"
+                    >
+                      <NavigationMenu.Item
+                        layout="entry"
+                        href="https://example.com/contact/"
+                        description="Talk to the sales team"
+                        close-on-click
+                      >
+                        Contact
+                      </NavigationMenu.Item>
+                    </NavigationMenu.List>
                   </div>
                 </NavigationMenu.Content>
               </NavigationMenu.Item>
@@ -246,7 +259,7 @@ Every part is attached to the compound (`NavigationMenu.List`, …) and importab
               </NavigationMenu.Item>
             </NavigationMenu.List>
 
-            <div class="ms-auto hidden items-center gap-(--spacing-xs) @min-[24rem]:flex">
+            <div class="ms-auto hidden items-center gap-(--spacing-xs) min-[24rem]:flex">
               <NavigationMenu.Trigger href="https://example.com/contact/">
                 Contact
               </NavigationMenu.Trigger>

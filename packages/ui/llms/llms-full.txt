@@ -11863,6 +11863,7 @@ What each prop and event does, and the go-live code: [blocks/view/view-waf-tunin
 - Visual states: `default`, `hover`, `focus-visible`, `active`, `disabled`
 - `data-disabled` mirrors the `disabled` prop; `data-loading` the `loading` prop; `data-inert` is set while disabled or loading
 - Focusable disabled: an `aria-disabled="true"` attribute (with `disabled` false) keeps the button in the tab order but makes it inert (`data-disabled`, `data-inert`, the disabled look, no `click`), for a control whose availability changes while focus moves past it
+- While inert, the label takes `--text-disabled` and the shape stays: an `outline` button keeps its frame in `--border-muted` on `--bg-surface`, a `ghost` button stays transparent, and `primary`, `secondary` and `danger` take `--bg-disabled` (the same treatment as `IconButton`, so a toolbar shows one disabled look)
 - `data-size` mirrors `size`; every variant, size and inert utility switches on these `data-*` attributes in one flat class (no class presets in script)
 - `data-variant` mirrors `variant`; with `variant="link"` the button has no box (no height, padding, surface or state layer), the label is `text-body-sm` in `var(--text-link)` turning `var(--text-link-hover)` and underlined on hover, and `size` is ignored; disabled and loading drop it to `var(--text-disabled)`; under forced colors it reads as `LinkText` with no border.
 - With `disabledReason` set on a `disabled` button, the root carries `aria-disabled` instead of the native `disabled` attribute, so it keeps its place in the tab order; `click` is still suppressed and the look is the disabled one. The reason is the root's `title`: the browser shows it on hover and assistive technology reads it as the button's description. The button depends on no overlay: a styled `Tooltip` around it is the consumer's choice, and it now opens on focus too, because the button can take focus.
@@ -12421,7 +12422,7 @@ _none_ — items are data (`items`), because every item has the same anatomy (ic
 
 - Visual states: `default`, `hover`, `focus-visible`, `active`, `disabled`
 - `data-disabled` mirrors the `disabled` prop (or a focusable-disabled `aria-disabled`); `data-loading` the `loading` prop; `data-inert` is set while disabled or loading
-- While inert, a `ghost` or `outline` button drops its fill and frame and only its glyph takes `--text-disabled`, so an unavailable toolbar control is never louder than the enabled controls beside it; `primary`, `secondary` and `danger` take `--bg-disabled`
+- While inert, the glyph takes `--text-disabled` and the shape stays: an `outline` button keeps its frame in `--border-muted` on `--bg-surface`, a `ghost` button stays transparent, and `primary`, `secondary` and `danger` take `--bg-disabled`. `Button` uses the same treatment, so a toolbar shows one disabled look and an unavailable control is never louder than the enabled controls beside it
 - Focusable disabled: an `aria-disabled="true"` attribute (with `disabled` false) keeps the control in the tab order but makes it inert: `data-disabled` and `data-inert` are set, it takes the disabled look and a click emits nothing. Use it for a control whose availability changes while focus moves past it (the carousel step controls), so the tab order stays fixed
 - With `disabledReason` set on a `disabled` button, the root carries `aria-disabled` instead of the native `disabled` attribute, so it keeps its place in the tab order; `click` is still suppressed and the look is the disabled one. The reason is the root's `title`: the browser shows it on hover and assistive technology reads it as the button's description. It imports no overlay for this (`CODE_QUALITY.md` 3.9); a styled `Tooltip` around it is the consumer's choice.
 - `data-variant` mirrors `variant` and `data-size` mirrors `size` on the root; the variant utilities switch on them (no class presets)
@@ -25640,7 +25641,7 @@ The three toolbar controls `TableExportButton`, `TableRefreshButton` and `TableL
 - Name: the bar takes `aria-label` or `aria-labelledby` from the consumer; with neither it is named by the locale catalog (`progress.label`, "Progress"), so a bare bar never fails `aria-progressbar-name`.
 - ARIA: root uses `role="progressbar"`. Determinate sets `aria-valuemin="0"`, `aria-valuemax="<max>"`, `aria-valuenow="<value>"`; indeterminate omits `aria-valuenow` and sets `aria-busy="true"`.
 - Contrast ≥3:1 between the fill (`var(--primary)`) and the track (`var(--bg-placeholder)`). The track is an alpha overlay, not an opaque surface, so it keeps that contrast on any background the bar is placed over (canvas, surface, raised, overlay).
-- `motion-reduce:transition-none` on the determinate width morph and `motion-reduce:animate-none` on the indeterminate animation (under reduced motion it holds a still segment over the middle third of the track, never a full bar, so an unfinished task never reads as done).
+- `motion-reduce:transition-none` on the determinate fill slide and `motion-reduce:animate-none` on the indeterminate animation (under reduced motion it holds a still segment over the middle third of the track, never a full bar, so an unfinished task never reads as done).
 
 ## Examples
 
@@ -25806,7 +25807,10 @@ The three toolbar controls `TableExportButton`, `TableRefreshButton` and `TableL
 </script>
 
 <template>
-  <Spinner class="size-4 text-(--text-default)" />
+  <Spinner
+    aria-label="Loading"
+    class="size-4 text-(--text-default)"
+  />
 </template>
 ```
 
@@ -26557,11 +26561,18 @@ The imperative API is backed by a small reactive store composable, declared here
 </script>
 
 <template>
-  <Chip
-    label="Label"
-    variant="filled"
-    size="medium"
-  />
+  <div class="flex flex-wrap items-center gap-(--spacing-xs)">
+    <Chip
+      label="Production"
+      variant="filled"
+      size="medium"
+    />
+    <Chip
+      label="us-east-1"
+      variant="filled"
+      size="medium"
+    />
+  </div>
 </template>
 ```
 
@@ -26862,16 +26873,17 @@ Internal parts, not exported, shared with `date-range-picker`, in `parts/`: `par
 ```vue
 <script setup>
   import DatePickerRoot from '@aziontech/ui/date-picker-root'
+  import Field from '@aziontech/ui/field'
   import { ref } from 'vue'
 
   const date = ref(null)
 </script>
 
 <template>
-  <DatePickerRoot
-    v-model="date"
-    aria-label="Start date"
-  />
+  <Field class="max-w-fit">
+    <Field.Label>Start date</Field.Label>
+    <DatePickerRoot v-model="date" />
+  </Field>
 </template>
 ```
 
@@ -26999,11 +27011,19 @@ Internal parts, not exported, shared with `date-range-picker`, in `parts/`: `par
 </script>
 
 <template>
-  <DateRangePicker
-    v-model="range"
-    aria-label="Events time range"
-    @refresh="runQuery"
-  />
+  <section class="flex w-full flex-col gap-(--spacing-sm)">
+    <div class="flex flex-wrap items-center justify-between gap-(--spacing-sm)">
+      <h3 class="text-heading-sm text-(--text-default)">Events</h3>
+      <div class="flex flex-wrap items-center gap-(--spacing-sm)">
+        <span class="text-body-sm text-(--text-muted)">Times in UTC</span>
+        <DateRangePicker
+          v-model="range"
+          aria-label="Events time range"
+          @refresh="runQuery"
+        />
+      </div>
+    </div>
+  </section>
 </template>
 ```
 
@@ -27269,7 +27289,7 @@ The root `Field` provides `FieldInjectionKey` (`injection-key.ts`): a generated 
 
 <template>
   <div class="w-full max-w-(--container-md)">
-    <FileDropzone description="Or browse for files on your computer.">
+    <FileDropzone description="Up to 300 MB per file.">
       <Button
         label="Browse files"
         variant="secondary"
@@ -27496,11 +27516,26 @@ The root `Field` provides `FieldInjectionKey` (`injection-key.ts`): a generated 
 
 ```vue
 <script setup>
+  import Field from '@aziontech/ui/field'
   import Hint from '@aziontech/ui/hint'
+  import Input from '@aziontech/ui/input'
+  import { ref } from 'vue'
+
+  const secret = ref('')
 </script>
 
 <template>
-  <Hint content="Values are encrypted at rest and never displayed again after saving." />
+  <Field class="max-w-(--container-xs)">
+    <Field.Label>
+      Secret value
+      <Hint content="Values are encrypted at rest and never displayed again after saving." />
+    </Field.Label>
+    <Input
+      v-model="secret"
+      type="password"
+      autocomplete="off"
+    />
+  </Field>
 </template>
 ```
 
@@ -27739,17 +27774,18 @@ The root reads `invalid`, `disabled` and `required` from an enclosing `Field` to
 
 ```vue
 <script setup>
+  import Field from '@aziontech/ui/field'
   import InputGroupInput from '@aziontech/ui/input-group-input'
   import InputGroupRoot from '@aziontech/ui/input-group-root'
 </script>
 
 <template>
-  <InputGroupRoot class="w-full max-w-(--container-xs)">
-    <InputGroupInput
-      aria-label="Domain"
-      placeholder="domain"
-    />
-  </InputGroupRoot>
+  <Field class="w-full max-w-(--container-xs)">
+    <Field.Label>Domain</Field.Label>
+    <InputGroupRoot>
+      <InputGroupInput placeholder="example.com" />
+    </InputGroupRoot>
+  </Field>
 </template>
 ```
 
@@ -28193,39 +28229,40 @@ The root reads `invalid`, `disabled` and `required` from an enclosing `Field` to
 
 ```vue
 <script setup>
+  import Field from '@aziontech/ui/field'
   import MultiSelectContent from '@aziontech/ui/multi-select-content'
   import MultiSelectItem from '@aziontech/ui/multi-select-item'
   import MultiSelectRoot from '@aziontech/ui/multi-select-root'
   import MultiSelectTrigger from '@aziontech/ui/multi-select-trigger'
   import { ref } from 'vue'
 
-  const value = ref(['opt-1'])
+  const regions = ref(['us-east-1'])
   const options = [
-    { value: 'opt-1', label: 'Option 1' },
-    { value: 'opt-2', label: 'Option 2' },
-    { value: 'opt-3', label: 'Option 3' },
-    { value: 'opt-4', label: 'Option 4' }
+    { value: 'us-east-1', label: 'US East (us-east-1)' },
+    { value: 'us-west-2', label: 'US West (us-west-2)' },
+    { value: 'sa-east-1', label: 'South America (sa-east-1)' },
+    { value: 'eu-central-1', label: 'Europe Central (eu-central-1)' }
   ]
 </script>
 
 <template>
-  <div class="w-full max-w-70">
+  <Field class="w-full max-w-70">
+    <Field.Label>Regions</Field.Label>
     <MultiSelectRoot
-      aria-label="Options"
-      v-model="value"
-      placeholder="Select options"
+      v-model="regions"
+      placeholder="Select regions"
     >
       <MultiSelectTrigger />
       <MultiSelectContent>
         <MultiSelectItem
-          v-for="o in options"
-          :key="o.value"
-          :value="o.value"
-          >{{ o.label }}</MultiSelectItem
+          v-for="option in options"
+          :key="option.value"
+          :value="option.value"
+          >{{ option.label }}</MultiSelectItem
         >
       </MultiSelectContent>
     </MultiSelectRoot>
-  </div>
+  </Field>
 </template>
 ```
 
@@ -29041,7 +29078,7 @@ packages/ui/src/components/input/radio-group/
 </script>
 
 <template>
-  <div class="flex items-center gap-(--spacing-sm)">
+  <div class="flex flex-wrap items-center gap-(--spacing-sm)">
     <Rating
       v-model="score"
       name="satisfaction"
@@ -29049,7 +29086,7 @@ packages/ui/src/components/input/radio-group/
       clearable
     />
     <span
-      class="text-body-sm text-(--text-muted)"
+      class="whitespace-nowrap text-body-sm text-(--text-muted)"
       aria-live="polite"
       >{{ score ? `${score} of 5` : 'No score yet' }}</span
     >
@@ -29356,37 +29393,38 @@ packages/ui/src/components/input/radio-group/
 
 ```vue
 <script setup>
+  import Field from '@aziontech/ui/field'
   import Select from '@aziontech/ui/select'
   import { ref } from 'vue'
 
-  const value = ref('')
-  const options = [
-    { value: 'opt-1', label: 'Option 1' },
-    { value: 'opt-2', label: 'Option 2' },
-    { value: 'opt-3', label: 'Option 3' },
-    { value: 'opt-4', label: 'Option 4' }
+  const region = ref('')
+  const regions = [
+    { value: 'us-east-1', label: 'US East (us-east-1)' },
+    { value: 'us-west-2', label: 'US West (us-west-2)' },
+    { value: 'sa-east-1', label: 'South America (sa-east-1)' },
+    { value: 'eu-central-1', label: 'Europe Central (eu-central-1)' }
   ]
 </script>
 
 <template>
-  <div class="w-full max-w-(--container-xs)">
+  <Field class="w-full max-w-(--container-xs)">
+    <Field.Label>Region</Field.Label>
     <Select
-      aria-label="Option"
-      v-model="value"
+      v-model="region"
       size="large"
-      placeholder="Select an option"
+      placeholder="Select a region"
     >
       <Select.Trigger />
       <Select.Content>
         <Select.Item
-          v-for="o in options"
-          :key="o.value"
-          :value="o.value"
-          >{{ o.label }}</Select.Item
+          v-for="option in regions"
+          :key="option.value"
+          :value="option.value"
+          >{{ option.label }}</Select.Item
         >
       </Select.Content>
     </Select>
-  </div>
+  </Field>
 </template>
 ```
 
@@ -29589,7 +29627,7 @@ packages/ui/src/components/input/radio-group/
 - `data-readonly` and `aria-readonly` mirror the `readonly` prop. A read-only switch keeps the enabled tokens of its position (the `--accent` track when on), stays in the tab order (so a tooltip or description explaining the lock is reachable), drops the hover wash, shows `cursor-default`, and neither click nor `Space`/`Enter` emits `update:modelValue`. Its hidden form value still submits, like a native read-only field.
 - `data-invalid` mirrors `invalid` (own prop or the enclosing `Field`); with `aria-invalid` on the control, it paints the danger border while unchecked
 - Hover applies an inset `var(--bg-hover)` overlay on both off and on tracks; disabled suppresses that overlay (`disabled:hover:shadow-none`) while keeping the element hit-testable so `cursor-not-allowed` is what the pointer shows
-- Touch: an invisible `::after` extends the hit area of the 36 × 20 px track to 24 px tall, and to 44 × 44 px on a coarse pointer.
+- Touch: an invisible `aria-hidden` span with `data-slot="touch-target"` (decision TT01) extends the hit area of the 36 × 20 px track to 24 px tall, and to 44 × 44 px on a coarse pointer.
 
 ## Accessibility
 
@@ -29598,7 +29636,7 @@ packages/ui/src/components/input/radio-group/
 - ARIA: `role="switch"` on the root; `aria-checked` mirrors `data-checked`; `aria-disabled` mirrors `data-disabled`; `aria-readonly` mirrors `data-readonly`. The lock icon in `variant="privacy"` is decorative — `aria-hidden="true"`.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons).
 - `motion-reduce:transition-none motion-reduce:transform-none` on animated states.
-- Touch target: the control itself is 36×20 — the consumer is responsible for placing it inside a ≥40×40 hit area (typically a horizontal `Field`, whose label extends the target). The component still exposes a clickable root.
+- Touch target: the control is drawn 36×20; its `data-slot="touch-target"` hit area answers taps across 44×44 on a coarse pointer (TT01), so it needs no wrapper to be reachable on touch.
 - Forced colors: the track border is `CanvasText` (`Highlight` when checked) and the handle opts out of forced colour adjustment (`forced-color-adjust: none`) to paint `CanvasText`, `Highlight` when checked and `GrayText` when disabled; without it the handle's background is forced to `Canvas` and disappears into the track. Tests: `src/test/forced-colors.test.ts`.
 - WAI-ARIA patterns: `switch`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
@@ -29608,17 +29646,18 @@ packages/ui/src/components/input/radio-group/
 
 ```vue
 <script setup>
+  import Field from '@aziontech/ui/field'
   import Switch from '@aziontech/ui/switch'
   import { ref } from 'vue'
 
-  const modelValue = ref(false)
+  const notifications = ref(false)
 </script>
 
 <template>
-  <Switch
-    v-model="modelValue"
-    aria-label="Toggle setting"
-  />
+  <Field orientation="horizontal">
+    <Switch v-model="notifications" />
+    <Field.Label>Email notifications</Field.Label>
+  </Field>
 </template>
 ```
 
@@ -30436,15 +30475,34 @@ Unbound, each one keeps its own local state.
   import Select from '@aziontech/ui/select'
   import Timestamp from '@aziontech/ui/timestamp'
   import ToggleGroup from '@aziontech/ui/toggle-group'
-  import { ref } from 'vue'
+  import { computed, ref } from 'vue'
 
   const NOW = Date.UTC(2026, 10, 14, 12, 10)
   const DEPLOYED_AT = '2026-11-14T12:04:31Z'
   const catalogs = { 'pt-BR': ptBR, es }
 
-  const locale = ref('pt-BR')
+  const demoText = {
+    en: {
+      lastDeploy: 'Last deploy',
+      deleteDomain: 'Delete domain',
+      deleteDescription: 'app.example.com will stop serving traffic for this resource.'
+    },
+    'pt-BR': {
+      lastDeploy: 'Último deploy',
+      deleteDomain: 'Excluir domínio',
+      deleteDescription: 'app.example.com deixará de servir tráfego para este recurso.'
+    },
+    es: {
+      lastDeploy: 'Último despliegue',
+      deleteDomain: 'Eliminar dominio',
+      deleteDescription: 'app.example.com dejará de servir tráfico para este recurso.'
+    }
+  }
+
+  const locale = ref('en')
   const dir = ref('auto')
-  const timeZone = ref('America/Sao_Paulo')
+  const timeZone = ref('UTC')
+  const text = computed(() => demoText[locale.value] ?? demoText.en)
   const page = ref(1)
   const open = ref(false)
 
@@ -30494,7 +30552,7 @@ Unbound, each one keeps its own local state.
         </Field>
       </div>
       <div class="flex flex-col gap-(--spacing-2xs)">
-        <span class="text-label-md text-(--text-default)">Direction</span>
+        <span class="text-label-sm text-(--text-default)">Direction</span>
         <ToggleGroup
           v-model="dir"
           :options="directions"
@@ -30516,19 +30574,19 @@ Unbound, each one keeps its own local state.
       >
         <div class="flex flex-wrap items-center justify-between gap-(--spacing-sm)">
           <div class="flex flex-wrap items-baseline gap-(--spacing-xs) text-body-sm">
-            <span class="text-(--text-muted)">Last deploy</span>
+            <span class="text-(--text-muted)">{{ text.lastDeploy }}</span>
             <Timestamp :value="DEPLOYED_AT" />
           </div>
           <ConfirmDialog
             v-model:open="open"
-            title="Delete domain"
-            description="edge.example.com will stop serving traffic for this resource."
+            :title="text.deleteDomain"
+            :description="text.deleteDescription"
             size="small"
             @confirm="open = false"
           >
             <template #trigger>
               <Button
-                label="Delete domain"
+                :label="text.deleteDomain"
                 variant="outline"
                 size="medium"
               />
@@ -31563,7 +31621,10 @@ context, so a consumer never wires one part to the other.
       orientation="horizontal"
       aria-label="Workspace"
     >
-      <Resizable.Pane aria-label="Code">
+      <Resizable.Pane
+        :min="160"
+        aria-label="Code"
+      >
         <div class="h-full p-(--spacing-md)">
           <p class="m-0 text-label-md text-(--text-default)">main.js</p>
           <p class="mt-(--spacing-xs) mb-0 text-body-sm text-(--text-muted)">
@@ -31758,7 +31819,7 @@ context, so a consumer never wires one part to the other.
 ## Do
 
 - Give it a bounded height, or a flex parent that constrains it. Without a limit the content never overflows and nothing scrolls.
-- The root is focusable (`tabindex` 0) and scrolls with the arrow keys, Page Up/Down and Home/End. Set `aria-label` when no visible heading names the region.
+- While its content overflows, the root is focusable (`tabindex` 0) and scrolls with the arrow keys, Page Up/Down and Home/End. When the content fits, the root drops its tab stop, so Tab goes straight to the first control inside. Set `aria-label` when no visible heading names the region.
 - Pass `tabindex="-1"` only when the content is itself focusable and keyboard users can already reach all of it.
 - Match `orientation` to the overflow axis: `vertical` clips horizontal overflow, and `horizontal` clips vertical overflow.
 
@@ -32118,7 +32179,7 @@ context, so a consumer never wires one part to the other.
 
 # Settings Row
 
-> One setting inside a flush `Card`: an `Item` whose content carries the title and description, with the control placed by what it needs. A typed or picked field sits in a right cell capped at the 3xs container so every field on the card ends at the same edge (`field`); a switch or a button sits hard right at its natural width (`compact`); a textarea, list, radio group or editor drops under the copy at the full measure (`stacked`). A child setting indents one or two levels under a rule (`depth`). The copy top-aligns with the control, and the description always wraps in full, never truncated. In a narrow row (below `@md` of the row, a phone) a `field` control stacks under the copy at full width; a `compact` switch or button stays at the end side beside the wrapped copy. `stackable` moves the stacking point up to `@lg` for a field that needs the full measure in a drawer-width box.
+> One setting inside a flush `Card`: an `Item` whose content carries the title and description, with the control placed by what it needs. A typed or picked field sits in a right cell capped at the 3xs container so every field on the card ends at the same edge (`field`); a switch or a button sits hard right at its natural width (`compact`); a textarea, list, radio group or editor drops under the copy at the full measure (`stacked`). A child setting indents one or two levels under a rule (`depth`); the whole setting indents, so a `stacked` control sits inside the rule with its copy and a `field` control that stacks on a phone starts at the copy's indent. The copy top-aligns with the control, and the description always wraps in full, never truncated. In a narrow row (below `@md` of the row, a phone) a `field` control stacks under the copy at full width; a `compact` switch or button stays at the end side beside the wrapped copy. `stackable` moves the stacking point up to `@lg` for a field that needs the full measure in a drawer-width box.
 
 - Import: `import SettingsRow from '@aziontech/ui/settings-row'`
 - Category: layout · Surface: app · Structure: monolithic
@@ -33401,7 +33462,7 @@ with `defineModel`, so their `update:*` events are not hand-declared.
 
 - Always set `href` and a label that names the destination; an empty `href` renders `#` so the anchor stays focusable, and an empty label falls back to the locale catalog (`Learn more`).
 - Pass the label as the default slot or the `label` prop; the slot wins when both are set.
-- `target="_blank"` adds `rel="noopener noreferrer"` and, when `icon` is empty, the `az az-external-link` glyph so an off-site link reads as one; a `_blank` link also carries visually hidden text from the locale catalog (`common.newTab`, `(opens in a new tab)`) after its label, so a screen reader announces the new tab the glyph shows (the glyph stays `aria-hidden`); same-tab links show no icon unless `icon` is set.
+- `target="_blank"` adds `rel="noopener noreferrer"` and, when `icon` is empty, the `az az-external-link` glyph so an off-site link reads as one; a `_blank` link also carries visually hidden text from the locale catalog (`common.newTab`, `(opens in a new tab)`) after its label, so a screen reader announces the new tab the glyph shows (the glyph stays `aria-hidden`); same-tab links show no icon unless `icon` is set. The hidden text carries its own leading space, so the underline stops at the last visible word, and an inline link keeps its last word and its glyph on one line (a word joiner in a no-wrap span).
 - An icon is shown when `icon` is set.
 - Match `size` to the controls around it; heights follow `button` (40 / 32 / 28 px).
 - Inside running prose set `inline`: the link inherits the font size and line height of its sentence, wraps with it and keeps a quiet underline at rest (color alone fails WCAG 1.4.1); `size` does not apply.
@@ -33455,6 +33516,7 @@ with `defineModel`, so their `update:*` events are not hand-declared.
 
 ## Accessibility
 
+- A standalone (not `inline`) link grows its hit area to at least 44 by 44px on a coarse pointer with an invisible `data-slot="touch-target"` layer, the same one `Button` uses (decision TT01); its drawn size does not change. An `inline` link stays the size of the text it sits in.
 - `target="_blank"` adds the visually hidden `common.newTab` text (`(opens in a new tab)`) after the label, so a screen reader hears what the external glyph shows.
 - Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)`
 - Keyboard map: `Tab` focuses; `Enter` activates.
@@ -33512,7 +33574,7 @@ with `defineModel`, so their `update:*` events are not hand-declared.
 - The `Viewport` teleports to `container` when set and to `body` otherwise, passing the selector through so the server renders the same tree the client hydrates.
 - Pin a wide panel to the page column with the viewport's `collision-padding`, not with override classes on the popup.
 - Set `aria-label` on the root (default `'Main'`) when the page has more than one navigation landmark.
-- Test ids: root fallback `navigation-menu` (its own name); every part uses its own name (`navigation-menu-list`, `navigation-menu-item`, `navigation-menu-trigger` with its chevron `navigation-menu__icon`, `navigation-menu-content`, `navigation-menu-viewport` and the viewport's inner `__portal`, `__positioner`, `__popup`, `__arrow`, `__backdrop`), and a consumer `data-testid` wins on every part; one set on the `Viewport` lands on its popup.
+- Test ids: root fallback `navigation-menu` (its own name); every part uses its own name (`navigation-menu-list`, `navigation-menu-item`, `navigation-menu-trigger` with its chevron `navigation-menu__icon`, `navigation-menu-link`, `navigation-menu-content`, `navigation-menu-viewport` and the viewport's inner `__portal`, `__positioner`, `__popup`, `__arrow`, `__backdrop`), and a consumer `data-testid` wins on every part; one set on the `Viewport` lands on its popup.
 - Attributes on the root (`id`, `aria-labelledby`, `data-*`, listeners) land on the `nav` landmark.
 - The compound has the shadcn parts only: `List`, `Item`, `Trigger`, `Content`, `Link`, `Viewport`. 6.0 folded the Base UI overlay chain (`Portal`, `Positioner`, `Popup`, `Arrow`, `Backdrop`) into `Viewport` props, and the `Icon` part into the trigger, which renders its own chevron.
 - `NavigationMenu.Trigger` always renders a `button` (or an anchor with `href`); 6.0 removed its `native-button` prop.
@@ -33713,6 +33775,19 @@ Every part is attached to the compound (`NavigationMenu.List`, …) and importab
                         Cache
                       </NavigationMenu.Item>
                     </NavigationMenu.List>
+                    <NavigationMenu.List
+                      label="Company"
+                      class="min-[24rem]:hidden"
+                    >
+                      <NavigationMenu.Item
+                        layout="entry"
+                        href="https://example.com/contact/"
+                        description="Talk to the sales team"
+                        close-on-click
+                      >
+                        Contact
+                      </NavigationMenu.Item>
+                    </NavigationMenu.List>
                   </div>
                 </NavigationMenu.Content>
               </NavigationMenu.Item>
@@ -33724,7 +33799,7 @@ Every part is attached to the compound (`NavigationMenu.List`, …) and importab
               </NavigationMenu.Item>
             </NavigationMenu.List>
 
-            <div class="ms-auto hidden items-center gap-(--spacing-xs) @min-[24rem]:flex">
+            <div class="ms-auto hidden items-center gap-(--spacing-xs) min-[24rem]:flex">
               <NavigationMenu.Trigger href="https://example.com/contact/">
                 Contact
               </NavigationMenu.Trigger>
@@ -34731,7 +34806,7 @@ The root composes, and does not re-implement:
     `error` state with the danger tokens and reads its error word (`stepper.error`, `Needs attention`)
     to screen readers.
 
-  An `optional` step shows the word `Optional` in the `Stepper.Step` default slot. The rail's `v-model`
+  An `optional` step passes the word `Optional` as the `Stepper.Step` description, so it sits directly under the title. The rail's `v-model`
   is the active index as a string, and a rail activation writes `Number(value)` back to the `v-model` index.
 
 - `Button` (`@aziontech/ui/button`) for the three footer actions, all at the house default size

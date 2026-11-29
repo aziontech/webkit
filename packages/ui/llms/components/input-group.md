@@ -116,17 +116,18 @@ The root reads `invalid`, `disabled` and `required` from an enclosing `Field` to
 
 ```vue
 <script setup>
+  import Field from '@aziontech/ui/field'
   import InputGroupInput from '@aziontech/ui/input-group-input'
   import InputGroupRoot from '@aziontech/ui/input-group-root'
 </script>
 
 <template>
-  <InputGroupRoot class="w-full max-w-(--container-xs)">
-    <InputGroupInput
-      aria-label="Domain"
-      placeholder="domain"
-    />
-  </InputGroupRoot>
+  <Field class="w-full max-w-(--container-xs)">
+    <Field.Label>Domain</Field.Label>
+    <InputGroupRoot>
+      <InputGroupInput placeholder="example.com" />
+    </InputGroupRoot>
+  </Field>
 </template>
 ```
 
@@ -134,44 +135,32 @@ The root reads `invalid`, `disabled` and `required` from an enclosing `Field` to
 
 ```vue
 <script setup>
+  import Field from '@aziontech/ui/field'
   import InputGroup from '@aziontech/ui/input-group'
+
+  const sizes = [
+    { size: 'small', label: 'Domain, small' },
+    { size: 'medium', label: 'Domain, medium' },
+    { size: 'large', label: 'Domain, large' }
+  ]
 </script>
 
 <template>
-  <div class="flex w-full max-w-(--container-xs) flex-col gap-4">
-    <InputGroup
-      dir="ltr"
-      size="small"
+  <div class="flex w-full max-w-(--container-xs) flex-col gap-(--spacing-md)">
+    <Field
+      v-for="item in sizes"
+      :key="item.size"
     >
-      <InputGroup.Addon>https://</InputGroup.Addon>
-      <InputGroup.Input
-        aria-label="Domain"
-        placeholder="domain"
-      />
-      <InputGroup.Addon>.com</InputGroup.Addon>
-    </InputGroup>
-    <InputGroup
-      dir="ltr"
-      size="medium"
-    >
-      <InputGroup.Addon>https://</InputGroup.Addon>
-      <InputGroup.Input
-        aria-label="Domain"
-        placeholder="domain"
-      />
-      <InputGroup.Addon>.com</InputGroup.Addon>
-    </InputGroup>
-    <InputGroup
-      dir="ltr"
-      size="large"
-    >
-      <InputGroup.Addon>https://</InputGroup.Addon>
-      <InputGroup.Input
-        aria-label="Domain"
-        placeholder="domain"
-      />
-      <InputGroup.Addon>.com</InputGroup.Addon>
-    </InputGroup>
+      <Field.Label>{{ item.label }}</Field.Label>
+      <InputGroup
+        dir="ltr"
+        :size="item.size"
+      >
+        <InputGroup.Addon>https://</InputGroup.Addon>
+        <InputGroup.Input placeholder="example" />
+        <InputGroup.Addon>.com</InputGroup.Addon>
+      </InputGroup>
+    </Field>
   </div>
 </template>
 ```
@@ -180,19 +169,17 @@ The root reads `invalid`, `disabled` and `required` from an enclosing `Field` to
 
 ```vue
 <script setup>
+  import Field from '@aziontech/ui/field'
   import InputGroup from '@aziontech/ui/input-group'
 </script>
 
 <template>
-  <InputGroup
-    dir="ltr"
-    class="w-full max-w-(--container-xs)"
-  >
-    <InputGroup.Addon>https://</InputGroup.Addon>
-    <InputGroup.Input
-      aria-label="Domain"
-      placeholder="domain"
-    />
-  </InputGroup>
+  <Field class="w-full max-w-(--container-xs)">
+    <Field.Label>Domain</Field.Label>
+    <InputGroup dir="ltr">
+      <InputGroup.Addon>https://</InputGroup.Addon>
+      <InputGroup.Input placeholder="example" />
+    </InputGroup>
+  </Field>
 </template>
 ```

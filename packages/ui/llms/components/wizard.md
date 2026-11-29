@@ -101,7 +101,7 @@ The root composes, and does not re-implement:
     `error` state with the danger tokens and reads its error word (`stepper.error`, `Needs attention`)
     to screen readers.
 
-  An `optional` step shows the word `Optional` in the `Stepper.Step` default slot. The rail's `v-model`
+  An `optional` step passes the word `Optional` as the `Stepper.Step` description, so it sits directly under the title. The rail's `v-model`
   is the active index as a string, and a rail activation writes `Number(value)` back to the `v-model` index.
 
 - `Button` (`@aziontech/ui/button`) for the three footer actions, all at the house default size

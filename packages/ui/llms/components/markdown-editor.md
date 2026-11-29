@@ -152,7 +152,7 @@
 ## Responsive
 
 - Container queries: none; the header row is a wrapping flex row.
-- Narrow container: the header row wraps by content width (no breakpoint); the toolbar keeps `ms-auto`, wraps onto its own line under the tabs, aligned to the end; the field and the preview take the full width; the mention menu spans the field's width.
+- Narrow container: the header row wraps by content width (no breakpoint); an empty growing spacer between the tabs and the toolbar keeps the toolbar at the end of the tabs line while both fit, and when it wraps onto its own line under the tabs it starts at the start edge, as a second row; the field and the preview take the full width; the mention menu spans the field's width.
 - The mention menu is positioned with CSS only (`absolute` against the field wrapper, no teleport, no positioning library): it opens above the field and moves below it when there is not enough room above and more room below (`data-side=top|bottom`, the shared part's behaviour, unchanged). Inside an `overflow: hidden` or scrolling parent (a dialog body) it can be clipped like any in-flow popup; the host leaves room under the composer, as for `PromptInput`.
 - Touch: toolbar buttons keep `IconButton`'s 44 × 44 px hit area and menu options are 44 px tall on `pointer: coarse`; the tooltips are hover/focus extras, every button still has its accessible name and does its job with a tap.
 - Reflow: no horizontal scroll at 320 px and 200 % zoom (WCAG 1.4.10); a long line in the field wraps; a code block in the preview scrolls inside its own box.
