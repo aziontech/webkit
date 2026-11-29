@@ -59,6 +59,7 @@
 
   const ROOT_CLASS =
     'group relative flex h-full flex-col bg-(--bg-surface) p-(--spacing-xl) no-underline transition-colors duration-150 ease-out ' +
+    'in-data-[columns=3]:lg:p-(--spacing-lg) in-data-[columns=3]:lg:pe-(--spacing-8) in-data-[columns=4]:lg:p-(--spacing-lg) in-data-[columns=4]:lg:pe-(--spacing-8) ' +
     'hover:bg-(--bg-hover) focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-(--ring-color) motion-reduce:transition-none'
 
   const LINK_GLYPH_CLASS =

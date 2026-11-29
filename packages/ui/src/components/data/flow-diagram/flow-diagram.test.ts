@@ -101,7 +101,16 @@ describe('FlowDiagram', () => {
     const { container } = render(() => h('div', { style: 'width: 360px' }, [h(Default)]))
     const list = () => container.querySelector<HTMLElement>('[data-testid="flow-diagram__list"]')!
     await waitFor(() => expect(list().hasAttribute('data-stacked')).toBe(true))
-    await waitFor(() => expect(paths(container).length).toBe(3))
+    await waitFor(() => expect(paths(container).length).toBe(5))
+    expect(list().hasAttribute('data-routed')).toBe(true)
+    const cardEnd = Math.max(...cards(container).map((card) => card.getBoundingClientRect().right))
+    const branches = Array.from(paths(container)).filter(
+      (path) => path.getBoundingClientRect().right > cardEnd + 1
+    )
+    expect(branches).toHaveLength(2)
+    const listEnd = list().getBoundingClientRect().right
+    for (const branch of branches)
+      expect(branch.getBoundingClientRect().right).toBeLessThanOrEqual(listEnd + 0.5)
     const labels = Array.from(
       container.querySelectorAll('[data-testid="flow-diagram__edge-label"]'),
       (el) => el.textContent?.trim()

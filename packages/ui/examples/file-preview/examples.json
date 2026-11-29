@@ -33,6 +33,11 @@
       "file": "loading.vue"
     },
     {
+      "name": "Remote",
+      "summary": "An image whose `src` is on another site, from a model or tool answer, waits behind Load preview with `defer-remote`, so the browser calls that host only when the reader asks.",
+      "file": "remote.vue"
+    },
+    {
       "name": "Error",
       "summary": "The preview could not load: the app's message in the body, Download still available.",
       "file": "error.vue"

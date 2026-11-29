@@ -131,7 +131,7 @@
       hoveredIndex.value !== null && grid.value.days[hoveredIndex.value]
         ? hoveredIndex.value
         : selectedIndex.value
-    return index >= 0 ? (dayLabels.value[index] ?? '') : t('contributionGraph.hint')
+    return index >= 0 ? (dayLabels.value[index] ?? '') : ''
   })
 
   const announcement = computed(() => {
@@ -387,7 +387,11 @@
           :data-testid="`${testId}__readout`"
           class="tabular-nums text-(--text-default)"
         >
-          {{ readoutText }}
+          <template v-if="readoutText">{{ readoutText }}</template>
+          <template v-else>
+            <span class="pointer-coarse:hidden">{{ t('contributionGraph.hint') }}</span>
+            <span class="hidden pointer-coarse:inline">{{ t('contributionGraph.hintTouch') }}</span>
+          </template>
         </span>
         <div
           v-if="showLegend"

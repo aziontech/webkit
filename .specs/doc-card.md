@@ -4,7 +4,7 @@ category: docs
 structure: monolithic
 status: implemented
 spec_version: 3
-checksum: cfd0f807e37b0404caa9096bb44e027a4165b7d0fdf1bcdd1b0fdeb4e8b1dcf9
+checksum: 5efab8478c2cbbe870b76c07801f36a6fab01e7d3d999202c8e056e1de614c80
 created: 2026-08-22
 last_updated: 2026-11-24
 ---
@@ -107,7 +107,7 @@ One cell of the grid a documentation page scans across: a leading glyph, an opti
 | surface              | `var(--bg-surface)`                                                                                                                                                    |
 | surface.hover        | `var(--bg-hover)`                                                                                                                                                      |
 | spacing              | `var(--spacing-md)` / `var(--spacing-sm)` / `var(--spacing-2xs)`                                                                                                       |
-| padding              | `var(--spacing-xl)` on every side: the band inset, so a card's copy starts on the same edge as the section title above it, and the same space above and below the copy |
+| padding              | `var(--spacing-xl)` on every side: the band inset, so a card's copy starts on the same edge as the section title above it, and the same space above and below the copy. In a three- or four-column `DocCardGroup` from `lg` (where those columns start) the cell is narrow, so it pads `var(--spacing-lg)` with `var(--spacing-8)` at the inline end, which clears the corner link glyph (decision R1-N3-2, A7-170) |
 | ring                 | `var(--ring-color)`                                                                                                                                                    |
 
 ## Theme gaps

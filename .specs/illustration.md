@@ -7,7 +7,7 @@ spec_version: 3
 figma:
   url: https://www.figma.com/design/aerxJReCkLz3x3z29IERE9/Assets?node-id=1901-225133
   node_id: 1901:225133
-checksum: efd0f5f6605899e1c8370cfbd5a7cc5fcde1b414b6bbf6a89143b4117805f25e
+checksum: c5447d26b7e268ed9faa9624764882d39d16008bf9ba39198b7f8ad02b7ae3b0
 created: 2026-08-05
 last_updated: 2026-11-23
 ---
@@ -157,7 +157,7 @@ export palette in `src/assets/illustrations/palette.ts`. Each role aliases a glo
 - `--illustration-primary` → `--primary` — brand marks, active rims, connectors.
 - `--illustration-accent` → `--accent` — accent marks.
 - `--illustration-code-punctuation` → `--code-syntax-punctuation`, `--illustration-code-keyword` → `--code-syntax-keyword` — code samples.
-- `--illustration-success` / `--illustration-warning` / `--illustration-danger` / `--illustration-info` → `--success-foreground` / `--warning-foreground` / `--danger-foreground` / `--info-foreground`, and `--illustration-success-surface` / `--illustration-warning-surface` / `--illustration-info-surface` → `--success` / `--warning` / `--info` — status badges.
+- `--illustration-success` / `--illustration-warning` / `--illustration-danger` / `--illustration-info` → `--success-foreground` / `--warning-foreground` / `--danger-foreground` / `--info-foreground`, and `--illustration-success-surface` / `--illustration-warning-surface` / `--illustration-danger-surface` / `--illustration-info-surface` → `--success` / `--warning` / `--danger` / `--info` — status badges (`#5B0B0B`, the error band of `real-time-metrics-error-rate`, maps to `--illustration-danger-surface`).
 
 ## Theme gaps
 
@@ -166,7 +166,6 @@ export palette in `src/assets/illustrations/palette.ts`. Each role aliases a glo
 | `--bg-surface-overlay` / `--surface-700` (`#4D4D4D`)         | `--illustration-line-strong` → `--text-disabled` | The export binds thin strokes to the overlay fill, whose light value (`#FAFAFA`) would erase them; the role follows the stroke's reading weight instead. |
 | `Global/textColor` (`#EDEDED`)                               | `--illustration-ink`                             | An off-token ink from an older library; folded into the ink role, which moves that path to `#FAFAFA` in dark.                                            |
 | `--surface-600` (`#666666`)                                  | stays as drawn                                   | The dot map is bound to a fixed ramp step; it reads in both themes, so it has no role until design asks for one.                                         |
-| `#5B0B0B` (the error band of `real-time-metrics-error-rate`) | stays as drawn                                   | The illustration foundation has no danger-surface role; add `--illustration-danger-surface` when design binds it, then map this colour to it.            |
 
 ## Accessibility (WCAG 2.1 AA)
 

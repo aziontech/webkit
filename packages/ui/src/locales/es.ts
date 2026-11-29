@@ -762,7 +762,11 @@ export const es: Messages = {
     error: 'No se pudo cargar la vista previa',
     empty: 'Este archivo está vacío.',
     document: 'Vista previa de {name}',
-    truncated: 'Mostrando los primeros {shown} caracteres. Descarga el archivo para verlo completo.'
+    truncated:
+      'Mostrando los primeros {shown} caracteres. Descarga el archivo para verlo completo.',
+    remote: 'Este archivo se carga desde {host}',
+    remoteDetail: 'Cargarlo envía una solicitud a ese sitio.',
+    load: 'Cargar vista previa'
   },
   imageGallery: {
     label: 'Imágenes',
@@ -1643,6 +1647,7 @@ export const es: Messages = {
     noData: 'Sin actividad registrada',
     errorTitle: 'No se cargaron las contribuciones',
     hint: 'Selecciona un día para ver su actividad',
+    hintTouch: 'Toca un día para ver su actividad',
     less: 'Menos',
     more: 'Más',
     dayLabel: {

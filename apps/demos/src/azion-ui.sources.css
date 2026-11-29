@@ -167,6 +167,7 @@
 @source "../node_modules/@aziontech/ui/src/components/content/card/card.vue";
 @source "../node_modules/@aziontech/ui/src/components/content/countdown/countdown.vue";
 @source "../node_modules/@aziontech/ui/src/components/content/countdown/lib/countdown-phrase.ts";
+@source "../node_modules/@aziontech/ui/src/components/content/file-preview/composables/use-file-preview-remote.ts";
 @source "../node_modules/@aziontech/ui/src/components/content/file-preview/file-preview.vue";
 @source "../node_modules/@aziontech/ui/src/components/content/file-preview/lib/file-type.ts";
 @source "../node_modules/@aziontech/ui/src/components/content/image-gallery/image-gallery.vue";

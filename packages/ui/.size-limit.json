@@ -207,7 +207,7 @@
   {
     "name": "doc-prose",
     "path": "src/components/docs/doc-prose/doc-prose.vue",
-    "limit": "5 KB"
+    "limit": "5.05 KB"
   },
   {
     "name": "doc-call-to-action",
@@ -474,7 +474,7 @@
   {
     "name": "console-trace-scene",
     "path": "src/assets/scenes/console-trace/console-trace-scene.vue",
-    "limit": "76.6 KB",
+    "limit": "77.45 KB",
     "entryOnly": true
   },
   {
@@ -907,13 +907,13 @@
   {
     "name": "timeline",
     "path": "src/components/content/timeline/index.ts",
-    "limit": "20.05 KB",
+    "limit": "20.1 KB",
     "entryOnly": true
   },
   {
     "name": "timeline-root",
     "path": "src/components/content/timeline/timeline.vue",
-    "limit": "2.8 KB",
+    "limit": "2.85 KB",
     "entryOnly": true
   },
   {
@@ -1148,7 +1148,7 @@
   {
     "name": "save-bar",
     "path": "src/components/layout/save-bar/save-bar.vue",
-    "limit": "4.8 KB"
+    "limit": "4.85 KB"
   },
   {
     "name": "page-tabs",
@@ -1163,17 +1163,17 @@
   {
     "name": "config-provider",
     "path": "src/components/layout/config-provider/config-provider.vue",
-    "limit": "15.05 KB"
+    "limit": "15.15 KB"
   },
   {
     "name": "locales-pt-BR",
     "path": "src/locales/pt-BR.ts",
-    "limit": "13.35 KB"
+    "limit": "13.45 KB"
   },
   {
     "name": "locales-es",
     "path": "src/locales/es.ts",
-    "limit": "13.5 KB"
+    "limit": "13.55 KB"
   },
   {
     "name": "phone-input",
@@ -1417,7 +1417,7 @@
   {
     "name": "tag-editor",
     "path": "src/components/input/tag-editor/tag-editor.vue",
-    "limit": "23.55 KB",
+    "limit": "23.6 KB",
     "entryOnly": true
   },
   {
@@ -1459,7 +1459,7 @@
   {
     "name": "file-preview",
     "path": "src/components/content/file-preview/file-preview.vue",
-    "limit": "8.7 KB"
+    "limit": "9.1 KB"
   },
   {
     "name": "video-player",
@@ -1875,13 +1875,13 @@
   {
     "name": "flow-diagram",
     "path": "src/components/data/flow-diagram/index.ts",
-    "limit": "23.15 KB",
+    "limit": "23.45 KB",
     "entryOnly": true
   },
   {
     "name": "flow-diagram-root",
     "path": "src/components/data/flow-diagram/flow-diagram.vue",
-    "limit": "20.45 KB",
+    "limit": "20.7 KB",
     "entryOnly": true
   },
   {

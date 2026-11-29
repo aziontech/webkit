@@ -19,8 +19,10 @@
     size?: TimelineSize
     /** How every item's `time` reads, passed to `Timestamp` as its `format`. */
     timeFormat?: TimelineTimeFormat
-    /** Renders three placeholder items in place of the slot while the history loads; sets `aria-busy`. */
+    /** Renders `loadingCount` placeholder items in place of the slot while the history loads; sets `aria-busy`. */
     loading?: boolean
+    /** How many placeholder items `loading` draws; match the usual first page so the loaded list does not grow. */
+    loadingCount?: number
     /** What a screen reader hears while loading. Empty uses the locale catalog (`Loading activity`). */
     loadingLabel?: string
     /** Accessible name of the list. Empty uses the locale catalog (`Activity`). */
@@ -37,6 +39,7 @@
     size: 'medium',
     timeFormat: 'local',
     loading: false,
+    loadingCount: 3,
     loadingLabel: '',
     ariaLabel: '',
     emptyTitle: '',
@@ -69,7 +72,9 @@
 
   const testId = computed(() => String(attrs['data-testid'] ?? 'timeline'))
 
-  const PLACEHOLDERS = [1, 2, 3]
+  const placeholders = computed(() =>
+    Array.from({ length: Math.max(1, Math.floor(props.loadingCount)) }, (_, index) => index + 1)
+  )
 </script>
 
 <template>
@@ -88,7 +93,7 @@
     <template v-if="loading">
       <li class="sr-only">{{ loadingLabel || t('timeline.loading') }}</li>
       <li
-        v-for="placeholder in PLACEHOLDERS"
+        v-for="placeholder in placeholders"
         :key="placeholder"
         :data-testid="`${testId}__loading`"
         aria-hidden="true"

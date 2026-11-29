@@ -5,7 +5,7 @@ structure: composition
 status: implemented
 spec_version: 11
 template: 2
-checksum: b5f86b7a094bbae2cc57e51bdc68d83c5fc7d245eefdc56218301c5d596f0409
+checksum: 603efce911536d7cc7fe5131e1a60ddc0796739bf1df0954ec0b87dda7a6e115
 created: 2026-06-25
 last_updated: 2026-11-27
 ---
@@ -215,7 +215,7 @@ The bind events live on the `flow-diagram-bind` companion.
 
 ## Responsive
 
-- `responsive` measures the row against its container (a ResizeObserver, re-checked when the container or the steps resize) and keeps the row only when every step fits; otherwise it stacks into a rail in reading order, labels beside it, so no step is ever clipped. In data mode the rail joins two neighbouring steps only where an edge joins them; an edge to a step that is not the next one (a branch or a join) is listed under its source card as a route (`__node-route`, `To {title}` and the edge label, a dot in the edge severity, `data-severity`), so every edge and its severity stay readable on a phone. Server render and first paint use the rail. The resolved layout is `data-direction="row|column"` on the list.
+- `responsive` measures the row against its container (a ResizeObserver, re-checked when the container or the steps resize) and keeps the row only when every step fits; otherwise it stacks into a rail in reading order, labels beside it, so no step is ever clipped. In data mode the rail joins two neighbouring steps only where an edge joins them; an edge to a step that is not the next one (a branch or a join) is listed under its source card as a route (`__node-route`, `To {title}` and the edge label, a dot in the edge severity, `data-severity`), so every edge and its severity stay readable on a phone. That edge is also drawn as a connector: the list takes a `var(--spacing-xl)` gutter at the inline end (`data-routed`) and the branch runs in it from the bottom of its source card to the top of its target (up to three branches side by side, 6 px apart), in the edge severity, so the path never reads as broken between the cards (decision R1-N3-6, A7-218). Server render and first paint use the rail. The resolved layout is `data-direction="row|column"` on the list.
 - `horizontal` keeps the row and scrolls in its own area; `vertical` always stacks.
 - A stacked rail is capped at `var(--container-xl)` and centred in a wider container, so a wide frame never leaves the rail on its inline-start edge with the rest empty.
 - When the steps still overflow (a `horizontal` row, or a step wider than the rail), the scroll area keeps a thin visible scrollbar, becomes focusable, and fades the inline edge that still has content (`data-overflow-start`, `data-overflow-end`); the fade follows the text direction in right-to-left and is static, so it needs no reduced-motion fallback.

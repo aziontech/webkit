@@ -137,6 +137,8 @@
           }))
       : []
 
+  const routed = computed<boolean>(() => order.value.some((id) => routesFrom(id).length > 0))
+
   const scrollEl = ref<HTMLElement | null>(null)
   const containerEl = ref<HTMLElement | null>(null)
   const { paths, labels, viewBox, vertical } = useFlowDiagramConnectors(containerEl, () =>
@@ -193,7 +195,7 @@
     'relative flex w-full gap-(--spacing-xl) ' +
     'data-[direction=column]:flex-col data-[direction=column]:max-w-(--container-xl) data-[direction=row]:w-fit data-[direction=row]:min-w-full data-[direction=row]:data-[align=start]:items-start ' +
     'data-[direction=row]:data-[align=center]:items-center ' +
-    'data-[labelled]:gap-x-(--spacing-2xl) ' +
+    'data-[labelled]:gap-x-(--spacing-2xl) data-[routed]:pe-(--spacing-xl) ' +
     'data-[direction=row]:data-[uniform]:grid data-[direction=row]:data-[uniform]:auto-cols-fr data-[direction=row]:data-[uniform]:grid-flow-col ' +
     'data-[direction=row]:data-[uniform]:*:self-stretch ' +
     'data-[stacked]:[&_[data-slot=flow-diagram-port]]:hidden not-data-[show-ports]:[&_[data-slot=flow-diagram-port]]:hidden ' +
@@ -293,6 +295,7 @@
           :data-uniform="uniform || null"
           :data-labelled="labelled || null"
           :data-stacked="vertical || null"
+          :data-routed="routed || null"
           :data-show-ports="showPorts || null"
           :data-testid="`${testId}__list`"
           :class="LIST_CLASS"

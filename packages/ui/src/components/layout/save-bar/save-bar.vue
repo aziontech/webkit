@@ -160,9 +160,15 @@
     'group-data-[variant=floating]/save-bar:bottom-0 group-data-[variant=floating]/save-bar:border-t group-data-[variant=floating]/save-bar:border-(--border-default) ' +
     'group-data-[variant=floating]/save-bar:bg-(--bg-canvas) group-data-[variant=floating]/save-bar:@xl/save-bar:h-14'
 
+  const CENTERED_CLASS =
+    'flex justify-center px-(--spacing-md) pt-(--spacing-xl) pb-[max(var(--spacing-lg),env(safe-area-inset-bottom))] ' +
+    '@max-md/save-bar:pointer-events-auto @max-md/save-bar:border-t @max-md/save-bar:border-(--border-default) @max-md/save-bar:bg-(--bg-canvas) ' +
+    '@max-md/save-bar:pt-(--spacing-sm) @max-md/save-bar:pb-[max(var(--spacing-sm),env(safe-area-inset-bottom))]'
+
   const CARD_CLASS =
     'pointer-events-auto flex max-w-full min-w-0 items-center gap-(--spacing-md) rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface-raised) p-(--spacing-xs) ' +
-    'shadow-(--shadow-lg)'
+    'shadow-(--shadow-lg) @max-md/save-bar:w-full @max-md/save-bar:rounded-none @max-md/save-bar:border-0 @max-md/save-bar:bg-transparent @max-md/save-bar:p-0 ' +
+    '@max-md/save-bar:shadow-none'
 
   const BAR_CLASS =
     'layout-boundary-inline flex min-w-0 flex-col gap-(--spacing-sm) pt-(--spacing-sm) pb-[max(var(--spacing-sm),env(safe-area-inset-bottom))] ' +
@@ -213,7 +219,7 @@
       </div>
       <div
         v-else-if="variant === 'centered'"
-        class="flex justify-center px-(--spacing-md) pt-(--spacing-xl) pb-[max(var(--spacing-lg),env(safe-area-inset-bottom))]"
+        :class="CENTERED_CLASS"
       >
         <div
           :data-testid="`${testId}__card`"
@@ -229,7 +235,7 @@
           </div>
           <div
             :data-testid="`${testId}__actions`"
-            class="flex shrink-0 items-center gap-(--spacing-sm)"
+            class="flex shrink-0 items-center gap-(--spacing-sm) @max-md/save-bar:ms-auto"
           >
             <slot name="actions" />
           </div>

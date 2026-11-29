@@ -234,6 +234,7 @@
       "tap-target-touch|button[data-testid=\"icon-button\"] \"Copy --illustration-code-keyword\"",
       "tap-target-touch|button[data-testid=\"icon-button\"] \"Copy --illustration-code-punctuation\"",
       "tap-target-touch|button[data-testid=\"icon-button\"] \"Copy --illustration-danger\"",
+      "tap-target-touch|button[data-testid=\"icon-button\"] \"Copy --illustration-danger-surface\"",
       "tap-target-touch|button[data-testid=\"icon-button\"] \"Copy --illustration-highlight\"",
       "tap-target-touch|button[data-testid=\"icon-button\"] \"Copy --illustration-info\"",
       "tap-target-touch|button[data-testid=\"icon-button\"] \"Copy --illustration-info-surface\"",

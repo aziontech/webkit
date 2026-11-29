@@ -89,6 +89,7 @@ export const tokenPurpose = {
   '--illustration-success': 'A success mark in an illustration.',
   '--illustration-success-surface': 'A success box in an illustration.',
   '--illustration-danger': 'An error mark in an illustration.',
+  '--illustration-danger-surface': 'An error box in an illustration.',
   '--illustration-warning': 'A warning mark in an illustration.',
   '--illustration-warning-surface': 'A warning box in an illustration.',
   '--illustration-info': 'An info mark in an illustration.',

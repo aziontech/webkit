@@ -1,10 +1,13 @@
 import './reflow.css'
 
 import { render } from '@testing-library/vue'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
+import { page } from 'vitest/browser'
 import { h } from 'vue'
 
 import DocCallout from '../components/docs/doc-callout/doc-callout.vue'
+import DocCard from '../components/docs/doc-card/doc-card.vue'
+import DocCardGroup from '../components/docs/doc-card-group/doc-card-group.vue'
 import DocFrame from '../components/docs/doc-frame/doc-frame.vue'
 import DocLayout from '../components/docs/doc-layout/doc-layout.vue'
 import DocProse from '../components/docs/doc-prose/doc-prose.vue'
@@ -69,5 +72,32 @@ describe('docs readability (styled)', () => {
     )
     const badge = container.querySelector<HTMLElement>('[data-testid="app-header-brand__label"]')!
     expect(getComputedStyle(badge).display === 'none').toBe(display === 'none')
+  })
+})
+
+describe('DocCard padding in a dense group (styled)', () => {
+  afterEach(async () => {
+    await page.viewport(414, 896)
+  })
+
+  const cardPadding = (columns: 2 | 3) => {
+    const { container } = render(() =>
+      h(DocCardGroup, { columns }, () =>
+        [1, 2, 3].map((n) =>
+          h(DocCard, { title: `Guide ${n}`, href: `/guides/${n}` }, () => 'Copy.')
+        )
+      )
+    )
+    const style = getComputedStyle(container.querySelector('[data-testid="doc-card"]')!)
+    return { start: parseFloat(style.paddingInlineStart), end: parseFloat(style.paddingInlineEnd) }
+  }
+
+  it('pads a three-column card less than a two-column one at 1280, clearing the link glyph', async () => {
+    await page.viewport(1280, 900)
+    const wide = cardPadding(2)
+    const dense = cardPadding(3)
+    expect(wide.start).toBe(48)
+    expect(dense.start).toBe(24)
+    expect(dense.end).toBe(32)
   })
 })

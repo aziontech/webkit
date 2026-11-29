@@ -41,6 +41,17 @@ describe('DocProse', () => {
       expect(getByTestId('first-deploy-prose')).toBeInTheDocument()
       expect(queryByTestId('doc-prose')).not.toBeInTheDocument()
     })
+
+    it('mirrors size on data-size, medium by default', () => {
+      const medium = render(DocProse, { slots: { default: '<p>Body copy.</p>' } })
+      expect(medium.getByTestId('doc-prose').dataset['size']).toBe('medium')
+      const small = render(DocProse, {
+        props: { size: 'small' },
+        attrs: { 'data-testid': 'readme' },
+        slots: { default: '<p>Body copy.</p>' }
+      })
+      expect(small.getByTestId('readme').dataset['size']).toBe('small')
+    })
   })
 
   describe('the slot passes through untouched', () => {

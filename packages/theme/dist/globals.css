@@ -859,6 +859,7 @@
   --illustration-success: var(--success-foreground);
   --illustration-success-surface: var(--success);
   --illustration-danger: var(--danger-foreground);
+  --illustration-danger-surface: var(--danger);
   --illustration-warning: var(--warning-foreground);
   --illustration-warning-surface: var(--warning);
   --illustration-info: var(--info-foreground);
@@ -991,6 +992,7 @@
   --illustration-success: var(--success-foreground);
   --illustration-success-surface: var(--success);
   --illustration-danger: var(--danger-foreground);
+  --illustration-danger-surface: var(--danger);
   --illustration-warning: var(--warning-foreground);
   --illustration-warning-surface: var(--warning);
   --illustration-info: var(--info-foreground);
@@ -1131,6 +1133,7 @@
     --illustration-success: var(--success-foreground);
     --illustration-success-surface: var(--success);
     --illustration-danger: var(--danger-foreground);
+    --illustration-danger-surface: var(--danger);
     --illustration-warning: var(--warning-foreground);
     --illustration-warning-surface: var(--warning);
     --illustration-info: var(--info-foreground);

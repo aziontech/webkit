@@ -232,7 +232,7 @@ one that is.
 
 ## Token groups
 
-795 CSS custom properties from `@aziontech/theme`, grouped by their first segment. The MCP tool `list_tokens` returns the same list.
+796 CSS custom properties from `@aziontech/theme`, grouped by their first segment. The MCP tool `list_tokens` returns the same list.
 
 | Group | Count | Tokens |
 | --- | --- | --- |
@@ -253,7 +253,7 @@ one that is.
 | drop | 6 | `--drop-shadow-2xl` · `--drop-shadow-lg` · `--drop-shadow-md` · `--drop-shadow-sm` · `--drop-shadow-xl` · `--drop-shadow-xs` |
 | ease | 7 | `--ease-expressive-entrance` · `--ease-expressive-exit` · `--ease-in` · `--ease-in-out` · `--ease-out` · `--ease-productive-entrance` · `--ease-productive-exit` |
 | font | 12 | `--font-code` · `--font-display` · `--font-sans` · `--font-weight-black` · `--font-weight-bold` · `--font-weight-extrabold` · `--font-weight-extralight` · `--font-weight-light` · `--font-weight-medium` · `--font-weight-normal` · `--font-weight-semibold` · `--font-weight-thin` |
-| illustration | 21 | `--illustration-accent` · `--illustration-block` · `--illustration-code-keyword` · `--illustration-code-punctuation` · `--illustration-danger` · `--illustration-ground` · `--illustration-highlight` · `--illustration-info` · `--illustration-info-surface` · `--illustration-ink` · `--illustration-ink-muted` · `--illustration-line` · `--illustration-line-muted` · `--illustration-line-strong` · `--illustration-primary` · `--illustration-success` · `--illustration-success-surface` · `--illustration-surface` · `--illustration-surface-raised` · `--illustration-warning` · `--illustration-warning-surface` |
+| illustration | 22 | `--illustration-accent` · `--illustration-block` · `--illustration-code-keyword` · `--illustration-code-punctuation` · `--illustration-danger` · `--illustration-danger-surface` · `--illustration-ground` · `--illustration-highlight` · `--illustration-info` · `--illustration-info-surface` · `--illustration-ink` · `--illustration-ink-muted` · `--illustration-line` · `--illustration-line-muted` · `--illustration-line-strong` · `--illustration-primary` · `--illustration-success` · `--illustration-success-surface` · `--illustration-surface` · `--illustration-surface-raised` · `--illustration-warning` · `--illustration-warning-surface` |
 | info | 4 | `--info` · `--info-border` · `--info-foreground` · `--info-mark` |
 | inset | 3 | `--inset-shadow-2xs` · `--inset-shadow-sm` · `--inset-shadow-xs` |
 | layout | 16 | `--layout-boundary-end` · `--layout-boundary-inline` · `--layout-boundary-start` · `--layout-column-measure` · `--layout-group-gap` · `--layout-header-height` · `--layout-measure` · `--layout-measure-content` · `--layout-measure-control` · `--layout-measure-focused` · `--layout-measure-form` · `--layout-measure-form-create` · `--layout-measure-site` · `--layout-measure-site-header` · `--layout-section-gap` · `--layout-sticky-top` |
@@ -278,7 +278,7 @@ one that is.
 
 ## Semantic tokens
 
-200 semantic tokens with their value and a one-line purpose: pick a token by its purpose, never by its value. `catalog.json` holds the same export under `tokens.values`, and the MCP tool `list_tokens` returns it per group or per token.
+201 semantic tokens with their value and a one-line purpose: pick a token by its purpose, never by its value. `catalog.json` holds the same export under `tokens.values`, and the MCP tool `list_tokens` returns it per group or per token.
 
 ### Colours (light and dark)
 
@@ -368,6 +368,7 @@ one that is.
 | `--illustration-success` | `#0A2916` | `#52E086` | A success mark in an illustration. |
 | `--illustration-success-surface` | `#78EDA2` | `#0A2916` | A success box in an illustration. |
 | `--illustration-danger` | `#2E0606` | `#F9D2D2` | An error mark in an illustration. |
+| `--illustration-danger-surface` | `#F3A5A5` | `#5B0B0B` | An error box in an illustration. |
 | `--illustration-warning` | `#312602` | `#F7BD08` | A warning mark in an illustration. |
 | `--illustration-warning-surface` | `#FAD76B` | `#312602` | A warning box in an illustration. |
 | `--illustration-info` | `#003066` | `#99C9FF` | An info mark in an illustration. |

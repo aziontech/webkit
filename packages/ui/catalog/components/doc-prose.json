@@ -1,4 +1,13 @@
 {
+ "props": [
+  {
+   "name": "size",
+   "type": "'small' | 'medium'",
+   "default": "'medium'",
+   "required": "false",
+   "doc": ""
+  }
+ ],
  "slots": [
   {
    "name": "default",

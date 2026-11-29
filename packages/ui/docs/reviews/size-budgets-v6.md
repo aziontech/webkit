@@ -4650,3 +4650,29 @@ Budget-raise: story-index-section 39.8 KB → 39.85 KB (measured 39.82 KB): the 
 Budget-raise: template-gallery-section 30.8 KB → 30.85 KB (measured 30.81 KB): the DataTable WAI-ARIA grid keyboard model and narrow loading summary (A7-074, A7-181), TableCellLink wrapLines and description (A7-265, A7-056), and the shared linked-cell fill and focus ring in the index sections (roadmap 2.13)
 
 Budget-raise: table-cell-link 20.4 KB → 20.55 KB (measured 20.50 KB): the DataTable WAI-ARIA grid keyboard model and narrow loading summary (A7-074, A7-181), TableCellLink wrapLines and description (A7-265, A7-056), and the shared linked-cell fill and focus ring in the index sections (roadmap 2.13)
+
+## Component leftovers of audit 7 (2026-11-29, run R1 lane N3)
+
+Budget-raise: doc-prose 5 KB → 5.05 KB (measured 5.01 KB): the small size for prose inside a drawer or card (size prop, data-size, A7-149, R1-N3)
+
+Budget-raise: console-trace-scene 76.6 KB → 77.45 KB (measured 77.44 KB): the scene clips its page at the top of the first row its frame would cut (useSceneRowClip with its resize, mutation and animation listeners, A7-235, R1-N3-7), and FlowDiagram inside it draws branch connectors (A7-218)
+
+Budget-raise: timeline 20.05 KB → 20.1 KB (measured 20.06 KB): the configurable placeholder count (loadingCount, A7-182)
+
+Budget-raise: timeline-root 2.8 KB → 2.85 KB (measured 2.82 KB): the configurable placeholder count (loadingCount, A7-182)
+
+Budget-raise: save-bar 4.8 KB → 4.85 KB (measured 4.82 KB): the centered bar docks full width below @md of the bar (A7-263, R1-N3-3)
+
+Budget-raise: config-provider 15.05 KB → 15.15 KB (measured 15.11 KB): the en catalog gains contributionGraph.hintTouch and the FilePreview remote, remoteDetail and load strings (A7-257, A7-204)
+
+Budget-raise: locales-pt-BR 13.35 KB → 13.45 KB (measured 13.42 KB): the catalog gains contributionGraph.hintTouch and the FilePreview remote, remoteDetail and load strings (A7-257, A7-204)
+
+Budget-raise: locales-es 13.5 KB → 13.55 KB (measured 13.52 KB): the catalog gains contributionGraph.hintTouch and the FilePreview remote, remoteDetail and load strings (A7-257, A7-204)
+
+Budget-raise: tag-editor 23.55 KB → 23.6 KB (measured 23.56 KB): the en catalog it embeds gains contributionGraph.hintTouch and the FilePreview remote strings (A7-257, A7-204)
+
+Budget-raise: file-preview 8.7 KB → 9.1 KB (measured 9.05 KB): deferRemote holds a remote src behind Load preview (useFilePreviewRemote and its empty state with a Button, A7-204, R1-N3-5)
+
+Budget-raise: flow-diagram 23.15 KB → 23.45 KB (measured 23.42 KB): a stacked diagram draws the edges that skip the next step as connectors in an end gutter (branchLinks, data-routed, A7-218, R1-N3-6)
+
+Budget-raise: flow-diagram-root 20.45 KB → 20.7 KB (measured 20.68 KB): a stacked diagram draws the edges that skip the next step as connectors in an end gutter (branchLinks, data-routed, A7-218, R1-N3-6)

@@ -92,6 +92,51 @@ describe('FilePreview', () => {
     expect(noSrc.getByTestId(`${TEST_ID}__unsupported`)).toBeTruthy()
   })
 
+  it('holds a remote src behind Load when deferRemote is set, and draws it on Load', async () => {
+    const view = render(FilePreview, {
+      props: {
+        fileName: 'photo.png',
+        src: 'https://media.example.org/photo.png',
+        deferRemote: true
+      }
+    })
+    const held = await waitFor(() => view.getByTestId(`${TEST_ID}__remote`))
+    expect(held.textContent).toContain('This file loads from media.example.org')
+    expect(view.container.querySelector('img')).toBeNull()
+    await fireEvent.click(view.getByRole('button', { name: 'Load preview' }))
+    expect(view.container.querySelector('img')?.getAttribute('src')).toBe(
+      'https://media.example.org/photo.png'
+    )
+    await expectNoA11yViolations(view.container)
+  })
+
+  it('holds a remote PDF too, and never holds a same-origin, data or unset src', async () => {
+    const pdf = render(FilePreview, {
+      props: {
+        fileName: 'report.pdf',
+        src: 'https://files.example.org/report.pdf',
+        deferRemote: true
+      }
+    })
+    await waitFor(() => pdf.getByTestId(`${TEST_ID}__remote`))
+    expect(pdf.container.querySelector('object')).toBeNull()
+    pdf.unmount()
+    for (const src of [
+      `${location.origin}/photo.png`,
+      '/photo.png',
+      'data:image/png;base64,AAAA'
+    ]) {
+      const view = render(FilePreview, { props: { fileName: 'photo.png', src, deferRemote: true } })
+      await waitFor(() => expect(view.container.querySelector('img')).not.toBeNull())
+      expect(view.queryByTestId(`${TEST_ID}__remote`)).toBeNull()
+      view.unmount()
+    }
+    const loose = render(FilePreview, {
+      props: { fileName: 'photo.png', src: 'https://media.example.org/photo.png' }
+    })
+    expect(loose.container.querySelector('img')).not.toBeNull()
+  })
+
   it('draws nothing from a src with an unsafe scheme', () => {
     for (const src of ['javascript:alert(1)', 'file:///etc/passwd', '//example.org/a.png']) {
       const view = render(FilePreview, { props: { fileName: 'photo.png', src } })

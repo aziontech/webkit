@@ -20,6 +20,7 @@ import CodeBlockUnevenTabs from '../../examples/code-block/uneven-tabs.vue'
 import CompetitorComparisonDefault from '../../examples/competitor-comparison-section/default.vue'
 import ConsoleMockupLibrary from '../../examples/console-mockup/library.vue'
 import ConsoleShowcaseDefault from '../../examples/console-showcase-section/default.vue'
+import ContributionGraphDefault from '../../examples/contribution-graph/default.vue'
 import DashboardGridEditing from '../../examples/dashboard-grid/editing.vue'
 import DatePickerDefault from '../../examples/date-picker/default.vue'
 import DocTableOfContentsDefault from '../../examples/doc-table-of-contents/default.vue'
@@ -185,28 +186,21 @@ describe('tap targets on a coarse pointer (styled)', () => {
       }
     })
 
-    it('SettingsGroup copy-link answers its own 44px and never the Hint beside it', async () => {
+    it('ContributionGraph asks to tap a day on a touch screen, with 24px days', async () => {
+      await touch()
+      const view = await mount(ContributionGraphDefault)
+      const root = view.container as HTMLElement
+      const readout = byTestId(root, 'contribution-graph__readout')[0]!
+      expect(readout.innerText.trim()).toBe('Tap a day to see its activity')
+      const cell = byTestId(root, 'contribution-graph__cell')[0]!
+      expect(cell.getBoundingClientRect().width).toBeGreaterThanOrEqual(24)
+    })
+
+    it('SettingsGroup hides its copy-link where the pointer cannot hover', async () => {
       await touch()
       const view = await mount(SettingsGroupDefault)
       const link = byTestId(view.container as HTMLElement, 'settings-group__copy-link')[0]!
-      const hint = await vi.waitFor(() => {
-        const trigger = link.parentElement!.querySelector<HTMLElement>(
-          '[data-testid="hint__trigger"]'
-        )
-        expect(trigger).not.toBeNull()
-        return trigger!
-      })
-      const target = link.querySelector<HTMLElement>('[data-slot="touch-target"]')!
-      await vi.waitFor(() => {
-        const box = target.getBoundingClientRect()
-        expect(box.height).toBeGreaterThanOrEqual(44)
-        expect(box.width).toBeGreaterThanOrEqual(44)
-      })
-      const linkBox = link.getBoundingClientRect()
-      const hintBox = hint.getBoundingClientRect()
-      const linkCentre = linkBox.left + linkBox.width / 2
-      const hintCentre = hintBox.left + hintBox.width / 2
-      expect(Math.abs(linkCentre - hintCentre)).toBeGreaterThanOrEqual(44)
+      expect(globalThis.getComputedStyle(link).display).toBe('none')
     })
 
     it('ThemeSwitcher segments answer a tap across 44 x 44', async () => {
@@ -306,7 +300,6 @@ describe('tap targets on a coarse pointer (styled)', () => {
 
     it.each([
       ['SettingsGroup disclosure', SettingsGroupCollapsible, 'settings-group__trigger'],
-      ['SettingsGroup copy link', SettingsGroupDefault, 'settings-group__copy-link'],
       ['AppHeaderAccount', AppHeaderWithAccount, 'app-header-account'],
       ['Footer home link', FooterDefault, 'footer__home']
     ])('%s answers a tap across 44 x 44', async (_name, component, id) => {

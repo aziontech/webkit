@@ -762,7 +762,10 @@ export const ptBR: Messages = {
     error: 'Não foi possível carregar a pré-visualização',
     empty: 'Este arquivo está vazio.',
     document: 'Pré-visualização de {name}',
-    truncated: 'Mostrando os primeiros {shown} caracteres. Baixe o arquivo para ver tudo.'
+    truncated: 'Mostrando os primeiros {shown} caracteres. Baixe o arquivo para ver tudo.',
+    remote: 'Este arquivo é carregado de {host}',
+    remoteDetail: 'Carregá-lo envia uma solicitação a esse site.',
+    load: 'Carregar pré-visualização'
   },
   imageGallery: {
     label: 'Imagens',
@@ -1642,6 +1645,7 @@ export const ptBR: Messages = {
     noData: 'Nenhuma atividade registrada',
     errorTitle: 'As contribuições não carregaram',
     hint: 'Selecione um dia para ver a atividade',
+    hintTouch: 'Toque em um dia para ver a atividade',
     less: 'Menos',
     more: 'Mais',
     dayLabel: {

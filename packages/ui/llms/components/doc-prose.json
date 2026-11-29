@@ -28,7 +28,15 @@
   "Do not add per-page overrides. If a rung is wrong, it is wrong for every page and belongs in this contract.",
   "Keep the consumer's column cap outside this component; it is typography, not layout."
  ],
- "props": [],
+ "props": [
+  {
+   "name": "size",
+   "type": "'small' | 'medium'",
+   "default": "'medium'",
+   "required": "false",
+   "doc": ""
+  }
+ ],
  "events": [],
  "slots": [
   {
@@ -43,6 +51,10 @@
   {
    "name": "Default",
    "file": "examples/doc-prose/default.vue"
+  },
+  {
+   "name": "Sizes",
+   "file": "examples/doc-prose/sizes.vue"
   },
   {
    "name": "ChromeBoundary",

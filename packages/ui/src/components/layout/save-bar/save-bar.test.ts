@@ -149,6 +149,27 @@ describe('SaveBar', () => {
     expect(view.queryByTestId('save-bar__message')).toBeNull()
   })
 
+  it.each([
+    [390, true],
+    [900, false]
+  ])('docks the centered bar full width on a %ipx wide region: %s', (width, docked) => {
+    const view = render({
+      components: { Centered },
+      template: `<div style="width: ${width}px"><Centered /></div>`
+    })
+    const card = view.getAllByTestId('save-bar__card').at(-1)!
+    const row = getComputedStyle(card.parentElement!)
+    const cardStyle = getComputedStyle(card)
+    const rootWidth = view.getAllByTestId('save-bar').at(-1)!.getBoundingClientRect().width
+
+    expect(row.pointerEvents === 'auto').toBe(docked)
+    expect(row.borderTopWidth !== '0px').toBe(docked)
+    expect(cardStyle.borderTopWidth === '0px').toBe(docked)
+    expect(Math.round(card.getBoundingClientRect().width) === Math.round(rootWidth - 32)).toBe(
+      docked
+    )
+  })
+
   it('renders the status sentence inside the centered card when given', () => {
     const view = within(
       render(SaveBar, {
