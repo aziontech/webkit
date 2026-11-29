@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, useAttrs } from 'vue'
+  import { computed, ref, useAttrs } from 'vue'
 
   import LogViewer from '../../../components/code/log-viewer/log-viewer.vue'
   import LogViewerContent from '../../../components/code/log-viewer/log-viewer-content.vue'
@@ -14,6 +14,7 @@
   import TabsRoot from '../../../components/navigation/tabs/tabs.vue'
   import TabsList from '../../../components/navigation/tabs/tabs-list.vue'
   import TabsTrigger from '../../../components/navigation/tabs/tabs-trigger.vue'
+  import { useSceneRowClip } from '../composables/use-scene-row-clip'
   import {
     CONSOLE_TRACE_FUNCTION,
     CONSOLE_TRACE_LOGS,
@@ -56,6 +57,12 @@
   )
 
   const pageKey = computed(() => `${step.value.value}-${props.active}`)
+
+  const pageEl = ref<HTMLElement | null>(null)
+  const { clipPath } = useSceneRowClip(
+    pageEl,
+    '[role="row"], [data-testid$="__line"], [data-scene-row]'
+  )
 
   const lines = CONSOLE_TRACE_LOGS.map((line, index) => ({
     id: String(index),
@@ -119,9 +126,11 @@
 
       <div
         :key="pageKey"
+        ref="pageEl"
         :data-animated="animated || null"
         :data-testid="`${testId}__page`"
-        class="flex min-h-0 flex-1 flex-col gap-(--spacing-sm) overflow-hidden p-(--spacing-md) [--page-enter-distance:var(--spacing-lg)] data-animated:animate-page-enter motion-reduce:animate-none max-md:mask-[linear-gradient(to_bottom,black_calc(100%-var(--spacing-2xl)),transparent)]"
+        :style="{ clipPath }"
+        class="flex min-h-0 flex-1 flex-col gap-(--spacing-sm) overflow-hidden p-(--spacing-md) [--page-enter-distance:var(--spacing-lg)] data-animated:animate-page-enter motion-reduce:animate-none"
       >
         <span
           :data-testid="`${testId}__title`"
@@ -187,6 +196,7 @@
               <div
                 v-for="field in node.fields"
                 :key="field.label"
+                data-scene-row
                 class="flex min-w-0 flex-col gap-(--spacing-2xs)"
               >
                 <span class="text-label-sm text-(--text-muted)">{{ field.label }}</span>

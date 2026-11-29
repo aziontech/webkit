@@ -21,6 +21,7 @@
   import PanelBody from '../../../components/overlay/panel/panel-body.vue'
   import PanelFooter from '../../../components/overlay/panel/panel-footer.vue'
   import PanelHeader from '../../../components/overlay/panel/panel-header.vue'
+  import { useSceneRowClip } from '../composables/use-scene-row-clip'
   import {
     CONSOLE_APPLICATION_STEPS,
     type ConsoleApplicationFormRow,
@@ -68,6 +69,9 @@
   )
 
   const pageKey = computed(() => `${step.value.value}-${props.active}`)
+
+  const pageEl = ref<HTMLElement | null>(null)
+  const { clipPath } = useSceneRowClip(pageEl, '[role="row"], [data-slot="settings-row"]')
 
   const counter = computed(
     () =>
@@ -183,9 +187,11 @@
 
       <div
         :key="pageKey"
+        ref="pageEl"
         :data-animated="animated || null"
         :data-testid="`${testId}__page`"
-        class="flex min-h-0 flex-1 flex-col gap-(--spacing-lg) p-(--spacing-md) [--page-enter-distance:var(--spacing-lg)] data-animated:animate-page-enter motion-reduce:animate-none max-md:overflow-hidden max-md:mask-[linear-gradient(to_bottom,black_calc(100%-var(--spacing-2xl)),transparent)]"
+        :style="{ clipPath }"
+        class="flex min-h-0 flex-1 flex-col gap-(--spacing-lg) p-(--spacing-md) [--page-enter-distance:var(--spacing-lg)] data-animated:animate-page-enter motion-reduce:animate-none max-md:overflow-hidden"
       >
         <div class="flex min-w-0 shrink-0 items-center justify-between gap-(--spacing-sm)">
           <span class="truncate text-heading-xs text-(--text-default)">{{ step.heading }}</span>
