@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { dirname, resolve } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
@@ -7,6 +8,7 @@ import { fileURLToPath } from 'node:url'
 import {
   GATES,
   SIX_ZERO_TITLE,
+  failureReport,
   formatTable,
   parseGateArgs,
   resolvePrTitle
@@ -161,4 +163,33 @@ test('the API diff gets a PR title: env first, then the open PR, then the 6.0 li
   assert.equal(resolvePrTitle({ env: {}, prTitle: none, pkg: ui5 }).title, SIX_ZERO_TITLE)
   assert.match(SIX_ZERO_TITLE, /^[a-z]+\([a-z-]+\)!: /)
   assert.equal(resolvePrTitle({ env: {}, prTitle: none, pkg: ui6 }).title, '')
+})
+
+test('a failing gate prints its last 40 lines, all of them with --full, and keeps the full log', () => {
+  const dir = mkdtempSync(resolve(tmpdir(), 'gates-'))
+  try {
+    const output = Array.from({ length: 100 }, (_, i) => `line ${i + 1}`).join('\n')
+    const result = { id: 'demo', label: 'Demo gate', output }
+    const short = failureReport(result, { logDir: dir })
+    assert.match(short, /last 40 of 100 lines; --full prints all/)
+    assert.doesNotMatch(short, /^line 60$/m)
+    assert.match(short, /^line 61$/m)
+    const full = failureReport(result, { full: true, logDir: dir })
+    assert.match(full, /^line 1$/m)
+    assert.match(full, /^line 100$/m)
+    assert.equal(readFileSync(resolve(dir, 'demo.log'), 'utf8'), output)
+    assert.ok(full.includes(`Full output: ${resolve(dir, 'demo.log')}`))
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('parseGateArgs accepts --full', () => {
+  assert.equal(parseGateArgs(['--bail', '--full']).full, true)
+  assert.equal(parseGateArgs([]).full, false)
+})
+
+test('the pre-push hook prints the full output of a failing gate', () => {
+  const hook = readFileSync(resolve(ROOT, '.husky/pre-push'), 'utf8')
+  assert.match(hook, /run gates -- --bail --full/)
 })

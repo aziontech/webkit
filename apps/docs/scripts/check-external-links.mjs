@@ -48,7 +48,16 @@ console.log(
   `check-external-links: ${sourceLinks.size} source links point at files in the repository.`
 )
 
-const lychee = await lycheeBinary()
+let lychee
+try {
+  lychee = await lycheeBinary()
+} catch (error) {
+  if (process.env.CI) throw error
+  console.warn(
+    `check-external-links: skipped the external link check, lychee is not available here (${error.message}). CI runs it; to run it locally, put lychee on PATH or allow the pinned download.`
+  )
+  process.exit(0)
+}
 for (const config of CONFIGS) {
   const run = spawnSync(
     lychee,

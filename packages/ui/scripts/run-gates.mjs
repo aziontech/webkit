@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 
 import { spawnSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const PKG = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const ROOT = resolve(PKG, '../..')
+const GATE_LOG_DIR = resolve(ROOT, 'node_modules/.cache/gates')
 
 export const GATES = [
   {
@@ -265,11 +266,12 @@ export const GATES = [
 ]
 
 export function parseGateArgs(argv) {
-  const opts = { only: null, bail: false, json: false }
+  const opts = { only: null, bail: false, json: false, full: false }
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i]
     if (arg === '--') continue
     if (arg === '--bail') opts.bail = true
+    else if (arg === '--full') opts.full = true
     else if (arg === '--json') opts.json = true
     else if (arg === '--only') opts.only = (argv[++i] ?? '').split(',').filter(Boolean)
     else if (arg.startsWith('--only=')) opts.only = arg.slice(7).split(',').filter(Boolean)
@@ -315,6 +317,8 @@ function runGate(gate, env) {
       maxBuffer: 64 * 1024 * 1024
     })
     output += `${res.stdout ?? ''}${res.stderr ?? ''}`
+    if (res.error) output += `\n${cmd} ${args.join(' ')}: ${res.error.message}\n`
+    else if (res.signal) output += `\n${cmd} ${args.join(' ')}: killed by ${res.signal}\n`
     if (res.status !== 0) {
       return { ...gate, pass: false, seconds: (Date.now() - started) / 1000, output }
     }
@@ -335,6 +339,24 @@ export function formatTable(results) {
     '',
     `${results.length - failed} of ${results.length} gates passed.`
   ].join('\n')
+}
+
+export function failureReport(result, { full = false, logDir = GATE_LOG_DIR } = {}) {
+  const lines = result.output.trim().split('\n')
+  let log = ''
+  try {
+    mkdirSync(logDir, { recursive: true })
+    log = resolve(logDir, `${result.id}.log`)
+    writeFileSync(log, result.output)
+  } catch {
+    log = ''
+  }
+  const shown = full ? lines : lines.slice(-40)
+  const head =
+    full || lines.length <= 40
+      ? `✖ ${result.label} output:`
+      : `✖ ${result.label} output (last 40 of ${lines.length} lines; --full prints all):`
+  return [head, ...shown, ...(log ? [`Full output: ${log}`] : [])].join('\n') + '\n'
 }
 
 export function runGates(opts) {
@@ -358,7 +380,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     opts = parseGateArgs(process.argv.slice(2))
   } catch (e) {
     process.stderr.write(
-      `gates: ${e.message}\nusage: run-gates.mjs [--only id,id] [--bail] [--json]\n`
+      `gates: ${e.message}\nusage: run-gates.mjs [--only id,id] [--bail] [--full] [--json]\n`
     )
     process.exit(2)
   }
@@ -374,8 +396,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     )
   } else {
     for (const r of failed) {
-      process.stderr.write(`\n✖ ${r.label} output (last 40 lines):\n`)
-      process.stderr.write(r.output.trim().split('\n').slice(-40).join('\n') + '\n')
+      process.stderr.write(`\n${failureReport(r, { full: opts.full })}`)
     }
     process.stdout.write(`\n${formatTable(results)}\n`)
   }
