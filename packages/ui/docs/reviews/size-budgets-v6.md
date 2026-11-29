@@ -4776,3 +4776,19 @@ Budget-raise: command 33.95 KB → 34.2 KB (measured 34.17 KB): a Command item h
 Budget-raise: command-root 27.35 KB → 27.6 KB (measured 27.55 KB): Command tracks which rows are near the screen with one IntersectionObserver so off-screen rows skip the match highlight (roadmap 2.3)
 
 Budget-raise: command-item 5.1 KB → 5.15 KB (measured 5.10 KB): a Command item highlights from the ranges of its own match, and only near the screen (roadmap 2.3)
+
+## Raises after run R1 N1 (2026-11-29)
+
+Budget-raise: data-table 64.75 KB → 64.9 KB (measured 64.88 KB): N1's stable slot forwarding and per-row active state (roadmap 2.1) and the named chevron transitions, in parts that also carry the DataTable grid keyboard model (A7-074), the FlowDiagram skip connectors (A7-218) and the console scene row clipping (A7-235) or the shared linked-cell fill (roadmap 2.13)
+
+Budget-raise: console-application-scene 122.25 KB → 122.45 KB (measured 122.43 KB): N1's stable slot forwarding and per-row active state (roadmap 2.1) and the named chevron transitions, in parts that also carry the DataTable grid keyboard model (A7-074), the FlowDiagram skip connectors (A7-218) and the console scene row clipping (A7-235) or the shared linked-cell fill (roadmap 2.13)
+
+Budget-raise: console-trace-scene 77.45 KB → 77.55 KB (measured 77.51 KB): N1's stable slot forwarding and per-row active state (roadmap 2.1) and the named chevron transitions, in parts that also carry the DataTable grid keyboard model (A7-074), the FlowDiagram skip connectors (A7-218) and the console scene row clipping (A7-235) or the shared linked-cell fill (roadmap 2.13)
+
+Budget-raise: story-index-section 40.2 KB → 40.25 KB (measured 40.23 KB): N1's stable slot forwarding and per-row active state (roadmap 2.1) and the named chevron transitions, in parts that also carry the DataTable grid keyboard model (A7-074), the FlowDiagram skip connectors (A7-218) and the console scene row clipping (A7-235) or the shared linked-cell fill (roadmap 2.13)
+
+Budget-raise: listing-index-section 48.4 KB → 48.45 KB (measured 48.43 KB): N1's stable slot forwarding and per-row active state (roadmap 2.1) and the named chevron transitions, in parts that also carry the DataTable grid keyboard model (A7-074), the FlowDiagram skip connectors (A7-218) and the console scene row clipping (A7-235) or the shared linked-cell fill (roadmap 2.13)
+
+Budget-raise: flow-diagram 23.45 KB → 23.55 KB (measured 23.51 KB): N1's stable slot forwarding and per-row active state (roadmap 2.1) and the named chevron transitions, in parts that also carry the DataTable grid keyboard model (A7-074), the FlowDiagram skip connectors (A7-218) and the console scene row clipping (A7-235) or the shared linked-cell fill (roadmap 2.13)
+
+Budget-raise: flow-diagram-root 20.7 KB → 20.8 KB (measured 20.77 KB): N1's stable slot forwarding and per-row active state (roadmap 2.1) and the named chevron transitions, in parts that also carry the DataTable grid keyboard model (A7-074), the FlowDiagram skip connectors (A7-218) and the console scene row clipping (A7-235) or the shared linked-cell fill (roadmap 2.13)
