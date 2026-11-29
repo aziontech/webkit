@@ -30,6 +30,7 @@ const keyDown = (key: string) =>
 
 const optionCount = () => document.querySelectorAll('[role="option"]').length
 let shownBefore = 0
+let activeBefore: string | null = null
 
 const focusFirst = async (selector: string) => {
   await settle()
@@ -154,6 +155,30 @@ const CASES: Record<Scenario, UpdateCase> = {
     view: 'flow-diagram',
     state: { selectedKeys: ['n1'] },
     change: (state) => (state.selectedKeys = ['n1', 'n100'])
+  },
+  'conversation-history-1k-select': {
+    view: 'conversation-history',
+    state: { selectedKey: 'c1' },
+    change: (state) => (state.selectedKey = 'c500')
+  },
+  'combobox-1k-move': {
+    view: 'combobox',
+    open: async () => {
+      const input = document.querySelector<HTMLInputElement>('[role="combobox"]')
+      input?.focus()
+      input?.dispatchEvent(new FocusEvent('focus'))
+      await settle()
+      keyDown('ArrowDown')
+    },
+    change: () => {
+      activeBefore =
+        document.querySelector('[role="combobox"]')?.getAttribute('aria-activedescendant') ?? null
+      keyDown('ArrowDown')
+    },
+    changed: () =>
+      activeBefore !== null &&
+      document.querySelector('[role="combobox"]')?.getAttribute('aria-activedescendant') !==
+        activeBefore
   },
   'multi-select-1k-toggle-one': {
     view: 'multi-select',

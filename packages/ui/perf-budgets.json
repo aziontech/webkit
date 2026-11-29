@@ -329,6 +329,14 @@
     "flow-diagram-200-open": {
       "maxUpdates": 6,
       "update_is": "open the details of one more step of 200"
+    },
+    "conversation-history-1k-select": {
+      "maxUpdates": 5,
+      "update_is": "select another of 1k conversations"
+    },
+    "combobox-1k-move": {
+      "maxUpdates": 17,
+      "update_is": "move the active option down once in an open list of 1k options (the rows are elements of the lazy chunks, so every chunk re-renders)"
     }
   }
 }
