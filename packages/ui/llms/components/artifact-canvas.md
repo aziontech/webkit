@@ -1,6 +1,6 @@
 # Artifact Canvas
 
-> The side panel that shows one generated artifact in full next to the conversation: a SQL file, a configuration, a table of results, a document. A header names it (title, meta, Close), a toolbar pages through its versions with `ResponseBranches` and offers Copy and Download, and the body scrolls on its own. It is the full view behind `ArtifactPreview`'s Open: the preview sits in the message, the canvas beside the thread. The owner places it in a `Resizable` pane, so the reader can widen it, narrow it or collapse it from the keyboard; the canvas fills whatever the pane gives it. Benchmarks: the artifact or canvas panel of chat assistants (a document beside the thread with versions), Cloudscape's split panel (a resizable side region with its own header and close).
+> The side panel that shows one generated artifact in full next to the conversation: a SQL file, a configuration, a table of results, a document. A header names it (title, meta, Close), a toolbar pages through its versions with `ResponseBranches` and offers Copy and Download (with one version they sit in the header beside Close and no toolbar row is drawn), and the body scrolls on its own. It is the full view behind `ArtifactPreview`'s Open: the preview sits in the message, the canvas beside the thread. The owner places it in a `Resizable` pane, so the reader can widen it, narrow it or collapse it from the keyboard; the canvas fills whatever the pane gives it. Benchmarks: the artifact or canvas panel of chat assistants (a document beside the thread with versions), Cloudscape's split panel (a resizable side region with its own header and close).
 
 - Import: `import ArtifactCanvas from '@aziontech/ui/artifact-canvas'`
 - Category: ai · Surface: app · Structure: monolithic
@@ -62,7 +62,7 @@
 | Slot | Scope | Notes |
 | --- | --- | --- |
 | `default` | { version: number } | The artifact of the version shown: a `CodeBlock`, a `TableRoot`, prose. Scrolls inside. |
-| `actions` | — | Extra icon actions in the toolbar, before Copy and Download (Insert into editor, Run). |
+| `actions` | — | Extra icon actions before Copy and Download (Insert into editor, Run), in the toolbar or, with one version, the header. |
 
 ## Sub-components
 
@@ -77,7 +77,7 @@ _none_ — monolithic. The split and the handle are `Resizable`'s; the pager is 
 ## States
 
 - `data-type` on the root (`code`, `table`, `document`); `data-streaming` while a version is generated.
-- One version: no pager; the toolbar keeps Copy and Download, and is not drawn when neither is set and the `actions` slot is empty.
+- One version: no pager and no toolbar row; Copy, Download and the `actions` slot sit in the header before Close (A7-100).
 - `streaming`: the pager is disabled, the body has `aria-busy="true"`, and the status reads `Generating a new version`.
 - No `copyValue` / `downloadHref`: that control is not drawn.
 
@@ -86,7 +86,7 @@ _none_ — monolithic. The split and the handle are `Resizable`'s; the pager is 
 - The root is a `section` named by its title (`aria-labelledby`), so it is a region landmark (`top-orders.sql`). The title is an `h2` with `tabindex="-1"`, the target of `focus()`.
 - Close is an `IconButton` named `Close <title>`; Copy `Copy <title>`; Download `Download <title>`. The pager is `ResponseBranches` (`Artifact versions`, `Previous version`, `Next version`, a polite `2 of 3`).
 - The body is a focusable scroll region named `<title> content`, so keyboard readers can scroll a long artifact; it is `aria-busy` while streaming.
-- Keyboard: `Tab` order is title actions, then the toolbar, then the body; `Escape` anywhere inside closes the panel unless an inner control already handled it (`defaultPrevented`). Resizing is `Resizable.Handle`'s (arrow keys, Home, End).
+- Keyboard: `Tab` order is the header actions and Close, then the toolbar, then the body; `Escape` anywhere inside closes the panel unless an inner control already handled it (`defaultPrevented`). Resizing is `Resizable.Handle`'s (arrow keys, Home, End).
 - The streaming status is announced once when generation starts, through the page's one polite live region (`useAnnouncer`).
 
 ## Right-to-left

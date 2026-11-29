@@ -81,10 +81,10 @@
   {
    "name": "actions",
    "scope": "—",
-   "notes": "Extra icon actions in the toolbar, before Copy and Download (Insert into editor, Run)."
+   "notes": "Extra icon actions before Copy and Download (Insert into editor, Run), in the toolbar or, with one version, the header."
   }
  ],
- "purpose": "The side panel that shows one generated artifact in full next to the conversation: a SQL file, a configuration, a table of results, a document. A header names it (title, meta, Close), a toolbar pages through its versions with `ResponseBranches` and offers Copy and Download, and the body scrolls on its own. It is the full view behind `ArtifactPreview`'s Open: the preview sits in the message, the canvas beside the thread. The owner places it in a `Resizable` pane, so the reader can widen it, narrow it or collapse it from the keyboard; the canvas fills whatever the pane gives it. Benchmarks: the artifact or canvas panel of chat assistants (a document beside the thread with versions), Cloudscape's split panel (a resizable side region with its own header and close).",
+ "purpose": "The side panel that shows one generated artifact in full next to the conversation: a SQL file, a configuration, a table of results, a document. A header names it (title, meta, Close), a toolbar pages through its versions with `ResponseBranches` and offers Copy and Download (with one version they sit in the header beside Close and no toolbar row is drawn), and the body scrolls on its own. It is the full view behind `ArtifactPreview`'s Open: the preview sits in the message, the canvas beside the thread. The owner places it in a `Resizable` pane, so the reader can widen it, narrow it or collapse it from the keyboard; the canvas fills whatever the pane gives it. Benchmarks: the artifact or canvas panel of chat assistants (a document beside the thread with versions), Cloudscape's split panel (a resizable side region with its own header and close).",
  "useWhen": [
   "An assistant answer produced something longer than a message can show: a file, a long query, a table, a document the reader will copy or keep.",
   "The reader asks for changes to that thing and each answer makes a new version to compare with the earlier ones.",
