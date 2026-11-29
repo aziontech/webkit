@@ -181,6 +181,7 @@
       <AiChatMediaSegment
         v-else-if="isMedia(segment)"
         :segment="segment"
+        :trusted="turn.role === 'user'"
       />
       <McpAppFrame
         v-else-if="segment.type === 'app'"

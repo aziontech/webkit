@@ -45,7 +45,7 @@
 
   const HEADER_CLASS =
     'pointer-events-none absolute inset-x-0 top-0 z-2 flex items-center justify-between gap-(--spacing-sm) p-(--spacing-sm) ' +
-    'md:bg-[linear-gradient(to_bottom,var(--bg-canvas)_55%,transparent)] md:px-(--spacing-md)'
+    'bg-[linear-gradient(to_bottom,var(--bg-canvas)_55%,transparent)] md:px-(--spacing-md)'
 
   const FLOATING_CLASS =
     'pointer-events-auto inline-flex items-center overflow-hidden rounded-(--shape-button) border border-(--border-default) ' +
@@ -147,10 +147,10 @@
         </DropdownMenu>
       </span>
     </div>
-    <AiChatRemoveDialog
-      v-model:open="removeOpen"
-      :conversation-key="conversationKey"
-      @confirm="(event: MouseEvent) => emit('action', event, 'remove')"
-    />
   </header>
+  <AiChatRemoveDialog
+    v-model:open="removeOpen"
+    :conversation-key="conversationKey"
+    @confirm="(event: MouseEvent) => emit('action', event, 'remove')"
+  />
 </template>

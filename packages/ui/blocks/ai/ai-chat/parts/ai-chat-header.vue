@@ -7,7 +7,6 @@
   import IconButton from '@aziontech/ui/icon-button'
   import { computed, ref } from 'vue'
 
-  import { useWideScreen } from '../composables/use-wide-screen'
   import { sampleThreads } from '../sample'
   import AiChatRemoveDialog from './ai-chat-remove-dialog.vue'
 
@@ -26,7 +25,6 @@
     action: [event: MouseEvent | KeyboardEvent, action: AiChatHeaderAction]
   }>()
 
-  const wide = useWideScreen()
   const title = computed(
     () =>
       sampleThreads.find((thread) => thread.id === props.conversationKey)?.title ?? 'AI assistant'
@@ -48,7 +46,7 @@
 
   const HEADER_CLASS =
     'pointer-events-none absolute inset-x-0 top-0 z-2 flex items-center justify-between gap-(--spacing-sm) p-(--spacing-sm) ' +
-    'md:bg-[linear-gradient(to_bottom,var(--bg-canvas)_55%,transparent)] md:px-(--spacing-md)'
+    'bg-[linear-gradient(to_bottom,var(--bg-canvas)_55%,transparent)] md:px-(--spacing-md)'
 
   const FLOATING_CLASS =
     'pointer-events-auto inline-flex items-center overflow-hidden rounded-(--shape-button) border border-(--border-default) ' +
@@ -71,7 +69,7 @@
           icon="az az-history"
           :aria-label="historyOpen ? 'Hide conversation history' : 'Show conversation history'"
           :aria-expanded="historyOpen"
-          :aria-controls="wide ? 'ai-chat-history' : undefined"
+          aria-controls="ai-chat-history"
           variant="ghost"
           size="medium"
           @click="emit('toggle-history', $event)"
@@ -169,10 +167,10 @@
         </DropdownMenu>
       </span>
     </div>
-    <AiChatRemoveDialog
-      v-model:open="removeOpen"
-      :conversation-key="conversationKey"
-      @confirm="(event: MouseEvent) => emit('action', event, 'remove')"
-    />
   </header>
+  <AiChatRemoveDialog
+    v-model:open="removeOpen"
+    :conversation-key="conversationKey"
+    @confirm="(event: MouseEvent) => emit('action', event, 'remove')"
+  />
 </template>

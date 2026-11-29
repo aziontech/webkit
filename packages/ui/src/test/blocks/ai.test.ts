@@ -334,6 +334,14 @@ describe('ai', () => {
       }
     })
     await waitFor(() =>
+      expect(document.querySelectorAll('[data-testid="ai-chat-media-segment__held"]')).toHaveLength(
+        2
+      )
+    )
+    expect(document.querySelector('[data-testid="image-gallery"]')).toBeNull()
+    await fireEvent.click(within(document.body).getByRole('button', { name: 'Load image' }))
+    await fireEvent.click(within(document.body).getByRole('button', { name: 'Load audio' }))
+    await waitFor(() =>
       expect(document.querySelector('[data-testid="image-gallery"]')).not.toBeNull()
     )
     expect(document.querySelector('[data-testid="audio-player"]')).not.toBeNull()
