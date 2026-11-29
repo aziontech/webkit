@@ -37,22 +37,22 @@ export const sampleProjectModules = [
   { key: 'caching', title: 'Caching', description: 'Customize advanced cache settings.' },
   {
     key: 'device_detection',
-    title: 'Device Detection',
+    title: 'Device detection',
     description: 'Expose device variables to build responsive rules.'
   },
   {
     key: 'custom_code',
-    title: 'Custom Code',
+    title: 'Custom code',
     description: 'Run your own code on each request, close to the user.'
   },
   {
     key: 'image_optimization',
-    title: 'Image Optimization',
+    title: 'Image optimization',
     description: 'Resize and convert images on the fly.'
   },
   {
     key: 'load_balancing',
-    title: 'Load Balancing',
+    title: 'Load balancing',
     description:
       'Balance traffic across your upstreams for reliability and network congestion control.'
   }
@@ -91,7 +91,7 @@ export const samplePolicyModules: PolicyModuleField[] = [
   },
   {
     key: 'request-inspection',
-    title: 'Request Inspection',
+    title: 'Request inspection',
     description: 'Inspects each request and blocks the OWASP Top 10 attack classes.'
   },
   {
@@ -101,12 +101,12 @@ export const samplePolicyModules: PolicyModuleField[] = [
   },
   {
     key: 'bot-protection',
-    title: 'Bot Protection',
+    title: 'Bot protection',
     description: 'Scores automated traffic and challenges the requests that fail.'
   },
   {
     key: 'custom-code',
-    title: 'Custom Code',
+    title: 'Custom code',
     description: 'Runs your own code inside the policy, before the request is served.'
   }
 ]

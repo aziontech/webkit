@@ -303,7 +303,7 @@
             class="layout-column-form layout-boundary-inline flex flex-1 flex-col pb-(--layout-section-gap) pt-(--layout-section-gap)"
           >
             <PageHeader
-              title="Create Ticket"
+              title="Create ticket"
               description="Log a request on behalf of a customer. They get an email with the ticket number."
               size="small"
               title-id="create-ticket-title"
@@ -329,7 +329,7 @@
               :disabled="submitting"
               class="mx-0 mt-(--layout-section-gap) flex min-w-0 flex-col border-0 p-0"
             >
-              <legend class="sr-only">Create Ticket</legend>
+              <legend class="sr-only">Create ticket</legend>
 
               <TicketRequesterBand
                 ref="requesterEl"
