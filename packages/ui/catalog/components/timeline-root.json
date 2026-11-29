@@ -19,7 +19,14 @@
    "type": "boolean",
    "default": "false",
    "required": "false",
-   "doc": "Renders three placeholder items in place of the slot while the history loads; sets `aria-busy`."
+   "doc": "Renders `loadingCount` placeholder items in place of the slot while the history loads; sets `aria-busy`."
+  },
+  {
+   "name": "loadingCount",
+   "type": "number",
+   "default": "3",
+   "required": "false",
+   "doc": "How many placeholder items `loading` draws (at least one); match the usual first page so the loaded list does not grow when it arrives."
   },
   {
    "name": "loadingLabel",

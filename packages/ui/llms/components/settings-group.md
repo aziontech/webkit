@@ -68,7 +68,7 @@
 - Only a collapsible band folds along the `0fr`/`1fr` grid track (`data-collapsible` on the body); a band that is not collapsible lays its body out in normal flow, so it has no track that can resolve to zero height.
 - Responsive: the body is the `@container/settings-group`, so rows and fields inside lay out for the section, not the window.
 - Gutter copy-link: a 24px button whose hit area is the button itself, so it hangs exactly into the 24px start gutter and never crosses the page edge (under `dir="rtl"` that edge is the right one)
-- Hover-free devices: the copy-link button is shown inline after the title where the pointer cannot hover (`@media (hover: none)`), instead of floating outside the start edge on hover. There it sits `--spacing-xl` past the Hint and carries its own invisible 44px hit area on a coarse pointer (`data-slot="touch-target"`), so a tap on one never lands on the other. Tests: `src/test/touch-targets.test.ts`.
+- Hover-free devices: the copy-link button is hidden where the pointer cannot hover (`@media (hover: none)`), because it can only be revealed by hovering the heading and, drawn inline, it read as a stray icon beside the Hint (decision R1-N3-1). The heading keeps its id, so a hash link still lands on it. On a hybrid device that can hover, the button carries its own invisible 44px hit area on a coarse pointer (`data-slot="touch-target"`). Tests: `src/test/touch-targets.test.ts`.
 
 ## Accessibility
 
@@ -99,7 +99,7 @@
 
 - Container queries: the body is `@container/settings-group`, so the rows inside lay out for the band, not the window.
 - Narrow (≤ 640 px or a narrow container): the title wraps (`text-balance`); the `hint` glyph and the `info` slot stay on the title's line.
-- Touch: the copy-link is shown inline after the title where the pointer cannot hover (`@media (hover: none)`).
+- Touch: the copy-link is hidden where the pointer cannot hover (`@media (hover: none)`).
 - Reflow: no horizontal scroll at 320 px and 200 % zoom.
 
 ## Examples

@@ -420,6 +420,7 @@
    "--illustration-code-keyword",
    "--illustration-code-punctuation",
    "--illustration-danger",
+   "--illustration-danger-surface",
    "--illustration-ground",
    "--illustration-highlight",
    "--illustration-info",
@@ -1296,6 +1297,7 @@
     "--illustration-code-keyword",
     "--illustration-code-punctuation",
     "--illustration-danger",
+    "--illustration-danger-surface",
     "--illustration-ground",
     "--illustration-highlight",
     "--illustration-info",
@@ -2575,6 +2577,17 @@
     "alias": {
      "light": "--danger-foreground",
      "dark": "--danger-foreground"
+    }
+   },
+   "--illustration-danger-surface": {
+    "group": "illustration",
+    "type": "color",
+    "light": "#F3A5A5",
+    "dark": "#5B0B0B",
+    "purpose": "An error box in an illustration.",
+    "alias": {
+     "light": "--danger",
+     "dark": "--danger"
     }
    },
    "--illustration-warning": {

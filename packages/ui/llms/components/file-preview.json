@@ -89,6 +89,13 @@
    "doc": "Characters of text shown before the rest is cut, with a note that says how much is shown."
   },
   {
+   "name": "deferRemote",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Holds an http or https `src` from another origin behind a Load button, so the browser fetches nothing until the reader asks. Set it when the file comes from model or tool output, or any source the page does not control."
+  },
+  {
    "name": "loading",
    "type": "boolean",
    "default": "false",

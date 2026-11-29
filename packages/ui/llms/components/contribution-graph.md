@@ -97,6 +97,7 @@
 | `contributionGraph.noData`          | `No activity recorded`                                               | —             |
 | `contributionGraph.errorTitle`      | `Contributions didn't load`                                          | —             |
 | `contributionGraph.hint`            | `Select a day to see its activity`                                   | —             |
+| `contributionGraph.hintTouch`       | `Tap a day to see its activity`                                      | —             |
 | `contributionGraph.less`            | `Less`                                                               | —             |
 | `contributionGraph.more`            | `More`                                                               | —             |
 | `contributionGraph.dayLabel`        | `{count} contribution on {date}` / `{count} contributions on {date}` | `item.label`  |
@@ -108,7 +109,7 @@
 
 - Container queries: the root is an inline-size container (`@container/contribution-graph`). With a fine pointer the cells grow with it, from 11 px to 18 px, so the weeks fill the width they are given (`--contribution-graph-week-count`, written by the component, sets the divisor); below 11 px the calendar sits inside an `overflow-x-auto` scroll container so all the weeks stay readable and crisp on narrow viewports. Give the root a width (it is `w-full`; in a flex row, let its wrapper grow).
 - Narrow (≤ 640 px): horizontal scroll on the calendar region, which opens on the latest weeks and fades its start edge while earlier weeks are scrolled out; the weekday names stay fixed beside it; footer readout and legend wrap cleanly. The footer is as wide as the calendar, so the legend sits under its last week.
-- Touch: on a coarse pointer the cells grow from 11 px with 2 px gaps to 24 px with 4 px gaps (`--contribution-graph-cell-size`, `--contribution-graph-cell-gap`), so every day is a 24 px target (WCAG 2.5.8); tapping a cell updates the readout and selects or clears that date without hover.
+- Touch: on a coarse pointer the cells grow from 11 px with 2 px gaps to 24 px with 4 px gaps (`--contribution-graph-cell-size`, `--contribution-graph-cell-gap`), so every day is a 24 px target (WCAG 2.5.8); tapping a cell updates the readout and selects or clears that date without hover. With no day picked the readout says `Tap a day to see its activity` on a coarse pointer and `Select a day to see its activity` otherwise (both are rendered; CSS shows the one that matches the pointer, so the server render needs no pointer check).
 - Reflow: the outer component never forces page-level horizontal overflow; only the calendar strip scrolls when narrower than 52 weeks.
 
 ## Examples
