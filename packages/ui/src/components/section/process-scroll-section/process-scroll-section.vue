@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import { useResizeObserver } from '@vueuse/core'
   import { computed, ref, useAttrs } from 'vue'
 
   import { usePinnedRow } from '../../../composables/use-pinned-row'
@@ -79,6 +80,18 @@
     () => props.pinned
   )
 
+  const overflowing = ref(false)
+
+  const measureOverflow = () => {
+    const viewport = viewportEl.value
+    if (!viewport) return
+    const overflowX = getComputedStyle(viewport).overflowX
+    const scrollable = overflowX === 'auto' || overflowX === 'scroll'
+    overflowing.value = scrollable && viewport.scrollWidth > viewport.clientWidth + 1
+  }
+
+  useResizeObserver([viewportEl, trackEl], measureOverflow)
+
   const TEXTURE = {
     '--texture-pool-a': '50% 112%',
     '--texture-pool-b': '50% -10%',
@@ -93,8 +106,12 @@
     'lg:motion-safe:group-data-[pinned]/process:h-[calc(100dvh-var(--process-scroll-section-offset))]'
 
   const VIEWPORT_CLASS =
-    'h-full snap-x snap-mandatory overflow-x-auto scrollbar-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-(--ring-color) ' +
+    'h-full snap-x snap-mandatory overflow-x-auto scrollbar-none focus-visible:outline-none ' +
     'lg:motion-safe:group-data-[pinned]/process:snap-none lg:motion-safe:group-data-[pinned]/process:overflow-hidden [&::-webkit-scrollbar]:hidden'
+
+  const FOCUS_FRAME_CLASS =
+    'relative h-full after:pointer-events-none after:absolute after:inset-0 after:z-1 after:hidden after:ring-2 after:ring-inset after:ring-(--ring-color) ' +
+    'has-[[data-slot=process-scroll-section-viewport]:focus-visible]:after:block'
 
   const TRACK_CLASS =
     'm-0 grid h-full min-h-56 w-max list-none auto-cols-[min(22rem,80vw)] grid-flow-col grid-rows-[1fr_auto_auto] p-0 ' +
@@ -142,47 +159,50 @@
           borders="y"
           marks="bottom"
         >
-          <div
-            ref="viewportEl"
-            role="region"
-            :aria-label="rowName"
-            tabindex="0"
-            :class="VIEWPORT_CLASS"
-          >
-            <ol
-              ref="trackEl"
-              :style="{ translate: shift }"
-              :class="TRACK_CLASS"
+          <div :class="FOCUS_FRAME_CLASS">
+            <div
+              ref="viewportEl"
+              role="region"
+              :aria-label="rowName"
+              :tabindex="overflowing ? 0 : undefined"
+              data-slot="process-scroll-section-viewport"
+              :class="VIEWPORT_CLASS"
             >
-              <li
-                v-for="(step, index) in steps"
-                :key="step.title"
-                data-theme="dark"
-                :style="TEXTURE"
-                :class="STEP_CLASS"
+              <ol
+                ref="trackEl"
+                :style="{ translate: shift }"
+                :class="TRACK_CLASS"
               >
-                <Texture
-                  variant="pixelate"
-                  size="small"
-                />
-                <div
-                  aria-hidden="true"
-                  class="pointer-events-none absolute inset-0 [background-image:linear-gradient(to_top,var(--bg-surface)_0%,color-mix(in_srgb,var(--bg-surface)_92%,transparent)_34%,transparent_62%)]"
-                />
-                <span
-                  aria-hidden="true"
-                  class="relative self-start pb-(--spacing-2xl) text-big-number-lg text-(--text-default) tabular-nums lg:pb-(--spacing-lg)"
+                <li
+                  v-for="(step, index) in steps"
+                  :key="step.title"
+                  data-theme="dark"
+                  :style="TEXTURE"
+                  :class="STEP_CLASS"
                 >
-                  {{ stepNumber(index) }}
-                </span>
-                <h3 class="relative m-0 text-heading-sm text-balance text-(--text-default)">
-                  {{ step.title }}
-                </h3>
-                <p class="relative m-0 text-body-md text-pretty text-(--text-muted)">
-                  {{ step.description }}
-                </p>
-              </li>
-            </ol>
+                  <Texture
+                    variant="pixelate"
+                    size="small"
+                  />
+                  <div
+                    aria-hidden="true"
+                    class="pointer-events-none absolute inset-0 [background-image:linear-gradient(to_top,var(--bg-surface)_0%,color-mix(in_srgb,var(--bg-surface)_92%,transparent)_34%,transparent_62%)]"
+                  />
+                  <span
+                    aria-hidden="true"
+                    class="relative self-start pb-(--spacing-2xl) text-big-number-lg text-(--text-default) tabular-nums lg:pb-(--spacing-lg)"
+                  >
+                    {{ stepNumber(index) }}
+                  </span>
+                  <h3 class="relative m-0 text-heading-sm text-balance text-(--text-default)">
+                    {{ step.title }}
+                  </h3>
+                  <p class="relative m-0 text-body-md text-pretty text-(--text-muted)">
+                    {{ step.description }}
+                  </p>
+                </li>
+              </ol>
+            </div>
           </div>
         </RegistrationFrame>
       </div>

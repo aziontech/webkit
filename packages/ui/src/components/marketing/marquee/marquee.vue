@@ -221,7 +221,7 @@
             fill="currentColor"
             aria-hidden="true"
             focusable="false"
-            class="h-(--marquee-brand-mark) w-auto max-w-(--marquee-brand-cell) motion-reduce:max-w-full"
+            class="h-(--marquee-brand-mark) w-auto max-w-(--marquee-brand-cell)"
           >
             <use :href="`#${symbolId(mark.name)}`" />
           </svg>

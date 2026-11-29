@@ -4,7 +4,7 @@ category: marketing
 structure: monolithic
 status: implemented
 spec_version: 5
-checksum: 5fea961f73ec83ab22b002629abf79b9f005ffa2d1422cd9f8c67d2b3bc4aef8
+checksum: e276c1e0d8b86e75e5a215755fe4712f7f05d9103540468d14898451e50592bc
 created: 2026-09-23
 last_updated: 2026-11-24
 ---
@@ -120,7 +120,7 @@ An endlessly looping row of brand marks — the trust strip that names the compa
 
 ## Accessibility (WCAG 2.1 AA)
 
-- Visible focus: no mark is a focusable target; the one tab stop is the pause control (an `IconButton`, which owns its ring). The loop still pauses on `:focus-within`, so anything a consumer places over it stays still while it is reached.
+- Visible focus: no mark is a focusable target; the one tab stop is the pause control (an `IconButton`, which owns its ring). When `MarqueeLoop` runs with `reduced="scroll"` (the photo and recognition bands), its strip is a focusable region whose ring is drawn on a layer above the strip, so the edge fade and the cards never hide it. The loop still pauses on `:focus-within`, so anything a consumer places over it stays still while it is reached.
 - Keyboard map: no arrow-key model — this is a list, not a composite widget; `Tab` reaches the pause control and `Enter` / `Space` toggles it.
 - ARIA: the row is a `<ul>` of `<li>` named by `ariaLabel` when set; every copy after the first carries `aria-hidden="true"` so a screen reader hears each mark once, and each mark is titled with its own name. In `items` mode the labels are the row's text and each icon is `aria-hidden`.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): marks are drawn in `var(--text-default)` at 70%, which WCAG 1.4.11 exempts as a logotype; the typographic fallback is real text and clears the minimum in both themes at that strength. Item labels are real text drawn at full `var(--text-default)`, so their contrast is the ground's to meet, and a strip placed on anything but the canvas or a surface must keep the labels at body size or larger.

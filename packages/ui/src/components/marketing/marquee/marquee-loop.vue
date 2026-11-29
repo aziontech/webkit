@@ -79,8 +79,12 @@
 
   onScopeDispose(() => observer?.disconnect())
 
+  const FRAME_CLASS =
+    'relative w-full after:pointer-events-none after:absolute after:inset-0 after:z-1 after:hidden after:ring-2 after:ring-inset after:ring-(--ring-color) ' +
+    'has-[[data-slot=marquee-loop-viewport]:focus-visible]:after:block'
+
   const LOOP_CLASS =
-    'group/loop relative w-full overflow-hidden focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:outline-none focus-visible:ring-inset ' +
+    'group/loop relative w-full overflow-hidden focus-visible:outline-none ' +
     'data-[faded]:mask-[linear-gradient(to_right,transparent,black_8%,black_92%,transparent)] ' +
     'data-[reduced=scroll]:motion-reduce:overflow-x-auto data-[reduced=wrap]:motion-reduce:mask-none'
 
@@ -94,12 +98,13 @@
 </script>
 
 <template>
-  <div class="relative w-full">
+  <div :class="FRAME_CLASS">
     <div
       ref="loopEl"
       :role="reduced === 'scroll' ? 'region' : undefined"
       :aria-label="(reduced === 'scroll' && ariaLabel) || undefined"
       :tabindex="reduced === 'scroll' ? 0 : undefined"
+      data-slot="marquee-loop-viewport"
       :data-reduced="reduced"
       :data-faded="faded || null"
       :class="LOOP_CLASS"
