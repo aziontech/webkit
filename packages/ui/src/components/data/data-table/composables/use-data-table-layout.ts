@@ -88,6 +88,16 @@ const widthStyleOf = (
   }
 }
 
+const narrowSoleColumnOf = (headers: DataTableHeader[]): string | null => {
+  const index = headers.findIndex((header) => metaOf(header.column).principal)
+  if (index < 0) return null
+  const rest = headers.slice(index + 1).map((header) => metaOf(header.column))
+  const hidesTheRest =
+    rest.some((meta) => meta.narrow === false) &&
+    rest.every((meta) => meta.narrow === false || meta.type === 'action')
+  return hidesTheRest ? headers[index]!.column.id : null
+}
+
 export function useDataTableLayout(o: DataTableLayoutOptions): UseDataTableLayoutReturn {
   const { leftFrozen, startOf, endOf } = frozenOffsets(o)
   const selectionFrozen = computed(() => o.selectable() && leftFrozen.value.length > 0)
@@ -104,16 +114,7 @@ export function useDataTableLayout(o: DataTableLayoutOptions): UseDataTableLayou
     else if (meta.frozen === 'end') style['insetInlineEnd'] = `${endOf(column.id)}px`
     return Object.keys(style).length > 0 ? style : undefined
   }
-  const narrowSole = computed(() => {
-    const headers = o.headers.value
-    const index = headers.findIndex((header) => metaOf(header.column).principal)
-    if (index < 0) return null
-    const rest = headers.slice(index + 1).map((header) => metaOf(header.column))
-    const hidesTheRest =
-      rest.some((meta) => meta.narrow === false) &&
-      rest.every((meta) => meta.narrow === false || meta.type === 'action')
-    return hidesTheRest ? headers[index]!.column.id : null
-  })
+  const narrowSole = computed(() => narrowSoleColumnOf(o.headers.value))
   const viewOf = (column: ColumnLike): DataTableColumnView => {
     const meta = metaOf(column)
     const stacked = o.stacked()

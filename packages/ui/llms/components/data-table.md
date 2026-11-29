@@ -18,7 +18,7 @@
 
 - For repeated data, pass `data` + `columns` and customize cells with the `cell-<columnId>` / `header-<columnId>` slots instead of composing N rows by hand. Compose `Table` by hand only for small, static tables.
 - Give rows a stable id under `row-key` (default `'id'`); selection and `v-model:selected-keys` are keyed by it.
-- When the principal cell repeats another column's value in a phone summary line (a status under the name), set `narrow: false` on that column so a narrow table shows the principal and the actions columns only, never a clipped sliver of the repeated one.
+- When the principal cell repeats another column's value in a phone summary line (a status under the name), set `narrow: false` on that column so a narrow table shows the principal and the actions columns only, never a clipped sliver of the repeated one. When every column after the principal is `narrow: false` or an actions column, the narrow principal drops its half-width cap and runs to the actions column or the row edge, so no empty band sits where the hidden columns were.
 - Mark the row-actions column `type: 'action'` so it pins to the trailing edge; give chip or short-token columns a `minWidth` rather than a fixed `width`.
 - Give `TableCellTime` dates from your data. Where the text must not depend on when it renders (an example, a test, a server render the browser hydrates), set `now` on the app's `ConfigProvider` and count sample dates back from that constant; never build them from `Date.now()` / `new Date()` in setup.
 - Drive loading through the `loading` prop (skeleton rows, `aria-busy`) and keep the `empty` slot for no-data copy — do not swap the table for a spinner.
