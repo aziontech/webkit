@@ -26,7 +26,7 @@
     showTag?: boolean
     /** Text of the tag beside the plan name. */
     tagLabel?: string
-    /** Reserves the caveat's band so a row of cards aligns row-for-row. Set it on every card in the row. */
+    /** Reserves the caveat's band so a row of cards aligns row-for-row from the medium breakpoint, where cards sit side by side. Set it on every card in the row. */
     equalHeight?: boolean
     /** Composition of the card: `bottom` stacks the actions under the price, `middle` puts the price and actions between the header and the default slot. */
     actionsPosition?: PricingCardActionsPosition
@@ -112,7 +112,7 @@
 
   const PRICING_DETAILS_CLASS =
     'text-(--text-muted) [word-break:break-word] ' +
-    'group-data-[equal-height]/card:min-h-[3lh] ' +
+    'md:group-data-[equal-height]/card:min-h-[3lh] ' +
     'group-data-[actions-position=bottom]/card:text-body-sm group-data-[actions-position=middle]/card:text-body-md'
 </script>
 
@@ -187,7 +187,7 @@
 
       <div
         v-if="isMiddle"
-        class="w-full flex-1 group-data-[equal-height]/card:min-h-40"
+        class="w-full flex-1 md:group-data-[equal-height]/card:min-h-40"
         :data-testid="`${testId}__slot`"
       >
         <slot />

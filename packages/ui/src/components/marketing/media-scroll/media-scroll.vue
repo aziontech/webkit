@@ -308,7 +308,7 @@
             <div
               v-if="activeItem"
               :key="activeIndex"
-              class="absolute inset-0 flex items-center justify-center p-(--spacing-xl)"
+              class="absolute inset-0 flex items-center justify-center p-(--spacing-xl) *:max-h-full *:w-full"
             >
               <slot
                 name="media"

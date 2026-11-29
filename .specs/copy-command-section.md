@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 5
 template: 2
-checksum: f3fb0af85e099b8385dd23cd2fc0fee8cb08820afc56c282321142fde4ad72f4
+checksum: d23b2f898732d9a72b37bdf6b69dc16f1f650f09eab1b150441d4dd60f5a52e4
 created: 2026-11-11
 last_updated: 2026-11-25
 ---
@@ -14,7 +14,7 @@ last_updated: 2026-11-25
 
 ## Purpose
 
-A command or agent prompt with a copy button, under hero or section copy ("npm create azion", "Ask your agent to …"). Both are a read-only block that wraps, so the reader sees every word they copy; with `shell` a decorative `$` prompt leads the command, which breaks anywhere (a command has no spaces to break at), and without it the agent prompt wraps between words. From the design sample's site `CopyCommandSection`.
+A command or agent prompt with a copy button, under hero or section copy ("npm create azion", "Ask your agent to …"). Both are a read-only block that wraps, so the reader sees every word they copy; with `shell` a decorative `$` prompt leads the command; both wrap between words (`npm create azion@latest` breaks at its spaces, never inside a token), and only a single token wider than the whole field breaks inside it. From the design sample's site `CopyCommandSection`.
 
 ## When to use
 

@@ -7,7 +7,7 @@ spec_version: 6
 template: 2
 created: 2026-11-05
 last_updated: 2026-11-24
-checksum: 402fd1cc911f9a3999b7f49a8e1dfeb8cfee7c35618d5ef519141db104fb56a4
+checksum: 5616aeda308e09500e7ca41fb9583eb3186dbe39985a119b19cc9e0f591d7a2b
 ---
 
 # ArticleBodySection — Component Spec
@@ -135,7 +135,7 @@ The reading page of an article. A brand banner sits over a three-column grid: th
 - ARIA: the root is a plain `div` so the page keeps its own landmarks; the headline is the page `h1` (from `hero-title`); the prose is an `article`; the two rails are `aside` landmarks (below `lg` the outline is a native `details`/`summary` disclosure whose summary is the outline's title), the left one named by the share title, the right one by the outline's own navigation; the share and community groups are named `section`s; icon-only share buttons are named by their labels and carry a tooltip; the banner is decorative (`aria-hidden`, `alt=""`); heading ids are slugged from their text.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): text uses `--text-default` / `--text-muted`.
 - `motion-reduce:transition-none` on every transition.
-- Touch target ≥40×40 px — owned by `icon-button` and `split-button`.
+- Touch target ≥40×40 px — owned by `icon-button` and `split-button`; each community link grows to a 44 px tall row on a coarse pointer.
 - Unsafe `href` (`javascript:`, `data:`, any non-web scheme, `//host`): shows the link label as plain text.
 
 ## Internationalization
@@ -164,7 +164,7 @@ The reading page of an article. A brand banner sits over a three-column grid: th
 - Container queries: none; from `lg` the grid has three columns with sticky rails.
 - Narrow (< `lg`): the column stands alone; the outline is a closed `details` disclosure ("On this page") between the byline and the prose, and the share rail follows the prose under a divider, so no control is dropped; code blocks scroll sideways inside themselves.
 - Phone (< `sm`): when the trail holds a linked crumb before the active one, the breadcrumb gives way to one back link to that parent crumb (a leading `az-chevron-left`, at least 40 px tall, `data-testid` `${testId}__back`); the headline under it names the page.
-- Touch: owned by `icon-button` and `split-button`.
+- Touch: owned by `icon-button` and `split-button`; the community links are 44 px tall rows on a coarse pointer (`pointer-coarse:min-h-11`).
 - Reflow: no horizontal page scroll at 320 px; only a code block scrolls.
 
 ## Performance

@@ -4,7 +4,7 @@ category: marketing
 structure: monolithic
 status: implemented
 spec_version: 4
-checksum: 65fe62646c7772c58c58809cc4d3412d92ce3796b41a63426c520b182d0a3048
+checksum: 273c5374908cd7a67517926872aeb63d2afe8d31c5977a16bd04a2c709785821
 created: 2026-09-25
 last_updated: 2026-11-18
 ---
@@ -112,11 +112,11 @@ A band that pins to the viewport and is read by scrolling through it: a stack of
 
 ## Slots
 
-| Slot       | Scope                                                       | Notes                                                                                                                                                                                                                                                                      |
-| ---------- | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `media`    | `{ item: MediaScrollItem, index: number, active: boolean }` | The claim's medium; replaces the image built from the item's own source. Mounted fresh on every change, so an entrance animation inside it replays.                                                                                                                        |
-| `actions`  | `{ item: MediaScrollItem, index: number, active: boolean }` | The claim's own controls, pinned to the bottom edge of the open claim. From `lg` up they show only while the claim is open and are out of the tab order while it is collapsed; below `lg` every claim is open and carries its own. Nothing renders when the slot is empty. |
-| `backdrop` | —                                                           | Fills the media frame behind every claim's medium, from `lg` up. Mounted once and never swapped, so a texture or an animated surface placed here holds still while the media change over it. Nothing renders when the slot is empty.                                       |
+| Slot       | Scope                                                       | Notes                                                                                                                                                                                                                                                                              |
+| ---------- | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `media`    | `{ item: MediaScrollItem, index: number, active: boolean }` | The claim's medium; replaces the image built from the item's own source. Mounted fresh on every change, so an entrance animation inside it replays. Its root fills the media frame's width (and never its height), so a scene sizes to the cell instead of keeping its phone size. |
+| `actions`  | `{ item: MediaScrollItem, index: number, active: boolean }` | The claim's own controls, pinned to the bottom edge of the open claim. From `lg` up they show only while the claim is open and are out of the tab order while it is collapsed; below `lg` every claim is open and carries its own. Nothing renders when the slot is empty.         |
+| `backdrop` | —                                                           | Fills the media frame behind every claim's medium, from `lg` up. Mounted once and never swapped, so a texture or an animated surface placed here holds still while the media change over it. Nothing renders when the slot is empty.                                               |
 
 ## States
 
