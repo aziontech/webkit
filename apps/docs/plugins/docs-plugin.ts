@@ -253,6 +253,7 @@ export function docsPlugin(): Plugin {
           cpSync(join(LLMS, 'llms.txt'), join(out, 'llms.txt'))
       }
       if (existsSync(SKILLS)) cpSync(SKILLS, join(out, 'skills'), { recursive: true })
+      if (process.env.DOCS_PROPOSALS !== '1') return
       for (const { route, file } of PROPOSALS) {
         if (existsSync(file)) cpSync(file, join(out, route))
       }
