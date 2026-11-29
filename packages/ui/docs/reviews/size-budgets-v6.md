@@ -4676,3 +4676,7 @@ Budget-raise: file-preview 8.7 KB → 9.1 KB (measured 9.05 KB): deferRemote hol
 Budget-raise: flow-diagram 23.15 KB → 23.45 KB (measured 23.42 KB): a stacked diagram draws the edges that skip the next step as connectors in an end gutter (branchLinks, data-routed, A7-218, R1-N3-6)
 
 Budget-raise: flow-diagram-root 20.45 KB → 20.7 KB (measured 20.68 KB): a stacked diagram draws the edges that skip the next step as connectors in an end gutter (branchLinks, data-routed, A7-218, R1-N3-6)
+
+## Raises after run R1 N3 and N4 (2026-11-29)
+
+Budget-raise: console-application-scene 121.9 KB → 122.25 KB (measured 122.20 KB): the console scene cuts its page at the first row its frame would slice (A7-235, R1-N3), on top of the sentence-case labels in the console widgets it imports (A7-115, R1-N4-1)
