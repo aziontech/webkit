@@ -502,6 +502,18 @@ describe('Chart', () => {
     const table = mount({ tableView: true })
     expect(table.getByTestId('chart__table').querySelectorAll('tbody tr')).toHaveLength(4)
     expect(table.queryByTestId('chart__plot')).toBeNull()
+    expect(table.getByTestId('chart__table').querySelector('thead th')?.textContent).toBe(
+      'Category'
+    )
+    table.unmount()
+
+    const days = [new Date('2026-01-01T00:00:00Z'), new Date('2026-01-02T00:00:00Z')]
+    const timed = mount({
+      tableView: true,
+      labels: days,
+      series: [{ id: 'a', name: 'A', values: [1, 2] }]
+    })
+    expect(timed.getByTestId('chart__table').querySelector('thead th')?.textContent).toBe('Time')
   })
 
   it('samples the hidden twin to 1,000 rows above 1,000 categories and keeps both ends', () => {
