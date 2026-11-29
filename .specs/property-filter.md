@@ -3,7 +3,7 @@ name: property-filter
 category: data
 structure: monolithic
 status: implemented
-spec_version: 8
+spec_version: 9
 template: 2
 checksum: 8b3a9fa5257a6593bd63538c8716102a1a1da527a38663a026191a566cb3dc63
 created: 2026-11-11
