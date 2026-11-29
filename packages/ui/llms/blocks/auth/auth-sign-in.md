@@ -2291,15 +2291,17 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
           >
         </Item.Description>
       </Item.Content>
-      <Item.Actions class="@max-sm/signed-in-as:basis-full">
-        <Button
-          label="Switch account"
-          variant="outline"
-          size="small"
-          href="/login?prompt=select_account"
-          :disabled="disabled"
-        />
-      </Item.Actions>
+      <div class="@max-sm/signed-in-as:basis-full">
+        <Item.Actions>
+          <Button
+            label="Switch account"
+            variant="outline"
+            size="small"
+            href="/login?prompt=select_account"
+            :disabled="disabled"
+          />
+        </Item.Actions>
+      </div>
     </Item>
   </div>
 </template>

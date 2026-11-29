@@ -42,6 +42,10 @@ Below a top rule, a muted count on the left ("3 domains") and an outlined medium
 
 When `error` is set, a danger `Alert` with Retry takes the table's place inside the card; the footer keeps Add Domain and drops the count, since nothing was counted.
 
+### G. No domains — `EmptyState` (optional)
+
+With no domains, the table's `#empty` slot holds a medium `EmptyState`: "No domains yet" and "Add a domain so this resource answers on your own hostname.", with no button of its own, since the footer's Add Domain is the one way to add.
+
 ## Data
 
 The card takes its domains and the request's state through props and emits every action; it fetches nothing. `DomainsCardDomain` and `DomainsCardProps` are exported from `detail-domains-card.vue`, and `sample.ts` holds the sample domains the card renders when `domains` is left out (and never while `loading` or `error` is set).

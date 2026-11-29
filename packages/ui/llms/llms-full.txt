@@ -7270,6 +7270,7 @@ A short list of the things one resource is attached to, shown in place inside it
 - D. Row actions — `TableCellActions`, `DropdownMenuGroup`, `DropdownMenuItem` (required)
 - E. Footer — `Button` (required)
 - F. Load failure — `Alert` (optional)
+- G. No domains — `EmptyState` (optional)
 
 What each part takes: [blocks/detail/detail-domains-card.md](blocks/detail/detail-domains-card.md).
 
@@ -7961,6 +7962,7 @@ One version of a resource, opened from its Versions tab. The user is here to cha
 - E. Version bar — `Tag`, `SplitButton`, `Button`, `Spinner` (required)
 - F. Version history — `IconButton`, `Tag`, `Field`, `Textarea`, `Button`, `Avatar` (optional)
 - G. Revert — `ConfirmDialog`, `Button`, `Tag` (optional, on an earlier Ready version)
+- H. Clock — `ConfigProvider` (required)
 
 What each part takes: [blocks/detail/detail-version.md](blocks/detail/detail-version.md).
 

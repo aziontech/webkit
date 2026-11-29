@@ -37,10 +37,9 @@
           size="small"
         />
       </AppHeader.Brand>
-      <Breadcrumb
-        :items="breadcrumb"
-        class="max-sm:hidden"
-      />
+      <div class="min-w-0 max-sm:hidden">
+        <Breadcrumb :items="breadcrumb" />
+      </div>
       <span
         aria-hidden="true"
         class="min-w-0 truncate text-label-md text-(--text-default) sm:hidden"
