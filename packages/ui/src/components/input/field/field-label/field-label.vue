@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, defineAsyncComponent, h, inject, useAttrs } from 'vue'
+  import { computed, defineAsyncComponent, h, inject, onBeforeUnmount, useAttrs, useId } from 'vue'
 
   import { useTranslate } from '../../../../composables/use-translate'
   import * as en from '../../../../locales/en'
@@ -38,6 +38,8 @@
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'field-label')
   const htmlFor = computed(() => (attrs['for'] as string | undefined) ?? field?.controlId)
+  const labelId = (attrs['id'] as string | undefined) ?? `field-label-${useId()}`
+  if (field && !attrs['for']) onBeforeUnmount(field.register('label', labelId))
   const required = computed(() => props.required || (field?.required.value ?? false))
 
   const ROOT_CLASS =
@@ -58,6 +60,7 @@
   <label
     v-bind="$attrs"
     data-slot="field-label"
+    :id="labelId"
     :for="htmlFor"
     :data-testid="testId"
     :data-required="required || null"

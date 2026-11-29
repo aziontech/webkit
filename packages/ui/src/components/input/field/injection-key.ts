@@ -2,13 +2,15 @@ import type { ComputedRef, InjectionKey } from 'vue'
 
 export type FieldOrientation = 'vertical' | 'horizontal' | 'responsive'
 
-export type FieldPartType = 'description' | 'error' | 'title'
+export type FieldPartType = 'description' | 'error' | 'label' | 'title'
 
 export interface FieldContext {
   /** Id the wrapped control renders and FieldLabel targets with `for`. */
   controlId: string
   /** Space-separated ids of the mounted FieldDescription and FieldError parts. */
   describedBy: ComputedRef<string | undefined>
+  /** Id of the mounted FieldLabel; a popup the control opens, such as a listbox, is labelled by it. */
+  labelId: ComputedRef<string | undefined>
   /** Ids of the mounted FieldTitle parts; a choice-card control is labelled by them. */
   labelledBy: ComputedRef<string | undefined>
   /** Whether the field is invalid; the control sets aria-invalid. */

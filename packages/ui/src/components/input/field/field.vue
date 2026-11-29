@@ -37,9 +37,10 @@
   const descriptions = ref<string[]>([])
   const errors = ref<string[]>([])
   const titles = ref<string[]>([])
+  const labels = ref<string[]>([])
 
   const register = (kind: FieldPartType, id: string) => {
-    const list = { description: descriptions, error: errors, title: titles }[kind]
+    const list = { description: descriptions, error: errors, label: labels, title: titles }[kind]
     list.value = [...list.value, id]
     return () => {
       list.value = list.value.filter((entry) => entry !== id)
@@ -51,6 +52,7 @@
   provide(FieldInjectionKey, {
     controlId: `field-${useId()}`,
     describedBy: computed(() => [...descriptions.value, ...errors.value].join(' ') || undefined),
+    labelId: computed(() => labels.value[0]),
     labelledBy: computed(() => titles.value.join(' ') || undefined),
     invalid,
     disabled: computed(() => props.disabled),

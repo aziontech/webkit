@@ -103,6 +103,21 @@ const Harness = defineComponent({
 })
 
 describe('MultiSelect', () => {
+  it('names the open list after the Field label', async () => {
+    const view = render(Invalid)
+    await nextTick()
+    await userEvent.click(view.getByRole('combobox', { name: 'Regions' }))
+    const list = await vi.waitFor(() => {
+      const el = document.body.querySelector<HTMLElement>('[role="listbox"]')
+      expect(el).not.toBeNull()
+      return el as HTMLElement
+    })
+    const label = document.getElementById(list.getAttribute('aria-labelledby') ?? '')
+    expect(label?.tagName).toBe('LABEL')
+    expect(label?.textContent).toContain('Regions')
+    await userEvent.keyboard('{Escape}')
+  })
+
   it('pairs the Invalid example with a Field.Error the trigger is described by', async () => {
     const view = render(Invalid)
     await nextTick()

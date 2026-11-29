@@ -54,6 +54,7 @@
   provide(FieldInjectionKey, {
     controlId: parentField?.controlId ?? '',
     describedBy: computed(() => parentField?.describedBy.value),
+    labelId: computed(() => parentField?.labelId.value),
     labelledBy: computed(() => parentField?.labelledBy.value),
     invalid: isInvalid,
     disabled: isDisabled,
