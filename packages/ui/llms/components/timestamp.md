@@ -58,7 +58,7 @@
 - The text is a native `button` wrapping a `time` element whose `datetime` is the ISO 8601 UTC value; the button has `aria-haspopup="dialog"` and `aria-expanded` (from `PopoverTrigger`).
 - Keyboard map: `Tab` focuses the trigger; `Enter` or `Space` opens the panel; inside the panel `Tab` moves between the copy buttons and wraps back to the trigger; `Esc` closes the panel and returns focus to the trigger.
 - The panel is a non-modal `dialog` named by a visually hidden title (`Timestamp details`); the rows are a description list (`dl`), so each value is read with its label.
-- Every copy button is named after its row (`Copy UTC`, `Copy Local`); the copied state is announced by `CopyButton`.
+- Every copy button is named after its row (`Copy UTC`, `Copy Time zone`); the copied state is announced by `CopyButton`.
 - Visible focus: the trigger and the copy buttons draw the ring token.
 - Contrast: `var(--text-default)` and `var(--text-muted)` on `var(--bg-surface-raised)` are theme-guaranteed.
 - `motion-reduce:*`: the panel and the hover colour transition both pair with a reduced-motion fallback.
@@ -77,7 +77,7 @@
 | -------------------- | ------------------- | ------------- |
 | `timestamp.title`    | `Timestamp details` | —             |
 | `timestamp.utc`      | `UTC`               | —             |
-| `timestamp.local`    | `Local`             | —             |
+| `timestamp.local`    | `Time zone`         | —             |
 | `timestamp.browser`  | `Your browser`      | —             |
 | `timestamp.relative` | `Relative`          | —             |
 | `timestamp.raw`      | `Raw value`         | —             |
