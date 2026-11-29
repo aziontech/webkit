@@ -126,7 +126,7 @@
           :loading="loading"
         />
         <StatTile
-          label="AI Copilot tasks"
+          label="Agent tasks"
           :value="activeYear?.copilotTasks ?? 0"
           :loading="loading"
         />
@@ -138,6 +138,7 @@
         />
         <StatTile
           label="Current streak"
+          class="@md/stat-tile-group:@max-3xl/stat-tile-group:col-span-2"
           :value="activeYear?.currentStreakDays ?? 0"
           unit="days"
           :loading="loading"
@@ -153,7 +154,7 @@
               Platform contributions in {{ shownYear }}
             </h2>
             <p class="text-body-sm text-(--text-muted)">
-              Deploys, Functions, firewall rules and AI Copilot workflows, one square per day.
+              Deploys, Functions, firewall rules and Agent workflows, one square per day.
             </p>
           </div>
           <ToggleGroup

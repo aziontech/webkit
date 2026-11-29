@@ -146,7 +146,7 @@
             />
           </SettingsRow>
           <SettingsRow
-            title="AI Copilot sessions"
+            title="Agent sessions"
             description="When a long agent task finishes or waits for your approval."
           >
             <ProfileSelect
@@ -155,7 +155,7 @@
                 form.copilotSessionsChannel = pickOption(ALERT_CHANNEL_OPTIONS, $event, 'off')
               "
               :options="ALERT_CHANNEL_OPTIONS"
-              aria-label="AI Copilot sessions channel"
+              aria-label="Agent sessions channel"
             />
           </SettingsRow>
           <SettingsRow
