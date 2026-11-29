@@ -7,7 +7,6 @@ import {
   h,
   isVNode,
   onBeforeUpdate,
-  type PropType,
   shallowRef,
   type VNode,
   type VNodeArrayChildren
@@ -37,8 +36,7 @@ export default defineComponent({
     threshold: { type: Number, default: 300 },
     chunkSize: { type: Number, default: 100 },
     rootMargin: { type: String, default: undefined },
-    tag: { type: String, default: 'div' },
-    revealed: { type: Function as PropType<(node: VNode) => boolean>, default: undefined }
+    tag: { type: String, default: 'div' }
   },
   setup(props, { slots, expose }) {
     const { split, observe, reveal, revealAll } = useLazyChunks({
@@ -63,13 +61,12 @@ export default defineComponent({
     })
     let chunked = false
     let gapped = false
-    expose({ revealAll, hasHidden: () => chunked, hasGap: () => gapped })
-    let revealed = props.revealed
-    return () => {
-      const test = revealed
-      revealed = undefined
-      const first = test ? chunkNodes.value.findIndex((chunk) => chunk.some(test)) : -1
+    const revealFirst = (test: (node: VNode) => boolean) => {
+      const first = chunkNodes.value.findIndex((chunk) => chunk.some(test))
       if (first > 0) reveal([first - 1, first, first + 1])
+    }
+    expose({ revealAll, revealFirst, hasHidden: () => chunked, hasGap: () => gapped })
+    return () => {
       const chunks = split(nodes.value)
       chunked = chunks.some((chunk) => !chunk.mounted)
       gapped = chunks.some(

@@ -163,7 +163,7 @@
     expanded.value && active.value >= 0 ? rows.value[active.value]?.id : undefined
   )
 
-  const isActive = (id: string) => activeId.value === id
+  const activeRow = (id: string) => activeId.value === id
   const renderOption: ComboboxOptionRender = (scope) => slots.option?.(scope)
 
   const { resolvedSide, resolvedAlign, panelSizing, measureAnchor } = useComboboxPanel(
@@ -357,8 +357,8 @@
             <ComboboxSections
               :sections="sections"
               :selected="model"
-              :is-active="isActive"
-              :render-option="slots.option ? renderOption : undefined"
+              :active-row="activeRow"
+              :render-option="slots.option !== undefined ? renderOption : undefined"
               :test-id="testId"
               :set-lazy="setLazy"
               @commit="commit.commitRow"

@@ -1190,7 +1190,7 @@
   {
     "name": "select",
     "path": "src/components/input/select/index.ts",
-    "limit": "31.1 KB"
+    "limit": "31.15 KB"
   },
   {
     "name": "multi-select",

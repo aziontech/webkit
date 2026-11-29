@@ -12,7 +12,7 @@
     /** The committed value; its option row is marked selected. */
     selected: string
     /** Whether a row id is the highlighted row; only the option rows call it. */
-    isActive: (id: string) => boolean
+    activeRow: (id: string) => boolean
     /** Renders the host's option slot, which then replaces the content of every option row. */
     renderOption?: ComboboxOptionRender
     /** Test id of the host; rows and group titles take it as their prefix. */
@@ -64,7 +64,7 @@
           :key="row.id"
           :row="row"
           :selected="isSelected(row)"
-          :is-active="isActive"
+          :active-row="activeRow"
           :render-option="renderOption"
           :test-id="`${testId}__option`"
           @commit="onCommit"

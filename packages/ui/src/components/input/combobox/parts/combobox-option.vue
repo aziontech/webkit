@@ -14,7 +14,7 @@
     /** The row is the committed value. */
     selected: boolean
     /** Whether a row id is the highlighted row, read here so only the rows it leaves and enters re-render. */
-    isActive: (id: string) => boolean
+    activeRow: (id: string) => boolean
     /** Renders the host's option slot, which then replaces the option content; omitted without one. */
     renderOption?: ComboboxOptionRender
     /** Test id of the option. */
@@ -30,7 +30,7 @@
 
   const { t } = useTranslate({ combobox: en.combobox })
 
-  const active = computed(() => props.isActive(props.row.id))
+  const active = computed(() => props.activeRow(props.row.id))
   const disabled = computed(() => isDisabledRow(props.row))
 
   const OptionOutlet = (outlet: { option: ComboboxOption }): unknown =>
