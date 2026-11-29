@@ -1221,7 +1221,7 @@ export const criteriaErrorsOf = (form: RuleForm) =>
 <template>
   <SettingsGroup
     label="Criteria"
-    hint="The conditions that decide whether the rule runs. Every condition in a group must match, and any one group is enough."
+    hint="The conditions that decide whether the rule runs. Every condition in a group must match, and any one group is enough. A variable reads a request value, for example ${uri}."
   >
     <AttributeEditor
       v-model:groups="criteria"
@@ -1245,7 +1245,7 @@ export const criteriaErrorsOf = (form: RuleForm) =>
             :model-value="value"
             :options="variablesForPhase"
             size="large"
-            placeholder="${uri}"
+            placeholder="Search variables"
             no-match="No variable matches. Type the one you need."
             required
             :invalid="invalid"

@@ -1,6 +1,6 @@
 # CreateDrawer (`create/create-drawer`)
 
-> The right-side form drawer every item created or edited inside a resource opens, such as a domain, a record, an environment, a variable or a rule: a panel header with the title, a muted one-line description and the close button; a disabled-while-saving fieldset of `SettingsGroup` bands, each a heading with a hint glyph over its stacked `Field` components; and one submit button in the footer; required fields carry the Required marker from the start, an empty submit marks them invalid with a `Field.Error` under each, the button shows its loading state while the save is in flight, a successful save closes the drawer with a toast naming the item, and a failed save keeps the values with a danger Alert and Retry above the footer. Its state resets each time it opens, so the content stays in place while it closes. Add Domain opens from under Domains on the resource’s Settings tab, from a domain row menu to edit it, and from Add Environment in the resource environment menu. The Environment select lists every environment, says when choosing one connects it to the resource, and ends in a Create Environment option. Choosing Bring my own domain drops the free-domain addon and reveals the Certificate select, preselecting a certificate that already covers the address. Built from `SettingsGroup`, `Drawer` and its parts, `PanelHeader`, `PanelBody`, `PanelFooter`, `Field` (with `InputGroup`), `RadioGroup` (`variant="card"`), `Field` with `Field.Description` and `Field.Error` around `Select`, `NumberInput`, `Input`, `Textarea`, `Link`, `Alert` and `Button`. The same drawer comes in three more shapes, each a variant: ItemRows, an Origins page inside a resource whose Add Origin drawer groups `Item` rows under section-titled flush `Card`s; NestedDrawer, an Add Rule drawer on a resource's Rules Engine whose Origin select creates the missing origin of that same resource in a second, medium drawer stacked above it and selects it back; and DeploymentSettings, the drawer that creates a Deployment Setting from a Build and deployment settings panel. CreateEnvironment is the Create Environment drawer, on its own or stacked above Add Domain; FunctionInstance adds or edits a function instance whose arguments are a `SchemaForm` with a Fields or JSON (`CodeEditor`) `ToggleGroup`. The variants add `PageHeader`, `SettingsRow`, `Card`, `Item`, `Switch`, `Textarea`, `SchemaForm`, `CodeEditor` and `ToggleGroup`.
+> The right-side form drawer every item created or edited inside a resource opens, such as a domain, a record, an environment, a variable or a rule: a panel header with the title, a muted one-line description and the close button; a disabled-while-saving fieldset of `SettingsGroup` bands, each a heading with a hint glyph over its stacked `Field` components; and one submit button in the footer; required fields carry the Required marker from the start, an empty submit marks them invalid with a `Field.Error` under each, the button shows its loading state while the save is in flight, a successful save closes the drawer with a toast naming the item, and a failed save keeps the values with a danger Alert and Retry above the footer. Its state resets each time it opens, so the content stays in place while it closes. Add domain opens from under Domains on the resource’s Settings tab, from a domain row menu to edit it, and from Add environment in the resource environment menu. The Environment select lists every environment, says when choosing one connects it to the resource, and ends in a Create environment option. Choosing Bring my own domain drops the free-domain addon and reveals the Certificate select, preselecting a certificate that already covers the address. Built from `SettingsGroup`, `Drawer` and its parts, `PanelHeader`, `PanelBody`, `PanelFooter`, `Field` (with `InputGroup`), `RadioGroup` (`variant="card"`), `Field` with `Field.Description` and `Field.Error` around `Select`, `NumberInput`, `Input`, `Textarea`, `Link`, `Alert` and `Button`. The same drawer comes in three more shapes, each a variant: ItemRows, an Origins page inside a resource whose Add origin drawer groups `Item` rows under section-titled flush `Card`s; NestedDrawer, an Add rule drawer on a resource's Rules Engine whose Origin select creates the missing origin of that same resource in a second, medium drawer stacked above it and selects it back; and DeploymentSettings, the drawer that creates a Deployment Setting from a Build and deployment settings panel. CreateEnvironment is the Create environment drawer, on its own or stacked above Add domain; FunctionInstance adds or edits a function instance whose arguments are a `SchemaForm` with a Fields or JSON (`CodeEditor`) `ToggleGroup`. The variants add `PageHeader`, `SettingsRow`, `Card`, `Item`, `Switch`, `Textarea`, `SchemaForm`, `CodeEditor` and `ToggleGroup`.
 
 - Surface: app
 - Source: `blocks/create/create-drawer/create-drawer.vue` in `@aziontech/ui`
@@ -51,7 +51,7 @@ An outlined medium `Button` where the list lives: under the section on the resou
 
 ### E. Environment select — `Field`, `Select` (required)
 
-A large `Select` in a required `Field` with its `Field.Label` and a `Field.Description` that the `Field` ties to the trigger by `aria-describedby`; after a failed submit a `Field.Error` takes its place and the `Field` turns `invalid`. The options are every environment, and the panel ends with a Create Environment option. The helper text says where the item answers, and changes to say when picking an environment the resource does not publish to yet connects it.
+A large `Select` in a required `Field` with its `Field.Label` and a `Field.Description` that the `Field` ties to the trigger by `aria-describedby`; after a failed submit a `Field.Error` takes its place and the `Field` turns `invalid`. The options are every environment, and the panel ends with a Create environment option. The helper text says where the item answers, and changes to say when picking an environment the resource does not publish to yet connects it.
 
 ### F. Domain source — `Field`, `RadioGroup` (required)
 
@@ -95,20 +95,20 @@ The block takes its option lists, its starting values and the save state through
 | `connectedEnvironments`                        | `string[]`                    | The environments the resource already publishes to; picking another one says it connects it.                                                        |
 | `certificates`                                 | `CreateDrawerCertificate[]`   | The certificates Bring my own domain can pick; the one covering the address is preselected.                                                         |
 | `defaultValues`                                | `Partial<CreateDrawerValues>` | The values the form opens on (the edited domain); every open resets to them.                                                                        |
-| `title`                                        | `string`                      | The trigger label, drawer title and form name (`Add Domain`).                                                                                       |
+| `title`                                        | `string`                      | The trigger label, drawer title and form name (`Add domain`).                                                                                       |
 | `description`                                  | `string`                      | The muted line under the title.                                                                                                                     |
 | `submitLabel`                                  | `string`                      | The footer button label; empty uses `title`.                                                                                                        |
 | `open` (`v-model:open`)                        | `boolean`                     | Whether the drawer is open; the page closes it after a successful save.                                                                             |
 | `defaultOpen`                                  | `boolean`                     | Opens the drawer on mount.                                                                                                                          |
-| `environmentOpen` (`v-model:environment-open`) | `boolean`                     | Set when Create Environment is picked; the page opens its Create Environment drawer, and an environment it then adds to `environments` is selected. |
+| `environmentOpen` (`v-model:environment-open`) | `boolean`                     | Set when Create environment is picked; the page opens its Create environment drawer, and an environment it then adds to `environments` is selected. |
 | `loading`                                      | `boolean`                     | The save is in flight: the fieldset locks and the footer button spins.                                                                              |
 | `error`                                        | `string`                      | Why the save failed, shown in the danger `Alert` with Retry above the footer; the values stay.                                                      |
 
 | Event                    | Payload           | When                                                                                     |
 | ------------------------ | ----------------- | ---------------------------------------------------------------------------------------- |
-| `submit`                 | `(event, values)` | A valid Add Domain, or Retry in the error alert; `values` adds `host`, the full address. |
+| `submit`                 | `(event, values)` | A valid Add domain, or Retry in the error alert; `values` adds `host`, the full address. |
 | `update:open`            | `(open)`          | The trigger, or the close button, the overlay or Escape once the guard allows it.        |
-| `update:environmentOpen` | `(open)`          | The Create Environment option at the foot of the Environment select.                     |
+| `update:environmentOpen` | `(open)`          | The Create environment option at the foot of the Environment select.                     |
 
 The `trigger` slot replaces the Add button (an environment menu, a row menu) and receives `open` to call.
 
@@ -174,13 +174,13 @@ Then delete the `sample.ts` import of `create-drawer.vue`.
 
 ## Copy
 
-- **Trigger, title, commit:** one string, `Add <Product Module>` inside a resource, e.g. "Add Domain"; editing keeps the verb the row menu used.
+- **Trigger, title, commit:** one string, `Add <Product Module>` inside a resource, e.g. "Add domain"; editing keeps the verb the row menu used.
 - **Description:** one or two muted sentences with a period under the title, e.g. "A domain is what puts an environment on this resource. Say where it answers, and name the address."
 - **Section hints:** one sentence on what the section decides, e.g. "Where the domain answers."
 - **Options:** labels name the choice, descriptions one sentence, e.g. "Use your own DNS and point it to this resource."
 - **Helper text:** states the consequence of the current value, e.g. "Production publishes with the Deployment Settings set to Single."
 - **Required:** "This field is required."
-- **Create option:** `Create <Object>` at the foot of the select, e.g. "Create Environment".
+- **Create option:** `Create <Object>` at the foot of the select, e.g. "Create environment".
 - Follow `skills/azion-ui-microcopy` and `skills/azion-ui-errors`: sentence case, no em dash, no "please", select rather than pick.
 
 ## Accessibility
@@ -196,17 +196,17 @@ Then delete the `sample.ts` import of `create-drawer.vue`.
 
 ## States
 
-- Default: Add Domain opened from the resource's Settings tab, blank, on the free domain option; `loading` spins the button while the page saves.
-- AddEnvironment: the same form opened from the environment menu (the `trigger` slot), titled and saved as Add Environment (`title`).
+- Default: Add domain opened from the resource's Settings tab, blank, on the free domain option; `loading` spins the button while the page saves.
+- AddEnvironment: the same form opened from the environment menu (the `trigger` slot), titled and saved as Add environment (`title`).
 - EditDomain: opened from a domain row menu on www.example.com (`defaultValues`, `title`, `submitLabel`), with the Certificate select showing the covering wildcard.
-- AddRecord: the DNS zone record form; Name and Value carry the Required marker from the start and turn invalid only after an empty Add Record.
-- ItemRows: Add Origin on the Origins page of the storefront resource, a large drawer whose sections are `Item` rows in flush cards, saved together by one Add Origin.
-- NestedDrawer: Add Rule on the storefront resource's Rules Engine, with an Origin select whose Create Origin option opens a second, medium drawer and selects the new origin back.
+- AddRecord: the DNS zone record form; Name and Value carry the Required marker from the start and turn invalid only after an empty Add record.
+- ItemRows: Add origin on the Origins page of the storefront resource, a large drawer whose sections are `Item` rows in flush cards, saved together by one Add origin.
+- NestedDrawer: Add rule on the storefront resource's Rules Engine, with an Origin select whose Create origin option opens a second, medium drawer and selects the new origin back.
 - DeploymentSettings: the drawer that creates a Deployment Setting, with General and Routing and policy sections.
-- Certificate: Create Certificate opened with shop.example.com pasted as a server certificate: the details panel reads Issued to shop.example.com, Issued by Example Test CA and the expiry with the days left; the private key is empty, so Save flags it.
-- CreateEnvironment: Create Environment with General, Settings, Protection and Branch tracking sections; the IP allowlist and Branch tracking switches each reveal their fields, a duplicate name or an invalid address is flagged only after Create Environment. Opened from Add Domain's Environment select it stacks at medium size above that drawer and selects the new environment back.
-- SaveError: Add Domain after a failed save (`error` set, `defaultOpen`, `defaultValues`): the drawer stays open with acme-store and Production kept, the fieldset released, and a danger Alert with Retry above the footer.
-- FunctionInstance: Add Function Instance (or Edit from a row) with a Function `Select`, a Name, and the arguments as a `SchemaForm` of the chosen function's schema with a Fields or JSON `ToggleGroup`; the JSON `CodeEditor` marks a parse error, and required arguments are flagged only after submit.
+- Certificate: Create certificate opened with shop.example.com pasted as a server certificate: the details panel reads Issued to shop.example.com, Issued by Example Test CA and the expiry with the days left; the private key is empty, so Save flags it.
+- CreateEnvironment: Create environment with General, Settings, Protection and Branch tracking sections; the IP allowlist and Branch tracking switches each reveal their fields, a duplicate name or an invalid address is flagged only after Create environment. Opened from Add domain's Environment select it stacks at medium size above that drawer and selects the new environment back.
+- SaveError: Add domain after a failed save (`error` set, `defaultOpen`, `defaultValues`): the drawer stays open with acme-store and Production kept, the fieldset released, and a danger Alert with Retry above the footer.
+- FunctionInstance: Add function instance (or Edit from a row) with a Function `Select`, a Name, and the arguments as a `SchemaForm` of the chosen function's schema with a Fields or JSON `ToggleGroup`; the JSON `CodeEditor` marks a parse error, and required arguments are flagged only after submit.
 
 ## Related
 
@@ -220,16 +220,16 @@ Then delete the `sample.ts` import of `create-drawer.vue`.
 ## Variants
 
 - `Default` — primary (the code below)
-- `AddEnvironment` — The same form opened from Add Environment in the resource environment menu, titled and saved as Add Environment.
+- `AddEnvironment` — The same form opened from Add environment in the resource environment menu, titled and saved as Add environment.
 - `EditDomain` — Edit from a domain row menu: the drawer opens on www.example.com as a domain of its own, so the Certificate select shows with example.com wildcard and the footer saves the domain.
-- `AddRecord` — Closed until Add Record opens it, here as a DNS zone renders it: Name with the zone as an addon, Record type, TTL, Value with the placeholder and helper of the selected type, and Description under Settings; Policy type under Policy, with Weight appearing only for the weighted policy. Save on an empty form flags Name and Value as required.
-- `ItemRows` — An in-context add whose body is the settings layout: an Origins page inside the storefront resource whose heading action opens a large right-side drawer, and inside it section-titled groups of `Item` rows, each a small heading over a flush `Card`, saved together by the one Add Origin in the footer. An origin lives inside its resource, so it adds in a drawer; a first-level resource such as a service creates on a page instead. General, Connection and Options are the sections. The drawer clears its fields and errors each time it opens, so its content stays in place while it closes. Name and Protocol flag only after Add Origin is pressed. Built from `PageHeader`, `SettingsRow`, `Button`, `Drawer` and its parts, `PanelHeader`, `PanelBody`, `PanelFooter`, `Card`, `Item`, `Input`, `Select`, `Switch` and `FieldError`. The page is a page body for ConsoleLayout.
-- `NestedDrawer` — A create drawer whose select needs another item of the same resource that may not exist yet: the Rules Engine page of the storefront resource opens a large Add Rule drawer, and the Create Origin option pinned to the foot of its Origin select opens a second, medium drawer stacked above it on raised layers. Rule and origin both live inside the resource, so both create in drawers; a first-level resource such as a service is never created this way, it creates on a page. Saving the child adds the new origin and selects it back into the rule. Each drawer is its own scoped save, and each clears its fields and errors when it opens, so its content stays in place while it closes. Built from `PageHeader`, `SettingsRow`, `Button`, `Drawer` and its parts, `PanelHeader`, `PanelBody`, `PanelFooter`, `Card`, `Item`, `Input`, `Select` and `FieldError`. The page is a page body for ConsoleLayout.
-- `DeploymentSettings` — The drawer that creates a Deployment Setting, opened from the Create Deployment Settings heading action of a Build and deployment settings panel. A form drawer with the title and its description, a General section with the required Name, an optional Description and the Active switch, and a Routing and policy section with the Strict or Flexible binding policy, the Single or Versioned deployment version policy and the Share across services switch, then a submit footer. The form resets every time the drawer opens, never on close, and Name only reads as required once the form is submitted empty. Built from `SettingsGroup`, `Drawer`, the `Panel` parts, `Field` with `Input`, `Textarea` and `Switch` choice cards, `RadioGroup`, `Field.Legend`, `FieldError`, `Hint` and `Button`.
-- `Certificate` — Create Certificate: a Server certificate or Trusted CA `ToggleGroup`, a PEM `Textarea` with Upload file, a details panel read from the pasted certificate (issued to, issued by, valid from, and the expiry with a `StatusIndicator` that warns within 30 days and blocks an expired one) and, for a server certificate, the private key; opened with a sample certificate pasted and the key empty.
-- `CreateEnvironment` — Create Environment: Name, Description, a Deployment policy and a Robots policy Select whose helpers say what each choice does, an IP allowlist Switch that reveals a Textarea of IPv4 addresses and CIDR ranges checked on submit, and a Branch tracking Switch that reveals the match Mode and the Branch match. It opens on its own at large size, or stacked at medium size above Add Domain from the Environment select's Create Environment option, and the new environment comes back selected.
+- `AddRecord` — Closed until Add record opens it, here as a DNS zone renders it: Name with the zone as an addon, Record type, TTL, Value with the placeholder and helper of the selected type, and Description under Settings; Policy type under Policy, with Weight appearing only for the weighted policy. Save on an empty form flags Name and Value as required.
+- `ItemRows` — An in-context add whose body is the settings layout: an Origins page inside the storefront resource whose heading action opens a large right-side drawer, and inside it section-titled groups of `Item` rows, each a small heading over a flush `Card`, saved together by the one Add origin in the footer. An origin lives inside its resource, so it adds in a drawer; a first-level resource such as a service creates on a page instead. General, Connection and Options are the sections. The drawer clears its fields and errors each time it opens, so its content stays in place while it closes. Name and Protocol flag only after Add origin is pressed. Built from `PageHeader`, `SettingsRow`, `Button`, `Drawer` and its parts, `PanelHeader`, `PanelBody`, `PanelFooter`, `Card`, `Item`, `Input`, `Select`, `Switch` and `FieldError`. The page is a page body for ConsoleLayout.
+- `NestedDrawer` — A create drawer whose select needs another item of the same resource that may not exist yet: the Rules Engine page of the storefront resource opens a large Add rule drawer, and the Create origin option pinned to the foot of its Origin select opens a second, medium drawer stacked above it on raised layers. Rule and origin both live inside the resource, so both create in drawers; a first-level resource such as a service is never created this way, it creates on a page. Saving the child adds the new origin and selects it back into the rule. Each drawer is its own scoped save, and each clears its fields and errors when it opens, so its content stays in place while it closes. Built from `PageHeader`, `SettingsRow`, `Button`, `Drawer` and its parts, `PanelHeader`, `PanelBody`, `PanelFooter`, `Card`, `Item`, `Input`, `Select` and `FieldError`. The page is a page body for ConsoleLayout.
+- `DeploymentSettings` — The drawer that creates a Deployment Setting, opened from the Create deployment settings heading action of a Build and deployment settings panel. A form drawer with the title and its description, a General section with the required Name, an optional Description and the Active switch, and a Routing and policy section with the Strict or Flexible binding policy, the Single or Versioned deployment version policy and the Share across services switch, then a submit footer. The form resets every time the drawer opens, never on close, and Name only reads as required once the form is submitted empty. Built from `SettingsGroup`, `Drawer`, the `Panel` parts, `Field` with `Input`, `Textarea` and `Switch` choice cards, `RadioGroup`, `Field.Legend`, `FieldError`, `Hint` and `Button`.
+- `Certificate` — Create certificate: a Server certificate or Trusted CA `ToggleGroup`, a PEM `Textarea` with Upload file, a details panel read from the pasted certificate (issued to, issued by, valid from, and the expiry with a `StatusIndicator` that warns within 30 days and blocks an expired one) and, for a server certificate, the private key; opened with a sample certificate pasted and the key empty.
+- `CreateEnvironment` — Create environment: Name, Description, a Deployment policy and a Robots policy Select whose helpers say what each choice does, an IP allowlist Switch that reveals a Textarea of IPv4 addresses and CIDR ranges checked on submit, and a Branch tracking Switch that reveals the match Mode and the Branch match. It opens on its own at large size, or stacked at medium size above Add domain from the Environment select's Create environment option, and the new environment comes back selected.
 - `FunctionInstance` — Add or edit a function instance from a resource's instance list: a Function Select and a Name, then the function's arguments as a `SchemaForm` built from the schema it declares, with a Fields or JSON `ToggleGroup`; the JSON view is a `CodeEditor` whose edits update the fields and whose parse errors show as markers. Required arguments show their messages only after submit, and changing the function clears the arguments.
-- `SaveError` — Add Domain after a failed save: the drawer stays open with acme-store and Production kept, the fieldset released, and a danger `Alert` above the footer says the domain was not added, with Retry.
+- `SaveError` — Add domain after a failed save: the drawer stays open with acme-store and Production kept, the fieldset released, and a danger `Alert` above the footer says the domain was not added, with Retry.
 
 Each variant is the same screen in another state: `get_block("create/create-drawer", { variant })`, or the file under `blocks/create/create-drawer/variants/`.
 
@@ -321,7 +321,7 @@ Each variant is the same screen in another state: `get_block("create/create-draw
   }
 
   const props = withDefaults(defineProps<CreateDrawerProps>(), {
-    title: 'Add Domain',
+    title: 'Add domain',
     description:
       'A domain is what puts an environment on this resource. Say where it answers, and name the address.',
     submitLabel: '',
@@ -340,7 +340,7 @@ Each variant is the same screen in another state: `get_block("create/create-draw
 
   const open = defineModel<boolean>('open', { default: false })
 
-  /** Set when Create Environment is picked; the page opens its own Create Environment drawer, and an environment it adds to environments is selected. */
+  /** Set when Create environment is picked; the page opens its own Create environment drawer, and an environment it adds to environments is selected. */
   const environmentOpen = defineModel<boolean>('environmentOpen', { default: false })
 
   defineSlots<{
@@ -551,7 +551,7 @@ Each variant is the same screen in another state: `get_block("create/create-draw
                 :value="CREATE_ENVIRONMENT"
                 class="w-full"
               >
-                Create Environment
+                Create environment
               </Select.Item>
             </template>
           </Select.Content>

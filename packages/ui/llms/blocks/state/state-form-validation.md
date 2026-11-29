@@ -1,6 +1,6 @@
 # StateFormValidation (`state/state-form-validation`)
 
-> A standalone form that walks through every state a submit can land in, one story per state, on a single Create Variable page with no card around it: a heading, then `Field`s wrapping `Input`, `Select` and `Textarea` straight on the canvas in the form column, with Cancel and Create at the end of the column. Validation runs only on submit. A required field carries the Required marker from the start; on submit an empty or filled but wrong one takes `invalid`, and a `Field.Error` (danger text with a leading alert icon) adds the message under the description, which keeps its guidance; there is no summary. Submit moves focus to the first field in error. A rejected request that no field owns raises an error toast with Retry and keeps the entries. A rejection a field owns, a key already in use, lands on that field and in a danger `Alert` above the fields, and never toasts. A successful save raises a success toast and clears the form. Its toasts go through `toast` into the app's one toast region (ToastPlugin, or one Toaster at the app root), never a Toaster in the page body. While the form loads, `Skeleton` rows stand in for the fields and Create is disabled. The block fetches nothing: Create emits `submit` with the values, and the page passes back `submitting`, `error`, `takenKey` or `saved`. Below md the actions stack at full width. Its page-level parts are `PageHeader`; the Section variants add `Subheader`, `SettingsRow`, `SaveBar`, `AppHeader`, `Breadcrumb`, `Card`, `Item`, `MultiSelect`, `RadioGroup`, `Switch`, `NumberInput` and `Alert`. The Section variants move the same rules to a long sectioned Create Service page (the creation header, section headings over flush `Card` groups of `Item` rows, a sticky `SaveBar`): another user deleted the linked origin, Save comes back with an error the Origin section owns, the page scrolls there, one danger `Alert` under the heading says what happened with the recovery action on it (Reload origins), and the Origin select turns invalid with its own reason and takes the focus; reloading swaps the select for a `Skeleton` and disables Save, and once reloaded the Alert closes and the select asks for another origin. Never a toast, never a summary. A page body for a create page: render it under the focused creation header (top-bar/top-bar-creation), not in ConsoleLayout.
+> A standalone form that walks through every state a submit can land in, one story per state, on a single Create variable page with no card around it: a heading, then `Field`s wrapping `Input`, `Select` and `Textarea` straight on the canvas in the form column, with Cancel and Create at the end of the column. Validation runs only on submit. A required field carries the Required marker from the start; on submit an empty or filled but wrong one takes `invalid`, and a `Field.Error` (danger text with a leading alert icon) adds the message under the description, which keeps its guidance; there is no summary. Submit moves focus to the first field in error. A rejected request that no field owns raises an error toast with Retry and keeps the entries. A rejection a field owns, a key already in use, lands on that field and in a danger `Alert` above the fields, and never toasts. A successful save raises a success toast and clears the form. Its toasts go through `toast` into the app's one toast region (ToastPlugin, or one Toaster at the app root), never a Toaster in the page body. While the form loads, `Skeleton` rows stand in for the fields and Create is disabled. The block fetches nothing: Create emits `submit` with the values, and the page passes back `submitting`, `error`, `takenKey` or `saved`. Below md the actions stack at full width. Its page-level parts are `PageHeader`; the Section variants add `Subheader`, `SettingsRow`, `SaveBar`, `AppHeader`, `Breadcrumb`, `Card`, `Item`, `MultiSelect`, `RadioGroup`, `Switch`, `NumberInput` and `Alert`. The Section variants move the same rules to a long sectioned Create service page (the creation header, section headings over flush `Card` groups of `Item` rows, a sticky `SaveBar`): another user deleted the linked origin, Save comes back with an error the Origin section owns, the page scrolls there, one danger `Alert` under the heading says what happened with the recovery action on it (Reload origins), and the Origin select turns invalid with its own reason and takes the focus; reloading swaps the select for a `Skeleton` and disables Save, and once reloaded the Alert closes and the select asks for another origin. Never a toast, never a summary. A page body for a create page: render it under the focused creation header (top-bar/top-bar-creation), not in ConsoleLayout.
 
 - Surface: app
 - Source: `blocks/state/state-form-validation/state-form-validation.vue` in `@aziontech/ui`
@@ -12,7 +12,7 @@
 
 form validation; validation errors; submit states; required fields; server error on submit; conflict error; saved state; validação de formulário; erros de validação; campos obrigatórios; submit outcomes; every submit outcome; server validation; server-side error; rejected save; field scoped error; section error; stale reference; linked resource deleted; api error on save; reload options; form error; erro de formulário; validação no servidor; erro da api; salvamento rejeitado; error de formulario; validación en el servidor
 
-Every state a submit can land in, on one create form. The user's job is to create a resource and, when something stops the save, to know exactly which control to touch and that nothing they typed was lost. The primary is a short Create Variable page (heading, four fields straight on the canvas, Cancel and Create); the variants walk it through validation, the in-flight lock, an unscoped failure, a conflict, success and loading. The Section variants carry the same rules to a long sectioned create page, where the server rejects the save because of one section: another user deleted the origin the form links to, so the page takes the user to that section, says what happened and that nothing else was lost, offers the one action that recovers (Reload origins) and marks the field with its own reason. The Section variants are a focused create page with their own creation header and no rail.
+Every state a submit can land in, on one create form. The user's job is to create a resource and, when something stops the save, to know exactly which control to touch and that nothing they typed was lost. The primary is a short Create variable page (heading, four fields straight on the canvas, Cancel and Create); the variants walk it through validation, the in-flight lock, an unscoped failure, a conflict, success and loading. The Section variants carry the same rules to a long sectioned create page, where the server rejects the save because of one section: another user deleted the origin the form links to, so the page takes the user to that section, says what happened and that nothing else was lost, offers the one action that recovers (Reload origins) and marks the field with its own reason. The Section variants are a focused create page with their own creation header and no rail.
 
 This block is a page body for a create page: render it under the focused creation header (`top-bar/top-bar-creation`), not in `ConsoleLayout`.
 
@@ -77,7 +77,7 @@ A server rejection a field owns lands in two places, never in a toast: a danger 
 
 ### Section rejection (Section variants only)
 
-The Section variants add `AppHeader`, `IconButton`, `Tooltip`, `Brand`, `Breadcrumb`, `DropdownMenu`, `Avatar`, `Subheader`, `SettingsRow`, `SaveBar`, `Card`, `Item`, `MultiSelect`, `RadioGroup`, `Switch`, `NumberInput` and `FieldError` to the parts above. The Section variants are a Create Service page under the creation header (`top-bar/top-bar-creation`): a back `IconButton` with a `Tooltip`, the `Brand`, a `Breadcrumb` (`Services › Create Service`) and the account `DropdownMenu`. Each section is a `Subheader` over a flush `Card` whose `Item.List` holds `SettingsRow`s (`Input`, `MultiSelect`, `RadioGroup` with `variant="card"`, `Switch`, `NumberInput`), and a sticky `SaveBar` raised with `z-10` holds Cancel and Save. The Origin heading carries an id so the save can scroll it into view; the danger `Alert` opens under it with an expand transition (`motion-reduce:transition-none`) and the recovery action (`Reload origins`, `variant="secondary"`, `loading` while it runs) in its `action` slot. The Origin `Select` takes `invalid` when the server says the chosen origin no longer exists, and keeps `invalid` with a new message once the list is reloaded without it, each with a one-line `FieldError`. While the list reloads a `Skeleton` named `Loading origins` stands in for the select and Save is disabled.
+The Section variants add `AppHeader`, `IconButton`, `Tooltip`, `Brand`, `Breadcrumb`, `DropdownMenu`, `Avatar`, `Subheader`, `SettingsRow`, `SaveBar`, `Card`, `Item`, `MultiSelect`, `RadioGroup`, `Switch`, `NumberInput` and `FieldError` to the parts above. The Section variants are a Create service page under the creation header (`top-bar/top-bar-creation`): a back `IconButton` with a `Tooltip`, the `Brand`, a `Breadcrumb` (`Services › Create service`) and the account `DropdownMenu`. Each section is a `Subheader` over a flush `Card` whose `Item.List` holds `SettingsRow`s (`Input`, `MultiSelect`, `RadioGroup` with `variant="card"`, `Switch`, `NumberInput`), and a sticky `SaveBar` raised with `z-10` holds Cancel and Save. The Origin heading carries an id so the save can scroll it into view; the danger `Alert` opens under it with an expand transition (`motion-reduce:transition-none`) and the recovery action (`Reload origins`, `variant="secondary"`, `loading` while it runs) in its `action` slot. The Origin `Select` takes `invalid` when the server says the chosen origin no longer exists, and keeps `invalid` with a new message once the list is reloaded without it, each with a one-line `FieldError`. While the list reloads a `Skeleton` named `Loading origins` stands in for the select and Save is disabled.
 
 ### Result notices — through `toast`
 
@@ -148,7 +148,7 @@ Then delete `sample.ts` and its imports in the variants.
 
 ## Copy
 
-- **Page heading:** `Create` plus the entity, matching the page it lists: `Create Variable`. Lead: one sentence on what it is for: `Add a key-value pair your services read at runtime.`
+- **Page heading:** `Create` plus the entity, matching the page it lists: `Create variable`. Lead: one sentence on what it is for: `Add a key-value pair your services read at runtime.`
 - **Field labels:** one to three words, no colon, no parentheses: `Key`, `Value`, `Environment`, `Description`.
 - **Field descriptions:** a constraint or purpose, one sentence with a period: `Uppercase letters, digits and underscores, for example API_TOKEN.`, `Optional. Up to 200 characters.`
 - **Required message:** the one sentence every block uses: `This field is required.`; for a select, the action: `Select an environment.`
@@ -172,14 +172,14 @@ Then delete `sample.ts` and its imports in the variants.
 
 ## States
 
-- Default: no prop set; the empty Create Variable form, idle.
+- Default: no prop set; the empty Create variable form, idle.
 - ValidationErrors: `defaultValues` with a malformed key and `defaultSubmitted`, as after Create pressed with gaps; empty Value and Environment and the malformed Key take `invalid`, each with its own `Field.Error` under the kept description, and focus moves to Key.
 - Submitting: `submitting`, the request is in flight; Create shows `loading`, the fields and Cancel are disabled.
 - ServerError: `error`, the request failed and no field owns it; an error toast with Retry, the lock released, every entry kept.
 - Conflict: `takenKey`, the key is already in use; the danger `Alert` opens above the fields, Key takes `invalid` with its reason and focus, and nothing toasts.
 - Saved: `saved`, the save went through; a success toast names the variable and where it is available, and the form is cleared.
 - Loading: `loading`, the form data is still arriving; `Skeleton` rows hold the layout and Create is disabled.
-- SectionRejected: `originError` on the long Create Service form, another user deleted the origin and Save was pressed; the page scrolls to Origin, the danger `Alert` opens under its heading with Reload origins, and focus lands on the Origin select, which reads This origin no longer exists.
+- SectionRejected: `originError` on the long Create service form, another user deleted the origin and Save was pressed; the page scrolls to Origin, the danger `Alert` opens under its heading with Reload origins, and focus lands on the Origin select, which reads This origin no longer exists.
 - SectionReloading: `reloading`, Reload origins in flight; its button loads, the select gives way to a `Skeleton`, Save is disabled.
 - SectionReloaded: `origins` without the deleted origin and an empty `originError`; the `Alert` closes, the select is cleared and stays invalid with Select an origin to continue.
 
@@ -201,7 +201,7 @@ Then delete `sample.ts` and its imports in the variants.
 - `Conflict` — The server rejected a value one field owns: the key is already in use. A danger Alert above the fields says so and that the entries are kept, Key takes the invalid state with its reason and the focus, and nothing toasts.
 - `Saved` — The save went through. A success Toast names the new variable and where it is available, and the form is cleared for the next entry.
 - `Loading` — The form while its data loads, such as the environments it offers or the record an edit form opens with. Skeleton rows hold the layout, and Create stays disabled until the fields arrive.
-- `SectionRejected` — A long Create Service form whose linked origin another user deleted, after Save: the page scrolls to the Origin section, the danger Alert opens under its heading with Reload origins, and focus lands on the Origin select, which reads This origin no longer exists.
+- `SectionRejected` — A long Create service form whose linked origin another user deleted, after Save: the page scrolls to the Origin section, the danger Alert opens under its heading with Reload origins, and focus lands on the Origin select, which reads This origin no longer exists.
 - `SectionReloading` — Reload origins in flight: its button shows the loading state, the Origin select gives way to a Skeleton, and Save is disabled until the list is back.
 - `SectionReloaded` — The list is reloaded without the deleted origin: the Alert closes, the select is cleared and stays invalid with Select an origin to continue.
 
@@ -222,7 +222,7 @@ Each variant is the same screen in another state: `get_block("state/state-form-v
   import { toast } from '@aziontech/ui/toast'
   import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 
-  /** A field of the Create Variable form. */
+  /** A field of the Create variable form. */
   export type FormValidationField = 'key' | 'value' | 'environment' | 'description'
 
   /** The entries of the form, and the values a submit sends. */
@@ -393,7 +393,7 @@ Each variant is the same screen in another state: `get_block("state/state-form-v
       @submit.prevent="submit"
     >
       <PageHeader
-        title="Create Variable"
+        title="Create variable"
         description="Add a key-value pair your services read at runtime."
         size="small"
         title-id="create-variable-title"

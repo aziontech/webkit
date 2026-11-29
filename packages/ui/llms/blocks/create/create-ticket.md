@@ -1,6 +1,6 @@
 # CreateTicket (`create/create-ticket`)
 
-> The page a support agent creates a ticket on, on behalf of a customer: the creation header with Back, the brand, Tickets › Create Ticket and the account, then a centred form column with a small `PageHeader` and three `SettingsGroup` bands of `SettingsRow`s in flush `Card`s. Requester: a `Combobox` that searches contacts by name or email, each row an `Avatar` with the name and email, with Add new contact swapping it for Contact name and Contact email inputs, and CC as `MultiSelect` chips of email addresses. Request: Subject (`Input`), Description (`MarkdownEditor` with @mentions of agents and an attachments footer: Attach files and a `FileTokenGroup`), Channel, Type and Priority (`Select`, each priority a `PriorityTag`). Assignment: Group and Assignee (`Combobox`, the agents with `Avatar` presence and only those in the chosen group) and Tags (`MultiSelect` chips). Every field starts empty; Requester, Subject and Description carry the required mark. A raised `SaveBar` holds Cancel, Save and add another and Save (⌘ Enter). Fields turn invalid only after a create press, with a `FieldError` under each and focus on the first; there is no summary. A failed request opens a danger `Alert` with Retry under the page title, scrolled into view, and keeps every value; a created ticket raises a success `toast` with Open ticket and clears the form for the next one. Escape cancels, and a changed form asks before it is discarded (`ConfirmDialog`). The block fetches nothing: it emits `create` with the typed ticket and whether to add another, and the page passes back `submitting`, `error` or `created`.
+> The page a support agent creates a ticket on, on behalf of a customer: the creation header with Back, the brand, Tickets › Create ticket and the account, then a centred form column with a small `PageHeader` and three `SettingsGroup` bands of `SettingsRow`s in flush `Card`s. Requester: a `Combobox` that searches contacts by name or email, each row an `Avatar` with the name and email, with Add new contact swapping it for Contact name and Contact email inputs, and CC as `MultiSelect` chips of email addresses. Request: Subject (`Input`), Description (`MarkdownEditor` with @mentions of agents and an attachments footer: Attach files and a `FileTokenGroup`), Channel, Type and Priority (`Select`, each priority a `PriorityTag`). Assignment: Group and Assignee (`Combobox`, the agents with `Avatar` presence and only those in the chosen group) and Tags (`MultiSelect` chips). Every field starts empty; Requester, Subject and Description carry the required mark. A raised `SaveBar` holds Cancel, Save and add another and Save (⌘ Enter). Fields turn invalid only after a create press, with a `FieldError` under each and focus on the first; there is no summary. A failed request opens a danger `Alert` with Retry under the page title, scrolled into view, and keeps every value; a created ticket raises a success `toast` with Open ticket and clears the form for the next one. Escape cancels, and a changed form asks before it is discarded (`ConfirmDialog`). The block fetches nothing: it emits `create` with the typed ticket and whether to add another, and the page passes back `submitting`, `error` or `created`.
 
 - Surface: app
 - Source: `blocks/create/create-ticket/create-ticket.vue` in `@aziontech/ui`
@@ -15,7 +15,7 @@ create ticket; new ticket; new support ticket; log a ticket for a customer; agen
 
 The page a support agent opens a ticket on, on behalf of a customer who called, chatted or wrote in. The agent's job is to say who asked, what they need and who owns it, then create the ticket and either go to it or log the next one. It follows the Zendesk and Freshdesk new-ticket forms on the house create page (`create/create-page`): its own creation header with no sidebar, a centred form column, three bands of rows, and a raised commit card at the bottom with Cancel, Save and add another, and Save.
 
-A ticket creates on a page, not in a drawer: it is a first-level resource the inbox routes to (`/tickets/new`, the Create Ticket button of `view/view-ticket-inbox`), one ticket is one deliberate act rather than a small tuple created in bulk, and the description needs the full measure (`skills/azion-ui-create-surface`).
+A ticket creates on a page, not in a drawer: it is a first-level resource the inbox routes to (`/tickets/new`, the Create ticket button of `view/view-ticket-inbox`), one ticket is one deliberate act rather than a small tuple created in bulk, and the description needs the full measure (`skills/azion-ui-create-surface`).
 
 ## When to use
 
@@ -34,11 +34,11 @@ A ticket creates on a page, not in a drawer: it is a first-level resource the in
 
 ### A. Creation header — `AppHeader`, `AppHeaderAccount`, `Brand`, `Breadcrumb`, `IconButton` (required)
 
-`parts/ticket-creation-header.vue`: the outline Back `IconButton` (`Back to Tickets`, the same path as Cancel), the `Brand`, a `Breadcrumb` `Tickets › Create Ticket` and the account. No sidebar: creating is the whole task.
+`parts/ticket-creation-header.vue`: the outline Back `IconButton` (`Back to Tickets`, the same path as Cancel), the `Brand`, a `Breadcrumb` `Tickets › Create ticket` and the account. No sidebar: creating is the whole task.
 
 ### B. Heading — `PageHeader` (required)
 
-`size="small"`, `Create Ticket` and one sentence on what happens next, with `title-id` so the `form` is named by it.
+`size="small"`, `Create ticket` and one sentence on what happens next, with `title-id` so the `form` is named by it.
 
 ### C. Loading rows — `Card`, `Skeleton` (loading only)
 
@@ -147,7 +147,7 @@ Then delete `sample.ts` and its import. A large contact list moves to server sea
 
 ## Copy
 
-- **Title:** `Create Ticket`; description `Log a request on behalf of a customer. They get an email with the ticket number.`
+- **Title:** `Create ticket`; description `Log a request on behalf of a customer. They get an email with the ticket number.`
 - **Bands:** `Requester`, `Request`, `Assignment`, each with a one-sentence Hint. **Rows:** a noun title and one sentence of guidance (`The customer who asked. Search by name or email address.`).
 - **Requester:** placeholder `Search contacts`, no match `No contact matches. Add a new contact instead.`, actions `Add new contact` and `Search contacts`.
 - **Placeholders:** `Select a channel`, `Select a type`, `Select a priority`, `Search groups`, `Search agents`; Assignee no match `No agent in this group matches.`
@@ -160,7 +160,7 @@ Then delete `sample.ts` and its import. A large contact list moves to server sea
 
 ## Accessibility
 
-- Landmarks: the creation header, then `main` holding a `form` named by the `Create Ticket` h1; the bands are h2s (Requester, Request, Assignment).
+- Landmarks: the creation header, then `main` holding a `form` named by the `Create ticket` h1; the bands are h2s (Requester, Request, Assignment).
 - Focus: on load the Requester search, with its list closed until the agent types or presses Arrow Down (the first invalid field instead when the form opens with messages); Tab runs header, then the fields in band order, then Cancel, Save and add another, Save. A create press with gaps moves focus to the first invalid field; after Save and add another, focus returns to Requester. Add new contact focuses Contact name; Search contacts focuses the search.
 - Each control takes its row title as `aria-label`, its error through `aria-describedby`, and `aria-invalid` once a create press finds a problem; the required rows carry the required mark and `aria-required`.
 - Keyboard: ⌘ Enter (Ctrl Enter) creates from anywhere in the form, Escape cancels; the editor's own shortcuts are Ctrl/⌘ B, I and K.
@@ -180,7 +180,7 @@ Then delete `sample.ts` and its import. A large contact list moves to server sea
 ## Related
 
 - `create/create-page` — the house create page this one follows.
-- `view/view-ticket-inbox` — the queue whose Create Ticket opens this page.
+- `view/view-ticket-inbox` — the queue whose Create ticket opens this page.
 - `state/state-form-validation` — every submit outcome of a create form.
 - `create/create-drawer` — a create inside a resource, kept beside its list.
 
@@ -499,7 +499,7 @@ Each variant is the same screen in another state: `get_block("create/create-tick
             class="layout-column-form layout-boundary-inline flex flex-1 flex-col pb-(--layout-section-gap) pt-(--layout-section-gap)"
           >
             <PageHeader
-              title="Create Ticket"
+              title="Create ticket"
               description="Log a request on behalf of a customer. They get an email with the ticket number."
               size="small"
               title-id="create-ticket-title"
@@ -525,7 +525,7 @@ Each variant is the same screen in another state: `get_block("create/create-tick
               :disabled="submitting"
               class="mx-0 mt-(--layout-section-gap) flex min-w-0 flex-col border-0 p-0"
             >
-              <legend class="sr-only">Create Ticket</legend>
+              <legend class="sr-only">Create ticket</legend>
 
               <TicketRequesterBand
                 ref="requesterEl"
@@ -751,7 +751,7 @@ export function ticketErrors(
     back: [event: MouseEvent]
   }>()
 
-  const breadcrumb = [{ label: 'Tickets', href: '/tickets' }, { label: 'Create Ticket' }]
+  const breadcrumb = [{ label: 'Tickets', href: '/tickets' }, { label: 'Create ticket' }]
 </script>
 
 <template>

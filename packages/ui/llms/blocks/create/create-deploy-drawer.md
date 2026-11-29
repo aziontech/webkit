@@ -1163,6 +1163,7 @@ const geoRedirect = (prefix: string, ready: boolean): DeployDrawerDependency => 
   icon: 'az az-code',
   note: '',
   sharedWith: [],
+  buildHref: '/modules/geo-redirect/versions',
   total: ready ? 11 : 0,
   versions: ready
     ? [
@@ -1408,6 +1409,7 @@ export function listFormat(names: string[]): string {
   import Item from '@aziontech/ui/item'
   import Spinner from '@aziontech/ui/spinner'
   import Tag from '@aziontech/ui/tag'
+  import { useLocale } from '@aziontech/ui/use-locale'
 
   import type { DeployDrawerBuild } from '../types'
 
@@ -1417,6 +1419,10 @@ export function listFormat(names: string[]): string {
   }
 
   defineProps<BuildItemProps>()
+
+  const { formatNumber } = useLocale()
+  const seconds = (value: number) =>
+    formatNumber(value, { style: 'unit', unit: 'second', unitDisplay: 'narrow' })
 </script>
 
 <template>
@@ -1453,9 +1459,8 @@ export function listFormat(names: string[]): string {
       <span
         class="whitespace-nowrap text-label-code-sm tabular-nums text-(--text-muted)"
         data-testid="build-item__elapsed"
+        >{{ seconds(build.elapsed) }}</span
       >
-        {{ build.elapsed }} s
-      </span>
       <span class="flex size-4 shrink-0 text-(--text-default)">
         <Spinner class="w-full" />
       </span>
@@ -1931,25 +1936,40 @@ export function listFormat(names: string[]): string {
     :name="name"
     aria-label="Environment"
   >
-    <RadioGroup.Item
+    <template
       v-for="entry in environments"
       :key="entry.name"
-      :value="entry.name"
-      :description="entry.description"
-      :disabled="entry.disabled"
     >
-      {{ entry.name }}
-      <template
-        v-if="entry.tag"
-        #tag
+      <RadioGroup.Item
+        :value="entry.name"
+        :description="entry.disabled ? '' : entry.description"
+        :disabled="entry.disabled"
+      >
+        {{ entry.name }}
+        <template
+          v-if="entry.tag && !entry.disabled"
+          #tag
+        >
+          <Tag
+            :label="entry.tag"
+            :severity="entry.tagSeverity ?? 'info'"
+            size="small"
+          />
+        </template>
+      </RadioGroup.Item>
+      <p
+        v-if="entry.disabled && entry.description"
+        class="flex items-start gap-(--spacing-xs) px-(--spacing-sm) text-body-xs text-(--text-muted)"
       >
         <Tag
+          v-if="entry.tag"
           :label="entry.tag"
           :severity="entry.tagSeverity ?? 'info'"
           size="small"
         />
-      </template>
-    </RadioGroup.Item>
+        <span class="min-w-0 pt-px">{{ entry.description }}</span>
+      </p>
+    </template>
   </RadioGroup>
 </template>
 ```
@@ -2239,7 +2259,18 @@ export function listFormat(names: string[]): string {
 </script>
 
 <template>
+  <Button
+    v-if="!row.versions.length && row.buildHref"
+    :href="row.buildHref"
+    label="Build version"
+    :aria-label="`Build a version of ${row.name}`"
+    variant="outline"
+    size="small"
+    icon="az az-arrow-right"
+    icon-position="trailing"
+  />
   <DropdownMenu
+    v-else
     v-model:open="open"
     side="bottom"
     align="end"
@@ -2362,6 +2393,8 @@ export interface DeployDrawerDependency {
   total: number
   /** The most recent Ready versions, newest first. */
   versions: DeployDrawerVersion[]
+  /** Where a version of it is built; set, a row with no Ready version links there in place of the version menu. */
+  buildHref?: string
 }
 
 /** A top-level resource with the resources it references. */

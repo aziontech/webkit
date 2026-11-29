@@ -5,7 +5,7 @@
 - Surface: app
 - Source: `blocks/edit/edit-schema/edit-schema.vue` in `@aziontech/ui`
 - MCP: `get_block("edit/edit-schema")`
-- Components: [Alert](../../components/alert.md), [AttributeEditor](../../components/attribute-editor.md), [Button](../../components/button.md), [Card](../../components/card.md), [Checkbox](../../components/checkbox.md), [CodeEditor](../../components/code-editor.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DrawerContent`, [Drawer](../../components/drawer.md), `DrawerTitle`, [DropdownMenu](../../components/dropdown-menu.md), [Field](../../components/field.md), `FieldError`, [FileDropzone](../../components/file-dropzone.md), [FileTokenGroup](../../components/file-token-group.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [Switch](../../components/switch.md), `TableCellActions`, [Tag](../../components/tag.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-file-picker`, `utils/csv`
+- Components: [Alert](../../components/alert.md), [AttributeEditor](../../components/attribute-editor.md), [Button](../../components/button.md), [Card](../../components/card.md), [Checkbox](../../components/checkbox.md), [CodeEditor](../../components/code-editor.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DrawerContent`, [Drawer](../../components/drawer.md), `DrawerTitle`, [DropdownMenu](../../components/dropdown-menu.md), [Field](../../components/field.md), `FieldError`, [FileDropzone](../../components/file-dropzone.md), [FileTokenGroup](../../components/file-token-group.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [Switch](../../components/switch.md), `TableCellActions`, [Tag](../../components/tag.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-file-picker`, `utils/csv`, `utils/focus-invalid`
 - Skills: `azion-ui-form`, `azion-ui-create-surface`, `azion-ui-tables`, `azion-ui-errors`, `azion-ui-states`
 
 ## Asked as
@@ -1412,6 +1412,7 @@ export const createdDescription = (rows: number, relations: number) =>
   import PanelBody from '@aziontech/ui/panel-body'
   import PanelHeader from '@aziontech/ui/panel-header'
   import SettingsGroup from '@aziontech/ui/settings-group'
+  import { focusFirstInvalid } from '@aziontech/ui/utils/focus-invalid'
   import { computed, reactive, ref, watch } from 'vue'
 
   import { useCsvImport } from '../composables/use-csv-import'
@@ -1453,6 +1454,8 @@ export const createdDescription = (rows: number, relations: number) =>
   const typeQuery = defineModel<string>('typeQuery', { required: true })
 
   const { newColumn, newRelation, blankTable } = createDraftIds()
+
+  const formEl = ref<HTMLFormElement | null>(null)
 
   const createForm = reactive(blankTable())
   if (props.defaultDraft.name !== undefined) createForm.name = props.defaultDraft.name
@@ -1517,8 +1520,10 @@ export const createdDescription = (rows: number, relations: number) =>
       duplicateNames.value.size ||
       createForm.relations.some(relationIncomplete) ||
       csv.error.value
-    )
+    ) {
+      focusFirstInvalid(formEl.value)
       return
+    }
     const columns = namedColumns.value.map((column): SchemaEditorColumn => ({
       name: column.name.trim(),
       type: column.type,
@@ -1545,6 +1550,7 @@ export const createdDescription = (rows: number, relations: number) =>
   >
     <DrawerContent>
       <form
+        ref="formEl"
         class="flex min-h-0 flex-1 flex-col"
         aria-label="Create table"
         novalidate
@@ -1576,19 +1582,21 @@ export const createdDescription = (rows: number, relations: number) =>
                   severity="danger"
                   :label="`The table wasn't created. ${serverError} Your columns are kept; pick another name and create it again.`"
                 />
-                <Field :invalid="!!tableNameError">
+                <Field
+                  :invalid="!!tableNameError"
+                  required
+                >
                   <Field.Label>Name</Field.Label>
                   <Input
                     v-model="createForm.name"
                     size="large"
                     class="w-full"
-                    placeholder="users"
                     autocomplete="off"
                     @update:model-value="serverError = ''"
                   />
                   <Field.Description
-                    >Every query addresses it, so it cannot be changed later without rewriting
-                    them.</Field.Description
+                    >For example, users. Every query addresses it, so it cannot be changed later
+                    without rewriting them.</Field.Description
                   >
                   <Field.Error v-if="tableNameError">{{ tableNameError }}</Field.Error>
                 </Field>

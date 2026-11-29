@@ -602,11 +602,24 @@ Each variant is the same screen in another state: `get_block("edit/edit-resource
                           v-for="mod in sampleSubscriptionModules"
                           :key="mod.key"
                           :title="mod.title"
-                          :description="mod.description"
                           variant="compact"
                         >
+                          <template #description>
+                            <span class="flex flex-col items-start gap-(--spacing-2xs)">
+                              <span>{{ mod.description }}</span>
+                              <Link
+                                class="sm:hidden"
+                                label="Contact sales"
+                                href="https://example.com/contact-sales"
+                                target="_blank"
+                                size="small"
+                                :aria-label="`Contact sales about ${mod.title}`"
+                              />
+                            </span>
+                          </template>
                           <div class="flex items-center gap-(--spacing-sm)">
                             <Link
+                              class="max-sm:hidden"
                               label="Contact sales"
                               href="https://example.com/contact-sales"
                               target="_blank"
@@ -711,22 +724,22 @@ export const sampleProjectModules = [
   { key: 'caching', title: 'Caching', description: 'Customize advanced cache settings.' },
   {
     key: 'device_detection',
-    title: 'Device Detection',
+    title: 'Device detection',
     description: 'Expose device variables to build responsive rules.'
   },
   {
     key: 'custom_code',
-    title: 'Custom Code',
+    title: 'Custom code',
     description: 'Run your own code on each request, close to the user.'
   },
   {
     key: 'image_optimization',
-    title: 'Image Optimization',
+    title: 'Image optimization',
     description: 'Resize and convert images on the fly.'
   },
   {
     key: 'load_balancing',
-    title: 'Load Balancing',
+    title: 'Load balancing',
     description:
       'Balance traffic across your upstreams for reliability and network congestion control.'
   }
@@ -765,7 +778,7 @@ export const samplePolicyModules: PolicyModuleField[] = [
   },
   {
     key: 'request-inspection',
-    title: 'Request Inspection',
+    title: 'Request inspection',
     description: 'Inspects each request and blocks the OWASP Top 10 attack classes.'
   },
   {
@@ -775,12 +788,12 @@ export const samplePolicyModules: PolicyModuleField[] = [
   },
   {
     key: 'bot-protection',
-    title: 'Bot Protection',
+    title: 'Bot protection',
     description: 'Scores automated traffic and challenges the requests that fail.'
   },
   {
     key: 'custom-code',
-    title: 'Custom Code',
+    title: 'Custom code',
     description: 'Runs your own code inside the policy, before the request is served.'
   }
 ]
@@ -3417,7 +3430,7 @@ export const ttlDuration = (
           <Alert
             severity="info"
             size="small"
-            action-label="Manage Deployment Settings"
+            action-label="Manage deployment settings"
           >
             Deployment Settings centralize the services, policies and error pages that environments
             share. Every environment a domain answers in is linked to one automatically, matching
@@ -3715,7 +3728,7 @@ export const ttlDuration = (
                 class="az az-circle-plus"
                 aria-hidden="true"
               />
-              Add Environment
+              Add environment
             </span>
           </Select.Item>
         </template>
@@ -5602,7 +5615,7 @@ const guardDataStream = (
   })
 
 const REFUSED =
-  'The destination refused the test record, so the stream was not saved. Your other changes are still here.'
+  'The endpoint did not answer the test record, so the stream was not saved. Your other changes are still here.'
 
 const refuseDestination =
   (form: { connector: string }, errors: FieldProblems, destinationError: Ref<string>) =>
