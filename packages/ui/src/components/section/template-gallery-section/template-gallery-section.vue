@@ -149,7 +149,7 @@
               >
                 <div
                   :data-linked="template.href ? true : null"
-                  class="group/template relative flex h-full min-w-0 flex-col gap-(--spacing-md) bg-(--bg-surface) p-(--spacing-xl) data-[linked]:cursor-pointer"
+                  class="group/template relative flex h-full min-w-0 flex-col gap-(--spacing-md) bg-(--bg-surface) p-(--spacing-xl) transition-colors duration-moderate-01 ease-productive-entrance data-[linked]:cursor-pointer has-[>a:hover]:bg-(--bg-hover) has-[>a:focus-visible]:bg-(--bg-hover) motion-reduce:transition-none"
                 >
                   <span
                     class="flex size-10 shrink-0 items-center justify-center rounded-(--shape-control) border border-(--border-muted) bg-(--bg-surface-raised)"

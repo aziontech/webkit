@@ -6,8 +6,8 @@ template: 2
 status: implemented
 spec_version: 10
 created: 2026-11-05
-last_updated: 2026-11-24
-checksum: ee486ae89ef272445f0efaf76ff2d3e3f7dc207235181192b7fb0e12abbf6401
+last_updated: 2026-11-29
+checksum: 41b41a666424cdb600bb366c39c9f635447cea9839681553790044ad18795d5a
 ---
 
 # TemplateGallerySection — Component Spec
@@ -90,7 +90,7 @@ The templates band of a solution page: a framed media split whose copy side invi
 | `primaryAction`      | `ModuleHeaderAction`               | `undefined` | false    | First button under the copy, drawn as the large secondary button; `{ label, href, trailing?, target? }`. Omitted when absent.                                                                                       |
 | `secondaryAction`    | `ModuleHeaderAction`               | `undefined` | false    | Second button under the copy, drawn as the large outlined button; `{ label, href, trailing?, target? }`. Omitted when absent.                                                                                       |
 | `templates`          | `TemplateGallerySectionTemplate[]` | `[]`        | false    | The template cards of the scrolling wall, in order; each is `{ title, description?, icon?, invertInDark?, href? }` where `href` makes the whole card a link to the template. Templates without a title are skipped. |
-| `deployLabel`        | `string`                           | `''`        | false    | Label of the deploy button on each card; a card renders its button only when both this and its `href` are set. The button is named `<label>, <template title>`, so each card's action is told apart.                                                                                                      |
+| `deployLabel`        | `string`                           | `''`        | false    | Label of the deploy button on each card; a card renders its button only when both this and its `href` are set. The button is named `<label>, <template title>`, so each card's action is told apart.                |
 | `templatesAriaLabel` | `string`                           | `''`        | false    | Accessible name of the scrolling wall of templates.                                                                                                                                                                 |
 | `marqueeLabel`       | `string`                           | `''`        | false    | Eyebrow above the row of marks.                                                                                                                                                                                     |
 | `marqueeMarks`       | `string[]`                         | `[]`        | false    | Registry names of the frameworks and clouds in the row of marks, in order; the marquee is omitted when empty.                                                                                                       |
@@ -109,7 +109,7 @@ The templates band of a solution page: a framed media split whose copy side invi
 
 - Visual states: `default`
 - Four templates or fewer fit without scrolling: the wall (`data-few`) sizes to its cards instead of holding the 44rem scrolling panel, so no empty framed space sits under them.
-- A card with an `href` is a link target as a whole: a click anywhere on it follows the `href` (and a modified or middle click opens it in a new tab, as any link does), the pointer turns to the hand over it, and hovering it lights its deploy button. With a deploy button the card keeps one tab stop — the button — and the card-wide link is a pointer-only target hidden from assistive technology; without a deploy button the card-wide link is the card's one tab stop, named by the template title
+- A card with an `href` is a link target as a whole: a click anywhere on it follows the `href` (and a modified or middle click opens it in a new tab, as any link does), the pointer turns to the hand over it, and hovering or focusing its link fills it with `var(--bg-hover)`, the shared linked-cell fill (roadmap 2.13), and lights its deploy button. With a deploy button the card keeps one tab stop — the button — and the card-wide link is a pointer-only target hidden from assistive technology; without a deploy button the card-wide link is the card's one tab stop, named by the template title
 - A card without an `href` is not interactive: no hand pointer, no hover light
 - Empty: when no template carries a title the band renders nothing — not the split, not the marquee, not the closing frame
 - `closing`: the tall hatched closing frame (`data-hatch="true"`, decorative) follows the band; `hatch` off drops it
@@ -117,7 +117,9 @@ The templates band of a solution page: a framed media split whose copy side invi
 
 ## Motion & Animations
 
-_none_
+| Trigger                               | Animation / Transition                                            | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
+| ------------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
+| hover and focus fill of a linked card | `transition-colors duration-moderate-01 ease-productive-entrance` | inline (matches catalog), the shared linked-cell fill  | `motion-reduce:transition-none` |
 
 ## Tokens
 
@@ -128,6 +130,7 @@ _none_
 | card title              | `var(--text-default)`      |
 | card line               | `var(--text-muted)`        |
 | card fill               | `var(--bg-surface)`        |
+| linked card hover/focus | `var(--bg-hover)`          |
 | card inset              | `var(--spacing-xl)`        |
 | card rhythm             | `var(--spacing-md)`        |
 | mark tile fill          | `var(--bg-surface-raised)` |

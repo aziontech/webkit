@@ -22,6 +22,7 @@
   import TableRow from '../../data/table/table-row/table-row.vue'
   import EmptyState from '../../feedback/empty-state/empty-state.vue'
   import ModuleHeader from '../../layout/module-header/module-header.vue'
+  import { LINKED_SURFACE_CLASS, STRETCHED_LINK_CLASS } from '../lib/linked-cell'
   import SectionBand from '../parts/section-band.vue'
   import StoryIndexSectionFacetSelect from '../story-index-section/parts/story-index-section-facet-select.vue'
   import StoryIndexSectionToolbar from '../story-index-section/parts/story-index-section-toolbar.vue'
@@ -214,9 +215,7 @@
     sort.value = typeof value === 'string' ? value : ''
   }
 
-  const PHONE_LINK_CLASS =
-    "text-pretty text-label-lg text-(--text-default) after:absolute after:inset-0 after:content-[''] focus-visible:outline-none " +
-    'focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-(--ring-color)'
+  const PHONE_LINK_CLASS = `text-pretty text-label-lg text-(--text-default) ${STRETCHED_LINK_CLASS}`
 
   const clearFilters = () => {
     query.value = ''
@@ -320,7 +319,8 @@
                 v-for="row in entry.rows"
                 :key="row.href"
                 role="listitem"
-                class="relative px-(--spacing-xl)! py-(--spacing-lg)! hover:bg-(--bg-hover)"
+                class="relative px-(--spacing-xl)! py-(--spacing-lg)!"
+                :class="LINKED_SURFACE_CLASS"
               >
                 <ItemContent class="gap-(--spacing-xs)">
                   <span

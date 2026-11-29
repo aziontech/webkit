@@ -5,11 +5,11 @@
   import { useLoadMore } from '../../../composables/use-load-more'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
-  import { safeHref } from '../../../utils/safe-href'
   import type { ThirdPartyLogoMark } from '../../content/third-party-logo/third-party-logo.vue'
   import RegistrationFrame from '../../layout/registration-frame/registration-frame.vue'
   import ArticleIndexSectionEmpty from '../article-index-section/parts/article-index-section-empty.vue'
   import ArticleIndexSectionMore from '../article-index-section/parts/article-index-section-more.vue'
+  import { linkedCell } from '../lib/linked-cell'
   import SectionBand from '../parts/section-band.vue'
   import StoryIndexSectionFacetSelect from './parts/story-index-section-facet-select.vue'
   import StoryIndexSectionToolbar from './parts/story-index-section-toolbar.vue'
@@ -212,9 +212,7 @@
   const CARD_CELL_CLASS =
     'border-b border-(--border-default) last:border-b-0 sm:border-e sm:max-lg:even:border-e-0 sm:max-lg:data-last-row-sm:border-b-0 lg:nth-[3n]:border-e-0 lg:data-last-row-lg:border-b-0'
 
-  const CARD_LINK_CLASS =
-    'group/card flex h-full flex-col gap-(--spacing-lg) p-(--spacing-xl) transition-colors duration-fast-02 ease-productive-entrance ' +
-    'hover:bg-(--bg-surface-raised) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-(--ring-color) motion-reduce:transition-none'
+  const CARD_LINK_CLASS = 'group/card flex h-full flex-col gap-(--spacing-lg) p-(--spacing-xl)'
 
   const CARD_LINK_LABEL_CLASS =
     'mt-auto flex items-center gap-(--spacing-2xs) pt-(--spacing-sm) text-overline-sm text-(--text-muted) transition-colors duration-fast-02 ease-productive-entrance ' +
@@ -291,9 +289,7 @@
             :class="CARD_CELL_CLASS"
           >
             <a
-              :href="safeHref(item.href) ?? undefined"
-              :target="item.target"
-              :rel="item.target === '_blank' ? 'noopener' : undefined"
+              v-bind="linkedCell(item)"
               :aria-label="cardLabel(item)"
               :class="CARD_LINK_CLASS"
             >

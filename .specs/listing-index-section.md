@@ -6,8 +6,8 @@ status: implemented
 spec_version: 9
 template: 2
 created: 2026-11-05
-last_updated: 2026-11-24
-checksum: 28b4adf2e205e252c0451da629eb2e16728e90848c54c9b8b5d0ad46919bfe2b
+last_updated: 2026-11-29
+checksum: 9bbf1f1576c42427a9c9d1b02d4fe6f49afb18ba50fd0a3cdd74aec1a75f3c6e
 ---
 
 # ListingIndexSection — Component Spec
@@ -139,7 +139,9 @@ The full, browsable listing of a page such as the Careers jobs list: a headline 
 
 ## Motion & Animations
 
-_none_
+| Trigger                                  | Animation / Transition                                            | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
+| ---------------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
+| hover and focus fill of a phone list row | `transition-colors duration-moderate-01 ease-productive-entrance` | inline (matches catalog), the shared linked-cell fill  | `motion-reduce:transition-none` |
 
 ## Tokens
 

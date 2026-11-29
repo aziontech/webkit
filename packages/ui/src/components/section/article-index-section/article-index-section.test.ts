@@ -267,7 +267,7 @@ describe('ArticleIndexSection', () => {
 
       const link = getByRole('link', { name: /Acme moved its storefront \(opens in a new tab\)/ })
       expect(link.getAttribute('target')).toBe('_blank')
-      expect(link.getAttribute('rel')).toBe('noopener')
+      expect(link.getAttribute('rel')).toBe('noopener noreferrer')
     })
 
     it('preselects the category named by the URL query parameter', async () => {
@@ -585,7 +585,7 @@ describe('ArticleIndexSection', () => {
         expect(getByAltText('Acme').getAttribute('src')).toBe('/logos/acme.svg')
         const link = getByRole('link', { name: /Acme moved its storefront \(opens in a new tab\)/ })
         expect(link.getAttribute('target')).toBe('_blank')
-        expect(link.getAttribute('rel')).toBe('noopener')
+        expect(link.getAttribute('rel')).toBe('noopener noreferrer')
       })
 
       it('omits the toolbar when there is no title and no facet', () => {

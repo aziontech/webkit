@@ -11,6 +11,7 @@
   import type { ThirdPartyLogoMark } from '../../content/third-party-logo/third-party-logo.vue'
   import Input from '../../input/input/input.vue'
   import RegistrationFrame from '../../layout/registration-frame/registration-frame.vue'
+  import { LINKED_SURFACE_CLASS, linkedRel, STRETCHED_LINK_CLASS } from '../lib/linked-cell'
   import SectionBand from '../parts/section-band.vue'
   import StoryIndexSectionFacetSelect from '../story-index-section/parts/story-index-section-facet-select.vue'
   import ArticleIndexSectionEmpty from './parts/article-index-section-empty.vue'
@@ -257,13 +258,9 @@
     'min-w-0 overflow-x-auto max-lg:pe-(--spacing-2xl) max-lg:[mask-image:linear-gradient(to_right,black_calc(100%-var(--spacing-2xl)*2),transparent_calc(100%-var(--spacing-xs)))] ' +
     'max-lg:rtl:[mask-image:linear-gradient(to_left,black_calc(100%-var(--spacing-2xl)*2),transparent_calc(100%-var(--spacing-xs)))]'
 
-  const ROW_CLASS =
-    'group/row relative grid transition-colors duration-fast-02 ease-productive-entrance ' +
-    'hover:bg-(--bg-hover) motion-reduce:transition-none md:grid-cols-[minmax(0,2fr)_minmax(0,5fr)]'
+  const ROW_CLASS = `group/row relative grid md:grid-cols-[minmax(0,2fr)_minmax(0,5fr)] ${LINKED_SURFACE_CLASS}`
 
-  const ROW_TITLE_LINK_CLASS =
-    "text-pretty text-heading-sm text-(--text-default) no-underline after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:ring-2 " +
-    'focus-visible:after:ring-inset focus-visible:after:ring-(--ring-color)'
+  const ROW_TITLE_LINK_CLASS = `text-pretty text-heading-sm text-(--text-default) no-underline ${STRETCHED_LINK_CLASS}`
 
   const ROW_LABEL_CLASS =
     'flex shrink-0 translate-y-1 items-center self-center gap-(--spacing-2xs) whitespace-nowrap text-overline-md text-(--text-default) uppercase opacity-0 transition-[opacity,translate] ' +
@@ -406,7 +403,7 @@
                       <a
                         :href="safeHref(item.href) ?? undefined"
                         :target="item.target"
-                        :rel="item.target === '_blank' ? 'noopener' : undefined"
+                        :rel="linkedRel(item.target)"
                         :class="ROW_TITLE_LINK_CLASS"
                       >
                         {{ item.title }}

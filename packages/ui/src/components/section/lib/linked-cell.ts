@@ -25,11 +25,21 @@ const LINKED_CELL_CLASS =
   'before:transition-opacity before:duration-moderate-01 before:ease-productive-entrance hover:before:opacity-100 focus-visible:before:opacity-100 ' +
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-(--ring-color) motion-reduce:before:transition-none'
 
+export const LINKED_SURFACE_CLASS =
+  'transition-colors duration-moderate-01 ease-productive-entrance hover:bg-(--bg-hover) has-[a:focus-visible]:bg-(--bg-hover) motion-reduce:transition-none'
+
+export const STRETCHED_LINK_CLASS =
+  "after:absolute after:inset-0 after:content-[''] focus-visible:outline-none " +
+  'focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-(--ring-color)'
+
+export const linkedRel = (target?: string): string | undefined =>
+  target === '_blank' ? 'noopener noreferrer' : undefined
+
 export function linkedCell(item: LinkedCellTarget): LinkedCellAttrs {
   return {
     href: safeHref(item.href) ?? undefined,
     target: item.target,
-    rel: item.target === '_blank' ? 'noopener noreferrer' : undefined,
+    rel: linkedRel(item.target),
     class: LINKED_CELL_CLASS
   }
 }
