@@ -37,10 +37,12 @@
     <div
       class="flex h-10 shrink-0 items-center gap-(--spacing-xs) ps-(--spacing-lg) pe-(--spacing-sm) text-(--text-muted)"
     >
-      <i
-        class="az az-code text-label-code-sm shrink-0"
-        aria-hidden="true"
-      />
+      <span class="text-label-code-sm flex size-4 shrink-0 items-center justify-center">
+        <i
+          class="az az-code"
+          aria-hidden="true"
+        />
+      </span>
       <span class="text-label-code-sm min-w-0 flex-1 truncate">{{ languageName(language) }}</span>
     </div>
     <pre

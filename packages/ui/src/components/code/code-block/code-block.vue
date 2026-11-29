@@ -257,15 +257,12 @@
       :class="LABEL_CLASS"
       :data-testid="`${testId}__label`"
     >
-      <i
-        :class="
-          cn(
-            'text-label-code-sm shrink-0 text-(--text-muted)',
-            isOutput ? 'az az-align-left' : 'az az-code'
-          )
-        "
-        aria-hidden="true"
-      />
+      <span class="text-label-code-sm flex size-4 shrink-0 items-center justify-center">
+        <i
+          :class="cn('text-(--text-muted)', isOutput ? 'az az-align-left' : 'az az-code')"
+          aria-hidden="true"
+        />
+      </span>
       <span
         class="text-label-code-sm min-w-0 flex-1 truncate text-(--text-muted)"
         :data-testid="`${testId}__label-text`"
