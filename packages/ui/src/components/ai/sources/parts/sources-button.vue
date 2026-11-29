@@ -50,7 +50,7 @@
         :key="`${i}-${item.title}`"
         :item="item"
         :data-testid="`${testId}__mark`"
-        class="ring-2 ring-(--bg-canvas) not-first:-ms-1.5"
+        class="ring-2 ring-(--bg-canvas) not-first:-ms-1"
       />
     </span>
     <span>{{ title }}</span>
