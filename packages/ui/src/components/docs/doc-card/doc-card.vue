@@ -58,7 +58,7 @@
   )
 
   const ROOT_CLASS =
-    'group relative flex h-full flex-col bg-(--bg-surface) px-(--spacing-xl) py-5 no-underline transition-colors duration-150 ease-out ' +
+    'group relative flex h-full flex-col bg-(--bg-surface) p-(--spacing-xl) no-underline transition-colors duration-150 ease-out ' +
     'hover:bg-(--bg-hover) focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-(--ring-color) motion-reduce:transition-none'
 
   const LINK_GLYPH_CLASS =

@@ -7,14 +7,7 @@
   "packages/ui/blocks/detail/detail-resource/parts/resource-build-repository.vue::example-data:dead-link",
   "packages/ui/blocks/settings/settings-form/parts/preview-toolbar-card.vue::example-data:dead-link",
   "packages/ui/blocks/shell/shell-docs/shell-docs.vue::example-data:dead-link",
-  "packages/ui/examples/doc-hero/default.vue::example-data:dead-link",
-  "packages/ui/examples/item/with-link.vue::example-data:dead-link",
-  "packages/ui/examples/item/with-link.vue::example-data:dead-link",
-  "packages/ui/examples/item/with-list-links.vue::example-data:dead-link",
-  "packages/ui/examples/item/with-list-links.vue::example-data:dead-link",
-  "packages/ui/examples/item/with-list-links.vue::example-data:dead-link",
   "packages/ui/src/components/code/code-block/code-block.vue::token:layout-property-transition",
-  "packages/ui/src/components/content/accordion/accordion-content/accordion-content.vue::token:layout-property-transition",
   "packages/ui/src/components/content/console-mockup/parts/cli-terminal.vue::i18n:hardcoded-ui-string",
   "packages/ui/src/components/content/console-mockup/parts/console-mockup-shell.vue::i18n:hardcoded-ui-string",
   "packages/ui/src/components/content/console-mockup/parts/console-mockup-shell.vue::i18n:hardcoded-ui-string",
@@ -264,8 +257,5 @@
   "packages/ui/src/components/content/console-mockup/widgets/workloads-list-widget.vue::i18n:hardcoded-ui-string",
   "packages/ui/src/components/content/pricing-card/pricing-card.vue::i18n:hardcoded-default-string",
   "packages/ui/src/components/content/pricing-card/pricing-card.vue::i18n:hardcoded-default-string",
-  "packages/ui/src/components/data/filter-menu/filter-menu.vue::token:layout-property-transition",
-  "packages/ui/src/components/docs/doc-prompt/doc-prompt.vue::token:layout-property-transition",
-  "packages/ui/src/components/docs/doc-table-of-contents/doc-table-of-contents.vue::token:layout-property-transition",
-  "packages/ui/src/components/layout/sidebar/lib/sidebar-classes.ts::token:layout-property-transition"
+  "packages/ui/src/components/data/filter-menu/filter-menu.vue::token:layout-property-transition"
 ]

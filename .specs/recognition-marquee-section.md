@@ -6,7 +6,7 @@ status: implemented
 spec_version: 6
 created: 2026-11-04
 last_updated: 2026-11-16
-checksum: a4ecf666a8eb5f33bb05a4598d7d503f2a1052db055414d0e976ec7c6673ff1f
+checksum: aec20fb4c06d259bf01b31713c93d8fd3e7e55e8941efa3c5c7fa184b92dc9df
 template: 2
 ---
 
@@ -119,7 +119,7 @@ The analyst-recognition band: a section title over a framed strip of signed quot
 
 ## Accessibility (WCAG 2.1 AA)
 
-- Visible focus: the scrolling region is focusable and carries `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-inset`.
+- Visible focus: the scrolling region is focusable; its 2px `--ring-color` ring is drawn inset on a layer above the strip (the loop's frame shows it while the region is `:focus-visible`), so the quote cards and the edge fade never cover it.
 - Keyboard map: `Tab` reaches the region, which pauses the loop, then the pause control (`Enter` / `Space` toggles it, WCAG 2.2.2); under reduced motion the control is hidden and arrow keys scroll the region.
 - ARIA: the band is a `<section>` named by its title (`aria-label`); the strip is a `region` named by `ariaLabel`; the second copy of the list is `aria-hidden`; each firm mark carries `firmName` as `alt`; each recognition is a `blockquote` signed by its report and date.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by `quote` on `var(--bg-surface)`.

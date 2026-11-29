@@ -128,6 +128,8 @@
     { label: sample.fileName, value: sample.fileName, code: sample.code, language: sample.language }
   ]
 
+  const hasCode = computed(() => props.items.some((item) => item.code && !item.scene))
+
   const MEDIA_FRAME_CLASS =
     'relative h-[30rem] w-full min-w-0 overflow-hidden rounded-(--shape-card) bg-(--bg-surface) ' +
     'lg:absolute lg:inset-0 lg:h-auto lg:rounded-none lg:border-0 [background-clip:var(--illustration-rim-boxes)] ' +
@@ -161,13 +163,14 @@
         flush
         variant="frame"
         :columns="3"
+        :class="hasCode ? 'sm:[--card-grid-columns:1]!' : undefined"
       >
         <CardGridCell
           v-for="(item, index) in items"
           :key="item.title"
           variant="canvas"
           :padded="false"
-          :data-wide="(index === items.length - 1 && items.length % 2 === 1) || null"
+          :data-wide="(!hasCode && index === items.length - 1 && items.length % 2 === 1) || null"
           class="sm:data-[wide]:col-span-2"
         >
           <MediaTile
@@ -187,7 +190,7 @@
               </div>
               <div
                 v-else-if="item.code"
-                class="w-full min-w-0 p-(--spacing-md) max-sm:px-0"
+                class="w-full min-w-0 py-(--spacing-md)"
               >
                 <CodeBlock
                   :tabs="tileTabs(item.code)"

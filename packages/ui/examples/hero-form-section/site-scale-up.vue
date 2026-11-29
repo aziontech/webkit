@@ -36,9 +36,7 @@
       name: 'mobilephone',
       type: 'phone',
       label: 'Phone',
-      placeholder: '555-0100',
-      country: 'US',
-      visuallyHiddenLabel: true
+      country: 'US'
     }
   ]
 

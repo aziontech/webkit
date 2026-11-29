@@ -7,7 +7,7 @@ spec_version: 5
 figma:
   url: https://www.figma.com/design/QEbHSTFDWfh4VHkBp6NWN3/Azion.com?node-id=13138-296208
   node_id: 13138-296208
-checksum: 343cd8e12d0677776811153e5b02557d48163399159401f8bc6fecf96da9a700
+checksum: 80f81892036281c986b06d120137abaf187a4b49387ccb6cbc8924b446952ae0
 created: 2026-09-24
 last_updated: 2026-11-24
 ---
@@ -110,9 +110,9 @@ None. The tab shown is the `v-model` (`update:modelValue`).
 
 ## Slots
 
-| Slot    | Scope                                                     | Notes                                                      |
-| ------- | --------------------------------------------------------- | ---------------------------------------------------------- |
-| `media` | `{ item: MediaTabsItem, index: number, active: boolean }` | The tab's media; replaces the image built from `item.src`. |
+| Slot    | Scope                                                     | Notes                                                                                                                                                                          |
+| ------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `media` | `{ item: MediaTabsItem, index: number, active: boolean }` | The tab's media; replaces the image built from `item.src`. In the vertical layout its root fills the media cell's width (never past its height), so a scene sizes to the cell. |
 
 ## States
 

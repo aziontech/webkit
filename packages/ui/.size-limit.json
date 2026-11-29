@@ -232,7 +232,7 @@
   {
     "name": "doc-item",
     "path": "src/components/docs/doc-item/doc-item.vue",
-    "limit": "13.8 KB"
+    "limit": "13.85 KB"
   },
   {
     "name": "doc-steps",
@@ -289,13 +289,12 @@
   {
     "name": "doc-page-header",
     "path": "src/components/docs/doc-page-header/doc-page-header.vue",
-    "limit": "38.45 KB",
-    "entryOnly": true
+    "limit": "39.7 KB"
   },
   {
     "name": "doc-table-of-contents",
     "path": "src/components/docs/doc-table-of-contents/doc-table-of-contents.vue",
-    "limit": "4.25 KB"
+    "limit": "4.3 KB"
   },
   {
     "name": "resizable-panel-root",
@@ -534,12 +533,12 @@
   {
     "name": "console-showcase-section",
     "path": "src/components/section/console-showcase-section/console-showcase-section.vue",
-    "limit": "22.5 KB"
+    "limit": "22.55 KB"
   },
   {
     "name": "process-scroll-section",
     "path": "src/components/section/process-scroll-section/process-scroll-section.vue",
-    "limit": "6.2 KB"
+    "limit": "6.4 KB"
   },
   {
     "name": "copy-command-section",
@@ -656,7 +655,7 @@
   {
     "name": "photo-marquee-section",
     "path": "src/components/section/photo-marquee-section/photo-marquee-section.vue",
-    "limit": "7.9 KB"
+    "limit": "7.95 KB"
   },
   {
     "name": "listing-index-section",
@@ -1454,12 +1453,12 @@
   {
     "name": "audio-player",
     "path": "src/components/content/audio-player/audio-player.vue",
-    "limit": "10.75 KB"
+    "limit": "10.85 KB"
   },
   {
     "name": "file-preview",
     "path": "src/components/content/file-preview/file-preview.vue",
-    "limit": "8.5 KB"
+    "limit": "8.7 KB"
   },
   {
     "name": "video-player",

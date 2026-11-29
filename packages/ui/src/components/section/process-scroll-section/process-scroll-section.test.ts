@@ -1,12 +1,29 @@
 import { render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 import { userEvent } from 'vitest/browser'
-import { h } from 'vue'
+import { h, nextTick } from 'vue'
 
 import Default from '../../../../examples/process-scroll-section/default.vue'
 import Pinned from '../../../../examples/process-scroll-section/pinned.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import ProcessScrollSection from './process-scroll-section.vue'
+
+const OVERFLOW_CSS =
+  '[data-slot=process-scroll-section-viewport]{overflow-x:auto;width:240px}' +
+  '[data-slot=process-scroll-section-viewport] ol{display:flex;width:max-content}' +
+  '[data-slot=process-scroll-section-viewport] li{flex:none;width:300px}'
+
+const withOverflow = () => {
+  const style = document.createElement('style')
+  style.textContent = OVERFLOW_CSS
+  document.head.append(style)
+  return () => style.remove()
+}
+
+const settle = async () => {
+  await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+  await nextTick()
+}
 
 describe('ProcessScrollSection', () => {
   it('carries the fallback testid and lets a consumer testid win', () => {
@@ -51,12 +68,31 @@ describe('ProcessScrollSection', () => {
     expect(getByText('01')).toHaveAttribute('aria-hidden', 'true')
   })
 
-  it('makes the row a focusable region named by the title', async () => {
+  it('makes an overflowing row a focusable region named by the title', async () => {
+    const restore = withOverflow()
     const { getByRole } = render(Default)
+    await settle()
     const row = getByRole('region', { name: 'From commit to production', hidden: false })
     expect(row).toHaveAttribute('tabindex', '0')
     await userEvent.tab()
     expect(document.activeElement).toBe(row)
+    restore()
+  })
+
+  it('leaves a row that fits out of the tab order', async () => {
+    const { getByRole } = render(Default)
+    await settle()
+    const row = getByRole('region', { name: 'From commit to production' })
+    expect(row).not.toHaveAttribute('tabindex')
+  })
+
+  it('draws the focus ring on a layer above the cards, outside the scroll row', () => {
+    const { getByRole } = render(Default)
+    const frame = getByRole('region', { name: 'From commit to production' }).parentElement
+    expect(frame?.className).toContain(
+      'has-[[data-slot=process-scroll-section-viewport]:focus-visible]:after:block'
+    )
+    expect(frame?.className).toContain('after:z-1')
   })
 
   it('renders under rtl with logical card borders', () => {
@@ -78,7 +114,7 @@ describe('ProcessScrollSection', () => {
     expect(root.style.getPropertyValue('--process-scroll-section-offset')).toBe(
       'var(--layout-header-height)'
     )
-    expect(getByRole('region', { name: 'Hiring process' })).toHaveAttribute('tabindex', '0')
+    expect(getByRole('region', { name: 'Hiring process' })).toBeInTheDocument()
   })
 
   it('takes a custom header offset', () => {

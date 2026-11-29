@@ -85,7 +85,7 @@
   {
    "name": "media",
    "scope": "{ item: MediaTabsItem, index: number, active: boolean }",
-   "notes": "The tab's media; replaces the image built from `item.src`."
+   "notes": "The tab's media; replaces the image built from `item.src`. In the vertical layout its root fills the media cell's width (never past its height), so a scene sizes to the cell."
   }
  ],
  "purpose": "A band split in two: a stack of claims on one side, one piece of media on the other, and only the selected claim's media on screen. The selection moves on hover, on click, and on a timer, so the band reads on its own and still answers a reader who takes it over. Its height is its own — each row carries a height the component sets from `size`, and the media column is exactly as tall as the stack — so the band never inherits a height from the section it lands in. `tabsSide` decides where the tabs sit: `start` or `end` stack them beside the media, `top` or `bottom` lay them in one row, each with its own title, description and progress, with the one piece of media running the full width on the other side.",

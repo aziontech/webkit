@@ -182,7 +182,8 @@
 
   const BANDS: HeroSectionVariant[] = ['title-band', 'center-band', 'compact-band']
 
-  const isScreen = computed(() => !BANDS.includes(props.variant))
+  const isScreen = () =>
+    !BANDS.includes(props.variant) && !(props.variant === 'center' && slots.bottom)
 
   const isCentered = computed(
     () => props.variant !== 'copy-beside-art' && props.variant !== 'compact-band'
@@ -293,14 +294,14 @@
   >
     <Hero
       v-if="title"
-      :variant="isScreen ? 'screen' : 'band'"
+      :variant="isScreen() ? 'screen' : 'band'"
       :size="heroSize"
       :max-width="heroWidth"
       :texture="dots ? 'dots' : 'none'"
       :texture-fade="dots ? 'top' : 'none'"
       :padded="variant !== 'copy-on-top-art'"
       :media-align="variant === 'copy-beside-art' ? 'end' : 'center'"
-      :offset="isScreen ? headerOffset : ''"
+      :offset="isScreen() ? headerOffset : ''"
       :marquee="marqueeMarks.length > 0"
       :marquee-marks="marqueeMarks"
       :marquee-label="marqueeLabel || t('heroSection.carouselLabel')"

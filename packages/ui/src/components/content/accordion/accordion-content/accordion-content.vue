@@ -61,24 +61,24 @@
     return Math.max(0, ...durations.map((d, i) => d + (delays[i % delays.length] ?? 0))) * 1000
   }
 
-  const animateHeight = (
+  const animateOpacity = (
     node: globalThis.HTMLElement,
     from: number,
     to: number,
     done: () => void
   ) => {
     cancels.get(node)?.()
-    const duration = prefersReducedMotion() || from === to ? 0 : transitionMs(node)
+    const duration = prefersReducedMotion() || node.scrollHeight === 0 ? 0 : transitionMs(node)
     if (duration <= 0) {
-      node.style.height = ''
+      node.style.opacity = ''
       done()
       return
     }
-    node.style.height = `${from}px`
+    node.style.opacity = String(from)
     void node.offsetHeight
-    node.style.height = `${to}px`
+    node.style.opacity = String(to)
     const onEnd = (event: globalThis.TransitionEvent) => {
-      if (event.target === node && event.propertyName === 'height') finish()
+      if (event.target === node && event.propertyName === 'opacity') finish()
     }
     const timer = setTimeout(() => finish(), duration + 50)
     const stop = () => {
@@ -88,7 +88,7 @@
     }
     const finish = () => {
       stop()
-      node.style.height = ''
+      node.style.opacity = ''
       done()
     }
     cancels.set(node, stop)
@@ -96,13 +96,11 @@
   }
 
   const onEnter = (el: globalThis.Element, done: () => void) => {
-    const node = el as globalThis.HTMLElement
-    animateHeight(node, 0, node.scrollHeight, done)
+    animateOpacity(el as globalThis.HTMLElement, 0, 1, done)
   }
 
   const onLeave = (el: globalThis.Element, done: () => void) => {
-    const node = el as globalThis.HTMLElement
-    animateHeight(node, node.scrollHeight, 0, done)
+    animateOpacity(el as globalThis.HTMLElement, 1, 0, done)
   }
 
   const BODY_CLASS =
@@ -129,7 +127,7 @@
       :data-state="itemCtx.open.value ? 'open' : 'closed'"
       :data-size="ctx.size.value"
       :class="attrs.class"
-      class="overflow-hidden transition-[height] duration-150 ease-out motion-reduce:transition-none text-body-sm text-(--text-muted)"
+      class="overflow-hidden transition-[opacity] duration-150 ease-out motion-reduce:transition-none text-body-sm text-(--text-muted)"
     >
       <div
         :data-padded="padded || null"

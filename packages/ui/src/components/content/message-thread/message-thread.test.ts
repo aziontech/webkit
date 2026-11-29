@@ -58,7 +58,7 @@ describe('MessageThread', () => {
       expect(root.getAttribute('role')).toBe('list')
       expect(root.getAttribute('aria-label')).toBe('Ticket 1042 conversation')
       expect(root.getAttribute('data-slot')).toBe('message-thread')
-      expect(root.getAttribute('data-timestamp-format')).toBe('local')
+      expect(root.getAttribute('data-timestamp-format')).toBe('relative')
 
       const custom = render(
         defineComponent({

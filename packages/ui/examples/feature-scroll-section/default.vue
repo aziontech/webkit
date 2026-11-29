@@ -6,12 +6,12 @@
   <FeatureScrollSection
     eyebrow="Workloads"
     title="Everything a workload does, one screen at a time"
-    description="Scroll through what a workload does: the list, the topology, the domains, the deploy and the rollout."
+    description="Scroll through what a workload does: the metrics, the topology, the domains, the deploy and the rollout."
     :items="[
       {
-        title: 'Every workload on one list',
+        title: 'Every response by status code',
         description:
-          'See each workload with its domain, status and last deployment, so what is live is never a question.',
+          'See requests by status code as they arrive, so an error spike shows the moment it starts.',
         illustration: 'real-time-metrics-status-codes',
         action: {
           label: 'Docs',

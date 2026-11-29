@@ -181,7 +181,7 @@
   )
 
   const HIGHLIGHT_CLASS =
-    'pointer-events-none absolute top-0 left-0 z-0 rounded-(--shape-control) bg-(--bg-hover) transition-[translate,width,height,opacity] duration-moderate-02 ease-productive-entrance ' +
+    'pointer-events-none absolute top-0 left-0 z-0 rounded-(--shape-control) bg-(--bg-hover) transition-[translate,opacity] duration-moderate-02 ease-productive-entrance ' +
     'motion-reduce:transition-none'
 
   const ITEM_LINK_CLASS =
@@ -312,7 +312,11 @@
               aria-hidden="true"
             />
             {{ link.label
-            }}<span
+            }}<i
+              v-if="isExternal(link.href)"
+              class="az az-arrow-up-right shrink-0 text-label-sm leading-none"
+              aria-hidden="true"
+            /><span
               v-if="isExternal(link.href)"
               class="sr-only"
               >{{ ` ${t('common.newTab')}` }}</span

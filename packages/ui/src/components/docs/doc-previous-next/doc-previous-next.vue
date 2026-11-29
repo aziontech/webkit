@@ -72,7 +72,7 @@
     v-bind="$attrs"
     :data-testid="testId"
     :aria-label="ariaLabel"
-    class="flex w-full items-start justify-between gap-(--spacing-md)"
+    class="flex w-full items-start justify-between gap-(--spacing-md) max-sm:flex-col max-sm:items-stretch max-sm:gap-(--spacing-xs)"
   >
     <a
       v-if="previous"
@@ -92,7 +92,10 @@
         <span class="text-label-md text-(--text-default)">{{ previous.label }}</span>
       </span>
     </a>
-    <span v-else />
+    <span
+      v-else
+      class="max-sm:hidden"
+    />
     <a
       v-if="next"
       :href="safeHref(next.href) ?? undefined"
@@ -104,13 +107,16 @@
         nextLabel || t('docPreviousNext.next')
       }}</span>
       <span class="flex items-center gap-(--spacing-2xs)">
-        <span class="text-label-md text-(--text-default)">{{ next.label }}</span>
+        <span class="text-end text-label-md text-(--text-default)">{{ next.label }}</span>
         <i
           :class="NEXT_ICON_CLASS"
           aria-hidden="true"
         />
       </span>
     </a>
-    <span v-else />
+    <span
+      v-else
+      class="max-sm:hidden"
+    />
   </nav>
 </template>

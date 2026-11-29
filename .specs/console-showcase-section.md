@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 13
 template: 2
-checksum: 9ca74994b6688c8687b15fddce322c452533611fa772bb7643de6b60cfb968f9
+checksum: 4a8fdf9a0b3486ed4b5faa1b72360ff33a0b3f01bcfae0acd29e6dfdeb5a9784
 created: 2026-11-11
 last_updated: 2026-11-19
 ---
@@ -141,9 +141,9 @@ None of its own; `Texture` stops under reduced motion.
 
 ## Responsive
 
-- Below medium the console scene is square and uncropped; from medium it is 1.9:1 with the crop applied.
+- Below medium the console scene is square and uncropped; from medium it is 1.9:1 with the crop applied. Below medium a diagram scene takes its own height; from medium its frame is at least `--size-96` tall.
 - No horizontal scroll at 320 px.
-- The tab control is the large `ToggleGroup` from 22.5rem and the medium one below it (a 320 px phone); every option keeps its 44 px touch hit area. Below 40rem it spans the full width as an even grid instead of a wrapping row: up to three views sit in one row of equal columns, four or more in two equal columns (an odd last view spans both), so no view is ever left alone on a stretched row. A label too long for its column wraps inside its segment.
+- The tab control is the large `ToggleGroup` from 25rem and the medium one below it (a 390 px phone); every option keeps its 44 px touch hit area. Below 40rem it spans the full width as a grid instead of a wrapping row: up to three views sit in one row whose columns size to their labels and share the free space, four or more in two equal columns (an odd last view spans both), so no view is ever left alone on a stretched row. A label too long for its column wraps between words, never inside one.
 
 ## Performance
 

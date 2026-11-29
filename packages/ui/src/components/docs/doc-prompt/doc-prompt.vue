@@ -60,7 +60,6 @@
   const capped = ref(false)
   const overflow = ref<'start' | 'end' | 'both' | ''>('')
   const blockFitsOneLine = ref(false)
-  const capOverride = ref('')
   const lineDirection = ref<'ltr' | 'rtl'>('ltr')
 
   const lineFade = (edge: 'start' | 'end') => ({
@@ -68,8 +67,6 @@
   })
 
   const singleLine = computed(() => props.variant === 'line' || blockFitsOneLine.value)
-
-  let capPx = 0
 
   const measure = () => {
     const el = promptEl.value
@@ -84,14 +81,11 @@
       return
     }
 
-    if (expanded.value || capOverride.value) return
+    if (expanded.value) return
 
     const style = globalThis.getComputedStyle(el)
 
     capped.value = el.scrollHeight > el.clientHeight + 1
-
-    const cap = Number.parseFloat(style.maxHeight)
-    if (Number.isFinite(cap)) capPx = cap
 
     const lineHeight = Number.parseFloat(style.lineHeight)
     blockFitsOneLine.value = Number.isFinite(lineHeight) && el.scrollHeight <= lineHeight * 1.5
@@ -117,60 +111,9 @@
     promptText.value = (promptEl.value?.textContent ?? '').replace(/\s+/g, ' ').trim()
   }
 
-  const RELEASE_FALLBACK_MS = 600
-
-  const prefersReducedMotion = () =>
-    globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
-
-  let releaseMove: (() => void) | null = null
-
   const toggle = () => {
-    const el = promptEl.value
-    const next = !expanded.value
-
-    if (!el || prefersReducedMotion()) {
-      expanded.value = next
-      nextTick(measure)
-      return
-    }
-
-    releaseMove?.()
-
-    const from = el.clientHeight
-    const to = next ? el.scrollHeight : capPx
-
-    expanded.value = next
-
-    if (!Number.isFinite(to) || to <= 0 || to === from) {
-      nextTick(measure)
-      return
-    }
-
-    capOverride.value = `${from}px`
-
-    let timer: ReturnType<typeof globalThis.setTimeout> | null = null
-
-    const finish = () => {
-      el.removeEventListener('transitionend', onEnd)
-      if (timer) globalThis.clearTimeout(timer)
-      capOverride.value = ''
-      releaseMove = null
-      nextTick(measure)
-    }
-
-    const onEnd = (event: globalThis.TransitionEvent) => {
-      if (event.propertyName === 'max-height' && event.target === el) finish()
-    }
-
-    el.addEventListener('transitionend', onEnd)
-    timer = globalThis.setTimeout(finish, RELEASE_FALLBACK_MS)
-    releaseMove = finish
-
-    globalThis.requestAnimationFrame(() =>
-      globalThis.requestAnimationFrame(() => {
-        if (releaseMove === finish) capOverride.value = `${to}px`
-      })
-    )
+    expanded.value = !expanded.value
+    nextTick(measure)
   }
 
   let observer: globalThis.ResizeObserver | null = null
@@ -192,7 +135,6 @@
 
   onBeforeUnmount(() => {
     observer?.disconnect()
-    releaseMove?.()
   })
 
   const BODY_CLASS =
@@ -201,11 +143,11 @@
     'data-[titled]:border-t data-[titled]:border-(--border-default) data-[titled]:bg-(--bg-canvas) data-[titled]:[--doc-prompt-background:var(--bg-canvas)]'
 
   const PROMPT_CLASS =
-    'm-0 text-body-code-sm text-(--text-default) motion-reduce:transition-none ' +
-    'data-[variant=block]:max-h-[3.5lh] data-[variant=block]:overflow-hidden data-[variant=block]:whitespace-pre-wrap data-[variant=block]:transition-[max-height] ' +
-    'data-[variant=block]:duration-moderate-02 data-[variant=block]:ease-productive-exit data-[variant=line]:overflow-x-auto data-[variant=line]:whitespace-nowrap ' +
+    'm-0 text-body-code-sm text-(--text-default) ' +
+    'data-[variant=block]:max-h-[3.5lh] data-[variant=block]:overflow-hidden data-[variant=block]:whitespace-pre-wrap ' +
+    'data-[variant=line]:overflow-x-auto data-[variant=line]:whitespace-nowrap ' +
     'data-[variant=line]:rounded-(--shape-control) data-[variant=line]:[scrollbar-width:none] data-[variant=block]:data-[state=open]:max-h-none ' +
-    'data-[variant=block]:data-[state=open]:ease-productive-entrance data-[variant=line]:focus-visible:outline-2 data-[variant=line]:focus-visible:outline-offset-2 ' +
+    'data-[variant=line]:focus-visible:outline-2 data-[variant=line]:focus-visible:outline-offset-2 ' +
     'data-[variant=line]:focus-visible:outline-(--ring-color) data-[variant=line]:[&::-webkit-scrollbar]:hidden ' +
     'data-[variant=line]:@max-sm/doc-prompt:whitespace-pre-wrap'
 
@@ -260,7 +202,6 @@
             :data-state="variant === 'block' ? (expanded ? 'open' : 'closed') : undefined"
             :data-overflow="variant === 'line' && overflow ? overflow : undefined"
             :tabindex="variant === 'line' ? 0 : undefined"
-            :style="{ maxHeight: capOverride || undefined }"
             :class="PROMPT_CLASS"
             @scroll="measure"
           >

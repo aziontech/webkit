@@ -19,6 +19,7 @@
     <HeroRoot
       max-width="site"
       texture="dither"
+      texture-fade="bottom"
     >
       <p class="m-0 text-center text-body-md text-(--text-muted)">
         dither — density ramps along an axis
@@ -27,6 +28,7 @@
     <HeroRoot
       max-width="site"
       texture="pixelate"
+      texture-fade="top"
     >
       <p class="m-0 text-center text-body-md text-(--text-muted)">pixelate — lit from underneath</p>
     </HeroRoot>

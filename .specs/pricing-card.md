@@ -4,7 +4,7 @@ category: content
 structure: monolithic
 status: implemented
 spec_version: 8
-checksum: 116519e38ece15d28bd282315d6e7150f40f6a9258f2df5b4e9799dade873ecb
+checksum: faa2565d3a20d93eab1f6fec71054bd095f9ce84770e7db0e560be95f4a1042f
 created: 2026-05-22
 last_updated: 2026-11-25
 ---
@@ -25,7 +25,7 @@ The name, the amount and the caveat are **one column**, capped at `--container-x
 
 The card carries **one** prose region — the pricing caveat, below the amount. It used to carry a second paragraph above the amount as well, and with `equalHeight` reserving a band for each, a row of tiers showed two two-line muted blocks around every price doing the same visual job. The Figma component (`3605:2260`) has a single prose region, `Pricing Details`, positioned below the amount, so that is the one the card keeps; a tier's positioning sentence belongs to whatever the consumer puts in the slot.
 
-`equalHeight` makes a ROW of cards read as one comparison. Every region is content-sized by default, which is right for a single card and wrong for three side by side — a tier with a two-line caveat and a tier with none put their feature lists on different lines, and the reader has to re-find the row in every column. It reserves **three** lines for the caveat, in `lh` so the reservation follows the type token rather than a hard-coded height. Three is the design's 64px band expressed in whole lines of the region's own token (`body-md` is a 22px line box, so `3lh` is 66px; `2lh` is 44px and twenty short) — it shipped as `2lh`, and the shortfall stayed invisible until a tier's caveat ran to three lines at the region's then-256px measure, overflowed the band, and pushed that column's feature list 22px below the other two. Opt-in, because reserving empty lines is wrong for a lone card; set it on every card in the row. A caveat past three lines still pushes the row down, like any overflow.
+`equalHeight` makes a ROW of cards read as one comparison. Every region is content-sized by default, which is right for a single card and wrong for three side by side — a tier with a two-line caveat and a tier with none put their feature lists on different lines, and the reader has to re-find the row in every column. It reserves **three** lines for the caveat, in `lh` so the reservation follows the type token rather than a hard-coded height. Three is the design's 64px band expressed in whole lines of the region's own token (`body-md` is a 22px line box, so `3lh` is 66px; `2lh` is 44px and twenty short) — it shipped as `2lh`, and the shortfall stayed invisible until a tier's caveat ran to three lines at the region's then-256px measure, overflowed the band, and pushed that column's feature list 22px below the other two. Opt-in, because reserving empty lines is wrong for a lone card; set it on every card in the row. The reservation (the caveat's three lines and the `middle` slot's 160px band) holds from the `md` breakpoint up, where the cards sit side by side; below it the cards stack in one column and nothing is reserved. A caveat past three lines still pushes the row down, like any overflow.
 
 The plan title is an **overline** (`.text-overline-md` on an `<h3>`): the token carries the display face, the uppercase transform and the widest tracking step, so the tier reads as a label on the card rather than as a title competing with the price beneath it. It stays an `<h3>` for the document outline — the tier is the section heading — while looking like an overline. There is no built-in plan name: set `title` on every card. When the price already names the plan (`value` equals `title`, ignoring case and spaces, as `Free` over `Free`), the overline is visually hidden (`data-in-price`, `sr-only`): the heading stays in the outline for a screen reader, and the card stops printing the plan name twice.
 
@@ -100,23 +100,23 @@ The plan title is an **overline** (`.text-overline-md` on an `<h3>`): the token 
 
 ## Props
 
-| Prop                 | Type                     | Default       | Required | JSDoc                                                                                                                                              |
-| -------------------- | ------------------------ | ------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `title`              | `string`                 | `''`          | false    | Plan name shown as the card heading.                                                                                                               |
-| `pricingDetails`     | `string`                 | `''`          | false    | Caveat under the price, such as the billing terms.                                                                                                 |
-| `showPricingDetails` | `boolean`                | `true`        | false    | Shows the pricing details line.                                                                                                                    |
-| `showTag`            | `boolean`                | `false`       | false    | Shows the tag beside the plan name.                                                                                                                |
-| `tagLabel`           | `string`                 | `'Popular'`   | false    | Text of the tag beside the plan name.                                                                                                              |
-| `equalHeight`        | `boolean`                | `false`       | false    | Reserves the caveat's band so a row of cards aligns row-for-row. Set it on every card in the row.                                                  |
-| `actionsPosition`    | `'bottom' \| 'middle'`   | `'bottom'`    | false    | Composition of the card: `bottom` stacks the actions under the price, `middle` puts the price and actions between the header and the default slot. |
-| `variant`            | `'contained' \| 'ghost'` | `'contained'` | false    | Whether the card draws its own surface: `contained` has a border and a surface, `ghost` sits on the page.                                          |
-| `value`              | `string`                 | `'20'`        | false    | Price amount, already formatted, without the currency symbol.                                                                                      |
-| `prefix`             | `string`                 | `'$'`         | false    | Text before the amount, usually the currency symbol.                                                                                               |
-| `suffix`             | `string`                 | `'/ month'`     | false    | Text after the amount, usually the billing period.                                                                                                 |
-| `showPrefix`         | `boolean`                | `true`        | false    | Shows the prefix.                                                                                                                                  |
-| `showSuffix`         | `boolean`                | `true`        | false    | Shows the suffix.                                                                                                                                  |
-| `actionLabel`        | `string`                 | `'Label'`     | false    | Label of the default action button.                                                                                                                |
-| `animated`           | `boolean`                | `false`       | false    | Fades the old price out and the new one in when the price changes, such as on a billing-period switch.                                             |
+| Prop                 | Type                     | Default       | Required | JSDoc                                                                                                                                                      |
+| -------------------- | ------------------------ | ------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `title`              | `string`                 | `''`          | false    | Plan name shown as the card heading.                                                                                                                       |
+| `pricingDetails`     | `string`                 | `''`          | false    | Caveat under the price, such as the billing terms.                                                                                                         |
+| `showPricingDetails` | `boolean`                | `true`        | false    | Shows the pricing details line.                                                                                                                            |
+| `showTag`            | `boolean`                | `false`       | false    | Shows the tag beside the plan name.                                                                                                                        |
+| `tagLabel`           | `string`                 | `'Popular'`   | false    | Text of the tag beside the plan name.                                                                                                                      |
+| `equalHeight`        | `boolean`                | `false`       | false    | Reserves the caveat's band so a row of cards aligns row-for-row from the medium breakpoint, where cards sit side by side. Set it on every card in the row. |
+| `actionsPosition`    | `'bottom' \| 'middle'`   | `'bottom'`    | false    | Composition of the card: `bottom` stacks the actions under the price, `middle` puts the price and actions between the header and the default slot.         |
+| `variant`            | `'contained' \| 'ghost'` | `'contained'` | false    | Whether the card draws its own surface: `contained` has a border and a surface, `ghost` sits on the page.                                                  |
+| `value`              | `string`                 | `'20'`        | false    | Price amount, already formatted, without the currency symbol.                                                                                              |
+| `prefix`             | `string`                 | `'$'`         | false    | Text before the amount, usually the currency symbol.                                                                                                       |
+| `suffix`             | `string`                 | `'/ month'`   | false    | Text after the amount, usually the billing period.                                                                                                         |
+| `showPrefix`         | `boolean`                | `true`        | false    | Shows the prefix.                                                                                                                                          |
+| `showSuffix`         | `boolean`                | `true`        | false    | Shows the suffix.                                                                                                                                          |
+| `actionLabel`        | `string`                 | `'Label'`     | false    | Label of the default action button.                                                                                                                        |
+| `animated`           | `boolean`                | `false`       | false    | Fades the old price out and the new one in when the price changes, such as on a billing-period switch.                                                     |
 
 ## Events
 
@@ -138,9 +138,9 @@ The plan title is an **overline** (`.text-overline-md` on an `<h3>`): the token 
 ## Motion & Animations
 
 | Trigger                        | Animation / Transition | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback      |
-| ------------------------------ | ---------------------- | ------------------------------------------------- | ---------------------------- |
-| price leaves (with `animated`) | `animate-fade-out`     | `animate-fade-out`                                | `motion-reduce:animate-none` |
-| price enters (with `animated`) | `animate-fade-in`      | `animate-fade-in`                                 | `motion-reduce:animate-none` |
+| ------------------------------ | ---------------------- | ------------------------------------------------------ | ---------------------------- |
+| price leaves (with `animated`) | `animate-fade-out`     | `animate-fade-out`                                     | `motion-reduce:animate-none` |
+| price enters (with `animated`) | `animate-fade-in`      | `animate-fade-in`                                      | `motion-reduce:animate-none` |
 
 ## Tokens
 

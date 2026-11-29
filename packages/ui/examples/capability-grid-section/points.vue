@@ -1,5 +1,6 @@
 <script setup>
   import CapabilityGridSection from '@aziontech/ui/capability-grid-section'
+  import Container from '@aziontech/ui/container'
 
   const items = [
     {
@@ -30,9 +31,11 @@
 </script>
 
 <template>
-  <CapabilityGridSection
-    title="Built for production"
-    :items="items"
-    :columns="4"
-  />
+  <Container max-width="site">
+    <CapabilityGridSection
+      title="Built for production"
+      :items="items"
+      :columns="4"
+    />
+  </Container>
 </template>

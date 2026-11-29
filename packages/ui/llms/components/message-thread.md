@@ -45,7 +45,7 @@
 
 | Prop | Type | Default | Required | Description |
 | --- | --- | --- | --- | --- |
-| `timestampFormat` | `TimestampFormat` | `'local'` | false | How every item's sent time reads: `relative` (`2 hours ago`), `local` date and time, `utc`, or `time` (hour and minute only) — Timestamp's own union. |
+| `timestampFormat` | `TimestampFormat` | `'relative'` | false | How every item's sent time reads: `relative` (`2 hours ago`, the default, so the header stays short; the Timestamp details give the full date), `local` date and time, `utc`, or `time` (hour and minute only) — Timestamp's own union. |
 | `loading` | `boolean` | `false` | false | Shows three placeholder messages in place of the items while the thread loads, and marks it busy. |
 | `ariaLabel` | `string` | `''` | false | Accessible name of the list. Empty uses the locale catalog (`Conversation`). |
 
@@ -109,16 +109,16 @@ Exports: `./message-thread` → `index.ts`, `./message-thread-root` → `message
 
 #### MessageThread.Item props
 
-| Prop        | Type                                               | Default     | Required | JSDoc                                                                                                       |
-| ----------- | -------------------------------------------------- | ----------- | -------- | ----------------------------------------------------------------------------------------------------------- |
-| `type`      | `'reply' \| 'note' \| 'event'`                     | `'reply'`   | false    | What the item is: a public reply, an internal note only agents read, or a system event line.                |
-| `author`    | `string`                                           | `''`        | false    | Name of who wrote the message, shown in the header and read in the item's accessible name.                  |
-| `avatarSrc` | `string`                                           | `''`        | false    | Image URL of the author's avatar. Empty shows the initials of `author`.                                     |
-| `from`      | `'customer' \| 'agent'`                            | `'customer'`| false    | Whether the author is the customer or an agent; shown as the role beside the name.                          |
-| `channel`   | `'email' \| 'chat' \| 'phone' \| 'web' \| 'api'`   | `undefined` | false    | How a reply came in or went out, shown as `via Email` with its glyph. Unset shows no channel.               |
-| `timestamp` | `string \| number \| Date`                         | `undefined` | false    | When the item was sent: an ISO string, an epoch in milliseconds or a `Date`, rendered by `Timestamp`.       |
-| `to`        | `string[]`                                         | `[]`        | false    | Email addresses the reply was sent to, shown on the recipients line.                                        |
-| `cc`        | `string[]`                                         | `[]`        | false    | Email addresses copied on the reply, shown on the recipients line.                                          |
+| Prop        | Type                                             | Default      | Required | JSDoc                                                                                                 |
+| ----------- | ------------------------------------------------ | ------------ | -------- | ----------------------------------------------------------------------------------------------------- |
+| `type`      | `'reply' \| 'note' \| 'event'`                   | `'reply'`    | false    | What the item is: a public reply, an internal note only agents read, or a system event line.          |
+| `author`    | `string`                                         | `''`         | false    | Name of who wrote the message, shown in the header and read in the item's accessible name.            |
+| `avatarSrc` | `string`                                         | `''`         | false    | Image URL of the author's avatar. Empty shows the initials of `author`.                               |
+| `from`      | `'customer' \| 'agent'`                          | `'customer'` | false    | Whether the author is the customer or an agent; shown as the role beside the name.                    |
+| `channel`   | `'email' \| 'chat' \| 'phone' \| 'web' \| 'api'` | `undefined`  | false    | How a reply came in or went out, shown as `via Email` with its glyph. Unset shows no channel.         |
+| `timestamp` | `string \| number \| Date`                       | `undefined`  | false    | When the item was sent: an ISO string, an epoch in milliseconds or a `Date`, rendered by `Timestamp`. |
+| `to`        | `string[]`                                       | `[]`         | false    | Email addresses the reply was sent to, shown on the recipients line.                                  |
+| `cc`        | `string[]`                                       | `[]`         | false    | Email addresses copied on the reply, shown on the recipients line.                                    |
 
 ## States
 
@@ -153,27 +153,27 @@ Exports: `./message-thread` → `index.ts`, `./message-thread-root` → `message
 
 ## Internationalization
 
-| Key                          | English source                                                         | Override prop |
-| ---------------------------- | ---------------------------------------------------------------------- | ------------- |
-| `messageThread.label`        | `Conversation`                                                         | `ariaLabel`   |
-| `messageThread.loading`      | `Loading conversation`                                                 | —             |
-| `messageThread.loaded`       | `Conversation loaded`                                                  | —             |
-| `messageThread.customer`     | `Customer`                                                             | —             |
-| `messageThread.agent`        | `Agent`                                                                | —             |
-| `messageThread.via`          | `via {channel}`                                                        | —             |
-| `messageThread.email`        | `Email`                                                                | —             |
-| `messageThread.chat`         | `Chat`                                                                 | —             |
-| `messageThread.phone`        | `Phone`                                                                | —             |
-| `messageThread.web`          | `Web form`                                                             | —             |
-| `messageThread.api`          | `API`                                                                  | —             |
-| `messageThread.internalNote` | `Internal note`                                                        | —             |
-| `messageThread.to`           | `To: {addresses}`                                                      | —             |
-| `messageThread.cc`           | `Cc: {addresses}`                                                      | —             |
-| `messageThread.showQuoted`   | `Show quoted text`                                                     | —             |
-| `messageThread.hideQuoted`   | `Hide quoted text`                                                     | —             |
-| `messageThread.showEarlier`  | `{ one: 'Show {count} earlier message', other: 'Show {count} earlier messages' }` (plural forms) | — |
-| `messageThread.showEarlierAll` | `Show earlier messages`                                              | —             |
-| `messageThread.earlier`      | `Earlier messages`                                                     | —             |
+| Key                            | English source                                                                                   | Override prop |
+| ------------------------------ | ------------------------------------------------------------------------------------------------ | ------------- |
+| `messageThread.label`          | `Conversation`                                                                                   | `ariaLabel`   |
+| `messageThread.loading`        | `Loading conversation`                                                                           | —             |
+| `messageThread.loaded`         | `Conversation loaded`                                                                            | —             |
+| `messageThread.customer`       | `Customer`                                                                                       | —             |
+| `messageThread.agent`          | `Agent`                                                                                          | —             |
+| `messageThread.via`            | `via {channel}`                                                                                  | —             |
+| `messageThread.email`          | `Email`                                                                                          | —             |
+| `messageThread.chat`           | `Chat`                                                                                           | —             |
+| `messageThread.phone`          | `Phone`                                                                                          | —             |
+| `messageThread.web`            | `Web form`                                                                                       | —             |
+| `messageThread.api`            | `API`                                                                                            | —             |
+| `messageThread.internalNote`   | `Internal note`                                                                                  | —             |
+| `messageThread.to`             | `To: {addresses}`                                                                                | —             |
+| `messageThread.cc`             | `Cc: {addresses}`                                                                                | —             |
+| `messageThread.showQuoted`     | `Show quoted text`                                                                               | —             |
+| `messageThread.hideQuoted`     | `Hide quoted text`                                                                               | —             |
+| `messageThread.showEarlier`    | `{ one: 'Show {count} earlier message', other: 'Show {count} earlier messages' }` (plural forms) | —             |
+| `messageThread.showEarlierAll` | `Show earlier messages`                                                                          | —             |
+| `messageThread.earlier`        | `Earlier messages`                                                                               | —             |
 
 - Formatting: the sent time goes through `Timestamp` (`Intl` in the provider's locale and time zone); `showEarlier` is a plural forms object; `useLocale` picks the form for `count` with `Intl.PluralRules` and formats the count in the provider locale, as `FileTokenGroup`'s `showMore` does. `{addresses}` is the list joined with `Intl.ListFormat` (`useLocale().formatList`, `type: 'unit'`) in the provider locale and wrapped in Unicode isolates (U+2068 … U+2069), the text form of `bdi`, so the addresses keep their order. Addresses and names are not translated.
 

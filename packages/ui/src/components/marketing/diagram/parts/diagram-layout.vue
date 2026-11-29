@@ -24,7 +24,7 @@
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'diagram-layout')
 
   const ROW_CLASS =
-    'flex flex-col items-center gap-(--spacing-xl) self-stretch ' +
+    'flex flex-col items-center gap-(--spacing-2xl) self-stretch ' +
     'data-[stack=tree]:items-start ' +
     '@5xl:flex-row @5xl:gap-(--spacing-xl) @5xl:self-auto @5xl:data-[align=center]:items-center @5xl:data-[align=start]:items-start @5xl:data-[gap=wide]:gap-(--spacing-2xl)'
 

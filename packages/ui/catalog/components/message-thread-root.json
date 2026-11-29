@@ -3,9 +3,9 @@
   {
    "name": "timestampFormat",
    "type": "TimestampFormat",
-   "default": "'local'",
+   "default": "'relative'",
    "required": "false",
-   "doc": "How every item's sent time reads: `relative` (`2 hours ago`), `local` date and time, `utc`, or `time` (hour and minute only) — Timestamp's own union."
+   "doc": "How every item's sent time reads: `relative` (`2 hours ago`, the default, so the header stays short; the Timestamp details give the full date), `local` date and time, `utc`, or `time` (hour and minute only) — Timestamp's own union."
   },
   {
    "name": "loading",

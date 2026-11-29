@@ -245,7 +245,7 @@
   }
 
   const TRANSCRIPT_SUMMARY_CLASS =
-    'relative cursor-pointer rounded-(--shape-control) text-label-sm text-(--text-default) ' +
+    'relative inline-flex cursor-pointer list-none items-center gap-(--spacing-2xs) rounded-(--shape-control) text-label-sm text-(--text-default) [&::-webkit-details-marker]:hidden ' +
     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)'
 </script>
 
@@ -412,9 +412,14 @@
     <details
       v-if="transcript"
       :data-testid="`${testId}__transcript`"
+      class="group/transcript"
     >
       <summary :class="TRANSCRIPT_SUMMARY_CLASS">
         {{ t('audioPlayer.transcript') }}
+        <i
+          aria-hidden="true"
+          class="az az-chevron-down text-label-sm text-(--text-muted) transition-[rotate] duration-150 ease-out group-open/transcript:rotate-180 motion-reduce:transition-none"
+        />
         <span
           aria-hidden="true"
           data-slot="touch-target"

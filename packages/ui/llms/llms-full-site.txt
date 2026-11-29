@@ -1391,7 +1391,7 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
         label="Get started"
         variant="primary"
         size="large"
-        href="#"
+        href="https://example.com/docs/get-started"
       />
       <CopyPromptButton :value="prompt" />
     </template>
@@ -1465,6 +1465,7 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 - An external destination (absolute URL, `mailto:`, or explicit `target="_blank"`) swaps the chevron for the diagonal arrow and, for `target="_blank"`, adds `rel="noreferrer"`
 - `data-doc-chrome` is the `DocProse` contract (prose rules stop at the row's edge)
 - Inline code: the chip `DocProse` defines (`.text-label-code-sm`, no vertical padding, `var(--spacing-2xs)` inline padding, outline as an `inset-ring` with a `border` only under `forced-colors`, `wrap-anywhere` + `box-decoration-clone`), so it is never taller than the `.text-body-sm` line and chips on consecutive wrapped lines keep at least a 1px gap; code inside `pre` never takes the chip (`src/test/inline-code.test.ts`)
+- Below `sm` an internal link drops its chevron column (the whole row is already the link), so the text gets the row width; an external link keeps its new-tab arrow.
 
 ## Accessibility
 
@@ -1938,6 +1939,7 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 - `data-undated` on the meta line when there is no date: the line then starts with a `text` button, whose label sits one spacing step inside its own box, so the row is pulled left by exactly that padding to keep the ink on the column.
 - The rules between entries render from `md` up only. Below that the line wraps per entry, and a rule at the end of a wrapped line has nothing after it.
 - Below `sm` a passed `actions` control leaves the title's line and stacks under it at its natural width; from `sm` up the two share one row.
+- Below `md` the last-updated line takes its own row and the meta actions wrap under it, each row pulled `-ms-(--spacing-xs)` so every action's glyph starts on the date's edge. A meta action with `target="_blank"` ends with the `az-arrow-up-right` glyph (hidden from assistive technology; the new-tab text is in its accessible name).
 
 ## Accessibility
 
@@ -2043,6 +2045,7 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 
 - Visual states: `default`, `hover` (the chevron travels outward), `focus-visible`
 - One side absent renders an empty placeholder so the other stays edge-anchored; there is no `data-*` state, because the component holds none
+- Below `sm` the two links stack full width (Previous first, Next under it, aligned to the end), so each title keeps a whole line; the Next title aligns to the end under its eyebrow.
 
 ## Accessibility
 
@@ -2147,7 +2150,7 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 - Keyboard map: the `line` shape takes a tab stop because it is a scroll container — a scroll container holding no focusable child is unreachable by keyboard (and an axe `scrollable-region-focusable` violation); arrow keys then scroll it. The `block` shape scrolls nothing, so it takes no tab stop. `Tab` reaches the copy control, then the disclosure control, which sits in a full-width row under the prompt and the copy control, so focus order matches reading order; `Enter` / `Space` activate them.
 - ARIA: the full prompt text is in the DOM in every state, so the cap hides nothing from a screen reader — the disclosure is a visual convenience and the state it reports is the change in its own label (`Show more` / `Show less`). Every fade gradient is `aria-hidden="true"`; the title glyph is `aria-hidden="true"`. The copy control carries its own accessible name.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons) — the prompt is `--text-default`, not the muted body ink, because the prompt IS the payload and everything around it is chrome
-- `motion-reduce:transition-none` on both animated states; the disclosure move is skipped rather than shortened
+- `motion-reduce:transition-none` on the cap fade; the disclosure itself does not move
 - Touch target ≥40×40 px on both controls (both are `size="small"` Azion UI controls, which meet the floor)
 
 ## Examples
@@ -2409,6 +2412,7 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 - Visual states: `default`, `hover` (a morphing highlight follows the pointer), and the active entry
 - The active entry carries `aria-current="location"`; the marker is a dash cut from the rail path, positioned by measured length rather than by an index
 - The complementary groups are deliberately drawn as peers: no rail, no indent, no active marker
+- An external group link (opening a new tab) ends with the `az-arrow-up-right` glyph, hidden from assistive technology, next to its visually hidden new-tab text, like `DocCard` and `DocItem`.
 
 ## Accessibility
 
@@ -4478,7 +4482,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 | Slot | Scope | Notes |
 | --- | --- | --- |
 | `aside` | — | Content set beside the wall from `lg` up, centred in a panel that never sets the band's height (keep it short enough to fit two rows of squares from `xl`), such as one customer's `quote`, on a `--bg-canvas` panel padded by `--spacing-xl` and framed with a registration mark in each corner; its child fills the panel's width. When it is empty the wall spans the full width. |
-| `mark` | { item: LogoWallItem; index: number } | One cell's mark, replacing the image built from the item — for a mark that owns its own theming (a per-theme asset swap, a silhouette filter). The slotted content carries its own alternative text and sits in a 28px-tall box; on a linked cell it lifts with the built image's motion. |
+| `mark` | { item: LogoWallItem; index: number } | One cell's mark, replacing the image built from the item — for a mark that owns its own theming (a per-theme asset swap, a silhouette filter). The slotted content carries its own alternative text and sits in a 32px-tall box; on a linked cell it lifts with the built image's motion. |
 
 ## States
 
@@ -4486,7 +4490,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 - `data-aside` is present when the `aside` slot is filled; from `lg` up it splits the band into two columns and narrows the wall from six columns to two, and to three from `xl`, so a cell is the same size in both layouts
 - `data-variant` on the root is `square` or `rectangle`; `rectangle` sets every cell at 3:2 instead of 1:1
 - Columns: three below `sm` and from `sm`, six from `lg` (with `aside`: two from `lg`, three from `xl`), so a wall of six or twelve marks stays short on a phone and never leaves a ragged row; a `rectangle` wall holds three from `lg` beside `aside`
-- `data-shape` on the built image is `wide` or `compact`; `compact` sets the mark 28px tall instead of 20px
+- `data-shape` on the built image is `wide` or `compact`; `compact` sets the mark 32px tall instead of 20px (1.6 times a wordmark), so a square mark carries the same optical weight as the wordmarks beside it
 - A cell's mark is the `mark` slot's content when it is filled, and the image built from the item otherwise
 - Empty: when `items` is empty the wall renders no grid, so a page with no customers to name shows nothing rather than an empty frame — an `aside` given without items still renders, since a statement stands on its own
 
@@ -4650,7 +4654,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Accessibility
 
-- Visible focus: no mark is a focusable target; the one tab stop is the pause control (an `IconButton`, which owns its ring). The loop still pauses on `:focus-within`, so anything a consumer places over it stays still while it is reached.
+- Visible focus: no mark is a focusable target; the one tab stop is the pause control (an `IconButton`, which owns its ring). When `MarqueeLoop` runs with `reduced="scroll"` (the photo and recognition bands), its strip is a focusable region whose ring is drawn on a layer above the strip, so the edge fade and the cards never hide it. The loop still pauses on `:focus-within`, so anything a consumer places over it stays still while it is reached.
 - Keyboard map: no arrow-key model — this is a list, not a composite widget; `Tab` reaches the pause control and `Enter` / `Space` toggles it.
 - ARIA: the row is a `<ul>` of `<li>` named by `ariaLabel` when set; every copy after the first carries `aria-hidden="true"` so a screen reader hears each mark once, and each mark is titled with its own name. In `items` mode the labels are the row's text and each icon is `aria-hidden`.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): marks are drawn in `var(--text-default)` at 70%, which WCAG 1.4.11 exempts as a logotype; the typographic fallback is real text and clears the minimum in both themes at that strength. Item labels are real text drawn at full `var(--text-default)`, so their contrast is the ground's to meet, and a strip placed on anything but the canvas or a surface must keep the labels at body size or larger.
@@ -4754,7 +4758,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
-| `media` | { item: MediaScrollItem, index: number, active: boolean } | The claim's medium; replaces the image built from the item's own source. Mounted fresh on every change, so an entrance animation inside it replays. |
+| `media` | { item: MediaScrollItem, index: number, active: boolean } | The claim's medium; replaces the image built from the item's own source. Mounted fresh on every change, so an entrance animation inside it replays. Its root fills the media frame's width (and never its height), so a scene sizes to the cell instead of keeping its phone size. |
 | `actions` | { item: MediaScrollItem, index: number, active: boolean } | The claim's own controls, pinned to the bottom edge of the open claim. From `lg` up they show only while the claim is open and are out of the tab order while it is collapsed; below `lg` every claim is open and carries its own. Nothing renders when the slot is empty. |
 | `backdrop` | — | Fills the media frame behind every claim's medium, from `lg` up. Mounted once and never swapped, so a texture or an animated surface placed here holds still while the media change over it. Nothing renders when the slot is empty. |
 
@@ -5022,7 +5026,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 | Slot | Scope | Notes |
 | --- | --- | --- |
-| `media` | { item: MediaTabsItem, index: number, active: boolean } | The tab's media; replaces the image built from `item.src`. |
+| `media` | { item: MediaTabsItem, index: number, active: boolean } | The tab's media; replaces the image built from `item.src`. In the vertical layout its root fills the media cell's width (never past its height), so a scene sizes to the cell. |
 
 ## v-model
 
@@ -5976,7 +5980,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 - ARIA: the root is a plain `div` so the page keeps its own landmarks; the headline is the page `h1` (from `hero-title`); the prose is an `article`; the two rails are `aside` landmarks (below `lg` the outline is a native `details`/`summary` disclosure whose summary is the outline's title), the left one named by the share title, the right one by the outline's own navigation; the share and community groups are named `section`s; icon-only share buttons are named by their labels and carry a tooltip; the banner is decorative (`aria-hidden`, `alt=""`); heading ids are slugged from their text.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): text uses `--text-default` / `--text-muted`.
 - `motion-reduce:transition-none` on every transition.
-- Touch target ≥40×40 px — owned by `icon-button` and `split-button`.
+- Touch target ≥40×40 px — owned by `icon-button` and `split-button`; each community link grows to a 44 px tall row on a coarse pointer.
 - Unsafe `href` (`javascript:`, `data:`, any non-web scheme, `//host`): shows the link label as plain text.
 
 ## Examples
@@ -6521,6 +6525,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 ```vue
 <script setup>
   import CapabilityGridSection from '@aziontech/ui/capability-grid-section'
+  import Container from '@aziontech/ui/container'
 
   const items = [
     {
@@ -6542,13 +6547,15 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 </script>
 
 <template>
-  <CapabilityGridSection
-    eyebrow="Platform"
-    title="Everything an application needs, in one place"
-    description="Compute, storage and security that deploy together."
-    :items="items"
-    :primary-action="{ label: 'Explore the platform', href: '/platform', trailing: true }"
-  />
+  <Container max-width="site">
+    <CapabilityGridSection
+      eyebrow="Platform"
+      title="Everything an application needs, in one place"
+      description="Compute, storage and security that deploy together."
+      :items="items"
+      :primary-action="{ label: 'Explore the platform', href: '/platform', trailing: true }"
+    />
+  </Container>
 </template>
 ```
 
@@ -7932,7 +7939,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 # Copy Command Section
 
-> A command or agent prompt with a copy button, under hero or section copy ("npm create azion", "Ask your agent to …"). Both are a read-only block that wraps, so the reader sees every word they copy; with `shell` a decorative `$` prompt leads the command, which breaks anywhere (a command has no spaces to break at), and without it the agent prompt wraps between words. From the design sample's site `CopyCommandSection`.
+> A command or agent prompt with a copy button, under hero or section copy ("npm create azion", "Ask your agent to …"). Both are a read-only block that wraps, so the reader sees every word they copy; with `shell` a decorative `$` prompt leads the command; both wrap between words (`npm create azion@latest` breaks at its spaces, never inside a token), and only a single token wider than the whole field breaks inside it. From the design sample's site `CopyCommandSection`.
 
 - Import: `import CopyCommandSection from '@aziontech/ui/copy-command-section'`
 - Category: section · Surface: site · Structure: monolithic
@@ -8244,7 +8251,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 - Visual states: `default`
 - Below the large breakpoint the features render as a three-column grid of media tiles; from it up they render as a `MediaScroll` whose active step is `media-scroll`'s own
-- Below the large breakpoint the grid holds two columns from `sm`; with an odd count the last tile (`data-wide`) spans both, so the frame never ends on an empty cell. On a phone a `code` sample drops its own side inset, so the code window takes the tile's full width.
+- Below the large breakpoint the grid holds two columns from `sm`; with an odd count the last tile (`data-wide`) spans both, so the frame never ends on an empty cell. A walkthrough with a `code` sample keeps one column below the large breakpoint, so a code window shows about 60 columns before it scrolls, and every `code` sample drops its own side inset there, so the code window takes the tile's full width.
 - The server renders both layouts (CSS shows the right one); once mounted only the layout that matches the width stays in the document, so the band never carries two copies of every scene and illustration
 - Empty: when `items` is empty the band renders nothing — not the header, not the frames
 - Media: an item's `scene` wins over its `code`, which wins over its `illustration`; a `code` sample is a one-file `code-block` with line numbers, typed in once in the stack and loaded on demand; in the stack the scene receives `active` for the open step only, so a console fragment plays its beat while its step is open and rests on its settled frame otherwise; in the grid every scene is drawn still (`active: false`) in a 20rem window. In the grid a `code` sample opens on a label strip naming its file, which holds the copy button, so the button never covers the first line. A scene name that is not registered draws nothing.
@@ -8271,12 +8278,12 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
   <FeatureScrollSection
     eyebrow="Workloads"
     title="Everything a workload does, one screen at a time"
-    description="Scroll through what a workload does: the list, the topology, the domains, the deploy and the rollout."
+    description="Scroll through what a workload does: the metrics, the topology, the domains, the deploy and the rollout."
     :items="[
       {
-        title: 'Every workload on one list',
+        title: 'Every response by status code',
         description:
-          'See each workload with its domain, status and last deployment, so what is live is never a question.',
+          'See requests by status code as they arrive, so an error spike shows the moment it starts.',
         illustration: 'real-time-metrics-status-codes',
         action: {
           label: 'Docs',
@@ -9023,7 +9030,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 | Slot | Scope | Notes |
 | --- | --- | --- |
 | `top` | — | A scene in the window above the copy (`ConsoleMockup`, a diagram). The design sample's hero scenes render here. |
-| `bottom` | — | A scene in the window under the copy; it enters after the copy (`animate-content-enter`, off under reduced motion) and fades at the inline edges on narrow containers. |
+| `bottom` | — | A scene in the window under the copy; it enters after the copy (`animate-content-enter`, off under reduced motion) and fades at the inline edges on narrow containers. In the `center` layout the band then sizes to its content instead of filling a screen, so the scene sits right under the actions rather than at the foot of the screen. |
 
 ## Assets
 
@@ -10412,7 +10419,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Accessibility
 
-- Visible focus: the scrolling region is focusable and carries `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-inset`.
+- Visible focus: the scrolling region is focusable; its 2px `--ring-color` ring is drawn inset on a layer above the strip (the loop's frame shows it while the region is `:focus-visible`), so the photographs and the edge fade never cover it.
 - Keyboard map: `Tab` reaches the region, which pauses the loop, then the pause control (`Enter` / `Space` toggles it, WCAG 2.2.2); under reduced motion the control is hidden and arrow keys scroll the region.
 - ARIA: the band is a `<section>` named by its title (`aria-label`); the strip is a `region` named by `ariaLabel`; every photo carries its `alt` once — the duplicate copy is `aria-hidden` with empty `alt`.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by `module-header`.
@@ -11018,7 +11025,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Accessibility
 
-- The band root is a plain container; the scroll row is the one focusable `region`, named by `ariaLabel` or the title, so keyboard users can scroll it with the arrow keys and the page has one landmark per band.
+- The band root is a plain container; the scroll row is a `region`, named by `ariaLabel` or the title, so the page has one landmark per band. It is a tab stop only while it overflows and can scroll (measured on resize), so keyboard users can scroll it with the arrow keys and never land on a row with nothing to scroll. Its focus ring is drawn on a layer above the cards, inside the frame, so the cards never cover it.
 - Stages are an ordered list; the big number is `aria-hidden` because the list already orders them.
 - Each stage heading is an `h3`.
 
@@ -11103,7 +11110,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 ## Accessibility
 
-- Visible focus: the scrolling region is focusable and carries `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-inset`.
+- Visible focus: the scrolling region is focusable; its 2px `--ring-color` ring is drawn inset on a layer above the strip (the loop's frame shows it while the region is `:focus-visible`), so the quote cards and the edge fade never cover it.
 - Keyboard map: `Tab` reaches the region, which pauses the loop, then the pause control (`Enter` / `Space` toggles it, WCAG 2.2.2); under reduced motion the control is hidden and arrow keys scroll the region.
 - ARIA: the band is a `<section>` named by its title (`aria-label`); the strip is a `region` named by `ariaLabel`; the second copy of the list is `aria-hidden`; each firm mark carries `firmName` as `alt`; each recognition is a `blockquote` signed by its report and date.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by `quote` on `var(--bg-surface)`.
@@ -11856,7 +11863,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 
 # Story Index Section
 
-> Every success story of a company as one filterable library. A left-aligned title sits over a toolbar — a search field and one select per facet (industry, solution, product) on one row, each starting with an option that clears it — then a grid of story cards and a load-more button that reveals the next page. Below `lg` the toolbar folds to the search field (with its shorter placeholder) and a filter button that reveals the selects, with each applied facet listed under it as a removable chip. A select with more than seven options gains an option search. Each card is one link named by its company: the client mark in a single ink, the story's category as an overline, its description and a read cue whose arrow nudges on hover. The grid runs one column on phones, two from `sm` and three from `lg`. Search and facets combine; when nothing matches, an empty state offers to clear every filter. It is a page section — the site places it from a `{ _id: 'story-index-section', props }` entry and binds `props` straight onto it — and it composes `module`, `module-header`, `registration-frame`, `input`, `select`, `chip`, `button` and `empty-state`; the search, the facet selections, each select's own option search and the page count are local state, and facets can be seeded from the URL query.
+> Every success story of a company as one filterable library. A left-aligned title sits over a toolbar — a search field and one select per facet (industry, solution, product) on one row, each starting with an option that clears it — then a grid of story cards and a load-more button that reveals the next page. Below `lg` the toolbar folds to the search field (with its shorter placeholder) and a filter button that reveals the selects, with each applied facet listed under it as a removable chip. A select with more than seven options gains an option search. Each card is one link named by its company: the client mark in a single ink, the story's category as an overline, its description and a read cue whose arrow nudges on hover. The grid runs one column on phones, two from `sm` and three from `lg`. Search and facets combine; when nothing matches, an empty state offers to clear every filter. With no story published at all (`items` empty) the toolbar is not drawn, since a search or a filter could only return nothing. It is a page section — the site places it from a `{ _id: 'story-index-section', props }` entry and binds `props` straight onto it — and it composes `module`, `module-header`, `registration-frame`, `input`, `select`, `chip`, `button` and `empty-state`; the search, the facet selections, each select's own option search and the page count are local state, and facets can be seeded from the URL query.
 
 - Import: `import StoryIndexSection from '@aziontech/ui/story-index-section'`
 - Category: section · Surface: site · Structure: monolithic
@@ -12062,7 +12069,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
 - ARIA: the band is a `<section>` carrying `anchor` as its `id` and named by `ariaLabel` when set, so it becomes a region landmark; each subject is an `h3` over a `role="list"` of links; the closing cell is `call-to-action`'s own section, named by its title.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): titles `var(--text-default)`, descriptions and links `var(--text-muted)`.
 - `motion-reduce:transition-none motion-reduce:transform-none` — the article link colour transition carries `motion-reduce:transition-none`.
-- Touch target ≥40×40 px — the closing actions are large `button`s; article links are inline text links inside a list.
+- Touch target ≥40×40 px — the closing actions are large `button`s; article links are text links inside a list that grow to a 44 px tall row on a coarse pointer.
 
 ## Examples
 

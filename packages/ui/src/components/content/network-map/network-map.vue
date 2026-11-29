@@ -198,7 +198,7 @@
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'network-map')
 
   const ROOT_CLASS =
-    'pointer-events-none absolute inset-0 z-0 overflow-hidden text-(--text-muted) ' +
+    'pointer-events-none absolute inset-0 z-0 overflow-hidden text-(--text-default) dark:text-(--text-muted) ' +
     'data-[fade=bottom]:[mask-image:linear-gradient(to_bottom,black_0,black_var(--network-map-fade-start,16%),transparent_var(--network-map-fade-end,55%))] ' +
     'data-[fade=top]:[mask-image:linear-gradient(to_top,black_0,black_var(--network-map-fade-start,16%),transparent_var(--network-map-fade-end,55%))] ' +
     'data-[fade=left]:[mask-image:linear-gradient(to_left,black_0,black_var(--network-map-fade-start,50%),transparent_var(--network-map-fade-end,80%))] ' +

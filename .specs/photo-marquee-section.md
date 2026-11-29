@@ -6,7 +6,7 @@ status: implemented
 spec_version: 5
 created: 2026-11-04
 last_updated: 2026-11-16
-checksum: ffa1d3c61f7835feeac4d619f9f7c77e2162657fe16b1f3e8fb5170bbac51d6a
+checksum: e98fc8754a440a6db8cf22f268912f9965ae06fe6c32941067fb1c6820043048
 template: 2
 ---
 
@@ -104,7 +104,7 @@ The office band of the careers page: a horizontal section title over a framed st
 
 ## Accessibility (WCAG 2.1 AA)
 
-- Visible focus: the scrolling region is focusable and carries `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-inset`.
+- Visible focus: the scrolling region is focusable; its 2px `--ring-color` ring is drawn inset on a layer above the strip (the loop's frame shows it while the region is `:focus-visible`), so the photographs and the edge fade never cover it.
 - Keyboard map: `Tab` reaches the region, which pauses the loop, then the pause control (`Enter` / `Space` toggles it, WCAG 2.2.2); under reduced motion the control is hidden and arrow keys scroll the region.
 - ARIA: the band is a `<section>` named by its title (`aria-label`); the strip is a `region` named by `ariaLabel`; every photo carries its `alt` once — the duplicate copy is `aria-hidden` with empty `alt`.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by `module-header`.

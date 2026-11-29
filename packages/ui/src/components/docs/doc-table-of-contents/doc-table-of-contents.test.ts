@@ -119,6 +119,7 @@ describe('DocTableOfContents', () => {
       const { getByRole } = render(DocTableOfContents, { props: { items: ITEMS, groups: GROUPS } })
       const link = getByRole('link', { name: /^View source ?\(opens in a new tab\)$/ })
       expect(link.getAttribute('target')).toBe('_blank')
+      expect(link.querySelector('i.az-arrow-up-right')).toHaveAttribute('aria-hidden', 'true')
     })
   })
 

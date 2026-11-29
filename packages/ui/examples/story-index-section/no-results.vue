@@ -31,6 +31,7 @@
       }
     ]"
     search-placeholder="Search by company or story"
+    search-short-placeholder="Search stories"
     search-aria-label="Search success stories"
     empty-title="No success stories published yet."
   />

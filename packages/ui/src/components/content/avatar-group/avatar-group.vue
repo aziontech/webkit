@@ -71,7 +71,7 @@
 
   const itemInitials = (item: AvatarGroupItem) =>
     Array.from(initials(item.label || item.name))
-      .slice(0, props.size === 'small' ? 1 : 2)
+      .slice(0, 2)
       .join('')
 
   function onImageError(src: string | undefined) {
@@ -86,7 +86,7 @@
     'relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-(--bg-surface-raised) text-(--text-default) uppercase select-none text-label-sm size-8 ' +
     'ring-2 ring-(--bg-canvas) hover:z-1 not-first:group-data-[orientation=horizontal]:-ms-(--spacing-2xs) not-first:group-data-[orientation=vertical]:-mt-(--spacing-2xs) ' +
     'not-first:group-data-[size=large]:group-data-[orientation=horizontal]:-ms-(--spacing-xs) not-first:group-data-[size=large]:group-data-[orientation=vertical]:-mt-(--spacing-xs) ' +
-    'group-data-[size=small]:size-6 group-data-[size=large]:size-12 group-data-[size=large]:text-label-md ' +
+    'group-data-[size=small]:size-6 group-data-[size=small]:text-tag-sm group-data-[size=large]:size-12 group-data-[size=large]:text-label-md ' +
     'data-[content=label]:border data-[content=label]:border-(--border-default)'
 
   const OVERFLOW_CLASS =

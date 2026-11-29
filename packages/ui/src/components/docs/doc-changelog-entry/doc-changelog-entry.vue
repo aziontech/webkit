@@ -60,9 +60,15 @@
     'az az-link text-label-md text-(--text-muted) opacity-0 transition-opacity duration-150 ease-out ' +
     'group-hover/anchor:opacity-100 group-focus-visible/anchor:opacity-100 motion-reduce:transition-none'
 
+  const ROOT_CLASS =
+    'flex w-full scroll-mt-(--spacing-lg) flex-col gap-(--spacing-sm) md:flex-row md:gap-(--spacing-lg) ' +
+    '[[data-doc-changelog-entry]+&]:mt-(--spacing-2xl)! max-md:[[data-doc-changelog-entry]+&]:border-t ' +
+    'max-md:[[data-doc-changelog-entry]+&]:border-(--border-default) max-md:[[data-doc-changelog-entry]+&]:pt-(--spacing-lg)'
+
   const BODY_CLASS =
     'relative min-w-0 flex-1 md:border-s md:border-(--border-default) md:ps-(--spacing-lg) md:data-titled:ps-(--spacing-xl) ' +
-    'md:[[data-doc-changelog-entry]+[data-doc-changelog-entry]_&]:-mt-6 md:[[data-doc-changelog-entry]+[data-doc-changelog-entry]_&]:pt-6 ' +
+    'md:[[data-doc-changelog-entry]+[data-doc-changelog-entry]_&]:-mt-(--spacing-2xl) md:[[data-doc-changelog-entry]+[data-doc-changelog-entry]_&]:pt-(--spacing-2xl) ' +
+    '[&_h3:not([data-doc-chrome],[data-doc-chrome]_*)]:pt-(--spacing-lg)! ' +
     'data-titled:[[data-doc-changelog-entry]:has(+[data-doc-changelog-entry])_&]:pb-(--spacing-xl) ' +
     '[&>*:first-child]:pt-0!'
 
@@ -83,7 +89,7 @@
     :data-titled="title ? '' : null"
     :data-testid="testId"
     :aria-labelledby="`${anchorId}-label`"
-    class="flex w-full scroll-mt-(--spacing-lg) flex-col gap-(--spacing-sm) md:flex-row md:gap-(--spacing-lg)"
+    :class="ROOT_CLASS"
   >
     <div
       data-doc-chrome

@@ -4,7 +4,7 @@ category: docs
 structure: monolithic
 status: implemented
 spec_version: 4
-checksum: ab26d428250bd66126cf50aa907ff5f70c3f4dded302ffba38c0f2185b717c9c
+checksum: 44503decc2110811f1634eaa1a58765dbfe6a5e5ffddc24fee4b48b46565283b
 created: 2026-08-22
 last_updated: 2026-11-24
 ---
@@ -89,13 +89,14 @@ The "On this page" rail: the page's own headings, the active one lit, nested hea
 - Visual states: `default`, `hover` (a morphing highlight follows the pointer), and the active entry
 - The active entry carries `aria-current="location"`; the marker is a dash cut from the rail path, positioned by measured length rather than by an index
 - The complementary groups are deliberately drawn as peers: no rail, no indent, no active marker
+- An external group link (opening a new tab) ends with the `az-arrow-up-right` glyph, hidden from assistive technology, next to its visually hidden new-tab text, like `DocCard` and `DocItem`.
 
 ## Motion & Animations
 
-| Trigger                       | Animation / Transition                                                                                                  | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
-| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
-| active heading changes        | the dash travels along the path (`stroke-dasharray` / `stroke-dashoffset`)                                              | `duration-moderate-02` · `ease-productive-entrance`    | `motion-reduce:transition-none` |
-| pointer moves between entries | `transition-[translate,width,height,opacity]` on the hover highlight (placed with `translate` from the list's top left) | inline (matches catalog)                               | `motion-reduce:transition-none` |
+| Trigger                       | Animation / Transition                                                                                                                                                                        | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
+| active heading changes        | the dash travels along the path (`stroke-dasharray` / `stroke-dashoffset`)                                                                                                                    | `duration-moderate-02` · `ease-productive-entrance`    | `motion-reduce:transition-none` |
+| pointer moves between entries | `transition-[translate,opacity]` on the hover highlight (placed with `translate` from the list's top left; its size follows the entry at once, since a layout property is never transitioned) | inline (matches catalog)                               | `motion-reduce:transition-none` |
 
 ## Tokens
 

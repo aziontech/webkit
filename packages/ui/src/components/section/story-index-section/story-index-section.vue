@@ -238,7 +238,7 @@
   >
     <RegistrationFrame
       key="toolbar"
-      v-if="hasSearch || facets.length > 0"
+      v-if="items.length > 0 && (hasSearch || facets.length > 0)"
       flush
       borders="y"
     >

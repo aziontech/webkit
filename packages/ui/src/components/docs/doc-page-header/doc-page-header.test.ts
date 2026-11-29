@@ -301,4 +301,12 @@ describe('DocPageHeader', () => {
       await expectNoA11yViolations(container)
     })
   })
+
+  it('marks a meta action that opens a new tab with the diagonal arrow', () => {
+    const { getByRole } = render(Actions)
+    const source = getByRole('link', { name: /Edit this page/ })
+    expect(source.querySelector('i.az-arrow-up-right')).toHaveAttribute('aria-hidden', 'true')
+    const internal = getByRole('link', { name: 'Agent setup' })
+    expect(internal.querySelector('i.az-arrow-up-right')).toBeNull()
+  })
 })

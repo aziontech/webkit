@@ -4,9 +4,9 @@ category: content
 structure: composition
 status: implemented
 stability: preview
-spec_version: 2
+spec_version: 3
 template: 2
-checksum: 09984e95cdc62c536316b032f98df2575371f1f09729b62e7624852b2e531b73
+checksum: 3094cf6774b6bd0c4127fcf3e33bcd3731c269388531f70452ef993efa30b51a
 created: 2026-11-23
 last_updated: 2026-11-25
 ---
@@ -188,24 +188,24 @@ Exports: `./message-thread` → `index.ts`, `./message-thread-root` → `message
 
 ### MessageThread.Item props
 
-| Prop        | Type                                               | Default     | Required | JSDoc                                                                                                       |
-| ----------- | -------------------------------------------------- | ----------- | -------- | ----------------------------------------------------------------------------------------------------------- |
-| `type`      | `'reply' \| 'note' \| 'event'`                     | `'reply'`   | false    | What the item is: a public reply, an internal note only agents read, or a system event line.                |
-| `author`    | `string`                                           | `''`        | false    | Name of who wrote the message, shown in the header and read in the item's accessible name.                  |
-| `avatarSrc` | `string`                                           | `''`        | false    | Image URL of the author's avatar. Empty shows the initials of `author`.                                     |
-| `from`      | `'customer' \| 'agent'`                            | `'customer'`| false    | Whether the author is the customer or an agent; shown as the role beside the name.                          |
-| `channel`   | `'email' \| 'chat' \| 'phone' \| 'web' \| 'api'`   | `undefined` | false    | How a reply came in or went out, shown as `via Email` with its glyph. Unset shows no channel.               |
-| `timestamp` | `string \| number \| Date`                         | `undefined` | false    | When the item was sent: an ISO string, an epoch in milliseconds or a `Date`, rendered by `Timestamp`.       |
-| `to`        | `string[]`                                         | `[]`        | false    | Email addresses the reply was sent to, shown on the recipients line.                                        |
-| `cc`        | `string[]`                                         | `[]`        | false    | Email addresses copied on the reply, shown on the recipients line.                                          |
+| Prop        | Type                                             | Default      | Required | JSDoc                                                                                                 |
+| ----------- | ------------------------------------------------ | ------------ | -------- | ----------------------------------------------------------------------------------------------------- |
+| `type`      | `'reply' \| 'note' \| 'event'`                   | `'reply'`    | false    | What the item is: a public reply, an internal note only agents read, or a system event line.          |
+| `author`    | `string`                                         | `''`         | false    | Name of who wrote the message, shown in the header and read in the item's accessible name.            |
+| `avatarSrc` | `string`                                         | `''`         | false    | Image URL of the author's avatar. Empty shows the initials of `author`.                               |
+| `from`      | `'customer' \| 'agent'`                          | `'customer'` | false    | Whether the author is the customer or an agent; shown as the role beside the name.                    |
+| `channel`   | `'email' \| 'chat' \| 'phone' \| 'web' \| 'api'` | `undefined`  | false    | How a reply came in or went out, shown as `via Email` with its glyph. Unset shows no channel.         |
+| `timestamp` | `string \| number \| Date`                       | `undefined`  | false    | When the item was sent: an ISO string, an epoch in milliseconds or a `Date`, rendered by `Timestamp`. |
+| `to`        | `string[]`                                       | `[]`         | false    | Email addresses the reply was sent to, shown on the recipients line.                                  |
+| `cc`        | `string[]`                                       | `[]`         | false    | Email addresses copied on the reply, shown on the recipients line.                                    |
 
 ## Props
 
-| Prop              | Type                               | Default   | Required | JSDoc                                                                                                  |
-| ----------------- | ---------------------------------- | --------- | -------- | ------------------------------------------------------------------------------------------------------ |
-| `timestampFormat` | `TimestampFormat`                  | `'local'` | false    | How every item's sent time reads: `relative` (`2 hours ago`), `local` date and time, `utc`, or `time` (hour and minute only) — Timestamp's own union. |
-| `loading`         | `boolean`                          | `false`   | false    | Shows three placeholder messages in place of the items while the thread loads, and marks it busy.     |
-| `ariaLabel`       | `string`                           | `''`      | false    | Accessible name of the list. Empty uses the locale catalog (`Conversation`).                          |
+| Prop              | Type              | Default      | Required | JSDoc                                                                                                                                                                                                                                   |
+| ----------------- | ----------------- | ------------ | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `timestampFormat` | `TimestampFormat` | `'relative'` | false    | How every item's sent time reads: `relative` (`2 hours ago`, the default, so the header stays short; the Timestamp details give the full date), `local` date and time, `utc`, or `time` (hour and minute only) — Timestamp's own union. |
+| `loading`         | `boolean`         | `false`      | false    | Shows three placeholder messages in place of the items while the thread loads, and marks it busy.                                                                                                                                       |
+| `ariaLabel`       | `string`          | `''`         | false    | Accessible name of the list. Empty uses the locale catalog (`Conversation`).                                                                                                                                                            |
 
 ## Events
 
@@ -215,8 +215,8 @@ adds no action events.
 
 ## Slots
 
-| Slot      | Scope | Notes                                                                                          |
-| --------- | ----- | ---------------------------------------------------------------------------------------------- |
+| Slot      | Scope | Notes                                                                                                    |
+| --------- | ----- | -------------------------------------------------------------------------------------------------------- |
 | `default` | —     | The `MessageThread.Item` and `MessageThread.Group` children, oldest first. Not rendered while `loading`. |
 
 ## States
@@ -237,18 +237,18 @@ their hover fades, each with its `motion-reduce:` fallback.
 
 ## Tokens
 
-| Region                        | Token (TOKENS.md)                                                                                |
-| ----------------------------- | ------------------------------------------------------------------------------------------------ |
-| list gap                      | `var(--spacing-md)`                                                                              |
-| message card                  | `var(--bg-surface)`, `border border-(--border-default)`, `var(--shape-card)`, padding `var(--spacing-md)` |
-| header gap                    | `var(--spacing-sm)`, `var(--spacing-2xs)`                                                        |
-| author                        | `.text-label-md`, `var(--text-default)`                                                          |
-| role, channel, recipients     | `.text-body-sm`, `var(--text-muted)`                                                             |
-| body                          | `.text-body-md`, `var(--text-default)`, `whitespace-pre-line`, `break-words`, capped at the reading measure `max-w-(--layout-measure-content)` |
-| note band                     | `var(--warning)` fill, `var(--warning-foreground)` text and lock glyph, `.text-label-sm`, padding `var(--spacing-2xs)` / `var(--spacing-md)` |
-| quoted region                 | `border-s-2 border-(--border-default)`, `ps-(--spacing-sm)`, `.text-body-sm`, `var(--text-muted)` |
-| event line                    | `.text-body-sm`, `var(--text-muted)`, glyph `var(--text-muted)`                                  |
-| group hairlines               | `border-t border-(--border-default)`                                                             |
+| Region                    | Token (TOKENS.md)                                                                                                                              |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| list gap                  | `var(--spacing-md)`                                                                                                                            |
+| message card              | `var(--bg-surface)`, `border border-(--border-default)`, `var(--shape-card)`, padding `var(--spacing-md)`                                      |
+| header gap                | `var(--spacing-sm)`, `var(--spacing-2xs)`                                                                                                      |
+| author                    | `.text-label-md`, `var(--text-default)`                                                                                                        |
+| role, channel, recipients | `.text-body-sm`, `var(--text-muted)`                                                                                                           |
+| body                      | `.text-body-md`, `var(--text-default)`, `whitespace-pre-line`, `break-words`, capped at the reading measure `max-w-(--layout-measure-content)` |
+| note band                 | `var(--warning)` fill, `var(--warning-foreground)` text and lock glyph, `.text-label-sm`, padding `var(--spacing-2xs)` / `var(--spacing-md)`   |
+| quoted region             | `border-s-2 border-(--border-default)`, `ps-(--spacing-sm)`, `.text-body-sm`, `var(--text-muted)`                                              |
+| event line                | `.text-body-sm`, `var(--text-muted)`, glyph `var(--text-muted)`                                                                                |
+| group hairlines           | `border-t border-(--border-default)`                                                                                                           |
 
 ## Theme gaps
 
@@ -269,27 +269,27 @@ _None._
 
 ## Internationalization
 
-| Key                          | English source                                                         | Override prop |
-| ---------------------------- | ---------------------------------------------------------------------- | ------------- |
-| `messageThread.label`        | `Conversation`                                                         | `ariaLabel`   |
-| `messageThread.loading`      | `Loading conversation`                                                 | —             |
-| `messageThread.loaded`       | `Conversation loaded`                                                  | —             |
-| `messageThread.customer`     | `Customer`                                                             | —             |
-| `messageThread.agent`        | `Agent`                                                                | —             |
-| `messageThread.via`          | `via {channel}`                                                        | —             |
-| `messageThread.email`        | `Email`                                                                | —             |
-| `messageThread.chat`         | `Chat`                                                                 | —             |
-| `messageThread.phone`        | `Phone`                                                                | —             |
-| `messageThread.web`          | `Web form`                                                             | —             |
-| `messageThread.api`          | `API`                                                                  | —             |
-| `messageThread.internalNote` | `Internal note`                                                        | —             |
-| `messageThread.to`           | `To: {addresses}`                                                      | —             |
-| `messageThread.cc`           | `Cc: {addresses}`                                                      | —             |
-| `messageThread.showQuoted`   | `Show quoted text`                                                     | —             |
-| `messageThread.hideQuoted`   | `Hide quoted text`                                                     | —             |
-| `messageThread.showEarlier`  | `{ one: 'Show {count} earlier message', other: 'Show {count} earlier messages' }` (plural forms) | — |
-| `messageThread.showEarlierAll` | `Show earlier messages`                                              | —             |
-| `messageThread.earlier`      | `Earlier messages`                                                     | —             |
+| Key                            | English source                                                                                   | Override prop |
+| ------------------------------ | ------------------------------------------------------------------------------------------------ | ------------- |
+| `messageThread.label`          | `Conversation`                                                                                   | `ariaLabel`   |
+| `messageThread.loading`        | `Loading conversation`                                                                           | —             |
+| `messageThread.loaded`         | `Conversation loaded`                                                                            | —             |
+| `messageThread.customer`       | `Customer`                                                                                       | —             |
+| `messageThread.agent`          | `Agent`                                                                                          | —             |
+| `messageThread.via`            | `via {channel}`                                                                                  | —             |
+| `messageThread.email`          | `Email`                                                                                          | —             |
+| `messageThread.chat`           | `Chat`                                                                                           | —             |
+| `messageThread.phone`          | `Phone`                                                                                          | —             |
+| `messageThread.web`            | `Web form`                                                                                       | —             |
+| `messageThread.api`            | `API`                                                                                            | —             |
+| `messageThread.internalNote`   | `Internal note`                                                                                  | —             |
+| `messageThread.to`             | `To: {addresses}`                                                                                | —             |
+| `messageThread.cc`             | `Cc: {addresses}`                                                                                | —             |
+| `messageThread.showQuoted`     | `Show quoted text`                                                                               | —             |
+| `messageThread.hideQuoted`     | `Hide quoted text`                                                                               | —             |
+| `messageThread.showEarlier`    | `{ one: 'Show {count} earlier message', other: 'Show {count} earlier messages' }` (plural forms) | —             |
+| `messageThread.showEarlierAll` | `Show earlier messages`                                                                          | —             |
+| `messageThread.earlier`        | `Earlier messages`                                                                               | —             |
 
 - Formatting: the sent time goes through `Timestamp` (`Intl` in the provider's locale and time zone); `showEarlier` is a plural forms object; `useLocale` picks the form for `count` with `Intl.PluralRules` and formats the count in the provider locale, as `FileTokenGroup`'s `showMore` does. `{addresses}` is the list joined with `Intl.ListFormat` (`useLocale().formatList`, `type: 'unit'`) in the provider locale and wrapped in Unicode isolates (U+2068 … U+2069), the text form of `bdi`, so the addresses keep their order. Addresses and names are not translated.
 

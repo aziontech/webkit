@@ -107,7 +107,7 @@
 </script>
 
 <template>
-  <div class="h-96 w-full">
+  <div class="h-96 w-full max-w-(--container-lg)">
     <ConsoleMockup name="workloads-list" />
   </div>
 </template>

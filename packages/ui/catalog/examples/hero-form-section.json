@@ -12,7 +12,7 @@
   },
   {
    "name": "ScaleUp",
-   "summary": "The Scale Up page: no highlights and no client strip, a short headline that breaks over two lines, and a phone field labelled by its placeholder (`visuallyHiddenLabel` keeps \"Phone\" as its accessible name without drawing it).",
+   "summary": "The Scale Up page: no highlights and no client strip, a short headline that breaks over two lines, and a phone field that keeps its visible \"Phone\" label like every other field.",
    "file": "examples/hero-form-section/scale-up.vue"
   }
  ]

@@ -85,9 +85,9 @@ describe('ConsoleShowcaseSection', () => {
     expect(custom.getByRole('radiogroup', { name: 'Views of the console' })).toBeInTheDocument()
   })
 
-  it('sizes the view switcher at medium on a 320px screen and large above, in even columns on a phone', async () => {
+  it('sizes the view switcher at medium on a phone up to 400px and large above', async () => {
     await page.viewport(320, 640)
-    await vi.waitFor(() => expect(window.matchMedia('(max-width: 22.49rem)').matches).toBe(true))
+    await vi.waitFor(() => expect(window.matchMedia('(max-width: 24.99rem)').matches).toBe(true))
     const narrow = panel()
     const cramped = narrow.getByRole('radiogroup')
     await vi.waitFor(() => expect(cramped.getAttribute('data-size')).toBe('medium'))
@@ -95,7 +95,15 @@ describe('ConsoleShowcaseSection', () => {
     narrow.unmount()
 
     await page.viewport(390, 844)
-    await vi.waitFor(() => expect(window.matchMedia('(max-width: 22.49rem)').matches).toBe(false))
+    await vi.waitFor(() => expect(window.matchMedia('(max-width: 24.99rem)').matches).toBe(true))
+    const phone390 = panel()
+    await vi.waitFor(() =>
+      expect(phone390.getByRole('radiogroup').getAttribute('data-size')).toBe('medium')
+    )
+    phone390.unmount()
+
+    await page.viewport(430, 932)
+    await vi.waitFor(() => expect(window.matchMedia('(max-width: 24.99rem)').matches).toBe(false))
     const phone = panel().getByRole('radiogroup')
     await vi.waitFor(() => expect(phone.getAttribute('data-size')).toBe('large'))
     expect(phone.getAttribute('data-columns')).toBe('2')

@@ -6,7 +6,7 @@
   <div class="flex w-full flex-col gap-(--spacing-4)">
     <Item
       variant="outline"
-      href="#"
+      href="https://example.com/docs"
     >
       <Item.Content>
         <Item.Title>Visit our documentation</Item.Title>
@@ -22,7 +22,7 @@
     <Item
       variant="outline"
       size="small"
-      href="#"
+      href="https://example.com/account/profile"
     >
       <Item.Media type="icon">
         <i

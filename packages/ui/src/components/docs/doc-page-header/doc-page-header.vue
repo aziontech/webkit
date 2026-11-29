@@ -142,7 +142,7 @@
     >
       <p
         v-if="updatedLabel"
-        class="m-0 flex items-center gap-(--spacing-2xs) text-label-sm text-(--text-muted)"
+        class="m-0 flex items-center gap-(--spacing-2xs) text-label-sm text-(--text-muted) max-md:w-full"
       >
         <i
           class="az az-history shrink-0 text-label-sm leading-none"
@@ -154,32 +154,44 @@
         </span>
         <span v-else>{{ updatedLabel }}</span>
       </p>
-      <template
-        v-for="(action, index) in metaActions"
-        :key="action.value ?? action.label"
+      <div
+        v-if="metaActions.length"
+        class="contents max-md:flex max-md:w-full max-md:flex-wrap max-md:items-center max-md:gap-(--spacing-2xs) max-md:-ms-(--spacing-xs) max-md:[[data-undated]>&]:ms-0"
       >
-        <span
-          v-if="updatedLabel || index > 0"
-          aria-hidden="true"
-          class="mx-(--spacing-2xs) hidden h-4 items-center md:flex"
+        <template
+          v-for="(action, index) in metaActions"
+          :key="action.value ?? action.label"
         >
-          <Separator orientation="vertical" />
-        </span>
-        <Tooltip :content="action.tip ?? ''">
-          <Button
-            variant="ghost"
-            size="small"
-            :label="action.label"
-            :icon="action.icon ?? ''"
-            :href="action.href ?? ''"
-            :target="action.target ?? '_self'"
-            :aria-label="
-              action.target === '_blank' ? `${action.label} ${t('common.newTab')}` : undefined
-            "
-            @click="(event) => emit('action-click', event, action)"
-          />
-        </Tooltip>
-      </template>
+          <span
+            v-if="updatedLabel || index > 0"
+            aria-hidden="true"
+            class="mx-(--spacing-2xs) hidden h-4 items-center md:flex"
+          >
+            <Separator orientation="vertical" />
+          </span>
+          <Tooltip :content="action.tip ?? ''">
+            <Button
+              variant="ghost"
+              size="small"
+              :label="action.label"
+              :icon="action.icon ?? ''"
+              :href="action.href ?? ''"
+              :target="action.target ?? '_self'"
+              :aria-label="
+                action.target === '_blank' ? `${action.label} ${t('common.newTab')}` : undefined
+              "
+              @click="(event) => emit('action-click', event, action)"
+            >
+              {{ action.label
+              }}<i
+                v-if="action.target === '_blank'"
+                class="az az-arrow-up-right ms-(--spacing-2xs) text-label-sm leading-none"
+                aria-hidden="true"
+              />
+            </Button>
+          </Tooltip>
+        </template>
+      </div>
     </div>
   </header>
 </template>

@@ -254,8 +254,8 @@
   }
 
   const CATEGORY_STRIP_CLASS =
-    'min-w-0 overflow-x-auto max-lg:pe-(--spacing-2xl) max-lg:[mask-image:linear-gradient(to_right,black_calc(100%-var(--spacing-2xl)),transparent)] ' +
-    'max-lg:rtl:[mask-image:linear-gradient(to_left,black_calc(100%-var(--spacing-2xl)),transparent)]'
+    'min-w-0 overflow-x-auto max-lg:pe-(--spacing-2xl) max-lg:[mask-image:linear-gradient(to_right,black_calc(100%-var(--spacing-2xl)*2),transparent_calc(100%-var(--spacing-xs)))] ' +
+    'max-lg:rtl:[mask-image:linear-gradient(to_left,black_calc(100%-var(--spacing-2xl)*2),transparent_calc(100%-var(--spacing-xs)))]'
 
   const ROW_CLASS =
     'group/row relative grid transition-colors duration-fast-02 ease-productive-entrance ' +

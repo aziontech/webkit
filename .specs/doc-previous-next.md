@@ -4,7 +4,7 @@ category: docs
 structure: monolithic
 status: implemented
 spec_version: 4
-checksum: 614a0d00c9d1a609bab084fa1df0259f82231d4da1e3fce8e74704cd76d73fe5
+checksum: 478c2d6fe810d4d16d3e1c2e13dd856a5c0596029f00791ea1b35dece8e481d4
 created: 2026-08-22
 last_updated: 2026-11-18
 ---
@@ -78,6 +78,7 @@ The previous / next pair that closes a documentation page. Each side is a link c
 
 - Visual states: `default`, `hover` (the chevron travels outward), `focus-visible`
 - One side absent renders an empty placeholder so the other stays edge-anchored; there is no `data-*` state, because the component holds none
+- Below `sm` the two links stack full width (Previous first, Next under it, aligned to the end), so each title keeps a whole line; the Next title aligns to the end under its eyebrow.
 
 ## Motion & Animations
 

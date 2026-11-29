@@ -82,7 +82,7 @@
   {
    "name": "media",
    "scope": "{ item: MediaScrollItem, index: number, active: boolean }",
-   "notes": "The claim's medium; replaces the image built from the item's own source. Mounted fresh on every change, so an entrance animation inside it replays."
+   "notes": "The claim's medium; replaces the image built from the item's own source. Mounted fresh on every change, so an entrance animation inside it replays. Its root fills the media frame's width (and never its height), so a scene sizes to the cell instead of keeping its phone size."
   },
   {
    "name": "actions",

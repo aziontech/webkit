@@ -338,6 +338,12 @@ describe('StoryIndexSection', () => {
     expect(getByText(EMPTY.emptyTitle)).toBeInTheDocument()
   })
 
+  it('hides the search and the filters when no story is published', () => {
+    const { queryByRole } = band({ items: [] })
+
+    expect(queryByRole('search')).toBeNull()
+  })
+
   it('has no a11y violations', async () => {
     const { container } = band()
 

@@ -20,7 +20,7 @@
 </script>
 
 <template>
-  <DocProse>
+  <DocProse class="max-w-(--container-md)">
     <DocMarkdown :source="source" />
   </DocProse>
 </template>

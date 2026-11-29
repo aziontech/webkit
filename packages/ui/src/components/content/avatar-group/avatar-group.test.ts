@@ -69,23 +69,23 @@ describe('AvatarGroup', () => {
     expect(getByRole('img', { name: 'Sam' })).toBe(sam)
   })
 
-  it('shows one initial at small size, so the next avatar never covers half of it', () => {
+  it('keeps two initials at small size, so Jane Doe and John Smith read apart', () => {
     const { getAllByTestId } = render(AvatarGroup, {
-      props: { size: 'small', items: [{ name: 'Jane Doe' }, { name: 'Sam', label: 'sx' }] }
+      props: { size: 'small', items: [{ name: 'Jane Doe' }, { name: 'John Smith' }] }
     })
 
-    const [jane, sam] = getAllByTestId('avatar-group__avatar')
-    expect(jane!.textContent?.trim()).toBe('J')
+    const [jane, john] = getAllByTestId('avatar-group__avatar')
+    expect(jane!.textContent?.trim()).toBe('JD')
     expect(jane).toHaveAttribute('aria-label', 'Jane Doe')
-    expect(sam!.textContent?.trim()).toBe('S')
+    expect(john!.textContent?.trim()).toBe('JS')
   })
 
-  it('keeps a whole character when one initial is drawn from a name outside the basic plane', () => {
+  it('keeps whole characters when an initial is drawn from a name outside the basic plane', () => {
     const { getByTestId } = render(AvatarGroup, {
       props: { size: 'small', items: [{ name: '\u{1D49C}lex Morgan' }] }
     })
 
-    expect(getByTestId('avatar-group__avatar').textContent?.trim()).toBe('\u{1D49C}')
+    expect(getByTestId('avatar-group__avatar').textContent?.trim()).toBe('\u{1D49C}M')
   })
 
   it('gives the +N button a 44px hit area on a coarse pointer', () => {

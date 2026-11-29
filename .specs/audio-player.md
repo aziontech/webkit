@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 4
 template: 2
-checksum: 5ae8c4d03d29b9a02b359d1641930de09068c91b1e50ac983741f7f1c657adce
+checksum: 401c7b93137047c911a0d868fc2d38bec041337c6bd3e45a8540c0dfdb64e909
 created: 2026-11-19
 last_updated: 2026-11-27
 ---
@@ -105,16 +105,17 @@ _none_
 - `data-muted` is set while the audio is muted; the mute control shows Unmute and the volume slider reads 0.
 - Empty: `src` empty with `loading` false sets `data-disabled`; the times show `--:--` and the Download link is not rendered.
 - Unknown duration (no `duration` and the file not read yet): the times show `--:--` and the seek bar is disabled until the browser reports the length.
-- The transcript is a native `details` disclosure, closed by default; its `open` attribute is the only open state, with no `data-state` on the root. On a coarse pointer an invisible layer (`data-slot="touch-target"`) extends the summary's hit area to 40 px tall.
+- The transcript is a native `details` disclosure, closed by default, with the browser's own marker hidden and an `az-chevron-down` glyph after the label that turns over while it is open; its `open` attribute is the only open state, with no `data-state` on the root. On a coarse pointer an invisible layer (`data-slot="touch-target"`) extends the summary's hit area to 40 px tall.
 - Not applicable: `readonly` and `invalid` (the player takes no value input).
 - A new `src` resets the time, the playing state and the error.
 
 ## Motion & Animations
 
-| Trigger                  | Animation / Transition                             | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback                   |
-| ------------------------ | -------------------------------------------------- | ------------------------------------------------------ | ----------------------------------------- |
-| loading indicator        | `Spinner` (inside `IconButton`)                    | semantic (Spinner's own)                               | `Spinner`'s own `motion-reduce:` fallback |
-| hover/focus state change | inherited from `IconButton`, `Button` and `Slider` | inherited                                              | inherited `motion-reduce:transition-none` |
+| Trigger                  | Animation / Transition                                     | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback                   |
+| ------------------------ | ---------------------------------------------------------- | ------------------------------------------------------ | ----------------------------------------- |
+| loading indicator        | `Spinner` (inside `IconButton`)                            | semantic (Spinner's own)                               | `Spinner`'s own `motion-reduce:` fallback |
+| hover/focus state change | inherited from `IconButton`, `Button` and `Slider`         | inherited                                              | inherited `motion-reduce:transition-none` |
+| transcript open / close  | `transition-[rotate] duration-150 ease-out` on the chevron | semantic                                               | `motion-reduce:transition-none`           |
 
 ## Tokens
 

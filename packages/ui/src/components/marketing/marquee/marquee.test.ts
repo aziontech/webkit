@@ -1,8 +1,10 @@
 import { fireEvent, render, waitFor } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
+import { h } from 'vue'
 
 import { expectNoA11yViolations } from '../../../test/axe'
 import Marquee from './marquee.vue'
+import MarqueeLoop from './marquee-loop.vue'
 
 const TESTID = 'marquee'
 
@@ -316,5 +318,27 @@ describe('Marquee', () => {
     await markFor(container, 'itau')
 
     await expectNoA11yViolations(container)
+  })
+
+  describe('MarqueeLoop', () => {
+    const renderLoop = () =>
+      render(MarqueeLoop, {
+        props: { ariaLabel: 'Customer photos', reduced: 'scroll' },
+        slots: {
+          default: () =>
+            h('ul', { style: 'display:flex;width:max-content;margin:0' }, [
+              h('li', { style: 'width:400px;flex:none' }, 'One'),
+              h('li', { style: 'width:400px;flex:none' }, 'Two')
+            ])
+        }
+      })
+
+    it('draws the strip focus ring on a layer above the faded strip', () => {
+      const { getByRole } = renderLoop()
+      const frame = getByRole('region', { name: 'Customer photos' }).parentElement
+      expect(frame?.className).toContain(
+        'has-[[data-slot=marquee-loop-viewport]:focus-visible]:after:block'
+      )
+    })
   })
 })

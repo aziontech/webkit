@@ -4,7 +4,7 @@ category: docs
 structure: monolithic
 status: implemented
 spec_version: 3
-checksum: c8db26374c8a47a15a4424ea8a6f07026208cf323a561259cf314550a2ec5355
+checksum: cfd0f807e37b0404caa9096bb44e027a4165b7d0fdf1bcdd1b0fdeb4e8b1dcf9
 created: 2026-08-22
 last_updated: 2026-11-24
 ---
@@ -95,20 +95,20 @@ One cell of the grid a documentation page scans across: a leading glyph, an opti
 
 ## Tokens
 
-| Region               | Token (TOKENS.md)                                                                                           |
-| -------------------- | ----------------------------------------------------------------------------------------------------------- |
-| typography (title)   | `.text-heading-xs`                                                                                          |
-| typography (copy)    | `.text-body-sm`                                                                                             |
-| typography (eyebrow) | `.text-overline-sm`                                                                                         |
-| typography (cta)     | `.text-label-md`                                                                                            |
-| text                 | `var(--text-default)`                                                                                       |
-| text (eyebrow, copy) | `var(--text-muted)`                                                                                         |
-| link (cta)           | `var(--text-link)`                                                                                          |
-| surface              | `var(--bg-surface)`                                                                                         |
-| surface.hover        | `var(--bg-hover)`                                                                                           |
-| spacing              | `var(--spacing-md)` / `var(--spacing-sm)` / `var(--spacing-2xs)`                                            |
-| inline padding       | `var(--spacing-xl)`, the band inset, so a card's copy starts on the same edge as the section title above it |
-| ring                 | `var(--ring-color)`                                                                                         |
+| Region               | Token (TOKENS.md)                                                                                                                                                      |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| typography (title)   | `.text-heading-xs`                                                                                                                                                     |
+| typography (copy)    | `.text-body-sm`                                                                                                                                                        |
+| typography (eyebrow) | `.text-overline-sm`                                                                                                                                                    |
+| typography (cta)     | `.text-label-md`                                                                                                                                                       |
+| text                 | `var(--text-default)`                                                                                                                                                  |
+| text (eyebrow, copy) | `var(--text-muted)`                                                                                                                                                    |
+| link (cta)           | `var(--text-link)`                                                                                                                                                     |
+| surface              | `var(--bg-surface)`                                                                                                                                                    |
+| surface.hover        | `var(--bg-hover)`                                                                                                                                                      |
+| spacing              | `var(--spacing-md)` / `var(--spacing-sm)` / `var(--spacing-2xs)`                                                                                                       |
+| padding              | `var(--spacing-xl)` on every side: the band inset, so a card's copy starts on the same edge as the section title above it, and the same space above and below the copy |
+| ring                 | `var(--ring-color)`                                                                                                                                                    |
 
 ## Theme gaps
 

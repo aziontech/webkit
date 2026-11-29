@@ -11,7 +11,7 @@
   defineOptions({ name: 'MessageThread', inheritAttrs: false })
 
   export interface MessageThreadProps {
-    /** How every item's sent time reads: `relative` (2 hours ago), `local` date and time, or `utc`. */
+    /** How every item's sent time reads: `relative` (2 hours ago, the default; the full date opens from the time), `local` date and time, `utc`, or `time`. */
     timestampFormat?: TimestampFormat
     /** Shows three placeholder messages in place of the items while the thread loads, and marks it busy. */
     loading?: boolean
@@ -20,7 +20,7 @@
   }
 
   const props = withDefaults(defineProps<MessageThreadProps>(), {
-    timestampFormat: 'local',
+    timestampFormat: 'relative',
     loading: false,
     ariaLabel: ''
   })

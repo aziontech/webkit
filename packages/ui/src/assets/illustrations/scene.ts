@@ -1,9 +1,10 @@
-import { illustrationPalette, normalizeIllustrationColor } from './palette'
+import { illustrationPalette, type IllustrationRole, normalizeIllustrationColor } from './palette'
 
 const PAINTS = ['fill', 'stroke', 'stop-color']
 const PAINT_OPACITY: Record<string, string> = { fill: 'fill-opacity', stroke: 'stroke-opacity' }
 const UNPAINTED = new Set(['mask', 'clipPath', 'filter'])
 const REFERENCE = /url\(#([^)]+)\)/g
+const ROLE_FALLBACK: Partial<Record<IllustrationRole, string>> = { 'danger-surface': '--danger' }
 
 export interface IllustrationScene {
   viewBox: string
@@ -19,6 +20,12 @@ function isShadow(element: globalThis.Element, paint: string): boolean {
   return opacity !== null && Number(opacity) < 1
 }
 
+function roleColor(role: IllustrationRole, color: string): string {
+  const fallback = ROLE_FALLBACK[role]
+  const drawn = fallback ? `var(${fallback}, ${color})` : color
+  return `var(--illustration-${role}, ${drawn})`
+}
+
 function paintRoles(element: globalThis.Element): void {
   if (UNPAINTED.has(element.localName)) return
   for (const paint of PAINTS) {
@@ -30,10 +37,7 @@ function paintRoles(element: globalThis.Element): void {
     const role = illustrationPalette[color]
     if (!role || (role === 'ground' && paint !== 'stop-color' && isShadow(element, paint))) continue
     element.removeAttribute(paint)
-    ;(element as globalThis.SVGElement).style.setProperty(
-      paint,
-      `var(--illustration-${role}, ${color})`
-    )
+    ;(element as globalThis.SVGElement).style.setProperty(paint, roleColor(role, color))
   }
   for (const child of element.children) paintRoles(child)
 }

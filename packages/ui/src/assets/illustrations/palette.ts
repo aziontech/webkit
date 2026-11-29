@@ -16,6 +16,7 @@ export type IllustrationRole =
   | 'success'
   | 'success-surface'
   | 'danger'
+  | 'danger-surface'
   | 'warning'
   | 'warning-surface'
   | 'info'
@@ -41,13 +42,13 @@ export const illustrationPalette: Record<string, IllustrationRole | null> = {
   '#52E086': 'success',
   '#0A2916': 'success-surface',
   '#ED7878': 'danger',
+  '#5B0B0B': 'danger-surface',
   '#F7BD08': 'warning',
   '#312602': 'warning-surface',
   '#66ADFF': 'info',
   '#001833': 'info-surface',
   '#666666': null,
   '#E51A1A': null,
-  '#5B0B0B': null,
   '#F8CA3A': null,
   '#18B452': null,
   '#D83333': null,

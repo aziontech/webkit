@@ -95,7 +95,7 @@
     'hover:before:opacity-100 motion-reduce:before:transition-none'
 
   const LOGO_MARK_CLASS =
-    'flex h-7 max-w-full items-center justify-center transition-[translate] duration-moderate-01 ease-productive-entrance ' +
+    'flex h-8 max-w-full items-center justify-center transition-[translate] duration-moderate-01 ease-productive-entrance ' +
     'group-hover/logo:-translate-y-(--spacing-sm) group-focus-visible/logo:-translate-y-(--spacing-sm) motion-reduce:transition-none'
 
   const LINK_HINT_CLASS =
@@ -164,7 +164,7 @@
           v-else
           class="flex aspect-square items-center justify-center px-(--spacing-md) group-data-[variant=rectangle]/logo-wall:aspect-3/2"
         >
-          <span class="flex h-7 max-w-full items-center justify-center">
+          <span class="flex h-8 max-w-full items-center justify-center">
             <slot
               name="mark"
               :item="item"

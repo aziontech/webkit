@@ -4,7 +4,7 @@ category: docs
 structure: monolithic
 status: implemented
 spec_version: 7
-checksum: 7afc521f78fa9d31fb8bbdc96a34f4f502c124aa27ff4403d910b8dee1278048
+checksum: 547027268ade6c3aa27081e4d9db087785d921a43f1076ec6ef574d1a682fab2
 created: 2026-08-22
 last_updated: 2026-11-27
 ---
@@ -107,6 +107,7 @@ The masthead of a documentation page: where the reader is (the breadcrumb), what
 - `data-undated` on the meta line when there is no date: the line then starts with a `text` button, whose label sits one spacing step inside its own box, so the row is pulled left by exactly that padding to keep the ink on the column.
 - The rules between entries render from `md` up only. Below that the line wraps per entry, and a rule at the end of a wrapped line has nothing after it.
 - Below `sm` a passed `actions` control leaves the title's line and stacks under it at its natural width; from `sm` up the two share one row.
+- Below `md` the last-updated line takes its own row and the meta actions wrap under it, each row pulled `-ms-(--spacing-xs)` so every action's glyph starts on the date's edge. A meta action with `target="_blank"` ends with the `az-arrow-up-right` glyph (hidden from assistive technology; the new-tab text is in its accessible name).
 
 ## Motion & Animations
 

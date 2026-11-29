@@ -4,7 +4,7 @@ category: docs
 structure: monolithic
 status: implemented
 spec_version: 6
-checksum: 81c144924e54c84a54282de75a37d609501f702d275ed2370f8c6f979e37c974
+checksum: 7b410576dfcf51ef6e6088b796ec8964a3119c725a42c09751dc079409ccac7c
 created: 2026-08-22
 last_updated: 2026-11-27
 ---
@@ -89,16 +89,12 @@ DocPrompt renders text the reader is meant to **run, not read** — the block a 
 
 ## Motion & Animations
 
-| Trigger                         | Animation / Transition                                                                                                                                                                                                                 | Token (see `contributing/docs/TOKENS.md` § Animations)                                                                       | Reduced-motion fallback                                                                             |
-| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| disclosure open/close (`block`) | `transition-[max-height]` between the four-line cap and the prompt's own measured content height (pin the current height, commit it across two `requestAnimationFrame`s, set the far end, hand the cap back to CSS on `transitionend`) | `duration-moderate-02` · `ease-productive-entrance` opening / `ease-productive-exit` closing (TOKENS.md § Motion primitives) | skipped entirely under `prefers-reduced-motion` (the height snaps); `motion-reduce:transition-none` |
-| cap fade leaving (`block`)      | `transition-opacity` on the bottom gradient, so it leaves with the move it belongs to instead of being cut on the first frame                                                                                                          | `duration-moderate-01` · `ease-productive-exit` (TOKENS.md § Motion primitives)                                              | `motion-reduce:transition-none`                                                                     |
+| Trigger                         | Animation / Transition                                                                                                                                | Token (see `contributing/docs/TOKENS.md` § Animations)                          | Reduced-motion fallback         |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | ------------------------------- |
+| disclosure open/close (`block`) | none: the prompt swaps between the four-line cap and its own height at once (a `max-height` transition would reflow the page under it on every frame) | —                                                                               | —                               |
+| cap fade leaving (`block`)      | `transition-opacity` on the bottom gradient, so it leaves with the move it belongs to instead of being cut on the first frame                         | `duration-moderate-01` · `ease-productive-exit` (TOKENS.md § Motion primitives) | `motion-reduce:transition-none` |
 
-<!-- The disclosure is a measured height, not a keyframe: one end is a real length
-     (the cap) and the other is the prompt's own content height — a runtime fact,
-     different on every instance and every viewport — so no catalogued `animate-*`
-     could be right for more than the one prompt it was authored against. The
-     timing and the curves are the catalogued tokens. -->
+<!-- The disclosure swaps at once: a max-height transition reflows the page under it on every frame. -->
 
 ## Tokens
 
@@ -141,7 +137,7 @@ DocPrompt renders text the reader is meant to **run, not read** — the block a 
 - Keyboard map: the `line` shape takes a tab stop because it is a scroll container — a scroll container holding no focusable child is unreachable by keyboard (and an axe `scrollable-region-focusable` violation); arrow keys then scroll it. The `block` shape scrolls nothing, so it takes no tab stop. `Tab` reaches the copy control, then the disclosure control, which sits in a full-width row under the prompt and the copy control, so focus order matches reading order; `Enter` / `Space` activate them.
 - ARIA: the full prompt text is in the DOM in every state, so the cap hides nothing from a screen reader — the disclosure is a visual convenience and the state it reports is the change in its own label (`Show more` / `Show less`). Every fade gradient is `aria-hidden="true"`; the title glyph is `aria-hidden="true"`. The copy control carries its own accessible name.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons) — the prompt is `--text-default`, not the muted body ink, because the prompt IS the payload and everything around it is chrome
-- `motion-reduce:transition-none` on both animated states; the disclosure move is skipped rather than shortened
+- `motion-reduce:transition-none` on the cap fade; the disclosure itself does not move
 - Touch target ≥40×40 px on both controls (both are `size="small"` Azion UI controls, which meet the floor)
 
 ## Right-to-left

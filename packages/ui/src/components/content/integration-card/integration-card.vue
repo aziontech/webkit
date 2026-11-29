@@ -84,7 +84,9 @@
     'transition-colors ' +
     'not-data-[featured]:hover:bg-(--bg-hover) ' +
     'motion-reduce:transition-none ' +
-    'data-[featured]:isolate data-[featured]:bg-(--bg-surface-raised) data-[featured]:hover:border-(--border-strong)'
+    'data-[featured]:isolate data-[featured]:bg-(--bg-surface-raised) data-[featured]:hover:border-(--border-strong) ' +
+    'has-[[data-slot=integration-card-link]:focus-visible]:outline-2 has-[[data-slot=integration-card-link]:focus-visible]:outline-offset-2 ' +
+    'has-[[data-slot=integration-card-link]:focus-visible]:outline-(--ring-color)'
 
   const BODY_CLASS =
     'flex min-w-0 flex-1 flex-col gap-(--spacing-md) ' +
@@ -95,13 +97,12 @@
     'group-hover/card:opacity-20 motion-reduce:transition-none'
 
   const TITLE_LINK_CLASS =
-    "text-(--text-default) no-underline outline-none after:absolute after:inset-0 after:content-[''] focus-visible:after:ring-2 focus-visible:after:ring-inset " +
-    'focus-visible:after:ring-(--ring-color)'
+    "text-(--text-default) no-underline outline-none after:absolute after:inset-0 after:content-['']"
 
   const TITLE_BUTTON_CLASS =
     'cursor-pointer border-0 bg-transparent p-0 text-start text-(--text-default) ' +
     'group-data-[featured]/card:text-center ' +
-    "outline-none after:absolute after:inset-0 after:content-[''] focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-(--ring-color)"
+    "outline-none after:absolute after:inset-0 after:content-['']"
 </script>
 
 <template>
@@ -161,12 +162,14 @@
               <a
                 v-if="safeHref(href)"
                 :href="safeHref(href) ?? undefined"
+                data-slot="integration-card-link"
                 :class="TITLE_LINK_CLASS"
                 ><bdi>{{ title }}</bdi></a
               >
               <button
                 v-else
                 type="button"
+                data-slot="integration-card-link"
                 :class="TITLE_BUTTON_CLASS"
                 @click="onSelect"
               >

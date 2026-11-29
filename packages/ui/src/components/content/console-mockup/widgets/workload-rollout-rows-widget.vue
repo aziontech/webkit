@@ -101,7 +101,8 @@
     }
   ]
 
-  const ROW_GRID = 'grid grid-cols-[2.5rem_1fr_6.5rem_5.5rem] items-center gap-(--spacing-sm)'
+  const ROW_GRID =
+    'grid grid-cols-[2.5rem_6.5rem_1fr] items-center gap-(--spacing-sm) md:grid-cols-[2.5rem_1fr_6.5rem_5.5rem]'
 </script>
 
 <template>
@@ -142,7 +143,7 @@
                 class="border-b border-(--border-muted) px-(--spacing-md) py-(--spacing-sm) data-last:border-b-0"
               >
                 <span class="text-label-sm text-(--text-default)">{{ row.version }}</span>
-                <span class="flex min-w-0 items-center gap-(--spacing-xs)">
+                <span class="hidden min-w-0 items-center gap-(--spacing-xs) md:flex">
                   <i
                     class="az az-applications shrink-0 text-body-md leading-none text-(--text-muted)"
                     aria-hidden="true"
