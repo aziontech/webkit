@@ -312,7 +312,11 @@
               aria-hidden="true"
             />
             {{ link.label
-            }}<span
+            }}<i
+              v-if="isExternal(link.href)"
+              class="az az-arrow-up-right shrink-0 text-label-sm leading-none"
+              aria-hidden="true"
+            /><span
               v-if="isExternal(link.href)"
               class="sr-only"
               >{{ ` ${t('common.newTab')}` }}</span

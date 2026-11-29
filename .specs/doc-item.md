@@ -4,7 +4,7 @@ category: docs
 structure: monolithic
 status: implemented
 spec_version: 2
-checksum: 14c9ca4d566814051a06f99fc0808e19a66068a2c9d883fca2cbe4020007c89a
+checksum: 9b3266b0be9b333181cd3a0a23389de3de29ca2cd7d511b4bca3e660f3a4d430
 created: 2026-08-22
 last_updated: 2026-11-22
 ---
@@ -96,6 +96,7 @@ One row of the documentation's related-content list: a leading glyph in a framed
 - An external destination (absolute URL, `mailto:`, or explicit `target="_blank"`) swaps the chevron for the diagonal arrow and, for `target="_blank"`, adds `rel="noreferrer"`
 - `data-doc-chrome` is the `DocProse` contract (prose rules stop at the row's edge)
 - Inline code: the chip `DocProse` defines (`.text-label-code-sm`, no vertical padding, `var(--spacing-2xs)` inline padding, outline as an `inset-ring` with a `border` only under `forced-colors`, `wrap-anywhere` + `box-decoration-clone`), so it is never taller than the `.text-body-sm` line and chips on consecutive wrapped lines keep at least a 1px gap; code inside `pre` never takes the chip (`src/test/inline-code.test.ts`)
+- Below `sm` an internal link drops its chevron column (the whole row is already the link), so the text gets the row width; an external link keeps its new-tab arrow.
 
 ## Motion & Animations
 

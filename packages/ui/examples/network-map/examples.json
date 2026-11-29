@@ -9,7 +9,7 @@
     },
     {
       "name": "Regions",
-      "summary": "Every region that holds data centers, each lighting only its own over the same whole-world map. `asia` and `oceania` hold none and would read as a bare landmass, so they are left out.",
+      "summary": "Every region that holds data centers, each lighting only its own. `scale`, `offsetX` and `offsetY` zoom each tile onto its region, so the tiles read apart. `asia` and `oceania` hold none and would read as a bare landmass, so they are left out.",
       "file": "regions.vue"
     },
     {

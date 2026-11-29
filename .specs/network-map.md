@@ -4,7 +4,7 @@ category: content
 structure: monolithic
 status: implemented
 spec_version: 3
-checksum: 7bf4ea00e4fcfb6f5ec549a5908bd0b17d6095128ff5e54cf4b867373c746313
+checksum: 1d1dbfe5b156a7b7ee619d6ce209733ad6ba33657e8d26c4ee5be6c75dcdd425
 created: 2026-09-26
 last_updated: 2026-11-25
 ---
@@ -117,10 +117,10 @@ Static by default: without `animated` no data center carries an animation class.
 
 ## Tokens
 
-| Region        | Token (TOKENS.md)   |
-| ------------- | ------------------- |
-| landmass dots | `var(--text-muted)` |
-| data centers  | `var(--primary)`    |
+| Region        | Token (TOKENS.md)                                                                                               |
+| ------------- | --------------------------------------------------------------------------------------------------------------- |
+| landmass dots | `var(--text-default)` in light, `var(--text-muted)` in dark (one step stronger in light so the continents read) |
+| data centers  | `var(--primary)`                                                                                                |
 
 ## Theme gaps
 

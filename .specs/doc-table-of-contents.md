@@ -4,7 +4,7 @@ category: docs
 structure: monolithic
 status: implemented
 spec_version: 4
-checksum: ab26d428250bd66126cf50aa907ff5f70c3f4dded302ffba38c0f2185b717c9c
+checksum: 5d7783173a109ffa9350aed03f46e38aba733d752b60beab080a7b1a164ce184
 created: 2026-08-22
 last_updated: 2026-11-24
 ---
@@ -89,6 +89,7 @@ The "On this page" rail: the page's own headings, the active one lit, nested hea
 - Visual states: `default`, `hover` (a morphing highlight follows the pointer), and the active entry
 - The active entry carries `aria-current="location"`; the marker is a dash cut from the rail path, positioned by measured length rather than by an index
 - The complementary groups are deliberately drawn as peers: no rail, no indent, no active marker
+- An external group link (opening a new tab) ends with the `az-arrow-up-right` glyph, hidden from assistive technology, next to its visually hidden new-tab text, like `DocCard` and `DocItem`.
 
 ## Motion & Animations
 
