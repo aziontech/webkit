@@ -30,13 +30,13 @@
               <SidebarMenuItem
                 label="Home"
                 icon="az az-home"
-                href="#"
+                href="/"
                 active
               />
               <SidebarMenuItem
                 label="Services"
                 icon="az az-applications"
-                href="#"
+                href="/services"
               />
             </SidebarMenuGroup>
           </SidebarMenuRoot>

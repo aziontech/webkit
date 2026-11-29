@@ -380,9 +380,15 @@ describe('Checkbox', () => {
     })
 
     it('renders the Indeterminate story with a mixed input', async () => {
-      const { getByTestId } = render(Indeterminate)
+      const { getAllByTestId, getByRole } = render(Indeterminate)
       await nextTick()
-      expect((getByTestId('checkbox__input') as HTMLInputElement).indeterminate).toBe(true)
+      const [all, ...domains] = getAllByTestId('checkbox__input') as HTMLInputElement[]
+      expect(all.indeterminate).toBe(true)
+      expect(domains).toHaveLength(3)
+      await fireEvent.click(getByRole('checkbox', { name: 'Select all domains' }))
+      await nextTick()
+      expect(all.indeterminate).toBe(false)
+      domains.forEach((input) => expect(input.checked).toBe(true))
     })
 
     it('renders the Disabled story with disabled inputs', () => {

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+  import { computed, useAttrs } from 'vue'
+
   import { safeHref } from '../../../utils/safe-href'
   import NavigationMenuTrigger from './navigation-menu-trigger.vue'
 
@@ -20,12 +22,19 @@
   })
 
   defineSlots<{ default(): unknown }>()
+
+  const attrs = useAttrs()
+
+  const testId = computed(
+    () => (attrs['data-testid'] as string | undefined) ?? 'navigation-menu-link'
+  )
 </script>
 
 <template>
   <NavigationMenuTrigger
     data-slot="navigation-menu-link"
     v-bind="$attrs"
+    :data-testid="testId"
     :href="safeHref(href) ?? undefined"
     :active="active"
     :close-on-click="closeOnClick"

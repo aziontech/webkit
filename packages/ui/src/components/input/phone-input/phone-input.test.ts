@@ -280,6 +280,22 @@ describe('PhoneInput', () => {
       )
     })
 
+    it('scrolls the selected country to the middle of the list when it opens', async () => {
+      const { getByTestId } = render(PhoneInput, { props: { country: 'MX' } })
+      await fireEvent.click(getByTestId('select-trigger'))
+      await nextTick()
+      await new Promise((resolve) => requestAnimationFrame(() => resolve(null)))
+
+      const list = getContent()!.querySelector<HTMLElement>('[role="listbox"]')!
+      const listBox = list.getBoundingClientRect()
+      const optionBox = getOption('Mexico').getBoundingClientRect()
+      const listMiddle = listBox.top + listBox.height / 2
+      const optionMiddle = optionBox.top + optionBox.height / 2
+
+      expect(list.scrollTop).toBeGreaterThan(0)
+      expect(Math.abs(optionMiddle - listMiddle)).toBeLessThanOrEqual(optionBox.height)
+    })
+
     it('keeps the check on the selected country, after the dial code', async () => {
       const { getByTestId } = render(PhoneInput, { props: { country: 'BR' } })
       await fireEvent.click(getByTestId('select-trigger'))

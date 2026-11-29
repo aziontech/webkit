@@ -82,8 +82,7 @@
     'forced-colors:border-[CanvasText] forced-colors:data-[checked]:border-[Highlight] ' +
     'data-[readonly]:cursor-default data-[readonly]:hover:shadow-none ' +
     'disabled:cursor-not-allowed disabled:border-(--border-input) disabled:bg-(--bg-disabled) disabled:hover:shadow-none ' +
-    'disabled:data-[checked]:border-(--border-input) disabled:data-[checked]:bg-(--accent-mask) ' +
-    'after:absolute after:inset-[min(0rem,calc(50%-12px))] pointer-coarse:after:inset-[min(0rem,calc(50%-22px))]'
+    'disabled:data-[checked]:border-(--border-input) disabled:data-[checked]:bg-(--accent-mask) '
 
   const HANDLE_CLASS =
     'pointer-events-none relative inline-flex h-4 w-4 items-center justify-center rounded-(--radius) bg-(--text-muted) transition-transform duration-150 ease-out ' +
@@ -141,6 +140,11 @@
         />
       </template>
     </span>
+    <span
+      aria-hidden="true"
+      data-slot="touch-target"
+      class="absolute inset-[min(0rem,calc(50%-12px))] pointer-coarse:inset-[min(0rem,calc(50%-22px))]"
+    />
     <FormValue
       :name="name"
       :value="isChecked"

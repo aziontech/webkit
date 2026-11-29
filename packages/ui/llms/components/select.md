@@ -141,37 +141,38 @@
 
 ```vue
 <script setup>
+  import Field from '@aziontech/ui/field'
   import Select from '@aziontech/ui/select'
   import { ref } from 'vue'
 
-  const value = ref('')
-  const options = [
-    { value: 'opt-1', label: 'Option 1' },
-    { value: 'opt-2', label: 'Option 2' },
-    { value: 'opt-3', label: 'Option 3' },
-    { value: 'opt-4', label: 'Option 4' }
+  const region = ref('')
+  const regions = [
+    { value: 'us-east-1', label: 'US East (us-east-1)' },
+    { value: 'us-west-2', label: 'US West (us-west-2)' },
+    { value: 'sa-east-1', label: 'South America (sa-east-1)' },
+    { value: 'eu-central-1', label: 'Europe Central (eu-central-1)' }
   ]
 </script>
 
 <template>
-  <div class="w-full max-w-(--container-xs)">
+  <Field class="w-full max-w-(--container-xs)">
+    <Field.Label>Region</Field.Label>
     <Select
-      aria-label="Option"
-      v-model="value"
+      v-model="region"
       size="large"
-      placeholder="Select an option"
+      placeholder="Select a region"
     >
       <Select.Trigger />
       <Select.Content>
         <Select.Item
-          v-for="o in options"
-          :key="o.value"
-          :value="o.value"
-          >{{ o.label }}</Select.Item
+          v-for="option in regions"
+          :key="option.value"
+          :value="option.value"
+          >{{ option.label }}</Select.Item
         >
       </Select.Content>
     </Select>
-  </div>
+  </Field>
 </template>
 ```
 
@@ -179,37 +180,45 @@
 
 ```vue
 <script setup>
+  import Field from '@aziontech/ui/field'
   import Select from '@aziontech/ui/select'
   import { ref } from 'vue'
 
-  const value = ref('')
-  const options = [
-    { value: 'a', label: 'Option A' },
-    { value: 'b', label: 'Option B' }
+  const region = ref('')
+  const regions = [
+    { value: 'us-east-1', label: 'us-east-1' },
+    { value: 'sa-east-1', label: 'sa-east-1' }
   ]
-  const sizes = ['small', 'medium', 'large']
+  const sizes = [
+    { size: 'small', label: 'Region, small' },
+    { size: 'medium', label: 'Region, medium' },
+    { size: 'large', label: 'Region, large' }
+  ]
 </script>
 
 <template>
-  <div class="flex flex-col gap-4 w-[280px]">
-    <Select
-      :aria-label="`Option, ${s}`"
-      v-for="s in sizes"
-      :key="s"
-      v-model="value"
-      :size="s"
-      :placeholder="s.charAt(0).toUpperCase() + s.slice(1)"
+  <div class="flex w-full max-w-70 flex-col gap-(--spacing-md)">
+    <Field
+      v-for="item in sizes"
+      :key="item.size"
     >
-      <Select.Trigger />
-      <Select.Content>
-        <Select.Item
-          v-for="o in options"
-          :key="o.value"
-          :value="o.value"
-          >{{ o.label }}</Select.Item
-        >
-      </Select.Content>
-    </Select>
+      <Field.Label>{{ item.label }}</Field.Label>
+      <Select
+        v-model="region"
+        :size="item.size"
+        placeholder="Select a region"
+      >
+        <Select.Trigger />
+        <Select.Content>
+          <Select.Item
+            v-for="option in regions"
+            :key="option.value"
+            :value="option.value"
+            >{{ option.label }}</Select.Item
+          >
+        </Select.Content>
+      </Select>
+    </Field>
   </div>
 </template>
 ```
@@ -232,14 +241,14 @@
       <li class="inline-flex items-center">
         <Breadcrumb.Item
           label="Workloads"
-          href="#"
+          href="/workloads"
         />
       </li>
       <Breadcrumb.Separator />
       <li class="inline-flex items-center">
         <Breadcrumb.Item
           label="workload_01"
-          href="#"
+          href="/workloads/workload_01"
         />
       </li>
       <Breadcrumb.Separator />

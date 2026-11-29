@@ -106,6 +106,18 @@
                         Cache
                       </NavigationMenu.Item>
                     </NavigationMenu.List>
+                    <div class="min-[24rem]:hidden">
+                      <NavigationMenu.List label="Company">
+                        <NavigationMenu.Item
+                          layout="entry"
+                          href="https://example.com/contact/"
+                          description="Talk to the sales team"
+                          close-on-click
+                        >
+                          Contact
+                        </NavigationMenu.Item>
+                      </NavigationMenu.List>
+                    </div>
                   </div>
                 </NavigationMenu.Content>
               </NavigationMenu.Item>
@@ -117,7 +129,7 @@
               </NavigationMenu.Item>
             </NavigationMenu.List>
 
-            <div class="ms-auto hidden items-center gap-(--spacing-xs) @min-[24rem]:flex">
+            <div class="ms-auto hidden items-center gap-(--spacing-xs) min-[24rem]:flex">
               <NavigationMenu.Trigger href="https://example.com/contact/">
                 Contact
               </NavigationMenu.Trigger>

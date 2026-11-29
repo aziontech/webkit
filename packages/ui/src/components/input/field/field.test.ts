@@ -1,7 +1,7 @@
 import '../../../test/reflow.css'
 
 import { fireEvent, render } from '@testing-library/vue'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import { defineComponent, nextTick, ref } from 'vue'
 
@@ -12,6 +12,7 @@ import Fieldset from '../../../../examples/field/fieldset.vue'
 import Horizontal from '../../../../examples/field/horizontal.vue'
 import InputGroupExample from '../../../../examples/field/input-group.vue'
 import RequiredAndDisabled from '../../../../examples/field/required-and-disabled.vue'
+import Validation from '../../../../examples/field/validation.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { hostable } from '../../../test/hostable'
 import Checkbox from '../checkbox/checkbox.vue'
@@ -229,6 +230,19 @@ describe('Field', () => {
     expect(getByRole('alert').textContent?.trim()).toBe('Enter a name.')
   })
 
+  it('keeps the error icon on the first line of a message that wraps', () => {
+    const { getByTestId } = mount(
+      '<div style="width: 160px"><Field><Input /><FieldError>Enter a name between 3 and 63 characters, letters and hyphens only.</FieldError></Field></div>'
+    )
+    const icon = getByTestId('field-error__icon').getBoundingClientRect()
+    const text = getByTestId('field-error__text')
+    const lineHeight = parseFloat(getComputedStyle(text).lineHeight)
+    const textBox = text.getBoundingClientRect()
+    expect(textBox.height).toBeGreaterThan(lineHeight * 1.5)
+    expect(Math.abs(icon.top - textBox.top)).toBeLessThanOrEqual(1)
+    expect(icon.height).toBeLessThanOrEqual(lineHeight + 1)
+  })
+
   it('wires the Select trigger as the control and isolates its inner parts', async () => {
     const { getByLabelText } = mount(
       '<Field invalid><FieldLabel>Region</FieldLabel><Select><SelectTrigger /><SelectContent><SelectItem value="a">a</SelectItem></SelectContent></Select><FieldDescription>Pick one</FieldDescription></Field>'
@@ -375,5 +389,12 @@ describe('Field', () => {
       const view = render(RequiredAndDisabled)
       await expectNoA11yViolations(view.container)
     })
+  })
+
+  it('moves focus to the first invalid field after a failed submit in the Validation example', async () => {
+    const view = render(Validation)
+    await userEvent.click(view.getByRole('button', { name: 'Save' }))
+    await vi.waitFor(() => expect(document.activeElement).toBe(view.getByLabelText(/^Name/)))
+    expect(document.activeElement?.getAttribute('aria-invalid')).toBe('true')
   })
 })

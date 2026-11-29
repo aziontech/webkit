@@ -3,11 +3,12 @@
   import Field from '@aziontech/ui/field'
   import Input from '@aziontech/ui/input'
   import PhoneInput from '@aziontech/ui/phone-input'
-  import { computed, reactive, ref } from 'vue'
+  import { computed, nextTick, reactive, ref } from 'vue'
 
   const form = reactive({ name: '', email: '', digits: '', country: 'US' })
   const phone = ref(null)
   const submitted = ref(false)
+  const formEl = ref(null)
 
   const errors = computed(() => {
     if (!submitted.value) return {}
@@ -17,13 +18,20 @@
       phone: !phone.value?.digits || phone.value.complete ? '' : 'Enter the full number.'
     }
   })
+
+  const onSubmit = async () => {
+    submitted.value = true
+    await nextTick()
+    formEl.value?.querySelector('[aria-invalid="true"]')?.focus()
+  }
 </script>
 
 <template>
   <form
+    ref="formEl"
     class="flex max-w-(--container-xs) flex-col items-start gap-(--spacing-lg)"
     novalidate
-    @submit.prevent="submitted = true"
+    @submit.prevent="onSubmit"
   >
     <Field.Group>
       <Field

@@ -63,18 +63,29 @@
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'settings-row')
 
+  const DEPTH_CLASS =
+    'data-[depth=1]:border-s data-[depth=2]:border-s data-[depth=1]:border-(--border-default) data-[depth=2]:border-(--border-default) data-[depth=1]:ps-(--spacing-md) ' +
+    'data-[depth=2]:ps-(--spacing-md) data-[depth=2]:ms-(--spacing-md)'
+
   const TEXT_CLASS =
     'flex flex-col ' +
     '[&>[data-slot=item-description]]:line-clamp-none [&>[data-slot=item-description]]:text-pretty ' +
-    'data-[depth=1]:border-s data-[depth=2]:border-s data-[depth=1]:border-(--border-default) data-[depth=2]:border-(--border-default) data-[depth=1]:ps-(--spacing-md) ' +
-    'data-[depth=2]:ps-(--spacing-md) data-[depth=2]:ms-(--spacing-md)'
+    DEPTH_CLASS
+
+  const STACK_CLASS =
+    'contents data-[variant=stacked]:flex data-[variant=stacked]:w-full data-[variant=stacked]:flex-col data-[variant=stacked]:items-stretch data-[variant=stacked]:gap-(--spacing-sm) ' +
+    DEPTH_CLASS
 
   const CONTROL_CLASS =
     'contents ' +
     'data-[variant=field]:flex data-[variant=field]:min-w-0 data-[variant=field]:max-w-(--container-3xs) data-[variant=field]:flex-1 data-[variant=field]:justify-end ' +
     '@max-md/settings-row:data-[variant=field]:max-w-none @max-md/settings-row:data-[variant=field]:basis-full @max-md/settings-row:data-[variant=field]:justify-start ' +
     '@max-lg/settings-row:data-[variant=field]:data-[stackable]:max-w-none @max-lg/settings-row:data-[variant=field]:data-[stackable]:basis-full ' +
-    '@max-lg/settings-row:data-[variant=field]:data-[stackable]:justify-start'
+    '@max-lg/settings-row:data-[variant=field]:data-[stackable]:justify-start ' +
+    '@max-md/settings-row:data-[variant=field]:data-[depth=1]:ps-[calc(var(--spacing-md)+var(--border-width-default))] ' +
+    '@max-md/settings-row:data-[variant=field]:data-[depth=2]:ps-[calc(var(--spacing-md)*2+var(--border-width-default))] ' +
+    '@max-lg/settings-row:data-[variant=field]:data-[stackable]:data-[depth=1]:ps-[calc(var(--spacing-md)+var(--border-width-default))] ' +
+    '@max-lg/settings-row:data-[variant=field]:data-[stackable]:data-[depth=2]:ps-[calc(var(--spacing-md)*2+var(--border-width-default))]'
 </script>
 
 <template>
@@ -91,11 +102,12 @@
   >
     <div
       :data-variant="variant"
-      class="contents data-[variant=stacked]:flex data-[variant=stacked]:w-full data-[variant=stacked]:flex-col data-[variant=stacked]:items-stretch data-[variant=stacked]:gap-(--spacing-sm)"
+      :data-depth="variant === 'stacked' ? depth : undefined"
+      :class="STACK_CLASS"
     >
       <ItemContent>
         <div
-          :data-depth="depth"
+          :data-depth="variant === 'stacked' ? undefined : depth"
           :class="TEXT_CLASS"
         >
           <ItemTitle :data-testid="`${testId}__title`">
@@ -124,6 +136,7 @@
       <div
         :data-variant="variant"
         :data-stackable="stackable || null"
+        :data-depth="depth"
         :class="CONTROL_CLASS"
       >
         <ItemActions

@@ -164,7 +164,9 @@
 
 <template>
   <div class="flex w-full flex-col gap-(--layout-group-gap)">
-    <div class="w-72 rounded-(--shape-control) border border-(--border-default) p-(--spacing-2xs)">
+    <div
+      class="w-full max-w-(--container-xs) rounded-(--shape-control) border border-(--border-default) p-(--spacing-2xs)"
+    >
       <ListState
         size="small"
         filtered

@@ -192,6 +192,13 @@ describe('TagEditor', () => {
     expect(options).toHaveLength(2)
   })
 
+  it('hides the native datalist indicator glyph in its fields', () => {
+    const view = render(Harness([{ key: '', value: '' }], { keySuggestions: ['team'] }))
+    expect(view.getByTestId('tag-editor').classList).toContain(
+      '[&_input::-webkit-calendar-picker-indicator]:hidden'
+    )
+  })
+
   it('renders under dir="rtl" with no axe violations', async () => {
     const holder = document.body.appendChild(
       Object.assign(document.createElement('div'), { dir: 'rtl' })

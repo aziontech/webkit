@@ -2,7 +2,7 @@
  "examples": [
   {
    "name": "Default",
-   "summary": "The baseline Chip rendering its `label`.",
+   "summary": "Two applied values, each a Chip rendering its `label`.",
    "file": "examples/chip/default.vue"
   },
   {

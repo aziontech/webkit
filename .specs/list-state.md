@@ -6,7 +6,7 @@ status: implemented
 stability: preview
 spec_version: 1
 template: 2
-checksum: 2f7e8a5bcfadb7d36ec8d1f137255716795600133b67e8f203b41cad355bf4cf
+checksum: 24d49c01a579e84a1b96fd82becd0f6477631a9494c13d00f8a79bbbd9ac72c7
 created: 2026-11-27
 last_updated: 2026-11-27
 ---
@@ -163,14 +163,14 @@ one load-more part a virtual table uses.
 
 ## Tokens
 
-| Region            | Token (TOKENS.md)                                                                                                                                                             |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| small row         | `min-h-8`, padding `var(--spacing-xs)`, gap `var(--spacing-xs)`                                                                                                               |
-| small text        | `.text-body-sm`, `var(--text-muted)`; the error message `var(--text-default)`                                                                                                 |
-| small error glyph | `az az-circle-alert`, `var(--danger-mark)`                                                                                                                                    |
-| medium block      | `EmptyState` `size="small"` (ListState's `medium` is EmptyState's `small`, on purpose: it sits inside a list's frame); failed `az az-triangle-alert`, no match `az az-search` |
-| load more row     | `min-h-10`, padding `var(--spacing-sm)` / `var(--spacing-xs)`, `Button` `ghost` `small`                                                                                       |
-| focus ring (root) | `focus-visible:ring-2 ring-inset ring-(--ring-color)`                                                                                                                         |
+| Region            | Token (TOKENS.md)                                                                                                                                                                                                                                                                                     |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| small row         | `min-h-8`, padding `var(--spacing-xs)`, gap `var(--spacing-xs)`                                                                                                                                                                                                                                       |
+| small text        | `.text-body-sm`, `var(--text-muted)`; the error message `var(--text-default)`                                                                                                                                                                                                                         |
+| small error glyph | `az az-circle-alert`, `var(--danger-mark)`                                                                                                                                                                                                                                                            |
+| medium block      | `EmptyState` `size="small"` (ListState's `medium` is EmptyState's `small`, on purpose: it sits inside a list's frame); failed `severity="danger"` with `az az-circle-alert` and a `secondary` small Try again (`az az-refresh`), the same anatomy as DataTable's failed load; no match `az az-search` |
+| load more row     | `min-h-10`, padding `var(--spacing-sm)` / `var(--spacing-xs)`, `Button` `ghost` `small`                                                                                                                                                                                                               |
+| focus ring (root) | `focus-visible:ring-2 ring-inset ring-(--ring-color)`                                                                                                                                                                                                                                                 |
 
 ## Theme gaps
 

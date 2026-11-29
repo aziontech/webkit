@@ -4,7 +4,7 @@
 
 <template>
   <Chip
-    label="Label"
+    label="us-east-1"
     variant="filled"
     size="medium"
     clickable

@@ -171,7 +171,7 @@
 
   const INDICATOR_CLASS =
     'pointer-events-none absolute top-0 z-0 rounded-(--shape-button) bg-(--secondary-mask) border-(length:--border-width-default) border-(--border-muted) shadow-(--shadow-xs) ' +
-    'transition-[transform,width,height] duration-moderate-02 ease-productive-entrance ' +
+    'transition-transform duration-moderate-02 ease-productive-entrance ' +
     'motion-reduce:transition-none'
 </script>
 

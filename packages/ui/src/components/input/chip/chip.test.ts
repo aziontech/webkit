@@ -430,11 +430,14 @@ describe('Chip', () => {
   })
 
   it('composes the Default story fixture', () => {
-    const { getByTestId } = render(Default)
+    const { getAllByTestId } = render(Default)
 
-    expect(getByTestId('chip')).toHaveTextContent('Label')
-    expect(getByTestId('chip')).toHaveAttribute('data-size', 'medium')
-    expect(getByTestId('chip')).not.toHaveAttribute('data-removable')
+    const chips = getAllByTestId('chip')
+    expect(chips.map((chip) => chip.textContent?.trim())).toEqual(['Production', 'us-east-1'])
+    chips.forEach((chip) => {
+      expect(chip).toHaveAttribute('data-size', 'medium')
+      expect(chip).not.toHaveAttribute('data-removable')
+    })
   })
 
   it('composes the Types story fixture with all three variants', () => {
@@ -457,7 +460,7 @@ describe('Chip', () => {
     const { getByTestId } = render(Removable)
 
     expect(getByTestId('chip')).toHaveAttribute('data-removable')
-    expect(getByTestId('chip__remove')).toHaveAttribute('aria-label', 'Remove Label')
+    expect(getByTestId('chip__remove')).toHaveAttribute('aria-label', 'Remove Production')
   })
 
   it('composes the Clickable story fixture as an interactive root', () => {

@@ -1,34 +1,42 @@
 <script setup>
+  import Field from '@aziontech/ui/field'
   import Select from '@aziontech/ui/select'
   import { ref } from 'vue'
 
-  const value = ref('')
-  const options = [
-    { value: 'a', label: 'Option A' },
-    { value: 'b', label: 'Option B' }
+  const region = ref('')
+  const regions = [
+    { value: 'us-east-1', label: 'us-east-1' },
+    { value: 'sa-east-1', label: 'sa-east-1' }
   ]
-  const sizes = ['small', 'medium', 'large']
+  const sizes = [
+    { size: 'small', label: 'Region, small' },
+    { size: 'medium', label: 'Region, medium' },
+    { size: 'large', label: 'Region, large' }
+  ]
 </script>
 
 <template>
-  <div class="flex flex-col gap-4 w-[280px]">
-    <Select
-      :aria-label="`Option, ${s}`"
-      v-for="s in sizes"
-      :key="s"
-      v-model="value"
-      :size="s"
-      :placeholder="s.charAt(0).toUpperCase() + s.slice(1)"
+  <div class="flex w-full max-w-70 flex-col gap-(--spacing-md)">
+    <Field
+      v-for="item in sizes"
+      :key="item.size"
     >
-      <Select.Trigger />
-      <Select.Content>
-        <Select.Item
-          v-for="o in options"
-          :key="o.value"
-          :value="o.value"
-          >{{ o.label }}</Select.Item
-        >
-      </Select.Content>
-    </Select>
+      <Field.Label>{{ item.label }}</Field.Label>
+      <Select
+        v-model="region"
+        :size="item.size"
+        placeholder="Select a region"
+      >
+        <Select.Trigger />
+        <Select.Content>
+          <Select.Item
+            v-for="option in regions"
+            :key="option.value"
+            :value="option.value"
+            >{{ option.label }}</Select.Item
+          >
+        </Select.Content>
+      </Select>
+    </Field>
   </div>
 </template>

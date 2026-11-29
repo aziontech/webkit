@@ -33,6 +33,16 @@ describe('UploadProgress', () => {
     expect(view.getByText('Waiting')).toBeTruthy()
   })
 
+  it('states processing on a running row with unknown progress', () => {
+    const view = render(UploadProgress, {
+      props: {
+        items: [{ id: '1', name: 'archive.zip', size: 2048, status: 'running' }],
+        floating: false
+      }
+    })
+    expect(view.getByText(/Processing/)).toBeTruthy()
+  })
+
   it('emits cancel for one file and for all', async () => {
     const view = render(UploadProgress, { props: { items: running(), floating: false } })
     await fireEvent.click(view.getByRole('button', { name: 'Cancel app.js' }))

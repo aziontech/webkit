@@ -344,10 +344,9 @@ describe('InputGroup', () => {
 
   describe('documented examples', () => {
     it('renders the Default story with the middle input inside the group', () => {
-      const { getByTestId, getByPlaceholderText } = render(Default)
+      const { getByTestId, getByLabelText } = render(Default)
 
-      expect(getByTestId('input-group')).toBeTruthy()
-      expect(getByPlaceholderText('domain')).toBeTruthy()
+      expect(getByTestId('input-group').contains(getByLabelText('Domain'))).toBe(true)
     })
 
     it('renders the WithAddons story with two addons around the input', () => {

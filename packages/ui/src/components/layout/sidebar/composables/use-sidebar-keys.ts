@@ -1,18 +1,12 @@
-import {
-  computed,
-  type ComputedRef,
-  onMounted,
-  onScopeDispose,
-  type Ref,
-  type WritableComputedRef
-} from 'vue'
+import { computed, type ComputedRef, type Ref, type WritableComputedRef } from 'vue'
 
 import { type Direction, logicalArrowKey } from '../../../../composables/use-direction'
 import { useElementListener } from '../../../../composables/use-element-listener'
+import { useShortcuts } from '../../../../composables/use-shortcuts/use-shortcuts'
 import { useShortcutsEnabled } from '../../../../composables/use-shortcuts/use-shortcuts-enabled'
 import { SIDEBAR_NUDGE_STEP } from './use-sidebar-rail'
 
-const isEditable = (target: EventTarget | null) => {
+const isEditable = (target: globalThis.Element | null) => {
   if (!(target instanceof globalThis.HTMLElement)) return false
   if (target.isContentEditable) return true
   return ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)
@@ -30,17 +24,16 @@ export function useSidebarKeys(
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const shortcutActive = computed(() => shortcutsEnabled.value && shortcut())
 
-  const onShortcut = (event: globalThis.KeyboardEvent) => {
-    if (!shortcutActive.value || event.defaultPrevented) return
-    if (!(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey) return
-    if (event.key.toLowerCase() !== 'b' || isEditable(event.target)) return
-    event.preventDefault()
+  const toggle = () => {
     collapsed.value = !collapsed.value
   }
 
-  onMounted(() => globalThis.document.addEventListener('keydown', onShortcut))
+  const when = () => shortcutActive.value && !isEditable(globalThis.document?.activeElement ?? null)
 
-  onScopeDispose(() => globalThis.document?.removeEventListener('keydown', onShortcut))
+  useShortcuts([
+    { keys: 'meta+b', handler: toggle, when },
+    { keys: 'ctrl+b', handler: toggle, when }
+  ])
 
   const keyShortcuts = computed(() => (shortcutActive.value ? 'Control+B Meta+B' : undefined))
 

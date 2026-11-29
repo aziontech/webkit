@@ -4,12 +4,12 @@
   "examples": [
     {
       "name": "Default",
-      "summary": "Default spinner sized with `size-4` and colored through `currentColor`.",
+      "summary": "A standalone spinner named Loading, so it renders role status and assistive technology announces it; sized with `size-4` and colored through `currentColor`.",
       "file": "default.vue"
     },
     {
       "name": "Sizes",
-      "summary": "The spinner scales with the theme `size-*` utilities applied through `class`; color inherits from the parent.",
+      "summary": "The spinner scales with the theme `size-*` utilities applied through `class`; color inherits from the parent. Unnamed, as inside a button, it stays hidden from assistive technology.",
       "file": "sizes.vue"
     }
   ]

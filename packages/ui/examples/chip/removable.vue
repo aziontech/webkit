@@ -4,7 +4,7 @@
 
 <template>
   <Chip
-    label="Label"
+    label="Production"
     variant="filled"
     size="medium"
     removable

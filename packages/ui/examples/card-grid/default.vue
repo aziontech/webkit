@@ -4,7 +4,10 @@
 </script>
 
 <template>
-  <CardGridRoot :columns="3">
+  <CardGridRoot
+    variant="frame"
+    :columns="3"
+  >
     <CardGridCell>
       <h3 class="m-0 text-heading-xs text-(--text-default)">Deploy from Git</h3>
       <p class="mt-(--spacing-xs) mb-0 text-body-md text-(--text-muted)">

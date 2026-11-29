@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 5
 template: 2
-checksum: c0a516348dcf5f254484ec7ff6a2abbb9b70d0d732c22c18ff72b02a46056f49
+checksum: 7ee9dc0beb60074c0c0a25eb45a25d2e49c359b52a0b9feb5be4b10ec98a3069
 created: 2026-11-11
 last_updated: 2026-11-25
 ---
@@ -183,7 +183,7 @@ _none_
 
 ## Decisions and open questions
 
-- **Suggestions use a native `datalist`.** It is accessible and costs nothing; the `Combobox` component being built in parallel can replace it later without changing the API.
+- **Suggestions use a native `datalist`.** It is accessible and costs nothing; the `Combobox` component being built in parallel can replace it later without changing the API. The browser's datalist indicator glyph (`::-webkit-calendar-picker-indicator`) is hidden in the key and value fields, so a focused field shows no native triangle; the suggestion popup still opens while typing and on ArrowDown, and its look stays the browser's until the Combobox swap.
 - **Saved keys are read-only.** Renaming a saved key is a remove plus an add, as in Cloudscape.
 - **Empty keys are flagged on `validate()`, not while typing**, so a new row does not start red (form-validation rule: show required errors after Save).
 

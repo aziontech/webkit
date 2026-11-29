@@ -1,13 +1,14 @@
 <script setup>
+  import Field from '@aziontech/ui/field'
   import Switch from '@aziontech/ui/switch'
   import { ref } from 'vue'
 
-  const modelValue = ref(false)
+  const notifications = ref(false)
 </script>
 
 <template>
-  <Switch
-    v-model="modelValue"
-    aria-label="Toggle setting"
-  />
+  <Field orientation="horizontal">
+    <Switch v-model="notifications" />
+    <Field.Label>Email notifications</Field.Label>
+  </Field>
 </template>

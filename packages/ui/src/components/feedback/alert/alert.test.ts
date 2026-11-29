@@ -246,6 +246,61 @@ describe('Alert', () => {
       })
     })
 
+    describe('focus after dismiss', () => {
+      const host = (closable = true) => ({
+        render: () =>
+          h('div', [
+            h('button', { type: 'button', 'data-testid': 'before' }, 'Before'),
+            h(Alert, { label: 'Dismiss me', closable }),
+            h('button', { type: 'button', 'data-testid': 'after' }, 'After')
+          ])
+      })
+
+      it('moves focus to the next focusable element when the close button is clicked', async () => {
+        const { getByTestId } = render(host(), realTransition)
+        const close = getByTestId('alert__close')
+        close.focus()
+        close.click()
+        await nextTick()
+        expect(document.activeElement).toBe(getByTestId('after'))
+      })
+
+      it('moves focus to the next focusable element on Escape', async () => {
+        const { getByTestId } = render(host(), realTransition)
+        const root = getByTestId('alert')
+        root.focus()
+        await fireEvent.keyDown(root, { key: 'Escape' })
+        await nextTick()
+        expect(document.activeElement).toBe(getByTestId('after'))
+      })
+
+      it('falls back to the previous focusable element when nothing follows', async () => {
+        const { getByTestId } = render(
+          {
+            render: () =>
+              h('div', [
+                h('button', { type: 'button', 'data-testid': 'before' }, 'Before'),
+                h(Alert, { label: 'Dismiss me', closable: true })
+              ])
+          },
+          realTransition
+        )
+        getByTestId('alert__close').focus()
+        getByTestId('alert__close').click()
+        await nextTick()
+        expect(document.activeElement).toBe(getByTestId('before'))
+      })
+
+      it('leaves focus alone when it was outside the alert', async () => {
+        const { getByTestId } = render(host(), realTransition)
+        const before = getByTestId('before')
+        before.focus()
+        await fireEvent.keyDown(getByTestId('alert'), { key: 'Escape' })
+        await nextTick()
+        expect(document.activeElement).toBe(before)
+      })
+    })
+
     it('does not render a close control when not closable', () => {
       const { queryByTestId } = render(Alert, {
         props: { label: 'Persistent' }

@@ -4,7 +4,7 @@
   "examples": [
     {
       "name": "Default",
-      "summary": "Root with only a raw `<input>` as its single child.",
+      "summary": "Root with a single `InputGroup.Input`, named by the `Field.Label` around it.",
       "file": "default.vue"
     },
     {

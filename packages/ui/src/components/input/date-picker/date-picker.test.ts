@@ -840,7 +840,9 @@ describe('DatePicker', () => {
     // ---- Story fixtures ------------------------------------------------------------------
 
     it('renders the Default story fixture cleanly', async () => {
-      const { getByTestId } = render(Default)
+      const { getByTestId } = render(Default, {
+        container: document.body.appendChild(document.createElement('main'))
+      })
 
       expect(getByTestId('date-picker__trigger').textContent).toContain('Select a date')
 

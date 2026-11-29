@@ -8,7 +8,7 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3735-14866
   node_id: 3735:14866
-checksum: 2bed0f1f092755c5f8334ac0410b35a26ba203d8135a8578007765fab2969da4
+checksum: 7e9e9f43d291721e19b278cc34e0d1b8bd4e512c265f6970018eaf4d96c712df
 created: 2026-05-22
 last_updated: 2026-11-27
 ---
@@ -458,7 +458,7 @@ restructuring this component does not take on.
 | drag in flight                                                                                 | none — width tracks the pointer frame for frame; the panel's `translate` + `opacity` track the **pull progress** (`next / min`), so the pull is legible below the minimum where the rail itself can no longer narrow | `data-resizing` forces `transition-none` on the root **and the panel**; the panel's `translate`/`opacity` come from an inline style for the length of the drag                                                                                        | —                                                                                               |
 | collapsed edge affordance appears                                                              | `opacity` 0 → 1                                                                                                                                                                                                      | Vue `<Transition>`, unchanged                                                                                                                                                                                                                         | `motion-reduce:transition-none`                                                                 |
 | collapsed rail previews / retracts                                                             | `width` 0 ↔ `--size-10` (the panel does not move — the sliver is surface only)                                                                                                                                       | JS-computed inline `transition` (`duration['moderate-02']` · `curve['expressive-entrance']`) while entering; CSS `has-[>div[data-state=closed]]:` exit curve takes over the instant the inline style is cleared on leave                              | `prefers-reduced-motion` short-circuit while entering; `motion-reduce:transition-none` on leave |
-| preview zone widens to the sliver                                                              | `width` `--size-6` ↔ `--size-10`                                                                                                                                                                                     | pure CSS `hover:` / `focus-within:` on the zone itself — no JS                                                                                                                                                                                        | `motion-reduce:transition-none`                                                                 |
+| preview zone widens to the sliver                                                              | `width` `--size-6` ↔ `--size-10`, snapped (the zone is an invisible hit area, so no layout property animates)                                                                                                        | pure CSS `hover:` / `focus-within:` on the zone itself — no JS, no transition                                                                                                                                                                         | —                                                                                               |
 | expand affordance rides the sliver in                                                          | `translate` `calc(-1 * --size-10)` ↔ 0, `opacity` 0 ↔ 1                                                                                                                                                              | pure CSS `group-hover:` / `group-focus-within:` — no JS                                                                                                                                                                                               | `motion-reduce:transition-none motion-reduce:translate-none`                                    |
 | rail trailing-edge line on hover / focus / drag / preview                                      | `transition-opacity`                                                                                                                                                                                                 | Tailwind default (see note)                                                                                                                                                                                                                           | `motion-reduce:transition-none`                                                                 |
 
@@ -653,8 +653,10 @@ Every story composes `SidebarMenu` for its rows and groups.
 
 ## Performance
 
-- One `keydown` listener on the document while mounted (VueUse `useEventListener`, removed on scope
-  dispose); it returns immediately unless `shortcut` and `collapsible` are both set.
+- No `keydown` listener of its own: Ctrl+B / Cmd+B is registered in the page's shortcut registry
+  (`useShortcuts`), which keeps one listener for every shortcut on the page; the entry is enabled
+  only while `shortcut` and `collapsible` are both set and focus is not in an editable field, and is
+  removed on scope dispose.
 - The rail renders the same rows as the full sidebar (no second tree); each rail row adds one
   `Tooltip`, whose panel mounts only while it is open.
 

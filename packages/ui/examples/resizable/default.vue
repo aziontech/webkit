@@ -12,7 +12,10 @@
       orientation="horizontal"
       aria-label="Workspace"
     >
-      <Resizable.Pane aria-label="Code">
+      <Resizable.Pane
+        :min="160"
+        aria-label="Code"
+      >
         <div class="h-full p-(--spacing-md)">
           <p class="m-0 text-label-md text-(--text-default)">main.js</p>
           <p class="mt-(--spacing-xs) mb-0 text-body-sm text-(--text-muted)">

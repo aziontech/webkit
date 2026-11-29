@@ -128,24 +128,28 @@ describe('screen-reader smoke · overlays', () => {
   it('Select', async () => {
     const snapshot = await openAndRead(SelectDefault, () => byRole('combobox'), 'body')
     expect(snapshot).toMatchInlineSnapshot(`
-      "- combobox "Option" [expanded]: Select an option
-      - listbox "Option":
-        - option "Option 1"
-        - option "Option 2"
-        - option "Option 3"
-        - option "Option 4""
+      "- group:
+        - text: Region
+        - combobox "Region" [expanded]: Select a region
+      - listbox:
+        - option "US East (us-east-1)"
+        - option "US West (us-west-2)"
+        - option "South America (sa-east-1)"
+        - option "Europe Central (eu-central-1)""
     `)
   })
 
   it('MultiSelect', async () => {
     const snapshot = await openAndRead(MultiSelectDefault, () => byRole('combobox'), 'body')
     expect(snapshot).toMatchInlineSnapshot(`
-      "- combobox "Options" [expanded]: Option 1
-      - listbox "Options":
-        - option "Option 1" [selected]
-        - option "Option 2"
-        - option "Option 3"
-        - option "Option 4""
+      "- group:
+        - text: Regions
+        - combobox "Regions" [expanded]: US East (us-east-1)
+      - listbox:
+        - option "US East (us-east-1)" [selected]
+        - option "US West (us-west-2)"
+        - option "South America (sa-east-1)"
+        - option "Europe Central (eu-central-1)""
     `)
   })
 
@@ -185,7 +189,9 @@ describe('screen-reader smoke · overlays', () => {
             - button "Products"
           - listitem:
             - link "Pricing":
-              - /url: https://example.com/pricing/"
+              - /url: https://example.com/pricing/
+        - link "Contact":
+          - /url: https://example.com/contact/"
     `)
   })
 })
@@ -221,6 +227,7 @@ describe('screen-reader smoke · form blocks', () => {
               - text: HTTP ports
               - paragraph: The ports the service listens on for HTTP traffic.
               - combobox "HTTP ports": 80 (default)
+              - status
           - heading "Features" [level=2]
           - list:
             - listitem:
@@ -308,6 +315,7 @@ describe('screen-reader smoke · form blocks', () => {
             - paragraph: No tags associated with the resource.
             - button "Add new tag"
             - paragraph: You can add 50 more tags.
+            - status
           - heading "Advanced" [level=2]:
             - button "Advanced"
         - button "Cancel"

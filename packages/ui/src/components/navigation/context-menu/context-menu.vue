@@ -106,11 +106,26 @@
   }
 
   function focusTrigger() {
-    const target = returnFocus as globalThis.HTMLElement | null
+    const area = areaEl.value
+    let target: globalThis.Element | null = returnFocus
     returnFocus = null
-    if (target?.isConnected && typeof target.focus === 'function') {
-      target.focus({ preventScroll: true })
+    while (
+      target instanceof globalThis.HTMLElement &&
+      area?.contains(target) &&
+      target.tabIndex < 0
+    )
+      target = target.parentElement
+    if (
+      !(target instanceof globalThis.HTMLElement) ||
+      !target.isConnected ||
+      !area?.contains(target)
+    ) {
+      target =
+        area?.querySelector<globalThis.HTMLElement>(
+          'a[href], button:enabled, input:enabled, select:enabled, textarea:enabled, [tabindex="0"]'
+        ) ?? null
     }
+    if (target instanceof globalThis.HTMLElement) target.focus({ preventScroll: true })
   }
 
   watch(isOpenRef, (open) => {

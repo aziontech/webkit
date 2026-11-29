@@ -83,6 +83,7 @@
     'not-data-[inert]:data-[variant=danger]:text-(--danger-foreground) not-data-[inert]:data-[variant=danger]:before:bg-(--bg-hover) ' +
     'not-data-[inert]:data-[variant=danger]:after:bg-(--bg-active) ' +
     'data-[inert]:not-data-[variant=ghost]:not-data-[variant=outline]:bg-(--bg-disabled) ' +
+    'data-[inert]:data-[variant=outline]:border data-[inert]:data-[variant=outline]:border-(--border-muted) data-[inert]:data-[variant=outline]:bg-(--bg-surface) ' +
     'data-[inert]:text-(--text-disabled) ' +
     'data-[inert]:before:hidden data-[inert]:after:hidden ' +
     'data-[loading]:cursor-wait ' +

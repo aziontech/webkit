@@ -7,7 +7,7 @@ spec_version: 13
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3374-6191
   node_id: 3374:6191
-checksum: 5012a37523577a88714021e35ecdfe196d542ea28e4e58d526e8093fc1243168
+checksum: b530b2c33a1f939788223296442b9cbe4ea8393569f394cce36e53c1e463467c
 created: 2026-05-22
 last_updated: 2026-11-27
 ---
@@ -47,7 +47,7 @@ The top bar of a site: a row of links and triggers whose items open large panels
 - The `Viewport` teleports to `container` when set and to `body` otherwise, passing the selector through so the server renders the same tree the client hydrates.
 - Pin a wide panel to the page column with the viewport's `collision-padding`, not with override classes on the popup.
 - Set `aria-label` on the root (default `'Main'`) when the page has more than one navigation landmark.
-- Test ids: root fallback `navigation-menu` (its own name); every part uses its own name (`navigation-menu-list`, `navigation-menu-item`, `navigation-menu-trigger` with its chevron `navigation-menu__icon`, `navigation-menu-content`, `navigation-menu-viewport` and the viewport's inner `__portal`, `__positioner`, `__popup`, `__arrow`, `__backdrop`), and a consumer `data-testid` wins on every part; one set on the `Viewport` lands on its popup.
+- Test ids: root fallback `navigation-menu` (its own name); every part uses its own name (`navigation-menu-list`, `navigation-menu-item`, `navigation-menu-trigger` with its chevron `navigation-menu__icon`, `navigation-menu-link`, `navigation-menu-content`, `navigation-menu-viewport` and the viewport's inner `__portal`, `__positioner`, `__popup`, `__arrow`, `__backdrop`), and a consumer `data-testid` wins on every part; one set on the `Viewport` lands on its popup.
 - Attributes on the root (`id`, `aria-labelledby`, `data-*`, listeners) land on the `nav` landmark.
 - The compound has the shadcn parts only: `List`, `Item`, `Trigger`, `Content`, `Link`, `Viewport`. 6.0 folded the Base UI overlay chain (`Portal`, `Positioner`, `Popup`, `Arrow`, `Backdrop`) into `Viewport` props, and the `Icon` part into the trigger, which renders its own chevron.
 - `NavigationMenu.Trigger` always renders a `button` (or an anchor with `href`); 6.0 removed its `native-button` prop.
@@ -181,7 +181,7 @@ animation silently snaps. Only the positioner, whose placement is an inline
 | ----------------------------------- | ------------------------------------------------------------------------------------------------ | --------------------------------------------------- | ------------------------------- |
 | trigger / entry hover, focus, press | `transition-colors`                                                                              | `duration-moderate-02` · `ease-productive-entrance` | `motion-reduce:transition-none` |
 | popup open / close                  | `transition-[opacity,scale]` — fade + `scale-95`, origin `--popup-origin` (the active trigger)   | `duration-moderate-02` · `ease-productive-entrance` | `motion-reduce:transition-none` |
-| popup box morph between panels      | `transition-[width,height]` driven by `--popup-width` / `--popup-height`                         | `duration-moderate-02` · `ease-productive-entrance` | `motion-reduce:transition-none` |
+| popup box resizes between panels    | none: the box takes `--popup-width` / `--popup-height` at once (no layout transition)            | `duration-moderate-02` · `ease-productive-entrance` | `motion-reduce:transition-none` |
 | positioner move between triggers    | `transition-[transform]` (placement is a `translate3d`); suppressed on the first placement       | `duration-moderate-02` · `ease-productive-entrance` | `motion-reduce:transition-none` |
 | panel content swap                  | `transition-[opacity,translate]`, directional 24px slide keyed on `data-activation-direction`    | `duration-moderate-01` · `ease-productive-entrance` | `motion-reduce:transition-none` |
 | trigger chevron                     | `transition-[rotate]` (180° on open)                                                             | `duration-moderate-02` · `ease-productive-entrance` | `motion-reduce:transition-none` |

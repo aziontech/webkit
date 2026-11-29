@@ -1199,9 +1199,9 @@ describe('Select', () => {
         expect(found).not.toBeNull()
         return found as HTMLElement
       })
-      const search = within(panel).getByRole('textbox', { name: 'Search options' })
+      const search = within(panel).getByRole('textbox', { name: 'Search regions' })
       search.focus()
-      const footer = within(panel).getByRole('button', { name: 'Create new item' })
+      const footer = within(panel).getByRole('button', { name: 'Add region' })
       for (let press = 0; press < 3 && document.activeElement !== footer; press += 1) {
         await userEvent.keyboard('{Tab}')
         expect(panel.contains(document.activeElement)).toBe(true)

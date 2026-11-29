@@ -11,7 +11,7 @@
     <Field.Label>Domain</Field.Label>
     <InputGroup dir="ltr">
       <InputGroup.Addon>https://</InputGroup.Addon>
-      <InputGroup.Input placeholder="domain" />
+      <InputGroup.Input placeholder="example" />
       <InputGroup.Addon>.com</InputGroup.Addon>
     </InputGroup>
   </Field>

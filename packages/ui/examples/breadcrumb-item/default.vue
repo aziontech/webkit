@@ -5,6 +5,6 @@
 <template>
   <BreadcrumbItem
     label="Page Name"
-    href="#"
+    href="/domains"
   />
 </template>

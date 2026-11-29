@@ -46,18 +46,18 @@
               <SidebarMenuItem
                 label="Home"
                 icon="az az-home"
-                href="#"
+                href="/"
               />
               <SidebarMenuItem
                 label="Services"
                 icon="az az-applications"
-                href="#"
+                href="/services"
                 active
               />
               <SidebarMenuItem
                 label="Variables"
                 icon="az az-variables"
-                href="#"
+                href="/variables"
               />
             </SidebarMenuGroup>
           </SidebarMenuRoot>

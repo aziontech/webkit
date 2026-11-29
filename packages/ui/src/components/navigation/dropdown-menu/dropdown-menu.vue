@@ -1,12 +1,10 @@
 <script setup lang="ts">
-  import { computed, provide, ref, useAttrs, useId } from 'vue'
+  import { computed, defineAsyncComponent, provide, ref, useAttrs, useId } from 'vue'
 
   import { useItemRegistry } from '../../../composables/use-item-registry'
   import { useMenuRoot } from '../../../composables/use-menu-root'
   import { useOpenState } from '../../../composables/use-open-state'
   import { usePlacement } from '../../../composables/use-placement'
-  import ListState from '../../feedback/list-state/list-state.vue'
-  import DropdownMenuGroup from './dropdown-menu-group/dropdown-menu-group.vue'
   import type {
     DropdownMenuAlign,
     DropdownMenuItemData,
@@ -14,9 +12,8 @@
     DropdownMenuSide
   } from './injection-key'
   import { DropdownMenuInjectionKey, DropdownMenuItemsInjectionKey } from './injection-key'
-  import { itemSections } from './lib/item-sections'
-  import DropdownMenuItems from './parts/dropdown-menu-items.vue'
   import DropdownMenuPanel from './parts/dropdown-menu-panel.vue'
+  import DropdownMenuSections from './parts/dropdown-menu-sections.vue'
 
   export type {
     DropdownMenuAlign,
@@ -31,6 +28,8 @@
     name: 'DropdownMenu',
     inheritAttrs: false
   })
+
+  const ListState = defineAsyncComponent(() => import('../../feedback/list-state/list-state.vue'))
 
   defineSlots<{
     default(): unknown
@@ -149,9 +148,16 @@
   })
 
   const registry = useItemRegistry()
-  const sections = computed(() => itemSections(props.items))
   const itemCount = computed(() => registry.items.value.length)
   const busy = computed(() => props.loading || props.loadingMore)
+  const showState = computed(
+    () =>
+      busy.value ||
+      props.error.length > 0 ||
+      props.moreRows ||
+      props.noMatch.length > 0 ||
+      itemCount.value === 0
+  )
 
   provide(DropdownMenuInjectionKey, context)
   provide(DropdownMenuItemsInjectionKey, registry)
@@ -171,21 +177,10 @@
   >
     <slot />
 
-    <template
-      v-for="section in sections"
-      :key="section.key"
-    >
-      <DropdownMenuGroup
-        v-if="section.group"
-        :label="section.group"
-      >
-        <DropdownMenuItems :items="section.items" />
-      </DropdownMenuGroup>
-      <DropdownMenuItems
-        v-else
-        :items="section.items"
-      />
-    </template>
+    <DropdownMenuSections
+      v-if="items.length > 0"
+      :items="items"
+    />
 
     <DropdownMenuPanel
       :panel-style="panelStyle"
@@ -193,7 +188,10 @@
       :busy="busy"
       @keydown="onPanelKeydown"
     >
-      <template #status>
+      <template
+        v-if="showState"
+        #status
+      >
         <ListState
           size="small"
           :loading="loading"

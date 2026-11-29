@@ -247,6 +247,33 @@ describe('SettingsRow', () => {
       expect(beside(mountIn(520, { stackable: true }))).toBe(false)
     })
 
+    const startOf = (element: HTMLElement) => {
+      const range = document.createRange()
+      range.selectNodeContents(element)
+      return range.getBoundingClientRect().left
+    }
+
+    it.each([
+      [1, 'field'],
+      [2, 'field'],
+      [1, 'stacked'],
+      [2, 'stacked']
+    ] as const)(
+      'indents a depth-%s %s control with its copy once it stacks on a phone',
+      (depth, variant) => {
+        const plain = mountIn(320, { variant })
+        const plainInput = plain.getByRole('textbox').getBoundingClientRect().left
+        plain.unmount()
+
+        const view = mountIn(320, { variant, depth })
+        const title = startOf(view.getByTestId('settings-row__title'))
+        const input = view.getByRole('textbox').getBoundingClientRect().left
+
+        expect(input).toBeGreaterThan(plainInput + 8)
+        expect(Math.abs(input - title)).toBeLessThan(2)
+      }
+    )
+
     it('keeps a stackable control beside the copy in a wide box', () => {
       expect(beside(mountIn(900, { stackable: true }))).toBe(true)
     })

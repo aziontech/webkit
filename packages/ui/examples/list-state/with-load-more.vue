@@ -17,7 +17,9 @@
 </script>
 
 <template>
-  <div class="flex w-72 flex-col rounded-(--shape-control) border border-(--border-default)">
+  <div
+    class="flex w-full max-w-(--container-xs) flex-col rounded-(--shape-control) border border-(--border-default)"
+  >
     <ul class="m-0 flex list-none flex-col p-(--spacing-2xs)">
       <li
         v-for="region in regions"

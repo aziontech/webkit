@@ -10,15 +10,34 @@
   import Select from '@aziontech/ui/select'
   import Timestamp from '@aziontech/ui/timestamp'
   import ToggleGroup from '@aziontech/ui/toggle-group'
-  import { ref } from 'vue'
+  import { computed, ref } from 'vue'
 
   const NOW = Date.UTC(2026, 10, 14, 12, 10)
   const DEPLOYED_AT = '2026-11-14T12:04:31Z'
   const catalogs = { 'pt-BR': ptBR, es }
 
-  const locale = ref('pt-BR')
+  const demoText = {
+    en: {
+      lastDeploy: 'Last deploy',
+      deleteDomain: 'Delete domain',
+      deleteDescription: 'app.example.com will stop serving traffic for this resource.'
+    },
+    'pt-BR': {
+      lastDeploy: 'Último deploy',
+      deleteDomain: 'Excluir domínio',
+      deleteDescription: 'app.example.com deixará de servir tráfego para este recurso.'
+    },
+    es: {
+      lastDeploy: 'Último despliegue',
+      deleteDomain: 'Eliminar dominio',
+      deleteDescription: 'app.example.com dejará de servir tráfico para este recurso.'
+    }
+  }
+
+  const locale = ref('en')
   const dir = ref('auto')
-  const timeZone = ref('America/Sao_Paulo')
+  const timeZone = ref('UTC')
+  const text = computed(() => demoText[locale.value] ?? demoText.en)
   const page = ref(1)
   const open = ref(false)
 
@@ -68,7 +87,7 @@
         </Field>
       </div>
       <div class="flex flex-col gap-(--spacing-2xs)">
-        <span class="text-label-md text-(--text-default)">Direction</span>
+        <span class="text-label-sm text-(--text-default)">Direction</span>
         <ToggleGroup
           v-model="dir"
           :options="directions"
@@ -90,19 +109,19 @@
       >
         <div class="flex flex-wrap items-center justify-between gap-(--spacing-sm)">
           <div class="flex flex-wrap items-baseline gap-(--spacing-xs) text-body-sm">
-            <span class="text-(--text-muted)">Last deploy</span>
+            <span class="text-(--text-muted)">{{ text.lastDeploy }}</span>
             <Timestamp :value="DEPLOYED_AT" />
           </div>
           <ConfirmDialog
             v-model:open="open"
-            title="Delete domain"
-            description="edge.example.com will stop serving traffic for this resource."
+            :title="text.deleteDomain"
+            :description="text.deleteDescription"
             size="small"
             @confirm="open = false"
           >
             <template #trigger>
               <Button
-                label="Delete domain"
+                :label="text.deleteDomain"
                 variant="outline"
                 size="medium"
               />

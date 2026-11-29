@@ -8,7 +8,7 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=2904-5892
   node_id: 2904:5892
-checksum: 6280a93639ecbb576abae6544f688a0951aa18695fdce742cc0d136382127bf0
+checksum: 10b7447489b04def762f4c9c3cd74f3f4be96f0878cdf1a2daed4dba778b95c7
 created: 2026-11-09
 last_updated: 2026-11-27
 ---
@@ -122,10 +122,10 @@ ToggleGroup is a connected group of buttons that picks exactly one value out of 
 
 ## Motion & Animations
 
-| Trigger                                    | Animation / Transition                                                                                                                               | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
-| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- | ------------------------------- |
-| segment selected / deselected (text color) | `transition-colors duration-fast-02 ease-productive-entrance`                                                                                        | semantic `fast-02` · `productive-entrance`        | `motion-reduce:transition-none` |
-| indicator slides to the selected segment   | `transition-[transform,width,height] duration-moderate-02 ease-productive-entrance` (the offset is an inline `transform`, the transition is a class) | semantic `moderate-02` · `productive-entrance`    | `motion-reduce:transition-none` |
+| Trigger                                    | Animation / Transition                                                                                                                                                                    | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
+| segment selected / deselected (text color) | `transition-colors duration-fast-02 ease-productive-entrance`                                                                                                                             | semantic `fast-02` · `productive-entrance`             | `motion-reduce:transition-none` |
+| indicator slides to the selected segment   | `transition-transform duration-moderate-02 ease-productive-entrance` (the offset is an inline `transform`, the transition is a class; width and height take the new segment size at once) | semantic `moderate-02` · `productive-entrance`         | `motion-reduce:transition-none` |
 
 ## Tokens
 

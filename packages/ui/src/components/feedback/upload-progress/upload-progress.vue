@@ -134,6 +134,7 @@
     if (item.status === 'running' && typeof item.progress === 'number') {
       return formatNumber(item.progress / 100, { style: 'percent' })
     }
+    if (item.status === 'running') return t('uploadProgress.processing')
     return ''
   }
 

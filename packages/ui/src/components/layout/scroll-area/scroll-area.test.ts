@@ -60,14 +60,37 @@ const area = (view: ReturnType<typeof render>, testId = 'scroll-area') => view.g
 describe('ScrollArea', () => {
   describe('layout viewport and keyboard scrolling', () => {
     // ---- Anatomy ----------------------------------------------------------------
-    it('renders a focusable viewport with the default testid and vertical orientation', () => {
+    it('renders a focusable viewport with the default testid and vertical orientation', async () => {
       const view = render(host())
 
       const viewport = area(view)
-      expect(viewport.getAttribute('tabindex')).toBe('0')
+      await vi.waitFor(() => expect(viewport.getAttribute('tabindex')).toBe('0'))
       expect(viewport.getAttribute('data-orientation')).toBe('vertical')
       expect(viewport.hasAttribute('aria-label')).toBe(false)
       expect(viewport.textContent).toContain('Deployment log output')
+    })
+
+    it('drops its tab stop while the content fits, and takes it back once it overflows', async () => {
+      const view = render(
+        defineComponent({
+          components: { ScrollArea },
+          template: `
+            <ScrollArea class="scroll-fixture">
+              <a href="#first">First link</a>
+            </ScrollArea>
+          `
+        })
+      )
+      const viewport = area(view)
+      await vi.waitFor(() => expect(viewport.hasAttribute('tabindex')).toBe(false))
+
+      const tall = document.createElement('div')
+      tall.className = 'scroll-content'
+      viewport.appendChild(tall)
+      await vi.waitFor(() => expect(viewport.getAttribute('tabindex')).toBe('0'))
+
+      tall.remove()
+      await vi.waitFor(() => expect(viewport.hasAttribute('tabindex')).toBe(false))
     })
 
     it('a consumer data-testid override wins over the fallback', () => {

@@ -188,16 +188,11 @@
           :key="step.id"
           :value="String(index)"
           :title="step.title"
+          :description="step.optional ? t('wizard.optional') : ''"
           :status="railState(step, index)"
           :disabled="loading || index > reached"
           :data-invalid="step.invalid || null"
-        >
-          <span
-            v-if="step.optional"
-            class="text-body-xs text-(--text-muted)"
-            >{{ t('wizard.optional') }}</span
-          >
-        </StepperStep>
+        />
       </Stepper>
     </div>
     <div class="flex min-w-0 flex-1 flex-col gap-(--spacing-xl)">

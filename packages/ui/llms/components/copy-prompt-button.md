@@ -123,7 +123,7 @@
       label="Get started"
       variant="primary"
       size="large"
-      href="#"
+      href="https://example.com/docs/get-started"
     />
     <CopyPromptButton :value="prompt" />
   </div>

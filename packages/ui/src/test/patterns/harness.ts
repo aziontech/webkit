@@ -84,6 +84,18 @@ export function accessibleName(el: Element): string {
   if (labelledby) return labelledby
   const label = el.getAttribute('aria-label')?.trim()
   if (label) return label
+  const labels = (el as HTMLButtonElement).labels
+  if (
+    labels &&
+    labels.length &&
+    !(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement)
+  ) {
+    const viaLabel = Array.from(labels)
+      .map((l) => l.textContent?.trim() ?? '')
+      .join(' ')
+      .trim()
+    if (viaLabel) return viaLabel
+  }
   if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) {
     const viaLabel = Array.from(el.labels ?? [])
       .map((l) => l.textContent?.trim() ?? '')

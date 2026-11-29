@@ -115,7 +115,7 @@
 
 <template>
   <div class="w-full max-w-(--container-md)">
-    <FileDropzone description="Or browse for files on your computer.">
+    <FileDropzone description="Up to 300 MB per file.">
       <Button
         label="Browse files"
         variant="secondary"

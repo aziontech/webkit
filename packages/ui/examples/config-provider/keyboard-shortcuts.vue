@@ -27,7 +27,7 @@
       <Field.Content>
         <Field.Label>Keyboard shortcuts</Field.Label>
         <Field.Description>
-          Off, the keys below do nothing and their hints disappear.
+          When off, the keys below do nothing and their hints disappear.
         </Field.Description>
       </Field.Content>
     </Field>
@@ -40,6 +40,7 @@
             <DropdownMenuTrigger>
               <IconButton
                 variant="outline"
+                size="medium"
                 icon="az az-ellipsis"
                 aria-label="Domain actions"
               />

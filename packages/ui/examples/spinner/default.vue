@@ -3,5 +3,8 @@
 </script>
 
 <template>
-  <Spinner class="size-4 text-(--text-default)" />
+  <Spinner
+    aria-label="Loading"
+    class="size-4 text-(--text-default)"
+  />
 </template>

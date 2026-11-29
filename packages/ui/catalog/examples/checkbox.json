@@ -7,7 +7,7 @@
   },
   {
    "name": "Indeterminate",
-   "summary": "Tri-state visual. The parent owns the indeterminate logic (typical pattern: a \"select all\" header when some rows are selected). Sets `aria-checked=\"mixed\"` and the native input.indeterminate DOM property.",
+   "summary": "A Select all checkbox above three domain checkboxes: it shows the indeterminate bar while some domains are checked, and checks or clears them all. The parent owns the tri-state logic; the checkbox sets `aria-checked=\"mixed\"` and the native input.indeterminate DOM property.",
    "file": "examples/checkbox/indeterminate.vue"
   },
   {
