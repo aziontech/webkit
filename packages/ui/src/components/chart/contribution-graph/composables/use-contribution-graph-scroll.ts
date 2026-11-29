@@ -2,8 +2,6 @@ import { type MaybeRefOrGetter, nextTick, readonly, type Ref, ref, toValue, watc
 
 /** What useContributionGraphScroll returns. */
 export interface UseContributionGraphScrollReturn {
-  /** The scroller element, bound with ref. */
-  scrollEl: Ref<HTMLDivElement | null>
   /** True while earlier weeks are scrolled out past the inline start edge. */
   overflowStart: Readonly<Ref<boolean>>
   /** Measure the start edge again; bind it to the scroll event. */
@@ -11,10 +9,10 @@ export interface UseContributionGraphScrollReturn {
 }
 
 export function useContributionGraphScroll(
+  scrollEl: Ref<HTMLDivElement | null>,
   sources: MaybeRefOrGetter<unknown>[],
   rtl: MaybeRefOrGetter<boolean>
 ): UseContributionGraphScrollReturn {
-  const scrollEl = ref<HTMLDivElement | null>(null)
   const overflowStart = ref<boolean>(false)
 
   const measure = (): void => {
@@ -34,5 +32,5 @@ export function useContributionGraphScroll(
     { immediate: true }
   )
 
-  return { scrollEl, overflowStart: readonly(overflowStart), measure }
+  return { overflowStart: readonly(overflowStart), measure }
 }

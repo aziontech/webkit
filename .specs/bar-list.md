@@ -6,7 +6,7 @@ status: implemented
 spec_version: 6
 created: 2026-11-10
 last_updated: 2026-11-27
-checksum: 11b59b0b6aabb9ae3aa453142378089582d9fba4841aea60076b2ef16c9dfd0b
+checksum: 24dee4de2479314aace62c48ccfd3c8a4c8a6bb9ba96c45d64e2f76085efba01
 ---
 
 # BarList — Component Spec
@@ -122,7 +122,7 @@ The rows are data (`items`). The state surface matches `chart`, `donut-chart`, `
 
 | Trigger                   | Animation / Transition                                             | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
 | ------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------ | ------------------------------- |
-| entrance and value change | bar `transition-[width] duration-slow-01 ease-productive-entrance` | `slow-01` · `productive-entrance`                      | `motion-reduce:transition-none` |
+| entrance and value change | bar `transition-[scale] duration-slow-01 ease-productive-entrance`, from `scale: 0 1` at the inline start | `slow-01` · `productive-entrance`                      | `motion-reduce:transition-none` |
 | row hover                 | `transition-colors duration-fast-02 ease-productive-entrance`      | `fast-02` · `productive-entrance`                      | `motion-reduce:transition-none` |
 | refetching                | list `transition-opacity duration-moderate-01`                     | `moderate-01`                                          | `motion-reduce:transition-none` |
 

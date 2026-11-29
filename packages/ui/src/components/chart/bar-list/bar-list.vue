@@ -117,7 +117,8 @@
         href,
         tag: href ? 'a' : props.clickable ? 'button' : 'div',
         interactive: Boolean(href) || props.clickable,
-        width: `${entered.value ? share : 0}%`,
+        width: `${share}%`,
+        scale: entered.value ? '1 1' : '0 1',
         label: isFiniteNumber(item.value) ? valueText(item.value) : '–'
       }
     })
@@ -142,7 +143,7 @@
 
   const BAR_CLASS =
     'absolute inset-y-0 start-0 rounded-(--shape-control) bg-[color-mix(in_srgb,var(--bar-list-fill)_24%,transparent)] ' +
-    'border-b-2 border-solid border-(--bar-list-fill) forced-color-adjust-none transition-[width] duration-slow-01 ' +
+    'border-b-2 border-solid border-(--bar-list-fill) forced-color-adjust-none origin-left rtl:origin-right transition-[scale] duration-slow-01 ' +
     'ease-productive-entrance motion-reduce:transition-none'
 </script>
 
@@ -229,7 +230,7 @@
             <span
               aria-hidden="true"
               :data-testid="`${testId}__bar`"
-              :style="{ width: row.width }"
+              :style="{ width: row.width, scale: row.scale }"
               :class="BAR_CLASS"
             />
             <span

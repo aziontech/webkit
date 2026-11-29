@@ -74,7 +74,9 @@
   const hoveredIndex = ref<number | null>(null)
   const focusedIndex = ref<number>(0)
   const gridEl = ref<globalThis.HTMLDivElement | null>(null)
-  const { scrollEl, overflowStart, measure } = useContributionGraphScroll(
+  const scrollEl = ref<globalThis.HTMLDivElement | null>(null)
+  const { overflowStart, measure } = useContributionGraphScroll(
+    scrollEl,
     [() => props.items, () => props.year, () => props.endDate],
     () => dir.value === 'rtl'
   )
