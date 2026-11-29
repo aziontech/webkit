@@ -125,6 +125,11 @@ const SOUND = `
   <a href="https://example.com" target="_blank" style="display: inline-block; height: 48px">Docs <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)">(opens in a new tab)</span> <i class="az-external-link" style="display: inline-block; width: 12px; height: 12px"></i></a>
   <div dir="rtl"><bdi>+10.5%</bdi> <span dir="ltr">110 GB</span> <span>42</span></div>
   <div style="position: relative; width: 300px; padding-inline-end: 56px"><pre style="margin: 0">npm i</pre><button style="position: absolute; top: 0; right: 0; width: 48px; height: 48px">Copy</button></div>
+  <span style="position: relative; display: inline-flex; height: 30px"><span data-slot="touch-target" style="position: absolute; inset: -7px 0"></span><input aria-label="Key" style="position: relative; height: 30px; padding: 0; border: 0; font-size: 16px"></span>
+  <div style="height: 460px"></div>
+  <button style="position: relative; width: 48px; height: 28px; padding: 0">Copy<span data-slot="touch-target" style="position: absolute; inset: -8px 0"></span></button>
+  <div style="height: 900px"></div>
+  <nav style="position: fixed; inset-inline: 0; bottom: 0; height: 64px; background: white">Demo bar</nav>
 </main>`
 
 const EVERY_RULE = [...new Set(Object.values(AUDIT_PASSES).flatMap((pass) => pass.rules))]
