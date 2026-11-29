@@ -4,6 +4,7 @@
   import { useElementListener } from '../../../composables/use-element-listener'
   import { cn } from '../../../utils/cn'
   import { useScrollFade } from './composables/use-scroll-fade'
+  import { useScrollOverflow } from './composables/use-scroll-overflow'
 
   export type ScrollAreaOrientation = 'vertical' | 'horizontal' | 'both'
 
@@ -36,7 +37,15 @@
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'scroll-area')
 
-  const tabIndex = computed(() => (attrs['tabindex'] as string | number | undefined) ?? 0)
+  const { overflowing } = useScrollOverflow({
+    target: viewportEl,
+    vertical: () => props.orientation !== 'horizontal',
+    horizontal: () => props.orientation !== 'vertical'
+  })
+
+  const tabIndex = computed(
+    () => (attrs['tabindex'] as string | number | undefined) ?? (overflowing.value ? 0 : undefined)
+  )
 
   const role = computed(() => {
     const own = attrs['role']
