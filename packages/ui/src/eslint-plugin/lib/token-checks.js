@@ -89,6 +89,16 @@ const TOKEN_CHECKS = [
       'applies. Put the variant on a child of the container (contributing/rules/styling.md).'
   },
   {
+    id: 'nth-child-of-selector',
+    regex: /:nth-(?:last-)?child\([^)\s"'`]*_of_/g,
+    message:
+      'An `:nth-child(… of S)` or `:nth-last-child(… of S)` variant. Chromium re-checks the ' +
+      'selector list against every sibling whenever one is inserted, so on a list or a virtual ' +
+      'table body each mounted row restyles all its siblings (the composed Table body went from ' +
+      '196 ms to 672 ms of scroll style recalc). Use a plain `:last-child` / `:first-child`, ' +
+      'move the odd row out of the list, or mark it with a data attribute (contributing/rules/styling.md).'
+  },
+  {
     id: 'has-on-scroll-frame',
     regex: /(?<![\w-])(?:group|peer)-has-(?:\[[^\s"'`]*\]|[\w-]+)\/scroll:/g,
     message:
