@@ -65,6 +65,8 @@ const CI_ONLY = {
   'pnpm test:docs:smoke':
     'needs the docs build and Chromium; pnpm test:docs:smoke after pnpm build:docs',
   'pnpm check:docs:editor-chunks': 'needs the docs build; pnpm test:docs covers its logic',
+  'pnpm --filter @aziontech/ui-docs run check:dist':
+    'needs the docs and demos builds; pnpm test:docs covers its logic',
   'pnpm --filter @aziontech/ui-docs run check:external-links':
     'needs the docs build, lychee and the network (it requests every external link)',
   'pnpm --filter @aziontech/ui-docs run check:lighthouse':
