@@ -65,7 +65,7 @@
     'motion-reduce:transition-none'
 
   const TOGGLE_CHEVRON_CLASS =
-    'az az-chevron-down ms-auto shrink-0 text-body-xs transition-transform duration-moderate-01 ease-productive-entrance ' +
+    'az az-chevron-down ms-auto shrink-0 text-body-xs transition-[rotate] duration-moderate-01 ease-productive-entrance ' +
     'group-data-[state=open]/toggle:rotate-180 ' +
     'motion-reduce:transition-none'
 

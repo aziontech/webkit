@@ -6,7 +6,7 @@ status: implemented
 stability: preview
 spec_version: 7
 template: 2
-checksum: 7c0220b38a3e21264c15945b00e184547dac4194bcd7ddd318d836867d395a16
+checksum: 82bb1d382cd2aec2eef59fbdf7639871ef2030275021d2556e7088e559699083
 created: 2026-11-11
 last_updated: 2026-11-27
 ---
@@ -110,7 +110,7 @@ _No events._
 
 | Trigger                     | Animation / Transition                                           | Token     | Reduced-motion fallback         |
 | --------------------------- | ---------------------------------------------------------------- | --------- | ------------------------------- |
-| chevron open/close          | `transition-transform duration-fast-02 ease-productive-entrance` | `fast-02` | `motion-reduce:transition-none` |
+| chevron open/close          | `transition-[rotate] duration-fast-02 ease-productive-entrance` | `fast-02` | `motion-reduce:transition-none` |
 | running / streaming spinner | `Spinner` inside `StatusIndicator`                               | component | handled by `Spinner`            |
 
 ## Tokens

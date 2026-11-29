@@ -3,7 +3,7 @@ name: settings-group
 category: layout
 structure: monolithic
 status: implemented
-checksum: b4adfb2c09981b6b1018c4964c6989364000191154b169cc3f63ad845483fafb
+checksum: 4378eb57b8b9d480f4f1a042a48bac59d374c1cda4aeb3bdcd6e300d9d36b257
 spec_version: 10
 template: 2
 created: 2026-11-10
@@ -125,7 +125,7 @@ A band of a settings page: an h2 with a `Hint` glyph that opens the one-sentence
 | ------------------------ | ------------------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
 | copy-link reveal         | `transition-opacity duration-fast-02 ease-productive-entrance`                  | semantic                                               | `motion-reduce:transition-none` |
 | disclosure hover         | `transition-colors duration-fast-02 ease-productive-entrance`                   | semantic                                               | `motion-reduce:transition-none` |
-| chevron rotate           | `transition-transform duration-fast-02 ease-productive-entrance`                | semantic                                               | `motion-reduce:transition-none` |
+| chevron rotate           | `transition-[rotate] duration-fast-02 ease-productive-entrance`                | semantic                                               | `motion-reduce:transition-none` |
 | body unfold (grid track) | `transition-[grid-template-rows] duration-moderate-02 ease-expressive-entrance` | semantic                                               | `motion-reduce:transition-none` |
 | body fade and lift       | `transition-[opacity,translate] duration-moderate-02 ease-expressive-entrance`  | semantic                                               | `motion-reduce:transition-none` |
 

@@ -85,7 +85,7 @@
     'disabled:data-[checked]:border-(--border-input) disabled:data-[checked]:bg-(--accent-mask) '
 
   const HANDLE_CLASS =
-    'pointer-events-none relative inline-flex h-4 w-4 items-center justify-center rounded-(--radius) bg-(--text-muted) transition-transform duration-150 ease-out ' +
+    'pointer-events-none relative inline-flex h-4 w-4 items-center justify-center rounded-(--radius) bg-(--text-muted) transition-[translate] duration-150 ease-out ' +
     'motion-reduce:transition-none motion-reduce:transform-none ' +
     'group-data-[checked]:translate-x-3.5 ' +
     'rtl:group-data-[checked]:-translate-x-3.5 ' +

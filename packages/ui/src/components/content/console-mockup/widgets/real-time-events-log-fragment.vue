@@ -122,7 +122,7 @@
     'motion-reduce:transition-none'
 
   const EXPAND_CHEVRON_CLASS =
-    'az az-chevron-right text-(--text-muted) transition-transform duration-fast-02 ease-productive-entrance ' +
+    'az az-chevron-right text-(--text-muted) transition-[rotate,scale] duration-fast-02 ease-productive-entrance ' +
     'data-[state=open]:rotate-90 data-[state=open]:text-(--primary) ' +
     'motion-reduce:transition-none rtl:-scale-x-100 rtl:data-[state=open]:-rotate-90'
 

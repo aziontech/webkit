@@ -6,7 +6,7 @@ status: implemented
 stability: preview
 spec_version: 1
 template: 2
-checksum: d99f2050ac2edf25799aefea1959c33f6e867be5d759f03f5fbd51f0b4d660d8
+checksum: 76dcec0363f938c0f601ba051250e0d42111228e22fe2a483fdb713f4b4e0751
 created: 2026-11-19
 last_updated: 2026-11-27
 ---
@@ -112,7 +112,7 @@ _No slots._
 | Trigger            | Animation / Transition                                           | Token     | Reduced-motion fallback                                         |
 | ------------------ | ---------------------------------------------------------------- | --------- | --------------------------------------------------------------- |
 | running step       | `Spinner` component                                              | spinner   | the Spinner's own `motion-reduce` fallback; `aria-hidden` glyph |
-| chevron open/close | `transition-transform duration-fast-02 ease-productive-entrance` | `fast-02` | `motion-reduce:transition-none`                                 |
+| chevron open/close | `transition-[rotate] duration-fast-02 ease-productive-entrance` | `fast-02` | `motion-reduce:transition-none`                                 |
 | toggle color hover | `transition-colors duration-fast-02 ease-productive-entrance`    | `fast-02` | `motion-reduce:transition-none`                                 |
 
 ## Tokens
