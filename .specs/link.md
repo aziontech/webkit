@@ -4,7 +4,7 @@ category: navigation
 structure: monolithic
 status: implemented
 spec_version: 7
-checksum: fcbc7f8d84648377ece2e270328163178f0523c08a0c8d524b8cd68f011e8ece
+checksum: 70c15ea1c6b649c3801f78c2b6013e71a18a516e892dc64e8cd2f8298122e581
 created: 2026-05-22
 last_updated: 2026-11-21
 figma:
@@ -39,7 +39,7 @@ Helps users move between views or sections. Migrated from the existing implement
 
 - Always set `href` and a label that names the destination; an empty `href` renders `#` so the anchor stays focusable, and an empty label falls back to the locale catalog (`Learn more`).
 - Pass the label as the default slot or the `label` prop; the slot wins when both are set.
-- `target="_blank"` adds `rel="noopener noreferrer"` and, when `icon` is empty, the `az az-external-link` glyph so an off-site link reads as one; a `_blank` link also carries visually hidden text from the locale catalog (`common.newTab`, `(opens in a new tab)`) after its label, so a screen reader announces the new tab the glyph shows (the glyph stays `aria-hidden`); same-tab links show no icon unless `icon` is set.
+- `target="_blank"` adds `rel="noopener noreferrer"` and, when `icon` is empty, the `az az-external-link` glyph so an off-site link reads as one; a `_blank` link also carries visually hidden text from the locale catalog (`common.newTab`, `(opens in a new tab)`) after its label, so a screen reader announces the new tab the glyph shows (the glyph stays `aria-hidden`); same-tab links show no icon unless `icon` is set. The hidden text carries its own leading space, so the underline stops at the last visible word, and an inline link keeps its last word and its glyph on one line (a word joiner in a no-wrap span).
 - An icon is shown when `icon` is set.
 - Match `size` to the controls around it; heights follow `button` (40 / 32 / 28 px).
 - Inside running prose set `inline`: the link inherits the font size and line height of its sentence, wraps with it and keeps a quiet underline at rest (color alone fails WCAG 1.4.1); `size` does not apply.
@@ -132,6 +132,7 @@ Helps users move between views or sections. Migrated from the existing implement
 
 ## Accessibility (WCAG 2.1 AA)
 
+- A standalone (not `inline`) link grows its hit area to at least 44 by 44px on a coarse pointer with an invisible `data-slot="touch-target"` layer, the same one `Button` uses (decision TT01); its drawn size does not change. An `inline` link stays the size of the text it sits in.
 - `target="_blank"` adds the visually hidden `common.newTab` text (`(opens in a new tab)`) after the label, so a screen reader hears what the external glyph shows.
 - Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)`
 - Keyboard map: `Tab` focuses; `Enter` activates.

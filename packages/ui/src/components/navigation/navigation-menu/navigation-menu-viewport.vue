@@ -1,4 +1,6 @@
 <script setup lang="ts">
+  import { computed, useAttrs } from 'vue'
+
   import NavigationMenuArrow from './parts/navigation-menu-arrow.vue'
   import NavigationMenuBackdrop from './parts/navigation-menu-backdrop.vue'
   import NavigationMenuPopover, {
@@ -58,6 +60,12 @@
     container: undefined,
     keepMounted: true
   })
+
+  const attrs = useAttrs()
+
+  const testId = computed(
+    () => (attrs['data-testid'] as string | undefined) ?? 'navigation-menu-viewport'
+  )
 </script>
 
 <template>
@@ -79,6 +87,7 @@
       <NavigationMenuPopover
         data-slot="navigation-menu-viewport"
         v-bind="$attrs"
+        :data-testid="testId"
         :variant="props.variant"
       >
         <NavigationMenuArrow v-if="props.arrow" />

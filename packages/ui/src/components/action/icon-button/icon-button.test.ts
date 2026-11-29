@@ -233,6 +233,9 @@ describe('IconButton', () => {
       )
     ).toBe(true)
     expect(classes.contains('data-[inert]:bg-(--bg-disabled)')).toBe(false)
+    expect(classes.contains('data-[inert]:data-[variant=outline]:border-(--border-muted)')).toBe(
+      true
+    )
   })
 
   it('stays focusable and emits no click while aria-disabled', async () => {

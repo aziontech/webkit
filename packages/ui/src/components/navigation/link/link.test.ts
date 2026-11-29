@@ -1,3 +1,5 @@
+import '../../../test/reflow.css'
+
 import { fireEvent, render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 
@@ -44,6 +46,38 @@ describe('Link', () => {
       props: { label: 'CLI docs', href: 'https://example.com', target: '_blank', inline }
     })
     expect(getByRole('link')).toHaveAccessibleName('CLI docs (opens in a new tab)')
+  })
+
+  it.each([false, true])(
+    'keeps the separating space inside the hidden new-tab text (inline %s)',
+    (inline) => {
+      const { getByTestId } = render(Link, {
+        props: { label: 'CLI docs', href: 'https://example.com', target: '_blank', inline }
+      })
+      expect(getByTestId('link__new-tab').textContent).toBe(' (opens in a new tab)')
+      const newTab = getByTestId('link__new-tab').textContent ?? ''
+      const visible = (getByTestId('link').textContent ?? '').replace(newTab, '')
+      expect(visible.replace('\u2060', '')).toBe('CLI docs')
+    }
+  )
+
+  it('keeps the external glyph of an inline link on the line of its last word', () => {
+    const { getByTestId } = render(Link, {
+      props: { label: 'CLI docs', href: 'https://example.com', target: '_blank', inline: true }
+    })
+    const wrap = getByTestId('link__icon').parentElement as HTMLElement
+    expect(wrap.classList.contains('whitespace-nowrap')).toBe(true)
+    expect(wrap.textContent).toBe('\u2060')
+  })
+
+  it('gives a standalone link a touch hit area and an inline link none', () => {
+    const standalone = render(Link, { props: { label: 'Docs', href: '/docs' } })
+    expect(
+      standalone.getByTestId('link').querySelector('[data-slot="touch-target"]')
+    ).not.toBeNull()
+    standalone.unmount()
+    const inline = render(Link, { props: { label: 'Docs', href: '/docs', inline: true } })
+    expect(inline.getByTestId('link').querySelector('[data-slot="touch-target"]')).toBeNull()
   })
 
   it('adds no new-tab text to a same-tab link', () => {

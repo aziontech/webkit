@@ -121,7 +121,7 @@ describe('NavigationMenu', () => {
         )
         expect(body().getByTestId('navigation-menu-portal')).toBeTruthy()
         expect(body().getByTestId('navigation-menu-positioner')).toBeTruthy()
-        expect(body().getByTestId('navigation-menu-popover')).toHaveAttribute(
+        expect(body().getByTestId('navigation-menu-viewport')).toHaveAttribute(
           'data-variant',
           'contrast'
         )
@@ -331,7 +331,7 @@ describe('NavigationMenu', () => {
       it('keeps the positioner box equal to the popup it carries, with no trailing line box', async () => {
         const { getByRole } = renderTree(TALL_PANEL(6, 'position:fixed;left:8px;top:8px'))
         await userEvent.click(getByRole('button', { name: /Solutions/ }))
-        const popup = await waitFor(() => body().getByTestId('navigation-menu-popover'), {
+        const popup = await waitFor(() => body().getByTestId('navigation-menu-viewport'), {
           timeout: OPEN_TIMEOUT
         })
         await waitFor(
@@ -863,6 +863,14 @@ describe('NavigationMenu', () => {
       expect(link).toHaveAttribute('href', 'https://example.com/pricing')
       expect(link).toHaveAttribute('aria-current', 'page')
       expect(getByRole('button', { name: 'More' })).toHaveAttribute('aria-expanded', 'false')
+      expect(link).toHaveAttribute('data-testid', 'navigation-menu-link')
+    })
+
+    it('lets a consumer data-testid win on NavigationMenu.Link', () => {
+      const { getByRole } = renderTree(
+        `<NavigationMenu><NavigationMenuList :show-highlight="false"><NavigationMenuItem><NavigationMenuLink href="https://example.com/pricing" data-testid="pricing-link">Pricing</NavigationMenuLink></NavigationMenuItem></NavigationMenuList></NavigationMenu>`
+      )
+      expect(getByRole('link', { name: 'Pricing' })).toHaveAttribute('data-testid', 'pricing-link')
     })
 
     it('has no axe violations closed, open and vertical', async () => {

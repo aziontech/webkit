@@ -81,7 +81,7 @@
   }
 
   const ROOT_CLASS =
-    'group inline-flex shrink-0 items-center whitespace-nowrap rounded-(--shape-button) text-(--text-link) transition-colors duration-150 ease-out ' +
+    'group relative inline-flex shrink-0 items-center whitespace-nowrap rounded-(--shape-button) text-(--text-link) transition-colors duration-150 ease-out ' +
     'motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas) ' +
     'data-[size=large]:h-10 data-[size=large]:min-h-10 data-[size=large]:text-button-lg data-[size=medium]:h-8 data-[size=medium]:min-h-8 data-[size=medium]:text-button-md ' +
     'data-[size=small]:h-7 data-[size=small]:min-h-7 data-[size=small]:text-button-md ' +
@@ -103,20 +103,22 @@
     :class="INLINE_CLASS"
     @click="onClick"
     ><slot>{{ label || t('link.label') }}</slot
-    ><template v-if="target === '_blank'"
-      >{{ ' '
-      }}<span
-        class="sr-only"
-        :data-testid="`${testId}__new-tab`"
-        >{{ t('common.newTab') }}</span
-      ></template
-    ><i
+    ><span
       v-if="resolvedIcon"
-      :class="[resolvedIcon, directionalIconClass(resolvedIcon)]"
-      class="ms-(--spacing-2xs) inline-block text-[length:inherit] leading-none"
       aria-hidden="true"
-      :data-testid="`${testId}__icon`"
-  /></a>
+      class="whitespace-nowrap"
+      >&#8288;<i
+        :class="[resolvedIcon, directionalIconClass(resolvedIcon)]"
+        class="ms-(--spacing-2xs) inline-block text-[length:inherit] leading-none"
+        aria-hidden="true"
+        :data-testid="`${testId}__icon`" /></span
+    ><span
+      v-if="target === '_blank'"
+      class="sr-only"
+      :data-testid="`${testId}__new-tab`"
+      >{{ ` ${t('common.newTab')}` }}</span
+    ></a
+  >
   <a
     v-else
     :href="safeHref(href) ?? '#'"
@@ -136,13 +138,11 @@
         :data-testid="`${testId}__label`"
       >
         <slot>{{ label || t('link.label') }}</slot
-        ><template v-if="target === '_blank'"
-          >{{ ' '
-          }}<span
-            class="sr-only"
-            :data-testid="`${testId}__new-tab`"
-            >{{ t('common.newTab') }}</span
-          ></template
+        ><span
+          v-if="target === '_blank'"
+          class="sr-only"
+          :data-testid="`${testId}__new-tab`"
+          >{{ ` ${t('common.newTab')}` }}</span
         >
       </span>
       <i
@@ -153,5 +153,10 @@
         :data-testid="`${testId}__icon`"
       />
     </span>
+    <span
+      aria-hidden="true"
+      data-slot="touch-target"
+      class="absolute hidden inset-[min(0rem,calc(50%-22px))] pointer-coarse:block"
+    />
   </a>
 </template>

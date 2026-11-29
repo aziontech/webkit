@@ -100,6 +100,21 @@ describe('Button', () => {
       expect(idle.getByRole('button', { name: 'Save' }).hasAttribute('data-inert')).toBe(false)
     })
 
+    it('keeps the shape of a disabled outline or ghost button and fills the others', () => {
+      const { getByRole } = render(Button, {
+        props: { label: 'Share', variant: 'ghost', disabled: true }
+      })
+      const classes = getByRole('button', { name: 'Share' }).classList
+      expect(
+        classes.contains(
+          'data-[inert]:not-data-[variant=link]:not-data-[variant=ghost]:not-data-[variant=outline]:bg-(--bg-disabled)'
+        )
+      ).toBe(true)
+      expect(classes.contains('data-[inert]:data-[variant=outline]:border-(--border-muted)')).toBe(
+        true
+      )
+    })
+
     it('lands a consumer class on the root', () => {
       const { getByRole } = render(Button, { props: { label: 'Save' }, attrs: { class: 'w-full' } })
       expect(getByRole('button', { name: 'Save' }).classList.contains('w-full')).toBe(true)
