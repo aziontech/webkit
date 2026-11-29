@@ -294,8 +294,8 @@
           v-if="error"
           severity="danger"
           :title="testFailed ? `The key didn't work.` : `The key wasn't saved.`"
-          :action-label="testFailed && saved ? 'Test again' : ''"
-          @action="onTest"
+          :action-label="testFailed && saved ? 'Enter a new key' : ''"
+          @action="focusKey"
         >
           {{ error }}
         </Alert>

@@ -67,12 +67,7 @@
           :data-wide="wide ? '' : undefined"
           class="hidden items-center gap-(--spacing-xs) sm:flex lg:hidden xl:flex data-wide:lg:flex"
         >
-          <Tag
-            label="Sum"
-            severity="neutral"
-            size="small"
-            icon="az az-calculator"
-          />
+          <span class="text-label-sm text-(--text-muted)">Sum</span>
           <Tag
             v-if="change"
             :label="change.label"

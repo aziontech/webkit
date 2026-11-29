@@ -142,10 +142,17 @@
 
   const columns: TableColumn[] = [
     { accessorKey: 'title', header: 'Title', sortable: true, principal: true, hideable: false },
-    { accessorKey: 'folder', header: 'Folder', sortable: true, minWidth: 140 },
-    { accessorKey: 'visibility', header: 'Visibility', minWidth: 120 },
+    { accessorKey: 'folder', header: 'Folder', sortable: true, minWidth: 140, narrow: false },
+    { accessorKey: 'visibility', header: 'Visibility', minWidth: 120, narrow: false },
     { accessorKey: 'lastUsedAt', header: 'Last used', sortable: true, minWidth: 130 },
-    { accessorKey: 'usageCount', header: 'Uses', sortable: true, align: 'end', minWidth: 88 },
+    {
+      accessorKey: 'usageCount',
+      header: 'Uses',
+      sortable: true,
+      align: 'end',
+      minWidth: 88,
+      narrow: false
+    },
     { id: 'actions', type: 'action', hideable: false }
   ]
 
@@ -228,7 +235,10 @@
           title="Canned responses"
           description="Saved replies agents insert into a ticket, with the requester's details filled in."
         >
-          <template #actions>
+          <template
+            v-if="!firstUse"
+            #actions
+          >
             <Button
               label="New response"
               icon="az az-plus"
@@ -290,7 +300,7 @@
                   <Button
                     label="New response"
                     icon="az az-plus"
-                    variant="secondary"
+                    variant="primary"
                     size="small"
                     @click="openEditor(null)"
                   />

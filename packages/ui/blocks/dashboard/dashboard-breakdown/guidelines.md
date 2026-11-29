@@ -31,7 +31,7 @@ Title `Cost breakdown` with one sentence on what it shows. Its actions hold the 
 
 The header `Select` is `variant="ghost"`: no border until hover, so it shares the header row with the outlined buttons beside it; a header never holds a field outline.
 
-`Last 12 months` or `Last 6 months`, labelled `Period`. It scopes the Spend by category trend and the sparklines; the tiles, Current split and Top contributors always read this month, and say so on screen (a `This month` heading over the tiles and `this month vs previous month` under each figure), never only in a hint, so the header select is not read as scoping them. The ghost trigger sizes to its label, so it sits next to Export CSV with no gap.
+`Last 12 months` or `Last 6 months`, labelled `Period`. It scopes the Spend by category trend and the sparklines; the tiles, Current split and Top contributors always read this month, and say so on screen (a `This month` heading over the tiles and `vs last month` under each figure, short enough for a quarter-width tile), never only in a hint, so the header select is not read as scoping them. The ghost trigger sizes to its label, so it sits next to Export CSV with no gap.
 
 ### C. Export — `Button` (optional)
 
@@ -52,7 +52,7 @@ Each tile and card title carries a `Hint` (`Everything billed to the organizatio
 
 ### G. Area or Bar — `ToggleGroup` (optional)
 
-Switches the stacked trend between Area and Bar. Labelled `Chart form for Spend by category`.
+Switches the stacked trend between Area and Bar. Labelled `Chart form for Spend by category`. Below the `sm` width the toggle leaves the header, so the card title keeps its width, and Area and Bar become a `Chart form` radio group in the card's More options menu.
 
 ### H. More options — `DropdownMenu` (optional)
 
@@ -81,7 +81,7 @@ change against last month. Amounts and shares use tabular numbers and align righ
 
 ### M. Empty regions — `EmptyState` (required)
 
-When the whole period is empty, the tiles print `$0` (nothing was billed, so zero is the truth) and
+When the whole period is empty, the tiles print `$0` alone, with no chart band (nothing was billed, so zero is the truth and there is no curve to wait for), and
 one bordered page-level `EmptyState` (`No spend in this period`, with `Show the last 12 months` when a
 shorter period is picked) replaces the cards. When only some regions are empty, each chart and the
 table keep their box with an empty state: `No spend in this range` /

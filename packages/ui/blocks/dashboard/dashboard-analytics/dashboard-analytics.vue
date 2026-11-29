@@ -304,6 +304,7 @@
           <StatTile
             v-for="figure in figures"
             :key="figure.id"
+            variant="sans"
             :label="figure.label"
             :value="figure.value"
             :format-value="formatters[figure.format]"

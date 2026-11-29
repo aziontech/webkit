@@ -138,7 +138,7 @@ describe('settings/settings-api-key', () => {
     expect(view.getByRole('button', { name: 'Remove key' })).toBeDisabled()
   })
 
-  it('shows a failed test in a danger alert with Test again', async () => {
+  it('shows a failed test in a danger alert whose action moves focus to the key field', async () => {
     const variant = render(ErrorVariant)
     expect(statusRegion(variant.container).textContent).toContain('Connection failed')
     await expectNoA11yViolations(variant.container)
@@ -149,15 +149,17 @@ describe('settings/settings-api-key', () => {
     const alert = view.getByRole('alert')
     expect(alert.textContent).toContain("The key didn't work.")
     expect(alert.textContent).toContain('The provider refused the key.')
-    await fireEvent.click(within(alert).getByRole('button', { name: 'Test again' }))
-    expect(view.emitted<unknown[]>('test')![0][1]).toBe('github')
+    await fireEvent.click(within(alert).getByRole('button', { name: 'Enter a new key' }))
+    await waitFor(() => expect(document.activeElement).toBe(keyField(view.container)))
+    expect(view.emitted('test')).toBeUndefined()
+    expect(view.getByRole('button', { name: 'Test connection' })).toBeEnabled()
   })
 
   it('shows a failed save with no action', async () => {
     const view = render(SaveError)
     const alert = view.getByRole('alert')
     expect(alert.textContent).toContain("The key wasn't saved.")
-    expect(within(alert).queryByRole('button', { name: 'Test again' })).toBeNull()
+    expect(within(alert).queryByRole('button', { name: 'Enter a new key' })).toBeNull()
     expect(statusRegion(view.container).textContent).toContain('Saved')
     expect((keyField(view.container) as HTMLInputElement).value).not.toBe('')
   })
