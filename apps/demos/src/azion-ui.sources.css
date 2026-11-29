@@ -103,6 +103,7 @@
 @source "../node_modules/@aziontech/ui/src/components/ai/tool-call/tool-call.vue";
 @source "../node_modules/@aziontech/ui/src/components/chart/chart-card/injection-key.ts";
 @source "../node_modules/@aziontech/ui/src/components/chart/chart/parts/chart-placeholder.vue";
+@source "../node_modules/@aziontech/ui/src/components/chart/contribution-graph/composables/use-contribution-graph-scroll.ts";
 @source "../node_modules/@aziontech/ui/src/components/chart/contribution-graph/contribution-graph.vue";
 @source "../node_modules/@aziontech/ui/src/components/chart/contribution-graph/lib/calendar-grid.ts";
 @source "../node_modules/@aziontech/ui/src/components/chart/contribution-graph/lib/date-formats.ts";
@@ -253,7 +254,6 @@
 @source "../node_modules/@aziontech/ui/src/components/data/data-table/parts/data-table-skeleton.vue";
 @source "../node_modules/@aziontech/ui/src/components/data/data-table/parts/data-table-states.vue";
 @source "../node_modules/@aziontech/ui/src/components/data/data-table/parts/data-table-viewport.vue";
-@source "../node_modules/@aziontech/ui/src/components/data/filter-menu/composables/use-animated-height.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/filter-menu/composables/use-filter-menu-channel.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/filter-menu/composables/use-filter-menu-labels.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/filter-menu/filter-menu.vue";
@@ -310,6 +310,7 @@
 @source "../node_modules/@aziontech/ui/src/components/data/table/table-cell-id/table-cell-id.vue";
 @source "../node_modules/@aziontech/ui/src/components/data/table/table-cell-link/table-cell-link.vue";
 @source "../node_modules/@aziontech/ui/src/components/data/table/table-cell-status/table-cell-status.vue";
+@source "../node_modules/@aziontech/ui/src/components/data/table/table-cell-tags/lib/shared-size-observer.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/table/table-cell-tags/table-cell-tags.vue";
 @source "../node_modules/@aziontech/ui/src/components/data/table/table-cell-time/table-cell-time.vue";
 @source "../node_modules/@aziontech/ui/src/components/data/table/table-cell/table-cell.vue";
@@ -492,11 +493,14 @@
 @source "../node_modules/@aziontech/ui/src/components/layout/resizable/resizable.vue";
 @source "../node_modules/@aziontech/ui/src/components/layout/save-bar/save-bar.vue";
 @source "../node_modules/@aziontech/ui/src/components/layout/scroll-area/composables/use-scroll-fade.ts";
+@source "../node_modules/@aziontech/ui/src/components/layout/scroll-area/composables/use-scroll-overflow.ts";
+@source "../node_modules/@aziontech/ui/src/components/layout/scroll-area/lib/watch-box.ts";
 @source "../node_modules/@aziontech/ui/src/components/layout/scroll-area/scroll-area.vue";
 @source "../node_modules/@aziontech/ui/src/components/layout/separator/separator.vue";
 @source "../node_modules/@aziontech/ui/src/components/layout/settings-group/settings-group.vue";
 @source "../node_modules/@aziontech/ui/src/components/layout/settings-row/settings-row.vue";
 @source "../node_modules/@aziontech/ui/src/components/layout/sidebar/composables/use-sidebar-keys.ts";
+@source "../node_modules/@aziontech/ui/src/components/layout/sidebar/composables/use-sidebar-leave.ts";
 @source "../node_modules/@aziontech/ui/src/components/layout/sidebar/composables/use-sidebar-rail.ts";
 @source "../node_modules/@aziontech/ui/src/components/layout/sidebar/injection-key.ts";
 @source "../node_modules/@aziontech/ui/src/components/layout/sidebar/lib/sidebar-classes.ts";
@@ -521,6 +525,7 @@
 @source "../node_modules/@aziontech/ui/src/components/navigation/dropdown-menu/lib/item-sections.ts";
 @source "../node_modules/@aziontech/ui/src/components/navigation/dropdown-menu/parts/dropdown-menu-items.vue";
 @source "../node_modules/@aziontech/ui/src/components/navigation/dropdown-menu/parts/dropdown-menu-panel.vue";
+@source "../node_modules/@aziontech/ui/src/components/navigation/dropdown-menu/parts/dropdown-menu-sections.vue";
 @source "../node_modules/@aziontech/ui/src/components/navigation/link/link.vue";
 @source "../node_modules/@aziontech/ui/src/components/navigation/page-tabs/page-tabs.vue";
 @source "../node_modules/@aziontech/ui/src/components/navigation/sidebar-menu/composables/use-sidebar-menu-context.ts";
