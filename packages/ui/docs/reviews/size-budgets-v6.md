@@ -4441,3 +4441,5 @@ Budget-raise: table 10.7 KB → 10.9 KB (measured 10.75 KB): the state row moved
 Budget-raise: table-body 1.15 KB → 1.25 KB (measured 1.21 KB): the state row moved into its own tbody (A7-032).
 
 Budget-raise: contribution-graph 11.15 KB → 11.55 KB (measured 11.42 KB): a scroll composable fades the start edge while earlier weeks are hidden (A7-226).
+
+Budget-raise: package unpacked 36,775,000 → 36,800,000 bytes (measured 36,781,158): lane F2 adds the ContributionGraph scroll composable, the TableCellTags shared observer module, the ArtifactCanvas actions part and the regenerated llms and catalog pages of the specs it changed.
