@@ -4,7 +4,6 @@ const PAINTS = ['fill', 'stroke', 'stop-color']
 const PAINT_OPACITY: Record<string, string> = { fill: 'fill-opacity', stroke: 'stroke-opacity' }
 const UNPAINTED = new Set(['mask', 'clipPath', 'filter'])
 const REFERENCE = /url\(#([^)]+)\)/g
-const ROLE_FALLBACK: Partial<Record<IllustrationRole, string>> = { 'danger-surface': '--danger' }
 
 export interface IllustrationScene {
   viewBox: string
@@ -21,9 +20,7 @@ function isShadow(element: globalThis.Element, paint: string): boolean {
 }
 
 function roleColor(role: IllustrationRole, color: string): string {
-  const fallback = ROLE_FALLBACK[role]
-  const drawn = fallback ? `var(${fallback}, ${color})` : color
-  return `var(--illustration-${role}, ${drawn})`
+  return `var(--illustration-${role}, ${color})`
 }
 
 function paintRoles(element: globalThis.Element): void {

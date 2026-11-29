@@ -18,6 +18,7 @@ const aliases = {
   'illustration-success': tokenRef('theme.success.success-foreground'),
   'illustration-success-surface': tokenRef('theme.success.success'),
   'illustration-danger': tokenRef('theme.danger.danger-foreground'),
+  'illustration-danger-surface': tokenRef('theme.danger.danger'),
   'illustration-warning': tokenRef('theme.warning.warning-foreground'),
   'illustration-warning-surface': tokenRef('theme.warning.warning'),
   'illustration-info': tokenRef('theme.info.info-foreground'),

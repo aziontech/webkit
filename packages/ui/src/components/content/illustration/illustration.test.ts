@@ -169,7 +169,7 @@ describe('Illustration', () => {
 
   it('paints a danger badge with the danger fill, so its label reads in either theme', async () => {
     const host = await drawnFixture(
-      '--danger: rgb(7, 8, 9); --illustration-danger: rgb(1, 2, 3)',
+      '--illustration-danger-surface: rgb(7, 8, 9); --illustration-danger: rgb(1, 2, 3)',
       '<rect width="4" height="4" fill="#5B0B0B"/><path d="M0 0h1v1z" fill="#ED7878"/>'
     )
     expect(fills(host, 'rect')).toEqual(['rgb(7, 8, 9)'])
