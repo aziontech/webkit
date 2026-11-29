@@ -3380,7 +3380,7 @@ One page for an Azion user's profile and every personal setting: their platform 
 - D. Contribution graph — `Card`, `ContributionGraph`, `ToggleGroup` (required)
 - E. Contribution history — `Card`, `Timeline`, `Tag`, `Button`, `EmptyState` (required)
 - F. Settings tabs — `SettingsGroup`, `SettingsRow`, `Card`, `Item`, `Input`, `Textarea`, `Select`, `PhoneInput`, `LanguageSelect`, `Switch`, `PasswordInput`, `PasswordRequirements`, `Alert`, `Link`, `ThemeSwitcher` (required)
-- G. Unsaved changes — `SaveBar`, `Button`, `Kbd` (required)
+- G. Unsaved changes — `SaveBar`, `ConfirmDialog`, `Button`, `Kbd` (required)
 
 What each part takes: [blocks/account/account-user-profile.md](blocks/account/account-user-profile.md).
 

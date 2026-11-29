@@ -66,9 +66,9 @@ Each tab is `SettingsGroup`s over flush `Card`s of `SettingsRow`s in an `Item.Li
 - **Notifications:** the notification email, the Application Security, Platform and Delivery, and Account Activity and AI Adoption digests (frequency and channel), and real-time alerts for watched resources, mentions, deployments and Agent sessions.
 - **Preferences:** `ThemeSwitcher` and Keyboard shortcuts.
 
-### G. Unsaved changes — `SaveBar`, `Button`, `Kbd` (required)
+### G. Unsaved changes — `SaveBar`, `ConfirmDialog`, `Button`, `Kbd` (required)
 
-Any edit in the Profile, Notifications or Preferences tab shows one `SaveBar` with Discard and Save changes, `docked`, so it takes its own row under the content and never covers the last row. Save first checks the first and last name, the handle and the email: each error shows under its field (`FieldError`), the Profile tab opens and the first wrong field takes focus. After Discard or a save, focus goes back to the field you last edited. Command S saves only while Keyboard shortcuts is on, and its `Kbd` hint hides with it. When one record comes back saved, only that tab resets; edits in the other tabs stay.
+Any edit in the Profile, Notifications or Preferences tab shows one `SaveBar` with Discard and Save changes, `docked`, so it takes its own row under the content and never covers the last row. Save first checks the first and last name, the handle and the email: each error shows under its field (`FieldError`), the Profile tab opens and the first wrong field takes focus. After Discard or a save, focus goes back to the field you last edited. Command S saves only while Keyboard shortcuts is on, and its `Kbd` hint hides with it. When one record comes back saved, only that tab resets; edits in the other tabs stay. `useUnsavedChanges` tracks the three forms: a reload or a tab close with edits asks first, and in a router app `onBeforeRouteLeave(() => guard.confirmLeave())` opens the `ConfirmDialog` (Keep editing, Discard changes) before a link leaves the page.
 
 ## Data
 
