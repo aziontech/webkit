@@ -130,7 +130,7 @@ describe('a navigation menu panel on a phone (A6-074)', () => {
       await userEvent.keyboard('{Enter}')
       const popover = () =>
         Array.from(
-          document.body.querySelectorAll<HTMLElement>('[data-testid="navigation-menu-popover"]')
+          document.body.querySelectorAll<HTMLElement>('[data-testid="navigation-menu-viewport"]')
         ).find((el) => el.querySelectorAll('a').length > 3)
       await waitFor(() => expect(popover()?.textContent).toContain('Media and entertainment'))
       await new Promise((resolve) => setTimeout(resolve, 400))
