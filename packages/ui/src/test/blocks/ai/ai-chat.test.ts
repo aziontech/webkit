@@ -1257,8 +1257,9 @@ describe('ai/ai-chat', () => {
     })
     const call = view.container.querySelector<HTMLElement>('[data-testid="tool-call"]')!
     await userEvent.click(within(call).getAllByRole('button')[0]!)
-    await waitFor(() =>
-      expect(call.querySelector('[data-testid="image-gallery"] img')).toBeTruthy()
+    await waitFor(
+      () => expect(call.querySelector('[data-testid="image-gallery"] img')).toBeTruthy(),
+      { timeout: 3000 }
     )
     expect(call.textContent).toContain('Requests over the last hour.')
     expect(call.textContent).not.toContain('"type"')

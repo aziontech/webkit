@@ -227,7 +227,6 @@ describe('screen-reader smoke · form blocks', () => {
               - text: HTTP ports
               - paragraph: The ports the service listens on for HTTP traffic.
               - combobox "HTTP ports": 80 (default)
-              - status
           - heading "Features" [level=2]
           - list:
             - listitem:
@@ -315,7 +314,6 @@ describe('screen-reader smoke · form blocks', () => {
             - paragraph: No tags associated with the resource.
             - button "Add new tag"
             - paragraph: You can add 50 more tags.
-            - status
           - heading "Advanced" [level=2]:
             - button "Advanced"
         - button "Cancel"

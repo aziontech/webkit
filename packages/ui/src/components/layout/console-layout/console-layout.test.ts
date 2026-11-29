@@ -825,13 +825,19 @@ describe('ConsoleLayout', () => {
       expect(rail(view).getAttribute('data-state')).toBe('open')
     })
 
-    it('toggles navigationOpen with Ctrl+B / Cmd+B on wide layouts', async () => {
+    it('toggles navigationOpen with the platform shortcut (Cmd+B on Apple, Ctrl+B elsewhere) on wide layouts', async () => {
       const onExpanded = vi.fn()
       const view = mount({ 'onUpdate:navigationOpen': onExpanded })
-      await fireEvent.keyDown(document.body, { key: 'b', ctrlKey: true })
+      const apple = /mac/i.test(globalThis.navigator.platform || globalThis.navigator.userAgent)
+      const modifier = apple ? { metaKey: true } : { ctrlKey: true }
+      const other = apple ? { ctrlKey: true } : { metaKey: true }
+      await fireEvent.keyDown(document.body, { key: 'b', ...modifier })
       expect(onExpanded).toHaveBeenLastCalledWith(false)
       await waitFor(() => expect(rail(view).getAttribute('data-state')).toBe('closed'))
-      await fireEvent.keyDown(document.body, { key: 'b', metaKey: true })
+      const calls = onExpanded.mock.calls.length
+      await fireEvent.keyDown(document.body, { key: 'b', ...other })
+      expect(onExpanded).toHaveBeenCalledTimes(calls)
+      await fireEvent.keyDown(document.body, { key: 'b', ...modifier })
       expect(onExpanded).toHaveBeenLastCalledWith(true)
       await waitFor(() => expect(rail(view).getAttribute('data-state')).toBe('open'))
     })

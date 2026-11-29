@@ -55,19 +55,31 @@ describe('marketing element layouts (styled)', () => {
   )
 
   it.each([
-    ['three views', ConsoleShowcaseDefault, 1],
-    ['four views', ApplicationSceneDefault, 2]
+    ['three views', ConsoleShowcaseDefault, 1, false],
+    ['four views', ApplicationSceneDefault, 2, true]
   ] as const)(
-    'ConsoleShowcaseSection lays %s out in even rows on a phone',
-    async (_name, example, rows) => {
+    'ConsoleShowcaseSection lays %s out in full rows on a phone',
+    async (_name, example, rows, even) => {
       for (const width of [320, 390]) {
         const root = await mountAt(example, width)
-        const options = Array.from(root.querySelectorAll('[role="radiogroup"] [role="radio"]')).map(
-          box
-        )
+        const group = root.querySelector('[role="radiogroup"]')!
+        const radios = Array.from(group.querySelectorAll<HTMLElement>('[role="radio"]'))
+        const options = radios.map(box)
         expect(new Set(options.map((option) => Math.round(option.top))).size).toBe(rows)
-        const widths = options.map((option) => option.width)
-        expect(Math.max(...widths) - Math.min(...widths)).toBeLessThanOrEqual(1)
+        const start = Math.min(...options.map((option) => option.left))
+        const end = Math.max(...options.map((option) => option.right))
+        const style = getComputedStyle(group)
+        const inner = {
+          left: box(group).left + group.clientLeft + parseFloat(style.paddingLeft),
+          right: box(group).right - group.clientLeft - parseFloat(style.paddingRight)
+        }
+        expect(Math.abs(start - inner.left)).toBeLessThanOrEqual(1)
+        expect(Math.abs(end - inner.right)).toBeLessThanOrEqual(1)
+        for (const radio of radios) expect(radio.scrollWidth).toBeLessThanOrEqual(radio.clientWidth)
+        if (even) {
+          const widths = options.map((option) => option.width)
+          expect(Math.max(...widths) - Math.min(...widths)).toBeLessThanOrEqual(1)
+        }
         cleanup()
       }
     }

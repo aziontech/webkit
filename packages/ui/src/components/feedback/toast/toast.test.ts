@@ -677,6 +677,7 @@ describe('Toast', () => {
       })
       await nextTick()
       await nextTick()
+      await keyboardUser.hover(view.getByTestId('work'))
       toast('Saved', { duration: 300, action: { label: 'Undo', onClick: () => {} } })
       const region = await regionFor('bottom-end')
       within(region!).getByText('Undo').closest('button')!.focus()

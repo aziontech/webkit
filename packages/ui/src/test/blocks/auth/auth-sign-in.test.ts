@@ -475,9 +475,10 @@ describe('auth/auth-sign-in#PersonalToken', () => {
     expect(input.getAttribute('autocomplete')).toBe('off')
     await fireEvent.click(view.getByRole('button', { name: 'Show password' }))
     expect(input.type).toBe('text')
-    const link = view.getByRole('link', {
-      name: 'How to create a personal token (opens in a new tab)'
-    })
+    const link = view.getByRole('link', { name: /^How to create a personal token/ })
+    expect(link.textContent?.replace('\u2060', '')).toContain(
+      'How to create a personal token (opens in a new tab)'
+    )
     expect(link.getAttribute('href')).toContain('azion.com')
     await expectNoA11yViolations(view.container)
   })
