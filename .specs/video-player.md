@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 4
 template: 2
-checksum: 61e0262ee0b9425b7c17edd9a86019f66b1483f045249dd1829e3e197d72a874
+checksum: 7ed78dc42bc5708d5696c4a818ed6b55e826b5771547563ff03b9ae9d8542a83
 created: 2026-11-19
 last_updated: 2026-11-27
 ---
@@ -157,8 +157,8 @@ The video never plays on its own: there is no autoplay, so nothing moves until t
 
 ## Responsive
 
-- Container queries: the root is a container; below `@md` the volume bar is hidden (Mute stays) and the seek bar takes the remaining width.
-- Narrow (≤ 640 px or a narrow chat bubble): the frame keeps a 16:9 ratio and scales down; the controls stay on one row.
+- Container queries: the root is a container; below `@md` the volume bar is hidden (Mute stays) and the seek bar takes its own full-width row above the buttons, so the buttons never wrap; from `@md` the seek bar sits between the time and Mute and takes the remaining width.
+- Narrow (≤ 640 px or a narrow chat bubble): the frame keeps a 16:9 ratio and scales down; the seek bar sits on its own row and every button stays on one row below it (play and time at the start, mute, captions and full screen at the end).
 - Touch: 40 px targets; the buttons take a 44 px hit area under `pointer: coarse`, the two bars stay 40 px tall (see Accessibility); no hover-only affordance (the controls are always visible under the video).
 - Reflow: no horizontal scroll at 320 px or at 200 % zoom; the controls bar wraps (`flex-wrap`), putting the seek bar on its own full-width row when the row runs out of room, and the time text does not wrap inside itself (`whitespace-nowrap`). Mute carries `ms-auto`, so when Mute, Captions and full screen wrap to a second row (a 320 px column) they sit together at the inline end instead of scattering from the start.
 

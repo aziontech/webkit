@@ -104,11 +104,11 @@
 
   const attrs = useAttrs()
   const { t } = useTranslate({ consoleShowcaseSection: en.consoleShowcaseSection })
-  const cramped = useMediaQuery('(max-width: 22.49rem)', false)
+  const cramped = useMediaQuery('(max-width: 24.99rem)', false)
 
   const SWITCH_CLASS =
-    'max-sm:grid max-sm:w-full max-sm:data-[columns=1]:grid-cols-1 max-sm:data-[columns=2]:grid-cols-2 max-sm:data-[columns=3]:grid-cols-3 ' +
-    'max-sm:[&>button]:min-w-0 max-sm:data-[columns=2]:[&>button:last-child:nth-child(even)]:col-span-2'
+    'max-sm:grid max-sm:w-full max-sm:data-[columns=1]:grid-cols-1 max-sm:data-[columns=2]:grid-cols-2 max-sm:data-[columns=3]:grid-cols-[repeat(3,auto)] ' +
+    'max-sm:[&>button]:min-w-0 max-sm:[&>button]:break-normal max-sm:[&>button]:hyphens-none max-sm:data-[columns=2]:[&>button:last-child:nth-child(even)]:col-span-2'
 
   const testId = computed(
     () => (attrs['data-testid'] as string | undefined) ?? 'console-showcase-section'
@@ -143,7 +143,7 @@
 
   const SCENE_CLASS =
     'relative z-10 w-full ' +
-    'data-[variant=console]:aspect-square data-[variant=diagram]:flex data-[variant=diagram]:min-h-(--size-96) data-[variant=diagram]:items-center data-[variant=diagram]:justify-center ' +
+    'data-[variant=console]:aspect-square data-[variant=diagram]:flex md:data-[variant=diagram]:min-h-(--size-96) data-[variant=diagram]:items-center data-[variant=diagram]:justify-center ' +
     'data-[variant=diagram]:*:min-w-[min(100%,var(--container-3xl))] ' +
     'md:data-[variant=console]:-mb-(--console-showcase-section-crop) md:data-[variant=console]:aspect-[1.9/1] ' +
     'md:data-[variant=console]:[--console-mockup-fade-end:var(--console-showcase-section-fade-end)] ' +

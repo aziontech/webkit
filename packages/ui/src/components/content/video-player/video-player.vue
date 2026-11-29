@@ -371,7 +371,7 @@
         </span>
         <div
           dir="ltr"
-          class="min-w-32 flex-1"
+          class="order-first min-w-32 flex-1 basis-full @md/video-player:order-none @md/video-player:basis-0"
         >
           <Slider
             :data-testid="`${testId}__seek`"

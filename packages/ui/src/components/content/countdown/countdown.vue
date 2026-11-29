@@ -119,6 +119,7 @@
     :severity="SEVERITIES[state]"
     :size="size"
     :icon="ICONS[state]"
+    class="shrink-0 whitespace-nowrap"
   >
     <span
       dir="auto"

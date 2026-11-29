@@ -7,7 +7,7 @@ status: implemented
 spec_version: 5
 created: 2026-11-05
 last_updated: 2026-11-16
-checksum: e05d9f2b0ce0ad069ab8e65712ad2fbe2a2a70c5554bd9d6ffd2bbf0e1d26b47
+checksum: dd5b2ac6fa621f1d88286ec7272a61a7a058c66580659f21a49d512ae3ce8dec
 ---
 
 # SubjectGridSection — Component Spec
@@ -125,7 +125,7 @@ A library of learning subjects in a divider grid: each subject is one framed car
 - ARIA: the band is a `<section>` carrying `anchor` as its `id` and named by `ariaLabel` when set, so it becomes a region landmark; each subject is an `h3` over a `role="list"` of links; the closing cell is `call-to-action`'s own section, named by its title.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): titles `var(--text-default)`, descriptions and links `var(--text-muted)`.
 - `motion-reduce:transition-none motion-reduce:transform-none` — the article link colour transition carries `motion-reduce:transition-none`.
-- Touch target ≥40×40 px — the closing actions are large `button`s; article links are inline text links inside a list.
+- Touch target ≥40×40 px — the closing actions are large `button`s; article links are text links inside a list that grow to a 44 px tall row on a coarse pointer.
 
 ## Internationalization
 
