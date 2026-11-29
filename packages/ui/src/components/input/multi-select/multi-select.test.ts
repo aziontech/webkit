@@ -129,7 +129,7 @@ describe('MultiSelect', () => {
   })
 
   describe('composition / overlay', () => {
-    it('mounts a 1,000-option list in chunks and mounts every option on the first arrow key', async () => {
+    it('mounts a 1,000-option list in chunks, keeps them on ArrowDown, and mounts every option on End', async () => {
       cleanupTeleported()
       render({
         render: () =>
@@ -153,7 +153,12 @@ describe('MultiSelect', () => {
       const options = () => listbox()?.querySelectorAll('[role="option"]').length ?? 0
       expect(options()).toBeGreaterThan(0)
       expect(options()).toBeLessThan(1000)
+      const atOpen = options()
       await fireEvent.keyDown(listbox() as HTMLElement, { key: 'ArrowDown' })
+      await nextTick()
+      await nextTick()
+      expect(options()).toBe(atOpen)
+      await fireEvent.keyDown(listbox() as HTMLElement, { key: 'End' })
       await nextTick()
       await nextTick()
       expect(options()).toBe(1000)

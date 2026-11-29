@@ -202,7 +202,29 @@ describe('Select', () => {
   })
 
   describe('compound / overlay', () => {
-    it('mounts a 1,000-option list in chunks and mounts every option on the first arrow key', async () => {
+    it('mounts only the first screen of a 40-option list when it opens, then the rest on scroll', async () => {
+      render(Host, { props: { startOpen: true, extraOptions: 37 } })
+      await nextTick()
+      const mountedAtOpen = getOptions().length
+      expect(mountedAtOpen).toBeGreaterThanOrEqual(8)
+      expect(mountedAtOpen).toBeLessThan(40)
+      const list = getContent()!.querySelector<HTMLElement>('[role="listbox"]')!
+      Object.assign(list.style, { maxHeight: '240px', overflowY: 'auto' })
+      await vi.waitFor(() => {
+        getContent()!.querySelector('[data-chunk]')?.scrollIntoView()
+        expect(getOptions()).toHaveLength(40)
+      })
+    })
+
+    it('opens a lazily mounted list on its selected option past the first screen', async () => {
+      render(Host, { props: { initial: 'extra-35', extraOptions: 37 } })
+      await userEvent.click(document.querySelector<HTMLElement>('[data-testid="select-trigger"]')!)
+      await vi.waitFor(() =>
+        expect(document.activeElement?.textContent).toContain('Extra option 35')
+      )
+    })
+
+    it('mounts a 1,000-option list in chunks and mounts every option on End', async () => {
       render(Host, { props: { startOpen: true, extraOptions: 997 } })
       await nextTick()
       const mountedAtOpen = getOptions().length

@@ -140,7 +140,7 @@
   const FIELD_CHEVRON_CLASS =
     'az az-chevron-down ms-auto shrink-0 text-(--text-muted) ' +
     'group-data-[disabled]:text-(--text-disabled) ' +
-    'transition-transform duration-150 ease-out motion-reduce:transition-none ' +
+    'transition-[rotate] duration-150 ease-out motion-reduce:transition-none ' +
     'data-[state=open]:rotate-180'
 </script>
 

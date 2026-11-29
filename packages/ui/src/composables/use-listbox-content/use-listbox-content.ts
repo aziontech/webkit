@@ -41,6 +41,8 @@ export interface UseListboxContentOptions {
   holdTab?: MaybeRefOrGetter<boolean>
   /** Leaves focus where it is on open unless a first or last intent asks for an option. */
   keepFocusOnOpen?: MaybeRefOrGetter<boolean>
+  /** Whether an option is selected, so opening mounts every option when the selected one is not mounted yet. */
+  filled?: MaybeRefOrGetter<boolean>
 }
 
 export interface UseListboxContentReturn {
@@ -113,8 +115,16 @@ export function useListboxContent(options: UseListboxContentOptions): UseListbox
 
   const typeahead = createTypeahead(root, lazy, options.textFieldSelector)
 
+  const wraps = (key: string) => {
+    if (key === 'Home') return false
+    if (key === 'End') return true
+    const list = enabledOptions(root.value)
+    const index = list.indexOf(activeElement() as globalThis.HTMLElement)
+    return key === 'ArrowDown' ? index === list.length - 1 : index <= 0
+  }
+
   const navigate = (key: string) => {
-    if (lazy.value?.hasHidden()) {
+    if (lazy.value?.hasHidden() && wraps(key)) {
       lazy.value.revealAll()
       void nextTick(() => moveFocus(key))
       return
@@ -143,7 +153,8 @@ export function useListboxContent(options: UseListboxContentOptions): UseListbox
           toValue(options.keepFocusOnOpen),
           lazy.value,
           moveFocus,
-          typeahead
+          typeahead,
+          toValue(options.filled)
         )
         document.addEventListener('pointerdown', onDocumentPointerdown, true)
       } else {

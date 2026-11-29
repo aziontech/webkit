@@ -7,7 +7,7 @@ spec_version: 17
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3714-10801
   node_id: 3714:10801
-checksum: 10497f8d98d2e7b92aba2f377516a3291fb721c45bb8042409c819ac97769fce
+checksum: b239357422bc48e7ecb3fdabe6fb14b1d53704432a3b3fa6d0d0b023e5585e06
 created: 2026-06-15
 last_updated: 2026-11-27
 ---
@@ -155,17 +155,18 @@ _none_
 - `data-selected` on `<SelectItem>` when the option's value is part of the current selection
 - `data-slot` on every part's root, named after its file: `select`, `select-trigger`, `select-content`, `select-group`, `select-item`, so an app can style a part from outside
 - List states (on `Select.Content`, rendered by `ListState`, `data-slot="list-state"` and `data-type` = `loading` | `error` | `empty` | `no-match` | `load-more`): `loading` and `error` replace the options; zero option rows show the empty state, or the no-match state when the `#search` slot is used; `moreRows` / `loadingMore` add the load-more row after the options. `aria-busy` on the listbox while `loading` or `loadingMore`
-- Long lists: above 300 options the list mounts in chunks of 100 as they scroll near view (unmounted chunks keep their height, 32 px per option), so opening a 1,000-option list stays within its runtime budget. The first arrow, `Home` or `End` key in the list mounts every option before moving focus, so keyboard navigation always reaches every option.
+- Long lists: without a `#search` slot, a list of more than 16 options mounts the first 16 (about two screens of the list) when it opens and the rest in chunks of 16 as they scroll near view; with a `#search` slot (whose field points at options with `aria-activedescendant`) the chunking starts above 300 options, in chunks of 100. Unmounted chunks keep their height (32 px per option), and the list state below the options stays mounted, so its announcements never depend on what is mounted. Revealing a chunk mounts only that chunk; the options already shown are not rendered again. An arrow key that would wrap past the mounted options, `End`, and opening on a selected option that is not mounted yet mount every option first, so keyboard navigation always reaches every option.
 - `variant="outline"`: the panel takes the trigger's width and at least `--container-3xs`, so a select in a narrow cell (a table column type, a grid filter) still opens a list that reads; a panel wider than its trigger stays inside the viewport, lined up with the trigger's start edge when it fits
 - `data-side` (`bottom` | `top`) and `data-align` (`start`) on the listbox panel mirror where it landed after flipping; `start` follows the text direction, so under `rtl` the panel lines up with the field's right edge
 
 ## Motion & Animations
 
-| Trigger                                  | Animation / Transition                                  | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback                |
-| ---------------------------------------- | ------------------------------------------------------- | ------------------------------------------------------ | -------------------------------------- |
-| dropdown open (on `SelectContent` only)  | `animate-popup-scale-in` (origin from `--popup-origin`) | semantic (`moderate-01` · `productive-entrance`)       | `motion-reduce:animate-none` (instant) |
-| dropdown close (on `SelectContent` only) | `animate-popup-scale-out`                               | semantic (`fast-02` · `productive-exit`)               | `motion-reduce:animate-none` (instant) |
-| trigger state change (border/ring/bg)    | `transition-colors duration-150 ease-out`               | inline (matches catalog)                               | `motion-reduce:transition-none`        |
+| Trigger                                  | Animation / Transition                                     | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback                |
+| ---------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------ | -------------------------------------- |
+| dropdown open (on `SelectContent` only)  | `animate-popup-scale-in` (origin from `--popup-origin`)    | semantic (`moderate-01` · `productive-entrance`)       | `motion-reduce:animate-none` (instant) |
+| dropdown close (on `SelectContent` only) | `animate-popup-scale-out`                                  | semantic (`fast-02` · `productive-exit`)               | `motion-reduce:animate-none` (instant) |
+| trigger state change (border/ring/bg)    | `transition-colors duration-150 ease-out`                  | inline (matches catalog)                               | `motion-reduce:transition-none`        |
+| chevron turns on open                    | `transition-[rotate] duration-150 ease-out` (`rotate-180`) | inline (matches catalog)                               | `motion-reduce:transition-none`        |
 
 ## Tokens
 

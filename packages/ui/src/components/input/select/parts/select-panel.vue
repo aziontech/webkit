@@ -11,6 +11,7 @@
   import { useTeleportReady } from '../../../../composables/use-teleport-ready'
   import { usePortalLocale } from '../../../../composables/use-translate'
   import ScrollArea from '../../../layout/scroll-area/scroll-area.vue'
+  import StateOutlet from './state-outlet'
 
   defineOptions({
     name: 'SelectPanel',
@@ -36,7 +37,7 @@
   }
   const props = defineProps<SelectPanelProps>()
 
-  defineSlots<{
+  const slots = defineSlots<{
     /** The options; left out while a row stands in for them. */
     default(): unknown
     /** Rows after the options, inside the list. */
@@ -50,6 +51,10 @@
   }>()
 
   const attrs = useAttrs()
+
+  const lazyChunks = (slots as Record<string, unknown>)['search']
+    ? {}
+    : { threshold: 16, chunkSize: 16, rootMargin: '256px 0px' }
 
   const rootEl = ref<globalThis.HTMLDivElement | null>(null)
   const lazy = ref<{ revealAll: () => void; hasHidden: () => boolean } | null>(null)
@@ -136,12 +141,13 @@
             v-if="$slots['default']"
             ref="lazy"
             :row-height="32"
+            v-bind="lazyChunks"
           >
             <slot />
           </LazyNodes>
           <slot name="rows" />
         </ScrollArea>
-        <slot name="state" />
+        <StateOutlet :render="$slots['state']" />
         <div
           v-if="$slots['footer']"
           class="flex shrink-0 items-center justify-center p-(--spacing-2xs)"
