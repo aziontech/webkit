@@ -29,46 +29,48 @@
 </script>
 
 <template>
-  <Field class="w-[280px]">
-    <Field.Label>Region</Field.Label>
-    <Select
-      v-model="value"
-      placeholder="Select a region"
-    >
-      <Select.Trigger />
-      <Select.Content>
-        <template #search>
-          <Input
-            v-model="search"
-            size="small"
-            placeholder="Search"
-            aria-label="Search regions"
+  <div class="w-[280px]">
+    <Field>
+      <Field.Label>Region</Field.Label>
+      <Select
+        v-model="value"
+        placeholder="Select a region"
+      >
+        <Select.Trigger />
+        <Select.Content>
+          <template #search>
+            <Input
+              v-model="search"
+              size="small"
+              placeholder="Search"
+              aria-label="Search regions"
+            >
+              <template #leading>
+                <i
+                  class="az az-search"
+                  aria-hidden="true"
+                />
+              </template>
+            </Input>
+          </template>
+          <Select.Item
+            v-for="o in filtered"
+            :key="o.value"
+            :value="o.value"
+            >{{ o.label }}</Select.Item
           >
-            <template #leading>
-              <i
-                class="az az-search"
-                aria-hidden="true"
-              />
-            </template>
-          </Input>
-        </template>
-        <Select.Item
-          v-for="o in filtered"
-          :key="o.value"
-          :value="o.value"
-          >{{ o.label }}</Select.Item
-        >
-        <template #footer>
-          <Button
-            label="Add region"
-            icon="az az-circle-plus"
-            variant="ghost"
-            size="small"
-            class="w-full"
-            @click="onCreate"
-          />
-        </template>
-      </Select.Content>
-    </Select>
-  </Field>
+          <template #footer>
+            <Button
+              label="Add region"
+              icon="az az-circle-plus"
+              variant="ghost"
+              size="small"
+              class="w-full"
+              @click="onCreate"
+            />
+          </template>
+        </Select.Content>
+      </Select>
+    </Field>
+  </div>
 </template>

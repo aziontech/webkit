@@ -43,9 +43,11 @@
     horizontal: () => props.orientation !== 'vertical'
   })
 
-  const tabIndex = computed(
-    () => (attrs['tabindex'] as string | number | undefined) ?? (overflowing.value ? 0 : undefined)
-  )
+  const tabIndex = computed(() => {
+    const own = attrs['tabindex']
+    if (typeof own === 'string' || typeof own === 'number') return own
+    return overflowing.value ? 0 : undefined
+  })
 
   const role = computed(() => {
     const own = attrs['role']
