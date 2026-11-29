@@ -11,6 +11,7 @@
     "preview": "node scripts/serve.mjs",
     "check:links": "node scripts/check-links.mjs",
     "check:external-links": "node scripts/check-external-links.mjs",
+    "check:dist": "node scripts/check-dist.mjs",
     "check:editor-chunks": "node scripts/check-editor-chunks.mjs",
     "check:lighthouse": "node scripts/check-lighthouse.mjs",
     "generate:block-thumbnails": "node scripts/generate-block-thumbnails.mjs",

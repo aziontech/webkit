@@ -80,9 +80,17 @@ async function visit(route) {
     errors.push(message.text())
   })
   page.on('pageerror', (error) => errors.push(`pageerror: ${error.message}`))
+  const stylesheets = new Map()
   page.on('response', (response) => {
     if (response.url().startsWith(origin) && response.status() >= 400)
       errors.push(`${response.status()} ${response.url().slice(origin.length)}`)
+    if (
+      response.request().resourceType() === 'stylesheet' &&
+      response.frame() === page.mainFrame()
+    ) {
+      const path = response.url().slice(origin.length)
+      stylesheets.set(path, (stylesheets.get(path) ?? 0) + 1)
+    }
   })
   try {
     const response = await page.goto(origin + route, { waitUntil: 'load', timeout: 60000 })
@@ -90,6 +98,17 @@ async function visit(route) {
     await page.waitForTimeout(400)
     const text = await page.evaluate(() => document.body.innerText.trim().length)
     if (!route.startsWith('/frame') && text < 20) errors.push('empty page')
+    for (const [path, count] of stylesheets)
+      if (count > 1) errors.push(`stylesheet ${path} loaded ${count} times`)
+    if (!route.startsWith('/frame')) {
+      const headings = await page.evaluate(
+        () =>
+          [...document.querySelectorAll('h1')].filter(
+            (h) => h.getClientRects().length && !h.closest('[data-example]')
+          ).length
+      )
+      if (headings !== 1) errors.push(`${headings} visible h1 headings, not one`)
+    }
     if (axeRoutes.has(route)) {
       await page.evaluate(AXE_SOURCE)
       const result = await page.evaluate(
