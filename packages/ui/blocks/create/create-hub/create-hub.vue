@@ -5,6 +5,7 @@
   import Brand from '@aziontech/ui/brand'
   import Breadcrumb from '@aziontech/ui/breadcrumb-root'
   import Button from '@aziontech/ui/button'
+  import ConfigProvider from '@aziontech/ui/config-provider'
   import EmptyState from '@aziontech/ui/empty-state'
   import IconButton from '@aziontech/ui/icon-button'
   import Input from '@aziontech/ui/input'
@@ -16,7 +17,7 @@
 
   import RepositoryList from './parts/repository-list.vue'
   import TemplateGallery from './parts/template-gallery.vue'
-  import { sampleRepositories, sampleTemplates } from './sample'
+  import { sampleNow, sampleRepositories, sampleTemplates } from './sample'
   import type { CreateHubAccount, CreateHubRepository, CreateHubTemplateSection } from './types'
 
   export type {
@@ -74,6 +75,7 @@
   const repos = computed<CreateHubRepository[]>(
     () => props.repositories ?? (props.loading || props.error ? [] : sampleRepositories)
   )
+  const clock = computed(() => (props.repositories === undefined ? sampleNow : undefined))
   const sections = computed<CreateHubTemplateSection[]>(() => props.templates ?? sampleTemplates)
 
   const onSelectScope = (value: string) => {
@@ -99,12 +101,16 @@
 </script>
 
 <template>
-  <div class="flex h-dvh flex-col bg-(--bg-canvas)">
+  <ConfigProvider
+    :now="clock"
+    data-testid="create-hub"
+    class="flex h-dvh flex-col bg-(--bg-canvas)"
+  >
     <AppHeader aria-label="Console">
       <AppHeader.Start>
         <IconButton
           icon="az az-chevron-left"
-          aria-label="Back to Home"
+          aria-label="Back to home"
           variant="outline"
           size="small"
         />
@@ -307,5 +313,5 @@
         </div>
       </div>
     </main>
-  </div>
+  </ConfigProvider>
 </template>

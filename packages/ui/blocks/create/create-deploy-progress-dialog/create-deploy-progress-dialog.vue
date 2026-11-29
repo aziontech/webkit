@@ -334,7 +334,7 @@
                   <Item.Description>{{ item.environments }}</Item.Description>
                   <span
                     v-if="item.message"
-                    class="text-body-xs text-(--danger-foreground)"
+                    class="text-body-xs text-(--text-danger)"
                   >
                     {{ item.message }}
                   </span>

@@ -145,7 +145,7 @@
           <div class="w-full md:w-fit">
             <Button
               class="w-full"
-              label="Deploy to Production"
+              label="Deploy to production"
               variant="primary"
               size="medium"
               icon="az az-cloud-upload"

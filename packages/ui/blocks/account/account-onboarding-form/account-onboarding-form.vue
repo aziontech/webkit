@@ -325,7 +325,7 @@
                 <Wizard
                   v-model="step"
                   aria-label="Set up your organization"
-                  submit-label="Create Organization"
+                  submit-label="Create organization"
                   :loading="creating"
                   @next="onNext"
                   @submit="createOrganization"

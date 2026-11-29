@@ -49,14 +49,14 @@ export const samplePlans: OnboardingFormPlan[] = [
     charge: {
       monthly: {
         rows: [
-          { label: 'Next charge', value: '$25', suffix: 'on Dec 16, 2026' },
+          { label: 'Renews on Dec 16, 2026', value: '$25', suffix: '' },
           { label: 'Subtotal', value: '$25', suffix: 'per month' }
         ],
         total: { value: '$25', suffix: 'per month' }
       },
       yearly: {
         rows: [
-          { label: 'Next charge', value: '$240', suffix: 'on Nov 16, 2027' },
+          { label: 'Renews on Nov 16, 2027', value: '$240', suffix: '' },
           { label: 'Subtotal', value: '$300', suffix: 'per year' },
           { label: 'Yearly discount', value: '−$60', suffix: 'per year' }
         ],
@@ -90,14 +90,14 @@ export const samplePlans: OnboardingFormPlan[] = [
     charge: {
       monthly: {
         rows: [
-          { label: 'Next charge', value: '$2,000', suffix: 'on Dec 16, 2026' },
+          { label: 'Renews on Dec 16, 2026', value: '$2,000', suffix: '' },
           { label: 'Subtotal', value: '$2,000', suffix: 'per month' }
         ],
         total: { value: '$2,000', suffix: 'per month' }
       },
       yearly: {
         rows: [
-          { label: 'Next charge', value: '$19,200', suffix: 'on Nov 16, 2027' },
+          { label: 'Renews on Nov 16, 2027', value: '$19,200', suffix: '' },
           { label: 'Subtotal', value: '$24,000', suffix: 'per year' },
           { label: 'Yearly discount', value: '−$4,800', suffix: 'per year' }
         ],
