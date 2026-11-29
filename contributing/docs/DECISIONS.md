@@ -1737,13 +1737,13 @@ The comparison is `packages/ui/docs/reviews/ui-sdk-behavior.md`. Rows `UI-06` to
 
 ## 2026-11-28 — Run R1, wave 4, lane F1 (audit 7 fixes: components and controls)
 
-| ID      | Decision | Status | Where |
-| ------- | -------- | ------ | ----- |
+| ID      | Decision                                                                                                                                                                                                                 | Status | Where                                       |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------ | ------------------------------------------- |
 | R1-F1-1 | Button and IconButton share one disabled look: `outline` keeps its frame in `--border-muted` on `--bg-surface`, `ghost` stays transparent and only dims its text or glyph, and the filled variants keep `--bg-disabled`. | active | `.specs/button.md`, `.specs/icon-button.md` |
-| R1-F1-2 | A standalone Link (not `inline`) carries the TT01 touch-target hit area; an inline link stays the size of its text. The new-tab space sits inside the hidden "(opens in a new tab)" text. | active | `.specs/link.md` |
-| R1-F1-3 | Switch draws its 44px coarse-pointer hit area with the TT01 `data-slot="touch-target"` span instead of an `::after` layer. | active | `.specs/switch.md` |
-| R1-F1-4 | A closed Alert that held focus hands it to the next focusable element after it, else the previous one, else the nearest ancestor with a `tabindex`. | active | `.specs/alert.md` |
-| R1-F1-5 | ListState's failed load uses the DataTable anatomy: a danger EmptyState with `az-circle-alert` and a secondary small Try again with `az-refresh`. | active | `.specs/list-state.md` |
-| R1-F1-6 | DropdownMenu loads ListState with `defineAsyncComponent` and mounts it only while a list state shows; Select.Content keeps it mounted, because its status region carries the result announcements. | active | `dropdown-menu.vue`, `.size-limit.json` |
-| R1-F1-7 | The Sidebar toggle (Ctrl+B, Cmd+B on Apple platforms) is registered through `useShortcuts`, so it no longer fires while a modal is open. | active | `.specs/sidebar.md` |
-| R1-F1-8 | ScrollArea is a tab stop only while its content overflows; a consumer's own `tabindex` wins. | active | `.specs/scroll-area.md` |
+| R1-F1-2 | A standalone Link (not `inline`) carries the TT01 touch-target hit area; an inline link stays the size of its text. The new-tab space sits inside the hidden "(opens in a new tab)" text.                                | active | `.specs/link.md`                            |
+| R1-F1-3 | Switch draws its 44px coarse-pointer hit area with the TT01 `data-slot="touch-target"` span instead of an `::after` layer.                                                                                               | active | `.specs/switch.md`                          |
+| R1-F1-4 | A closed Alert that held focus hands it to the next focusable element after it, else the previous one, else the nearest ancestor with a `tabindex`.                                                                      | active | `.specs/alert.md`                           |
+| R1-F1-5 | ListState's failed load uses the DataTable anatomy: a danger EmptyState with `az-circle-alert` and a secondary small Try again with `az-refresh`.                                                                        | active | `.specs/list-state.md`                      |
+| R1-F1-6 | DropdownMenu loads ListState with `defineAsyncComponent` and mounts it only while a list state shows; Select.Content keeps it mounted, because its status region carries the result announcements.                       | active | `dropdown-menu.vue`, `.size-limit.json`     |
+| R1-F1-7 | The Sidebar toggle (Ctrl+B, Cmd+B on Apple platforms) is registered through `useShortcuts`, so it no longer fires while a modal is open.                                                                                 | active | `.specs/sidebar.md`                         |
+| R1-F1-8 | ScrollArea is a tab stop only while its content overflows; a consumer's own `tabindex` wins.                                                                                                                             | active | `.specs/scroll-area.md`                     |
