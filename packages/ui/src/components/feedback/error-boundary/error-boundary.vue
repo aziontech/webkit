@@ -130,11 +130,11 @@
       >
         <Alert
           severity="danger"
+          :title="title || t('errorBoundary.title')"
           :action-label="retryLabel || t('errorBoundary.retry')"
           :data-testid="`${testId}__fallback`"
           @action="retry"
         >
-          <strong>{{ title || t('errorBoundary.title') }}</strong>
           {{ description || t('errorBoundary.description') }}
         </Alert>
       </slot>

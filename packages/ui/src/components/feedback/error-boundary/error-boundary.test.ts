@@ -134,6 +134,23 @@ describe('ErrorBoundary', () => {
     expect(getByRole('button', { name: 'Reload' })).toBeTruthy()
   })
 
+  it('renders the title as the alert title, apart from the description', async () => {
+    reset()
+    const { getByTestId } = render(ErrorBoundary, {
+      props: { title: 'Chart failed', description: 'Try it again.' },
+      slots: { default: Region }
+    })
+    broken.value = true
+    await waitFor(() =>
+      expect(getByTestId('error-boundary__fallback__title').textContent?.trim()).toBe(
+        'Chart failed'
+      )
+    )
+    expect(getByTestId('error-boundary__fallback__content').textContent?.trim()).toBe(
+      'Try it again.'
+    )
+  })
+
   describe('keyboard and focus', () => {
     it('moves focus to the fallback when focus was inside the region, then back to the root after Retry', async () => {
       reset()
