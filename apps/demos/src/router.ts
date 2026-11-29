@@ -57,7 +57,7 @@ const routes: RouteRecordRaw[] = [
     path: '/resources/new',
     name: 'resource-create',
     component: () => import('./pages/single-page-create-page.vue'),
-    meta: { shell: 'focused', title: `Create Resource - ${RESOURCES}` }
+    meta: { shell: 'focused', title: `Create resource - ${RESOURCES}` }
   },
   {
     path: '/resources/:id',

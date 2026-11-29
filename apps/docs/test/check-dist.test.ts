@@ -49,3 +49,28 @@ test('build files, host paths, a doubled stylesheet and an oversized page fail',
     rmSync(dir, { recursive: true, force: true })
   }
 })
+
+test('a page whose last utility sheet misses a class an earlier sheet defines fails', () => {
+  const BANNER = '/*! tailwindcss v4.3.3 | MIT License | https://tailwindcss.com */'
+  const links = (...sheets: string[]) =>
+    sheets.map((href) => `<link rel="stylesheet" href="/_app/${href}">`).join('')
+  const dir = dist({
+    '_app/main.css': `${BANNER}.az{font-family:icons}`,
+    '_app/shell.css': `${BANNER}.grid-cols-1{x:1}@media (min-width:48rem){.md\\:grid-cols-2{x:2}}`,
+    '_app/frame.css': `${BANNER}.grid-cols-1{x:1}.\\32xl\\:p-4{x:3}`,
+    '_app/page.css': `${BANNER}.grid-cols-1{x:1}@media (min-width:48rem){.md\\:grid-cols-2{x:2}}.\\32xl\\:p-4{x:3}`,
+    'broken/index.html': `${links('main.css', 'shell.css', 'frame.css')}<div class="az grid-cols-1 md:grid-cols-2 2xl:p-4">`,
+    'covered/index.html': `${links('main.css', 'shell.css', 'page.css')}<div class="az grid-cols-1 md:grid-cols-2 2xl:p-4">`,
+    'shell/index.html': `${links('main.css', 'shell.css')}<div class="az md:grid-cols-2">`
+  })
+  try {
+    const problems = distProblems(dir, { repo: '/build/host/repo' })
+    assert.equal(problems.length, 1, problems.join('\n'))
+    assert.match(
+      problems[0],
+      /^broken\/index\.html: renders 1 class\(es\) its last utility sheet \/_app\/frame\.css does not define.*\(md:grid-cols-2\)$/
+    )
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})

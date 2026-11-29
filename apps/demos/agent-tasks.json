@@ -6,7 +6,7 @@
       "flow": "list → create → detail",
       "path": "/resources",
       "steps": [
-        "click button \"Create Resource\"",
+        "click button \"Create resource\"",
         "type textbox \"Name\" \"shop-api\"",
         "type textbox \"Domain name\" \"shop.example.com\"",
         "click button \"Save\"",

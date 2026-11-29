@@ -230,6 +230,14 @@ export function probeAudit(rules: string[]): AuditHit[] {
     )
   }
 
+  const ownHitArea = (found: Element, el: Element) => {
+    const frame = found.parentElement
+    if (!found.matches('[data-slot="touch-target"]') || !frame?.contains(el)) return false
+    if (found.closest(CONTROLS)) return false
+    const owned = frame.querySelectorAll(CONTROLS)
+    return owned.length === 1 && owned[0] === el
+  }
+
   const hitSpan = (el: Element, axis: 'x' | 'y') => {
     const box = el.getBoundingClientRect()
     const cx = box.left + box.width / 2
@@ -237,7 +245,7 @@ export function probeAudit(rules: string[]): AuditHit[] {
     const at = (d: number) => {
       const found =
         axis === 'y' ? document.elementFromPoint(cx, cy + d) : document.elementFromPoint(cx + d, cy)
-      return found !== null && el.contains(found)
+      return found !== null && (el.contains(found) || ownHitArea(found, el))
     }
     if (!at(0)) return null
     let before = 0
@@ -247,10 +255,12 @@ export function probeAudit(rules: string[]): AuditHit[] {
     return before + after + 1
   }
 
+  let recheck = () => {}
   if (want.has('tap-target') || want.has('tap-target-touch')) {
     const rule: AuditRule = want.has('tap-target-touch') ? 'tap-target-touch' : 'tap-target'
     const floor = rule === 'tap-target-touch' ? 40 : 24
     const start = { x: window.scrollX, y: window.scrollY }
+    const short: { el: Element; target: Element; size: string }[] = []
     for (const el of controls.slice(0, 400)) {
       if (inlineLink(el)) continue
       let target: Element = el
@@ -268,9 +278,19 @@ export function probeAudit(rules: string[]): AuditHit[] {
       const width = hitSpan(target, 'x')
       const height = hitSpan(target, 'y')
       if (width === null || height === null) continue
-      if (Math.min(width, height) < floor) add(rule, el, `${width}x${height}px`)
+      if (Math.min(width, height) < floor) short.push({ el, target, size: `${width}x${height}px` })
     }
     window.scrollTo({ left: start.x, top: start.y, behavior: 'instant' })
+    recheck = () => {
+      for (const { el, target, size } of short) {
+        target.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' })
+        const width = hitSpan(target, 'x')
+        const height = hitSpan(target, 'y')
+        if (width === null || height === null || Math.min(width, height) < floor)
+          add(rule, el, width === null || height === null ? size : `${width}x${height}px`)
+      }
+      window.scrollTo({ left: start.x, top: start.y, behavior: 'instant' })
+    }
   }
 
   if (want.has('page-overflow')) {
@@ -474,5 +494,6 @@ export function probeAudit(rules: string[]): AuditHit[] {
     }
   }
 
+  recheck()
   return out
 }

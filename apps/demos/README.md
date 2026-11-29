@@ -43,7 +43,7 @@ inline theme script. A host that deploys the demos sends the same headers (see t
 
 `src/app.vue` is the `shell/shell-console` block: it composes `ConsoleLayout` once around `RouterView`
 with the demo's navigation (`src/lib/navigation.ts`), the breadcrumbs from the route meta, the ⌘K
-palette (recent resources, Create Resource, Switch theme) and the account menu. Every browse route
+palette (recent resources, Create resource, Switch theme) and the account menu. Every browse route
 (list, detail, edit, deploy, settings, assistant) renders only its page body in the layout's default
 slot; the detail, edit and deploy pages set their own trail with `ConsoleLayout.Breadcrumb`. The
 focused flows (create, create ticket and the onboarding steps) carry `meta: { shell: 'focused' }` and render
