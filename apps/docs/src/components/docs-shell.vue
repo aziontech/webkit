@@ -141,7 +141,7 @@
             <AppHeader.Brand
               href="/"
               :aria-label="t.home"
-              label="Brand"
+              label="UI"
             >
               <Brand
                 variant="default"
@@ -226,7 +226,7 @@
             <AppHeader.Brand
               href="/"
               :aria-label="t.home"
-              label="Brand"
+              label="UI"
             >
               <Brand
                 variant="default"
