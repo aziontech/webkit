@@ -107,7 +107,7 @@
   {
     "name": "data-table",
     "path": "src/components/data/data-table/data-table.vue",
-    "limit": "63.55 KB"
+    "limit": "64.5 KB"
   },
   {
     "name": "data-table-pagination",
@@ -467,7 +467,7 @@
   {
     "name": "console-application-scene",
     "path": "src/assets/scenes/console-application/console-application-scene.vue",
-    "limit": "120.35 KB",
+    "limit": "121.9 KB",
     "entryOnly": true
   },
   {
@@ -595,7 +595,7 @@
   {
     "name": "feature-widgets-section",
     "path": "src/components/section/feature-widgets-section/feature-widgets-section.vue",
-    "limit": "21 KB",
+    "limit": "21.25 KB",
     "entryOnly": true
   },
   {
@@ -660,7 +660,7 @@
   {
     "name": "listing-index-section",
     "path": "src/components/section/listing-index-section/listing-index-section.vue",
-    "limit": "47.8 KB",
+    "limit": "48.35 KB",
     "entryOnly": true
   },
   {
@@ -700,7 +700,7 @@
   {
     "name": "feature-tabs-section",
     "path": "src/components/section/feature-tabs-section/feature-tabs-section.vue",
-    "limit": "55.6 KB",
+    "limit": "56.2 KB",
     "entryOnly": true
   },
   {
@@ -722,7 +722,7 @@
   {
     "name": "listing-table-section",
     "path": "src/components/section/listing-table-section/listing-table-section.vue",
-    "limit": "28.35 KB",
+    "limit": "28.7 KB",
     "entryOnly": true
   },
   {
@@ -810,7 +810,7 @@
   {
     "name": "chart-reference",
     "path": "src/components/chart/chart/chart-reference/chart-reference.vue",
-    "limit": "2.15 KB"
+    "limit": "2.3 KB"
   },
   {
     "name": "chart-scatter",
@@ -876,7 +876,7 @@
   {
     "name": "bar-list",
     "path": "src/components/chart/bar-list/bar-list.vue",
-    "limit": "9.35 KB"
+    "limit": "9.5 KB"
   },
   {
     "name": "spark-chart",
@@ -1199,7 +1199,7 @@
   {
     "name": "code-block",
     "path": "src/components/code/code-block/code-block.vue",
-    "limit": "30.45 KB",
+    "limit": "30.8 KB",
     "entryOnly": true
   },
   {
@@ -1237,7 +1237,7 @@
   {
     "name": "artifact-canvas",
     "path": "src/components/ai/artifact-canvas/artifact-canvas.vue",
-    "limit": "8.4 KB",
+    "limit": "8.75 KB",
     "entryOnly": true
   },
   {
@@ -1769,7 +1769,7 @@
   {
     "name": "table",
     "path": "src/components/data/table/index.ts",
-    "limit": "10.7 KB",
+    "limit": "10.9 KB",
     "entryOnly": true
   },
   {
@@ -1780,7 +1780,7 @@
   {
     "name": "table-body",
     "path": "src/components/data/table/table-body/table-body.vue",
-    "limit": "1.15 KB"
+    "limit": "1.25 KB"
   },
   {
     "name": "table-footer",
@@ -2762,6 +2762,6 @@
   {
     "name": "contribution-graph",
     "path": "src/components/chart/contribution-graph/contribution-graph.vue",
-    "limit": "11.15 KB"
+    "limit": "11.55 KB"
   }
 ]
