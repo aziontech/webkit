@@ -4,7 +4,7 @@
 
 <template>
   <BreadcrumbItem
-    label="Page Name"
+    label="Domains"
     href="/domains"
     disabled
   />

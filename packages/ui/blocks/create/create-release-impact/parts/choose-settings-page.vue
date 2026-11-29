@@ -62,7 +62,7 @@
         class="layout-column-focused layout-boundary flex min-w-0 flex-1 flex-col gap-(--layout-section-gap)"
       >
         <PageHeader
-          title="Select Deployment Settings"
+          title="Select deployment settings"
           description="A Deployment Setting binds a service, and optionally a firewall and an error page. Selecting one deploys into every environment and workload that uses it."
           size="large"
         />
@@ -83,7 +83,7 @@
               v-model="search"
               size="large"
               :placeholder="`Search ${total} Deployment Settings`"
-              aria-label="Search Deployment Settings"
+              aria-label="Search deployment settings"
               class="min-w-0 grow basis-(--container-2xs)"
             >
               <template #leading>

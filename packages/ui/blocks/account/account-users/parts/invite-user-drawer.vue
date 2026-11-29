@@ -76,16 +76,16 @@
       <form
         ref="formEl"
         class="flex min-h-0 flex-1 flex-col"
-        aria-label="Invite User"
+        aria-label="Invite user"
         novalidate
         @submit.prevent="sendInvite"
       >
         <PanelHeader class="w-full">
-          <DrawerTitle>Invite User</DrawerTitle>
+          <DrawerTitle>Invite user</DrawerTitle>
         </PanelHeader>
         <PanelBody>
           <fieldset class="m-0 flex min-w-0 flex-col gap-(--spacing-lg) border-0 p-0">
-            <legend class="sr-only">Invite User</legend>
+            <legend class="sr-only">Invite user</legend>
             <DrawerDescription>
               They get an email with a link to join this account. Their role decides what they can
               do on the account; their teams decide which resources they reach.

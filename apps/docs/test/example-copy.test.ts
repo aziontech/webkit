@@ -3,7 +3,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
 
-import { readCatalog, SPECS, AZION_UI } from '../plugins/paths.ts'
+import { AZION_UI, readCatalog, SPECS } from '../plugins/paths.ts'
 
 type ExampleFile = { component: string; examples: { name: string; summary?: string }[] }
 

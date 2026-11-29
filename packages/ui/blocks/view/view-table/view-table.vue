@@ -194,7 +194,7 @@
           />
           <Button
             v-if="error || loading || status !== 'empty'"
-            label="Create Resource"
+            label="Create resource"
             icon="az az-plus"
             variant="primary"
             size="medium"
@@ -236,7 +236,7 @@
                 >
                   <template #actions>
                     <Button
-                      label="Create Resource"
+                      label="Create resource"
                       icon="az az-plus"
                       variant="primary"
                       size="medium"

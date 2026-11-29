@@ -14,7 +14,7 @@
     </template>
     <template #actions>
       <Button
-        label="Create Workload"
+        label="Create workload"
         icon="az az-plus"
         variant="primary"
         size="medium"

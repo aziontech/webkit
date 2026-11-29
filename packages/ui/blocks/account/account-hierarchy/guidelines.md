@@ -18,11 +18,11 @@ Where an account admin arranges the account's hierarchy. Workspaces sit under gr
 
 ### A. Page heading — `PageHeader`, `Button` (required)
 
-Title `Manage resources` and one sentence on what the hierarchy decides. The page's primary, `Create Workspace` at `size="medium"`, sits in the heading's actions as on every sibling list page. Refresh and the details toggle stay at the end of the toolbar, so the heading holds one action that stretches cleanly on phones.
+Title `Manage resources` and one sentence on what the hierarchy decides. The page's primary, `Create workspace` at `size="medium"`, sits in the heading's actions as on every sibling list page. Refresh and the details toggle stay at the end of the toolbar, so the heading holds one action that stretches cleanly on phones.
 
 ### B. Toolbar — `Button`, `Tooltip`, `IconButton` (required)
 
-A `role="group"` row named `Resource actions`: Create Group (outlined), a divider, then Move, Labels and Delete. The three bulk actions are disabled until something is selected and act on every selected row, at any depth. At the end, Refresh (spins while the table reloads) and a transparent `Hide details` / `Show details` that toggles the details panel (`aria-expanded`, `aria-controls`). The row wraps on narrow screens.
+A `role="group"` row named `Resource actions`: Create group (outlined), a divider, then Move, Labels and Delete. The three bulk actions are disabled until something is selected and act on every selected row, at any depth. At the end, Refresh (spins while the table reloads) and a transparent `Hide details` / `Show details` that toggles the details panel (`aria-expanded`, `aria-controls`). The row wraps on narrow screens.
 
 ### C. Resource tree — `Input`, `Card`, `DataTable`, `TableCellActions`, `TableCellId`, `TableCellStatus`, `TableCellTags`, `TableCellTime`, `Avatar`, `Tag`, `DropdownMenu`, `Link` (required)
 
@@ -50,7 +50,7 @@ Title `Delete <name>` or `Delete 3 resources`. The description counts what is in
 
 ### H. Empty and failure — `EmptyState`, `Alert` (conditional)
 
-No resource: a flush `EmptyState` with Create Workspace replaces the table. Load failure: a danger `Alert` with Retry takes the table's place; the heading and toolbar stay.
+No resource: a flush `EmptyState` with Create workspace replaces the table. Load failure: a danger `Alert` with Retry takes the table's place; the heading and toolbar stay.
 
 ### Outcomes — through `toast`
 
@@ -124,7 +124,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
-- **Title:** `Manage resources`. **Create:** `Create Workspace`, `Create Group` (the entity keeps its capital, as in `Create Team`).
+- **Title:** `Manage resources`. **Create:** `Create workspace`, `Create group` (the entity keeps its capital, as in `Create team`).
 - **Search:** `Search resources`; no match `No matching resources`, `No resource matches “…”.`, `Clear search`.
 - **Bulk:** `Move`, `Labels`, `Delete`; row menu `View details`, `Move`, `Edit labels`, `Delete`.
 - **Panel:** `No resource selected`, `1 resource selected`; empty states `Select a resource`, `Several resources selected`, `No labels`; `Select a resource to see its role bindings and labels.`; `Select a single resource to see its role bindings.`; `This resource has no labels.`
@@ -144,7 +144,7 @@ Then delete `sample.ts` and its import.
 
 - Default: two organizations, three groups and six workspaces (`resources`); the first organization and its first group open, nothing selected, and every action wired.
 - Selected: one workspace selected (`selectedKeys`); bulk actions enabled and the details panel filled.
-- Empty: no resource (`resources` is `[]`); an empty state with Create Workspace.
+- Empty: no resource (`resources` is `[]`); an empty state with Create workspace.
 - Loading: the first load (`loading` with no `resources`); the table's loading rows.
 - Error: the hierarchy did not load (`error` is set); a danger Alert with the message and Retry.
 

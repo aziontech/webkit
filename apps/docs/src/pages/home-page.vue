@@ -191,6 +191,7 @@
         </p>
       </header>
       <DocCardGroup
+        key="ai-features"
         v-if="position === 0"
         :columns="2"
         :mobile-columns="1"
@@ -205,6 +206,7 @@
         />
       </DocCardGroup>
       <DocCardGroup
+        key="explore"
         v-else-if="position === 1"
         :columns="3"
         :mobile-columns="1"
@@ -219,6 +221,7 @@
         />
       </DocCardGroup>
       <DocCardGroup
+        key="features"
         v-else
         :columns="3"
         :mobile-columns="1"

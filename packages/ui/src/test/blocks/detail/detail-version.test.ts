@@ -39,8 +39,8 @@ afterEach(() => {
 describe('detail-version#DeviceGroups', () => {
   it('validates the add drawer and adds the group to the table', async () => {
     render(DeviceGroups)
-    await fireEvent.click(screen.getByRole('button', { name: 'Add Device Group' }))
-    const drawer = await screen.findByRole('dialog', { name: 'Add Device Group' })
+    await fireEvent.click(screen.getByRole('button', { name: 'Add device group' }))
+    const drawer = await screen.findByRole('dialog', { name: 'Add device group' })
     const submit = drawer.querySelector<HTMLButtonElement>('button[type="submit"]')!
     await fireEvent.click(submit)
     expect(await screen.findByText('Enter a name for the device group.')).toBeTruthy()
@@ -123,9 +123,9 @@ describe('detail-version#CacheSettings', () => {
       await import('../../../../blocks/detail/detail-version/variants/cache-settings.vue')
     render(CacheSettings)
     expect(screen.getByTestId('version-detail-bar')).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Add Cache Settings' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Add cache settings' })).toBeTruthy()
     await fireEvent.click(screen.getByRole('button', { name: 'static-assets' }))
-    expect(await screen.findByRole('dialog', { name: 'Edit Cache Settings' })).toBeTruthy()
+    expect(await screen.findByRole('dialog', { name: 'Edit cache settings' })).toBeTruthy()
   })
 })
 

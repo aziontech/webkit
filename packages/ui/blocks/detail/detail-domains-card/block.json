@@ -37,12 +37,12 @@
     },
     {
       "name": "Empty",
-      "summary": "A resource with no domains: the table shows its empty state and the footer counts 0 domains beside Add Domain.",
+      "summary": "A resource with no domains: the table shows its empty state and the footer counts 0 domains beside Add domain.",
       "file": "variants/empty.vue"
     },
     {
       "name": "Error",
-      "summary": "The domains could not load: a danger Alert with Retry takes the table's place, and the footer keeps Add Domain.",
+      "summary": "The domains could not load: a danger Alert with Retry takes the table's place, and the footer keeps Add domain.",
       "file": "variants/error.vue"
     }
   ]

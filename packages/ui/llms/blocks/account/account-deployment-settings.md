@@ -1,6 +1,6 @@
 # AccountDeploymentSettings (`account/account-deployment-settings`)
 
-> The account's Build and deployment settings. A `PageHeader` with Documentation and the primary Create Deployment Setting, a closable info `Alert` that explains what a Deployment Setting is, then three `SettingsGroup`s. New service defaults: a flush `Card` of `SettingsRow`s in an `Item.List` with a binding policy `Select`, a deployment policy `Select` and an Apply to existing `Switch`, saved through a `SaveBar` that appears only with unsaved changes (Discard, Save). All services: a collapsible `Accordion` whose trigger counts the services and tags how many share a setting; inside, a search `Input` (a small `EmptyState` with Clear search when nothing matches) and, ten services per page with `Pagination`, one row per environment with environment and policy `Tag`s, a `Select` that rebinds it to a matching Deployment Setting (inactive ones disabled), and Linked automatically and Shared `Tag`s; a rebind ends in a toast that warns when the setting now reaches several services. Deployment Settings: the view-table controls row (`PropertyFilter`, Refresh and Download CSV as `IconButton`s with a `Tooltip`, `CollectionPreferences`) over a `DataTable` on one `useCollection` (Name with a System `Tag` for Default, Services with a Shared `Tag` and the service names on a `Tooltip`, Type hidden by default, Binding policy, Deployment policy, `TableCellStatus`, `TableCellTime` for Last modified, `TableCellActions` with Edit, Clone and Delete behind a `ConfirmDialog`). Create and Edit open a large `Drawer` form (Name, Description, Active `Switch`, binding and deployment policy `RadioGroup`s). Loading draws `Skeleton`s; no services draws an `EmptyState`. Its toasts go through `toast` into the app's one toast region. A page body for ConsoleLayout, rendered in its default slot.
+> The account's Build and deployment settings. A `PageHeader` with Documentation and the primary Create deployment setting, a closable info `Alert` that explains what a Deployment Setting is, then three `SettingsGroup`s. New service defaults: a flush `Card` of `SettingsRow`s in an `Item.List` with a binding policy `Select`, a deployment policy `Select` and an Apply to existing `Switch`, saved through a `SaveBar` that appears only with unsaved changes (Discard, Save). All services: a collapsible `Accordion` whose trigger counts the services and tags how many share a setting; inside, a search `Input` (a small `EmptyState` with Clear search when nothing matches) and, ten services per page with `Pagination`, one row per environment with environment and policy `Tag`s, a `Select` that rebinds it to a matching Deployment Setting (inactive ones disabled), and Linked automatically and Shared `Tag`s; a rebind ends in a toast that warns when the setting now reaches several services. Deployment Settings: the view-table controls row (`PropertyFilter`, Refresh and Download CSV as `IconButton`s with a `Tooltip`, `CollectionPreferences`) over a `DataTable` on one `useCollection` (Name with a System `Tag` for Default, Services with a Shared `Tag` and the service names on a `Tooltip`, Type hidden by default, Binding policy, Deployment policy, `TableCellStatus`, `TableCellTime` for Last modified, `TableCellActions` with Edit, Clone and Delete behind a `ConfirmDialog`). Create and Edit open a large `Drawer` form (Name, Description, Active `Switch`, binding and deployment policy `RadioGroup`s). Loading draws `Skeleton`s; no services draws an `EmptyState`. Its toasts go through `toast` into the app's one toast region. A page body for ConsoleLayout, rendered in its default slot.
 
 - Surface: app
 - Source: `blocks/account/account-deployment-settings/account-deployment-settings.vue` in `@aziontech/ui`
@@ -30,7 +30,7 @@ How every deploy in the account routes. A Deployment Setting holds a binding pol
 
 ### A. Page heading — `PageHeader`, `Button` (required)
 
-Title `Build and deployment` and one sentence that says every environment is linked automatically. Actions: Documentation and the primary `Create Deployment Setting` at `size="medium"`, which opens the drawer (G).
+Title `Build and deployment` and one sentence that says every environment is linked automatically. Actions: Documentation and the primary `Create deployment setting` at `size="medium"`, which opens the drawer (G).
 
 ### B. What a Deployment Setting is — `Alert` (required)
 
@@ -54,7 +54,7 @@ The view-table controls row (`view/view-table`): a `PropertyFilter` over name, r
 
 ### G. Create and edit drawer — `Drawer`, `DrawerContent`, `DrawerTitle`, `PanelHeader`, `PanelBody`, `PanelFooter`, `Field`, `Textarea`, `RadioGroup` (required)
 
-This page owns the Deployment Setting form, in a large right `Drawer` (`create/create-drawer#DeploymentSettings` should match it field for field): General (Name, required and unique; Description; Active `Switch`) and Routing and policy (binding policy and deployment policy as `RadioGroup`s with a description each, starting from the saved defaults). Edit opens the same form filled, titled `Edit Deployment Setting`, with the deployment policy locked because it cannot change after creation. Cancel and the primary `Create Deployment Setting` or `Save changes`, which applies the setting to the table at once, closes the drawer and emits `create` or `update`. A missing or taken name shows on the field after submit and focus moves to it.
+This page owns the Deployment Setting form, in a large right `Drawer` (`create/create-drawer#DeploymentSettings` should match it field for field): General (Name, required and unique; Description; Active `Switch`) and Routing and policy (binding policy and deployment policy as `RadioGroup`s with a description each, starting from the saved defaults). Edit opens the same form filled, titled `Edit deployment setting`, with the deployment policy locked because it cannot change after creation. Cancel and the primary `Create deployment setting` or `Save changes`, which applies the setting to the table at once, closes the drawer and emits `create` or `update`. A missing or taken name shows on the field after submit and focus moves to it.
 
 ### H. Loading and no services — `Skeleton` (conditional)
 
@@ -136,7 +136,7 @@ Then delete `sample.ts` and its import, and persist `bind`, `create`, `update`, 
 
 ## Copy
 
-- **Title:** `Build and deployment`. **Action:** `Create Deployment Setting`; the drawer titles `Create Deployment Setting` and `Edit Deployment Setting`, the submits `Create Deployment Setting` and `Save changes`. The label does not change on the way in.
+- **Title:** `Build and deployment`. **Action:** `Create deployment setting`; the drawer titles `Create deployment setting` and `Edit deployment setting`, the submits `Create deployment setting` and `Save changes`. The label does not change on the way in.
 - **No match:** `No matching services`, `No service or setting matches “…”.`, `Clear search`.
 - **Sections:** `New service defaults`, `All services`, `Deployment Settings`.
 - **Policies:** `Strict`, `Flexible`; `Single`, `Versioned`.
@@ -150,7 +150,7 @@ Then delete `sample.ts` and its import, and persist `bind`, `create`, `update`, 
 - Each section title is an h2 with an anchor; the services accordion trigger is an h3 under it.
 - Every environment `Select` is named `Deployment Setting for <service> <environment>`; the default `Select`s and the Switch take their row's title as their name.
 - The services search is named, and a search with no match is announced as a status.
-- The filter is named Filter Deployment Settings; Refresh and Download CSV are icon buttons with an accessible name and a tooltip; the row menu is named `Actions for <setting>`.
+- The filter is named Filter deployment settings; Refresh and Download CSV are icon buttons with an accessible name and a tooltip; the row menu is named `Actions for <setting>`.
 - The Services cell is focusable so its tooltip with the service names is reachable by keyboard.
 - The SaveBar motion has a `motion-reduce` fallback.
 - `⌘ S` (`Ctrl S` off Apple) saves the deployment defaults while the `SaveBar` shows unsaved changes, the same as Save, and stops the browser's own save; with no changes it does nothing. Save carries `aria-keyshortcuts` and a `Kbd` keycap.
@@ -567,7 +567,7 @@ Each variant is the same screen in another state: `get_block("account/account-de
             target="_blank"
           />
           <Button
-            label="Create Deployment Setting"
+            label="Create deployment setting"
             icon="az az-plus"
             variant="primary"
             size="medium"
@@ -631,7 +631,7 @@ Each variant is the same screen in another state: `get_block("account/account-de
 
     <ConfirmDialog
       v-model:open="deleteOpen"
-      title="Delete Deployment Setting"
+      title="Delete deployment setting"
       :description="deleteDescription"
       confirm-label="Delete"
       size="small"
@@ -1409,7 +1409,7 @@ export const savedDefaultsDescription = (
   const nameError = ref('')
   const formEl = ref<HTMLFormElement | null>(null)
   const drawerTitle = computed(() =>
-    editingId.value ? 'Edit Deployment Setting' : 'Create Deployment Setting'
+    editingId.value ? 'Edit deployment setting' : 'Create deployment setting'
   )
 
   const openCreate = () => {
@@ -1594,7 +1594,7 @@ export const savedDefaultsDescription = (
             />
             <Button
               type="submit"
-              :label="editingId ? 'Save changes' : 'Create Deployment Setting'"
+              :label="editingId ? 'Save changes' : 'Create deployment setting'"
               variant="primary"
               size="medium"
             />
@@ -1731,8 +1731,8 @@ export const savedDefaultsDescription = (
         <div class="flex min-w-0 grow basis-(--container-2xs)">
           <PropertyFilter
             v-bind="propertyFilterProps"
-            placeholder="Filter Deployment Settings"
-            aria-label="Filter Deployment Settings"
+            placeholder="Filter deployment settings"
+            aria-label="Filter deployment settings"
           />
         </div>
         <div class="flex shrink-0 flex-wrap items-center gap-(--spacing-xs)">

@@ -9,7 +9,7 @@
       author="Priya Patel"
       from="customer"
       channel="chat"
-      timestamp="2026-11-21T14:05:00Z"
+      timestamp="2026-11-09T14:05:00Z"
     >
       My site returns a 502 error since this morning.
     </MessageThread.Item>
@@ -17,13 +17,13 @@
       type="note"
       author="John Smith"
       from="agent"
-      timestamp="2026-11-21T14:09:00Z"
+      timestamp="2026-11-09T14:09:00Z"
     >
       The origin for acme-store is timing out. Escalating to the networking team.
     </MessageThread.Item>
     <MessageThread.Item
       type="event"
-      timestamp="2026-11-21T14:10:00Z"
+      timestamp="2026-11-09T14:10:00Z"
     >
       John Smith assigned the ticket to Networking
     </MessageThread.Item>

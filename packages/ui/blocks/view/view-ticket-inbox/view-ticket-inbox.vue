@@ -244,7 +244,7 @@
         >
           <template #actions>
             <Button
-              label="Create Ticket"
+              label="Create ticket"
               icon="az az-plus"
               variant="primary"
               size="medium"

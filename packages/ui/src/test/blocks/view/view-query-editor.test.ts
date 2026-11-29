@@ -321,14 +321,14 @@ describe('view/view-query-editor keyboard', () => {
     expect(view.emitted('run')).toBeUndefined()
   })
 
-  it('submits Create Database on Command Enter', async () => {
+  it('submits Create database on Command Enter', async () => {
     const view = render(CreateDatabase)
     const name = view.getByRole('textbox', { name: 'Name' })
     expect(
-      view.getByRole('button', { name: 'Create Database' }).getAttribute('aria-keyshortcuts')
+      view.getByRole('button', { name: 'Create database' }).getAttribute('aria-keyshortcuts')
     ).toBe('Meta+Enter Control+Enter')
     const hint = view
-      .getByRole('button', { name: 'Create Database' })
+      .getByRole('button', { name: 'Create database' })
       .querySelector('[data-testid="shortcut-hint"]')!
     expect(hint.classList.contains('pointer-coarse:hidden')).toBe(true)
     pressShortcut('Enter', name)

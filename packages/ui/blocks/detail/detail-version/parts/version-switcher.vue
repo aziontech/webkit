@@ -105,7 +105,7 @@
               class="az az-circle-plus"
               aria-hidden="true"
             />
-            Add Version
+            Add version
           </span>
         </Select.Item>
       </template>

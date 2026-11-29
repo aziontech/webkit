@@ -2,11 +2,11 @@
   import Breadcrumb from '@aziontech/ui/breadcrumb-root'
 
   const items = [
-    { label: 'Page Name', href: '#' },
-    { label: 'Page Name', href: '#' },
-    { label: 'Page Name', href: '#' },
-    { label: 'Page Name', href: '#' },
-    { label: 'Current Page', active: true }
+    { label: 'Home', href: '/' },
+    { label: 'Resources', href: '/resources' },
+    { label: 'web-app', href: '/resources/web-app' },
+    { label: 'Rules', href: '/resources/web-app/rules' },
+    { label: 'Edit rule', active: true }
   ]
 </script>
 

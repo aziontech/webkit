@@ -58,7 +58,7 @@ test.describe('demo flows', () => {
 
   test('list → create → detail', async ({ page }) => {
     await page.goto(`${DEMOS}/resources`)
-    await page.getByRole('button', { name: 'Create Resource' }).first().click()
+    await page.getByRole('button', { name: 'Create resource' }).first().click()
     await expect(page).toHaveURL(/\/resources\/new$/)
     await page.getByRole('textbox', { name: 'Name', exact: true }).fill('shop-api')
     await page.getByRole('textbox', { name: 'Domain name', exact: true }).fill('shop.example.com')

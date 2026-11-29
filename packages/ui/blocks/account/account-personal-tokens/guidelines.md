@@ -17,7 +17,7 @@ The Personal tokens page of the account settings. A person creates a token for a
 
 ### A. Page heading — `ConfigProvider`, `PageHeader`, `Button` (required)
 
-Title `Personal tokens` and one sentence that says what a token does and that it is shown once. Actions: the outlined Documentation button and the primary `Create Personal Token` at `size="medium"`. `ConfigProvider` only fixes the clock (`now`) for the sample, a test or a server render, so the expiry dates and relative times read the same everywhere; with live data and no `now` they read the real clock.
+Title `Personal tokens` and one sentence that says what a token does and that it is shown once. Actions: the outlined Documentation button and the primary `Create personal token` at `size="medium"`. `ConfigProvider` only fixes the clock (`now`) for the sample, a test or a server render, so the expiry dates and relative times read the same everywhere; with live data and no `now` they read the real clock.
 
 ### B. Controls row — `PropertyFilter`, `Tooltip`, `IconButton`, `CollectionPreferences` (required)
 
@@ -33,7 +33,7 @@ One `useCollection` over the rows, `DataTable` bound with `v-bind="tableProps"` 
 
 ### E. No match and empty — `EmptyState` (required)
 
-The table's `#empty` slot holds `No matching tokens` with Clear filters; an account without tokens shows `No personal tokens yet` with Create Personal Token in a flush `Card` instead of the controls row and the table.
+The table's `#empty` slot holds `No matching tokens` with Clear filters; an account without tokens shows `No personal tokens yet` with Create personal token in a flush `Card` instead of the controls row and the table.
 
 ### F. Load failure — `Alert` (conditional)
 
@@ -41,7 +41,7 @@ When the list does not load, a danger `Alert` with Retry takes the table's place
 
 ### G. Create drawer — `Drawer`, `DrawerContent`, `PanelHeader`, `DrawerTitle`, `PanelBody`, `SettingsGroup`, `PanelFooter` (required)
 
-A large right `Drawer` with one `form`: General (Name, Description) and Expiration. Titled `Create Personal Token`. Footer: Cancel and `Create Personal Token`, so the label does not change on the way in. Create emits `create` with the values; the fields lock while `creating` is set.
+A large right `Drawer` with one `form`: General (Name, Description) and Expiration. Titled `Create personal token`. Footer: Cancel and `Create personal token`, so the label does not change on the way in. Create emits `create` with the values; the fields lock while `creating` is set.
 
 ### H. Fields — `Field`, `Input`, `Textarea`, `Select`, `DatePickerRoot`, `FieldDescription` (required)
 
@@ -133,7 +133,7 @@ Then delete `sample.ts` and its import.
 
 ## Copy
 
-- **Title:** `Personal tokens`. **Create:** `Create Personal Token` on the page, as the drawer title and on the footer submit.
+- **Title:** `Personal tokens`. **Create:** `Create personal token` on the page, as the drawer title and on the footer submit.
 - **Status:** `Active`, `Expires in 3 days`, `Expired`, `Revoked`. **Last used:** relative time, or `Never used`.
 - **Reveal:** title `Copy your new token`; warning `Copy the token and store it somewhere safe, such as a secret manager. After you close this dialog, it cannot be shown again; create a new one if it is lost.`
 - **Revoke:** title `Revoke token`; description `Scripts and tools that use “<name>” stop working right away. You cannot undo this.`; button `Revoke token`; toast `Token “<name>” revoked. Requests that use it are now refused.`
@@ -151,7 +151,7 @@ Then delete `sample.ts` and its import.
 ## States
 
 - Default: `tokens` holds four tokens (active, expiring in 5 days, expired, revoked) with the property filter, Refresh, Download CSV, preferences, sorting, row menus, the create drawer, the reveal, revoke and delete wired.
-- Empty: no token (`tokens` is `[]`); the heading and a flush empty state with Create Personal Token.
+- Empty: no token (`tokens` is `[]`); the heading and a flush empty state with Create personal token.
 - Loading: the first load (`loading` with no `tokens`); controls row and the table's loading rows.
 - Error: the list did not load (`error` is set); a danger Alert with the message and Retry replaces the table.
 - Created: the one-time reveal dialog open after Create (`secret` holds the returned token).

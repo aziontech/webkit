@@ -41,6 +41,14 @@ describe('create-hub', () => {
     expect(within(list).getAllByRole('listitem')).toHaveLength(12)
   })
 
+  it('dates the sample repositories against the fixed sample clock, not the real one', () => {
+    render(CreateHubConnected)
+    const list = screen.getByRole('list', { name: 'Repositories in jane-doe' })
+    const first = within(list).getAllByRole('listitem')[0]!
+    expect(first.textContent).toContain('next-js-boilerplate')
+    expect(first.textContent).toContain('2 hours ago')
+  })
+
   it('renders a no-match EmptyState with Clear search for the repository search', async () => {
     render(CreateHubConnected)
     await fireEvent.update(

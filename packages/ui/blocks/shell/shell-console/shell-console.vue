@@ -183,7 +183,7 @@
               aria-hidden="true"
             />
           </template>
-          Create Application
+          Create application
         </Command.Item>
         <Command.Item value="action:theme">
           <template #leading>
@@ -346,7 +346,7 @@
                 target="_blank"
               />
               <Button
-                label="Create Application"
+                label="Create application"
                 icon="az az-plus"
                 variant="outline"
                 size="medium"

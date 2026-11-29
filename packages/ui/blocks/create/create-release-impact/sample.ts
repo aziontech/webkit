@@ -183,7 +183,7 @@ export const sampleSettingsGroups: ReleaseImpactSettingsGroup[] = [
     label: 'Inactive',
     selectable: false,
     notice: 'Activate this Deployment Setting before a release can deploy with it.',
-    action: 'Activate in Deployment Settings',
+    action: 'Activate in deployment settings',
     href: 'https://example.com/deployment-settings/legacy-checkout',
     items: [
       {

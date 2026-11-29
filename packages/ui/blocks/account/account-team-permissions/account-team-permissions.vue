@@ -71,23 +71,23 @@
   type TeamRow = TeamPermissionsTeam & { permissionNames: string[] }
 
   const permissionLabels: Record<string, string> = {
-    'applications.view': 'View Applications',
-    'applications.edit': 'Edit Applications',
-    'domains.view': 'View Domains',
-    'domains.edit': 'Edit Domains',
-    'firewall.view': 'View Firewall',
-    'firewall.edit': 'Edit Firewall',
-    'certificates.view': 'View Certificates',
-    'certificates.edit': 'Edit Certificates',
-    'storage.view': 'View Storage',
-    'storage.edit': 'Edit Storage',
-    'metrics.view': 'View Metrics',
-    'logs.view': 'View Logs',
-    'billing.view': 'View Billing',
-    'billing.edit': 'Edit Billing',
-    'users.view': 'View Users',
-    'users.edit': 'Edit Users',
-    'tokens.edit': 'Manage Personal Tokens'
+    'applications.view': 'View applications',
+    'applications.edit': 'Edit applications',
+    'domains.view': 'View domains',
+    'domains.edit': 'Edit domains',
+    'firewall.view': 'View firewall',
+    'firewall.edit': 'Edit firewall',
+    'certificates.view': 'View certificates',
+    'certificates.edit': 'Edit certificates',
+    'storage.view': 'View storage',
+    'storage.edit': 'Edit storage',
+    'metrics.view': 'View metrics',
+    'logs.view': 'View logs',
+    'billing.view': 'View billing',
+    'billing.edit': 'Edit billing',
+    'users.view': 'View users',
+    'users.edit': 'Edit users',
+    'tokens.edit': 'Manage personal tokens'
   }
   const allPermissions = Object.keys(permissionLabels)
 
@@ -199,7 +199,7 @@
             target="_blank"
           />
           <Button
-            label="Create Team"
+            label="Create team"
             icon="az az-plus"
             variant="primary"
             size="medium"
@@ -283,7 +283,7 @@
             >
               <template #actions>
                 <Button
-                  label="Create Team"
+                  label="Create team"
                   icon="az az-plus"
                   variant="secondary"
                   size="small"

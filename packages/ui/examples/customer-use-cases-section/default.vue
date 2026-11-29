@@ -16,7 +16,7 @@
       },
       {
         icon: 'az az-search',
-        title: 'Search Applications',
+        title: 'Search applications',
         description: 'Power search with vector similarity queries on stored embeddings.'
       },
       {

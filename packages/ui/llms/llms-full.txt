@@ -2669,7 +2669,7 @@ What each prop and event does, and the go-live code: [blocks/account/account-dep
 
 ## Copy
 
-- **Title:** `Build and deployment`. **Action:** `Create Deployment Setting`; the drawer titles `Create Deployment Setting` and `Edit Deployment Setting`, the submits `Create Deployment Setting` and `Save changes`. The label does not change on the way in.
+- **Title:** `Build and deployment`. **Action:** `Create deployment setting`; the drawer titles `Create deployment setting` and `Edit deployment setting`, the submits `Create deployment setting` and `Save changes`. The label does not change on the way in.
 - **No match:** `No matching services`, `No service or setting matches “…”.`, `Clear search`.
 - **Sections:** `New service defaults`, `All services`, `Deployment Settings`.
 - **Policies:** `Strict`, `Flexible`; `Single`, `Versioned`.
@@ -2683,7 +2683,7 @@ What each prop and event does, and the go-live code: [blocks/account/account-dep
 - Each section title is an h2 with an anchor; the services accordion trigger is an h3 under it.
 - Every environment `Select` is named `Deployment Setting for <service> <environment>`; the default `Select`s and the Switch take their row's title as their name.
 - The services search is named, and a search with no match is announced as a status.
-- The filter is named Filter Deployment Settings; Refresh and Download CSV are icon buttons with an accessible name and a tooltip; the row menu is named `Actions for <setting>`.
+- The filter is named Filter deployment settings; Refresh and Download CSV are icon buttons with an accessible name and a tooltip; the row menu is named `Actions for <setting>`.
 - The Services cell is focusable so its tooltip with the service names is reachable by keyboard.
 - The SaveBar motion has a `motion-reduce` fallback.
 - `⌘ S` (`Ctrl S` off Apple) saves the deployment defaults while the `SaveBar` shows unsaved changes, the same as Save, and stops the browser's own save; with no changes it does nothing. Save carries `aria-keyshortcuts` and a `Kbd` keycap.
@@ -2778,7 +2778,7 @@ What each prop and event does, and the go-live code: [blocks/account/account-hie
 
 ## Copy
 
-- **Title:** `Manage resources`. **Create:** `Create Workspace`, `Create Group` (the entity keeps its capital, as in `Create Team`).
+- **Title:** `Manage resources`. **Create:** `Create workspace`, `Create group` (the entity keeps its capital, as in `Create team`).
 - **Search:** `Search resources`; no match `No matching resources`, `No resource matches “…”.`, `Clear search`.
 - **Bulk:** `Move`, `Labels`, `Delete`; row menu `View details`, `Move`, `Edit labels`, `Delete`.
 - **Panel:** `No resource selected`, `1 resource selected`; empty states `Select a resource`, `Several resources selected`, `No labels`; `Select a resource to see its role bindings and labels.`; `Select a single resource to see its role bindings.`; `This resource has no labels.`
@@ -2798,7 +2798,7 @@ What each prop and event does, and the go-live code: [blocks/account/account-hie
 
 - Default: two organizations, three groups and six workspaces (`resources`); the first organization and its first group open, nothing selected, and every action wired.
 - Selected: one workspace selected (`selectedKeys`); bulk actions enabled and the details panel filled.
-- Empty: no resource (`resources` is `[]`); an empty state with Create Workspace.
+- Empty: no resource (`resources` is `[]`); an empty state with Create workspace.
 - Loading: the first load (`loading` with no `resources`); the table's loading rows.
 - Error: the hierarchy did not load (`error` is set); a danger Alert with the message and Retry.
 
@@ -2987,7 +2987,7 @@ What each prop and event does, and the go-live code: [blocks/account/account-onb
 - **Step line:** `Step 1 of 3`. **Heading:** the task: `Create your organization`.
 - **Field descriptions:** why it is asked: `How the app will greet you.`, `Usually your company. Everyone you invite will see it.`
 - **Required:** `This field is required.`
-- **Final action:** names what is created: `Create Organization`.
+- **Final action:** names what is created: `Create organization`.
 
 ## Accessibility
 
@@ -3000,7 +3000,7 @@ What each prop and event does, and the go-live code: [blocks/account/account-onb
 
 - Organization: step 1 of 3 (`step` is `0`, the default), name fields and the organization mark.
 - Plan: step 2 of 3 (`step` is `1`), the plans as rows; Free selects directly, Pro or Enterprise opens the upgrade drawer and selects only once Upgrade is pressed. The drawer is the Checkout of `account/account-change-plan-drawer` (What's included as a `PlanFeatureList`, the charge, the payment method and the billing address); keep its fields and copy identical to that block rather than diverging.
-- Profile: step 3 of 3 (`step` is `2`), the usage and role questions, the onboarding-session switch and Create Organization, which emits `submit` and locks the step while `loading` is set, then answers in one `Alert` in the card: `Organization created.` when `loading` turns off with no `error`, or the `error` message (`The organization wasn't created. Check your connection, then retry. Your answers are kept.`) with Retry.
+- Profile: step 3 of 3 (`step` is `2`), the usage and role questions, the onboarding-session switch and Create organization, which emits `submit` and locks the step while `loading` is set, then answers in one `Alert` in the card: `Organization created.` when `loading` turns off with no `error`, or the `error` message (`The organization wasn't created. Check your connection, then retry. Your answers are kept.`) with Retry.
 
 ## Related
 
@@ -3118,7 +3118,7 @@ What each prop and event does, and the go-live code: [blocks/account/account-pay
 
 # AccountPersonalTokens (`account/account-personal-tokens`)
 
-> The Personal tokens page of the account settings: a `PageHeader` with Documentation and Create Personal Token, the view-table controls row (`PropertyFilter` over name, description and status, Refresh and Download CSV…
+> The Personal tokens page of the account settings: a `PageHeader` with Documentation and Create personal token, the view-table controls row (`PropertyFilter` over name, description and status, Refresh and Download CSV…
 
 - Surface: app
 - Source: `blocks/account/account-personal-tokens/account-personal-tokens.vue` in `@aziontech/ui`
@@ -3184,7 +3184,7 @@ What each prop and event does, and the go-live code: [blocks/account/account-per
 
 ## Copy
 
-- **Title:** `Personal tokens`. **Create:** `Create Personal Token` on the page, as the drawer title and on the footer submit.
+- **Title:** `Personal tokens`. **Create:** `Create personal token` on the page, as the drawer title and on the footer submit.
 - **Status:** `Active`, `Expires in 3 days`, `Expired`, `Revoked`. **Last used:** relative time, or `Never used`.
 - **Reveal:** title `Copy your new token`; warning `Copy the token and store it somewhere safe, such as a secret manager. After you close this dialog, it cannot be shown again; create a new one if it is lost.`
 - **Revoke:** title `Revoke token`; description `Scripts and tools that use “<name>” stop working right away. You cannot undo this.`; button `Revoke token`; toast `Token “<name>” revoked. Requests that use it are now refused.`
@@ -3202,7 +3202,7 @@ What each prop and event does, and the go-live code: [blocks/account/account-per
 ## States
 
 - Default: `tokens` holds four tokens (active, expiring in 5 days, expired, revoked) with the property filter, Refresh, Download CSV, preferences, sorting, row menus, the create drawer, the reveal, revoke and delete wired.
-- Empty: no token (`tokens` is `[]`); the heading and a flush empty state with Create Personal Token.
+- Empty: no token (`tokens` is `[]`); the heading and a flush empty state with Create personal token.
 - Loading: the first load (`loading` with no `tokens`); controls row and the table's loading rows.
 - Error: the list did not load (`error` is set); a danger Alert with the message and Retry replaces the table.
 - Created: the one-time reveal dialog open after Create (`secret` holds the returned token).
@@ -3237,7 +3237,7 @@ What each prop and event does, and the go-live code: [blocks/account/account-per
 
 teams; teams and permissions; roles; roles and permissions; permission matrix; access control; rbac; create team; user groups; times e permissões; papéis e permissões; matriz de permissões; controle de acesso; criar time; edit team; team members; editar time; membros do time
 
-Who can do what in the account. An admin keeps one team per role (Administrators, Developers, Security, Finance), sees what each grants and how many people it covers, and creates or edits a team by ticking View and Edit per resource in one matrix. Two parts make up access, said the same way here and in `account/account-users`: a person's role decides what they can do on the account, and their teams decide which resources they reach, so the list of teams is the whole resource model. The list is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header and the `main`. Create Team and Edit Team are full pages in the creation frame instead (building block I).
+Who can do what in the account. An admin keeps one team per role (Administrators, Developers, Security, Finance), sees what each grants and how many people it covers, and creates or edits a team by ticking View and Edit per resource in one matrix. Two parts make up access, said the same way here and in `account/account-users`: a person's role decides what they can do on the account, and their teams decide which resources they reach, so the list of teams is the whole resource model. The list is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header and the `main`. Create team and Edit team are full pages in the creation frame instead (building block I).
 
 ## When to use
 
@@ -3292,11 +3292,11 @@ What each prop and event does, and the go-live code: [blocks/account/account-tea
 
 ## Copy
 
-- **Title:** `Teams and permissions`. **Create:** `Create Team`; the page title is `Create Team`, the save button `Create`.
+- **Title:** `Teams and permissions`. **Create:** `Create team`; the page title is `Create team`, the save button `Create`.
 - **Permissions:** `View <Resource>`, `Edit <Resource>`; the whole set reads `All permissions`.
 - **Matrix hint:** `What this team can see and change. 3 of 15 selected.`
 - **Errors:** `This field is required.` under Name; `Select at least one permission.` above the matrix.
-- **Edit:** the page title is `Edit Team`, the save button `Save changes`; `Team "Developers" updated.` after saving.
+- **Edit:** the page title is `Edit team`, the save button `Save changes`; `Team "Developers" updated.` after saving.
 - **Members:** `Add member`, `Search users of this account`, `Remove <name>`; `Choose a user to add.` when Add is pressed with nothing chosen.
 - **Delete:** `Delete team`; `The 12 members of “Developers” lose the permissions it grants, unless another team grants them.`
 - Follow `skills/azion-ui-microcopy`: sentence case, no "please", no exclamation marks.
@@ -3312,16 +3312,16 @@ What each prop and event does, and the go-live code: [blocks/account/account-tea
 - Table name links say where they go on their tooltip; the row menu is named `Actions for <team>`.
 - `/` focuses the property filter from anywhere on the page, except while typing in a field.
 - The team rows are one tab stop: Arrow Up and Arrow Down move between rows, Home and End jump to the first and last, Enter edits the focused team as the row menu's Edit does, and Delete or Backspace opens the delete dialog. After a delete, focus lands on the next row.
-- Create Team opens with focus in the Name field.
-- `⌘ Enter` (`Ctrl Enter` off Apple) submits Create Team from any field, the same as Create.
-- In Edit Team, `⌘ S` (`Ctrl S` off Apple) saves while the team has unsaved changes, the same as Save changes; with no changes it does nothing. Both buttons carry `aria-keyshortcuts` and a `Kbd` keycap.
+- Create team opens with focus in the Name field.
+- `⌘ Enter` (`Ctrl Enter` off Apple) submits Create team from any field, the same as Create.
+- In Edit team, `⌘ S` (`Ctrl S` off Apple) saves while the team has unsaved changes, the same as Save changes; with no changes it does nothing. Both buttons carry `aria-keyshortcuts` and a `Kbd` keycap.
 
 ## States
 
 - Default: `teams` holds five teams (one with every permission, one inactive with no members) with the property filter, Refresh, Download CSV, preferences, sorting, row menus, duplicate and delete wired.
-- CreateTeam: the create page in the creation frame (Back to Teams and permissions, no rail) with three permissions preselected; the matrix filter, Select all, Clear, Edit-implies-View, required name and at-least-one-permission errors, and a success toast on Create. Cancel and Create sit in a `SaveBar variant="centered"`, a raised card centred over the bottom of the scroll region, as on Edit Team. A filter with no match shows a small `EmptyState` with Clear filter.
+- CreateTeam: the create page in the creation frame (Back to Teams and permissions, no rail) with three permissions preselected; the matrix filter, Select all, Clear, Edit-implies-View, required name and at-least-one-permission errors, and a success toast on Create. Cancel and Create sit in a `SaveBar variant="centered"`, a raised card centred over the bottom of the scroll region, as on Edit team. A filter with no match shows a small `EmptyState` with Clear filter.
 - EditTeam: in the same creation frame, a saved team with three members and six permissions; add and remove members, Discard, Save changes with a success toast, Delete team behind a `ConfirmDialog`.
-- Empty: no team yet (`teams` is `[]`); the heading and an empty state with Create Team.
+- Empty: no team yet (`teams` is `[]`); the heading and an empty state with Create team.
 - Loading: the first load (`loading` with no `teams`); the controls row and the table's loading rows.
 - Error: the teams did not load (`error` is set); a danger Alert with the message and Retry.
 
@@ -3516,7 +3516,7 @@ What each prop and event does, and the go-live code: [blocks/account/account-use
 
 ## Copy
 
-- **Title:** `Users`. **Action:** `Invite User`; the drawer title `Invite User`, the submit `Send invitation`.
+- **Title:** `Users`. **Action:** `Invite user`; the drawer title `Invite user`, the submit `Send invitation`.
 - **Roles:** `Owner`, `Admin`, `Developer`, `Viewer`; the dialog `Edit role` with `Save role`.
 - **Statuses:** `Active`, `Invited`, `Inactive`; **Last active** for an invitation: `Not signed in yet`.
 - **Errors:** `Enter the email address to invite.`, `Enter an email address like name@example.com.`, `This person is already in the account.`, `Choose at least one team, or they get no access.`
@@ -3528,7 +3528,7 @@ What each prop and event does, and the go-live code: [blocks/account/account-use
 - The filter is named Filter users; Refresh and Download CSV are icon buttons with an accessible name and a tooltip.
 - Each Teams control is named `Teams of <person>`; the row menu is named `Actions for <person>`.
 - The role form is a `form` named Edit role; the `Select` is labelled Role and described by what the role allows.
-- The invite form is a `form` named Invite User; each `Field` ties its label, description and error to the control, and `Field.Error` is announced when it appears.
+- The invite form is a `form` named Invite user; each `Field` ties its label, description and error to the control, and `Field.Error` is announced when it appears.
 - After a failed Send, focus moves to the first invalid control.
 - The owner's locked controls are disabled and the reason is on the tooltip, not only in color.
 - `/` focuses the property filter from anywhere on the page, except while typing in a field.
@@ -4356,7 +4356,7 @@ Event: `retry`, `redeploy`.
 
 Slot: `actions`.
 
-A run whose rows are all queued has not started: the block raises no toast for it. Drop renders the block with its two Deployment Settings queued, opens its own confirm beside it, and on Deploy to Production opens the progress dialog and moves the rows through the run.
+A run whose rows are all queued has not started: the block raises no toast for it. Drop renders the block with its two Deployment Settings queued, opens its own confirm beside it, and on Deploy to production opens the progress dialog and moves the rows through the run.
 
 What each prop and event does, and the go-live code: [blocks/create/create-deploy-progress-dialog.md](blocks/create/create-deploy-progress-dialog.md).
 
@@ -4375,7 +4375,7 @@ What each prop and event does, and the go-live code: [blocks/create/create-deplo
 
 ## Copy
 
-- **Drop:** "New production deployment", "Dropped files", "Deploy to Production".
+- **Drop:** "New production deployment", "Dropped files", "Deploy to production".
 - **Title:** "Deploying… 2 of 5 done", "Deployed 5 Deployment Settings", "Deployed 4 of 5 Deployment Settings".
 - **Tally:** "4 succeeded, 1 failed. Each Deployment Setting deploys on its own, and the ones that succeeded stay live."
 - **Tags:** Queued, Deploying, Done, Failed. **Actions:** Retry failed, Hide (while running), Close.
@@ -4788,7 +4788,7 @@ What each prop and event does, and the go-live code: [blocks/create/create-drawe
 - Surface: app
 - Source: `blocks/create/create-hub/create-hub.vue` in `@aziontech/ui`
 - MCP: `get_block("create/create-hub")`
-- Components: Alert, AppHeader, `AppHeaderAccount`, Brand, Breadcrumb, Button, Card, EmptyState, IconButton, Input, IntegrationCard, Item, Link, PageHeader, ScrollArea, Select, Skeleton, `use-file-picker`, `use-locale`
+- Components: Alert, AppHeader, `AppHeaderAccount`, Brand, Breadcrumb, Button, Card, ConfigProvider, EmptyState, IconButton, Input, IntegrationCard, Item, Link, PageHeader, ScrollArea, Select, Skeleton, `use-file-picker`, `use-locale`
 - Skills: `azion-ui-create-surface`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
@@ -4821,6 +4821,7 @@ The Creation Center, where a new project starts. The user arrives from Home or a
 - D. Repository search — `Select`, `Input` (required once connected)
 - E. Repository list — `Card`, `Item`, `Button`, `Skeleton`, `Alert`, `EmptyState` (required once connected)
 - F. Template gallery — `Input`, `ScrollArea`, `Card`, `IntegrationCard`, `EmptyState` (required)
+- G. Clock — `ConfigProvider` (required)
 
 What each part takes: [blocks/create/create-hub.md](blocks/create/create-hub.md).
 
@@ -5091,7 +5092,7 @@ What each prop and event does, and the go-live code: [blocks/create/create-relea
 
 - **Title:** "Review and deploy". **Commit:** "Deploy release"; in progress "Deploying…".
 - **Confirmation:** "Deploy this release?" and one sentence with the resources, versions and reach.
-- **Selecting settings:** title "Select Deployment Settings"; search "Search 6 Deployment Settings"; "2 selected", "Select all", "Clear"; workloads "4 workloads affected" or "No workloads deploy with it yet"; no match "No Deployment Settings match" with "Clear search"; footer "Select at least one Deployment Setting to continue."
+- **Selecting settings:** title "Select deployment settings"; search "Search 6 Deployment Settings"; "2 selected", "Select all", "Clear"; workloads "4 workloads affected" or "No workloads deploy with it yet"; no match "No Deployment Settings match" with "Clear search"; footer "Select at least one Deployment Setting to continue."
 - **Versions:** "Track latest Ready", "resolves at deploy", "Pin a ready version", tag "Current".
 - **Blockers:** "<name> has no Ready version, so the release cannot be deployed."
 - **Outcome:** "Release deployed." / "The release wasn't deployed." with the cause and that nothing changed in traffic.
@@ -5476,7 +5477,7 @@ What each prop and event does, and the go-live code: [blocks/create/create-wizar
 - ModuleOff: acme-staging was chosen with IP filtering off (`defaultStep="module"`, `defaultPolicy="acme-staging"`), so the IP filtering step shows the warning, the switch card and the note.
 - ListSettings: the settings step (`defaultStep="settings"`, a `defaultPolicy` and a Name in `defaultValues`); Type as radio choice cards and the List textarea, with Previous and Next (Review follows). Next with an empty list stays and shows the message.
 - Review: the last step (`defaultStep="review"` with a `defaultPolicy` and `defaultValues`), read-only, with the create action in the footer. Where it runs is one `Alert` whose severity says whether anything will read the resource; General and List settings list each value under its plain label (never the API property name) and shows long lists as their first five `Tag`s and a count; What can reference it names the consumers. Each band that maps to a step has an outlined Edit (`aria-label` names the band) that jumps back to that step. Create re-validates every step and, on a failure, opens the first step with an error; on success it emits `submit`, `loading` spins it and `error` raises the error toast with Retry.
-- CreateAndDeploy: Create service on its Project step with the paged project list; Next is gated on the project, and step two ends on Create and deploy with its loading state. Cancel and Back to Services emit `cancel`, asking first once anything is answered.
+- CreateAndDeploy: Create service on its Project step with the paged project list; Next is gated on the project, and step two ends on Create and deploy with its loading state. Cancel and Back to services emit `cancel`, asking first once anything is answered.
 
 ## Review step
 
@@ -5996,7 +5997,7 @@ What each prop and event does, and the go-live code: [blocks/dashboard/dashboard
 - **Help line:** two short sentences on how, no layout positions. `Drag a card by its handle to move it, or by its corner to resize it. Focus a handle to use the arrow keys.`
 - **Handle labels:** verb plus card title. `Move Requests over time`, `Resize Requests over time`.
 - **Announcements:** full sentences with a period. `Layout reset to the default.`
-- **Empty state:** `No requests yet` / `Metrics appear here once a service serves requests.` for one card; the page-level one says what fills the page and offers Create Application.
+- **Empty state:** `No requests yet` / `Metrics appear here once a service serves requests.` for one card; the page-level one says what fills the page and offers Create application.
 
 ## Accessibility
 
@@ -6012,7 +6013,7 @@ What each prop and event does, and the go-live code: [blocks/dashboard/dashboard
 - Default: the arranged dashboard, read-only (`v-model:layout`).
 - Editing: `v-model:editing` is `true`; handles and resize corners on every card, span tags in the headers, help line visible.
 - Loading: `loading` is set; every chart renders its own `Skeleton` inside its card; the layout holds its shape.
-- Empty: nothing recorded yet (`series` is `{}`, `sources` is `[]`); one bordered page-level `EmptyState` (`No requests yet`, with Create Application as the next step) replaces the grid and the layout controls, instead of the same empty state in every card. A card left empty while others have data keeps its place and size and shows its own empty state.
+- Empty: nothing recorded yet (`series` is `{}`, `sources` is `[]`); one bordered page-level `EmptyState` (`No requests yet`, with Create application as the next step) replaces the grid and the layout controls, instead of the same empty state in every card. A card left empty while others have data keeps its place and size and shows its own empty state.
 - Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a quiet band and every region keeps its header over `Not available.`
 
 ## Related
@@ -7168,12 +7169,12 @@ What each prop and event does, and the go-live code: [blocks/detail/detail-dns-z
 - Raise the save bar only when something changed, and keep it until Save lands or Discard restores the record.
 - Reuse the table view controls row and table recipe in the Records tab so filters, search and columns behave the same as on index pages.
 - Rewind pagination to the first page when the filter changes.
-- Tell an empty zone (Add Record, Import zone file) apart from a filter that matches nothing (Clear filters).
+- Tell an empty zone (Add record, Import zone file) apart from a filter that matches nothing (Clear filters).
 - Raise toasts with `toast` only; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so this page body never renders a `Toaster`.
 
 ## Don't
 
-- Don't put a primary or large Create button in the Records heading; it is `Add Record`, outlined.
+- Don't put a primary or large Create button in the Records heading; it is `Add record`, outlined.
 - Don't validate on first render or on blur; the form is quiet until Save.
 - Don't make nameservers or digests editable text the user could change by accident.
 - Don't save Main settings from a button inside each section; one save bar covers the whole form.
@@ -7186,7 +7187,7 @@ What each prop and event does, and the go-live code: [blocks/detail/detail-dns-z
 - **Row descriptions:** one sentence that ends with a period, e.g. "Give a unique and descriptive name to identify your zone."
 - **Required error:** "This field is required."
 - **Save bar:** the label states the fact, e.g. "You have unsaved changes."; buttons "Discard" and "Save".
-- **Records heading:** title "Records", description one sentence, e.g. "The authoritative records this zone answers with."; actions "Documentation" and "Add Record".
+- **Records heading:** title "Records", description one sentence, e.g. "The authoritative records this zone answers with."; actions "Documentation" and "Add record".
 - **Copy buttons:** name the value, e.g. "Copy nameserver 1", "Copy record value".
 - Follow `skills/azion-ui-microcopy`: sentence case, no em dash, no "please", no exclamation marks.
 
@@ -7204,9 +7205,9 @@ What each prop and event does, and the go-live code: [blocks/detail/detail-dns-z
 
 - MainSettings: the default `tab`, the Main settings tab with General, nameservers, DNSSEC and Status from `zone`; the save bar appears on the first edit and Save spins while `saving`.
 - Records: `tab="records"`, the Records tab with the zone's one A record from `records`, the ID column hidden by default; `loading` spins Refresh and loads the table, `error` swaps the table for a danger `Alert` with Retry, and `[]` shows No records yet.
-- ImportZoneFile: `importable` puts Import zone file beside Add Record; the page listens to `import` and opens a large `Drawer`. The file comes from a `FileDropzone` (one `.zone`, `.txt` or `.db` file; a rejected or empty file shows an invalid `FieldError` under it) or is pasted into a `Textarea`. Every line is previewed in a `DataTable` paginated at ten lines: line number, name relative to the origin, type, value and a Ready, Skipped or Error `Tag`, with the reason under the value. The counts sit in a polite status line, errors add a danger `Alert` above the preview, and Import N records (disabled at zero) adds only the ready lines, then a toast says how many were imported and how many lines were left out.
+- ImportZoneFile: `importable` puts Import zone file beside Add record; the page listens to `import` and opens a large `Drawer`. The file comes from a `FileDropzone` (one `.zone`, `.txt` or `.db` file; a rejected or empty file shows an invalid `FieldError` under it) or is pasted into a `Textarea`. Every line is previewed in a `DataTable` paginated at ten lines: line number, name relative to the origin, type, value and a Ready, Skipped or Error `Tag`, with the reason under the value. The counts sit in a polite status line, errors add a danger `Alert` above the preview, and Import N records (disabled at zero) adds only the ready lines, then a toast says how many were imported and how many lines were left out.
 - Loading: `tab="records"` and `loading`; the heading stays, the controls disable, Refresh spins and the table shows its loading rows.
-- Empty: `tab="records"` and `records` is `[]`; the table says No records yet with Add Record and Import zone file.
+- Empty: `tab="records"` and `records` is `[]`; the table says No records yet with Add record and Import zone file.
 - Error: `tab="records"` and `error` set; a danger `Alert` with Retry takes the table's place.
 
 ## Importing a zone file
@@ -7304,7 +7305,7 @@ What each prop and event does, and the go-live code: [blocks/detail/detail-domai
 ## Copy
 
 - **Column headers:** short nouns without punctuation, e.g. "Domain", "Environment", "Policy", "Certificate".
-- **Add action:** `Add <Module>` with the entity's capitalization, e.g. "Add Domain"; never "Create" inside a resource.
+- **Add action:** `Add <Module>` with the entity's capitalization, e.g. "Add domain"; never "Create" inside a resource.
 - **Count:** a number and the noun, singular or plural, e.g. "1 domain", "3 domains".
 - **Row menu:** single verbs, e.g. "Edit", "Delete"; the trigger tooltip reads "Row actions".
 - **Attribute values:** the value as the product names it, e.g. "Production", "Managed".
@@ -7321,10 +7322,10 @@ What each prop and event does, and the go-live code: [blocks/detail/detail-domai
 
 ## States
 
-- Default: three domains from `domains`, one generated by the platform with no row menu, two the user added with Edit and Delete, and the footer counting them beside Add Domain; `loading` shows the table's loading state and `error` the danger `Alert` with Retry.
-- Loading: `loading`; the table shows its loading rows and the footer keeps Add Domain.
-- Empty: `domains` is `[]`; the table's `#empty` slot holds a medium `EmptyState` ("No domains yet", "Add a domain so this resource answers on your own hostname.") and the footer counts 0 domains beside Add Domain, the one way to add.
-- Error: `error` set; a danger `Alert` with Retry takes the table's place and the footer keeps Add Domain with no count.
+- Default: three domains from `domains`, one generated by the platform with no row menu, two the user added with Edit and Delete, and the footer counting them beside Add domain; `loading` shows the table's loading state and `error` the danger `Alert` with Retry.
+- Loading: `loading`; the table shows its loading rows and the footer keeps Add domain.
+- Empty: `domains` is `[]`; the table's `#empty` slot holds a medium `EmptyState` ("No domains yet", "Add a domain so this resource answers on your own hostname.") and the footer counts 0 domains beside Add domain, the one way to add.
+- Error: `error` set; a danger `Alert` with Retry takes the table's place and the footer keeps Add domain with no count.
 
 ## Related
 
@@ -7615,7 +7616,7 @@ What each prop and event does, and the go-live code: [blocks/detail/detail-produ
 - **Progress:** "<done> of <total>", e.g. "1 of 3"; when complete, "Ready for production".
 - **Gate titles:** verb first, sentence case, no period, e.g. "Add a custom domain", "Enable a security policy".
 - **Gate descriptions (drawer):** one or two sentences on what the gate gives the service, e.g. "Answer 4xx and 5xx with your own page instead of the default response."
-- **Gate actions (drawer):** `Add <Module>` or a verb and noun, three words or fewer, e.g. "Add Domain", "Attach Policy", "Add Error Page".
+- **Gate actions (drawer):** `Add <Module>` or a verb and noun, three words or fewer, e.g. "Add domain", "Attach policy", "Add error page".
 - **Done note:** a muted sentence beside the Done tag naming what the gate now serves, ending with a period, e.g. "Serving shop.example.com."; the tag itself reads "Done".
 - **Drawer description:** one plain sentence on where the service stands, e.g. "This service is live on a generated hostname. These steps take it to production."
 - Follow `skills/azion-ui-microcopy`: no em dash, no "please", no exclamation marks.
@@ -7694,7 +7695,7 @@ What each part takes: [blocks/detail/detail-resource.md](blocks/detail/detail-re
 ## Breadcrumb and environment
 
 - The trail is in the layout's header: `breadcrumbs` from the route meta (`module › resource name`, e.g. Resources › analytics-app), or the page's own `ConsoleLayout.Breadcrumb`. A page body never renders `Breadcrumb`, `AppHeader` or a `<main>`.
-- A service ends the trail on its environment. That crumb is a control, so the page sets the trail itself: `ConsoleLayout.Breadcrumb` with the module and the service as `items` and, in its default slot, a `Select` with `variant="ghost"` and `size="small"` (no `w-full`: it sizes to its value like a crumb), labelled `Switch environment`, with a search `Input`, each environment tagged with its deployment policy and Add Environment at its foot. The environment is part of the route, so picking one navigates and the page reads it. ServiceOverview and `shell/shell-console` (DetailPage) show it.
+- A service ends the trail on its environment. That crumb is a control, so the page sets the trail itself: `ConsoleLayout.Breadcrumb` with the module and the service as `items` and, in its default slot, a `Select` with `variant="ghost"` and `size="small"` (no `w-full`: it sizes to its value like a crumb), labelled `Switch environment`, with a search `Input`, each environment tagged with its deployment policy and Add environment at its foot. The environment is part of the route, so picking one navigates and the page reads it. ServiceOverview and `shell/shell-console` (DetailPage) show it.
 - The layout hides its breadcrumbs while compact, so below md the service summary's Deployment Settings band carries its own environment menu.
 
 ## Topology tab
@@ -7771,7 +7772,7 @@ Grouped by the resource type the page shows. A deployment's own page is `detail/
 - Resource: the summary card alone, in its resource shape.
 - NoDeployment: the same page for a resource never deployed (`deploymentId: ''`): the summary reads Not deployed yet in place of the address, with None, None and Not deployed as muted values and no Visit.
 - FirstDeploy: the summary cards before and during the first deploy. A resource never deployed shows Not deployed yet in place of the address, None, Not deployed and Not yet as muted values, Connect Git repository and Project upload under Source, and no Visit; a service on its first deploy reads Deploying · Build with a loading `StatusIndicator`, and one that serves nothing reads Inactive.
-- ResourceVersions: the Versions tab, a small Versions heading with Add Version over the controls row and the versions table.
+- ResourceVersions: the Versions tab, a small Versions heading with Add version over the controls row and the versions table.
 - ResourceBuild: the Build tab, the Git repository, Build configuration and Deployment bands, with a save bar once a command changes.
 - ResourceBuildConnected: the Build tab of a resource with a connected repository, its link and a danger Disconnect, the Production branch and Preview branch rows, the Build configuration and Deployment bands, and the save bar once a value changes.
 
@@ -7968,11 +7969,11 @@ What each part takes: [blocks/detail/detail-version.md](blocks/detail/detail-ver
 
 ## List tabs
 
-Source, Device Groups, Cache Settings and Functions Instances are lists inside the version: a small `PageHeader` with an outlined add action, the controls row of `view/view-table` (search, Refresh, Download CSV, Columns) and a flush `DataTable` in a `Card`, paginated at 10. Its `#empty` slot tells a search that matches nothing (No matching, with Clear search) apart from a list with nothing yet (the add action). The name cell is a button that opens the edit `Drawer`, the same drawer the add action opens, built as in `create/create-drawer`: `SettingsGroup`s of `Field`s (Device Groups, Functions Instances) or of `SettingsRow`s in a `Card` (Cache Settings, reusing the rows of `edit/edit-resource#CacheSettings` plus Adaptive delivery and a Device groups `MultiSelect`). Functions Instances renders the arguments as a `SchemaForm` when the function declares a schema and as a JSON `CodeEditor` when it does not, and its function `Select` ends on Create Function. Source embeds the file browser: Upload Files in the heading, Open in Object Storage in the controls row, the folder path as a `Breadcrumb` and an `EmptyState` with Upload Files and Open Bucket. Saving a drawer changes the draft only; the version bar still deploys it.
+Source, Device Groups, Cache Settings and Functions Instances are lists inside the version: a small `PageHeader` with an outlined add action, the controls row of `view/view-table` (search, Refresh, Download CSV, Columns) and a flush `DataTable` in a `Card`, paginated at 10. Its `#empty` slot tells a search that matches nothing (No matching, with Clear search) apart from a list with nothing yet (the add action). The name cell is a button that opens the edit `Drawer`, the same drawer the add action opens, built as in `create/create-drawer`: `SettingsGroup`s of `Field`s (Device Groups, Functions Instances) or of `SettingsRow`s in a `Card` (Cache Settings, reusing the rows of `edit/edit-resource#CacheSettings` plus Adaptive delivery and a Device groups `MultiSelect`). Functions Instances renders the arguments as a `SchemaForm` when the function declares a schema and as a JSON `CodeEditor` when it does not, and its function `Select` ends on Create function. Source embeds the file browser: Upload files in the heading, Open in Object Storage in the controls row, the folder path as a `Breadcrumb` and an `EmptyState` with Upload files and Open bucket. Saving a drawer changes the draft only; the version bar still deploys it.
 
 ## Creating and not found
 
-While Add Version copies a built version into a new draft (`creating`), the workspace is drawn as `Skeleton` wires in a busy status region named "Creating a new version from <id>." and the version bar shows a `Spinner`, "Creating new version…", the copy line, Add Version loading and Redeploy disabled. A version link that points nowhere keeps the trail and renders a bordered `EmptyState` with View Versions.
+While Add version copies a built version into a new draft (`creating`), the workspace is drawn as `Skeleton` wires in a busy status region named "Creating a new version from <id>." and the version bar shows a `Spinner`, "Creating new version…", the copy line, Add version loading and Redeploy disabled. A version link that points nowhere keeps the trail and renders a bordered `EmptyState` with View versions.
 
 ## Data
 
@@ -8015,11 +8016,11 @@ What each prop and event does, and the go-live code: [blocks/detail/detail-versi
 - **Version state tags:** one word, e.g. "Draft", "Deployed", "Ready", "Editable", "Read-only".
 - **Version bar:** one sentence on what the user can do, e.g. "This version is open for editing. Deploy it when ready." or "Viewing a deployed version".
 - **Save actions:** verb first, three words or fewer, e.g. "Save and deploy", "Save and build", "Save".
-- **Built version actions:** "Add Version", "Redeploy"; on an earlier version "Revert to <id>".
+- **Built version actions:** "Add version", "Redeploy"; on an earlier version "Revert to <id>".
 - **Revert:** bar "Viewing an earlier version"; dialog title "Revert to <id>?", description "Reverting deploys <id> to Production in place of <deployed>. <deployed> stays in the version history, so you can redeploy it later."; diff heading "What changes against <deployed>"; toasts "Reverting to <id>…" then "<id> is deployed.", actions "Edit" and "Redeploy".
-- **List tabs:** add actions name the object, e.g. "Add Device Group", "Add Cache Settings", "Add Functions Instance"; drawer titles "Add …" or "Edit …"; success toasts "Device group \"mobile\" saved." with "The change is part of this draft until you deploy it."
-- **Creating and not found:** "Creating new version…", "Copying <id> into a new draft."; "Version not found" with "View Versions".
-- **Version picker:** search placeholder "Search versions", no-match line `No versions match "<query>".`, footer "Add Version".
+- **List tabs:** add actions name the object, e.g. "Add device group", "Add cache settings", "Add Functions Instance"; drawer titles "Add …" or "Edit …"; success toasts "Device group \"mobile\" saved." with "The change is part of this draft until you deploy it."
+- **Creating and not found:** "Creating new version…", "Copying <id> into a new draft."; "Version not found" with "View versions".
+- **Version picker:** search placeholder "Search versions", no-match line `No versions match "<query>".`, footer "Add version".
 - **Setting rows:** a noun title and one sentence with a period, e.g. "Active" with "When disabled, the resource stops serving traffic."
 - **History:** "Current version", an empty changes line, e.g. "No changes yet. Each change you save shows up here.", description placeholder "What changed in this version?".
 - Follow `skills/azion-ui-microcopy`: sentence case, no em dash, no "please", no exclamation marks.
@@ -8037,12 +8038,12 @@ What each prop and event does, and the go-live code: [blocks/detail/detail-versi
 ## States
 
 - Draft: the default render, a version with `state: 'draft'` on its Settings tab, with the Editable tag and the Save and deploy split button in the version bar.
-- Deployed: `version-id` on the version with `state: 'deployed'`, read-only, the fieldset disabled and the version bar offering Add Version and Redeploy.
+- Deployed: `version-id` on the version with `state: 'deployed'`, read-only, the fieldset disabled and the version bar offering Add version and Redeploy.
 - Revert: `version-id` on an earlier version with `state: 'ready'` and `history-open`, read-only, Revert to <id> in the bar and a confirmation with the `revertDiff`; `reverting` shows the run.
 - VersionHistory: `history-open` on the draft, the current version, the empty changes entry and the five newest earlier versions.
-- EnvironmentCrumb: `environments` set, for a resource that is deployed to several environments. The page's `ConsoleLayout.Breadcrumb` ends on two control crumbs, environment then version, each a small transparent `Select` with a search field (`Switch environment`, `Switch version`). Environments carry their deployment policy as a `Tag` and Add Environment in the footer; picking an environment moves the version crumb to the version live there, and each version option says where it is live (Live in Production). The environment always comes before the version, because a version is chosen within an environment.
+- EnvironmentCrumb: `environments` set, for a resource that is deployed to several environments. The page's `ConsoleLayout.Breadcrumb` ends on two control crumbs, environment then version, each a small transparent `Select` with a search field (`Switch environment`, `Switch version`). Environments carry their deployment policy as a `Tag` and Add environment in the footer; picking an environment moves the version crumb to the version live there, and each version option says where it is live (Live in Production). The environment always comes before the version, because a version is chosen within an environment.
 - Creating: `creating` on the deployed AEO25I38, the workspace as `Skeleton` wires and the version bar busy.
-- NotFound: a version that does not exist, a bordered `EmptyState` with View Versions.
+- NotFound: a version that does not exist, a bordered `EmptyState` with View versions.
 - Source: `tab="source"` with its panel in the `#source` slot, the file list of the version bucket with its folder path and Open in Object Storage.
 - DeviceGroups: `tab="device-groups"` with its panel in the `#device-groups` slot, the groups table and the add or edit drawer with the User-Agent expression.
 - CacheSettings: `tab="cache-settings"` with its panel in the `#cache-settings` slot, the cache settings table and the add or edit drawer with Adaptive delivery and Device groups.
@@ -9293,7 +9294,7 @@ What each prop and event does, and the go-live code: [blocks/shell/shell-console
 - **Status:** a short state, not a sentence: `All systems operational`.
 - **Load failure:** what failed, as a sentence: `The account list could not be loaded.`; the action is `Retry`, the word every block uses (auth included).
 - **Header actions:** `Create`, `Agent`.
-- **Module create:** `Create` plus the entity: `Create Application`.
+- **Module create:** `Create` plus the entity: `Create application`.
 
 ## Accessibility
 
@@ -9306,7 +9307,7 @@ What each prop and event does, and the go-live code: [blocks/shell/shell-console
 ## States
 
 - ListPage: a first-level list page in the `ConsoleLayout` default slot: no breadcrumb on a first level, the page opens on its `PageHeader` (title, description, Documentation and the create action) over the page body. The controls row and the table belong to `view/view-table`, which builds them from the Table toolbar parts; the shell does not draw them.
-- DetailPage: a resource detail page rendered through `ConsoleLayout`. The page body sets its own trail with `ConsoleLayout.Breadcrumb`: Applications and the application as `items`, then the environment in its slot, a `Select` with `variant="ghost"` and `size="small"` labelled `Switch environment` (a search `Input`, each environment tagged with its deployment policy, a muted line when nothing matches, Add Environment at its foot). While compact the header hides the crumbs but keeps the environment `Select` in place of the brand, so Deploy always has its target in view; the body repeats the rest of the trail under `md` in its own `nav` row named Application (a ghost back `IconButton` to Applications and the application name). The default slot is flush and opens on a full-bleed `PageTabs` (Overview, Deployments, Settings, the outlined Deploy in `#actions`), sticky at the top of the layout's scrolling region so it stays in view while the tab content scrolls under it; no `main` of its own, the layout owns it.
+- DetailPage: a resource detail page rendered through `ConsoleLayout`. The page body sets its own trail with `ConsoleLayout.Breadcrumb`: Applications and the application as `items`, then the environment in its slot, a `Select` with `variant="ghost"` and `size="small"` labelled `Switch environment` (a search `Input`, each environment tagged with its deployment policy, a muted line when nothing matches, Add environment at its foot). While compact the header hides the crumbs but keeps the environment `Select` in place of the brand, so Deploy always has its target in view; the body repeats the rest of the trail under `md` in its own `nav` row named Application (a ghost back `IconButton` to Applications and the application name). The default slot is flush and opens on a full-bleed `PageTabs` (Overview, Deployments, Settings, the outlined Deploy in `#actions`), sticky at the top of the layout's scrolling region so it stays in view while the tab content scrolls under it; no `main` of its own, the layout owns it.
 - Notifications: the ListPage through `ConsoleLayout` with the bell after Create and Agent in the `actions` slot; it toggles the layout's tools region (`v-model:tools-open`, `tools-label="Notifications"`), a region beside the content and a drawer when narrow. The `tools` slot holds the list as `Item.List` of `Item` rows (`Item.Media type="icon"` toned through `data-type`, title, description, time, `Item.Actions`), five at a time with `Show older` for the rest: unread items marked with a `New` tag (and a visually hidden `Unread:` prefix), Edit and Redeploy on each deploy, Mark all as read, Clear all (it empties the list and toasts `Notifications cleared.` with Undo, which brings them back), and the EmptyState `You are all caught up` once cleared. The failed deploy also shows as a flash Alert (Edit, Redeploy) in the `notifications` slot above the page. The bell's `aria-label` carries the unread count, `aria-pressed` follows the region, and the `Badge` on it is hidden from assistive technology.
 - PageHelp: the ListPage through `ConsoleLayout` with page help. `ConsoleLayout.ToolsTrigger` is first in the `PageHeader`'s `meta` slot, so the `Info` link (named `Info about applications`) sits right after the h1 on the same line; it toggles the layout's tools region (`v-model:tools-open`, `tools-label="Help"`, a drawer when narrow), carries `aria-expanded` and, while open, `aria-controls` on the region's body. The `tools` slot holds the `HelpPanel` topic: what an application is, when to create one, and the Learn more link to the documentation. The region's close button closes it as well; focus stays on the link.
 - AccountSwitch: the ListPage through `ConsoleLayout` with the current account in the `sidebar-header` slot, full width in the rail under the wordmark (square `Avatar` with its initials, the name, a sort glyph), `Switch account (Ctrl+O)` on its tooltip (to the right) and `aria-keyshortcuts`; the rail slot renders nothing while `compact` is true, and the same switcher moves to the `header-leading` slot, before the breadcrumbs, with the avatar and the chevron only (the name stays in its `aria-label`). It and the shortcut open a large `Dialog`, rendered beside the layout, with a search `Input` (name, ID or client ID) over a `Table` of the account tree: organizations, groups and workspaces indented by depth, expand and collapse buttons with `aria-expanded`, each name a button that switches, `Current` on the active one, type as `TableCellStatus`, ID and client ID as `TableCellId`. Each name is a `Button` with `variant="link"`. The table pages ten rows at a time (`paginated`), and while the list loads on open it shows the `Table` loading rows. Switching closes the dialog and toasts `Switched to <name>.` with the IDs; the footer shows the current account and Account settings. A search with no match shows Clear search. The search `Input` takes its `id` from `useId()` so the dialog can focus it on open.
@@ -10491,8 +10492,8 @@ What each prop and event does, and the go-live code: [blocks/top-bar/top-bar-cre
 
 ## Copy
 
-- **Back label:** `Back to` plus the list name, matching the first crumb: `Back to Resources`.
-- **Breadcrumb:** the module as the sidebar names it, then the create action with the entity capitalized: `Create Resource`, `Create Network List`.
+- **Back label:** `Back to` plus the list name, matching the first crumb: `Back to resources`.
+- **Breadcrumb:** the module as the sidebar names it, then the create action with the entity capitalized: `Create resource`, `Create network list`.
 - **Avatar label:** `Account menu`.
 
 ## Accessibility
@@ -10504,7 +10505,7 @@ What each prop and event does, and the go-live code: [blocks/top-bar/top-bar-cre
 ## States
 
 - Default: back button, brand, breadcrumb to the list, and the avatar of `account`.
-- CreateHub: `back-href="/home"` and `back-label="Back to Home"` return Home, and `breadcrumb` is the single current page.
+- CreateHub: `back-href="/home"` and `back-label="Back to home"` return Home, and `breadcrumb` is the single current page.
 - Terminal: `back-href=""` and `:breadcrumb="[]"` keep only the brand and the avatar on the provisioning and success screens, with no back control and no crumb.
 
 ## Related
@@ -10604,7 +10605,7 @@ What each prop and event does, and the go-live code: [blocks/view/view-card.md](
 ## Copy
 
 - **Title:** the module name as the sidebar shows it, e.g. "Applications". Description: one sentence with a period.
-- **Create action:** `Create <Object>` with the entity's capitalization, e.g. "Create Application"; never "New" or a bare noun. The empty state uses the same label and is the only Create while the list is empty.
+- **Create action:** `Create <Object>` with the entity's capitalization, e.g. "Create application"; never "New" or a bare noun. The empty state uses the same label and is the only Create while the list is empty.
 - **Filter:** placeholder and `aria-label` name what is filtered, e.g. "Filter applications".
 - **Bulk action:** the verb, then the count in parentheses, e.g. "Delete", "Delete (3)".
 - **Field labels:** one or two words, sentence case, no colon, e.g. "Status", "Domain", "Region", "Requests in 24h", "Owner". Preferences title: "Card preferences".
@@ -10631,7 +10632,7 @@ What each prop and event does, and the go-live code: [blocks/view/view-card.md](
 - Default: applications exist; the cards show them with the property filter, multi-select with Delete (n) behind its confirmation dialog, preferences and pagination wired, and filtering to nothing shows No matching applications with Clear filters.
 - Loading: the first load (`loading` with no `applications`); the heading stays, the filter, Delete and preferences are disabled, and `CardList` shows its placeholder cards (`loading`, `aria-busy`).
 - Error: the applications could not load (`error` is set); the heading and the disabled controls stay and a danger `Alert` with Retry takes the cards' place. Every view block's error state follows one rule: the filter or search stays in place, disabled; Download CSV and the preferences are disabled; Refresh stays live.
-- Empty: the account has no applications (`applications` is `[]`); `useCollection` reports `empty`, the heading and controls stay, and a flush card holding a medium empty state with Create Application replaces the cards.
+- Empty: the account has no applications (`applications` is `[]`); `useCollection` reports `empty`, the heading and controls stay, and a flush card holding a medium empty state with Create application replaces the cards.
 - NoMatch: `defaultText="kubernetes"`, a search that matches no application; the heading and controls stay and the cards give way to No matching applications with Clear filters.
 
 ## Related
@@ -11150,7 +11151,7 @@ What each prop and event does, and the go-live code: [blocks/view/view-query-edi
 ## Copy
 
 - **Tabs:** one noun each, e.g. "Tables", "Editor".
-- **Create action:** `Create <Object>`, e.g. "Create Table", the same in the panel and the empty state.
+- **Create action:** `Create <Object>`, e.g. "Create table", the same in the panel and the empty state.
 - **Editor toolbar:** verb-first, e.g. "Run query", "Prettify", "Templates".
 - **Editor placeholder:** one instruction, e.g. "Write your SQL query here".
 - **Search:** names the scope, e.g. "Search tables", "Search queries", "Search templates".
@@ -11165,18 +11166,18 @@ What each prop and event does, and the go-live code: [blocks/view/view-query-edi
 - Each side `Sidebar` is named (Tables, Query history) with its own collapse, expand and resize labels.
 - The `CodeEditor` has the `aria-label` "SQL editor"; its markers are listed in its problems list as text, not by colour.
 - Every icon-only button has an `aria-label` that matches its `Tooltip`; the rows table is named `Rows of <table>` and its selection checkboxes come from `DataTable`, named per row.
-- On Create Database, the Name error is the input's `aria-describedby` and focus returns to the input after a failed submit.
+- On Create database, the Name error is the input's `aria-describedby` and focus returns to the input after a failed submit.
 - `ToggleGroup`s are named ("Table view", "Result view") and each paged table names its own pagination.
 - The templates drawer traps focus while open and closes on Escape.
 - In the import drawer each mapping `Select` is named `Table column for <CSV column>`, the mapping and the per-line errors are named lists, and the ready count is a polite live region, so changing a mapping announces the new count.
 - `⌘ Enter` (`Ctrl Enter` off Apple) runs the query from anywhere on the page, the SQL editor included, where a bare `Enter` stays a new line; it does nothing while a query runs. Run query carries `aria-keyshortcuts` and a `Kbd` keycap.
-- Create Database opens with focus in the Name field, and `⌘ Enter` (`Ctrl Enter` off Apple) submits it from any field, the same as Create Database.
+- Create database opens with focus in the Name field, and `⌘ Enter` (`Ctrl Enter` off Apple) submits it from any field, the same as Create database.
 
 ## States
 
 - Tables: the Tables tab with the tables listed in the side panel and the selected table's Data view in the pane (the sample, or `tables`).
 - Schema: `defaultTableView="definition"`, the Definition view of customers, with the Columns heading, Add column and a card of column name, type and constraints.
-- NoTables: `:tables="[]"`, a database with no tables; the side panel says so and the pane shows the Create Table empty state.
+- NoTables: `:tables="[]"`, a database with no tables; the side panel says so and the pane shows the Create table empty state.
 - Query: `tab="editor"` with `sql`, `history` and `result`, the Editor tab after a query ran, with the history in the side panel, the statement in the editor and its rows in Results.
 - Templates: `tab="editor"` and `defaultTemplatesOpen`, the Editor tab before anything ran, with Results ready to execute and the SQL quick templates drawer open over it.
 - Loading: `loading`, the tables list and the selected table's rows are loading; `Skeleton` lines hold the side panel and the rows table shows its loading state.
@@ -11191,8 +11192,8 @@ What each prop and event does, and the go-live code: [blocks/view/view-query-edi
 - `view/view-table` — the database list this workspace is opened from.
 - `edit/edit-delete-dialog` — the dialog behind Delete table.
 - `edit/edit-function` — editing code that is not a query.
-- `edit/edit-schema` — the Create Table, Add column, Add row, Alter column and Truncate table drawers and dialogs behind this page's buttons.
-- `state/state-form-validation` (SectionRejected) — the rule the Create Database name conflict follows.
+- `edit/edit-schema` — the Create table, Add column, Add row, Alter column and Truncate table drawers and dialogs behind this page's buttons.
+- `state/state-form-validation` (SectionRejected) — the rule the Create database name conflict follows.
 - `detail/detail-dns-zone` — records of a resource without SQL.
 - `DataTable` — the definition and results tables; see `skills/azion-ui-tables` and `skills/azion-ui-layout`.
 
@@ -11327,7 +11328,7 @@ What each prop and event does, and the go-live code: [blocks/view/view-rule-list
 
 # ViewTable (`view/view-table`)
 
-> The canonical first-level list page: a medium page heading with the resource name and its one-line description, the outlined medium Documentation action and a primary medium Create Resource at the same height (on a ph…
+> The canonical first-level list page: a medium page heading with the resource name and its one-line description, the outlined medium Documentation action and a primary medium Create resource at the same height (on a ph…
 
 - Surface: app
 - Source: `blocks/view/view-table/view-table.vue` in `@aziontech/ui`
@@ -11409,7 +11410,7 @@ What each prop and event does, and the go-live code: [blocks/view/view-table.md]
 ## Copy
 
 - **Title:** the module name as the sidebar shows it, e.g. "Resources". Description: one sentence with a period, e.g. "View and manage your resources."
-- **Create action:** `Create <Object>` with the entity's capitalization, e.g. "Create Resource"; never "New" or a bare noun. The empty state repeats the same label.
+- **Create action:** `Create <Object>` with the entity's capitalization, e.g. "Create resource"; never "New" or a bare noun. The empty state repeats the same label.
 - **Filter:** placeholder and `aria-label` name what is filtered, e.g. "Filter resources".
 - **Properties:** the column header's words, e.g. "Name", "Author", "Status", "Domain".
 - **Icon buttons:** a verb or noun in sentence case, e.g. "Refresh", "Download CSV", "Row actions". Preferences title: "Table preferences".
@@ -11435,7 +11436,7 @@ What each prop and event does, and the go-live code: [blocks/view/view-table.md]
 ## States
 
 - Default: resources exist; the table shows them with the property filter, refresh, export, preferences, sorting and pagination wired, and filtering to nothing shows No matching resources with Clear filters.
-- Empty: every resource was deleted on an account that is not new (`resources` is `[]`); `useCollection` reports `empty`, the heading and controls stay, and a flush card with Create Resource and Documentation replaces the table.
+- Empty: every resource was deleted on an account that is not new (`resources` is `[]`); `useCollection` reports `empty`, the heading and controls stay, and a flush card with Create resource and Documentation replaces the table.
 - Loading: the first load (`loading` with no `resources`); the heading stays, the filter, Download CSV and preferences are disabled, Refresh spins and the table shows its skeleton rows.
 - Error: the resources could not load (`error` is set); the heading and the disabled controls stay, and a danger `Alert` with the message and Retry takes the table's place. Every view block's error state follows one rule: the filter or search stays in place, disabled; Download CSV and the preferences are disabled; Refresh stays live.
 - Deployments: the deployments list with Version (Current tag; the version never truncates, the tag wraps under it when the column is narrow), Status with a spinner while Building and the run's duration, the project link, the environment tag and the author with the time; a row click opens the deployment, the row menu holds View details, Redeploy (queues a new run, with a toast) and Promote to production (asks first), and Refresh, no match and empty behave as in Default and Empty.
@@ -11584,7 +11585,7 @@ What each prop and event does, and the go-live code: [blocks/view/view-template-
 
 # ViewTicketInbox (`view/view-ticket-inbox`)
 
-> The support agent's ticket inbox: a `PageHeader` with Create Ticket over one controls band (a `Select` of saved views with their counts, such as My open tickets (4), Unassigned (3) and Overdue (2, needs action); a `Pr…
+> The support agent's ticket inbox: a `PageHeader` with Create ticket over one controls band (a `Select` of saved views with their counts, such as My open tickets (4), Unassigned (3) and Overdue (2, needs action); a `Pr…
 
 - Surface: app
 - Source: `blocks/view/view-ticket-inbox/view-ticket-inbox.vue` in `@aziontech/ui`
@@ -11646,7 +11647,7 @@ What each prop and event does, and the go-live code: [blocks/view/view-ticket-in
 
 ## Copy
 
-- **Title:** `Tickets`. **Create:** `Create Ticket`. **View select:** `View`. **Filter:** `Filter tickets`.
+- **Title:** `Tickets`. **Create:** `Create ticket`. **View select:** `View`. **Filter:** `Filter tickets`.
 - **Statuses:** `New`, `Open`, `Pending`, `On hold`, `Solved`. **Unassigned:** `Unassigned`.
 - **Bulk:** `3 selected`, `Select all 12 tickets`, `Clear selection`, `Assign (3)`, `Change status (3)`, `Merge (3)`, `Close (3)`; Merge's reason `Select two or more tickets to merge them.`; the confirmations `Merge 3 tickets` (with Ticket to keep) and `Close 3 tickets`.
 - **Empty view:** `You're all caught up`, `No tickets in <view>.`, `Show all open tickets`. **No match:** `No matching tickets`, `No ticket in this view matches these filters.`, `Clear filters`.
@@ -11655,7 +11656,7 @@ What each prop and event does, and the go-live code: [blocks/view/view-ticket-in
 ## Accessibility
 
 - No `main` of its own and no second navigation: the `PageHeader` title is the only `h1`; the table is named after the active view.
-- Focus order: Create Ticket, View, the filter, Refresh, preferences, the bulk controls while a selection exists, the table (select all, then the rows, one tab stop with the arrow keys), then pagination.
+- Focus order: Create ticket, View, the filter, Refresh, preferences, the bulk controls while a selection exists, the table (select all, then the rows, one tab stop with the arrow keys), then pagination.
 - Rows: Arrow Up and Down move, Enter opens the ticket, Space toggles its selection; the subject link is reachable with Tab too.
 - Announcements: the selection count is a polite status; the filter announces its match count; Refresh shows its busy state; the result of a bulk action comes from the app's toast.
 - Presence is part of the assignee avatar's name (`Jane Doe, online`), so the printed name beside it is hidden from screen readers; priority and status are text, never colour alone.
@@ -21038,7 +21039,7 @@ Exports: `./message-thread` → `index.ts`, `./message-thread-root` → `message
       author="Alex Morgan"
       from="customer"
       channel="email"
-      timestamp="2026-11-20T09:12:00Z"
+      timestamp="2026-11-08T09:12:00Z"
       :to="['support@example.com']"
       :cc="['sam.lee@example.com']"
     >
@@ -21054,7 +21055,7 @@ Exports: `./message-thread` → `index.ts`, `./message-thread-root` → `message
     </MessageThread.Item>
     <MessageThread.Item
       type="event"
-      timestamp="2026-11-20T09:40:00Z"
+      timestamp="2026-11-08T09:40:00Z"
     >
       Jane Doe changed status to Pending
     </MessageThread.Item>
@@ -21062,7 +21063,7 @@ Exports: `./message-thread` → `index.ts`, `./message-thread-root` → `message
       author="Jane Doe"
       from="agent"
       channel="email"
-      timestamp="2026-11-20T10:02:00Z"
+      timestamp="2026-11-08T10:02:00Z"
       :to="['alex.morgan@example.com']"
     >
       Hi Alex, thanks for letting us know. The refund for the second payment is on its way and will
@@ -32935,11 +32936,11 @@ with `defineModel`, so their `update:*` events are not hand-declared.
   import Breadcrumb from '@aziontech/ui/breadcrumb-root'
 
   const items = [
-    { label: 'Page Name', href: '#' },
-    { label: 'Page Name', href: '#' },
-    { label: 'Page Name', href: '#' },
-    { label: 'Page Name', href: '#' },
-    { label: 'Current Page', active: true }
+    { label: 'Home', href: '/' },
+    { label: 'Resources', href: '/resources' },
+    { label: 'web-app', href: '/resources/web-app' },
+    { label: 'Rules', href: '/resources/web-app/rules' },
+    { label: 'Edit rule', active: true }
   ]
 </script>
 
@@ -33032,7 +33033,7 @@ with `defineModel`, so their `update:*` events are not hand-declared.
 
 <template>
   <BreadcrumbItem
-    label="Page Name"
+    label="Domains"
     href="/domains"
   />
 </template>

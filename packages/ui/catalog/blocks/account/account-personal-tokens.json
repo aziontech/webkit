@@ -2,7 +2,7 @@
  "variants": [
   {
    "name": "Empty",
-   "summary": "No token yet: the heading stays and a flush card with an EmptyState and Create Personal Token replaces the controls row and the table.",
+   "summary": "No token yet: the heading stays and a flush card with an EmptyState and Create personal token replaces the controls row and the table.",
    "file": "blocks/account/account-personal-tokens/variants/empty.vue"
   },
   {

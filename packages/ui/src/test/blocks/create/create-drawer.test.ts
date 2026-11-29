@@ -344,7 +344,7 @@ describe('create-drawer#FunctionInstance', () => {
       return lastDialog()
     })
     const panel = within(drawer)
-    expect(panel.getByRole('heading', { name: 'Edit Function Instance' })).toBeTruthy()
+    expect(panel.getByRole('heading', { name: 'Edit function instance' })).toBeTruthy()
     expect((panel.getByLabelText(/Width/) as HTMLInputElement).value).toBe('800')
     expect(panel.getByRole('radiogroup', { name: 'Arguments view' })).toBeTruthy()
   })

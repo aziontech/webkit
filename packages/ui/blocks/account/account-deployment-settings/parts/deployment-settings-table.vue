@@ -120,8 +120,8 @@
         <div class="flex min-w-0 grow basis-(--container-2xs)">
           <PropertyFilter
             v-bind="propertyFilterProps"
-            placeholder="Filter Deployment Settings"
-            aria-label="Filter Deployment Settings"
+            placeholder="Filter deployment settings"
+            aria-label="Filter deployment settings"
           />
         </div>
         <div class="flex shrink-0 flex-wrap items-center gap-(--spacing-xs)">

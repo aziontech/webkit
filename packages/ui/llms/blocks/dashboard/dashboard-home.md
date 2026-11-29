@@ -105,7 +105,7 @@ heading over three `Skeleton` rows, so the grid does not reflow when the rows ar
 When the account owns nothing (every panel list is `[]`), the page becomes the first-access screen:
 the greeting over `Let's build something new.`, a `SearchTrigger` that opens the layout's command
 palette, and three `Card` doors, each an `Illustration` over a title, one sentence and one action.
-`Create Project` is an outlined medium `Button`; `Add a domain` is an `Input` whose valid domain
+`Create project` is an outlined medium `Button`; `Add a domain` is an `Input` whose valid domain
 opens a `Popover` under it with a `Spinner` and `Checking <domain>...` until the answer arrives, then
 `is already registered` or `is available` with a secondary `Register` `Button`; `Onboard your agent`
 is an outlined `Copy prompt` `Button`.
@@ -134,7 +134,7 @@ Pass `[]` for all four lists on an account that owns nothing: the page becomes t
 | ------------------- | --------------- | -------------------------------------------------------------------------------- |
 | `retry`             | `(event)`       | Retry in the page's error alert.                                                 |
 | `update:agentSetup` | `(value)`       | Dismiss on the agent card.                                                       |
-| `create-project`    | `(event)`       | Create Project on the first-access screen.                                       |
+| `create-project`    | `(event)`       | Create project on the first-access screen.                                       |
 | `check-domain`      | `(name)`        | A valid domain stayed in the field for 900 ms; answer with `domainAvailability`. |
 | `register-domain`   | `(event, name)` | Register under an available domain.                                              |
 | `copy-prompt`       | `(event)`       | Copy prompt on the agent door.                                                   |
@@ -958,7 +958,7 @@ export const homeMetricDefinitions: HomeMetricDefinition[] = [
                 </div>
                 <div class="flex items-center gap-(--spacing-xs)">
                   <Button
-                    label="Create Project"
+                    label="Create project"
                     variant="outline"
                     size="medium"
                     @click="(event) => emit('create-project', event)"

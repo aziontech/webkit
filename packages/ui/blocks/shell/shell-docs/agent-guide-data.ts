@@ -103,7 +103,7 @@ export const steps: Step[] = [
     samples: [{ label: 'npm', language: 'bash', code: 'npm install -g @anthropic-ai/claude-code' }]
   },
   {
-    title: 'Create a Personal Token',
+    title: 'Create a personal token',
     body: 'In [Azion Console](https://console.azion.com/personal-tokens), open **Personal Tokens** and create one scoped to what the agent may change. The agent authenticates as you with it.',
     note: 'Treat the token like a password: keep it in your user configuration, never in a file you commit.'
   },

@@ -288,7 +288,7 @@
             <template #actions>
               <div class="w-full md:w-fit">
                 <Button
-                  label="Create Table"
+                  label="Create table"
                   icon="az az-plus"
                   variant="secondary"
                   size="medium"

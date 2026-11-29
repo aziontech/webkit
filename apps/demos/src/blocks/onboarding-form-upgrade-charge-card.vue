@@ -14,7 +14,7 @@
 <template>
   <Card :padded="false">
     <template #header>
-      <p class="text-label-lg text-(--text-default)">Charged</p>
+      <p class="text-label-lg text-(--text-default)">Summary</p>
       <ToggleGroup
         v-model="period"
         :options="periods"

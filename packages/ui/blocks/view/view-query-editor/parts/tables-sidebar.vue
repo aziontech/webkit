@@ -76,12 +76,12 @@
                   @click="(event: MouseEvent) => emit('refresh-tables', event)"
                 />
               </Tooltip>
-              <Tooltip content="Create Table">
+              <Tooltip content="Create table">
                 <IconButton
                   icon="az az-plus"
                   variant="outline"
                   size="small"
-                  aria-label="Create Table"
+                  aria-label="Create table"
                   @click="(event: MouseEvent) => emit('create-table', event)"
                 />
               </Tooltip>

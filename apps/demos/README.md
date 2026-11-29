@@ -57,7 +57,7 @@ the URL: `?theme=light&dir=rtl&lang=pt-BR`.
 ## Agent tasks
 
 `agent-tasks.json` holds one task per flow above, written the way an agent uses a page: steps by
-ARIA role and accessible name (`click button "Create Resource"`, `type textbox "Name" "shop-api"`,
+ARIA role and accessible name (`click button "Create resource"`, `type textbox "Name" "shop-api"`,
 `expect text "shop-api was created."`), the same steps as `npx @aziontech/ui page` and the
 `check_page` tool of the MCP server. `apps/visual/tests/agent-tasks.spec.ts` runs every task against
 the built demos in the `visual` job, so a flow an agent cannot finish fails like a broken test. Try

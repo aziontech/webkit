@@ -37,9 +37,9 @@
   const props = withDefaults(defineProps<CreationBarProps>(), {
     account: undefined,
     backHref: '/resources',
-    backLabel: 'Back to Resources',
+    backLabel: 'Back to resources',
     homeHref: '/home',
-    breadcrumb: () => [{ label: 'Resources', href: '/resources' }, { label: 'Create Resource' }]
+    breadcrumb: () => [{ label: 'Resources', href: '/resources' }, { label: 'Create resource' }]
   })
 
   const emit = defineEmits<{

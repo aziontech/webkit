@@ -384,7 +384,7 @@
             target="_blank"
           />
           <Button
-            label="Create Deployment Setting"
+            label="Create deployment setting"
             icon="az az-plus"
             variant="primary"
             size="medium"
@@ -448,7 +448,7 @@
 
     <ConfirmDialog
       v-model:open="deleteOpen"
-      title="Delete Deployment Setting"
+      title="Delete deployment setting"
       :description="deleteDescription"
       confirm-label="Delete"
       size="small"

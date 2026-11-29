@@ -36,7 +36,7 @@
       >
         <template #actions>
           <Button
-            label="View Versions"
+            label="View versions"
             variant="outline"
             size="medium"
             :href="`${resource.href}?tab=versions`"

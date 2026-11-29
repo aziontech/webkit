@@ -17,7 +17,7 @@
     <AppHeader.Start>
       <IconButton
         icon="az az-chevron-left"
-        aria-label="Back to Tickets"
+        aria-label="Back to tickets"
         variant="outline"
         size="small"
         @click="(event: MouseEvent) => emit('back', event)"

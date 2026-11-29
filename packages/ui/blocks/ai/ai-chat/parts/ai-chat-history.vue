@@ -35,12 +35,12 @@
   const settledOpen = ref(false)
 
   const projectTemplates: Omit<AiChatProject, 'id'>[] = [
-    { code: 'WL', title: 'New Workload', kind: 'workload', icon: 'az az-workloads' },
+    { code: 'WL', title: 'New workload', kind: 'workload', icon: 'az az-workloads' },
     { code: 'DN', title: 'New Edge DNS', kind: 'dns', icon: 'az az-edge-dns' },
-    { code: 'FW', title: 'New Firewall', kind: 'firewall', icon: 'az az-firewall' },
+    { code: 'FW', title: 'New firewall', kind: 'firewall', icon: 'az az-firewall' },
     {
       code: 'FN',
-      title: 'New Function',
+      title: 'New function',
       kind: 'function',
       icon: 'az az-functions',
       inCloud: true

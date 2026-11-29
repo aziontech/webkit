@@ -238,7 +238,7 @@
                   <Checkbox
                     v-if="has(resource, action)"
                     :model-value="isChecked(`${resource.key}.${action}`)"
-                    :aria-label="`${action === 'view' ? 'View' : 'Edit'} ${resource.label}`"
+                    :aria-label="`${action === 'view' ? 'View' : 'Edit'} ${resource.label.toLowerCase()}`"
                     @update:model-value="
                       (checked) => setChecked(`${resource.key}.${action}`, checked)
                     "

@@ -116,7 +116,7 @@ describe('account-team-permissions#CreateTeam', () => {
     )
   })
 
-  it('asks before a link leaves Create Team with unsaved changes', async () => {
+  it('asks before a link leaves Create team with unsaved changes', async () => {
     const view = render(CreateTeam)
     const back = view.getByRole('link', { name: 'Back to Teams and permissions' })
     await fireEvent.update(view.getByRole('textbox', { name: /Name/ }), 'Platform')
@@ -135,8 +135,8 @@ describe('account-team-permissions#CreateTeam', () => {
 
   it('makes Edit imply View and marks a partly checked group as mixed', async () => {
     const view = render(CreateTeam)
-    const editFirewall = view.getByRole('checkbox', { name: 'Edit Firewall' })
-    const viewFirewall = view.getByRole('checkbox', { name: 'View Firewall' })
+    const editFirewall = view.getByRole('checkbox', { name: 'Edit firewall' })
+    const viewFirewall = view.getByRole('checkbox', { name: 'View firewall' })
     await fireEvent.click(editFirewall)
     await waitFor(() => expect(viewFirewall).toBeChecked())
     await fireEvent.click(viewFirewall)
@@ -177,11 +177,11 @@ describe('account-team-permissions#CreateTeam', () => {
 describe('account/account-team-permissions EditTeam', () => {
   it('starts from the saved team with Save changes disabled', () => {
     const view = render(EditTeam)
-    expect(view.getByRole('heading', { name: 'Edit Team' })).toBeTruthy()
+    expect(view.getByRole('heading', { name: 'Edit team' })).toBeTruthy()
     expect((view.getByLabelText(/^Name\b/) as HTMLInputElement).value).toBe('Developers')
     expect(memberNames()).toEqual(['Ava Wilson', 'Brian Hughes', 'Chloe Park'])
     expect(view.getByRole('button', { name: 'Save changes' })).toBeDisabled()
-    expect(view.getByRole('checkbox', { name: 'Edit Applications' })).toBeChecked()
+    expect(view.getByRole('checkbox', { name: 'Edit applications' })).toBeChecked()
   })
 
   it('asks for a user before Add and adds the one chosen', async () => {
@@ -210,7 +210,7 @@ describe('account/account-team-permissions EditTeam', () => {
     expect(view.getByRole('button', { name: 'Save changes' })).toBeDisabled()
   })
 
-  it('asks before a link leaves Edit Team with unsaved changes, and lets it go when unchanged', async () => {
+  it('asks before a link leaves Edit team with unsaved changes, and lets it go when unchanged', async () => {
     const view = render(EditTeam)
     const breadcrumb = view.getByRole('link', { name: 'Teams and permissions' })
     const clean = new MouseEvent('click', { bubbles: true, cancelable: true })
@@ -255,7 +255,7 @@ const pressShortcut = (key: string, target: Element = document.body) => {
 }
 
 describe('account/account-team-permissions keyboard', () => {
-  it('submits Create Team on Command Enter', async () => {
+  it('submits Create team on Command Enter', async () => {
     const view = render(CreateTeam)
     const name = view.getByLabelText(/^Name/) as HTMLInputElement
     const create = buttonByText('Create')
@@ -268,7 +268,7 @@ describe('account/account-team-permissions keyboard', () => {
     await waitFor(() => expect(view.getByText('This field is required.')).toBeTruthy())
   })
 
-  it('saves Edit Team on Command S only once it has changes', async () => {
+  it('saves Edit team on Command S only once it has changes', async () => {
     const view = render(EditTeam)
     const save = view.getByRole('button', { name: 'Save changes' })
     expect(save.getAttribute('aria-keyshortcuts')).toBe('Meta+S Control+S')

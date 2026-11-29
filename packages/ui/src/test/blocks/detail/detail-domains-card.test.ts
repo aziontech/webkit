@@ -30,7 +30,7 @@ describe('detail/detail-domains-card', () => {
     host.remove()
   })
 
-  it('renders the domains it is given and emits Add Domain', async () => {
+  it('renders the domains it is given and emits Add domain', async () => {
     const view = render(DetailDomainsCard, {
       props: {
         domains: [
@@ -48,7 +48,7 @@ describe('detail/detail-domains-card', () => {
     expect(view.container.textContent).toContain('docs.example.org')
     expect(view.container.textContent).not.toContain('shop.example.com')
     expect(view.container.textContent).toContain('1 domain')
-    await fireEvent.click(view.getByRole('button', { name: 'Add Domain' }))
+    await fireEvent.click(view.getByRole('button', { name: 'Add domain' }))
     expect(view.emitted<unknown[]>('create')?.[0]?.[0]).toBeInstanceOf(MouseEvent)
   })
 

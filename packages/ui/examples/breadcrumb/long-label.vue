@@ -2,7 +2,7 @@
   import Breadcrumb from '@aziontech/ui/breadcrumb-root'
 
   const items = [
-    { label: 'Page Name', href: '#' },
+    { label: 'Resources', href: '/resources' },
     { label: 'production-application-with-a-very-long-configuration-name', active: true }
   ]
 </script>

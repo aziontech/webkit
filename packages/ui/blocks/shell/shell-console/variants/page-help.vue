@@ -40,7 +40,7 @@
               target="_blank"
             />
             <Button
-              label="Create Application"
+              label="Create application"
               icon="az az-plus"
               variant="outline"
               size="medium"

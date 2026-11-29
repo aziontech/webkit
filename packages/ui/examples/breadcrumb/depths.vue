@@ -1,17 +1,17 @@
 <script setup>
   import Breadcrumb from '@aziontech/ui/breadcrumb-root'
 
-  const single = [{ label: 'Page Name', active: true }]
+  const single = [{ label: 'Resources', active: true }]
   const two = [
-    { label: 'Page Name', href: '#' },
-    { label: 'Current Page', active: true }
+    { label: 'Resources', href: '/resources' },
+    { label: 'web-app', active: true }
   ]
   const full = [
-    { label: 'Page Name', href: '#' },
-    { label: 'Page Name', href: '#' },
-    { label: 'Page Name', href: '#' },
-    { label: 'Page Name', href: '#' },
-    { label: 'Current Page', active: true }
+    { label: 'Home', href: '/' },
+    { label: 'Resources', href: '/resources' },
+    { label: 'web-app', href: '/resources/web-app' },
+    { label: 'Rules', href: '/resources/web-app/rules' },
+    { label: 'Edit rule', active: true }
   ]
 </script>
 

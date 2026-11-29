@@ -58,7 +58,7 @@
   })
   const errors = reactive({ name: '', functionId: '', args: '' })
   const drawerTitle = computed(() =>
-    editingId.value ? 'Edit Functions Instance' : 'Add Functions Instance'
+    editingId.value ? 'Edit function instance' : 'Add function instance'
   )
   const selectedSchema = computed(
     () => functionOptions.find((option) => option.value === form.functionId)?.schema ?? null
@@ -77,7 +77,7 @@
   const onFunction = (value: string) => {
     if (value === CREATE_FUNCTION) {
       functionSelectOpen.value = false
-      toast.info('Create Function', {
+      toast.info('Create function', {
         description: 'The function editor opens, then brings you back here with it selected.'
       })
       return
@@ -162,7 +162,7 @@
         <ListTabHeader
           title="Functions Instances"
           description="Functions instantiated on this resource with their own arguments. A rule runs an instance."
-          action-label="Add Functions Instance"
+          action-label="Add function instance"
           action-icon="az az-plus"
           @action="openInstance()"
         />
@@ -234,7 +234,7 @@
                     no-match="No matching functions instances"
                     empty-title="No functions instances yet"
                     icon="az az-functions"
-                    empty-action-label="Add Functions Instance"
+                    empty-action-label="Add function instance"
                     @clear="search = ''"
                     @add="openInstance()"
                   />
@@ -252,7 +252,7 @@
         v-model:open="drawerOpen"
         :title="drawerTitle"
         description="Pick a function and the arguments it runs with on this resource."
-        :submit-label="editingId ? 'Save' : 'Add Functions Instance'"
+        :submit-label="editingId ? 'Save' : 'Add function instance'"
         @submit="submit"
       >
         <SettingsGroup
@@ -307,7 +307,7 @@
                           class="az az-circle-plus"
                           aria-hidden="true"
                         />
-                        Create Function
+                        Create function
                       </span>
                     </Select.Item>
                   </template>

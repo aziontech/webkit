@@ -146,7 +146,7 @@ Then delete `sample.ts` and its import.
 
 - **Title:** "Review and deploy". **Commit:** "Deploy release"; in progress "Deploying…".
 - **Confirmation:** "Deploy this release?" and one sentence with the resources, versions and reach.
-- **Selecting settings:** title "Select Deployment Settings"; search "Search 6 Deployment Settings"; "2 selected", "Select all", "Clear"; workloads "4 workloads affected" or "No workloads deploy with it yet"; no match "No Deployment Settings match" with "Clear search"; footer "Select at least one Deployment Setting to continue."
+- **Selecting settings:** title "Select deployment settings"; search "Search 6 Deployment Settings"; "2 selected", "Select all", "Clear"; workloads "4 workloads affected" or "No workloads deploy with it yet"; no match "No Deployment Settings match" with "Clear search"; footer "Select at least one Deployment Setting to continue."
 - **Versions:** "Track latest Ready", "resolves at deploy", "Pin a ready version", tag "Current".
 - **Blockers:** "<name> has no Ready version, so the release cannot be deployed."
 - **Outcome:** "Release deployed." / "The release wasn't deployed." with the cause and that nothing changed in traffic.
@@ -777,7 +777,7 @@ export const sampleSettingsGroups: ReleaseImpactSettingsGroup[] = [
     label: 'Inactive',
     selectable: false,
     notice: 'Activate this Deployment Setting before a release can deploy with it.',
-    action: 'Activate in Deployment Settings',
+    action: 'Activate in deployment settings',
     href: 'https://example.com/deployment-settings/legacy-checkout',
     items: [
       {

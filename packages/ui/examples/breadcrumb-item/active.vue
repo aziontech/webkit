@@ -4,7 +4,7 @@
 
 <template>
   <BreadcrumbItem
-    label="Current Page"
+    label="Settings"
     active
   />
 </template>

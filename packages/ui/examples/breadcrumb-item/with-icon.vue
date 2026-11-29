@@ -4,8 +4,8 @@
 
 <template>
   <BreadcrumbItem
-    label="Page Name"
-    href="/"
+    label="Resources"
+    href="/resources"
     show-icon
     icon="az az-box"
   />

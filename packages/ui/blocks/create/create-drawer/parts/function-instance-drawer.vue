@@ -59,7 +59,7 @@
   const functionLabel = (value: string) =>
     sampleFunctions.find((option) => option.value === value)?.label ?? ''
   const title = computed(() =>
-    editingId.value ? 'Edit Function Instance' : 'Add function instance'
+    editingId.value ? 'Edit function instance' : 'Add function instance'
   )
 
   const stringify = (value: Record<string, unknown>) => JSON.stringify(value, null, 2)

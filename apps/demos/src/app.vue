@@ -250,7 +250,7 @@
                 aria-hidden="true"
               />
             </template>
-            Create Resource
+            Create resource
           </Command.Item>
           <Command.Item value="action:theme">
             <template #leading>

@@ -118,7 +118,7 @@ describe('create-deploy-progress-dialog', () => {
     const confirm = await screen.findByRole('dialog', { name: 'New production deployment' })
     expect(within(confirm).getByRole('list', { name: 'Dropped files' })).toBeTruthy()
     expect(screen.queryByText(/It keeps running if you leave/, visible)).toBeNull()
-    await fireEvent.click(within(confirm).getByRole('button', { name: 'Deploy to Production' }))
+    await fireEvent.click(within(confirm).getByRole('button', { name: 'Deploy to production' }))
     const progress = await screen.findByRole('dialog', { name: /Deploying… 0 of 2 done/ }, wait)
     expect(within(progress).getByRole('button', { name: 'Hide' })).toBeTruthy()
     expect(screen.queryByText(/It keeps running if you leave/, visible)).toBeNull()

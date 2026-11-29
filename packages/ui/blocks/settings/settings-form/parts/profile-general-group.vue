@@ -62,7 +62,7 @@
               >
               <CopyButton
                 :value="form.clientId"
-                aria-label="Copy Client ID"
+                aria-label="Copy client ID"
                 size="medium"
                 variant="ghost"
                 class="shrink-0"

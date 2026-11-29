@@ -82,7 +82,7 @@
 
 <template>
   <BreadcrumbItem
-    label="Page Name"
+    label="Domains"
     href="/domains"
   />
 </template>
@@ -97,7 +97,7 @@
 
 <template>
   <BreadcrumbItem
-    label="Current Page"
+    label="Settings"
     active
   />
 </template>
@@ -112,8 +112,8 @@
 
 <template>
   <BreadcrumbItem
-    label="Page Name"
-    href="/"
+    label="Resources"
+    href="/resources"
     show-icon
     icon="az az-box"
   />

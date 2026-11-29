@@ -29,13 +29,13 @@
       class="flex min-h-(--size-14) min-w-0 items-center gap-(--spacing-xs) border-b border-(--border-default) bg-(--bg-surface) px-(--spacing-md) py-(--spacing-xs)"
     >
       <div class="shrink-0 md:hidden">
-        <Tooltip content="Back to Applications">
+        <Tooltip content="Back to applications">
           <IconButton
             icon="az az-arrow-left"
             variant="ghost"
             size="medium"
             href="/applications"
-            aria-label="Back to Applications"
+            aria-label="Back to applications"
           />
         </Tooltip>
       </div>

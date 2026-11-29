@@ -16,7 +16,7 @@
       author="Alex Morgan"
       from="customer"
       channel="email"
-      timestamp="2026-11-20T09:12:00Z"
+      timestamp="2026-11-08T09:12:00Z"
       :to="['support@example.com']"
       :cc="['sam.lee@example.com']"
     >
@@ -32,7 +32,7 @@
     </MessageThread.Item>
     <MessageThread.Item
       type="event"
-      timestamp="2026-11-20T09:40:00Z"
+      timestamp="2026-11-08T09:40:00Z"
     >
       Jane Doe changed status to Pending
     </MessageThread.Item>
@@ -40,7 +40,7 @@
       author="Jane Doe"
       from="agent"
       channel="email"
-      timestamp="2026-11-20T10:02:00Z"
+      timestamp="2026-11-08T10:02:00Z"
       :to="['alex.morgan@example.com']"
     >
       Hi Alex, thanks for letting us know. The refund for the second payment is on its way and will

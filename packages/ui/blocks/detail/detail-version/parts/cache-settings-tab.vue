@@ -52,7 +52,7 @@
   const form = reactive(blankSetting())
   const errors = reactive({ name: '' })
   const drawerTitle = computed(() =>
-    editingId.value ? 'Edit Cache Settings' : 'Add Cache Settings'
+    editingId.value ? 'Edit cache settings' : 'Add cache settings'
   )
 
   const openSetting = (setting?: CacheSetting) => {
@@ -117,7 +117,7 @@
         <ListTabHeader
           title="Cache Settings"
           description="How responses are cached at the edge and in browsers. A rule picks one with the Set cache policy behavior."
-          action-label="Add Cache Settings"
+          action-label="Add cache settings"
           action-icon="az az-plus"
           @action="openSetting()"
         />
@@ -169,7 +169,7 @@
                     no-match="No matching cache settings"
                     empty-title="No cache settings yet"
                     icon="az az-database"
-                    empty-action-label="Add Cache Settings"
+                    empty-action-label="Add cache settings"
                     @clear="search = ''"
                     @add="openSetting()"
                   />
@@ -187,7 +187,7 @@
         v-model:open="drawerOpen"
         :title="drawerTitle"
         description="How long browsers and the edge keep a response, and what makes two requests two cached objects."
-        :submit-label="editingId ? 'Save' : 'Add Cache Settings'"
+        :submit-label="editingId ? 'Save' : 'Add cache settings'"
         @submit="submit"
       >
         <CacheGeneralGroup

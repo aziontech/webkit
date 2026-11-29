@@ -111,10 +111,10 @@ describe('create-release-impact', () => {
   it('selects settings with an overflow chip and a no-match EmptyState', async () => {
     render(ReleaseImpactSettings)
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Select Deployment Settings' })
+      screen.getByRole('heading', { level: 1, name: 'Select deployment settings' })
     ).toBeTruthy()
     await fireEvent.update(
-      screen.getByRole('textbox', { name: 'Search Deployment Settings' }),
+      screen.getByRole('textbox', { name: 'Search deployment settings' }),
       'nothing-like-this'
     )
     expect(screen.getByText('No Deployment Settings match')).toBeTruthy()

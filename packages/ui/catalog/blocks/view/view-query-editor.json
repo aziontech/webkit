@@ -7,7 +7,7 @@
   },
   {
    "name": "NoTables",
-   "summary": "A database with no tables yet: the side panel says so and the working pane shows the Create Table empty state.",
+   "summary": "A database with no tables yet: the side panel says so and the working pane shows the Create table empty state.",
    "file": "blocks/view/view-query-editor/variants/no-tables.vue"
   },
   {
@@ -47,7 +47,7 @@
   },
   {
    "name": "CreateDatabase",
-   "summary": "The Create Database page from the design sample: Name (6 to 50 letters, numbers and hyphens) and an Advanced section with Active, under a centred save bar card with Cancel and Create Database. A taken name comes back on the field, a failed request is a toast with Retry, and success is a toast with Open database and Create Table.",
+   "summary": "The Create database page from the design sample: Name (6 to 50 letters, numbers and hyphens) and an Advanced section with Active, under a centred save bar card with Cancel and Create database. A taken name comes back on the field, a failed request is a toast with Retry, and success is a toast with Open database and Create table.",
    "file": "blocks/view/view-query-editor/variants/create-database.vue"
   }
  ],

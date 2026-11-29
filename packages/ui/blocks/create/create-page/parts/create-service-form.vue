@@ -87,7 +87,7 @@
 <template>
   <div class="flex h-dvh flex-col bg-(--bg-canvas)">
     <CreationHeader
-      back-label="Back to Services"
+      back-label="Back to services"
       :breadcrumb="breadcrumb"
       @back="leave"
     />

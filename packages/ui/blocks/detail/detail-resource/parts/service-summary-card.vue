@@ -136,7 +136,7 @@
                 <DropdownMenu.Group>
                   <DropdownMenu.Item
                     value="__add-environment__"
-                    label="Add Environment"
+                    label="Add environment"
                   >
                     <template #leading>
                       <i

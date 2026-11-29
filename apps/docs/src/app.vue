@@ -11,9 +11,9 @@
   } from 'vue'
   import { useRoute, useRouter } from 'vue-router'
 
+  import { azionUiCatalogs as catalogs, loadAzionUiCatalog } from './lib/azion-ui-catalogs'
   import { loadDocsShell } from './lib/docs-shell-loader'
   import { persistSettings, restoreSettings, settings } from './lib/settings'
-  import { loadAzionUiCatalog, azionUiCatalogs as catalogs } from './lib/azion-ui-catalogs'
 
   const DocsShell = defineAsyncComponent(loadDocsShell)
 

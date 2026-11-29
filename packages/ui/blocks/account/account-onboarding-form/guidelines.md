@@ -25,7 +25,7 @@ In the bar, inside `AppHeader.Brand` linked home through its `href` with `aria-l
 
 ### C. Actions — `Button` (required)
 
-Documentation in the bar. The step's actions are the `Wizard` footer: Cancel, Previous from step 2 on, and Next, which becomes `Create Organization` on the last step. Cancel clears every answer and returns to the first step; an app that has somewhere to send the person back to (the sign-in page) routes there in the `cancel` handler instead.
+Documentation in the bar. The step's actions are the `Wizard` footer: Cancel, Previous from step 2 on, and Next, which becomes `Create organization` on the last step. Cancel clears every answer and returns to the first step; an app that has somewhere to send the person back to (the sign-in page) routes there in the `cancel` handler instead.
 
 ### D. Step card — `Card` (required)
 
@@ -33,7 +33,7 @@ Flush card capped at `--container-xl`, holding the `Wizard`.
 
 ### E. Steps — `Wizard` (required)
 
-One `Wizard` (`aria-label="Set up your organization"`, `submit-label="Create Organization"`, `loading` bound to the create request) with three `Wizard.Step`s: Create your organization, Select your plan, Tell us about your work. It owns the step state, the `Step 1 of 3` line, the step heading and the footer; the card is narrower than the Wizard's rail breakpoint, so the rail stays hidden and only the step line shows. Next is gated in the `next` handler: it calls `preventDefault()` while a required answer is missing and the step shows why.
+One `Wizard` (`aria-label="Set up your organization"`, `submit-label="Create organization"`, `loading` bound to the create request) with three `Wizard.Step`s: Create your organization, Select your plan, Tell us about your work. It owns the step state, the `Step 1 of 3` line, the step heading and the footer; the card is narrower than the Wizard's rail breakpoint, so the rail stays hidden and only the step line shows. Next is gated in the `next` handler: it calls `preventDefault()` while a required answer is missing and the step shows why.
 
 ### F. Fields — `Field` (required)
 
@@ -77,12 +77,12 @@ The block takes the signed-in account, the plans and the create request's state 
 | `plans`         | `OnboardingFormPlan[]`  | The plan rows. A plan with `charge` opens the upgrade drawer (its `features` and charge per period); one without selects directly.                    |
 | `defaultValues` | `OnboardingFormDraft`   | Answers the form opens with (a draft restored from storage).                                                                                          |
 | `step`          | `number`                | The open step, `0` to `2` (`v-model:step` to own it, for a route per step).                                                                           |
-| `loading`       | `boolean`               | The create request is in flight: the last step locks and Create Organization spins. When it turns off with no `error`, `Organization created.` shows. |
+| `loading`       | `boolean`               | The create request is in flight: the last step locks and Create organization spins. When it turns off with no `error`, `Organization created.` shows. |
 | `error`         | `string`                | Why the organization was not created, shown in the danger `Alert` with Retry; the answers are kept.                                                   |
 
 | Event         | Payload           | When                                                                                           |
 | ------------- | ----------------- | ---------------------------------------------------------------------------------------------- |
-| `submit`      | `(event, values)` | Create Organization (or Retry in the alert) with both answers given; `values` is every answer. |
+| `submit`      | `(event, values)` | Create organization (or Retry in the alert) with both answers given; `values` is every answer. |
 | `cancel`      | `(event)`         | Cancel; the answers are already cleared and the form is back on the first step.                |
 | `update:step` | `(step)`          | The open step changed.                                                                         |
 
@@ -145,7 +145,7 @@ Then delete `sample.ts` and its import.
 - **Step line:** `Step 1 of 3`. **Heading:** the task: `Create your organization`.
 - **Field descriptions:** why it is asked: `How the app will greet you.`, `Usually your company. Everyone you invite will see it.`
 - **Required:** `This field is required.`
-- **Final action:** names what is created: `Create Organization`.
+- **Final action:** names what is created: `Create organization`.
 
 ## Accessibility
 
@@ -158,7 +158,7 @@ Then delete `sample.ts` and its import.
 
 - Organization: step 1 of 3 (`step` is `0`, the default), name fields and the organization mark.
 - Plan: step 2 of 3 (`step` is `1`), the plans as rows; Free selects directly, Pro or Enterprise opens the upgrade drawer and selects only once Upgrade is pressed. The drawer is the Checkout of `account/account-change-plan-drawer` (What's included as a `PlanFeatureList`, the charge, the payment method and the billing address); keep its fields and copy identical to that block rather than diverging.
-- Profile: step 3 of 3 (`step` is `2`), the usage and role questions, the onboarding-session switch and Create Organization, which emits `submit` and locks the step while `loading` is set, then answers in one `Alert` in the card: `Organization created.` when `loading` turns off with no `error`, or the `error` message (`The organization wasn't created. Check your connection, then retry. Your answers are kept.`) with Retry.
+- Profile: step 3 of 3 (`step` is `2`), the usage and role questions, the onboarding-session switch and Create organization, which emits `submit` and locks the step while `loading` is set, then answers in one `Alert` in the card: `Organization created.` when `loading` turns off with no `error`, or the `error` message (`The organization wasn't created. Check your connection, then retry. Your answers are kept.`) with Retry.
 
 ## Related
 

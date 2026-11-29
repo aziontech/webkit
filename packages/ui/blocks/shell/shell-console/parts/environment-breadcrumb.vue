@@ -95,7 +95,7 @@
                 class="az az-circle-plus"
                 aria-hidden="true"
               />
-              Add Environment
+              Add environment
             </span>
           </Select.Item>
         </template>

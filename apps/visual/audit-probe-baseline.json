@@ -529,7 +529,7 @@
     ],
     "/frame/block/account/account-deployment-settings/default @phone": [
       "tap-target-touch|button[data-testid=\"pagination-button\"] \"Page 1\"",
-      "tap-target-touch|input[data-testid=\"property-filter__input\"][role=combobox] \"Filter Deployment Settings\""
+      "tap-target-touch|input[data-testid=\"property-filter__input\"][role=combobox] \"Filter deployment settings\""
     ],
     "/frame/block/account/account-hierarchy/default @desktop": [
       "tap-target|button[data-testid=\"hint__trigger\"] \"About charges\"",
@@ -2921,7 +2921,7 @@
       "tap-target-touch|button[data-testid=\"markdown-editor__quote\"] \"Quote\""
     ],
     "/frame/example/message-thread/default @desktop": [
-      "tap-target|button[data-testid=\"timestamp__text\"] \"next week\""
+      "tap-target|button[data-testid=\"timestamp__text\"] \"2 days ago\""
     ],
     "/frame/example/message-thread/default @phone": [
       "tap-target-touch|button[data-testid=\"icon-button\"] \"Reply\""

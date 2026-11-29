@@ -94,7 +94,7 @@
       >
         <template #actions>
           <Button
-            label="Create Application"
+            label="Create application"
             icon="az az-plus"
             size="medium"
             href="/applications/new"

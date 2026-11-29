@@ -106,7 +106,7 @@ describe('create-page', () => {
     await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull(), wait)
     expect(view.emitted('cancel')).toBeUndefined()
     expect(name.value).toBe('acme-domain')
-    await fireEvent.click(screen.getByRole('button', { name: 'Back to Domains' }))
+    await fireEvent.click(screen.getByRole('button', { name: 'Back to domains' }))
     const again = await screen.findByRole('alertdialog')
     await fireEvent.click(within(again).getByRole('button', { name: 'Discard changes' }))
     await waitFor(() => expect(view.emitted('cancel')).toHaveLength(1), wait)
@@ -168,7 +168,7 @@ describe('create-page', () => {
     render(CreateService)
     expect(screen.getByRole('heading', { level: 1, name: 'Create service' })).toBeTruthy()
     expect(screen.getByRole('heading', { level: 2, name: 'General' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Back to Services' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Back to services' })).toBeTruthy()
   })
 
   it('sets the purge list in the monospace face through the Textarea prop', () => {
