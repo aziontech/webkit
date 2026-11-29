@@ -27,6 +27,8 @@ interface Box {
 
 const CORNER = 10
 const RAIL_INSET = 16
+const BRANCH_INSET = 8
+const BRANCH_STEP = 6
 const NODE = '[data-slot="flow-diagram-node"]'
 const GROUP = '[data-slot="flow-diagram-group"]'
 const ANCHOR = '[data-slot="flow-diagram-anchor"]'
@@ -146,6 +148,55 @@ export const stackedLinks = (
           }
         : undefined
     )
+  }
+  branchLinks(nodes, base, rtl, list, add)
+}
+
+const branchPath = (a: Box, b: Box, rtl: boolean, lane: number): string => {
+  const sign = rtl ? -1 : 1
+  const edgeX = rtl ? Math.min(a.left, b.left) : Math.max(a.right, b.right)
+  const bus = edgeX + sign * (BRANCH_INSET + lane * BRANCH_STEP)
+  const down = b.top > a.top
+  const ax = rtl ? a.left : a.right
+  const bx = rtl ? b.left : b.right
+  const ay = down ? a.bottom - RAIL_INSET : a.top + RAIL_INSET
+  const by = down ? b.top + RAIL_INSET : b.bottom - RAIL_INSET
+  const dir = by > ay ? 1 : -1
+  const radius = Math.max(
+    0,
+    Math.min(CORNER, Math.abs(by - ay) / 2, Math.abs(bus - ax), Math.abs(bus - bx))
+  )
+  return [
+    `M${ax},${ay}`,
+    `H${bus - sign * radius}`,
+    `Q${bus},${ay} ${bus},${ay + dir * radius}`,
+    `V${by - dir * radius}`,
+    `Q${bus},${by} ${bus - sign * radius},${by}`,
+    `H${bx}`
+  ].join(' ')
+}
+
+const branchLinks = (
+  nodes: HTMLElement[],
+  base: Origin,
+  rtl: boolean,
+  list: FlowDiagramEdgeData[],
+  add: AddLink
+): void => {
+  const indexOf = (key: string) => nodes.findIndex((node) => node.dataset['nodeKey'] === key)
+  let lane = 0
+  for (const edge of list) {
+    const i = indexOf(edge.from)
+    const j = indexOf(edge.to)
+    if (i < 0 || j < 0 || j === i + 1) continue
+    const from = nodes[i]
+    const to = nodes[j]
+    add(from, to, {
+      d: branchPath(measureBox(from, base), measureBox(to, base), rtl, Math.min(lane, 2)),
+      faded: from.hasAttribute('data-disabled') || to.hasAttribute('data-disabled'),
+      severity: edge.severity ?? null
+    })
+    lane += 1
   }
 }
 
