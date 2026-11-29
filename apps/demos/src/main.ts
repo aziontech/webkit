@@ -11,4 +11,4 @@ import { router } from './router'
 
 restoreSettings()
 const app = createApp(App).use(router)
-Promise.all([router.isReady(), loadCatalog(settings.locale)]).then(() => app.mount('#app'))
+loadCatalog(settings.locale).then(() => app.mount('#app'))
