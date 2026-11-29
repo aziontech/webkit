@@ -458,25 +458,50 @@ describe('DataTable', () => {
       expect(onRowClick.mock.calls[0]![1]).toEqual(rows[2])
     })
 
-    it('once focused, keeps the links and buttons of the other rows out of the Tab order, so a table is one stop', async () => {
-      const Host = defineComponent({
-        components: { DataTable },
-        setup: () => ({ rows, columns, onRowClick: vi.fn() }),
-        template: `<DataTable :data="rows" :columns="columns" row-key="id" @row-click="onRowClick">
-            <template #cell-name="{ value }"><a href="#row">{{ value }}</a><button type="button">Copy</button></template>
-          </DataTable>`
-      })
-      render(Host)
+    const GridHost = defineComponent({
+      components: { DataTable },
+      setup: () => ({ rows, columns }),
+      template: `<DataTable :data="rows" :columns="columns" row-key="id" @row-remove="() => {}">
+          <template #cell-name="{ value }"><a href="#row">{{ value }}</a><button type="button">Copy</button></template>
+        </DataTable>`
+    })
+    const controlsOf = (row: HTMLElement) =>
+      Array.from(row.querySelectorAll<HTMLElement>('a, button'))
+
+    it('once focused, keeps every cell control out of the Tab order, so the table is one stop', async () => {
+      render(GridHost)
       await nextTick()
-      const stops = (row: HTMLElement) =>
-        Array.from(row.querySelectorAll<HTMLElement>('a, button')).map((el) => el.tabIndex)
       bodyRows()[0]!.focus()
-      await waitFor(() => expect(stops(bodyRows()[1]!)).toEqual([-1, -1]))
-      expect(stops(bodyRows()[0]!)).toEqual([0, 0])
-      expect(stops(bodyRows()[2]!)).toEqual([-1, -1])
-      key(bodyRows()[0]!, { key: 'ArrowDown' })
-      await waitFor(() => expect(stops(bodyRows()[1]!)).toEqual([0, 0]))
-      expect(stops(bodyRows()[0]!)).toEqual([-1, -1])
+      for (const row of bodyRows())
+        await waitFor(() => expect(controlsOf(row).map((el) => el.tabIndex)).toEqual([-1, -1]))
+    })
+
+    it('moves into the cell controls with Arrow Right or F2, between them with the arrows, and out with Escape', async () => {
+      render(GridHost)
+      await nextTick()
+      const [first, second] = bodyRows()
+      first!.focus()
+      key(first!, { key: 'ArrowRight' })
+      expect(document.activeElement).toBe(controlsOf(first!)[0])
+      key(controlsOf(first!)[0]!, { key: 'ArrowRight' })
+      expect(document.activeElement).toBe(controlsOf(first!)[1])
+      key(controlsOf(first!)[1]!, { key: 'ArrowDown' })
+      expect(document.activeElement).toBe(controlsOf(second!)[1])
+      key(controlsOf(second!)[1]!, { key: 'Escape' })
+      expect(document.activeElement).toBe(second)
+      key(second!, { key: 'F2' })
+      expect(document.activeElement).toBe(controlsOf(second!)[0])
+      key(controlsOf(second!)[0]!, { key: 'ArrowLeft' })
+      expect(document.activeElement).toBe(second)
+    })
+
+    it('enters the cell controls on Enter when the row has no row-click', async () => {
+      render(GridHost)
+      await nextTick()
+      const first = bodyRows()[0]!
+      first.focus()
+      key(first, { key: 'Enter' })
+      expect(document.activeElement).toBe(controlsOf(first)[0])
     })
 
     it('selects on Space and asks to remove on Delete, never with a modifier', async () => {

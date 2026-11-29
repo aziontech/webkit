@@ -13,18 +13,27 @@ const park = (el: HTMLElement): void => {
   el.setAttribute('tabindex', '-1')
 }
 
-const syncRow = (row: HTMLElement, current: boolean): void => {
-  for (const el of row.querySelectorAll<HTMLElement>(FOCUSABLE)) {
-    if (el.closest('[data-focus-row]') !== row) continue
-    const parked = el.hasAttribute(PARKED)
-    if (current && parked) restore(el)
-    else if (!current && !parked && el.tabIndex >= 0) park(el)
-  }
+const ownControls = (row: HTMLElement): HTMLElement[] =>
+  Array.from(row.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
+    (el) => el.closest('[data-focus-row]') === row
+  )
+
+const syncRow = (row: HTMLElement): void => {
+  for (const el of ownControls(row)) if (!el.hasAttribute(PARKED) && el.tabIndex >= 0) park(el)
 }
 
-export function syncRowTabOrder(root: HTMLElement | null, tabStop: string | undefined): void {
-  for (const row of root?.querySelectorAll<HTMLElement>('[data-focus-row]') ?? [])
-    syncRow(row, row.getAttribute('data-focus-row') === tabStop)
+export function rowControls(row: HTMLElement): HTMLElement[] {
+  return ownControls(row).filter(
+    (el) =>
+      !el.matches(':disabled') &&
+      !el.closest('[inert]') &&
+      el.getAttribute('aria-hidden') !== 'true' &&
+      el.getClientRects().length > 0
+  )
+}
+
+export function syncRowTabOrder(root: HTMLElement | null): void {
+  for (const row of root?.querySelectorAll<HTMLElement>('[data-focus-row]') ?? []) syncRow(row)
 }
 
 export function releaseRowTabOrder(root: HTMLElement | null): void {
