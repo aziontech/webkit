@@ -7,7 +7,7 @@ spec_version: 26
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=2053-7649
   node_id: 2053:7649
-checksum: 23efe9e08b67191cd072e61d56fda35b9810b18383c1d787085bc3cd3ba0b8a8
+checksum: 6ae1d719a69068ed2e7e8a6c32301c4562369bfee8af6d0f5416db3a1825d208
 created: 2026-06-16
 last_updated: 2026-11-27
 ---
@@ -226,7 +226,7 @@ Sort comes from `Table.HeadCell` (`sort`) and row clicks fall through on `Table.
 - Scroll cue: the scroll viewport sits in a `__scroll` frame that sets `data-overflow-start` / `data-overflow-end` from the scroll position (re-measured on scroll and on resize). While content is hidden past an inline edge, an `aria-hidden` gradient as wide as the hidden distance (at most 24 px, none when 4 px or less, so it never sits over text that is otherwise in view) (`__fade-start` / `__fade-end`, `from-transparent` to `var(--bg-surface)`, pointer events off) covers that edge of the viewport, so a phone shows that columns continue; it follows the inline direction under `dir="rtl"`, has no motion, and keeps its gradient under forced colors (fading to `Canvas`). A frozen column on that edge draws its own fade and paints over the cue, which sits below frozen cells and the sticky header (`z-5`).
 - `data-state` on TableRow: `selected` | `unselected`; `data-selected` mirrors the `selected` prop; `aria-selected` set when selected.
 - `data-type` on TableHeadCell (`default` | `checkbox` | `action` | `slot`) and TableCell (`default` | `checkbox` | `action`).
-- `data-align` on head/body cells: `start` | `center` | `end`.
+- `data-align` on head/body cells: `start` | `center` | `end`. A sortable `end` head cell draws its sort button before the label, so the label's end edge lines up with the figures under it (A7-131).
 - `data-grow` on head/body cells: `1` | `2` | `3` (flex weight).
 - `data-sortable` and `data-sort` (`none` | `ascending` | `descending`) on TableHeadCell; `aria-sort` mirrors `data-sort`.
 - `data-sort` (`none` | `ascending` | `descending`) on TableSortButton.

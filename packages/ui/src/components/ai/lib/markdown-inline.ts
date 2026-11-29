@@ -9,6 +9,7 @@ const EXTERNAL = /^https?:/i
 
 const CODE_CLASS =
   'rounded-(--shape-control) bg-(--bg-surface-raised) box-decoration-clone px-1 py-px font-medium text-(--text-default)'
+const SHORT_CODE = 24
 const EXTERNAL_ICON_CLASS =
   'az az-external-link ms-0.5 inline-block text-body-xs leading-none no-underline'
 const LINK_CLASS =
@@ -66,7 +67,14 @@ function renderLeaf(
     case 'break':
       return h('br')
     case 'code':
-      return h('code', { dir: 'ltr', class: `${CODE_CLASS} ${codeText}` }, node.value)
+      return h(
+        'code',
+        {
+          dir: 'ltr',
+          class: `${CODE_CLASS} ${codeText}${node.value.length <= SHORT_CODE ? ' whitespace-nowrap' : ''}`
+        },
+        node.value
+      )
     case 'citation':
       return citation
         ? h(citation, { indexes: node.indexes, sources })

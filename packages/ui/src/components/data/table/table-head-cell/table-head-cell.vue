@@ -112,7 +112,7 @@
     'data-[compact]:h-9 data-[compact]:px-(--spacing-xs) ' +
     'text-label-sm text-(--text-muted) ' +
     'data-[align=start]:text-start data-[align=center]:text-center data-[align=end]:text-end data-[align=start]:justify-start data-[align=center]:justify-center ' +
-    'data-[align=end]:justify-end ' +
+    'data-[align=end]:justify-end data-[align=end]:data-[sortable]:flex-row-reverse ' +
     'data-[grow=1]:flex-[1_0_5rem] data-[grow=2]:flex-[2_0_5rem] data-[grow=3]:flex-[3_0_5rem] ' +
     'data-[grow=2]:min-w-(--size-44) data-[grow=3]:min-w-(--size-44) data-[grow=2]:contain-inline-size data-[grow=3]:contain-inline-size ' +
     'data-[principal]:max-w-[max(var(--size-48),50cqi)] ' +
