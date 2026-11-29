@@ -45,6 +45,7 @@ describe('the load states of the detail blocks', () => {
         )
       ).toBe(true)
       expect(view.container.textContent).not.toContain('No records yet')
+      expect(view.container.textContent).not.toContain('0 domains')
     }
   )
 
@@ -66,7 +67,9 @@ describe('the load states of the detail blocks', () => {
   it('detail-domains-card keeps its footer with 0 domains and Add Domain when there are none', async () => {
     const view = render(DomainsCardEmpty)
     await waitFor(() => expect(view.container.textContent).toContain('0 domains'))
-    expect(view.getByRole('button', { name: 'Add Domain' })).toBeTruthy()
+    expect(view.container.textContent).toContain('No domains yet')
+    expect(view.container.textContent).not.toContain('No data yet')
+    expect(view.getAllByRole('button', { name: 'Add Domain' })).toHaveLength(1)
     expect(view.container.querySelector('[role="alert"]')).toBeNull()
   })
 })

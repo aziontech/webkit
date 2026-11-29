@@ -59,19 +59,20 @@ While Add Version copies a built version into a new draft (`creating`), the work
 
 The block takes its versions and settings through props and emits every action; it fetches nothing. `VersionDetailVersion`, `VersionDetailSettings`, `VersionDetailProps` and the other record types are exported from `detail-version.vue`, and `sample.ts` holds the sample resource, versions, settings and revert diff the block renders when those props are left out. The viewed version's `state` decides the page: `draft` is editable, `deployed` is read-only with Redeploy, `ready` is an earlier version with Revert.
 
-| Prop / model           | Type                         | What it does                                                                                                 |
-| ---------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `resource`             | `VersionDetailResource`      | The resource name and link, used in the trail, the Back link and the page links.                             |
-| `versions`             | `VersionDetailVersion[]`     | Every version, newest first; the trail lists them and the history shows the ones older than the current one. |
-| `settings`             | `VersionDetailSettings`      | The Settings tab values of the viewed version; the form keeps a local draft of them.                         |
-| `revertDiff`           | `VersionDetailRevertDiff`    | What the revert dialog lists against the deployed version.                                                   |
-| `environments`         | `VersionDetailEnvironment[]` | When set, the trail starts with an environment crumb and each version option says where it is live.          |
-| `creating`             | `boolean`                    | A new version is being copied from the viewed one: wires in the workspace, the version bar busy.             |
-| `reverting`            | `boolean`                    | The revert is running: Revert loads and the bar reads Reverting to the version.                              |
-| `v-model:version-id`   | `string`                     | The viewed version; picking one in the trail updates it. Empty shows the first version.                      |
-| `v-model:tab`          | `VersionDetailTab`           | The open tab, `main-settings` by default.                                                                    |
-| `v-model:history-open` | `boolean`                    | Whether the Version history pane is open.                                                                    |
-| `v-model:environment`  | `string`                     | The environment crumb; picking one moves the version crumb to the version live there.                        |
+| Prop / model           | Type                         | What it does                                                                                                                                                                  |
+| ---------------------- | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `resource`             | `VersionDetailResource`      | The resource name and link, used in the trail, the Back link and the page links.                                                                                              |
+| `versions`             | `VersionDetailVersion[]`     | Every version, newest first; the trail lists them and the history shows the ones older than the current one.                                                                  |
+| `settings`             | `VersionDetailSettings`      | The Settings tab values of the viewed version; the form keeps a local draft of them.                                                                                          |
+| `revertDiff`           | `VersionDetailRevertDiff`    | What the revert dialog lists against the deployed version.                                                                                                                    |
+| `environments`         | `VersionDetailEnvironment[]` | When set, the trail starts with an environment crumb and each version option says where it is live.                                                                           |
+| `creating`             | `boolean`                    | A new version is being copied from the viewed one: wires in the workspace, the version bar busy.                                                                              |
+| `reverting`            | `boolean`                    | The revert is running: Revert loads and the bar reads Reverting to the version.                                                                                               |
+| `now`                  | `string \| number \| Date`   | A fixed reference time for the relative times in the history; left out, the real clock reads (the sample brings its own, so the server and the browser render the same text). |
+| `v-model:version-id`   | `string`                     | The viewed version; picking one in the trail updates it. Empty shows the first version.                                                                                       |
+| `v-model:tab`          | `VersionDetailTab`           | The open tab, `main-settings` by default.                                                                                                                                     |
+| `v-model:history-open` | `boolean`                    | Whether the Version history pane is open.                                                                                                                                     |
+| `v-model:environment`  | `string`                     | The environment crumb; picking one moves the version crumb to the version live there.                                                                                         |
 
 | Event              | Payload                         | When                                                                       |
 | ------------------ | ------------------------------- | -------------------------------------------------------------------------- |

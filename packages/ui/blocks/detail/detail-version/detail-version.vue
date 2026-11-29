@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
+  import ConfigProvider from '@aziontech/ui/config-provider'
   import ConsoleLayout from '@aziontech/ui/console-layout'
   import type { DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import EmptyState from '@aziontech/ui/empty-state'
@@ -17,7 +18,13 @@
   import VersionHistory from './parts/version-history.vue'
   import VersionSwitcher from './parts/version-switcher.vue'
   import VersionTabBar from './parts/version-tab-bar.vue'
-  import { sampleResource, sampleRevertDiff, sampleSettings, sampleVersions } from './sample'
+  import {
+    sampleNow,
+    sampleResource,
+    sampleRevertDiff,
+    sampleSettings,
+    sampleVersions
+  } from './sample'
 
   /** Where a version is in its life: an editable draft, the deployed one, or an earlier built one. */
   export type VersionDetailState = 'draft' | 'deployed' | 'ready'
@@ -122,6 +129,8 @@
     creating?: boolean
     /** A revert to the viewed version is running. */
     reverting?: boolean
+    /** A fixed reference time for the relative times; left out, the real clock reads (the sample brings its own). */
+    now?: string | number | Date
   }
 
   const props = withDefaults(defineProps<VersionDetailProps>(), {
@@ -131,7 +140,8 @@
     revertDiff: undefined,
     environments: undefined,
     creating: false,
-    reverting: false
+    reverting: false,
+    now: undefined
   })
 
   const emit = defineEmits<{
@@ -177,6 +187,7 @@
         createdAt: ''
       }
   )
+  const clock = computed(() => props.now ?? (props.versions === undefined ? sampleNow : undefined))
   const isDraft = computed(() => viewed.value.state === 'draft')
   const deployed = computed(() => versions.value.find((entry) => entry.state === 'deployed'))
   const version = computed(() =>
@@ -253,7 +264,8 @@
 </script>
 
 <template>
-  <div
+  <ConfigProvider
+    :now="clock"
     data-layout-fill
     class="flex h-dvh min-h-0 flex-col"
   >
@@ -422,5 +434,5 @@
         </Resizable.Pane>
       </Resizable>
     </div>
-  </div>
+  </ConfigProvider>
 </template>

@@ -25,6 +25,10 @@
 
   defineProps<ResourceBuildRepositoryProps>()
 
+  const emit = defineEmits<{
+    disconnect: [event: MouseEvent]
+  }>()
+
   const settings = defineModel<ResourceBuildBranches>('settings', { required: true })
 
   const repository = 'acme/analytics-app'
@@ -75,6 +79,7 @@
                 label="Disconnect"
                 variant="danger"
                 size="small"
+                @click="(event: MouseEvent) => emit('disconnect', event)"
               />
             </SettingsRow>
 

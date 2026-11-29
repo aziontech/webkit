@@ -6,6 +6,7 @@
   import DataTable from '@aziontech/ui/data-table'
   import DropdownMenuGroup from '@aziontech/ui/dropdown-menu-group'
   import DropdownMenuItem from '@aziontech/ui/dropdown-menu-item'
+  import EmptyState from '@aziontech/ui/empty-state'
   import TableCellActions from '@aziontech/ui/table-cell-actions'
   import Tag from '@aziontech/ui/tag'
   import { computed } from 'vue'
@@ -107,7 +108,11 @@
                 class="az az-verified shrink-0 text-(--text-muted)"
                 aria-hidden="true"
               />
-              <span class="min-w-0 truncate">{{ value }}</span>
+              <span
+                class="min-w-0 truncate"
+                dir="ltr"
+                >{{ value }}</span
+              >
             </span>
           </template>
           <template #cell-actions="{ row }">
@@ -143,12 +148,24 @@
               </DropdownMenuGroup>
             </TableCellActions>
           </template>
+          <template #empty>
+            <EmptyState
+              size="medium"
+              icon="az az-globe"
+              title="No domains yet"
+              description="Add a domain so this resource answers on your own hostname."
+            />
+          </template>
         </DataTable>
 
         <div
           class="flex flex-wrap items-center justify-between gap-(--spacing-xs) border-t border-(--border-muted) px-(--spacing-md) py-(--spacing-sm)"
         >
-          <span class="text-body-xs text-(--text-muted)">{{ countLabel }}</span>
+          <span
+            v-if="!error"
+            class="text-body-xs text-(--text-muted)"
+            >{{ countLabel }}</span
+          >
           <Button
             type="button"
             label="Add Domain"

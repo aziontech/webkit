@@ -58,7 +58,7 @@ describe('detail/detail-domains-card', () => {
     })
     expect(view.container.textContent).toContain("Couldn't load the domains.")
     expect(view.container.textContent).not.toContain('shop.example.com')
-    expect(view.container.textContent).toContain('0 domains')
+    expect(view.container.textContent).not.toContain('0 domains')
     await fireEvent.click(view.getByRole('button', { name: 'Retry' }))
     expect(view.emitted<unknown[]>('retry')).toHaveLength(1)
   })

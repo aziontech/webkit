@@ -28,6 +28,10 @@
     connected: false
   })
 
+  const emit = defineEmits<{
+    disconnect: [event: MouseEvent]
+  }>()
+
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const activeTab = ref('build')
   const tabLabel = computed(() => tabs.find((tab) => tab.value === activeTab.value)?.label ?? '')
@@ -102,6 +106,7 @@
                   :settings="settings"
                   :connected="connected"
                   :saving="saving"
+                  @disconnect="(event: MouseEvent) => emit('disconnect', event)"
                 />
 
                 <SettingsGroup

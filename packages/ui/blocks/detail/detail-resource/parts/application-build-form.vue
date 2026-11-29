@@ -44,6 +44,7 @@
     save: []
     discard: []
     'save-shortcut': []
+    disconnect: [event: MouseEvent]
   }>()
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
 </script>
@@ -100,6 +101,7 @@
                     label="Disconnect"
                     variant="danger"
                     size="small"
+                    @click="(event: MouseEvent) => emit('disconnect', event)"
                   />
                 </SettingsRow>
                 <SettingsRow

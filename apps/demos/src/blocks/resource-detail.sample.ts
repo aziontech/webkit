@@ -199,7 +199,7 @@ export const serviceTopology: Record<string, FlowDiagramNodeData> = {
     eyebrow: 'Domains',
     icon: 'az az-globe',
     title: 'service-01.example.com',
-    status: '1 domain',
+    status: `${serviceDomains.length} hostnames`,
     severity: 'neutral',
     fields: [
       {
@@ -207,7 +207,9 @@ export const serviceTopology: Record<string, FlowDiagramNodeData> = {
         value: 'service-01.example.com',
         copyable: true,
         href: 'https://service-01.example.com'
-      }
+      },
+      { label: 'Generated hostnames', value: String(serviceDomains.length) },
+      { label: 'Custom domains', value: 'None' }
     ]
   },
   service: {

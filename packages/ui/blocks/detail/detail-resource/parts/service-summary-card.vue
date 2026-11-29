@@ -54,8 +54,8 @@
                 class="shrink-0"
                 variant="outline"
                 size="small"
-                label="+7"
-                aria-label="Show all 8 domains"
+                :label="`+${domains.length - 1}`"
+                :aria-label="`Show all ${domains.length} generated hostnames`"
               />
             </Popover.Trigger>
 
@@ -63,7 +63,9 @@
               <div
                 class="flex flex-col gap-(--spacing-xs) border-b border-(--border-default) px-(--spacing-sm) pb-(--spacing-xs) pt-(--spacing-sm)"
               >
-                <p class="text-label-sm text-(--text-muted)">8 domains</p>
+                <p class="text-label-sm text-(--text-muted)">
+                  {{ domains.length }} generated hostnames
+                </p>
               </div>
 
               <div
@@ -88,7 +90,7 @@
               <span
                 class="sr-only"
                 role="status"
-                >8 domains</span
+                >{{ domains.length }} generated hostnames</span
               >
             </Popover.Content>
           </Popover>

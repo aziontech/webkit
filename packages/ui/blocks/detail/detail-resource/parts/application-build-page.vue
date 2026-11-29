@@ -21,6 +21,10 @@
   import ProjectDropTarget from './project-drop-target.vue'
   import ResourceTabBar from './resource-tab-bar.vue'
 
+  const emit = defineEmits<{
+    disconnect: [event: MouseEvent]
+  }>()
+
   const currentTab = ref('overview')
 
   const build = reactive({
@@ -189,6 +193,7 @@
         @save="commitSave"
         @save-shortcut="onSaveShortcut"
         @discard="guard.discard()"
+        @disconnect="(event: MouseEvent) => emit('disconnect', event)"
       />
 
       <div

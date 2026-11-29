@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/vue'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 import { type Component, defineComponent, h } from 'vue'
 
@@ -9,6 +9,7 @@ import DetailVersion, {
 import DeviceGroups from '../../../../blocks/detail/detail-version/variants/device-groups.vue'
 import EnvironmentCrumb from '../../../../blocks/detail/detail-version/variants/environment-crumb.vue'
 import Revert from '../../../../blocks/detail/detail-version/variants/revert.vue'
+import VersionHistory from '../../../../blocks/detail/detail-version/variants/version-history.vue'
 import ConsoleLayout from '../../../components/layout/console-layout/console-layout.vue'
 import { useToastRegion } from '../../toast-region'
 
@@ -216,5 +217,23 @@ describe('detail-version data', () => {
     })
     expect(Object.keys(samples).length).toBeGreaterThan(3)
     for (const source of Object.values(samples)) expect(source).not.toMatch(/[A-Za-z]"[A-Z]/)
+  })
+})
+
+describe('detail-version#VersionHistory', () => {
+  it('reads its relative times from the sample clock, so a prerendered page hydrates the same text', () => {
+    const history = () => screen.getByTestId('version-detail-history').textContent
+    render(VersionHistory)
+    const now = history()
+    expect(now).toMatch(/ago|yesterday/)
+    cleanup()
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2031-01-01T00:00:00Z'))
+    try {
+      render(VersionHistory)
+      expect(history()).toEqual(now)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })
