@@ -6,6 +6,7 @@
   import type { OverflowCountNoun } from '../../../content/overflow-count/overflow-count.vue'
   import OverflowCount from '../../../content/overflow-count/overflow-count.vue'
   import Tag from '../../../content/tag/tag.vue'
+  import { unwatchSize, watchSize } from './lib/shared-size-observer'
 
   defineOptions({
     name: 'TableCellTags',
@@ -97,41 +98,6 @@
     icon?: string
     /** What the tags are, for the `+N` popover. Empty uses the catalog (`tag` / `tags`). */
     noun?: OverflowCountNoun
-  }
-
-  const jobs = new WeakMap<Element, () => void>()
-  const pending = new Set<() => void>()
-  let sizeObserver: ResizeObserver | null = null
-  let frame = 0
-
-  const flush = (): void => {
-    frame = 0
-    const due = [...pending]
-    pending.clear()
-    for (const job of due) job()
-  }
-
-  const schedule = (job: () => void): void => {
-    pending.add(job)
-    if (!frame) frame = globalThis.requestAnimationFrame(flush)
-  }
-
-  function watchSize(el: Element, job: () => void): void {
-    if (typeof ResizeObserver === 'undefined') return
-    sizeObserver ??= new ResizeObserver((entries) => {
-      for (const entry of entries) {
-        const due = jobs.get(entry.target)
-        if (due) schedule(due)
-      }
-    })
-    jobs.set(el, job)
-    sizeObserver.observe(el)
-  }
-
-  function unwatchSize(el: Element, job: () => void): void {
-    jobs.delete(el)
-    pending.delete(job)
-    sizeObserver?.unobserve(el)
   }
 </script>
 

@@ -41,14 +41,19 @@
     data-slot="table-body"
     v-bind="$attrs"
     :data-testid="testId"
-    class="flex w-full flex-col [&>tr:nth-last-child(1_of_:not([hidden]))]:border-b-0 [&>tr:nth-last-child(1_of_:not([hidden]))]:before:hidden"
+    class="flex w-full flex-col [&>tr:last-child]:border-b-0 [&>tr:last-child]:before:hidden"
   >
     <slot />
+  </tbody>
+  <tbody
+    v-if="state"
+    class="flex w-full flex-col"
+  >
     <tr
-      v-if="state"
       data-slot="table-body-state"
       :hidden="!stateShown(rowCount()) || undefined"
-      class="flex w-full"
+      :data-after-rows="rowCount() > 0 || null"
+      class="flex w-full border-(--border-default) data-[after-rows]:border-t-(length:--border-width-default) data-[after-rows]:border-solid"
     >
       <td class="sticky start-0 flex w-full min-w-0">
         <component
