@@ -164,7 +164,7 @@ After a send succeeds, clear the draft, append the message and confirm in a toas
 - Announcements: the viewing line is a polite status; Send and Add note announce their busy state; a failed send is the `Alert`; a successful send comes from the app's toast. Switching to Internal note renames the composer and describes the editor with the lock line.
 - Presence is part of each avatar's accessible name (`Sam Lee, online`). Priority and status are text, never colour alone.
 - Names keep their own direction (`bdi`) and the ticket number and addresses read left to right (`dir="ltr"`) inside a right-to-left page.
-- At 320 px the side column stacks under the composer, the header actions wrap, the file tokens take their own line and Send stays at the inline end; nothing scrolls sideways.
+- From a tablet width (the page's `@2xl` container) the Properties sit beside the conversation; below it, at 320 px, the side column stacks under the composer, the header actions wrap, the file tokens take their own line and Send stays at the inline end; nothing scrolls sideways.
 
 ## States
 
@@ -538,7 +538,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-tick
           />
           <div
             v-else
-            class="grid min-w-0 grid-cols-1 items-start gap-(--layout-section-gap) @3xl/ticket:grid-cols-[minmax(0,1fr)_var(--container-2xs)]"
+            class="grid min-w-0 grid-cols-1 items-start gap-(--layout-section-gap) @2xl/ticket:grid-cols-[minmax(0,1fr)_var(--container-2xs)]"
           >
             <div class="flex min-w-0 flex-col gap-(--layout-group-gap)">
               <TicketConversation

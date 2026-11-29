@@ -3,14 +3,12 @@
 > The Web Design Guide, SD-01 to SD-25 (SD-07 headline lines, SD-04 action labels): sections, heroes, line budgets and assets of every Azion web page.
 
 The design rules for every Azion web page: the marketing site, campaign landing pages and any
-page an app renders with `SitePage` and the page sections. Each rule has a stable ID, is stated
-once, here, and is cited by that ID in reviews, reports and checks. A retired ID stays in the
-index and is never reused. These rules hold for web pages only: product UI (the console, sign-in
-screens, settings, create flows) follows `/azion-ui-product-screens` and never takes an SD rule.
+page an app renders with `SitePage` and the page sections. These rules hold for web pages only;
+product UI (the console, sign-in screens, settings, create flows) follows the product screen
+guidance instead. Each rule has a stable ID (SD-01 to SD-25), and a retired ID is never reused.
 
-How a section is found, imported and fed is rule `azion-ui-sections`; how the column is measured
-is rule `azion-ui-page-layout`. This rule says what a page may put on that column, and why. The
-skill that runs a page task end to end is `/azion-ui-site-pages`.
+How a section is found, imported and fed is covered by the sections guidance; how the column is
+measured by the page layout guidance. This page says what a page may put on that column, and why.
 
 Each rule is written the same way: the rule, **Don't**, **Do**, **Why** and
 **Exceptions** (`none` when there are none).

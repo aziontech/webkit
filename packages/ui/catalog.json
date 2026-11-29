@@ -14214,7 +14214,8 @@
     "Timestamp",
     "ToggleGroup",
     "use-locale",
-    "use-shortcuts"
+    "use-shortcuts",
+    "use-unsaved-changes"
    ],
    "imports": [
     "@aziontech/ui/alert",
@@ -14253,7 +14254,8 @@
     "@aziontech/ui/timestamp",
     "@aziontech/ui/toggle-group",
     "@aziontech/ui/use-locale",
-    "@aziontech/ui/use-shortcuts"
+    "@aziontech/ui/use-shortcuts",
+    "@aziontech/ui/use-unsaved-changes"
    ],
    "primary": "Default",
    "guidelinesSummary": "One page for an Azion user's profile and every personal setting: their platform activity and how their account is set up. It is the body of `ConsoleLayout`'s default slot; the layout owns the rail, the header and the `main`.",

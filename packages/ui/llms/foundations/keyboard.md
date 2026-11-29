@@ -33,7 +33,7 @@ macOS, `Ctrl` on Windows, Linux and ChromeOS.
 
 ## Shortcuts can be turned off
 
-People can turn keyboard shortcuts off, and every shortcut obeys (decision KB-2). The Azion Console
+People can turn keyboard shortcuts off, and every shortcut obeys. The Azion Console
 stores the choice through the user preferences API and passes it to `ConfigProvider` at the root:
 
 ```vue
@@ -193,7 +193,7 @@ in the message box. A nested provider can turn shortcuts off for its subtree, ne
   keyboard-shortcuts preference, and do not keep a static `aria-keyshortcuts` or a hint in tooltip
   text (`Save (⌘ S)`) that stays while shortcuts are off.
 
-## Enforced
+## Enforcement
 
 - **Inside Azion UI components** — focus trap and restore, `Esc` closing one layer, arrow-key
   movement and `Enter` / `Space` on rows are asserted by each component's browser test (`Dialog`,
