@@ -297,10 +297,9 @@ Each variant is the same screen in another state: `get_block("create/create-depl
             size="small"
           />
         </AppHeader.Brand>
-        <Breadcrumb
-          :items="breadcrumb"
-          class="[&_[data-slot=label]]:[unicode-bidi:plaintext]"
-        />
+        <div class="flex min-w-0 [&_[data-slot=label]]:[unicode-bidi:plaintext]">
+          <Breadcrumb :items="breadcrumb" />
+        </div>
       </AppHeader.Start>
       <AppHeader.Center />
       <AppHeader.End>

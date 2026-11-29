@@ -380,8 +380,20 @@
                           <template #description>
                             <span class="flex flex-col items-start gap-(--spacing-2xs)">
                               <span>{{ mod.description }}</span>
+                              <span class="sm:hidden">
+                                <Link
+                                  label="Contact sales"
+                                  href="https://example.com/contact-sales"
+                                  target="_blank"
+                                  size="small"
+                                  :aria-label="`Contact sales about ${mod.title}`"
+                                />
+                              </span>
+                            </span>
+                          </template>
+                          <div class="flex items-center gap-(--spacing-sm)">
+                            <span class="max-sm:hidden">
                               <Link
-                                class="sm:hidden"
                                 label="Contact sales"
                                 href="https://example.com/contact-sales"
                                 target="_blank"
@@ -389,16 +401,6 @@
                                 :aria-label="`Contact sales about ${mod.title}`"
                               />
                             </span>
-                          </template>
-                          <div class="flex items-center gap-(--spacing-sm)">
-                            <Link
-                              class="max-sm:hidden"
-                              label="Contact sales"
-                              href="https://example.com/contact-sales"
-                              target="_blank"
-                              size="small"
-                              :aria-label="`Contact sales about ${mod.title}`"
-                            />
                             <Tooltip content="Contact sales to activate this module.">
                               <Switch
                                 v-model="form.modules[mod.key]"
