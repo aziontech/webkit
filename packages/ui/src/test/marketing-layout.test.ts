@@ -85,14 +85,15 @@ describe('marketing element layouts (styled)', () => {
     }
   )
 
-  it('console scenes fade their page out at the crop on a phone instead of cutting a row', async () => {
+  it('console scenes clip their page at a row on a phone instead of fading through it', async () => {
     const root = await mountAt(TraceSceneDefault, 390)
     const page = await vi.waitFor(() => {
-      const found = root.querySelector('[data-testid="console-trace-scene__page"]')
+      const found = root.querySelector<HTMLElement>('[data-testid="console-trace-scene__page"]')
       expect(found).not.toBeNull()
+      expect(found!.style.clipPath).toContain('inset(')
       return found!
     })
-    expect(getComputedStyle(page).maskImage).toContain('linear-gradient')
+    expect(getComputedStyle(page).maskImage).toBe('none')
   })
 
   it('the trace scene gives its phone height to the spans, not the search and view switcher', async () => {

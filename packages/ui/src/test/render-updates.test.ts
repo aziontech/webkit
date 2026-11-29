@@ -29,6 +29,7 @@ const keyDown = (key: string) =>
   document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
 
 const optionCount = () => document.querySelectorAll('[role="option"]').length
+const nodeCount = () => document.querySelectorAll('[data-slot="flow-diagram-node"]').length
 let shownBefore = 0
 let activeBefore: string | null = null
 
@@ -154,6 +155,9 @@ const CASES: Record<Scenario, UpdateCase> = {
   'flow-diagram-200-open': {
     view: 'flow-diagram',
     state: { selectedKeys: ['n1'] },
+    open: async () => {
+      for (let i = 0; i < 100 && nodeCount() < 200; i++) await pause(20)
+    },
     change: (state) => (state.selectedKeys = ['n1', 'n100'])
   },
   'conversation-history-1k-select': {

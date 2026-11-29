@@ -144,7 +144,7 @@
   })
   const routesFrom = (id: string): FlowDiagramRoute[] => routes.value.get(id) ?? NO_ROUTES
 
-  const routed = computed<boolean>(() => order.value.some((id) => routesFrom(id).length > 0))
+  const routed = computed<boolean>(() => routes.value.size > 0)
 
   const scrollEl = ref<HTMLElement | null>(null)
   const containerEl = ref<HTMLElement | null>(null)
