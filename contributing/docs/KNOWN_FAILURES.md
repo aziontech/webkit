@@ -17,9 +17,14 @@ CI= PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false pnpm exec vitest run <test file> -t
 
 ## Pre-existing failures
 
-Fail on every run, alone too.
+Fail on every run, alone too. Each row names the lane of run R1 that owns the fix; the patch is
+checked against the test and waits in that lane.
 
-None.
+| Test                                                                                                           | Cause                                                                                                                                                                                                                                 | Fix (owner)                                                                                                                                                                                         | Status (checked 2026-11-28) |
+| -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| `src/test/table-scroll-performance.test.ts` › both cases                                                       | `table-body.vue` marks the last visible row with `tr:nth-last-child(1 of :not([hidden]))`; Chromium has no sibling-invalidation fast path for the `of S` form, so every mounted row restyles all rows (ratio 0.31–0.35, budget 0.15). | Render the state row with `v-if` instead of `:hidden` and go back to `[&>tr:last-child]` (ratio back under budget); `table.test.ts` then expects no state row instead of a hidden one (F2, A7-032). | Open.                       |
+| `src/components/data/table/table-cell-presets.test.ts` › `CellTags shares one size observer across every cell` | 97084fe42 joined the plain `<script>` block into `<script setup>`, so the shared `ResizeObserver` became one per cell (20 for 20 cells).                                                                                              | Put the observer state back in a plain `<script lang="ts">` block after `<script setup>` (F2).                                                                                                      | Open.                       |
+| `src/test/forced-colors-charts.test.ts` › `tracker/empty.vue keeps its marks under forced-colors: active`      | The empty Tracker's ghost blocks paint with `background-color` and no `forced-color-adjust-none`, so forced colours erase them.                                                                                                       | Add `forced-color-adjust-none` to the ghost block span in `tracker.vue` (F2).                                                                                                                       | Open.                       |
 
 ## WAI-ARIA pattern exceptions
 

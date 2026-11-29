@@ -443,9 +443,9 @@ describe('HeroSection', () => {
       it('draws one column per level and one card per node, in order', async () => {
         const { row, nodes } = await rowNodes(topology())
 
-        expect(
-          row.querySelectorAll('[role="listitem"][data-slot="flow-diagram-group"]')
-        ).toHaveLength(levels.length)
+        expect(row.querySelectorAll('li[data-slot="flow-diagram-group"]')).toHaveLength(
+          levels.length
+        )
         expect(nodes.map((node) => node.textContent?.includes('shop-prod'))).toEqual([
           false,
           false,

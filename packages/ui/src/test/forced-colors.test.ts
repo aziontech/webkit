@@ -56,7 +56,7 @@ describe('forced colors (Windows high contrast)', () => {
     ['Input', Input, { 'aria-label': 'Name' }, 'input'],
     ['Checkbox', Checkbox, { 'aria-label': 'Accept' }, 'input'],
     ['Switch', Switch, { 'aria-label': 'Notifications' }, 'button'],
-    ['Chip (clickable)', Chip, { label: 'Region', clickable: true }, '[role="button"]']
+    ['Chip (clickable)', Chip, { label: 'Region', clickable: true }, 'button']
   ])(
     '%s shows a 2px system-colour focus outline on keyboard focus',
     async (_, component, props, selector) => {
