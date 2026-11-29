@@ -657,6 +657,7 @@ export const uploadProgress = {
     other: '{count} failed'
   },
   queued: 'Waiting',
+  processing: 'Processing',
   done: 'Done',
   canceled: 'Canceled',
   cancelAll: 'Cancel all',

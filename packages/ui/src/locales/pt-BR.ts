@@ -849,6 +849,7 @@ export const ptBR: Messages = {
       other: '{count} falharam'
     },
     queued: 'Na fila',
+    processing: 'Processando',
     done: 'Concluído',
     canceled: 'Cancelado',
     cancelAll: 'Cancelar tudo',

@@ -849,6 +849,7 @@ export const es: Messages = {
       other: '{count} fallaron'
     },
     queued: 'En espera',
+    processing: 'Procesando',
     done: 'Listo',
     canceled: 'Cancelado',
     cancelAll: 'Cancelar todo',
