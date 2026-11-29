@@ -2,7 +2,8 @@ name: Release one package
 
 # Called by each publish-*.yml (the file name npm trusted publishing knows). The four
 # packages share one version and one vX.Y.Z tag. Builds the package from that tag, packs it once, and gates that exact tarball: an SBOM of
-# what a consumer installs (Syft, SPDX and CycloneDX), a Grype scan that blocks on high
+# what a consumer installs, at the versions the workspace lockfile pins (Syft, SPDX and
+# CycloneDX), a Grype scan that blocks on high
 # and critical, a keyless Cosign signature, then npm publish with provenance. The SBOM,
 # the signature bundle and SHA256SUMS are attached to the GitHub Release.
 
@@ -28,11 +29,6 @@ on:
         type: string
       test:
         description: 'Test command run in the package folder before packing'
-        required: false
-        default: ''
-        type: string
-      with-packages:
-        description: 'Space-separated folders of workspace packages it depends on, packed and installed with it for the SBOM'
         required: false
         default: ''
         type: string
@@ -134,17 +130,12 @@ jobs:
       - name: Pack the tarball (prepack runs; pnpm rewrites workspace ranges)
         id: pack
         working-directory: ${{ inputs.directory }}
-        env:
-          WITH_PACKAGES: ${{ inputs.with-packages }}
         run: |
           out="$RUNNER_TEMP/release"
-          mkdir -p "$out" "$RUNNER_TEMP/with-packages"
+          mkdir -p "$out"
           pnpm pack --pack-destination "$out"
           tarball="$(find "$out" -maxdepth 1 -name '*.tgz' | head -1)"
           test -n "$tarball"
-          for dir in $WITH_PACKAGES; do
-            (cd "$GITHUB_WORKSPACE/$dir" && pnpm pack --pack-destination "$RUNNER_TEMP/with-packages")
-          done
           echo "tarball=$tarball" >> "$GITHUB_OUTPUT"
           echo "dir=$out" >> "$GITHUB_OUTPUT"
 
@@ -172,16 +163,12 @@ jobs:
 
       - name: SBOM of what a consumer installs (Syft, SPDX and CycloneDX)
         env:
-          TARBALL: ${{ steps.pack.outputs.tarball }}
+          PACKAGE: ${{ inputs.package }}
           OUT: ${{ steps.pack.outputs.dir }}
           SLUG: ${{ steps.tag.outputs.slug }}
-        run: | # zizmor: ignore[adhoc-packages] the tarball just built, as a consumer
+        run: |
           consumer="$RUNNER_TEMP/consumer"
-          mkdir -p "$consumer"
-          echo '{"name":"sbom-consumer","private":true}' > "$consumer/package.json"
-          shopt -s nullglob
-          siblings=("$RUNNER_TEMP"/with-packages/*.tgz)
-          npm install --prefix "$consumer" --ignore-scripts --no-audit --no-fund "$TARBALL" "${siblings[@]}"
+          pnpm --filter "$PACKAGE" deploy --legacy --prod --frozen-lockfile --ignore-scripts "$consumer"
           syft scan "dir:$consumer" -o "spdx-json=$OUT/sbom-$SLUG.spdx.json" -o "cyclonedx-json=$OUT/sbom-$SLUG.cdx.json"
 
       - name: Vulnerability gate (Grype, blocks on high and critical)

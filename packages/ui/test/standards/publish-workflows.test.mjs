@@ -73,6 +73,16 @@ test('release-package.yml gates the tarball before it is signed and published', 
   assert.ok(at('cosign sign-blob') < at('npm publish "$TARBALL" --provenance'))
 })
 
+test('release-package.yml builds the SBOM from a pinned install, never a fresh resolve', () => {
+  const job = jobOf(release, 'release')
+  const step = job.slice(job.indexOf('- name: SBOM'), job.indexOf('- name: Vulnerability gate'))
+  assert.match(
+    step,
+    /pnpm --filter "\$PACKAGE" deploy --legacy --prod --frozen-lockfile --ignore-scripts/
+  )
+  assert.doesNotMatch(step, /npm install|npm i |--no-frozen-lockfile/)
+})
+
 test('release-package.yml keeps least privilege per job', () => {
   assert.match(release, /^permissions: \{\}$/m)
   const build = jobOf(release, 'release')

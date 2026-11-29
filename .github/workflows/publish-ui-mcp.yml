@@ -31,4 +31,3 @@ jobs:
       directory: packages/ui-mcp
       tag: ${{ github.event.release.tag_name || inputs.tag }}
       test: pnpm test
-      with-packages: packages/ui
