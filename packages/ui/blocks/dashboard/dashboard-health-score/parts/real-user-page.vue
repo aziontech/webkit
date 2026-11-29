@@ -62,7 +62,7 @@
   )
 
   const rating = (
-    vital: RealUserVital & { value: number | null }
+    vital: Omit<RealUserVital, 'value'> & { value: number | null }
   ): { label: string; severity: TagSeverity } | null => {
     if (!vital.thresholds || vital.value === null) return null
     const [good, poor] = vital.thresholds

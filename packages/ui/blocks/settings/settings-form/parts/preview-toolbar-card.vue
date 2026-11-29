@@ -116,7 +116,7 @@
       <template #footer>
         <div class="flex w-full items-center justify-between gap-(--spacing-sm)">
           <Link
-            href="#"
+            href="https://example.com/docs/preview-toolbar"
             label="Learn more about the Preview Toolbar"
             size="medium"
           />

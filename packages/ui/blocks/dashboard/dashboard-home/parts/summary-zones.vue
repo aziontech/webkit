@@ -110,7 +110,7 @@
         <Link
           label="View all DNS zones"
           size="medium"
-          href="#"
+          href="/dns-zones"
         />
       </template>
     </Card>
