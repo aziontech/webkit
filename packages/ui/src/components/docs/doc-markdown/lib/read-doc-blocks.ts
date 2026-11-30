@@ -1,3 +1,4 @@
+import { readMath } from '../../../ai/lib/parse-markdown'
 import { slugify } from '../../doc-changelog-entry/slugify'
 import type { DocMarkdownAlign, DocMarkdownListItem, DocMarkdownNode } from '../parse-doc-markdown'
 import { parseAttributes } from './parse-doc-attributes'
@@ -167,6 +168,14 @@ const readFence = (lines: string[], start: number): Block | null => {
   return { node: { type: 'code', lang, meta, code: code.join('\n') }, next: index + 1 }
 }
 
+const readMathBlock = (lines: string[], start: number): Block | null => {
+  const math = readMath(lines, start)
+  return math ? { node: { type: 'math', tex: math.value }, next: math.end } : null
+}
+
+const readFenced = (lines: string[], start: number): Block | null =>
+  readFence(lines, start) ?? readMathBlock(lines, start)
+
 const readHeading = (line: string, start: number): Block | null => {
   const heading = line.match(HEADING)
   if (!heading) return null
@@ -192,6 +201,7 @@ const endsParagraph = (reader: Reader, line: string): boolean =>
   DIVIDER.test(line) ||
   LIST_ITEM.test(line) ||
   BLOCKQUOTE.test(line) ||
+  readMath([line], 0) !== null ||
   isBlockTagLine(reader, line)
 
 const readParagraph = (reader: Reader, lines: string[], start: number): Block => {
@@ -208,7 +218,7 @@ const readParagraph = (reader: Reader, lines: string[], start: number): Block =>
 const readBlock = (reader: Reader, lines: string[], index: number): Block => {
   const line = lineAt(lines, index)
   return (
-    readFence(lines, index) ??
+    readFenced(lines, index) ??
     (isBlockTagLine(reader, line) ? readComponent(reader, lines, index) : null) ??
     readHeading(line, index) ??
     (DIVIDER.test(line) ? { node: { type: 'divider' }, next: index + 1 } : null) ??

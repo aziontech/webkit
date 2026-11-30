@@ -1,3 +1,5 @@
+import '../../../test/reflow.css'
+
 import userEvent from '@testing-library/user-event'
 import { render } from '@testing-library/vue'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
@@ -164,6 +166,134 @@ describe('Conversation', () => {
     await vi.waitFor(() => expect(atEnd()).toBe(true), { timeout: 2000 })
     expect(getByTestId('conversation')).toHaveAttribute('data-pinned')
     await vi.waitFor(() => expect(queryByTestId('conversation__scroll-to-latest')).toBeNull())
+  })
+
+  describe('after a send', () => {
+    const prompt = (id: number): Turn => ({
+      id,
+      from: 'user',
+      text: 'How do I purge the cache of one URL?',
+      status: 'success'
+    })
+    const reply = (id: number, text: string, status: Turn['status'] = 'streaming'): Turn => ({
+      id,
+      from: 'assistant',
+      text,
+      status
+    })
+    const still = async (log: HTMLElement) => {
+      await vi.waitFor(
+        async () => {
+          const now = log.scrollTop
+          await frame()
+          await frame()
+          expect(log.scrollTop).toBe(now)
+        },
+        { timeout: 3000 }
+      )
+    }
+    const promptOffset = (log: HTMLElement) => {
+      const articles = log.querySelectorAll<HTMLElement>('article[data-from="user"]')
+      const last = articles[articles.length - 1] as HTMLElement
+      expect(last.textContent).toContain('purge')
+      return last.getBoundingClientRect().top - log.getBoundingClientRect().top
+    }
+
+    it('moves the new prompt to the top of the log and lets the answer grow below it', async () => {
+      const { getByRole, getByTestId, queryByTestId, turns } = thread(many(12))
+      await frame()
+      const log = getByRole('log')
+      turns.value = [...turns.value, prompt(100), reply(101, 'Open')]
+      await vi.waitFor(() => expect(Math.abs(promptOffset(log) - 16)).toBeLessThan(2), {
+        timeout: 2000
+      })
+      await still(log)
+      expect(getByTestId('conversation')).not.toHaveAttribute('data-pinned')
+      expect(queryByTestId('conversation__scroll-to-latest')).toBeNull()
+
+      const before = log.scrollTop
+      turns.value = turns.value.map((t) =>
+        t.id === 101 ? { ...t, text: 'Open Real-Time Purge and paste the address.' } : t
+      )
+      await frame()
+      expect(log.scrollTop).toBe(before)
+      expect(Math.abs(promptOffset(log) - 16)).toBeLessThan(2)
+    })
+
+    it('does not follow the answer past the end; Scroll to latest appears and pins again', async () => {
+      const { getByRole, getByTestId, turns } = thread(many(12))
+      await frame()
+      const log = getByRole('log')
+      turns.value = [...turns.value, prompt(100), reply(101, 'Open')]
+      await vi.waitFor(() => expect(Math.abs(promptOffset(log) - 16)).toBeLessThan(2), {
+        timeout: 2000
+      })
+      await still(log)
+      const before = log.scrollTop
+      turns.value = turns.value.map((t) =>
+        t.id === 101 ? { ...t, text: 'Open Real-Time Purge and paste the address. '.repeat(30) } : t
+      )
+      await frame()
+      expect(log.scrollTop).toBe(before)
+      await vi.waitFor(() => expect(getByTestId('conversation__scroll-to-latest')).toBeTruthy())
+
+      await userEvent.click(getByTestId('conversation__scroll-to-latest'))
+      await vi.waitFor(
+        () => expect(log.scrollHeight - log.scrollTop - log.clientHeight).toBeLessThanOrEqual(32),
+        { timeout: 2000 }
+      )
+      expect(getByTestId('conversation')).toHaveAttribute('data-pinned')
+      turns.value = turns.value.map((t) =>
+        t.id === 101 ? { ...t, text: `${t.text} More text. `.repeat(2) } : t
+      )
+      await frame()
+      expect(log.scrollHeight - log.scrollTop - log.clientHeight).toBeLessThanOrEqual(32)
+    })
+
+    it('follows again once the reader scrolls to the end of a grown answer', async () => {
+      const { getByRole, getByTestId, turns } = thread(many(12))
+      await frame()
+      const log = getByRole('log')
+      turns.value = [...turns.value, prompt(100), reply(101, 'Long answer. '.repeat(80))]
+      await vi.waitFor(() => expect(Math.abs(promptOffset(log) - 16)).toBeLessThan(2), {
+        timeout: 2000
+      })
+      await still(log)
+      readerScrollsTo(log, log.scrollHeight)
+      await frame()
+      expect(getByTestId('conversation')).toHaveAttribute('data-pinned')
+      turns.value = turns.value.map((t) => (t.id === 101 ? { ...t, text: `${t.text} Done.` } : t))
+      await frame()
+      expect(log.scrollHeight - log.scrollTop - log.clientHeight).toBeLessThanOrEqual(32)
+    })
+
+    it('keeps a prompt clear of a floating header through --conversation-scroll-top', async () => {
+      const { getByRole, turns } = thread(many(12))
+      await frame()
+      const log = getByRole('log')
+      log
+        .closest<HTMLElement>('[data-testid="conversation"]')
+        ?.style.setProperty('--conversation-scroll-top', '56px')
+      turns.value = [...turns.value, prompt(100), reply(101, 'Open')]
+      await vi.waitFor(() => expect(Math.abs(promptOffset(log) - 56)).toBeLessThan(2), {
+        timeout: 2000
+      })
+    })
+
+    it('opens a loaded thread at its end instead of moving to its last prompt', async () => {
+      const { getByRole, getByTestId, turns } = thread(many(4))
+      await frame()
+      const log = getByRole('log')
+      turns.value = [
+        ...many(12).map((t) => ({ ...t, id: t.id + 500 })),
+        prompt(600),
+        reply(601, 'Answer. '.repeat(20), 'success')
+      ]
+      await frame()
+      await frame()
+      expect(getByTestId('conversation')).toHaveAttribute('data-pinned')
+      expect(log.scrollHeight - log.scrollTop - log.clientHeight).toBeLessThanOrEqual(32)
+    })
   })
 
   it('names the scroll button and has no axe violations', async () => {

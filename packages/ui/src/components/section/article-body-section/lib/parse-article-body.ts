@@ -1,4 +1,5 @@
 import { safeHref } from '../../../../utils/safe-href'
+import { readMath } from '../../../ai/lib/parse-markdown'
 import type { ArticleBodySectionBlock, ArticleBodySectionRun } from '../article-body-section.vue'
 
 const slug = (text: string): string =>
@@ -7,7 +8,17 @@ const slug = (text: string): string =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
 
-const INLINE = /\[([^\]]+)\]\(([^)\s]+)\)|\*\*([^*]+)\*\*|`([^`]+)`|\*([^*]+)\*/g
+const INLINE =
+  /\[([^\]]+)\]\(([^)\s]+)\)|\*\*([^*]+)\*\*|`([^`]+)`|\*([^*]+)\*|\\\((.+?)\\\)|\$(?!\s)([^$\n]+?)(?<!\s)\$(?!\d)/g
+
+const MARKS = ['strong', 'code', 'em', 'math', 'math'] as const
+
+const markRun = (match: RegExpMatchArray): ArticleBodySectionRun => {
+  const at = MARKS.findIndex((_, index) => match[index + 3] !== undefined)
+  const kind = MARKS[at] ?? 'em'
+  const text = match[at + 3] ?? ''
+  return { kind, text: kind === 'math' ? text.trim() : text }
+}
 
 const runsOf = (text: string): ArticleBodySectionRun[] => {
   const runs: ArticleBodySectionRun[] = []
@@ -19,9 +30,7 @@ const runsOf = (text: string): ArticleBodySectionRun[] => {
     if (match[1] !== undefined && linkHref !== null) {
       runs.push({ kind: 'link', text: match[1], href: linkHref })
     } else if (match[1] !== undefined) runs.push({ kind: 'text', text: match[1] })
-    else if (match[3] !== undefined) runs.push({ kind: 'strong', text: match[3] })
-    else if (match[4] !== undefined) runs.push({ kind: 'code', text: match[4] })
-    else runs.push({ kind: 'em', text: match[5] ?? '' })
+    else runs.push(markRun(match))
     last = index + match[0].length
   }
   if (last < text.length) runs.push({ kind: 'text', text: text.slice(last) })
@@ -36,7 +45,11 @@ const BULLET = /^[-*]\s+(.*)$/
 const NUMBERED = /^\d+\.\s+(.*)$/
 
 const startsBlock = (line: string): boolean =>
-  FENCE.test(line) || HEADING.test(line) || BULLET.test(line) || NUMBERED.test(line)
+  FENCE.test(line) ||
+  HEADING.test(line) ||
+  BULLET.test(line) ||
+  NUMBERED.test(line) ||
+  readMath([line], 0) !== null
 
 type Read = { block: ArticleBodySectionBlock; next: number }
 
@@ -86,6 +99,8 @@ const readParagraph = (lines: string[], start: number): Read => {
 const readBlock = (lines: string[], index: number, line: string): Read => {
   const fence = FENCE.exec(line)
   if (fence) return readCode(lines, index, fence[1] ?? '')
+  const math = readMath(lines, index)
+  if (math) return { block: { kind: 'math', text: math.value }, next: math.end }
   const heading = HEADING.exec(line)
   if (heading) {
     const text = (heading[2] ?? '').trim()

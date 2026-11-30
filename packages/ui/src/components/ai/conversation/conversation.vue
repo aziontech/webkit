@@ -73,12 +73,8 @@
   const ready = ref<boolean>(false)
 
   const pinned = ref<boolean>(true)
-  const { scrollToBottom, findAnchor, holdAnchor } = useConversationPin(
-    viewportEl,
-    contentEl,
-    olderEl,
-    pinned
-  )
+  const { atEnd, scrollToBottom, onContentResize, watchPrompts, checkPrompts, findAnchor } =
+    useConversationPin(viewportEl, contentEl, olderEl, pinned)
 
   function announce(author: string, text: string): void {
     const body = text.replace(/\s+/g, ' ').trim()
@@ -92,6 +88,7 @@
   let observer: ResizeObserver | undefined
   let composerObserver: ResizeObserver | undefined
   let watcher: IntersectionObserver | undefined
+  const canStart = (): boolean => ready.value && !requested
 
   function settle(): void {
     void nextTick(() => {
@@ -118,8 +115,8 @@
   }
 
   function onResize(): void {
-    if (pinned.value) scrollToBottom()
-    else holdAnchor()
+    checkPrompts(canStart())
+    onContentResize()
     if (
       !requested ||
       props.loadingMore ||
@@ -158,7 +155,7 @@
 
   function measureComposer(): void {
     composerHeight.value = composerEl.value?.offsetHeight ?? 0
-    if (pinned.value) void nextTick(scrollToBottom)
+    void nextTick(onContentResize)
   }
 
   watch(
@@ -177,6 +174,7 @@
       if (composerEl.value) composerObserver.observe(composerEl.value)
     } else measureComposer()
     ready.value = true
+    watchPrompts(canStart)
     ;[watcher, observer] = observeHistory(
       viewportEl.value,
       contentEl.value,
@@ -203,12 +201,12 @@
   defineExpose({ scrollToBottom })
 
   const VIEWPORT_CLASS =
-    'min-h-0 flex-1 overflow-y-auto overscroll-contain [overflow-anchor:none] ' +
+    'min-h-0 flex-1 overflow-y-auto overscroll-contain [overflow-anchor:none] scroll-pt-[var(--conversation-scroll-top,var(--spacing-md))] ' +
     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-inset'
 
   const CONTENT_CLASS =
     'mx-auto flex min-h-full w-full max-w-[calc(var(--container-2xl)+2*var(--spacing-md))] flex-col gap-[calc(var(--spacing-lg)+var(--spacing-sm))] px-(--spacing-md) pt-(--spacing-md) ' +
-    'pb-[calc(var(--conversation-composer-height,0rem)+var(--spacing-md))]'
+    'pb-[calc(var(--conversation-composer-height,0rem)+var(--spacing-md)+var(--conversation-runway,0rem))]'
 
   const COMPOSER_CLASS =
     'pointer-events-none absolute inset-x-0 bottom-0 z-1 bg-[linear-gradient(to_top,var(--conversation-composer-fade,var(--bg-canvas))_60%,transparent)] pt-(--spacing-lg)'
@@ -272,7 +270,7 @@
       leave-active-class="animate-fade-out motion-reduce:animate-none"
     >
       <div
-        v-if="!pinned"
+        v-if="!pinned && !atEnd"
         class="pointer-events-none absolute inset-x-0 bottom-[calc(var(--conversation-composer-height,0rem)+var(--spacing-sm))] z-2 flex justify-center"
       >
         <IconButton

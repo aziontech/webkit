@@ -1,5 +1,6 @@
 import { type Component, h, toRaw, type VNodeChild } from 'vue'
 
+import MathFormula from '../../../ai/lib/math-formula'
 import { plainText } from '../../../ai/lib/parse-markdown'
 import ItemList from '../../../content/item/item-list.vue'
 import RegistrationFrame from '../../../layout/registration-frame/registration-frame.vue'
@@ -231,6 +232,8 @@ function renderNode(ctx: Ctx, node: DocMarkdownNode, key: number, inBody: boolea
       return h('blockquote', { key }, renderNodes(ctx, node.children, false))
     case 'divider':
       return h('hr', { key })
+    case 'math':
+      return h(MathFormula, { key, tex: node.tex, display: true })
     case 'component':
       return renderComponent(ctx, node, key)
   }

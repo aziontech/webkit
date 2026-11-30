@@ -1,14 +1,27 @@
-import { onScopeDispose, type Ref } from 'vue'
+import { onScopeDispose, readonly, type Ref, ref } from 'vue'
 
 import { useElementListener } from '../../../../composables/use-element-listener'
-import { pickAnchor, reducedMotion } from '../lib/conversation-dom'
+import { lastPrompt } from '../lib/conversation-dom'
+import {
+  checkPrompt,
+  type ConversationScroll,
+  findAnchor,
+  markIntent,
+  onContentResize,
+  onScroll,
+  scrollToBottom,
+  settle
+} from '../lib/conversation-scroll'
 
 type ElementRef = Readonly<Ref<HTMLElement | null>>
 
 export interface UseConversationPinReturn {
+  atEnd: Readonly<Ref<boolean>>
   scrollToBottom: (smooth?: boolean) => void
+  onContentResize: () => void
+  watchPrompts: (canStart: () => boolean) => void
+  checkPrompts: (canStart: boolean) => void
   findAnchor: () => void
-  holdAnchor: () => void
 }
 
 export function useConversationPin(
@@ -17,57 +30,47 @@ export function useConversationPin(
   olderEl: ElementRef,
   pinned: Ref<boolean>
 ): UseConversationPinReturn {
-  let intent = false
-  let intentTimer: ReturnType<typeof setTimeout> | undefined
-  let smoothing = false
-  let smoothTimer: ReturnType<typeof setTimeout> | undefined
-  let anchor: Element | null = null
-  let anchorTop = 0
+  const s: ConversationScroll = {
+    viewportEl,
+    contentEl,
+    olderEl,
+    pinned,
+    atEnd: ref<boolean>(true),
+    intent: false,
+    smoothing: false,
+    anchor: null,
+    anchorTop: 0,
+    turn: null,
+    runway: 0,
+    prompt: null
+  }
+  let mutations: MutationObserver | undefined
 
-  function scrollToBottom(smooth = false): void {
-    const el = viewportEl.value
-    if (!el) return
-    pinned.value = true
-    const animate = smooth && !reducedMotion()
-    smoothing = animate
-    if (smoothTimer) clearTimeout(smoothTimer)
-    if (animate) smoothTimer = setTimeout(() => (smoothing = false), 1000)
-    el.scrollTo({ top: el.scrollHeight, behavior: animate ? 'smooth' : 'auto' })
+  function watchPrompts(canStart: () => boolean): void {
+    s.prompt = lastPrompt(contentEl.value)
+    if (typeof MutationObserver === 'undefined' || !contentEl.value) return
+    mutations = new MutationObserver(() => checkPrompt(s, canStart()))
+    mutations.observe(contentEl.value, { childList: true })
   }
-  function markIntent(): void {
-    intent = true
-    smoothing = false
-    if (intentTimer) clearTimeout(intentTimer)
-    intentTimer = setTimeout(() => (intent = false), 400)
-  }
-  function findAnchor(): void {
-    const found = pickAnchor(viewportEl.value, contentEl.value, olderEl.value)
-    anchor = found ? found[0] : null
-    if (found) anchorTop = found[1]
-  }
-  function holdAnchor(): void {
-    const el = viewportEl.value
-    if (el && anchor?.isConnected) {
-      const delta = anchor.getBoundingClientRect().top - el.getBoundingClientRect().top - anchorTop
-      if (Math.abs(delta) >= 1) el.scrollTop += delta
-    }
-    findAnchor()
-  }
-  function onScroll(): void {
-    const el = viewportEl.value
-    const atEnd = !el || el.scrollHeight - el.scrollTop - el.clientHeight <= 32
-    if (intent || atEnd) pinned.value = atEnd
-    else if (pinned.value && !smoothing) scrollToBottom()
-    findAnchor()
-  }
-  useElementListener(viewportEl, 'keydown', markIntent)
-  useElementListener(viewportEl, 'pointerdown', markIntent)
-  useElementListener(viewportEl, 'wheel', markIntent, { passive: true })
-  useElementListener(viewportEl, 'touchmove', markIntent, { passive: true })
-  useElementListener(viewportEl, 'scroll', onScroll, { passive: true })
+
+  const intent = () => markIntent(s)
+  useElementListener(viewportEl, 'keydown', intent)
+  useElementListener(viewportEl, 'pointerdown', intent)
+  useElementListener(viewportEl, 'wheel', intent, { passive: true })
+  useElementListener(viewportEl, 'touchmove', intent, { passive: true })
+  useElementListener(viewportEl, 'scroll', () => onScroll(s), { passive: true })
+  useElementListener(viewportEl, 'scrollend', () => s.smoothing && settle(s), { passive: true })
   onScopeDispose(() => {
-    clearTimeout(intentTimer)
-    clearTimeout(smoothTimer)
+    clearTimeout(s.intentTimer)
+    clearTimeout(s.smoothTimer)
+    mutations?.disconnect()
   })
-  return { scrollToBottom, findAnchor, holdAnchor }
+  return {
+    atEnd: readonly(s.atEnd),
+    scrollToBottom: (smooth = false) => scrollToBottom(s, smooth),
+    onContentResize: () => onContentResize(s),
+    watchPrompts,
+    checkPrompts: (canStart) => checkPrompt(s, canStart),
+    findAnchor: () => findAnchor(s)
+  }
 }

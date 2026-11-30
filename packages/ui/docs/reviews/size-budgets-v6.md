@@ -4958,3 +4958,21 @@ Budget-raise: command 34.2 KB → 34.25 KB (measured 34.22 KB): the EmptyState t
 Budget-raise: command-root 27.6 KB → 27.65 KB (measured 27.61 KB): the EmptyState title is a heading at headingLevel (OD-1129-3), drawn by the list or empty state this entry bundles.
 
 Budget-raise: shortcuts-dialog 27.95 KB → 28 KB (measured 27.98 KB): the EmptyState title is a heading at headingLevel (OD-1129-3), drawn by the list or empty state this entry bundles.
+
+## Raises after run R1 D3 (2026-11-29)
+
+Budget-raise: doc-markdown 42.8 KB → 43.5 KB (measured 43.43 KB): renders maths: `$…$` and `$$` blocks parse into formula nodes drawn by the new MathFormula part, whose KaTeX chunk is lazy (OD-1129-16)
+
+Budget-raise: article-body-section 55.65 KB → 55.75 KB (measured 55.71 KB): renders maths in the page JSON body through the MathFormula part, whose KaTeX chunk is lazy (OD-1129-16)
+
+Budget-raise: tool-approval 11.95 KB → 12.5 KB (measured 12.48 KB): its Markdown text renders inline maths through the MathFormula part (KaTeX stays a lazy chunk, now excluded with entryOnly) (OD-1129-16)
+
+Budget-raise: agent-question 12.45 KB → 13.05 KB (measured 13.00 KB): its Markdown heading renders inline maths through the MathFormula part (KaTeX stays a lazy chunk, now excluded with entryOnly) (OD-1129-16)
+
+Budget-raise: conversation 7.65 KB → 8.5 KB (measured 8.47 KB): scrolling after a send follows ChatGPT: the sent prompt glides to the top over a measured runway and the log stops following the stream until the reader goes to the end (OD-1129-15)
+
+Budget-raise: streaming-response 28.05 KB → 28.95 KB (measured 28.90 KB): renders maths (`$…$`, `\(…\)`, `$$`, `\[`) through the MathFormula part, whose KaTeX chunk is lazy, and its fences at CodeBlock size medium (OD-1129-14, OD-1129-16)
+
+Budget-raise: console-application-scene 122.45 KB → 122.5 KB (measured 122.47 KB): its chat answer renders maths through the MathFormula part, whose KaTeX chunk is lazy (OD-1129-16)
+
+New budget: katex-renderer 89.5 KB (measured 85.19 KB): KaTeX and its stylesheet, the lazy chunk MathFormula loads the first time a formula mounts (OD-1129-16); it is in no other bundle.

@@ -4,11 +4,11 @@ category: ai
 structure: monolithic
 status: implemented
 stability: preview
-spec_version: 9
+spec_version: 11
 template: 2
-checksum: 2777348ff42904531af4a333ddfc83d2243903dc4efb74d0eb69761785df6674
+checksum: 809d79001b3a820eacf70ec1013de4ed7aeede1ec1856ac095e2c8cab47f397d
 created: 2026-11-11
-last_updated: 2026-11-27
+last_updated: 2026-11-29
 ---
 
 # StreamingResponse — Component Spec
@@ -20,8 +20,9 @@ is parsed by a small Markdown parser into a tree and rendered with Vue elements 
 raw HTML in model output shows as text, `javascript:`, `data:` and protocol-relative links are dropped (only `http(s)`,
 `mailto`, `tel`, relative and `#` links survive, checked by the shared `safeHref`), and images render as their alt text. It covers what
 responses use: paragraphs, headings, bold, italic, inline code, links, lists (nested by indenting an
-item's lines under it, to any depth), block quotes, GFM tables, rules and fenced code (rendered with
-`CodeBlock`, copyable). Incomplete Markdown is tolerated while
+item's lines under it, to any depth), block quotes, GFM tables, rules, fenced code (rendered with
+`CodeBlock`, copyable) and maths (OD-1129-16): `$…$` and `\(…\)` inline, `$$…$$` and `\[…\]` as a
+centred display block, drawn by KaTeX (`htmlAndMathml` output: the visual HTML is `aria-hidden` and the MathML beside it is what a screen reader reads; `trust: false`, so a formula can never add links, classes or styles). KaTeX and its stylesheet are one lazy chunk (`katex-renderer`) that loads the first time a formula mounts, never with the component; until it lands, and in the server render, the formula shows its TeX source in `var(--text-muted)`. A formula KaTeX cannot parse shows its source in `var(--text-danger)` and never throws. A `$` before a digit or a space never opens maths, so prices stay text (`$5 and $10`); `\$` is a literal dollar. Incomplete Markdown is tolerated while
 streaming: an unclosed `**` renders bold to the end, an unclosed code fence stays a plain `<pre>`
 until it closes (no highlighting churn), and a half-written link shows its text only.
 
@@ -30,8 +31,8 @@ size) with a full step (`--spacing-md`) between blocks, the plain answer column 
 bold, one step larger than the text, 24 px below the block above and 8 px above their first line: `#` at `.text-heading-md`, every deeper level at `.text-body-lg`.
 Lists indent 32 px from `sm` (24 px on a phone) with no extra gap between items. Inline code is
 `.text-label-code-md` (14 px) in medium weight. A
-fenced code block is a filled `CodeBlock` card with the language and copy in a sticky header, the
-same while the fence is still open. Numbered citations become `Citation` chips resolved
+fenced code block is a filled `CodeBlock` card at `size="medium"` (14 px code on 22 px rows,
+OD-1129-14) with the language and copy in a sticky header, the same while the fence is still open. Numbered citations become `Citation` chips resolved
 against `sources`: `[1]` one chip with the site's mark and name, and a run of markers (`[1][2]`,
 `[1] [2]`, `[1, 2]`) one chip with `+1` whose card pages through both sources. A blinking caret marks the end while
 `streaming`; the region is `aria-busy` until the stream ends.
@@ -112,33 +113,34 @@ _No slots — the content is the `content` string._
 - `data-streaming` and `aria-busy="true"` while `streaming`.
 - `data-slot="streaming-response"` on the root marks the answer text, which `ChatMessage.Actions` Read aloud speaks.
 - Caret: inside the last paragraph or heading, else after the last block; only while `streaming`.
-- Open fence while streaming: the card `data-testid="…__pending-code"` (language header over a `<pre>`); closed fence or stream ended: `CodeBlock` with `show-label`, `:bordered="false"` and no height cap (`--code-block-max-height: none`).
+- Open fence while streaming: the card `data-testid="…__pending-code"` (language header over a `<pre>`); closed fence or stream ended: `CodeBlock` with `show-label`, `size="medium"`, `:bordered="false"` and no height cap (`--code-block-max-height: none`).
+- Maths: `data-slot="math"` on each formula (`span` inline, `div` with `data-display` for a block), `data-drawn` once KaTeX drew it; an open `$$` block while streaming shows its source in `…__pending-math` until it closes.
 - Lists: a nested list carries `data-nested` (an unordered one uses circles); `data-ordered` switches to decimals.
 
 ## Motion & Animations
 
-| Trigger | Animation / Transition | Token   | Reduced-motion fallback                       |
-| ------- | ---------------------- | ------- | --------------------------------------------- |
-| caret   | `animate-blink`        | `blink` | `motion-reduce:animate-none` (a steady block) |
-| each new word of the block that is streaming (a paragraph, a heading or a list) | `animate-fade-in` | `fade-in` | `motion-reduce:animate-none` (words appear at once) |
+| Trigger                                                                         | Animation / Transition | Token     | Reduced-motion fallback                             |
+| ------------------------------------------------------------------------------- | ---------------------- | --------- | --------------------------------------------------- |
+| caret                                                                           | `animate-blink`        | `blink`   | `motion-reduce:animate-none` (a steady block)       |
+| each new word of the block that is streaming (a paragraph, a heading or a list) | `animate-fade-in`      | `fade-in` | `motion-reduce:animate-none` (words appear at once) |
 
 ## Tokens
 
-| Region      | Token                                                                                              |
-| ----------- | -------------------------------------------------------------------------------------------------- |
-| body        | `.text-body-prose-md`, `var(--text-default)`                                                       |
-| headings    | `.text-heading-md` (`#`), `.text-body-lg` (`##` and deeper), `font-semibold`; `--spacing-xs` added above, taken from the gap below |
-| inline code | `.text-label-code-md`, `font-medium`, `var(--bg-surface-raised)`, `var(--shape-control)`           |
-| code block  | `var(--bg-surface-raised)`, `var(--shape-card)`, header `.text-label-code-sm` `var(--text-muted)`  |
-| links       | `var(--text-link)`                                                                                 |
-| quote       | `var(--border-strong)`, `var(--text-muted)`                                                        |
+| Region      | Token                                                                                                                                                                                                                             |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| body        | `.text-body-prose-md`, `var(--text-default)`                                                                                                                                                                                      |
+| headings    | `.text-heading-md` (`#`), `.text-body-lg` (`##` and deeper), `font-semibold`; `--spacing-xs` added above, taken from the gap below                                                                                                |
+| inline code | `.text-label-code-md`, `font-medium`, `var(--bg-surface-raised)`, `var(--shape-control)`                                                                                                                                          |
+| code block  | `var(--bg-surface-raised)`, `var(--shape-card)`, header `.text-label-code-sm` `var(--text-muted)`; code `.text-label-code-md` (`size="medium"`, the open fence too)                                                               |
+| links       | `var(--text-link)`                                                                                                                                                                                                                |
+| quote       | `var(--border-strong)`, `var(--text-muted)`                                                                                                                                                                                       |
 | table       | no frame and no fills: `var(--border-default)` under the header, `var(--border-muted)` between rows, `.text-body-sm` with a semibold header, `var(--spacing-xs)` cell padding and none at the start of the first column (R1-L8-2) |
-| block gap   | `var(--spacing-md)`; list items none; list indent `var(--spacing-lg)` + item `var(--spacing-xs)`   |
+| block gap   | `var(--spacing-md)`; list items none; list indent `var(--spacing-lg)` + item `var(--spacing-xs)`                                                                                                                                  |
 
 ## Theme gaps
 
 - No flat 20 px heading class (ChatGPT's answer title, 20/28): `.text-heading-md` reaches 24 px from `md`.
-- `CodeBlock` has no size prop: its lines stay 12 px (`.text-label-code-sm`) under a 40 px header; ChatGPT's are 14–16 px under 48 px.
+- `CodeBlock` keeps its 40 px header (ChatGPT's is 48 px); its code is 14 px on 22 px rows through `size="medium"`.
 
 ## Accessibility (WCAG 2.1 AA)
 
@@ -147,6 +149,7 @@ _No slots — the content is the `content` string._
 - ARIA: `aria-busy` while streaming (screen readers wait); the caret is `aria-hidden`; headings start at `h3` (`#` → `h3`) so a response never outranks the page; tables use `th scope="col"`. Announcing the finished text is the `Conversation`'s job.
 - External links open in a new tab with `rel="noopener noreferrer"`, followed by an `aria-hidden` `az-external-link` glyph and the sr-only `common.newTab` text, so the new tab is seen and heard.
 - Contrast ≥4.5:1 for body, muted quote and link text.
+- Maths: KaTeX's MathML is kept for screen readers and its HTML is `aria-hidden`; a display formula is a focusable (`tabindex="0"`) horizontal scroller with the ring, like a table, so a wide formula is reachable by keyboard.
 
 ## Internationalization
 
@@ -159,12 +162,12 @@ No built-in strings (the content is the model's; `Citation` and `CodeBlock` carr
 - Layout: logical utilities (`ps-` list indent, `border-s` quotes, `text-start` cells).
 - Icons: none of its own.
 - Keyboard: none.
-- User data: code blocks and inline code are `dir="ltr"`; prose follows the document.
+- User data: code blocks, inline code and formulas are `dir="ltr"`; prose follows the document.
 
 ## Responsive
 
 - Container queries: none.
-- Narrow: tables and code scroll horizontally inside their own scroller; prose wraps (`break-words`).
+- Narrow: tables, code and display formulas scroll horizontally inside their own scroller; prose wraps (`break-words`).
 - Touch: no hover-only affordance.
 - Reflow: no page-level horizontal scroll at 320 px; tables are the exception, inside their scroller.
 
@@ -172,11 +175,11 @@ No built-in strings (the content is the model's; `Citation` and `CodeBlock` carr
 
 - Bundle budget: see `.size-limit.json` (`streaming-response`; includes `CodeBlock`).
 - Runtime budget: parsing is incremental. When the new content extends the previous one, only the last two blocks are parsed again; every earlier block keeps its object. Blocks are keyed by position and memoized on their object, so a settled block (a paragraph, a table, a closed code fence) does not re-render on later tokens, and a closed fence is never highlighted again. `streaming-response-2k-lines` and `streaming-response-code-fences` (20 tokens after 1.2k lines of closed fences) in `perf-budgets.json` hold both, well under one frame per token.
-- Heavy parts: `CodeBlock` highlighting runs only for closed fences.
+- Heavy parts: `CodeBlock` highlighting runs only for closed fences. KaTeX (`katex-renderer` in `.size-limit.json`, the JavaScript and its stylesheet) is a lazy chunk loaded only when an answer holds a formula; its fonts load from the stylesheet only for the glyphs drawn. It is the one dependency exception of `contributing/rules/dependencies.md` for maths.
 
 ## Examples
 
-_Examples in `packages/ui/examples/streaming-response/`: Default (rich Markdown with a nested list, a code card and a quote), Streaming (simulated tokens), With citations, Unsafe input._
+_Examples in `packages/ui/examples/streaming-response/`: Default (rich Markdown with a nested list, a code card and a quote), Streaming (simulated tokens), With citations, Unsafe input, Maths (inline and display formulas; justified: a rendered surface and a lazy chunk no other example shows)._
 
 ## Constraints — DO NOT
 

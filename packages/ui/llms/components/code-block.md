@@ -59,6 +59,7 @@
 | `animateLines` | `boolean` | `false` | false | Staggered line entrance for website layouts: each line slides from `-8px` with opacity `0 → 1`, `40ms` apart. |
 | `bordered` | `boolean` | `true` | false | Draw the outer card border around the block. On by default; set `:bordered="false"` to render the block flush when it sits inside a surface that already frames it. Internal dividers (tab header, filename bar) are unaffected; the label header's divider goes with the border. |
 | `diffView` | `'unified' \| 'split'` | `'unified'` | false | How a tab with an `original` draws the diff the block computes: `unified` (one column) or `split` (side by side). |
+| `size` | `'small' \| 'medium'` | `'small'` | false | Size of the code text and its rows: `small` (12 px on 20 px rows) or `medium` (14 px on 22 px rows, for a chat answer). |
 | `modelValue` | `string \| undefined` | `undefined` | false | Two-way value (`v-model`). |
 
 ## Events
@@ -88,6 +89,7 @@
 - `data-disabled` not used (tabs are not disabled in v2)
 - `data-copy-gutter` on the root while the copy control floats over the code (no label header, tab strip or filename bar); the scroll area and every line keep its width free
 - `data-type` on the root: `code` | `output`; `output` paints the shell `--bg-canvas` and every line flat in `--text-muted`
+- `data-size` on the root mirrors `size`; `medium` sets code lines and line numbers to `.text-label-code-md`; headers and tabs keep their size
 
 #### Layout rules (derived from Figma)
 

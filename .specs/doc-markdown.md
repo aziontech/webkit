@@ -3,18 +3,18 @@ name: doc-markdown
 category: docs
 structure: monolithic
 status: implemented
-spec_version: 3
+spec_version: 4
 template: 2
-checksum: 1f8d24eea172d1ce2bdeaae7baf37ac82fc8ad1030e577314c008069b23eeb0a
+checksum: 4bd5b6ad0788200da1df55de1d0f93e9fa45c84a4361f33957d02967a5a1e711
 created: 2026-11-14
-last_updated: 2026-11-24
+last_updated: 2026-11-29
 ---
 
 # DocMarkdown — Component Spec
 
 ## Purpose
 
-Renders a documentation page written in Markdown with Mintlify-style MDX component tags into the documentation components. Prose becomes plain semantic HTML (headings, paragraphs, lists, block quotes, rules, tables, inline code, links, bold, italic) that the surrounding `DocProse` styles, and the component tags (`<Note>`, `<Steps>`, `<CardGroup>`, `<Tabs>`, `<CodeGroup>`, `<Update>`, `<FlowDiagram>`, the chart and content tags, `<Tooltip>` …) mount `DocCallout`, `DocSteps`, `DocCardGroup`, `Tabs`, `DocCodeGroup`, `DocChangelogEntry`, `HoverCard` and the rest. Headings render as `DocHeading` with unique slug ids, and the named export `parseDocMarkdown` returns the same headings (for a standalone `DocTableOfContents`; inside `DocLayout` the rendered `DocHeading`s fill the outline on their own) and the frontmatter (for `DocPageHeader`). It is a small in-house reader of a fixed MDX subset, not an MDX compiler: no JSX expressions, no imports, no script, and no `v-html`, so a page's source can never run code.
+Renders a documentation page written in Markdown with Mintlify-style MDX component tags into the documentation components. Prose becomes plain semantic HTML (headings, paragraphs, lists, block quotes, rules, tables, inline code, links, bold, italic) that the surrounding `DocProse` styles, and the component tags (`<Note>`, `<Steps>`, `<CardGroup>`, `<Tabs>`, `<CodeGroup>`, `<Update>`, `<FlowDiagram>`, the chart and content tags, `<Tooltip>` …) mount `DocCallout`, `DocSteps`, `DocCardGroup`, `Tabs`, `DocCodeGroup`, `DocChangelogEntry`, `HoverCard` and the rest. Headings render as `DocHeading` with unique slug ids, and the named export `parseDocMarkdown` returns the same headings (for a standalone `DocTableOfContents`; inside `DocLayout` the rendered `DocHeading`s fill the outline on their own) and the frontmatter (for `DocPageHeader`). It is a small in-house reader of a fixed MDX subset, not an MDX compiler: no JSX expressions, no imports, no script, and no `v-html`, so a page's source can never run code. Maths (`$…$` inline, a `$$` block centred) is drawn by KaTeX in a lazy chunk (OD-1129-16); a price such as `$5` stays text.
 
 ## When to use
 
@@ -136,6 +136,7 @@ You need an Acme account. Run \`acme login\` first.
 - Visible focus: owned by `DocProse` (links) and the mounted components.
 - Contrast: table header text `var(--text-muted)` and body text `var(--text-default)` on `var(--bg-surface)` meet 4.5:1 in both themes; no disabled state.
 - Pattern: native document semantics; no WAI-ARIA APG widget of its own.
+- Maths: KaTeX's MathML is what a screen reader reads (its HTML is `aria-hidden`); a display formula is a focusable horizontal scroller.
 - Inside a callout, an item row or a prompt, paragraphs render as block spans so no `p` nests inside the component's own paragraph.
 
 ## Internationalization
@@ -151,7 +152,7 @@ You need an Acme account. Run \`acme login\` first.
 - Layout: logical utilities only (`text-start` on table cells, logical list padding from `DocProse`); a column aligned with `:---:` / `---:` keeps the author's `center` / `end` alignment, with `right` mapped to `end`.
 - Icons: none of its own; the mounted components mirror their glyphs.
 - Keyboard: none of its own.
-- User data: the source text renders as is; code renders inside `DocCodeGroup`, which isolates its direction.
+- User data: the source text renders as is; code renders inside `DocCodeGroup`, which isolates its direction; a formula is `dir="ltr"`.
 
 ## Responsive
 
@@ -164,11 +165,12 @@ You need an Acme account. Run \`acme login\` first.
 
 - Bundle budget: 15 KB gzip for the initial chunk of `./doc-markdown` in `.size-limit.json` (`entryOnly`; 14.5 KB measured). It statically imports `DocHeading`, `DocCallout`, `DocCard`, `DocCardGroup`, `DocSteps`, `DocStep`, `DocChangelogEntry`, `HoverCard`, `RegistrationFrame` and `ItemList`.
 - Runtime budget: parsing is linear in the source length and recomputed only when `source` or `components` changes; a 1,000-line page parses in well under one frame.
-- Heavy parts: `DocCodeGroup`, the `Tabs` parts, `DocAccordionGroup`, `DocAccordion`, `DocFrame`, `DocItem`, `DocPrompt`, `DocAgentCard`, `DocCallToAction`, `FlowDiagram`, the `Table` parts a pipe table renders, and the chart and content components and their parts are async chunks (`defineAsyncComponent`), loaded only when the page uses their tag; the server render and hydration render them in place. Syntax highlighting is `DocCodeGroup`'s own lazy chunk.
+- Heavy parts: `DocCodeGroup`, the `Tabs` parts, `DocAccordionGroup`, `DocAccordion`, `DocFrame`, `DocItem`, `DocPrompt`, `DocAgentCard`, `DocCallToAction`, `FlowDiagram`, the `Table` parts a pipe table renders, and the chart and content components and their parts are async chunks (`defineAsyncComponent`), loaded only when the page uses their tag; the server render and hydration render them in place. Syntax highlighting is `DocCodeGroup`'s own lazy chunk, and KaTeX (`katex-renderer`) is loaded only by a page with a formula.
 
 ## Examples
 
 - Default — a page source with frontmatter, headings, a paragraph with inline code and a link, a list, a callout, steps, a code group, a card group and a table, rendered inside `DocProse`.
+- Maths — an inline formula, a display block and a price that stays text. Justified: the Markdown channel of maths (content channels).
 - Components — a source whose `<Card>` tag is mounted by a component passed in `components`, with the outline built from `parseDocMarkdown`. Justified here because `components` is the one prop that changes what renders, and the Default example cannot show it.
 
 The chart tags are shown on each chart's page, in its Markdown example (decision RV-C2-1), and so are the content tags of decision RV-K2-1 on their components' pages. The `<FlowDiagram>` tag is shown on the FlowDiagram page, in its Markdown example: a tag with JSON `nodes` and `edges` renders the real diagram (decision RV-F2-1, content channels).

@@ -213,6 +213,7 @@ describe('StreamingResponse', () => {
     })
     const block = await findByTestId('code-block')
     expect(block.hasAttribute('data-bordered')).toBe(false)
+    expect(block).toHaveAttribute('data-size', 'medium')
     expect(block.classList.contains('rounded-(--shape-card)')).toBe(true)
     expect(getByTestId('code-block__label-text')).toHaveTextContent('Shell')
     expect(getByTestId('code-block__label').querySelector('button')).toBeTruthy()
@@ -386,5 +387,74 @@ describe('StreamingResponse', () => {
     const root = getByTestId('answer')
     expect(root).toHaveClass('text-body-xs')
     expect(root).not.toHaveClass('text-body-lg')
+  })
+
+  describe('maths', () => {
+    it('parses $…$ and \\(…\\) inline, $$…$$ and \\[…\\] as display, and leaves prices alone', () => {
+      expect(parseInline('Energy $E = mc^2$ and \\(a^2\\).')).toEqual([
+        { type: 'text', value: 'Energy ' },
+        { type: 'math', value: 'E = mc^2', display: false },
+        { type: 'text', value: ' and ' },
+        { type: 'math', value: 'a^2', display: false },
+        { type: 'text', value: '.' }
+      ])
+      expect(parseInline('It costs $5 and $10 per month, or \\$7.')).toEqual([
+        { type: 'text', value: 'It costs $5 and $10 per month, or $7.' }
+      ])
+      expect(parseInline('Use $PATH and $HOME here.')).toEqual([
+        { type: 'text', value: 'Use $PATH and $HOME here.' }
+      ])
+      expect(parseMarkdown('$$\n\\int_0^1 x\\,dx\n$$\n\n\\[ a + b \\]')).toEqual([
+        { type: 'math', value: '\\int_0^1 x\\,dx', closed: true },
+        { type: 'math', value: 'a + b', closed: true }
+      ])
+      expect(parseMarkdown('$$x$$ is not a block here')[0]?.type).toBe('paragraph')
+      expect(parseMarkdown('$$\nx + 1')).toEqual([{ type: 'math', value: 'x + 1', closed: false }])
+    })
+
+    it('renders inline and display maths with KaTeX, keeping MathML for screen readers', async () => {
+      const { container } = render(StreamingResponse, {
+        props: { content: 'Mass $E = mc^2$ holds.\n\n$$\n\\frac{a}{b}\n$$' }
+      })
+      await expect
+        .poll(() => container.querySelectorAll('[data-slot="math"][data-drawn] .katex').length, {
+          timeout: 5000
+        })
+        .toBe(2)
+      const [inline, display] = container.querySelectorAll<HTMLElement>('[data-slot="math"]')
+      expect(inline?.tagName).toBe('SPAN')
+      expect(inline).toHaveAttribute('dir', 'ltr')
+      expect(inline?.querySelector('.katex-mathml math')).toBeTruthy()
+      expect(inline?.querySelector('.katex-html')).toHaveAttribute('aria-hidden', 'true')
+      expect(display).toHaveAttribute('data-display')
+      expect(display?.querySelector('.katex-display')).toBeTruthy()
+      await expectNoA11yViolations(container)
+    })
+
+    it('shows an open $$ block as its source while streaming, then draws it once it closes', async () => {
+      const { getByTestId, queryByTestId, container, rerender } = render(StreamingResponse, {
+        props: { content: 'Here:\n\n$$\n\\sqrt{2', streaming: true }
+      })
+      expect(getByTestId('streaming-response__pending-math')).toHaveTextContent('\\sqrt{2')
+      expect(container.querySelector('[data-slot="math"]')).toBeNull()
+      await rerender({ content: 'Here:\n\n$$\n\\sqrt{2}\n$$', streaming: true })
+      expect(queryByTestId('streaming-response__pending-math')).toBeNull()
+      await expect
+        .poll(() => container.querySelector('[data-slot="math"][data-drawn] .katex-display'), {
+          timeout: 5000
+        })
+        .toBeTruthy()
+    })
+
+    it('draws a formula it cannot parse as its source in the danger colour, without throwing', async () => {
+      const { container } = render(StreamingResponse, {
+        props: { content: 'Bad $\\frac{a$ here.' }
+      })
+      await expect
+        .poll(() => container.querySelector('[data-slot="math"][data-drawn] .katex-error'), {
+          timeout: 5000
+        })
+        .toBeTruthy()
+    })
   })
 })

@@ -34,7 +34,7 @@
   {
     "name": "doc-markdown",
     "path": "src/components/docs/doc-markdown/doc-markdown.vue",
-    "limit": "42.85 KB",
+    "limit": "43.5 KB",
     "entryOnly": true
   },
   {
@@ -1223,12 +1223,14 @@
   {
     "name": "tool-approval",
     "path": "src/components/ai/tool-approval/tool-approval.vue",
-    "limit": "11.95 KB"
+    "limit": "12.5 KB",
+    "entryOnly": true
   },
   {
     "name": "agent-question",
     "path": "src/components/ai/agent-question/agent-question.vue",
-    "limit": "12.45 KB"
+    "limit": "13.05 KB",
+    "entryOnly": true
   },
   {
     "name": "response-loading",
@@ -1283,7 +1285,7 @@
   {
     "name": "conversation",
     "path": "src/components/ai/conversation/conversation.vue",
-    "limit": "7.65 KB"
+    "limit": "8.5 KB"
   },
   {
     "name": "prompt-input",
@@ -1352,8 +1354,13 @@
   {
     "name": "streaming-response",
     "path": "src/components/ai/streaming-response/streaming-response.vue",
-    "limit": "28.05 KB",
+    "limit": "28.95 KB",
     "entryOnly": true
+  },
+  {
+    "name": "katex-renderer",
+    "path": "src/components/ai/lib/katex-renderer.ts",
+    "limit": "89.5 KB"
   },
   {
     "name": "conversation-history",

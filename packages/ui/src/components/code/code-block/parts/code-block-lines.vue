@@ -68,7 +68,8 @@
   }
 
   const LINE_CLASS =
-    'group relative flex min-w-full w-max shrink-0 items-center gap-(--spacing-xs) px-(--spacing-sm) @sm:px-(--spacing-lg) py-(--spacing-2xs) text-label-code-sm ' +
+    'group relative flex min-w-full w-max shrink-0 items-center gap-(--spacing-xs) px-(--spacing-sm) @sm:px-(--spacing-lg) py-(--spacing-2xs) ' +
+    'text-label-code-sm group-data-[size=medium]/code-block:text-label-code-md ' +
     'data-[state=added]:bg-(--success)/40 data-[state=removed]:bg-(--danger)/40 data-[state=highlighted]:bg-(--info)/40'
 
   const LINE_MOTION_CLASS =
@@ -89,7 +90,7 @@
     'data-[side=start]:border-e data-[side=start]:border-(--border-muted)'
 
   const SPLIT_LINE_CLASS =
-    'relative flex min-w-full w-max shrink-0 items-center gap-(--spacing-xs) px-(--spacing-sm) py-(--spacing-2xs) text-label-code-sm ' +
+    'relative flex min-w-full w-max shrink-0 items-center gap-(--spacing-xs) px-(--spacing-sm) py-(--spacing-2xs) text-label-code-sm group-data-[size=medium]/code-block:text-label-code-md ' +
     'data-[state=added]:bg-(--success)/40 data-[state=removed]:bg-(--danger)/40 data-[state=highlighted]:bg-(--info)/40 data-[state=empty]:bg-(--bg-canvas)'
 
   const SPLIT_LINE_MARKER_CLASS =
@@ -153,7 +154,7 @@
             >{{ changeLabel(line.state) }}</span
           >
           <code
-            class="text-label-code-sm relative z-1 shrink-0 whitespace-pre pe-(--spacing-sm) group-data-[copy-gutter]/code-block:pe-11"
+            class="text-label-code-sm group-data-[size=medium]/code-block:text-label-code-md relative z-1 shrink-0 whitespace-pre pe-(--spacing-sm) group-data-[copy-gutter]/code-block:pe-11"
             :data-testid="`${testId}__line-content`"
           >
             <span
@@ -233,7 +234,7 @@
                 >{{ changeLabel(pair[side].state) }}</span
               >
               <code
-                class="text-label-code-sm shrink-0 whitespace-pre pe-(--spacing-sm)"
+                class="text-label-code-sm group-data-[size=medium]/code-block:text-label-code-md shrink-0 whitespace-pre pe-(--spacing-sm)"
                 :data-testid="`${testId}__split-content`"
                 ><span
                   v-for="(token, tokenIndex) in pair[side]?.tokens ?? []"

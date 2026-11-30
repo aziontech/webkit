@@ -20,6 +20,7 @@ export type MarkdownBlock =
   | { type: 'heading'; level: 3 | 4 | 5 | 6; children: MarkdownInline[] }
   | MarkdownList
   | { type: 'code'; language: string; value: string; closed: boolean }
+  | { type: 'math'; value: string; closed: boolean }
   | { type: 'quote'; children: MarkdownInline[] }
   | { type: 'table'; header: MarkdownInline[][]; rows: MarkdownInline[][][] }
   | { type: 'rule' }
@@ -29,6 +30,7 @@ const HEADING = /^ {0,3}(#{1,6})\s+(.*?)\s*#*\s*$/
 const BULLET = /^ {0,3}[-*+]\s+(.*)$/
 const ORDERED = /^ {0,3}(\d{1,9})[.)]\s+(.*)$/
 const QUOTE = /^ {0,3}>\s?(.*)$/
+const MATH = /^ {0,3}(\$\$|\\\[)(.*)$/
 const RULE = /^ {0,3}([-*_])(\s*\1){2,}\s*$/
 const TABLE_DIVIDER = /^\s*\|?\s*:?-{1,}:?\s*(\|\s*:?-{1,}:?\s*)*\|?\s*$/
 
@@ -95,6 +97,40 @@ function parseFence(line: string): boolean {
     body.push(current)
   }
   blocks.push({ type: 'code', language: fence[2] || 'text', value: body.join('\n'), closed })
+  return true
+}
+
+export function readMath(
+  source: string[],
+  from: number
+): { value: string; closed: boolean; end: number } | null {
+  const open = MATH.exec(source[from] ?? '')
+  if (!open) return null
+  const close = open[1] === '$$' ? '$$' : '\\]'
+  const first = (open[2] ?? '').trimEnd()
+  const inner = first.indexOf(close)
+  if (inner !== -1 && inner !== first.length - close.length) return null
+  if (first.endsWith(close) && first.length >= close.length)
+    return { value: first.slice(0, -close.length).trim(), closed: true, end: from + 1 }
+  const body = [first]
+  let at = from + 1
+  while (at < source.length) {
+    const current = (source[at] ?? '').trimEnd()
+    at += 1
+    if (current.endsWith(close)) {
+      body.push(current.slice(0, -close.length))
+      return { value: body.join('\n').trim(), closed: true, end: at }
+    }
+    body.push(current)
+  }
+  return { value: body.join('\n').trim(), closed: false, end: at }
+}
+
+function parseMath(): boolean {
+  const math = readMath(lines, row)
+  if (!math) return false
+  blocks.push({ type: 'math', value: math.value, closed: math.closed })
+  row = math.end
   return true
 }
 
@@ -207,6 +243,7 @@ function parseParagraph(): void {
     if (
       !current.trim() ||
       PARAGRAPH_BREAKS.some((pattern) => pattern.test(current)) ||
+      (paragraph.length > 0 && readMath(lines, row) !== null) ||
       (paragraph.length > 0 && RULE.test(current))
     )
       break
@@ -234,6 +271,7 @@ function parseBlocks(source: string[]): { blocks: MarkdownBlock[]; starts: numbe
       starts[blocks.length] = offsets[row] as number
       if (!(
         parseFence(line) ||
+        parseMath() ||
         parseHeading(line) ||
         parseTable(line) ||
         parseQuote(line) ||

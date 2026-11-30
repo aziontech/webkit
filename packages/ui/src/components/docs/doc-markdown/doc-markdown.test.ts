@@ -425,4 +425,23 @@ describe('DocMarkdown', () => {
     )
     await expectNoA11yViolations(container)
   })
+
+  describe('maths', () => {
+    it('renders $…$ in a sentence and a $$ block with KaTeX, and leaves a price as text', async () => {
+      const { container, getByText } = mount(
+        'The area is $\\pi r^2$ for a circle.\n\n$$\n\\sum_{i=1}^{n} i\n$$\n\nThe plan costs $5 and $10.'
+      )
+      await expect
+        .poll(() => container.querySelectorAll('[data-slot="math"][data-drawn] .katex').length, {
+          timeout: 5000
+        })
+        .toBe(2)
+      const [inline, display] = container.querySelectorAll<HTMLElement>('[data-slot="math"]')
+      expect(inline?.closest('p')).toBeTruthy()
+      expect(display).toHaveAttribute('data-display')
+      expect(display?.querySelector('.katex-mathml math')).toBeTruthy()
+      expect(getByText('The plan costs $5 and $10.')).toBeTruthy()
+      await expectNoA11yViolations(container)
+    })
+  })
 })

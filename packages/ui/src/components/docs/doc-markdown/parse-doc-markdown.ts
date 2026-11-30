@@ -54,6 +54,7 @@ export type DocMarkdownNode =
   | { type: 'table'; head: string[]; align: DocMarkdownAlign[]; rows: string[][] }
   | { type: 'blockquote'; children: DocMarkdownNode[] }
   | { type: 'divider' }
+  | { type: 'math'; tex: string }
   | { type: 'component'; name: string; props: DocMarkdownAttributes; children: DocMarkdownNode[] }
 
 const DOC_MARKDOWN_BLOCK_TAGS: readonly string[] = [
