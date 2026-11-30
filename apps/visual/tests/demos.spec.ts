@@ -142,13 +142,13 @@ test.describe('demo flows', () => {
     await expect(page.getByRole('link', { name: 'resource-01-copy', exact: true })).toBeVisible()
   })
 
-  test('the account menu and the create page avatar lead to Account settings', async ({ page }) => {
+  test('the account menu and the create page avatar lead to Preferences', async ({ page }) => {
     await page.goto(`${DEMOS}/resources`)
     await page
       .getByRole('button', { name: /account menu/ })
       .first()
       .click()
-    await page.getByRole('menuitem', { name: 'Account settings' }).click()
+    await page.getByRole('menuitem', { name: 'Preferences' }).click()
     await expect(page).toHaveURL(/\/settings$/)
     await page.goto(`${DEMOS}/resources/new`)
     await page.getByRole('button', { name: 'Account settings' }).click()
@@ -162,9 +162,10 @@ test.describe('demo flows', () => {
     await expect(page.locator('nav').getByText('Soon', { exact: true })).toHaveCount(0)
   })
 
-  test('leaving the profile with unsaved edits asks first', async ({ page }) => {
+  test('leaving Preferences with unsaved edits asks first', async ({ page }) => {
     await page.goto(`${DEMOS}/settings`)
-    await page.locator('#full-name').fill('Amy Chen-Park')
+    const updates = page.getByRole('switch', { name: 'Product updates' })
+    await updates.click()
     await page
       .getByRole('button', { name: /account menu/ })
       .first()
@@ -172,16 +173,16 @@ test.describe('demo flows', () => {
     await page.getByRole('menuitem', { name: 'Integration keys' }).click()
     await expect(page.getByRole('alertdialog', { name: 'Unsaved changes' })).toBeVisible()
     await page.getByRole('button', { name: 'Keep editing' }).click()
-    await expect(page.locator('#full-name')).toHaveValue('Amy Chen-Park')
+    await expect(updates).not.toBeChecked()
   })
 
-  test('the profile opens on the signed-in account and saves with Control+S', async ({ page }) => {
+  test('Preferences holds no name or email: they stay on Profile', async ({ page }) => {
     await page.goto(`${DEMOS}/settings`)
-    await expect(page.locator('#full-name')).toHaveValue('Amy Chen')
-    await expect(page.locator('#email')).toHaveValue('amy.chen@example.com')
-    await page.locator('#full-name').fill('Amy Chen-Park')
-    await page.keyboard.press('Control+S')
-    await expect(page.getByText('This field is required.')).toHaveCount(0)
+    await expect(page.getByRole('heading', { level: 1, name: 'Preferences' })).toBeVisible()
+    await expect(page).toHaveTitle(/^Preferences/)
+    await expect(page.locator('#full-name')).toHaveCount(0)
+    await expect(page.locator('#email')).toHaveCount(0)
+    await expect(page.getByRole('textbox', { name: 'Email' })).toHaveCount(0)
   })
 
   test('each plan card prints its description once', async ({ page }) => {

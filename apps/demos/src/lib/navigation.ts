@@ -44,7 +44,7 @@ export const navigation: ConsoleLayoutNavGroup[] = [
           {
             label: 'Settings',
             items: [
-              { id: 'settings-general', label: 'Profile', href: '/settings' },
+              { id: 'settings-preferences', label: 'Preferences', href: '/settings' },
               { id: 'settings-api-keys', label: 'Integration keys', href: '/settings/api-keys' }
             ]
           }
