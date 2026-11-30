@@ -521,6 +521,7 @@
   --layout-measure-focused: var(--container-4xl);
   --layout-measure-form: var(--container-4xl);
   --layout-measure-form-create: var(--container-5xl);
+  --layout-measure-form-single: var(--container-xl);
   --layout-measure-content: var(--container-3xl);
   --layout-measure-site: var(--container-6xl);
   --layout-measure-site-header: var(--container-7xl);
@@ -1695,6 +1696,14 @@
 @utility layout-form-create {
   --layout-column-measure: var(--layout-measure-form-create);
   --layout-measure-control: var(--container-md);
+  margin-inline: auto;
+  width: 100%;
+  max-width: var(--layout-column-measure);
+  &:is(.layout-boundary, .layout-boundary-inline) { max-width: calc(var(--layout-column-measure) + 2 * var(--layout-boundary-inline)); }
+}
+
+@utility layout-column-form-single {
+  --layout-column-measure: var(--layout-measure-form-single);
   margin-inline: auto;
   width: 100%;
   max-width: var(--layout-column-measure);

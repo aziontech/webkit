@@ -29,7 +29,15 @@
   "Let the numbering be the document order — never encode a number into a title.",
   "Give a step a body only when the heading alone does not carry it; the rail stretches to cover whatever the body holds."
  ],
- "props": [],
+ "props": [
+  {
+   "name": "headingLevel",
+   "type": "DocStepsHeadingLevel",
+   "default": "3",
+   "required": "false",
+   "doc": "Heading level of every step title, one below the section the steps sit in."
+  }
+ ],
  "events": [],
  "slots": [
   {

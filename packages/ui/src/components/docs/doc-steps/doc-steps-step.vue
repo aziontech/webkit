@@ -57,10 +57,12 @@
       data-step-body
       class="min-w-0 flex-1 pt-(--spacing-2xs) pb-(--spacing-lg)"
     >
-      <span
+      <component
+        :is="`h${context.headingLevel.value}`"
         data-doc-chrome
-        class="block text-heading-xs text-(--text-default)"
-        >{{ title }}</span
+        :data-testid="`${testId}__title`"
+        class="m-0 block text-heading-xs text-(--text-default)"
+        >{{ title }}</component
       >
       <div
         v-if="$slots['default']"

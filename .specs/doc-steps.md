@@ -3,10 +3,10 @@ name: doc-steps
 category: docs
 structure: composition
 status: implemented
-spec_version: 4
-checksum: 36bab63371198eedb4373ad72c2000b25fce3088ad286052b0e7dae20dfb0c85
+spec_version: 5
+checksum: 48e0324b29a898d2553c40a012154f07a63a491db5864444e4e0d19d8042228d
 created: 2026-08-22
-last_updated: 2026-11-27
+last_updated: 2026-11-29
 ---
 
 # DocSteps — Component Spec
@@ -66,7 +66,9 @@ only renders steps through `DocMarkdown`.
 
 ## Props
 
-| _none_ | — | — | — | — |
+| Prop           | Type                   | Default | Required | JSDoc                                                                      |
+| -------------- | ---------------------- | ------- | -------- | -------------------------------------------------------------------------- |
+| `headingLevel` | `DocStepsHeadingLevel` | `3`     | false    | Heading level of every step title, one below the section the steps sit in. |
 
 ## Events
 
@@ -104,7 +106,7 @@ _none_
 
 - Visible focus: the column is not focusable; `Tab` reaches only interactive content nested inside a step's body.
 - Keyboard map: none of its own.
-- ARIA: the column is an ordered list (`ol`, its markers removed) and each `DocSteps.Step` a list item (`li`), so assistive tech announces the step count and each step's position ("2 of 5"). The circled indices and the rail are decorative (`aria-hidden`, owned by `DocSteps.Step`): the list position already says the number, so it is not read twice. The step title stays text, not a heading: a heading level would need a new prop.
+- ARIA: the column is an ordered list (`ol`, its markers removed) and each `DocSteps.Step` a list item (`li`), so assistive tech announces the step count and each step's position ("2 of 5"). The circled indices and the rail are decorative (`aria-hidden`, owned by `DocSteps.Step`): the list position already says the number, so it is not read twice. Each step title is a heading (OD-1129-4): `h3` by default, set for every step with the root's `headingLevel`; it keeps `text-heading-xs` and `data-doc-chrome`, and its test id is `<testid>__title`.
 - Contrast: inherited from `DocSteps.Step`; the column paints nothing.
 - Touch target: not applicable; the component is not interactive.
 

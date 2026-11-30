@@ -232,7 +232,7 @@ one that is.
 
 ## Token groups
 
-796 CSS custom properties from `@aziontech/theme`, grouped by their first segment. The MCP tool `list_tokens` returns the same list.
+797 CSS custom properties from `@aziontech/theme`, grouped by their first segment. The MCP tool `list_tokens` returns the same list.
 
 | Group | Count | Tokens |
 | --- | --- | --- |
@@ -256,7 +256,7 @@ one that is.
 | illustration | 22 | `--illustration-accent` · `--illustration-block` · `--illustration-code-keyword` · `--illustration-code-punctuation` · `--illustration-danger` · `--illustration-danger-surface` · `--illustration-ground` · `--illustration-highlight` · `--illustration-info` · `--illustration-info-surface` · `--illustration-ink` · `--illustration-ink-muted` · `--illustration-line` · `--illustration-line-muted` · `--illustration-line-strong` · `--illustration-primary` · `--illustration-success` · `--illustration-success-surface` · `--illustration-surface` · `--illustration-surface-raised` · `--illustration-warning` · `--illustration-warning-surface` |
 | info | 4 | `--info` · `--info-border` · `--info-foreground` · `--info-mark` |
 | inset | 3 | `--inset-shadow-2xs` · `--inset-shadow-sm` · `--inset-shadow-xs` |
-| layout | 16 | `--layout-boundary-end` · `--layout-boundary-inline` · `--layout-boundary-start` · `--layout-column-measure` · `--layout-group-gap` · `--layout-header-height` · `--layout-measure` · `--layout-measure-content` · `--layout-measure-control` · `--layout-measure-focused` · `--layout-measure-form` · `--layout-measure-form-create` · `--layout-measure-site` · `--layout-measure-site-header` · `--layout-section-gap` · `--layout-sticky-top` |
+| layout | 17 | `--layout-boundary-end` · `--layout-boundary-inline` · `--layout-boundary-start` · `--layout-column-measure` · `--layout-group-gap` · `--layout-header-height` · `--layout-measure` · `--layout-measure-content` · `--layout-measure-control` · `--layout-measure-focused` · `--layout-measure-form` · `--layout-measure-form-create` · `--layout-measure-form-single` · `--layout-measure-site` · `--layout-measure-site-header` · `--layout-section-gap` · `--layout-sticky-top` |
 | leading | 6 | `--leading-loose` · `--leading-none` · `--leading-normal` · `--leading-relaxed` · `--leading-snug` · `--leading-tight` |
 | opacity | 4 | `--opacity-100` · `--opacity-25` · `--opacity-50` · `--opacity-75` |
 | perspective | 5 | `--perspective-distant` · `--perspective-dramatic` · `--perspective-midrange` · `--perspective-near` · `--perspective-normal` |
@@ -278,7 +278,7 @@ one that is.
 
 ## Semantic tokens
 
-201 semantic tokens with their value and a one-line purpose: pick a token by its purpose, never by its value. `catalog.json` holds the same export under `tokens.values`, and the MCP tool `list_tokens` returns it per group or per token.
+202 semantic tokens with their value and a one-line purpose: pick a token by its purpose, never by its value. `catalog.json` holds the same export under `tokens.values`, and the MCP tool `list_tokens` returns it per group or per token.
 
 ### Colours (light and dark)
 
@@ -434,6 +434,7 @@ one that is.
 | `--layout-measure-focused` | `var(--container-4xl)` |  | The width cap of a single-task focused page. |
 | `--layout-measure-form` | `var(--container-4xl)` |  | The width cap of a settings or in-page edit form. |
 | `--layout-measure-form-create` | `var(--container-5xl)` |  | The width cap of a dedicated create page. |
+| `--layout-measure-form-single` | `var(--container-xl)` |  | The width cap of a single-column create form, a short stack of fields read top to bottom. |
 | `--layout-measure-content` | `var(--container-3xl)` |  | The width cap of a prose column, set by line length. |
 | `--layout-measure-site` | `var(--container-6xl)` |  | The frame of a marketing site page, shared by every section. |
 | `--layout-measure-site-header` | `var(--container-7xl)` |  | The column of the marketing site top bar. |

@@ -58,7 +58,7 @@
 - Visible focus: the callout is not focusable; a link inside it inherits the prose focus ring, and a command chip draws `var(--ring-color)`.
 - Keyboard map: `Tab` reaches a link or a command chip (`<code data-command>`) in the copy; `Enter` / `Space` on a command chip copies it. A plain chip is not a stop.
 - Copy feedback: the tooltip is `role="tooltip"`; the result is announced through the page announcer (`useAnnouncer`, one polite live region per page).
-- ARIA: the role comes from `Alert`; the glyph is decorative (`aria-hidden`), so the copy is the accessible content.
+- ARIA (OD-1129-2): a static note, not a live region: `role="note"` on `Alert` (a consumer `role` wins). The glyph is `aria-hidden`; a hidden type word (`<testid>__type`) from the `docCallout` catalog is read before the copy (`Warning: …`).
 - Contrast ≥4.5:1: the copy is `--text-default` in every variant, on `--bg-surface` in every variant, so it keeps the surface's body-text contrast in both themes; the glyph is the `-mark` token, which passes the icon target on a surface. The inline-code chip keeps `--text-default` too, measured 10.05:1–14.43:1 — the severity ink on that chip drops to 4.03:1 in dark danger, which is why it is not used.
 - `tip` deliberately does **not** speak in `--text-muted` (3.95:1 light, under AA).
 - Touch target: the callout itself is not interactive; a chip is an inline text control (WCAG 2.5.8 inline exception).

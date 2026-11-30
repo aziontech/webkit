@@ -68,6 +68,7 @@
               <div class="relative isolate w-full">
                 <Tabs.Content value="permissions">
                   <EmptyState
+                    :heading-level="3"
                     v-if="!focused"
                     size="small"
                     icon="az az-sitemap"
@@ -110,6 +111,7 @@
                 </Tabs.Content>
                 <Tabs.Content value="labels">
                   <EmptyState
+                    :heading-level="3"
                     v-if="!focused"
                     size="small"
                     icon="az az-tag"
@@ -141,6 +143,7 @@
                       </li>
                     </ul>
                     <EmptyState
+                      :heading-level="3"
                       v-else
                       size="small"
                       icon="az az-tag"

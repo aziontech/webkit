@@ -11,7 +11,7 @@ Installed copy: `node_modules/@aziontech/ui/llms/`. Every component also has a J
 - [Design tokens](foundations/tokens.md): Every visual decision comes from a token: the token groups, what to use and what lint blocks.
 - [Color](foundations/color.md): Semantic color roles, light and dark themes, and the color tokens by group.
 - [Typography](foundations/typography.md): The generated typography classes: font, size, line height and tracking in one class.
-- [Spacing and layout](foundations/spacing.md): Page levels, the five measures, the two rhythm steps and the spacing scale.
+- [Spacing and layout](foundations/spacing.md): Page levels, the six measures, the two rhythm steps and the spacing scale.
 - [Motion](foundations/motion.md): The catalogued animate-* utilities, their timing, when to use each, and reduced motion.
 - [Languages (internationalization)](foundations/internationalization.md): Built-in strings in en, pt-BR and es, the provider, useLocale and locale-aware formatting.
 - [Right-to-left](foundations/right-to-left.md): Logical sides only, so every screen mirrors under dir="rtl"; what mirrors and what does not.

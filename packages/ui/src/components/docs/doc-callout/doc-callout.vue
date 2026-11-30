@@ -2,6 +2,8 @@
   import { computed, reactive, ref, useAttrs } from 'vue'
 
   import { useInlineCodeCopy } from '../../../composables/use-inline-code-copy'
+  import { useTranslate } from '../../../composables/use-translate'
+  import * as en from '../../../locales/en'
   import Alert from '../../feedback/alert/alert.vue'
   import DocProseCopyTip from '../doc-prose/parts/doc-prose-copy-tip.vue'
 
@@ -37,10 +39,14 @@
   } as const
 
   const attrs = useAttrs()
+  const { t } = useTranslate({ docCallout: en.docCallout })
   const copyEl = ref<HTMLElement | null>(null)
   const copy = reactive(useInlineCodeCopy(copyEl))
 
   const preset = computed(() => VARIANTS[props.variant] ?? VARIANTS.note)
+  const typeWord = computed(() =>
+    t(`docCallout.${props.variant in VARIANTS ? props.variant : 'note'}`)
+  )
 
   const testId = computed(() => (attrs['data-testid'] as string) ?? 'doc-callout')
 
@@ -68,6 +74,7 @@
 <template>
   <Alert
     data-slot="doc-callout"
+    role="note"
     v-bind="$attrs"
     data-doc-block
     data-doc-chrome
@@ -86,7 +93,11 @@
       :data-neutral="preset.neutral || null"
       :class="COPY_CLASS"
     >
-      <slot>{{ label }}</slot>
+      <span
+        :data-testid="`${testId}__type`"
+        class="sr-only"
+        >{{ `${typeWord}: ` }}</span
+      ><slot>{{ label }}</slot>
     </div>
     <DocProseCopyTip
       :copy="copy"

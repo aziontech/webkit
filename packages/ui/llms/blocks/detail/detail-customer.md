@@ -1018,6 +1018,7 @@ export const sampleNewCustomerActivity: DetailCustomerEvent[] = [
     </template>
     <template #empty>
       <EmptyState
+        :heading-level="3"
         size="small"
         icon="az az-ticket"
         title="No tickets yet"
@@ -1095,6 +1096,7 @@ export const sampleNewCustomerActivity: DetailCustomerEvent[] = [
 
 <template>
   <EmptyState
+    :heading-level="3"
     v-if="!loading && !activity.length"
     size="small"
     icon="az az-history"

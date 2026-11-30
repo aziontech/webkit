@@ -74,6 +74,13 @@
    "default": "'neutral'",
    "required": "false",
    "doc": "Tone: neutral for an empty result, danger for a failed load, which marks the icon and title and is announced as an alert."
+  },
+  {
+   "name": "headingLevel",
+   "type": "EmptyStateHeadingLevel",
+   "default": "2",
+   "required": "false",
+   "doc": "Heading level of the title: 2 under the page heading, 3 inside a section or card with its own h2."
   }
  ],
  "events": [],

@@ -4840,3 +4840,121 @@ Budget-raise: combobox 18.2 KB → 18.4 KB (measured 18.36 KB): a Combobox optio
 Budget-raise: schema-form 70.75 KB → 70.8 KB (measured 70.76 KB): a Combobox option row is its own component that reads the highlighted row itself, so an arrow key re-renders the two rows whose highlight changes instead of every row of every lazy chunk (combobox-1k-move 15 → 4 component updates, R1-N6-3)
 
 Budget-raise: media-split-section 18.05 KB → 18.1 KB (measured 18.05 KB): LazyNodes now reports when a mounted chunk follows an unmounted one and can reveal the chunk of the first selected option, which replaces the Select's scan for a placeholder between two options (R1-N6-4)
+
+## Run R1, lane D1 (owner decisions of 2026-11-29)
+
+Budget-raise: console-layout-root 91.8 KB → 92.8 KB (measured 92.79 KB): the DropdownMenu header and footer regions (OD-1129-1): Tab moves between header, list and footer and a header search moves the active option through aria-activedescendant, in the shared menu root this entry bundles.
+
+Budget-raise: site-layout 91.4 KB → 91.45 KB (measured 91.42 KB): the DropdownMenu header and footer regions (OD-1129-1): Tab moves between header, list and footer and a header search moves the active option through aria-activedescendant, in the shared menu root this entry bundles.
+
+Budget-raise: doc-markdown 42.8 KB → 42.85 KB (measured 42.80 KB): DocCallout is a static note that reads its type word from the docCallout catalog (OD-1129-2); DocMarkdown also renders DocSteps, whose titles are headings (OD-1129-4).
+
+Budget-raise: date-range-picker 61.45 KB → 61.5 KB (measured 61.49 KB): Field takes readonly and FieldDescription keys its lock on it (OD-1129-6), which this entry bundles (and, where it draws an empty state, the EmptyState heading of OD-1129-3).
+
+Budget-raise: data-table 64.9 KB → 64.95 KB (measured 64.92 KB): the EmptyState title is a heading at headingLevel (OD-1129-3), drawn by the list or empty state this entry bundles.
+
+Budget-raise: data-table-empty 5.6 KB → 5.65 KB (measured 5.64 KB): the EmptyState title is a heading at headingLevel (OD-1129-3), drawn by the list or empty state this entry bundles.
+
+Budget-raise: data-grid 14.15 KB → 14.25 KB (measured 14.20 KB): the EmptyState title is a heading at headingLevel (OD-1129-3), drawn by the list or empty state this entry bundles.
+
+Budget-raise: card-list 11.35 KB → 11.4 KB (measured 11.37 KB): the EmptyState title is a heading at headingLevel (OD-1129-3), drawn by the list or empty state this entry bundles.
+
+Budget-raise: doc-callout 9.75 KB → 9.9 KB (measured 9.87 KB): DocCallout is a static note that reads its type word from the docCallout catalog (OD-1129-2).
+
+Budget-raise: doc-steps 1.44 KB → 1.55 KB (measured 1.51 KB): DocSteps step titles are headings at the root headingLevel (OD-1129-4).
+
+Budget-raise: doc-steps-root 0.72 KB → 0.75 KB (measured 0.73 KB): DocSteps step titles are headings at the root headingLevel (OD-1129-4).
+
+Budget-raise: console-application-scene 122.45 KB → 122.5 KB (measured 122.48 KB): the EmptyState title is a heading at headingLevel (OD-1129-3), drawn by the list or empty state this entry bundles.
+
+Budget-raise: console-trace-scene 77.55 KB → 77.6 KB (measured 77.59 KB): the EmptyState title is a heading at headingLevel (OD-1129-3), drawn by the list or empty state this entry bundles.
+
+Budget-raise: article-body-section 55.65 KB → 55.8 KB (measured 55.79 KB): the EmptyState title is a heading at headingLevel (OD-1129-3), drawn by the list or empty state this entry bundles.
+
+Budget-raise: hero-form-section 57.4 KB → 57.5 KB (measured 57.48 KB): Field takes readonly and FieldDescription keys its lock on it (OD-1129-6), which this entry bundles (and, where it draws an empty state, the EmptyState heading of OD-1129-3).
+
+Budget-raise: plan-comparison-section 42.3 KB → 42.35 KB (measured 42.31 KB): the EmptyState title is a heading at headingLevel (OD-1129-3), drawn by the list or empty state this entry bundles.
+
+Budget-raise: job-posting-section 64.45 KB → 64.6 KB (measured 64.55 KB): Field takes readonly and FieldDescription keys its lock on it (OD-1129-6), which this entry bundles (and, where it draws an empty state, the EmptyState heading of OD-1129-3).
+
+Budget-raise: site-footer-section 49.2 KB → 49.25 KB (measured 49.23 KB): Field takes readonly and FieldDescription keys its lock on it (OD-1129-6), which this entry bundles (and, where it draws an empty state, the EmptyState heading of OD-1129-3).
+
+Budget-raise: newsletter-section 14.6 KB → 14.7 KB (measured 14.65 KB): Field takes readonly and FieldDescription keys its lock on it (OD-1129-6), which this entry bundles (and, where it draws an empty state, the EmptyState heading of OD-1129-3).
+
+Budget-raise: tutorial-panel 10.5 KB → 10.55 KB (measured 10.54 KB): the EmptyState title is a heading at headingLevel (OD-1129-3), drawn by the list or empty state this entry bundles.
+
+Budget-raise: tutorial-panel-root 9.7 KB → 9.8 KB (measured 9.77 KB): the EmptyState title is a heading at headingLevel (OD-1129-3), drawn by the list or empty state this entry bundles.
+
+Budget-raise: tree 15.25 KB → 15.35 KB (measured 15.30 KB): the EmptyState title is a heading at headingLevel (OD-1129-3), drawn by the list or empty state this entry bundles.
+
+Budget-raise: field 4.15 KB → 4.2 KB (measured 4.19 KB): Field takes readonly and FieldDescription keys its lock on it (OD-1129-6), which this entry bundles (and, where it draws an empty state, the EmptyState heading of OD-1129-3).
+
+Budget-raise: field-root 0.93 KB → 1 KB (measured 0.95 KB): Field takes readonly and FieldDescription keys its lock on it (OD-1129-6), which this entry bundles (and, where it draws an empty state, the EmptyState heading of OD-1129-3).
+
+Budget-raise: config-provider 15.15 KB → 15.2 KB (measured 15.15 KB): the six docCallout type words of OD-1129-2 in the catalog.
+
+Budget-raise: locales-pt-BR 13.45 KB → 13.5 KB (measured 13.45 KB): the six docCallout type words of OD-1129-2 in the catalog.
+
+Budget-raise: locales-es 13.55 KB → 13.65 KB (measured 13.61 KB): the six docCallout type words of OD-1129-2 in the catalog.
+
+Budget-raise: multi-select 38.15 KB → 38.2 KB (measured 38.19 KB): the EmptyState title is a heading at headingLevel (OD-1129-3), drawn by the list or empty state this entry bundles.
+
+Budget-raise: trace 36.35 KB → 36.4 KB (measured 36.37 KB): the EmptyState title is a heading at headingLevel (OD-1129-3), drawn by the list or empty state this entry bundles.
+
+Budget-raise: conversation-history 21.15 KB → 21.3 KB (measured 21.25 KB): ConversationHistory hides Pin on a coarse pointer and moves the row end to the description line of a rich row (OD-1129-5).
+
+Budget-raise: feedback-reason-dialog 30.95 KB → 31 KB (measured 30.96 KB): Field takes readonly and FieldDescription keys its lock on it (OD-1129-6), which this entry bundles (and, where it draws an empty state, the EmptyState heading of OD-1129-3).
+
+Budget-raise: attribute-editor 21.75 KB → 21.8 KB (measured 21.77 KB): Field takes readonly and FieldDescription keys its lock on it (OD-1129-6), which this entry bundles (and, where it draws an empty state, the EmptyState heading of OD-1129-3).
+
+Budget-raise: button-group 21.85 KB → 22.75 KB (measured 22.70 KB): the DropdownMenu header and footer regions (OD-1129-1): Tab moves between header, list and footer and a header search moves the active option through aria-activedescendant, in the shared menu root this entry bundles.
+
+Budget-raise: combobox 18.4 KB → 18.45 KB (measured 18.43 KB): the EmptyState title is a heading at headingLevel (OD-1129-3), drawn by the list or empty state this entry bundles.
+
+Budget-raise: schema-form 70.8 KB → 70.9 KB (measured 70.88 KB): Field takes readonly and FieldDescription keys its lock on it (OD-1129-6), which this entry bundles (and, where it draws an empty state, the EmptyState heading of OD-1129-3).
+
+Budget-raise: file-preview 9.1 KB → 9.15 KB (measured 9.13 KB): the EmptyState title is a heading at headingLevel (OD-1129-3), drawn by the list or empty state this entry bundles.
+
+Budget-raise: video-player 13.15 KB → 13.2 KB (measured 13.19 KB): the EmptyState title is a heading at headingLevel (OD-1129-3), drawn by the list or empty state this entry bundles.
+
+Budget-raise: image-gallery 28.1 KB → 28.15 KB (measured 28.13 KB): the EmptyState title is a heading at headingLevel (OD-1129-3), drawn by the list or empty state this entry bundles.
+
+Budget-raise: table-cell-actions 18.6 KB → 19.5 KB (measured 19.48 KB): the DropdownMenu header and footer regions (OD-1129-1): Tab moves between header, list and footer and a header search moves the active option through aria-activedescendant, in the shared menu root this entry bundles.
+
+Budget-raise: split-button 22.7 KB → 23.6 KB (measured 23.57 KB): the DropdownMenu header and footer regions (OD-1129-1): Tab moves between header, list and footer and a header search moves the active option through aria-activedescendant, in the shared menu root this entry bundles.
+
+Budget-raise: flow-diagram-bind 21.2 KB → 22.15 KB (measured 22.10 KB): the DropdownMenu header and footer regions (OD-1129-1): Tab moves between header, list and footer and a header search moves the active option through aria-activedescendant, in the shared menu root this entry bundles.
+
+Budget-raise: transfer-list 11.4 KB → 11.45 KB (measured 11.41 KB): the EmptyState title is a heading at headingLevel (OD-1129-3), drawn by the list or empty state this entry bundles.
+
+Budget-raise: transfer-list-source 8.55 KB → 8.65 KB (measured 8.60 KB): the EmptyState title is a heading at headingLevel (OD-1129-3), drawn by the list or empty state this entry bundles.
+
+Budget-raise: transfer-list-target 8.55 KB → 8.6 KB (measured 8.59 KB): the EmptyState title is a heading at headingLevel (OD-1129-3), drawn by the list or empty state this entry bundles.
+
+Budget-raise: empty-state 1.35 KB → 1.45 KB (measured 1.41 KB): the EmptyState title is a heading at headingLevel (OD-1129-3), drawn by the list or empty state this entry bundles.
+
+Budget-raise: input-group 2.3 KB → 2.35 KB (measured 2.30 KB): Field takes readonly and FieldDescription keys its lock on it (OD-1129-6), which this entry bundles (and, where it draws an empty state, the EmptyState heading of OD-1129-3).
+
+Budget-raise: context-menu 15.25 KB → 16.25 KB (measured 16.20 KB): the DropdownMenu header and footer regions (OD-1129-1): Tab moves between header, list and footer and a header search moves the active option through aria-activedescendant, in the shared menu root this entry bundles.
+
+Budget-raise: context-menu-root 9.4 KB → 10.3 KB (measured 10.25 KB): the DropdownMenu header and footer regions (OD-1129-1): Tab moves between header, list and footer and a header search moves the active option through aria-activedescendant, in the shared menu root this entry bundles.
+
+Budget-raise: dropdown-menu 17.75 KB → 18.6 KB (measured 18.57 KB): the DropdownMenu header and footer regions (OD-1129-1): Tab moves between header, list and footer and a header search moves the active option through aria-activedescendant, in the shared menu root this entry bundles.
+
+Budget-raise: dropdown-menu-root 14.1 KB → 14.95 KB (measured 14.94 KB): the DropdownMenu header and footer regions (OD-1129-1): Tab moves between header, list and footer and a header search moves the active option through aria-activedescendant, in the shared menu root this entry bundles.
+
+Budget-raise: multi-select-content 30.95 KB → 31 KB (measured 30.95 KB): the EmptyState title is a heading at headingLevel (OD-1129-3), drawn by the list or empty state this entry bundles.
+
+Budget-raise: select-content 28.2 KB → 28.25 KB (measured 28.22 KB): the EmptyState title is a heading at headingLevel (OD-1129-3), drawn by the list or empty state this entry bundles.
+
+Budget-raise: console-layout 92.4 KB → 93.4 KB (measured 93.35 KB): the DropdownMenu header and footer regions (OD-1129-1): Tab moves between header, list and footer and a header search moves the active option through aria-activedescendant, in the shared menu root this entry bundles.
+
+Budget-raise: breadcrumb 31.45 KB → 32.35 KB (measured 32.31 KB): the DropdownMenu header and footer regions (OD-1129-1): Tab moves between header, list and footer and a header search moves the active option through aria-activedescendant, in the shared menu root this entry bundles.
+
+Budget-raise: breadcrumb-root 31.4 KB → 32.3 KB (measured 32.27 KB): the DropdownMenu header and footer regions (OD-1129-1): Tab moves between header, list and footer and a header search moves the active option through aria-activedescendant, in the shared menu root this entry bundles.
+
+Budget-raise: command 34.2 KB → 34.25 KB (measured 34.22 KB): the EmptyState title is a heading at headingLevel (OD-1129-3), drawn by the list or empty state this entry bundles.
+
+Budget-raise: command-root 27.6 KB → 27.65 KB (measured 27.61 KB): the EmptyState title is a heading at headingLevel (OD-1129-3), drawn by the list or empty state this entry bundles.
+
+Budget-raise: shortcuts-dialog 27.95 KB → 28 KB (measured 27.98 KB): the EmptyState title is a heading at headingLevel (OD-1129-3), drawn by the list or empty state this entry bundles.

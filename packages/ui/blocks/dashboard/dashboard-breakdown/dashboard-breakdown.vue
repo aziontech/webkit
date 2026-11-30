@@ -326,6 +326,7 @@
       </section>
 
       <EmptyState
+        :heading-level="3"
         v-if="nothing"
         bordered
         icon="az az-chart-bar"

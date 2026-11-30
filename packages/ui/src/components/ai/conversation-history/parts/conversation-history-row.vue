@@ -114,6 +114,7 @@
     'focus-visible:ring-offset-(--bg-canvas) ' +
     'not-data-[active]:group-hover/item:bg-(--bg-hover) not-data-[active]:group-has-[:focus-visible]/item:bg-(--bg-hover) data-[active]:bg-(--bg-selected) ' +
     'data-[description]:h-auto data-[description]:min-h-14 data-[description]:pointer-coarse:min-h-14 data-[description]:py-(--spacing-xs) ' +
+    'pointer-coarse:data-[rich]:grid pointer-coarse:data-[rich]:grid-cols-[minmax(0,1fr)_auto] pointer-coarse:data-[rich]:gap-y-0 ' +
     'pointer-coarse:group-data-[actions]/item:pe-(--conversation-history-actions-width) ' +
     'pointer-fine:group-data-[actions]/item:group-hover/item:pe-(--conversation-history-actions-width) ' +
     'pointer-fine:group-data-[actions]/item:group-focus-within/item:pe-(--conversation-history-actions-width) ' +
@@ -123,6 +124,7 @@
   const ITEM_CLASS =
     'group/item relative w-full min-w-0 shrink-0 ' +
     'data-[actions=1]:[--conversation-history-actions-width:--spacing(10)] data-[actions=2]:[--conversation-history-actions-width:--spacing(16)] ' +
+    'pointer-coarse:data-[actions=2]:[--conversation-history-actions-width:--spacing(10)] ' +
     'data-[actions=custom]:[--conversation-history-actions-width:var(--conversation-history-item-actions-width,var(--spacing-xs))]'
 
   const ACTIONS_CLASS =
@@ -154,6 +156,7 @@
       :data-key="item.id"
       :data-active="active || null"
       :data-description="Boolean(item.description) || null"
+      :data-rich="(!ctx.slots['item'] && Boolean(item.description)) || null"
       :aria-current="active ? 'page' : undefined"
       :aria-labelledby="ctx.slots['item'] ? `${uid}-content` : `${uid}-title`"
       :aria-describedby="describedBy()"
@@ -163,14 +166,16 @@
     >
       <span
         :id="`${uid}-content`"
-        class="flex min-w-0 flex-1 flex-col"
+        class="flex min-w-0 flex-1 flex-col pointer-coarse:in-data-[rich]:contents"
       >
         <Outlet
           v-if="ctx.slots['item']"
           name="item"
         />
         <template v-else>
-          <span class="flex min-w-0 items-center gap-(--spacing-xs)">
+          <span
+            class="flex min-w-0 items-center gap-(--spacing-xs) pointer-coarse:in-data-[rich]:col-span-2"
+          >
             <Tag
               v-if="item.tag"
               :id="`${uid}-tag`"
@@ -200,7 +205,7 @@
       <span
         v-if="hasMeta()"
         :id="`${uid}-meta`"
-        class="flex shrink-0 items-center gap-(--spacing-xs) text-label-sm text-(--text-muted)"
+        class="flex shrink-0 items-center gap-(--spacing-xs) text-label-sm text-(--text-muted) pointer-coarse:in-data-[rich]:justify-self-end"
         :data-testid="`${testId}__meta`"
       >
         <Outlet
@@ -273,6 +278,7 @@
         "
         variant="ghost"
         size="small"
+        class="pointer-coarse:hidden"
         :data-testid="`${testId}__pin`"
         @click="(event: MouseEvent) => ctx.act(event, 'pin', item)"
       />

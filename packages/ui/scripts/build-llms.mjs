@@ -999,7 +999,7 @@ function foundations(catalog) {
     {
       slug: 'spacing',
       title: 'Spacing and layout',
-      summary: 'Page levels, the five measures, the two rhythm steps and the spacing scale.',
+      summary: 'Page levels, the six measures, the two rhythm steps and the spacing scale.',
       body: [
         section(layout, /^## 1\. Three levels/),
         section(layout, /^## 2\. The measure/),

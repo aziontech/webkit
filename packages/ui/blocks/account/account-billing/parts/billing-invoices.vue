@@ -164,6 +164,7 @@
     >
       <template #default>
         <EmptyState
+          :heading-level="3"
           size="medium"
           icon="az az-file"
           title="No invoices yet"
@@ -266,6 +267,7 @@
           </template>
           <template #empty>
             <EmptyState
+              :heading-level="3"
               size="small"
               icon="az az-search"
               title="No matching invoices"

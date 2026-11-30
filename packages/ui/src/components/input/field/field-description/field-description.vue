@@ -8,7 +8,7 @@
     inheritAttrs: false
   })
 
-  type FieldDescriptionTone = 'helper' | 'invalid' | 'disabled'
+  type FieldDescriptionTone = 'helper' | 'invalid' | 'disabled' | 'readonly'
 
   defineSlots<{
     default(): unknown
@@ -23,6 +23,7 @@
 
   const type = computed<FieldDescriptionTone>(() => {
     if (!field) return 'helper'
+    if (field.readonly?.value) return 'readonly'
     if (field.disabled.value) return 'disabled'
     if (field.invalid.value && !field.hasError.value) return 'invalid'
     return 'helper'
@@ -32,7 +33,8 @@
 
   const ROOT_CLASS =
     'inline-flex items-center text-label-sm ' +
-    'data-[type=helper]:text-(--text-muted) data-[type=disabled]:text-(--text-muted) data-[type=invalid]:text-(--text-danger) data-[type=disabled]:gap-(--spacing-2xs)'
+    'data-[type=helper]:text-(--text-muted) data-[type=disabled]:text-(--text-muted) data-[type=readonly]:text-(--text-muted) data-[type=invalid]:text-(--text-danger) ' +
+    'data-[type=readonly]:gap-(--spacing-2xs)'
 </script>
 
 <template>
@@ -45,7 +47,7 @@
     :class="ROOT_CLASS"
   >
     <i
-      v-if="type === 'disabled'"
+      v-if="type === 'readonly'"
       class="az az-lock flex shrink-0 items-center"
       aria-hidden="true"
       :data-testid="`${testId}__icon`"

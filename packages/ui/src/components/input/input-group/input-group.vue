@@ -59,6 +59,7 @@
     invalid: isInvalid,
     disabled: isDisabled,
     required: computed(() => Boolean(parentField?.required.value)),
+    readonly: computed(() => Boolean(parentField?.readonly?.value)),
     hasError: computed(() => Boolean(parentField?.hasError.value)),
     register: (kind, id) => parentField?.register(kind, id) ?? (() => {})
   })

@@ -38,7 +38,7 @@ The page a first-level resource is created on when everything it needs fits on o
 
 ### B. Page heading — `PageHeader` (required)
 
-`PageHeader size="small"` at the top of the centred form column (`layout-column-form`), titled with the create label and described in one sentence of what the resource is. Its `title-id` labels the `form`. One section gap separates it from the first band.
+`PageHeader size="small"` at the top of the centred single-column form (`layout-column-form-single`, the narrow create measure: one stack of fields), titled with the create label and described in one sentence of what the resource is. Its `title-id` labels the `form`. One section gap separates it from the first band.
 
 ### C. Sections — `SettingsGroup`, `Card`, `Item` (required)
 
@@ -386,7 +386,7 @@ Each variant is the same screen in another state: `get_block("create/create-page
       >
         <div class="flex min-h-0 flex-1 flex-col overflow-auto">
           <div
-            class="layout-column-form layout-boundary-inline flex flex-1 flex-col pb-(--layout-section-gap) pt-(--layout-section-gap)"
+            class="layout-column-form-single layout-boundary-inline flex flex-1 flex-col pb-(--layout-section-gap) pt-(--layout-section-gap)"
           >
             <PageHeader
               title="Create domain"

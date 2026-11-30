@@ -251,7 +251,7 @@ one that is.
 
 ## Token groups
 
-796 CSS custom properties from `@aziontech/theme`, grouped by their first segment. The MCP tool `list_tokens` returns the same list.
+797 CSS custom properties from `@aziontech/theme`, grouped by their first segment. The MCP tool `list_tokens` returns the same list.
 
 | Group | Count | Tokens |
 | --- | --- | --- |
@@ -275,7 +275,7 @@ one that is.
 | illustration | 22 | `--illustration-accent` · `--illustration-block` · `--illustration-code-keyword` · `--illustration-code-punctuation` · `--illustration-danger` · `--illustration-danger-surface` · `--illustration-ground` · `--illustration-highlight` · `--illustration-info` · `--illustration-info-surface` · `--illustration-ink` · `--illustration-ink-muted` · `--illustration-line` · `--illustration-line-muted` · `--illustration-line-strong` · `--illustration-primary` · `--illustration-success` · `--illustration-success-surface` · `--illustration-surface` · `--illustration-surface-raised` · `--illustration-warning` · `--illustration-warning-surface` |
 | info | 4 | `--info` · `--info-border` · `--info-foreground` · `--info-mark` |
 | inset | 3 | `--inset-shadow-2xs` · `--inset-shadow-sm` · `--inset-shadow-xs` |
-| layout | 16 | `--layout-boundary-end` · `--layout-boundary-inline` · `--layout-boundary-start` · `--layout-column-measure` · `--layout-group-gap` · `--layout-header-height` · `--layout-measure` · `--layout-measure-content` · `--layout-measure-control` · `--layout-measure-focused` · `--layout-measure-form` · `--layout-measure-form-create` · `--layout-measure-site` · `--layout-measure-site-header` · `--layout-section-gap` · `--layout-sticky-top` |
+| layout | 17 | `--layout-boundary-end` · `--layout-boundary-inline` · `--layout-boundary-start` · `--layout-column-measure` · `--layout-group-gap` · `--layout-header-height` · `--layout-measure` · `--layout-measure-content` · `--layout-measure-control` · `--layout-measure-focused` · `--layout-measure-form` · `--layout-measure-form-create` · `--layout-measure-form-single` · `--layout-measure-site` · `--layout-measure-site-header` · `--layout-section-gap` · `--layout-sticky-top` |
 | leading | 6 | `--leading-loose` · `--leading-none` · `--leading-normal` · `--leading-relaxed` · `--leading-snug` · `--leading-tight` |
 | opacity | 4 | `--opacity-100` · `--opacity-25` · `--opacity-50` · `--opacity-75` |
 | perspective | 5 | `--perspective-distant` · `--perspective-dramatic` · `--perspective-midrange` · `--perspective-near` · `--perspective-normal` |
@@ -297,7 +297,7 @@ one that is.
 
 ## Semantic tokens
 
-201 semantic tokens with their value and a one-line purpose: pick a token by its purpose, never by its value. `catalog.json` holds the same export under `tokens.values`, and the MCP tool `list_tokens` returns it per group or per token.
+202 semantic tokens with their value and a one-line purpose: pick a token by its purpose, never by its value. `catalog.json` holds the same export under `tokens.values`, and the MCP tool `list_tokens` returns it per group or per token.
 
 ### Colours (light and dark)
 
@@ -453,6 +453,7 @@ one that is.
 | `--layout-measure-focused` | `var(--container-4xl)` |  | The width cap of a single-task focused page. |
 | `--layout-measure-form` | `var(--container-4xl)` |  | The width cap of a settings or in-page edit form. |
 | `--layout-measure-form-create` | `var(--container-5xl)` |  | The width cap of a dedicated create page. |
+| `--layout-measure-form-single` | `var(--container-xl)` |  | The width cap of a single-column create form, a short stack of fields read top to bottom. |
 | `--layout-measure-content` | `var(--container-3xl)` |  | The width cap of a prose column, set by line length. |
 | `--layout-measure-site` | `var(--container-6xl)` |  | The frame of a marketing site page, shared by every section. |
 | `--layout-measure-site-header` | `var(--container-7xl)` |  | The column of the marketing site top bar. |
@@ -812,7 +813,7 @@ Text uses the generated classes from `@aziontech/theme`. Each one bundles font f
 
 # Spacing and layout
 
-> Page levels, the five measures, the two rhythm steps and the spacing scale.
+> Page levels, the six measures, the two rhythm steps and the spacing scale.
 
 ## 1. Three levels, and no fourth
 
@@ -858,9 +859,9 @@ It is safe to carry unconditionally. The utility zeroes its own margin when it h
 first, so a page with no heading, or one whose opening band is a `v-if`, opens at exactly the
 boundary step. `v-if` bands are absent from the DOM, so `:first-child` reads the rendered truth.
 
-## 2. The measure — five columns, picked by the payload
+## 2. The measure — six columns, picked by the payload
 
-A page does not pick its own `max-w-*`. It carries one of five column classes, chosen by **what the
+A page does not pick its own `max-w-*`. It carries one of six column classes, chosen by **what the
 page's payload is**.
 
 | Class | Measure | Today | Payload |
@@ -869,6 +870,7 @@ page's payload is**.
 | `layout-column-focused` | `--layout-measure-focused` | 1024px | One task, still multi-column — a deploy hero, a running log, a review column |
 | `layout-column-form` | `--layout-measure-form` | 1024px | Settings and in-page edit forms — a single stacked column of fields |
 | `layout-form-create` | `--layout-measure-form-create` | 1192px | Dedicated create pages (also retunes the control cap — see §7) |
+| `layout-column-form-single` | `--layout-measure-form-single` | 644px | A single-column create form — one short stack of fields read top to bottom (`Create variable`, `Create team`) |
 | `layout-column-content` | `--layout-measure-content` | 876px | Prose — documentation, blog |
 
 `layout-column` is the default. Take a different one only when the payload is **narrower**, never
@@ -876,6 +878,7 @@ wider.
 
 Three things worth internalizing about the choice:
 
+- **A single-column create form takes the narrow measure.** When the fields stack one under the other (label over control), the form measure stretches a short Key input to a 1000px bar and pushes Cancel and Create apart; `layout-column-form-single` holds the stack at 644px (owner decision OD-1129-7). A create page laid out in label-beside-control rows keeps `layout-form-create`, a settings page `layout-column-form`.
 - **A form is capped for pairing, not for legibility.** Past ~1200px the extra width lands entirely
   inside the controls: the label sits at the far left of a 1600px row from the input it names, and
   the eye travels the whole measure to pair them.
@@ -887,7 +890,7 @@ Three things worth internalizing about the choice:
   content measure; the documentation _home_ — a directory of cards, not read line by line — takes a
   wider one. What picks the column is the payload, never the URL.
 
-**Full-bleed is the absence of all five**, never a `w-full`.
+**Full-bleed is the absence of all six**, never a `w-full`.
 
 **The band picks the class, not the file.** A tab showing a table is measured as data even when the
 tab beside it is a form. And within one band the class must be the same everywhere it has to align —
@@ -1099,7 +1102,7 @@ everything inside it. One token, retuned per band, instead of a width re-typed o
 | Group | Count | Tokens |
 | --- | --- | --- |
 | spacing | 36 | `--spacing-1` · `--spacing-10` · `--spacing-11` · `--spacing-12` · `--spacing-14` · `--spacing-16` · `--spacing-2` · `--spacing-20` · `--spacing-24` · `--spacing-28` · `--spacing-2xl` · `--spacing-2xs` · `--spacing-3` · `--spacing-32` · `--spacing-36` · `--spacing-4` · `--spacing-40` · `--spacing-44` · `--spacing-48` · `--spacing-5` · `--spacing-52` · `--spacing-56` · `--spacing-6` · `--spacing-60` · `--spacing-64` · `--spacing-7` · `--spacing-72` · `--spacing-8` · `--spacing-80` · `--spacing-9` · `--spacing-96` · `--spacing-lg` · `--spacing-md` · `--spacing-sm` · `--spacing-xl` · `--spacing-xs` |
-| layout | 16 | `--layout-boundary-end` · `--layout-boundary-inline` · `--layout-boundary-start` · `--layout-column-measure` · `--layout-group-gap` · `--layout-header-height` · `--layout-measure` · `--layout-measure-content` · `--layout-measure-control` · `--layout-measure-focused` · `--layout-measure-form` · `--layout-measure-form-create` · `--layout-measure-site` · `--layout-measure-site-header` · `--layout-section-gap` · `--layout-sticky-top` |
+| layout | 17 | `--layout-boundary-end` · `--layout-boundary-inline` · `--layout-boundary-start` · `--layout-column-measure` · `--layout-group-gap` · `--layout-header-height` · `--layout-measure` · `--layout-measure-content` · `--layout-measure-control` · `--layout-measure-focused` · `--layout-measure-form` · `--layout-measure-form-create` · `--layout-measure-form-single` · `--layout-measure-site` · `--layout-measure-site-header` · `--layout-section-gap` · `--layout-sticky-top` |
 | container | 13 | `--container-2xl` · `--container-2xs` · `--container-3xl` · `--container-3xs` · `--container-4xl` · `--container-5xl` · `--container-6xl` · `--container-7xl` · `--container-lg` · `--container-md` · `--container-sm` · `--container-xl` · `--container-xs` |
 | size | 28 | `--size-10` · `--size-11` · `--size-12` · `--size-14` · `--size-16` · `--size-2` · `--size-20` · `--size-24` · `--size-28` · `--size-3` · `--size-32` · `--size-36` · `--size-4` · `--size-40` · `--size-44` · `--size-48` · `--size-5` · `--size-52` · `--size-56` · `--size-6` · `--size-60` · `--size-64` · `--size-7` · `--size-72` · `--size-8` · `--size-80` · `--size-9` · `--size-96` |
 | inset | 3 | `--inset-shadow-2xs` · `--inset-shadow-sm` · `--inset-shadow-xs` |
@@ -13962,9 +13965,9 @@ never read as new.
 - Sections: Projects, Recents (shown with Projects), Working and Settled are collapsible headers (`data-state="open|closed"`, chevron down when open, toward the inline end when closed); Working and Settled show their count. A collapsed section mounts no rows. Pinned and the date groups are labels.
 - Projects: one folder row per project (`az-folder`, `az-folder-open` expanded) whose chats indent under it, or `No chats in this project yet.`; a `projectId` matching no project stays outside. Organize (two or more projects) opens a `DropdownMenu` with Sort by, Recent activity and Name.
 - Search: matching projects and sections show expanded with only their matches; the models do not change.
-- Rows: the `SidebarMenuItem` menu row, 32 px (44 px on coarse pointers), fill inset 1 px top and bottom (`border-y border-transparent bg-clip-padding`, `forced-colors:border-y-0`) for a 2 px gap between filled rows, no list gap. A row with a `description` is 56 px: title over the description (`text-body-xs`, muted, one line), `var(--spacing-xs)` block padding. Hover and focus fill the row; the active row is `data-active`, the selected surface.
+- Rows: the `SidebarMenuItem` menu row, 32 px (44 px on coarse pointers), fill inset 1 px top and bottom (`border-y border-transparent bg-clip-padding`, `forced-colors:border-y-0`) for a 2 px gap between filled rows, no list gap. A row with a `description` is 56 px: title over the description (`text-body-xs`, muted, one line), `var(--spacing-xs)` block padding. On a coarse pointer a rich row (a `description` and no `item` slot, `data-rich`) moves its row end (age, lock, status) onto the description line, so the title line spans the full width. Hover and focus fill the row; the active row is `data-active`, the selected surface.
 - Row end: the age (`showTime`, narrow units in the active locale, `now` under a minute), a lock glyph (`locked`), a `Spinner` (running) or `az-circle-alert` in `var(--text-danger)` (error).
-- Row actions: Pin and More (`itemActions`), or Delete alone (`removable` only), at the inline end; with a fine pointer they show on hover, focus inside the row, the active row and an open menu, on touch always. The `item-actions` slot replaces them with the app's own controls (Snooze, Settle), rendered as a sibling of the row button so the row never nests one control in another. More opens Pin (P), Rename (R), Share, Lock, Move to project (a sub-menu of the other projects), Archive (A), then Delete in `var(--text-danger)`; labels flip to Unpin, Unlock, Unarchive. Letter hints are `DropdownMenu.Item` `command`s, mounted only while the menu is open.
+- Row actions: Pin and More (`itemActions`), or Delete alone (`removable` only), at the inline end; with a fine pointer they show on hover, focus inside the row, the active row and an open menu. On a coarse pointer (owner decision OD-1129-5) only the More button shows, always: Pin is hidden there because the More menu already holds Pin / Unpin (P), so the title keeps the row width minus one 40 px button. The `item-actions` slot replaces them with the app's own controls (Snooze, Settle), rendered as a sibling of the row button so the row never nests one control in another. More opens Pin (P), Rename (R), Share, Lock, Move to project (a sub-menu of the other projects), Archive (A), then Delete in `var(--text-danger)`; labels flip to Unpin, Unlock, Unarchive. Letter hints are `DropdownMenu.Item` `command`s, mounted only while the menu is open.
 - Project actions: New chat (`az-square-pen`) and More: Pin project, Project settings, then Delete project in danger.
 - Rename: the row becomes an `Input` holding the title; Enter or blur saves a changed, non-empty title, Escape cancels; Enter and Escape return focus to the row.
 - Cut-off title: the row's `title` holds the full title only while it is cut off.
@@ -25092,7 +25095,7 @@ The three toolbar controls `TableExportButton`, `TableRefreshButton` and `TableL
 
 - Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)`
 - Keyboard map: `Tab` focuses inline links in the message copy, then the action and close controls when present; `Enter` follows a link, `Enter`/`Space` activates the controls; `Escape` dismisses when `closable` is true.
-- ARIA: root uses `role="alert"` for danger/warning severities and `role="status"` for info/success. The title is text inside the live region, read before the copy; it is not a document heading, so it does not enter the page outline.
+- ARIA: root uses `role="alert"` for danger/warning severities and `role="status"` for info/success; a consumer `role` attribute wins over that computed role (`DocCallout` passes `role="note"` for a static note, OD-1129-2). The title is text inside the live region, read before the copy; it is not a document heading, so it does not enter the page outline.
 - Inline links are underlined, not colour-only, so they stay distinguishable against every severity surface (WCAG 1.4.1); the `.text-link` token supplies the focus outline.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including disabled state.
 - `motion-reduce:transition-none` on the dismiss fade; nothing sets the transition inline.
@@ -25165,6 +25168,7 @@ The three toolbar controls `TableExportButton`, `TableRefreshButton` and `TableL
 | `size` | `'small' \| 'medium'` | `'medium'` | false | Size token (subset — only `small` and `medium`; no `large`). Scales the whole block on one harmonic ramp — the adornment size, the title and description typography, the surrounding padding, and the gaps between adornment, text, and actions all step up together. |
 | `bordered` | `boolean` | `false` | false | When true, wraps the content in a dashed-bordered surface card; otherwise renders on a transparent background. |
 | `severity` | `EmptyStateSeverity` | `'neutral'` | false | Tone: neutral for an empty result, danger for a failed load, which marks the icon and title and is announced as an alert. |
+| `headingLevel` | `EmptyStateHeadingLevel` | `2` | false | Heading level of the title: 2 under the page heading, 3 inside a section or card with its own h2. |
 
 ## Slots
 
@@ -25190,6 +25194,7 @@ The three toolbar controls `TableExportButton`, `TableRefreshButton` and `TableL
 - Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)`
 - Keyboard map: `Tab` focuses the consumer-supplied controls in the `actions` slot in DOM order; the region itself is non-interactive.
 - ARIA: root uses `role="status"` so assistive tech announces the empty-data message; the `icon` slot container is `aria-hidden="true"`.
+- Heading (owner decision OD-1129-3): the title renders as an `h1`–`h6` element at `headingLevel` (default `2`, exported as `EmptyStateHeadingLevel`), so a reader jumping by heading finds it; set it one level below the heading of the section or card the empty state sits in (`3` under an `h2`). The visual size stays on the `size` ramp whatever the level.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including the disabled state.
 - `motion-reduce:transition-none motion-reduce:transform-none` on animated states.
 - Touch target ≥40×40 px where the control is interactive.
@@ -27097,6 +27102,7 @@ Internal parts, not exported, shared with `date-range-picker`, in `parts/`: `par
 | `invalid` | `boolean` | `false` | false | Marks the field invalid: the control sets aria-invalid and FieldDescription switches to the invalid tone. |
 | `disabled` | `boolean` | `false` | false | Disables the wrapped control and dims the field. |
 | `required` | `boolean` | `false` | false | Shows the Required marker on FieldLabel and sets required on the wrapped control. |
+| `readonly` | `boolean` | `false` | false | Marks a value that can never be edited here: FieldDescription shows the lock glyph; set readonly on the control as well. |
 
 ## Slots
 
@@ -27118,7 +27124,7 @@ Internal parts, not exported, shared with `date-range-picker`, in `parts/`: `par
 
 ## Sub-components
 
-The root `Field` provides `FieldInjectionKey` (`injection-key.ts`): a generated `controlId`, the reactive `invalid` / `disabled` / `required` flags, `describedBy` (the ids of the mounted `Field.Description` and `Field.Error` parts), `labelId` (the id of the mounted `Field.Label`, which a control's popup such as the `Select` list is named by), `labelledBy` (the ids of the mounted `Field.Title` parts), `requiredId` (id of the hidden "Required" text in `Field.Label`) and `register`. Controls read it through the shared `useFieldControl` composable (`src/composables/use-field-control`); an explicit prop or attribute on the control always wins over the Field, except `aria-describedby`: the control's own ids are joined with the Field's description and error ids (deduplicated), so a consumer description never hides the Field's error. Composite controls (`Select`, `MultiSelect`, `PhoneInput`) consume the context on their root and provide `null` below it, so their inner search inputs never take the field id. Every part works outside a `Field` too (it then reads no state). Member names mirror the anatomy; there is no `Trigger`/`Content` pair because the field has no open/closed state.
+The root `Field` provides `FieldInjectionKey` (`injection-key.ts`): a generated `controlId`, the reactive `invalid` / `disabled` / `required` / `readonly` flags (`readonly` drives only the `Field.Description` lock and `data-readonly`; the control takes its own `readonly`), `describedBy` (the ids of the mounted `Field.Description` and `Field.Error` parts), `labelId` (the id of the mounted `Field.Label`, which a control's popup such as the `Select` list is named by), `labelledBy` (the ids of the mounted `Field.Title` parts), `requiredId` (id of the hidden "Required" text in `Field.Label`) and `register`. Controls read it through the shared `useFieldControl` composable (`src/composables/use-field-control`); an explicit prop or attribute on the control always wins over the Field, except `aria-describedby`: the control's own ids are joined with the Field's description and error ids (deduplicated), so a consumer description never hides the Field's error. Composite controls (`Select`, `MultiSelect`, `PhoneInput`) consume the context on their root and provide `null` below it, so their inner search inputs never take the field id. Every part works outside a `Field` too (it then reads no state). Member names mirror the anatomy; there is no `Trigger`/`Content` pair because the field has no open/closed state.
 
 - `field-label/field-label.vue` — `<label>` whose `for` defaults to the Field's `controlId`; it carries an `id` (its own, else a generated one) and, unless it targets another control with `for`, registers it with the Fi…
   - Props: `hint` (`string`, default `''`) — short explanation, one to three sentences, in a `Hint` glyph that opens it on click. Clicking the glyph never toggles or focuses the labelled control.
@@ -27752,7 +27758,7 @@ Public members of the compound:
 | `<InputGroup.Addon>` | `Addon` | `@aziontech/ui/input-group-addon` | Static-content island (icon, text like `https://`, `.com`, `$`) rendered with the darker `--bg-canvas` fill and muted text. |
 | `<InputGroup.Input>` | `Input` | `@aziontech/ui/input-group-input` | Borderless middle `<input>`, with the same inline padding as `Input` (`--spacing-sm`). Props: `modelValue` (`''`), `type` (`'text' | 'email' | 'number' | 'password'`, default `'text'`: the restricted set of `Input`, plus `password`to mask a secret value that a reveal control in an addon toggles back to`text`), `placeholder` (`''`), `autocomplete`, `disabled`, `readonly`, `required`, `invalid`(all`false`); emits `update:modelValue`. Reads `id`, `aria-describedby`, `invalid`, `disabled`and`required`from an enclosing`Field` (an explicit prop/attribute wins). |
 
-The root reads `invalid`, `disabled` and `required` from an enclosing `Field` too, OR-ed with its own props, so a `Field`'s state styles the whole group. The root then provides the Field context to its children with `invalid` and `disabled` OR-ed with the group's own (the parent Field's id, description, title and `required` pass through), so the group's state reaches the controls inside.
+The root reads `invalid`, `disabled` and `required` from an enclosing `Field` too, OR-ed with its own props, so a `Field`'s state styles the whole group. The root then provides the Field context to its children with `invalid` and `disabled` OR-ed with the group's own (the parent Field's id, description, title, `required` and `readonly` pass through), so the group's state reaches the controls inside.
 
 ## States
 
@@ -29181,7 +29187,7 @@ packages/ui/src/components/input/radio-group/
 
 ## States
 
-- Visual states per field come from `Field`: `default`, `invalid` (message under the control), `disabled`, read-only.
+- Visual states per field come from `Field`: `default`, `invalid` (message under the control), `disabled`, read-only. A field that cannot be edited (the form is `readonly`, or its schema node is `readOnly`) passes `readonly` to its `Field`, so its description shows the lock glyph; a `disabled` form (for example while it saves) shows no lock (OD-1129-6).
 - `data-disabled` and `data-readonly` on the root mirror the props; each field carries `data-path` and `data-widget`.
 - Validation timing: a field shows its own message after the user leaves it (`validate-on="blur"`), after `validate()` in both modes, and from then on updates as the user types. Opening a `Select` does not count as leaving its field.
 - Server messages (`errors`) show at once, win over the field's own message and leave once that field is edited; a new `errors` object shows them again.
@@ -33392,9 +33398,10 @@ with `defineModel`, so their `update:*` events are not hand-declared.
   - On the trigger: `Enter` / `Space` opens the panel and focuses the first enabled option; `Down` opens and focuses the first option; `Up` opens and focuses the last option.
   - On a sub-trigger: `ArrowRight` (`ArrowLeft` under rtl), `Enter` or `Space` opens the sub-menu and focuses its first enabled item.
   - Inside a sub-menu: `Down` / `Up` / `Home` / `End` move within it; `ArrowLeft` (`ArrowRight` under rtl) or `Esc` closes it and returns focus to its sub-trigger; `Enter` / `Space` activate; a printable character moves to the matching item (the same typeahead as the panel); `Tab` closes the whole menu and moves on to the control after the trigger (`Shift+Tab` leaves focus on the trigger). Every move scrolls the item it lands on into view. Tests: `dropdown-menu.test.ts` › sub-menus.
-  - Inside the panel: `Down` / `Up` move between enabled options (wrap-around); `Home` / `End` jump to first/last enabled option; a printable character moves to the next enabled option whose label starts with it (typeahead: characters typed within 500 ms accumulate, a repeated character cycles); `Enter` / `Space` activate the focused option; `Esc` closes the panel and returns focus to the trigger; `Tab` closes the panel and lets focus proceed to the next focusable element after the trigger; `Shift+Tab` closes it and returns focus to the trigger. Typing in a search field inside the header slot keeps `Home` / `End` for the caret. Tests: `dropdown-menu.test.ts` › keyboard map (spec).
+  - Inside the panel: `Down` / `Up` move between enabled options (wrap-around); `Home` / `End` jump to first/last enabled option; a printable character moves to the next enabled option whose label starts with it (typeahead: characters typed within 500 ms accumulate, a repeated character cycles); `Enter` / `Space` activate the focused option; `Esc` closes the panel and returns focus to the trigger; `Tab` closes the panel and lets focus proceed to the next focusable element after the trigger; `Shift+Tab` closes it and returns focus to the trigger. Tests: `dropdown-menu.test.ts` › keyboard map (spec).
+  - Header and footer regions (owner decision OD-1129-1): when the `header` slot holds a focusable control, the panel opens with focus on it instead of the first option. When the header, the list state or the `footer` holds focusable controls, `Tab` / `Shift+Tab` move between them and the list in panel order (header controls, the list, the list state's buttons, footer controls) and keep the panel open; entering the list focuses the active option, else the one last focused, else the first. `Tab` past the last region closes the panel and moves on past the trigger, `Shift+Tab` before the first closes it and returns focus to the trigger. In a text field of a region (a search input), `Down` / `Up` move the active option without moving focus: the option gets `data-highlighted` (the hover background) and the field's `aria-activedescendant` points at its `id`, like `Command`; `Enter` activates the active option; printable characters type into the field (no typeahead) and `Home` / `End` keep the caret. From a button in a region the arrows move focus into the list. `Esc` closes from any region and returns focus to the trigger. Tests: `dropdown-menu.test.ts` › header and footer regions (OD-1129-1).
   - Nested overlays: the open panel joins the shared overlay layer stack (`useOverlayLayer`), so inside a `Popover`, `Dialog` or `Drawer` activating an option or pressing `Esc` closes only the menu; a pointer-down inside a higher layer (a `Select` list opened from the header slot) does not close the menu.
-- ARIA: the slotted control (or the wrapper, when the slot has none) exposes `aria-haspopup="menu"`, `aria-expanded`, `aria-controls`, with a single tab stop; the panel's `aria-labelledby` follows the control's `id`; the `role="menu"` element wraps only the groups and options, and the optional header and footer slots (search fields, footers with buttons) sit beside it inside the floating panel, because a `menu` may own only menu items, groups and separators (`aria-required-children`); each group uses `role="group"` + `aria-labelledby` pointing at its label id (when `label` is set); each option uses `role="menuitem"`, `aria-disabled` mirrors `disabled`; a selected option is `role="menuitemradio"` with `aria-checked="true"` and a visible check mark; `type="checkbox"` / `type="radio"` options are `menuitemcheckbox` / `menuitemradio` with `aria-checked` mirroring `selected`; a sub-trigger is a `menuitem` with `aria-haspopup="menu"`, `aria-expanded` and `aria-controls`, and its sub-panel is a `role="menu"` labelled by it. The check and chevron glyphs are `aria-hidden`. Options are `tabindex="-1"` (roving focus through the arrows), so `Tab` leaves the menu. While closed, a menu attaches no `document` listener; the outside-`mousedown` listener lives only while the panel is open.
+- ARIA: the slotted control (or the wrapper, when the slot has none) exposes `aria-haspopup="menu"`, `aria-expanded`, `aria-controls`, with a single tab stop; the panel's `aria-labelledby` follows the control's `id`; the `role="menu"` element wraps only the groups and options, and the optional header and footer slots (search fields, footers with buttons) sit beside it inside the floating panel, because a `menu` may own only menu items, groups and separators (`aria-required-children`); each group uses `role="group"` + `aria-labelledby` pointing at its label id (when `label` is set); each option uses `role="menuitem"`, `aria-disabled` mirrors `disabled`; a selected option is `role="menuitemradio"` with `aria-checked="true"` and a visible check mark; `type="checkbox"` / `type="radio"` options are `menuitemcheckbox` / `menuitemradio` with `aria-checked` mirroring `selected`; a sub-trigger is a `menuitem` with `aria-haspopup="menu"`, `aria-expanded` and `aria-controls`, and its sub-panel is a `role="menu"` labelled by it. The check and chevron glyphs are `aria-hidden`. Options are `tabindex="-1"` (roving focus through the arrows), so `Tab` leaves the menu, or moves to the header, list-state and footer controls when the panel has them; every option carries an `id` so a header search field can point `aria-activedescendant` at the active one. While closed, a menu attaches no `document` listener; the outside-`mousedown` listener lives only while the panel is open.
 - Contrast ≥4.5:1 (text) / ≥3:1 (icons), including the disabled state (validated via `--text-disabled` token).
 - `motion-reduce:animate-none` on `animate-popup-scale-*`; `motion-reduce:transition-none` on `transition-colors` for hover/selected states.
 - Teleported panel: the `role="menu"` panel binds `dir` and `lang` from the nearest `ConfigProvider` (`usePortalLocale`), so it lays out and is announced in the provider's direction and language although it renders under `body`.

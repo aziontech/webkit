@@ -253,6 +253,7 @@
               :default-search="defaultSearch"
             />
             <EmptyState
+              :heading-level="3"
               v-else
               size="small"
               icon="az az-file"

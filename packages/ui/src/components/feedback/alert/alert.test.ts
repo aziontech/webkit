@@ -130,6 +130,15 @@ describe('Alert', () => {
     expect(root.getAttribute('role')).toBe('alert')
   })
 
+  it('lets a consumer role win over the computed role', () => {
+    const { getByTestId } = render(Alert, {
+      props: { severity: 'danger', label: 'Static' },
+      attrs: { role: 'note' }
+    })
+
+    expect(getByTestId('alert').getAttribute('role')).toBe('note')
+  })
+
   it('renders the leading icon on every severity, and applies an icon override', () => {
     const { getByTestId } = render(Alert, {
       props: { label: 'With icon', icon: 'az az-star' }

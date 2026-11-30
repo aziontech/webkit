@@ -159,6 +159,7 @@
     :required="node.required"
     :invalid="Boolean(errorOf(node))"
     :disabled="isDisabled(node)"
+    :readonly="isReadonly(node) || node.readOnly"
     @focusout="onFocusout(node, $event)"
   >
     <FieldLabel>{{ node.label }}</FieldLabel>

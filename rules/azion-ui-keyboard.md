@@ -160,6 +160,9 @@ in the message box. A nested provider can turn shortcuts off for its subtree, ne
   the next row, else the previous row, else the table.
 - Return focus to the trigger when anything closes. `Dialog`, `Drawer`, `Popover` and
   `DropdownMenu` do it for you; a panel you build yourself must do the same.
+- Put a menu's search in the `DropdownMenu` `header` slot and its "see all" action in `footer`:
+  the menu opens with focus on the header control, `Tab` / `Shift+Tab` move between header, list
+  and footer, the arrows move the active option while the search keeps focus, and `Enter` picks it.
 - Show every shortcut where the action is offered: `Kbd` in the menu item or beside the control
   (a `Tooltip` holds plain text only), and `aria-keyshortcuts` on the control, bound to
   `useShortcutsEnabled().enabled` (`enabled ? 'Meta+S Control+S' : undefined`) so it drops while

@@ -476,6 +476,7 @@ Each variant is the same screen in another state: `get_block("view/view-marketpl
             />
 
             <EmptyState
+              :heading-level="3"
               v-if="status === 'no-match'"
               size="medium"
               icon="az az-filter-off"

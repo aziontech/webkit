@@ -178,6 +178,24 @@ describe('EmptyState', () => {
     await expectNoA11yViolations(container)
   })
 
+  describe('heading (OD-1129-3)', () => {
+    it('renders the title as an h2 by default', () => {
+      const { getByRole, getByTestId } = render(EmptyState, {
+        props: { title: 'No applications yet' }
+      })
+      expect(getByRole('heading', { level: 2, name: 'No applications yet' })).toBe(
+        getByTestId('empty-state__title')
+      )
+    })
+
+    it.each([1, 3, 4, 5, 6] as const)('renders the title at headingLevel %i', (headingLevel) => {
+      const { getByRole } = render(EmptyState, { props: { title: 'Nothing here', headingLevel } })
+      expect(getByRole('heading', { level: headingLevel, name: 'Nothing here' }).tagName).toBe(
+        `H${headingLevel}`
+      )
+    })
+  })
+
   describe('composed stories', () => {
     it('renders the Default story fixture', () => {
       const { getByTestId } = within(render(Default).container as HTMLElement)

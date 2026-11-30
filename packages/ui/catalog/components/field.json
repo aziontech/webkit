@@ -27,6 +27,13 @@
    "default": "false",
    "required": "false",
    "doc": "Shows the Required marker on FieldLabel and sets required on the wrapped control."
+  },
+  {
+   "name": "readonly",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Marks a value that can never be edited here: FieldDescription shows the lock glyph; set readonly on the control as well."
   }
  ],
  "slots": [

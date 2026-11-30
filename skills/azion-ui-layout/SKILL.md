@@ -1,8 +1,8 @@
 ---
 name: azion-ui-layout
-description: The page container system — how a page built on @aziontech/ui gets its width, its inset from the app chrome, and its vertical rhythm. Fixes the three-level page shape (boundary → parent section → band), the five measures and what picks one (the payload, never the URL), why the boundary is not part of the measure and what that buys, the two rhythm steps and the margin form for a band whose parent cannot carry a gap, the site frame, the control cap inside an item-group field row, and the device contract (viewport breakpoints for the shell, container queries for anything that can sit in a drawer, split view or card, touch targets, reflow at 320 px). Everything comes from the `layout-*` utilities and tokens in @aziontech/theme — a page never writes its own `mx-auto max-w-*`, and full-bleed is the absence of a column class, not a `w-full`. Use when building any page, adding a sticky action bar, wondering how wide a page should be, or reviewing a page whose column drifts left, whose bar misaligns with the body it submits, or whose sections breathe unevenly.
+description: The page container system — how a page built on @aziontech/ui gets its width, its inset from the app chrome, and its vertical rhythm. Fixes the three-level page shape (boundary → parent section → band), the six measures and what picks one (the payload, never the URL), why the boundary is not part of the measure and what that buys, the two rhythm steps and the margin form for a band whose parent cannot carry a gap, the site frame, the control cap inside an item-group field row, and the device contract (viewport breakpoints for the shell, container queries for anything that can sit in a drawer, split view or card, touch targets, reflow at 320 px). Everything comes from the `layout-*` utilities and tokens in @aziontech/theme — a page never writes its own `mx-auto max-w-*`, and full-bleed is the absence of a column class, not a `w-full`. Use when building any page, adding a sticky action bar, wondering how wide a page should be, or reviewing a page whose column drifts left, whose bar misaligns with the body it submits, or whose sections breathe unevenly.
 status: active
-last_updated: 2026-11-26
+last_updated: 2026-11-29
 scope: general
 enforced_by: [azion-ui-styling, azion-ui-tokens, azion-ui-direction, ui-verify, review]
 ---
@@ -104,24 +104,26 @@ It is safe to carry unconditionally. The utility zeroes its own margin when it h
 first, so a page with no heading, or one whose opening band is a `v-if`, opens at exactly the
 boundary step. `v-if` bands are absent from the DOM, so `:first-child` reads the rendered truth.
 
-## 2. The measure — five columns, picked by the payload
+## 2. The measure — six columns, picked by the payload
 
-A page does not pick its own `max-w-*`. It carries one of five column classes, chosen by **what the
+A page does not pick its own `max-w-*`. It carries one of six column classes, chosen by **what the
 page's payload is**.
 
-| Class                   | Measure                        | Today  | Payload                                                                            |
-| ----------------------- | ------------------------------ | ------ | ---------------------------------------------------------------------------------- |
-| `layout-column`         | `--layout-measure`             | 1620px | **The standard page container.** Lists, home, product overviews, detail dashboards |
-| `layout-column-focused` | `--layout-measure-focused`     | 1024px | One task, still multi-column — a deploy hero, a running log, a review column       |
-| `layout-column-form`    | `--layout-measure-form`        | 1024px | Settings and in-page edit forms — a single stacked column of fields                |
-| `layout-form-create`    | `--layout-measure-form-create` | 1192px | Dedicated create pages (also retunes the control cap — see §7)                     |
-| `layout-column-content` | `--layout-measure-content`     | 876px  | Prose — documentation, blog                                                        |
+| Class                       | Measure                        | Today  | Payload                                                                                                       |
+| --------------------------- | ------------------------------ | ------ | ------------------------------------------------------------------------------------------------------------- |
+| `layout-column`             | `--layout-measure`             | 1620px | **The standard page container.** Lists, home, product overviews, detail dashboards                            |
+| `layout-column-focused`     | `--layout-measure-focused`     | 1024px | One task, still multi-column — a deploy hero, a running log, a review column                                  |
+| `layout-column-form`        | `--layout-measure-form`        | 1024px | Settings and in-page edit forms — a single stacked column of fields                                           |
+| `layout-form-create`        | `--layout-measure-form-create` | 1192px | Dedicated create pages (also retunes the control cap — see §7)                                                |
+| `layout-column-form-single` | `--layout-measure-form-single` | 644px  | A single-column create form — one short stack of fields read top to bottom (`Create variable`, `Create team`) |
+| `layout-column-content`     | `--layout-measure-content`     | 876px  | Prose — documentation, blog                                                                                   |
 
 `layout-column` is the default. Take a different one only when the payload is **narrower**, never
 wider.
 
 Three things worth internalizing about the choice:
 
+- **A single-column create form takes the narrow measure.** When the fields stack one under the other (label over control), the form measure stretches a short Key input to a 1000px bar and pushes Cancel and Create apart; `layout-column-form-single` holds the stack at 644px (owner decision OD-1129-7). A create page laid out in label-beside-control rows keeps `layout-form-create`, a settings page `layout-column-form`.
 - **A form is capped for pairing, not for legibility.** Past ~1200px the extra width lands entirely
   inside the controls: the label sits at the far left of a 1600px row from the input it names, and
   the eye travels the whole measure to pair them.
@@ -133,7 +135,7 @@ Three things worth internalizing about the choice:
   content measure; the documentation _home_ — a directory of cards, not read line by line — takes a
   wider one. What picks the column is the payload, never the URL.
 
-**Full-bleed is the absence of all five**, never a `w-full`.
+**Full-bleed is the absence of all six**, never a `w-full`.
 
 **The band picks the class, not the file.** A tab showing a table is measured as data even when the
 tab beside it is a form. And within one band the class must be the same everywhere it has to align —

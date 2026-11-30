@@ -817,6 +817,7 @@ export const descendantsIn = (
               <div class="relative isolate w-full">
                 <Tabs.Content value="permissions">
                   <EmptyState
+                    :heading-level="3"
                     v-if="!focused"
                     size="small"
                     icon="az az-sitemap"
@@ -859,6 +860,7 @@ export const descendantsIn = (
                 </Tabs.Content>
                 <Tabs.Content value="labels">
                   <EmptyState
+                    :heading-level="3"
                     v-if="!focused"
                     size="small"
                     icon="az az-tag"
@@ -890,6 +892,7 @@ export const descendantsIn = (
                       </li>
                     </ul>
                     <EmptyState
+                      :heading-level="3"
                       v-else
                       size="small"
                       icon="az az-tag"
@@ -1467,6 +1470,7 @@ export const descendantsIn = (
     >
       <template #default>
         <EmptyState
+          :heading-level="3"
           size="medium"
           icon="az az-sitemap"
           title="No resources yet"
@@ -1507,6 +1511,7 @@ export const descendantsIn = (
       >
         <template #default>
           <EmptyState
+            :heading-level="3"
             size="small"
             icon="az az-search"
             title="No matching resources"

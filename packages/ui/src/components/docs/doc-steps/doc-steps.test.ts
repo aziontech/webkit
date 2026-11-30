@@ -125,6 +125,28 @@ describe('DocSteps', () => {
     })
   })
 
+  describe('step titles are headings (OD-1129-4)', () => {
+    it('renders every step title as an h3 by default', () => {
+      const { getAllByRole } = render(Default)
+      const headings = getAllByRole('heading', { level: 3 })
+      expect(headings.map((heading) => heading.textContent?.trim())).toEqual([
+        'Access Azion Console.',
+        'Click + Create on the homepage.',
+        'Select your preferred template to start your project.',
+        'Fill in the fields the template asks for.',
+        'Customize the elements using the sidebar tools.'
+      ])
+    })
+
+    it('renders the step titles at the root headingLevel', () => {
+      const { getByRole, queryByRole } = render(
+        host(`<DocSteps :heading-level="4"><DocStepsStep title="Only" /></DocSteps>`)
+      )
+      expect(getByRole('heading', { level: 4, name: 'Only' }).tagName).toBe('H4')
+      expect(queryByRole('heading', { level: 3 })).toBeNull()
+    })
+  })
+
   describe('DocSteps.Step', () => {
     describe('compound', () => {
       it('attaches the step to the root as DocSteps.Step', () => {

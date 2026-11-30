@@ -108,6 +108,7 @@
           <Skeleton height="2.5rem" />
         </div>
         <EmptyState
+          :heading-level="3"
           v-else-if="!serviceList.length"
           size="small"
           icon="az az-server"
@@ -158,6 +159,7 @@
                   role="status"
                 >
                   <EmptyState
+                    :heading-level="3"
                     size="small"
                     icon="az az-search"
                     title="No matching services"

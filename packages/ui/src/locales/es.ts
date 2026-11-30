@@ -646,6 +646,14 @@ export const es: Messages = {
   dialog: {
     close: 'Cerrar'
   },
+  docCallout: {
+    note: 'Nota',
+    info: 'Información',
+    tip: 'Consejo',
+    check: 'Verificación',
+    warning: 'Advertencia',
+    danger: 'Peligro'
+  },
   docFrame: {
     zoom: 'Ver imagen en pantalla completa',
     zoomNamed: 'Ver en pantalla completa: {alt}',

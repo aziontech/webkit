@@ -1,6 +1,6 @@
 # Spacing and layout
 
-> Page levels, the five measures, the two rhythm steps and the spacing scale.
+> Page levels, the six measures, the two rhythm steps and the spacing scale.
 
 ## 1. Three levels, and no fourth
 
@@ -46,24 +46,26 @@ It is safe to carry unconditionally. The utility zeroes its own margin when it h
 first, so a page with no heading, or one whose opening band is a `v-if`, opens at exactly the
 boundary step. `v-if` bands are absent from the DOM, so `:first-child` reads the rendered truth.
 
-## 2. The measure — five columns, picked by the payload
+## 2. The measure — six columns, picked by the payload
 
-A page does not pick its own `max-w-*`. It carries one of five column classes, chosen by **what the
+A page does not pick its own `max-w-*`. It carries one of six column classes, chosen by **what the
 page's payload is**.
 
-| Class                   | Measure                        | Today  | Payload                                                                            |
-| ----------------------- | ------------------------------ | ------ | ---------------------------------------------------------------------------------- |
-| `layout-column`         | `--layout-measure`             | 1620px | **The standard page container.** Lists, home, product overviews, detail dashboards |
-| `layout-column-focused` | `--layout-measure-focused`     | 1024px | One task, still multi-column — a deploy hero, a running log, a review column       |
-| `layout-column-form`    | `--layout-measure-form`        | 1024px | Settings and in-page edit forms — a single stacked column of fields                |
-| `layout-form-create`    | `--layout-measure-form-create` | 1192px | Dedicated create pages (also retunes the control cap — see §7)                     |
-| `layout-column-content` | `--layout-measure-content`     | 876px  | Prose — documentation, blog                                                        |
+| Class                       | Measure                        | Today  | Payload                                                                                                       |
+| --------------------------- | ------------------------------ | ------ | ------------------------------------------------------------------------------------------------------------- |
+| `layout-column`             | `--layout-measure`             | 1620px | **The standard page container.** Lists, home, product overviews, detail dashboards                            |
+| `layout-column-focused`     | `--layout-measure-focused`     | 1024px | One task, still multi-column — a deploy hero, a running log, a review column                                  |
+| `layout-column-form`        | `--layout-measure-form`        | 1024px | Settings and in-page edit forms — a single stacked column of fields                                           |
+| `layout-form-create`        | `--layout-measure-form-create` | 1192px | Dedicated create pages (also retunes the control cap — see §7)                                                |
+| `layout-column-form-single` | `--layout-measure-form-single` | 644px  | A single-column create form — one short stack of fields read top to bottom (`Create variable`, `Create team`) |
+| `layout-column-content`     | `--layout-measure-content`     | 876px  | Prose — documentation, blog                                                                                   |
 
 `layout-column` is the default. Take a different one only when the payload is **narrower**, never
 wider.
 
 Three things worth internalizing about the choice:
 
+- **A single-column create form takes the narrow measure.** When the fields stack one under the other (label over control), the form measure stretches a short Key input to a 1000px bar and pushes Cancel and Create apart; `layout-column-form-single` holds the stack at 644px (owner decision OD-1129-7). A create page laid out in label-beside-control rows keeps `layout-form-create`, a settings page `layout-column-form`.
 - **A form is capped for pairing, not for legibility.** Past ~1200px the extra width lands entirely
   inside the controls: the label sits at the far left of a 1600px row from the input it names, and
   the eye travels the whole measure to pair them.
@@ -75,7 +77,7 @@ Three things worth internalizing about the choice:
   content measure; the documentation _home_ — a directory of cards, not read line by line — takes a
   wider one. What picks the column is the payload, never the URL.
 
-**Full-bleed is the absence of all five**, never a `w-full`.
+**Full-bleed is the absence of all six**, never a `w-full`.
 
 **The band picks the class, not the file.** A tab showing a table is measured as data even when the
 tab beside it is a form. And within one band the class must be the same everywhere it has to align —
@@ -287,7 +289,7 @@ everything inside it. One token, retuned per band, instead of a width re-typed o
 | Group | Count | Tokens |
 | --- | --- | --- |
 | spacing | 36 | `--spacing-1` · `--spacing-10` · `--spacing-11` · `--spacing-12` · `--spacing-14` · `--spacing-16` · `--spacing-2` · `--spacing-20` · `--spacing-24` · `--spacing-28` · `--spacing-2xl` · `--spacing-2xs` · `--spacing-3` · `--spacing-32` · `--spacing-36` · `--spacing-4` · `--spacing-40` · `--spacing-44` · `--spacing-48` · `--spacing-5` · `--spacing-52` · `--spacing-56` · `--spacing-6` · `--spacing-60` · `--spacing-64` · `--spacing-7` · `--spacing-72` · `--spacing-8` · `--spacing-80` · `--spacing-9` · `--spacing-96` · `--spacing-lg` · `--spacing-md` · `--spacing-sm` · `--spacing-xl` · `--spacing-xs` |
-| layout | 16 | `--layout-boundary-end` · `--layout-boundary-inline` · `--layout-boundary-start` · `--layout-column-measure` · `--layout-group-gap` · `--layout-header-height` · `--layout-measure` · `--layout-measure-content` · `--layout-measure-control` · `--layout-measure-focused` · `--layout-measure-form` · `--layout-measure-form-create` · `--layout-measure-site` · `--layout-measure-site-header` · `--layout-section-gap` · `--layout-sticky-top` |
+| layout | 17 | `--layout-boundary-end` · `--layout-boundary-inline` · `--layout-boundary-start` · `--layout-column-measure` · `--layout-group-gap` · `--layout-header-height` · `--layout-measure` · `--layout-measure-content` · `--layout-measure-control` · `--layout-measure-focused` · `--layout-measure-form` · `--layout-measure-form-create` · `--layout-measure-form-single` · `--layout-measure-site` · `--layout-measure-site-header` · `--layout-section-gap` · `--layout-sticky-top` |
 | container | 13 | `--container-2xl` · `--container-2xs` · `--container-3xl` · `--container-3xs` · `--container-4xl` · `--container-5xl` · `--container-6xl` · `--container-7xl` · `--container-lg` · `--container-md` · `--container-sm` · `--container-xl` · `--container-xs` |
 | size | 28 | `--size-10` · `--size-11` · `--size-12` · `--size-14` · `--size-16` · `--size-2` · `--size-20` · `--size-24` · `--size-28` · `--size-3` · `--size-32` · `--size-36` · `--size-4` · `--size-40` · `--size-44` · `--size-48` · `--size-5` · `--size-52` · `--size-56` · `--size-6` · `--size-60` · `--size-64` · `--size-7` · `--size-72` · `--size-8` · `--size-80` · `--size-9` · `--size-96` |
 | inset | 3 | `--inset-shadow-2xs` · `--inset-shadow-sm` · `--inset-shadow-xs` |

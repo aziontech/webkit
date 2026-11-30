@@ -92,6 +92,7 @@
     >
       <template #default>
         <EmptyState
+          :heading-level="3"
           size="medium"
           icon="az az-sitemap"
           title="No resources yet"
@@ -132,6 +133,7 @@
       >
         <template #default>
           <EmptyState
+            :heading-level="3"
             size="small"
             icon="az az-search"
             title="No matching resources"

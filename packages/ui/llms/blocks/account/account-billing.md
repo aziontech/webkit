@@ -772,6 +772,7 @@ export const statusSeverity = (status: BillingInvoiceStatus): TagSeverity =>
     >
       <template #default>
         <EmptyState
+          :heading-level="3"
           size="medium"
           icon="az az-file"
           title="No invoices yet"
@@ -874,6 +875,7 @@ export const statusSeverity = (status: BillingInvoiceStatus): TagSeverity =>
           </template>
           <template #empty>
             <EmptyState
+              :heading-level="3"
               size="small"
               icon="az az-search"
               title="No matching invoices"

@@ -46,6 +46,42 @@ describe('DocCallout', () => {
     })
   })
 
+  describe('static note (OD-1129-2)', () => {
+    it.each(VARIANTS)('$variant is a static note, never a live region', ({ variant }) => {
+      const { getByTestId } = render(DocCallout, {
+        props: { variant },
+        slots: { default: 'Copy.' }
+      })
+      expect(getByTestId('doc-callout')).toHaveAttribute('role', 'note')
+    })
+
+    it.each([
+      ['note', 'Note'],
+      ['info', 'Info'],
+      ['tip', 'Tip'],
+      ['check', 'Check'],
+      ['warning', 'Warning'],
+      ['danger', 'Danger']
+    ] as const)('%s reads its type word before the copy', (variant, word) => {
+      const { getByTestId } = render(DocCallout, {
+        props: { variant },
+        slots: { default: 'Warm-up is per location.' }
+      })
+      const type = getByTestId('doc-callout__type')
+      expect(type).toHaveClass('sr-only')
+      expect(type).toHaveTextContent(`${word}:`)
+      expect(getByTestId('doc-callout')).toHaveTextContent(`${word}: Warm-up is per location.`)
+    })
+
+    it('lets a consumer role win', () => {
+      const { getByTestId } = render(DocCallout, {
+        attrs: { role: 'status' },
+        slots: { default: 'Copy.' }
+      })
+      expect(getByTestId('doc-callout')).toHaveAttribute('role', 'status')
+    })
+  })
+
   describe('block content', () => {
     it('keeps a paragraph and a list inside the copy once the server markup is parsed as HTML', async () => {
       // MDX asides arrive as server-rendered markup; a copy region that is a p would be

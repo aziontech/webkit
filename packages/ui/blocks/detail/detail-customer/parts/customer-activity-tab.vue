@@ -52,6 +52,7 @@
 
 <template>
   <EmptyState
+    :heading-level="3"
     v-if="!loading && !activity.length"
     size="small"
     icon="az az-history"

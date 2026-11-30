@@ -153,6 +153,8 @@ export const tokenPurpose = {
   '--layout-measure-focused': 'The width cap of a single-task focused page.',
   '--layout-measure-form': 'The width cap of a settings or in-page edit form.',
   '--layout-measure-form-create': 'The width cap of a dedicated create page.',
+  '--layout-measure-form-single':
+    'The width cap of a single-column create form, a short stack of fields read top to bottom.',
   '--layout-measure-content': 'The width cap of a prose column, set by line length.',
   '--layout-measure-site': 'The frame of a marketing site page, shared by every section.',
   '--layout-measure-site-header': 'The column of the marketing site top bar.',

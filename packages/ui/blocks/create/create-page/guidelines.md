@@ -26,7 +26,7 @@ The page a first-level resource is created on when everything it needs fits on o
 
 ### B. Page heading — `PageHeader` (required)
 
-`PageHeader size="small"` at the top of the centred form column (`layout-column-form`), titled with the create label and described in one sentence of what the resource is. Its `title-id` labels the `form`. One section gap separates it from the first band.
+`PageHeader size="small"` at the top of the centred single-column form (`layout-column-form-single`, the narrow create measure: one stack of fields), titled with the create label and described in one sentence of what the resource is. Its `title-id` labels the `form`. One section gap separates it from the first band.
 
 ### C. Sections — `SettingsGroup`, `Card`, `Item` (required)
 
