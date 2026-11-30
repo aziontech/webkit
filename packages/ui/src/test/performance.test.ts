@@ -42,6 +42,7 @@ import CardListRoot from '../components/data/card-list/card-list.vue'
 import DataGridRoot from '../components/data/data-grid/data-grid.vue'
 import DataTableRoot from '../components/data/data-table/data-table.vue'
 import FilterMenu from '../components/data/filter-menu/filter-menu.vue'
+import FlowDiagram from '../components/data/flow-diagram/flow-diagram.vue'
 import PropertyFilter from '../components/data/property-filter/property-filter.vue'
 import TableCellLink from '../components/data/table/table-cell-link/table-cell-link.vue'
 import TableCellTags from '../components/data/table/table-cell-tags/table-cell-tags.vue'
@@ -100,6 +101,7 @@ const median = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor(xs.len
 interface Case {
   mount: () => Component
   update: () => void | Promise<void>
+  ready?: () => Promise<void>
 }
 
 async function measure(make: () => Case): Promise<Record<Phase, number>> {
@@ -111,6 +113,7 @@ async function measure(make: () => Case): Promise<Record<Phase, number>> {
     let t0 = performance.now()
     render(root)
     await settle()
+    await c.ready?.()
     mounts.push(performance.now() - t0)
     t0 = performance.now()
     await c.update()
@@ -968,8 +971,13 @@ function docLayoutCase(): Case {
   }
 }
 
-function commandCase(): Case {
+function commandCase(composed: boolean): Case {
   const open = ref(false)
+  const items = Array.from({ length: 1000 }, (_, n) => ({
+    value: `g${Math.floor(n / 50)}-i${n % 50}`,
+    label: `Page ${Math.floor(n / 50)}.${n % 50}`,
+    group: `Group ${Math.floor(n / 50)}`
+  }))
   return {
     mount: () =>
       defineComponent({
@@ -979,19 +987,22 @@ function commandCase(): Case {
             {
               open: open.value,
               shortcut: '',
+              items: composed ? [] : items,
               'onUpdate:open': (value: boolean) => (open.value = value)
             },
             () => [
               h(CommandInput, { placeholder: 'Search' }),
-              h(CommandList, null, () =>
-                Array.from({ length: 20 }, (_, g) =>
-                  h(CommandGroup, { key: g, label: `Group ${g}` }, () =>
-                    Array.from({ length: 50 }, (_, i) =>
-                      h(CommandItem, { key: i, value: `g${g}-i${i}` }, () => `Page ${g}.${i}`)
+              composed
+                ? h(CommandList, null, () =>
+                    Array.from({ length: 20 }, (_, g) =>
+                      h(CommandGroup, { key: g, label: `Group ${g}` }, () =>
+                        Array.from({ length: 50 }, (_, i) =>
+                          h(CommandItem, { key: i, value: `g${g}-i${i}` }, () => `Page ${g}.${i}`)
+                        )
+                      )
                     )
                   )
-                )
-              )
+                : h(CommandList)
             ]
           )
       }),
@@ -1079,12 +1090,55 @@ function listingTableCase(): Case {
     }))
   const rows = ref(make('Acme'))
   const Host = defineComponent({
-    setup: () => () => h(ListingTableSection, { title: 'Customers', columns, rows: rows.value })
+    setup: () => () => h(ListingTableSection, { title: 'Customers', columns, data: rows.value })
   })
   return {
     mount: () => Host,
     update: () => {
       rows.value = make('Northwind')
+    }
+  }
+}
+
+const flowDiagramNodes = () => document.querySelectorAll('[data-slot="flow-diagram-node"]').length
+
+async function flowDiagramReady() {
+  for (let i = 0; i < 100 && flowDiagramNodes() < 200; i++) {
+    await new Promise((resolve) => setTimeout(resolve, 10))
+  }
+}
+
+function flowDiagramCase(): Case {
+  const steps = Array.from({ length: 200 }, (_, i) => ({
+    id: `n${i}`,
+    eyebrow: 'Function',
+    title: `step-${i}`,
+    message: `Runs step ${i}.`
+  }))
+  const running = ref('n1')
+  const openKeys = ref<string[]>([])
+  const Host = defineComponent({
+    setup: () => () =>
+      h(FlowDiagram, {
+        nodes: steps.map((step) =>
+          step.id === running.value ? { ...step, status: 'Running' } : step
+        ),
+        openKeys: openKeys.value,
+        'onUpdate:openKeys': (keys: string[]) => (openKeys.value = keys),
+        orientation: 'vertical',
+        ariaLabel: 'Pipeline'
+      })
+  })
+  return {
+    mount: () => Host,
+    ready: flowDiagramReady,
+    update: async () => {
+      for (const id of ['n50', 'n100', 'n150']) {
+        running.value = id
+        openKeys.value = [id]
+        await settle()
+      }
+      if (flowDiagramNodes() < 200) throw new Error('FlowDiagram rendered no steps')
     }
   }
 }
@@ -1572,8 +1626,11 @@ describe('runtime budgets (perf-budgets.json)', () => {
   it('DocLayout with 1k navigation rows: mount and open search', async () => {
     check('doc-layout-1k', await measure(docLayoutCase))
   })
-  it('Command with 1k items in 20 groups: open and type four queries', async () => {
-    check('command-1k', await measure(commandCase))
+  it('Command with 1k items as data in 20 groups: open and type four queries', async () => {
+    check('command-1k', await measure(() => commandCase(false)))
+  })
+  it('Command with 1k composed items in 20 groups: open and type four queries', async () => {
+    check('command-1k-composed', await measure(() => commandCase(true)))
   })
   it('Item.List with 1k items: mount and reorder', async () => {
     check('item-list-1k', await measure(itemListCase))
@@ -1583,6 +1640,9 @@ describe('runtime budgets (perf-budgets.json)', () => {
   })
   it('ListingTableSection with 1k rows: mount and replace', async () => {
     check('listing-table-1k', await measure(listingTableCase))
+  })
+  it('FlowDiagram with 200 steps: mount, then move the running step and open it three times', async () => {
+    check('flow-diagram-200', await measure(flowDiagramCase))
   })
   it('ListingIndexSection with 1k rows: mount and search', async () => {
     check('listing-index-1k', await measure(listingIndexCase))
