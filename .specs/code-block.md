@@ -8,7 +8,7 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=4567-33761
   node_id: 4567:33761
-checksum: 35fdb0cf7f3f3b985652b34376d257e522e944bc81a463f9db9cb7779407ae71
+checksum: 3c66ecedd4f3061c803a2c953c15f61fc839bc671cbea7814d3e18b8fd2be733
 created: 2026-05-28
 last_updated: 2026-11-29
 ---
@@ -155,7 +155,7 @@ Replace `tabs[n].code` (or `code`) or rebuild `tabs` when the source should upda
 | `animateLines`    | `boolean`              | `false`     | false    | Staggered line entrance for website layouts: each line slides from `-8px` with opacity `0 → 1`, `40ms` apart.                                                                                                                                                                     |
 | `bordered`        | `boolean`              | `true`      | false    | Draw the outer card border around the block. On by default; set `:bordered="false"` to render the block flush when it sits inside a surface that already frames it. Internal dividers (tab header, filename bar) are unaffected; the label header's divider goes with the border. |
 | `diffView`        | `'unified' \| 'split'` | `'unified'` | false    | How a tab with an `original` draws the diff the block computes: `unified` (one column) or `split` (side by side).                                                                                                                                                                 |
-| `size`            | `'small' \| 'medium'`  | `'small'`   | false    | Size of the code text and its rows: `small` (12 px on 20 px rows) or `medium` (14 px on 22 px rows, for a chat answer). |
+| `size`            | `'small' \| 'medium'`  | `'small'`   | false    | Size of the code text and its rows: `small` (12 px on 20 px rows) or `medium` (14 px on 22 px rows, for a chat answer).                                                                                                                                                           |
 
 ## Type shapes
 
@@ -207,7 +207,7 @@ Replace `tabs[n].code` (or `code`) or rebuild `tabs` when the source should upda
 - `data-disabled` not used (tabs are not disabled in v2)
 - `data-copy-gutter` on the root while the copy control floats over the code (no label header, tab strip or filename bar); the scroll area and every line keep its width free
 - `data-type` on the root: `code` | `output`; `output` paints the shell `--bg-canvas` and every line flat in `--text-muted`
-- `data-size` on the root mirrors `size` (`small` | `medium`); `medium` sets every code line, line number and split side to `.text-label-code-md` (14 px on a 22 px row); the label header, the file name bar and the tabs keep their size
+- `data-size` on the root mirrors `size`; `medium` sets code lines and line numbers to `.text-label-code-md`; headers and tabs keep their size
 
 ### Layout rules (derived from Figma)
 
@@ -233,14 +233,14 @@ Code content scrolls inside `@aziontech/ui/scroll-area` (`orientation="both"`, c
 
 ## Motion & Animations
 
-| Trigger                                                                                                | Animation / Transition                                                                                                            | Token (see `contributing/docs/TOKENS.md` § Animations)                              | Reduced-motion fallback                                                                |
-| ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| tab change (indicator)                                                                                 | sliding pill via `transform` / `width` transition                                                                                 | `duration-moderate-02` · `ease-productive-entrance` (TOKENS.md § Motion primitives) | `motion-reduce:transition-none`                                                        |
-| tab panel change — a tab click, a controlled `value` change, or the active tab's `code` being replaced | content enters **line by line**: each row slides from the direction of travel + fades, `24ms` a line, the step capped at 12 lines | `duration-moderate-02` · `ease-productive-entrance` (TOKENS.md § Motion primitives) | `motion-reduce:transform-none motion-reduce:opacity-100 motion-reduce:transition-none` |
+| Trigger                                                                                                | Animation / Transition                                                                                                                      | Token (see `contributing/docs/TOKENS.md` § Animations)                              | Reduced-motion fallback                                                                |
+| ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| tab change (indicator)                                                                                 | sliding pill via `transform` / `width` transition                                                                                           | `duration-moderate-02` · `ease-productive-entrance` (TOKENS.md § Motion primitives) | `motion-reduce:transition-none`                                                        |
+| tab panel change — a tab click, a controlled `value` change, or the active tab's `code` being replaced | content enters **line by line**: each row slides from the direction of travel + fades, `24ms` a line, the step capped at 12 lines           | `duration-moderate-02` · `ease-productive-entrance` (TOKENS.md § Motion primitives) | `motion-reduce:transform-none motion-reduce:opacity-100 motion-reduce:transition-none` |
 | tab panel height — on the same triggers as the panel change                                            | none: the shell takes the new panel's height in one step and the line entrance carries the motion, so no layout property animates (R1-F9-2) | —                                                                                   | —                                                                                      |
-| tab label hover                                                                                        | `transition-colors duration-fast-02 ease-productive-entrance`                                                                     | `duration-fast-02` · `ease-productive-entrance`                                     | `motion-reduce:transition-none`                                                        |
-| code line hover                                                                                        | `transition-opacity duration-fast-02 ease-productive-entrance` on row ghost layer (`--bg-hover`), none on added or removed lines  | `duration-fast-02` · `ease-productive-entrance` (TOKENS.md § Interactive states)    | `motion-reduce:transition-none`                                                        |
-| line entrance (`animateLines`)                                                                         | per-line slide from `-8px` + opacity, staggered `40ms`                                                                            | `duration-moderate-02` · `ease-productive-entrance`                                 | `motion-reduce:transform-none motion-reduce:opacity-100 motion-reduce:transition-none` |
+| tab label hover                                                                                        | `transition-colors duration-fast-02 ease-productive-entrance`                                                                               | `duration-fast-02` · `ease-productive-entrance`                                     | `motion-reduce:transition-none`                                                        |
+| code line hover                                                                                        | `transition-opacity duration-fast-02 ease-productive-entrance` on row ghost layer (`--bg-hover`), none on added or removed lines            | `duration-fast-02` · `ease-productive-entrance` (TOKENS.md § Interactive states)    | `motion-reduce:transition-none`                                                        |
+| line entrance (`animateLines`)                                                                         | per-line slide from `-8px` + opacity, staggered `40ms`                                                                                      | `duration-moderate-02` · `ease-productive-entrance`                                 | `motion-reduce:transform-none motion-reduce:opacity-100 motion-reduce:transition-none` |
 
 ## Tokens
 
@@ -248,7 +248,7 @@ Code content scrolls inside `@aziontech/ui/scroll-area` (`orientation="both"`, c
 | ------------------------ | -------------------------------------------------------------------------------------- |
 | tab typography           | `.text-label-sm`                                                                       |
 | filename typography      | `.text-label-code-sm`                                                                  |
-| code typography          | `.text-label-code-sm`; `.text-label-code-md` at `size="medium"`                      |
+| code typography          | `.text-label-code-sm`; `.text-label-code-md` at `size="medium"`                        |
 | shell surface            | `var(--bg-surface)`                                                                    |
 | filename bar surface     | `var(--bg-surface-raised)`                                                             |
 | label header             | `.text-label-code-sm`, `var(--text-muted)`, `var(--border-default)` divider            |
@@ -278,7 +278,7 @@ Code content scrolls inside `@aziontech/ui/scroll-area` (`orientation="both"`, c
 | highlighted row          | `var(--info)`                                                                          |
 | highlighted leading bar  | `var(--info-border)`                                                                   |
 
-One code size across the code components (CodeBlock, CodeEditor, LogViewer, Trace and the docs source viewer): code text and line numbers are 12 px Roboto Mono (`--text-body-code-sm-font-size`, set by `.text-body-code-sm` or `.text-label-code-sm`), never a raw size. The one second step is CodeBlock's `size="medium"` (`.text-label-code-md`, 14 px on a 22 px row), which a chat answer uses so its code reads at the size of the answer around it (OD-1129-14); docs and every other surface keep `small`. A file name in a header or tab is code too (`.text-label-code-sm`, `var(--text-muted)` or `var(--text-default)`); a tab that names a choice (npm, pnpm) is a label (`.text-label-sm`).
+One code size across the code components (CodeBlock, CodeEditor, LogViewer, Trace and the docs source viewer): code text and line numbers are 12 px Roboto Mono (`--text-body-code-sm-font-size`, set by `.text-body-code-sm` or `.text-label-code-sm`), never a raw size. The one second step is `size="medium"` (14 px), for chat answers (OD-1129-14). A file name in a header or tab is code too (`.text-label-code-sm`, `var(--text-muted)` or `var(--text-default)`); a tab that names a choice (npm, pnpm) is a label (`.text-label-sm`).
 
 ## Theme gaps
 
@@ -346,7 +346,7 @@ One code size across the code components (CodeBlock, CodeEditor, LogViewer, Trac
 - SingleLine — one `bash` line passed as `code` + `language` (the single-snippet API), `show-line-numbers` off, no tabs and no filename bar: the minimal shell, and the one geometry where the copy control centres on its row instead of hanging from the top inset.
 - Borderless — Default sample with `bordered={false}`; the outer card border is dropped so the block sits flush inside a surface that already frames it.
 - CommandAndOutput — a `$ `-prompted `curl -I` command with `show-label` ("Shell" header) and, under it, a second block with `type="output"` holding `HTTP/2 200`; justified because the label header and the output type are two rendered surfaces no other example shows, and they are the docs pattern for a command and what it prints.
-- Sizes — the same snippet at `size="small"` and `size="medium"`, one under the other; the composite Sizes example.
+- Sizes — one snippet at `small` and `medium`.
 - Page JSON — a `CodeBlock` scene with a function in a `console-showcase-section` entry with `texture: "none"`, rendered by `SitePage`, with the JSON shown. Justified: the site channel (RV-K2-1).
 
 ## Constraints — DO NOT
