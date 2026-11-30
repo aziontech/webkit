@@ -13,6 +13,7 @@ const STYLESHEET = /<link\b[^>]*\brel="stylesheet"[^>]*\bhref="([^"]+)"/g
 const CLASS_ATTRIBUTE = /\bclass="([^"]*)"/g
 const CLASS_SELECTOR = /\.((?:\\[0-9a-fA-F]{1,6} ?|\\[^0-9a-fA-F]|[\w-])+)/g
 const UTILITIES = /\/\*! tailwindcss v/
+const ROUTE_MARKER = '[data-docs-route-sheet='
 
 function files(dir, out = []) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -61,6 +62,38 @@ export function cascadeProblems(dist, html, text, cache = new Map()) {
   ]
 }
 
+export function topLevelSelectors(css) {
+  const preludes = []
+  let depth = 0
+  let start = 0
+  let quote = ''
+  for (let at = 0; at < css.length; at++) {
+    const char = css[at]
+    if (char === '\\') at++
+    else if (quote) {
+      if (char === quote) quote = ''
+    } else if (char === '"' || char === "'") quote = char
+    else if (char === '/' && css[at + 1] === '*') at = css.indexOf('*/', at + 2) + 1 || css.length
+    else if (char === '{') {
+      if (depth === 0) preludes.push(css.slice(start, at).trim())
+      depth++
+    } else if (char === '}') {
+      depth--
+      if (depth === 0) start = at + 1
+    } else if (char === ';' && depth === 0) start = at + 1
+  }
+  return preludes.filter((prelude) => !prelude.startsWith('@'))
+}
+
+export function routeSheetProblems(rel, css) {
+  if (!css.includes(ROUTE_MARKER)) return []
+  const last = topLevelSelectors(css).at(-1) ?? ''
+  if (last.startsWith(ROUTE_MARKER)) return []
+  return [
+    `${rel}: its route sheet marker is not its last top-level style rule, so useRouteSheet cannot find it`
+  ]
+}
+
 export function distProblems(dist, { repo = REPO, pageBudget = PAGE_BUDGET } = {}) {
   const problems = []
   const sheets = new Map()
@@ -70,6 +103,7 @@ export function distProblems(dist, { repo = REPO, pageBudget = PAGE_BUDGET } = {
     if (statSync(path).isDirectory() || !TEXT.test(rel)) continue
     const text = readFileSync(path, 'utf8')
     if (text.includes(repo)) problems.push(`${rel}: holds the build host path ${repo}`)
+    if (rel.endsWith('.css')) problems.push(...routeSheetProblems(rel, text))
     if (!rel.endsWith('.html')) continue
     if (text.length > pageBudget)
       problems.push(`${rel}: ${text.length} bytes, over the ${pageBudget} page budget`)

@@ -6,6 +6,7 @@ import '@aziontech/icons'
 import '@aziontech/ui/styles/country-flags'
 
 import { ViteSSG } from 'vite-ssg'
+import { START_LOCATION } from 'vue-router'
 
 import App from './app.vue'
 import { loadAzionUiCatalog } from './lib/azion-ui-catalogs'
@@ -18,16 +19,17 @@ import { routes } from './router'
 
 if (typeof window !== 'undefined' && !window.location.pathname.startsWith('/frame/')) {
   void loadDocsShell()
+  setTimeout(() => void import('@aziontech/ui/utils/cn').then(({ cn }) => cn('p-0', 'p-1')))
 }
 
 export const createApp = ViteSSG(
   App,
   {
     routes,
-    scrollBehavior(to, _from, saved) {
+    scrollBehavior(to, from, saved) {
       if (saved) return saved
       if (to.hash) return { el: to.hash, top: 80 }
-      return { top: 0 }
+      return from === START_LOCATION ? false : { top: 0 }
     }
   },
   ({ router }) => {

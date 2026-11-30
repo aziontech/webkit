@@ -7,21 +7,22 @@ const names = new WeakMap<CSSStyleSheet, string | null>()
 function sheetName(sheet: CSSStyleSheet): string | null {
   if (names.has(sheet)) return names.get(sheet) ?? null
   let name: string | null = null
+  let rules: CSSRuleList
   try {
-    for (const rule of Array.from(sheet.cssRules)) {
-      const match =
-        rule instanceof CSSStyleRule &&
-        rule.style.getPropertyValue(ROUTE_SHEET_PROPERTY) &&
-        ROUTE_SHEET_SELECTOR.exec(rule.selectorText)
-      if (match) {
-        name = match[1] ?? null
-        break
-      }
-    }
+    rules = sheet.cssRules
   } catch {
-    name = null
+    return null
   }
-  if (sheet.cssRules.length > 0) names.set(sheet, name)
+  for (let at = rules.length - 1; at >= 0; at--) {
+    const rule = rules[at]
+    if (!(rule instanceof CSSStyleRule)) continue
+    const match =
+      rule.style.getPropertyValue(ROUTE_SHEET_PROPERTY) &&
+      ROUTE_SHEET_SELECTOR.exec(rule.selectorText)
+    name = match ? (match[1] ?? null) : null
+    break
+  }
+  if (rules.length > 0) names.set(sheet, name)
   return name
 }
 

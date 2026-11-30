@@ -74,3 +74,19 @@ test('a page whose last utility sheet misses a class an earlier sheet defines fa
     rmSync(dir, { recursive: true, force: true })
   }
 })
+
+test('a route sheet whose marker is not its last top-level style rule fails (R1-F15-1)', () => {
+  const marker = '[data-docs-route-sheet="examples/button"]{--docs-route-sheet:1}'
+  const dir = dist({
+    '_app/good.css': `@layer utilities{.p-4{x:1}}.a\\{b{x:1}${marker}@property --x{syntax:"*";inherits:false}@keyframes spin{to{x:1}}`,
+    '_app/late.css': `${marker}.after{content:"}"}`,
+    '_app/plain.css': '.p-4{x:1}'
+  })
+  try {
+    assert.deepEqual(distProblems(dir, { repo: '/build/host/repo' }), [
+      '_app/late.css: its route sheet marker is not its last top-level style rule, so useRouteSheet cannot find it'
+    ])
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
