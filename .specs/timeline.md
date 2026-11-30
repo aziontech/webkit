@@ -4,11 +4,11 @@ category: content
 structure: composition
 status: implemented
 stability: preview
-spec_version: 3
+spec_version: 4
 template: 2
-checksum: 5a36062b205b293f593dc8809b56d24afbe198f5844dfb0c890aebac64e6648c
+checksum: edb0f670a70218d4ed5c5655b51613a91cdf14e91279b9fee09bf3c12ed6881c
 created: 2026-11-23
-last_updated: 2026-11-27
+last_updated: 2026-11-30
 ---
 
 # Timeline — Component Spec
@@ -157,7 +157,7 @@ Exports (flat; run `pnpm --filter @aziontech/ui build:exports` after adding them
 
 The same change rewrites the `timeline` entry of `packages/ui/src/cli/migrations/v6.json` (`legacy.manual`) to "PrimeVue Timeline; use Timeline with Timeline.Item and Timeline.Group (different API)", so `azion-ui migrate` points v3 apps at the new export.
 
-`./timeline` and `./timeline-root` export `TimelineProps`, `TimelineSize`, `TimelineTimeFormat`; `./timeline-item` exports `TimelineItemProps` and `TimelineItemSeverity` (derived from `Severity`); `./timeline-group` exports `TimelineGroupProps`; `./timeline` also exports `useTimelineContext` and `TimelineContext`.
+`./timeline` and `./timeline-root` export `TimelineProps`, `TimelineSize`, `TimelineTimeFormat`, `TimelineHeadingLevel` (`1` to `6`); `./timeline-item` exports `TimelineItemProps` and `TimelineItemSeverity` (derived from `Severity`); `./timeline-group` exports `TimelineGroupProps`; `./timeline` also exports `useTimelineContext` and `TimelineContext`.
 
 ## Props
 
@@ -172,6 +172,7 @@ The same change rewrites the `timeline` entry of `packages/ui/src/cli/migrations
 | `emptyTitle`       | `string`                         | `''`       | false    | Title shown when the slot renders no item. Empty uses the locale catalog (`No activity yet`).                                                                                                          |
 | `emptyDescription` | `string`                         | `''`       | false    | Description under the empty title. Empty uses the locale catalog.                                                                                                                                      |
 | `error`            | `string`                         | `''`       | false    | Message of a load that failed. When set, a danger state with this message replaces the items, never the empty state.                                                                                   |
+| `headingLevel`     | `TimelineHeadingLevel`           | `2`        | false    | Heading level of the empty and failed state titles: 2 under the page heading, 3 inside a section or card with its own h2.                                                                             |
 
 ## Events
 
@@ -196,7 +197,7 @@ Otherwise read-only display; a `Timestamp` and any content in the slots emit the
 - `data-marker="dot" | "icon" | "custom"` on each Item says which marker renders.
 - Part markers: `data-slot="timeline"`, `timeline-item`, `timeline-marker`, `timeline-connector`, `timeline-title`, `timeline-meta`, `timeline-description`, `timeline-body`, `timeline-group`, `timeline-group-label`.
 - `data-orientation="vertical"` on the root.
-- Load states (decision R1-L7-3, roadmap 1.11): `loading` draws `loadingCount` placeholder items (three by default, `aria-busy`). Empty: the timeline draws its own small `EmptyState` (`emptyTitle`, default No activity yet, and `emptyDescription`) in an item placed before the slot, which CSS shows only while it is the list's only child (`hidden only:block`), so the component never reads its slot (`CODE_QUALITY.md` § 3.6) and the empty state disappears as soon as one item renders. A failed load (`error`, `data-error` on the root) is never shown as empty: the `EmptyState` with `severity="danger"` (Couldn't load the activity, the `error` message under it, `role="alert"`) replaces the items, with a secondary small Try again button when the consumer listens to `retry`; the component fetches nothing. Priority: loading, then error, then items or empty. Not enough data: one event is still a history, so there is no separate state. No match: the timeline has no filter or search of its own; a page that filters the events renders no items and passes a no-match `emptyTitle` (such as No events match these filters). Groups space themselves from a previous group (`[data-slot=timeline-group] ~`), so the hidden empty item before the first group adds no space.
+- Load states (decision R1-L7-3, roadmap 1.11): `loading` draws `loadingCount` placeholder items (three by default, `aria-busy`). Empty: the timeline draws its own small `EmptyState` (`emptyTitle`, default No activity yet, and `emptyDescription`) in an item placed before the slot, which CSS shows only while it is the list's only child (`hidden only:block`), so the component never reads its slot (`CODE_QUALITY.md` § 3.6) and the empty state disappears as soon as one item renders. A failed load (`error`, `data-error` on the root) is never shown as empty: the `EmptyState` with `severity="danger"` (Couldn't load the activity, the `error` message under it, `role="alert"`) replaces the items, with a secondary small Try again button when the consumer listens to `retry`; the component fetches nothing. Priority: loading, then error, then items or empty. Not enough data: one event is still a history, so there is no separate state. No match: the timeline has no filter or search of its own; a page that filters the events renders no items and passes a no-match `emptyTitle` (such as No events match these filters). Both titles are headings at `headingLevel` (passed to `EmptyState`, decision OD-1129-3): set it one below the heading of the section or card the timeline sits in, `3` inside a card titled with an `h2`. Groups space themselves from a previous group (`[data-slot=timeline-group] ~`), so the hidden empty item before the first group adds no space.
 
 ## Motion & Animations
 

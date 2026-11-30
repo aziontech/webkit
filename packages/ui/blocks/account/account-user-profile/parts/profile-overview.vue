@@ -278,6 +278,7 @@
           :loading-count="5"
           time-format="utc"
           aria-label="Contribution history"
+          :heading-level="3"
         >
           <Timeline.Group
             v-for="month in history"

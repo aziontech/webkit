@@ -5,14 +5,19 @@
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import Skeleton from '../../feedback/skeleton/skeleton.vue'
-  import { TimelineInjectionKey, type TimelineSize, type TimelineTimeFormat } from './injection-key'
+  import {
+    type TimelineHeadingLevel,
+    TimelineInjectionKey,
+    type TimelineSize,
+    type TimelineTimeFormat
+  } from './injection-key'
 
   defineOptions({
     name: 'Timeline',
     inheritAttrs: false
   })
 
-  export type { TimelineSize, TimelineTimeFormat }
+  export type { TimelineHeadingLevel, TimelineSize, TimelineTimeFormat }
 
   export interface TimelineProps {
     /** Density of every item: `small` for a side panel or drawer, `medium` for a page body. */
@@ -33,6 +38,8 @@
     emptyDescription?: string
     /** Message of a load that failed. When set, a danger state with this message replaces the items, never the empty state. */
     error?: string
+    /** Heading level of the empty and failed state titles: 2 under the page heading, 3 inside a section or card with its own h2. */
+    headingLevel?: TimelineHeadingLevel
   }
 
   const props = withDefaults(defineProps<TimelineProps>(), {
@@ -44,7 +51,8 @@
     ariaLabel: '',
     emptyTitle: '',
     emptyDescription: '',
-    error: ''
+    error: '',
+    headingLevel: 2
   })
 
   const emit = defineEmits<{
@@ -128,6 +136,7 @@
         severity="danger"
         icon="az az-circle-alert"
         size="small"
+        :heading-level="headingLevel"
         :title="t('timeline.errorTitle')"
         :description="error"
       >
@@ -155,6 +164,7 @@
         <EmptyState
           icon="az az-history"
           size="small"
+          :heading-level="headingLevel"
           :title="emptyTitle || t('timeline.emptyTitle')"
           :description="emptyDescription || t('timeline.emptyDescription')"
         />
