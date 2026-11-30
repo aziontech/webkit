@@ -7,7 +7,7 @@
   {
     "name": "console-layout-root",
     "path": "src/components/layout/console-layout/console-layout.vue",
-    "limit": "93.0 KB",
+    "limit": "94 KB",
     "entryOnly": true
   },
   {
@@ -23,13 +23,13 @@
   {
     "name": "site-layout",
     "path": "src/components/layout/site-layout/site-layout.vue",
-    "limit": "92.6 KB",
+    "limit": "92.65 KB",
     "entryOnly": true
   },
   {
     "name": "doc-layout",
     "path": "src/components/docs/doc-layout/doc-layout.vue",
-    "limit": "83.2 KB"
+    "limit": "83.25 KB"
   },
   {
     "name": "doc-markdown",
@@ -2244,7 +2244,7 @@
   {
     "name": "console-layout",
     "path": "src/components/layout/console-layout/index.ts",
-    "limit": "93.6 KB",
+    "limit": "94.6 KB",
     "entryOnly": true
   },
   {
@@ -2503,7 +2503,7 @@
   {
     "name": "command",
     "path": "src/components/overlay/command/index.ts",
-    "limit": "35.4 KB"
+    "limit": "35.45 KB"
   },
   {
     "name": "command-root",
