@@ -72,7 +72,7 @@ A `SettingsGroup` titled Scope with one large `InputGroupRoot` per scope type: a
 
 ### K. Drawer footer — `PanelFooter`, `Button` (required)
 
-`PanelFooter` holds one primary medium Save `Button` at the end, which submits the form and shows its loading state while saving. Save emits `save` with the pairs. When the save fails (`saveError` set), the drawer stays open with every row kept and a danger `Alert` at the top of `PanelBody` says why ("Variables not saved. You are offline; check your connection and save again."); pressing Save again retries.
+`PanelFooter` holds an outlined medium Cancel `Button`, which closes the drawer and is disabled while saving, then the primary medium Save `Button` at the end (OD-1129-9), which submits the form and shows its loading state while saving. Save emits `save` with the pairs. When the save fails (`saveError` set), the drawer stays open with every row kept and a danger `Alert` at the top of `PanelBody` says why ("Variables not saved. You are offline; check your connection and save again."); pressing Save again retries.
 
 ### L. List states — `EmptyState`, `Button` (required)
 
@@ -157,7 +157,7 @@ Then delete the sample variables from `sample.ts` and their import. With no `sav
 - Don't offer Remove on the last remaining pair.
 - Don't drop invalid pasted lines silently, and don't add duplicate keys from a paste: replace the existing value and say so.
 - Don't reveal a saved secret value in the table, a tooltip or the copy control.
-- Don't add a Cancel button beside Save; the drawer's close button and the overlay close it.
+- Don't drop Cancel from the drawer footer or put it after Save; every create and edit drawer has Cancel first and the primary action last.
 - Don't keep Global on together with a specific scope.
 
 ## Copy
@@ -527,6 +527,7 @@ Each variant is the same screen in another state: `get_block("edit/edit-variable
           :submitting="submitting"
           :save-error="saveError"
           @submit="submit"
+          @cancel="drawerOpen = false"
         >
           <VariablesEntries
             :editing="!!editing"
@@ -2013,6 +2014,7 @@ export function useNetworkListFormContext(): UseNetworkListFormReturn {
 
   const emit = defineEmits<{
     submit: [event: Event, form: HTMLFormElement | null]
+    cancel: [event: MouseEvent]
   }>()
 
   defineSlots<{
@@ -2072,8 +2074,15 @@ export function useNetworkListFormContext(): UseNetworkListFormReturn {
       </PanelBody>
 
       <PanelFooter>
-        <div class="flex w-full flex-wrap items-center justify-between gap-(--spacing-sm)">
-          <div class="flex min-w-0 items-center gap-(--spacing-sm)"></div>
+        <div class="flex w-full flex-wrap items-center justify-end gap-(--spacing-sm)">
+          <Button
+            type="button"
+            label="Cancel"
+            variant="outline"
+            size="medium"
+            :disabled="submitting"
+            @click="(event: MouseEvent) => emit('cancel', event)"
+          />
           <Button
             variant="primary"
             size="medium"

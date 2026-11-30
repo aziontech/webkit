@@ -2492,19 +2492,19 @@ What each prop and event does, and the go-live code: [blocks/account/account-bil
 
 # AccountChangePlanDrawer (`account/account-change-plan-drawer`)
 
-> The Change plan drawer the Billing page opens from its Subscription Plan card: a Monthly or Yearly switch over the Free, Pro and Enterprise `PricingCard` cards, each with its feature list and one action, on an account…
+> The Change plan drawer the Billing page opens from its Subscription Plan card: a Monthly or Yearly switch over the Free, Pro and Enterprise plan `Card`s, each headed by its plan name with the price in tabular figures,…
 
 - Surface: app
 - Source: `blocks/account/account-change-plan-drawer/account-change-plan-drawer.vue` in `@aziontech/ui`
 - MCP: `get_block("account/account-change-plan-drawer")`
-- Components: Alert, Button, Card, Checkbox, `DrawerContent`, `DrawerDescription`, Drawer, `DrawerTitle`, Field, Input, Link, `PanelBody`, `PanelFooter`, `PanelHeader`, PaymentBrand, PlanFeatureList, PricingCard, Select, Separator, Toast, ToggleGroup
+- Components: Alert, Button, Card, Checkbox, `DrawerContent`, `DrawerDescription`, Drawer, `DrawerTitle`, Field, Input, Link, `PanelBody`, `PanelFooter`, `PanelHeader`, PaymentBrand, PlanFeatureList, Select, Separator, Tag, Toast, ToggleGroup
 - Skills: `azion-ui-navigation`, `azion-ui-microcopy`, `azion-ui-ux-heuristics`, `azion-ui-form`, `azion-ui-errors`
 
 ## Asked as
 
 change plan; plan selection; pricing plans drawer; choose plan; switch plan; monthly or yearly plans; compare plans; mudar plano; trocar plano; escolher plano; upgrade to pro; upgrade plan; plan upgrade; checkout; checkout drawer; upgrade drawer; purchase plan; fazer upgrade; assinar plano; finalizar compra; upgrade checkout; accept terms; checkout de upgrade; change my plan; upgrade plan drawer
 
-The drawer the Billing page opens from its Subscription Plan card. The user wants to compare tiers and move the account to one without leaving Billing: a Monthly or Yearly switch over the Free, Pro and Enterprise pricing cards, each with its features and one action. Continue with Pro stacks the Upgrade to Pro drawer on top (what is included, the charge, the payment method and the billing address, then Upgrade); Contact sales closes the drawer.
+The drawer the Billing page opens from its Subscription Plan card. The user wants to compare tiers and move the account to one without leaving Billing: a Monthly or Yearly switch over the Free, Pro and Enterprise plan cards, each with its features and one action (the current plan has none). Continue with Pro stacks the Upgrade to Pro drawer on top (what is included, the charge, the payment method and the billing address, then Upgrade); Contact sales closes the drawer.
 
 ## When to use
 
@@ -2527,7 +2527,7 @@ The drawer the Billing page opens from its Subscription Plan card. The user want
 - F. Body — `PanelBody` (required)
 - G. Description — `DrawerDescription` (plan drawer)
 - H. Billing period — `ToggleGroup` (required)
-- I. Plan — `PricingCard` (required)
+- I. Plan — `Card` (required)
 - J. Divider — `Separator` (required)
 - K. Pricing links — `Link` (required)
 - L. Sections — `Card` (required)
@@ -2561,7 +2561,7 @@ What each prop and event does, and the go-live code: [blocks/account/account-cha
 
 ## Don't
 
-- Don't let the current plan's action do anything; it is disabled and labelled `Current plan`.
+- Don't give the current plan an action or repeat `Current plan` on a disabled button; its tag already says it.
 - Don't ask for the card number again when one is on file; offer Change.
 - Don't toast a declined card; it is scoped to the Payment method section.
 
@@ -4723,7 +4723,7 @@ What each prop and event does, and the go-live code: [blocks/create/create-drawe
 ## Don't
 
 - Don't create in a dialog, or open a page for an item that lives inside a resource.
-- Don't add Cancel next to the commit button.
+- Don't leave Cancel out of the footer, and don't put it after the commit button.
 - Don't flag fields while the user is still typing, or colour a required field before a failed submit.
 - Don't hide a required field inside a collapsed section.
 - Don't reset the form on close; the content would jump while the drawer slides out.
@@ -4749,7 +4749,7 @@ What each prop and event does, and the go-live code: [blocks/create/create-drawe
 - Required fields carry the Required marker from the start; an error is a `Field.Error` with `role="alert"` and the control is `aria-invalid`.
 - The choice cards are a radio group named by the Domain source label; each card's title and description are the radio's name and description.
 - The loading button keeps its label and announces the busy state; the disabled `fieldset` keeps keyboard users out of the form while saving.
-- Escape, the close button and the overlay all dismiss; none of them submit. With typed input they open the Unsaved changes `alertdialog` first, focused on Keep editing; Escape there closes only the alert and the drawer keeps the form.
+- Escape, Cancel, the close button and the overlay all dismiss; none of them submit. With typed input they open the Unsaved changes `alertdialog` first, focused on Keep editing; Escape there closes only the alert and the drawer keeps the form.
 
 ## States
 
@@ -5616,7 +5616,7 @@ What each prop and event does, and the go-live code: [blocks/dashboard/dashboard
 - Default: the populated page for the selected period (`v-model:period`).
 - Loading: `loading` is set; tiles, chart, bar list and both tables render their own `Skeleton`; Open by severity holds Skeleton rows.
 - Empty: a period with no alerts (`kpis` is `{}` and every list is `[]`); tiles show a dash with no delta, and every region keeps its box with an `EmptyState` that says why and what to do next.
-- Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a quiet band and every region keeps its header over `Not available.`
+- Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a quiet band and every region keeps its header over a quiet gray band
 
 ## Related
 
@@ -5768,7 +5768,7 @@ What each prop and event does, and the go-live code: [blocks/dashboard/dashboard
 - Expanded: `defaultExpanded="requests"`; the Requests over time card open in the large `Dialog`, with the Line or Bar choice and a 420px plot.
 - MetricsOverview: six cross-product tiles and six highlight cards, each with a footer link to its product dashboard.
 - Usage: the Data usage page, consumption per meter and per project against the previous period.
-- Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a quiet band and every region keeps its header over `Not available.`
+- Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a quiet band and every region keeps its header over a quiet gray band
 - HostsNoMatch: `defaultSearch="kubernetes"`, a Top hosts search that matches no host or service; the other cards keep their figures and the table says No matching rows.
 
 ## Related
@@ -5891,7 +5891,7 @@ What each prop and event does, and the go-live code: [blocks/dashboard/dashboard
 - Default: the populated breakdown for the period (`v-model:period`).
 - Loading: `loading` is set; every tile, both charts and the table hold their place with a `Skeleton`.
 - Empty: nothing billed in the period (every kpi `0` and every list `[]`); tiles print `$0` with no delta or trend, the exports disable, and one page-level `EmptyState` replaces the stacked chart, the donut and the table.
-- Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a quiet band and every region keeps its header over `Not available.`
+- Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a quiet band and every region keeps its header over a quiet gray band
 
 ## Related
 
@@ -6015,7 +6015,7 @@ What each prop and event does, and the go-live code: [blocks/dashboard/dashboard
 - Editing: `v-model:editing` is `true`; handles and resize corners on every card, span tags in the headers, help line visible.
 - Loading: `loading` is set; every chart renders its own `Skeleton` inside its card; the layout holds its shape.
 - Empty: nothing recorded yet (`series` is `{}`, `sources` is `[]`); one bordered page-level `EmptyState` (`No requests yet`, with Create application as the next step) replaces the grid and the layout controls, instead of the same empty state in every card. A card left empty while others have data keeps its place and size and shows its own empty state.
-- Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a quiet band and every region keeps its header over `Not available.`
+- Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a quiet band and every region keeps its header over a quiet gray band
 
 ## Related
 
@@ -6130,7 +6130,7 @@ What each prop and event does, and the go-live code: [blocks/dashboard/dashboard
 - Default: the reported quarter (`v-model:quarter`).
 - Loading: `loading` is set; tiles and charts render their own `Skeleton`; goals and commentary hold Skeleton rows.
 - Empty: a quarter with nothing reported (`kpis` and `trends` are `{}`, `goals` and `notes` are `[]`); tiles show a dash with no delta, and one page-level `EmptyState` names the quarter and offers the next later one in place of the trend cards, goals and commentary.
-- Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a quiet band and every region keeps its header over `Not available.`
+- Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a quiet band and every region keeps its header over a quiet gray band
 
 ## Related
 
@@ -6248,7 +6248,7 @@ What each prop and event does, and the go-live code: [blocks/dashboard/dashboard
 - Loading: `loading`; the chart, rankings and trackers render their own `Skeleton`; incidents hold Skeleton rows.
 - Empty: a period with no samples (`overall.score: null`, every list `[]`); the score shows a dash with no band, and every region keeps its box with an empty state that names the period and says what fills it.
 - RealUser: the real-user monitoring page; the vitals and the trend tiles follow the Period select.
-- Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a quiet band and every region keeps its header over `Not available.`
+- Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a quiet band and every region keeps its header over a quiet gray band
 
 ## Related
 
@@ -6369,7 +6369,7 @@ What each prop and event does, and the go-live code: [blocks/dashboard/dashboard
 ## States
 
 - Default: populated Home for an account that owns resources (`metrics`, `projects`, `resources`, `domains`, `recents`): usage band, agent card, resource panels.
-- Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a quiet band and every region keeps its header over `Not available.`
+- Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a quiet band and every region keeps its header over a quiet gray band
 - Empty: `projects`, `resources`, `domains` and `recents` are all `[]`; a brand-new account gets the first-access screen with the greeting, the command prompt that opens the palette, and the three doors (create a project, add a domain with an availability check, set up an agent).
 - Summary: the classic overview; metric tiles with the window caption, the resources and recent activity tables, and the aside with monthly usage and a featured marketplace template.
 - Loading: `loading`; the usage tiles and the panels hold a skeleton of their content at their loaded size.
@@ -6488,7 +6488,7 @@ What each prop and event does, and the go-live code: [blocks/dashboard/dashboard
 - Default: results with verdicts, exceptions and the submissions table.
 - Loading: `loading`; tiles, donut and bar list render their own `Skeleton`, the summary card holds Skeleton lines and the table shows Skeleton rows.
 - Empty: nothing submitted yet (a zero `summary`, `[]` splits and `submissions`); tiles read zero, verdicts and sources keep their box with an `EmptyState`, and the Submissions card drops the filters and the table for one `EmptyState`.
-- Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a quiet band and every region keeps its header over `Not available.`
+- Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a quiet band and every region keeps its header over a quiet gray band
 - SubmissionsNoMatch: `defaultSearch="kubernetes"`, a Submissions search that matches no item; the figures and charts stay and the table says No matching items.
 
 ## Related
@@ -6613,7 +6613,7 @@ What each prop and event does, and the go-live code: [blocks/dashboard/dashboard
 - Loading: `loading`; every tile, chart and the table hold a `Skeleton`; Needs attention shows three placeholder rows.
 - Empty: no rule set yet (every list `[]`, tiles with `null` values); tiles read as dashes and one bordered `EmptyState` offers `Add rule set` instead of a grid of empty charts.
 - ByActor: request activity per actor with the rule that decided each request; NoMatch is a state of it.
-- Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a quiet band and every region keeps its header over `Not available.`
+- Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a quiet band and every region keeps its header over a quiet gray band
 - SourceIpNoMatch: `defaultSearch="kubernetes"`, a source IP search that matches no address, network or attack; the other cards keep their figures and the table says No matching rows.
 
 ## Related
@@ -6731,7 +6731,7 @@ What each prop and event does, and the go-live code: [blocks/dashboard/dashboard
 - Default: services reporting, both charts populated, open alerts in the rail.
 - Loading: `loading`; every tile, both charts and the rail hold Skeletons; the window switch stays usable.
 - Empty: no traffic yet (`latency: null` per service, no series, `alerts: []`); tiles show a dash, both charts say metrics appear once a service serves requests, and the rail reads `No open alerts`.
-- Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a quiet band and every region keeps its header over `Not available.`
+- Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a quiet band and every region keeps its header over a quiet gray band
 
 ## Related
 
@@ -6850,7 +6850,7 @@ What each prop and event does, and the go-live code: [blocks/dashboard/dashboard
 - Default: Traffic over the last 24 hours.
 - OwnPeriod: `v-model:view` set to Executive summary; the shared filter and chip are hidden and the quarter `ToggleGroup` shows.
 - Loading: `loading` with no `data`; tiles, chart and list render their Skeletons.
-- Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a `Couldn't load` band (each `StatTile` takes the `error`) and every region keeps its header over `Not available.`
+- Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a `Couldn't load` band (each `StatTile` takes the `error`) and every region keeps its header over a quiet gray band
 - Empty: `data` with no series and no bars; the tiles show dashes, the chart and the ranked list show their empty state (`No data in this period`).
 - Refetching: `loading` while `data` is shown, after a period change or Refresh; the chart holds the previous render at reduced opacity and Refresh shows its spinner.
 
@@ -8541,7 +8541,7 @@ What each prop and event does, and the go-live code: [blocks/edit/edit-rule-buil
 
 ## Don't
 
-- Don't put a Cancel button beside Save; the drawer's close button and the overlay close it.
+- Don't drop Cancel from the drawer footer or put it after Save; every create and edit drawer has Cancel first and the primary action last.
 - Don't nest groups inside groups; one level of Or over And is the whole model.
 - Don't draw criteria rows by hand; `AttributeEditor` grouped mode owns their labels, errors, limits and announcements.
 - Don't let the user switch an existing rule's phase; tell them to create a rule in the other phase.
@@ -8784,7 +8784,7 @@ What each prop and event does, and the go-live code: [blocks/edit/edit-variables
 - Don't offer Remove on the last remaining pair.
 - Don't drop invalid pasted lines silently, and don't add duplicate keys from a paste: replace the existing value and say so.
 - Don't reveal a saved secret value in the table, a tooltip or the copy control.
-- Don't add a Cancel button beside Save; the drawer's close button and the overlay close it.
+- Don't drop Cancel from the drawer footer or put it after Save; every create and edit drawer has Cancel first and the primary action last.
 - Don't keep Global on together with a specific scope.
 
 ## Copy
@@ -35677,6 +35677,7 @@ packages/ui/src/components/overlay/command/
 - Do not add an overlay, a portal or a close button by hand: `Drawer.Content` renders the overlay and the portal, and the header renders the close button while `closable` is true (the default).
 - Keep the drawer modal (the default). Use `:modal="false"` only when the reader must keep reading or using the page beside the drawer, such as an assistant that answers questions about the page.
 - While an action is in flight, set `:dismissible="false"` and `:closable="false"` together so nothing can close it.
+- A create or edit drawer's footer holds exactly two buttons: an outlined `Cancel` and the primary action (`Save`, `Create table`, `Send invitation`), Cancel first in reading order and the primary last, at the end. Cancel closes through the same unsaved-changes guard as the close button, the overlay and Escape (OD-1129-9). A drawer that only shows information closes with one `Done`.
 - Bind the open state with `v-model:open`, or `:open` plus an `@update:open` handler typed `(open: boolean) => void`. The payload is always a `boolean`, so the handler needs no cast and no `Boolean(...)`.
 
 ## Don’t

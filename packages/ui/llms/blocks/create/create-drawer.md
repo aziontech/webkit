@@ -43,7 +43,7 @@ An outlined medium `Button` where the list lives: under the section on the resou
 
 ### C. Panel header — `PanelHeader`, `DrawerTitle` (required)
 
-`DrawerTitle` with the action and object, a muted one-line description under it, and the drawer's own close button on the right. The close button, the overlay and Escape are the dismissal; there is no Cancel. Each goes through the unsaved-changes guard: it closes at once while the form is untouched, and asks Unsaved changes when the user has typed.
+`DrawerTitle` with the action and object, a muted one-line description under it, and the drawer's own close button on the right. The close button, the overlay, Escape and the footer's Cancel are the dismissal. Each goes through the unsaved-changes guard: it closes at once while the form is untouched, and asks Unsaved changes when the user has typed.
 
 ### D. Sections — `PanelBody`, `SettingsGroup` (required)
 
@@ -71,7 +71,7 @@ One info `Alert` at the end of the last section for a fact that governs the whol
 
 ### J. Footer — `PanelFooter`, `Button` (required)
 
-`PanelFooter` with one primary medium `Button`, alone on the right, labeled like the trigger, with `:loading` while the save is in flight.
+`PanelFooter` with two medium `Button`s at the end (OD-1129-9): an outlined Cancel first, which closes through the unsaved-changes guard and is disabled while the save is in flight, then the primary submit, labeled like the trigger, with `:loading` while the save is in flight.
 
 ### K. Certificate import — `SettingsGroup`, `Field`, `Button`, `PanelFooter` (optional)
 
@@ -104,11 +104,11 @@ The block takes its option lists, its starting values and the save state through
 | `loading`                                      | `boolean`                     | The save is in flight: the fieldset locks and the footer button spins.                                                                              |
 | `error`                                        | `string`                      | Why the save failed, shown in the danger `Alert` with Retry above the footer; the values stay.                                                      |
 
-| Event                    | Payload           | When                                                                                     |
-| ------------------------ | ----------------- | ---------------------------------------------------------------------------------------- |
-| `submit`                 | `(event, values)` | A valid Add domain, or Retry in the error alert; `values` adds `host`, the full address. |
-| `update:open`            | `(open)`          | The trigger, or the close button, the overlay or Escape once the guard allows it.        |
-| `update:environmentOpen` | `(open)`          | The Create environment option at the foot of the Environment select.                     |
+| Event                    | Payload           | When                                                                                      |
+| ------------------------ | ----------------- | ----------------------------------------------------------------------------------------- |
+| `submit`                 | `(event, values)` | A valid Add domain, or Retry in the error alert; `values` adds `host`, the full address.  |
+| `update:open`            | `(open)`          | The trigger, or Cancel, the close button, the overlay or Escape once the guard allows it. |
+| `update:environmentOpen` | `(open)`          | The Create environment option at the foot of the Environment select.                      |
 
 The `trigger` slot replaces the Add button (an environment menu, a row menu) and receives `open` to call.
 
@@ -166,7 +166,7 @@ Then delete the `sample.ts` import of `create-drawer.vue`.
 ## Don't
 
 - Don't create in a dialog, or open a page for an item that lives inside a resource.
-- Don't add Cancel next to the commit button.
+- Don't leave Cancel out of the footer, and don't put it after the commit button.
 - Don't flag fields while the user is still typing, or colour a required field before a failed submit.
 - Don't hide a required field inside a collapsed section.
 - Don't reset the form on close; the content would jump while the drawer slides out.
@@ -192,7 +192,7 @@ Then delete the `sample.ts` import of `create-drawer.vue`.
 - Required fields carry the Required marker from the start; an error is a `Field.Error` with `role="alert"` and the control is `aria-invalid`.
 - The choice cards are a radio group named by the Domain source label; each card's title and description are the radio's name and description.
 - The loading button keeps its label and announces the busy state; the disabled `fieldset` keeps keyboard users out of the form while saving.
-- Escape, the close button and the overlay all dismiss; none of them submit. With typed input they open the Unsaved changes `alertdialog` first, focused on Keep editing; Escape there closes only the alert and the drawer keeps the form.
+- Escape, Cancel, the close button and the overlay all dismiss; none of them submit. With typed input they open the Unsaved changes `alertdialog` first, focused on Keep editing; Escape there closes only the alert and the drawer keeps the form.
 
 ## States
 
@@ -890,6 +890,7 @@ export function certificateForDomain(certificates: CertificateSubject[], host: s
 
 ```ts
 <script setup lang="ts">
+  import Button from '@aziontech/ui/button'
   import DrawerContent from '@aziontech/ui/drawer-content'
   import Drawer from '@aziontech/ui/drawer-root'
   import DrawerTitle from '@aziontech/ui/drawer-title'
@@ -941,8 +942,6 @@ export function certificateForDomain(certificates: CertificateSubject[], host: s
     default(): unknown
     /** Content between the body and the footer, such as a save error. */
     alert(): unknown
-    /** Replaces the footer row with the submit button. */
-    footer(): unknown
   }>()
 
   const FIELDSET_CLASS = 'm-0 flex min-w-0 flex-col border-0 p-0'
@@ -1001,11 +1000,17 @@ export function certificateForDomain(certificates: CertificateSubject[], host: s
         <slot name="alert" />
 
         <PanelFooter>
-          <slot name="footer">
-            <div class="flex w-full flex-wrap items-center justify-end gap-(--spacing-sm)">
-              <SubmitButton :loading="busy">{{ submitLabel || title }}</SubmitButton>
-            </div>
-          </slot>
+          <div class="flex w-full flex-wrap items-center justify-end gap-(--spacing-sm)">
+            <Button
+              type="button"
+              label="Cancel"
+              variant="outline"
+              size="medium"
+              :disabled="busy"
+              @click="emit('update:open', false)"
+            />
+            <SubmitButton :loading="busy">{{ submitLabel || title }}</SubmitButton>
+          </div>
         </PanelFooter>
       </form>
     </DrawerContent>

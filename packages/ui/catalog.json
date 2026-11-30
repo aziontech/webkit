@@ -13307,7 +13307,7 @@
    "title": "Blocks/Account/AccountChangePlanDrawer",
    "source": "blocks/account/account-change-plan-drawer/account-change-plan-drawer.vue",
    "surface": "app",
-   "summary": "The Change plan drawer the Billing page opens from its Subscription Plan card: a Monthly or Yearly switch over the Free, Pro and Enterprise `PricingCard` cards, each with its feature list and one action, on an account that is on Free. Continue with Pro opens the Upgrade to Pro drawer on top of it, with what is included as a `PlanFeatureList`, and Contact sales closes it. In the upgrade drawer a declined card lands in an `Alert` in the Payment method card with the number invalid, and a payment-service failure raises an error toast with Retry. Built from `Drawer`, `PanelHeader`, `PanelBody`, `ToggleGroup`, `PricingCard`, `PlanFeatureList` and `Button`.",
+   "summary": "The Change plan drawer the Billing page opens from its Subscription Plan card: a Monthly or Yearly switch over the Free, Pro and Enterprise plan `Card`s, each headed by its plan name with the price in tabular figures, its feature list and one action (none on the current plan, which carries the Current plan tag), on an account that is on Free. Continue with Pro opens the Upgrade to Pro drawer on top of it, with what is included as a `PlanFeatureList`, and Contact sales closes it. In the upgrade drawer a declined card lands in an `Alert` in the Payment method card with the number invalid, and a payment-service failure raises an error toast with Retry. Built from `Drawer`, `PanelHeader`, `PanelBody`, `ToggleGroup`, `Card`, `Tag`, `PlanFeatureList` and `Button`.",
    "intents": [
     "change plan",
     "plan selection",
@@ -13359,9 +13359,9 @@
     "PanelHeader",
     "PaymentBrand",
     "PlanFeatureList",
-    "PricingCard",
     "Select",
     "Separator",
+    "Tag",
     "toast",
     "ToggleGroup"
    ],
@@ -13382,14 +13382,14 @@
     "@aziontech/ui/panel-header",
     "@aziontech/ui/payment-brand",
     "@aziontech/ui/plan-feature-list",
-    "@aziontech/ui/pricing-card",
     "@aziontech/ui/select",
     "@aziontech/ui/separator",
+    "@aziontech/ui/tag",
     "@aziontech/ui/toast",
     "@aziontech/ui/toggle-group"
    ],
    "primary": "Default",
-   "guidelinesSummary": "The drawer the Billing page opens from its Subscription Plan card. The user wants to compare tiers and move the account to one without leaving Billing: a Monthly or Yearly switch over the Free, Pro and Enterprise pricing cards, each with its features and one action. Continue with Pro stacks the Upgrade to Pro drawer on top (what is included, the charge, the payment method and the billing address, then Upgrade); Contact sales closes the drawer.",
+   "guidelinesSummary": "The drawer the Billing page opens from its Subscription Plan card. The user wants to compare tiers and move the account to one without leaving Billing: a Monthly or Yearly switch over the Free, Pro and Enterprise plan cards, each with its features and one action (the current plan has none). Continue with Pro stacks the Upgrade to Pro drawer on top (what is included, the charge, the payment method and the billing address, then Upgrade); Contact sales closes the drawer.",
    "variants": [
     {
      "name": "Checkout"
