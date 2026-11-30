@@ -33,9 +33,9 @@
     icon?: string
   }
 
-  /** A complementary group: its overline and its links. */
+  /** A complementary group: its label and its links. */
   export type DocTableOfContentsGroup = {
-    /** The group's overline label. */
+    /** The group label, in sentence case. */
     label: string
     /** The group's links, in the order they should read. */
     links: DocTableOfContentsLink[]
@@ -211,7 +211,7 @@
     >
       <p
         data-toc-title
-        class="m-0 text-overline-xs text-(--text-muted)"
+        class="m-0 text-label-sm text-(--text-muted)"
       >
         {{ railTitle }}
       </p>
@@ -291,7 +291,7 @@
       :data-testid="`${testId}__group`"
       class="flex flex-col gap-(--spacing-xs)"
     >
-      <p class="m-0 text-overline-xs text-(--text-muted)">{{ group.label }}</p>
+      <p class="m-0 text-label-sm text-(--text-muted)">{{ group.label }}</p>
 
       <ul class="m-0 flex list-none flex-col p-0">
         <li

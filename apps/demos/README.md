@@ -30,7 +30,7 @@ inline theme script. A host that deploys the demos sends the same headers (see t
 | `/resources/:id/edit`                | `edit/edit-resource`                                         | Edit with the save bar; Save updates the store, toasts and returns to the detail                                                                             |
 | `/resources/:id/delete`              | `edit/edit-delete-dialog` over the list                      | Typed confirmation; Delete removes the row, toasts and closes                                                                                                |
 | `/resources/:id/deploy`              | `state/state-async-submit`                                   | A deploy that runs outside the page: progress toast, then a toast with **Edit** and **Redeploy**                                                             |
-| `/settings`                          | `settings/settings-form`                                     | Account settings with save all / per group / per card                                                                                                        |
+| `/settings`                          | `settings/settings-form`                                     | Preferences (timezone, language, product updates); the name and email live on `/profile` only                                                                |
 | `/profile`                           | `account/account-user-profile`                               | The whole profile page: contributions year over year, then the profile, security, notification and preference tabs; Save updates the account menu and toasts |
 | `/onboarding` → `/plan` → `/profile` | `account/account-onboarding-form`                            | One wizard, its step bound to the route; creating the organization goes to the list                                                                          |
 | `/assistant`                         | `ai/ai-chat`                                                 | AI assistant: prompt, streamed answer with reasoning and sources, suggestions                                                                                |
@@ -88,6 +88,8 @@ content changes, which `npx @aziontech/ui diff <file>` lists:
 
 - `create-page` names the resource flow (breadcrumb, title, copy), takes the signed-in account and
   stops above the demo bar, like `create-ticket` and `onboarding-form` (`h-(--demo-viewport-height)`).
+- `settings-form` is the Preferences page: the General band (full name and email) is dropped, since
+  `/profile` owns them, the page is titled Preferences and its first band Time and language.
 - `table-view` stacks its rows on a phone and hands Delete to the page, which opens the shared
   delete dialog route.
 - `resource-detail` and `edit-resource` share one header and one tab set: the resource name, then

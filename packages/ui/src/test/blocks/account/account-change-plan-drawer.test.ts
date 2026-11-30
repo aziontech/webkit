@@ -30,6 +30,29 @@ describe('account-change-plan-drawer', () => {
     expect(grid.classList.contains('@md:grid-cols-2')).toBe(true)
   })
 
+  it('heads every tier with its plan name and shows Current plan once, as a tag', async () => {
+    const view = render(AccountChangePlanDrawer)
+    await fireEvent.click(view.getByRole('button', { name: 'Change plan' }))
+    const panel = await waitFor(() => {
+      expect(dialog()).not.toBeNull()
+      return dialog() as HTMLElement
+    })
+    const cards = Array.from(panel.querySelectorAll<HTMLElement>('[data-slot="plan-card"]'))
+    expect(cards.map((card) => card.querySelector('h3')?.textContent?.trim())).toEqual([
+      'Free',
+      'Pro',
+      'Enterprise'
+    ])
+    const free = cards[0]!
+    expect(free.querySelector('[data-testid="tag"]')?.textContent).toContain('Current plan')
+    expect(free.querySelectorAll('button')).toHaveLength(0)
+    expect(cards[1]!.querySelector('[data-slot="plan-price"]')?.textContent).toContain('$20')
+    expect(
+      cards[1]!.querySelector('[data-slot="plan-price"] span')?.classList.contains('tabular-nums')
+    ).toBe(true)
+    expect(panel.querySelector('.text-overline-md')).toBeNull()
+  })
+
   it('opens the checkout at the top of its body, not on the first form field', async () => {
     render(Checkout)
     await waitFor(() => expect(dialog()).not.toBeNull())

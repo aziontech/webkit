@@ -176,12 +176,12 @@
             </span>
           </ChartCard.Header>
           <ChartCard.Content>
-            <p
+            <div
               v-if="error"
-              class="text-body-sm text-(--text-muted)"
-            >
-              Not available.
-            </p>
+              data-slot="unavailable-band"
+              aria-hidden="true"
+              class="h-12 w-full rounded-(--shape-control) bg-(--bg-placeholder)"
+            />
             <DonutChart
               v-else
               :series="verdictSplit"
@@ -206,12 +206,12 @@
             </span>
           </ChartCard.Header>
           <ChartCard.Content>
-            <p
+            <div
               v-if="error"
-              class="text-body-sm text-(--text-muted)"
-            >
-              Not available.
-            </p>
+              data-slot="unavailable-band"
+              aria-hidden="true"
+              class="h-12 w-full rounded-(--shape-control) bg-(--bg-placeholder)"
+            />
             <BarList
               v-else
               :items="sourceItems"
@@ -240,12 +240,12 @@
             </span>
           </ChartCard.Header>
           <ChartCard.Content>
-            <p
+            <div
               v-if="error"
-              class="text-body-sm text-(--text-muted)"
-            >
-              Not available.
-            </p>
+              data-slot="unavailable-band"
+              aria-hidden="true"
+              class="h-12 w-full rounded-(--shape-control) bg-(--bg-placeholder)"
+            />
             <SubmissionsTable
               v-else-if="loading || submissions.length"
               :submissions="submissions"

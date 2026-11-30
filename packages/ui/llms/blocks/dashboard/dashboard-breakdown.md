@@ -111,7 +111,7 @@ resource (`web-app share of total`). The bar is a visual aid; the number is the 
 
 ### P. Load failure — `Alert` (required)
 
-When `error` is set, one danger `Alert` under the page heading says `Couldn't load <page>.` followed by the message, with Retry, which emits `retry`. Every region keeps its header and shows a quiet `Not available.` line in place of its content, and each tile shows a dash over a neutral `Couldn't load` band, so one failed request reads as one problem instead of a wall of red banners.
+When `error` is set, one danger `Alert` under the page heading says `Couldn't load <page>.` followed by the message, with Retry, which emits `retry`. Every region keeps its header and shows a quiet gray band in place of its content, with no words: the one page alert carries the message (OD-1129-10), and each tile shows a dash over a neutral `Couldn't load` band, so one failed request reads as one problem instead of a wall of red banners.
 
 ## Data
 
@@ -125,7 +125,7 @@ The block takes its figures and records through props and emits every action; it
 | `split`          | `ChartSeries[]`                   | This month's spend by category, one value per series, for the donut.                                                                   |
 | `contributors`   | `BreakdownDashboardContributor[]` | The Top contributors rows. `[]` shows No spend in this range.                                                                          |
 | `loading`        | `boolean`                         | The period is loading; every tile, both charts and the table show their skeleton, and the exports disable.                             |
-| `error`          | `string`                          | Why the period could not load; one danger `Alert` under the heading shows it with Retry, and the regions show `Not available.`         |
+| `error`          | `string`                          | Why the period could not load; one danger `Alert` under the heading shows it with Retry, and the regions show a quiet gray band        |
 | `v-model:period` | `string`                          | The selected period (`12m`, `6m`, `ytd`); default `12m`. Refetch when it changes.                                                      |
 
 | Event           | Payload         | When                                                                                                             |
@@ -196,7 +196,7 @@ Then delete `sample.ts` and its import.
 - Default: the populated breakdown for the period (`v-model:period`).
 - Loading: `loading` is set; every tile, both charts and the table hold their place with a `Skeleton`.
 - Empty: nothing billed in the period (every kpi `0` and every list `[]`); tiles print `$0` with no delta or trend, the exports disable, and one page-level `EmptyState` replaces the stacked chart, the donut and the table.
-- Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a quiet band and every region keeps its header over `Not available.`
+- Error: `error` is set; one danger `Alert` under the heading names what did not load, carries the message and offers Retry; tiles show a dash over a quiet band and every region keeps its header over a quiet gray band
 
 ## Related
 
@@ -210,7 +210,7 @@ Then delete `sample.ts` and its import.
 - `Default` — primary (the code below)
 - `Loading` — While the first response loads, every tile, both charts and the table hold their place with a Skeleton, so the grid does not reflow when data arrives.
 - `Empty` — Nothing was billed in the selected period. The tiles print $0 with no delta or trend, and one bordered page-level EmptyState, No spend in this period, replaces the stacked chart, the donut and the table.
-- `Error` — The request for the period failed: one danger `Alert` under the page heading names what did not load and offers Retry; the tiles read as dashes over a quiet band and every card keeps its header over a quiet `Not available.` line.
+- `Error` — The request for the period failed: one danger `Alert` under the page heading names what did not load and offers Retry; the tiles read as dashes over a quiet band and every card keeps its header over a quiet gray band with no words.
 
 Each variant is the same screen in another state: `get_block("dashboard/dashboard-breakdown", { variant })`, or the file under `blocks/dashboard/dashboard-breakdown/variants/`.
 
@@ -1115,12 +1115,12 @@ export const sampleContributors: BreakdownDashboardContributor[] = [
       </ChartCard.Action>
     </ChartCard.Header>
     <ChartCard.Content>
-      <p
+      <div
         v-if="error"
-        class="text-body-sm text-(--text-muted)"
-      >
-        Not available.
-      </p>
+        data-slot="unavailable-band"
+        aria-hidden="true"
+        class="h-12 w-full rounded-(--shape-control) bg-(--bg-placeholder)"
+      />
       <slot v-else />
     </ChartCard.Content>
   </ChartCard>

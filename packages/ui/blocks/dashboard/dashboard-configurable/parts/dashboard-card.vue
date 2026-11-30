@@ -22,7 +22,7 @@
     editing?: boolean
     /** The period is loading. */
     loading?: boolean
-    /** Why the period could not load; the card reads Not available. */
+    /** Why the period could not load; the card shows a quiet gray band. */
     error?: string
     /** The interval labels of a time chart. */
     labels?: string[]
@@ -92,12 +92,12 @@
       </ChartCard.Action>
     </ChartCard.Header>
     <ChartCard.Content>
-      <p
+      <div
         v-if="error"
-        class="text-body-sm text-(--text-muted)"
-      >
-        Not available.
-      </p>
+        data-slot="unavailable-band"
+        aria-hidden="true"
+        class="h-12 w-full rounded-(--shape-control) bg-(--bg-placeholder)"
+      />
       <DonutChart
         v-else-if="card.kind === 'donut'"
         :series="series"

@@ -3,10 +3,10 @@ name: drawer
 category: overlay
 structure: composition
 status: implemented
-spec_version: 10
-checksum: 8d4e413a8a17dfb5ea20548a895ce4e6736daf3c1519354f3ed073c15b361417
+spec_version: 11
+checksum: 526d6e779f078c37142b3d9bca0b9600219375c7caf0938f9e6b8dcff7676331
 created: 2026-05-22
-last_updated: 2026-11-27
+last_updated: 2026-11-29
 ---
 
 # Drawer — Component Spec
@@ -41,6 +41,7 @@ A panel that slides in from an edge of the screen and keeps the page behind it i
 - Do not add an overlay, a portal or a close button by hand: `Drawer.Content` renders the overlay and the portal, and the header renders the close button while `closable` is true (the default).
 - Keep the drawer modal (the default). Use `:modal="false"` only when the reader must keep reading or using the page beside the drawer, such as an assistant that answers questions about the page.
 - While an action is in flight, set `:dismissible="false"` and `:closable="false"` together so nothing can close it.
+- A create or edit drawer's footer holds exactly two buttons: an outlined `Cancel` and the primary action (`Save`, `Create table`, `Send invitation`), Cancel first in reading order and the primary last, at the end. Cancel closes through the same unsaved-changes guard as the close button, the overlay and Escape (OD-1129-9). A drawer that only shows information closes with one `Done`.
 - Bind the open state with `v-model:open`, or `:open` plus an `@update:open` handler typed `(open: boolean) => void`. The payload is always a `boolean`, so the handler needs no cast and no `Boolean(...)`.
 
 ## Usage

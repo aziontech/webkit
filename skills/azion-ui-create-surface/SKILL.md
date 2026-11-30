@@ -2,7 +2,7 @@
 name: azion-ui-create-surface
 description: Where a create or settings form LIVES, and what it is built from. Use whenever you add or review a flow that creates a resource, edits one, or asks a question that commits — a "New X" button, a create route, an "add" affordance inside a detail page, a settings tab. Fixes the surface (a first-level resource creates on a PAGE; anything created inside a resource opens a DRAWER; nothing creates in a dialog), the anatomy every one of them shares (Section band with a Hint glyph over a flush card of rows, control right or stacked when wide), what belongs behind the collapsed Advanced band (the endpoint's not-required, already-defaulted fields), and the commit model (create pages carry a persistent bar; settings pages mount one only once something is edited), and how a flow picks an existing resource (an Existing / New band whose picker carries search past 7 options and Load more).
 status: active
-last_updated: 2026-11-25
+last_updated: 2026-11-29
 scope: general
 enforced_by: [ui-verify, azion-ui-component-states, azion-ui-accessibility, azion-ui-prefer-over-custom]
 ---
@@ -176,8 +176,11 @@ it — a hidden bar still reserves its space.
 - **Per-band saves are for pages whose bands are genuinely separate records** (an application's build
   configuration vs. its branch controls). When the page is ONE record, a per-band Save asks which part
   of one record the reader meant.
-- **Drawers commit with one Save, alone on the right.** No Cancel: the panel's X, the overlay and
-  Escape are already the dismissal, and a fourth exit only competes with the commit for the eye.
+- **A create or edit drawer's footer is Cancel plus the primary action.** An outlined `Cancel`
+  first in reading order and the primary (`Save`, `Create table`) last, at the end, both medium.
+  Cancel closes through the same guard as the panel's X, the overlay and Escape. Every create and
+  edit drawer uses this one footer, so the reader never hunts for the way out (owner decision
+  OD-1129-9, 2026-11-29).
 - **Leaving never throws typed work away silently.** Every exit of a create or edit surface (a page's
   Cancel and header Back, a drawer's X, overlay and Escape, a route change) goes through one guard:
   `useUnsavedChanges(() => form)` from `@aziontech/ui/use-unsaved-changes` and one
@@ -278,7 +281,7 @@ would ship without search never exists.
 - Advanced holds only fields that are not required, already defaulted, and not the point of the form.
 - Nothing required is inside the disclosure; the collapsed region is `inert`.
 - Create page: persistent Cancel + Save (a create that runs an act instead of storing a resource names it: Purge). Settings page: bar mounts on first edit, with Discard.
-- Drawer: one Save, no Cancel.
+- Drawer: Cancel, then the primary action at the end.
 - A dirty form asks before Cancel, Back, X, overlay or Escape discards it; a clean one leaves at once.
 - Escape on a full-page create runs Cancel (`useEscapeToCancel`); edit and settings pages ignore it.
 - Save creates and stops — no deploy, no publish, no charge as a side effect.

@@ -1,18 +1,18 @@
 # AccountChangePlanDrawer (`account/account-change-plan-drawer`)
 
-> The Change plan drawer the Billing page opens from its Subscription Plan card: a Monthly or Yearly switch over the Free, Pro and Enterprise `PricingCard` cards, each with its feature list and one action, on an account that is on Free. Continue with Pro opens the Upgrade to Pro drawer on top of it, with what is included as a `PlanFeatureList`, and Contact sales closes it. In the upgrade drawer a declined card lands in an `Alert` in the Payment method card with the number invalid, and a payment-service failure raises an error toast with Retry. Built from `Drawer`, `PanelHeader`, `PanelBody`, `ToggleGroup`, `PricingCard`, `PlanFeatureList` and `Button`.
+> The Change plan drawer the Billing page opens from its Subscription Plan card: a Monthly or Yearly switch over the Free, Pro and Enterprise plan `Card`s, each headed by its plan name with the price in tabular figures, its feature list and one action (none on the current plan, which carries the Current plan tag), on an account that is on Free. Continue with Pro opens the Upgrade to Pro drawer on top of it, with what is included as a `PlanFeatureList`, and Contact sales closes it. In the upgrade drawer a declined card lands in an `Alert` in the Payment method card with the number invalid, and a payment-service failure raises an error toast with Retry. Built from `Drawer`, `PanelHeader`, `PanelBody`, `ToggleGroup`, `Card`, `Tag`, `PlanFeatureList` and `Button`.
 
 - Surface: app
 - Source: `blocks/account/account-change-plan-drawer/account-change-plan-drawer.vue` in `@aziontech/ui`
 - MCP: `get_block("account/account-change-plan-drawer")`
-- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [Checkbox](../../components/checkbox.md), `DrawerContent`, `DrawerDescription`, [Drawer](../../components/drawer.md), `DrawerTitle`, [Field](../../components/field.md), [Input](../../components/input.md), [Link](../../components/link.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [PaymentBrand](../../components/payment-brand.md), [PlanFeatureList](../../components/plan-feature-list.md), [PricingCard](../../components/pricing-card.md), [Select](../../components/select.md), [Separator](../../components/separator.md), [Toast](../../components/toast.md), [ToggleGroup](../../components/toggle-group.md)
+- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [Checkbox](../../components/checkbox.md), `DrawerContent`, `DrawerDescription`, [Drawer](../../components/drawer.md), `DrawerTitle`, [Field](../../components/field.md), [Input](../../components/input.md), [Link](../../components/link.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [PaymentBrand](../../components/payment-brand.md), [PlanFeatureList](../../components/plan-feature-list.md), [Select](../../components/select.md), [Separator](../../components/separator.md), [Tag](../../components/tag.md), [Toast](../../components/toast.md), [ToggleGroup](../../components/toggle-group.md)
 - Skills: `azion-ui-navigation`, `azion-ui-microcopy`, `azion-ui-ux-heuristics`, `azion-ui-form`, `azion-ui-errors`
 
 ## Asked as
 
 change plan; plan selection; pricing plans drawer; choose plan; switch plan; monthly or yearly plans; compare plans; mudar plano; trocar plano; escolher plano; upgrade to pro; upgrade plan; plan upgrade; checkout; checkout drawer; upgrade drawer; purchase plan; fazer upgrade; assinar plano; finalizar compra; upgrade checkout; accept terms; checkout de upgrade; change my plan; upgrade plan drawer
 
-The drawer the Billing page opens from its Subscription Plan card. The user wants to compare tiers and move the account to one without leaving Billing: a Monthly or Yearly switch over the Free, Pro and Enterprise pricing cards, each with its features and one action. Continue with Pro stacks the Upgrade to Pro drawer on top (what is included, the charge, the payment method and the billing address, then Upgrade); Contact sales closes the drawer.
+The drawer the Billing page opens from its Subscription Plan card. The user wants to compare tiers and move the account to one without leaving Billing: a Monthly or Yearly switch over the Free, Pro and Enterprise plan cards, each with its features and one action (the current plan has none). Continue with Pro stacks the Upgrade to Pro drawer on top (what is included, the charge, the payment method and the billing address, then Upgrade); Contact sales closes the drawer.
 
 ## When to use
 
@@ -29,7 +29,7 @@ The drawer the Billing page opens from its Subscription Plan card. The user want
 
 ### A. Trigger and actions — `Button` (required)
 
-`Change plan` (outlined) opens the drawer. In each pricing card one large action: the current plan is disabled, the upgrade is `primary`, the rest `outline`. In the upgrade drawer: Change, Cancel and Update on the payment method, and the footer's Cancel and Upgrade (`type="submit"`, `:loading` while submitting).
+`Change plan` (outlined) opens the drawer. In each plan card one large action in the card footer: the upgrade is `primary`, the rest `outline`. The current plan shows no button, because its `Current plan` tag already says so (OD-1129-8). In the upgrade drawer: Change, Cancel and Update on the payment method, and the footer's Cancel and Upgrade (`type="submit"`, `:loading` while submitting).
 
 ### B. Drawer — `Drawer` (required)
 
@@ -59,9 +59,9 @@ Says why the user is here before the cards: `Compare what each tier includes bef
 
 `Monthly` or `Yearly`, `aria-label="Billing period"`, defaulting to Yearly. In the plan drawer it reprices the cards; in the upgrade drawer it sits in the Summary card's header and switches the charge rows.
 
-### I. Plan — `PricingCard` (required)
+### I. Plan — `Card` (required)
 
-One per tier, `variant="contained"`, aligned, actions at the bottom: price with prefix and suffix, details line, the `Current plan` tag on the current tier, a `PlanFeatureList` headed by what it builds on (`All Free features, plus:`).
+One per tier, and every tier has the same head (OD-1129-8): the plan name as the card title (`text-title-sm`, sentence case, never a spaced uppercase eyebrow), the `Current plan` `Tag` beside it on the current tier, then the price in the body font with tabular numbers (`text-heading-md tabular-nums`) and its period in muted body text, the details line, and a `PlanFeatureList` headed by what it builds on (`All Free features, plus:`). The marketing `PricingCard`, with its eyebrow, stays on the public pricing bands.
 
 ### J. Divider — `Separator` (required)
 
@@ -105,7 +105,7 @@ The plate before the card on file in the Payment method section, named after the
 
 ### T. Included features — `PlanFeatureList` (required)
 
-What's included in the upgrade drawer, under its visible heading: one check per feature, with the usage allowance as the label and the overage price as its description. Do not hand-write the list with your own check icons. The pricing cards use the same `PlanFeatureList` in their slot, so every feature list in the flow reads the same.
+What's included in the upgrade drawer, under its visible heading: one check per feature, with the usage allowance as the label and the overage price as its description. Do not hand-write the list with your own check icons. The plan cards use the same `PlanFeatureList`, so every feature list in the flow reads the same.
 
 ### Toasts — through `toast`
 
@@ -131,7 +131,7 @@ The block takes its plans and prices through props and emits the upgrade; it fet
 
 | Event         | Payload           | When                                                                                                                                    |
 | ------------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `plan-select` | `(event, plan)`   | A pricing card's action; Continue with Pro also opens the upgrade drawer.                                                               |
+| `plan-select` | `(event, plan)`   | A plan card's action; Continue with Pro also opens the upgrade drawer.                                                                  |
 | `upgrade`     | `(event, values)` | Upgrade passed validation: `{ period, card, address }`, `card` is `null` for the card on file. Retry in the error toast sends it again. |
 
 To go live, render the block from a page that owns the request and pass what it returns:
@@ -172,7 +172,7 @@ Then delete `sample.ts` and its import.
 
 ## Don't
 
-- Don't let the current plan's action do anything; it is disabled and labelled `Current plan`.
+- Don't give the current plan an action or repeat `Current plan` on a disabled button; its tag already says it.
 - Don't ask for the card number again when one is on file; offer Change.
 - Don't toast a declined card; it is scoped to the Payment method section.
 
@@ -916,6 +916,7 @@ export const cardErrorsOf = (card: ChangePlanDrawerCard): Record<CardField, stri
 ```ts
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
+  import Card from '@aziontech/ui/card'
   import DrawerContent from '@aziontech/ui/drawer-content'
   import DrawerDescription from '@aziontech/ui/drawer-description'
   import Drawer from '@aziontech/ui/drawer-root'
@@ -923,7 +924,7 @@ export const cardErrorsOf = (card: ChangePlanDrawerCard): Record<CardField, stri
   import PanelBody from '@aziontech/ui/panel-body'
   import PanelHeader from '@aziontech/ui/panel-header'
   import PlanFeatureList from '@aziontech/ui/plan-feature-list'
-  import PricingCard from '@aziontech/ui/pricing-card'
+  import Tag from '@aziontech/ui/tag'
   import ToggleGroup from '@aziontech/ui/toggle-group'
   import { computed } from 'vue'
 
@@ -983,42 +984,68 @@ export const cardErrorsOf = (card: ChangePlanDrawerCard): Record<CardField, stri
               :key="plan.id"
               class="flex min-w-0"
             >
-              <PricingCard
-                equal-height
+              <Card
                 class="w-full"
-                :title="plan.name"
-                :value="plan.value"
-                :prefix="plan.prefix"
-                :suffix="plan.suffix"
-                :show-prefix="plan.showPrefix"
-                :show-suffix="plan.showSuffix"
-                :pricing-details="plan.details"
-                :show-tag="plan.current"
-                tag-label="Current plan"
-                actions-position="bottom"
-                variant="contained"
-                action-label=""
+                data-slot="plan-card"
               >
-                <div class="flex w-full flex-col gap-(--spacing-md)">
-                  <p
-                    v-if="plan.featuresTitle"
-                    class="m-0 text-body-sm text-(--text-muted)"
-                  >
-                    {{ plan.featuresTitle }}
-                  </p>
-                  <PlanFeatureList :items="plan.features" />
+                <template #header>
+                  <div class="flex w-full min-w-0 items-center gap-(--spacing-xs)">
+                    <h3 class="min-w-0 text-title-sm text-(--text-default) [word-break:break-word]">
+                      {{ plan.name }}
+                    </h3>
+                    <Tag
+                      v-if="plan.current"
+                      label="Current plan"
+                      severity="neutral"
+                      size="small"
+                    />
+                  </div>
+                </template>
+                <div class="flex w-full min-w-0 flex-col gap-(--spacing-lg)">
+                  <div class="flex w-full min-w-0 flex-col gap-(--spacing-2xs)">
+                    <p
+                      data-slot="plan-price"
+                      class="m-0 flex flex-wrap items-baseline gap-x-(--spacing-2xs)"
+                    >
+                      <span class="text-heading-md text-(--text-default) tabular-nums">{{
+                        plan.showPrefix ? `${plan.prefix}${plan.value}` : plan.value
+                      }}</span>
+                      <span
+                        v-if="plan.showSuffix && plan.suffix"
+                        class="text-body-sm text-(--text-muted)"
+                        >{{ plan.suffix }}</span
+                      >
+                    </p>
+                    <p
+                      v-if="plan.details"
+                      class="m-0 text-body-sm text-(--text-muted) @md:min-h-[2lh]"
+                    >
+                      {{ plan.details }}
+                    </p>
+                  </div>
+                  <div class="flex w-full flex-col gap-(--spacing-md)">
+                    <p
+                      v-if="plan.featuresTitle"
+                      class="m-0 text-body-sm text-(--text-muted)"
+                    >
+                      {{ plan.featuresTitle }}
+                    </p>
+                    <PlanFeatureList :items="plan.features" />
+                  </div>
                 </div>
-                <template #actions>
+                <template
+                  v-if="!plan.current"
+                  #footer
+                >
                   <Button
                     :label="plan.actionLabel"
                     :variant="plan.action === 'upgrade' ? 'primary' : 'outline'"
-                    :disabled="plan.current"
                     size="large"
                     class="w-full"
                     @click="(event: MouseEvent) => emit('choose', event, plan)"
                   />
                 </template>
-              </PricingCard>
+              </Card>
             </div>
           </div>
         </div>

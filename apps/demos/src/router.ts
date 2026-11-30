@@ -91,8 +91,8 @@ const routes: RouteRecordRaw[] = [
     name: 'settings',
     component: () => import('./pages/settings-form-page.vue'),
     meta: {
-      title: 'Profile - Account settings',
-      breadcrumbs: [{ label: 'Account settings' }, { label: 'Profile' }]
+      title: 'Preferences - Account settings',
+      breadcrumbs: [{ label: 'Account settings' }, { label: 'Preferences' }]
     }
   },
   {

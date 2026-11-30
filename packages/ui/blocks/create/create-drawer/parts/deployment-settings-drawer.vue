@@ -14,7 +14,6 @@
 
   import { useDrawerGuard } from '../composables/use-drawer-guard'
   import FormDrawer from './form-drawer.vue'
-  import SubmitButton from './submit-button.vue'
   import UnsavedChangesDialog from './unsaved-changes-dialog.vue'
 
   const bindingPolicies = [
@@ -87,6 +86,7 @@
 <template>
   <FormDrawer
     :open="open"
+    submit-label="Create deployment settings"
     title="Create deployment settings"
     description="A Deployment Setting says how a deploy routes: whether versions lock the resource IDs they shipped with, and how many of them take traffic. An environment publishes with exactly one."
     shortcut-label="Create deployment settings"
@@ -230,12 +230,6 @@
         </Field.Label>
       </div>
     </SettingsGroup>
-    <template #footer>
-      <div class="flex w-full flex-wrap items-center justify-between gap-(--spacing-sm)">
-        <div class="flex min-w-0 items-center gap-(--spacing-sm)" />
-        <SubmitButton :loading="submitting">Create deployment settings</SubmitButton>
-      </div>
-    </template>
   </FormDrawer>
 
   <UnsavedChangesDialog

@@ -179,6 +179,23 @@ describe('create-drawer', () => {
     expect(view.emitted('update:open')?.at(-1)).toEqual([false])
   })
 
+  it('ends the footer with Cancel then the primary action, and Cancel goes through the guard', async () => {
+    const view = render(CreateInDrawer)
+    await fireEvent.click(screen.getByRole('button', { name: 'Add domain' }))
+    const dialog = await screen.findByRole('dialog')
+    const footer = dialog.querySelector('[data-testid="panel-footer"]') as HTMLElement
+    const labels = Array.from(footer.querySelectorAll('button')).map((button) =>
+      visibleText(button)
+    )
+    expect(labels).toEqual(['Cancel', 'Add domain'])
+    await fireEvent.update(within(dialog).getByRole('textbox', { name: /Domain/ }), 'acme-store')
+    await fireEvent.click(buttonIn(footer, 'Cancel'))
+    const confirm = await screen.findByRole('alertdialog')
+    await fireEvent.click(within(confirm).getByRole('button', { name: 'Discard changes' }))
+    await waitFor(() => expect(document.querySelector('[role="dialog"]')).toBeNull(), wait)
+    expect(view.emitted('update:open')?.at(-1)).toEqual([false])
+  })
+
   it('lists the environments it is given instead of the sample', async () => {
     render(CreateInDrawer, {
       props: {

@@ -66,6 +66,7 @@
             :active="drawerOpen"
             :submitting="submitting"
             @submit="submit"
+            @cancel="drawerOpen = false"
           >
             <NetworkListFields />
           </VariablesDrawerForm>

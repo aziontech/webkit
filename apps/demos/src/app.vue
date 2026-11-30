@@ -26,7 +26,7 @@
   const consolePages = [
     { label: 'Resources', icon: 'az az-box', href: '/resources' },
     { label: 'Profile', icon: 'az az-user', href: '/profile' },
-    { label: 'Settings', icon: 'az az-settings', href: '/settings' }
+    { label: 'Preferences', icon: 'az az-settings', href: '/settings' }
   ]
 
   const route = useRoute()
@@ -285,7 +285,7 @@
           </DropdownMenu.Item>
           <DropdownMenu.Item
             value="settings"
-            label="Account settings"
+            label="Preferences"
           >
             <template #trailing>
               <i

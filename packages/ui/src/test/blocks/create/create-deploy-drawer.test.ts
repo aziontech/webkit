@@ -120,6 +120,19 @@ describe('create-deploy-drawer keyboard', () => {
     expect(view.emitted<unknown[]>('submit')?.[0]?.[0]).toBeInstanceOf(Event)
   })
 
+  it('ends the footer with Cancel then Deploy, and Cancel closes without deploying', async () => {
+    const view = render(CreateDeployDrawer, { props: { open: true } })
+    const dialog = await screen.findByRole('dialog')
+    const footer = dialog.querySelector('[data-testid="panel-footer"]') as HTMLElement
+    const buttons = within(footer).getAllByRole('button')
+    expect(buttons).toHaveLength(2)
+    expect(buttons[0]!.textContent?.trim()).toBe('Cancel')
+    expect(buttons[1]!.textContent?.trim().startsWith('Deploy')).toBe(true)
+    await fireEvent.click(within(footer).getByRole('button', { name: 'Cancel' }))
+    await waitFor(() => expect(view.emitted<unknown[]>('update:open')?.at(-1)).toEqual([false]))
+    expect(view.emitted('submit')).toBeUndefined()
+  })
+
   it('ignores the shortcut while a build runs', async () => {
     const view = render(CreateDeployDrawer, {
       props: { open: true, build: { name: 'acme-store', version: 'C7', elapsed: 4 } }

@@ -34,7 +34,7 @@ const dashboards = {
 
 describe('dashboard blocks · a failed period', () => {
   it.each(Object.entries(dashboards))(
-    '%s shows one danger alert with one Retry, and only quiet tiles and cards',
+    '%s shows one danger alert with one Retry, and only quiet tiles and wordless card bands',
     async (_name, Dashboard) => {
       const view = render(Dashboard, { props: { error: 'The API answered 503.' } })
       const alerts = view.container.querySelectorAll(
@@ -49,6 +49,13 @@ describe('dashboard blocks · a failed period', () => {
       expect(retries).toHaveLength(1)
       for (const band of view.container.querySelectorAll('[data-testid="stat-tile__empty-label"]'))
         expect(band.getAttribute('data-severity')).toBe('neutral')
+      expect(view.container.textContent).not.toContain('Not available')
+      const bands = view.container.querySelectorAll('[data-slot="unavailable-band"]')
+      expect(bands.length).toBeGreaterThan(0)
+      for (const band of bands) {
+        expect(band.getAttribute('aria-hidden')).toBe('true')
+        expect(band.textContent).toBe('')
+      }
       await fireEvent.click(retries[0]!)
       expect(view.emitted('retry')).toHaveLength(1)
     }

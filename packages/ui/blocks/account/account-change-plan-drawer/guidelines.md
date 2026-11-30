@@ -1,6 +1,6 @@
 # Change plan drawer
 
-The drawer the Billing page opens from its Subscription Plan card. The user wants to compare tiers and move the account to one without leaving Billing: a Monthly or Yearly switch over the Free, Pro and Enterprise pricing cards, each with its features and one action. Continue with Pro stacks the Upgrade to Pro drawer on top (what is included, the charge, the payment method and the billing address, then Upgrade); Contact sales closes the drawer.
+The drawer the Billing page opens from its Subscription Plan card. The user wants to compare tiers and move the account to one without leaving Billing: a Monthly or Yearly switch over the Free, Pro and Enterprise plan cards, each with its features and one action (the current plan has none). Continue with Pro stacks the Upgrade to Pro drawer on top (what is included, the charge, the payment method and the billing address, then Upgrade); Contact sales closes the drawer.
 
 ## When to use
 
@@ -17,7 +17,7 @@ The drawer the Billing page opens from its Subscription Plan card. The user want
 
 ### A. Trigger and actions — `Button` (required)
 
-`Change plan` (outlined) opens the drawer. In each pricing card one large action: the current plan is disabled, the upgrade is `primary`, the rest `outline`. In the upgrade drawer: Change, Cancel and Update on the payment method, and the footer's Cancel and Upgrade (`type="submit"`, `:loading` while submitting).
+`Change plan` (outlined) opens the drawer. In each plan card one large action in the card footer: the upgrade is `primary`, the rest `outline`. The current plan shows no button, because its `Current plan` tag already says so (OD-1129-8). In the upgrade drawer: Change, Cancel and Update on the payment method, and the footer's Cancel and Upgrade (`type="submit"`, `:loading` while submitting).
 
 ### B. Drawer — `Drawer` (required)
 
@@ -47,9 +47,9 @@ Says why the user is here before the cards: `Compare what each tier includes bef
 
 `Monthly` or `Yearly`, `aria-label="Billing period"`, defaulting to Yearly. In the plan drawer it reprices the cards; in the upgrade drawer it sits in the Summary card's header and switches the charge rows.
 
-### I. Plan — `PricingCard` (required)
+### I. Plan — `Card` (required)
 
-One per tier, `variant="contained"`, aligned, actions at the bottom: price with prefix and suffix, details line, the `Current plan` tag on the current tier, a `PlanFeatureList` headed by what it builds on (`All Free features, plus:`).
+One per tier, and every tier has the same head (OD-1129-8): the plan name as the card title (`text-title-sm`, sentence case, never a spaced uppercase eyebrow), the `Current plan` `Tag` beside it on the current tier, then the price in the body font with tabular numbers (`text-heading-md tabular-nums`) and its period in muted body text, the details line, and a `PlanFeatureList` headed by what it builds on (`All Free features, plus:`). The marketing `PricingCard`, with its eyebrow, stays on the public pricing bands.
 
 ### J. Divider — `Separator` (required)
 
@@ -93,7 +93,7 @@ The plate before the card on file in the Payment method section, named after the
 
 ### T. Included features — `PlanFeatureList` (required)
 
-What's included in the upgrade drawer, under its visible heading: one check per feature, with the usage allowance as the label and the overage price as its description. Do not hand-write the list with your own check icons. The pricing cards use the same `PlanFeatureList` in their slot, so every feature list in the flow reads the same.
+What's included in the upgrade drawer, under its visible heading: one check per feature, with the usage allowance as the label and the overage price as its description. Do not hand-write the list with your own check icons. The plan cards use the same `PlanFeatureList`, so every feature list in the flow reads the same.
 
 ### Toasts — through `toast`
 
@@ -119,7 +119,7 @@ The block takes its plans and prices through props and emits the upgrade; it fet
 
 | Event         | Payload           | When                                                                                                                                    |
 | ------------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `plan-select` | `(event, plan)`   | A pricing card's action; Continue with Pro also opens the upgrade drawer.                                                               |
+| `plan-select` | `(event, plan)`   | A plan card's action; Continue with Pro also opens the upgrade drawer.                                                                  |
 | `upgrade`     | `(event, values)` | Upgrade passed validation: `{ period, card, address }`, `card` is `null` for the card on file. Retry in the error toast sends it again. |
 
 To go live, render the block from a page that owns the request and pass what it returns:
@@ -160,7 +160,7 @@ Then delete `sample.ts` and its import.
 
 ## Don't
 
-- Don't let the current plan's action do anything; it is disabled and labelled `Current plan`.
+- Don't give the current plan an action or repeat `Current plan` on a disabled button; its tag already says it.
 - Don't ask for the card number again when one is on file; offer Change.
 - Don't toast a declined card; it is scoped to the Payment method section.
 

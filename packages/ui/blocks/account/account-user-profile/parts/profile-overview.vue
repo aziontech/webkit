@@ -122,6 +122,43 @@
         height="1.75rem"
       />
     </div>
+    <div
+      class="grid grid-cols-2 gap-(--layout-group-gap) md:hidden"
+      role="group"
+      aria-label="Platform contribution metrics"
+      data-slot="metrics-compact"
+    >
+      <StatTile
+        label="Contributions"
+        :value="activeYear?.totalContributions ?? 0"
+        :delta="activeYear?.contributionsDelta || null"
+        delta-label="vs. last year"
+        :loading="loading"
+      />
+      <StatTile
+        label="Deployments"
+        :value="activeYear?.deployments ?? 0"
+        :loading="loading"
+      />
+      <StatTile
+        label="Agent tasks"
+        :value="activeYear?.copilotTasks ?? 0"
+        :loading="loading"
+      />
+      <StatTile
+        label="Longest streak"
+        :value="activeYear?.longestStreakDays ?? 0"
+        unit="days"
+        :loading="loading"
+      />
+      <StatTile
+        class="col-span-2"
+        label="Current streak"
+        :value="activeYear?.currentStreakDays ?? 0"
+        unit="days"
+        :loading="loading"
+      />
+    </div>
     <div class="max-md:hidden">
       <StatTileGroup aria-label="Platform contribution metrics">
         <StatTile

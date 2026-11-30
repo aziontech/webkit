@@ -305,6 +305,7 @@
           :submitting="submitting"
           :save-error="saveError"
           @submit="submit"
+          @cancel="drawerOpen = false"
         >
           <VariablesEntries
             :editing="!!editing"

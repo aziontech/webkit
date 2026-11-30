@@ -16,8 +16,6 @@
     saving.value = true
     setTimeout(() => {
       profile.value = values
-      account.name = values.fullName.trim()
-      account.email = values.email.trim()
       saving.value = false
     }, 900)
   }

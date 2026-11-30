@@ -211,12 +211,12 @@
             </ChartCard.Action>
           </ChartCard.Header>
           <ChartCard.Content>
-            <p
+            <div
               v-if="error"
-              class="text-body-sm text-(--text-muted)"
-            >
-              Not available.
-            </p>
+              data-slot="unavailable-band"
+              aria-hidden="true"
+              class="h-12 w-full rounded-(--shape-control) bg-(--bg-placeholder)"
+            />
             <div
               v-else
               class="grid grid-cols-1 items-center gap-(--spacing-lg) md:grid-cols-[minmax(0,12rem)_1fr]"
@@ -289,12 +289,12 @@
             </span>
           </ChartCard.Header>
           <ChartCard.Content>
-            <p
+            <div
               v-if="error"
-              class="text-body-sm text-(--text-muted)"
-            >
-              Not available.
-            </p>
+              data-slot="unavailable-band"
+              aria-hidden="true"
+              class="h-12 w-full rounded-(--shape-control) bg-(--bg-placeholder)"
+            />
             <BarList
               v-else
               :items="applications"
@@ -315,12 +315,12 @@
             </span>
           </ChartCard.Header>
           <ChartCard.Content>
-            <p
+            <div
               v-if="error"
-              class="text-body-sm text-(--text-muted)"
-            >
-              Not available.
-            </p>
+              data-slot="unavailable-band"
+              aria-hidden="true"
+              class="h-12 w-full rounded-(--shape-control) bg-(--bg-placeholder)"
+            />
             <BarList
               v-else
               :items="locations"

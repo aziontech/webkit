@@ -2,8 +2,6 @@
   import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
-  import FieldError from '@aziontech/ui/field-error'
-  import Input from '@aziontech/ui/input'
   import Item from '@aziontech/ui/item'
   import Kbd from '@aziontech/ui/kbd'
   import LanguageSelect from '@aziontech/ui/language-select'
@@ -16,7 +14,7 @@
   import { toast } from '@aziontech/ui/toast'
   import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
   import { useUnsavedChanges } from '@aziontech/ui/use-unsaved-changes'
-  import { computed, nextTick, reactive, ref, watch } from 'vue'
+  import { computed, reactive, watch } from 'vue'
   import { onBeforeRouteLeave } from 'vue-router'
 
   import { sampleProfile } from './settings-form.sample'
@@ -70,8 +68,7 @@
 
   const saved = computed<SettingsFormProfile>(() => props.profile ?? sampleProfile)
   const form = reactive<SettingsFormProfile>({ ...saved.value })
-  const SAVE_TOAST = 'profile-save'
-  const submitted = ref(false)
+  const SAVE_TOAST = 'preferences-save'
   const submitting = computed(() => props.loading)
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
@@ -94,18 +91,8 @@
     }
   )
 
-  const nameEmpty = computed(() => !form.fullName.trim())
-  const emailEmpty = computed(() => !form.email.trim())
-  const emailInvalid = computed(() => !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(form.email.trim()))
-  const isValid = computed(() => !nameEmpty.value && !emailInvalid.value)
-
   const submit = (event: Event) => {
     if (submitting.value) return
-    submitted.value = true
-    if (!isValid.value) {
-      nextTick(() => document.getElementById(nameEmpty.value ? 'full-name' : 'email')?.focus())
-      return
-    }
     toast.dismiss(SAVE_TOAST)
     emit('submit', event, { ...form })
   }
@@ -123,14 +110,12 @@
       if (!before || now) return
       if (props.error) return
       commit()
-      submitted.value = false
-      toast.success('Profile saved.', { id: SAVE_TOAST })
+      toast.success('Preferences saved.', { id: SAVE_TOAST })
     }
   )
 
   const discard = (event: MouseEvent) => {
     restore()
-    submitted.value = false
     emit('discard', event)
   }
 </script>
@@ -138,93 +123,27 @@
 <template>
   <form
     class="flex flex-1 flex-col"
-    aria-labelledby="profile-title"
+    aria-labelledby="preferences-title"
     novalidate
     @submit.prevent="submit"
   >
     <div class="layout-column-form layout-boundary flex flex-1 flex-col">
       <PageHeader
-        title="Profile"
-        description="Define and manage personal account preferences."
+        title="Preferences"
+        description="Choose the timezone, language and emails for your account. Your name and email are on your profile."
         size="small"
-        title-id="profile-title"
+        title-id="preferences-title"
       />
 
       <fieldset
         class="layout-section-start mx-0 flex min-w-0 flex-col border-0 p-0"
         :disabled="submitting"
       >
-        <legend class="sr-only">Profile settings</legend>
+        <legend class="sr-only">Preferences</legend>
 
         <section class="flex flex-col gap-(--layout-group-gap)">
           <Subheader
-            title="General"
-            size="small"
-          />
-          <Card :padded="false">
-            <template #default>
-              <Item.List>
-                <SettingsRow
-                  title="Full name"
-                  description="The name shown across your account."
-                >
-                  <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
-                    <div class="flex w-full flex-col gap-(--spacing-xs)">
-                      <Input
-                        id="full-name"
-                        v-model="form.fullName"
-                        size="large"
-                        :disabled="submitting"
-                        class="w-full"
-                        aria-label="Full name"
-                        required
-                        :invalid="submitted && nameEmpty"
-                        :aria-describedby="submitted && nameEmpty ? 'full-name-error' : undefined"
-                      />
-                      <FieldError
-                        v-if="submitted && nameEmpty"
-                        id="full-name-error"
-                        >This field is required.</FieldError
-                      >
-                    </div>
-                  </div>
-                </SettingsRow>
-                <SettingsRow
-                  title="Email"
-                  description="Used for sign-in and notifications."
-                >
-                  <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
-                    <div class="flex w-full flex-col gap-(--spacing-xs)">
-                      <Input
-                        id="email"
-                        v-model="form.email"
-                        type="email"
-                        size="large"
-                        :disabled="submitting"
-                        class="w-full"
-                        aria-label="Email"
-                        required
-                        :invalid="submitted && (emailEmpty || emailInvalid)"
-                        :aria-describedby="submitted && emailInvalid ? 'email-error' : undefined"
-                      />
-                      <FieldError
-                        v-if="submitted && emailInvalid"
-                        id="email-error"
-                        >{{
-                          emailEmpty ? 'This field is required.' : 'Enter a valid email address.'
-                        }}</FieldError
-                      >
-                    </div>
-                  </div>
-                </SettingsRow>
-              </Item.List>
-            </template>
-          </Card>
-        </section>
-
-        <section class="layout-section-start flex flex-col gap-(--layout-group-gap)">
-          <Subheader
-            title="Preferences"
+            title="Time and language"
             size="small"
           />
           <Card :padded="false">

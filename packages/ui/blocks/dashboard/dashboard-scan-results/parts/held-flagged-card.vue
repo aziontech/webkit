@@ -23,12 +23,12 @@
   <div class="lg:col-span-4">
     <Card title="Held and flagged">
       <template #default>
-        <p
+        <div
           v-if="error"
-          class="text-body-sm text-(--text-muted)"
-        >
-          Not available.
-        </p>
+          data-slot="unavailable-band"
+          aria-hidden="true"
+          class="h-12 w-full rounded-(--shape-control) bg-(--bg-placeholder)"
+        />
         <div
           v-else-if="loading || !summary"
           aria-busy="true"

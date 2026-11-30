@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
+  import Card from '@aziontech/ui/card'
   import DrawerContent from '@aziontech/ui/drawer-content'
   import DrawerDescription from '@aziontech/ui/drawer-description'
   import Drawer from '@aziontech/ui/drawer-root'
@@ -7,7 +8,7 @@
   import PanelBody from '@aziontech/ui/panel-body'
   import PanelHeader from '@aziontech/ui/panel-header'
   import PlanFeatureList from '@aziontech/ui/plan-feature-list'
-  import PricingCard from '@aziontech/ui/pricing-card'
+  import Tag from '@aziontech/ui/tag'
   import ToggleGroup from '@aziontech/ui/toggle-group'
   import { computed } from 'vue'
 
@@ -67,42 +68,68 @@
               :key="plan.id"
               class="flex min-w-0"
             >
-              <PricingCard
-                equal-height
+              <Card
                 class="w-full"
-                :title="plan.name"
-                :value="plan.value"
-                :prefix="plan.prefix"
-                :suffix="plan.suffix"
-                :show-prefix="plan.showPrefix"
-                :show-suffix="plan.showSuffix"
-                :pricing-details="plan.details"
-                :show-tag="plan.current"
-                tag-label="Current plan"
-                actions-position="bottom"
-                variant="contained"
-                action-label=""
+                data-slot="plan-card"
               >
-                <div class="flex w-full flex-col gap-(--spacing-md)">
-                  <p
-                    v-if="plan.featuresTitle"
-                    class="m-0 text-body-sm text-(--text-muted)"
-                  >
-                    {{ plan.featuresTitle }}
-                  </p>
-                  <PlanFeatureList :items="plan.features" />
+                <template #header>
+                  <div class="flex w-full min-w-0 items-center gap-(--spacing-xs)">
+                    <h3 class="min-w-0 text-title-sm text-(--text-default) [word-break:break-word]">
+                      {{ plan.name }}
+                    </h3>
+                    <Tag
+                      v-if="plan.current"
+                      label="Current plan"
+                      severity="neutral"
+                      size="small"
+                    />
+                  </div>
+                </template>
+                <div class="flex w-full min-w-0 flex-col gap-(--spacing-lg)">
+                  <div class="flex w-full min-w-0 flex-col gap-(--spacing-2xs)">
+                    <p
+                      data-slot="plan-price"
+                      class="m-0 flex flex-wrap items-baseline gap-x-(--spacing-2xs)"
+                    >
+                      <span class="text-heading-md text-(--text-default) tabular-nums">{{
+                        plan.showPrefix ? `${plan.prefix}${plan.value}` : plan.value
+                      }}</span>
+                      <span
+                        v-if="plan.showSuffix && plan.suffix"
+                        class="text-body-sm text-(--text-muted)"
+                        >{{ plan.suffix }}</span
+                      >
+                    </p>
+                    <p
+                      v-if="plan.details"
+                      class="m-0 text-body-sm text-(--text-muted) @md:min-h-[2lh]"
+                    >
+                      {{ plan.details }}
+                    </p>
+                  </div>
+                  <div class="flex w-full flex-col gap-(--spacing-md)">
+                    <p
+                      v-if="plan.featuresTitle"
+                      class="m-0 text-body-sm text-(--text-muted)"
+                    >
+                      {{ plan.featuresTitle }}
+                    </p>
+                    <PlanFeatureList :items="plan.features" />
+                  </div>
                 </div>
-                <template #actions>
+                <template
+                  v-if="!plan.current"
+                  #footer
+                >
                   <Button
                     :label="plan.actionLabel"
                     :variant="plan.action === 'upgrade' ? 'primary' : 'outline'"
-                    :disabled="plan.current"
                     size="large"
                     class="w-full"
                     @click="(event: MouseEvent) => emit('choose', event, plan)"
                   />
                 </template>
-              </PricingCard>
+              </Card>
             </div>
           </div>
         </div>

@@ -37,7 +37,7 @@ An outlined medium `Button` reading Deploy inside `DrawerTrigger`, on the servic
 
 ### B. Panel header — `PanelHeader`, `DrawerTitle` (required)
 
-`DrawerTitle` reads Deploy, or Build and deployment while a version is being built first. The drawer's own close button sits on the right; no Cancel anywhere.
+`DrawerTitle` reads Deploy, or Build and deployment while a version is being built first. The drawer's own close button sits on the right, and the footer's Cancel closes it too.
 
 ### C. Sections — `PanelBody`, `SettingsGroup`, `Skeleton`, `Alert`, `Spinner` (required)
 
@@ -61,7 +61,7 @@ Choice cards, a `RadioGroup` with `variant="card"` and one item per environment 
 
 ### H. Projects impacted and commit — `Item`, `Tag`, `Link`, `Tooltip`, `Popover`, `PanelFooter`, `Button` (required on a service)
 
-Every project the chosen environment's shared Deployment Settings deploy to, grouped by environment, the current one tagged Selected, with its domains shown like the Project card. `PanelFooter` holds one primary medium `Button` reading Deploy on the right, of `type="submit"`. On its left, once a version differs from the live one, one muted line counts the changes and names the environment they go live in.
+Every project the chosen environment's shared Deployment Settings deploy to, grouped by environment, the current one tagged Selected, with its domains shown like the Project card. `PanelFooter` holds an outlined medium Cancel `Button`, then the primary medium `Button` reading Deploy at the end, of `type="submit"`, like every create and edit drawer (OD-1129-9). On its left, once a version differs from the live one, one muted line counts the changes and names the environment they go live in.
 
 ### I. Shortcut keycap — `Kbd` (optional)
 

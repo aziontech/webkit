@@ -310,6 +310,16 @@ describe('view/view-rule-list block', () => {
     expect(drawer.querySelector<HTMLInputElement>('#rule-name')!.value).toBe('Docs rewrite')
   })
 
+  it('ends the rule builder footer with Cancel then Save, and Cancel closes it (EditRule)', async () => {
+    render(EditRule)
+    const drawer = await waitFor(() => document.querySelector<HTMLElement>('[role="dialog"]')!)
+    const footer = drawer.querySelector('[data-testid="panel-footer"]') as HTMLElement
+    const buttons = Array.from(footer.querySelectorAll('button'))
+    expect(buttons.map((button) => button.textContent?.trim())).toEqual(['Cancel', 'Save'])
+    await fireEvent.click(buttons[0]!)
+    await waitFor(() => expect(document.querySelector('[role="dialog"]')).toBeNull())
+  })
+
   it('opens the rule builder as Edit rule from a name and as Add rule from the header (EditRule)', async () => {
     const view = await renderEditRuleClosed()
     await fireEvent.click(view.getByRole('button', { name: 'Edit Docs rewrite' }))

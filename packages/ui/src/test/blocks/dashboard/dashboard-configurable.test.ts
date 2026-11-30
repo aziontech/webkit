@@ -40,7 +40,10 @@ describe('dashboard/dashboard-configurable', () => {
       "Couldn't load the traffic overview. The API answered 503."
     )
     expect(view.container.textContent).not.toContain('payments-api')
-    expect(view.getAllByText('Not available.').length).toBeGreaterThan(1)
+    expect(view.container.textContent).not.toContain('Not available')
+    const bands = view.container.querySelectorAll('[data-slot="unavailable-band"]')
+    expect(bands.length).toBeGreaterThan(1)
+    for (const band of bands) expect(band.getAttribute('aria-hidden')).toBe('true')
     const retries = view.getAllByRole('button', { name: 'Retry' })
     expect(retries).toHaveLength(1)
     await fireEvent.click(retries[0]!)
