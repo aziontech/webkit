@@ -4840,3 +4840,19 @@ Budget-raise: combobox 18.2 KB → 18.4 KB (measured 18.36 KB): a Combobox optio
 Budget-raise: schema-form 70.75 KB → 70.8 KB (measured 70.76 KB): a Combobox option row is its own component that reads the highlighted row itself, so an arrow key re-renders the two rows whose highlight changes instead of every row of every lazy chunk (combobox-1k-move 15 → 4 component updates, R1-N6-3)
 
 Budget-raise: media-split-section 18.05 KB → 18.1 KB (measured 18.05 KB): LazyNodes now reports when a mounted chunk follows an unmounted one and can reveal the chunk of the first selected option, which replaces the Select's scan for a placeholder between two options (R1-N6-4)
+
+## Raises after run R1 E1 (2026-11-29)
+
+Budget-raise: console-layout-root 91.8 KB → 93.0 KB (measured 92.97 KB): Command's items fallback ranks every entry itself and mounts its rows lazily, 40 at a time in ranked order, with the keyboard reveal and the sentinel (command-1k 750 → 120 ms, R1-E1-1..3)
+
+Budget-raise: site-layout 91.4 KB → 92.6 KB (measured 92.56 KB): Command's items fallback ranks every entry itself and mounts its rows lazily, 40 at a time in ranked order, with the keyboard reveal and the sentinel (command-1k 750 → 120 ms, R1-E1-1..3)
+
+Budget-raise: doc-layout 82.05 KB → 83.2 KB (measured 83.18 KB): Command's items fallback ranks every entry itself and mounts its rows lazily, 40 at a time in ranked order, with the keyboard reveal and the sentinel (command-1k 750 → 120 ms, R1-E1-1..3)
+
+Budget-raise: console-layout 92.4 KB → 93.6 KB (measured 93.56 KB): Command's items fallback ranks every entry itself and mounts its rows lazily, 40 at a time in ranked order, with the keyboard reveal and the sentinel (command-1k 750 → 120 ms, R1-E1-1..3)
+
+Budget-raise: command 34.2 KB → 35.4 KB (measured 35.38 KB): Command's items fallback ranks every entry itself and mounts its rows lazily, 40 at a time in ranked order, with the keyboard reveal and the sentinel (command-1k 750 → 120 ms, R1-E1-1..3)
+
+Budget-raise: command-root 27.6 KB → 27.8 KB (measured 27.75 KB): Command's items fallback ranks every entry itself and mounts its rows lazily, 40 at a time in ranked order, with the keyboard reveal and the sentinel (command-1k 750 → 120 ms, R1-E1-1..3)
+
+Budget-raise: command-list 6.05 KB → 7.15 KB (measured 7.11 KB): Command's items fallback ranks every entry itself and mounts its rows lazily, 40 at a time in ranked order, with the keyboard reveal and the sentinel (command-1k 750 → 120 ms, R1-E1-1..3)

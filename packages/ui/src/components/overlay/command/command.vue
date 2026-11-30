@@ -10,13 +10,13 @@
   import DialogTitle from '../dialog/dialog-title.vue'
   import PanelHeader from '../panel/panel-header.vue'
   import { useCommandActive } from './composables/use-command-active'
+  import { useCommandDataWindow } from './composables/use-command-data-window'
   import { useCommandOrder } from './composables/use-command-order'
   import { useCommandPages } from './composables/use-command-pages'
   import { useCommandRegistry } from './composables/use-command-registry'
   import { useCommandShortcut } from './composables/use-command-shortcut'
   import { useCommandView } from './composables/use-command-view'
   import {
-    type CommandDataWindow,
     CommandInjectionKey,
     type CommandItemData,
     type CommandItemValue,
@@ -106,39 +106,23 @@
   const previousActiveEl = ref<HTMLElement | null>(null)
   let pageChangedWhileClosed = false
   const emptyParts = shallowRef(0)
-  const dataWindow = shallowRef<CommandDataWindow | null>(null)
+  const dataWindow = useCommandDataWindow()
 
   const { ranking, capped, groupStats, visibleItems, navigableItems } = useCommandOrder(
     registered,
     query,
     registry.refresh,
-    () => dataWindow.value !== null
+    dataWindow.ordered
   )
 
-  const visibleCount = computed(() => dataWindow.value?.total.value ?? visibleItems.value.length)
-
-  function revealFor(key: string, index: number, length: number) {
-    const window = dataWindow.value
-    if (!window?.more.value) return false
-    if (key === 'End' || (key === 'ArrowUp' && index <= 0)) window.revealAll()
-    else if (key === 'ArrowDown' && index === length - 1) window.grow()
-    else return false
-    return true
-  }
-
-  function registerDataWindow(window: CommandDataWindow) {
-    dataWindow.value = window
-    return () => {
-      if (dataWindow.value === window) dataWindow.value = null
-    }
-  }
+  const visibleCount = computed(() => dataWindow.count(computed(() => visibleItems.value.length)))
 
   const pages = useCommandPages(pageModel, (name) => {
     pageModel.value = name
     query.value = ''
     nextTick(() => resetActive())
   })
-  const active = useCommandActive(navigableItems, query, pages.popPage, revealFor)
+  const active = useCommandActive(navigableItems, query, pages.popPage, dataWindow.reveal)
   const { activeValue, resetActive } = active
 
   function setOpen(value: boolean) {
@@ -249,7 +233,7 @@
     noMatch: noMatchState,
     noMatchText,
     registerEmpty,
-    registerDataWindow
+    registerDataWindow: dataWindow.register
   })
 </script>
 

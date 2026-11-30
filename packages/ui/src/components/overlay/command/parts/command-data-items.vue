@@ -1,5 +1,4 @@
 <script setup lang="ts">
-  import { useIntersectionObserver } from '@vueuse/core'
   import { computed, inject, onBeforeUnmount, ref, watch } from 'vue'
 
   import { scrollParent } from '../../../../composables/use-lazy-chunks'
@@ -38,16 +37,26 @@
     limit.value = WINDOW
   })
 
-  useIntersectionObserver(
-    sentinelEl,
-    ([entry]) => {
-      if (entry?.isIntersecting) grow()
-    },
-    { root: computed(() => scrollParent(sentinelEl.value)), rootMargin: '200px 0px' }
-  )
+  let observer: IntersectionObserver | null = null
+
+  watch(sentinelEl, (el) => {
+    observer?.disconnect()
+    observer = null
+    if (!el || typeof IntersectionObserver === 'undefined') return
+    observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) grow()
+      },
+      { root: scrollParent(el), rootMargin: '200px 0%' }
+    )
+    observer.observe(el)
+  })
 
   const unregister = ctx.registerDataWindow({ total, more, grow, revealAll })
-  onBeforeUnmount(unregister)
+  onBeforeUnmount(() => {
+    observer?.disconnect()
+    unregister()
+  })
 </script>
 
 <template>
