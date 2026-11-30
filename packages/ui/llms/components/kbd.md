@@ -114,7 +114,7 @@ Kbd is non-interactive: it has no hover, focus, active, or disabled states and e
 </script>
 
 <template>
-  <div class="flex flex-wrap items-center gap-4">
+  <div class="flex flex-wrap items-center gap-(--spacing-md)">
     <Kbd
       meta
       size="small"

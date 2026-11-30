@@ -120,6 +120,18 @@ export const EXAMPLE_DATA_MESSAGES = {
     'An autocomplete value that is not an HTML autofill token (off, on, email, username, ' +
     'new-password, current-password, one-time-code, tel, postal-code, cc-number…). The browser ' +
     'ignores a value it does not know, so the field fills nothing.',
+  'raw-spacing':
+    'A raw Tailwind spacing step (gap-4, px-2, -ms-2) in an example or block. A copied screen ' +
+    'should space with the tokens: gap-(--spacing-md), px-(--spacing-xs), or the layout steps ' +
+    'gap-(--layout-group-gap) and gap-(--layout-section-gap) (audit A6-012, rules/azion-ui-tokens.md).',
+  'third-party-image':
+    'An image in an example or block loads from a third-party host (a favicon service, a social ' +
+    'avatar, a stock photo). Every view of the copied screen would call that host: ship the file ' +
+    'in @aziontech/ui/assets, import it, or point at example.com (audit A6-302).',
+  'sandbox-escape':
+    'A sandbox that allows both allow-scripts and allow-same-origin lets the framed page remove ' +
+    'its own sandbox. Drop allow-same-origin, or build the token list with Embed, which adds it ' +
+    'only for a foreign origin (audit A5-488).',
   'new-tab-unannounced':
     'A raw link with target="_blank" says nothing about the new tab to assistive technology. ' +
     'Use Link (it adds the common.newTab words) or add a visually hidden common.newTab span.',
@@ -197,14 +209,34 @@ function validAutocomplete(value) {
 
 const AUTOCOMPLETE = /(?<![\w:.-])autocomplete=(?:"([^"{}]*)"|'([^'{}]*)')/g
 
+const IMAGE_URL =
+  /\bhttps?:\/\/((?:[a-z0-9-]+\.)+[a-z]{2,})(?:[/?][^\s"'`)]*?)?(?:\.(?:png|jpe?g|gif|webp|avif|svg|ico)\b|\/favicons?\b|[?&]domain=)/gi
+
+const FIRST_PARTY_IMAGE_HOSTS = ['azion.com', 'azion.app', 'azionedge.net']
+
+const firstPartyImage = (host) =>
+  RESERVED.test(host) ||
+  FIRST_PARTY_IMAGE_HOSTS.some((allowed) => host === allowed || host.endsWith(`.${allowed}`))
+
+const RAW_SPACING =
+  /(?<=["'`\s:])-?(?:gap|gap-[xy]|p[xytblrse]?|m[xytblrse]?|space-[xy])-(?:[1-9]\d*(?:\.5)?|0\.5)(?![\w.-])/g
+
+const SANDBOX_ESCAPE =
+  /(["'`])(?:(?!\1).)*?\b(?:allow-scripts\b(?:(?!\1).)*?\ballow-same-origin|allow-same-origin\b(?:(?!\1).)*?\ballow-scripts)\b(?:(?!\1).)*?\1/gs
+
 export function scanExampleCopy(content, rel) {
   const found = []
   for (const _ of content.matchAll(MISSPELLED)) found.push('misspelled-name')
+  if (/\.(vue|ts|js)$/.test(rel))
+    for (const _ of content.matchAll(SANDBOX_ESCAPE)) found.push('sandbox-escape')
   if (rel.endsWith('.vue'))
     for (const match of content.matchAll(AUTOCOMPLETE))
       if (!validAutocomplete(match[1] ?? match[2])) found.push('autocomplete-token')
   if (!COPY_DIRS.test(rel)) return found
+  for (const match of content.matchAll(IMAGE_URL))
+    if (!firstPartyImage(match[1].toLowerCase())) found.push('third-party-image')
   for (const _ of content.matchAll(DEAD_LINK)) found.push('dead-link')
+  if (rel.endsWith('.vue')) for (const _ of content.matchAll(RAW_SPACING)) found.push('raw-spacing')
   for (const _ of content.matchAll(PLACEHOLDER)) found.push('placeholder-copy')
   if (rel.endsWith('.vue'))
     for (const match of content.matchAll(RAW_NEW_TAB))

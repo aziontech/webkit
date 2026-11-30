@@ -84,11 +84,11 @@
       >
         <HoverCardTrigger>
           <span
-            class="inline-flex items-center gap-(--spacing-xs) px-1 text-label-xs text-(--text-muted)"
+            class="inline-flex items-center gap-(--spacing-xs) px-(--spacing-2xs) text-label-xs text-(--text-muted)"
           >
             <span
               v-if="lead"
-              class="inline-flex items-center gap-1 tabular-nums"
+              class="inline-flex items-center gap-(--spacing-2xs) tabular-nums"
             >
               <i
                 :class="[lead.icon, 'text-body-xs leading-none text-(--text-default)']"
@@ -111,7 +111,7 @@
         <HoverCardContent>
           <span class="flex max-w-80 min-w-60 flex-col gap-(--spacing-xs)">
             <span class="text-label-md text-(--text-default)">{{ thread.title }}</span>
-            <span class="flex flex-col gap-1 text-body-xs text-(--text-muted)">
+            <span class="flex flex-col gap-(--spacing-2xs) text-body-xs text-(--text-muted)">
               <span
                 v-for="item in products"
                 :key="item.label"
@@ -148,7 +148,7 @@
             </span>
             <span
               v-if="thread.changes?.length"
-              class="flex flex-col gap-1 border-t border-(--border-default) pt-(--spacing-xs)"
+              class="flex flex-col gap-(--spacing-2xs) border-t border-(--border-default) pt-(--spacing-xs)"
             >
               <span
                 v-for="change in thread.changes"

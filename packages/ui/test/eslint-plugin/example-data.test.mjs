@@ -213,3 +213,68 @@ test('autocomplete-token stays silent on autofill tokens, bound values and aria-
   ])
     assert.deepEqual(copy(content), [], content)
 })
+
+test('third-party-image fires on an image loaded from a third-party host in an example or block', () => {
+  for (const content of [
+    "avatar: 'https://avatars.githubusercontent.com/u/1?v=4.png'",
+    '<img src="https://www.w3.org/favicon.ico" alt="" />',
+    "icon: 'https://www.google.com/s2/favicons?domain=example.com'",
+    '"image": "https://images.unsplash.com/photo-1.jpg"'
+  ])
+    assert.deepEqual(copy(content), ['third-party-image'], content)
+})
+
+test('third-party-image stays silent on first-party and reserved hosts, links and components', () => {
+  for (const content of [
+    "image: 'https://www.azion.com/assets/content/blog/og.png'",
+    '<img src="https://example.com/avatar.png" alt="" />',
+    '<Link href="https://github.com/aziontech">GitHub</Link>',
+    "import logo from '@aziontech/ui/assets/placeholder-image.svg'"
+  ])
+    assert.deepEqual(copy(content), [], content)
+  assert.deepEqual(copy('<img src="https://www.w3.org/favicon.ico" />', COMPONENT), [])
+})
+
+test('sandbox-escape fires on a sandbox that allows scripts and the same origin', () => {
+  for (const content of [
+    '<iframe sandbox="allow-scripts allow-same-origin" src="/x" />',
+    "const SANDBOX = 'allow-same-origin allow-forms allow-scripts'"
+  ]) {
+    assert.deepEqual(copy(content), ['sandbox-escape'], content)
+    assert.deepEqual(copy(content, COMPONENT), ['sandbox-escape'], content)
+  }
+})
+
+test('sandbox-escape stays silent on one of the two, or the two in separate strings', () => {
+  for (const content of [
+    '<iframe sandbox="allow-scripts allow-forms" src="/x" />',
+    "const base = 'allow-scripts'\nconst foreign = 'allow-same-origin'",
+    "(foreign ? [...SANDBOX, 'allow-same-origin'] : SANDBOX).join(' ')"
+  ])
+    assert.deepEqual(copy(content, COMPONENT), [], content)
+})
+
+test('raw-spacing fires on a raw Tailwind spacing step in an example or block', () => {
+  for (const content of [
+    '<div class="flex gap-4">',
+    '<div class="flex flex-col gap-2 md:gap-6">',
+    '<Avatar class="-ms-2" />',
+    '<p class="px-1 py-0.5">',
+    "<div :class=\"open ? 'mt-3' : ''\">"
+  ])
+    assert.ok(copy(content).length > 0 && copy(content).every((id) => id === 'raw-spacing'), content)
+  assert.deepEqual(copy('<div class="flex gap-2 md:gap-6">'), ['raw-spacing', 'raw-spacing'])
+})
+
+test('raw-spacing stays silent on tokens, zero, sizes and outside copyable files', () => {
+  for (const content of [
+    '<div class="flex gap-(--spacing-md) px-(--spacing-xs)">',
+    '<ul class="m-0 p-0 list-none">',
+    '<div class="size-4 h-8 w-64 max-w-3xl">',
+    '<Icon name="map-4" />',
+    '<div class="gap-(--layout-group-gap)">'
+  ])
+    assert.deepEqual(copy(content), [], content)
+  assert.deepEqual(copy('<div class="gap-4">', COMPONENT), [])
+  assert.deepEqual(copy("const gap = 'gap-4'", 'packages/ui/examples/card/data.ts'), [])
+})

@@ -13,11 +13,11 @@
 
 <template>
   <div class="flex flex-col gap-6">
-    <ul class="flex flex-col gap-3">
+    <ul class="flex flex-col gap-(--spacing-sm)">
       <li
         v-for="person in people"
         :key="person.name"
-        class="flex items-center gap-3"
+        class="flex items-center gap-(--spacing-sm)"
       >
         <Avatar
           :label="person.name"
@@ -27,7 +27,7 @@
         <span class="text-body-sm text-(--text-default)">{{ person.name }}</span>
       </li>
     </ul>
-    <div class="flex flex-wrap items-end gap-4">
+    <div class="flex flex-wrap items-end gap-(--spacing-md)">
       <Avatar
         v-for="size in sizes"
         :key="'image-' + size"

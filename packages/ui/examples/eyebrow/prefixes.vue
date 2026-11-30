@@ -3,7 +3,7 @@
 </script>
 
 <template>
-  <div class="flex flex-col items-start gap-4">
+  <div class="flex flex-col items-start gap-(--spacing-md)">
     <Eyebrow prefix="//">Functions</Eyebrow>
     <Eyebrow prefix="<>">Open source</Eyebrow>
     <Eyebrow prefix="</>">Built for developers</Eyebrow>
