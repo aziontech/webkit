@@ -23,7 +23,7 @@ export interface UseScrollOverflowReturn {
 
 export function useScrollOverflow(options: UseScrollOverflowOptions): UseScrollOverflowReturn {
   const overflowing = ref(true)
-  let hydrating = getCurrentInstance()?.vnode.el
+  const hydrating = getCurrentInstance()?.vnode.el
 
   let observedEl: globalThis.HTMLElement | null = null
   let stop: (() => void) | null = null
@@ -46,18 +46,12 @@ export function useScrollOverflow(options: UseScrollOverflowOptions): UseScrollO
     () => [toValue(options.target), toValue(options.vertical), toValue(options.horizontal)],
     () => {
       const el = toValue(options.target)
-      if (el !== observedEl) {
-        unobserve()
-        if (el) {
-          observedEl = el
-          stop = watchBox(el, measure)
-          if (hydrating) {
-            hydrating = null
-            return
-          }
-        }
+      if (el === observedEl) return measure()
+      unobserve()
+      if (el) {
+        observedEl = el
+        stop = watchBox(el, measure, !hydrating)
       }
-      measure()
     },
     { flush: 'post', immediate: true }
   )

@@ -89,7 +89,7 @@ const fadeStyleOf = ({ top, bottom, left, right, cover, size }: ScrollFadeEdges)
 
 export function useScrollFade(options: UseScrollFadeOptions): UseScrollFadeReturn {
   const edges = ref<ScrollFadeEdges>({ ...EMPTY })
-  let hydrating = getCurrentInstance()?.vnode.el
+  const hydrating = getCurrentInstance()?.vnode.el
 
   let observedEl: globalThis.HTMLElement | null = null
   let stop: (() => void) | null = null
@@ -110,18 +110,12 @@ export function useScrollFade(options: UseScrollFadeOptions): UseScrollFadeRetur
 
   const observe = () => {
     const el = toValue(options.enabled) ? toValue(options.target) : null
-    if (el !== observedEl) {
-      unobserve()
-      if (el) {
-        observedEl = el
-        stop = watchBox(el, measure)
-        if (hydrating) {
-          hydrating = null
-          return
-        }
-      }
-    }
-    measure()
+    if (el === observedEl) return measure()
+    unobserve()
+    if (el) {
+      observedEl = el
+      stop = watchBox(el, measure, !hydrating)
+    } else measure()
   }
 
   watch(

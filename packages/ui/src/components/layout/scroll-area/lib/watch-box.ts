@@ -1,4 +1,8 @@
-export const watchBox = (el: globalThis.HTMLElement, measure: () => void): (() => void) => {
+export const watchBox = (
+  el: globalThis.HTMLElement,
+  measure: () => void,
+  now?: unknown
+): (() => void) => {
   let children: globalThis.Element[] = []
   const sizeObserver = new globalThis.ResizeObserver(measure)
   const syncChildren = () => {
@@ -14,6 +18,7 @@ export const watchBox = (el: globalThis.HTMLElement, measure: () => void): (() =
   })
   childObserver.observe(el, { childList: true })
   syncChildren()
+  if (now) measure()
   return () => {
     el.removeEventListener('scroll', measure)
     sizeObserver.disconnect()

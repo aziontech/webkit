@@ -43,14 +43,6 @@
     horizontal: () => props.orientation !== 'vertical'
   })
 
-  const tabIndex = computed(
-    () => (attrs['tabindex'] as string | number | undefined) ?? (overflowing.value ? 0 : undefined)
-  )
-
-  const role = computed(
-    () => (attrs['role'] as string | undefined) ?? (props.ariaLabel ? 'region' : undefined)
-  )
-
   const ROOT_CLASS =
     'relative min-h-0 min-w-0 [scrollbar-width:thin] [scrollbar-color:var(--border-muted)_transparent] ' +
     'data-[orientation=vertical]:overflow-y-auto data-[orientation=vertical]:overflow-x-hidden data-[orientation=horizontal]:overflow-x-auto ' +
@@ -106,15 +98,15 @@
   <div
     ref="viewportEl"
     data-slot="scroll-area"
+    :role="ariaLabel ? 'region' : undefined"
+    :tabindex="overflowing ? 0 : undefined"
     v-bind="$attrs"
     :class="cn(ROOT_CLASS, attrs.class as string)"
     :data-orientation="orientation"
     :data-fade="fading || null"
     :style="fadeStyle"
     :data-testid="testId"
-    :role="role"
     :aria-label="ariaLabel || undefined"
-    :tabindex="tabIndex"
   >
     <slot />
   </div>
