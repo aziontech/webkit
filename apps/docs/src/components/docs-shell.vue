@@ -156,7 +156,7 @@
             <AppHeader.Brand
               href="/"
               :aria-label="t.home"
-              label="Brand"
+              :label="t.siteName"
             >
               <Brand
                 variant="default"

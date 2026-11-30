@@ -9,11 +9,11 @@
   import index from 'virtual:docs-nav'
   import { computed } from 'vue'
 
-  import { format, messages } from '../lib/i18n'
+  import { format, messages, pageTitle } from '../lib/i18n'
 
   const t = messages
   useHead({
-    title: 'Brand — Azion design system',
+    title: pageTitle(),
     meta: [{ name: 'description', content: computed(() => t.value.homeLead) }]
   })
 

@@ -5,11 +5,11 @@
   import { useHead } from '@unhead/vue'
   import { computed } from 'vue'
 
-  import { messages } from '../lib/i18n'
+  import { messages, pageTitle } from '../lib/i18n'
   import { searchOpen } from '../lib/search-open'
 
   const t = messages
-  useHead({ title: 'Not found — Brand' })
+  useHead({ title: pageTitle('Not found') })
 
   const sections = computed(() => [
     { to: '/components', label: t.value.components },

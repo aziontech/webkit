@@ -4,10 +4,10 @@
 
   import CardIndex from '../components/card-index.vue'
   import { FOUNDATIONS } from '../lib/foundations'
-  import { messages } from '../lib/i18n'
+  import { messages, pageTitle } from '../lib/i18n'
 
   const t = messages
-  useHead({ title: 'Foundations — Brand' })
+  useHead({ title: pageTitle('Foundations') })
 
   const groups = computed(() => [
     {

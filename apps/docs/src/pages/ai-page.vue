@@ -7,7 +7,7 @@
   import TableOfContents from '../components/table-of-contents.vue'
   import { AI_DOC } from '../lib/ai-doc'
   import { cached, keys } from '../lib/data'
-  import { messages } from '../lib/i18n'
+  import { messages, pageTitle } from '../lib/i18n'
   import type { MarkdownDoc } from '../lib/types'
 
   const t = messages
@@ -25,7 +25,7 @@
   ])
 
   useHead({
-    title: computed(() => `${t.value.forAi} — Brand`),
+    title: computed(() => pageTitle(t.value.forAi)),
     meta: [{ name: 'description', content: computed(() => t.value.aiPageSummary) }]
   })
 </script>

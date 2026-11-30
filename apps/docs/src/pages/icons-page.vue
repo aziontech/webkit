@@ -3,14 +3,14 @@
   import { useHead } from '@unhead/vue'
   import { computed, defineAsyncComponent } from 'vue'
 
-  import { messages } from '../lib/i18n'
+  import { messages, pageTitle } from '../lib/i18n'
 
   const IconsView = defineAsyncComponent(() => import('../components/icons-view.vue'))
 
   const t = messages
 
   useHead({
-    title: 'Icons — Brand',
+    title: pageTitle('Icons'),
     meta: [{ name: 'description', content: computed(() => t.value.iconsLead) }]
   })
 </script>

@@ -7,7 +7,7 @@
   import MarkdownParts from '../components/markdown-parts.vue'
   import TableOfContents from '../components/table-of-contents.vue'
   import { cached, index, keys } from '../lib/data'
-  import { messages } from '../lib/i18n'
+  import { messages, pageTitle } from '../lib/i18n'
   import { PATTERNS } from '../lib/patterns'
   import type { MarkdownDoc } from '../lib/types'
   import NotFound from './not-found-page.vue'
@@ -38,7 +38,7 @@
   )
 
   useHead({
-    title: computed(() => (page.value ? `${page.value.title} — Brand` : 'Brand')),
+    title: computed(() => (page.value ? pageTitle(page.value.title) : pageTitle())),
     meta: [{ name: 'description', content: computed(() => page.value?.summary ?? '') }]
   })
 </script>
