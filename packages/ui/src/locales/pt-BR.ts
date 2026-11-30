@@ -646,6 +646,14 @@ export const ptBR: Messages = {
   dialog: {
     close: 'Fechar'
   },
+  docCallout: {
+    note: 'Nota',
+    info: 'Informação',
+    tip: 'Dica',
+    check: 'Verificação',
+    warning: 'Aviso',
+    danger: 'Perigo'
+  },
   docFrame: {
     zoom: 'Ver imagem em tela cheia',
     zoomNamed: 'Ver em tela cheia: {alt}',

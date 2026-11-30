@@ -450,6 +450,15 @@ export const dialog = {
   close: 'Close'
 } as const
 
+export const docCallout = {
+  note: 'Note',
+  info: 'Info',
+  tip: 'Tip',
+  check: 'Check',
+  warning: 'Warning',
+  danger: 'Danger'
+} as const
+
 export const docFrame = {
   zoom: 'View image full screen',
   zoomNamed: 'View full screen: {alt}',
@@ -1853,6 +1862,7 @@ export const en = {
   datePicker,
   dateRangePicker,
   dialog,
+  docCallout,
   docFrame,
   docLayout,
   docTableOfContents,
