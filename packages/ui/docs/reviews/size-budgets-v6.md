@@ -5014,3 +5014,7 @@ Budget-raise: doc-layout 83.2 KB → 83.25 KB (measured 83.22 KB): E1's lazy Com
 Budget-raise: console-layout 93.6 KB → 94.6 KB (measured 94.56 KB): E1's lazy Command rows from the items prop (roadmap 2.3), in layouts that also carry D1's DropdownMenu header and footer focus model (OD-1129-1)
 
 Budget-raise: command 35.4 KB → 35.45 KB (measured 35.42 KB): E1's lazy Command rows from the items prop (roadmap 2.3), in layouts that also carry D1's DropdownMenu header and footer focus model (OD-1129-1)
+
+## Raises after the CI build of f27a01237 (2026-11-30)
+
+Budget-raise: phone-input 42.3 KB → 42.35 KB (measured 42.30 KB, over by rounding in CI): the country Select carries the lazy option chunks and their reveal for long lists (R1-N1, R1-F11-1, R1-N6).

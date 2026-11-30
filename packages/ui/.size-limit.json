@@ -1178,7 +1178,7 @@
   {
     "name": "phone-input",
     "path": "src/components/input/phone-input/phone-input.vue",
-    "limit": "42.3 KB",
+    "limit": "42.35 KB",
     "entryOnly": true
   },
   {
