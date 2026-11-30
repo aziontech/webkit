@@ -6,14 +6,15 @@ on the same column.
 
 ## Container types
 
-| Class                    | Holds                                                         | Measure token                  |
-| ------------------------ | ------------------------------------------------------------- | ------------------------------ |
-| `.layout-column`         | Data: lists, home, overviews, detail dashboards (the default) | `--layout-measure`             |
-| `.layout-column-focused` | One task laid out in a few columns                            | `--layout-measure-focused`     |
-| `.layout-column-form`    | Settings and in-page edit forms                               | `--layout-measure-form`        |
-| `.layout-form-create`    | Dedicated create pages                                        | `--layout-measure-form-create` |
-| `.layout-column-content` | Prose: documentation, blog                                    | `--layout-measure-content`     |
-| `.layout-column-site`    | The marketing site frame (hero, sections, footer)             | `--layout-measure-site`        |
+| Class                        | Holds                                                         | Measure token                  |
+| ---------------------------- | ------------------------------------------------------------- | ------------------------------ |
+| `.layout-column`             | Data: lists, home, overviews, detail dashboards (the default) | `--layout-measure`             |
+| `.layout-column-focused`     | One task laid out in a few columns                            | `--layout-measure-focused`     |
+| `.layout-column-form`        | Settings and in-page edit forms                               | `--layout-measure-form`        |
+| `.layout-form-create`        | Dedicated create pages                                        | `--layout-measure-form-create` |
+| `.layout-column-form-single` | A single-column create form (one stack of fields)             | `--layout-measure-form-single` |
+| `.layout-column-content`     | Prose: documentation, blog                                    | `--layout-measure-content`     |
+| `.layout-column-site`        | The marketing site frame (hero, sections, footer)             | `--layout-measure-site`        |
 
 ## Devices: window or box
 

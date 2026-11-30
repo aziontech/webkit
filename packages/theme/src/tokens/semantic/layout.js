@@ -10,6 +10,7 @@ export const layout = {
   'layout-measure-focused': 'var(--container-4xl)',
   'layout-measure-form': 'var(--container-4xl)',
   'layout-measure-form-create': 'var(--container-5xl)',
+  'layout-measure-form-single': 'var(--container-xl)',
   'layout-measure-content': 'var(--container-3xl)',
 
   'layout-measure-site': 'var(--container-6xl)',
@@ -25,6 +26,7 @@ const COLUMN_MEASURE = {
   'layout-column-focused': 'var(--layout-measure-focused)',
   'layout-column-form': 'var(--layout-measure-form)',
   'layout-form-create': 'var(--layout-measure-form-create)',
+  'layout-column-form-single': 'var(--layout-measure-form-single)',
   'layout-column-content': 'var(--layout-measure-content)'
 }
 

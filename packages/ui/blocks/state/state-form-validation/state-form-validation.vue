@@ -174,7 +174,7 @@
 <template>
   <div>
     <form
-      class="layout-column-form layout-boundary flex min-w-0 flex-col"
+      class="layout-column-form-single layout-boundary flex min-w-0 flex-col"
       aria-labelledby="create-variable-title"
       novalidate
       :aria-busy="busy"
