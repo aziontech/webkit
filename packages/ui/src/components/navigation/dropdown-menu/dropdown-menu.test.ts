@@ -677,6 +677,127 @@ describe('DropdownMenu', () => {
     })
   })
 
+  describe('header and footer regions (OD-1129-1)', () => {
+    const onSelect = vi.fn<SelectHandler>()
+
+    const Regions = defineComponent({
+      setup() {
+        return () =>
+          h('div', [
+            h(
+              DropdownMenu,
+              { onSelect },
+              {
+                default: () => [
+                  h(DropdownMenuTrigger, null, () => h('button', { type: 'button' }, 'Menu')),
+                  h(DropdownMenuItem, { value: 'profile', label: 'Profile' }),
+                  h(DropdownMenuItem, { value: 'settings', label: 'Settings' }),
+                  h(DropdownMenuItem, { value: 'billing', label: 'Billing' })
+                ],
+                header: () =>
+                  h('input', { 'aria-label': 'Search options', 'data-testid': 'search' }),
+                footer: () => h('button', { type: 'button', 'data-testid': 'all' }, 'View all')
+              }
+            ),
+            h('button', { type: 'button', 'data-testid': 'after' }, 'After')
+          ])
+      }
+    })
+
+    const active = () => document.activeElement as HTMLElement | null
+    const search = () => document.body.querySelector<HTMLInputElement>('[data-testid="search"]')!
+    const item = (name: string) => screen.getByRole('menuitem', { name })
+
+    const open = async () => {
+      render(Regions)
+      await nextTick()
+      screen.getByRole('button', { name: 'Menu' }).focus()
+      await userEvent.keyboard('{Enter}')
+      await waitFor(() => expect(getPanel()).not.toBeNull())
+    }
+
+    afterEach(() => onSelect.mockReset())
+
+    it('focuses the header control on open', async () => {
+      await open()
+      await waitFor(() => expect(active()).toBe(search()))
+    })
+
+    it('arrows in the header field move the active option with aria-activedescendant', async () => {
+      await open()
+      await waitFor(() => expect(active()).toBe(search()))
+      await userEvent.keyboard('{ArrowDown}')
+      expect(active()).toBe(search())
+      expect(item('Profile')).toHaveAttribute('data-highlighted')
+      expect(search()).toHaveAttribute('aria-activedescendant', item('Profile').id)
+      await userEvent.keyboard('{ArrowDown}{ArrowDown}{ArrowDown}')
+      expect(search()).toHaveAttribute('aria-activedescendant', item('Profile').id)
+      await userEvent.keyboard('{ArrowUp}')
+      expect(search()).toHaveAttribute('aria-activedescendant', item('Billing').id)
+      expect(item('Profile')).not.toHaveAttribute('data-highlighted')
+    })
+
+    it('Enter in the header field activates the active option', async () => {
+      await open()
+      await waitFor(() => expect(active()).toBe(search()))
+      await userEvent.keyboard('{ArrowDown}{ArrowDown}{Enter}')
+      expect(onSelect).toHaveBeenCalledWith(expect.any(KeyboardEvent), 'settings')
+      await waitFor(() => expect(getPanel()).toBeNull())
+    })
+
+    it('typing in the header field keeps focus there (no typeahead)', async () => {
+      await open()
+      await waitFor(() => expect(active()).toBe(search()))
+      await userEvent.keyboard('se')
+      expect(active()).toBe(search())
+      expect(search().value).toBe('se')
+    })
+
+    it('Tab and Shift+Tab move between header, list and footer inside the panel', async () => {
+      await open()
+      await waitFor(() => expect(active()).toBe(search()))
+      await userEvent.keyboard('{ArrowDown}{ArrowDown}{Tab}')
+      expect(active()).toBe(item('Settings'))
+      expect(search()).not.toHaveAttribute('aria-activedescendant')
+      await userEvent.keyboard('{Tab}')
+      expect(active()?.dataset['testid']).toBe('all')
+      await userEvent.keyboard('{Shift>}{Tab}{/Shift}')
+      expect(active()).toBe(item('Settings'))
+      await userEvent.keyboard('{Shift>}{Tab}{/Shift}')
+      expect(active()).toBe(search())
+      expect(search()).toHaveAttribute('aria-activedescendant', item('Settings').id)
+      expect(getPanel()).not.toBeNull()
+    })
+
+    it('Tab past the footer closes and moves on; Shift+Tab before the header returns to the trigger', async () => {
+      await open()
+      await waitFor(() => expect(active()).toBe(search()))
+      await userEvent.keyboard('{Shift>}{Tab}{/Shift}')
+      await waitFor(() => expect(getPanel()).toBeNull())
+      expect(active()).toBe(screen.getByRole('button', { name: 'Menu' }))
+      await userEvent.keyboard('{Enter}')
+      await waitFor(() => expect(active()).toBe(search()))
+      await userEvent.keyboard('{Tab}{Tab}{Tab}')
+      await waitFor(() => expect(getPanel()).toBeNull())
+      expect(active()?.dataset['testid']).toBe('after')
+    })
+
+    it('Escape from the header field closes and returns focus to the trigger', async () => {
+      await open()
+      await waitFor(() => expect(active()).toBe(search()))
+      await userEvent.keyboard('{Escape}')
+      await waitFor(() => expect(getPanel()).toBeNull())
+      expect(active()).toBe(screen.getByRole('button', { name: 'Menu' }))
+    })
+
+    it('has no axe violations with an active option', async () => {
+      await open()
+      await waitFor(() => expect(active()).toBe(search()))
+      await userEvent.keyboard('{ArrowDown}')
+      await expectNoA11yViolations(getPanel()!)
+    })
+  })
+
   describe('audit fixes', () => {
     it('opens from defaultOpen while v-model:open is unbound', async () => {
       render(

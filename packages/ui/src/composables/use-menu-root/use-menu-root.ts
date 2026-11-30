@@ -8,6 +8,15 @@ import { useShortcutsEnabled } from '../use-shortcuts/use-shortcuts-enabled'
 import { useMenuLevel } from './composables/use-menu-level'
 import { commandShortcutKeys } from './lib/command-keys'
 import { createTypeahead, focusMenuItem, type MenuFocusTarget } from './lib/menu-items'
+import {
+  activateHighlighted,
+  clearHighlight,
+  firstHeaderControl,
+  inRegion,
+  isTextField,
+  moveHighlight,
+  regionTab
+} from './lib/menu-regions'
 
 export type { MenuFocusTarget }
 export { createTypeahead, focusMenuItem, useMenuLevel }
@@ -126,13 +135,21 @@ function panelKeydown(
   typeahead: (event: globalThis.KeyboardEvent) => void,
   isCommandKey: (key: string) => boolean
 ): void {
-  const typing = (event.target as globalThis.HTMLElement | null)?.matches?.('input, textarea')
-  const action = menuKeyAction(event, Boolean(typing))
+  const target = event.target as globalThis.HTMLElement | null
+  const typing = isTextField(target)
+  const panel = options.panelEl.value
+  const field = typing && inRegion(panel, target) ? target : null
+  if (field && event.key === 'Enter') return activateHighlighted(panel, event)
+  const action = menuKeyAction(event, typing)
   if (!action) return
   if (action === 'type') return isCommandKey(event.key.toLowerCase()) ? undefined : typeahead(event)
+  if (action === 'Tab' && regionTab(panel, event) === 'moved') return
   event.preventDefault()
-  const panel = options.panelEl.value
-  if (action !== 'Escape' && action !== 'Tab') return focusMenuItem(panel, action)
+  if (field && action !== 'Escape' && action !== 'Tab') return moveHighlight(panel, field, action)
+  if (action !== 'Escape' && action !== 'Tab') {
+    clearHighlight(panel)
+    return focusMenuItem(panel, action)
+  }
   options.setOpen(false)
   options.focusTrigger()
   if (action === 'Tab' && !event.shiftKey) tabOut(panel)
@@ -233,7 +250,9 @@ export function useMenuRoot(options: UseMenuRootOptions): UseMenuRootReturn {
       return
     }
     await nextTick()
-    focusFirstOption()
+    const header = firstHeaderControl(panelEl.value)
+    if (header) header.focus({ preventScroll: true })
+    else focusFirstOption()
   })
 
   const context: MenuContext = {

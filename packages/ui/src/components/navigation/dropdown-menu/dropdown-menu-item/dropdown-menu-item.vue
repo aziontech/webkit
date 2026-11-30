@@ -89,6 +89,7 @@
   const inGroup = inject(DropdownMenuGroupInjectionKey, false)
   const { t } = useTranslate({ common: en.common })
   const uid = useId()
+  const itemId = `${uid}-item`
   const labelId = `${uid}-label`
   const descriptionId = `${uid}-description`
   const reasonId = `${uid}-reason`
@@ -189,7 +190,7 @@
   const ROOT_CLASS =
     'flex h-8 min-h-8 pointer-coarse:min-h-11 cursor-pointer select-none items-center gap-(--spacing-xs) rounded-(--shape-button) border-y border-transparent bg-clip-padding ' +
     'forced-colors:border-y-0 px-(--spacing-sm) py-(--spacing-2xs) text-label-sm text-(--text-default) no-underline outline-none transition-colors duration-150 ease-out ' +
-    'motion-reduce:transition-none hover:bg-(--bg-hover) focus-visible:bg-(--bg-hover) focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-(--ring-color) ' +
+    'motion-reduce:transition-none hover:bg-(--bg-hover) focus-visible:bg-(--bg-hover) focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-(--ring-color) data-[highlighted]:bg-(--bg-hover) ' +
     'data-[type=default]:data-[selected]:bg-(--bg-selected) ' +
     'data-[severity=danger]:text-(--text-danger) ' +
     'data-[disabled]:cursor-not-allowed data-[disabled]:text-(--text-disabled) ' +
@@ -205,6 +206,7 @@
   >
     <component
       :is="isLink ? 'a' : 'div'"
+      :id="itemId"
       v-bind="attrs"
       :href="isLink ? (linkHref ?? undefined) : undefined"
       :target="isLink && target === '_blank' ? '_blank' : undefined"

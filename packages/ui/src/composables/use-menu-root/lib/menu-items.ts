@@ -5,14 +5,14 @@ export type MenuFocusTarget = 'first' | 'last' | 'next' | 'prev'
 
 const ITEM_SELECTOR = '[role="menuitem"],[role="menuitemcheckbox"],[role="menuitemradio"]'
 
-function menuItems(container: globalThis.HTMLElement | null): globalThis.HTMLElement[] {
+export function menuItems(container: globalThis.HTMLElement | null): globalThis.HTMLElement[] {
   if (!container) return []
   return Array.from(container.querySelectorAll<globalThis.HTMLElement>(ITEM_SELECTOR)).filter(
     (el) => el.getAttribute('aria-disabled') !== 'true' || el.hasAttribute('data-disabled-reason')
   )
 }
 
-function reveal(item: globalThis.HTMLElement): void {
+export function reveal(item: globalThis.HTMLElement): void {
   item.focus({ preventScroll: true })
   item.scrollIntoView?.({ block: 'nearest' })
 }
