@@ -96,6 +96,7 @@ export type AuditRule =
   | 'unisolated-value'
   | 'control-covers-text'
   | 'broken-image'
+  | 'clipped-text'
 
 export type AuditPass = 'phone' | 'phone-rtl' | 'desktop'
 
@@ -121,7 +122,8 @@ export const AUDIT_PASSES: Record<
       'new-tab-unannounced',
       'external-glyph-same-tab',
       'control-covers-text',
-      'broken-image'
+      'broken-image',
+      'clipped-text'
     ]
   },
   'phone-rtl': {
@@ -136,7 +138,7 @@ export const AUDIT_PASSES: Record<
     theme: 'light',
     dir: 'ltr',
     touch: false,
-    rules: ['tap-target', 'page-overflow', 'offscreen-control', 'truncated-label']
+    rules: ['tap-target', 'page-overflow', 'offscreen-control', 'truncated-label', 'clipped-text']
   }
 }
 
@@ -164,7 +166,9 @@ export const AUDIT_RULE_HELP: Record<AuditRule, string> = {
   'control-covers-text':
     'a floating control (a copy button, a grip) is drawn over text you need to read: reserve its room in the layout',
   'broken-image':
-    'an image failed to load and shows the broken-image glyph: ship the file, or render the fallback (initials, a letter) on error'
+    'an image failed to load and shows the broken-image glyph: ship the file, or render the fallback (initials, a letter) on error',
+  'clipped-text':
+    'text is cut mid-word by a box that hides its overflow, with no ellipsis and no scroll: let it wrap, truncate it with an ellipsis, or let the box scroll'
 }
 
 export function probeAudit(rules: string[]): AuditHit[] {
@@ -491,6 +495,77 @@ export function probeAudit(rules: string[]): AuditHit[] {
         img.getAttribute('src') ?? '',
         `img "${img.getAttribute('alt') ?? ''}"`
       )
+    }
+  }
+
+  if (want.has('clipped-text')) {
+    const cutsText = (el: Element) => {
+      const style = getComputedStyle(el)
+      return (
+        style.textOverflow === 'ellipsis' ||
+        (style.webkitLineClamp !== 'none' && style.webkitLineClamp !== '')
+      )
+    }
+    const clipBoxes = (from: Element) => {
+      const boxes: DOMRect[] = []
+      let scrollsX = false
+      let scrollsY = false
+      for (
+        let node: Element | null = from;
+        node && node !== document.body;
+        node = node.parentElement
+      ) {
+        if (cutsText(node)) return []
+        const style = getComputedStyle(node)
+        const clipX = !scrollsX && /hidden|clip/.test(style.overflowX)
+        const clipY = !scrollsY && /hidden|clip/.test(style.overflowY)
+        scrollsX ||= /auto|scroll/.test(style.overflowX)
+        scrollsY ||= /auto|scroll/.test(style.overflowY)
+        if (clipX || clipY) {
+          const outer = node.getBoundingClientRect()
+          if (outer.width < 3 || outer.height < 3) return []
+          const html = node as HTMLElement
+          boxes.push(
+            new DOMRect(
+              clipX ? outer.left + html.clientLeft : -1e6,
+              clipY ? outer.top + html.clientTop : -1e6,
+              clipX ? html.clientWidth : 2e6,
+              clipY ? html.clientHeight : 2e6
+            )
+          )
+        }
+        if (scrollsX && scrollsY) break
+      }
+      return boxes
+    }
+    const seen = new Set<Element>()
+    for (const node of textNodes()) {
+      const parent = node.parentElement as Element
+      if (seen.has(parent) || parent.closest('svg, script, style, noscript, template')) continue
+      if (!visible(parent)) continue
+      const boxes = clipBoxes(parent)
+      if (boxes.length === 0) continue
+      const range = document.createRange()
+      range.selectNodeContents(node)
+      const cut = [...range.getClientRects()]
+        .filter((rect) => rect.width > 2 && rect.height > 2)
+        .flatMap((rect) =>
+          boxes.map((box) => {
+            const inside =
+              Math.min(rect.right, box.right) - Math.max(rect.left, box.left) > 0 &&
+              Math.min(rect.bottom, box.bottom) - Math.max(rect.top, box.top) > 0
+            if (!inside) return 0
+            const x = Math.max(0, box.left - rect.left) + Math.max(0, rect.right - box.right)
+            const y = Math.max(0, box.top - rect.top) + Math.max(0, rect.bottom - box.bottom)
+            const xCut = x > Math.max(2, rect.width * 0.15) ? x : 0
+            const yCut = y > Math.max(3, rect.height * 0.2) ? y : 0
+            return Math.max(xCut, yCut)
+          })
+        )
+      const most = Math.max(0, ...cut)
+      if (most === 0) continue
+      seen.add(parent)
+      add('clipped-text', parent, `${Math.round(most)}px cut`)
     }
   }
 
