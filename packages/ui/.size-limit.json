@@ -913,7 +913,7 @@
   {
     "name": "timeline-root",
     "path": "src/components/content/timeline/timeline.vue",
-    "limit": "2.85 KB",
+    "limit": "2.9 KB",
     "entryOnly": true
   },
   {

@@ -258,16 +258,20 @@ test('raw-spacing fires on a raw Tailwind spacing step in an example or block', 
   for (const content of [
     '<div class="flex gap-4">',
     '<div class="flex flex-col gap-2 md:gap-6">',
-    '<Avatar class="-ms-2" />',
     '<p class="px-1 py-0.5">',
+    '<Avatar class="-ms-2" />',
     "<div :class=\"open ? 'mt-3' : ''\">"
   ])
-    assert.ok(copy(content).length > 0 && copy(content).every((id) => id === 'raw-spacing'), content)
-  assert.deepEqual(copy('<div class="flex gap-2 md:gap-6">'), ['raw-spacing', 'raw-spacing'])
+    assert.ok(
+      copy(content).length > 0 && copy(content).every((id) => id === 'raw-spacing'),
+      content
+    )
+  assert.deepEqual(copy('<div class="flex gap-2 md:gap-4">'), ['raw-spacing', 'raw-spacing'])
 })
 
-test('raw-spacing stays silent on tokens, zero, sizes and outside copyable files', () => {
+test('raw-spacing stays silent on tokens, zero, off-scale steps, sizes and outside copyable files', () => {
   for (const content of [
+    '<div class="gap-6 gap-8 mt-0.5 -ms-1.5">',
     '<div class="flex gap-(--spacing-md) px-(--spacing-xs)">',
     '<ul class="m-0 p-0 list-none">',
     '<div class="size-4 h-8 w-64 max-w-3xl">',

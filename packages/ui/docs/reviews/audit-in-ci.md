@@ -126,7 +126,7 @@ with the existing ratchet baseline (`packages/ui/scripts/authoring-baseline.json
 | `token:layout-property-transition` | component sources                | `transition-[…]` naming width, height, an inset, margin or padding                 |          14 |
 | `example-data:autocomplete-token`  | examples, blocks, `src` (`.vue`) | an `autocomplete` value that is not an HTML autofill token (`password`, `phone`)   |           0 |
 | `scroll-listener-options`          | `packages/ui/src`                | a `scroll`, `wheel`, `touchstart` or `touchmove` listener with no options argument |           0 |
-| `example-data:raw-spacing`         | examples, blocks (`.vue`)        | a raw Tailwind spacing step (`gap-4`, `px-1`, `-ms-2`) instead of a spacing token  |          26 |
+| `example-data:raw-spacing`         | examples, blocks (`.vue`)        | a raw spacing step `1` to `4` (`gap-4`, `px-1`, `-ms-2`) where a token is exact    |           0 |
 | `example-data:third-party-image`   | examples, blocks                 | an image URL (or a favicon service) on a host that is neither Azion nor reserved   |           0 |
 | `example-data:sandbox-escape`      | examples, blocks, `src`          | one string that allows both `allow-scripts` and `allow-same-origin`                |           0 |
 
@@ -172,12 +172,12 @@ and left the rest with the reason.
   A clipped descender (A6-083) is too small a cut to tell from a tight line height, so it stays
   with the reviewer. Its hits wait in the baseline with the rest until the probe is armed.
 - **Raw spacing in copyable code** (A6-012): `example-data:raw-spacing` (authoring ratchet)
-  fails a raw Tailwind spacing step in an example or block `.vue`. It found 80; the 54 with an
-  exact token (`gap-1` to `gap-4`, `px-1`, `py-1`, `pt-1`, `-ms-2`) now use it, with no pixel
-  change. 26 stay in the baseline: `gap-6` and `gap-8` (7 each, between the items of composite
-  examples), whose only tokens (`--spacing-xl`, `--spacing-2xl`) grow on wider screens, so
-  moving them changes the screenshots; and the 2px and 6px steps (`gap-0.5`, `mt-0.5`,
-  `pt-0.5`, `py-0.5`, `-ms-1.5`), which have no token at all.
+  fails a raw Tailwind spacing step that equals a spacing token (`1` to `4`: `--spacing-2xs` to
+  `--spacing-md`) in an example or block `.vue`. It found 54 (`gap-1` to `gap-4`, `px-1`,
+  `py-1`, `pt-1`, `-ms-2`); all now use the token, with no pixel change, so the check starts at 0. Steps with no token on every width stay with the reviewer: `gap-6` and `gap-8` (7 each,
+  between the items of composite examples; `--spacing-xl` and `--spacing-2xl` grow on wider
+  screens, so moving them changes the screenshots) and the 2px and 6px steps (`gap-0.5`,
+  `mt-0.5`, `pt-0.5`, `py-0.5`, `-ms-1.5`, 12 in all).
 - **Third-party images in sample data** (A6-302): `example-data:third-party-image` fails an
   image URL, or a favicon service, on a host that is not Azion or a reserved example domain. 0
   today: the favicons were already removed.

@@ -121,9 +121,10 @@ export const EXAMPLE_DATA_MESSAGES = {
     'new-password, current-password, one-time-code, tel, postal-code, cc-number…). The browser ' +
     'ignores a value it does not know, so the field fills nothing.',
   'raw-spacing':
-    'A raw Tailwind spacing step (gap-4, px-2, -ms-2) in an example or block. A copied screen ' +
-    'should space with the tokens: gap-(--spacing-md), px-(--spacing-xs), or the layout steps ' +
-    'gap-(--layout-group-gap) and gap-(--layout-section-gap) (audit A6-012, rules/azion-ui-tokens.md).',
+    'A raw Tailwind spacing step that equals a spacing token (1 = --spacing-2xs, 2 = ' +
+    '--spacing-xs, 3 = --spacing-sm, 4 = --spacing-md) in an example or block. A copied screen ' +
+    'spaces with the token: gap-(--spacing-md), px-(--spacing-xs), -ms-(--spacing-xs) (audit ' +
+    'A6-012, rules/azion-ui-tokens.md).',
   'third-party-image':
     'An image in an example or block loads from a third-party host (a favicon service, a social ' +
     'avatar, a stock photo). Every view of the copied screen would call that host: ship the file ' +
@@ -219,27 +220,37 @@ const firstPartyImage = (host) =>
   FIRST_PARTY_IMAGE_HOSTS.some((allowed) => host === allowed || host.endsWith(`.${allowed}`))
 
 const RAW_SPACING =
-  /(?<=["'`\s:])-?(?:gap|gap-[xy]|p[xytblrse]?|m[xytblrse]?|space-[xy])-(?:[1-9]\d*(?:\.5)?|0\.5)(?![\w.-])/g
+  /(?<=["'`\s:])-?(?:gap|gap-[xy]|p[xytblrse]?|m[xytblrse]?|space-[xy])-[1-4](?![\w.-])/g
 
 const SANDBOX_ESCAPE =
   /(["'`])(?:(?!\1).)*?\b(?:allow-scripts\b(?:(?!\1).)*?\ballow-same-origin|allow-same-origin\b(?:(?!\1).)*?\ballow-scripts)\b(?:(?!\1).)*?\1/gs
 
-export function scanExampleCopy(content, rel) {
-  const found = []
-  for (const _ of content.matchAll(MISSPELLED)) found.push('misspelled-name')
-  if (/\.(vue|ts|js)$/.test(rel))
-    for (const _ of content.matchAll(SANDBOX_ESCAPE)) found.push('sandbox-escape')
+const count = (content, regex, id) => [...content.matchAll(regex)].map(() => id)
+
+function scanAnywhere(content, rel) {
+  const found = count(content, MISSPELLED, 'misspelled-name')
+  if (/\.(vue|ts|js)$/.test(rel)) found.push(...count(content, SANDBOX_ESCAPE, 'sandbox-escape'))
   if (rel.endsWith('.vue'))
     for (const match of content.matchAll(AUTOCOMPLETE))
       if (!validAutocomplete(match[1] ?? match[2])) found.push('autocomplete-token')
-  if (!COPY_DIRS.test(rel)) return found
-  for (const match of content.matchAll(IMAGE_URL))
-    if (!firstPartyImage(match[1].toLowerCase())) found.push('third-party-image')
-  for (const _ of content.matchAll(DEAD_LINK)) found.push('dead-link')
-  if (rel.endsWith('.vue')) for (const _ of content.matchAll(RAW_SPACING)) found.push('raw-spacing')
-  for (const _ of content.matchAll(PLACEHOLDER)) found.push('placeholder-copy')
-  if (rel.endsWith('.vue'))
-    for (const match of content.matchAll(RAW_NEW_TAB))
-      if (!/newTab|new tab/i.test(match[1])) found.push('new-tab-unannounced')
+  return found
+}
+
+function scanCopyable(content, rel) {
+  const found = [...content.matchAll(IMAGE_URL)]
+    .filter((match) => !firstPartyImage(match[1].toLowerCase()))
+    .map(() => 'third-party-image')
+  found.push(...count(content, DEAD_LINK, 'dead-link'))
+  found.push(...count(content, PLACEHOLDER, 'placeholder-copy'))
+  if (!rel.endsWith('.vue')) return found
+  found.push(...count(content, RAW_SPACING, 'raw-spacing'))
+  for (const match of content.matchAll(RAW_NEW_TAB))
+    if (!/newTab|new tab/i.test(match[1])) found.push('new-tab-unannounced')
+  return found
+}
+
+export function scanExampleCopy(content, rel) {
+  const found = scanAnywhere(content, rel)
+  if (COPY_DIRS.test(rel)) found.push(...scanCopyable(content, rel))
   return found
 }

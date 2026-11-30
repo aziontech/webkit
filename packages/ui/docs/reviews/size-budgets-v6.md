@@ -5014,3 +5014,7 @@ Budget-raise: doc-layout 83.2 KB → 83.25 KB (measured 83.22 KB): E1's lazy Com
 Budget-raise: console-layout 93.6 KB → 94.6 KB (measured 94.56 KB): E1's lazy Command rows from the items prop (roadmap 2.3), in layouts that also carry D1's DropdownMenu header and footer focus model (OD-1129-1)
 
 Budget-raise: command 35.4 KB → 35.45 KB (measured 35.42 KB): E1's lazy Command rows from the items prop (roadmap 2.3), in layouts that also carry D1's DropdownMenu header and footer focus model (OD-1129-1)
+
+## Run R1, lane G1 (2026-11-30)
+
+Budget-raise: timeline-root 2.85 KB → 2.9 KB (measured 2.86 KB): the headingLevel prop that sets the heading level of the empty and failed state titles (OD-1129-3, R1-G1-1)

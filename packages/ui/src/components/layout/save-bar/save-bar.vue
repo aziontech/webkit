@@ -170,6 +170,9 @@
     'shadow-(--shadow-lg) @max-md/save-bar:w-full @max-md/save-bar:rounded-none @max-md/save-bar:border-0 @max-md/save-bar:bg-transparent @max-md/save-bar:p-0 ' +
     '@max-md/save-bar:shadow-none'
 
+  const PLAIN_CLASS =
+    'layout-column-form data-[column=form-single]:layout-column-form-single layout-boundary-inline flex items-center justify-end ' +
+    'gap-(--spacing-sm) py-(--spacing-md) @max-md/save-bar:flex-col @max-md/save-bar:items-stretch'
   const BAR_CLASS =
     'layout-boundary-inline flex min-w-0 flex-col gap-(--spacing-sm) pt-(--spacing-sm) pb-[max(var(--spacing-sm),env(safe-area-inset-bottom))] ' +
     'data-[column=form]:layout-column-form data-[column=focused]:layout-column-focused data-[column=form-single]:layout-column-form-single ' +
@@ -193,7 +196,7 @@
       <div
         v-if="variant === 'plain'"
         :data-column="column"
-        class="layout-column-form data-[column=form-single]:layout-column-form-single layout-boundary-inline flex items-center justify-end gap-(--spacing-sm) py-(--spacing-md) @max-md/save-bar:flex-col @max-md/save-bar:items-stretch"
+        :class="PLAIN_CLASS"
       >
         <div
           v-if="$slots['leading'] || $slots['default']"
