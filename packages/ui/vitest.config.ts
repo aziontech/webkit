@@ -43,7 +43,7 @@ export default defineConfig({
   },
   server: { forwardConsole: false },
   optimizeDeps: {
-    include: ['monaco-editor']
+    include: ['monaco-editor', 'katex']
   },
   test: {
     include: ['src/**/*.test.{ts,js}'],

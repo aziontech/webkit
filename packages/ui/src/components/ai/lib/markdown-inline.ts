@@ -3,6 +3,7 @@ import { type Component, defineComponent, h, type PropType, type VNodeChild } fr
 import { useTranslate } from '../../../composables/use-translate'
 import * as en from '../../../locales/en'
 import type { SourcesItem } from '../sources/types'
+import MathFormula from './math-formula'
 import type { MarkdownInline as MarkdownInlineNode } from './parse-markdown'
 
 const EXTERNAL = /^https?:/i
@@ -66,6 +67,8 @@ function renderLeaf(
       return revealClass ? revealWords(node.value, revealClass) : node.value
     case 'break':
       return h('br')
+    case 'math':
+      return h(MathFormula, { tex: node.value, display: node.display })
     case 'code':
       return h(
         'code',

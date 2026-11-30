@@ -1,5 +1,6 @@
 import { defineAsyncComponent, h, type VNodeChild } from 'vue'
 
+import MathFormula from '../../../ai/lib/math-formula'
 import Link from '../../../navigation/link/link.vue'
 import HoverCard from '../../../overlay/hover-card/hover-card.vue'
 import HoverCardContent from '../../../overlay/hover-card/hover-card-content/hover-card-content.vue'
@@ -91,6 +92,8 @@ export function renderTokens(ctx: Ctx, tokens: DocMarkdownInline[]): VNodeChild[
         return renderLink(ctx, token.href, renderTokens(ctx, token.children))
       case 'citation':
         return `[${token.indexes.join('][')}]`
+      case 'math':
+        return h(MathFormula, { tex: token.value, display: token.display })
       case 'component':
         if (token.name === 'StatusIndicator') return renderStatus(token.props)
         if (token.name !== 'Tooltip') return null

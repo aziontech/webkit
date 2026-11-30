@@ -449,4 +449,23 @@ describe('ArticleBodySection', () => {
     expect(eyebrow.textContent?.trim()).toBe('Blog')
     expect(eyebrow.textContent).not.toContain('//')
   })
+
+  describe('maths', () => {
+    it('renders inline and display maths from the page JSON body with KaTeX', async () => {
+      const { container } = render(ArticleBodySection, {
+        props: {
+          article,
+          body: '## Cost\n\nThe hit ratio is $h = \\frac{hits}{requests}$.\n\n$$\nh \\geq 0.9\n$$'
+        }
+      })
+      await expect
+        .poll(() => container.querySelectorAll('[data-slot="math"][data-drawn] .katex').length, {
+          timeout: 5000
+        })
+        .toBe(2)
+      const display = container.querySelector('[data-slot="math"][data-display]')
+      expect(display?.querySelector('.katex-display')).toBeTruthy()
+      expect(container.querySelector('[data-slot="math"]')).toHaveAttribute('dir', 'ltr')
+    })
+  })
 })

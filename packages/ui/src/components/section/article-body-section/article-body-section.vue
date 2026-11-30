@@ -6,6 +6,7 @@
   import * as en from '../../../locales/en'
   import { safeHref } from '../../../utils/safe-href'
   import type { SplitButtonItem } from '../../action/split-button/split-button.vue'
+  import MathFormula from '../../ai/lib/math-formula'
   import Avatar from '../../content/avatar/avatar.vue'
   import DocProse from '../../docs/doc-prose/doc-prose.vue'
   import DocTableOfContents from '../../docs/doc-table-of-contents/doc-table-of-contents.vue'
@@ -103,7 +104,7 @@
 
   /** One inline run of a paragraph or list item. */
   export type ArticleBodySectionRun =
-    | { kind: 'text' | 'strong' | 'em' | 'code'; text: string }
+    | { kind: 'text' | 'strong' | 'em' | 'code' | 'math'; text: string }
     | { kind: 'link'; text: string; href: string }
 
   /** One rendered block of the body. */
@@ -112,6 +113,7 @@
     | { kind: 'list'; items: string[]; ordered?: boolean; runs?: ArticleBodySectionRun[][] }
     | { kind: 'paragraph'; text: string; runs?: ArticleBodySectionRun[] }
     | { kind: 'code'; text: string; lang?: string }
+    | { kind: 'math'; text: string }
 
   export interface ArticleBodySectionProps {
     /** Eyebrow above the headline. */
@@ -353,6 +355,11 @@
                     v-else-if="block.kind === 'code'"
                     dir="ltr"
                   ><code :data-lang="block.lang || undefined">{{ block.text }}</code></pre>
+                  <MathFormula
+                    v-else-if="block.kind === 'math'"
+                    :tex="block.text"
+                    display
+                  />
                   <component
                     :is="block.ordered ? 'ol' : 'ul'"
                     v-else-if="block.kind === 'list'"
@@ -382,6 +389,10 @@
                         <strong v-else-if="run.kind === 'strong'">{{ run.text }}</strong>
                         <em v-else-if="run.kind === 'em'">{{ run.text }}</em>
                         <code v-else-if="run.kind === 'code'">{{ run.text }}</code>
+                        <MathFormula
+                          v-else-if="run.kind === 'math'"
+                          :tex="run.text"
+                        />
                         <template v-else>{{ run.text }}</template>
                       </template>
                     </li>
@@ -406,6 +417,10 @@
                       <strong v-else-if="run.kind === 'strong'">{{ run.text }}</strong>
                       <em v-else-if="run.kind === 'em'">{{ run.text }}</em>
                       <code v-else-if="run.kind === 'code'">{{ run.text }}</code>
+                      <MathFormula
+                        v-else-if="run.kind === 'math'"
+                        :tex="run.text"
+                      />
                       <template v-else>{{ run.text }}</template>
                     </template>
                   </p>

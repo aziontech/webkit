@@ -4840,3 +4840,21 @@ Budget-raise: combobox 18.2 KB → 18.4 KB (measured 18.36 KB): a Combobox optio
 Budget-raise: schema-form 70.75 KB → 70.8 KB (measured 70.76 KB): a Combobox option row is its own component that reads the highlighted row itself, so an arrow key re-renders the two rows whose highlight changes instead of every row of every lazy chunk (combobox-1k-move 15 → 4 component updates, R1-N6-3)
 
 Budget-raise: media-split-section 18.05 KB → 18.1 KB (measured 18.05 KB): LazyNodes now reports when a mounted chunk follows an unmounted one and can reveal the chunk of the first selected option, which replaces the Select's scan for a placeholder between two options (R1-N6-4)
+
+## Raises after run R1 D3 (2026-11-29)
+
+Budget-raise: doc-markdown 42.8 KB → 43.5 KB (measured 43.43 KB): renders maths: `$…$` and `$$` blocks parse into formula nodes drawn by the new MathFormula part, whose KaTeX chunk is lazy (OD-1129-16)
+
+Budget-raise: article-body-section 55.65 KB → 55.75 KB (measured 55.71 KB): renders maths in the page JSON body through the MathFormula part, whose KaTeX chunk is lazy (OD-1129-16)
+
+Budget-raise: tool-approval 11.95 KB → 12.5 KB (measured 12.48 KB): its Markdown text renders inline maths through the MathFormula part (KaTeX stays a lazy chunk, now excluded with entryOnly) (OD-1129-16)
+
+Budget-raise: agent-question 12.45 KB → 13.05 KB (measured 13.00 KB): its Markdown heading renders inline maths through the MathFormula part (KaTeX stays a lazy chunk, now excluded with entryOnly) (OD-1129-16)
+
+Budget-raise: conversation 7.65 KB → 8.5 KB (measured 8.47 KB): scrolling after a send follows ChatGPT: the sent prompt glides to the top over a measured runway and the log stops following the stream until the reader goes to the end (OD-1129-15)
+
+Budget-raise: streaming-response 28.05 KB → 28.95 KB (measured 28.90 KB): renders maths (`$…$`, `\(…\)`, `$$`, `\[`) through the MathFormula part, whose KaTeX chunk is lazy, and its fences at CodeBlock size medium (OD-1129-14, OD-1129-16)
+
+Budget-raise: console-application-scene 122.45 KB → 122.5 KB (measured 122.47 KB): its chat answer renders maths through the MathFormula part, whose KaTeX chunk is lazy (OD-1129-16)
+
+New budget: katex-renderer 89.5 KB (measured 85.19 KB): KaTeX and its stylesheet, the lazy chunk MathFormula loads the first time a formula mounts (OD-1129-16); it is in no other bundle.

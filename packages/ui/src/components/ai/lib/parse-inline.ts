@@ -7,6 +7,7 @@ export type MarkdownInline =
   | { type: 'code'; value: string }
   | { type: 'link'; href: string; children: MarkdownInline[] }
   | { type: 'citation'; indexes: number[] }
+  | { type: 'math'; value: string; display: boolean }
   | { type: 'break' }
 
 function pushText(out: MarkdownInline[], value: string): void {
@@ -22,7 +23,7 @@ function findClosing(text: string, marker: string, from: number): number {
   return index
 }
 
-const ESCAPABLE = /[\\`*_[\]()#>|-]/
+const ESCAPABLE = /[\\`*_[\]()#>|$-]/
 const CITATION = /^\[(\d{1,3}(?:\s*,\s*\d{1,3})*)\](?!\()/
 
 let text = ''
@@ -52,6 +53,41 @@ function scanPlain(char: string): boolean {
   const stop = end === -1 ? text.length : end
   out.push({ type: 'code', value: text.slice(at + 1, stop) })
   at = stop + 1
+  return true
+}
+
+function closeMath(open: string, close: string, display: boolean): boolean {
+  if (!text.startsWith(open, at)) return false
+  const end = text.indexOf(close, at + open.length)
+  const value = end === -1 ? '' : text.slice(at + open.length, end)
+  if (!value.trim()) return false
+  flushPlain()
+  out.push({ type: 'math', value: value.trim(), display })
+  at = end + close.length
+  return true
+}
+
+function dollarEnd(): number {
+  if (/\s/.test(text[at + 1] ?? ' ')) return -1
+  for (let index = at + 1; index < text.length; index += 1) {
+    const char = text[index]
+    if (char === '\n' || char === '`') return -1
+    if (char === '\\') index += 1
+    else if (char === '$')
+      return /\s/.test(text[index - 1] ?? ' ') || /\d/.test(text[index + 1] ?? '') ? -1 : index
+  }
+  return -1
+}
+
+function scanMath(char: string): boolean {
+  if (char === '\\') return closeMath('\\(', '\\)', false) || closeMath('\\[', '\\]', true)
+  if (char !== '$') return false
+  if (text[at + 1] === '$') return closeMath('$$', '$$', true)
+  const end = dollarEnd()
+  if (end === -1) return false
+  flushPlain()
+  out.push({ type: 'math', value: text.slice(at + 1, end), display: false })
+  at = end + 1
   return true
 }
 
@@ -147,7 +183,13 @@ function scanBracket(char: string): boolean {
 function scanAll(): MarkdownInline[] {
   while (at < text.length) {
     const char = text[at] as string
-    if (!(scanPlain(char) || scanStrong() || scanEmphasis(char) || scanBracket(char))) {
+    if (!(
+      scanMath(char) ||
+      scanPlain(char) ||
+      scanStrong() ||
+      scanEmphasis(char) ||
+      scanBracket(char)
+    )) {
       plain += char
       at += 1
     }
@@ -170,7 +212,7 @@ export function parseInline(source: string): MarkdownInline[] {
 export function plainText(nodes: MarkdownInline[]): string {
   return nodes
     .map((node) => {
-      if (node.type === 'text' || node.type === 'code') return node.value
+      if (node.type === 'text' || node.type === 'code' || node.type === 'math') return node.value
       if (node.type === 'break') return ' '
       if (node.type === 'citation') return `[${node.indexes.join('][')}]`
       return plainText(node.children)

@@ -5,6 +5,7 @@
   import Separator from '../../layout/separator/separator.vue'
   import MarkdownInline from '../lib/markdown-inline-cited'
   import MarkdownList from '../lib/markdown-list'
+  import MathFormula from '../lib/math-formula'
   import {
     type MarkdownBlock,
     type MarkdownParse,
@@ -122,6 +123,19 @@
         :language="block.language"
         :data-testid="`${testId}__pending-code`"
       />
+      <MathFormula
+        v-else-if="block.type === 'math' && (block.closed || !streaming)"
+        :tex="block.value"
+        display
+      />
+      <div
+        v-else-if="block.type === 'math'"
+        dir="ltr"
+        :data-testid="`${testId}__pending-math`"
+        class="whitespace-pre-wrap text-center text-(--text-muted)"
+      >
+        {{ block.value }}
+      </div>
       <blockquote
         v-else-if="block.type === 'quote'"
         class="m-0 border-s-2 border-(--border-strong) ps-(--spacing-sm) text-(--text-muted)"

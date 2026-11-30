@@ -21,6 +21,11 @@
       "name": "UnsafeInput",
       "summary": "Model output carrying a script tag, an inline event handler and a javascript: link renders as plain text with the unsafe link dropped; nothing is injected as HTML.",
       "file": "unsafe-input.vue"
+    },
+    {
+      "name": "Maths",
+      "summary": "An answer with maths: inline `$…$` and `\\\\(…\\\\)` in a sentence and a centred `$$` display block, drawn with KaTeX once a formula appears (the KaTeX chunk and its stylesheet load only then; MathML stays for screen readers).",
+      "file": "maths.vue"
     }
   ]
 }
