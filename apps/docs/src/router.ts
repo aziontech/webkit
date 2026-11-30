@@ -1,5 +1,6 @@
 import type { RouteRecordRaw } from 'vue-router'
 
+import { AREA_PAGES, assetsTarget, MOVED, WEBSITE_INDEXES } from './lib/areas'
 import { MOVED_FROM_FOUNDATIONS } from './lib/patterns'
 
 export const routes: RouteRecordRaw[] = [
@@ -16,12 +17,18 @@ export const routes: RouteRecordRaw[] = [
   },
   { path: '/blocks', name: 'blocks', component: () => import('./pages/blocks-page.vue') },
   { path: '/blocks/:id(.*)', name: 'block', component: () => import('./pages/block-page.vue') },
+  ...Object.entries(MOVED).map(([path, redirect]) => ({ path, redirect })),
+  { path: '/assets', redirect: (to) => assetsTarget(to.hash) },
   {
     path: '/foundations',
     name: 'foundations',
     component: () => import('./pages/foundations-page.vue')
   },
-  { path: '/foundations/icon', redirect: '/assets/icons' },
+  {
+    path: '/foundations/icons',
+    name: 'icons',
+    component: () => import('./pages/icons-page.vue')
+  },
   ...MOVED_FROM_FOUNDATIONS.map((slug) => ({
     path: `/foundations/${slug}`,
     redirect: `/patterns/${slug}`
@@ -38,11 +45,39 @@ export const routes: RouteRecordRaw[] = [
     name: 'pattern',
     component: () => import('./pages/pattern-page.vue')
   },
-  { path: '/assets', name: 'assets', component: () => import('./pages/assets-page.vue') },
+  { path: '/brand', name: 'brand', component: () => import('./pages/brand-page.vue') },
   {
-    path: '/assets/icons',
-    name: 'icons',
-    component: () => import('./pages/icons-page.vue')
+    path: '/brand/logo',
+    name: 'brand-logo',
+    component: () => import('./pages/brand-logo-page.vue')
+  },
+  {
+    path: '/brand/illustration',
+    name: 'brand-illustration',
+    component: () => import('./pages/brand-illustration-page.vue')
+  },
+  { path: '/content', name: 'content', component: () => import('./pages/content-page.vue') },
+  {
+    path: '/content/names',
+    name: 'content-names',
+    component: () => import('./pages/names-page.vue')
+  },
+  ...AREA_PAGES.map((page) => ({
+    path: page.path,
+    name: `area:${page.path}`,
+    component: () => import('./pages/area-doc-page.vue'),
+    meta: { areaPage: page.path }
+  })),
+  ...WEBSITE_INDEXES.map((name) => ({
+    path: `/website/${name}`,
+    name: `website:${name}`,
+    component: () => import('./pages/website-index-page.vue'),
+    meta: { websiteIndex: name }
+  })),
+  {
+    path: '/templates',
+    name: 'templates',
+    component: () => import('./pages/templates-page.vue')
   },
   {
     path: '/frame/block/:id(.*)/:state',

@@ -48,10 +48,10 @@ test('How it is built is a heading inside its summary, so the outline reaches it
   )
 })
 
-test('the not-found page offers search and the three sections, not only the start', () => {
+test('the not-found page offers search and the site areas, not only the start', () => {
   const page = read('pages/not-found-page.vue')
   assert.match(page, /@click="searchOpen = true"/)
-  for (const to of ['/components', '/blocks', '/foundations'])
+  for (const to of ['/brand', '/content', '/foundations', '/product-ui', '/website'])
     assert.ok(page.includes(`'${to}'`), to)
   assert.match(
     read('components/docs-shell.vue'),
@@ -66,6 +66,7 @@ test('a rule or skill the docs site renders speaks as a page and spells Azion UI
   }
   const sources = [
     ...[...read('lib/foundations.ts').matchAll(/markdown: '([^']+)'/g)].map((m) => m[1]),
+    ...[...read('lib/areas.ts').matchAll(/markdown: '([^']+)'/g)].map((m) => m[1]),
     ...patterns.patterns.map((page) => `skills/${page.skill}/SKILL.md`)
   ]
   assert.ok(sources.length > 5)

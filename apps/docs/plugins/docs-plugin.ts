@@ -3,6 +3,7 @@ import { dirname, extname, join, normalize, relative } from 'node:path'
 
 import type { Plugin, ResolvedConfig } from 'vite'
 
+import { WEBSITE_CATEGORIES } from '../src/lib/areas.ts'
 import { FOUNDATION_SLUGS } from '../src/lib/foundations.ts'
 import {
   buildAssets,
@@ -15,13 +16,17 @@ import {
   renderGuidelinesFile,
   renderMarkdownFile
 } from './content.ts'
-import { AZION_UI, CATALOG, LLMS, readCatalog, SKILLS, THEME, walk } from './paths.ts'
+import { AZION_UI, CATALOG, LLMS, readCatalog, REPO, SKILLS, THEME, walk } from './paths.ts'
 
 const INDEX = 'virtual:docs-index'
 const NAV = 'virtual:docs-nav'
 const TOKENS = 'virtual:docs-tokens'
 const ASSETS = 'virtual:docs-assets'
 const ASSET_LLMS = ['illustrations', 'brand-marks']
+const AREAS = 'virtual:docs-areas'
+const NAMES = 'virtual:docs-names'
+const NAME_LISTS = join(AZION_UI, 'test/catalog')
+const ICON_MANIFEST = join(REPO, 'packages/icons/src/icons.json')
 const LOADERS = 'virtual:docs-component-loaders'
 const COMPONENT = 'virtual:docs-component:'
 const EXAMPLE_LOADERS = 'virtual:docs-example-loaders'
@@ -68,6 +73,52 @@ const MIME: Record<string, string> = {
   '.svg': 'image/svg+xml',
   '.webp': 'image/webp',
   '.mp4': 'video/mp4'
+}
+
+type NameEntry = { product?: string; solution?: string; shortName?: string; icon?: string }
+
+const kebab = (text: string) =>
+  text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
+
+export function buildNames() {
+  const read = (file: string) => JSON.parse(readFileSync(join(NAME_LISTS, file), 'utf8'))
+  const icons = new Set(
+    (JSON.parse(readFileSync(ICON_MANIFEST, 'utf8')).icons as { name: string; group: string }[])
+      .filter((icon) => icon.group === 'azion')
+      .map((icon) => icon.name)
+  )
+  const iconOf = (entry: NameEntry, name: string) => {
+    const icon = entry.icon ?? kebab(entry.shortName ?? name)
+    return icons.has(icon) ? `az az-${icon}` : null
+  }
+  const products = read('azion-products.json') as {
+    categories: string[]
+    products: (NameEntry & { category: string; product: string })[]
+  }
+  const solutions = read('azion-solutions.json') as {
+    solutions: (NameEntry & { group: string; solution: string })[]
+  }
+  return {
+    products: products.categories.map((category) => ({
+      group: category,
+      items: products.products
+        .filter((entry) => entry.category === category)
+        .map((entry) => ({ name: entry.product, icon: iconOf(entry, entry.product) }))
+    })),
+    solutions: [...new Set(solutions.solutions.map((entry) => entry.group))].map((group) => ({
+      group,
+      items: solutions.solutions
+        .filter((entry) => entry.group === group)
+        .map((entry) => ({
+          name: entry.solution,
+          short: entry.shortName ?? null,
+          icon: iconOf(entry, entry.solution)
+        }))
+    }))
+  }
 }
 
 function exampleFiles(): Map<string, string[]> {
@@ -134,6 +185,8 @@ export function docsPlugin(): Plugin {
         id === NAV ||
         id === TOKENS ||
         id === ASSETS ||
+        id === AREAS ||
+        id === NAMES ||
         id === LOADERS ||
         id === EXAMPLE_LOADERS ||
         id === BLOCK_LOADERS ||
@@ -163,6 +216,19 @@ export function docsPlugin(): Plugin {
       if (id === `\0${INDEX}`) {
         this.addWatchFile(CATALOG)
         return `export default ${JSON.stringify(buildIndex(undefined, [...FOUNDATION_SLUGS, ...ASSET_LLMS]))}`
+      }
+      if (id === `\0${AREAS}`) {
+        this.addWatchFile(CATALOG)
+        const websiteComponents = buildIndex()
+          .components.filter((item) => WEBSITE_CATEGORIES.includes(item.category))
+          .map((item) => item.name)
+        return `export default ${JSON.stringify({ websiteComponents })}`
+      }
+      if (id === `\0${NAMES}`) {
+        for (const file of ['azion-products.json', 'azion-solutions.json'])
+          this.addWatchFile(join(NAME_LISTS, file))
+        this.addWatchFile(ICON_MANIFEST)
+        return `export default ${JSON.stringify(buildNames())}`
       }
       if (id === `\0${TOKENS}`) {
         this.addWatchFile(join(THEME, 'dist/globals.css'))

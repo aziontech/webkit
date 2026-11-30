@@ -32,6 +32,10 @@
       "tap-target|button[role=radio] \"Light\"",
       "tap-target|button[role=radio] \"System\""
     ],
+    "/components @phone": [
+      "tap-target-touch|a[data-testid=\"footer-link\"] \"GitHub\"",
+      "tap-target-touch|a[data-testid=\"footer-link\"] \"npm\""
+    ],
     "/foundations @desktop": [
       "tap-target|a[data-testid=\"footer-link\"] \"Azion Console\"",
       "tap-target|a[data-testid=\"footer-link\"] \"Azion docs\"",
@@ -187,18 +191,10 @@
       "tap-target-touch|button[data-testid=\"icon-button\"] \"Copy --layout-measure-site\"",
       "tap-target-touch|button[data-testid=\"icon-button\"] \"Copy --layout-measure-site-header\""
     ],
-    "/foundations/getting-started @desktop": [
-      "tap-target|a[data-testid=\"footer-link\"] \"Azion Console\"",
-      "tap-target|a[data-testid=\"footer-link\"] \"Azion docs\"",
-      "tap-target|a[data-testid=\"footer-link\"] \"GitHub\"",
-      "tap-target|a[data-testid=\"footer-link\"] \"npm\"",
+    "/foundations/icons @desktop": [
       "tap-target|button[role=radio] \"Dark\"",
       "tap-target|button[role=radio] \"Light\"",
       "tap-target|button[role=radio] \"System\""
-    ],
-    "/foundations/getting-started @phone": [
-      "tap-target-touch|a[data-testid=\"footer-link\"] \"GitHub\"",
-      "tap-target-touch|a[data-testid=\"footer-link\"] \"npm\""
     ],
     "/foundations/internationalization @desktop": [
       "tap-target|a[data-testid=\"footer-link\"] \"Azion Console\"",
@@ -320,23 +316,6 @@
       "tap-target-touch|button[data-testid=\"icon-button\"] \"Copy --shadow-sm\"",
       "tap-target-touch|button[data-testid=\"icon-button\"] \"Copy --shadow-xl\"",
       "tap-target-touch|button[data-testid=\"icon-button\"] \"Copy --shadow-xs\""
-    ],
-    "/foundations/site-pages @desktop": [
-      "tap-target|a[data-testid=\"footer-link\"] \"Azion Console\"",
-      "tap-target|a[data-testid=\"footer-link\"] \"Azion docs\"",
-      "tap-target|a[data-testid=\"footer-link\"] \"GitHub\"",
-      "tap-target|a[data-testid=\"footer-link\"] \"npm\"",
-      "tap-target|button[role=radio] \"Dark\"",
-      "tap-target|button[role=radio] \"Light\"",
-      "tap-target|button[role=radio] \"System\""
-    ],
-    "/foundations/site-pages @phone": [
-      "tap-target-touch|a[data-testid=\"footer-link\"] \"GitHub\"",
-      "tap-target-touch|a[data-testid=\"footer-link\"] \"npm\""
-    ],
-    "/foundations/site-pages @phone-rtl": [
-      "unisolated-value|td \"0–0 / 0–0\"",
-      "unisolated-value|td \"0–0\""
     ],
     "/foundations/spacing @desktop": [
       "tap-target|a[data-testid=\"footer-link\"] \"Azion Console\"",

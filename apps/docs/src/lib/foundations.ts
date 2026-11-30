@@ -9,12 +9,6 @@ export type FoundationPage = {
 
 export const FOUNDATIONS: FoundationPage[] = [
   {
-    slug: 'getting-started',
-    title: 'Getting started',
-    summary: 'Install Azion UI, add the theme and render the first component.',
-    markdown: 'packages/ui/README.md'
-  },
-  {
     slug: 'color',
     title: 'Color',
     summary: 'Semantic color tokens for light and dark, and the primitive palette behind them.',
@@ -91,13 +85,6 @@ export const FOUNDATIONS: FoundationPage[] = [
     summary: 'The same keys on every console screen: Esc, save, search and the ? list.',
     markdown: 'rules/azion-ui-keyboard.md',
     demo: 'keyboard'
-  },
-  {
-    slug: 'site-pages',
-    title: 'Site pages',
-    summary:
-      'What an Azion web page may put on its column: sections, hero, frame, assets and copy.',
-    markdown: 'rules/azion-ui-site-pages.md'
   }
 ]
 

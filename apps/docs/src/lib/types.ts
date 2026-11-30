@@ -141,3 +141,13 @@ export type DocsTokens = {
   breakpoints: Token[]
   containers: Token[]
 }
+
+export type DocsAreas = { websiteComponents: string[] }
+
+export type DocsNames = {
+  products: { group: string; items: { name: string; icon: string | null }[] }[]
+  solutions: {
+    group: string
+    items: { name: string; short: string | null; icon: string | null }[]
+  }[]
+}

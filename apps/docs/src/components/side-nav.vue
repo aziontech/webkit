@@ -12,8 +12,19 @@
   } from 'vue'
   import { useRoute } from 'vue-router'
 
+  import { activeArea } from '../lib/active-area'
   import { messages } from '../lib/i18n'
-  import { blockGroups, componentGroups, foundationGroups, patternGroups } from '../lib/nav'
+  import {
+    blockGroups,
+    brandGroups,
+    componentGroups,
+    contentGroups,
+    foundationGroups,
+    patternGroups,
+    productUiGroup,
+    startGroups,
+    websiteGroups
+  } from '../lib/nav'
 
   const SideNavGroup = defineAsyncComponent({
     loader: () => import('./side-nav-group.vue'),
@@ -23,24 +34,23 @@
   const route = useRoute()
 
   const groups = computed(() => {
-    if (route.path.startsWith('/components')) return componentGroups()
-    if (route.path.startsWith('/blocks')) return blockGroups()
     const t = messages.value
-    if (route.path.startsWith('/patterns')) return patternGroups(t.patternGroups)
-    return foundationGroups({
-      start: t.start,
-      home: t.homeNav,
-      gettingStarted: t.gettingStarted,
-      forAi: t.forAi,
-      foundations: t.foundations,
-      assets: t.assets,
-      brand: t.brand,
-      illustrations: t.illustrations,
-      icons: t.icons
-    })
+    const path = route.path
+    const area = activeArea(path)
+    if (area === 'product-ui') {
+      const lead = productUiGroup(t)
+      if (path.startsWith('/components')) return [lead, ...componentGroups('product-ui')]
+      if (path.startsWith('/blocks')) return [lead, ...blockGroups()]
+      if (path.startsWith('/patterns')) return [lead, ...patternGroups(t.patternGroups)]
+      return [lead]
+    }
+    if (area === 'website') return websiteGroups(t)
+    if (area === 'brand') return brandGroups(t)
+    if (area === 'content') return contentGroups(t)
+    if (area === 'foundations') return foundationGroups(t)
+    return startGroups(t)
   })
 
-  const mounted = ref(false)
   const rootEl = ref<ComponentPublicInstance | null>(null)
 
   async function revealActive() {
@@ -56,15 +66,10 @@
   }
 
   onMounted(() => {
-    mounted.value = true
     requestAnimationFrame(revealActive)
   })
 
-  const current = computed(() => {
-    const path = route.path.replace(/\/$/, '') || '/'
-    if (path !== '/assets') return path
-    return `${path}${(mounted.value && route.hash) || '#brand'}`
-  })
+  const current = computed(() => route.path.replace(/\/$/, '') || '/')
 
   watch(current, revealActive)
 </script>

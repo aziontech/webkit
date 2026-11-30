@@ -21,7 +21,7 @@
 
   const paths = computed(() => [
     {
-      to: '/foundations/getting-started',
+      to: '/product-ui',
       title: t.value.pathBuildTitle,
       icon: 'az az-code',
       text: t.value.pathBuildBody,
@@ -88,7 +88,7 @@
       icon: 'az az-app-window',
       text: t.value.exploreBlocks
     },
-    { to: '/assets', label: t.value.assets, icon: 'az az-images', text: t.value.exploreAssets },
+    { to: '/brand', label: t.value.areaBrand, icon: 'az az-images', text: t.value.brandIntro },
     { to: '/ai', label: t.value.forAi, icon: 'az az-sparkles', text: t.value.exploreAi }
   ])
 
@@ -127,7 +127,7 @@
           :label="t.pathBuildLink"
           variant="primary"
           size="large"
-          href="/foundations/getting-started"
+          href="/product-ui"
         />
         <CopyPromptButton :value="t.agentPrompt" />
       </template>
