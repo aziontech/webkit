@@ -5,11 +5,11 @@
   import CardIndex from '../components/card-index.vue'
   import { blockThumbnailFile } from '../lib/block-thumbnails'
   import { index } from '../lib/data'
-  import { format, messages } from '../lib/i18n'
+  import { format, messages, pageTitle } from '../lib/i18n'
   import { blockGroups } from '../lib/nav'
 
   const t = messages
-  useHead({ title: 'Blocks — Brand' })
+  useHead({ title: pageTitle('Blocks') })
 
   const MAX_WORDS = 18
 

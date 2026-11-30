@@ -6,6 +6,7 @@
 
   import { cached, findBlock, keys } from '../lib/data'
   import { holdEmbeddedFocus } from '../lib/embedded-focus'
+  import { pageTitle } from '../lib/i18n'
   import { applyTheme, settings } from '../lib/settings'
 
   const route = useRoute()
@@ -37,7 +38,9 @@
       'data-type-set': computed(() => (block.value?.surface === 'app' ? 'console' : undefined))
     },
     title: computed(() =>
-      block.value && state.value ? `${block.value.title}: ${state.value.name} — Brand` : 'Brand'
+      block.value && state.value
+        ? pageTitle(`${block.value.title}: ${state.value.name}`)
+        : pageTitle()
     )
   })
 

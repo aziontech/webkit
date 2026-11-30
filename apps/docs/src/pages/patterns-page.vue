@@ -3,11 +3,11 @@
   import { computed } from 'vue'
 
   import CardIndex from '../components/card-index.vue'
-  import { messages } from '../lib/i18n'
+  import { messages, pageTitle } from '../lib/i18n'
   import { PATTERN_GROUPS, PATTERNS } from '../lib/patterns'
 
   const t = messages
-  useHead({ title: 'Patterns — Brand' })
+  useHead({ title: pageTitle('Patterns') })
 
   const groups = computed(() =>
     PATTERN_GROUPS.map((group) => ({

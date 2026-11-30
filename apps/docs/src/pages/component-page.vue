@@ -13,7 +13,7 @@
   import TableOfContents from '../components/table-of-contents.vue'
   import { componentMarkdown, copyText } from '../lib/copy'
   import { cached, index, keys } from '../lib/data'
-  import { messages } from '../lib/i18n'
+  import { messages, pageTitle } from '../lib/i18n'
   import { categoryLabel } from '../lib/nav'
   import type { ComponentDoc } from '../lib/types'
   import { spacedTitle } from '../lib/words'
@@ -56,7 +56,7 @@
   )
 
   useHead({
-    title: computed(() => (item.value ? `${item.value.title} — Brand` : 'Brand')),
+    title: computed(() => (item.value ? pageTitle(item.value.title) : pageTitle())),
     meta: [{ name: 'description', content: computed(() => item.value?.purpose ?? '') }]
   })
 

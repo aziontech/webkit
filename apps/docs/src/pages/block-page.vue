@@ -19,7 +19,7 @@
   import TableOfContents from '../components/table-of-contents.vue'
   import { blockMarkdown, copyText } from '../lib/copy'
   import { cached, findBlock, index, keys } from '../lib/data'
-  import { messages } from '../lib/i18n'
+  import { messages, pageTitle } from '../lib/i18n'
   import { groupLabel } from '../lib/nav'
   import type { GuidelinesDoc, Highlighted } from '../lib/types'
   import { sentenceTitle } from '../lib/words'
@@ -113,7 +113,7 @@
   ])
 
   useHead({
-    title: computed(() => (block.value ? `${block.value.title} — Brand` : 'Brand')),
+    title: computed(() => (block.value ? pageTitle(block.value.title) : pageTitle())),
     meta: [{ name: 'description', content: computed(() => block.value?.summary ?? '') }]
   })
 

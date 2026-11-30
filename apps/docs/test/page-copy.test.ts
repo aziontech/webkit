@@ -74,3 +74,22 @@ test('a rule or skill the docs site renders speaks as a page and spells Azion UI
   )
   assert.deepEqual(leaks, [])
 })
+
+test('the site is Azion Design and the library is Azion UI (OD-1129-27, OD-1129-28)', () => {
+  const value = (text: string, key: string) =>
+    new RegExp(`\\b${key}:\\s*'([^']+)'`).exec(text)?.[1] ?? ''
+  for (const catalog of ['lib/i18n.ts', 'lib/i18n-pt-br.ts', 'lib/i18n-es.ts']) {
+    const text = read(catalog)
+    assert.equal(value(text, 'siteName'), 'Design', catalog)
+    assert.equal(value(text, 'siteTitle'), 'Azion Design', catalog)
+    assert.equal(value(text, 'footerAzionUi'), 'Azion UI', catalog)
+    assert.match(value(text, 'home'), /Azion Design/, catalog)
+  }
+  for (const file of ['components/docs-shell.vue', 'components/site-footer.vue'])
+    assert.match(read(file), /:label="t\.siteName"/, file)
+  assert.match(read('lib/i18n.ts'), /page \? `\$\{page\} — \$\{en\.siteTitle\}` : en\.siteTitle/)
+  for (const file of vueFiles('pages/')) {
+    assert.doesNotMatch(read(file), /— Brand|'Brand'/, file)
+  }
+  assert.match(read('pages/home-page.vue'), /title: pageTitle\(\)/)
+})

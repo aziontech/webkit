@@ -61,14 +61,16 @@ export const en = {
   github: 'Azion UI on GitHub',
   newTab: '(opens in a new tab)',
   footer: 'Footer',
-  footerAzionUi: 'Brand',
+  footerAzionUi: 'Azion UI',
+  siteName: 'Design',
+  siteTitle: 'Azion Design',
   guides: 'Guides',
   footerAzion: 'Azion',
   footerGithub: 'GitHub',
   footerNpm: 'npm',
   footerAzionDocs: 'Azion docs',
   footerConsole: 'Azion Console',
-  home: 'Brand home',
+  home: 'Azion Design home',
   examples: 'Examples',
   preview: 'Preview',
   code: 'Code',
@@ -297,7 +299,7 @@ export const en = {
     'Paste it into Claude Code, Cursor, Codex or ChatGPT. It installs Azion UI and runs init, so the agent knows the components from the first screen.',
   aiAgentAside: 'Want the details first?',
   aiAgentAction: 'Read Azion UI for AI',
-  exploreTitle: 'Explore Azion UI',
+  exploreTitle: 'Explore Azion Design',
   exploreLead: 'Everything the system holds, for people and for agents.',
   exploreFoundations: 'Tokens, color, type, languages, right-to-left, accessibility and keyboard.',
   exploreComponents: 'Every component by category, rendered live from its first example.',
@@ -355,6 +357,10 @@ export const LOCALES = [
 ]
 
 export const messages = computed(() => catalogs[settings.locale] ?? en)
+
+export function pageTitle(page?: string): string {
+  return page ? `${page} — ${en.siteTitle}` : en.siteTitle
+}
 
 export function format(template: string, values: Record<string, string | number>): string {
   return template.replace(/\{(\w+)\}/g, (match, key: string) =>

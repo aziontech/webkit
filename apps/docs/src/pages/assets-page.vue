@@ -10,11 +10,11 @@
   import { computed } from 'vue'
 
   import { index } from '../lib/data'
-  import { messages } from '../lib/i18n'
+  import { messages, pageTitle } from '../lib/i18n'
 
   const t = messages
   useHead({
-    title: 'Assets — Brand',
+    title: pageTitle('Assets'),
     meta: [{ name: 'description', content: computed(() => t.value.assetsLead) }]
   })
 

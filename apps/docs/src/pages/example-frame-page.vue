@@ -3,6 +3,7 @@
   import { type Component, computed, h, onBeforeUnmount, onMounted, ref, watch } from 'vue'
   import { useRoute } from 'vue-router'
 
+  import { pageTitle } from '../lib/i18n'
   import { cached, keys, preloadExample } from '../lib/route-data'
   import { applyTheme, settings } from '../lib/settings'
 
@@ -31,7 +32,7 @@
   const styles = computed(() => cached<Component>(keys.frameStyles(`examples/${dir.value}`)))
 
   useHead({
-    title: computed(() => (dir.value ? `${dir.value}: ${example.value} — Brand` : 'Brand'))
+    title: computed(() => (dir.value ? pageTitle(`${dir.value}: ${example.value}`) : pageTitle()))
   })
 
   function onMessage(event: MessageEvent) {
