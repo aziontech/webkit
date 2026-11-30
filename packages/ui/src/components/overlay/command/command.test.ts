@@ -1105,6 +1105,152 @@ describe('Command', () => {
     })
   })
 
+  describe('items as data, mounted lazily', () => {
+    const many: CommandItemData[] = Array.from({ length: 300 }, (_, i) => ({
+      value: `r${i}`,
+      label: `Resource ${i}`,
+      group: `Group ${Math.floor(i / 100)}`
+    }))
+
+    const lazy = (items: CommandItemData[] = many) =>
+      defineComponent({
+        components: { Command, CommandInput, CommandList },
+        setup: () => ({ items }),
+        template: `
+          <Command :default-open="true" :items="items" shortcut="">
+            <CommandInput placeholder="Search" />
+            <CommandList />
+          </Command>
+        `
+      })
+
+    const options = () => [...document.body.querySelectorAll<HTMLElement>('[role="option"]')]
+    const field = () => byTestId('command-input')!.querySelector('input')!
+    const activeOption = () =>
+      document.getElementById(field().getAttribute('aria-activedescendant')!)
+    const keyboardOnly = async () => {
+      const list = byTestId('command-list')!
+      list.style.maxHeight = '200px'
+      list.style.overflowY = 'auto'
+      await userEvent.hover(byTestId('command-input')!)
+      field().focus()
+    }
+
+    it('mounts the first 40 rows and names the full set size on each', async () => {
+      render(lazy())
+      await settle()
+      expect(options()).toHaveLength(40)
+      expect(options()[0]).toHaveAttribute('aria-setsize', '100')
+      expect(options()[0]).toHaveAttribute('aria-posinset', '1')
+      expect(byTestId('command-list')).toHaveAttribute('role', 'listbox')
+    })
+
+    it('mounts the next rows when the list scrolls to its end', async () => {
+      render(lazy())
+      await settle()
+      document.body.querySelector('[data-slot="command-sentinel"]')!.scrollIntoView()
+      await vi.waitFor(() => expect(options().length).toBeGreaterThan(40))
+    })
+
+    it('searches the rows that are not mounted yet, in ranked order', async () => {
+      render(lazy())
+      await settle()
+      await fireEvent.update(field(), 'resource 250')
+      await settle()
+      expect(options().map((o) => o.textContent?.trim())).toEqual(['Resource 250'])
+      expect(activeOption()?.textContent?.trim()).toBe('Resource 250')
+    })
+
+    it('renders ranked rows in the DOM in the order they are seen, without moving nodes', async () => {
+      const items: CommandItemData[] = [
+        { value: 'a', label: 'Open site settings' },
+        { value: 'b', label: 'Settings' },
+        { value: 'c', label: 'Team settings' }
+      ]
+      render(lazy(items))
+      await settle()
+      await fireEvent.update(field(), 'settings')
+      await settle()
+      expect(options().map((o) => o.textContent?.trim())).toEqual([
+        'Settings',
+        'Team settings',
+        'Open site settings'
+      ])
+      await fireEvent.update(field(), '')
+      await settle()
+      expect(options().map((o) => o.textContent?.trim())).toEqual([
+        'Open site settings',
+        'Settings',
+        'Team settings'
+      ])
+    })
+
+    it('ArrowDown past the mounted rows mounts the next ones and moves onto them', async () => {
+      render(lazy())
+      await settle()
+      await keyboardOnly()
+      await userEvent.keyboard('{Home}')
+      while (activeOption()?.textContent?.trim() !== 'Resource 39') {
+        await userEvent.keyboard('{ArrowDown}')
+      }
+      await userEvent.keyboard('{ArrowDown}')
+      await vi.waitFor(() => expect(activeOption()?.textContent?.trim()).toBe('Resource 40'))
+      expect(options().length).toBeGreaterThan(40)
+    })
+
+    it('ArrowUp from the first row mounts every row and wraps to the last one', async () => {
+      render(lazy())
+      await settle()
+      await keyboardOnly()
+      await userEvent.keyboard('{ArrowDown}')
+      await userEvent.keyboard('{ArrowUp}')
+      await vi.waitFor(() => expect(activeOption()?.textContent?.trim()).toBe('Resource 299'))
+      expect(options()).toHaveLength(300)
+    })
+
+    it('End mounts every row and moves to the last one', async () => {
+      render(lazy())
+      await settle()
+      await keyboardOnly()
+      await userEvent.keyboard('{End}')
+      await vi.waitFor(() => expect(activeOption()?.textContent?.trim()).toBe('Resource 299'))
+      expect(options()).toHaveLength(300)
+    })
+
+    it('counts every matching entry in the list state, mounted or not', async () => {
+      render(lazy())
+      await settle()
+      await fireEvent.update(field(), 'resource 1')
+      await settle()
+      const matching = many.filter(
+        (item) => matchCommand('resource 1', item.label!, [String(item.value)]).score > 0
+      ).length
+      expect(matching).toBeGreaterThan(40)
+      await vi.waitFor(() =>
+        expect(document.querySelector('[data-azion-announcer]')?.textContent ?? '').toContain(
+          `${matching} results`
+        )
+      )
+    })
+
+    it('keeps composed items fully mounted', async () => {
+      const Composed = defineComponent({
+        components: { Command, CommandList, CommandItem },
+        setup: () => ({ items: many }),
+        template: `<Command :default-open="true" shortcut=""><CommandList><CommandItem v-for="item in items" :key="item.value" :value="item.value">{{ item.label }}</CommandItem></CommandList></Command>`
+      })
+      render(Composed)
+      await settle()
+      expect(options()).toHaveLength(300)
+    })
+
+    it('has no WCAG violations with rows left to mount', async () => {
+      render(lazy())
+      await settle()
+      await expectNoA11yViolations(panel()!)
+    })
+  })
+
   describe('list states', () => {
     const stated = (props: Record<string, unknown> = {}, withEmpty = false) =>
       defineComponent({

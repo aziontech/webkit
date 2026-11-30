@@ -16,6 +16,7 @@
   import { useCommandShortcut } from './composables/use-command-shortcut'
   import { useCommandView } from './composables/use-command-view'
   import {
+    type CommandDataWindow,
     CommandInjectionKey,
     type CommandItemData,
     type CommandItemValue,
@@ -105,19 +106,39 @@
   const previousActiveEl = ref<HTMLElement | null>(null)
   let pageChangedWhileClosed = false
   const emptyParts = shallowRef(0)
+  const dataWindow = shallowRef<CommandDataWindow | null>(null)
 
   const { ranking, capped, groupStats, visibleItems, navigableItems } = useCommandOrder(
     registered,
     query,
-    registry.refresh
+    registry.refresh,
+    () => dataWindow.value !== null
   )
+
+  const visibleCount = computed(() => dataWindow.value?.total.value ?? visibleItems.value.length)
+
+  function revealFor(key: string, index: number, length: number) {
+    const window = dataWindow.value
+    if (!window?.more.value) return false
+    if (key === 'End' || (key === 'ArrowUp' && index <= 0)) window.revealAll()
+    else if (key === 'ArrowDown' && index === length - 1) window.grow()
+    else return false
+    return true
+  }
+
+  function registerDataWindow(window: CommandDataWindow) {
+    dataWindow.value = window
+    return () => {
+      if (dataWindow.value === window) dataWindow.value = null
+    }
+  }
 
   const pages = useCommandPages(pageModel, (name) => {
     pageModel.value = name
     query.value = ''
     nextTick(() => resetActive())
   })
-  const active = useCommandActive(navigableItems, query, pages.popPage)
+  const active = useCommandActive(navigableItems, query, pages.popPage, revealFor)
   const { activeValue, resetActive } = active
 
   function setOpen(value: boolean) {
@@ -144,7 +165,7 @@
   )
 
   const noMatchState = computed(
-    () => !props.loading && !props.error && ranking.value && visibleItems.value.length === 0
+    () => !props.loading && !props.error && ranking.value && visibleCount.value === 0
   )
   const noMatchText = computed(() => props.noMatch || t('command.noMatch'))
   const hideListStateNoMatch = computed(() => noMatchState.value && emptyParts.value > 0)
@@ -211,7 +232,7 @@
     },
     registerItem,
     activeId,
-    hasVisibleItems: computed(() => visibleItems.value.length > 0),
+    hasVisibleItems: computed(() => visibleCount.value > 0),
     groupHasVisibleItems: (groupId: string) => groupStats.value.get(groupId)?.visible ?? false,
     isCapped: (itemId: string) => capped.value.has(itemId),
     ...useCommandView(),
@@ -227,7 +248,8 @@
     busy: computed(() => props.loading || props.loadingMore),
     noMatch: noMatchState,
     noMatchText,
-    registerEmpty
+    registerEmpty,
+    registerDataWindow
   })
 </script>
 
@@ -265,7 +287,7 @@
           :empty-title="emptyTitle"
           :empty-description="emptyDescription"
           :no-match="noMatchText"
-          :count="visibleItems.length"
+          :count="visibleCount"
           :filtered="ranking"
           :data-testid="`${testId}__list-state`"
           class="px-(--spacing-2xs) pb-(--spacing-xs)"

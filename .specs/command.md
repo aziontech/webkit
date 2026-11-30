@@ -3,11 +3,11 @@ name: command
 category: overlay
 structure: composition
 status: implemented
-spec_version: 14
+spec_version: 15
 template: 2
-checksum: e69a847130192f9774ff377dd0cf857df6b55985fa318ef7973b290dedc72758
+checksum: 191d1ce685c8f46b0293722606a7d06da3bfc1017c08230ed01799b267193b9a
 created: 2026-07-23
-last_updated: 2026-11-27
+last_updated: 2026-11-29
 ---
 
 # Command Menu — Component Spec
@@ -146,7 +146,7 @@ packages/ui/src/components/overlay/command/
   - Props: _none_.
   - Events: _none_.
   - Carries `aria-busy="true"` while the root's `loading` or `loadingMore` is on.
-  - Slots: `default` — one or more `<Command.Group>` / `<Command.Item>` / `<Command.Separator>`, plus an optional `<Command.Empty>`. Its fallback renders the root's `items`: each entry as a `<Command.Item>` (its `label`, or its `value` when there is no label, as the text), entries with a `group` inside one `<Command.Group label="…">` per distinct group in the order the groups first appear, entries without one at the top level in their own order.
+  - Slots: `default` — one or more `<Command.Group>` / `<Command.Item>` / `<Command.Separator>`, plus an optional `<Command.Empty>`. Its fallback renders the root's `items`: each entry as a `<Command.Item>` (its `label`, or its `value` when there is no label, as the text), entries with a `group` inside one `<Command.Group label="…">` per distinct group in the order the groups first appear, entries without one at the top level in their own order. The fallback mounts its rows lazily, since every label is known from the data without mounting: it ranks all of the entries itself (the same matcher, the same group and hint-only rules), renders only the first 40 of the current order — the home order with an empty query, the ranked order otherwise — already in that order, and mounts 40 more each time a sentinel after the last row comes within 200 px of the list's visible area. So the root does not move these rows in the DOM; the rows it renders are the ones a reader sees, in reading order. A typed query starts again from the first 40. `ArrowDown` on the last mounted row mounts the next 40 and moves onto the first of them; `End`, and `ArrowUp` from the first row (which wraps to the last), mount every remaining row first, so the roving highlight and `aria-activedescendant` always name a mounted option and never skip one. Each row carries `aria-setsize` (the matching entries of its group, or of the top level) and `aria-posinset`, so a screen reader announces the full count. Composed slot content is never windowed: every composed `Item` mounts, as before.
 - `command-group/command-group.vue` — labeled section. Renders a `label` row (`text-label-sm` in `--text-muted`, sentence case) above its items; hides itself entirely when all of its items are filtered out. Carries `--spacing-sm` above itself when it follows another group, and deliberately **not** when it follows a `<Command.Separator>` — the separator owns the space around itself, so the two rules are mutually exclusive and never stack. While ranked (`data-ranked`) the group is ordered by its best item and its items by their own score, the heading staying first; every group but the leading one carries `--spacing-sm` above itself (`data-leading` marks the first).
   - Props: `label: string` default `''` — section label; omit for an unlabeled group.
   - Events: _none_.
@@ -222,7 +222,7 @@ packages/ui/src/components/overlay/command/
 - `data-disabled` on an item mirrors its `disabled` prop
 - `data-ranked` on the list and on each group while the query is not empty; `data-leading` on the group ranked first
 - `data-page` on the input bar names the open nested page (absent on the first page)
-- List states (`ListState`, `size="small"`, rendered below `Command.List`, outside its `listbox`, with `count` = the visible items on the current page and `filtered` = the query is not empty): `loading` (loading row), `error` (message + Try again → `retry`), no data (`emptyTitle` / `emptyDescription`, or the catalog's "No items"), no match (`noMatch`, or "No results found."; replaced by `Command.Empty` when one is placed), and load more (Load more → `load-more`, or the loading-more row while `loadingMore`). `ListState` announces each change through the page's one live region; nothing in Command carries `aria-live`.
+- List states (`ListState`, `size="small"`, rendered below `Command.List`, outside its `listbox`, with `count` = the visible items on the current page, mounted or not (with the `items` fallback, every matching entry), and `filtered` = the query is not empty): `loading` (loading row), `error` (message + Try again → `retry`), no data (`emptyTitle` / `emptyDescription`, or the catalog's "No items"), no match (`noMatch`, or "No results found."; replaced by `Command.Empty` when one is placed), and load more (Load more → `load-more`, or the loading-more row while `loadingMore`). `ListState` announces each change through the page's one live region; nothing in Command carries `aria-live`.
 - `aria-busy` on the list while `loading` or `loadingMore`
 - `data-slot` on every part's root, its own file name: `command-input`, `command-list`, `command-group`, `command-item`, `command-empty`, `command-separator`, `command-page`
 - Position: from `md` up the panel is anchored near the top of the viewport (`md:items-start md:pt-[15dvh]` on the Dialog content, horizontally centred), not centred vertically, so its top edge and the search field stay put while the list grows and shrinks as you type. Below `md` the panel is a top sheet: the Dialog's sheet anchored to the top of the screen (`max-md:items-start`), its bottom corners rounded and sliding in from the top, so the search field and the first results stay above the on-screen keyboard.
@@ -314,7 +314,7 @@ _none_
 ## Performance
 
 - Bundle budget: `.size-limit.json` entries `command`, `command-root`, `command-item`, `command-input`, `command-page` (the matcher is part of `command-item`).
-- Runtime: each item scores itself once per query change (linear in its label length); the root derives group visibility and rank in one pass over the items and sorts only the visible ones for keyboard order. Ranking changes CSS `order` only, so no node is moved or re-rendered. Covered by the `command-1k` scenario in `perf-budgets.json` (1k items in 20 groups: open, then type four queries).
+- Runtime: each item scores itself once per query change (linear in its label length); the root derives group visibility and rank in one pass over the items and sorts only the visible ones for keyboard order. Composed items: ranking changes CSS `order` and moves the visible nodes, so no node is re-rendered. The `items` fallback ranks the entries in one pass over the data (no component per entry) and mounts only the first 40 rows of the current order, so opening the palette and each keystroke mount at most 40 rows however long the list is. Covered by the `command-1k` scenario in `perf-budgets.json` (1k `items` in 20 groups: open, then type four queries) and `command-1k-composed` (the same list as composed `Group` and `Item` parts).
 
 ## Examples
 
