@@ -23899,7 +23899,7 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 
 - Root `role="group"` named by `ariaLabel`; steps are a native `ul` of `li` (each `FlowDiagramNode` and `FlowDiagramGroup` renders an `li`), a group a nested `ul` with a hidden label (`CODE_QUALITY.md` § 3.10).
 - Connectors, ports and edge labels are `aria-hidden`; data mode adds a hidden `Connections` list (`{from} to {to}, {label}`).
-- `Tab` reaches links, the Details toggle (`aria-expanded`, closed details `inert`), copy and bind controls; the scroll area is focusable only when it overflows.
+- `Tab` reaches links, the Details toggle (`aria-expanded`, closed details `inert`), copy and bind controls; the scroll area is focusable only when it overflows, and in the server markup until hydration measures it.
 - Status is a dot plus text; the dashes stop after six runs; `motion-reduce:animate-none`; focus ring `--ring-color`.
 
 ## Examples
@@ -31851,7 +31851,7 @@ context, so a consumer never wires one part to the other.
 ## Do
 
 - Give it a bounded height, or a flex parent that constrains it. Without a limit the content never overflows and nothing scrolls.
-- While its content overflows, the root is focusable (`tabindex` 0) and scrolls with the arrow keys, Page Up/Down and Home/End. When the content fits, the root drops its tab stop, so Tab goes straight to the first control inside. Set `aria-label` when no visible heading names the region.
+- While its content overflows, the root is focusable (`tabindex` 0) and scrolls with the arrow keys, Page Up/Down and Home/End. When the content fits, the root drops its tab stop, so Tab goes straight to the first control inside. Until the root has measured its content (the server markup, before hydration), it keeps the tab stop, so a prerendered region that overflows is never unreachable by keyboard. Set `aria-label` when no visible heading names the region.
 - Pass `tabindex="-1"` only when the content is itself focusable and keyboard users can already reach all of it.
 - Match `orientation` to the overflow axis: `vertical` clips horizontal overflow, and `horizontal` clips vertical overflow.
 
@@ -36053,7 +36053,7 @@ packages/ui/src/components/overlay/command/
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including disabled state.
 - `motion-reduce:transition-none motion-reduce:transform-none` on animated states.
 - Touch target ≥40×40 px where the control is interactive.
-- Scroll region: when `PanelBody` (outside a drawer's `ScrollArea`) overflows and holds nothing focusable, it takes `tabindex="0"` with an inset focus ring, so a keyboard user can scroll it (WCAG 2.1.1, axe `scrollable-region-focusable`); it is measured on resize and on content changes.
+- Scroll region: when `PanelBody` (outside a drawer's `ScrollArea`) overflows and holds nothing focusable, it takes `tabindex="0"` with an inset focus ring, so a keyboard user can scroll it (WCAG 2.1.1, axe `scrollable-region-focusable`); it is measured on resize and on content changes, and keeps the tab stop until the first measurement (the server markup, before hydration).
 
 ## Examples
 

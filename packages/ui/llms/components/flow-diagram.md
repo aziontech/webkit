@@ -106,7 +106,7 @@
 
 - Root `role="group"` named by `ariaLabel`; steps are a native `ul` of `li` (each `FlowDiagramNode` and `FlowDiagramGroup` renders an `li`), a group a nested `ul` with a hidden label (`CODE_QUALITY.md` § 3.10).
 - Connectors, ports and edge labels are `aria-hidden`; data mode adds a hidden `Connections` list (`{from} to {to}, {label}`).
-- `Tab` reaches links, the Details toggle (`aria-expanded`, closed details `inert`), copy and bind controls; the scroll area is focusable only when it overflows.
+- `Tab` reaches links, the Details toggle (`aria-expanded`, closed details `inert`), copy and bind controls; the scroll area is focusable only when it overflows, and in the server markup until hydration measures it.
 - Status is a dot plus text; the dashes stop after six runs; `motion-reduce:animate-none`; focus ring `--ring-color`.
 
 ## Right-to-left

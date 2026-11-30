@@ -20,7 +20,7 @@ export interface UseFlowDiagramFitReturn {
   overflowStart: ComputedRef<boolean>
   /** Content continues past the inline end. */
   overflowEnd: ComputedRef<boolean>
-  /** Content is taller than the scroll area, so it scrolls in the block direction. */
+  /** Content is taller than the scroll area, so it scrolls in the block direction; true until the first measurement. */
   overflowBlock: ComputedRef<boolean>
   /** Re-reads the overflow edges; bind it to the scroll event. */
   measureEdges: () => void
@@ -39,7 +39,7 @@ export const useFlowDiagramFit = (
   const direction = ref<FlowDiagramDirection>(fixed() ?? 'column')
   const overflowStart = ref<boolean>(false)
   const overflowEnd = ref<boolean>(false)
-  const overflowBlock = ref<boolean>(false)
+  const overflowBlock = ref<boolean>(true)
 
   const measureEdges = (): void => {
     const el = scrollEl.value

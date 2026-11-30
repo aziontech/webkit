@@ -14,18 +14,17 @@ export interface UseScrollOverflowReturn {
 }
 
 export function useScrollOverflow(options: UseScrollOverflowOptions): UseScrollOverflowReturn {
-  const overflowing = ref(false)
+  const overflowing = ref(true)
 
   let observedEl: globalThis.HTMLElement | null = null
   let stop: (() => void) | null = null
 
   const measure = () => {
     const el = toValue(options.target)
-    overflowing.value = Boolean(
-      el &&
-      ((toValue(options.vertical) && el.scrollHeight > el.clientHeight) ||
-        (toValue(options.horizontal) && el.scrollWidth > el.clientWidth))
-    )
+    if (!el) return
+    overflowing.value =
+      (toValue(options.vertical) && el.scrollHeight > el.clientHeight) ||
+      (toValue(options.horizontal) && el.scrollWidth > el.clientWidth)
   }
 
   const unobserve = () => {

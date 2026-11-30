@@ -3,7 +3,8 @@ import '../../../test/reflow.css'
 import userEvent from '@testing-library/user-event'
 import { fireEvent, render, waitFor, within } from '@testing-library/vue'
 import { describe, expect, it, vi } from 'vitest'
-import { h } from 'vue'
+import { createSSRApp, h } from 'vue'
+import { renderToString } from 'vue/server-renderer'
 
 import Composed from '../../../../examples/flow-diagram/composed.vue'
 import Default from '../../../../examples/flow-diagram/default.vue'
@@ -153,6 +154,13 @@ describe('FlowDiagram', () => {
       expect(card.getBoundingClientRect().right).toBeLessThanOrEqual(edge + 0.5)
     expect(viewport.hasAttribute('data-overflow-end')).toBe(false)
     expect(viewport.hasAttribute('tabindex')).toBe(false)
+  })
+
+  it('keeps the viewport a tab stop in server markup, before hydration can measure it', async () => {
+    const html = await renderToString(createSSRApp({ render: () => h(Default) }))
+    const doc = new DOMParser().parseFromString(html, 'text/html')
+    const viewport = doc.querySelector('[data-testid="flow-diagram__viewport"]')
+    expect(viewport?.getAttribute('tabindex')).toBe('0')
   })
 
   it('caps the stacked column at a readable width on a wide screen', async () => {

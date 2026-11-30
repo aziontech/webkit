@@ -1,6 +1,7 @@
 import { render, waitFor } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
-import { defineComponent, h, nextTick, provide, ref } from 'vue'
+import { createSSRApp, defineComponent, h, provide, ref } from 'vue'
+import { renderToString } from 'vue/server-renderer'
 
 import { expectNoA11yViolations } from '../../../test/axe'
 import { DrawerPanelScrollInjectionKey } from '../drawer/injection-key'
@@ -169,16 +170,25 @@ describe('Panel', () => {
       })
     )
     const content = view.getByTestId('panel-body')
-    content.style.height = '40px'
+    content.style.height = '200px'
     content.style.overflowY = 'auto'
-    await nextTick()
-    expect(content).not.toHaveAttribute('tabindex')
+    await waitFor(() => expect(content).not.toHaveAttribute('tabindex'))
 
     lines.value = 30
     await waitFor(() => expect(content).toHaveAttribute('tabindex', '0'))
 
     withButton.value = true
     await waitFor(() => expect(content).not.toHaveAttribute('tabindex'))
+  })
+
+  it('keeps the body a tab stop in server markup, before hydration can measure it', async () => {
+    const html = await renderToString(
+      createSSRApp({
+        render: () => h(Panel, null, () => h(PanelBody, null, () => h('p', 'Line')))
+      })
+    )
+    const doc = new DOMParser().parseFromString(html, 'text/html')
+    expect(doc.querySelector('[data-testid="panel-body"]')?.getAttribute('tabindex')).toBe('0')
   })
 
   it('has no accessibility violations on the composed tree', async () => {
