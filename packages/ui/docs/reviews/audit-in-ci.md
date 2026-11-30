@@ -171,6 +171,10 @@ and left the rest with the reason.
   a link cut by its card (A5-186, A6-074, A6-220) and a window that halves its own text (A5-240).
   A clipped descender (A6-083) is too small a cut to tell from a tight line height, so it stays
   with the reviewer. Its hits wait in the baseline with the rest until the probe is armed.
+  Two more cases are skipped (lane F14): text under a mask that sits at or inside the clipping
+  box (a scene whose edges fade out on purpose, like the runtime API pill field), and text in a
+  `content-visibility: auto` region the browser has not rendered yet (it is laid out at its
+  placeholder size, so its last row reads as cut until it scrolls into view).
 - **Raw spacing in copyable code** (A6-012): `example-data:raw-spacing` (authoring ratchet)
   fails a raw Tailwind spacing step that equals a spacing token (`1` to `4`: `--spacing-2xs` to
   `--spacing-md`) in an example or block `.vue`. It found 54 (`gap-1` to `gap-4`, `px-1`,

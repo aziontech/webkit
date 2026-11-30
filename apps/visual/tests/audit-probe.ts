@@ -510,6 +510,7 @@ export function probeAudit(rules: string[]): AuditHit[] {
       const boxes: DOMRect[] = []
       let scrollsX = false
       let scrollsY = false
+      let fades = false
       for (
         let node: Element | null = from;
         node && node !== document.body;
@@ -517,11 +518,12 @@ export function probeAudit(rules: string[]): AuditHit[] {
       ) {
         if (cutsText(node)) return []
         const style = getComputedStyle(node)
+        fades ||= style.maskImage !== 'none' && style.maskImage !== ''
         const clipX = !scrollsX && /hidden|clip/.test(style.overflowX)
         const clipY = !scrollsY && /hidden|clip/.test(style.overflowY)
         scrollsX ||= /auto|scroll/.test(style.overflowX)
         scrollsY ||= /auto|scroll/.test(style.overflowY)
-        if (clipX || clipY) {
+        if ((clipX || clipY) && !fades) {
           const outer = node.getBoundingClientRect()
           if (outer.width < 3 || outer.height < 3) return []
           const html = node as HTMLElement
@@ -542,7 +544,7 @@ export function probeAudit(rules: string[]): AuditHit[] {
     for (const node of textNodes()) {
       const parent = node.parentElement as Element
       if (seen.has(parent) || parent.closest('svg, script, style, noscript, template')) continue
-      if (!visible(parent)) continue
+      if (!visible(parent) || !parent.checkVisibility({ contentVisibilityAuto: true })) continue
       const boxes = clipBoxes(parent)
       if (boxes.length === 0) continue
       const range = document.createRange()

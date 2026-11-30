@@ -115,6 +115,8 @@ const BROKEN = `
   <div style="position: relative; width: 300px"><pre style="margin: 0">npm install @aziontech/ui and more text</pre><button style="position: absolute; top: 0; left: 0; width: 48px; height: 48px">Copy</button></div>
   <img src="data:image/png;base64,AAAA" alt="Logo" width="40" height="40">
   <div style="width: 120px; overflow: hidden"><span style="white-space: nowrap">jane.doe@example.com</span></div>
+  <div style="mask-image: linear-gradient(to right, black 80%, transparent)"><div style="width: 120px; overflow: hidden"><span style="white-space: nowrap">john.smith@example.com</span></div></div>
+  <section style="content-visibility: auto; contain-intrinsic-block-size: auto 40px"><div style="height: 40px; overflow: hidden"><p style="margin: 0">Region one</p><p style="margin: 0">Region two</p></div></section>
 </main>`
 
 const SOUND = `
@@ -133,6 +135,9 @@ const SOUND = `
   <div style="width: 120px; overflow: auto"><span style="white-space: nowrap">jane.doe@example.com</span></div>
   <div style="width: 120px; overflow: hidden"><span style="display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">jane.doe@example.com</span></div>
   <div style="width: 200px; overflow: hidden">Fits</div>
+  <div style="width: 120px; overflow: hidden"><div style="mask-image: linear-gradient(to right, black 80%, transparent)"><span style="white-space: nowrap">jane.doe@example.com</span></div></div>
+  <div style="height: 900px"></div>
+  <section style="display: flex; flex-direction: column; content-visibility: auto; contain-intrinsic-block-size: auto 40px"><div style="min-height: 0; overflow: hidden"><p style="margin: 0">Region one</p><p style="margin: 0">Region two</p><p style="margin: 0">Region three</p></div></section>
   <nav style="position: fixed; inset-inline: 0; bottom: 0; height: 64px; background: white">Demo bar</nav>
 </main>`
 
@@ -151,6 +156,9 @@ test('audit probe fires on a page broken in every way it checks', async ({ brows
   for (const rule of EVERY_RULE.filter((rule) => rule !== 'tap-target'))
     expect(rules, `${rule} should fire on the broken fixture`).toContain(rule)
   expect(hits.filter((hit) => hit.rule === 'unisolated-value')).toHaveLength(2)
+  const clippedKeys = hits.filter((hit) => hit.rule === 'clipped-text').map((hit) => hit.key)
+  expect(clippedKeys).toContain('clipped-text|span "john.smith@example.com"')
+  expect(clippedKeys).toContain('clipped-text|p "Region two"')
   const desktop = await page.evaluate(probeAudit, ['tap-target'])
   const keys = desktop.map((hit) => hit.key)
   expect(keys).toContain('tap-target|button "x"')
