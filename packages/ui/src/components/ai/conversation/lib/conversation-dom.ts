@@ -3,6 +3,26 @@ export const reducedMotion = (): boolean =>
   typeof window.matchMedia === 'function' &&
   window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
+const ANSWERED =
+  'article[data-from]:not([data-from="user"])[data-status="success"], article[data-from]:not([data-from="user"])[data-status="error"]'
+
+export function lastPrompt(content: HTMLElement | null): HTMLElement | null {
+  const prompts = content?.querySelectorAll<HTMLElement>('article[data-from="user"]')
+  return prompts?.length ? (prompts[prompts.length - 1] ?? null) : null
+}
+
+export function answered(content: HTMLElement, prompt: HTMLElement): boolean {
+  return Array.from(content.querySelectorAll(ANSWERED)).some(
+    (reply) => (prompt.compareDocumentPosition(reply) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
+  )
+}
+
+export function turnTop(viewport: HTMLElement, prompt: HTMLElement): number {
+  const pad = Number.parseFloat(getComputedStyle(viewport).scrollPaddingTop) || 0
+  const margin = Number.parseFloat(getComputedStyle(prompt).scrollMarginTop) || 0
+  return pad + margin
+}
+
 export function firstMessage(
   content: HTMLElement | null,
   older: HTMLElement | null

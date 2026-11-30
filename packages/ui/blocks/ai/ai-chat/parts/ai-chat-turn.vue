@@ -132,6 +132,7 @@
 <template>
   <ChatMessage
     :from="turn.role === 'user' ? 'user' : 'assistant'"
+    class="data-[from=user]:scroll-mt-12"
     :status="status"
     :timestamp="time"
     :error-message="status === 'error' ? failure : undefined"
