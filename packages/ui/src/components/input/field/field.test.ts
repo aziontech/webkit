@@ -211,6 +211,22 @@ describe('Field', () => {
     expect(description()).toBe('disabled')
   })
 
+  it('shows the lock only for a field that can never be edited, never for a busy disabled one (OD-1129-6)', async () => {
+    const state = ref<Record<string, boolean>>({ disabled: true })
+    const { getByTestId, queryByTestId } = mount(
+      '<Field v-bind="state"><Input /><FieldDescription>Note</FieldDescription></Field>',
+      () => ({ state })
+    )
+    expect(getByTestId('field-description').getAttribute('data-type')).toBe('disabled')
+    expect(queryByTestId('field-description__icon')).toBeNull()
+    state.value = { readonly: true }
+    await nextTick()
+    expect(getByTestId('field-description').getAttribute('data-type')).toBe('readonly')
+    expect(getByTestId('field-description__icon')).toHaveClass('az-lock')
+    expect(getByTestId('field-description__icon')).toHaveAttribute('aria-hidden', 'true')
+    expect(getByTestId('field')).toHaveAttribute('data-readonly')
+  })
+
   it('keeps the description neutral when a FieldError carries the invalid message', async () => {
     const { getByTestId } = mount(
       '<Field invalid><Input /><FieldDescription>Note</FieldDescription><FieldError>Bad</FieldError></Field>'

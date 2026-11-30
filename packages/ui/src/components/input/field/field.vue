@@ -17,12 +17,15 @@
     disabled?: boolean
     /** Shows the Required marker on FieldLabel and sets required on the wrapped control. */
     required?: boolean
+    /** Marks a value that can never be edited here: FieldDescription shows the lock glyph; set readonly on the control as well. */
+    readonly?: boolean
   }
   const props = withDefaults(defineProps<FieldProps>(), {
     orientation: 'vertical',
     invalid: false,
     disabled: false,
-    required: false
+    required: false,
+    readonly: false
   })
 
   defineSlots<{
@@ -57,6 +60,7 @@
     invalid,
     disabled: computed(() => props.disabled),
     required: computed(() => props.required),
+    readonly: computed(() => props.readonly),
     requiredId,
     hasError: computed(() => errors.value.length > 0),
     register
@@ -81,6 +85,7 @@
     :data-invalid="invalid || null"
     :data-disabled="disabled || null"
     :data-required="required || null"
+    :data-readonly="readonly || null"
     :class="ROOT_CLASS"
   >
     <slot />

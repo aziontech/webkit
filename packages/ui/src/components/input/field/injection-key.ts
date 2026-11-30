@@ -17,6 +17,8 @@ export interface FieldContext {
   invalid: ComputedRef<boolean>
   /** Whether the field is disabled; the control disables itself. */
   disabled: ComputedRef<boolean>
+  /** Whether the field's value can never be edited here; FieldDescription shows the lock glyph. */
+  readonly?: ComputedRef<boolean>
   /** Whether the field is required; FieldLabel shows the marker and the control sets required. */
   required: ComputedRef<boolean>
   /** Id of the hidden Required text FieldLabel renders; a control whose role cannot take aria-required adds it to its description. */

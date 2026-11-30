@@ -3,10 +3,10 @@ name: field
 category: input
 structure: composition
 status: implemented
-spec_version: 10
-checksum: 439ce7f625314e975e247bc90225f90b6f92b152ed82f4471b7b9f153d04925c
+spec_version: 11
+checksum: 78ec9134f76b38e7d4b48fd01e95b95c83952a5f1253a7dcb73e88caf6bb8acf
 created: 2026-11-10
-last_updated: 2026-11-27
+last_updated: 2026-11-29
 ---
 
 # Field — Component Spec
@@ -107,13 +107,13 @@ Tree-shaking alternative — the standalone root + each part from its own entry 
 
 ## Sub-components
 
-The root `Field` provides `FieldInjectionKey` (`injection-key.ts`): a generated `controlId`, the reactive `invalid` / `disabled` / `required` flags, `describedBy` (the ids of the mounted `Field.Description` and `Field.Error` parts), `labelId` (the id of the mounted `Field.Label`, which a control's popup such as the `Select` list is named by), `labelledBy` (the ids of the mounted `Field.Title` parts), `requiredId` (id of the hidden "Required" text in `Field.Label`) and `register`. Controls read it through the shared `useFieldControl` composable (`src/composables/use-field-control`); an explicit prop or attribute on the control always wins over the Field, except `aria-describedby`: the control's own ids are joined with the Field's description and error ids (deduplicated), so a consumer description never hides the Field's error. Composite controls (`Select`, `MultiSelect`, `PhoneInput`) consume the context on their root and provide `null` below it, so their inner search inputs never take the field id. Every part works outside a `Field` too (it then reads no state). Member names mirror the anatomy; there is no `Trigger`/`Content` pair because the field has no open/closed state.
+The root `Field` provides `FieldInjectionKey` (`injection-key.ts`): a generated `controlId`, the reactive `invalid` / `disabled` / `required` / `readonly` flags (`readonly` drives only the `Field.Description` lock and `data-readonly`; the control takes its own `readonly`), `describedBy` (the ids of the mounted `Field.Description` and `Field.Error` parts), `labelId` (the id of the mounted `Field.Label`, which a control's popup such as the `Select` list is named by), `labelledBy` (the ids of the mounted `Field.Title` parts), `requiredId` (id of the hidden "Required" text in `Field.Label`) and `register`. Controls read it through the shared `useFieldControl` composable (`src/composables/use-field-control`); an explicit prop or attribute on the control always wins over the Field, except `aria-describedby`: the control's own ids are joined with the Field's description and error ids (deduplicated), so a consumer description never hides the Field's error. Composite controls (`Select`, `MultiSelect`, `PhoneInput`) consume the context on their root and provide `null` below it, so their inner search inputs never take the field id. Every part works outside a `Field` too (it then reads no state). Member names mirror the anatomy; there is no `Trigger`/`Content` pair because the field has no open/closed state.
 
 - `field-label/field-label.vue` — `<label>` whose `for` defaults to the Field's `controlId`; it carries an `id` (its own, else a generated one) and, unless it targets another control with `for`, registers it with the Field as `labelId`; appends the Required marker (a lone `*`, hidden from assistive tech) and, in a required Field, a `hidden` "Required" text (`requiredId`) when the Field is `required` or its own `required` prop is set (for a label set apart from its control, outside any Field), and a `Hint` glyph when `hint` is set. When it wraps a `Field` it becomes a selectable card (border, padding, hover, focus ring, selected tokens when the control inside is `data-checked`).
   - Props: `hint` (`string`, default `''`) — short explanation, one to three sentences, in a `Hint` glyph that opens it on click. Clicking the glyph never toggles or focuses the labelled control.
   - Events: _none_.
   - Slots: `default` — label text, or a horizontal `Field` for a choice card.
-- `field-description/field-description.vue` — guidance line in the label-sm text style; registers its id with the Field. Tone follows the Field: `disabled` (lock icon) > `invalid` (`--text-danger`, only when no `Field.Error` is mounted) > `helper` (`--text-muted`). A required field keeps the helper tone: the Required marker on `Field.Label` says it is required, and no control shows a warning colour for it.
+- `field-description/field-description.vue` — guidance line in the label-sm text style; registers its id with the Field. Tone follows the Field: `readonly` (`--text-muted` with the `az-lock` glyph, `aria-hidden`) > `disabled` (`--text-muted`, no glyph) > `invalid` (`--text-danger`, only when no `Field.Error` is mounted) > `helper` (`--text-muted`). The lock marks a value that can never be edited here (owner decision OD-1129-6): a field disabled for a while, by a form that is saving, shows no lock, so it never reads as permanently locked. A required field keeps the helper tone: the Required marker on `Field.Label` says it is required, and no control shows a warning colour for it.
   - Props: _none_. Events: _none_. Slots: `default`.
 - `field-error/field-error.vue` — validation message in `--text-danger` led by an `az az-circle-alert` icon (`aria-hidden`, test id `${testId}__icon`), with `role="alert"`; registers its id with the Field, and while it is mounted the Field counts as invalid (the control gets `aria-invalid`) even when the `invalid` prop is not set.
   - Props: _none_. Events: _none_. Slots: `default`.
@@ -159,6 +159,7 @@ The root `Field` provides `FieldInjectionKey` (`injection-key.ts`): a generated 
 | `invalid`     | `boolean`                                    | `false`      | false    | Marks the field invalid: the control sets aria-invalid and FieldDescription switches to the invalid tone.                                              |
 | `disabled`    | `boolean`                                    | `false`      | false    | Disables the wrapped control and dims the field.                                                                                                       |
 | `required`    | `boolean`                                    | `false`      | false    | Shows the Required marker on FieldLabel and sets required on the wrapped control.                                                                      |
+| `readonly`    | `boolean`                                    | `false`      | false    | Marks a value that can never be edited here: FieldDescription shows the lock glyph; set readonly on the control as well.                               |
 
 ## Events
 
@@ -182,33 +183,33 @@ The root `Field` provides `FieldInjectionKey` (`injection-key.ts`): a generated 
 ## Motion & Animations
 
 | Trigger                 | Animation / Transition                    | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
-| ----------------------- | ----------------------------------------- | ------------------------------------------------- | ------------------------------- |
-| choice card hover/focus | `transition-colors duration-150 ease-out` | inline (matches catalog)                          | `motion-reduce:transition-none` |
+| ----------------------- | ----------------------------------------- | ------------------------------------------------------ | ------------------------------- |
+| choice card hover/focus | `transition-colors duration-150 ease-out` | inline (matches catalog)                               | `motion-reduce:transition-none` |
 
 ## Tokens
 
-| Region                | Token (TOKENS.md)        |
-| --------------------- | ------------------------ |
-| field gap             | `var(--spacing-xs)`      |
-| group gap             | `var(--spacing-lg)`      |
-| set gap               | `var(--spacing-md)`      |
-| content gap           | `var(--spacing-2xs)`     |
-| label typography      | `.text-label-sm`         |
-| legend typography     | `.text-label-md`         |
-| title typography      | `.text-body-sm`          |
-| label text            | `var(--text-default)`    |
-| muted text            | `var(--text-muted)`      |
-| required marker       | `var(--text-default)`    |
-| error text            | `var(--text-danger)`     |
-| card border           | `var(--border-muted)`    |
-| card selected border  | `var(--border-selected)` |
+| Region                | Token (TOKENS.md)                                               |
+| --------------------- | --------------------------------------------------------------- |
+| field gap             | `var(--spacing-xs)`                                             |
+| group gap             | `var(--spacing-lg)`                                             |
+| set gap               | `var(--spacing-md)`                                             |
+| content gap           | `var(--spacing-2xs)`                                            |
+| label typography      | `.text-label-sm`                                                |
+| legend typography     | `.text-label-md`                                                |
+| title typography      | `.text-body-sm`                                                 |
+| label text            | `var(--text-default)`                                           |
+| muted text            | `var(--text-muted)`                                             |
+| required marker       | `var(--text-default)`                                           |
+| error text            | `var(--text-danger)`                                            |
+| card border           | `var(--border-muted)`                                           |
+| card selected border  | `var(--border-selected)`                                        |
 | card selected surface | `var(--primary-selected)` (the RadioGroup card's selected fill) |
-| card surface          | `var(--bg-surface)`      |
-| card hover            | `var(--bg-hover)`        |
-| card shape            | `var(--shape-button)`    |
-| card padding          | `var(--spacing-sm)`      |
-| separator line        | `var(--border-default)`  |
-| focus ring            | `var(--ring-color)`      |
+| card surface          | `var(--bg-surface)`                                             |
+| card hover            | `var(--bg-hover)`                                               |
+| card shape            | `var(--shape-button)`                                           |
+| card padding          | `var(--spacing-sm)`                                             |
+| separator line        | `var(--border-default)`                                         |
+| focus ring            | `var(--ring-color)`                                             |
 
 ## Theme gaps
 
