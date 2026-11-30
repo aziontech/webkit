@@ -48,10 +48,13 @@
 @source "../node_modules/@aziontech/ui/src/components/ai/conversation/conversation.vue";
 @source "../node_modules/@aziontech/ui/src/components/ai/conversation/injection-key.ts";
 @source "../node_modules/@aziontech/ui/src/components/ai/conversation/lib/conversation-dom.ts";
+@source "../node_modules/@aziontech/ui/src/components/ai/conversation/lib/conversation-scroll.ts";
 @source "../node_modules/@aziontech/ui/src/components/ai/feedback-reason-dialog/feedback-reason-dialog.vue";
+@source "../node_modules/@aziontech/ui/src/components/ai/lib/katex-renderer.ts";
 @source "../node_modules/@aziontech/ui/src/components/ai/lib/markdown-inline-cited.ts";
 @source "../node_modules/@aziontech/ui/src/components/ai/lib/markdown-inline.ts";
 @source "../node_modules/@aziontech/ui/src/components/ai/lib/markdown-list.ts";
+@source "../node_modules/@aziontech/ui/src/components/ai/lib/math-formula.ts";
 @source "../node_modules/@aziontech/ui/src/components/ai/lib/parse-inline.ts";
 @source "../node_modules/@aziontech/ui/src/components/ai/lib/parse-markdown.ts";
 @source "../node_modules/@aziontech/ui/src/components/ai/mcp-app-frame/lib/sandbox.ts";
@@ -574,6 +577,7 @@
 @source "../node_modules/@aziontech/ui/src/components/overlay/command/command.vue";
 @source "../node_modules/@aziontech/ui/src/components/overlay/command/composables/use-command-active.ts";
 @source "../node_modules/@aziontech/ui/src/components/overlay/command/composables/use-command-context.ts";
+@source "../node_modules/@aziontech/ui/src/components/overlay/command/composables/use-command-data-window.ts";
 @source "../node_modules/@aziontech/ui/src/components/overlay/command/composables/use-command-order.ts";
 @source "../node_modules/@aziontech/ui/src/components/overlay/command/composables/use-command-pages.ts";
 @source "../node_modules/@aziontech/ui/src/components/overlay/command/composables/use-command-registry.ts";
@@ -581,8 +585,10 @@
 @source "../node_modules/@aziontech/ui/src/components/overlay/command/composables/use-command-view.ts";
 @source "../node_modules/@aziontech/ui/src/components/overlay/command/index.ts";
 @source "../node_modules/@aziontech/ui/src/components/overlay/command/injection-key.ts";
+@source "../node_modules/@aziontech/ui/src/components/overlay/command/lib/command-data.ts";
 @source "../node_modules/@aziontech/ui/src/components/overlay/command/lib/command-order.ts";
 @source "../node_modules/@aziontech/ui/src/components/overlay/command/lib/command-sections.ts";
+@source "../node_modules/@aziontech/ui/src/components/overlay/command/parts/command-data-items.vue";
 @source "../node_modules/@aziontech/ui/src/components/overlay/command/shortcut-registry.ts";
 @source "../node_modules/@aziontech/ui/src/components/overlay/confirm-dialog/confirm-dialog.vue";
 @source "../node_modules/@aziontech/ui/src/components/overlay/dialog/dialog-close.vue";
@@ -700,6 +706,7 @@
 @source "../node_modules/@aziontech/ui/src/composables/use-menu-root/index.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-menu-root/lib/command-keys.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-menu-root/lib/menu-items.ts";
+@source "../node_modules/@aziontech/ui/src/composables/use-menu-root/lib/menu-regions.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-menu-root/use-menu-root.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-minute-clock/index.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-minute-clock/use-minute-clock.ts";
