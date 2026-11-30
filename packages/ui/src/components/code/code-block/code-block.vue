@@ -18,6 +18,9 @@
 
   export type CodeBlockType = 'code' | 'output'
 
+  /** Size of the code text: `small` is 12 px on a 20 px row (docs and panels), `medium` 14 px on a 22 px row (a chat answer). */
+  export type CodeBlockSize = 'small' | 'medium'
+
   /** How a tab with an `original` draws its diff: one column of removed and added lines, or the two versions side by side. */
   export type CodeBlockDiffView = 'unified' | 'split'
 
@@ -65,6 +68,8 @@
     bordered?: boolean
     /** How a tab with an `original` draws the diff the block computes: `unified` (one column) or `split` (side by side). */
     diffView?: CodeBlockDiffView
+    /** Size of the code text and its rows: `small` (12 px on 20 px rows) or `medium` (14 px on 22 px rows, for a chat answer). */
+    size?: CodeBlockSize
   }
 
   const props = withDefaults(defineProps<CodeBlockProps>(), {
@@ -80,7 +85,8 @@
     title: '',
     animateLines: false,
     bordered: true,
-    diffView: 'unified'
+    diffView: 'unified',
+    size: 'small'
   })
 
   const emit = defineEmits<{
@@ -243,6 +249,7 @@
     :data-copyable="canCopy || null"
     :data-copy-gutter="copyGutter || null"
     :data-type="type"
+    :data-size="size"
     :data-testid="testId"
     data-slot="code-block"
   >

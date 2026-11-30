@@ -4,11 +4,11 @@ category: ai
 structure: monolithic
 status: implemented
 stability: preview
-spec_version: 9
+spec_version: 10
 template: 2
-checksum: 2777348ff42904531af4a333ddfc83d2243903dc4efb74d0eb69761785df6674
+checksum: 8788ba12e5925394e2db4571bc134a960dbbb07ba6bab93fec798dbc20b0c86e
 created: 2026-11-11
-last_updated: 2026-11-27
+last_updated: 2026-11-29
 ---
 
 # StreamingResponse — Component Spec
@@ -30,8 +30,8 @@ size) with a full step (`--spacing-md`) between blocks, the plain answer column 
 bold, one step larger than the text, 24 px below the block above and 8 px above their first line: `#` at `.text-heading-md`, every deeper level at `.text-body-lg`.
 Lists indent 32 px from `sm` (24 px on a phone) with no extra gap between items. Inline code is
 `.text-label-code-md` (14 px) in medium weight. A
-fenced code block is a filled `CodeBlock` card with the language and copy in a sticky header, the
-same while the fence is still open. Numbered citations become `Citation` chips resolved
+fenced code block is a filled `CodeBlock` card at `size="medium"` (14 px code on 22 px rows,
+OD-1129-14) with the language and copy in a sticky header, the same while the fence is still open. Numbered citations become `Citation` chips resolved
 against `sources`: `[1]` one chip with the site's mark and name, and a run of markers (`[1][2]`,
 `[1] [2]`, `[1, 2]`) one chip with `+1` whose card pages through both sources. A blinking caret marks the end while
 `streaming`; the region is `aria-busy` until the stream ends.
@@ -112,7 +112,7 @@ _No slots — the content is the `content` string._
 - `data-streaming` and `aria-busy="true"` while `streaming`.
 - `data-slot="streaming-response"` on the root marks the answer text, which `ChatMessage.Actions` Read aloud speaks.
 - Caret: inside the last paragraph or heading, else after the last block; only while `streaming`.
-- Open fence while streaming: the card `data-testid="…__pending-code"` (language header over a `<pre>`); closed fence or stream ended: `CodeBlock` with `show-label`, `:bordered="false"` and no height cap (`--code-block-max-height: none`).
+- Open fence while streaming: the card `data-testid="…__pending-code"` (language header over a `<pre>`); closed fence or stream ended: `CodeBlock` with `show-label`, `size="medium"`, `:bordered="false"` and no height cap (`--code-block-max-height: none`).
 - Lists: a nested list carries `data-nested` (an unordered one uses circles); `data-ordered` switches to decimals.
 
 ## Motion & Animations
@@ -129,7 +129,7 @@ _No slots — the content is the `content` string._
 | body        | `.text-body-prose-md`, `var(--text-default)`                                                       |
 | headings    | `.text-heading-md` (`#`), `.text-body-lg` (`##` and deeper), `font-semibold`; `--spacing-xs` added above, taken from the gap below |
 | inline code | `.text-label-code-md`, `font-medium`, `var(--bg-surface-raised)`, `var(--shape-control)`           |
-| code block  | `var(--bg-surface-raised)`, `var(--shape-card)`, header `.text-label-code-sm` `var(--text-muted)`  |
+| code block  | `var(--bg-surface-raised)`, `var(--shape-card)`, header `.text-label-code-sm` `var(--text-muted)`; code `.text-label-code-md` (`size="medium"`, the open fence too) |
 | links       | `var(--text-link)`                                                                                 |
 | quote       | `var(--border-strong)`, `var(--text-muted)`                                                        |
 | table       | no frame and no fills: `var(--border-default)` under the header, `var(--border-muted)` between rows, `.text-body-sm` with a semibold header, `var(--spacing-xs)` cell padding and none at the start of the first column (R1-L8-2) |
@@ -138,7 +138,7 @@ _No slots — the content is the `content` string._
 ## Theme gaps
 
 - No flat 20 px heading class (ChatGPT's answer title, 20/28): `.text-heading-md` reaches 24 px from `md`.
-- `CodeBlock` has no size prop: its lines stay 12 px (`.text-label-code-sm`) under a 40 px header; ChatGPT's are 14–16 px under 48 px.
+- `CodeBlock` keeps its 40 px header (ChatGPT's is 48 px); its code is 14 px on 22 px rows through `size="medium"`.
 
 ## Accessibility (WCAG 2.1 AA)
 

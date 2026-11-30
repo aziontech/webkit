@@ -111,6 +111,7 @@
         :language="block.language"
         :show-line-numbers="false"
         :bordered="false"
+        size="medium"
         show-label
         dir="ltr"
         class="rounded-(--shape-card) bg-(--bg-surface-raised) [--code-block-max-height:none]"

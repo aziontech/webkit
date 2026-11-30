@@ -3,14 +3,14 @@ name: code-block
 category: code
 structure: monolithic
 status: implemented
-spec_version: 14
+spec_version: 15
 template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=4567-33761
   node_id: 4567:33761
-checksum: 5a83d20be9777d069c8d40cf208b5c73a993c7b63933a592e85dafd8091ecc12
+checksum: 35fdb0cf7f3f3b985652b34376d257e522e944bc81a463f9db9cb7779407ae71
 created: 2026-05-28
-last_updated: 2026-11-27
+last_updated: 2026-11-29
 ---
 
 # CodeBlock — Component Spec
@@ -155,6 +155,7 @@ Replace `tabs[n].code` (or `code`) or rebuild `tabs` when the source should upda
 | `animateLines`    | `boolean`              | `false`     | false    | Staggered line entrance for website layouts: each line slides from `-8px` with opacity `0 → 1`, `40ms` apart.                                                                                                                                                                     |
 | `bordered`        | `boolean`              | `true`      | false    | Draw the outer card border around the block. On by default; set `:bordered="false"` to render the block flush when it sits inside a surface that already frames it. Internal dividers (tab header, filename bar) are unaffected; the label header's divider goes with the border. |
 | `diffView`        | `'unified' \| 'split'` | `'unified'` | false    | How a tab with an `original` draws the diff the block computes: `unified` (one column) or `split` (side by side).                                                                                                                                                                 |
+| `size`            | `'small' \| 'medium'`  | `'small'`   | false    | Size of the code text and its rows: `small` (12 px on 20 px rows) or `medium` (14 px on 22 px rows, for a chat answer). |
 
 ## Type shapes
 
@@ -206,6 +207,7 @@ Replace `tabs[n].code` (or `code`) or rebuild `tabs` when the source should upda
 - `data-disabled` not used (tabs are not disabled in v2)
 - `data-copy-gutter` on the root while the copy control floats over the code (no label header, tab strip or filename bar); the scroll area and every line keep its width free
 - `data-type` on the root: `code` | `output`; `output` paints the shell `--bg-canvas` and every line flat in `--text-muted`
+- `data-size` on the root mirrors `size` (`small` | `medium`); `medium` sets every code line, line number and split side to `.text-label-code-md` (14 px on a 22 px row); the label header, the file name bar and the tabs keep their size
 
 ### Layout rules (derived from Figma)
 
@@ -246,7 +248,7 @@ Code content scrolls inside `@aziontech/ui/scroll-area` (`orientation="both"`, c
 | ------------------------ | -------------------------------------------------------------------------------------- |
 | tab typography           | `.text-label-sm`                                                                       |
 | filename typography      | `.text-label-code-sm`                                                                  |
-| code typography          | `.text-label-code-sm`                                                                  |
+| code typography          | `.text-label-code-sm`; `.text-label-code-md` at `size="medium"`                      |
 | shell surface            | `var(--bg-surface)`                                                                    |
 | filename bar surface     | `var(--bg-surface-raised)`                                                             |
 | label header             | `.text-label-code-sm`, `var(--text-muted)`, `var(--border-default)` divider            |
@@ -276,7 +278,7 @@ Code content scrolls inside `@aziontech/ui/scroll-area` (`orientation="both"`, c
 | highlighted row          | `var(--info)`                                                                          |
 | highlighted leading bar  | `var(--info-border)`                                                                   |
 
-One code size across the code components (CodeBlock, CodeEditor, LogViewer, Trace and the docs source viewer): code text and line numbers are 12 px Roboto Mono (`--text-body-code-sm-font-size`, set by `.text-body-code-sm` or `.text-label-code-sm`), never a raw size and never a second code size. A file name in a header or tab is code too (`.text-label-code-sm`, `var(--text-muted)` or `var(--text-default)`); a tab that names a choice (npm, pnpm) is a label (`.text-label-sm`).
+One code size across the code components (CodeBlock, CodeEditor, LogViewer, Trace and the docs source viewer): code text and line numbers are 12 px Roboto Mono (`--text-body-code-sm-font-size`, set by `.text-body-code-sm` or `.text-label-code-sm`), never a raw size. The one second step is CodeBlock's `size="medium"` (`.text-label-code-md`, 14 px on a 22 px row), which a chat answer uses so its code reads at the size of the answer around it (OD-1129-14); docs and every other surface keep `small`. A file name in a header or tab is code too (`.text-label-code-sm`, `var(--text-muted)` or `var(--text-default)`); a tab that names a choice (npm, pnpm) is a label (`.text-label-sm`).
 
 ## Theme gaps
 
@@ -344,6 +346,7 @@ One code size across the code components (CodeBlock, CodeEditor, LogViewer, Trac
 - SingleLine — one `bash` line passed as `code` + `language` (the single-snippet API), `show-line-numbers` off, no tabs and no filename bar: the minimal shell, and the one geometry where the copy control centres on its row instead of hanging from the top inset.
 - Borderless — Default sample with `bordered={false}`; the outer card border is dropped so the block sits flush inside a surface that already frames it.
 - CommandAndOutput — a `$ `-prompted `curl -I` command with `show-label` ("Shell" header) and, under it, a second block with `type="output"` holding `HTTP/2 200`; justified because the label header and the output type are two rendered surfaces no other example shows, and they are the docs pattern for a command and what it prints.
+- Sizes — the same snippet at `size="small"` and `size="medium"`, one under the other; the composite Sizes example.
 - Page JSON — a `CodeBlock` scene with a function in a `console-showcase-section` entry with `texture: "none"`, rendered by `SitePage`, with the JSON shown. Justified: the site channel (RV-K2-1).
 
 ## Constraints — DO NOT

@@ -73,6 +73,11 @@
       "file": "command-and-output.vue"
     },
     {
+      "name": "Sizes",
+      "summary": "The same snippet at `size=\"small\"` (12 px code on 20 px rows, the docs size) and `size=\"medium\"` (14 px on 22 px rows, the size a chat answer uses).",
+      "file": "sizes.vue"
+    },
+    {
       "name": "Page JSON",
       "summary": "The same content in the marketing site's page JSON: `CodeBlock` is a scene, so a band places it by name in its `scene` slot (here `console-showcase-section` with `variant: \"diagram\"` and `texture: \"none\"`, so nothing is painted behind it) and `SitePage` renders the entry with no code.",
       "file": "page-entry.vue",

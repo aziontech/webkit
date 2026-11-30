@@ -93,6 +93,19 @@ describe('CodeBlock', () => {
       expect(getByTestId('code-block').classList.contains('consumer-class')).toBe(true)
     })
 
+    it('is small by default and medium when asked, which sets the 14 px code step on its rows', () => {
+      const small = render(CodeBlock, { props: { tabs: singleTab } })
+      expect(small.getByTestId('code-block')).toHaveAttribute('data-size', 'small')
+      small.unmount()
+      const { getByTestId, getAllByTestId } = render(CodeBlock, {
+        props: { tabs: singleTab, size: 'medium' }
+      })
+      expect(getByTestId('code-block')).toHaveAttribute('data-size', 'medium')
+      expect(getAllByTestId('code-block__line')[0]?.className).toContain(
+        'group-data-[size=medium]/code-block:text-label-code-md'
+      )
+    })
+
     it('renders the highlighted line content of the active tab', () => {
       const { getByTestId } = render(CodeBlock, {
         props: { tabs: singleTab, defaultValue: 'only' }

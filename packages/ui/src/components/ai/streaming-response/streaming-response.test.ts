@@ -213,6 +213,7 @@ describe('StreamingResponse', () => {
     })
     const block = await findByTestId('code-block')
     expect(block.hasAttribute('data-bordered')).toBe(false)
+    expect(block).toHaveAttribute('data-size', 'medium')
     expect(block.classList.contains('rounded-(--shape-card)')).toBe(true)
     expect(getByTestId('code-block__label-text')).toHaveTextContent('Shell')
     expect(getByTestId('code-block__label').querySelector('button')).toBeTruthy()
