@@ -5,7 +5,7 @@ structure: composition
 status: implemented
 spec_version: 11
 template: 2
-checksum: 95ae672cc51a6c07158313cc402cbba6379508db68ff43fcbed7e43943abb157
+checksum: 3f89b5946cd53ab1a8b5b62d4cef9f40bddb096ca23cf1356c62f2dff63793f0
 created: 2026-06-25
 last_updated: 2026-11-27
 ---
@@ -190,7 +190,7 @@ The bind events live on the `flow-diagram-bind` companion.
 
 - Root `role="group"` named by `ariaLabel`; steps are a native `ul` of `li` (each `FlowDiagramNode` and `FlowDiagramGroup` renders an `li`), a group a nested `ul` with a hidden label (`CODE_QUALITY.md` § 3.10).
 - Connectors, ports and edge labels are `aria-hidden`; data mode adds a hidden `Connections` list (`{from} to {to}, {label}`).
-- `Tab` reaches links, the Details toggle (`aria-expanded`, closed details `inert`), copy and bind controls; the scroll area is focusable only when it overflows.
+- `Tab` reaches links, the Details toggle (`aria-expanded`, closed details `inert`), copy and bind controls; the scroll area is focusable only when it overflows, and in the server markup until hydration measures it.
 - Status is a dot plus text; the dashes stop after six runs; `motion-reduce:animate-none`; focus ring `--ring-color`.
 
 ## Internationalization

@@ -29,10 +29,11 @@
     'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])'
 
   const contentEl = ref<HTMLElement | null>(null)
-  const needsFocus = ref(false)
+  const needsFocus = ref(true)
   const measure = () => {
     const el = contentEl.value
-    needsFocus.value = !!el && el.scrollHeight > el.clientHeight + 1 && !el.querySelector(FOCUSABLE)
+    if (!el) return
+    needsFocus.value = el.scrollHeight > el.clientHeight + 1 && !el.querySelector(FOCUSABLE)
   }
   useResizeObserver(contentEl, measure)
   useMutationObserver(contentEl, measure, { childList: true, subtree: true })

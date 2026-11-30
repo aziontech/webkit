@@ -1,6 +1,7 @@
 import { fireEvent, render } from '@testing-library/vue'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
-import { defineComponent } from 'vue'
+import { createSSRApp, defineComponent, h } from 'vue'
+import { renderToString } from 'vue/server-renderer'
 
 import Default from '../../../../examples/scroll-area/default.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
@@ -91,6 +92,59 @@ describe('ScrollArea', () => {
 
       tall.remove()
       await vi.waitFor(() => expect(viewport.hasAttribute('tabindex')).toBe(false))
+    })
+
+    it('keeps its tab stop in server markup, before hydration can measure the content', async () => {
+      // A prerendered page shows the server markup until hydration runs, and the server
+      // cannot measure overflow: a scrollable region without a tab stop there is
+      // unreachable by keyboard (axe scrollable-region-focusable) until the client mounts.
+      const app = () =>
+        createSSRApp({
+          render: () =>
+            h(ScrollArea, { class: 'scroll-fixture' }, () =>
+              h('div', { class: 'scroll-content' }, h('button', { disabled: true }, 'Install'))
+            )
+        })
+      const container = document.createElement('div')
+      container.innerHTML = await renderToString(app())
+      document.body.appendChild(container)
+      try {
+        const viewport = container.querySelector<HTMLElement>('[data-testid="scroll-area"]')!
+        expect(viewport.scrollHeight).toBeGreaterThan(viewport.clientHeight)
+        expect(viewport.getAttribute('tabindex')).toBe('0')
+        await expectNoA11yViolations(container)
+
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+        const mounted = app()
+        mounted.mount(container)
+        expect(warn.mock.calls.flat().join(' ')).not.toMatch(/mismatch/i)
+        warn.mockRestore()
+        await vi.waitFor(() => expect(viewport.getAttribute('tabindex')).toBe('0'))
+        mounted.unmount()
+      } finally {
+        container.remove()
+      }
+    })
+
+    it('drops the server tab stop once hydration measures content that fits', async () => {
+      const app = () =>
+        createSSRApp({
+          render: () =>
+            h(ScrollArea, { class: 'scroll-fixture' }, () => h('a', { href: '#a' }, 'A'))
+        })
+      const container = document.createElement('div')
+      container.innerHTML = await renderToString(app())
+      document.body.appendChild(container)
+      try {
+        const viewport = container.querySelector<HTMLElement>('[data-testid="scroll-area"]')!
+        expect(viewport.getAttribute('tabindex')).toBe('0')
+        const mounted = app()
+        mounted.mount(container)
+        await vi.waitFor(() => expect(viewport.hasAttribute('tabindex')).toBe(false))
+        mounted.unmount()
+      } finally {
+        container.remove()
+      }
     })
 
     it('a consumer data-testid override wins over the fallback', () => {

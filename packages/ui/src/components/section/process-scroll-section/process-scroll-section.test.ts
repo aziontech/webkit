@@ -1,7 +1,8 @@
 import { render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 import { userEvent } from 'vitest/browser'
-import { h, nextTick } from 'vue'
+import { createSSRApp, h, nextTick } from 'vue'
+import { renderToString } from 'vue/server-renderer'
 
 import Default from '../../../../examples/process-scroll-section/default.vue'
 import Pinned from '../../../../examples/process-scroll-section/pinned.vue'
@@ -77,6 +78,13 @@ describe('ProcessScrollSection', () => {
     await userEvent.tab()
     expect(document.activeElement).toBe(row)
     restore()
+  })
+
+  it('keeps the row a tab stop in server markup, before hydration can measure it', async () => {
+    const html = await renderToString(createSSRApp({ render: () => h(Default) }))
+    const doc = new DOMParser().parseFromString(html, 'text/html')
+    const row = doc.querySelector('[data-slot="process-scroll-section-viewport"]')
+    expect(row?.getAttribute('tabindex')).toBe('0')
   })
 
   it('leaves a row that fits out of the tab order', async () => {

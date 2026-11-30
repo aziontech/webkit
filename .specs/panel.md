@@ -4,7 +4,7 @@ category: overlay
 structure: composition
 status: implemented
 spec_version: 8
-checksum: 30c5f0b32e3e931fd313bbfdb3b27e78a2c184910fce270aec481a4575c35e22
+checksum: bf34da1ba0a1b251398933029df115e1ffe9d2895c5c58e299c5e17e69cd78e8
 created: 2026-05-22
 last_updated: 2026-11-27
 ---
@@ -141,7 +141,7 @@ _none_
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including disabled state.
 - `motion-reduce:transition-none motion-reduce:transform-none` on animated states.
 - Touch target ≥40×40 px where the control is interactive.
-- Scroll region: when `PanelBody` (outside a drawer's `ScrollArea`) overflows and holds nothing focusable, it takes `tabindex="0"` with an inset focus ring, so a keyboard user can scroll it (WCAG 2.1.1, axe `scrollable-region-focusable`); it is measured on resize and on content changes.
+- Scroll region: when `PanelBody` (outside a drawer's `ScrollArea`) overflows and holds nothing focusable, it takes `tabindex="0"` with an inset focus ring, so a keyboard user can scroll it (WCAG 2.1.1, axe `scrollable-region-focusable`); it is measured on resize and on content changes, and keeps the tab stop until the first measurement (the server markup, before hydration).
 
 ## Examples
 

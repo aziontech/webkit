@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 7
 template: 2
-checksum: f4f3421ae366171f7a611bb46eacf5c73f099bbcf5a8d4da1315ed527fe636b0
+checksum: 2d860f3a7632050b87346d5d5ea44872993fff41e3c2a9820e10761582e7a173
 created: 2026-11-11
 last_updated: 2026-11-18
 ---
@@ -105,7 +105,7 @@ None of its own; `Texture` animates its pixel field and stops under reduced moti
 
 ## Accessibility (WCAG 2.1 AA)
 
-- The band root is a plain container; the scroll row is a `region`, named by `ariaLabel` or the title, so the page has one landmark per band. It is a tab stop only while it overflows and can scroll (measured on resize), so keyboard users can scroll it with the arrow keys and never land on a row with nothing to scroll. Its focus ring is drawn on a layer above the cards, inside the frame, so the cards never cover it.
+- The band root is a plain container; the scroll row is a `region`, named by `ariaLabel` or the title, so the page has one landmark per band. It is a tab stop only while it overflows and can scroll (measured on resize; the server markup keeps the tab stop until hydration measures it), so keyboard users can scroll it with the arrow keys and never land on a row with nothing to scroll. Its focus ring is drawn on a layer above the cards, inside the frame, so the cards never cover it.
 - Stages are an ordered list; the big number is `aria-hidden` because the list already orders them.
 - Each stage heading is an `h3`.
 

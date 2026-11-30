@@ -6,7 +6,7 @@ status: implemented
 spec_version: 1
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit
-checksum: 082239f02de7ea6de64cea8478bd2646705f4e39125de4dea18de12ecdf51864
+checksum: 9d103ff6ac67b11bac260a9895dc640e98c5fd88d490c389526249c36d3165cc
 created: 2026-05-22
 last_updated: 2026-11-15
 ---
@@ -37,7 +37,7 @@ Structural layout primitive for scrolling regions: native overflow with themed t
 ## Best practices
 
 - Give it a bounded height, or a flex parent that constrains it. Without a limit the content never overflows and nothing scrolls.
-- While its content overflows, the root is focusable (`tabindex` 0) and scrolls with the arrow keys, Page Up/Down and Home/End. When the content fits, the root drops its tab stop, so Tab goes straight to the first control inside. Set `aria-label` when no visible heading names the region.
+- While its content overflows, the root is focusable (`tabindex` 0) and scrolls with the arrow keys, Page Up/Down and Home/End. When the content fits, the root drops its tab stop, so Tab goes straight to the first control inside. Until the root has measured its content (the server markup, before hydration), it keeps the tab stop, so a prerendered region that overflows is never unreachable by keyboard. Set `aria-label` when no visible heading names the region.
 - Pass `tabindex="-1"` only when the content is itself focusable and keyboard users can already reach all of it.
 - Match `orientation` to the overflow axis: `vertical` clips horizontal overflow, and `horizontal` clips vertical overflow.
 

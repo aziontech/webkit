@@ -79,7 +79,7 @@
     () => props.pinned
   )
 
-  const overflowing = ref(false)
+  const overflowing = ref(true)
 
   const measureOverflow = () => {
     const viewport = viewportEl.value
