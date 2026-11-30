@@ -113,6 +113,7 @@
     >
       <template #empty>
         <EmptyState
+          :heading-level="3"
           size="small"
           icon="az az-search"
           title="No matching items"

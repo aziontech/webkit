@@ -243,6 +243,7 @@
             />
 
             <EmptyState
+              :heading-level="3"
               v-if="status === 'no-match'"
               size="medium"
               icon="az az-filter-off"

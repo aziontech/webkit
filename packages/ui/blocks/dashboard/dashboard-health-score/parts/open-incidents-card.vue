@@ -103,6 +103,7 @@
         class="p-(--spacing-md)"
       >
         <EmptyState
+          :heading-level="3"
           size="small"
           icon="az az-circle-check"
           :title="'No open incidents in ' + phrase"

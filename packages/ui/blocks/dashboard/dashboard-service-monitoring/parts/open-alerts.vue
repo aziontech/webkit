@@ -95,6 +95,7 @@
         </Item>
       </Item.Group>
       <EmptyState
+        :heading-level="3"
         v-else
         size="small"
         icon="az az-circle-check"

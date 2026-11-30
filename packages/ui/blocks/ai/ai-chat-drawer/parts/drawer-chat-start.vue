@@ -37,6 +37,7 @@
     class="my-auto flex flex-col gap-(--spacing-lg) py-(--spacing-md)"
   >
     <EmptyState
+      :heading-level="3"
       title="Ask about storefront"
       description="The assistant reads this workload’s settings and metrics to answer. It cites the documentation it uses."
       icon="az az-ask-azion"

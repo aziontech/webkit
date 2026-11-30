@@ -6,6 +6,8 @@
   export type EmptyStateSize = 'small' | 'medium'
   /** Tone of the block: neutral for no data, danger for a load that failed. */
   export type EmptyStateSeverity = Extract<Severity, 'neutral' | 'danger'>
+  /** Heading level of the title, one below the section the empty state sits in. */
+  export type EmptyStateHeadingLevel = 1 | 2 | 3 | 4 | 5 | 6
 
   defineOptions({
     name: 'EmptyState',
@@ -29,6 +31,8 @@
     bordered?: boolean
     /** Tone: neutral for an empty result, danger for a failed load, which marks the icon and title and is announced as an alert. */
     severity?: EmptyStateSeverity
+    /** Heading level of the title: 2 under the page heading, 3 inside a section or card with its own h2. */
+    headingLevel?: EmptyStateHeadingLevel
   }
 
   const props = withDefaults(defineProps<EmptyStateProps>(), {
@@ -36,7 +40,8 @@
     icon: '',
     size: 'medium',
     bordered: false,
-    severity: 'neutral'
+    severity: 'neutral',
+    headingLevel: 2
   })
 
   defineSlots<{
@@ -107,14 +112,15 @@
       </slot>
     </div>
     <div class="flex max-w-(--container-xl) flex-col items-center gap-(--spacing-xs)">
-      <p
+      <component
+        :is="`h${headingLevel}`"
         :data-testid="`${testId}__title`"
         :data-size="size"
         :data-severity="severity"
         :class="TITLE_CLASS"
       >
         {{ title }}
-      </p>
+      </component>
       <p
         v-if="description"
         :data-testid="`${testId}__description`"

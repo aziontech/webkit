@@ -356,6 +356,7 @@
                       @clear-search="search = ''"
                     />
                     <EmptyState
+                      :heading-level="3"
                       v-else
                       size="small"
                       :title="`No ${group.label.toLowerCase()} rules yet`"

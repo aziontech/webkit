@@ -131,6 +131,7 @@
           class="flex rounded-(--shape-card) border border-dashed border-(--border-default) bg-(--bg-surface-raised) lg:min-h-0 lg:flex-1"
         >
           <EmptyState
+            :heading-level="3"
             size="medium"
             title="Connect Git repository"
             description="Select a Git provider, then select the repository this resource builds from. Until then, new code reaches it from the CLI only."
