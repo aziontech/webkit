@@ -7,7 +7,6 @@
   import DrawerContent from '@aziontech/ui/drawer-content'
   import Drawer from '@aziontech/ui/drawer-root'
   import DrawerTitle from '@aziontech/ui/drawer-title'
-  import Footer from '@aziontech/ui/footer'
   import IconButton from '@aziontech/ui/icon-button'
   import LanguageSelect from '@aziontech/ui/language-select'
   import PanelBody from '@aziontech/ui/panel-body'
@@ -40,6 +39,8 @@
 
   const loadSidebar = () => import('./docs-sidebar.vue')
   const loadHeaderNav = () => import('./header-nav.vue')
+  const loadHeaderSettings = () => import('./header-settings.vue')
+  const loadSiteFooter = () => import('./site-footer.vue')
 
   const WIDE = '(min-width: 64rem)'
 
@@ -62,6 +63,15 @@
   const HeaderNav = defineAsyncComponent({
     loader: loadHeaderNav,
     hydrate: hydrateWhenShown
+  })
+
+  const HeaderSettings = defineAsyncComponent({
+    loader: loadHeaderSettings,
+    hydrate: hydrateOnIdle()
+  })
+  const SiteFooter = defineAsyncComponent({
+    loader: loadSiteFooter,
+    hydrate: hydrateOnIdle()
   })
 
   const route = useRoute()
@@ -100,7 +110,12 @@
   }
 
   onMounted(async () => {
-    await Promise.all([loadSidebar(), loadHeaderNav()]).catch(() => undefined)
+    await Promise.all([
+      loadSidebar(),
+      loadHeaderNav(),
+      loadHeaderSettings(),
+      loadSiteFooter()
+    ]).catch(() => undefined)
     whenIdle(() => {
       void nextTick(() => emit('hydrated'))
     })
@@ -162,32 +177,7 @@
             :label="t.search"
             @open="searchOpen = true"
           />
-          <div class="hidden shrink-0 sm:block">
-            <LanguageSelect
-              v-model="settings.locale"
-              variant="ghost"
-              :options="LOCALES"
-              :aria-label="t.language"
-            />
-          </div>
-          <div class="hidden shrink-0 sm:block">
-            <DirectionToggle />
-          </div>
-          <div class="hidden shrink-0 sm:block">
-            <ThemeSwitcher
-              v-model="settings.theme"
-              :aria-label="t.theme"
-            />
-          </div>
-          <IconButton
-            icon="az az-github"
-            variant="outline"
-            size="medium"
-            :aria-label="`${t.github} ${t.newTab}`"
-            href="https://github.com/aziontech/webkit"
-            target="_blank"
-            class="hidden shrink-0 sm:inline-flex"
-          />
+          <HeaderSettings />
         </AppHeader.End>
       </AppHeader>
     </div>
@@ -204,37 +194,7 @@
         >
           <slot />
         </main>
-        <Footer
-          variant="console"
-          :aria-label="t.footer"
-        >
-          <Footer.Column :title="t.footerAzionUi">
-            <Footer.Link href="https://github.com/aziontech/webkit">{{
-              t.footerGithub
-            }}</Footer.Link>
-            <Footer.Link href="https://www.npmjs.com/package/@aziontech/ui">{{
-              t.footerNpm
-            }}</Footer.Link>
-          </Footer.Column>
-          <Footer.Column :title="t.footerAzion">
-            <Footer.Link href="https://www.azion.com/en/documentation/">{{
-              t.footerAzionDocs
-            }}</Footer.Link>
-            <Footer.Link href="https://console.azion.com">{{ t.footerConsole }}</Footer.Link>
-          </Footer.Column>
-          <template #brand>
-            <AppHeader.Brand
-              href="/"
-              :aria-label="t.home"
-              label="Brand"
-            >
-              <Brand
-                variant="default"
-                size="small"
-              />
-            </AppHeader.Brand>
-          </template>
-        </Footer>
+        <SiteFooter />
       </div>
     </div>
 

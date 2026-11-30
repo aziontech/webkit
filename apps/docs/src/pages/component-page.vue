@@ -2,7 +2,6 @@
   import CodeBlock from '@aziontech/ui/code-block'
   import CopyText from '@aziontech/ui/copy-text'
   import DocPageHeader from '@aziontech/ui/doc-page-header'
-  import DocProse from '@aziontech/ui/doc-prose'
   import Tag from '@aziontech/ui/tag'
   import { useHead } from '@unhead/vue'
   import { type Component, computed, defineAsyncComponent, hydrateOnIdle } from 'vue'
@@ -26,6 +25,14 @@
   })
   const DoDont = defineAsyncComponent({
     loader: () => import('../components/do-dont.vue'),
+    hydrate: hydrateOnIdle()
+  })
+  const LaterProse = defineAsyncComponent({
+    loader: () => import('@aziontech/ui/doc-prose'),
+    hydrate: hydrateOnIdle()
+  })
+  const AsideTableOfContents = defineAsyncComponent({
+    loader: () => import('../components/table-of-contents.vue'),
     hydrate: hydrateOnIdle()
   })
   const LaterExampleCard = defineAsyncComponent({
@@ -333,9 +340,9 @@
             />
             <h2 class="text-heading-md">{{ t.howItIsBuilt }}</h2>
           </summary>
-          <DocProse class="pt-(--spacing-sm)">
+          <LaterProse class="pt-(--spacing-sm)">
             <RawHtml :html="doc.purposeRest" />
-          </DocProse>
+          </LaterProse>
         </details>
       </section>
 
@@ -345,9 +352,9 @@
         class="flex scroll-mt-20 flex-col gap-(--spacing-sm)"
       >
         <h2 class="text-heading-md">{{ t.accessibility }}</h2>
-        <DocProse>
+        <LaterProse>
           <RawHtml :html="accessibility" />
-        </DocProse>
+        </LaterProse>
       </section>
 
       <section
@@ -356,11 +363,11 @@
         class="flex scroll-mt-20 flex-col gap-(--spacing-sm)"
       >
         <h2 class="text-heading-md">{{ t.rightToLeftSection }}</h2>
-        <DocProse>
+        <LaterProse>
           <RawHtml :html="rtl" />
-        </DocProse>
+        </LaterProse>
       </section>
     </article>
-    <TableOfContents :items="toc" />
+    <AsideTableOfContents :items="toc" />
   </div>
 </template>

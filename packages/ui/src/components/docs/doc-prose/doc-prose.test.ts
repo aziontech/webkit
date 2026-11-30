@@ -1,5 +1,7 @@
 import { fireEvent, render, waitFor } from '@testing-library/vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { userEvent } from 'vitest/browser'
+import { defineComponent, h } from 'vue'
 
 import ChromeBoundary from '../../../../examples/doc-prose/chrome-boundary.vue'
 import Default from '../../../../examples/doc-prose/default.vue'
@@ -148,12 +150,27 @@ describe('DocProse', () => {
         slots: { default: '<p>Run <code>azion deploy</code> to publish.</p>' }
       })
       const chip = getByText('azion deploy')
-      await fireEvent.pointerOver(chip)
+      await fireEvent.pointerMove(chip)
       await waitFor(() => expect(copyTip()?.textContent).toBe('Copy'))
       expect(copyTip()?.getAttribute('role')).toBe('tooltip')
 
       await fireEvent.pointerOut(chip, { relatedTarget: document.body })
       await waitFor(() => expect(copyTip()).toBeNull())
+    })
+
+    it('offers no copy when a chip mounts under a pointer that has not moved', async () => {
+      stubClipboard()
+      const box = 'display:inline-block;width:600px;height:300px'
+      const spot = render(
+        defineComponent({ render: () => h('div', { 'data-testid': 'spot', style: box }) })
+      )
+      await userEvent.hover(spot.getByTestId('spot'))
+      spot.unmount()
+      render(DocProse, {
+        slots: { default: `<p><code style="${box}">azion deploy</code></p>` }
+      })
+      await new Promise((resolve) => setTimeout(resolve, 100))
+      expect(copyTip()).toBeNull()
     })
 
     it('leaves a fenced block alone — it has its own copy control', async () => {
@@ -193,7 +210,7 @@ describe('DocProse', () => {
       const { getByText } = render(DocProse, {
         slots: { default: '<p><a href="#cli"><code>azion</code></a></p>' }
       })
-      await fireEvent.pointerOver(getByText('azion'))
+      await fireEvent.pointerMove(getByText('azion'))
       await new Promise((resolve) => setTimeout(resolve, 50))
       expect(copyTip()).toBeNull()
     })
