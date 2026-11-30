@@ -184,7 +184,7 @@
             >
               <span class="size-2 rounded-full border border-(--border-strong) bg-(--bg-surface)" />
             </span>
-            <span class="pt-1 text-body-sm text-(--text-muted)">
+            <span class="pt-(--spacing-2xs) text-body-sm text-(--text-muted)">
               No changes yet. Each change you save shows up here.
             </span>
           </p>

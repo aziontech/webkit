@@ -99,7 +99,7 @@
         novalidate
         @submit.prevent="submit"
       >
-        <div class="layout-column-form layout-boundary flex flex-1 flex-col">
+        <div class="layout-column-form-single layout-boundary flex flex-1 flex-col">
           <PageHeader
             title="Create service"
             size="small"

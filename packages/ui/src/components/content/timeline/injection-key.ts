@@ -6,6 +6,9 @@ export type TimelineSize = 'small' | 'medium'
 /** How every item's time reads, passed to Timestamp as its format. */
 export type TimelineTimeFormat = 'relative' | 'local' | 'utc'
 
+/** Heading level of the empty and failed state titles. */
+export type TimelineHeadingLevel = 1 | 2 | 3 | 4 | 5 | 6
+
 export interface TimelineContext {
   /** The root's density; every item mirrors it. */
   size: ComputedRef<TimelineSize>

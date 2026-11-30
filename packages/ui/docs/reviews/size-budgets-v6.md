@@ -5018,3 +5018,7 @@ Budget-raise: command 35.4 KB → 35.45 KB (measured 35.42 KB): E1's lazy Comman
 ## Raises after the CI build of f27a01237 (2026-11-30)
 
 Budget-raise: phone-input 42.3 KB → 42.35 KB (measured 42.30 KB, over by rounding in CI): the country Select carries the lazy option chunks and their reveal for long lists (R1-N1, R1-F11-1, R1-N6).
+
+## Run R1, lane G1 (2026-11-30)
+
+Budget-raise: timeline-root 2.85 KB → 2.9 KB (measured 2.86 KB): the headingLevel prop that sets the heading level of the empty and failed state titles (OD-1129-3, R1-G1-1)

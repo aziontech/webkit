@@ -2239,7 +2239,7 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
           </PopoverTrigger>
           <PopoverContent>
             <div class="flex flex-col gap-0.5 p-(--spacing-xs)">
-              <span class="px-(--spacing-sm) py-1 text-label-xs text-(--text-muted)">
+              <span class="px-(--spacing-sm) py-(--spacing-2xs) text-label-xs text-(--text-muted)">
                 Add Azion resource
               </span>
               <Button

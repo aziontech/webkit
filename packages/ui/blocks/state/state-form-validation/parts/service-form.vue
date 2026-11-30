@@ -143,7 +143,7 @@
         novalidate
         @submit.prevent="submit"
       >
-        <div class="layout-column-form layout-boundary flex flex-1 flex-col">
+        <div class="layout-column-form-single layout-boundary flex flex-1 flex-col">
           <fieldset
             class="layout-section-start mx-0 flex min-w-0 flex-col border-0 p-0"
             :disabled="submitting"
@@ -321,6 +321,7 @@
 
         <SaveBar
           variant="plain"
+          column="form-single"
           shortcut="meta+s"
           @save="submit"
         >

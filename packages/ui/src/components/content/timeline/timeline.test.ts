@@ -189,6 +189,24 @@ describe('Timeline', () => {
     expect(status.textContent).toContain('Status changes, assignments and comments show up here.')
   })
 
+  it('renders the empty and failed titles as h2 headings by default', async () => {
+    const empty = mount({}, () => [])
+    expect((await empty.findByRole('heading', { name: 'No activity yet' })).tagName).toBe('H2')
+    empty.unmount()
+    const failed = mount({ error: 'Timed out.' })
+    const heading = await failed.findByRole('heading', { name: "Couldn't load the activity" })
+    expect(heading.tagName).toBe('H2')
+  })
+
+  it('renders the empty and failed titles at headingLevel', async () => {
+    const empty = mount({ headingLevel: 3 }, () => [])
+    expect((await empty.findByRole('heading', { name: 'No activity yet' })).tagName).toBe('H3')
+    empty.unmount()
+    const failed = mount({ headingLevel: 4, error: 'Timed out.' })
+    const heading = await failed.findByRole('heading', { name: "Couldn't load the activity" })
+    expect(heading.tagName).toBe('H4')
+  })
+
   it('keeps the space before the first group when the hidden empty item sits before it', () => {
     const groups = render(Groups).getAllByTestId('timeline-group')
     expect(getComputedStyle(groups[0]).paddingTop).toBe('0px')

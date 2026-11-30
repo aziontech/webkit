@@ -110,6 +110,13 @@
    "default": "''",
    "required": "false",
    "doc": "Message of a load that failed. When set, a danger state with this message replaces the items, never the empty state."
+  },
+  {
+   "name": "headingLevel",
+   "type": "TimelineHeadingLevel",
+   "default": "2",
+   "required": "false",
+   "doc": "Heading level of the empty and failed state titles: 2 under the page heading, 3 inside a section or card with its own h2."
   }
  ],
  "events": [

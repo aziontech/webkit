@@ -3,8 +3,8 @@
 </script>
 
 <template>
-  <div class="flex flex-col gap-4">
-    <div class="flex flex-wrap items-center gap-4">
+  <div class="flex flex-col gap-(--spacing-md)">
+    <div class="flex flex-wrap items-center gap-(--spacing-md)">
       <Tag
         label="Medium"
         severity="neutral"
@@ -17,7 +17,7 @@
         size="medium"
       />
     </div>
-    <div class="flex flex-wrap items-center gap-4">
+    <div class="flex flex-wrap items-center gap-(--spacing-md)">
       <Tag
         label="Small"
         severity="neutral"

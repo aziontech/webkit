@@ -3,7 +3,7 @@
 </script>
 
 <template>
-  <div class="flex flex-wrap items-end gap-4">
+  <div class="flex flex-wrap items-end gap-(--spacing-md)">
     <Avatar
       label="AB"
       size="small"

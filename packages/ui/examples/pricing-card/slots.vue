@@ -15,29 +15,31 @@
     prefix="$"
     suffix="/ month"
   >
-    <ul class="m-0 flex list-none flex-col gap-2 p-0 text-body-sm text-(--text-default)">
-      <li class="flex items-center gap-2">
+    <ul
+      class="m-0 flex list-none flex-col gap-(--spacing-xs) p-0 text-body-sm text-(--text-default)"
+    >
+      <li class="flex items-center gap-(--spacing-xs)">
         <i
           class="az az-check text-(--primary)"
           aria-hidden="true"
         />
         Unlimited rules engine
       </li>
-      <li class="flex items-center gap-2">
+      <li class="flex items-center gap-(--spacing-xs)">
         <i
           class="az az-check text-(--primary)"
           aria-hidden="true"
         />
         Global edge deployment
       </li>
-      <li class="flex items-center gap-2">
+      <li class="flex items-center gap-(--spacing-xs)">
         <i
           class="az az-check text-(--primary)"
           aria-hidden="true"
         />
         Advanced observability
       </li>
-      <li class="flex items-center gap-2">
+      <li class="flex items-center gap-(--spacing-xs)">
         <i
           class="az az-check text-(--primary)"
           aria-hidden="true"

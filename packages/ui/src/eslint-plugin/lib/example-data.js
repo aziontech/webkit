@@ -120,6 +120,19 @@ export const EXAMPLE_DATA_MESSAGES = {
     'An autocomplete value that is not an HTML autofill token (off, on, email, username, ' +
     'new-password, current-password, one-time-code, tel, postal-code, cc-number…). The browser ' +
     'ignores a value it does not know, so the field fills nothing.',
+  'raw-spacing':
+    'A raw Tailwind spacing step that equals a spacing token (1 = --spacing-2xs, 2 = ' +
+    '--spacing-xs, 3 = --spacing-sm, 4 = --spacing-md) in an example or block. A copied screen ' +
+    'spaces with the token: gap-(--spacing-md), px-(--spacing-xs), -ms-(--spacing-xs) (audit ' +
+    'A6-012, rules/azion-ui-tokens.md).',
+  'third-party-image':
+    'An image in an example or block loads from a third-party host (a favicon service, a social ' +
+    'avatar, a stock photo). Every view of the copied screen would call that host: ship the file ' +
+    'in @aziontech/ui/assets, import it, or point at example.com (audit A6-302).',
+  'sandbox-escape':
+    'A sandbox that allows both allow-scripts and allow-same-origin lets the framed page remove ' +
+    'its own sandbox. Drop allow-same-origin, or build the token list with Embed, which adds it ' +
+    'only for a foreign origin (audit A5-488).',
   'new-tab-unannounced':
     'A raw link with target="_blank" says nothing about the new tab to assistive technology. ' +
     'Use Link (it adds the common.newTab words) or add a visually hidden common.newTab span.',
@@ -197,17 +210,47 @@ function validAutocomplete(value) {
 
 const AUTOCOMPLETE = /(?<![\w:.-])autocomplete=(?:"([^"{}]*)"|'([^'{}]*)')/g
 
-export function scanExampleCopy(content, rel) {
-  const found = []
-  for (const _ of content.matchAll(MISSPELLED)) found.push('misspelled-name')
+const IMAGE_URL =
+  /\bhttps?:\/\/((?:[a-z0-9-]+\.)+[a-z]{2,})(?:[/?][^\s"'`)]*?)?(?:\.(?:png|jpe?g|gif|webp|avif|svg|ico)\b|\/favicons?\b|[?&]domain=)/gi
+
+const FIRST_PARTY_IMAGE_HOSTS = ['azion.com', 'azion.app', 'azionedge.net']
+
+const firstPartyImage = (host) =>
+  RESERVED.test(host) ||
+  FIRST_PARTY_IMAGE_HOSTS.some((allowed) => host === allowed || host.endsWith(`.${allowed}`))
+
+const RAW_SPACING =
+  /(?<=["'`\s:])-?(?:gap|gap-[xy]|p[xytblrse]?|m[xytblrse]?|space-[xy])-[1-4](?![\w.-])/g
+
+const SANDBOX_ESCAPE =
+  /(["'`])(?:(?!\1).)*?\b(?:allow-scripts\b(?:(?!\1).)*?\ballow-same-origin|allow-same-origin\b(?:(?!\1).)*?\ballow-scripts)\b(?:(?!\1).)*?\1/gs
+
+const count = (content, regex, id) => [...content.matchAll(regex)].map(() => id)
+
+function scanAnywhere(content, rel) {
+  const found = count(content, MISSPELLED, 'misspelled-name')
+  if (/\.(vue|ts|js)$/.test(rel)) found.push(...count(content, SANDBOX_ESCAPE, 'sandbox-escape'))
   if (rel.endsWith('.vue'))
     for (const match of content.matchAll(AUTOCOMPLETE))
       if (!validAutocomplete(match[1] ?? match[2])) found.push('autocomplete-token')
-  if (!COPY_DIRS.test(rel)) return found
-  for (const _ of content.matchAll(DEAD_LINK)) found.push('dead-link')
-  for (const _ of content.matchAll(PLACEHOLDER)) found.push('placeholder-copy')
-  if (rel.endsWith('.vue'))
-    for (const match of content.matchAll(RAW_NEW_TAB))
-      if (!/newTab|new tab/i.test(match[1])) found.push('new-tab-unannounced')
+  return found
+}
+
+function scanCopyable(content, rel) {
+  const found = [...content.matchAll(IMAGE_URL)]
+    .filter((match) => !firstPartyImage(match[1].toLowerCase()))
+    .map(() => 'third-party-image')
+  found.push(...count(content, DEAD_LINK, 'dead-link'))
+  found.push(...count(content, PLACEHOLDER, 'placeholder-copy'))
+  if (!rel.endsWith('.vue')) return found
+  found.push(...count(content, RAW_SPACING, 'raw-spacing'))
+  for (const match of content.matchAll(RAW_NEW_TAB))
+    if (!/newTab|new tab/i.test(match[1])) found.push('new-tab-unannounced')
+  return found
+}
+
+export function scanExampleCopy(content, rel) {
+  const found = scanAnywhere(content, rel)
+  if (COPY_DIRS.test(rel)) found.push(...scanCopyable(content, rel))
   return found
 }

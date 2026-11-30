@@ -85,7 +85,7 @@
 </script>
 
 <template>
-  <div class="flex flex-wrap items-center gap-4">
+  <div class="flex flex-wrap items-center gap-(--spacing-md)">
     <SeverityTag severity="critical" />
     <SeverityTag severity="high" />
     <SeverityTag severity="medium" />
@@ -103,7 +103,7 @@
 </script>
 
 <template>
-  <div class="flex flex-wrap items-center gap-4">
+  <div class="flex flex-wrap items-center gap-(--spacing-md)">
     <SeverityTag
       severity="high"
       size="small"

@@ -114,6 +114,7 @@ const BROKEN = `
   <div dir="rtl"><span>+10.5%</span> <span>110 GB</span> <bdi>03:02 PM</bdi></div>
   <div style="position: relative; width: 300px"><pre style="margin: 0">npm install @aziontech/ui and more text</pre><button style="position: absolute; top: 0; left: 0; width: 48px; height: 48px">Copy</button></div>
   <img src="data:image/png;base64,AAAA" alt="Logo" width="40" height="40">
+  <div style="width: 120px; overflow: hidden"><span style="white-space: nowrap">jane.doe@example.com</span></div>
 </main>`
 
 const SOUND = `
@@ -129,6 +130,9 @@ const SOUND = `
   <div style="height: 460px"></div>
   <button style="position: relative; width: 48px; height: 28px; padding: 0">Copy<span data-slot="touch-target" style="position: absolute; inset: -8px 0"></span></button>
   <div style="height: 900px"></div>
+  <div style="width: 120px; overflow: auto"><span style="white-space: nowrap">jane.doe@example.com</span></div>
+  <div style="width: 120px; overflow: hidden"><span style="display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">jane.doe@example.com</span></div>
+  <div style="width: 200px; overflow: hidden">Fits</div>
   <nav style="position: fixed; inset-inline: 0; bottom: 0; height: 64px; background: white">Demo bar</nav>
 </main>`
 

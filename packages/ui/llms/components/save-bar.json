@@ -44,10 +44,10 @@
   },
   {
    "name": "column",
-   "type": "'full' | 'form' | 'focused'",
+   "type": "'full' | 'form' | 'focused' | 'form-single'",
    "default": "'full'",
    "required": "false",
-   "doc": "Lines the content of a `floating` or `docked` bar up with the page column above it (`layout-column-form` / `layout-column-focused`); the bar's border and fill still span the region. Ignored by `plain`, `fade` and `centered`."
+   "doc": "Lines the content of a `floating` or `docked` bar up with the page column above it (`layout-column-form` / `layout-column-focused` / `layout-column-form-single`); the bar's border and fill still span the region. `plain` and `fade` always close a form column: `form-single` narrows it to the single-column create form measure, any other value keeps `layout-column-form`. Ignored by `centered`, which centres itself."
   },
   {
    "name": "shortcut",

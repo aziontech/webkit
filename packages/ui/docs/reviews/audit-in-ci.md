@@ -49,7 +49,7 @@ with false positives (a measured size, a forbidden string, a missing attribute).
 | rtl-bidi              |       20 |        6 |  14 |        0 |        0 | **new** `audit-probe` `unisolated-value` (a value that leads with a digit, sign or currency, in an rtl box with no `bdi` or `dir`); existing `rtl` suite, `no-physical-direction`, `rtl-double-flip` |
 | new-tab-link          |       16 |        0 |  16 |        0 |        0 | **new** `audit-probe` `new-tab-unannounced`, `external-glyph-same-tab`; **new** static `example-data:new-tab-unannounced` (raw `<a target="_blank">`)                                                |
 | keyboard-hint-touch   |       11 |        0 |  11 |        0 |        0 | **new** `audit-probe` `kbd-on-touch` (a visible `kbd` on a touch phone, outside prose)                                                                                                               |
-| overflow-clipped      |       21 |        0 |   8 |       13 |        0 | **new** `audit-probe` `page-overflow`, `offscreen-control`; content clipped inside its own box (a cut scene, a column cut mid-word) is proposed                                                      |
+| overflow-clipped      |       21 |        0 |   8 |       13 |        0 | **new** `audit-probe` `page-overflow`, `offscreen-control`; content clipped inside its own box (a cut scene, a column cut mid-word): **new** `clipped-text` (lane G1)                                |
 | small-text            |        2 |        0 |   2 |        0 |        0 | **new** `audit-probe` `small-text` (under 11.5px), `zoom-input` (a field under 16px on a phone)                                                                                                      |
 | example-content       |       30 |        3 |  10 |        1 |       16 | existing `example-data` (domains, brands, retired names), `example-copy` test; **new** `example-data:placeholder-copy`, `misspelled-name`                                                            |
 | dead-or-fake-control  |       12 |        0 |   0 |        0 |       12 | judgment (a fake save needs to know what the screen means); **new** `example-data:dead-link` stops the one mechanical form, `href="#"`, with 30 known in the baseline                                |
@@ -77,11 +77,11 @@ runs it in the styled `visual` CI job (the four shards pick the file up like eve
 the docs home, component and block indexes and foundation pages, the first example of every
 component, the primary state of every block and the demo routes, in three passes:
 
-| Pass        | Width | Theme | Direction | Pointer | Rules                                                                                                                                                                                                            |
-| ----------- | ----: | ----- | --------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `phone`     |   390 | light | ltr       | touch   | `tap-target-touch`, `page-overflow`, `offscreen-control`, `small-text`, `zoom-input`, `kbd-on-touch`, `truncated-label`, `new-tab-unannounced`, `external-glyph-same-tab`, `control-covers-text`, `broken-image` |
-| `phone-rtl` |   390 | dark  | rtl       | touch   | `page-overflow`, `offscreen-control`, `unisolated-value`                                                                                                                                                         |
-| `desktop`   |  1280 | light | ltr       | mouse   | `tap-target`, `page-overflow`, `offscreen-control`, `truncated-label`                                                                                                                                            |
+| Pass        | Width | Theme | Direction | Pointer | Rules                                                                                                                                                                                                                            |
+| ----------- | ----: | ----- | --------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `phone`     |   390 | light | ltr       | touch   | `tap-target-touch`, `page-overflow`, `offscreen-control`, `small-text`, `zoom-input`, `kbd-on-touch`, `truncated-label`, `new-tab-unannounced`, `external-glyph-same-tab`, `control-covers-text`, `broken-image`, `clipped-text` |
+| `phone-rtl` |   390 | dark  | rtl       | touch   | `page-overflow`, `offscreen-control`, `unisolated-value`                                                                                                                                                                         |
+| `desktop`   |  1280 | light | ltr       | mouse   | `tap-target`, `page-overflow`, `offscreen-control`, `truncated-label`, `clipped-text`                                                                                                                                            |
 
 It is a ratchet like the keyboard check: today's hits go in
 [`apps/visual/audit-probe-baseline.json`](../../../../apps/visual/audit-probe-baseline.json) per page
@@ -126,6 +126,9 @@ with the existing ratchet baseline (`packages/ui/scripts/authoring-baseline.json
 | `token:layout-property-transition` | component sources                | `transition-[…]` naming width, height, an inset, margin or padding                 |          14 |
 | `example-data:autocomplete-token`  | examples, blocks, `src` (`.vue`) | an `autocomplete` value that is not an HTML autofill token (`password`, `phone`)   |           0 |
 | `scroll-listener-options`          | `packages/ui/src`                | a `scroll`, `wheel`, `touchstart` or `touchmove` listener with no options argument |           0 |
+| `example-data:raw-spacing`         | examples, blocks (`.vue`)        | a raw spacing step `1` to `4` (`gap-4`, `px-1`, `-ms-2`) where a token is exact    |           0 |
+| `example-data:third-party-image`   | examples, blocks                 | an image URL (or a favicon service) on a host that is neither Azion nor reserved   |           0 |
+| `example-data:sandbox-escape`      | examples, blocks, `src`          | one string that allows both `allow-scripts` and `allow-same-origin`                |           0 |
 
 Each is pinned both ways (fires / stays silent) in `test/eslint-plugin/example-data.test.mjs` and
 `token-checks.test.mjs`.
@@ -156,10 +159,38 @@ and left the rest with the reason.
   smoke test, because Vue's production build logs "Hydration completed but contains mismatches."
   as a console error, which the smoke test counts (the mismatch details flag only adds detail).
 
+**Built (run R1, lane G1):**
+
+- **Clipped content inside its own box**: the `audit-probe` rule `clipped-text` (phone and
+  desktop passes) reports text that a box hiding its overflow (`hidden` or `clip`) cuts part-way:
+  more than 15 % of its width or 20 % of its height outside the box while the rest shows. Text
+  that scrolls (any `auto` or `scroll` box between it and the clip, per axis), that is cut on
+  purpose (an ellipsis or a line clamp, which `truncated-label` judges), that is fully out of view
+  (a hidden slide), that sits in a box under 3px (visually hidden text) or in an SVG is skipped.
+  It catches the column cut mid-word at a card edge (A5-192, A6-160, A6-174, A6-240), a scene or
+  a link cut by its card (A5-186, A6-074, A6-220) and a window that halves its own text (A5-240).
+  A clipped descender (A6-083) is too small a cut to tell from a tight line height, so it stays
+  with the reviewer. Its hits wait in the baseline with the rest until the probe is armed.
+- **Raw spacing in copyable code** (A6-012): `example-data:raw-spacing` (authoring ratchet)
+  fails a raw Tailwind spacing step that equals a spacing token (`1` to `4`: `--spacing-2xs` to
+  `--spacing-md`) in an example or block `.vue`. It found 54 (`gap-1` to `gap-4`, `px-1`,
+  `py-1`, `pt-1`, `-ms-2`); all now use the token, with no pixel change, so the check starts at 0. Steps with no token on every width stay with the reviewer: `gap-6` and `gap-8` (7 each,
+  between the items of composite examples; `--spacing-xl` and `--spacing-2xl` grow on wider
+  screens, so moving them changes the screenshots) and the 2px and 6px steps (`gap-0.5`,
+  `mt-0.5`, `pt-0.5`, `py-0.5`, `-ms-1.5`, 12 in all).
+- **Third-party images in sample data** (A6-302): `example-data:third-party-image` fails an
+  image URL, or a favicon service, on a host that is not Azion or a reserved example domain. 0
+  today: the favicons were already removed.
+- **A sandbox the framed page can lift** (A5-488): `example-data:sandbox-escape` fails one
+  string that holds both `allow-scripts` and `allow-same-origin`. `Embed` builds its list at
+  runtime and adds `allow-same-origin` only for a foreign origin (pinned by its test), so 0 today.
+- **Already covered, found while building**: following a clicked link after the unsaved-changes
+  confirm (A6-298) goes through `leavingLink` (`@aziontech/ui/utils/leave-link`), which returns
+  only a link that passes `safeWebUrl`, and `MediaSplit` follows `safeHref(mediaHref)`; a static
+  check on `location.assign` could not see that and would only flag safe code.
+
 **Left, with the reason:**
 
-- **Clipped content inside its own box** (13): needs a rule for when clipping is intended (a
-  horizontally scrolling table is fine); designing it is judgment, so it is the next probe rule.
 - **DOM budgets** (nodes per example, SVG paths per logo): a budget per example needs a measured
   baseline from the full visual sweep the lead runs; the probe can carry it once armed.
 - **Repository settings** (6): the `npm` environment, a tag ruleset, private vulnerability
@@ -183,6 +214,8 @@ and left the rest with the reason.
   block's primary state on every pull request (about 1,450 page passes across the four shards);
   limiting it to what a diff changes through the catalog's dependency graph is not built.
 - **AI review on pull requests** (step 5): needs the owner's budget and scope.
-- **The proposed checks** left above.
+- **The proposed checks** left above (after lane G1: DOM budgets, repository settings and host
+  headers, `autocapitalize` and visible labels, drag-handle `touch-action`, and the one-off
+  probes that need per-page intent).
 - **Done line** (step 6): the next audit round should find nothing in the `existing` and
   `gated-r1` classes.

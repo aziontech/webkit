@@ -97,7 +97,7 @@
 </script>
 
 <template>
-  <div class="flex flex-wrap items-center gap-4">
+  <div class="flex flex-wrap items-center gap-(--spacing-md)">
     <Tag
       label="Inactive"
       severity="neutral"
@@ -130,7 +130,7 @@
 </script>
 
 <template>
-  <div class="flex flex-wrap items-center gap-4">
+  <div class="flex flex-wrap items-center gap-(--spacing-md)">
     <Tag
       label="Owner"
       variant="primary"
