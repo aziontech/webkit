@@ -1461,7 +1461,7 @@ export function filterHistory(
       />
     </div>
     <div
-      class="grid grid-cols-2 gap-(--spacing-xs) md:hidden"
+      class="grid grid-cols-2 gap-(--layout-group-gap) md:hidden"
       role="group"
       aria-label="Platform contribution metrics"
       data-slot="metrics-compact"
