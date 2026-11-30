@@ -67,6 +67,7 @@
             :active="drawerOpen"
             :submitting="submitting"
             @submit="submit"
+            @cancel="drawerOpen = false"
           >
             <VariablesEnvEntries
               :active="drawerOpen"

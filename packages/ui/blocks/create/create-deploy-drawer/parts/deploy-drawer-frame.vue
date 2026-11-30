@@ -47,7 +47,7 @@
   defineSlots<{
     /** The sections of the drawer body. */
     default(): unknown
-    /** What sits before Deploy in the footer, such as why it cannot run. */
+    /** What sits before Cancel and Deploy in the footer, such as why Deploy cannot run. */
     'footer-start'(): unknown
   }>()
 
@@ -151,27 +151,35 @@
             <slot name="footer-start">
               <div class="flex min-w-0 items-center gap-(--spacing-sm)" />
             </slot>
-            <Button
-              class="ms-auto"
-              variant="primary"
-              size="medium"
-              type="submit"
-              data-testid="create-deploy-drawer__deploy"
-              :disabled="blocked"
-              :aria-describedby="reasonId || undefined"
-              :aria-keyshortcuts="
-                shortcutsEnabled && !blocked ? toAriaKeyshortcuts('meta+enter') : undefined
-              "
-            >
-              Deploy
-              <Kbd
-                v-if="!blocked"
-                meta
-                key-name="enter"
-                size="small"
-                aria-hidden="true"
+            <div class="ms-auto flex items-center gap-(--spacing-sm)">
+              <Button
+                type="button"
+                label="Cancel"
+                variant="outline"
+                size="medium"
+                @click="open = false"
               />
-            </Button>
+              <Button
+                variant="primary"
+                size="medium"
+                type="submit"
+                data-testid="create-deploy-drawer__deploy"
+                :disabled="blocked"
+                :aria-describedby="reasonId || undefined"
+                :aria-keyshortcuts="
+                  shortcutsEnabled && !blocked ? toAriaKeyshortcuts('meta+enter') : undefined
+                "
+              >
+                Deploy
+                <Kbd
+                  v-if="!blocked"
+                  meta
+                  key-name="enter"
+                  size="small"
+                  aria-hidden="true"
+                />
+              </Button>
+            </div>
           </div>
         </PanelFooter>
       </form>

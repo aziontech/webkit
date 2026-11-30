@@ -17,7 +17,6 @@
   import { parseCertificates } from '../lib/pem-certificate'
   import { sampleCertificatePem } from '../sample'
   import FormDrawer from './form-drawer.vue'
-  import SubmitButton from './submit-button.vue'
   import UnsavedChangesDialog from './unsaved-changes-dialog.vue'
 
   interface CertificateForm {
@@ -317,11 +316,6 @@
         </Field>
       </div>
     </SettingsGroup>
-    <template #footer>
-      <div class="flex w-full justify-end">
-        <SubmitButton :loading="submitting">Save</SubmitButton>
-      </div>
-    </template>
   </FormDrawer>
 
   <UnsavedChangesDialog

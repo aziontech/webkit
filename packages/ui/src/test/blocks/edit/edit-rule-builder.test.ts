@@ -31,6 +31,17 @@ const openRuleDrawer = async (label: string) => {
   return dialog() as HTMLElement
 }
 describe('edit-rule-builder behaviors', () => {
+  it('ends the drawer footer with Cancel then Save, and Cancel closes it', async () => {
+    render(EditRuleBuilder)
+    const panel = await openRuleDrawer('Add rule')
+    const footer = panel.querySelector('[data-testid="panel-footer"]') as HTMLElement
+    expect(
+      Array.from(footer.querySelectorAll('button')).map((button) => button.textContent?.trim())
+    ).toEqual(['Cancel', 'Save'])
+    await userEvent.click(buttonIn(footer, 'Cancel'))
+    await waitFor(() => expect(dialog()).toBeNull(), wait)
+  })
+
   it('waits on Add behavior while the last behavior ends the rule', async () => {
     render(EditRuleBuilder)
     const panel = await openRuleDrawer('Add rule')

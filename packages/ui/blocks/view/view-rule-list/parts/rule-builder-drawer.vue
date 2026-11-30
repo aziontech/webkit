@@ -225,8 +225,15 @@
         </PanelBody>
 
         <PanelFooter>
-          <div class="flex w-full flex-wrap items-center justify-between gap-(--spacing-sm)">
-            <div class="flex min-w-0 items-center gap-(--spacing-sm)"></div>
+          <div class="flex w-full flex-wrap items-center justify-end gap-(--spacing-sm)">
+            <Button
+              type="button"
+              label="Cancel"
+              variant="outline"
+              size="medium"
+              :disabled="submitting"
+              @click="open = false"
+            />
             <Button
               label="Save"
               variant="primary"

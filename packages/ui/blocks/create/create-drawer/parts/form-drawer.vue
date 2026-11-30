@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import Button from '@aziontech/ui/button'
   import DrawerContent from '@aziontech/ui/drawer-content'
   import Drawer from '@aziontech/ui/drawer-root'
   import DrawerTitle from '@aziontech/ui/drawer-title'
@@ -50,8 +51,6 @@
     default(): unknown
     /** Content between the body and the footer, such as a save error. */
     alert(): unknown
-    /** Replaces the footer row with the submit button. */
-    footer(): unknown
   }>()
 
   const FIELDSET_CLASS = 'm-0 flex min-w-0 flex-col border-0 p-0'
@@ -110,11 +109,17 @@
         <slot name="alert" />
 
         <PanelFooter>
-          <slot name="footer">
-            <div class="flex w-full flex-wrap items-center justify-end gap-(--spacing-sm)">
-              <SubmitButton :loading="busy">{{ submitLabel || title }}</SubmitButton>
-            </div>
-          </slot>
+          <div class="flex w-full flex-wrap items-center justify-end gap-(--spacing-sm)">
+            <Button
+              type="button"
+              label="Cancel"
+              variant="outline"
+              size="medium"
+              :disabled="busy"
+              @click="emit('update:open', false)"
+            />
+            <SubmitButton :loading="busy">{{ submitLabel || title }}</SubmitButton>
+          </div>
         </PanelFooter>
       </form>
     </DrawerContent>

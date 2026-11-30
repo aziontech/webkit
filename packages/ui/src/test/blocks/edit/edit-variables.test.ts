@@ -118,6 +118,18 @@ describe('variables#PasteEnv', () => {
 })
 
 describe('variables#List', () => {
+  it('ends the drawer footer with Cancel then Save, and Cancel closes it', async () => {
+    render(VariablesList)
+    const { panel } = await openCreate()
+    const footer = panel.querySelector('[data-testid="panel-footer"]') as HTMLElement
+    expect(Array.from(footer.querySelectorAll('button')).map(visibleText)).toEqual([
+      'Cancel',
+      'Save'
+    ])
+    await userEvent.click(buttonIn(footer, 'Cancel'))
+    await waitFor(() => expect(dialog()).toBeNull(), wait)
+  })
+
   it('draws the key and value fields with InputGroupInput and uppercases the key', async () => {
     render(VariablesList)
     const { key, value } = await openCreate()
