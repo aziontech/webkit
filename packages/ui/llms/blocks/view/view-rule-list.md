@@ -557,6 +557,7 @@ Each variant is the same screen in another state: `get_block("view/view-rule-lis
                       @clear-search="search = ''"
                     />
                     <EmptyState
+                      :heading-level="3"
                       v-else
                       size="small"
                       :title="`No ${group.label.toLowerCase()} rules yet`"
@@ -3202,6 +3203,7 @@ export const pageDescription = (subject: string) =>
     </template>
     <template #empty>
       <EmptyState
+        :heading-level="3"
         size="small"
         icon="az az-search"
         :title="`No ${group.label.toLowerCase()} rule matches “${search.trim()}”`"

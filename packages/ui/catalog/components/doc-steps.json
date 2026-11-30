@@ -1,4 +1,13 @@
 {
+ "props": [
+  {
+   "name": "headingLevel",
+   "type": "DocStepsHeadingLevel",
+   "default": "3",
+   "required": "false",
+   "doc": "Heading level of every step title, one below the section the steps sit in."
+  }
+ ],
  "slots": [
   {
    "name": "default",

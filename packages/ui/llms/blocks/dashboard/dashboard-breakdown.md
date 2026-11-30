@@ -545,6 +545,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
       </section>
 
       <EmptyState
+        :heading-level="3"
         v-if="nothing"
         bordered
         icon="az az-chart-bar"

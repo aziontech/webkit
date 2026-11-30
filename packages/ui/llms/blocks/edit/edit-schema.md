@@ -1946,6 +1946,7 @@ export const createdDescription = (rows: number, relations: number) =>
               :key="column.name"
               :invalid="!!rowError(column)"
               :disabled="isAuto(column)"
+              :readonly="isAuto(column)"
             >
               <div class="flex min-w-0 items-center justify-between gap-(--spacing-xs)">
                 <Field.Label>{{ column.name }}</Field.Label>

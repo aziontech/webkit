@@ -456,6 +456,7 @@
    "--layout-measure-focused",
    "--layout-measure-form",
    "--layout-measure-form-create",
+   "--layout-measure-form-single",
    "--layout-measure-site",
    "--layout-measure-site-header",
    "--layout-section-gap",
@@ -1339,6 +1340,7 @@
     "--layout-measure-focused",
     "--layout-measure-form",
     "--layout-measure-form-create",
+    "--layout-measure-form-single",
     "--layout-measure-site",
     "--layout-measure-site-header",
     "--layout-section-gap",
@@ -3047,6 +3049,12 @@
     "type": "length",
     "value": "var(--container-5xl)",
     "purpose": "The width cap of a dedicated create page."
+   },
+   "--layout-measure-form-single": {
+    "group": "layout",
+    "type": "length",
+    "value": "var(--container-xl)",
+    "purpose": "The width cap of a single-column create form, a short stack of fields read top to bottom."
    },
    "--layout-measure-content": {
     "group": "layout",

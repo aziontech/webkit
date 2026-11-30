@@ -464,6 +464,7 @@ Each variant is the same screen in another state: `get_block("dashboard/dashboar
               :default-search="defaultSearch"
             />
             <EmptyState
+              :heading-level="3"
               v-else
               size="small"
               icon="az az-file"
@@ -941,6 +942,7 @@ export const sampleSubmissions: ScanResultsSubmission[] = [
     >
       <template #empty>
         <EmptyState
+          :heading-level="3"
           size="small"
           icon="az az-search"
           title="No matching items"

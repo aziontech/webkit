@@ -355,6 +355,7 @@ Each variant is the same screen in another state: `get_block("create/create-hub"
                     class="flex lg:min-h-0 lg:flex-1"
                   >
                     <EmptyState
+                      :heading-level="3"
                       bordered
                       size="medium"
                       title="Connect your repository"

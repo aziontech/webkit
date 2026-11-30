@@ -1549,6 +1549,7 @@ export function filterHistory(
         </div>
 
         <EmptyState
+          :heading-level="3"
           v-if="!loading && history.length === 0"
           :title="emptyTitle"
           :description="
