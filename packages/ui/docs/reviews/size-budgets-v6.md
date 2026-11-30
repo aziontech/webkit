@@ -4838,3 +4838,5 @@ Budget-raise: date-range-picker 61.4 KB → 61.45 KB (measured 61.43 KB): a Comb
 Budget-raise: combobox 18.2 KB → 18.4 KB (measured 18.36 KB): a Combobox option row is its own component that reads the highlighted row itself, so an arrow key re-renders the two rows whose highlight changes instead of every row of every lazy chunk (combobox-1k-move 15 → 4 component updates, R1-N6-3)
 
 Budget-raise: schema-form 70.75 KB → 70.8 KB (measured 70.76 KB): a Combobox option row is its own component that reads the highlighted row itself, so an arrow key re-renders the two rows whose highlight changes instead of every row of every lazy chunk (combobox-1k-move 15 → 4 component updates, R1-N6-3)
+
+Budget-raise: media-split-section 18.05 KB → 18.1 KB (measured 18.05 KB): LazyNodes now reports when a mounted chunk follows an unmounted one and can reveal the chunk of the first selected option, which replaces the Select's scan for a placeholder between two options (R1-N6-4)

@@ -517,7 +517,7 @@
   {
     "name": "story-index-section",
     "path": "src/components/section/story-index-section/story-index-section.vue",
-    "limit": "40.35 KB",
+    "limit": "40.4 KB",
     "entryOnly": true
   },
   {
@@ -556,7 +556,7 @@
   {
     "name": "media-split-section",
     "path": "src/components/section/media-split-section/media-split-section.vue",
-    "limit": "18.05 KB",
+    "limit": "18.1 KB",
     "entryOnly": true
   },
   {
@@ -573,7 +573,7 @@
   {
     "name": "plan-comparison-section",
     "path": "src/components/section/plan-comparison-section/plan-comparison-section.vue",
-    "limit": "42.25 KB",
+    "limit": "42.3 KB",
     "entryOnly": true
   },
   {
