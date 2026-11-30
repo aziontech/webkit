@@ -418,11 +418,12 @@ describe('DatePicker', () => {
         expect(list).toBeTruthy()
         return list as HTMLElement
       })
-      const yearLabels = within(years)
-        .getAllByRole('option')
-        .map((option) => option.textContent?.trim())
-      expect(yearLabels[0]).toBe(String(Math.min(thisYear - 10, 2026)))
-      expect(yearLabels.at(-1)).toBe(String(Math.max(thisYear + 10, 2026)))
+      const labels = () =>
+        within(years)
+          .getAllByRole('option')
+          .map((option) => option.textContent?.trim())
+      await waitFor(() => expect(labels().at(-1)).toBe(String(Math.max(thisYear + 10, 2026))))
+      expect(labels()[0]).toBe(String(Math.min(thisYear - 10, 2026)))
       await userEvent.keyboard('{Escape}')
       await waitFor(() =>
         expect(document.body.querySelector('[data-testid="date-picker__year-list"]')).toBeNull()
