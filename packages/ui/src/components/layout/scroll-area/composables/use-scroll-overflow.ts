@@ -10,7 +10,6 @@ export interface UseScrollOverflowOptions {
 
 export interface UseScrollOverflowReturn {
   overflowing: Readonly<Ref<boolean>>
-  measure: () => void
 }
 
 export function useScrollOverflow(options: UseScrollOverflowOptions): UseScrollOverflowReturn {
@@ -37,19 +36,17 @@ export function useScrollOverflow(options: UseScrollOverflowOptions): UseScrollO
     () => [toValue(options.target), toValue(options.vertical), toValue(options.horizontal)],
     () => {
       const el = toValue(options.target)
-      if (el !== observedEl) {
-        unobserve()
-        if (el) {
-          observedEl = el
-          stop = watchBox(el, measure)
-        }
+      if (el === observedEl) return measure()
+      unobserve()
+      if (el) {
+        observedEl = el
+        stop = watchBox(el, measure)
       }
-      measure()
     },
     { flush: 'post', immediate: true }
   )
 
   onScopeDispose(unobserve)
 
-  return { overflowing: readonly(overflowing), measure }
+  return { overflowing: readonly(overflowing) }
 }

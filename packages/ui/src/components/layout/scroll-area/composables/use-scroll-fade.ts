@@ -36,7 +36,6 @@ export interface UseScrollFadeReturn {
   edges: Readonly<Ref<ScrollFadeEdges>>
   fading: ComputedRef<boolean>
   fadeStyle: ComputedRef<Record<string, string> | undefined>
-  measure: () => void
 }
 
 const EMPTY: ScrollFadeEdges = { top: 0, bottom: 0, left: 0, right: 0, cover: 0, size: 0 }
@@ -109,14 +108,12 @@ export function useScrollFade(options: UseScrollFadeOptions): UseScrollFadeRetur
 
   const observe = () => {
     const el = toValue(options.enabled) ? toValue(options.target) : null
-    if (el !== observedEl) {
-      unobserve()
-      if (el) {
-        observedEl = el
-        stop = watchBox(el, measure)
-      }
-    }
-    measure()
+    if (el === observedEl) return measure()
+    unobserve()
+    if (el) {
+      observedEl = el
+      stop = watchBox(el, measure)
+    } else measure()
   }
 
   watch(
@@ -139,5 +136,5 @@ export function useScrollFade(options: UseScrollFadeOptions): UseScrollFadeRetur
 
   const fadeStyle = computed(() => (fading.value ? fadeStyleOf(edges.value) : undefined))
 
-  return { edges: readonly(edges), fading, fadeStyle, measure }
+  return { edges: readonly(edges), fading, fadeStyle }
 }

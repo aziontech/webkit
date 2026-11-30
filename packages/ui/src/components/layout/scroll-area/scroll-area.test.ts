@@ -1,6 +1,6 @@
 import { fireEvent, render } from '@testing-library/vue'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
-import { createSSRApp, defineComponent, h } from 'vue'
+import { createSSRApp, defineComponent, h, nextTick } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 
 import Default from '../../../../examples/scroll-area/default.vue'
@@ -92,6 +92,33 @@ describe('ScrollArea', () => {
 
       tall.remove()
       await vi.waitFor(() => expect(viewport.hasAttribute('tabindex')).toBe(false))
+    })
+
+    it('reads no layout while it mounts and measures from its size observer (R1-F15-3)', async () => {
+      // A layout read during mount forces a synchronous layout inside the page's hydration
+      // task (Lighthouse TBT on the docs component pages). The observer's first callback
+      // arrives after the browser's own layout.
+      const reads = vi.spyOn(Element.prototype, 'scrollHeight', 'get')
+      try {
+        const view = render(
+          defineComponent({
+            components: { ScrollArea },
+            template: `
+              <ScrollArea class="scroll-fixture" fade>
+                <a href="#first">First link</a>
+              </ScrollArea>
+            `
+          })
+        )
+        await nextTick()
+        await nextTick()
+        expect(reads).not.toHaveBeenCalled()
+        const viewport = area(view)
+        await vi.waitFor(() => expect(viewport.hasAttribute('tabindex')).toBe(false))
+        expect(reads).toHaveBeenCalled()
+      } finally {
+        reads.mockRestore()
+      }
     })
 
     it('keeps its tab stop in server markup, before hydration can measure the content', async () => {
