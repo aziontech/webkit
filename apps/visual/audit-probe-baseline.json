@@ -21,136 +21,16 @@
       "tap-target|a[data-testid=\"footer-link\"] \"npm\"",
       "tap-target|button[role=radio] \"Dark\"",
       "tap-target|button[role=radio] \"Light\"",
-      "tap-target|button[role=radio] \"System\"",
-      "truncated-label|a[data-testid=\"doc-card\"] \"AI Action ApprovalPreviewA user-authoriz\"",
-      "truncated-label|a[data-testid=\"doc-card\"] \"AI Chat DrawerPreviewThe generative AI a\"",
-      "truncated-label|a[data-testid=\"doc-card\"] \"Create Deploy DrawerThe drawer a platfor\"",
-      "truncated-label|a[data-testid=\"doc-card\"] \"Create Deploy Progress DialogThe modal p\"",
-      "truncated-label|a[data-testid=\"doc-card\"] \"Create DrawerThe right-side form drawer \"",
-      "truncated-label|a[data-testid=\"doc-card\"] \"Create WizardThe page a first-level reso\"",
-      "truncated-label|a[data-testid=\"doc-card\"] \"Detail TicketPreviewThe support agent's \"",
-      "truncated-label|a[data-testid=\"doc-card\"] \"Detail VersionOne version of a resource,\"",
-      "truncated-label|a[data-testid=\"doc-card\"] \"Edit FunctionThe code editor page, a pag\"",
-      "truncated-label|a[data-testid=\"doc-card\"] \"Edit ResourceThe settings page of a reso\"",
-      "truncated-label|a[data-testid=\"doc-card\"] \"Edit SchemaThe schema editing surface of\"",
-      "truncated-label|a[data-testid=\"doc-card\"] \"Edit VariablesA key/value editor, drawn \"",
-      "truncated-label|a[data-testid=\"doc-card\"] \"Settings Canned ResponsesPreviewThe admi\"",
-      "truncated-label|a[data-testid=\"doc-card\"] \"State Async SubmitThe async counterpart \"",
-      "truncated-label|a[data-testid=\"doc-card\"] \"State Error PageThe error page of Azion'\"",
-      "truncated-label|a[data-testid=\"doc-card\"] \"State Form ValidationA standalone form t\"",
-      "truncated-label|a[data-testid=\"doc-card\"] \"View CardThe card form of a first-level \""
+      "tap-target|button[role=radio] \"System\""
     ],
     "/blocks @phone": [
       "tap-target-touch|a[data-testid=\"footer-link\"] \"GitHub\"",
-      "tap-target-touch|a[data-testid=\"footer-link\"] \"npm\"",
-      "tap-target-touch|input[data-testid=\"input\"] \"Filter\""
+      "tap-target-touch|a[data-testid=\"footer-link\"] \"npm\""
     ],
     "/components @desktop": [
       "tap-target|button[role=radio] \"Dark\"",
       "tap-target|button[role=radio] \"Light\"",
       "tap-target|button[role=radio] \"System\""
-    ],
-    "/components @phone": [
-      "tap-target-touch|a[data-testid=\"link\"] \"Alert\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"AppHeader\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"AppLayout\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"AttributeEditor\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"BentoGrid\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"Breadcrumb\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"BreadcrumbItem\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"Button\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"ButtonGroup\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"CardGrid\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"CardList\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"Checkbox\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"Chip\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"CollectionPreferences\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"Combobox\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"Command\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"ConfigProvider\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"ConfirmDialog\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"ConsoleLayout\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"Container\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"ContextMenu\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"CopyButton\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"CopyPromptButton\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"DashboardGrid\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"DataGrid\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"DataTable\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"DatePicker\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"DateRangePicker\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"Dialog\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"Drawer\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"DropdownMenu\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"EmptyState\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"ErrorBoundary\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"Field\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"FileDropzone\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"FileTokenGroup\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"FilterMenu\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"FlowDiagram\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"Footer\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"HighlightButton\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"Hint\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"HoverCard\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"IconButton\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"Input\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"InputGroup\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"LanguageSelect\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"Link\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"ListState\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"MarkdownEditor\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"Module\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"ModuleHeader\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"MultiSelect\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"NavigationMenu\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"NumberInput\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"OtpInput\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"OutcomeIcon\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"PageHeader\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"PageTabs\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"Pagination\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"Panel\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"PasswordInput\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"PasswordRequirements\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"PhoneInput\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"Popover\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"Progress\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"PropertyFilter\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"RadioGroup\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"Rating\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"RegistrationFrame\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"Resizable\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"SaveBar\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"SchemaForm\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"ScrollArea\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"SearchTrigger\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"Select\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"Separator\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"SettingsGroup\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"ShortcutsDialog\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"SidebarMenu\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"Skeleton\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"SkipLink\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"Slider\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"Spinner\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"SplitButton\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"StatusIndicator\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"Stepper\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"Switch\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"Table\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"Tabs\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"TagEditor\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"Textarea\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"ThemeSwitcher\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"Toast\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"ToggleGroup\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"Tooltip\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"TransferList\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"Tree\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"UploadProgress\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"Wizard\"",
-      "tap-target-touch|input[data-testid=\"input\"] \"Filter\""
     ],
     "/foundations @desktop": [
       "tap-target|a[data-testid=\"footer-link\"] \"Azion Console\"",
@@ -159,13 +39,11 @@
       "tap-target|a[data-testid=\"footer-link\"] \"npm\"",
       "tap-target|button[role=radio] \"Dark\"",
       "tap-target|button[role=radio] \"Light\"",
-      "tap-target|button[role=radio] \"System\"",
-      "truncated-label|a[data-testid=\"doc-card\"] \"KeyboardOne set of keys on every console\""
+      "tap-target|button[role=radio] \"System\""
     ],
     "/foundations @phone": [
       "tap-target-touch|a[data-testid=\"footer-link\"] \"GitHub\"",
-      "tap-target-touch|a[data-testid=\"footer-link\"] \"npm\"",
-      "tap-target-touch|input[data-testid=\"input\"] \"Filter\""
+      "tap-target-touch|a[data-testid=\"footer-link\"] \"npm\""
     ],
     "/foundations/accessibility @desktop": [
       "tap-target|a[data-testid=\"footer-link\"] \"Azion Console\"",
@@ -256,8 +134,7 @@
       "tap-target-touch|button[data-testid=\"icon-button\"] \"Copy --severity-medium\"",
       "tap-target-touch|button[data-testid=\"icon-button\"] \"Copy --success-foreground\"",
       "tap-target-touch|button[data-testid=\"icon-button\"] \"Copy --text-link-hover\"",
-      "tap-target-touch|button[data-testid=\"icon-button\"] \"Copy --warning-foreground\"",
-      "tap-target-touch|button[data-testid=\"icon-button\"] \"Copy bg-(--bg-placeholder)\""
+      "tap-target-touch|button[data-testid=\"icon-button\"] \"Copy --warning-foreground\""
     ],
     "/foundations/color @phone-rtl": [
       "unisolated-value|span \"#000000\"",
@@ -311,7 +188,6 @@
       "tap-target-touch|button[data-testid=\"icon-button\"] \"Copy --layout-measure-site-header\""
     ],
     "/foundations/getting-started @desktop": [
-      "tap-target|a \"contributing/AGENTS.md\"",
       "tap-target|a[data-testid=\"footer-link\"] \"Azion Console\"",
       "tap-target|a[data-testid=\"footer-link\"] \"Azion docs\"",
       "tap-target|a[data-testid=\"footer-link\"] \"GitHub\"",
@@ -321,11 +197,6 @@
       "tap-target|button[role=radio] \"System\""
     ],
     "/foundations/getting-started @phone": [
-      "new-tab-unannounced|a \"docs/GUIDELINES.md\"",
-      "new-tab-unannounced|a \"docs/STYLEGUIDE.md\"",
-      "new-tab-unannounced|a \"docs/toolkit/CLI.md\"",
-      "new-tab-unannounced|a \"repository README\"",
-      "tap-target-touch|a \"contributing/AGENTS.md\"",
       "tap-target-touch|a[data-testid=\"footer-link\"] \"GitHub\"",
       "tap-target-touch|a[data-testid=\"footer-link\"] \"npm\""
     ],
@@ -342,8 +213,7 @@
     "/foundations/internationalization @phone": [
       "tap-target-touch|a[data-testid=\"footer-link\"] \"GitHub\"",
       "tap-target-touch|a[data-testid=\"footer-link\"] \"npm\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"Cadastre-se\"",
-      "tap-target-touch|input[data-testid=\"input\"] \"\""
+      "tap-target-touch|a[data-testid=\"link\"] \"Cadastre-se\""
     ],
     "/foundations/keyboard @desktop": [
       "tap-target|a[data-testid=\"footer-link\"] \"Azion Console\"",
@@ -355,7 +225,6 @@
       "tap-target|button[role=radio] \"System\""
     ],
     "/foundations/keyboard @phone": [
-      "new-tab-unannounced|a \"azion-ui-header-search\"",
       "tap-target-touch|a[data-testid=\"footer-link\"] \"GitHub\"",
       "tap-target-touch|a[data-testid=\"footer-link\"] \"npm\""
     ],
@@ -421,8 +290,7 @@
     "/foundations/right-to-left @phone": [
       "tap-target-touch|a[data-testid=\"footer-link\"] \"GitHub\"",
       "tap-target-touch|a[data-testid=\"footer-link\"] \"npm\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"Sign up\"",
-      "tap-target-touch|input[data-testid=\"input\"] \"\""
+      "tap-target-touch|a[data-testid=\"link\"] \"Sign up\""
     ],
     "/foundations/shadow @desktop": [
       "tap-target|a[data-testid=\"footer-link\"] \"Azion Console\"",
@@ -517,29 +385,22 @@
       "tap-target-touch|button[data-testid=\"icon-button\"] \"Copy --z-control-overlay\""
     ],
     "/frame/block/account/account-activity-history/default @phone": [
-      "tap-target-touch|button[data-testid=\"pagination-button\"] \"Page 1\"",
-      "tap-target-touch|input[data-testid=\"property-filter__input\"][role=combobox] \"Filter activity\""
+      "tap-target-touch|button[data-testid=\"pagination-button\"] \"Page 1\""
     ],
     "/frame/block/account/account-billing/default @phone": [
-      "tap-target-touch|a[data-testid=\"icon-button\"] \"Download invoice INV-A12394\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"Pricing and plans (opens in a new tab)\"",
       "tap-target-touch|button[data-testid=\"pagination-button\"] \"Next page\"",
       "tap-target-touch|button[data-testid=\"pagination-button\"] \"Page 1\"",
-      "tap-target-touch|button[data-testid=\"pagination-button\"] \"Page 2\"",
-      "tap-target-touch|input[data-testid=\"property-filter__input\"][role=combobox] \"Filter invoices\""
+      "tap-target-touch|button[data-testid=\"pagination-button\"] \"Page 2\""
     ],
     "/frame/block/account/account-deployment-settings/default @phone": [
-      "tap-target-touch|button[data-testid=\"pagination-button\"] \"Page 1\"",
-      "tap-target-touch|input[data-testid=\"property-filter__input\"][role=combobox] \"Filter deployment settings\""
+      "tap-target-touch|button[data-testid=\"pagination-button\"] \"Page 1\""
     ],
     "/frame/block/account/account-hierarchy/default @desktop": [
       "tap-target|button[data-testid=\"hint__trigger\"] \"About charges\"",
       "tap-target|span[data-testid=\"table-cell-tags__more__trigger\"][role=button] \"Show all 1 label\""
     ],
     "/frame/block/account/account-hierarchy/default @phone": [
-      "tap-target-touch|button[data-testid=\"hint__trigger\"] \"About charges\"",
-      "tap-target-touch|input[data-testid=\"input\"] \"Search resources\"",
-      "tap-target-touch|span[data-testid=\"table-cell-tags__more__trigger\"][role=button] \"Show all 1 label\""
+      "tap-target-touch|button[data-testid=\"hint__trigger\"] \"About charges\""
     ],
     "/frame/block/account/account-hierarchy/default @phone-rtl": [
       "unisolated-value|span \"$0,000.00\"",
@@ -547,15 +408,10 @@
       "unisolated-value|span \"$000.00\""
     ],
     "/frame/block/account/account-mfa-settings/default @phone": [
-      "tap-target-touch|button[data-testid=\"pagination-button\"] \"Page 1\"",
-      "tap-target-touch|input[data-testid=\"property-filter__input\"][role=combobox] \"Filter people\""
-    ],
-    "/frame/block/account/account-onboarding-form/organization @phone": [
-      "tap-target-touch|input[data-testid=\"input\"] \"\""
+      "tap-target-touch|button[data-testid=\"pagination-button\"] \"Page 1\""
     ],
     "/frame/block/account/account-personal-tokens/default @phone": [
-      "tap-target-touch|button[data-testid=\"pagination-button\"] \"Page 1\"",
-      "tap-target-touch|input[data-testid=\"property-filter__input\"][role=combobox] \"Filter tokens\""
+      "tap-target-touch|button[data-testid=\"pagination-button\"] \"Page 1\""
     ],
     "/frame/block/account/account-team-permissions/default @desktop": [
       "tap-target|a[data-testid=\"table-cell-link__link\"] \"Administrators\"",
@@ -572,9 +428,7 @@
       "tap-target-touch|a[data-testid=\"table-cell-link__link\"] \"Developers\"",
       "tap-target-touch|a[data-testid=\"table-cell-link__link\"] \"Finance\"",
       "tap-target-touch|a[data-testid=\"table-cell-link__link\"] \"Security\"",
-      "tap-target-touch|button[data-testid=\"pagination-button\"] \"Page 1\"",
-      "tap-target-touch|input[data-testid=\"property-filter__input\"][role=combobox] \"Filter teams\"",
-      "tap-target-touch|span[data-testid=\"table-cell-tags__more__trigger\"][role=button] \"Show all 4 tags\""
+      "tap-target-touch|button[data-testid=\"pagination-button\"] \"Page 1\""
     ],
     "/frame/block/account/account-user-profile/default @desktop": [
       "tap-target|a[data-testid=\"link\"] \"example.com/jane (opens in a new tab)\"",
@@ -1318,8 +1172,7 @@
       "tap-target-touch|button[data-testid=\"contribution-graph__cell\"][role=gridcell] \"No contributions on Sep 7, 2026\""
     ],
     "/frame/block/account/account-users/default @phone": [
-      "tap-target-touch|button[data-testid=\"pagination-button\"] \"Page 1\"",
-      "tap-target-touch|input[data-testid=\"property-filter__input\"][role=combobox] \"Filter users\""
+      "tap-target-touch|button[data-testid=\"pagination-button\"] \"Page 1\""
     ],
     "/frame/block/ai/ai-action-approval/pending @phone": [
       "tap-target-touch|button[data-testid=\"icon-button\"] \"Copy\"",
@@ -1344,13 +1197,11 @@
       "tap-target|a[data-testid=\"link\"] \"Sign up\""
     ],
     "/frame/block/auth/auth-sign-in/login @phone": [
-      "tap-target-touch|a[data-testid=\"link\"] \"Sign up\"",
-      "tap-target-touch|input[data-testid=\"input\"] \"\""
+      "tap-target-touch|a[data-testid=\"link\"] \"Sign up\""
     ],
     "/frame/block/create/create-deploy-progress-dialog/running @desktop": [
       "tap-target|button[data-testid=\"toggle-group__option\"][role=radio] \"All\"",
       "tap-target|button[data-testid=\"toggle-group__option\"][role=radio] \"Done 2\"",
-      "tap-target|button[data-testid=\"toggle-group__option\"][role=radio] \"Failed 0\"",
       "tap-target|button[data-testid=\"toggle-group__option\"][role=radio] \"Remaining 3\""
     ],
     "/frame/block/create/create-deploy-success/default @desktop": [
@@ -1368,24 +1219,12 @@
       "tap-target|button[data-testid=\"button\"] \"file\"",
       "tap-target|button[data-testid=\"button\"] \"folder\""
     ],
-    "/frame/block/create/create-hub/default @phone": [
-      "tap-target-touch|a \"Nitro Starter\"",
-      "tap-target-touch|input[data-testid=\"input\"] \"Search templates\""
-    ],
     "/frame/block/create/create-page/default @desktop": [
       "tap-target|button[data-testid=\"settings-group__trigger\"] \"Advanced\""
-    ],
-    "/frame/block/create/create-page/default @phone": [
-      "tap-target-touch|input[data-testid=\"input\"] \"Domain name\"",
-      "tap-target-touch|input[data-testid=\"input\"] \"Name\"",
-      "truncated-label|span[data-testid=\"breadcrumb__item-1\"] \"Create Domain\""
     ],
     "/frame/block/create/create-release-impact/ready @desktop": [
       "tap-target|button[data-testid=\"toggle-group__option\"][role=radio] \"Flow\"",
       "tap-target|button[data-testid=\"toggle-group__option\"][role=radio] \"Tree\""
-    ],
-    "/frame/block/create/create-resource-picker/existing @phone": [
-      "tap-target-touch|input[data-testid=\"input\"] \"Search projects\""
     ],
     "/frame/block/create/create-ticket/default @phone": [
       "tap-target-touch|button[data-testid=\"markdown-editor__bold\"] \"Bold\"",
@@ -1394,15 +1233,10 @@
       "tap-target-touch|button[data-testid=\"markdown-editor__italic\"] \"Italic\"",
       "tap-target-touch|button[data-testid=\"markdown-editor__link\"] \"Link\"",
       "tap-target-touch|button[data-testid=\"markdown-editor__numbered-list\"] \"Numbered list\"",
-      "tap-target-touch|button[data-testid=\"markdown-editor__quote\"] \"Quote\"",
-      "tap-target-touch|input[data-testid=\"combobox__input\"][role=combobox] \"Assignee\"",
-      "tap-target-touch|input[data-testid=\"combobox__input\"][role=combobox] \"Group\"",
-      "tap-target-touch|input[data-testid=\"combobox__input\"][role=combobox] \"Requester\"",
-      "tap-target-touch|input[data-testid=\"input\"] \"Subject\""
+      "tap-target-touch|button[data-testid=\"markdown-editor__quote\"] \"Quote\""
     ],
     "/frame/block/create/create-wizard/where-it-runs @phone": [
       "tap-target-touch|button[data-testid=\"button\"] \"Create a policy\"",
-      "tap-target-touch|input[data-testid=\"input\"] \"Search policies\"",
       "truncated-label|span[data-testid=\"breadcrumb__item-1\"] \"Create access list\""
     ],
     "/frame/block/dashboard/dashboard-alerts/default @phone": [
@@ -1427,8 +1261,7 @@
       "tap-target-touch|button[data-testid=\"icon-button\"] \"Expand Top hosts\"",
       "tap-target-touch|button[data-testid=\"pagination-button\"] \"Next page\"",
       "tap-target-touch|button[data-testid=\"pagination-button\"] \"Page 1\"",
-      "tap-target-touch|button[data-testid=\"pagination-button\"] \"Page 2\"",
-      "tap-target-touch|input[data-testid=\"input\"] \"Search hosts or services\""
+      "tap-target-touch|button[data-testid=\"pagination-button\"] \"Page 2\""
     ],
     "/frame/block/dashboard/dashboard-analytics/default @phone-rtl": [
       "unisolated-value|span \"0.0M\"",
@@ -1472,28 +1305,16 @@
     "/frame/block/dashboard/dashboard-health-score/default @phone-rtl": [
       "unisolated-value|time \"00:00\""
     ],
-    "/frame/block/dashboard/dashboard-home/default @phone": [
-      "tap-target-touch|a[data-testid=\"link\"] \"Projects\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"Resources\""
-    ],
     "/frame/block/dashboard/dashboard-scan-results/default @phone": [
-      "tap-target-touch|a[data-testid=\"link\"] \"Early delivery alerts\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"Held deliveries\"",
       "tap-target-touch|button[data-testid=\"pagination-button\"] \"Next page\"",
       "tap-target-touch|button[data-testid=\"pagination-button\"] \"Page 1\"",
-      "tap-target-touch|button[data-testid=\"pagination-button\"] \"Page 2\"",
-      "tap-target-touch|input[data-testid=\"input\"] \"Search by name or submitter\""
+      "tap-target-touch|button[data-testid=\"pagination-button\"] \"Page 2\""
     ],
     "/frame/block/dashboard/dashboard-scan-results/default @phone-rtl": [
-      "unisolated-value|span \"0.0 KB\"",
-      "unisolated-value|span \"0.0 MB\"",
       "unisolated-value|span \"0.0%\"",
       "unisolated-value|span \"0.0K\"",
       "unisolated-value|span \"00%\"",
-      "unisolated-value|span \"00.0 KB\"",
-      "unisolated-value|span \"00.0 MB\"",
       "unisolated-value|span \"00.0K\"",
-      "unisolated-value|span \"000.0 KB\"",
       "unisolated-value|time \"0000-00-00 00:00\""
     ],
     "/frame/block/dashboard/dashboard-security/default @desktop": [
@@ -1501,9 +1322,6 @@
       "tap-target|button[data-testid=\"toggle-group__option\"][role=radio] \"Line\""
     ],
     "/frame/block/dashboard/dashboard-security/default @phone": [
-      "tap-target-touch|a[data-testid=\"link\"] \"Attach a rule set\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"Open security metrics\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"Review rules\"",
       "tap-target-touch|button[data-testid=\"hint__trigger\"] \"More information\"",
       "tap-target-touch|button[data-testid=\"icon-button\"] \"Expand Blocked requests by attack catego\"",
       "tap-target-touch|button[data-testid=\"icon-button\"] \"Expand Blocked requests by country\"",
@@ -1511,8 +1329,7 @@
       "tap-target-touch|button[data-testid=\"icon-button\"] \"Expand Top source IPs by blocked request\"",
       "tap-target-touch|button[data-testid=\"pagination-button\"] \"Next page\"",
       "tap-target-touch|button[data-testid=\"pagination-button\"] \"Page 1\"",
-      "tap-target-touch|button[data-testid=\"pagination-button\"] \"Page 2\"",
-      "tap-target-touch|input[data-testid=\"input\"] \"Search addresses, networks or attacks\""
+      "tap-target-touch|button[data-testid=\"pagination-button\"] \"Page 2\""
     ],
     "/frame/block/dashboard/dashboard-security/default @phone-rtl": [
       "unisolated-value|span \"0.0K\"",
@@ -1523,9 +1340,6 @@
       "tap-target|button[data-testid=\"toggle-group__option\"][role=radio] \"1h\"",
       "tap-target|button[data-testid=\"toggle-group__option\"][role=radio] \"24h\"",
       "tap-target|button[data-testid=\"toggle-group__option\"][role=radio] \"6h\""
-    ],
-    "/frame/block/dashboard/dashboard-service-monitoring/default @phone": [
-      "tap-target-touch|a[data-testid=\"link\"] \"4 open alerts\""
     ],
     "/frame/block/dashboard/dashboard-service-monitoring/default @phone-rtl": [
       "unisolated-value|span \"00h\"",
@@ -1545,11 +1359,7 @@
       "tap-target|a[data-testid=\"link\"] \"Acme Inc.\""
     ],
     "/frame/block/detail/detail-customer/tickets @phone": [
-      "tap-target-touch|a[data-testid=\"link\"] \"Acme Inc.\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"Add a teammate to the Acme account\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"Cache purge does not reach every locatio\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"Custom domain returns a certificate erro\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"Invoice shows the wrong billing address\""
+      "tap-target-touch|a[data-testid=\"link\"] \"Acme Inc.\""
     ],
     "/frame/block/detail/detail-customer/tickets @phone-rtl": [
       "unisolated-value|span \"#0000\""
@@ -1562,26 +1372,10 @@
     "/frame/block/detail/detail-deployment-logs/running @phone-rtl": [
       "unisolated-value|span \"0s\""
     ],
-    "/frame/block/detail/detail-dns-zone/main-settings @phone": [
-      "tap-target-touch|input[data-testid=\"input\"] \"Algorithm\"",
-      "tap-target-touch|input[data-testid=\"input\"] \"Digest type\"",
-      "tap-target-touch|input[data-testid=\"input\"] \"Digest\"",
-      "tap-target-touch|input[data-testid=\"input\"] \"Domain name\"",
-      "tap-target-touch|input[data-testid=\"input\"] \"Key tag\"",
-      "tap-target-touch|input[data-testid=\"input\"] \"Name\"",
-      "tap-target-touch|input[data-testid=\"input\"] \"Nameserver 1\"",
-      "tap-target-touch|input[data-testid=\"input\"] \"Nameserver 2\"",
-      "tap-target-touch|input[data-testid=\"input\"] \"Nameserver 3\""
-    ],
     "/frame/block/detail/detail-invocations/completed @desktop": [
       "tap-target|button[data-testid=\"trace__view__option\"][role=radio] \"Timeline\"",
       "tap-target|button[data-testid=\"trace__view__option\"][role=radio] \"Tree\"",
       "tap-target|button[data-testid=\"trace__view__option\"][role=radio] \"Waterfall\""
-    ],
-    "/frame/block/detail/detail-invocations/completed @phone": [
-      "tap-target-touch|a[data-testid=\"link\"] \"image-resizer\"",
-      "tap-target-touch|button[data-testid=\"icon-button\"] \"Copy invocation ID\"",
-      "tap-target-touch|input[data-testid=\"trace__search\"] \"Search spans\""
     ],
     "/frame/block/detail/detail-invocations/completed @phone-rtl": [
       "unisolated-value|dd \"000 ms\"",
@@ -1592,7 +1386,6 @@
       "tap-target|button[data-testid=\"button\"] \"Connect Git repository\""
     ],
     "/frame/block/detail/detail-resource/resource-overview @phone": [
-      "tap-target-touch|a[data-testid=\"link\"] \"1213275262\"",
       "tap-target-touch|a[data-testid=\"table-cell-link__link\"] \"analytics-app-z1x2c3.example.com (opens \""
     ],
     "/frame/block/detail/detail-ticket/default @desktop": [
@@ -1615,24 +1408,15 @@
       "tap-target-touch|button[data-testid=\"markdown-editor__quote\"] \"Quote\"",
       "tap-target-touch|button[data-testid=\"timestamp__text\"] \"yesterday\""
     ],
-    "/frame/block/detail/detail-version/draft @phone": [
-      "tap-target-touch|input[data-testid=\"input\"] \"Name\""
-    ],
-    "/frame/block/edit/edit-resource/project-settings @phone": [
-      "tap-target-touch|a[data-testid=\"link\"] \"Contact sales about WebSocket Proxy\"",
-      "tap-target-touch|input[data-testid=\"input\"] \"Name\""
-    ],
     "/frame/block/edit/edit-schema/create-table @desktop": [
       "tap-target|input[data-testid=\"checkbox__input\"] \"\""
     ],
     "/frame/block/edit/edit-schema/create-table @phone": [
-      "tap-target-touch|input[data-testid=\"checkbox__input\"] \"\"",
-      "tap-target-touch|input[data-testid=\"input\"] \"\""
+      "tap-target-touch|input[data-testid=\"checkbox__input\"] \"\""
     ],
     "/frame/block/edit/edit-variables/list @phone": [
       "tap-target-touch|button[data-testid=\"icon-button\"] \"Copy checkout_v2,dark_mode\"",
-      "tap-target-touch|button[data-testid=\"pagination-button\"] \"Page 1\"",
-      "tap-target-touch|input[data-testid=\"property-filter__input\"][role=combobox] \"Filter variables\""
+      "tap-target-touch|button[data-testid=\"pagination-button\"] \"Page 1\""
     ],
     "/frame/block/settings/settings-api-key/saved @desktop": [
       "tap-target|input[data-testid=\"password-input\"] \"API key\""
@@ -1641,12 +1425,7 @@
       "tap-target-touch|input[data-testid=\"password-input\"] \"API key\""
     ],
     "/frame/block/settings/settings-canned-responses/default @phone": [
-      "tap-target-touch|button[data-testid=\"pagination-button\"] \"Page 1\"",
-      "tap-target-touch|input[data-testid=\"property-filter__input\"][role=combobox] \"Search responses\""
-    ],
-    "/frame/block/settings/settings-form/save-all @phone": [
-      "tap-target-touch|input[data-testid=\"input\"] \"Email\"",
-      "tap-target-touch|input[data-testid=\"input\"] \"Full name\""
+      "tap-target-touch|button[data-testid=\"pagination-button\"] \"Page 1\""
     ],
     "/frame/block/shell/shell-docs/default @desktop": [
       "tap-target|a[data-testid=\"footer-link\"] \"AI\"",
@@ -1759,12 +1538,6 @@
     "/frame/block/state/state-error-page/default @phone": [
       "tap-target-touch|button[data-testid=\"icon-button\"] \"Copy the request ID\""
     ],
-    "/frame/block/state/state-first-use/default @phone": [
-      "tap-target-touch|input[data-testid=\"input\"] \"Via CLI command\""
-    ],
-    "/frame/block/state/state-form-validation/default @phone": [
-      "tap-target-touch|input[data-testid=\"input\"] \"\""
-    ],
     "/frame/block/top-bar/top-bar-creation/default @phone": [
       "tap-target-touch|a[data-testid=\"app-header-brand\"] \"Azion home\""
     ],
@@ -1773,14 +1546,10 @@
       "tap-target|input[data-testid=\"checkbox__input\"] \"\""
     ],
     "/frame/block/view/view-card/default @phone": [
-      "tap-target-touch|a[data-testid=\"link\"] \"api\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"blog\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"docs\"",
       "tap-target-touch|button[data-testid=\"pagination-button\"] \"Next page\"",
       "tap-target-touch|button[data-testid=\"pagination-button\"] \"Page 1\"",
       "tap-target-touch|button[data-testid=\"pagination-button\"] \"Page 2\"",
-      "tap-target-touch|input[data-testid=\"checkbox__input\"] \"\"",
-      "tap-target-touch|input[data-testid=\"property-filter__input\"][role=combobox] \"Filter applications\""
+      "tap-target-touch|input[data-testid=\"checkbox__input\"] \"\""
     ],
     "/frame/block/view/view-card/default @phone-rtl": [
       "unisolated-value|span \"0.0M\"",
@@ -1800,8 +1569,7 @@
       "tap-target-touch|button[data-testid=\"pagination-button\"] \"Page 3\"",
       "tap-target-touch|button[data-testid=\"pagination-button\"] \"Page 4\"",
       "tap-target-touch|button[data-testid=\"pagination-button\"] \"Page 5\"",
-      "tap-target-touch|button[data-testid=\"pagination-button\"] \"Page 60\"",
-      "tap-target-touch|input[data-testid=\"input\"] \"Search events\""
+      "tap-target-touch|button[data-testid=\"pagination-button\"] \"Page 60\""
     ],
     "/frame/block/view/view-events-explorer/default @phone-rtl": [
       "unisolated-value|span \"00:00:00\""
@@ -1812,17 +1580,10 @@
       "tap-target|button[data-testid=\"button\"] \"logs/\""
     ],
     "/frame/block/view/view-file-browser/default @phone": [
-      "tap-target-touch|button[data-testid=\"pagination-button\"] \"Page 1\"",
-      "tap-target-touch|input[data-testid=\"table-search\"] \"Search the table\""
-    ],
-    "/frame/block/view/view-marketplace/default @phone": [
-      "tap-target-touch|input[data-testid=\"property-filter__input\"][role=combobox] \"Search integrations\""
+      "tap-target-touch|button[data-testid=\"pagination-button\"] \"Page 1\""
     ],
     "/frame/block/view/view-query-editor/tables @phone": [
-      "tap-target-touch|button[data-testid=\"icon-button\"] \"Delete row 1\"",
-      "tap-target-touch|button[data-testid=\"icon-button\"] \"Delete row 2\"",
-      "tap-target-touch|button[data-testid=\"pagination-button\"] \"Page 1\"",
-      "tap-target-touch|input[data-testid=\"input\"] \"Filter rows\""
+      "tap-target-touch|button[data-testid=\"pagination-button\"] \"Page 1\""
     ],
     "/frame/block/view/view-query-editor/tables @phone-rtl": [
       "unisolated-value|span \"0000-00-00 00:00:00\""
@@ -1836,9 +1597,6 @@
       "tap-target|button[data-testid=\"button\"] \"Edit Maintenance page\"",
       "tap-target|button[data-testid=\"button\"] \"Edit Redirect www\"",
       "tap-target|button[data-testid=\"button\"] \"Edit Security headers\""
-    ],
-    "/frame/block/view/view-rule-list/application @phone": [
-      "tap-target-touch|input[data-testid=\"input\"] \"Search rules\""
     ],
     "/frame/block/view/view-table/default @desktop": [
       "tap-target|a[data-testid=\"table-cell-link__link\"] \"resource-01\"",
@@ -1874,7 +1632,6 @@
     ],
     "/frame/block/view/view-table/default @phone": [
       "tap-target-touch|a[data-testid=\"table-cell-link__link\"] \"resource-01\"",
-      "tap-target-touch|a[data-testid=\"table-cell-link__link\"] \"resource-01.example.com (opens in a new \"",
       "tap-target-touch|a[data-testid=\"table-cell-link__link\"] \"resource-02\"",
       "tap-target-touch|a[data-testid=\"table-cell-link__link\"] \"resource-03\"",
       "tap-target-touch|a[data-testid=\"table-cell-link__link\"] \"resource-04\"",
@@ -1884,21 +1641,7 @@
       "tap-target-touch|a[data-testid=\"table-cell-link__link\"] \"resource-08\"",
       "tap-target-touch|a[data-testid=\"table-cell-link__link\"] \"resource-09\"",
       "tap-target-touch|a[data-testid=\"table-cell-link__link\"] \"resource-10\"",
-      "tap-target-touch|button[data-testid=\"pagination-button\"] \"Page 1\"",
-      "tap-target-touch|input[data-testid=\"property-filter__input\"][role=combobox] \"Filter resources\"",
-      "tap-target-touch|span[data-testid=\"table-cell-link__more__trigger\"][role=button] \"Show all 14 domains\"",
-      "tap-target-touch|span[data-testid=\"table-cell-link__more__trigger\"][role=button] \"Show all 21 domains\"",
-      "tap-target-touch|span[data-testid=\"table-cell-link__more__trigger\"][role=button] \"Show all 28 domains\"",
-      "tap-target-touch|span[data-testid=\"table-cell-link__more__trigger\"][role=button] \"Show all 35 domains\"",
-      "tap-target-touch|span[data-testid=\"table-cell-link__more__trigger\"][role=button] \"Show all 42 domains\"",
-      "tap-target-touch|span[data-testid=\"table-cell-link__more__trigger\"][role=button] \"Show all 49 domains\"",
-      "tap-target-touch|span[data-testid=\"table-cell-link__more__trigger\"][role=button] \"Show all 56 domains\"",
-      "tap-target-touch|span[data-testid=\"table-cell-link__more__trigger\"][role=button] \"Show all 63 domains\"",
-      "tap-target-touch|span[data-testid=\"table-cell-link__more__trigger\"][role=button] \"Show all 7 domains\"",
-      "tap-target-touch|span[data-testid=\"table-cell-link__more__trigger\"][role=button] \"Show all 70 domains\""
-    ],
-    "/frame/block/view/view-template-browser/default @phone": [
-      "tap-target-touch|input[data-testid=\"property-filter__input\"][role=combobox] \"Search templates\""
+      "tap-target-touch|button[data-testid=\"pagination-button\"] \"Page 1\""
     ],
     "/frame/block/view/view-ticket-inbox/default @desktop": [
       "tap-target|a[data-testid=\"table-cell-link__link\"] \"Add a teammate to the Acme account\"",
@@ -1911,8 +1654,7 @@
       "tap-target-touch|a[data-testid=\"table-cell-link__link\"] \"Custom domain returns a certificate erro\"",
       "tap-target-touch|a[data-testid=\"table-cell-link__link\"] \"Invoice shows the wrong billing address\"",
       "tap-target-touch|a[data-testid=\"table-cell-link__link\"] \"Single sign-on stopped working for two u\"",
-      "tap-target-touch|button[data-testid=\"pagination-button\"] \"Page 1\"",
-      "tap-target-touch|input[data-testid=\"property-filter__input\"][role=combobox] \"Filter tickets\""
+      "tap-target-touch|button[data-testid=\"pagination-button\"] \"Page 1\""
     ],
     "/frame/block/view/view-waf-tuning/default @desktop": [
       "tap-target|button \"Decrement\"",
@@ -1928,16 +1670,10 @@
     ],
     "/frame/block/view/view-waf-tuning/default @phone": [
       "tap-target-touch|input[data-testid=\"checkbox__input\"] \"\"",
-      "tap-target-touch|input[data-testid=\"input\"] \"Search matched requests\"",
       "tap-target-touch|input[data-testid=\"number-input\"] \"\""
     ],
     "/frame/example/app-layout/default @phone": [
       "tap-target-touch|button[data-testid=\"app-layout__split-close\"] \"Close panel\""
-    ],
-    "/frame/example/article-body-section/default @phone": [
-      "tap-target-touch|a \"Follow us on X (opens in a new tab)\"",
-      "tap-target-touch|a \"Join us on Discord (opens in a new tab)\"",
-      "tap-target-touch|a \"Read our blog posts\""
     ],
     "/frame/example/article-index-section/default @desktop": [
       "tap-target|button[data-testid=\"toggle-group__option\"][role=radio] \"All articles\"",
@@ -1946,14 +1682,8 @@
       "tap-target|button[data-testid=\"toggle-group__option\"][role=radio] \"Security\"",
       "tap-target|button[data-testid=\"toggle-group__option\"][role=radio] \"Serverless\""
     ],
-    "/frame/example/article-index-section/default @phone": [
-      "tap-target-touch|input[data-testid=\"input\"] \"Search articles\""
-    ],
     "/frame/example/artifact-canvas/default @phone": [
       "tap-target-touch|button[data-testid=\"artifact-canvas__close\"] \"Close top-orders.sql\""
-    ],
-    "/frame/example/attribute-editor/default @phone": [
-      "tap-target-touch|input[data-testid=\"input\"] \"\""
     ],
     "/frame/example/audio-player/default @desktop": [
       "tap-target|summary \"Transcript\""
@@ -1986,12 +1716,6 @@
     ],
     "/frame/example/citation/default @phone-rtl": [
       "unisolated-value|span \"+0\""
-    ],
-    "/frame/example/combobox/default @phone": [
-      "tap-target-touch|input[data-testid=\"combobox__input\"][role=combobox] \"\""
-    ],
-    "/frame/example/competitor-comparison-section/default @phone": [
-      "tap-target-touch|button[data-testid=\"hint__trigger\"] \"About Serverless functions\""
     ],
     "/frame/example/config-provider/default @desktop": [
       "tap-target|button[data-testid=\"timestamp__text\"] \"Nov 14, 2026, 12:04:31 PM UTC\"",
@@ -2805,12 +2529,6 @@
       "unisolated-value|span \"00.0K\"",
       "unisolated-value|span \"000.0K\""
     ],
-    "/frame/example/empty-state/default @phone": [
-      "tap-target-touch|a[data-testid=\"link\"] \"Docs\""
-    ],
-    "/frame/example/field/default @phone": [
-      "tap-target-touch|input[data-testid=\"input\"] \"\""
-    ],
     "/frame/example/filter-menu/default @phone": [
       "tap-target-touch|button[data-testid=\"filter-menu-chip-group__chip-owner__body\"] \"AuthorJDPPJane Doe+1\""
     ],
@@ -2864,26 +2582,11 @@
     "/frame/example/gauge-chart/default @phone-rtl": [
       "unisolated-value|span \"00%\""
     ],
-    "/frame/example/hero-form-section/default @phone": [
-      "tap-target-touch|input[data-testid=\"input\"] \"\"",
-      "tap-target-touch|input[data-testid=\"phone-input__input\"] \"\""
-    ],
     "/frame/example/hint/default @phone": [
-      "tap-target-touch|button[data-testid=\"hint__trigger\"] \"More information\"",
-      "tap-target-touch|input[data-testid=\"input\"] \"\""
-    ],
-    "/frame/example/hover-card/default @phone": [
-      "tap-target-touch|a[data-testid=\"link\"] \"Jane Doe\""
+      "tap-target-touch|button[data-testid=\"hint__trigger\"] \"More information\""
     ],
     "/frame/example/input-group/default @phone": [
       "tap-target-touch|input[data-testid=\"input-group-input\"] \"\""
-    ],
-    "/frame/example/input/default @phone": [
-      "tap-target-touch|input[data-testid=\"input\"] \"\""
-    ],
-    "/frame/example/job-posting-section/default @phone": [
-      "tap-target-touch|input[data-testid=\"input\"] \"\"",
-      "tap-target-touch|input[data-testid=\"phone-input__input\"] \"\""
     ],
     "/frame/example/kbd/default @phone": [
       "kbd-on-touch|kbd[data-testid=\"kbd\"] \"CtrlK\""
@@ -2903,12 +2606,8 @@
       "tap-target-touch|button[data-testid=\"pagination-button\"] \"Page 4\"",
       "tap-target-touch|button[data-testid=\"pagination-button\"] \"Page 5\""
     ],
-    "/frame/example/listing-index-section/default @phone": [
-      "tap-target-touch|input[data-testid=\"input\"] \"Search positions\""
-    ],
     "/frame/example/log-viewer/default @phone": [
-      "tap-target-touch|button[data-testid=\"log-viewer-header__level\"] \"warn, 1 line\"",
-      "tap-target-touch|input[data-testid=\"log-viewer-header__search\"] \"Search logs\""
+      "tap-target-touch|button[data-testid=\"log-viewer-header__level\"] \"warn, 1 line\""
     ],
     "/frame/example/logo-wall-section/default @phone": [
       "new-tab-unannounced|a[data-testid=\"button\"] \"Read the case study\""
@@ -2927,9 +2626,6 @@
     "/frame/example/message-thread/default @phone": [
       "tap-target-touch|button[data-testid=\"icon-button\"] \"Reply\""
     ],
-    "/frame/example/newsletter-section/default @phone": [
-      "tap-target-touch|input[data-testid=\"input\"] \"\""
-    ],
     "/frame/example/number-input/default @desktop": [
       "tap-target|button \"Decrement\"",
       "tap-target|button \"Increment\"",
@@ -2940,9 +2636,6 @@
     ],
     "/frame/example/overflow-count/default @desktop": [
       "tap-target|span[data-testid=\"overflow-count__trigger\"][role=button] \"Show all 3 domains\""
-    ],
-    "/frame/example/overflow-count/default @phone": [
-      "tap-target-touch|a[data-testid=\"link\"] \"shop.example.com (opens in a new tab)\""
     ],
     "/frame/example/page-header/default @phone": [
       "new-tab-unannounced|a[data-testid=\"button\"] \"Documentation\""
@@ -2966,13 +2659,9 @@
     "/frame/example/password-requirements/default @phone": [
       "tap-target-touch|input[data-testid=\"password-input\"] \"\""
     ],
-    "/frame/example/phone-input/default @phone": [
-      "tap-target-touch|input[data-testid=\"phone-input__input\"] \"\""
-    ],
     "/frame/example/plan-comparison-section/default @phone": [
       "control-covers-text|a[data-testid=\"button\"] \"Start with Pro\"",
-      "control-covers-text|button[data-testid=\"select-trigger\"][role=combobox] \"Plan being compared\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"See on-demand pricing (opens in a new ta\""
+      "control-covers-text|button[data-testid=\"select-trigger\"][role=combobox] \"Plan being compared\""
     ],
     "/frame/example/prompt-input/default @phone": [
       "tap-target-touch|button[data-testid=\"prompt-input-context-picker\"] \"Choose project\"",
@@ -2981,9 +2670,6 @@
     ],
     "/frame/example/prompt-queue/default @phone": [
       "tap-target-touch|textarea[data-testid=\"prompt-input__textarea\"] \"Prompt\""
-    ],
-    "/frame/example/property-filter/default @phone": [
-      "tap-target-touch|input[data-testid=\"property-filter__input\"][role=combobox] \"Filter\""
     ],
     "/frame/example/radio-group/default @desktop": [
       "tap-target|input[data-testid=\"radio-group-item__control\"] \"\""
@@ -2995,21 +2681,8 @@
       "tap-target-touch|button[data-testid=\"icon-button\"] \"Copy\"",
       "tap-target-touch|button[data-testid=\"response-branches__previous\"] \"Previous version\""
     ],
-    "/frame/example/schema-form/default @phone": [
-      "tap-target-touch|input[data-testid=\"input\"] \"\""
-    ],
     "/frame/example/scroll-area/default @phone-rtl": [
       "unisolated-value|span \"00:00:00\""
-    ],
-    "/frame/example/settings-row/default @phone": [
-      "tap-target-touch|input[data-testid=\"input\"] \"Company name\"",
-      "tap-target-touch|input[data-testid=\"input\"] \"Tax ID\""
-    ],
-    "/frame/example/shortcuts-dialog/default @phone": [
-      "tap-target-touch|input[data-testid=\"input\"] \"Search domains\""
-    ],
-    "/frame/example/sidebar/default @phone": [
-      "tap-target-touch|button[data-testid=\"icon-button\"] \"Account menu\""
     ],
     "/frame/example/site-footer-section/default @desktop": [
       "tap-target|a[data-testid=\"footer-link\"] \"AI\"",
@@ -3071,14 +2744,6 @@
     "/frame/example/site-layout/default @phone": [
       "tap-target-touch|button[data-testid=\"icon-button\"] \"Open navigation\""
     ],
-    "/frame/example/skip-link/default @phone": [
-      "tap-target-touch|a[data-testid=\"link\"] \"Documentation\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"Overview\"",
-      "tap-target-touch|a[data-testid=\"link\"] \"Pricing\""
-    ],
-    "/frame/example/story-index-section/default @phone": [
-      "tap-target-touch|input[data-testid=\"input\"] \"Search success stories\""
-    ],
     "/frame/example/subagent-card/default @phone-rtl": [
       "unisolated-value|span \"00s\"",
       "unisolated-value|span \"0s\""
@@ -3088,15 +2753,6 @@
       "tap-target|a \"What is Caching?\"",
       "tap-target|a \"What is a Bot?\"",
       "tap-target|a \"What is a CDN?\""
-    ],
-    "/frame/example/subject-grid-section/default @phone": [
-      "tap-target-touch|a \"What is Bot Management?\"",
-      "tap-target-touch|a \"What is Caching?\"",
-      "tap-target-touch|a \"What is a Bot?\"",
-      "tap-target-touch|a \"What is a CDN?\""
-    ],
-    "/frame/example/tag-editor/default @phone": [
-      "tap-target-touch|input[data-testid=\"input\"] \"\""
     ],
     "/frame/example/theme-switcher/default @desktop": [
       "tap-target|button[role=radio] \"Dark\"",
@@ -3124,29 +2780,14 @@
       "tap-target|button[data-testid=\"trace__view__option\"][role=radio] \"Tree\"",
       "tap-target|button[data-testid=\"trace__view__option\"][role=radio] \"Waterfall\""
     ],
-    "/frame/example/trace/default @phone": [
-      "tap-target-touch|input[data-testid=\"trace__search\"] \"Search spans\""
-    ],
     "/frame/example/transfer-list/default @phone": [
       "tap-target-touch|li[data-testid=\"transfer-list-source__option\"][role=option] \"Functions\"",
       "tap-target-touch|li[data-testid=\"transfer-list-source__option\"][role=option] \"Image Processor\"",
       "tap-target-touch|li[data-testid=\"transfer-list-source__option\"][role=option] \"WAF\"",
       "tap-target-touch|li[data-testid=\"transfer-list-target__option\"][role=option] \"Cache\""
     ],
-    "/frame/example/tutorial-panel/default @phone": [
-      "tap-target-touch|input[data-testid=\"input\"] \"Search services\"",
-      "tap-target-touch|input[data-testid=\"input\"] \"Service name\""
-    ],
-    "/frame/example/upload-progress/default @phone": [
-      "tap-target-touch|button[data-testid=\"upload-progress__cancel\"] \"Cancel app.js\"",
-      "tap-target-touch|button[data-testid=\"upload-progress__cancel\"] \"Cancel hero.webp\"",
-      "tap-target-touch|button[data-testid=\"upload-progress__cancel\"] \"Cancel styles.css\""
-    ],
     "/frame/example/upload-progress/default @phone-rtl": [
       "unisolated-value|span \"00%\""
-    ],
-    "/frame/example/wizard/default @phone": [
-      "tap-target-touch|input[data-testid=\"input\"] \"\""
     ],
     "demos/assistant @desktop": [
       "truncated-label|button \"BugWhy does storefront return 502 errors\"",
@@ -3158,8 +2799,7 @@
     ],
     "demos/onboarding @phone": [
       "control-covers-text|button[data-testid=\"button\"] \"Cancel\"",
-      "control-covers-text|button[data-testid=\"button\"] \"Next\"",
-      "tap-target-touch|input[data-testid=\"input\"] \"\""
+      "control-covers-text|button[data-testid=\"button\"] \"Next\""
     ],
     "demos/profile @desktop": [
       "tap-target|button[data-testid=\"contribution-graph__cell\"][role=gridcell] \"1 contribution on Apr 9, 2026\"",
@@ -3928,21 +3568,13 @@
     ],
     "demos/resources @phone": [
       "tap-target-touch|a[data-testid=\"table-cell-link__link\"] \"resource-01\"",
-      "tap-target-touch|a[data-testid=\"table-cell-link__link\"] \"resource-01.example.com (opens in a new \"",
       "tap-target-touch|a[data-testid=\"table-cell-link__link\"] \"resource-02\"",
-      "tap-target-touch|a[data-testid=\"table-cell-link__link\"] \"resource-02.example.com (opens in a new \"",
       "tap-target-touch|a[data-testid=\"table-cell-link__link\"] \"resource-03\"",
-      "tap-target-touch|a[data-testid=\"table-cell-link__link\"] \"resource-03.example.com (opens in a new \"",
       "tap-target-touch|a[data-testid=\"table-cell-link__link\"] \"resource-04\"",
-      "tap-target-touch|a[data-testid=\"table-cell-link__link\"] \"resource-04.example.com (opens in a new \"",
       "tap-target-touch|a[data-testid=\"table-cell-link__link\"] \"resource-05\"",
-      "tap-target-touch|a[data-testid=\"table-cell-link__link\"] \"resource-05.example.com (opens in a new \"",
-      "tap-target-touch|a[data-testid=\"table-cell-link__link\"] \"resource-06.example.com (opens in a new \"",
       "tap-target-touch|a[data-testid=\"table-cell-link__link\"] \"resource-07\"",
-      "tap-target-touch|a[data-testid=\"table-cell-link__link\"] \"resource-07.example.com (opens in a new \"",
       "tap-target-touch|a[data-testid=\"table-cell-link__link\"] \"resource-08\"",
       "tap-target-touch|button[data-testid=\"pagination-button\"] \"Page 1\"",
-      "tap-target-touch|input[data-testid=\"property-filter__input\"][role=combobox] \"Filter resources\"",
       "tap-target-touch|span[data-testid=\"table-cell-link__more__trigger\"][role=button] \"Show all 12 domains\"",
       "tap-target-touch|span[data-testid=\"table-cell-link__more__trigger\"][role=button] \"Show all 15 domains\"",
       "tap-target-touch|span[data-testid=\"table-cell-link__more__trigger\"][role=button] \"Show all 18 domains\"",
@@ -3956,27 +3588,10 @@
       "tap-target|button[data-testid=\"button\"] \"Connect Git repository\""
     ],
     "demos/resources/1020655 @phone": [
-      "tap-target-touch|a[data-testid=\"link\"] \"1213275262\"",
       "tap-target-touch|a[data-testid=\"table-cell-link__link\"] \"resource-01.example.com (opens in a new \""
-    ],
-    "demos/resources/1020655/delete @phone": [
-      "tap-target-touch|input[data-testid=\"confirm-dialog__phrase\"] \"\""
-    ],
-    "demos/resources/1020655/edit @phone": [
-      "tap-target-touch|a[data-testid=\"link\"] \"Contact sales about WebSocket Proxy\"",
-      "tap-target-touch|input[data-testid=\"input\"] \"Name\""
     ],
     "demos/resources/new @desktop": [
       "tap-target|button[data-testid=\"settings-group__trigger\"] \"Advanced\""
-    ],
-    "demos/resources/new @phone": [
-      "tap-target-touch|input[data-testid=\"input\"] \"Domain name\"",
-      "tap-target-touch|input[data-testid=\"input\"] \"Name\"",
-      "truncated-label|span[data-testid=\"breadcrumb__item-1\"] \"Create Resource\""
-    ],
-    "demos/settings @phone": [
-      "tap-target-touch|input[data-testid=\"input\"] \"Email\"",
-      "tap-target-touch|input[data-testid=\"input\"] \"Full name\""
     ],
     "demos/settings/api-keys @desktop": [
       "tap-target|input[data-testid=\"password-input\"] \"API key\""
