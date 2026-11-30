@@ -51,6 +51,16 @@ describe('DocTableOfContents', () => {
       expect(custom.getByText('Contents')).toBeInTheDocument()
     })
 
+    it('sets the rail title and the group labels as sentence-case labels, not overlines', () => {
+      const { getByTestId, getByText } = render(DocTableOfContents, {
+        props: { items: ITEMS, groups: GROUPS }
+      })
+      const root = getByTestId('doc-table-of-contents')
+      for (const label of [getByText('On this page'), getByText('Repository')])
+        expect(label.classList.contains('text-label-sm')).toBe(true)
+      expect(root.querySelector('[class*="text-overline"]')).toBeNull()
+    })
+
     it('renders nothing to navigate when there are no headings', () => {
       const { container } = render(DocTableOfContents)
       expect(container.querySelectorAll('li')).toHaveLength(0)

@@ -3,10 +3,10 @@ name: doc-table-of-contents
 category: docs
 structure: monolithic
 status: implemented
-spec_version: 4
-checksum: 44503decc2110811f1634eaa1a58765dbfe6a5e5ffddc24fee4b48b46565283b
+spec_version: 5
+checksum: 71b18bfa270470c21a4f0faf32daab2a01832407dc2738cb5f1de1777191dbc6
 created: 2026-08-22
-last_updated: 2026-11-24
+last_updated: 2026-11-29
 ---
 
 # DocTableOfContents — Component Spec
@@ -103,7 +103,7 @@ The "On this page" rail: the page's own headings, the active one lit, nested hea
 | Region                           | Token (TOKENS.md)                                                                      |
 | -------------------------------- | -------------------------------------------------------------------------------------- |
 | typography (title, entries)      | `.text-label-sm`                                                                       |
-| typography (group overline)      | `.text-overline-xs`                                                                    |
+| typography (group label)         | `.text-label-sm`                                                                       |
 | text (entries)                   | `var(--text-muted)`                                                                    |
 | text (active entry, group links) | `var(--text-default)`                                                                  |
 | rail                             | `var(--border-default)`                                                                |
