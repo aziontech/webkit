@@ -40,10 +40,10 @@ export function inRegion(
   return Boolean(panel && el && panel.contains(el) && !body?.contains(el))
 }
 
-export function firstHeaderControl(
-  panel: globalThis.HTMLElement | null
-): globalThis.HTMLElement | undefined {
-  return regionControls(panel).before[0]
+export function focusOnOpen(panel: globalThis.HTMLElement | null, fallback: () => void): void {
+  const header = regionControls(panel).before[0]
+  if (header) header.focus({ preventScroll: true })
+  else fallback()
 }
 
 function highlighted(panel: globalThis.HTMLElement): globalThis.HTMLElement | null {
@@ -113,6 +113,24 @@ function enterList(panel: globalThis.HTMLElement, from: globalThis.HTMLElement |
   return item !== from
 }
 
+function focusedElement(): globalThis.HTMLElement | null {
+  const active = globalThis.document?.activeElement
+  return active instanceof globalThis.HTMLElement ? active : null
+}
+
+function enterStop(
+  panel: globalThis.HTMLElement,
+  stop: globalThis.HTMLElement | 'list',
+  active: globalThis.HTMLElement | null
+): boolean {
+  if (stop === 'list') return enterList(panel, active)
+  const item = active && menuItems(panel).includes(active) ? active : null
+  if (item) lastListItem.set(panel, item)
+  stop.focus({ preventScroll: true })
+  if (item && isTextField(stop)) highlight(panel, stop, item)
+  return true
+}
+
 export function regionTab(
   panel: globalThis.HTMLElement | null,
   event: globalThis.KeyboardEvent
@@ -120,22 +138,13 @@ export function regionTab(
   const { before, after } = regionControls(panel)
   if (!panel || (before.length === 0 && after.length === 0)) return null
   const stops: (globalThis.HTMLElement | 'list')[] = [...before, 'list', ...after]
-  const active = globalThis.document?.activeElement as globalThis.HTMLElement | null
+  const active = focusedElement()
   const start = active ? stops.indexOf(active) : -1
   const from = start >= 0 ? start : stops.indexOf('list')
   const step = event.shiftKey ? -1 : 1
   for (let index = from + step; index >= 0 && index < stops.length; index += step) {
-    const stop = stops[index]
-    if (stop === 'list') {
-      if (!enterList(panel, active)) continue
-      event.preventDefault()
-      return 'moved'
-    }
-    const item = active && menuItems(panel).includes(active) ? active : null
-    if (item) lastListItem.set(panel, item)
+    if (!enterStop(panel, stops[index], active)) continue
     event.preventDefault()
-    stop.focus({ preventScroll: true })
-    if (item && isTextField(stop)) highlight(panel, stop, item)
     return 'moved'
   }
   return 'out'

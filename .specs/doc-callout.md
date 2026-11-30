@@ -4,7 +4,7 @@ category: docs
 structure: monolithic
 status: implemented
 spec_version: 6
-checksum: b3dce025f6761f4eb968464ef8a3a8dcc5d765c23946e3dc409f7e5ff488e8c0
+checksum: 9a7f79a41299dc38331385f5043db2ce281058fa71ced8fd69621eb7d717caeb
 created: 2026-08-22
 last_updated: 2026-11-29
 ---
@@ -118,7 +118,7 @@ The admonition a documentation page interrupts itself with — Note, Info, Tip, 
 - Visible focus: the callout is not focusable; a link inside it inherits the prose focus ring, and a command chip draws `var(--ring-color)`.
 - Keyboard map: `Tab` reaches a link or a command chip (`<code data-command>`) in the copy; `Enter` / `Space` on a command chip copies it. A plain chip is not a stop.
 - Copy feedback: the tooltip is `role="tooltip"`; the result is announced through the page announcer (`useAnnouncer`, one polite live region per page).
-- ARIA (owner decision OD-1129-2): a callout is a static note, never a live region: it passes `role="note"` to `Alert` (a consumer `role` attribute still wins), so a page with several warnings carries no `alert` / `status` regions to announce on re-render. The glyph is decorative (`aria-hidden`); a visually hidden type word (`<testid>__type`, `sr-only`) is read before the copy, followed by a colon (`Warning: …`), from the `docCallout` locale catalog (`docCallout.note`, `info`, `tip`, `check`, `warning`, `danger`; en, pt-BR, es), so the kind is not carried by colour and glyph alone.
+- ARIA (OD-1129-2): a static note, not a live region: `role="note"` on `Alert` (a consumer `role` wins). The glyph is `aria-hidden`; a hidden type word (`<testid>__type`) from the `docCallout` catalog is read before the copy (`Warning: …`).
 - Contrast ≥4.5:1: the copy is `--text-default` in every variant, on `--bg-surface` in every variant, so it keeps the surface's body-text contrast in both themes; the glyph is the `-mark` token, which passes the icon target on a surface. The inline-code chip keeps `--text-default` too, measured 10.05:1–14.43:1 — the severity ink on that chip drops to 4.03:1 in dark danger, which is why it is not used.
 - `tip` deliberately does **not** speak in `--text-muted` (3.95:1 light, under AA).
 - Touch target: the callout itself is not interactive; a chip is an inline text control (WCAG 2.5.8 inline exception).

@@ -11,7 +11,7 @@ import { createTypeahead, focusMenuItem, type MenuFocusTarget } from './lib/menu
 import {
   activateHighlighted,
   clearHighlight,
-  firstHeaderControl,
+  focusOnOpen,
   inRegion,
   isTextField,
   moveHighlight,
@@ -129,30 +129,52 @@ export function tabOut(panel: globalThis.HTMLElement | null): void {
   nextTabbableAfter(from, panel)?.focus()
 }
 
+function closeMenu(
+  event: globalThis.KeyboardEvent,
+  options: UseMenuRootOptions,
+  action: 'Escape' | 'Tab'
+): void {
+  const panel = options.panelEl.value
+  options.setOpen(false)
+  options.focusTrigger()
+  if (action === 'Tab' && !event.shiftKey) tabOut(panel)
+}
+
+function moveFocus(
+  panel: globalThis.HTMLElement | null,
+  field: globalThis.HTMLElement | null,
+  target: MenuFocusTarget
+): void {
+  if (field) return moveHighlight(panel, field, target)
+  clearHighlight(panel)
+  focusMenuItem(panel, target)
+}
+
+function keyTarget(
+  event: globalThis.KeyboardEvent,
+  panel: globalThis.HTMLElement | null
+): { typing: boolean; field: globalThis.HTMLElement | null } {
+  const target = event.target instanceof globalThis.HTMLElement ? event.target : null
+  const typing = isTextField(target)
+  return { typing, field: typing && inRegion(panel, target) ? target : null }
+}
+
 function panelKeydown(
   event: globalThis.KeyboardEvent,
   options: UseMenuRootOptions,
   typeahead: (event: globalThis.KeyboardEvent) => void,
   isCommandKey: (key: string) => boolean
 ): void {
-  const target = event.target as globalThis.HTMLElement | null
-  const typing = isTextField(target)
   const panel = options.panelEl.value
-  const field = typing && inRegion(panel, target) ? target : null
+  const { typing, field } = keyTarget(event, panel)
   if (field && event.key === 'Enter') return activateHighlighted(panel, event)
   const action = menuKeyAction(event, typing)
   if (!action) return
   if (action === 'type') return isCommandKey(event.key.toLowerCase()) ? undefined : typeahead(event)
   if (action === 'Tab' && regionTab(panel, event) === 'moved') return
   event.preventDefault()
-  if (field && action !== 'Escape' && action !== 'Tab') return moveHighlight(panel, field, action)
-  if (action !== 'Escape' && action !== 'Tab') {
-    clearHighlight(panel)
-    return focusMenuItem(panel, action)
-  }
-  options.setOpen(false)
-  options.focusTrigger()
-  if (action === 'Tab' && !event.shiftKey) tabOut(panel)
+  if (action === 'Escape' || action === 'Tab') return closeMenu(event, options, action)
+  moveFocus(panel, field, action)
 }
 
 function outsidePress(
@@ -250,9 +272,7 @@ export function useMenuRoot(options: UseMenuRootOptions): UseMenuRootReturn {
       return
     }
     await nextTick()
-    const header = firstHeaderControl(panelEl.value)
-    if (header) header.focus({ preventScroll: true })
-    else focusFirstOption()
+    focusOnOpen(panelEl.value, focusFirstOption)
   })
 
   const context: MenuContext = {

@@ -233,7 +233,7 @@
       v-if="visible"
       ref="rootEl"
       v-bind="$attrs"
-      :role="(attrs['role'] as string | undefined) || role"
+      :role="typeof attrs['role'] === 'string' && attrs['role'] ? attrs['role'] : role"
       :data-testid="testId"
       :data-severity="normalizedSeverity"
       :data-size="size"
