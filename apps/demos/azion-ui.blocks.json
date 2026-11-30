@@ -156,7 +156,7 @@
           "imports": {
             "../user-profile-model": "./account-user-profile.user-profile-model"
           },
-          "checksum": "sha256:2927de07d3d581a23a1f480584d2142c323656228d3fbba7fdb3979b7bf638f6"
+          "checksum": "sha256:6854d623cb5c76b09e9ed0079b39f421ee8a4ed4d548589caa0737826a30a925"
         },
         {
           "path": "src/blocks/account-user-profile-profile-preferences-tab.vue",

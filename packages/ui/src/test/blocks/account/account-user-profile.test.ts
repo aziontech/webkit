@@ -47,9 +47,10 @@ describe('account/account-user-profile', () => {
   it('puts the year filter above everything it changes and switches the year', async () => {
     const view = render(UserProfile)
     const years = view.getByRole('radiogroup', { name: 'Contribution year' })
-    const metrics = view.getByRole('group', { name: 'Platform contribution metrics' })
+    const metrics = view.getAllByRole('group', { name: 'Platform contribution metrics' })
+    expect(metrics).toHaveLength(2)
     const graph = view.getByRole('grid')
-    for (const below of [metrics, graph]) {
+    for (const below of [...metrics, graph]) {
       expect(years.compareDocumentPosition(below) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     }
     await fireEvent.click(view.getByRole('radio', { name: '2025' }))
@@ -57,6 +58,23 @@ describe('account/account-user-profile', () => {
       expect(view.getByRole('heading', { name: 'Platform contributions in 2025' })).toBeTruthy()
     )
     expect(view.emitted<number[]>('update:selectedYear')?.at(-1)).toEqual([2025])
+  })
+
+  it('keeps the five year totals in a compact two-column grid for phones', () => {
+    const view = render(UserProfile)
+    const compact = view.container.querySelector<HTMLElement>('[data-slot="metrics-compact"]')!
+    expect(compact.classList.contains('grid-cols-2')).toBe(true)
+    expect(compact.classList.contains('md:hidden')).toBe(true)
+    const labels = Array.from(compact.querySelectorAll('[data-slot="stat-tile"]')).map((tile) =>
+      tile.querySelector('span')?.textContent?.trim()
+    )
+    expect(labels).toEqual([
+      'Contributions',
+      'Deployments',
+      'Agent tasks',
+      'Longest streak',
+      'Current streak'
+    ])
   })
 
   it('turns the year filter into a select past five years', async () => {
