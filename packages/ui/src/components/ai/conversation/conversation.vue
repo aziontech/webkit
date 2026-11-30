@@ -18,7 +18,7 @@
   import { useConversationPin } from './composables/use-conversation-pin'
   import type { ConversationLayout } from './injection-key'
   import { ConversationInjectionKey } from './injection-key'
-  import { answered, firstMessage, lastPrompt, observeHistory } from './lib/conversation-dom'
+  import { firstMessage, observeHistory } from './lib/conversation-dom'
 
   export type { ConversationLayout }
 
@@ -73,18 +73,8 @@
   const ready = ref<boolean>(false)
 
   const pinned = ref<boolean>(true)
-  const {
-    atEnd,
-    scrollToBottom,
-    followEnd,
-    startTurn,
-    fitRunway,
-    inTurn,
-    measureEnd,
-    gliding,
-    findAnchor,
-    holdAnchor
-  } = useConversationPin(viewportEl, contentEl, olderEl, pinned)
+  const { atEnd, scrollToBottom, onContentResize, watchPrompts, checkPrompts, findAnchor } =
+    useConversationPin(viewportEl, contentEl, olderEl, pinned)
 
   function announce(author: string, text: string): void {
     const body = text.replace(/\s+/g, ' ').trim()
@@ -98,16 +88,7 @@
   let observer: ResizeObserver | undefined
   let composerObserver: ResizeObserver | undefined
   let watcher: IntersectionObserver | undefined
-  let mutations: MutationObserver | undefined
-  let prompt: HTMLElement | null = null
-
-  function checkPrompt(): void {
-    const content = contentEl.value
-    const latest = lastPrompt(content)
-    if (!content || !latest || latest === prompt) return
-    prompt = latest
-    if (ready.value && !requested && !answered(content, latest)) startTurn(latest)
-  }
+  const canStart = (): boolean => ready.value && !requested
 
   function settle(): void {
     void nextTick(() => {
@@ -134,11 +115,8 @@
   }
 
   function onResize(): void {
-    checkPrompt()
-    if (inTurn()) fitRunway()
-    if (pinned.value) followEnd()
-    else if (!gliding()) holdAnchor()
-    measureEnd()
+    checkPrompts(canStart())
+    onContentResize()
     if (
       !requested ||
       props.loadingMore ||
@@ -177,10 +155,7 @@
 
   function measureComposer(): void {
     composerHeight.value = composerEl.value?.offsetHeight ?? 0
-    void nextTick(() => {
-      if (inTurn()) fitRunway()
-      if (pinned.value) followEnd()
-    })
+    void nextTick(onContentResize)
   }
 
   watch(
@@ -199,11 +174,7 @@
       if (composerEl.value) composerObserver.observe(composerEl.value)
     } else measureComposer()
     ready.value = true
-    prompt = lastPrompt(contentEl.value)
-    if (typeof MutationObserver !== 'undefined' && contentEl.value) {
-      mutations = new MutationObserver(checkPrompt)
-      mutations.observe(contentEl.value, { childList: true })
-    }
+    watchPrompts(canStart)
     ;[watcher, observer] = observeHistory(
       viewportEl.value,
       contentEl.value,
@@ -217,7 +188,6 @@
   onBeforeUnmount(() => {
     observer?.disconnect()
     watcher?.disconnect()
-    mutations?.disconnect()
     composerObserver?.disconnect()
   })
 
@@ -231,7 +201,7 @@
   defineExpose({ scrollToBottom })
 
   const VIEWPORT_CLASS =
-    'min-h-0 flex-1 overflow-y-auto overscroll-contain [overflow-anchor:none] scroll-pt-(--spacing-md) ' +
+    'min-h-0 flex-1 overflow-y-auto overscroll-contain [overflow-anchor:none] scroll-pt-[var(--conversation-scroll-top,var(--spacing-md))] ' +
     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-inset'
 
   const CONTENT_CLASS =

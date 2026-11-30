@@ -267,31 +267,13 @@ describe('Conversation', () => {
       expect(log.scrollHeight - log.scrollTop - log.clientHeight).toBeLessThanOrEqual(32)
     })
 
-    it('keeps a prompt clear of a floating header by its own scroll-margin-top', async () => {
-      const turns = ref<Turn[]>(many(12))
-      const Host = defineComponent({
-        setup: () => () =>
-          h('div', { style: 'height: 240px; display: flex; flex-direction: column' }, [
-            h(Conversation, null, {
-              default: () =>
-                turns.value.map((turn) =>
-                  h(
-                    ChatMessage,
-                    {
-                      key: turn.id,
-                      from: turn.from,
-                      status: turn.status,
-                      style: turn.from === 'user' ? 'scroll-margin-top: 40px' : undefined
-                    },
-                    () => turn.text
-                  )
-                )
-            })
-          ])
-      })
-      const { getByRole } = render(Host)
+    it('keeps a prompt clear of a floating header through --conversation-scroll-top', async () => {
+      const { getByRole, turns } = thread(many(12))
       await frame()
       const log = getByRole('log')
+      log
+        .closest<HTMLElement>('[data-testid="conversation"]')
+        ?.style.setProperty('--conversation-scroll-top', '56px')
       turns.value = [...turns.value, prompt(100), reply(101, 'Open')]
       await vi.waitFor(() => expect(Math.abs(promptOffset(log) - 56)).toBeLessThan(2), {
         timeout: 2000

@@ -299,7 +299,7 @@
   <section
     aria-labelledby="ai-chat-title"
     data-layout-fill
-    class="flex min-h-0 w-full grow basis-0"
+    class="flex min-h-0 w-full grow basis-0 [--conversation-scroll-top:--spacing(16)]"
   >
     <AiChatHistory
       v-model="activeKey"
