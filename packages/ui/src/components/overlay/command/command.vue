@@ -10,6 +10,7 @@
   import DialogTitle from '../dialog/dialog-title.vue'
   import PanelHeader from '../panel/panel-header.vue'
   import { useCommandActive } from './composables/use-command-active'
+  import { useCommandDataWindow } from './composables/use-command-data-window'
   import { useCommandOrder } from './composables/use-command-order'
   import { useCommandPages } from './composables/use-command-pages'
   import { useCommandRegistry } from './composables/use-command-registry'
@@ -105,19 +106,23 @@
   const previousActiveEl = ref<HTMLElement | null>(null)
   let pageChangedWhileClosed = false
   const emptyParts = shallowRef(0)
+  const dataWindow = useCommandDataWindow()
 
   const { ranking, capped, groupStats, visibleItems, navigableItems } = useCommandOrder(
     registered,
     query,
-    registry.refresh
+    registry.refresh,
+    dataWindow.ordered
   )
+
+  const visibleCount = computed(() => dataWindow.count(computed(() => visibleItems.value.length)))
 
   const pages = useCommandPages(pageModel, (name) => {
     pageModel.value = name
     query.value = ''
     nextTick(() => resetActive())
   })
-  const active = useCommandActive(navigableItems, query, pages.popPage)
+  const active = useCommandActive(navigableItems, query, pages.popPage, dataWindow.reveal)
   const { activeValue, resetActive } = active
 
   function setOpen(value: boolean) {
@@ -144,7 +149,7 @@
   )
 
   const noMatchState = computed(
-    () => !props.loading && !props.error && ranking.value && visibleItems.value.length === 0
+    () => !props.loading && !props.error && ranking.value && visibleCount.value === 0
   )
   const noMatchText = computed(() => props.noMatch || t('command.noMatch'))
   const hideListStateNoMatch = computed(() => noMatchState.value && emptyParts.value > 0)
@@ -211,7 +216,7 @@
     },
     registerItem,
     activeId,
-    hasVisibleItems: computed(() => visibleItems.value.length > 0),
+    hasVisibleItems: computed(() => visibleCount.value > 0),
     groupHasVisibleItems: (groupId: string) => groupStats.value.get(groupId)?.visible ?? false,
     isCapped: (itemId: string) => capped.value.has(itemId),
     ...useCommandView(),
@@ -227,7 +232,8 @@
     busy: computed(() => props.loading || props.loadingMore),
     noMatch: noMatchState,
     noMatchText,
-    registerEmpty
+    registerEmpty,
+    registerDataWindow: dataWindow.register
   })
 </script>
 
@@ -265,7 +271,7 @@
           :empty-title="emptyTitle"
           :empty-description="emptyDescription"
           :no-match="noMatchText"
-          :count="visibleItems.length"
+          :count="visibleCount"
           :filtered="ranking"
           :data-testid="`${testId}__list-state`"
           class="px-(--spacing-2xs) pb-(--spacing-xs)"

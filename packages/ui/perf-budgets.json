@@ -112,9 +112,14 @@
       "update_is": "select every matching row of 10k virtual rows under useCollection"
     },
     "command-1k": {
+      "mount": 25,
+      "update": 120,
+      "update_is": "open the palette over 1k items given as data in 20 groups, then type four queries"
+    },
+    "command-1k-composed": {
       "mount": 50,
       "update": 750,
-      "update_is": "open the palette over 1k items in 20 groups, then type four queries"
+      "update_is": "open the palette over 1k composed items in 20 groups, then type four queries"
     },
     "conversation-history-5k": {
       "mount": 80,
@@ -167,8 +172,8 @@
       "update_is": "one progress tick on all 1k running files (the list renders about 100 rows)"
     },
     "listing-table-1k": {
-      "mount": 200,
-      "update": 200,
+      "mount": 170,
+      "update": 180,
       "update_is": "replace the 1k rows"
     },
     "listing-index-1k": {
@@ -265,6 +270,11 @@
       "mount": 600,
       "update": 340,
       "update_is": "move the cell cursor 40 times with the arrow keys over 1,000 rows x 8 columns"
+    },
+    "flow-diagram-200": {
+      "mount": 450,
+      "update": 60,
+      "update_is": "move the running step of 200 and open it, three times (mount waits for every step card)"
     }
   },
   "styleRecalc": {
@@ -337,6 +347,22 @@
     "combobox-1k-move": {
       "maxUpdates": 6,
       "update_is": "move the active option down once in an open list of 1k options"
+    },
+    "command-1k-items-move": {
+      "maxUpdates": 6,
+      "update_is": "move the active row down once in a palette of 1k items given as data"
+    },
+    "data-table-500-update-one": {
+      "maxUpdates": 9,
+      "update_is": "change one value of one row of 500 rows with a cell slot"
+    },
+    "flow-diagram-200-update-one": {
+      "maxUpdates": 17,
+      "update_is": "change the status of one step of 200"
+    },
+    "listing-table-1k-reveal": {
+      "maxUpdates": 3,
+      "update_is": "scroll a listing table of 1k rows until its next chunk mounts"
     }
   }
 }

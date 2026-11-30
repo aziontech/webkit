@@ -57,7 +57,7 @@ export function sortVisibleItems(
     .map((entry) => entry.item)
 }
 
-const COMMAND_HINT_LIMIT = 3
+export const COMMAND_HINT_LIMIT = 3
 
 export function cappedHints(
   items: CommandRegisteredItem[],

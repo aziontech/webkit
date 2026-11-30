@@ -47,6 +47,18 @@ export interface CommandRegisteredItem {
   activate: (event: globalThis.MouseEvent | globalThis.KeyboardEvent) => void
 }
 
+/** The window of `items` rows the list fallback mounts, registered with the root. */
+export interface CommandDataWindow {
+  /** Every matching entry, mounted or not. */
+  total: Readonly<Ref<number>>
+  /** Matching entries exist past the mounted rows. */
+  more: Readonly<Ref<boolean>>
+  /** Mounts the next rows. */
+  grow: () => void
+  /** Mounts every matching row. */
+  revealAll: () => void
+}
+
 export interface CommandContext {
   /** Stable test-id prefix derived from the root component. */
   testId: string
@@ -106,6 +118,8 @@ export interface CommandContext {
   noMatch: Ref<boolean>
   /** The no-match text: the root `noMatch` prop or the locale catalog. */
   noMatchText: Ref<string>
+  /** Registers the mounted window of the `items` fallback; returns an unregister function. */
+  registerDataWindow: (window: CommandDataWindow) => () => void
   /** Registers a `Command.Empty`, which replaces the no-match line; returns an unregister function. */
   registerEmpty: () => () => void
   /** Keyboard handler for the input — Arrow/Home/End roving nav + Enter activation. */

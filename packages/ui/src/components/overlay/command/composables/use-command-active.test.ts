@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { computed, ref, shallowRef } from 'vue'
+import { computed, nextTick, ref, shallowRef } from 'vue'
 
 import type { CommandRegisteredItem } from '../injection-key'
 import { useCommandActive } from './use-command-active'
@@ -77,5 +77,30 @@ describe('useCommandActive', () => {
     active.setActive('gone')
     press('ArrowDown')
     expect(active.activeValue.value).toBeNull()
+  })
+
+  it('asks the reveal hook first, and moves after the rows it mounts register', async () => {
+    const activated: string[] = []
+    const list = shallowRef(['a', 'b'].map((value) => item(value, activated)))
+    const asked: string[] = []
+    const active = useCommandActive(
+      computed(() => list.value),
+      ref(''),
+      () => false,
+      (key, index, length) => {
+        asked.push(`${key}:${index}/${length}`)
+        if (length > 2 || !(key === 'ArrowDown' && index === length - 1)) return false
+        list.value = [...list.value, item('c', activated)]
+        return true
+      }
+    )
+    const press = (key: string) =>
+      active.onInputKeydown(new KeyboardEvent('keydown', { key, cancelable: true }))
+    active.setActive('b')
+    press('ArrowDown')
+    expect(active.activeValue.value).toBe('b')
+    await nextTick()
+    expect(active.activeValue.value).toBe('c')
+    expect(asked).toEqual(['ArrowDown:1/2', 'ArrowDown:1/3'])
   })
 })

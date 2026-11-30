@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { inject } from 'vue'
+  import { computed, inject } from 'vue'
 
   import ConversationHistory from '../components/ai/conversation-history/conversation-history.vue'
   import Tracker from '../components/chart/tracker/tracker.vue'
@@ -15,6 +15,7 @@
   import SidebarMenu from '../components/navigation/sidebar-menu/sidebar-menu.vue'
   import Tabs from '../components/navigation/tabs'
   import Command from '../components/overlay/command'
+  import ListingTableSection from '../components/section/listing-table-section/listing-table-section.vue'
   import { type RenderUpdatesState, RenderUpdatesStateKey } from './render-updates-state'
 
   defineProps<{
@@ -74,6 +75,25 @@
     eyebrow: 'Function',
     title: `step-${i}`,
     message: `Runs step ${i}.`
+  }))
+  const commandItems = range(1000).map((n) => ({
+    value: `g${Math.floor(n / 50)}-i${n % 50}`,
+    label: `Page ${Math.floor(n / 50)}.${n % 50}`,
+    group: `Group ${Math.floor(n / 50)}`
+  }))
+  const liveRows = computed(() =>
+    rows.map((row) => (row.id === state.value ? { ...row, owner: 'owner-live' } : row))
+  )
+  const liveSteps = computed(() =>
+    steps.map((step) => (step.id === state.value ? { ...step, status: 'Running' } : step))
+  )
+  const listingColumns = [
+    { key: 'name', label: 'Name' },
+    { key: 'region', label: 'Region' }
+  ]
+  const listingRows = range(1000).map((i) => ({
+    href: `/customers/acme-${i}`,
+    values: { name: `Acme ${i}`, region: `Region ${i % 12}` }
   }))
 </script>
 
@@ -144,6 +164,7 @@
     </Tabs.List>
   </Tabs>
   <Command
+    key="command-1"
     v-else-if="scenario === 'command'"
     v-model:open="state.open"
     shortcut=""
@@ -164,7 +185,43 @@
       </Command.Group>
     </Command.List>
   </Command>
+  <Command
+    key="command-2"
+    v-else-if="scenario === 'command-items'"
+    v-model:open="state.open"
+    :items="commandItems"
+    shortcut=""
+  >
+    <Command.Input placeholder="Search" />
+    <Command.List />
+  </Command>
   <DataTable
+    key="data-table-1"
+    v-else-if="scenario === 'data-table-live'"
+    :data="liveRows"
+    :columns="columns"
+    row-key="id"
+    aria-label="Resources"
+  >
+    <template #cell-name="{ value }">
+      <strong>{{ value }}</strong>
+    </template>
+  </DataTable>
+  <FlowDiagram
+    key="flow-diagram-1"
+    v-else-if="scenario === 'flow-diagram-live'"
+    :nodes="liveSteps"
+    orientation="vertical"
+    aria-label="Pipeline"
+  />
+  <ListingTableSection
+    v-else-if="scenario === 'listing-table'"
+    title="Customers"
+    :columns="listingColumns"
+    :data="listingRows"
+  />
+  <DataTable
+    key="data-table-2"
     v-else-if="scenario === 'data-table'"
     v-model:selected-keys="state.selectedKeys"
     :data="rows"
@@ -178,6 +235,7 @@
     </template>
   </DataTable>
   <FlowDiagram
+    key="flow-diagram-2"
     v-else-if="scenario === 'flow-diagram'"
     v-model:open-keys="state.selectedKeys"
     :nodes="steps"

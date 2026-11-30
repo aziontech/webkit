@@ -4986,3 +4986,19 @@ Budget-raise: console-application-scene 122.5 KB → 122.55 KB (measured 122.51 
 Budget-raise: article-body-section 55.8 KB → 56.7 KB (measured 56.68 KB): the lazy KaTeX maths loader (OD-1129-16) in parts that also carry D1's static DocCallout with its hidden type word (OD-1129-2), the EmptyState heading level (OD-1129-3) or the DropdownMenu header and footer focus model (OD-1129-1)
 
 Budget-raise: tool-approval 12.5 KB → 12.55 KB (measured 12.51 KB): the lazy KaTeX maths loader (OD-1129-16) in parts that also carry D1's static DocCallout with its hidden type word (OD-1129-2), the EmptyState heading level (OD-1129-3) or the DropdownMenu header and footer focus model (OD-1129-1)
+
+## Raises after run R1 E1 (2026-11-29)
+
+Budget-raise: console-layout-root 91.8 KB → 93.0 KB (measured 92.97 KB): Command's items fallback ranks every entry itself and mounts its rows lazily, 40 at a time in ranked order, with the keyboard reveal and the sentinel (command-1k 750 → 120 ms, R1-E1-1..3)
+
+Budget-raise: site-layout 91.4 KB → 92.6 KB (measured 92.56 KB): Command's items fallback ranks every entry itself and mounts its rows lazily, 40 at a time in ranked order, with the keyboard reveal and the sentinel (command-1k 750 → 120 ms, R1-E1-1..3)
+
+Budget-raise: doc-layout 82.05 KB → 83.2 KB (measured 83.18 KB): Command's items fallback ranks every entry itself and mounts its rows lazily, 40 at a time in ranked order, with the keyboard reveal and the sentinel (command-1k 750 → 120 ms, R1-E1-1..3)
+
+Budget-raise: console-layout 92.4 KB → 93.6 KB (measured 93.56 KB): Command's items fallback ranks every entry itself and mounts its rows lazily, 40 at a time in ranked order, with the keyboard reveal and the sentinel (command-1k 750 → 120 ms, R1-E1-1..3)
+
+Budget-raise: command 34.2 KB → 35.4 KB (measured 35.38 KB): Command's items fallback ranks every entry itself and mounts its rows lazily, 40 at a time in ranked order, with the keyboard reveal and the sentinel (command-1k 750 → 120 ms, R1-E1-1..3)
+
+Budget-raise: command-root 27.6 KB → 27.8 KB (measured 27.75 KB): Command's items fallback ranks every entry itself and mounts its rows lazily, 40 at a time in ranked order, with the keyboard reveal and the sentinel (command-1k 750 → 120 ms, R1-E1-1..3)
+
+Budget-raise: command-list 6.05 KB → 7.15 KB (measured 7.11 KB): Command's items fallback ranks every entry itself and mounts its rows lazily, 40 at a time in ranked order, with the keyboard reveal and the sentinel (command-1k 750 → 120 ms, R1-E1-1..3)

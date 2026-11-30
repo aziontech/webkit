@@ -1,4 +1,4 @@
-import { type ComputedRef, readonly, type Ref, ref } from 'vue'
+import { type ComputedRef, nextTick, readonly, type Ref, ref } from 'vue'
 
 import type { CommandItemValue, CommandRegisteredItem } from '../injection-key'
 
@@ -23,7 +23,8 @@ function nextIndex(key: string, current: number, length: number): number {
 export function useCommandActive(
   navigableItems: ComputedRef<CommandRegisteredItem[]>,
   query: Ref<string>,
-  popPage: () => boolean
+  popPage: () => boolean,
+  reveal: (key: string, index: number, length: number) => boolean = () => false
 ): UseCommandActiveReturn {
   const activeValue = ref<CommandItemValue | null>(null)
 
@@ -31,6 +32,10 @@ export function useCommandActive(
     const list = navigableItems.value
     if (list.length) {
       const current = list.findIndex((item) => item.value === activeValue.value)
+      if (reveal(key, current, list.length)) {
+        void nextTick(() => move(key))
+        return
+      }
       activeValue.value = list[nextIndex(key, current, list.length)].value
     } else if (key === 'ArrowDown' || key === 'ArrowUp') activeValue.value = null
   }

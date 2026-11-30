@@ -24,7 +24,8 @@ export interface UseCommandOrderReturn {
 export function useCommandOrder(
   items: ComputedRef<CommandRegisteredItem[]>,
   query: Ref<string>,
-  refresh: () => void = () => {}
+  refresh: () => void = () => {},
+  ordered: () => boolean = () => false
 ): UseCommandOrderReturn {
   let homeOrder: CommandHomeOrder = new Map()
   const domSnapshot: CommandDomSnapshot = new Map()
@@ -45,6 +46,7 @@ export function useCommandOrder(
   watch(
     [visibleItems, ranking],
     ([visible, ranked]) => {
+      if (ordered()) return
       if (ranked) {
         if (!domSnapshot.size) homeOrder = homeOrderOf(items.value)
         arrangeRankedDom(visible, domSnapshot)

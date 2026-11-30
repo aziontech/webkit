@@ -29,6 +29,7 @@ const keyDown = (key: string) =>
   document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
 
 const optionCount = () => document.querySelectorAll('[role="option"]').length
+const tableRowCount = () => document.querySelectorAll('tbody tr[data-slot="table-row"]').length
 const nodeCount = () => document.querySelectorAll('[data-slot="flow-diagram-node"]').length
 let shownBefore = 0
 let activeBefore: string | null = null
@@ -122,6 +123,20 @@ const CASES: Record<Scenario, UpdateCase> = {
     },
     change: () => keyDown('ArrowDown')
   },
+  'command-1k-items-move': {
+    view: 'command-items',
+    open: async (state) => {
+      state.open = true
+      await focusFirst('input')
+    },
+    change: () => {
+      activeBefore = document.querySelector('input')?.getAttribute('aria-activedescendant') ?? null
+      keyDown('ArrowDown')
+    },
+    changed: () =>
+      activeBefore !== null &&
+      document.querySelector('input')?.getAttribute('aria-activedescendant') !== activeBefore
+  },
   'select-1k-move': {
     view: 'select',
     state: { value: 'v1' },
@@ -151,6 +166,27 @@ const CASES: Record<Scenario, UpdateCase> = {
     view: 'data-table',
     state: { selectedKeys: ['r1'] },
     change: (state) => (state.selectedKeys = ['r1', 'r3'])
+  },
+  'data-table-500-update-one': {
+    view: 'data-table-live',
+    state: { value: 'r1' },
+    change: (state) => (state.value = 'r300')
+  },
+  'flow-diagram-200-update-one': {
+    view: 'flow-diagram-live',
+    state: { value: 'n1' },
+    open: async () => {
+      for (let i = 0; i < 100 && nodeCount() < 200; i++) await pause(20)
+    },
+    change: (state) => (state.value = 'n100')
+  },
+  'listing-table-1k-reveal': {
+    view: 'listing-table',
+    change: () => {
+      shownBefore = tableRowCount()
+      document.querySelector('tbody [data-chunk]')?.scrollIntoView()
+    },
+    changed: () => shownBefore > 0 && tableRowCount() > shownBefore
   },
   'flow-diagram-200-open': {
     view: 'flow-diagram',
