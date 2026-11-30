@@ -228,7 +228,7 @@ test.describe('demo flows', () => {
     test(`the demo controls cover no control at ${width}`, async ({ page }) => {
       await page.setViewportSize({ width, height: width < 600 ? 844 : 900 })
       await page.goto(`${DEMOS}/settings`)
-      await page.locator('#full-name').fill('Amy Chen-Park')
+      await page.locator('main').getByRole('switch').first().click()
       const bar = await page.locator('[data-demo-bar]').boundingBox()
       const covered = await page.evaluate((top) => {
         const controls = [
@@ -321,13 +321,15 @@ test.describe('demo flows', () => {
     )
   })
 
-  test('one name per place: Agent, Integration keys, Profile', async ({ page }) => {
+  test('one name per place: Agent, Integration keys, Preferences', async ({ page }) => {
     await page.goto(`${DEMOS}/assistant`)
     await expect(page.getByRole('heading', { level: 1, name: 'Agent' })).toBeAttached()
     await page.goto(`${DEMOS}/settings/api-keys`)
     await expect(page.getByRole('heading', { level: 1, name: 'Integration keys' })).toBeVisible()
     await page.goto(`${DEMOS}/settings`)
-    await expect(page.getByRole('heading', { level: 1, name: 'Profile' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: 'Preferences' })).toBeVisible()
+    await page.goto(`${DEMOS}/profile`)
+    await expect(page).toHaveTitle(/^Profile/)
   })
 
   test('the sidebar Home never drops a signed-in user into onboarding', async ({ page }) => {

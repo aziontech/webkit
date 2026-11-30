@@ -188,6 +188,7 @@
       "tap-target-touch|button[data-testid=\"icon-button\"] \"Copy --layout-measure-focused\"",
       "tap-target-touch|button[data-testid=\"icon-button\"] \"Copy --layout-measure-form\"",
       "tap-target-touch|button[data-testid=\"icon-button\"] \"Copy --layout-measure-form-create\"",
+      "tap-target-touch|button[data-testid=\"icon-button\"] \"Copy --layout-measure-form-single\"",
       "tap-target-touch|button[data-testid=\"icon-button\"] \"Copy --layout-measure-site\"",
       "tap-target-touch|button[data-testid=\"icon-button\"] \"Copy --layout-measure-site-header\""
     ],
