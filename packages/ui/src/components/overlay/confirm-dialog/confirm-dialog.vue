@@ -91,10 +91,7 @@
   const mismatch = ref(false)
   const confirmEl = ref<{ $el: HTMLElement } | null>(null)
 
-  const phraseLabel = computed(() => {
-    const [before = '', after = ''] = t('confirmDialog.typeToConfirm').split('{phrase}')
-    return { before, after }
-  })
+  const phraseLabel = computed(() => t('confirmDialog.typeToConfirm').split('{phrase}'))
 
   const mismatchMessage = computed(() =>
     t('confirmDialog.phraseMismatch').replace('{phrase}', props.confirmationPhrase)
@@ -121,7 +118,7 @@
     event.preventDefault()
     if (props.loading) return
     if (!phraseMatches.value) {
-      mismatch.value = typed.value.trim().length > 0
+      mismatch.value = !!typed.value.trim()
       return
     }
     if (confirmDisabled.value) return
@@ -183,12 +180,12 @@
             :id="phraseId"
             class="m-0 text-body-sm text-(--text-default)"
           >
-            {{ phraseLabel.before
+            {{ phraseLabel[0]
             }}<code
               :data-testid="`${testId}__phrase-text`"
               class="text-label-code-sm"
               >{{ confirmationPhrase }}</code
-            >{{ phraseLabel.after }}
+            >{{ phraseLabel[1] }}
           </p>
           <Input
             v-model="typed"
