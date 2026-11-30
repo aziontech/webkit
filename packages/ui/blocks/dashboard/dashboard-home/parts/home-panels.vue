@@ -63,12 +63,12 @@
       </div>
 
       <div class="min-w-0 xl:min-h-0 xl:flex-1 xl:overflow-y-auto xl:overscroll-contain">
-        <p
+        <div
           v-if="error"
-          class="text-body-sm text-(--text-muted)"
-        >
-          Not available.
-        </p>
+          data-slot="unavailable-band"
+          aria-hidden="true"
+          class="h-12 w-full rounded-(--shape-control) bg-(--bg-placeholder)"
+        />
         <div
           v-else-if="loading"
           key="panel-loading"

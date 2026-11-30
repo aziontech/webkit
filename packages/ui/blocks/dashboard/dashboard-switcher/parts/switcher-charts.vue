@@ -16,7 +16,7 @@
     data: DashboardSwitcherData | null
     /** One formatter per figure format. */
     formatters: DashboardSwitcherFormatters
-    /** Why the view could not load; the cards say Not available. */
+    /** Why the view could not load; the cards show a quiet gray band. */
     error: string
     /** The first load is in flight. */
     loading: boolean
@@ -41,12 +41,12 @@
         </span>
       </ChartCard.Header>
       <ChartCard.Content>
-        <p
+        <div
           v-if="error"
-          class="text-body-sm text-(--text-muted)"
-        >
-          Not available.
-        </p>
+          data-slot="unavailable-band"
+          aria-hidden="true"
+          class="h-12 w-full rounded-(--shape-control) bg-(--bg-placeholder)"
+        />
         <Chart
           v-else
           v-model:active-index="activeIndex"
@@ -83,12 +83,12 @@
         </span>
       </ChartCard.Header>
       <ChartCard.Content>
-        <p
+        <div
           v-if="error"
-          class="text-body-sm text-(--text-muted)"
-        >
-          Not available.
-        </p>
+          data-slot="unavailable-band"
+          aria-hidden="true"
+          class="h-12 w-full rounded-(--shape-control) bg-(--bg-placeholder)"
+        />
         <BarList
           v-else
           :items="data?.breakdown ?? []"

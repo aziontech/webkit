@@ -36,12 +36,12 @@
       </span>
     </ChartCard.Header>
     <ChartCard.Content>
-      <p
+      <div
         v-if="error"
-        class="text-body-sm text-(--text-muted)"
-      >
-        Not available.
-      </p>
+        data-slot="unavailable-band"
+        aria-hidden="true"
+        class="h-12 w-full rounded-(--shape-control) bg-(--bg-placeholder)"
+      />
       <ul
         v-else-if="loading"
         aria-busy="true"

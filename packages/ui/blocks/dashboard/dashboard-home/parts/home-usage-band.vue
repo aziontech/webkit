@@ -61,12 +61,12 @@
     aria-label="Usage"
   >
     <div class="min-w-0 xl:flex-1">
-      <p
+      <div
         v-if="error"
-        class="text-body-sm text-(--text-muted)"
-      >
-        Not available.
-      </p>
+        data-slot="unavailable-band"
+        aria-hidden="true"
+        class="h-12 w-full rounded-(--shape-control) bg-(--bg-placeholder)"
+      />
       <StatTileGroup v-else>
         <StatTile
           v-for="metric in tiles"
