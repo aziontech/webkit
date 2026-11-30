@@ -4976,3 +4976,13 @@ Budget-raise: streaming-response 28.05 KB → 28.95 KB (measured 28.90 KB): rend
 Budget-raise: console-application-scene 122.45 KB → 122.5 KB (measured 122.47 KB): its chat answer renders maths through the MathFormula part, whose KaTeX chunk is lazy (OD-1129-16)
 
 New budget: katex-renderer 89.5 KB (measured 85.19 KB): KaTeX and its stylesheet, the lazy chunk MathFormula loads the first time a formula mounts (OD-1129-16); it is in no other bundle.
+
+## Raises after the owner-decision lanes D1 and D3 (2026-11-29)
+
+Budget-raise: doc-markdown 43.5 KB → 43.7 KB (measured 43.65 KB): the lazy KaTeX maths loader (OD-1129-16) in parts that also carry D1's static DocCallout with its hidden type word (OD-1129-2), the EmptyState heading level (OD-1129-3) or the DropdownMenu header and footer focus model (OD-1129-1)
+
+Budget-raise: console-application-scene 122.5 KB → 122.55 KB (measured 122.51 KB): the lazy KaTeX maths loader (OD-1129-16) in parts that also carry D1's static DocCallout with its hidden type word (OD-1129-2), the EmptyState heading level (OD-1129-3) or the DropdownMenu header and footer focus model (OD-1129-1)
+
+Budget-raise: article-body-section 55.8 KB → 56.7 KB (measured 56.68 KB): the lazy KaTeX maths loader (OD-1129-16) in parts that also carry D1's static DocCallout with its hidden type word (OD-1129-2), the EmptyState heading level (OD-1129-3) or the DropdownMenu header and footer focus model (OD-1129-1)
+
+Budget-raise: tool-approval 12.5 KB → 12.55 KB (measured 12.51 KB): the lazy KaTeX maths loader (OD-1129-16) in parts that also carry D1's static DocCallout with its hidden type word (OD-1129-2), the EmptyState heading level (OD-1129-3) or the DropdownMenu header and footer focus model (OD-1129-1)

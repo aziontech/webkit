@@ -34,7 +34,7 @@
   {
     "name": "doc-markdown",
     "path": "src/components/docs/doc-markdown/doc-markdown.vue",
-    "limit": "43.5 KB",
+    "limit": "43.7 KB",
     "entryOnly": true
   },
   {
@@ -468,7 +468,7 @@
   {
     "name": "console-application-scene",
     "path": "src/assets/scenes/console-application/console-application-scene.vue",
-    "limit": "122.5 KB",
+    "limit": "122.55 KB",
     "entryOnly": true
   },
   {
@@ -495,7 +495,7 @@
   {
     "name": "article-body-section",
     "path": "src/components/section/article-body-section/article-body-section.vue",
-    "limit": "55.8 KB",
+    "limit": "56.7 KB",
     "entryOnly": true
   },
   {
@@ -1223,7 +1223,7 @@
   {
     "name": "tool-approval",
     "path": "src/components/ai/tool-approval/tool-approval.vue",
-    "limit": "12.5 KB",
+    "limit": "12.55 KB",
     "entryOnly": true
   },
   {
