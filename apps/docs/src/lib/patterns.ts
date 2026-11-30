@@ -21,6 +21,17 @@ export const PATTERNS: PatternPage[] = data.patterns.map((page) => ({
   markdown: `skills/${page.skill}/SKILL.md`
 }))
 
-export const PATTERN_SLUGS = PATTERNS.map((page) => page.slug)
+export const PATTERN_HOMES: Record<string, string> = {
+  'site-pages': '/website',
+  microcopy: '/content/interface-text'
+}
+
+export const patternHref = (slug: string) => PATTERN_HOMES[slug] ?? `/patterns/${slug}`
+
+export const PRODUCT_PATTERNS = PATTERNS.filter((page) => page.slug !== 'site-pages')
+
+export const PATTERN_SLUGS = PATTERNS.filter((page) => !(page.slug in PATTERN_HOMES)).map(
+  (page) => page.slug
+)
 
 export const MOVED_FROM_FOUNDATIONS = ['azion-api', 'query-explorer', 'in-product-help', 'api-data']

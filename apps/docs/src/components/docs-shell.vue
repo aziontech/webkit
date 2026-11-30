@@ -28,6 +28,8 @@
   import { useRoute } from 'vue-router'
 
   import { useRouteFocus } from '../composables/use-route-focus'
+  import { activeArea } from '../lib/active-area'
+  import { AREAS } from '../lib/areas'
   import { LOCALES, messages } from '../lib/i18n'
   import { searchOpen } from '../lib/search-open'
   import { settings } from '../lib/settings'
@@ -78,21 +80,32 @@
   const t = messages
   const navOpen = ref(false)
 
-  const sections = computed(() => [
-    { to: '/foundations', label: t.value.foundations },
-    { to: '/components', label: t.value.components },
-    { to: '/patterns', label: t.value.patterns },
-    { to: '/blocks', label: t.value.blocks },
-    { to: '/assets', label: t.value.assets },
-    { to: '/ai', label: t.value.aiNav }
-  ])
+  const AREA_LABEL = {
+    brand: 'areaBrand',
+    content: 'areaContent',
+    foundations: 'foundations',
+    'product-ui': 'areaProductUi',
+    website: 'areaWebsite',
+    templates: 'areaTemplates',
+    ai: 'aiNav'
+  } as const
 
-  const COPY_ROUTES = new Set(['foundation', 'pattern', 'assets'])
+  const sections = computed(() =>
+    AREAS.map((area) => ({
+      to: area.to,
+      label: t.value[AREA_LABEL[area.id]],
+      ...(area.locked ? { locked: t.value.areaTeamOnly } : {})
+    }))
+  )
 
-  const hasCopyToasts = computed(() => COPY_ROUTES.has(String(route.name)))
+  const COPY_ROUTES = new Set(['foundation', 'pattern', 'brand-logo', 'brand-illustration'])
+
+  const hasCopyToasts = computed(
+    () => COPY_ROUTES.has(String(route.name)) || typeof route.meta.areaPage === 'string'
+  )
 
   const activeSection = computed(
-    () => sections.value.find((section) => route.path.startsWith(section.to))?.to ?? ''
+    () => AREAS.find((area) => area.id === activeArea(route.path))?.to ?? ''
   )
 
   const sidebarLabel = computed(
@@ -144,7 +157,7 @@
       <AppHeader :aria-label="t.siteHeader">
         <AppHeader.Start>
           <div class="flex min-w-0 items-center gap-(--spacing-xs)">
-            <div class="shrink-0 lg:hidden">
+            <div class="shrink-0 xl:hidden">
               <IconButton
                 icon="az az-menu"
                 variant="outline"
@@ -172,11 +185,15 @@
         </AppHeader.Start>
         <AppHeader.Center />
         <AppHeader.End>
-          <SearchTrigger
-            collapsible
-            :label="t.search"
-            @open="searchOpen = true"
-          />
+          <div
+            class="flex min-w-0 xl:max-[90rem]:@container xl:max-[90rem]:w-8 xl:max-[90rem]:shrink-0"
+          >
+            <SearchTrigger
+              collapsible
+              :label="t.search"
+              @open="searchOpen = true"
+            />
+          </div>
           <HeaderSettings />
         </AppHeader.End>
       </AppHeader>
@@ -216,8 +233,11 @@
                 :key="section.to"
                 :href="section.to"
                 :label="section.label"
+                :aria-label="section.locked ? `${section.label}, ${section.locked}` : undefined"
                 :aria-current="activeSection === section.to ? 'page' : undefined"
                 :variant="activeSection === section.to ? 'secondary' : 'outline'"
+                :icon="section.locked ? 'az az-lock' : undefined"
+                icon-position="trailing"
                 size="medium"
               />
             </div>

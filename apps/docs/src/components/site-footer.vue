@@ -13,7 +13,7 @@
     variant="console"
     :aria-label="t.footer"
   >
-    <Footer.Column :title="t.footerAzionUi">
+    <Footer.Column :title="t.footerLibrary">
       <Footer.Link href="https://github.com/aziontech/webkit">{{ t.footerGithub }}</Footer.Link>
       <Footer.Link href="https://www.npmjs.com/package/@aziontech/ui">{{
         t.footerNpm

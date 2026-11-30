@@ -8,9 +8,16 @@
   import { computed, shallowRef, watch } from 'vue'
   import { useRouter } from 'vue-router'
 
+  import {
+    AREA_PAGES,
+    type AreaId,
+    isWebsiteCategory,
+    WEBSITE_INDEX_LABEL,
+    WEBSITE_INDEXES
+  } from '../lib/areas'
   import { FOUNDATIONS } from '../lib/foundations'
   import { messages } from '../lib/i18n'
-  import { PATTERNS } from '../lib/patterns'
+  import { PATTERN_HOMES, PRODUCT_PATTERNS } from '../lib/patterns'
   import { searchKeywords } from '../lib/search'
   import type { DocsIndex } from '../lib/types'
 
@@ -19,77 +26,78 @@
   const t = messages
   const index = shallowRef<DocsIndex>()
 
-  const groups = computed(() => [
-    {
-      heading: t.value.forAi,
-      items: [
-        {
-          to: '/ai',
-          title: t.value.forAi,
-          hint: t.value.aiPageSummary,
-          keywords: searchKeywords(t.value.forAi, t.value.aiPageSummary, [
-            'mcp',
-            'agent',
-            'llms',
-            'contribute'
-          ])
-        }
-      ]
-    },
-    {
-      heading: t.value.foundations,
-      items: FOUNDATIONS.map((page) => ({
-        to: `/foundations/${page.slug}`,
-        title: page.title,
-        hint: page.summary,
-        keywords: searchKeywords(page.title, page.summary)
-      }))
-    },
-    {
-      heading: t.value.patterns,
-      items: PATTERNS.map((page) => ({
-        to: `/patterns/${page.slug}`,
-        title: page.title,
-        hint: page.summary,
-        keywords: searchKeywords(page.title, page.summary)
-      }))
-    },
-    {
-      heading: t.value.assets,
-      items: [
-        {
-          to: '/assets#brand',
-          title: t.value.brand,
-          hint: t.value.brandLead,
-          keywords: searchKeywords(t.value.brand, t.value.brandLead)
-        },
-        {
-          to: '/assets#illustrations',
-          title: t.value.illustrations,
-          hint: t.value.illustrationsLead,
-          keywords: searchKeywords(t.value.illustrations, t.value.illustrationsLead)
-        }
-      ]
-    },
-    {
-      heading: t.value.components,
-      items: (index.value?.components ?? []).map((item) => ({
+  const page = (to: string, title: string, hint: string, aliases: string[] = []) => ({
+    to,
+    title,
+    hint,
+    keywords: searchKeywords(title, hint, aliases)
+  })
+
+  const areaPages = (area: AreaId) =>
+    AREA_PAGES.filter((item) => item.area === area).map((item) =>
+      page(item.path, item.title, item.summary)
+    )
+
+  const components = (website: boolean) =>
+    (index.value?.components ?? [])
+      .filter((item) => isWebsiteCategory(item.category) === website)
+      .map((item) => ({
         to: `/components/${item.name}`,
         title: item.title,
         hint: item.purpose,
         keywords: searchKeywords(item.title, '', item.aliases)
       }))
-    },
-    {
-      heading: t.value.blocks,
-      items: (index.value?.blocks ?? []).map((block) => ({
-        to: `/blocks/${block.id}`,
-        title: block.title,
-        hint: block.summary,
-        keywords: searchKeywords(block.title, block.summary)
-      }))
-    }
-  ])
+
+  const groups = computed(() => {
+    const m = t.value
+    return [
+      {
+        heading: m.areaBrand,
+        items: [
+          page('/brand/logo', m.logo, m.brandLead, ['brand', 'lockup']),
+          page('/brand/illustration', m.illustration, m.illustrationsLead)
+        ]
+      },
+      {
+        heading: m.areaContent,
+        items: [...areaPages('content'), page('/content/names', m.productNames, m.productNamesLead)]
+      },
+      {
+        heading: m.foundations,
+        items: [
+          ...FOUNDATIONS.map((item) => page(`/foundations/${item.slug}`, item.title, item.summary)),
+          page('/foundations/icons', m.icons, m.iconsLead)
+        ]
+      },
+      {
+        heading: m.areaProductUi,
+        items: [
+          ...areaPages('product-ui'),
+          ...PRODUCT_PATTERNS.filter((item) => !(item.slug in PATTERN_HOMES)).map((item) =>
+            page(`/patterns/${item.slug}`, item.title, item.summary)
+          ),
+          ...components(false),
+          ...(index.value?.blocks ?? []).map((block) =>
+            page(`/blocks/${block.id}`, block.title, block.summary)
+          )
+        ]
+      },
+      {
+        heading: m.areaWebsite,
+        items: [
+          ...areaPages('website'),
+          ...WEBSITE_INDEXES.map((view) =>
+            page(`/website/${view}`, m[WEBSITE_INDEX_LABEL[view]], '')
+          ),
+          ...components(true)
+        ]
+      },
+      {
+        heading: m.forAi,
+        items: [page('/ai', m.forAi, m.aiPageSummary, ['mcp', 'agent', 'llms', 'contribute'])]
+      }
+    ]
+  })
 
   watch(open, async (value) => {
     if (value && !index.value) index.value = (await import('virtual:docs-index')).default

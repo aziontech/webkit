@@ -165,7 +165,7 @@ await check(
   'a long foundation page has an outline, anchors and copyable code',
   { width: 1600, height: 900 },
   async (page, open) => {
-    await open('/foundations/getting-started')
+    await open('/product-ui')
     const outline = await page.locator('[data-docs-toc] a').count()
     const anchors = await page.locator('#main h2[id]').count()
     const blocks = await page.locator('[data-docs-code]').count()
@@ -185,7 +185,7 @@ await check(
 )
 
 await check('icon names break only at hyphens', DESKTOP, async (page, open) => {
-  await open('/assets/icons')
+  await open('/foundations/icons')
   const bad = await page.$$eval('[data-docs-icon-name]', (list) =>
     list.filter((el) => !window.__docsProbe.breaksOnlyAtHyphens(el)).map((el) => el.textContent)
   )
@@ -242,6 +242,78 @@ await check(
   },
   TOUCH
 )
+
+await check(
+  'below 1280px the areas move into the menu drawer',
+  { width: 1024, height: 800 },
+  async (page, open) => {
+    await open('/foundations')
+    if (await page.locator('header nav a').first().isVisible())
+      return 'the header still shows the areas'
+    if (!(await page.getByRole('button', { name: 'Open navigation' }).isVisible()))
+      return 'no menu button'
+  }
+)
+
+for (const width of [1280, 1440]) {
+  await check(
+    `the seven areas fit the header at ${width}px`,
+    { width, height: 800 },
+    async (page, open) => {
+      await open('/foundations')
+      const links = page.locator('header nav a')
+      const count = await links.count()
+      if (count !== 7) return `${count} header links`
+      const last = await links.last().boundingBox()
+      const search = await page
+        .locator('header [data-testid="search-trigger"]')
+        .first()
+        .boundingBox()
+      if (!last || !search) return 'header not measured'
+      if (last.x + last.width > search.x)
+        return `the last area ends at ${last.x + last.width}px, search starts at ${search.x}px`
+      const tops = new Set(
+        await links.evaluateAll((list) =>
+          list.map((el) => Math.round(el.getBoundingClientRect().top))
+        )
+      )
+      if (tops.size > 1) return 'the areas wrap onto two lines'
+    }
+  )
+}
+
+await check('the phone drawer lists the seven areas', PHONE, async (page, open) => {
+  await open('/')
+  await page.getByRole('button', { name: 'Open navigation' }).click()
+  await page.waitForTimeout(400)
+  const labels = await page
+    .getByRole('dialog')
+    .locator('a[href^="/"]')
+    .evaluateAll((list) => list.map((el) => el.getAttribute('href')))
+  for (const to of [
+    '/brand',
+    '/content',
+    '/foundations',
+    '/product-ui',
+    '/website',
+    '/templates',
+    '/ai'
+  ])
+    if (!labels.includes(to)) return `no ${to} in the drawer`
+})
+
+await check('an old address forwards to its new area', DESKTOP, async (page, open) => {
+  for (const [from, to] of [
+    ['/assets/icons', '/foundations/icons'],
+    ['/foundations/getting-started', '/product-ui'],
+    ['/patterns/microcopy', '/content/interface-text'],
+    ['/assets#illustrations', '/brand/illustration']
+  ]) {
+    await open(from)
+    if (new URL(page.url()).pathname.replace(/\/$/, '') !== to)
+      return `${from} landed on ${page.url()}`
+  }
+})
 
 await browser.close()
 server.close()

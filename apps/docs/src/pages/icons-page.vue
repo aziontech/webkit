@@ -22,7 +22,7 @@
     <DocPageHeader
       :title="t.icons"
       :description="t.iconsLead"
-      :breadcrumbs="[{ label: t.assets, href: '/assets' }, { label: t.icons }]"
+      :breadcrumbs="[{ label: t.foundations, href: '/foundations' }, { label: t.icons }]"
     />
     <IconsView />
   </div>

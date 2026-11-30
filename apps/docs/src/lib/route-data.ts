@@ -121,6 +121,10 @@ export async function preloadRoute(route: RouteLocationNormalized) {
     const { FOUNDATIONS } = await import('./foundations')
     const page = FOUNDATIONS.find((item) => item.slug === param('slug'))
     if (page?.markdown) await preloadMarkdown(page.markdown)
+  } else if (typeof route.meta.areaPage === 'string') {
+    const { AREA_PAGES } = await import('./areas')
+    const page = AREA_PAGES.find((item) => item.path === route.meta.areaPage)
+    if (page) await preloadMarkdown(page.markdown)
   } else if (route.name === 'pattern') {
     const { PATTERNS } = await import('./patterns')
     const page = PATTERNS.find((item) => item.slug === param('slug'))

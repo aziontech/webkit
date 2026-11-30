@@ -12,10 +12,11 @@
   useHead({ title: 'Not found — Brand' })
 
   const sections = computed(() => [
-    { to: '/components', label: t.value.components },
-    { to: '/patterns', label: t.value.patterns },
-    { to: '/blocks', label: t.value.blocks },
-    { to: '/foundations', label: t.value.foundations }
+    { to: '/brand', label: t.value.areaBrand },
+    { to: '/content', label: t.value.areaContent },
+    { to: '/foundations', label: t.value.foundations },
+    { to: '/product-ui', label: t.value.areaProductUi },
+    { to: '/website', label: t.value.areaWebsite }
   ])
 </script>
 

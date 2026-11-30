@@ -4,7 +4,7 @@
 
   import CardIndex from '../components/card-index.vue'
   import { messages } from '../lib/i18n'
-  import { PATTERN_GROUPS, PATTERNS } from '../lib/patterns'
+  import { PATTERN_GROUPS, patternHref, PRODUCT_PATTERNS } from '../lib/patterns'
 
   const t = messages
   useHead({ title: 'Patterns — Brand' })
@@ -12,9 +12,9 @@
   const groups = computed(() =>
     PATTERN_GROUPS.map((group) => ({
       label: t.value.patternGroups[group],
-      items: PATTERNS.filter((page) => page.group === group).map((page) => ({
+      items: PRODUCT_PATTERNS.filter((page) => page.group === group).map((page) => ({
         title: page.title,
-        to: `/patterns/${page.slug}`,
+        to: patternHref(page.slug),
         text: page.summary
       }))
     }))

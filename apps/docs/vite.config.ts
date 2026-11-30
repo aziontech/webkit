@@ -14,6 +14,7 @@ import { buildIndex, exampleFrameRoutes } from './plugins/content.ts'
 import { cssSourcesPlugin, writeDocsSources } from './plugins/css-sources.ts'
 import { docsPlugin } from './plugins/docs-plugin.ts'
 import { fontPreloadPlugin } from './plugins/font-preload.ts'
+import { AREA_ROUTES } from './src/lib/areas.ts'
 import { FOUNDATION_SLUGS } from './src/lib/foundations.ts'
 import { localizedRoutes } from './src/lib/locale-path.ts'
 import { PATTERN_SLUGS } from './src/lib/patterns.ts'
@@ -31,8 +32,7 @@ function pageRoutes(): string[] {
     '/blocks',
     '/foundations',
     '/ai',
-    '/assets',
-    '/assets/icons',
+    ...AREA_ROUTES,
     ...FOUNDATION_SLUGS.map((slug) => `/foundations/${slug}`),
     '/patterns',
     ...PATTERN_SLUGS.map((slug) => `/patterns/${slug}`),

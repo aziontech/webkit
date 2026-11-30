@@ -12,9 +12,17 @@
   import { useRouteSheet } from '../composables/use-route-sheet'
   import { index } from '../lib/data'
   import { format, messages } from '../lib/i18n'
-  import { CATEGORY_LEADS, componentGroups } from '../lib/nav'
+  import { CATEGORY_LEADS, componentGroups, type NavGroup, type NavItem } from '../lib/nav'
   import CategoryJump from './category-jump.vue'
   import LivePreview from './live-preview.vue'
+
+  const props = defineProps<{
+    title?: string
+    description?: string
+    breadcrumbs?: { label: string; href?: string }[]
+    groups?: NavGroup[]
+    blocks?: NavItem[]
+  }>()
 
   const t = messages
 
@@ -23,9 +31,16 @@
 
   const byPath = new Map(index.components.map((item) => [`/components/${item.name}`, item]))
 
+  const total = computed(() =>
+    (props.groups ?? componentGroups('product-ui')).reduce(
+      (sum, group) => sum + group.items.length,
+      0
+    )
+  )
+
   const groups = computed(() => {
     const q = query.value.trim().toLowerCase()
-    return componentGroups()
+    return (props.groups ?? componentGroups('product-ui'))
       .map((group) => ({
         ...group,
         id: group.id ?? group.label.toLowerCase().replace(/\s+/g, '-'),
@@ -44,8 +59,9 @@
     class="flex w-full flex-col gap-(--spacing-xl) px-(--spacing-md) py-(--spacing-lg) lg:px-(--spacing-xl)"
   >
     <DocPageHeader
-      :title="t.components"
-      :description="format(t.componentsLead, { count: index.components.length })"
+      :title="title ?? t.components"
+      :description="description ?? format(t.componentsLead, { count: total })"
+      :breadcrumbs="breadcrumbs"
     />
     <div class="max-w-md">
       <Input
@@ -86,7 +102,7 @@
           }}</span>
         </h2>
         <p
-          v-if="CATEGORY_LEADS[group.id]"
+          v-if="CATEGORY_LEADS[group.id] && (props.groups?.length ?? 2) > 1"
           class="max-w-3xl text-body-sm text-(--text-muted)"
         >
           {{ CATEGORY_LEADS[group.id] }}
@@ -146,6 +162,31 @@
               </div>
             </template>
           </Card>
+        </li>
+      </ul>
+    </section>
+    <section
+      v-if="blocks?.length"
+      class="flex flex-col gap-(--spacing-sm)"
+      aria-labelledby="category-blocks"
+    >
+      <h2
+        id="category-blocks"
+        class="text-heading-sm"
+      >
+        {{ t.blocks }}
+      </h2>
+      <ul class="flex flex-col gap-(--spacing-xs)">
+        <li
+          v-for="block in blocks"
+          :key="block.to"
+        >
+          <Link
+            :href="block.to"
+            :label="block.label"
+            icon="az az-arrow-right"
+            size="small"
+          />
         </li>
       </ul>
     </section>

@@ -12,11 +12,14 @@
   const groups = computed(() => [
     {
       label: t.value.guides,
-      items: FOUNDATIONS.map((page) => ({
-        title: page.title,
-        to: `/foundations/${page.slug}`,
-        text: page.summary
-      }))
+      items: [
+        ...FOUNDATIONS.map((page) => ({
+          title: page.title,
+          to: `/foundations/${page.slug}`,
+          text: page.summary
+        })),
+        { title: t.value.icons, to: '/foundations/icons', text: t.value.iconsAssetLead }
+      ]
     }
   ])
 </script>

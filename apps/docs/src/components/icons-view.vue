@@ -110,7 +110,7 @@
         class="text-body-sm text-(--text-muted)"
         aria-live="polite"
       >
-        {{ filtered.length }} / {{ assets.icons.length }}
+        <bdi>{{ filtered.length }} / {{ assets.icons.length }}</bdi>
       </p>
     </div>
     <CategoryJump :groups="jumps" />
@@ -131,7 +131,7 @@
           >
             {{ group.title }}
             <span class="text-body-sm text-(--text-muted)"
-              >{{ group.count }} / {{ group.total }}</span
+              ><bdi>{{ group.count }} / {{ group.total }}</bdi></span
             >
           </h2>
           <p class="text-body-sm text-(--text-muted)">{{ group.lead }}</p>

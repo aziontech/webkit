@@ -265,7 +265,7 @@ export const es: Messages = {
     'Azion UI lo construyen agentes de IA. Abres una issue en GitHub; los agentes investigan, escriben la spec, un segundo agente la revisa, construyen, ejecutan cada verificación y la revisión de UI y abren el pull request. Sin archivo de diseño, sin componentes hechos a mano.',
   pathContributeLink: 'Cómo se construye Azion UI',
   forAi: 'Azion UI para IA',
-  aiNav: 'IA',
+  aiNav: 'Para IA',
   aiPageSummary:
     'El servidor MCP, el comando de configuración, las pautas que leen los agentes, las verificaciones que pasan y cómo los agentes construyen el propio Azion UI.',
   aiTitle: 'Tu agente de IA lee el mismo Azion UI que tú',
@@ -317,5 +317,43 @@ export const es: Messages = {
   blocksLead:
     '{count} pantallas y fragmentos, cada uno con sus estados, código y pautas. Copia uno con {command}.',
   copyPageTip: 'Copia esta página en Markdown, lista para pegar en un asistente.',
-  copyBlockTip: 'Copia este bloque en Markdown, listo para pegar en un asistente.'
+  copyBlockTip: 'Copia este bloque en Markdown, listo para pegar en un asistente.',
+  areaBrand: 'Marca',
+  areaContent: 'Contenido',
+  areaProductUi: 'UI de producto',
+  areaWebsite: 'Sitio web',
+  areaTemplates: 'Plantillas',
+  areaTeamOnly: 'Solo para el equipo de Azion',
+  brandIntro: 'Quién es Azion, visualmente.',
+  brandMore: 'Pronto habrá más aquí: reglas del logo, color, tipografía, socios y descargas.',
+  contentIntro: 'Cómo escribe Azion.',
+  contentMore: 'Pronto habrá más aquí: voz y tono, mensajes y un glosario.',
+  foundationsIntro: 'La base visual y de comportamiento que comparte cada superficie.',
+  productUiIntro: 'Azion UI, la biblioteca con la que se construye Azion Console.',
+  websiteIntro: 'Cómo construir azion.com y el sitio de la documentación.',
+  templatesIntro: 'Presentaciones y documentos, solo para el equipo de Azion.',
+  templatesComingSoon: 'Próximamente, para el equipo de Azion',
+  logo: 'Logo',
+  illustration: 'Ilustración',
+  productNames: 'Nombres de productos y soluciones',
+  productNamesLead:
+    'Cada nombre oficial de producto y solución de Azion, escrito como corresponde.',
+  products: 'Productos',
+  solutions: 'Soluciones',
+  shortName: 'Nombre corto',
+  getStarted: 'Primeros pasos',
+  overview: 'Resumen',
+  pageSections: 'Secciones de página',
+  pageSectionsLead:
+    'Bandas listas para páginas de azion.com, cada una con el id que la página escribe en sus secciones.',
+  pageElements: 'Elementos de página',
+  pageElementsLead:
+    'Piezas que compones a mano en una página: heroes, citas, cifras, medios y escenas.',
+  pageFrame: 'Marco de la página',
+  pageFrameLead:
+    'La columna, el módulo, el espaciador y el split stack que enmarcan una página. También están en Layout.',
+  docsPieces: 'Piezas del sitio de documentación',
+  docsPiecesLead:
+    'Las piezas que arman páginas de documentación: estructura de página, avisos, pasos, tarjetas y el índice.',
+  footerLibrary: 'Azion UI'
 }
