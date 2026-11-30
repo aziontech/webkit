@@ -94,31 +94,52 @@ describe('ScrollArea', () => {
       await vi.waitFor(() => expect(viewport.hasAttribute('tabindex')).toBe(false))
     })
 
-    it('reads no layout while it mounts and measures from its size observer (R1-F15-3)', async () => {
-      // A layout read during mount forces a synchronous layout inside the page's hydration
-      // task (Lighthouse TBT on the docs component pages). The observer's first callback
-      // arrives after the browser's own layout.
+    it('reads no layout while it hydrates and measures from its size observer (R1-F15-3)', async () => {
+      // A layout read during hydration forces a synchronous layout inside the page's
+      // hydration task (Lighthouse TBT on the docs component pages). The observer's first
+      // callback arrives after the browser's own layout.
+      const app = () =>
+        createSSRApp({
+          render: () =>
+            h(ScrollArea, { class: 'scroll-fixture', fade: true }, () =>
+              h('a', { href: '#first' }, 'First link')
+            )
+        })
+      const container = document.createElement('div')
+      container.innerHTML = await renderToString(app())
+      document.body.appendChild(container)
       const reads = vi.spyOn(Element.prototype, 'scrollHeight', 'get')
       try {
-        const view = render(
-          defineComponent({
-            components: { ScrollArea },
-            template: `
-              <ScrollArea class="scroll-fixture" fade>
-                <a href="#first">First link</a>
-              </ScrollArea>
-            `
-          })
-        )
+        const mounted = app()
+        mounted.mount(container)
         await nextTick()
         await nextTick()
         expect(reads).not.toHaveBeenCalled()
-        const viewport = area(view)
+        const viewport = container.querySelector<HTMLElement>('[data-testid="scroll-area"]')!
         await vi.waitFor(() => expect(viewport.hasAttribute('tabindex')).toBe(false))
         expect(reads).toHaveBeenCalled()
+        mounted.unmount()
       } finally {
         reads.mockRestore()
+        container.remove()
       }
+    })
+
+    it('measures in the mount flush on a client-only mount, so a list opens settled (R1-F16-1)', async () => {
+      // An overlay list (Select, MultiSelect) mounts on the client: waiting for the size
+      // observer would add a second render after the browser lays it out.
+      const view = render(
+        defineComponent({
+          components: { ScrollArea },
+          template: `
+            <ScrollArea class="scroll-fixture" fade>
+              <a href="#first">First link</a>
+            </ScrollArea>
+          `
+        })
+      )
+      await nextTick()
+      expect(area(view).hasAttribute('tabindex')).toBe(false)
     })
 
     it('keeps its tab stop in server markup, before hydration can measure the content', async () => {
