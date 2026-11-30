@@ -65,7 +65,7 @@ wider.
 
 Three things worth internalizing about the choice:
 
-- **A single-column create form takes the narrow measure.** When the fields stack one under the other (label over control), the form measure stretches a short Key input to a 1000px bar and pushes Cancel and Create apart; `layout-column-form-single` holds the stack at 644px (owner decision OD-1129-7). A create page laid out in label-beside-control rows keeps `layout-form-create`, a settings page `layout-column-form`.
+- **A single-column create form takes the narrow measure.** When the fields stack one under the other (label over control), the form measure stretches a short Key input to a 1000px bar and pushes Cancel and Create apart; `layout-column-form-single` holds the stack at 644px (owner decision OD-1129-7). Its `SaveBar` ends at the same column: `centered` centres itself, `plain`, `fade`, `docked` and `floating` take `column="form-single"`. A create page laid out in label-beside-control rows keeps `layout-form-create`, a settings page `layout-column-form`.
 - **A form is capped for pairing, not for legibility.** Past ~1200px the extra width lands entirely
   inside the controls: the label sits at the far left of a 1600px row from the input it names, and
   the eye travels the whole measure to pair them.

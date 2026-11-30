@@ -39,6 +39,37 @@ describe('SaveBar', () => {
     expect(content.left).toBeGreaterThan(bar.left)
   })
 
+  it.each(['plain', 'fade', 'docked'] as const)(
+    'narrows the %s content to the single-column form with column=form-single',
+    (variant) => {
+      const view = render(
+        defineComponent({
+          components: { SaveBar },
+          template: `<div style="width: 1600px"><SaveBar variant="${variant}">Unsaved</SaveBar><SaveBar variant="${variant}" column="form-single" data-testid="single">Unsaved</SaveBar></div>`
+        })
+      )
+      const form = view.getByTestId('save-bar__message').parentElement!
+      const single = view.getByTestId('single__message').parentElement!
+      expect(single.getAttribute('data-column')).toBe('form-single')
+      expect(single.getBoundingClientRect().width).toBeLessThan(form.getBoundingClientRect().width)
+      const singleCenter = single.getBoundingClientRect().left + single.offsetWidth / 2
+      expect(Math.round(singleCenter)).toBe(800)
+    }
+  )
+
+  it('keeps plain on the form column when column is full', () => {
+    const view = render(
+      defineComponent({
+        components: { SaveBar },
+        template: `<div style="width: 1600px"><SaveBar variant="plain">Unsaved</SaveBar><SaveBar variant="plain" column="form" data-testid="form">Unsaved</SaveBar></div>`
+      })
+    )
+    const full = view.getByTestId('save-bar__message').parentElement!
+    const form = view.getByTestId('form__message').parentElement!
+    expect(full.getBoundingClientRect().width).toBe(form.getBoundingClientRect().width)
+    expect(full.getBoundingClientRect().width).toBeLessThan(1600)
+  })
+
   it('honours a consumer data-testid', () => {
     const { getByTestId } = within(
       render(SaveBar, {

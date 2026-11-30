@@ -12,8 +12,8 @@
    * floats the actions as a raised card centred over the bottom of a create page.
    */
   export type SaveBarVariant = 'floating' | 'docked' | 'plain' | 'fade' | 'centered'
-  /** Width the content of a floating or docked bar keeps: the full region, or the page's form or focused column. */
-  export type SaveBarColumn = 'full' | 'form' | 'focused'
+  /** Width the content of the bar keeps: the full region, or the page's form, focused or single-column form column. */
+  export type SaveBarColumn = 'full' | 'form' | 'focused' | 'form-single'
 
   defineOptions({
     name: 'SaveBar',
@@ -23,7 +23,7 @@
   export interface SaveBarProps {
     /** How the bar sits at the bottom of its scroll region. */
     variant?: SaveBarVariant
-    /** Lines the content of a floating or docked bar up with the page column above it; the bar itself still spans the region. */
+    /** Lines the content of the bar up with the page column above it; plain and fade keep the form column unless set to form-single. */
     column?: SaveBarColumn
     /** Keys that emit save while the bar is shown, in the useShortcuts syntax, such as meta+s; empty binds no key. */
     shortcut?: string
@@ -172,7 +172,7 @@
 
   const BAR_CLASS =
     'layout-boundary-inline flex min-w-0 flex-col gap-(--spacing-sm) pt-(--spacing-sm) pb-[max(var(--spacing-sm),env(safe-area-inset-bottom))] ' +
-    'data-[column=form]:layout-column-form data-[column=focused]:layout-column-focused ' +
+    'data-[column=form]:layout-column-form data-[column=focused]:layout-column-focused data-[column=form-single]:layout-column-form-single ' +
     '@xl/save-bar:h-full @xl/save-bar:flex-row @xl/save-bar:flex-wrap @xl/save-bar:items-center @xl/save-bar:justify-between @xl/save-bar:gap-x-(--spacing-xl) @xl/save-bar:py-0'
 </script>
 
@@ -192,7 +192,8 @@
     >
       <div
         v-if="variant === 'plain'"
-        class="layout-column-form layout-boundary-inline flex items-center justify-end gap-(--spacing-sm) py-(--spacing-md) @max-md/save-bar:flex-col @max-md/save-bar:items-stretch"
+        :data-column="column"
+        class="layout-column-form data-[column=form-single]:layout-column-form-single layout-boundary-inline flex items-center justify-end gap-(--spacing-sm) py-(--spacing-md) @max-md/save-bar:flex-col @max-md/save-bar:items-stretch"
       >
         <div
           v-if="$slots['leading'] || $slots['default']"
@@ -243,7 +244,8 @@
       </div>
       <div
         v-else-if="variant === 'fade'"
-        class="layout-column-form layout-boundary-inline flex items-center justify-end gap-(--spacing-sm) pt-(--spacing-xl) pb-(--spacing-lg)"
+        :data-column="column"
+        class="layout-column-form data-[column=form-single]:layout-column-form-single layout-boundary-inline flex items-center justify-end gap-(--spacing-sm) pt-(--spacing-xl) pb-(--spacing-lg)"
       >
         <div
           v-if="$slots['leading'] || $slots['default']"
