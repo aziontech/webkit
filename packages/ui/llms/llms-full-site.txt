@@ -6,6 +6,8 @@ Start every screen from a block (a reviewed, copyable screen), then fill gaps wi
 
 Installed copy: `node_modules/@aziontech/ui/llms/`. Every component also has a JSON API next to its page (`components/<name>.json`).
 
+Brand and content (logo use, color, typography, imagery, partners, voice and tone, messaging, writing style, glossary) are not in this package: the text is English only and changes between releases. Read it from the live site, https://design.azion.com/llms.txt (section "Brand and content"), where each page is Markdown at `https://design.azion.com/llms/brand/<page>.md` or `https://design.azion.com/llms/content/<page>.md`.
+
 ## How this file is cut
 
 - This file holds the components of the marketing and documentation sites (surface `site` and `docs`), cut like `llms-full.txt`: first example only, sub-component notes cut to their first sentence, related names without links, no right-to-left, internationalization and responsive notes.
@@ -10233,7 +10235,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
       '100+ data centers',
       '100+ Tbps network capacity',
       '30 ms median latency',
-      '100% availability'
+      '99.99% uptime SLA'
     ]"
     :outcomes="[
       {

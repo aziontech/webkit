@@ -7,7 +7,7 @@ status: implemented
 spec_version: 6
 created: 2026-11-04
 last_updated: 2026-11-16
-checksum: 45603008c5aca410d18ac7b41002c135be1c04b27a3a8cd1e9045a6516e7c221
+checksum: 45a738c4d8ffa2af691536486934257bbe6af0ed3eb8da7c00890b7d6987e6cc
 ---
 
 # NetworkSection — Component Spec
@@ -58,7 +58,7 @@ The infrastructure band of a marketing page: a tall framed panel with the world 
       '100+ data centers',
       '100+ Tbps network capacity',
       '30 ms median latency',
-      { label: '100% availability', mobile: false }
+      { label: '99.99% uptime SLA', mobile: false }
     ]"
     :outcomes="[
       {

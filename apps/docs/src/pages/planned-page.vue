@@ -4,8 +4,9 @@
   import { type Component, computed } from 'vue'
   import { useRoute } from 'vue-router'
 
-  import { AREA_LABEL, AREAS, PLANNED_PAGES, plannedBody } from '../lib/areas'
-  import { messages, pageTitle } from '../lib/i18n'
+  import EnglishOnly from '../components/english-only.vue'
+  import { AREA_LABEL, AREAS, isEnglishOnly,PLANNED_PAGES, plannedBody } from '../lib/areas'
+  import { pageMessages, pageTitle } from '../lib/i18n'
   import NotFound from './not-found-page.vue'
 
   const BODIES = import.meta.glob<Component>('./planned/*.vue', {
@@ -14,9 +15,10 @@
   })
 
   const route = useRoute()
-  const t = messages
 
   const page = computed(() => PLANNED_PAGES.find((item) => item.path === route.meta.plannedPage))
+  const english = computed(() => isEnglishOnly(page.value?.area))
+  const t = pageMessages(() => english.value)
   const copy = computed(() => (page.value ? t.value.planned[page.value.key] : undefined))
   const body = computed(() =>
     page.value ? BODIES[`./planned/${plannedBody(page.value.path)}`] : undefined
@@ -41,20 +43,22 @@
 </script>
 
 <template>
-  <NotFound v-if="!page || !copy" />
-  <div
-    v-else
-    class="flex w-full flex-col gap-(--spacing-xl) px-(--spacing-md) py-(--spacing-lg) lg:px-(--spacing-xl)"
-    :data-docs-planned-page="page.key"
-  >
-    <DocPageHeader
-      :title="copy.title"
-      :description="copy.summary"
-      :breadcrumbs="breadcrumbs"
-    />
-    <component
-      :is="body"
-      v-if="body"
-    />
-  </div>
+  <EnglishOnly :active="english">
+    <NotFound v-if="!page || !copy" />
+    <div
+      v-else
+      class="flex w-full flex-col gap-(--spacing-xl) px-(--spacing-md) py-(--spacing-lg) lg:px-(--spacing-xl)"
+      :data-docs-planned-page="page.key"
+    >
+      <DocPageHeader
+        :title="copy.title"
+        :description="copy.summary"
+        :breadcrumbs="breadcrumbs"
+      />
+      <component
+        :is="body"
+        v-if="body"
+      />
+    </div>
+  </EnglishOnly>
 </template>

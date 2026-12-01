@@ -2,6 +2,8 @@
 
 Page sources for the Brand and Content areas, written from the Azion Brand Book v3 (2026-03-17) so the PDF can be retired. Each file's front matter names the page it fills (`page:`), a one-line `description` and its `source`. Where the Brand Book and Azion UI 6.0 differ, the files say what 6.0 keeps.
 
+The owner of Azion Design writes and approves this text himself (OD-1201-4). It is English only and never translated (OD-1201-6), and it never ships in the npm package: agents read it from the live site, at `/llms/brand/<page>.md` and `/llms/content/<page>.md`, listed in the site's `/llms.txt` (OD-1201-7). The logo files are public, served at `/logos/<file>.svg` (OD-1201-5).
+
 | Folder              | What it holds                                                                                             |
 | ------------------- | --------------------------------------------------------------------------------------------------------- |
 | `brand/`            | Overview, logo, color, typography, imagery, iconography, partners and co-branding                         |

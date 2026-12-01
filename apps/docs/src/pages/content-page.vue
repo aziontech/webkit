@@ -3,11 +3,12 @@
   import { computed } from 'vue'
 
   import AreaIndex from '../components/area-index.vue'
-  import { messages, pageTitle } from '../lib/i18n'
+  import EnglishOnly from '../components/english-only.vue'
+  import { pageMessages, pageTitle } from '../lib/i18n'
   import { areaCards } from '../lib/nav'
   import VoiceAndTone from './planned/content.vue'
 
-  const t = messages
+  const t = pageMessages(() => true)
   const voice = computed(() => t.value.planned.contentVoice)
   useHead({
     title: computed(() => pageTitle(voice.value.title)),
@@ -20,12 +21,14 @@
 </script>
 
 <template>
-  <AreaIndex
-    :title="voice.title"
-    :description="t.contentIntro"
-    :breadcrumbs="[{ label: t.areaContent }, { label: voice.title }]"
-    :items="items"
-  >
-    <VoiceAndTone />
-  </AreaIndex>
+  <EnglishOnly>
+    <AreaIndex
+      :title="voice.title"
+      :description="t.contentIntro"
+      :breadcrumbs="[{ label: t.areaContent }, { label: voice.title }]"
+      :items="items"
+    >
+      <VoiceAndTone />
+    </AreaIndex>
+  </EnglishOnly>
 </template>

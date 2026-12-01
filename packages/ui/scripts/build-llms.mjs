@@ -159,6 +159,7 @@ function binding(name) {
 }
 
 const REPO_URL = 'https://github.com/aziontech/webkit/blob/main'
+const SITE_URL = 'https://design.azion.com'
 
 function specLinks(md, names) {
   return String(md)
@@ -1117,6 +1118,8 @@ function header(catalog) {
     'Start every screen from a block (a reviewed, copyable screen), then fill gaps with components. Import each component from its own subpath (`@aziontech/ui/<name>`), style only through tokens, and keep strings in the locale catalogs. These pages are generated from `catalog.json`; agents with MCP get the same data from `@aziontech/ui-mcp` (`search_blocks`, `get_block`, `suggest_component`, `get_component`, `list_assets`). The names a component takes for its artwork (illustrations, diagrams, brand marks, icon classes) are listed in the asset foundation pages below; never guess one from a file in `src/`.',
     '',
     `Installed copy: \`node_modules/${catalog.package}/llms/\`. Every component also has a JSON API next to its page (\`components/<name>.json\`).`,
+    '',
+    `Brand and content (logo use, color, typography, imagery, partners, voice and tone, messaging, writing style, glossary) are not in this package: the text is English only and changes between releases. Read it from the live site, ${SITE_URL}/llms.txt (section "Brand and content"), where each page is Markdown at \`${SITE_URL}/llms/brand/<page>.md\` or \`${SITE_URL}/llms/content/<page>.md\`.`,
     ''
   ].join('\n')
 }

@@ -1,7 +1,6 @@
 <script setup lang="ts">
   import DocPageHeader from '@aziontech/ui/doc-page-header'
   import DocProse from '@aziontech/ui/doc-prose'
-  import EmptyState from '@aziontech/ui/empty-state'
   import { useHead } from '@unhead/vue'
   import { computed } from 'vue'
 
@@ -64,19 +63,11 @@
       <section
         :aria-labelledby="AGENTS_SECTION"
         class="flex max-w-4xl flex-col gap-(--spacing-sm)"
-        data-docs-planned
       >
         <DocProse class="[&_:is(p,h2)]:max-w-[68ch]">
           <h2 :id="AGENTS_SECTION">{{ t.aiBrandContentTitle }}</h2>
           <p>{{ t.aiBrandContentLead }}</p>
         </DocProse>
-        <EmptyState
-          :title="t.comingSoon"
-          :heading-level="3"
-          icon="az az-file-pen"
-          size="small"
-          bordered
-        />
       </section>
     </article>
     <TableOfContents :items="toc" />

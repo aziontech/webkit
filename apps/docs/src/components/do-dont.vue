@@ -3,7 +3,7 @@
   import DocProse from '@aziontech/ui/doc-prose'
   import { computed } from 'vue'
 
-  import { messages } from '../lib/i18n'
+  import { usePageMessages } from '../lib/i18n'
   import type { PairType } from '../lib/types'
   import RawHtml from './raw-html.vue'
 
@@ -32,7 +32,7 @@
     }
   )
 
-  const t = messages
+  const t = usePageMessages()
 
   const CODE_ONLY = /^<pre[\s>][\s\S]*<\/pre>$/
 

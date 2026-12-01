@@ -1,6 +1,6 @@
 ---
 title: Imagery
-description: How Azion shows its product, which patterns sit behind content, and where illustrations and photos fit.
+description: How Azion shows its product, which patterns sit behind content, and where illustrations fit; the photography style is still to come.
 page: /brand/illustration
 source: Azion Brand Book v3 (2026-03-17), pages 61 and 62; Azion UI 6.0 texture rule
 ---
@@ -30,10 +30,6 @@ The brand uses three quiet patterns behind content: sparse dots, dense dots and 
 
 The library ships the official product illustrations, the diagrams and the scenes (globe, network map). Use them as they are; the theme repaints them for light and dark.
 
-## Photography
-
-The Brand Book sets no photography style yet. Until it does: real people at work, natural light, no stock poses, and nothing that shows a customer's data or a real person without consent.
-
 ## Do
 
 - Show the product with the library's frames and mock-ups.
@@ -45,4 +41,5 @@ The Brand Book sets no photography style yet. Until it does: real people at work
 - Don't paste a raw screenshot without a frame, or with real customer data.
 - Don't put a chart, a diagram or a stat on a texture.
 - Don't redraw or recolor an official illustration.
+- Don't use photos yet: the photography style and samples are coming soon from the brand owner (the Photography section of Brand › Illustration and imagery).
 - Don't use a stock photo of a server room or a glowing globe to say "the cloud".

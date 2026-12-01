@@ -1,4 +1,4 @@
-import { computed, shallowReactive, watch } from 'vue'
+import { computed, type ComputedRef, inject, type InjectionKey, shallowReactive, watch } from 'vue'
 
 import { settings } from './settings'
 
@@ -252,6 +252,10 @@ export const en = {
   brandPaletteBody: 'body text',
   brandPaletteLarge: 'large text only',
   illustrations: 'Illustrations',
+  brandPhotography: 'Photography',
+  brandPhotographyLead:
+    'The photography style and sample photos: what a photo shows, its light and framing, and where photos go. Until they are here, show the product and the illustrations above, and use no photos.',
+  brandPhotographyNote: 'The brand owner will supply the style and the sample photos.',
   illustrationsLead:
     'Product scenes drawn as inline SVG and repainted from the theme. Pass the name to Illustration.',
   iconsAssetLead: 'Every class of @aziontech/icons, searchable, with click to copy.',
@@ -345,7 +349,7 @@ export const en = {
   plannedNote: 'This page is being written. Its address and its place in the menu will not change.',
   aiBrandContentTitle: 'Brand and content for agents',
   aiBrandContentLead:
-    'How the MCP server also answers brand and writing questions, such as logo use, product names and voice, once the Brand and Content pages are written.',
+    'The Brand and Content pages are English only and change often, so they are not in the npm package. Agents read them from this site: /llms.txt lists them under Brand and content, each at /llms/brand/<page>.md or /llms/content/<page>.md. Logo use, colors, voice and product names come from there.',
   planned: {
     brandOverview: {
       title: 'Overview',
@@ -370,7 +374,7 @@ export const en = {
     brandDownloads: {
       title: 'Downloads',
       summary: 'The logo pack and the color values.',
-      lead: 'The logo pack in SVG and PNG, and a file with the color values. The brand fonts join them if their license allows a public download; otherwise they live in Templates.'
+      lead: 'The logo pack in SVG and the color values, public for anyone. Rubik and Roboto Mono are open fonts that ship with the theme; Proto Mono is licensed, so its files are in Templates, for the Azion team.'
     },
     contentVoice: {
       title: 'Voice and tone',
@@ -434,8 +438,8 @@ export const en = {
     },
     templatesFonts: {
       title: 'Brand fonts',
-      summary: 'The brand font files.',
-      lead: 'The brand font files, kept here if their license does not allow a public download.'
+      summary: 'The licensed brand font files.',
+      lead: 'The Proto Mono font files, for the Azion team only: its license does not allow a public download.'
     }
   },
   logo: 'Logo',
@@ -497,6 +501,13 @@ export const LOCALES = [
 ]
 
 export const messages = computed(() => catalogs[settings.locale] ?? en)
+
+export const PAGE_MESSAGES: InjectionKey<ComputedRef<Messages>> = Symbol('PageMessages')
+
+export const usePageMessages = () => inject(PAGE_MESSAGES, messages)
+
+export const pageMessages = (englishOnly: () => boolean) =>
+  computed(() => (englishOnly() ? en : messages.value))
 
 export function pageTitle(page?: string): string {
   return page ? `${page} — ${en.siteTitle}` : en.siteTitle

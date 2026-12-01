@@ -6,10 +6,11 @@
   import { useHead } from '@unhead/vue'
   import { computed } from 'vue'
 
-  import { messages, pageTitle } from '../lib/i18n'
+  import EnglishOnly from '../components/english-only.vue'
+  import { pageMessages, pageTitle } from '../lib/i18n'
   import { areaCards } from '../lib/nav'
 
-  const t = messages
+  const t = pageMessages(() => true)
   useHead({
     title: computed(() => pageTitle(t.value.areaTemplates)),
     meta: [
@@ -24,28 +25,30 @@
 </script>
 
 <template>
-  <div
-    class="flex w-full flex-col gap-(--spacing-xl) px-(--spacing-md) py-(--spacing-lg) lg:px-(--spacing-xl)"
-    data-docs-templates
-  >
-    <DocPageHeader
-      :title="t.areaTemplates"
-      :description="t.templatesIntro"
-    />
-    <EmptyState
-      :title="t.templatesComingSoon"
-      icon="az az-lock"
-      bordered
-    />
-    <DocCardGroup :columns="3">
-      <DocCard
-        v-for="item in kinds"
-        :key="item.to"
-        :title="item.title"
-        :href="item.to"
-      >
-        {{ item.text }}
-      </DocCard>
-    </DocCardGroup>
-  </div>
+  <EnglishOnly>
+    <div
+      class="flex w-full flex-col gap-(--spacing-xl) px-(--spacing-md) py-(--spacing-lg) lg:px-(--spacing-xl)"
+      data-docs-templates
+    >
+      <DocPageHeader
+        :title="t.areaTemplates"
+        :description="t.templatesIntro"
+      />
+      <EmptyState
+        :title="t.templatesComingSoon"
+        icon="az az-lock"
+        bordered
+      />
+      <DocCardGroup :columns="3">
+        <DocCard
+          v-for="item in kinds"
+          :key="item.to"
+          :title="item.title"
+          :href="item.to"
+        >
+          {{ item.text }}
+        </DocCard>
+      </DocCardGroup>
+    </div>
+  </EnglishOnly>
 </template>

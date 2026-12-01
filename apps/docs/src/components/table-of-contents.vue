@@ -3,14 +3,14 @@
   import DocTableOfContents from '@aziontech/ui/doc-table-of-contents'
   import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
-  import { messages } from '../lib/i18n'
+  import { usePageMessages } from '../lib/i18n'
 
   const props = withDefaults(
     defineProps<{ items: { id: string; text: string; depth: number }[]; compact?: boolean }>(),
     { compact: false }
   )
 
-  const t = messages
+  const t = usePageMessages()
   const active = ref('')
   let observer: IntersectionObserver | null = null
 

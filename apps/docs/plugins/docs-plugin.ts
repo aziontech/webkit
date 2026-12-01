@@ -5,7 +5,8 @@ import {
   mkdirSync,
   readdirSync,
   readFileSync,
-  statSync
+  statSync,
+  writeFileSync
 } from 'node:fs'
 import { dirname, extname, join, normalize, relative } from 'node:path'
 
@@ -58,7 +59,10 @@ const HIGHLIGHT = '\0docs-highlight:'
 const MARKDOWN = '\0docs-markdown:'
 const GUIDELINES = '\0docs-guidelines:'
 
+const LOGO_FILES = join(DOCS_CONTENT, 'brand/logo-files')
+
 const STATIC_DIRS: { prefix: string; dir: string; only?: RegExp }[] = [
+  { prefix: '/logos/', dir: LOGO_FILES, only: /^azion-logo-[a-z-]+\.svg$/ },
   ...CONTENT_GROUPS.map((group) => ({
     prefix: `/llms/${group}/`,
     dir: join(DOCS_CONTENT, group),
@@ -106,6 +110,31 @@ const kebab = (text: string) =>
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '')
+
+const frontMatter = (text: string, key: string) =>
+  new RegExp(`^${key}: (.+)$`, 'm').exec(text.split(/^---$/m)[1] ?? '')?.[1]?.trim() ?? ''
+
+export function brandContentLlms(): string {
+  const lines = [
+    '## Brand and content',
+    '',
+    'English only, and the text changes, so these pages live on this site and not in the npm package. Read them here, at their live address.',
+    ''
+  ]
+  for (const group of CONTENT_GROUPS) {
+    const dir = join(DOCS_CONTENT, group)
+    if (!existsSync(dir)) continue
+    for (const name of readdirSync(dir)
+      .filter((file) => file.endsWith('.md'))
+      .sort()) {
+      const text = readFileSync(join(dir, name), 'utf8')
+      lines.push(
+        `- [${frontMatter(text, 'title')}](/llms/${group}/${name}): ${frontMatter(text, 'description')}`
+      )
+    }
+  }
+  return `${lines.join('\n')}\n`
+}
 
 export function buildNames() {
   const read = (file: string) => JSON.parse(readFileSync(join(NAME_LISTS, file), 'utf8'))
@@ -341,7 +370,15 @@ export function docsPlugin(): Plugin {
       if (existsSync(LLMS)) {
         cpSync(LLMS, join(out, 'llms'), { recursive: true })
         if (existsSync(join(LLMS, 'llms.txt')))
-          cpSync(join(LLMS, 'llms.txt'), join(out, 'llms.txt'))
+          writeFileSync(
+            join(out, 'llms.txt'),
+            `${readFileSync(join(LLMS, 'llms.txt'), 'utf8').trimEnd()}\n\n${brandContentLlms()}`
+          )
+      }
+      if (existsSync(LOGO_FILES)) {
+        mkdirSync(join(out, 'logos'), { recursive: true })
+        for (const name of readdirSync(LOGO_FILES).filter((file) => file.endsWith('.svg')))
+          cpSync(join(LOGO_FILES, name), join(out, 'logos', name))
       }
       for (const group of CONTENT_GROUPS) {
         const dir = join(DOCS_CONTENT, group)
