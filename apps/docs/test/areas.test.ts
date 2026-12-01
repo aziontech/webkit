@@ -12,6 +12,10 @@ import {
   AREAS,
   assetsTarget,
   CONTENT_ROOT,
+  ENGLISH_ONLY_AREAS,
+  ENGLISH_ONLY_KEYS,
+  isEnglishOnly,
+  isEnglishOnlyPlanned,
   isWebsiteCategory,
   MOVED,
   PAGE_FRAME_COMPONENTS,
@@ -209,7 +213,8 @@ test('a page still being written has its own body file with a Coming soon state'
   ]
   for (const catalog of ['src/lib/i18n.ts', 'src/lib/i18n-pt-br.ts', 'src/lib/i18n-es.ts']) {
     const text = read(catalog)
-    for (const key of keys)
+    const translated = catalog === 'src/lib/i18n.ts'
+    for (const key of keys.filter((name) => translated || !isEnglishOnlyPlanned(name)))
       assert.match(
         text,
         new RegExp(`\\b${key}: \\{\\s*title: ${quoted},\\s*summary: ${quoted},\\s*lead: ${quoted}`),
@@ -321,4 +326,54 @@ test('the color page shows the brand palette as swatches with its checked pairin
     /<BrandPalette v-if="page\.extra === 'brand-palette'"/
   )
   assert.match(read('src/pages/brand-logo-page.vue'), /variant: 'tagline'/)
+})
+
+test('Brand, Content and Templates are English only: no translated strings, pages render in English', () => {
+  assert.deepEqual([...ENGLISH_ONLY_AREAS], ['brand', 'content', 'templates'])
+  const ownKeys = [
+    ...PLANNED_PAGES.filter((page) => isEnglishOnly(page.area)).map((page) => page.key),
+    ...AREA_PAGES.filter((page) => isEnglishOnly(page.area)).flatMap((page) => page.copy ?? []),
+    'brandOverview',
+    'contentVoice'
+  ]
+  assert.ok(
+    ownKeys.every((key) => isEnglishOnlyPlanned(key)),
+    'planned key prefixes'
+  )
+  for (const catalog of ['src/lib/i18n-pt-br.ts', 'src/lib/i18n-es.ts']) {
+    const text = read(catalog)
+    assert.match(text, /^\s*\.\.\.en,$/m, `${catalog} falls back to English`)
+    assert.match(text, /planned: \{\s*\.\.\.en\.planned,/, `${catalog} planned falls back`)
+    for (const key of [...ENGLISH_ONLY_KEYS, ...ownKeys])
+      assert.doesNotMatch(text, new RegExp(`^\\s+${key}:`, 'm'), `${catalog} translates ${key}`)
+  }
+  const whole = [
+    'src/pages/brand-page.vue',
+    'src/pages/brand-logo-page.vue',
+    'src/pages/brand-illustration-page.vue',
+    'src/pages/content-page.vue',
+    'src/pages/names-page.vue',
+    'src/pages/templates-page.vue'
+  ]
+  for (const file of whole) {
+    const text = read(file)
+    assert.match(text, /pageMessages\(\(\) => true\)/, file)
+    assert.match(text, /<EnglishOnly>/, file)
+    assert.doesNotMatch(text, /\bmessages\b(?!\()/, file)
+  }
+  for (const file of ['src/pages/planned-page.vue', 'src/pages/area-doc-page.vue']) {
+    const text = read(file)
+    assert.match(text, /isEnglishOnly\(page\.value\?\.area\)/, file)
+    assert.match(text, /<EnglishOnly :active="english">/, file)
+  }
+  const wrapper = read('src/components/english-only.vue')
+  assert.match(wrapper, /:locale="active \? 'en' : ''"/)
+  assert.match(wrapper, /provide\(\s*PAGE_MESSAGES/)
+  for (const file of [
+    'src/components/do-dont.vue',
+    'src/components/planned-notice.vue',
+    'src/components/table-of-contents.vue',
+    'src/components/brand-palette.vue'
+  ])
+    assert.match(read(file), /usePageMessages\(\)/, file)
 })

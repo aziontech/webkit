@@ -3,11 +3,11 @@
   import { computed } from 'vue'
 
   import type { PlannedKey } from '../lib/areas'
-  import { messages } from '../lib/i18n'
+  import { usePageMessages } from '../lib/i18n'
 
   const props = withDefaults(defineProps<{ page: PlannedKey; team?: boolean }>(), { team: false })
 
-  const t = messages
+  const t = usePageMessages()
   const lead = computed(() => t.value.planned[props.page].lead)
 </script>
 

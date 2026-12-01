@@ -5,10 +5,11 @@
   import { useHead } from '@unhead/vue'
   import { computed } from 'vue'
 
+  import EnglishOnly from '../components/english-only.vue'
   import SourceDoc from '../components/source-doc.vue'
-  import { messages, pageTitle } from '../lib/i18n'
+  import { pageMessages, pageTitle } from '../lib/i18n'
 
-  const t = messages
+  const t = pageMessages(() => true)
   useHead({
     title: computed(() => pageTitle(t.value.logo)),
     meta: [{ name: 'description', content: computed(() => t.value.brandLead) }]
@@ -56,98 +57,100 @@
 </script>
 
 <template>
-  <div
-    class="flex w-full flex-col gap-(--spacing-2xl) px-(--spacing-md) py-(--spacing-lg) lg:px-(--spacing-xl)"
-  >
-    <DocPageHeader
-      :title="t.logo"
-      :description="t.brandLead"
-      :breadcrumbs="[{ label: t.areaBrand, href: '/brand' }, { label: t.logo }]"
-    />
-
-    <section
-      id="brand"
-      class="flex scroll-mt-20 flex-col gap-(--spacing-md)"
-      :aria-label="t.logo"
+  <EnglishOnly>
+    <div
+      class="flex w-full flex-col gap-(--spacing-2xl) px-(--spacing-md) py-(--spacing-lg) lg:px-(--spacing-xl)"
     >
-      <ul
-        class="flex flex-col divide-y divide-(--border-default) overflow-hidden rounded-(--shape-card) border border-(--border-default)"
+      <DocPageHeader
+        :title="t.logo"
+        :description="t.brandLead"
+        :breadcrumbs="[{ label: t.areaBrand, href: '/brand' }, { label: t.logo }]"
+      />
+
+      <section
+        id="brand"
+        class="flex scroll-mt-20 flex-col gap-(--spacing-md)"
+        :aria-label="t.logo"
       >
-        <li
-          v-for="lockup in lockups"
-          :key="lockup.variant"
-          class="flex flex-col"
+        <ul
+          class="flex flex-col divide-y divide-(--border-default) overflow-hidden rounded-(--shape-card) border border-(--border-default)"
         >
-          <div
-            class="flex flex-col items-start gap-(--spacing-sm) bg-(--bg-surface) px-(--spacing-lg) py-(--spacing-md) sm:flex-row sm:justify-between sm:gap-(--spacing-md)"
+          <li
+            v-for="lockup in lockups"
+            :key="lockup.variant"
+            class="flex flex-col"
           >
-            <div class="flex flex-col gap-(--spacing-2xs)">
-              <h2 class="text-heading-xs">{{ lockup.label }}</h2>
-              <p class="max-w-sm text-body-xs text-(--text-muted)">{{ lockup.text }}</p>
-            </div>
-            <CopyText
-              :value="snippet(lockup.variant)"
-              size="small"
-              wrap-lines
-            />
-          </div>
-          <div class="grid grid-cols-1 md:grid-cols-2">
             <div
-              v-for="surface in surfaces"
-              :key="surface.theme"
-              :data-theme="surface.theme"
-              class="relative flex min-h-48 items-center justify-center bg-(--bg-canvas) px-(--spacing-xl) py-(--spacing-2xl) text-(--text-default)"
+              class="flex flex-col items-start gap-(--spacing-sm) bg-(--bg-surface) px-(--spacing-lg) py-(--spacing-md) sm:flex-row sm:justify-between sm:gap-(--spacing-md)"
             >
-              <span
-                class="absolute start-(--spacing-md) top-(--spacing-sm) text-label-sm text-(--text-muted)"
-              >
-                {{ surface.label }}
-              </span>
-              <Brand
-                :variant="lockup.variant"
-                size="large"
-                :data-wide="lockup.variant === 'tagline' || null"
-                class="not-data-[wide]:[&>svg]:h-12! md:not-data-[wide]:[&>svg]:h-16!"
+              <div class="flex flex-col gap-(--spacing-2xs)">
+                <h2 class="text-heading-xs">{{ lockup.label }}</h2>
+                <p class="max-w-sm text-body-xs text-(--text-muted)">{{ lockup.text }}</p>
+              </div>
+              <CopyText
+                :value="snippet(lockup.variant)"
+                size="small"
+                wrap-lines
               />
             </div>
-          </div>
-        </li>
-      </ul>
-      <div class="flex flex-col gap-(--spacing-2xs)">
-        <h2 class="text-heading-sm">{{ t.brandTreatments }}</h2>
-        <p class="max-w-3xl text-body-sm text-(--text-muted)">{{ t.brandTreatmentsLead }}</p>
-      </div>
-      <ul class="grid grid-cols-1 gap-(--spacing-sm) md:grid-cols-3">
-        <li
-          v-for="item in treatments"
-          :key="item.key"
-          class="flex flex-col overflow-hidden rounded-(--shape-card) border border-(--border-default)"
-        >
-          <div
-            :data-theme="item.theme"
-            :data-orange="item.orange || null"
-            class="flex min-h-36 items-center justify-center bg-(--bg-canvas) p-(--spacing-xl) text-(--text-default) data-[orange]:bg-(--primary)"
+            <div class="grid grid-cols-1 md:grid-cols-2">
+              <div
+                v-for="surface in surfaces"
+                :key="surface.theme"
+                :data-theme="surface.theme"
+                class="relative flex min-h-48 items-center justify-center bg-(--bg-canvas) px-(--spacing-xl) py-(--spacing-2xl) text-(--text-default)"
+              >
+                <span
+                  class="absolute start-(--spacing-md) top-(--spacing-sm) text-label-sm text-(--text-muted)"
+                >
+                  {{ surface.label }}
+                </span>
+                <Brand
+                  :variant="lockup.variant"
+                  size="large"
+                  :data-wide="lockup.variant === 'tagline' || null"
+                  class="not-data-[wide]:[&>svg]:h-12! md:not-data-[wide]:[&>svg]:h-16!"
+                />
+              </div>
+            </div>
+          </li>
+        </ul>
+        <div class="flex flex-col gap-(--spacing-2xs)">
+          <h2 class="text-heading-sm">{{ t.brandTreatments }}</h2>
+          <p class="max-w-3xl text-body-sm text-(--text-muted)">{{ t.brandTreatmentsLead }}</p>
+        </div>
+        <ul class="grid grid-cols-1 gap-(--spacing-sm) md:grid-cols-3">
+          <li
+            v-for="item in treatments"
+            :key="item.key"
+            class="flex flex-col overflow-hidden rounded-(--shape-card) border border-(--border-default)"
           >
-            <Brand
-              variant="extended"
-              :treatment="item.treatment"
-              size="large"
-              class="[&>svg]:h-12!"
-            />
-          </div>
-          <div
-            class="flex flex-col items-start gap-(--spacing-xs) bg-(--bg-surface) px-(--spacing-md) py-(--spacing-sm)"
-          >
-            <p class="text-body-xs text-(--text-muted)">{{ item.text }}</p>
-            <CopyText
-              :value="treatmentSnippet(item.treatment)"
-              size="small"
-              wrap-lines
-            />
-          </div>
-        </li>
-      </ul>
-    </section>
-    <SourceDoc route="brand-logo" />
-  </div>
+            <div
+              :data-theme="item.theme"
+              :data-orange="item.orange || null"
+              class="flex min-h-36 items-center justify-center bg-(--bg-canvas) p-(--spacing-xl) text-(--text-default) data-[orange]:bg-(--primary)"
+            >
+              <Brand
+                variant="extended"
+                :treatment="item.treatment"
+                size="large"
+                class="[&>svg]:h-12!"
+              />
+            </div>
+            <div
+              class="flex flex-col items-start gap-(--spacing-xs) bg-(--bg-surface) px-(--spacing-md) py-(--spacing-sm)"
+            >
+              <p class="text-body-xs text-(--text-muted)">{{ item.text }}</p>
+              <CopyText
+                :value="treatmentSnippet(item.treatment)"
+                size="small"
+                wrap-lines
+              />
+            </div>
+          </li>
+        </ul>
+      </section>
+      <SourceDoc route="brand-logo" />
+    </div>
+  </EnglishOnly>
 </template>

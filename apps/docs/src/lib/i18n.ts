@@ -1,4 +1,4 @@
-import { computed, shallowReactive, watch } from 'vue'
+import { computed, type ComputedRef, inject, type InjectionKey, shallowReactive, watch } from 'vue'
 
 import { settings } from './settings'
 
@@ -497,6 +497,13 @@ export const LOCALES = [
 ]
 
 export const messages = computed(() => catalogs[settings.locale] ?? en)
+
+export const PAGE_MESSAGES: InjectionKey<ComputedRef<Messages>> = Symbol('PageMessages')
+
+export const usePageMessages = () => inject(PAGE_MESSAGES, messages)
+
+export const pageMessages = (englishOnly: () => boolean) =>
+  computed(() => (englishOnly() ? en : messages.value))
 
 export function pageTitle(page?: string): string {
   return page ? `${page} — ${en.siteTitle}` : en.siteTitle

@@ -4,9 +4,9 @@
   import { computed } from 'vue'
 
   import { contrastRatio, formatRatio } from '../lib/brand-contrast'
-  import { messages } from '../lib/i18n'
+  import { usePageMessages } from '../lib/i18n'
 
-  const t = messages
+  const t = usePageMessages()
   const byId = new Map(brandColors.map((color) => [color.id, color]))
   const colorOf = (id: string) => byId.get(id)
 

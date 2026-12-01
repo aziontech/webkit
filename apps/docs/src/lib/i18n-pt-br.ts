@@ -228,34 +228,9 @@ export const ptBR: Messages = {
   iconsEmptyLead: 'Tente outro nome ou palavra-chave.',
   iconsCopy: 'Copiar a classe',
   assetsLead: 'As marcas, ilustrações de produto e ícones que o Azion UI entrega.',
-  brand: 'Marca',
-  brandLead:
-    'As versões da marca Azion do Brand. Mantenha a marca limpa e sem alterações e escolha a versão que cabe no espaço.',
-  brandDefault: 'O logotipo AZION, para a maioria das superfícies.',
-  brandReduced: 'O glifo A, para espaços pequenos como avatares e favicons.',
-  brandExtended: 'O logotipo com a assinatura de tecnologias.',
-  brandTagline: 'O logotipo ao lado do slogan, para peças que apresentam a Azion.',
-  brandPaletteSwatches: 'Amostras',
-  brandPalettePairings: 'Combinações verificadas',
-  brandPalettePairingsLead:
-    'Cada cor de texto sobre o seu fundo, com a razão de contraste. Texto corrido precisa de 4,5:1, texto grande de 3:1.',
-  brandPaletteOn: 'Sobre',
-  brandPaletteMarks: 'Marcas',
-  brandPaletteBody: 'texto corrido',
-  brandPaletteLarge: 'só texto grande',
-  illustrations: 'Ilustrações',
-  illustrationsLead:
-    'Cenas de produto em SVG inline, repintadas pelo tema. Passe o nome para Illustration.',
   iconsAssetLead: 'Todas as classes de @aziontech/icons, com busca e clique para copiar.',
   iconsLead:
     'Todos os ícones de @aziontech/icons, agrupados em produtos e plataforma Azion, glifos de interface e logos de terceiros. Selecione um para copiá-lo.',
-  brandOnDark: 'No escuro',
-  brandOnLight: 'No branco',
-  brandTreatments: 'Versões em uma cor',
-  brandTreatmentsLead:
-    'Para impressão em uma cor, um documento ou uma página de parceiro que pede o logo preto ou branco. Defina treatment em Brand; nunca recolora uma cópia.',
-  brandMonochrome: 'Monocromático: preto no branco, branco no escuro.',
-  brandKnockout: 'Vazado: sobre um fundo laranja.',
   openIcons: 'Abrir a galeria de ícones',
   homeTitle: 'O design system da Azion, feito para IA.',
   homeNote:
@@ -328,75 +303,18 @@ export const ptBR: Messages = {
     '{count} telas e fragmentos, cada um com seus estados, código e diretrizes. Copie um com {command}.',
   copyPageTip: 'Copie esta página em Markdown, pronta para colar em um assistente.',
   copyBlockTip: 'Copie este bloco em Markdown, pronto para colar em um assistente.',
-  areaBrand: 'Marca',
-  areaContent: 'Conteúdo',
   areaProductUi: 'UI de produto',
   areaWebsite: 'Site',
-  areaTemplates: 'Modelos',
-  areaTeamOnly: 'Só para o time da Azion',
-  brandIntro: 'Quem a Azion é, visualmente.',
-  contentIntro: 'Como a Azion escreve.',
   foundationsIntro: 'A base visual e de comportamento que toda superfície compartilha.',
   productUiIntro: 'Azion UI, a biblioteca com que o Azion Console é construído.',
   websiteIntro: 'Como construir o azion.com e o site da documentação.',
-  templatesIntro: 'Apresentações e documentos, só para o time da Azion.',
-  templatesComingSoon: 'Em breve, para o time da Azion',
   comingSoon: 'Em breve',
   plannedNote: 'Esta página está sendo escrita. O endereço e o lugar dela no menu não vão mudar.',
   aiBrandContentTitle: 'Marca e conteúdo para agentes',
   aiBrandContentLead:
     'Como o servidor MCP também responde perguntas sobre marca e escrita, como uso do logo, nomes de produtos e voz, quando as páginas de Marca e Conteúdo estiverem escritas.',
   planned: {
-    brandOverview: {
-      title: 'Visão geral',
-      summary: 'Quem a Azion é, visualmente.',
-      lead: 'O que a marca representa em poucas linhas, seus elementos principais de relance e um link para cada página da marca e para os downloads.'
-    },
-    brandColor: {
-      title: 'Cor',
-      summary: 'A paleta da marca para marketing e impressão.',
-      lead: 'A paleta da marca: o laranja do logo, os cinzas, o laranja escuro, o lavanda e os pretos, para que serve cada um em marketing e impressão, e como cada um corresponde aos tokens de cor do produto em Fundamentos.'
-    },
-    brandTypography: {
-      title: 'Tipografia',
-      summary: 'As fontes da marca para títulos e impressão.',
-      lead: 'As fontes da marca, os tamanhos para títulos e impressão, e como elas se relacionam com a tipografia do produto, Rubik e Roboto Mono.'
-    },
-    brandPartners: {
-      title: 'Parceiros e co-branding',
-      summary: 'Como o logo da Azion fica ao lado de outro logo.',
-      lead: 'Como o logo da Azion fica ao lado do logo de um parceiro ou cliente, a assinatura estendida com technologies para documentos administrativos e a assinatura com o slogan.'
-    },
-    brandDownloads: {
-      title: 'Downloads',
-      summary: 'O pacote de logos e os valores de cor.',
-      lead: 'O pacote de logos em SVG e PNG e um arquivo com os valores de cor. As fontes da marca entram aqui se a licença permitir download público; caso contrário, ficam em Modelos.'
-    },
-    contentVoice: {
-      title: 'Voz e tom',
-      summary: 'Como a Azion soa.',
-      lead: 'Como a Azion soa, e como o tom muda entre uma página de lançamento, um erro e uma resposta do suporte, com pares de Faça e Não faça.'
-    },
-    contentMessages: {
-      title: 'Mensagens e erros',
-      summary: 'As palavras de erros, estados vazios, confirmações e toasts.',
-      lead: 'Como escrever erros, estados vazios, confirmações e toasts. Onde cada mensagem aparece continua no padrão de Erros em UI de produto; esta página é sobre as palavras.'
-    },
-    contentGlossary: {
-      title: 'Glossário e tradução',
-      summary: 'Como a Azion escreve os termos técnicos que mais usa.',
-      lead: 'Os termos aprovados em inglês, português e espanhol, e as palavras a evitar.'
-    },
-    contentMessaging: {
-      title: 'Mensagem da marca',
-      summary: 'O título, o slogan e os quatro temas de que a Azion fala.',
-      lead: 'O título, o slogan e os quatro temas de que a Azion fala.'
-    },
-    contentStyle: {
-      title: 'Estilo de escrita',
-      summary: 'Grafia, pontuação, números e maiúsculas fora da interface do produto.',
-      lead: 'Grafia, pontuação, números e maiúsculas em tudo o que a Azion escreve fora da interface do produto.'
-    },
+    ...en.planned,
     productUiDemos: {
       title: 'Demos',
       summary: 'Fluxos completos do Console com dados de exemplo.',
@@ -411,40 +329,8 @@ export const ptBR: Messages = {
       title: 'Escrever um arquivo de página',
       summary: 'Como um editor escreve uma página como dados.',
       lead: 'Para editores: como uma página é escrita como dados, com a lista de seções e os campos de cada uma, e um exemplo completo.'
-    },
-    templatesSlides: {
-      title: 'Apresentações',
-      summary: 'O modelo de apresentação da Azion.',
-      lead: 'O modelo de apresentação, com slides de capa, seção, conteúdo, gráfico e encerramento, em PowerPoint e Google Slides, com uma prévia de cada slide.'
-    },
-    templatesDocuments: {
-      title: 'Documentos',
-      summary: 'Papel timbrado, propostas e documentos administrativos.',
-      lead: 'Papel timbrado, proposta e documentos administrativos, onde fica a assinatura estendida com technologies, em Word e Google Docs.'
-    },
-    templatesSpreadsheets: {
-      title: 'Planilhas',
-      summary: 'Planilhas com a marca Azion.',
-      lead: 'Modelos de planilha com a marca Azion, em Excel e Google Sheets.'
-    },
-    templatesSocial: {
-      title: 'Redes sociais e eventos',
-      summary: 'Posts, banners, crachás e a assinatura de e-mail.',
-      lead: 'Tamanhos de posts e banners para redes sociais, crachás de eventos e a assinatura de e-mail.'
-    },
-    templatesFonts: {
-      title: 'Fontes da marca',
-      summary: 'Os arquivos das fontes da marca.',
-      lead: 'Os arquivos das fontes da marca, guardados aqui se a licença não permitir download público.'
     }
   },
-  logo: 'Logo',
-  illustration: 'Ilustração e imagens',
-  productNames: 'Nomes de produtos e soluções',
-  productNamesLead: 'Todo nome oficial de produto e solução da Azion, escrito como deve ser.',
-  products: 'Produtos',
-  solutions: 'Soluções',
-  shortName: 'Nome curto',
   getStarted: 'Primeiros passos',
   overview: 'Visão geral',
   pageSections: 'Seções de página',

@@ -4,20 +4,22 @@
   import { computed, defineAsyncComponent } from 'vue'
   import { useRoute } from 'vue-router'
 
+  import EnglishOnly from '../components/english-only.vue'
   import MarkdownParts from '../components/markdown-parts.vue'
   import TableOfContents from '../components/table-of-contents.vue'
-  import { AREA_LABEL, AREA_PAGES, AREAS } from '../lib/areas'
+  import { AREA_LABEL, AREA_PAGES, AREAS, isEnglishOnly } from '../lib/areas'
   import { cached, keys } from '../lib/data'
-  import { messages, pageTitle } from '../lib/i18n'
+  import { pageMessages, pageTitle } from '../lib/i18n'
   import type { MarkdownDoc } from '../lib/types'
   import NotFound from './not-found-page.vue'
 
   const BrandPalette = defineAsyncComponent(() => import('../components/brand-palette.vue'))
 
   const route = useRoute()
-  const t = messages
 
   const page = computed(() => AREA_PAGES.find((item) => item.path === route.meta.areaPage))
+  const english = computed(() => isEnglishOnly(page.value?.area))
+  const t = pageMessages(() => english.value)
   const doc = computed(() =>
     page.value ? cached<MarkdownDoc>(keys.markdown(page.value.markdown)) : undefined
   )
@@ -65,30 +67,32 @@
 </script>
 
 <template>
-  <NotFound v-if="!page" />
-  <div
-    v-else
-    class="flex w-full gap-(--spacing-xl) px-(--spacing-md) py-(--spacing-lg) lg:px-(--spacing-xl)"
-  >
-    <article class="flex min-w-0 flex-1 flex-col gap-(--spacing-xl)">
-      <DocPageHeader
-        :title="title"
-        :description="summary"
-        :breadcrumbs="breadcrumbs"
-        :meta-actions="metaActions"
-      />
-      <TableOfContents
-        :items="toc"
-        compact
-      />
-      <BrandPalette v-if="page.extra === 'brand-palette'" />
-      <section
-        v-if="doc"
-        class="flex max-w-4xl flex-col gap-(--spacing-sm)"
-      >
-        <MarkdownParts :parts="doc.parts" />
-      </section>
-    </article>
-    <TableOfContents :items="toc" />
-  </div>
+  <EnglishOnly :active="english">
+    <NotFound v-if="!page" />
+    <div
+      v-else
+      class="flex w-full gap-(--spacing-xl) px-(--spacing-md) py-(--spacing-lg) lg:px-(--spacing-xl)"
+    >
+      <article class="flex min-w-0 flex-1 flex-col gap-(--spacing-xl)">
+        <DocPageHeader
+          :title="title"
+          :description="summary"
+          :breadcrumbs="breadcrumbs"
+          :meta-actions="metaActions"
+        />
+        <TableOfContents
+          :items="toc"
+          compact
+        />
+        <BrandPalette v-if="page.extra === 'brand-palette'" />
+        <section
+          v-if="doc"
+          class="flex max-w-4xl flex-col gap-(--spacing-sm)"
+        >
+          <MarkdownParts :parts="doc.parts" />
+        </section>
+      </article>
+      <TableOfContents :items="toc" />
+    </div>
+  </EnglishOnly>
 </template>

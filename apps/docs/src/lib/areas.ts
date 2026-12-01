@@ -1,3 +1,4 @@
+import type { Messages } from './i18n'
 import { PATTERNS } from './patterns.ts'
 
 export type AreaId =
@@ -24,6 +25,52 @@ export const AREAS: Area[] = [
   { id: 'templates', to: '/templates', locked: true },
   { id: 'ai', to: '/ai' }
 ]
+
+export const ENGLISH_ONLY_AREAS: readonly AreaId[] = ['brand', 'content', 'templates']
+
+export const isEnglishOnly = (area: string | undefined) =>
+  area !== undefined && (ENGLISH_ONLY_AREAS as readonly string[]).includes(area)
+
+export const ENGLISH_ONLY_KEYS = [
+  'brand',
+  'brandLead',
+  'brandDefault',
+  'brandReduced',
+  'brandExtended',
+  'brandTagline',
+  'brandPaletteSwatches',
+  'brandPalettePairings',
+  'brandPalettePairingsLead',
+  'brandPaletteOn',
+  'brandPaletteMarks',
+  'brandPaletteBody',
+  'brandPaletteLarge',
+  'brandOnDark',
+  'brandOnLight',
+  'brandTreatments',
+  'brandTreatmentsLead',
+  'brandMonochrome',
+  'brandKnockout',
+  'illustrations',
+  'illustrationsLead',
+  'areaBrand',
+  'areaContent',
+  'areaTemplates',
+  'areaTeamOnly',
+  'brandIntro',
+  'contentIntro',
+  'templatesIntro',
+  'templatesComingSoon',
+  'logo',
+  'illustration',
+  'productNames',
+  'productNamesLead',
+  'products',
+  'solutions',
+  'shortName'
+] as const satisfies readonly (keyof Messages)[]
+
+export const isEnglishOnlyPlanned = (key: string) => /^(brand|content|templates)[A-Z]/.test(key)
 
 export const WEBSITE_CATEGORIES = ['section', 'marketing', 'scenes', 'docs']
 
