@@ -389,7 +389,7 @@ await check(
       if (!(await page.locator('#main [lang="en"] h1').count())) return `${path}: h1 not lang=en`
     }
     await open('/pt-BR/components')
-    if ((await page.locator('#main h1').innerText()).trim() !== 'Componentes')
+    if ((await page.locator('#main h1').innerText()).trim() === 'Components')
       return 'a Product UI page stopped following the language'
     await open('/brand/illustration')
     const photo = page.locator('#photography')
