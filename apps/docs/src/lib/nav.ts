@@ -167,11 +167,16 @@ function areaCard(t: AreaLabels, to: string): AreaCard {
   const view = WEBSITE_INDEXES.find((name) => `/website/${name}` === to)
   if (view) return { title: t[WEBSITE_INDEX_LABEL[view]], to, text: '' }
   const page = AREA_PAGES.find((item) => item.path === to)
+  if (page?.copy)
+    return { title: t.planned[page.copy].title, to, text: t.planned[page.copy].summary }
   return { title: page?.title ?? to, to, text: page?.summary ?? '' }
 }
 
 export const areaCards = (t: AreaLabels, area: MenuArea): AreaCard[] =>
   AREA_MENUS[area].map((to) => areaCard(t, to))
+
+export const searchableCards = (t: AreaLabels, area: MenuArea): AreaCard[] =>
+  areaCards(t, area).filter((card) => !PLANNED_PAGES.some((page) => page.path === card.to))
 
 const menu = (t: AreaLabels, area: MenuArea): NavItem[] =>
   areaCards(t, area).map((card) => ({ label: card.title, to: card.to }))

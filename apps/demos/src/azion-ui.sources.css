@@ -750,6 +750,7 @@
 @source "../node_modules/@aziontech/ui/src/composables/use-unsaved-changes/use-unsaved-changes.ts";
 @source "../node_modules/@aziontech/ui/src/svg/azion/default/default.vue";
 @source "../node_modules/@aziontech/ui/src/svg/azion/min/min.vue";
+@source "../node_modules/@aziontech/ui/src/svg/azion/tagline/tagline.vue";
 @source "../node_modules/@aziontech/ui/src/svg/azion/technologies/technologies.vue";
 @source "../node_modules/@aziontech/ui/src/utils/ai-chat-questions.ts";
 @source "../node_modules/@aziontech/ui/src/utils/ai-chat.ts";

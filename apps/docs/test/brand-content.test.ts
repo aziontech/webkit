@@ -31,7 +31,7 @@ test('every lockup ships in the orange, dark and light inks of the Brand Book', 
   }
 })
 
-test('a one-ink file uses one colour, and no file keeps a variable colour', () => {
+test('a one-ink file uses one color, and no file keeps a variable color', () => {
   for (const [name, body] of Object.entries(files)) {
     assert.ok(!body.includes('currentColor'), `${name} keeps currentColor`)
     assert.ok(!body.includes('$attrs'), `${name} keeps a Vue binding`)

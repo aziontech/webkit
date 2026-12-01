@@ -307,7 +307,8 @@ await check('an old address forwards to its new area', DESKTOP, async (page, ope
     ['/assets/icons', '/foundations/icons'],
     ['/foundations/getting-started', '/product-ui'],
     ['/patterns/microcopy', '/content/interface-text'],
-    ['/assets#illustrations', '/brand/illustration']
+    ['/assets#illustrations', '/brand/illustration'],
+    ['/brand/colour', '/brand/color']
   ]) {
     await open(from)
     if (new URL(page.url()).pathname.replace(/\/$/, '') !== to)
@@ -320,8 +321,8 @@ await check(
   DESKTOP,
   async (page, open) => {
     for (const [path, title, team] of [
-      ['/brand/colour', 'Colour', false],
-      ['/content/glossary', 'Glossary and translation', false],
+      ['/brand/downloads', 'Downloads', false],
+      ['/content/messages', 'Messages and errors', false],
       ['/product-ui/releases', 'Releases', false],
       ['/website/page-files', 'Writing a page file', false],
       ['/templates/spreadsheets', 'Spreadsheets', true]
@@ -342,6 +343,33 @@ await check(
       if (team && (await page.locator('#main a[download], #main button').count()))
         return `${path}: a template page offers a file`
     }
+  }
+)
+
+await check(
+  'a Brand or Content page with content renders its source, not Coming soon',
+  DESKTOP,
+  async (page, open) => {
+    for (const [path, title, heading] of [
+      ['/brand/color', 'Color', 'Checked pairings'],
+      ['/brand/typography', 'Typography', 'Building a hierarchy'],
+      ['/content/glossary', 'Glossary and translation', 'Words to leave out'],
+      ['/brand/logo', 'Logo', 'Clear space'],
+      ['/brand', 'Brand', 'What Azion is'],
+      ['/content', 'Voice and tone', 'Four traits']
+    ]) {
+      await open(path)
+      if ((await page.locator('#main h1').innerText()).trim() !== title)
+        return `${path}: no ${title}`
+      if (await page.locator('[data-docs-planned]').count()) return `${path}: still Coming soon`
+      const headings = await page.locator('#main h2').allInnerTexts()
+      if (!headings.some((text) => text.trim() === heading)) return `${path}: no ${heading} heading`
+    }
+    await open('/brand/color')
+    if ((await page.locator('[data-brand-color]').count()) !== 9) return 'not nine swatches'
+    if (!(await page.locator('[data-brand-pairing]').count())) return 'no pairings'
+    await open('/brand/logo')
+    if (!(await page.locator('[data-variant="tagline"]').count())) return 'no tagline lockup'
   }
 )
 

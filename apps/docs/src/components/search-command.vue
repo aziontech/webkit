@@ -17,6 +17,7 @@
   } from '../lib/areas'
   import { FOUNDATIONS } from '../lib/foundations'
   import { messages } from '../lib/i18n'
+  import { searchableCards } from '../lib/nav'
   import { PATTERN_HOMES, PRODUCT_PATTERNS } from '../lib/patterns'
   import { searchKeywords } from '../lib/search'
   import type { DocsIndex } from '../lib/types'
@@ -38,6 +39,18 @@
       page(item.path, item.title, item.summary)
     )
 
+  const ALIASES: Record<string, string[]> = {
+    '/brand': ['brand'],
+    '/brand/logo': ['brand', 'lockup', 'tagline'],
+    '/brand/color': ['palette', 'pantone', 'cmyk'],
+    '/content': ['voice']
+  }
+
+  const writtenPages = (area: 'brand' | 'content') =>
+    searchableCards(t.value, area).map((card) =>
+      page(card.to, card.title, card.text, ALIASES[card.to])
+    )
+
   const components = (website: boolean) =>
     (index.value?.components ?? [])
       .filter((item) => isWebsiteCategory(item.category) === website)
@@ -53,14 +66,11 @@
     return [
       {
         heading: m.areaBrand,
-        items: [
-          page('/brand/logo', m.logo, m.brandLead, ['brand', 'lockup']),
-          page('/brand/illustration', m.illustration, m.illustrationsLead)
-        ]
+        items: writtenPages('brand')
       },
       {
         heading: m.areaContent,
-        items: [...areaPages('content'), page('/content/names', m.productNames, m.productNamesLead)]
+        items: writtenPages('content')
       },
       {
         heading: m.foundations,

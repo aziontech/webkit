@@ -7,7 +7,7 @@ spec_version: 7
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=587-3946
   node_id: 587:3946
-checksum: af75d7d47b1c0af9c711228f5d1fb1e1931071fb1e3e4e2932c4e73df38b895f
+checksum: 238fc7227e1a92d06c1c9da9812cf9c4a8873997c990099926e0a5d642295fc7
 created: 2026-07-13
 last_updated: 2026-11-30
 ---
@@ -25,7 +25,7 @@ The Azion brand logo, rendered as an inline SVG lockup. A single `variant` prop 
 - `variant="reduced"` where space is tight (collapsed sidebar, mobile header).
 - `variant="extended"` in company and administrative documents that show "AZION technologies".
 - `variant="tagline"` where the logo introduces Azion together with its tagline: a site footer, the closing slide of a deck, an event piece.
-- `treatment="monochrome"` where the orange mark cannot be used (a one-colour print, a document, a partner page that asks for a black or white logo); `treatment="knockout"` on an orange `--primary` fill.
+- `treatment="monochrome"` where the orange mark cannot be used (a one-color print, a document, a partner page that asks for a black or white logo); `treatment="knockout"` on an orange `--primary` fill.
 
 ## When NOT to use
 
@@ -43,15 +43,15 @@ The Azion brand logo, rendered as an inline SVG lockup. A single `variant` prop 
 ## Best practices
 
 - Choose the lockup with `variant` and the height with `size` (16 / 24 / 32 px); do not pass width or height classes, the width follows the lockup's aspect ratio.
-- Do not recolor or rebuild the SVG; use the component so every surface shows the same mark. The colour comes from `treatment`, never from a class.
+- Do not recolor or rebuild the SVG; use the component so every surface shows the same mark. The color comes from `treatment`, never from a class.
 - For a home link, wrap Brand in an anchor; its `role="img"` and accessible name "Azion" give the link its name.
 - Take the logo only from Brand, never from a copied SVG file or a website URL.
 - Keep clear contrast between the logo and its background, and clear space around it; never shrink it below the `small` size.
 - Show the `extended` and `tagline` lockups at the `large` size: at `small` and `medium` their second line of text is a few pixels tall and cannot be read.
 - Use the `tagline` lockup once per page or piece, never beside a heading that already says the tagline.
-- Do not set the logo next to text or interface elements in the brand primary colour: the signature lockup already carries it.
-- The `color` treatment works on light and dark surfaces: the orange mark stays, and the "technologies" line of the extended lockup and the tagline of the tagline lockup follow the text colour (dark on a white background, light on a dark one); the logo orange is never the colour of text.
-- One-colour versions come from `treatment`: `monochrome` is black on light and white on dark, `knockout` is the label colour of an orange `--primary` fill. Never recolour a copy of the drawing.
+- Do not set the logo next to text or interface elements in the brand primary color: the signature lockup already carries it.
+- The `color` treatment works on light and dark surfaces: the orange mark stays, and the "technologies" line of the extended lockup and the tagline of the tagline lockup follow the text color (dark on a white background, light on a dark one); the logo orange is never the color of text.
+- One-color versions come from `treatment`: `monochrome` is black on light and white on dark, `knockout` is the label color of an orange `--primary` fill. Never recolor a copy of the drawing.
 
 ## Usage
 
@@ -67,12 +67,12 @@ The Azion brand logo, rendered as an inline SVG lockup. A single `variant` prop 
 
 ## Props
 
-| Prop         | Type                                    | Default     | Required | JSDoc                                                                                                                                                                                   |
-| ------------ | --------------------------------------- | ----------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `variant`    | `'default' \| 'reduced' \| 'extended' \| 'tagline'` | `'default'` | false    | Brand lockup to render: `default` (AZION wordmark), `reduced` (the "A" glyph for tight spaces), `extended` (wordmark over "technologies"), `tagline` (wordmark beside the tagline). |
-| `size`       | `'small' \| 'medium' \| 'large'`        | `'medium'`  | false    | Size token; sets the lockup height (16 / 24 / 32 px) while width scales automatically so each `variant` keeps its own aspect ratio.                                                     |
-| `decorative` | `boolean`                               | `false`     | false    | Hides the mark from assistive tech when visible text beside it already says Azion.                                                                                                      |
-| `treatment`  | `'color' \| 'monochrome' \| 'knockout'` | `'color'`   | false    | How the mark is inked: `color` keeps the orange mark, `monochrome` paints it in one colour (black on light, white on dark), `knockout` paints it in the label colour of an orange fill. |
+| Prop         | Type                                                | Default     | Required | JSDoc                                                                                                                                                                                 |
+| ------------ | --------------------------------------------------- | ----------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `variant`    | `'default' \| 'reduced' \| 'extended' \| 'tagline'` | `'default'` | false    | Brand lockup to render: `default` (AZION wordmark), `reduced` (the "A" glyph for tight spaces), `extended` (wordmark over "technologies"), `tagline` (wordmark beside the tagline).   |
+| `size`       | `'small' \| 'medium' \| 'large'`                    | `'medium'`  | false    | Size token; sets the lockup height (16 / 24 / 32 px) while width scales automatically so each `variant` keeps its own aspect ratio.                                                   |
+| `decorative` | `boolean`                                           | `false`     | false    | Hides the mark from assistive tech when visible text beside it already says Azion.                                                                                                    |
+| `treatment`  | `'color' \| 'monochrome' \| 'knockout'`             | `'color'`   | false    | How the mark is inked: `color` keeps the orange mark, `monochrome` paints it in one color (black on light, white on dark), `knockout` paints it in the label color of an orange fill. |
 
 ## Events
 
@@ -95,11 +95,11 @@ _none_
 
 ## Tokens
 
-| Region                                 | Token (TOKENS.md)           |
-| -------------------------------------- | --------------------------- |
-| brand mark (SVG fill, asset-owned)     | `var(--primary)`            |
-| "technologies" line, tagline, `monochrome` mark | `var(--text-default)` |
-| `knockout` mark                        | `var(--primary-foreground)` |
+| Region                                          | Token (TOKENS.md)           |
+| ----------------------------------------------- | --------------------------- |
+| brand mark (SVG fill, asset-owned)              | `var(--primary)`            |
+| "technologies" line, tagline, `monochrome` mark | `var(--text-default)`       |
+| `knockout` mark                                 | `var(--primary-foreground)` |
 
 ## Theme gaps
 
@@ -119,7 +119,7 @@ _none_
 - Default
 - Types — composite story rendering every `variant` value (`default`, `reduced`, `extended`, `tagline`) side-by-side.
 - Sizes — composite story rendering every `size` value (`small`, `medium`, `large`) side-by-side.
-- Treatments — composite story rendering every `treatment` value (`color`, `monochrome`, `knockout`), each on its background; justified because the treatment changes the colour of the mark, which Types and Sizes do not show.
+- Treatments — composite story rendering every `treatment` value (`color`, `monochrome`, `knockout`), each on its background; justified because the treatment changes the color of the mark, which Types and Sizes do not show.
 
 ## Constraints — DO NOT
 

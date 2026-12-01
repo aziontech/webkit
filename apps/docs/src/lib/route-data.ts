@@ -97,9 +97,12 @@ async function preloadBlock(id: string, withCode = true) {
   ])
 }
 
+const APP_ROOT = 'apps/docs/'
+
 async function preloadMarkdown(path: string) {
   const { foundationDocs } = await markdownLoaders()
-  await remember(keys.markdown(path), foundationDocs[REPO + path])
+  const key = path.startsWith(APP_ROOT) ? `../../${path.slice(APP_ROOT.length)}` : REPO + path
+  await remember(keys.markdown(path), foundationDocs[key])
 }
 
 export async function preloadRoute(route: RouteLocationNormalized) {
@@ -130,4 +133,7 @@ export async function preloadRoute(route: RouteLocationNormalized) {
     const page = PATTERNS.find((item) => item.slug === param('slug'))
     if (page) await preloadMarkdown(page.markdown)
   }
+  const { pageSource } = await import('./areas')
+  const source = pageSource(route.name)
+  if (source) await preloadMarkdown(source)
 }

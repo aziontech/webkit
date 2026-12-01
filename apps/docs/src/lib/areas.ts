@@ -47,7 +47,94 @@ export type AreaPage = {
   summary: string
   markdown: string
   llms?: string
+  copy?: PlannedKey
+  extra?: 'brand-palette'
 }
+
+export const CONTENT_ROOT = 'apps/docs/content'
+
+type SourcePage = {
+  path: string
+  area: AreaId
+  source: string
+  copy: PlannedKey
+  title: string
+  summary: string
+  extra?: AreaPage['extra']
+}
+
+const SOURCE_PAGES: SourcePage[] = [
+  {
+    path: '/brand/color',
+    area: 'brand',
+    source: 'brand/color',
+    copy: 'brandColor',
+    title: 'Color',
+    summary:
+      'The brand palette for slides, documents and print, the pairings that keep contrast, and how it maps to the product colors.',
+    extra: 'brand-palette'
+  },
+  {
+    path: '/brand/typography',
+    area: 'brand',
+    source: 'brand/typography',
+    copy: 'brandTypography',
+    title: 'Typography',
+    summary:
+      'The brand typefaces, how a page or a slide sets its type, and how that maps to the product type roles.'
+  },
+  {
+    path: '/brand/partners',
+    area: 'brand',
+    source: 'brand/partners',
+    copy: 'brandPartners',
+    title: 'Partners and co-branding',
+    summary:
+      "How the Azion logo sits next to a partner's or a customer's logo, and which lockup to use."
+  },
+  {
+    path: '/content/messaging',
+    area: 'content',
+    source: 'content/messaging',
+    copy: 'contentMessaging',
+    title: 'Messaging',
+    summary: 'The headline, the tagline, and the four themes Azion talks about.'
+  },
+  {
+    path: '/content/style',
+    area: 'content',
+    source: 'content/style',
+    copy: 'contentStyle',
+    title: 'Writing style',
+    summary:
+      'Spelling, punctuation, numbers and capitals for everything Azion writes outside the product interface.'
+  },
+  {
+    path: '/content/glossary',
+    area: 'content',
+    source: 'content/glossary',
+    copy: 'contentGlossary',
+    title: 'Glossary and translation',
+    summary: 'How Azion spells the technical words it uses most.'
+  }
+]
+
+function sourcePage({ source, ...page }: SourcePage): AreaPage {
+  return { ...page, markdown: `${CONTENT_ROOT}/${source}.md`, llms: `/llms/${source}.md` }
+}
+
+export type PageSource = { route: string; path: string; markdown: string }
+
+export const PAGE_SOURCES: PageSource[] = [
+  { route: 'brand', path: '/brand', source: 'brand/overview' },
+  { route: 'brand-logo', path: '/brand/logo', source: 'brand/logo' },
+  { route: 'brand-illustration', path: '/brand/illustration', source: 'brand/imagery' },
+  { route: 'icons', path: '/foundations/icons', source: 'brand/iconography' },
+  { route: 'content', path: '/content', source: 'content/voice-and-tone' }
+].map(({ source, ...page }) => ({ ...page, markdown: `${CONTENT_ROOT}/${source}.md` }))
+
+export const pageSource = (route: unknown) =>
+  PAGE_SOURCES.find((page) => page.route === route)?.markdown
 
 function fromPattern(slug: string, path: string, area: AreaId): AreaPage {
   const page = PATTERNS.find((item) => item.slug === slug)
@@ -89,7 +176,8 @@ export const AREA_PAGES: AreaPage[] = [
     summary:
       'What fake data looks like in examples and screenshots: example.com, Acme, fictional US people, empty forms.',
     markdown: 'rules/azion-ui-example-data.md'
-  }
+  },
+  ...SOURCE_PAGES.map((page) => sourcePage(page))
 ]
 
 export const WEBSITE_INDEXES = ['sections', 'elements', 'frame', 'docs'] as const
@@ -111,13 +199,15 @@ export const WEBSITE_INDEX_CATEGORIES: Record<WebsiteIndex, string[]> = {
 
 export type PlannedKey =
   | 'brandOverview'
-  | 'brandColour'
+  | 'brandColor'
   | 'brandTypography'
   | 'brandPartners'
   | 'brandDownloads'
   | 'contentVoice'
   | 'contentMessages'
   | 'contentGlossary'
+  | 'contentMessaging'
+  | 'contentStyle'
   | 'productUiDemos'
   | 'productUiReleases'
   | 'websitePageFiles'
@@ -130,12 +220,8 @@ export type PlannedKey =
 export type PlannedPage = { path: string; area: AreaId; key: PlannedKey }
 
 export const PLANNED_PAGES: PlannedPage[] = [
-  { path: '/brand/colour', area: 'brand', key: 'brandColour' },
-  { path: '/brand/typography', area: 'brand', key: 'brandTypography' },
-  { path: '/brand/partners', area: 'brand', key: 'brandPartners' },
   { path: '/brand/downloads', area: 'brand', key: 'brandDownloads' },
   { path: '/content/messages', area: 'content', key: 'contentMessages' },
-  { path: '/content/glossary', area: 'content', key: 'contentGlossary' },
   { path: '/product-ui/demos', area: 'product-ui', key: 'productUiDemos' },
   { path: '/product-ui/releases', area: 'product-ui', key: 'productUiReleases' },
   { path: '/website/page-files', area: 'website', key: 'websitePageFiles' },
@@ -146,11 +232,6 @@ export const PLANNED_PAGES: PlannedPage[] = [
   { path: '/templates/fonts', area: 'templates', key: 'templatesFonts' }
 ]
 
-export const PLANNED_AREA_HOMES: Partial<Record<AreaId, PlannedKey>> = {
-  brand: 'brandOverview',
-  content: 'contentVoice'
-}
-
 export type MenuArea = 'brand' | 'content' | 'product-ui' | 'website' | 'templates'
 
 const plannedIn = (area: AreaId) =>
@@ -160,7 +241,7 @@ export const AREA_MENUS: Record<MenuArea, string[]> = {
   brand: [
     '/brand',
     '/brand/logo',
-    '/brand/colour',
+    '/brand/color',
     '/brand/typography',
     '/brand/illustration',
     '/brand/partners',
@@ -168,10 +249,13 @@ export const AREA_MENUS: Record<MenuArea, string[]> = {
   ],
   content: [
     '/content',
+    '/content/messaging',
+    '/content/style',
     '/content/interface-text',
     '/content/names',
     '/content/sample-data',
-    ...plannedIn('content')
+    '/content/messages',
+    '/content/glossary'
   ],
   'product-ui': ['/product-ui', '/components', '/blocks', '/patterns', ...plannedIn('product-ui')],
   website: [
@@ -202,6 +286,7 @@ export const MOVED: Record<string, string> = {
   '/foundations/getting-started': '/product-ui',
   '/foundations/site-pages': '/website/rules',
   '/foundations/icon': '/foundations/icons',
+  '/brand/colour': '/brand/color',
   '/patterns/site-pages': '/website',
   '/patterns/microcopy': '/content/interface-text',
   '/assets/icons': '/foundations/icons'

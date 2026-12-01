@@ -3,6 +3,8 @@ import type { MarkdownDoc } from './types'
 export const foundationDocs = import.meta.glob<MarkdownDoc>(
   [
     '../../../../rules/*.md',
+    '../../content/brand/*.md',
+    '../../content/content/*.md',
     '../../../../packages/ui/README.md',
     '../../../../packages/ui/docs/AI.md',
     '../../../../skills/azion-ui-ai-surfaces/SKILL.md',

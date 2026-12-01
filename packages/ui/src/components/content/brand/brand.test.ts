@@ -158,13 +158,13 @@ describe('Brand', () => {
     expect(getByTestId('brand')).toHaveAttribute('data-treatment', treatment)
   })
 
-  it('draws the extended tagline in the surrounding text colour, so it reads on white', () => {
+  it('draws the extended tagline in the surrounding text color, so it reads on white', () => {
     const { container } = render(Brand, { props: { variant: 'extended' } })
     const fills = [...container.querySelectorAll('path')].map((path) => path.getAttribute('fill'))
     expect(fills).toContain('currentColor')
   })
 
-  it('draws the tagline lockup with an orange wordmark and the tagline in the text colour', async () => {
+  it('draws the tagline lockup with an orange wordmark and the tagline in the text color', async () => {
     const { container } = render(Brand, { props: { variant: 'tagline' } })
     await drawing(container)
     const fills = [...container.querySelectorAll('path')].map((path) => path.getAttribute('fill'))

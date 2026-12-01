@@ -8,6 +8,7 @@
   import assets from 'virtual:docs-assets'
   import { computed } from 'vue'
 
+  import SourceDoc from '../components/source-doc.vue'
   import { index } from '../lib/data'
   import { messages, pageTitle } from '../lib/i18n'
 
@@ -80,5 +81,6 @@
         </li>
       </ul>
     </section>
+    <SourceDoc route="brand-illustration" />
   </div>
 </template>

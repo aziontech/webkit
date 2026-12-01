@@ -242,6 +242,15 @@ export const en = {
   brandDefault: 'The AZION wordmark, for most surfaces.',
   brandReduced: 'The A glyph, for tight spaces such as avatars and favicons.',
   brandExtended: 'The wordmark with the technologies tagline.',
+  brandTagline: 'The wordmark beside the tagline, for pieces that introduce Azion.',
+  brandPaletteSwatches: 'Swatches',
+  brandPalettePairings: 'Checked pairings',
+  brandPalettePairingsLead:
+    'Each text color on its background, with its contrast ratio. Body text needs 4.5:1, large text 3:1.',
+  brandPaletteOn: 'On',
+  brandPaletteMarks: 'Marks',
+  brandPaletteBody: 'body text',
+  brandPaletteLarge: 'large text only',
   illustrations: 'Illustrations',
   illustrationsLead:
     'Product scenes drawn as inline SVG and repainted from the theme. Pass the name to Illustration.',
@@ -250,9 +259,9 @@ export const en = {
     'Every icon of @aziontech/icons, grouped as Azion products and platform, interface glyphs and third-party logos. Select one to copy it.',
   brandOnDark: 'On dark',
   brandOnLight: 'On white',
-  brandTreatments: 'One-colour versions',
+  brandTreatments: 'One-color versions',
   brandTreatmentsLead:
-    'For a one-colour print, a document or a partner page that asks for a black or white logo. Set treatment on Brand; never recolour a copy.',
+    'For a one-color print, a document or a partner page that asks for a black or white logo. Set treatment on Brand; never recolor a copy.',
   brandMonochrome: 'Monochrome: black on white, white on dark.',
   brandKnockout: 'Knockout: on an orange fill.',
   openIcons: 'Open the icon gallery',
@@ -293,7 +302,7 @@ export const en = {
     'The guidance on this site ships as Markdown in the package, so an agent reads the pattern for the job before it writes a line.',
   aiChecksTitle: 'Checks that hold the line',
   aiChecksBody:
-    'The lint presets, azion-ui doctor and azion-ui check fail the build on a wrong import, a raw colour or a missing label.',
+    'The lint presets, azion-ui doctor and azion-ui check fail the build on a wrong import, a raw color or a missing label.',
   aiAgentTitle: 'Set up your agent in one prompt',
   aiAgentBody:
     'Paste it into Claude Code, Cursor, Codex or ChatGPT. It installs Azion UI and runs init, so the agent knows the components from the first screen.',
@@ -327,7 +336,7 @@ export const en = {
   areaTeamOnly: 'Azion team only',
   brandIntro: 'Who Azion is, visually.',
   contentIntro: 'How Azion writes.',
-  foundationsIntro: 'The visual and behaviour base every surface shares.',
+  foundationsIntro: 'The visual and behavior base every surface shares.',
   productUiIntro: 'Azion UI, the library the Azion Console is built from.',
   websiteIntro: 'Building azion.com and the docs site.',
   templatesIntro: 'Slides and documents, Azion team only.',
@@ -343,10 +352,10 @@ export const en = {
       summary: 'Who Azion is, visually.',
       lead: 'What the brand stands for in a few lines, its key elements at a glance, and a link to each brand page and to the downloads.'
     },
-    brandColour: {
-      title: 'Colour',
+    brandColor: {
+      title: 'Color',
       summary: 'The brand palette for marketing and print.',
-      lead: 'The brand palette: the logo orange, the greys, the deep orange, the lavender and the blacks, what each one is for in marketing and print, and how each maps to the product colour tokens in Foundations.'
+      lead: 'The brand palette: the logo orange, the grays, the deep orange, the lavender and the blacks, what each one is for in marketing and print, and how each maps to the product color tokens in Foundations.'
     },
     brandTypography: {
       title: 'Typography',
@@ -360,8 +369,8 @@ export const en = {
     },
     brandDownloads: {
       title: 'Downloads',
-      summary: 'The logo pack and the colour values.',
-      lead: 'The logo pack in SVG and PNG, and a file with the colour values. The brand fonts join them if their licence allows a public download; otherwise they live in Templates.'
+      summary: 'The logo pack and the color values.',
+      lead: 'The logo pack in SVG and PNG, and a file with the color values. The brand fonts join them if their license allows a public download; otherwise they live in Templates.'
     },
     contentVoice: {
       title: 'Voice and tone',
@@ -375,8 +384,18 @@ export const en = {
     },
     contentGlossary: {
       title: 'Glossary and translation',
-      summary: 'Approved terms in English, Portuguese and Spanish.',
+      summary: 'How Azion spells the technical words it uses most.',
       lead: 'The approved terms in English, Portuguese and Spanish, and the words to avoid.'
+    },
+    contentMessaging: {
+      title: 'Messaging',
+      summary: 'The headline, the tagline and the four themes Azion talks about.',
+      lead: 'The headline, the tagline and the four themes Azion talks about.'
+    },
+    contentStyle: {
+      title: 'Writing style',
+      summary: 'Spelling, punctuation, numbers and capitals outside the product interface.',
+      lead: 'Spelling, punctuation, numbers and capitals for everything Azion writes outside the product interface.'
     },
     productUiDemos: {
       title: 'Demos',
@@ -416,7 +435,7 @@ export const en = {
     templatesFonts: {
       title: 'Brand fonts',
       summary: 'The brand font files.',
-      lead: 'The brand font files, kept here if their licence does not allow a public download.'
+      lead: 'The brand font files, kept here if their license does not allow a public download.'
     }
   },
   logo: 'Logo',

@@ -234,6 +234,15 @@ export const ptBR: Messages = {
   brandDefault: 'O logotipo AZION, para a maioria das superfícies.',
   brandReduced: 'O glifo A, para espaços pequenos como avatares e favicons.',
   brandExtended: 'O logotipo com a assinatura de tecnologias.',
+  brandTagline: 'O logotipo ao lado do slogan, para peças que apresentam a Azion.',
+  brandPaletteSwatches: 'Amostras',
+  brandPalettePairings: 'Combinações verificadas',
+  brandPalettePairingsLead:
+    'Cada cor de texto sobre o seu fundo, com a razão de contraste. Texto corrido precisa de 4,5:1, texto grande de 3:1.',
+  brandPaletteOn: 'Sobre',
+  brandPaletteMarks: 'Marcas',
+  brandPaletteBody: 'texto corrido',
+  brandPaletteLarge: 'só texto grande',
   illustrations: 'Ilustrações',
   illustrationsLead:
     'Cenas de produto em SVG inline, repintadas pelo tema. Passe o nome para Illustration.',
@@ -343,7 +352,7 @@ export const ptBR: Messages = {
       summary: 'Quem a Azion é, visualmente.',
       lead: 'O que a marca representa em poucas linhas, seus elementos principais de relance e um link para cada página da marca e para os downloads.'
     },
-    brandColour: {
+    brandColor: {
       title: 'Cor',
       summary: 'A paleta da marca para marketing e impressão.',
       lead: 'A paleta da marca: o laranja do logo, os cinzas, o laranja escuro, o lavanda e os pretos, para que serve cada um em marketing e impressão, e como cada um corresponde aos tokens de cor do produto em Fundamentos.'
@@ -375,8 +384,18 @@ export const ptBR: Messages = {
     },
     contentGlossary: {
       title: 'Glossário e tradução',
-      summary: 'Termos aprovados em inglês, português e espanhol.',
+      summary: 'Como a Azion escreve os termos técnicos que mais usa.',
       lead: 'Os termos aprovados em inglês, português e espanhol, e as palavras a evitar.'
+    },
+    contentMessaging: {
+      title: 'Mensagem da marca',
+      summary: 'O título, o slogan e os quatro temas de que a Azion fala.',
+      lead: 'O título, o slogan e os quatro temas de que a Azion fala.'
+    },
+    contentStyle: {
+      title: 'Estilo de escrita',
+      summary: 'Grafia, pontuação, números e maiúsculas fora da interface do produto.',
+      lead: 'Grafia, pontuação, números e maiúsculas em tudo o que a Azion escreve fora da interface do produto.'
     },
     productUiDemos: {
       title: 'Demos',

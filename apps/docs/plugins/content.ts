@@ -6,7 +6,7 @@ import { createHighlighter, type Highlighter } from 'shiki'
 
 import { previewPair } from '../../../packages/theme/src/tokens/contrast-pairs.js'
 import { tokenPurpose } from '../../../packages/theme/src/tokens/token-purpose.js'
-import { AREA_PAGES } from '../src/lib/areas.ts'
+import { AREA_PAGES, PAGE_SOURCES } from '../src/lib/areas.ts'
 import { FOUNDATIONS } from '../src/lib/foundations.ts'
 import { PATTERNS } from '../src/lib/patterns.ts'
 import { spacedTitle } from '../src/lib/words.ts'
@@ -59,6 +59,7 @@ const PAGE_OF_FILE = new Map([
   ),
   ...PATTERNS.map((page) => [page.markdown, `/patterns/${page.slug}`] as [string, string]),
   ...AREA_PAGES.map((page) => [page.markdown, page.path] as [string, string]),
+  ...PAGE_SOURCES.map((page) => [page.markdown, page.path] as [string, string]),
   ['packages/ui/docs/AI.md', '/ai']
 ])
 

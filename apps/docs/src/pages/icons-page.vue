@@ -3,6 +3,7 @@
   import { useHead } from '@unhead/vue'
   import { computed, defineAsyncComponent } from 'vue'
 
+  import SourceDoc from '../components/source-doc.vue'
   import { messages, pageTitle } from '../lib/i18n'
 
   const IconsView = defineAsyncComponent(() => import('../components/icons-view.vue'))
@@ -25,5 +26,6 @@
       :breadcrumbs="[{ label: t.foundations, href: '/foundations' }, { label: t.icons }]"
     />
     <IconsView />
+    <SourceDoc route="icons" />
   </div>
 </template>

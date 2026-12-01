@@ -5,6 +5,7 @@
   import { useHead } from '@unhead/vue'
   import { computed } from 'vue'
 
+  import SourceDoc from '../components/source-doc.vue'
   import { messages, pageTitle } from '../lib/i18n'
 
   const t = messages
@@ -16,7 +17,8 @@
   const lockups = computed(() => [
     { variant: 'default' as const, label: 'Default', text: t.value.brandDefault },
     { variant: 'reduced' as const, label: 'Reduced', text: t.value.brandReduced },
-    { variant: 'extended' as const, label: 'Extended', text: t.value.brandExtended }
+    { variant: 'extended' as const, label: 'Extended', text: t.value.brandExtended },
+    { variant: 'tagline' as const, label: 'Tagline', text: t.value.brandTagline }
   ])
 
   const surfaces = computed(() => [
@@ -104,7 +106,8 @@
               <Brand
                 :variant="lockup.variant"
                 size="large"
-                class="[&>svg]:h-12! md:[&>svg]:h-16!"
+                :data-wide="lockup.variant === 'tagline' || null"
+                class="not-data-[wide]:[&>svg]:h-12! md:not-data-[wide]:[&>svg]:h-16!"
               />
             </div>
           </div>
@@ -145,5 +148,6 @@
         </li>
       </ul>
     </section>
+    <SourceDoc route="brand-logo" />
   </div>
 </template>

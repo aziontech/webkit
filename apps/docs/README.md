@@ -29,10 +29,22 @@ still to come is listed in `PLANNED_PAGES`: it renders `src/pages/planned-page.v
 summary and breadcrumb from the `planned` strings of the three catalogs) around a body file of its
 own, `src/pages/planned/<area>-<page>.vue`, which today holds one paragraph on what the page will
 hold and a Coming soon state (`planned-notice.vue`, an `EmptyState`). To write the page, replace
-that body file; the route, sidebar and strings stay. `/brand` and `/content` take their bodies
-from `planned/brand.vue` and `planned/content.vue` the same way. A page still being written is
-not in site search, llms, the catalog or the MCP until it has content. The pages under
-`/templates/*` say "Coming soon, for the Azion team", carry `noindex, nofollow` and hold no files.
+that body file; the route, sidebar and strings stay. A page still being written is not in site
+search, llms, the catalog or the MCP until it has content. The pages under `/templates/*` say
+"Coming soon, for the Azion team", carry `noindex, nofollow` and hold no files.
+
+The Brand and Content pages that have content are written in Markdown under `content/` (one file
+per page, its `page:` front matter names the address; see `content/README.md`) and rendered by the
+same pipeline as the rules and skills, so Do / Don't cards, code and links work. A page that is
+only that file is an `AREA_PAGES` entry (`SOURCE_PAGES` in `src/lib/areas.ts`): it renders
+`area-doc-page.vue`, takes its title and summary from the `planned` strings of the three
+catalogs, is in site search, and its Markdown is served at `/llms/<brand|content>/<page>.md` (the
+"View Markdown" action; copied into `dist/llms/` by `docs-plugin.ts`). The npm package never reads
+`apps/`, so these pages are not in the package's `llms.txt`. A page with its own drawings (`/brand`,
+`/content`, `/brand/logo`, `/brand/illustration`, `/foundations/icons`) renders its file below them
+with `source-doc.vue` (`PAGE_SOURCES`). `/brand/color` also draws the brand palette from
+`@aziontech/theme/brand-palette` as swatches, with the contrast ratio of each checked pairing
+(`brand-palette.vue`). The body text is English only for now.
 
 | Page                                 | Source                                                                                                                                                                                                                                                                                                                                                                                                             |
 | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -119,12 +131,12 @@ usage section, **When to use** / **When not to use**, which carries no check or 
 | A component spec (`.specs/<name>.md`)                                            | `## Best practices` bullets fill the Do column; a bullet that starts with `**Don't**` (or `**Never**`, `**Avoid**`) moves to the Don't column. The spec's `## Constraints — DO NOT` block is written for agents and never renders on the page. |
 
 Each card follows the common Do/Don't pattern (Polaris, Atlassian, Primer, Carbon): a coloured top
-edge, the label with its check or cross icon in the header, then the example. The colours are the
+edge, the label with its check or cross icon in the header, then the example. The colors are the
 documented status marks on a surface (`rules/azion-ui-tokens.md` § Contrast): the edge and the icon
 are `--success-mark` for Do and `--danger-mark` for Don't, which pass WCAG 2.1 (at least 4.4:1 on
-the surfaces) and APCA Lc 45 for an icon in light and dark. Never colour the icon with
+the surfaces) and APCA Lc 45 for an icon in light and dark. Never color the icon with
 `--success-foreground` / `--danger-foreground`: those are the text on the pale status fill, near
-black in light, and read as no colour on a card. The label and the text stay `--text-default`. A
+black in light, and read as no color on a card. The label and the text stay `--text-default`. A
 column that is only a fenced code block shows it flush, as the card's example area, with no second
 frame inside the card; a column with text keeps the padded body and a normal code block. Code
 inside a pair is an ordinary fenced block: write it as you would anywhere else, with no wrapper and

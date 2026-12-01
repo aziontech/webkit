@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import DocPageHeader from '@aziontech/ui/doc-page-header'
   import { useHead } from '@unhead/vue'
-  import { computed } from 'vue'
+  import { computed, defineAsyncComponent } from 'vue'
   import { useRoute } from 'vue-router'
 
   import MarkdownParts from '../components/markdown-parts.vue'
@@ -12,6 +12,8 @@
   import type { MarkdownDoc } from '../lib/types'
   import NotFound from './not-found-page.vue'
 
+  const BrandPalette = defineAsyncComponent(() => import('../components/brand-palette.vue'))
+
   const route = useRoute()
   const t = messages
 
@@ -19,7 +21,18 @@
   const doc = computed(() =>
     page.value ? cached<MarkdownDoc>(keys.markdown(page.value.markdown)) : undefined
   )
-  const toc = computed(() => doc.value?.toc ?? [])
+  const copy = computed(() => (page.value?.copy ? t.value.planned[page.value.copy] : undefined))
+  const title = computed(() => copy.value?.title ?? page.value?.title ?? '')
+  const summary = computed(() => copy.value?.summary ?? page.value?.summary ?? '')
+  const toc = computed(() => [
+    ...(page.value?.extra === 'brand-palette'
+      ? [
+          { id: 'swatches', text: t.value.brandPaletteSwatches, depth: 2 },
+          { id: 'checked-pairings', text: t.value.brandPalettePairings, depth: 2 }
+        ]
+      : []),
+    ...(doc.value?.toc ?? [])
+  ])
 
   const breadcrumbs = computed(() => {
     const current = page.value
@@ -27,8 +40,8 @@
     const area = AREAS.find((item) => item.id === current.area)
     const label = t.value[AREA_LABEL[current.area]]
     return area && area.to !== current.path
-      ? [{ label, href: area.to }, { label: current.title }]
-      : [{ label }, { label: current.title }]
+      ? [{ label, href: area.to }, { label: title.value }]
+      : [{ label }, { label: title.value }]
   })
 
   const metaActions = computed(() =>
@@ -46,8 +59,8 @@
   )
 
   useHead({
-    title: computed(() => (page.value ? pageTitle(page.value.title) : pageTitle())),
-    meta: [{ name: 'description', content: computed(() => page.value?.summary ?? '') }]
+    title: computed(() => (page.value ? pageTitle(title.value) : pageTitle())),
+    meta: [{ name: 'description', content: summary }]
   })
 </script>
 
@@ -59,8 +72,8 @@
   >
     <article class="flex min-w-0 flex-1 flex-col gap-(--spacing-xl)">
       <DocPageHeader
-        :title="page.title"
-        :description="page.summary"
+        :title="title"
+        :description="summary"
         :breadcrumbs="breadcrumbs"
         :meta-actions="metaActions"
       />
@@ -68,6 +81,7 @@
         :items="toc"
         compact
       />
+      <BrandPalette v-if="page.extra === 'brand-palette'" />
       <section
         v-if="doc"
         class="flex max-w-4xl flex-col gap-(--spacing-sm)"

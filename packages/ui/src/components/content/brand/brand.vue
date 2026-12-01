@@ -23,7 +23,7 @@
     size?: BrandSize
     /** Hides the mark from assistive tech when visible text beside it already says Azion. */
     decorative?: boolean
-    /** How the mark is inked: `color` keeps the orange mark, `monochrome` paints it in one colour (black on light, white on dark), `knockout` paints it in the label colour of an orange fill. */
+    /** How the mark is inked: `color` keeps the orange mark, `monochrome` paints it in one color (black on light, white on dark), `knockout` paints it in the label color of an orange fill. */
     treatment?: BrandTreatment
   }
 

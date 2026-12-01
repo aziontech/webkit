@@ -40,7 +40,7 @@ const contrast = (a, b) => {
   return (hi + 0.05) / (lo + 0.05);
 };
 
-test('the brand palette holds the Brand Book colours, each once', () => {
+test('the brand palette holds the Brand Book colors, each once', () => {
   assert.deepEqual(
     Object.fromEntries(brandColors.map((color) => [color.id, color.hex])),
     BRAND_BOOK,
@@ -48,7 +48,7 @@ test('the brand palette holds the Brand Book colours, each once', () => {
   assert.equal(byId.size, brandColors.length);
 });
 
-test('each colour carries matching RGB, a CMYK and a Pantone reference', () => {
+test('each color carries matching RGB, a CMYK and a Pantone reference', () => {
   for (const color of brandColors) {
     const rgb = [1, 3, 5].map((i) => parseInt(color.hex.slice(i, i + 2), 16));
     assert.deepEqual(color.rgb, rgb, `${color.id} RGB does not match its hex`);
@@ -68,7 +68,7 @@ test('only the logo orange maps to a product token, and it is the product primar
   assert.equal(byId.get('orange-500').hex, brand.primary[500]);
 });
 
-test('no brand-only colour is a product theme value', () => {
+test('no brand-only color is a product theme value', () => {
   const brandOnly = [
     ...brandColors.filter((color) => !color.productToken).map((color) => color.hex),
     ...brandLogoInks.filter((ink) => ink.id !== 'orange').map((ink) => ink.hex),
@@ -85,7 +85,7 @@ test('every text pairing of a combination meets WCAG 2.1 AA for its size', () =>
     for (const id of combination.marks) assert.ok(byId.has(id), `unknown mark ${id}`);
     for (const pair of combination.text) {
       const color = byId.get(pair.color);
-      assert.ok(color, `unknown text colour ${pair.color}`);
+      assert.ok(color, `unknown text color ${pair.color}`);
       const ratio = contrast(background.hex, color.hex);
       const target = pair.size === 'body' ? 4.5 : 3;
       assert.ok(

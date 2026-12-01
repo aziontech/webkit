@@ -44,5 +44,5 @@ The Brand Book sets no photography style yet. Until it does: real people at work
 
 - Don't paste a raw screenshot without a frame, or with real customer data.
 - Don't put a chart, a diagram or a stat on a texture.
-- Don't redraw or recolour an official illustration.
+- Don't redraw or recolor an official illustration.
 - Don't use a stock photo of a server room or a glowing globe to say "the cloud".

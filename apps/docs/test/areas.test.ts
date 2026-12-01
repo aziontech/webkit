@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
 
 import { buildIndex } from '../plugins/content.ts'
@@ -11,10 +11,11 @@ import {
   areaOf,
   AREAS,
   assetsTarget,
+  CONTENT_ROOT,
   isWebsiteCategory,
   MOVED,
   PAGE_FRAME_COMPONENTS,
-  PLANNED_AREA_HOMES,
+  PAGE_SOURCES,
   PLANNED_PAGES,
   plannedBody
 } from '../src/lib/areas.ts'
@@ -128,7 +129,7 @@ const PROPOSAL = {
   brand: [
     '/brand',
     '/brand/logo',
-    '/brand/colour',
+    '/brand/color',
     '/brand/typography',
     '/brand/illustration',
     '/brand/partners',
@@ -136,6 +137,8 @@ const PROPOSAL = {
   ],
   content: [
     '/content',
+    '/content/messaging',
+    '/content/style',
     '/content/interface-text',
     '/content/names',
     '/content/sample-data',
@@ -186,11 +189,7 @@ test('every page the areas proposal lists is built, in its area and in its sideb
 })
 
 test('a page still being written has its own body file with a Coming soon state', () => {
-  const bodies = [
-    ...PLANNED_PAGES.map((page) => page.path),
-    ...Object.keys(PLANNED_AREA_HOMES).map((id) => `/${id}`)
-  ]
-  for (const path of bodies) {
+  for (const path of PLANNED_PAGES.map((page) => page.path)) {
     const file = `src/pages/planned/${plannedBody(path)}`
     assert.ok(existsSync(new URL(`../${file}`, import.meta.url)), file)
     assert.match(read(file), /<PlannedNotice/, file)
@@ -202,7 +201,12 @@ test('a page still being written has its own body file with a Coming soon state'
   assert.match(notice, /t\.comingSoon/)
   assert.match(notice, /t\.templatesComingSoon/)
   const quoted = `(?:'[^']+'|"[^"]+")`
-  const keys = [...PLANNED_PAGES.map((page) => page.key), ...Object.values(PLANNED_AREA_HOMES)]
+  const keys = [
+    ...PLANNED_PAGES.map((page) => page.key),
+    ...AREA_PAGES.flatMap((page) => page.copy ?? []),
+    'brandOverview',
+    'contentVoice'
+  ]
   for (const catalog of ['src/lib/i18n.ts', 'src/lib/i18n-pt-br.ts', 'src/lib/i18n-es.ts']) {
     const text = read(catalog)
     for (const key of keys)
@@ -241,4 +245,80 @@ test('Templates is a locked notice only: no files, no downloads, no index, not i
   }
   assert.doesNotMatch(read('src/components/search-command.vue'), /templates/i)
   assert.doesNotMatch(read('plugins/content.ts'), /templates/i)
+})
+
+const SOURCES = readdirSync(new URL('../content/', import.meta.url), {
+  recursive: true,
+  encoding: 'utf8'
+})
+  .filter((name) => /^(brand|content)\/[a-z-]+\.md$/.test(name))
+  .map((name) => ({ markdown: `${CONTENT_ROOT}/${name}`, text: read(`content/${name}`) }))
+
+test('every Brand Book source is wired into the page its front matter names', () => {
+  assert.equal(SOURCES.length, 11)
+  const wired = new Map([
+    ...AREA_PAGES.map((page) => [page.markdown, page.path] as const),
+    ...PAGE_SOURCES.map((page) => [page.markdown, page.path] as const)
+  ])
+  for (const source of SOURCES) {
+    const page = /^page: (\S+)$/m.exec(source.text)?.[1]
+    assert.equal(wired.get(source.markdown), page, source.markdown)
+    assert.ok(prerendered.has(page ?? ''), `${page} is built`)
+    assert.ok(
+      !PLANNED_PAGES.some((item) => item.path === page),
+      `${page} is no longer a placeholder`
+    )
+  }
+  const loaders = read('src/lib/markdown-loaders.ts')
+  assert.match(loaders, /'\.\.\/\.\.\/content\/brand\/\*\.md'/)
+  assert.match(loaders, /'\.\.\/\.\.\/content\/content\/\*\.md'/)
+  for (const page of ['brand', 'content'])
+    assert.match(read(`src/pages/planned/${page}.vue`), new RegExp(`<SourceDoc route="${page}"`))
+  assert.match(read('src/pages/brand-logo-page.vue'), /<SourceDoc route="brand-logo"/)
+  assert.match(
+    read('src/pages/brand-illustration-page.vue'),
+    /<SourceDoc route="brand-illustration"/
+  )
+  assert.match(read('src/pages/icons-page.vue'), /<SourceDoc route="icons"/)
+  assert.match(read('src/lib/route-data.ts'), /pageSource\(route\.name\)/)
+})
+
+test('a written Brand or Content page joins site search and llms', () => {
+  const search = read('src/components/search-command.vue')
+  assert.match(search, /writtenPages\('brand'\)/)
+  assert.match(search, /writtenPages\('content'\)/)
+  assert.match(read('src/lib/nav.ts'), /export const searchableCards/)
+  const plugin = read('plugins/docs-plugin.ts')
+  assert.match(plugin, /prefix: `\/llms\/\$\{group\}\/`/)
+  assert.match(plugin, /cpSync\(join\(dir, name\), join\(out, 'llms', group, name\)\)/)
+  assert.doesNotMatch(
+    read('../../packages/ui/scripts/build-llms.mjs'),
+    /apps\/docs/,
+    'the package never reads apps/'
+  )
+  for (const page of AREA_PAGES.filter((item) => item.markdown.startsWith(CONTENT_ROOT)))
+    assert.equal(page.llms, `/llms/${page.markdown.slice(`${CONTENT_ROOT}/`.length)}`, page.path)
+})
+
+test('Brand pages use American spelling, and the old colour address forwards', () => {
+  assert.equal(MOVED['/brand/colour'], '/brand/color')
+  assert.ok(!prerendered.has('/brand/colour'))
+  const british = /\b(colour|colours|recolour|licence|centre|organisation|behaviour|greys?)\b/i
+  for (const source of SOURCES) assert.doesNotMatch(source.text, british, source.markdown)
+  for (const catalog of ['src/lib/i18n.ts', 'src/components/brand-palette.vue'])
+    assert.doesNotMatch(read(catalog), british, catalog)
+})
+
+test('the color page shows the brand palette as swatches with its checked pairings', () => {
+  assert.equal(AREA_PAGES.find((page) => page.path === '/brand/color')?.extra, 'brand-palette')
+  const palette = read('src/components/brand-palette.vue')
+  assert.match(palette, /from '@aziontech\/theme\/brand-palette'/)
+  assert.match(palette, /brandColors/)
+  assert.match(palette, /brandCombinations/)
+  assert.match(palette, /contrastRatio/)
+  assert.match(
+    read('src/pages/area-doc-page.vue'),
+    /<BrandPalette v-if="page\.extra === 'brand-palette'"/
+  )
+  assert.match(read('src/pages/brand-logo-page.vue'), /variant: 'tagline'/)
 })

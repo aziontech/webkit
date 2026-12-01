@@ -10,6 +10,8 @@ export const CATALOG = join(AZION_UI, 'catalog.json')
 export const SPECS = join(REPO, '.specs')
 export const LLMS = join(AZION_UI, 'llms')
 export const SKILLS = join(REPO, 'skills')
+export const DOCS_CONTENT = join(APP, 'content')
+export const CONTENT_GROUPS = ['brand', 'content']
 
 export function walk(dir: string, match: (name: string) => boolean, out: string[] = []): string[] {
   if (!existsSync(dir)) return out

@@ -1,7 +1,7 @@
 <script setup lang="ts">
-  import PlannedNotice from '../../components/planned-notice.vue'
+  import SourceDoc from '../../components/source-doc.vue'
 </script>
 
 <template>
-  <PlannedNotice page="brandOverview" />
+  <SourceDoc route="brand" />
 </template>

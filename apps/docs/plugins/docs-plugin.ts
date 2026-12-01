@@ -1,4 +1,12 @@
-import { cpSync, createReadStream, existsSync, readFileSync, statSync } from 'node:fs'
+import {
+  cpSync,
+  createReadStream,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  statSync
+} from 'node:fs'
 import { dirname, extname, join, normalize, relative } from 'node:path'
 
 import type { Plugin, ResolvedConfig } from 'vite'
@@ -16,7 +24,18 @@ import {
   renderGuidelinesFile,
   renderMarkdownFile
 } from './content.ts'
-import { AZION_UI, CATALOG, LLMS, readCatalog, REPO, SKILLS, THEME, walk } from './paths.ts'
+import {
+  AZION_UI,
+  CATALOG,
+  CONTENT_GROUPS,
+  DOCS_CONTENT,
+  LLMS,
+  readCatalog,
+  REPO,
+  SKILLS,
+  THEME,
+  walk
+} from './paths.ts'
 
 const INDEX = 'virtual:docs-index'
 const NAV = 'virtual:docs-nav'
@@ -39,7 +58,12 @@ const HIGHLIGHT = '\0docs-highlight:'
 const MARKDOWN = '\0docs-markdown:'
 const GUIDELINES = '\0docs-guidelines:'
 
-const STATIC_DIRS: { prefix: string; dir: string }[] = [
+const STATIC_DIRS: { prefix: string; dir: string; only?: RegExp }[] = [
+  ...CONTENT_GROUPS.map((group) => ({
+    prefix: `/llms/${group}/`,
+    dir: join(DOCS_CONTENT, group),
+    only: /^[a-z-]+\.md$/
+  })),
   { prefix: '/llms/', dir: LLMS },
   { prefix: '/skills/', dir: SKILLS }
 ]
@@ -299,8 +323,9 @@ export function docsPlugin(): Plugin {
           createReadStream(proposal.file).pipe(res)
           return
         }
-        for (const { prefix, dir } of STATIC_DIRS) {
+        for (const { prefix, dir, only } of STATIC_DIRS) {
           if (!url.startsWith(prefix)) continue
+          if (only && !only.test(url.slice(prefix.length))) continue
           const file = normalize(join(dir, url.slice(prefix.length)))
           if (!file.startsWith(dir) || !existsSync(file) || !statSync(file).isFile()) continue
           res.setHeader('Content-Type', MIME[extname(file)] ?? 'application/octet-stream')
@@ -317,6 +342,13 @@ export function docsPlugin(): Plugin {
         cpSync(LLMS, join(out, 'llms'), { recursive: true })
         if (existsSync(join(LLMS, 'llms.txt')))
           cpSync(join(LLMS, 'llms.txt'), join(out, 'llms.txt'))
+      }
+      for (const group of CONTENT_GROUPS) {
+        const dir = join(DOCS_CONTENT, group)
+        if (!existsSync(dir)) continue
+        mkdirSync(join(out, 'llms', group), { recursive: true })
+        for (const name of readdirSync(dir).filter((file) => file.endsWith('.md')))
+          cpSync(join(dir, name), join(out, 'llms', group, name))
       }
       if (existsSync(SKILLS)) cpSync(SKILLS, join(out, 'skills'), { recursive: true })
       if (process.env.DOCS_PROPOSALS !== '1') return
