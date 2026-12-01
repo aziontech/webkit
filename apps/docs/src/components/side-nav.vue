@@ -1,92 +1,77 @@
 <script setup lang="ts">
+  import type { SidebarMenuNode } from '@aziontech/ui/sidebar-menu'
+  import SidebarMenuBack from '@aziontech/ui/sidebar-menu-back'
   import SidebarMenuRoot from '@aziontech/ui/sidebar-menu-root'
-  import {
-    type ComponentPublicInstance,
-    computed,
-    defineAsyncComponent,
-    hydrateOnIdle,
-    nextTick,
-    onMounted,
-    ref,
-    watch
-  } from 'vue'
-  import { useRoute } from 'vue-router'
+  import { type ComponentPublicInstance, computed, nextTick, onMounted, ref, watch } from 'vue'
+  import { useRoute, useRouter } from 'vue-router'
 
   import { activeArea } from '../lib/active-area'
   import { messages } from '../lib/i18n'
-  import {
-    blockGroups,
-    brandGroups,
-    componentGroups,
-    contentGroups,
-    foundationGroups,
-    patternGroups,
-    productUiGroup,
-    startGroups,
-    templatesGroups,
-    websiteGroups
-  } from '../lib/nav'
-
-  const SideNavGroup = defineAsyncComponent({
-    loader: () => import('./side-nav-group.vue'),
-    hydrate: hydrateOnIdle()
-  })
+  import { nav } from '../lib/nav'
+  import { sidebarTree } from '../lib/sidebar-tree'
 
   const route = useRoute()
+  const router = useRouter()
 
-  const groups = computed(() => {
-    const t = messages.value
-    const path = route.path
-    const area = activeArea(path)
-    if (area === 'product-ui') {
-      const lead = productUiGroup(t)
-      if (path.startsWith('/components')) return [lead, ...componentGroups('product-ui')]
-      if (path.startsWith('/blocks')) return [lead, ...blockGroups()]
-      if (path.startsWith('/patterns')) return [lead, ...patternGroups(t.patternGroups)]
-      return [lead]
-    }
-    if (area === 'website') return websiteGroups(t)
-    if (area === 'brand') return brandGroups(t)
-    if (area === 'content') return contentGroups(t)
-    if (area === 'templates') return templatesGroups(t)
-    if (area === 'foundations') return foundationGroups(t)
-    return startGroups(t)
-  })
+  const current = computed(() => route.path.replace(/\/$/, '') || '/')
+
+  const tree = computed(() =>
+    sidebarTree(nav, messages.value, activeArea(current.value), current.value)
+  )
+
+  const path = ref<string[]>([...tree.value.path])
+  const openKeys = ref<string[]>([])
 
   const rootEl = ref<ComponentPublicInstance | null>(null)
 
-  async function revealActive() {
+  const shownCurrent = (root: HTMLElement) =>
+    [...root.querySelectorAll<HTMLElement>('[aria-current="page"]')].find(
+      (item) => !item.closest('[aria-hidden="true"],[inert]')
+    )
+
+  async function revealActive(attempt = 0) {
     await nextTick()
     const root = rootEl.value?.$el as HTMLElement | undefined
-    const item = root?.querySelector<HTMLElement>('[aria-current="page"]')
-    let box = item?.parentElement ?? null
+    const item = root ? shownCurrent(root) : undefined
+    if (!item) {
+      if (attempt < 3) requestAnimationFrame(() => void revealActive(attempt + 1))
+      return
+    }
+    let box = item.parentElement
     while (box && box.scrollHeight <= box.clientHeight) box = box.parentElement
-    if (!item || !box) return
+    if (!box) return
     const top = item.getBoundingClientRect().top - box.getBoundingClientRect().top
     if (top < 0 || top + item.offsetHeight > box.clientHeight)
       box.scrollTop += top - box.clientHeight / 2
   }
 
-  onMounted(() => {
-    requestAnimationFrame(revealActive)
+  watch(current, () => {
+    path.value = [...tree.value.path]
+    void revealActive()
   })
 
-  const current = computed(() => route.path.replace(/\/$/, '') || '/')
+  onMounted(() => {
+    requestAnimationFrame(() => void revealActive())
+  })
 
-  watch(current, revealActive)
+  function onNavigate(event: MouseEvent, node: SidebarMenuNode) {
+    if (!node.href || event.defaultPrevented || event.button !== 0) return
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    event.preventDefault()
+    void router.push(node.href)
+  }
 </script>
 
 <template>
   <SidebarMenuRoot
     ref="rootEl"
+    v-model:path="path"
+    v-model:open-keys="openKeys"
+    :groups="tree.groups"
+    :active-id="tree.activeId"
     role="presentation"
+    @navigate="onNavigate"
   >
-    <SideNavGroup
-      v-for="group in groups"
-      :key="group.label"
-      :label="group.label"
-      :items="group.items"
-      :current="current"
-    />
+    <SidebarMenuBack :label="tree.label" />
   </SidebarMenuRoot>
 </template>

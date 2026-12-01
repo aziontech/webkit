@@ -181,11 +181,9 @@ test('every page the areas proposal lists is built, in its area and in its sideb
     }
   }
   assert.ok(prerendered.has('/foundations/icons'))
-  const nav = read('src/lib/nav.ts')
-  for (const id of Object.keys(PROPOSAL)) assert.match(nav, new RegExp(`menu\\(t, '${id}'\\)`), id)
-  const sideNav = read('src/components/side-nav.vue')
-  for (const name of ['brandGroups', 'contentGroups', 'templatesGroups', 'websiteGroups'])
-    assert.match(sideNav, new RegExp(`return ${name}\\(t\\)`), name)
+  const tree = read('src/lib/sidebar-tree.ts')
+  assert.match(tree, /return areaGroup\(t, area\)/)
+  for (const id of Object.keys(PROPOSAL)) assert.match(tree, new RegExp(`area === '${id}'`), id)
 })
 
 test('a page still being written has its own body file with a Coming soon state', () => {
@@ -287,7 +285,7 @@ test('a written Brand or Content page joins site search and llms', () => {
   const search = read('src/components/search-command.vue')
   assert.match(search, /writtenPages\('brand'\)/)
   assert.match(search, /writtenPages\('content'\)/)
-  assert.match(read('src/lib/nav.ts'), /export const searchableCards/)
+  assert.match(read('src/lib/nav-build.ts'), /export const searchableCards/)
   const plugin = read('plugins/docs-plugin.ts')
   assert.match(plugin, /prefix: `\/llms\/\$\{group\}\/`/)
   assert.match(plugin, /cpSync\(join\(dir, name\), join\(out, 'llms', group, name\)\)/)
