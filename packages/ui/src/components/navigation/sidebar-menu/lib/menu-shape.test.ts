@@ -5,7 +5,7 @@ import { describeSidebarMenuShapeProblem, sidebarMenuShapeProblems } from './men
 
 const row = (id: string, href: string) => ({ id, label: id, href })
 
-describe('sidebarMenuShapeProblems', () => {
+describe('menuShape', () => {
   it('finds a group that lists the children of a row in another group', () => {
     const groups: SidebarMenuGroupNode[] = [
       {

@@ -70,7 +70,10 @@
   const levelState = useSidebarMenuLevels(path)
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'sidebar-menu')
-  const role = computed(() => (attrs['role'] as string | undefined) ?? 'navigation')
+  const role = computed(() => {
+    const value = attrs['role']
+    return typeof value === 'string' ? value : 'navigation'
+  })
 
   const ariaLabelAttr = computed(() =>
     role.value === 'presentation' || role.value === 'none'

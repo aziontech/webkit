@@ -847,90 +847,90 @@ describe('SidebarMenu', () => {
     const { getByTestId } = render(DrillExample)
     expect(getByTestId('sidebar-menu-sub-trigger__icon').querySelector('.az-settings')).toBeTruthy()
   })
-})
 
-describe('SidebarMenu shape warning', () => {
-  const shapeWarnings = (spy: ReturnType<typeof vi.spyOn>) =>
-    spy.mock.calls
-      .map((call: unknown[]) => String(call[0]))
-      .filter((message: string) => message.includes('<SidebarMenu>'))
+  describe('shape warning', () => {
+    const shapeWarnings = (spy: ReturnType<typeof vi.spyOn>) =>
+      spy.mock.calls
+        .map((call: unknown[]) => String(call[0]))
+        .filter((message: string) => message.includes('<SidebarMenu>'))
 
-  const FLATTENED: SidebarMenuGroupNode[] = [
-    {
-      label: 'Product UI',
-      items: [
-        { id: 'start', label: 'Get started', href: '/product-ui' },
-        { id: 'components', label: 'Components', href: '/components' }
-      ]
-    },
-    {
-      label: 'Actions',
-      items: [{ id: 'button', label: 'Button', href: '/components/button' }]
-    }
-  ]
+    const FLATTENED: SidebarMenuGroupNode[] = [
+      {
+        label: 'Product UI',
+        items: [
+          { id: 'start', label: 'Get started', href: '/product-ui' },
+          { id: 'components', label: 'Components', href: '/components' }
+        ]
+      },
+      {
+        label: 'Actions',
+        items: [{ id: 'button', label: 'Button', href: '/components/button' }]
+      }
+    ]
 
-  const DRILLED: SidebarMenuGroupNode[] = [
-    {
-      label: 'Product UI',
-      items: [
-        { id: 'start', label: 'Get started', href: '/product-ui' },
-        {
-          id: 'components',
-          label: 'Components',
-          href: '/components',
-          type: 'drill',
-          groups: [
-            { items: [{ id: 'components-overview', label: 'Overview', href: '/components' }] },
-            {
-              label: 'Actions',
-              items: [{ id: 'button', label: 'Button', href: '/components/button' }]
-            }
-          ]
-        }
-      ]
-    }
-  ]
+    const DRILLED: SidebarMenuGroupNode[] = [
+      {
+        label: 'Product UI',
+        items: [
+          { id: 'start', label: 'Get started', href: '/product-ui' },
+          {
+            id: 'components',
+            label: 'Components',
+            href: '/components',
+            type: 'drill',
+            groups: [
+              { items: [{ id: 'components-overview', label: 'Overview', href: '/components' }] },
+              {
+                label: 'Actions',
+                items: [{ id: 'button', label: 'Button', href: '/components/button' }]
+              }
+            ]
+          }
+        ]
+      }
+    ]
 
-  it('warns once in development when a group lists the children of another group’s row', async () => {
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
-    try {
-      const view = render(SidebarMenu, { props: { groups: FLATTENED, ariaLabel: 'Docs' } })
-      await nextTick()
-      const [message, ...rest] = shapeWarnings(warn)
-      expect(rest).toEqual([])
-      expect(message).toContain('"Actions"')
-      expect(message).toContain('"Components" (/components)')
-      expect(message).toContain('azion-ui-navigation-levels')
-      await view.rerender({ groups: [...FLATTENED] })
-      await nextTick()
-      expect(shapeWarnings(warn)).toHaveLength(1)
-    } finally {
-      warn.mockRestore()
-    }
-  })
+    it('warns once in development when a group lists the children of another group’s row', async () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+      try {
+        const view = render(SidebarMenu, { props: { groups: FLATTENED, ariaLabel: 'Docs' } })
+        await nextTick()
+        const [message, ...rest] = shapeWarnings(warn)
+        expect(rest).toEqual([])
+        expect(message).toContain('"Actions"')
+        expect(message).toContain('"Components" (/components)')
+        expect(message).toContain('azion-ui-navigation-levels')
+        await view.rerender({ groups: [...FLATTENED] })
+        await nextTick()
+        expect(shapeWarnings(warn)).toHaveLength(1)
+      } finally {
+        warn.mockRestore()
+      }
+    })
 
-  it('stays silent when the children live in the row’s drill level', async () => {
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
-    try {
-      render(SidebarMenu, { props: { groups: DRILLED, ariaLabel: 'Docs' } })
-      await nextTick()
-      expect(shapeWarnings(warn)).toEqual([])
-    } finally {
-      warn.mockRestore()
-    }
-  })
+    it('stays silent when the children live in the row’s drill level', async () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+      try {
+        render(SidebarMenu, { props: { groups: DRILLED, ariaLabel: 'Docs' } })
+        await nextTick()
+        expect(shapeWarnings(warn)).toEqual([])
+      } finally {
+        warn.mockRestore()
+      }
+    })
 
-  it('warns about a third level', async () => {
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
-    try {
-      render(SidebarMenu, { props: { groups: NESTED, ariaLabel: 'Docs' } })
-      await nextTick()
-      expect(shapeWarnings(warn)).toEqual([
-        expect.stringContaining('"Security" owns children on level 2')
-      ])
-    } finally {
-      warn.mockRestore()
-    }
+    it('warns about a third level', async () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+      try {
+        render(SidebarMenu, { props: { groups: NESTED, ariaLabel: 'Docs' } })
+        await nextTick()
+        expect(shapeWarnings(warn)).toEqual([
+          expect.stringContaining('"Security" owns children on level 2')
+        ])
+      } finally {
+        warn.mockRestore()
+      }
+    })
   })
 })
 
