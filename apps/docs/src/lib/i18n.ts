@@ -326,16 +326,101 @@ export const en = {
   areaTemplates: 'Templates',
   areaTeamOnly: 'Azion team only',
   brandIntro: 'Who Azion is, visually.',
-  brandMore: 'More is coming here: logo rules, colour, typography, partners and downloads.',
   contentIntro: 'How Azion writes.',
-  contentMore: 'More is coming here: voice and tone, messages and a glossary.',
   foundationsIntro: 'The visual and behaviour base every surface shares.',
   productUiIntro: 'Azion UI, the library the Azion Console is built from.',
   websiteIntro: 'Building azion.com and the docs site.',
   templatesIntro: 'Slides and documents, Azion team only.',
   templatesComingSoon: 'Coming soon, for the Azion team',
+  comingSoon: 'Coming soon',
+  plannedNote: 'This page is being written. Its address and its place in the menu will not change.',
+  aiBrandContentTitle: 'Brand and content for agents',
+  aiBrandContentLead:
+    'How the MCP server also answers brand and writing questions, such as logo use, product names and voice, once the Brand and Content pages are written.',
+  planned: {
+    brandOverview: {
+      title: 'Overview',
+      summary: 'Who Azion is, visually.',
+      lead: 'What the brand stands for in a few lines, its key elements at a glance, and a link to each brand page and to the downloads.'
+    },
+    brandColour: {
+      title: 'Colour',
+      summary: 'The brand palette for marketing and print.',
+      lead: 'The brand palette: the logo orange, the greys, the deep orange, the lavender and the blacks, what each one is for in marketing and print, and how each maps to the product colour tokens in Foundations.'
+    },
+    brandTypography: {
+      title: 'Typography',
+      summary: 'The brand typefaces for headlines and print.',
+      lead: 'The brand typefaces, the sizes for headlines and print, and how they relate to the product type, Rubik and Roboto Mono.'
+    },
+    brandPartners: {
+      title: 'Partners and co-branding',
+      summary: 'How the Azion logo sits next to another logo.',
+      lead: 'How the Azion logo sits next to a partner or customer logo, the extended technologies lockup for administrative documents, and the tagline lockup.'
+    },
+    brandDownloads: {
+      title: 'Downloads',
+      summary: 'The logo pack and the colour values.',
+      lead: 'The logo pack in SVG and PNG, and a file with the colour values. The brand fonts join them if their licence allows a public download; otherwise they live in Templates.'
+    },
+    contentVoice: {
+      title: 'Voice and tone',
+      summary: 'How Azion sounds.',
+      lead: "How Azion sounds, and how the tone shifts between a launch page, an error and a support reply, with Do and Don't pairs."
+    },
+    contentMessages: {
+      title: 'Messages and errors',
+      summary: 'The words of errors, empty states, confirmations and toasts.',
+      lead: 'How to word errors, empty states, confirmations and toasts. Where each message goes stays in the Errors pattern under Product UI; this page is about the words.'
+    },
+    contentGlossary: {
+      title: 'Glossary and translation',
+      summary: 'Approved terms in English, Portuguese and Spanish.',
+      lead: 'The approved terms in English, Portuguese and Spanish, and the words to avoid.'
+    },
+    productUiDemos: {
+      title: 'Demos',
+      summary: 'Whole Console flows on sample data.',
+      lead: 'Links into the demos app: whole Console flows, from onboarding, resources and settings to support and the assistant, running on sample data.'
+    },
+    productUiReleases: {
+      title: 'Releases',
+      summary: 'What changed in each version.',
+      lead: 'What changed in each version of Azion UI, and the migration guide to 6.0.'
+    },
+    websitePageFiles: {
+      title: 'Writing a page file',
+      summary: 'How an editor writes a page as data.',
+      lead: 'For editors: how a page is written as data, with the list of sections and the fields of each one, and one full example.'
+    },
+    templatesSlides: {
+      title: 'Slide decks',
+      summary: 'The Azion presentation master.',
+      lead: 'The presentation master, with cover, section, content, chart and closing slides, in PowerPoint and Google Slides, with a preview of each slide.'
+    },
+    templatesDocuments: {
+      title: 'Documents',
+      summary: 'Letterhead, proposals and administrative documents.',
+      lead: 'Letterhead, proposal and administrative documents, where the extended technologies lockup belongs, in Word and Google Docs.'
+    },
+    templatesSpreadsheets: {
+      title: 'Spreadsheets',
+      summary: 'Spreadsheets with the Azion brand.',
+      lead: 'Spreadsheet templates with the Azion brand, in Excel and Google Sheets.'
+    },
+    templatesSocial: {
+      title: 'Social and events',
+      summary: 'Posts, banners, badges and the email signature.',
+      lead: 'Post and banner sizes for social networks, event badges and the email signature.'
+    },
+    templatesFonts: {
+      title: 'Brand fonts',
+      summary: 'The brand font files.',
+      lead: 'The brand font files, kept here if their licence does not allow a public download.'
+    }
+  },
   logo: 'Logo',
-  illustration: 'Illustration',
+  illustration: 'Illustration and imagery',
   productNames: 'Product and solution names',
   productNamesLead: 'Every official Azion product and solution name, spelled as it is written.',
   products: 'Products',

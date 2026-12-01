@@ -4,6 +4,8 @@
 
   import AreaIndex from '../components/area-index.vue'
   import { messages, pageTitle } from '../lib/i18n'
+  import { areaCards } from '../lib/nav'
+  import BrandOverview from './planned/brand.vue'
 
   const t = messages
   useHead({
@@ -11,10 +13,7 @@
     meta: [{ name: 'description', content: computed(() => t.value.brandIntro) }]
   })
 
-  const items = computed(() => [
-    { title: t.value.logo, to: '/brand/logo', text: t.value.brandLead },
-    { title: t.value.illustration, to: '/brand/illustration', text: t.value.illustrationsLead }
-  ])
+  const items = computed(() => areaCards(t.value, 'brand').filter((item) => item.to !== '/brand'))
 </script>
 
 <template>
@@ -22,6 +21,7 @@
     :title="t.areaBrand"
     :description="t.brandIntro"
     :items="items"
-    :note="t.brandMore"
-  />
+  >
+    <BrandOverview />
+  </AreaIndex>
 </template>

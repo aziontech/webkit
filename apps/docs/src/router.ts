@@ -1,6 +1,6 @@
 import type { RouteRecordRaw } from 'vue-router'
 
-import { AREA_PAGES, assetsTarget, MOVED, WEBSITE_INDEXES } from './lib/areas'
+import { AREA_PAGES, assetsTarget, MOVED, PLANNED_PAGES, WEBSITE_INDEXES } from './lib/areas'
 import { MOVED_FROM_FOUNDATIONS } from './lib/patterns'
 
 export const routes: RouteRecordRaw[] = [
@@ -79,6 +79,12 @@ export const routes: RouteRecordRaw[] = [
     name: 'templates',
     component: () => import('./pages/templates-page.vue')
   },
+  ...PLANNED_PAGES.map((page) => ({
+    path: page.path,
+    name: `planned:${page.path}`,
+    component: () => import('./pages/planned-page.vue'),
+    meta: { plannedPage: page.path }
+  })),
   {
     path: '/frame/block/:id(.*)/:state',
     name: 'block-frame',

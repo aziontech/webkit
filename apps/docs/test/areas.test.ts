@@ -1,18 +1,22 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
 
 import { buildIndex } from '../plugins/content.ts'
 import { buildNames } from '../plugins/docs-plugin.ts'
 import {
+  AREA_MENUS,
   AREA_PAGES,
   AREA_ROUTES,
-  AREAS,
   areaOf,
+  AREAS,
   assetsTarget,
   isWebsiteCategory,
   MOVED,
-  PAGE_FRAME_COMPONENTS
+  PAGE_FRAME_COMPONENTS,
+  PLANNED_AREA_HOMES,
+  PLANNED_PAGES,
+  plannedBody
 } from '../src/lib/areas.ts'
 import { FOUNDATION_SLUGS } from '../src/lib/foundations.ts'
 import { PATTERN_SLUGS } from '../src/lib/patterns.ts'
@@ -120,10 +124,121 @@ test('the names page lists every official product and solution', () => {
   assert.ok(names.products.every((group) => group.items.every((item) => item.icon)))
 })
 
-test('Templates is a locked notice only: no files, no index, not in search', () => {
+const PROPOSAL = {
+  brand: [
+    '/brand',
+    '/brand/logo',
+    '/brand/colour',
+    '/brand/typography',
+    '/brand/illustration',
+    '/brand/partners',
+    '/brand/downloads'
+  ],
+  content: [
+    '/content',
+    '/content/interface-text',
+    '/content/names',
+    '/content/sample-data',
+    '/content/messages',
+    '/content/glossary'
+  ],
+  'product-ui': [
+    '/product-ui',
+    '/components',
+    '/blocks',
+    '/patterns',
+    '/product-ui/demos',
+    '/product-ui/releases'
+  ],
+  website: [
+    '/website',
+    '/website/rules',
+    '/website/sections',
+    '/website/elements',
+    '/website/frame',
+    '/website/docs',
+    '/website/page-files'
+  ],
+  templates: [
+    '/templates',
+    '/templates/slides',
+    '/templates/documents',
+    '/templates/spreadsheets',
+    '/templates/social',
+    '/templates/fonts'
+  ]
+} as const
+
+test('every page the areas proposal lists is built, in its area and in its sidebar, in order', () => {
+  for (const [id, paths] of Object.entries(PROPOSAL)) {
+    assert.deepEqual(AREA_MENUS[id as keyof typeof AREA_MENUS], [...paths], id)
+    for (const path of paths) {
+      assert.ok(prerendered.has(path), `${path} is built`)
+      assert.equal(area(path), id, path)
+    }
+  }
+  assert.ok(prerendered.has('/foundations/icons'))
+  const nav = read('src/lib/nav.ts')
+  for (const id of Object.keys(PROPOSAL)) assert.match(nav, new RegExp(`menu\\(t, '${id}'\\)`), id)
+  const sideNav = read('src/components/side-nav.vue')
+  for (const name of ['brandGroups', 'contentGroups', 'templatesGroups', 'websiteGroups'])
+    assert.match(sideNav, new RegExp(`return ${name}\\(t\\)`), name)
+})
+
+test('a page still being written has its own body file with a Coming soon state', () => {
+  const bodies = [
+    ...PLANNED_PAGES.map((page) => page.path),
+    ...Object.keys(PLANNED_AREA_HOMES).map((id) => `/${id}`)
+  ]
+  for (const path of bodies) {
+    const file = `src/pages/planned/${plannedBody(path)}`
+    assert.ok(existsSync(new URL(`../${file}`, import.meta.url)), file)
+    assert.match(read(file), /<PlannedNotice/, file)
+  }
+  assert.match(read('src/pages/brand-page.vue'), /from '\.\/planned\/brand\.vue'/)
+  assert.match(read('src/pages/content-page.vue'), /from '\.\/planned\/content\.vue'/)
+  const notice = read('src/components/planned-notice.vue')
+  assert.match(notice, /<EmptyState/)
+  assert.match(notice, /t\.comingSoon/)
+  assert.match(notice, /t\.templatesComingSoon/)
+  const quoted = `(?:'[^']+'|"[^"]+")`
+  const keys = [...PLANNED_PAGES.map((page) => page.key), ...Object.values(PLANNED_AREA_HOMES)]
+  for (const catalog of ['src/lib/i18n.ts', 'src/lib/i18n-pt-br.ts', 'src/lib/i18n-es.ts']) {
+    const text = read(catalog)
+    for (const key of keys)
+      assert.match(
+        text,
+        new RegExp(`\\b${key}: \\{\\s*title: ${quoted},\\s*summary: ${quoted},\\s*lead: ${quoted}`),
+        `${catalog} ${key}`
+      )
+    for (const key of ['comingSoon', 'plannedNote', 'aiBrandContentTitle', 'aiBrandContentLead'])
+      assert.match(text, new RegExp(`\\b${key}:\\s*${quoted}`), `${catalog} ${key}`)
+  }
+})
+
+test('a page still being written stays out of site search, llms, the catalog and the MCP', () => {
+  const search = read('src/components/search-command.vue')
+  assert.doesNotMatch(search, /PLANNED|planned/)
+  for (const page of PLANNED_PAGES) assert.ok(!search.includes(`'${page.path}'`), page.path)
+  assert.doesNotMatch(read('plugins/content.ts'), /PLANNED|planned|templates/i)
+  assert.ok(PLANNED_PAGES.every((page) => !AREA_PAGES.some((item) => item.path === page.path)))
+})
+
+test('Templates is a locked notice only: no files, no downloads, no index, not in search', () => {
   const page = read('src/pages/templates-page.vue')
   assert.match(page, /noindex/)
-  assert.doesNotMatch(page, /href=|<a\b|Button/)
+  assert.match(page, /az az-lock/)
+  const files = /download|\.(pptx?|potx|docx?|dotx|xlsx?|key|pdf|zip|ttf|otf|woff2?)\b|<Button/i
+  assert.doesNotMatch(page, files)
+  const planned = read('src/pages/planned-page.vue')
+  assert.match(planned, /area === 'templates'/)
+  assert.match(planned, /'noindex, nofollow'/)
+  for (const item of PLANNED_PAGES.filter((entry) => entry.area === 'templates')) {
+    const body = read(`src/pages/planned/${plannedBody(item.path)}`)
+    assert.match(body, /\bteam\b/, item.path)
+    assert.doesNotMatch(body, files, item.path)
+    assert.doesNotMatch(body, /href=|<a\b/, item.path)
+  }
   assert.doesNotMatch(read('src/components/search-command.vue'), /templates/i)
   assert.doesNotMatch(read('plugins/content.ts'), /templates/i)
 })

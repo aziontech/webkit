@@ -3,30 +3,29 @@
   import { computed } from 'vue'
 
   import AreaIndex from '../components/area-index.vue'
-  import { AREA_PAGES } from '../lib/areas'
   import { messages, pageTitle } from '../lib/i18n'
+  import { areaCards } from '../lib/nav'
+  import VoiceAndTone from './planned/content.vue'
 
   const t = messages
+  const voice = computed(() => t.value.planned.contentVoice)
   useHead({
-    title: computed(() => pageTitle(t.value.areaContent)),
+    title: computed(() => pageTitle(voice.value.title)),
     meta: [{ name: 'description', content: computed(() => t.value.contentIntro) }]
   })
 
-  const items = computed(() => [
-    ...AREA_PAGES.filter((page) => page.area === 'content').map((page) => ({
-      title: page.title,
-      to: page.path,
-      text: page.summary
-    })),
-    { title: t.value.productNames, to: '/content/names', text: t.value.productNamesLead }
-  ])
+  const items = computed(() =>
+    areaCards(t.value, 'content').filter((item) => item.to !== '/content')
+  )
 </script>
 
 <template>
   <AreaIndex
-    :title="t.areaContent"
+    :title="voice.title"
     :description="t.contentIntro"
+    :breadcrumbs="[{ label: t.areaContent }, { label: voice.title }]"
     :items="items"
-    :note="t.contentMore"
-  />
+  >
+    <VoiceAndTone />
+  </AreaIndex>
 </template>

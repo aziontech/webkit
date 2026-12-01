@@ -1,11 +1,14 @@
 import index from 'virtual:docs-nav'
 
 import {
+  AREA_MENUS,
   AREA_PAGES,
   type AreaId,
   AREAS,
   isWebsiteCategory,
+  type MenuArea,
   PAGE_FRAME_COMPONENTS,
+  PLANNED_PAGES,
   WEBSITE_BLOCKS,
   WEBSITE_INDEX_CATEGORIES,
   WEBSITE_INDEX_LABEL,
@@ -13,6 +16,7 @@ import {
   type WebsiteIndex
 } from './areas'
 import { FOUNDATIONS } from './foundations'
+import type { Messages } from './i18n'
 import { PATTERN_GROUPS, patternHref, PRODUCT_PATTERNS } from './patterns'
 import { groupLabel, titleCase } from './words'
 
@@ -127,57 +131,58 @@ export function websiteBlocks(view: WebsiteIndex): NavItem[] {
   return view === 'frame' || view === 'docs' ? blockItem(WEBSITE_BLOCKS[view]) : []
 }
 
-type AreaLabels = Record<
-  | 'areaBrand'
-  | 'areaContent'
-  | 'areaProductUi'
-  | 'areaWebsite'
-  | 'foundations'
-  | 'start'
-  | 'homeNav'
-  | 'getStarted'
-  | 'forAi'
-  | 'logo'
-  | 'illustration'
-  | 'productNames'
-  | 'icons'
-  | 'components'
-  | 'blocks'
-  | 'patterns'
-  | 'overview'
-  | 'pageSections'
-  | 'pageElements'
-  | 'pageFrame'
-  | 'docsPieces',
-  string
->
+type AreaLabels = Messages
+
+export type AreaCard = { title: string; to: string; text: string }
+
+const FIXED_CARDS: Record<string, (t: AreaLabels) => Omit<AreaCard, 'to'>> = {
+  '/brand': (t) => ({
+    title: t.planned.brandOverview.title,
+    text: t.planned.brandOverview.summary
+  }),
+  '/brand/logo': (t) => ({ title: t.logo, text: t.brandLead }),
+  '/brand/illustration': (t) => ({ title: t.illustration, text: t.illustrationsLead }),
+  '/content': (t) => ({
+    title: t.planned.contentVoice.title,
+    text: t.planned.contentVoice.summary
+  }),
+  '/content/names': (t) => ({ title: t.productNames, text: t.productNamesLead }),
+  '/product-ui': (t) => ({ title: t.getStarted, text: t.productUiIntro }),
+  '/components': (t) => ({ title: t.components, text: '' }),
+  '/blocks': (t) => ({ title: t.blocks, text: '' }),
+  '/patterns': (t) => ({ title: t.patterns, text: t.patternsLead }),
+  '/website': (t) => ({ title: t.overview, text: t.websiteIntro }),
+  '/templates': (t) => ({ title: t.overview, text: t.templatesIntro })
+}
+
+function areaCard(t: AreaLabels, to: string): AreaCard {
+  const fixed = FIXED_CARDS[to]
+  if (fixed) {
+    const { title, text } = fixed(t)
+    return { title, to, text }
+  }
+  const planned = PLANNED_PAGES.find((page) => page.path === to)
+  if (planned)
+    return { title: t.planned[planned.key].title, to, text: t.planned[planned.key].summary }
+  const view = WEBSITE_INDEXES.find((name) => `/website/${name}` === to)
+  if (view) return { title: t[WEBSITE_INDEX_LABEL[view]], to, text: '' }
+  const page = AREA_PAGES.find((item) => item.path === to)
+  return { title: page?.title ?? to, to, text: page?.summary ?? '' }
+}
+
+export const areaCards = (t: AreaLabels, area: MenuArea): AreaCard[] =>
+  AREA_MENUS[area].map((to) => areaCard(t, to))
+
+const menu = (t: AreaLabels, area: MenuArea): NavItem[] =>
+  areaCards(t, area).map((card) => ({ label: card.title, to: card.to }))
 
 export function productUiGroup(t: AreaLabels): NavGroup {
-  return {
-    label: t.areaProductUi,
-    items: [
-      { label: t.getStarted, to: '/product-ui' },
-      { label: t.components, to: '/components' },
-      { label: t.blocks, to: '/blocks' },
-      { label: t.patterns, to: '/patterns' }
-    ]
-  }
+  return { label: t.areaProductUi, items: menu(t, 'product-ui') }
 }
 
 export function websiteGroups(t: AreaLabels): NavGroup[] {
-  const rules = AREA_PAGES.find((page) => page.path === '/website/rules')
   return [
-    {
-      label: t.areaWebsite,
-      items: [
-        { label: t.overview, to: '/website' },
-        { label: rules?.title ?? '', to: '/website/rules' },
-        ...WEBSITE_INDEXES.map((view) => ({
-          label: t[WEBSITE_INDEX_LABEL[view]],
-          to: `/website/${view}`
-        }))
-      ]
-    },
+    { label: t.areaWebsite, items: menu(t, 'website') },
     ...WEBSITE_INDEXES.map((view) => ({
       id: `website-${view}`,
       label: t[WEBSITE_INDEX_LABEL[view]],
@@ -187,33 +192,23 @@ export function websiteGroups(t: AreaLabels): NavGroup[] {
 }
 
 export function brandGroups(t: AreaLabels): NavGroup[] {
-  return [
-    {
-      label: t.areaBrand,
-      items: [
-        { label: t.logo, to: '/brand/logo' },
-        { label: t.illustration, to: '/brand/illustration' }
-      ]
-    }
-  ]
+  return [{ label: t.areaBrand, items: menu(t, 'brand') }]
 }
 
 export function contentGroups(t: AreaLabels): NavGroup[] {
-  return [
-    {
-      label: t.areaContent,
-      items: [
-        ...AREA_PAGES.filter((page) => page.area === 'content').map((page) => ({
-          label: page.title,
-          to: page.path
-        })),
-        { label: t.productNames, to: '/content/names' }
-      ]
-    }
-  ]
+  return [{ label: t.areaContent, items: menu(t, 'content') }]
 }
 
-const AREA_NAV_LABEL: Partial<Record<AreaId, keyof AreaLabels>> = {
+export function templatesGroups(t: AreaLabels): NavGroup[] {
+  return [{ label: t.areaTemplates, items: menu(t, 'templates') }]
+}
+
+const AREA_NAV_LABEL: Partial<
+  Record<
+    AreaId,
+    'areaBrand' | 'areaContent' | 'foundations' | 'areaProductUi' | 'areaWebsite' | 'forAi'
+  >
+> = {
   brand: 'areaBrand',
   content: 'areaContent',
   foundations: 'foundations',

@@ -94,3 +94,17 @@ test('the site is Azion Design and the library is Azion UI (OD-1129-27, OD-1129-
   }
   assert.match(read('pages/home-page.vue'), /title: pageTitle\(\)/)
 })
+
+test('a page still being written takes every word from the three catalogs', () => {
+  const files = [
+    'pages/planned-page.vue',
+    'components/planned-notice.vue',
+    ...vueFiles('pages/planned/')
+  ]
+  assert.ok(files.length > 10)
+  for (const file of files) {
+    const template = read(file).split('<template>')[1] ?? ''
+    assert.doesNotMatch(template, />\s*[A-Za-z][^<{]*</, file)
+    assert.doesNotMatch(template, /\s(title|description)="[A-Za-z]/, file)
+  }
+})

@@ -29,7 +29,7 @@
 
   import { useRouteFocus } from '../composables/use-route-focus'
   import { activeArea } from '../lib/active-area'
-  import { AREAS } from '../lib/areas'
+  import { AREA_LABEL, AREAS } from '../lib/areas'
   import { LOCALES, messages } from '../lib/i18n'
   import { searchOpen } from '../lib/search-open'
   import { settings } from '../lib/settings'
@@ -79,16 +79,6 @@
   const route = useRoute()
   const t = messages
   const navOpen = ref(false)
-
-  const AREA_LABEL = {
-    brand: 'areaBrand',
-    content: 'areaContent',
-    foundations: 'foundations',
-    'product-ui': 'areaProductUi',
-    website: 'areaWebsite',
-    templates: 'areaTemplates',
-    ai: 'aiNav'
-  } as const
 
   const sections = computed(() =>
     AREAS.map((area) => ({

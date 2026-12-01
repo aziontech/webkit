@@ -6,7 +6,7 @@
 
   import MarkdownParts from '../components/markdown-parts.vue'
   import TableOfContents from '../components/table-of-contents.vue'
-  import { AREA_PAGES, AREAS } from '../lib/areas'
+  import { AREA_LABEL, AREA_PAGES, AREAS } from '../lib/areas'
   import { cached, keys } from '../lib/data'
   import { messages, pageTitle } from '../lib/i18n'
   import type { MarkdownDoc } from '../lib/types'
@@ -14,12 +14,6 @@
 
   const route = useRoute()
   const t = messages
-
-  const AREA_LABEL = {
-    content: 'areaContent',
-    'product-ui': 'areaProductUi',
-    website: 'areaWebsite'
-  } as const
 
   const page = computed(() => AREA_PAGES.find((item) => item.path === route.meta.areaPage))
   const doc = computed(() =>
@@ -31,7 +25,7 @@
     const current = page.value
     if (!current) return []
     const area = AREAS.find((item) => item.id === current.area)
-    const label = t.value[AREA_LABEL[current.area as keyof typeof AREA_LABEL]]
+    const label = t.value[AREA_LABEL[current.area]]
     return area && area.to !== current.path
       ? [{ label, href: area.to }, { label: current.title }]
       : [{ label }, { label: current.title }]

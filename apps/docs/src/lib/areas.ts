@@ -5,6 +5,16 @@ export type AreaId =
 
 type Area = { id: AreaId; to: string; locked?: boolean }
 
+export const AREA_LABEL = {
+  brand: 'areaBrand',
+  content: 'areaContent',
+  foundations: 'foundations',
+  'product-ui': 'areaProductUi',
+  website: 'areaWebsite',
+  templates: 'areaTemplates',
+  ai: 'aiNav'
+} as const satisfies Record<AreaId, string>
+
 export const AREAS: Area[] = [
   { id: 'brand', to: '/brand' },
   { id: 'content', to: '/content' },
@@ -99,6 +109,82 @@ export const WEBSITE_INDEX_CATEGORIES: Record<WebsiteIndex, string[]> = {
   docs: ['docs']
 }
 
+export type PlannedKey =
+  | 'brandOverview'
+  | 'brandColour'
+  | 'brandTypography'
+  | 'brandPartners'
+  | 'brandDownloads'
+  | 'contentVoice'
+  | 'contentMessages'
+  | 'contentGlossary'
+  | 'productUiDemos'
+  | 'productUiReleases'
+  | 'websitePageFiles'
+  | 'templatesSlides'
+  | 'templatesDocuments'
+  | 'templatesSpreadsheets'
+  | 'templatesSocial'
+  | 'templatesFonts'
+
+export type PlannedPage = { path: string; area: AreaId; key: PlannedKey }
+
+export const PLANNED_PAGES: PlannedPage[] = [
+  { path: '/brand/colour', area: 'brand', key: 'brandColour' },
+  { path: '/brand/typography', area: 'brand', key: 'brandTypography' },
+  { path: '/brand/partners', area: 'brand', key: 'brandPartners' },
+  { path: '/brand/downloads', area: 'brand', key: 'brandDownloads' },
+  { path: '/content/messages', area: 'content', key: 'contentMessages' },
+  { path: '/content/glossary', area: 'content', key: 'contentGlossary' },
+  { path: '/product-ui/demos', area: 'product-ui', key: 'productUiDemos' },
+  { path: '/product-ui/releases', area: 'product-ui', key: 'productUiReleases' },
+  { path: '/website/page-files', area: 'website', key: 'websitePageFiles' },
+  { path: '/templates/slides', area: 'templates', key: 'templatesSlides' },
+  { path: '/templates/documents', area: 'templates', key: 'templatesDocuments' },
+  { path: '/templates/spreadsheets', area: 'templates', key: 'templatesSpreadsheets' },
+  { path: '/templates/social', area: 'templates', key: 'templatesSocial' },
+  { path: '/templates/fonts', area: 'templates', key: 'templatesFonts' }
+]
+
+export const PLANNED_AREA_HOMES: Partial<Record<AreaId, PlannedKey>> = {
+  brand: 'brandOverview',
+  content: 'contentVoice'
+}
+
+export type MenuArea = 'brand' | 'content' | 'product-ui' | 'website' | 'templates'
+
+const plannedIn = (area: AreaId) =>
+  PLANNED_PAGES.filter((page) => page.area === area).map((page) => page.path)
+
+export const AREA_MENUS: Record<MenuArea, string[]> = {
+  brand: [
+    '/brand',
+    '/brand/logo',
+    '/brand/colour',
+    '/brand/typography',
+    '/brand/illustration',
+    '/brand/partners',
+    '/brand/downloads'
+  ],
+  content: [
+    '/content',
+    '/content/interface-text',
+    '/content/names',
+    '/content/sample-data',
+    ...plannedIn('content')
+  ],
+  'product-ui': ['/product-ui', '/components', '/blocks', '/patterns', ...plannedIn('product-ui')],
+  website: [
+    '/website',
+    '/website/rules',
+    ...WEBSITE_INDEXES.map((name) => `/website/${name}`),
+    ...plannedIn('website')
+  ],
+  templates: ['/templates', ...plannedIn('templates')]
+}
+
+export const plannedBody = (path: string) => `${path.slice(1).replaceAll('/', '-')}.vue`
+
 export const AREA_ROUTES = [
   '/brand',
   '/brand/logo',
@@ -108,6 +194,7 @@ export const AREA_ROUTES = [
   '/foundations/icons',
   '/templates',
   ...AREA_PAGES.map((page) => page.path),
+  ...PLANNED_PAGES.map((page) => page.path),
   ...WEBSITE_INDEXES.map((name) => `/website/${name}`)
 ]
 

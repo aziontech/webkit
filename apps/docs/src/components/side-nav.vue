@@ -23,6 +23,7 @@
     patternGroups,
     productUiGroup,
     startGroups,
+    templatesGroups,
     websiteGroups
   } from '../lib/nav'
 
@@ -47,6 +48,7 @@
     if (area === 'website') return websiteGroups(t)
     if (area === 'brand') return brandGroups(t)
     if (area === 'content') return contentGroups(t)
+    if (area === 'templates') return templatesGroups(t)
     if (area === 'foundations') return foundationGroups(t)
     return startGroups(t)
   })

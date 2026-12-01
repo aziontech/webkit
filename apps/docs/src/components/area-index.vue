@@ -7,8 +7,10 @@
     title: string
     description: string
     items: { title: string; to: string; text: string }[]
-    note?: string
+    breadcrumbs?: { label: string; href?: string }[]
   }>()
+
+  defineSlots<{ default(): unknown }>()
 </script>
 
 <template>
@@ -18,7 +20,9 @@
     <DocPageHeader
       :title="title"
       :description="description"
+      :breadcrumbs="breadcrumbs"
     />
+    <slot />
     <DocCardGroup :columns="3">
       <DocCard
         v-for="item in items"
@@ -29,12 +33,5 @@
         {{ item.text }}
       </DocCard>
     </DocCardGroup>
-    <p
-      v-if="note"
-      class="max-w-3xl text-body-sm text-(--text-muted)"
-      data-docs-area-note
-    >
-      {{ note }}
-    </p>
   </div>
 </template>

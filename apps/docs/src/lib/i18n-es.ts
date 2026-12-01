@@ -327,16 +327,102 @@ export const es: Messages = {
   areaTemplates: 'Plantillas',
   areaTeamOnly: 'Solo para el equipo de Azion',
   brandIntro: 'Quién es Azion, visualmente.',
-  brandMore: 'Pronto habrá más aquí: reglas del logo, color, tipografía, socios y descargas.',
   contentIntro: 'Cómo escribe Azion.',
-  contentMore: 'Pronto habrá más aquí: voz y tono, mensajes y un glosario.',
   foundationsIntro: 'La base visual y de comportamiento que comparte cada superficie.',
   productUiIntro: 'Azion UI, la biblioteca con la que se construye Azion Console.',
   websiteIntro: 'Cómo construir azion.com y el sitio de la documentación.',
   templatesIntro: 'Presentaciones y documentos, solo para el equipo de Azion.',
   templatesComingSoon: 'Próximamente, para el equipo de Azion',
+  comingSoon: 'Próximamente',
+  plannedNote:
+    'Esta página se está escribiendo. Su dirección y su lugar en el menú no van a cambiar.',
+  aiBrandContentTitle: 'Marca y contenido para agentes',
+  aiBrandContentLead:
+    'Cómo el servidor MCP también responde preguntas de marca y de redacción, como el uso del logo, los nombres de productos y la voz, cuando las páginas de Marca y Contenido estén escritas.',
+  planned: {
+    brandOverview: {
+      title: 'Resumen',
+      summary: 'Quién es Azion, visualmente.',
+      lead: 'Lo que representa la marca en pocas líneas, sus elementos clave de un vistazo y un enlace a cada página de la marca y a las descargas.'
+    },
+    brandColour: {
+      title: 'Color',
+      summary: 'La paleta de la marca para marketing e impresión.',
+      lead: 'La paleta de la marca: el naranja del logo, los grises, el naranja oscuro, el lavanda y los negros, para qué sirve cada uno en marketing e impresión, y cómo se corresponde cada uno con los tokens de color del producto en Fundamentos.'
+    },
+    brandTypography: {
+      title: 'Tipografía',
+      summary: 'Las fuentes de la marca para titulares e impresión.',
+      lead: 'Las fuentes de la marca, los tamaños para titulares e impresión, y su relación con la tipografía del producto, Rubik y Roboto Mono.'
+    },
+    brandPartners: {
+      title: 'Socios y co-branding',
+      summary: 'Cómo va el logo de Azion junto a otro logo.',
+      lead: 'Cómo va el logo de Azion junto al logo de un socio o cliente, la firma extendida con technologies para documentos administrativos y la firma con el eslogan.'
+    },
+    brandDownloads: {
+      title: 'Descargas',
+      summary: 'El paquete de logos y los valores de color.',
+      lead: 'El paquete de logos en SVG y PNG y un archivo con los valores de color. Las fuentes de la marca se suman si su licencia permite la descarga pública; si no, quedan en Plantillas.'
+    },
+    contentVoice: {
+      title: 'Voz y tono',
+      summary: 'Cómo suena Azion.',
+      lead: 'Cómo suena Azion, y cómo cambia el tono entre una página de lanzamiento, un error y una respuesta de soporte, con pares de Hacer y No hacer.'
+    },
+    contentMessages: {
+      title: 'Mensajes y errores',
+      summary: 'Las palabras de errores, estados vacíos, confirmaciones y toasts.',
+      lead: 'Cómo redactar errores, estados vacíos, confirmaciones y toasts. Dónde va cada mensaje sigue en el patrón de Errores de UI de producto; esta página trata de las palabras.'
+    },
+    contentGlossary: {
+      title: 'Glosario y traducción',
+      summary: 'Términos aprobados en inglés, portugués y español.',
+      lead: 'Los términos aprobados en inglés, portugués y español, y las palabras que conviene evitar.'
+    },
+    productUiDemos: {
+      title: 'Demos',
+      summary: 'Flujos completos de la Console con datos de ejemplo.',
+      lead: 'Enlaces a la app de demos: flujos completos de la Console, del onboarding, los recursos y la configuración al soporte y al asistente, con datos de ejemplo.'
+    },
+    productUiReleases: {
+      title: 'Versiones',
+      summary: 'Qué cambió en cada versión.',
+      lead: 'Qué cambió en cada versión de Azion UI y la guía de migración a la 6.0.'
+    },
+    websitePageFiles: {
+      title: 'Escribir un archivo de página',
+      summary: 'Cómo un editor escribe una página como datos.',
+      lead: 'Para editores: cómo se escribe una página como datos, con la lista de secciones y los campos de cada una, y un ejemplo completo.'
+    },
+    templatesSlides: {
+      title: 'Presentaciones',
+      summary: 'La plantilla de presentación de Azion.',
+      lead: 'La plantilla de presentación, con diapositivas de portada, sección, contenido, gráfico y cierre, en PowerPoint y Google Slides, con una vista previa de cada diapositiva.'
+    },
+    templatesDocuments: {
+      title: 'Documentos',
+      summary: 'Membrete, propuestas y documentos administrativos.',
+      lead: 'Membrete, propuesta y documentos administrativos, donde va la firma extendida con technologies, en Word y Google Docs.'
+    },
+    templatesSpreadsheets: {
+      title: 'Hojas de cálculo',
+      summary: 'Hojas de cálculo con la marca Azion.',
+      lead: 'Plantillas de hoja de cálculo con la marca Azion, en Excel y Google Sheets.'
+    },
+    templatesSocial: {
+      title: 'Redes sociales y eventos',
+      summary: 'Publicaciones, banners, credenciales y la firma de correo.',
+      lead: 'Tamaños de publicaciones y banners para redes sociales, credenciales de eventos y la firma de correo.'
+    },
+    templatesFonts: {
+      title: 'Fuentes de la marca',
+      summary: 'Los archivos de las fuentes de la marca.',
+      lead: 'Los archivos de las fuentes de la marca, guardados aquí si su licencia no permite la descarga pública.'
+    }
+  },
   logo: 'Logo',
-  illustration: 'Ilustración',
+  illustration: 'Ilustración e imágenes',
   productNames: 'Nombres de productos y soluciones',
   productNamesLead:
     'Cada nombre oficial de producto y solución de Azion, escrito como corresponde.',

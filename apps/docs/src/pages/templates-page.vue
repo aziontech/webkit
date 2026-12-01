@@ -1,10 +1,13 @@
 <script setup lang="ts">
+  import DocCard from '@aziontech/ui/doc-card'
+  import DocCardGroup from '@aziontech/ui/doc-card-group'
   import DocPageHeader from '@aziontech/ui/doc-page-header'
   import EmptyState from '@aziontech/ui/empty-state'
   import { useHead } from '@unhead/vue'
   import { computed } from 'vue'
 
   import { messages, pageTitle } from '../lib/i18n'
+  import { areaCards } from '../lib/nav'
 
   const t = messages
   useHead({
@@ -14,6 +17,10 @@
       { name: 'robots', content: 'noindex, nofollow' }
     ]
   })
+
+  const kinds = computed(() =>
+    areaCards(t.value, 'templates').filter((item) => item.to !== '/templates')
+  )
 </script>
 
 <template>
@@ -30,5 +37,15 @@
       icon="az az-lock"
       bordered
     />
+    <DocCardGroup :columns="3">
+      <DocCard
+        v-for="item in kinds"
+        :key="item.to"
+        :title="item.title"
+        :href="item.to"
+      >
+        {{ item.text }}
+      </DocCard>
+    </DocCardGroup>
   </div>
 </template>

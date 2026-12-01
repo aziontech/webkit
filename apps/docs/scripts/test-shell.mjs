@@ -315,6 +315,36 @@ await check('an old address forwards to its new area', DESKTOP, async (page, ope
   }
 })
 
+await check(
+  'a page still being written sits in its area sidebar and says Coming soon',
+  DESKTOP,
+  async (page, open) => {
+    for (const [path, title, team] of [
+      ['/brand/colour', 'Colour', false],
+      ['/content/glossary', 'Glossary and translation', false],
+      ['/product-ui/releases', 'Releases', false],
+      ['/website/page-files', 'Writing a page file', false],
+      ['/templates/spreadsheets', 'Spreadsheets', true]
+    ]) {
+      await open(path)
+      if ((await page.locator('#main h1').innerText()).trim() !== title)
+        return `${path}: no ${title}`
+      const current = page.locator('[data-testid="sidebar"] [aria-current="page"]', {
+        hasText: title
+      })
+      if (!(await current.count())) return `${path}: not the current item of its sidebar`
+      const notice = (await page.locator('[data-docs-planned]').innerText()).trim()
+      if (!/Coming soon/.test(notice)) return `${path}: no Coming soon state`
+      const robots = await page.evaluate(
+        () => document.querySelector('meta[name="robots"]')?.getAttribute('content') ?? ''
+      )
+      if (team !== /noindex/.test(robots ?? '')) return `${path}: robots ${robots}`
+      if (team && (await page.locator('#main a[download], #main button').count()))
+        return `${path}: a template page offers a file`
+    }
+  }
+)
+
 await browser.close()
 server.close()
 console.log(results.join('\n'))
