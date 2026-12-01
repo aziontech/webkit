@@ -18,7 +18,7 @@ import { settings } from './lib/settings'
 import { routes } from './router'
 
 if (typeof window !== 'undefined' && !window.location.pathname.startsWith('/frame/')) {
-  void loadDocsShell()
+  setTimeout(() => void loadDocsShell())
   setTimeout(() => void import('@aziontech/ui/utils/cn').then(({ cn }) => cn('p-0', 'p-1')))
 }
 

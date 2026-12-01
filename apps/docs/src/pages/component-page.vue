@@ -11,6 +11,7 @@
   import PreviewNote from '../components/preview-note.vue'
   import RawHtml from '../components/raw-html.vue'
   import TableOfContents from '../components/table-of-contents.vue'
+  import { afterIdle } from '../lib/after-idle'
   import { componentMarkdown, copyText } from '../lib/copy'
   import { cached, index, keys } from '../lib/data'
   import { messages, pageTitle } from '../lib/i18n'
@@ -20,23 +21,23 @@
   import NotFound from './not-found-page.vue'
 
   const ApiTable = defineAsyncComponent({
-    loader: () => import('../components/api-table.vue'),
+    loader: afterIdle(() => import('../components/api-table.vue')),
     hydrate: hydrateOnIdle()
   })
   const DoDont = defineAsyncComponent({
-    loader: () => import('../components/do-dont.vue'),
+    loader: afterIdle(() => import('../components/do-dont.vue')),
     hydrate: hydrateOnIdle()
   })
   const LaterProse = defineAsyncComponent({
-    loader: () => import('@aziontech/ui/doc-prose'),
+    loader: afterIdle(() => import('@aziontech/ui/doc-prose')),
     hydrate: hydrateOnIdle()
   })
   const AsideTableOfContents = defineAsyncComponent({
-    loader: () => import('../components/table-of-contents.vue'),
+    loader: afterIdle(() => import('../components/table-of-contents.vue')),
     hydrate: hydrateOnIdle()
   })
   const LaterExampleCard = defineAsyncComponent({
-    loader: () => import('../components/example-card.vue'),
+    loader: afterIdle(() => import('../components/example-card.vue')),
     hydrate: hydrateOnIdle()
   })
 
