@@ -6,7 +6,8 @@
   import { useRoute, useRouter } from 'vue-router'
 
   import { activeArea } from '../lib/active-area'
-  import { format, messages } from '../lib/i18n'
+  import { isEnglishOnly } from '../lib/areas'
+  import { format, pageMessages } from '../lib/i18n'
   import { nav } from '../lib/nav'
   import { openLevelGroups, sidebarTree } from '../lib/sidebar-tree'
 
@@ -17,14 +18,15 @@
 
   const current = computed(() => route.path.replace(/\/$/, '') || '/')
 
-  const tree = computed(() =>
-    sidebarTree(nav, messages.value, activeArea(current.value), current.value)
-  )
+  const area = computed(() => activeArea(current.value))
+  const words = pageMessages(() => isEnglishOnly(area.value))
+
+  const tree = computed(() => sidebarTree(nav, words.value, area.value, current.value))
 
   const live = ref(!props.prerendered || import.meta.env.DEV)
 
   const stillGroups = computed(() =>
-    openLevelGroups(tree.value, format(messages.value.backTo, { label: tree.value.label }))
+    openLevelGroups(tree.value, format(words.value.backTo, { label: tree.value.label }))
   )
 
   const path = ref<string[]>([...tree.value.path])
@@ -80,6 +82,7 @@
     v-model:open-keys="openKeys"
     :groups="tree.groups"
     :active-id="tree.activeId"
+    :lang="isEnglishOnly(area) ? 'en' : undefined"
     role="presentation"
     @navigate="onNavigate"
   >
@@ -90,6 +93,7 @@
     key="still"
     :groups="stillGroups"
     :active-id="tree.activeId"
+    :lang="isEnglishOnly(area) ? 'en' : undefined"
     role="presentation"
   />
 </template>
