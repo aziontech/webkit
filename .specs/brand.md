@@ -3,27 +3,28 @@ name: brand
 category: content
 structure: monolithic
 status: implemented
-spec_version: 6
+spec_version: 7
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=587-3946
   node_id: 587:3946
-checksum: 1e404c92c1cea89bc81aaa31d7496d4f6524578a17fdfd09121fc41fc67c67ad
+checksum: af75d7d47b1c0af9c711228f5d1fb1e1931071fb1e3e4e2932c4e73df38b895f
 created: 2026-07-13
-last_updated: 2026-11-25
+last_updated: 2026-11-30
 ---
 
 # Brand — Component Spec
 
 ## Purpose
 
-The Azion brand logo, rendered as an inline SVG lockup. A single `variant` prop selects the lockup: `default` (the AZION wordmark) for standard surfaces, `reduced` (the "A" glyph) for compact headers and tight spaces, and `extended` (the AZION wordmark over "technologies") for marketing-oriented layouts. It is the one public way to draw the Azion mark: the drawings live inside the package and are not exported on their own. The lockups that carry the "Move to the Edge" tagline were retired in 6.0.
+The Azion brand logo, rendered as an inline SVG lockup. A single `variant` prop selects the lockup: `default` (the AZION wordmark) for standard surfaces, `reduced` (the "A" glyph) for compact headers, tight spaces, social avatars and favicons, `extended` (the AZION wordmark over "technologies") for company and administrative documents, and `tagline` (the AZION wordmark beside "THE WEB PLATFORM FOR MODERN WORKLOADS") for brand moments that introduce Azion, such as a page footer, a slide or an event piece. It is the one public way to draw the Azion mark: the drawings live inside the package and are not exported on their own. The lockups that carried the old "Move to the Edge" tagline were retired in 6.0; the `tagline` lockup carries the current tagline from the Brand Book.
 
 ## When to use
 
 - Use Brand only for the Azion logo.
 - The Azion logo in a header, navigation bar, footer, sign-in screen or product mockup.
 - `variant="reduced"` where space is tight (collapsed sidebar, mobile header).
-- `variant="extended"` in marketing layouts that show "AZION technologies".
+- `variant="extended"` in company and administrative documents that show "AZION technologies".
+- `variant="tagline"` where the logo introduces Azion together with its tagline: a site footer, the closing slide of a deck, an event piece.
 - `treatment="monochrome"` where the orange mark cannot be used (a one-colour print, a document, a partner page that asks for a black or white logo); `treatment="knockout"` on an orange `--primary` fill.
 
 ## When NOT to use
@@ -46,9 +47,10 @@ The Azion brand logo, rendered as an inline SVG lockup. A single `variant` prop 
 - For a home link, wrap Brand in an anchor; its `role="img"` and accessible name "Azion" give the link its name.
 - Take the logo only from Brand, never from a copied SVG file or a website URL.
 - Keep clear contrast between the logo and its background, and clear space around it; never shrink it below the `small` size.
-- Show the `extended` lockup at the `large` size: at `small` and `medium` its "technologies" line is a few pixels tall and cannot be read.
+- Show the `extended` and `tagline` lockups at the `large` size: at `small` and `medium` their second line of text is a few pixels tall and cannot be read.
+- Use the `tagline` lockup once per page or piece, never beside a heading that already says the tagline.
 - Do not set the logo next to text or interface elements in the brand primary colour: the signature lockup already carries it.
-- The `color` treatment works on light and dark surfaces: the orange mark stays, and the "technologies" line of the extended lockup follows the text colour (dark on a white background, light on a dark one).
+- The `color` treatment works on light and dark surfaces: the orange mark stays, and the "technologies" line of the extended lockup and the tagline of the tagline lockup follow the text colour (dark on a white background, light on a dark one); the logo orange is never the colour of text.
 - One-colour versions come from `treatment`: `monochrome` is black on light and white on dark, `knockout` is the label colour of an orange `--primary` fill. Never recolour a copy of the drawing.
 
 ## Usage
@@ -67,7 +69,7 @@ The Azion brand logo, rendered as an inline SVG lockup. A single `variant` prop 
 
 | Prop         | Type                                    | Default     | Required | JSDoc                                                                                                                                                                                   |
 | ------------ | --------------------------------------- | ----------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `variant`    | `'default' \| 'reduced' \| 'extended'`  | `'default'` | false    | Brand lockup to render: `default` (AZION wordmark), `reduced` (the "A" glyph for tight spaces), `extended` (wordmark over "technologies").                                              |
+| `variant`    | `'default' \| 'reduced' \| 'extended' \| 'tagline'` | `'default'` | false    | Brand lockup to render: `default` (AZION wordmark), `reduced` (the "A" glyph for tight spaces), `extended` (wordmark over "technologies"), `tagline` (wordmark beside the tagline). |
 | `size`       | `'small' \| 'medium' \| 'large'`        | `'medium'`  | false    | Size token; sets the lockup height (16 / 24 / 32 px) while width scales automatically so each `variant` keeps its own aspect ratio.                                                     |
 | `decorative` | `boolean`                               | `false`     | false    | Hides the mark from assistive tech when visible text beside it already says Azion.                                                                                                      |
 | `treatment`  | `'color' \| 'monochrome' \| 'knockout'` | `'color'`   | false    | How the mark is inked: `color` keeps the orange mark, `monochrome` paints it in one colour (black on light, white on dark), `knockout` paints it in the label colour of an orange fill. |
@@ -96,7 +98,7 @@ _none_
 | Region                                 | Token (TOKENS.md)           |
 | -------------------------------------- | --------------------------- |
 | brand mark (SVG fill, asset-owned)     | `var(--primary)`            |
-| "technologies" line, `monochrome` mark | `var(--text-default)`       |
+| "technologies" line, tagline, `monochrome` mark | `var(--text-default)` |
 | `knockout` mark                        | `var(--primary-foreground)` |
 
 ## Theme gaps
@@ -115,7 +117,7 @@ _none_
 ## Examples
 
 - Default
-- Types — composite story rendering every `variant` value (`default`, `reduced`, `extended`) side-by-side.
+- Types — composite story rendering every `variant` value (`default`, `reduced`, `extended`, `tagline`) side-by-side.
 - Sizes — composite story rendering every `size` value (`small`, `medium`, `large`) side-by-side.
 - Treatments — composite story rendering every `treatment` value (`color`, `monochrome`, `knockout`), each on its background; justified because the treatment changes the colour of the mark, which Types and Sizes do not show.
 

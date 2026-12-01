@@ -5022,3 +5022,17 @@ Budget-raise: phone-input 42.3 KB → 42.35 KB (measured 42.30 KB, over by round
 ## Run R1, lane G1 (2026-11-30)
 
 Budget-raise: timeline-root 2.85 KB → 2.9 KB (measured 2.86 KB): the headingLevel prop that sets the heading level of the empty and failed state titles (OD-1129-3, R1-G1-1)
+
+## Run R1, lane B1 (2026-11-30)
+
+Budget-raise: brand 8.1 KB → 8.15 KB (measured 8.12 KB): the tagline lockup of the Brand Book (`Brand variant="tagline"`, R1-B1-1), whose drawing loads lazily so only a page that shows it pays for it; the entry carries the loader and the fourth variant.
+
+Budget-raise: doc-call-to-action 12.65 KB → 12.75 KB (measured 12.70 KB): the tagline lockup of the Brand Book (`Brand variant="tagline"`, R1-B1-1), whose drawing loads lazily so only a page that shows it pays for it; the entry carries the loader and the fourth variant.
+
+Budget-raise: site-header-section 61.3 KB → 61.35 KB (measured 61.32 KB): the tagline lockup of the Brand Book (`Brand variant="tagline"`, R1-B1-1), whose drawing loads lazily so only a page that shows it pays for it; the entry carries the loader and the fourth variant.
+
+Budget-raise: competitor-comparison-section 21.3 KB → 21.35 KB (measured 21.32 KB): the tagline lockup of the Brand Book (`Brand variant="tagline"`, R1-B1-1), whose drawing loads lazily so only a page that shows it pays for it; the entry carries the loader and the fourth variant.
+
+Budget-raise: site-footer-section 49.25 KB → 49.3 KB (measured 49.24 KB): the tagline lockup of the Brand Book (`Brand variant="tagline"`, R1-B1-1), whose drawing loads lazily so only a page that shows it pays for it; the entry carries the loader and the fourth variant.
+
+Budget-raise: brand-globe-scene 14.9 KB → 14.95 KB (measured 14.90 KB): the tagline lockup of the Brand Book (`Brand variant="tagline"`, R1-B1-1), whose drawing loads lazily so only a page that shows it pays for it; the entry carries the loader and the fourth variant.
