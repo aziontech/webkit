@@ -136,8 +136,8 @@ brandColors.find((color) => color.id === 'orange-700')
 // { label: 'Deep orange', hex: '#CB4D17', rgb: [203, 77, 23], cmyk: [0, 62, 97, 20], pantone: 'Pantone 7579 C', … }
 ```
 
-The wider palette of the Azion Brand Book: greys, the deep orange, lavender and the blacks, with RGB,
-CMYK and Pantone values, the colour pairings that keep contrast, and the three logo inks (orange,
+The wider palette of the Azion Brand Book: grays, the deep orange, lavender and the blacks, with RGB,
+CMYK and Pantone values, the color pairings that keep contrast, and the three logo inks (orange,
 dark `#1E1E1E`, light `#F2F2F2`). It is data for slides, documents, print and the Brand pages, not
 theme tokens: none of these values is a CSS variable, and only the logo orange is in the product
 theme (`--primary`). Interface code uses the semantic variables; a test fails when a component,

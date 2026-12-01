@@ -30,7 +30,7 @@ Every Azion piece should leave people with one feeling: there is no ceiling on w
 | Piece      | In one line                                                                                  | Page                     |
 | ---------- | -------------------------------------------------------------------------------------------- | ------------------------ |
 | Logo       | The AZION wordmark in the logo orange, with three other lockups and three inks.              | Brand › Logo             |
-| Colour     | Black first, light grey for text, one orange accent, lavender as a quiet second accent.      | Brand › Colour           |
+| Color      | Black first, light gray for text, one orange accent, lavender as a quiet second accent.      | Brand › Color            |
 | Typography | Rubik for words; a mono face for claims, labels, big numbers and code.                       | Brand › Typography       |
 | Imagery    | Real product screens in plain frames, textures behind text, the library's own illustrations. | Brand › Imagery          |
 | Icons      | One icon set for the product and the site, product icons named after the product.            | Brand › Iconography      |
@@ -39,11 +39,11 @@ Every Azion piece should leave people with one feeling: there is no ceiling on w
 
 ## Do
 
-- Start every piece from the library: the `Brand` component for the logo, the theme for colours and type, the illustrations and textures for imagery.
+- Start every piece from the library: the `Brand` component for the logo, the theme for colors and type, the illustrations and textures for imagery.
 - Keep one orange per piece, the logo orange `#F3652B`.
-- Check a colour pairing against Brand › Colour before you use it on a slide or in print.
+- Check a color pairing against Brand › Color before you use it on a slide or in print.
 
 ## Don't
 
-- Don't copy a logo, a colour or a font out of an old PDF or deck: take it from this site, so every piece shows the same version.
+- Don't copy a logo, a color or a font out of an old PDF or deck: take it from this site, so every piece shows the same version.
 - Don't mix the old typefaces (Sora, Titillium Web) into new work.

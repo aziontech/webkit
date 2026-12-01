@@ -22,12 +22,12 @@ Each theme ties a product pillar to the ideas it should bring to mind. Write new
 
 | Theme   | Ideas to bring to mind                    | Example line                                                                    |
 | ------- | ----------------------------------------- | ------------------------------------------------------------------------------- |
-| Build   | Innovation, transformation, modernisation | "Everything you need to build, innovate and scale everywhere."                  |
+| Build   | Innovation, transformation, modernization | "Everything you need to build, innovate and scale everywhere."                  |
 | Secure  | Protection, confidentiality, resilience   | "Stop threats before they reach your applications, in real time."               |
 | Observe | Analysis, insight, data-driven decisions  | "Act on insights close to where the data is created."                           |
 | Store   | Data, storage, databases at global scale  | "Keep data close to your users with SQL Database, Object Storage and KV Store." |
 
-Name products exactly as Content › Names lists them, and capitalise them; what a customer creates with a product stays lower case ("Customers use Firewall to protect their applications").
+Name products exactly as Content › Names lists them, and capitalize them; what a customer creates with a product stays lower case ("Customers use Firewall to protect their applications").
 
 ## Do
 

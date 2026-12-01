@@ -3,7 +3,7 @@ export const brandPaletteSource = 'Azion Brand Book v3 (2026-03-17)'
 export const brandColors = [
   {
     id: 'grey-50',
-    label: 'Light grey',
+    label: 'Light gray',
     family: 'neutral',
     hex: '#F4F0F2',
     rgb: [244, 240, 242],
@@ -14,18 +14,18 @@ export const brandColors = [
   },
   {
     id: 'grey-100',
-    label: 'Warm grey',
+    label: 'Warm gray',
     family: 'neutral',
     hex: '#CBC7C8',
     rgb: [203, 199, 200],
     cmyk: [3, 4, 4, 15],
     pantone: 'Pantone 427 C',
-    role: 'A light background that softens white; carries black or grey text and orange accents.',
+    role: 'A light background that softens white; carries black or gray text and orange accents.',
     productToken: null
   },
   {
     id: 'grey-500',
-    label: 'Mid grey',
+    label: 'Mid gray',
     family: 'neutral',
     hex: '#6F6F6F',
     rgb: [111, 111, 111],
@@ -111,7 +111,7 @@ export const brandCombinations = [
       { color: 'purple-300', size: 'body' }
     ],
     marks: ['orange-500', 'purple-300', 'grey-50'],
-    note: 'Any colour of the palette that keeps contrast; orange as a mark or a fill, not as text.'
+    note: 'Any color of the palette that keeps contrast; orange as a mark or a fill, not as text.'
   },
   {
     background: 'grey-100',
@@ -138,7 +138,7 @@ export const brandCombinations = [
       { color: 'purple-300', size: 'body' }
     ],
     marks: ['purple-300', 'grey-50'],
-    note: 'Lavender and light grey only.'
+    note: 'Lavender and light gray only.'
   },
   {
     background: 'orange-500',
@@ -168,22 +168,22 @@ export const brandLogoInks = [
     id: 'orange',
     label: 'Orange',
     hex: '#F3652B',
-    use: 'The preferred ink, on black, white, dark grey and light grey.',
-    avoid: 'Mid greys and any orange background.'
+    use: 'The preferred ink, on black, white, dark gray and light gray.',
+    avoid: 'Mid grays and any orange background.'
   },
   {
     id: 'dark',
     label: 'Dark',
     hex: '#1E1E1E',
-    use: 'On every orange background, and on light or mid greys.',
-    avoid: 'Dark greys and black.'
+    use: 'On every orange background, and on light or mid grays.',
+    avoid: 'Dark grays and black.'
   },
   {
     id: 'light',
     label: 'Light',
     hex: '#F2F2F2',
-    use: 'On black, dark greys and mid greys.',
-    avoid: 'Light greys and any orange background.'
+    use: 'On black, dark grays and mid grays.',
+    avoid: 'Light grays and any orange background.'
   }
 ]
 

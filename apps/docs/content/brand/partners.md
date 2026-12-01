@@ -38,5 +38,5 @@ A customer's logo can support a story about them: a success story, a quote, a ca
 ## Don't
 
 - Don't lock the Azion logo and a partner's logo into one new combined mark.
-- Don't recolour a partner's logo to match the Azion palette, or the Azion logo to match theirs.
+- Don't recolor a partner's logo to match the Azion palette, or the Azion logo to match theirs.
 - Don't put the Azion logo below the others at an Azion event.

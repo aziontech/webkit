@@ -24,13 +24,13 @@ The reduced "A" is its own file. Don't crop it out of the wordmark.
 
 The orange logo is the first choice. When the background takes contrast away from it, switch to the dark or the light ink.
 
-| Ink    | Value     | Use it on                                    | Not on                                      |
-| ------ | --------- | -------------------------------------------- | ------------------------------------------- |
-| Orange | `#F3652B` | Black, white, dark grey, light grey          | Mid greys (the colours vibrate), any orange |
-| Dark   | `#1E1E1E` | Every orange background, light and mid greys | Black and dark greys                        |
-| Light  | `#F2F2F2` | Black, dark greys, mid greys                 | Light greys, any orange                     |
+| Ink    | Value     | Use it on                                    | Not on                                     |
+| ------ | --------- | -------------------------------------------- | ------------------------------------------ |
+| Orange | `#F3652B` | Black, white, dark gray, light gray          | Mid grays (the colors vibrate), any orange |
+| Dark   | `#1E1E1E` | Every orange background, light and mid grays | Black and dark grays                       |
+| Light  | `#F2F2F2` | Black, dark grays, mid grays                 | Light grays, any orange                    |
 
-In the product the `Brand` component picks the ink for you: `treatment="color"` keeps the orange wordmark and draws any text line in the page's text colour, `treatment="monochrome"` follows the theme (near-black in light mode, near-white in dark mode), and `treatment="knockout"` is the label colour of an orange fill. Those values come from the 6.0 theme and differ slightly from the print inks above; that is deliberate. In the orange lockups of the logo pack, "technologies" and the tagline take the dark or the light ink, never orange: the logo orange is never the colour of text.
+In the product the `Brand` component picks the ink for you: `treatment="color"` keeps the orange wordmark and draws any text line in the page's text color, `treatment="monochrome"` follows the theme (near-black in light mode, near-white in dark mode), and `treatment="knockout"` is the label color of an orange fill. Those values come from the 6.0 theme and differ slightly from the print inks above; that is deliberate. In the orange lockups of the logo pack, "technologies" and the tagline take the dark or the light ink, never orange: the logo orange is never the color of text.
 
 ## Clear space
 
@@ -61,9 +61,9 @@ Keep an empty margin around the logo equal to half the height of the "A" on ever
 - Don't stretch, squash or skew the logo.
 - Don't add an outline, a shadow, a glow or any other effect.
 - Don't rotate the logo or set it at an angle.
-- Don't recolour it with a colour outside the three inks.
+- Don't recolor it with a color outside the three inks.
 - Don't retype "AZION" in a font, or change the letters.
-- Don't put the logo on a background that takes its contrast away, such as orange on a mid grey.
+- Don't put the logo on a background that takes its contrast away, such as orange on a mid gray.
 - Don't crowd it: nothing inside the clear space.
 - Don't use the extended lockup on marketing pieces; it belongs to company documents.
 

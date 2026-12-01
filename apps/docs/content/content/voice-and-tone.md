@@ -46,11 +46,11 @@ Where you write sets how far along each range you go. A launch page is bold and 
 
 A good outreach email is personal, leads with its reason, proposes a time, talks about benefits, and ends with one clear next step.
 
-| Part           | Do                                                                                   | Don't                                                                               |
-| -------------- | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
-| Greeting       | "Hi Jane, good to meet you." "Hi Jane, glad we could connect."                       | "Yo, what's up?" "Good afternoon Mrs. Doe."                                         |
-| Call to action | "Can I walk you through a demo on Friday at 10am?" "Want to learn more? Let's talk." | "I'd be honoured to walk you through our platform." "Let's get this party started!" |
-| Sign-off       | "Thanks," "Best," "Talk soon,"                                                       | "Sincerely," "Yours," "Later,"                                                      |
+| Part           | Do                                                                                   | Don't                                                                              |
+| -------------- | ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| Greeting       | "Hi Jane, good to meet you." "Hi Jane, glad we could connect."                       | "Yo, what's up?" "Good afternoon Mrs. Doe."                                        |
+| Call to action | "Can I walk you through a demo on Friday at 10am?" "Want to learn more? Let's talk." | "I'd be honored to walk you through our platform." "Let's get this party started!" |
+| Sign-off       | "Thanks," "Best," "Talk soon,"                                                       | "Sincerely," "Yours," "Later,"                                                     |
 
 ## Do
 
