@@ -10,49 +10,37 @@
 <template>
   <div class="w-[264px] overflow-hidden">
     <SidebarMenuRoot aria-label="Docs">
-      <SidebarMenuGroup label="Docs">
+      <SidebarMenuGroup label="Build">
+        <SidebarMenuItem
+          label="Overview"
+          href="/build"
+        />
         <SidebarMenuSub default-open>
           <SidebarMenuSubTrigger
-            label="Build"
+            label="Applications"
             type="inline"
           />
           <SidebarMenuSubContent>
             <SidebarMenuItem
-              label="Overview"
-              icon=""
-              href="/build"
+              label="Rules Engine"
+              href="/build/rules-engine"
             />
-            <SidebarMenuSub default-open>
-              <SidebarMenuSubTrigger
-                label="Applications"
-                type="inline"
-              />
-              <SidebarMenuSubContent>
-                <SidebarMenuItem
-                  label="Rules Engine"
-                  icon=""
-                  href="/build/rules-engine"
-                />
-                <SidebarMenuItem
-                  label="Cache Settings"
-                  icon=""
-                  href="/build/cache-settings"
-                />
-              </SidebarMenuSubContent>
-            </SidebarMenuSub>
-            <SidebarMenuSub>
-              <SidebarMenuSubTrigger
-                label="Functions"
-                type="inline"
-              />
-              <SidebarMenuSubContent>
-                <SidebarMenuItem
-                  label="Runtime APIs"
-                  icon=""
-                  href="/build/runtime-apis"
-                />
-              </SidebarMenuSubContent>
-            </SidebarMenuSub>
+            <SidebarMenuItem
+              label="Cache Settings"
+              href="/build/cache-settings"
+            />
+          </SidebarMenuSubContent>
+        </SidebarMenuSub>
+        <SidebarMenuSub>
+          <SidebarMenuSubTrigger
+            label="Functions"
+            type="inline"
+          />
+          <SidebarMenuSubContent>
+            <SidebarMenuItem
+              label="Runtime APIs"
+              href="/build/runtime-apis"
+            />
           </SidebarMenuSubContent>
         </SidebarMenuSub>
       </SidebarMenuGroup>

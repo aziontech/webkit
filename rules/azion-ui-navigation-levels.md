@@ -17,8 +17,26 @@ A drawer is not a level either. It has no route, and it opens only at the end of
 screen that owns its item: `rail (level 1 → level 2) → resource list → resource page → tab → drawer
 (large) → nested drawer (medium)`.
 
+## Every site with a header and a sidebar
+
+The same two levels hold on any site whose header picks a part of the site and whose sidebar lists
+that part's pages: a documentation site, this design system's own site, a console. The header is
+the level above the sidebar; the sidebar under it has two levels at most.
+
+| Where            | Control                                                   | Lists                                                                                      |
+| ---------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Header           | the site's sections (`AppHeader`, `DocLayout` `sections`) | the parts of the site                                                                      |
+| Sidebar, level 1 | `SidebarMenu` `groups`                                    | the pages of the part the header picked                                                    |
+| Sidebar, level 2 | the drill level of a level-1 row (`type: 'drill'`)        | the children of that page (every component of a Components page), grouped inside the level |
+
+A group title separates the siblings of one level. It never stands for the children of a row: those
+live in that row's drill level (or, for a few, expanded in place under it), and the level opens with
+the row's own page.
+
 ## Do
 
+- Give a page that has children a drill row on level 1 with its own `href`, and list the children in
+  its level, grouped there (by category, by kind), after a first row that opens the page itself.
 - Put every product in the rail at level 1. A product with 3 or fewer resources lists them as rows
   under its name, on level 1. A product with more than 3 resources is one row that drills into
   level 2, where its resources are listed.
@@ -47,6 +65,10 @@ screen that owns its item: `rail (level 1 → level 2) → resource list → res
   no `ToggleGroup`, `Select` or second tab row that switches between pages. Page navigation is the
   rail; a page has only its `PageTabs`.
 - Do not add a third rail level, or a drill level for a product with 3 or fewer resources.
+- Do not list the children of a row as more groups of the same level after the row's group: a
+  `Product UI` group holding `Components`, followed by `Actions`, `Inputs`, … groups of every
+  component. The groups read as peers of the row, and the reader cannot tell which row owns them.
+- Do not use the header as a sidebar level, or the sidebar as a third level under it.
 - Do not add rail rows that route into one resource, not even as shortcuts into a default resource.
   The rail opens the resource list; the resource's own pages are its tabs.
 - Do not set an active row by hand (`activeId`, a hard-coded `aria-current`) on a page whose route
@@ -131,12 +153,62 @@ const navigation = [
 ]
 ```
 
+### Do (a site with a header)
+
+The header picked Product UI. Components has children, so it is a drill row whose level opens with
+the Components page, then one group per category:
+
+```ts
+const groups = [
+  {
+    label: 'Product UI',
+    items: [
+      { id: '/product-ui', label: 'Get started', href: '/product-ui' },
+      {
+        id: 'level:/components',
+        label: 'Components',
+        href: '/components',
+        type: 'drill',
+        groups: [
+          { items: [{ id: '/components', label: 'Overview', href: '/components' }] },
+          { label: 'Actions', items: [{ id: '/components/button', label: 'Button', href: '/components/button' }] },
+          { label: 'Inputs', items: [{ id: '/components/input', label: 'Input', href: '/components/input' }] }
+        ]
+      }
+    ]
+  }
+]
+```
+
+### Don't (a site with a header)
+
+The same pages with the children of Components listed as sibling groups after the area's group:
+three levels flattened into one list (the docs site's sidebar until 6.0):
+
+```ts
+const groups = [
+  {
+    label: 'Product UI',
+    items: [
+      { id: '/product-ui', label: 'Get started', href: '/product-ui' },
+      { id: '/components', label: 'Components', href: '/components' }
+    ]
+  },
+  { label: 'Actions', items: [{ id: '/components/button', label: 'Button', href: '/components/button' }] },
+  { label: 'Inputs', items: [{ id: '/components/input', label: 'Input', href: '/components/input' }] }
+]
+```
+
 ## Enforcement
 
 - `azion-ui/no-page-navigation-menu` (ESLint, warning) flags a `SidebarMenu` rendered in a page body (under
   `views/` or `pages/`, or with a `PageHeader` / `PageTabs` import) outside a navigation host
   (`Sidebar`, `ConsoleLayout`, `DocLayout`, `AppLayout`). It has no exception. It is static and
   approximate, so it warns.
+- `SidebarMenu` warns in development, in data mode, when its tree has a row that owns children on
+  level 2 (a third level), or a group whose every row routes under the `href` of a row in another
+  group of the same level (`/components/button` under `/components`). The check is
+  `sidebarMenuShapeProblems`; the docs site runs it over every area's sidebar in its tests.
 - `ConsoleLayout` warns in development when a `SidebarMenu` in its default slot has a row whose `href`
   matches a rail row, naming both labels and the route.
 - `npx @aziontech/ui check --url <url,...>` and `/azion-ui-verify` fail a visited route with a duplicate

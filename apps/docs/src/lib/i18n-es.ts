@@ -335,6 +335,7 @@ export const es: Messages = {
   },
   getStarted: 'Primeros pasos',
   overview: 'Resumen',
+  backTo: 'Volver a {label}',
   pageSections: 'Secciones de página',
   pageSectionsLead:
     'Bandas listas para páginas de azion.com, cada una con el id que la página escribe en sus secciones.',

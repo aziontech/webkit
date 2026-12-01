@@ -3,13 +3,13 @@ name: sidebar-menu
 category: navigation
 structure: composition
 status: implemented
-spec_version: 13
+spec_version: 14
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=5993-33335
   node_id: '5993:33335'
-checksum: 171cab8977962019f4a130fadab733533d70e4eb488fcd475c5cc4f96c4944e3
+checksum: 8b756bbb160e404a8d755e8965ac4f425b11bcbb5eed03925904aa124f358d9e
 created: 2026-08-03
-last_updated: 2026-11-27
+last_updated: 2026-12-01
 ---
 
 # SidebarMenu — Component Spec
@@ -77,7 +77,48 @@ mapping is in Tokens, and the single value with no token behind it is in Theme g
 - **Vue Router:** put the route's path in `href` (for a named route, `router.resolve(to).href`), then take over the click in `@navigate`: `(event, node) => { event.preventDefault(); router.push(node.href) }`, and derive `active-id` from the current route. The row stays a real link (open in a new tab, copy link address) while the router does the navigation. A modified click (Ctrl, ⌘, Shift, middle button) should be left to the browser: skip `preventDefault` when `event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0`.
 - Prefer `groups` when the tree is data. Hand-composing a recursive tree with `v-for` means re-implementing recursion in the consuming app; the data path renders through the same sub-components.
 - Draw the elbow with borders, not a glyph: `w-(--spacing-sm) h-4 -left-(--spacing-sm) border-l border-b border-(--border-default) rounded-bl-(--shape-control)` on the row's `::before`, and the continuation on its `::after`, hidden on `:last-child`. All tokens, no SVG, and it scales with the row.
-- Do not nest more than three levels. Past that the indent eats the rail's readable width; restructure with a drill row instead.
+- **A sidebar has two levels at most.** Level 1 is the rows of the root; level 2 is what one of those rows owns, in its drill level (`type: 'drill'`) or expanded in place (`type: 'inline'`). A row's children live in that row's own level, never in a third level and never as a **sibling group** listed after the row's group. A group title separates the siblings of one level; it never stands for the children of a row in another group. The header of the host (the areas of a site, the products switcher of a console) is the level above the sidebar, not a sidebar level. See the Do / Don't below and rule [`azion-ui-navigation-levels`](../rules/azion-ui-navigation-levels.md).
+  - **Do:** put a page that has children on level 1 as a drill row with an `href`, and list its children in its level, grouped there: the level opens with the page itself (an `Overview` row), then one group per kind of child.
+  - **Don't:** list a row on level 1 and then its children as more groups of the same level (the docs site's mistake until 6.0: a `Product UI` group holding `Components`, followed by `Actions`, `Inputs`, … groups of every component). Three levels flattened into one list read as peers, and the reader cannot tell which row owns which group.
+  - In data-driven mode `SidebarMenu` warns in development when the tree breaks this: a group whose every row routes under the `href` of a row in another group of the same level (`/components/button` under `/components`), or a row that owns children on level 2. The check is `sidebarMenuShapeProblems` in `lib/menu-shape.ts`; a host that builds its tree from data can run it in its own tests.
+
+  ```ts
+  // Do: the children live in the drill level of the row that owns them
+  const groups = [
+    {
+      label: 'Product UI',
+      items: [
+        { id: '/product-ui', label: 'Get started', href: '/product-ui' },
+        {
+          id: 'level:/components',
+          label: 'Components',
+          href: '/components',
+          type: 'drill',
+          groups: [
+            { items: [{ id: '/components', label: 'Overview', href: '/components' }] },
+            { label: 'Actions', items: [{ id: '/components/button', label: 'Button', href: '/components/button' }] },
+            { label: 'Inputs', items: [{ id: '/components/input', label: 'Input', href: '/components/input' }] }
+          ]
+        }
+      ]
+    }
+  ]
+
+  // Don't: the children of "Components" listed as sibling groups after its group
+  const flattened = [
+    {
+      label: 'Product UI',
+      items: [
+        { id: '/product-ui', label: 'Get started', href: '/product-ui' },
+        { id: '/components', label: 'Components', href: '/components' }
+      ]
+    },
+    { label: 'Actions', items: [{ id: '/components/button', label: 'Button', href: '/components/button' }] },
+    { label: 'Inputs', items: [{ id: '/components/input', label: 'Input', href: '/components/input' }] }
+  ]
+  ```
+
+- Past two levels the indent also eats the rail's readable width; restructure a deeper tree into drill rows on level 1 instead of nesting.
 - A drill row navigates **on its one activation**, not through a second target. Splitting the row into a link plus a drill affordance is what costs a second tab stop and nests interactive elements — that shape stays rejected. Instead the single button both pushes the level and emits `navigate`, so the consumer routes to the level's landing page as it opens: one target, one tab stop, and the user never opens a second-level menu while still looking at the page they came from. The landing page is still the first item inside the level, so the level reads complete on its own.
 
 ## Usage
@@ -537,7 +578,7 @@ and the Figma row height), and its `rounded-lg` (8 px) becomes `var(--shape-cont
 
 - Default — a console-style menu inside a `Sidebar` host: two titled `Group`s with an active row.
 - Types — composite story rendering both `SubTrigger` `type` values side-by-side, so the `chevron-down` and `chevron-right` affordances are directly comparable.
-- Condensed — **justified addition.** A three-level recursive tree with the nested indent rail. `Default` renders flat groups and cannot show the rail's nesting, which is the primary reason this component exists over a flat list of groups.
+- Condensed — **justified addition.** A two-level tree with the nested indent rail: condensed rows on level 1 expand their children in place on level 2. `Default` renders flat groups and cannot show the rail's nesting, which is the primary reason this component exists over a flat list of groups.
 - Drill — **justified addition.** The view stack is stateful: pushing a level, the `Back` row, and focus restoration on pop cannot be shown by any static args delta.
 - Disabled — a disabled `SidebarMenu.Item` and a disabled `SubTrigger`, demonstrating that activation is suppressed.
 - ClientRouting — **justified addition.** A data-driven tree whose rows carry `href` and whose `@navigate` hands the path to a client-side router (a stand-in for `router.push`) and moves `active-id`; the one documented way to wire Vue Router, which no args delta can show.
