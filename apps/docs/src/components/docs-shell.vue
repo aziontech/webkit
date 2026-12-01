@@ -29,6 +29,7 @@
 
   import { useRouteFocus } from '../composables/use-route-focus'
   import { activeArea } from '../lib/active-area'
+  import { afterIdle } from '../lib/after-idle'
   import { AREA_LABEL, AREAS } from '../lib/areas'
   import { LOCALES, messages } from '../lib/i18n'
   import { searchOpen } from '../lib/search-open'
@@ -39,10 +40,10 @@
 
   const emit = defineEmits<{ hydrated: [] }>()
 
-  const loadSidebar = () => import('./docs-sidebar.vue')
-  const loadHeaderNav = () => import('./header-nav.vue')
-  const loadHeaderSettings = () => import('./header-settings.vue')
-  const loadSiteFooter = () => import('./site-footer.vue')
+  const loadSidebar = afterIdle(() => import('./docs-sidebar.vue'))
+  const loadHeaderNav = afterIdle(() => import('./header-nav.vue'))
+  const loadHeaderSettings = afterIdle(() => import('./header-settings.vue'))
+  const loadSiteFooter = afterIdle(() => import('./site-footer.vue'))
 
   const WIDE = '(min-width: 64rem)'
 
