@@ -31,20 +31,34 @@ own, `src/pages/planned/<area>-<page>.vue`, which today holds one paragraph on w
 hold and a Coming soon state (`planned-notice.vue`, an `EmptyState`). To write the page, replace
 that body file; the route, sidebar and strings stay. A page still being written is not in site
 search, llms, the catalog or the MCP until it has content. The pages under `/templates/*` say
-"Coming soon, for the Azion team", carry `noindex, nofollow` and hold no files.
+"Coming soon, for the Azion team", carry `noindex, nofollow` and hold no files. Templates will be
+protected by Azion SSO only, for the Azion team (owner decision OD-1201-3): no other sign-in and no
+guest or agency access.
 
 The Brand and Content pages that have content are written in Markdown under `content/` (one file
 per page, its `page:` front matter names the address; see `content/README.md`) and rendered by the
 same pipeline as the rules and skills, so Do / Don't cards, code and links work. A page that is
 only that file is an `AREA_PAGES` entry (`SOURCE_PAGES` in `src/lib/areas.ts`): it renders
-`area-doc-page.vue`, takes its title and summary from the `planned` strings of the three
-catalogs, is in site search, and its Markdown is served at `/llms/<brand|content>/<page>.md` (the
+`area-doc-page.vue`, takes its title and summary from the `planned` strings of the English
+catalog, is in site search, and its Markdown is served at `/llms/<brand|content>/<page>.md` (the
 "View Markdown" action; copied into `dist/llms/` by `docs-plugin.ts`). The npm package never reads
-`apps/`, so these pages are not in the package's `llms.txt`. A page with its own drawings (`/brand`,
+`apps/`, and the text changes, so these pages never ship in the npm package (owner decision
+OD-1201-7): the site's own `/llms.txt` lists them in a "Brand and content" section
+(`brandContentLlms()` in `docs-plugin.ts`), and the package's `llms.txt`, the MCP server and the
+For AI page send agents to that live address. A page with its own drawings (`/brand`,
 `/content`, `/brand/logo`, `/brand/illustration`, `/foundations/icons`) renders its file below them
 with `source-doc.vue` (`PAGE_SOURCES`). `/brand/color` also draws the brand palette from
 `@aziontech/theme/brand-palette` as swatches, with the contrast ratio of each checked pairing
-(`brand-palette.vue`). The body text is English only for now.
+(`brand-palette.vue`). The logo files in `content/brand/logo-files/` are public, served at
+`/logos/<file>.svg`; the brand fonts are public only where their license allows (Rubik and Roboto
+Mono ship with the theme), and the Proto Mono files go to Templates (OD-1201-5).
+
+Brand, Content and Templates are English only and are never translated (OD-1201-6). Their strings
+live only in `src/lib/i18n.ts` (`ENGLISH_ONLY_KEYS` and the `brand*`, `content*` and `templates*`
+planned strings in `src/lib/areas.ts`), never in `i18n-pt-br.ts` or `i18n-es.ts`, and their pages
+wrap their content in `english-only.vue`, which gives it English strings, the English Azion UI
+catalog and `lang="en"` under any site language. The owner of Azion Design writes and approves the
+Brand and Content text himself (OD-1201-4); a change to it goes to him for review.
 
 | Page                                 | Source                                                                                                                                                                                                                                                                                                                                                                                                             |
 | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |

@@ -3,7 +3,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
 
 import { buildIndex } from '../plugins/content.ts'
-import { buildNames } from '../plugins/docs-plugin.ts'
+import { brandContentLlms, buildNames } from '../plugins/docs-plugin.ts'
 import {
   AREA_MENUS,
   AREA_PAGES,
@@ -376,4 +376,36 @@ test('Brand, Content and Templates are English only: no translated strings, page
     'src/components/brand-palette.vue'
   ])
     assert.match(read(file), /usePageMessages\(\)/, file)
+})
+
+test('Brand and Content Markdown lives on the site, never in the npm package', () => {
+  const index = brandContentLlms()
+  assert.match(index, /^## Brand and content$/m)
+  for (const group of ['brand', 'content'])
+    for (const name of readdirSync(new URL(`../content/${group}/`, import.meta.url)).filter(
+      (file) => file.endsWith('.md')
+    ))
+      assert.ok(index.includes(`(/llms/${group}/${name})`), `${group}/${name}`)
+  const plugin = read('plugins/docs-plugin.ts')
+  assert.match(plugin, /brandContentLlms\(\)/)
+  assert.match(plugin, /prefix: '\/logos\/'/)
+  assert.match(read('../../packages/ui/scripts/build-llms.mjs'), /design\.azion\.com/)
+  assert.match(read('../../packages/ui-mcp/src/server.js'), /design\.azion\.com\/llms\.txt/)
+  assert.doesNotMatch(read('../../packages/ui/package.json'), /apps\/docs/)
+})
+
+test('owner answers of 2026-12-01 hold: no uptime figure, no founder bio, a photography placeholder', () => {
+  const sources = ['brand', 'content'].flatMap((group) =>
+    readdirSync(new URL(`../content/${group}/`, import.meta.url))
+      .filter((file) => file.endsWith('.md'))
+      .map((file) => read(`content/${group}/${file}`))
+  )
+  for (const text of sources) {
+    assert.doesNotMatch(text, /100 ?% (uptime|availability)/i)
+    assert.doesNotMatch(text, /founder|biography/i)
+  }
+  const imagery = read('src/pages/brand-illustration-page.vue')
+  assert.match(imagery, /id="photography"/)
+  assert.match(imagery, /t\.brandPhotographyNote/)
+  assert.match(read('content/brand/logo.md'), /Roboto Mono/)
 })

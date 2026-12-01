@@ -373,6 +373,30 @@ await check(
   }
 )
 
+await check(
+  'Brand, Content and Templates stay in English under another language, with a photography placeholder',
+  DESKTOP,
+  async (page, open) => {
+    for (const [path, title] of [
+      ['/pt-BR/brand/logo', 'Logo'],
+      ['/es/content', 'Voice and tone'],
+      ['/pt-BR/templates/slides', 'Slide decks'],
+      ['/es/brand/color', 'Color']
+    ]) {
+      await open(path)
+      if ((await page.locator('#main h1').innerText()).trim() !== title)
+        return `${path}: no ${title}`
+      if (!(await page.locator('#main [lang="en"] h1').count())) return `${path}: h1 not lang=en`
+    }
+    await open('/pt-BR/components')
+    if ((await page.locator('#main h1').innerText()).trim() !== 'Componentes')
+      return 'a Product UI page stopped following the language'
+    await open('/brand/illustration')
+    const photo = page.locator('#photography')
+    if (!/Coming soon/.test(await photo.innerText())) return 'no photography placeholder'
+  }
+)
+
 await browser.close()
 server.close()
 console.log(results.join('\n'))

@@ -3,6 +3,7 @@
   import Card from '@aziontech/ui/card'
   import CopyText from '@aziontech/ui/copy-text'
   import DocPageHeader from '@aziontech/ui/doc-page-header'
+  import EmptyState from '@aziontech/ui/empty-state'
   import Illustration from '@aziontech/ui/illustration'
   import { useHead } from '@unhead/vue'
   import assets from 'virtual:docs-assets'
@@ -82,6 +83,26 @@
             </Card>
           </li>
         </ul>
+      </section>
+      <section
+        id="photography"
+        class="flex max-w-3xl scroll-mt-20 flex-col gap-(--spacing-md)"
+        aria-labelledby="photography-title"
+        data-docs-planned
+      >
+        <h2
+          id="photography-title"
+          class="text-heading-md"
+        >
+          {{ t.brandPhotography }}
+        </h2>
+        <p class="text-body-md text-(--text-default)">{{ t.brandPhotographyLead }}</p>
+        <EmptyState
+          :title="t.comingSoon"
+          :description="t.brandPhotographyNote"
+          icon="az az-file-pen"
+          bordered
+        />
       </section>
       <SourceDoc route="brand-illustration" />
     </div>

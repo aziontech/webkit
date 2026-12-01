@@ -20,6 +20,8 @@ The Azion logo is the AZION wordmark. Its straight lines and square base read as
 
 The reduced "A" is its own file. Don't crop it out of the wordmark.
 
+The tagline of the tagline lockup is set in Roboto Mono, the mono face the product already uses, and drawn as outlines in the lockup. Don't reset it in another face, Proto Mono included: take the lockup as it is.
+
 ## The three inks
 
 The orange logo is the first choice. When the background takes contrast away from it, switch to the dark or the light ink.
@@ -70,3 +72,5 @@ Keep an empty margin around the logo equal to half the height of the "A" on ever
 ## Logo files
 
 The logo pack has every lockup in every ink as a clean SVG, generated from the same drawings the `Brand` component uses: `azion-logo-<lockup>-<ink>.svg`, with `orange-on-dark` and `orange-on-light` for the lockups that carry a line of text.
+
+The logo files are public: anyone may download them from this site at `/logos/<file>`, for example [the default orange logo](/logos/azion-logo-default-orange.svg). Brand › Downloads will list the whole pack.

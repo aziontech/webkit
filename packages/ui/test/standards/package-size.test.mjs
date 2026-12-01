@@ -65,3 +65,18 @@ test('the package ships no dev-only files', () => {
     []
   )
 })
+
+test('the package ships no Brand or Content page: agents read them from the live site', () => {
+  const pages = pack.files
+    .map((file) => file.path)
+    .filter((path) => path.endsWith('.md'))
+    .filter(
+      (path) =>
+        /(^|\/)(brand|content)\/[a-z-]+\.md$/.test(path) ||
+        /^---\n(?:.*\n)*?page: \/(brand|content)\b/.test(readFileSync(join(PKG, path), 'utf-8'))
+    )
+  assert.deepEqual(pages, [])
+  const index = readFileSync(join(PKG, 'llms/llms.txt'), 'utf-8')
+  assert.doesNotMatch(index, /\]\((?:\.?\/)?llms\/(brand|content)\//)
+  assert.match(index, /https:\/\/design\.azion\.com\/llms\.txt/)
+})

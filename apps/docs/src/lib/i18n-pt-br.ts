@@ -312,7 +312,7 @@ export const ptBR: Messages = {
   plannedNote: 'Esta página está sendo escrita. O endereço e o lugar dela no menu não vão mudar.',
   aiBrandContentTitle: 'Marca e conteúdo para agentes',
   aiBrandContentLead:
-    'Como o servidor MCP também responde perguntas sobre marca e escrita, como uso do logo, nomes de produtos e voz, quando as páginas de Marca e Conteúdo estiverem escritas.',
+    'As páginas de Brand e Content são só em inglês e mudam com frequência, por isso não vão no pacote npm. Os agentes as leem neste site: o /llms.txt as lista em Brand and content, cada uma em /llms/brand/<página>.md ou /llms/content/<página>.md. Uso do logo, cores, voz e nomes de produtos vêm de lá.',
   planned: {
     ...en.planned,
     productUiDemos: {

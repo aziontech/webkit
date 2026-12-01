@@ -50,7 +50,9 @@ async function main() {
         'detail), call search_blocks, then get_block, and start from that SFC — never build ' +
         'the screen from scratch. For a single piece, use suggest_component and get_component. ' +
         'For a marketing band, suggest_component returns the page section to import. ' +
-        'Once a page runs, check_page uses it by role and name to prove it works.'
+        'Once a page runs, check_page uses it by role and name to prove it works. ' +
+        'Brand and writing questions (logo use, colors, voice, product names) are not in this ' +
+        'catalog: read https://design.azion.com/llms.txt, section Brand and content.'
     }
   )
 
