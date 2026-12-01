@@ -1,5 +1,15 @@
 <script setup lang="ts">
-  import { computed, h, onMounted, provide, ref, shallowRef, useAttrs, type VNode } from 'vue'
+  import {
+    computed,
+    h,
+    onMounted,
+    provide,
+    ref,
+    shallowRef,
+    useAttrs,
+    type VNode,
+    watch
+  } from 'vue'
 
   import { logicalArrowKey, useDirection } from '../../../composables/use-direction'
   import { useElementListener } from '../../../composables/use-element-listener'
@@ -12,6 +22,7 @@
     SidebarMenuInjectionKey,
     type SidebarMenuNode
   } from './injection-key'
+  import { describeSidebarMenuShapeProblem, sidebarMenuShapeProblems } from './lib/menu-shape'
   import SidebarMenuGroup from './sidebar-menu-group/sidebar-menu-group.vue'
   import SidebarMenuItem from './sidebar-menu-item/sidebar-menu-item.vue'
   import SidebarMenuSub from './sidebar-menu-sub/sidebar-menu-sub.vue'
@@ -79,6 +90,8 @@
   const backHostEl = shallowRef<globalThis.HTMLElement | null>(null)
 
   const seededExpandable = new Set<string>()
+  const dev = (import.meta as ImportMeta & { env?: { DEV?: boolean } }).env?.DEV === true
+  const warnedShapes = new Set<string>()
 
   const setExpanded = (id: string, open: boolean) => {
     if (open === expandedModel.value.includes(id)) return
@@ -104,9 +117,24 @@
     }
   })
 
+  const auditShape = () => {
+    for (const problem of sidebarMenuShapeProblems(props.groups)) {
+      const text = describeSidebarMenuShapeProblem(problem)
+      if (warnedShapes.has(text)) continue
+      warnedShapes.add(text)
+      console.warn(
+        `[azion-ui] <SidebarMenu>: ${text}. A sidebar has two levels at most, and a group ` +
+          'separates the rows of one level only (rule azion-ui-navigation-levels).'
+      )
+    }
+  }
+
   onMounted(() => {
     if (props.enterOnMount) levelState.playEnter()
+    if (dev) auditShape()
   })
+
+  if (dev) watch(() => props.groups, auditShape)
 
   useElementListener(rootEl, 'keydown', (event: globalThis.KeyboardEvent) => {
     const key = logicalArrowKey(event.key, dir.value)
