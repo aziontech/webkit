@@ -20,15 +20,18 @@ Status:
 
 | Status       | Rows |
 | ------------ | ---- |
-| Closed       | 36   |
+| Closed       | 38   |
 | Fixed now    | 11   |
-| Needs owner  | 2    |
+| Needs owner  | 0    |
 | Not measured | 5    |
 
 Updated 2026-11-29 on `run/r1-d3` with the owner's answers (OD-1129-13 to OD-1129-16): the
 shapes and the focus ring stay, chat code blocks take a 14 / 22 size, scrolling after a send
-follows ChatGPT, and maths renders with KaTeX. Two rows still need the owner: the 28 px heading
-line and the 48 px code block header.
+follows ChatGPT, and maths renders with KaTeX.
+
+Updated 2026-12-01 with the owner's last two answers (OD-1201-1, OD-1201-2): the answer heading
+keeps 18 / 24.75 (no new type token) and the code block keeps its 40 px header with the readable
+language name, shared with the docs. No row needs the owner any more, and roadmap 1.10 closes.
 
 ## Layout
 
@@ -72,7 +75,7 @@ line and the 48 px code block header.
 | Prompt bubble fill             | neutral L95                             | neutral L90                                                                                                                      | Closed                                                                                    |
 | Answer text                    | 16 / 26                                 | 16 / 26                                                                                                                          | Closed (CHAT-2, gap 1)                                                                    |
 | Paragraph gap                  | 16                                      | 16                                                                                                                               | Closed                                                                                    |
-| Heading                        | 18 / 28, w600                           | 18 / 24.75, w600                                                                                                                 | Needs owner: a 28 px line is a new type token                                             |
+| Heading                        | 18 / 28, w600                           | 18 / 24.75, w600                                                                                                                 | Closed: 24.75 stays, no new type token (OD-1201-1)                                        |
 | List indent                    | 32                                      | 32, 26 line                                                                                                                      | Closed                                                                                    |
 | Prompt to answer, turn to turn | 36                                      | 36 between messages, but 72 between turns: an empty feedback dialog root sat in the thread as its own item and took a second gap | Fixed now: the dialog adds no box (`FeedbackReasonDialog` forwards its attributes; gap 4) |
 | Hover row under a prompt       | appears on hover                        | reserves its 32 px row under the bubble, visible on hover or focus (always on touch)                                             | Closed: keeps the row from jumping on hover                                               |
@@ -86,7 +89,7 @@ line and the 48 px code block header.
 | ----------------- | --------------------------------------------------------------------------------- | ------------------------------------- | ------------------------------------------------------------------------------- |
 | Inline code       | 0.93 em, w500                                                                     | 14 px, w500                           | Closed (CHAT-2)                                                                 |
 | Code block frame  | r24, tinted fill                                                                  | r8, `--bg-surface-raised`             | Closed: 8 px stays (OD-1129-13)                                                 |
-| Code block header | 48 tall, plain lower-case language                                                | 40 tall, the language's readable name | Needs owner: a change to the shared `CodeBlock`, also used by the docs          |
+| Code block header | 48 tall, plain lower-case language                                                | 40 tall, the language's readable name | Closed: 40 px with the readable name stays, shared with the docs (OD-1201-2)    |
 | Code text         | 16 / 26                                                                           | 14 / 22 (`size="medium"`)             | Fixed now: chat code blocks use `CodeBlock size="medium"`, 14 / 22 (OD-1129-14) |
 | Syntax colours    | five roles                                                                        | `--code-syntax-*`                     | Closed                                                                          |
 | Table             | no frame, no fills, a rule under each row, 14 / 20, padding 8, first column flush | was framed with a filled header       | Fixed now (R1-L8-2)                                                             |
@@ -112,7 +115,8 @@ line and the 48 px code block header.
 
 ## Owner questions
 
-Answered on 2026-11-29 (OD-1129-13 to OD-1129-16), except:
+All answered: OD-1129-13 to OD-1129-16 on 2026-11-29, and on 2026-12-01 the last two:
 
-1. A 28 px heading line in answers (a new type token).
-2. A 48 px `CodeBlock` header in chat (today 40 px, shared with the docs).
+1. A 28 px heading line in answers: no, the 24.75 px line stays (OD-1201-1).
+2. A 48 px `CodeBlock` header in chat: no, the 40 px header with the readable language name stays,
+   shared with the docs (OD-1201-2).
