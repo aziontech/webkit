@@ -25,5 +25,12 @@
       />
       <figcaption class="text-label-sm text-(--text-muted)">extended</figcaption>
     </figure>
+    <figure class="m-0 flex max-w-full flex-col items-start gap-(--spacing-xs)">
+      <Brand
+        variant="tagline"
+        size="large"
+      />
+      <figcaption class="text-label-sm text-(--text-muted)">tagline</figcaption>
+    </figure>
   </div>
 </template>

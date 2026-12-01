@@ -1,5 +1,5 @@
 import { render } from '@testing-library/vue'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import Default from '../../../../examples/brand/default.vue'
 import Sizes from '../../../../examples/brand/sizes.vue'
@@ -12,12 +12,20 @@ import Brand from './brand.vue'
 const KIND_VIEWBOX = {
   default: '0 0 90 18',
   reduced: '0 0 21 18',
-  extended: '0 0 90 34'
+  extended: '0 0 90 34',
+  tagline: '0 0 333 18'
 } as const
 
-const VARIANTS = ['default', 'reduced', 'extended'] as const
+const VARIANTS = ['default', 'reduced', 'extended', 'tagline'] as const
 const SIZES = ['small', 'medium', 'large'] as const
 const TREATMENTS = ['color', 'monochrome', 'knockout'] as const
+
+const drawing = (root: Element) =>
+  vi.waitFor(() => {
+    const svg = root.querySelector('svg')
+    expect(svg).not.toBeNull()
+    return svg as SVGSVGElement
+  })
 
 describe('Brand', () => {
   // --- render + testid ----------------------------------------------------
@@ -46,16 +54,16 @@ describe('Brand', () => {
   })
 
   // --- variant -> rendered lockup + data-variant --------------------------------
-  it.each(VARIANTS)('variant=%s sets data-variant and renders the matching lockup', (variant) => {
-    const { getByTestId } = render(Brand, { props: { variant: variant } })
+  it.each(VARIANTS)(
+    'variant=%s sets data-variant and renders the matching lockup',
+    async (variant) => {
+      const { getByTestId } = render(Brand, { props: { variant: variant } })
 
-    const root = getByTestId('brand')
-    expect(root).toHaveAttribute('data-variant', variant)
-
-    const svg = root.querySelector('svg')
-    expect(svg).not.toBeNull()
-    expect(svg).toHaveAttribute('viewBox', KIND_VIEWBOX[variant])
-  })
+      const root = getByTestId('brand')
+      expect(root).toHaveAttribute('data-variant', variant)
+      expect(await drawing(root)).toHaveAttribute('viewBox', KIND_VIEWBOX[variant])
+    }
+  )
 
   it('defaults to the default lockup when variant is omitted', () => {
     const { getByTestId } = render(Brand)
@@ -77,12 +85,15 @@ describe('Brand', () => {
 
   // Sizing is applied via width:auto on the SVG, so each lockup keeps its own viewBox
   // aspect ratio at any size (the height utility only scales it; width follows the viewBox).
-  it.each(VARIANTS)('keeps the %s lockup viewBox (aspect ratio) intact across sizes', (variant) => {
-    for (const size of SIZES) {
-      const { container } = render(Brand, { props: { variant: variant, size } })
-      expect(container.querySelector('svg')).toHaveAttribute('viewBox', KIND_VIEWBOX[variant])
+  it.each(VARIANTS)(
+    'keeps the %s lockup viewBox (aspect ratio) intact across sizes',
+    async (variant) => {
+      for (const size of SIZES) {
+        const { container } = render(Brand, { props: { variant: variant, size } })
+        expect(await drawing(container)).toHaveAttribute('viewBox', KIND_VIEWBOX[variant])
+      }
     }
-  })
+  )
 
   // --- accessibility ------------------------------------------------------
   it('labels the logo "Azion" by default and marks the inner SVG presentational', () => {
@@ -103,6 +114,7 @@ describe('Brand', () => {
 
   it.each(VARIANTS)('has no accessibility violations for variant=%s', async (variant) => {
     const { container } = render(Brand, { props: { variant: variant } })
+    await drawing(container)
     await expectNoA11yViolations(container)
   })
 
@@ -115,15 +127,16 @@ describe('Brand', () => {
     expect(root.querySelector('svg')).toHaveAttribute('viewBox', KIND_VIEWBOX.default)
   })
 
-  it('renders all three lockups in the composed Types story fixture', () => {
+  it('renders all four lockups in the composed Types story fixture', () => {
     const { getAllByTestId } = render(Types)
 
     const roots = getAllByTestId('brand')
-    expect(roots).toHaveLength(3)
+    expect(roots).toHaveLength(4)
     expect(roots.map((r) => r.getAttribute('data-variant'))).toEqual([
       'default',
       'reduced',
-      'extended'
+      'extended',
+      'tagline'
     ])
   })
 
@@ -149,6 +162,19 @@ describe('Brand', () => {
     const { container } = render(Brand, { props: { variant: 'extended' } })
     const fills = [...container.querySelectorAll('path')].map((path) => path.getAttribute('fill'))
     expect(fills).toContain('currentColor')
+  })
+
+  it('draws the tagline lockup with an orange wordmark and the tagline in the text colour', async () => {
+    const { container } = render(Brand, { props: { variant: 'tagline' } })
+    await drawing(container)
+    const fills = [...container.querySelectorAll('path')].map((path) => path.getAttribute('fill'))
+    expect(fills.filter((fill) => fill === '#F3652B')).toHaveLength(5)
+    expect(fills.filter((fill) => fill === 'currentColor')).toHaveLength(1)
+  })
+
+  it('keeps the tagline lockup inside a narrow container', () => {
+    const { getByTestId } = render(Brand, { props: { variant: 'tagline', size: 'large' } })
+    expect(getByTestId('brand').classList.contains('max-w-full')).toBe(true)
   })
 
   it.each(TREATMENTS)('has no accessibility violations for treatment=%s', async (treatment) => {

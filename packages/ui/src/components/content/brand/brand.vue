@@ -1,11 +1,11 @@
 <script setup lang="ts">
-  import { computed, useAttrs } from 'vue'
+  import { computed, defineAsyncComponent, useAttrs } from 'vue'
 
   import BrandDefault from '../../../svg/azion/default/default.vue'
   import BrandReduced from '../../../svg/azion/min/min.vue'
   import BrandExtended from '../../../svg/azion/technologies/technologies.vue'
 
-  export type BrandVariant = 'default' | 'reduced' | 'extended'
+  export type BrandVariant = 'default' | 'reduced' | 'extended' | 'tagline'
 
   export type BrandSize = 'small' | 'medium' | 'large'
 
@@ -17,7 +17,7 @@
   })
 
   export interface BrandProps {
-    /** Brand lockup to render: `default` (AZION wordmark), `reduced` (the "A" glyph for tight spaces), `extended` (wordmark over "technologies"). */
+    /** Brand lockup to render: `default` (AZION wordmark), `reduced` (the "A" glyph for tight spaces), `extended` (wordmark over "technologies"), `tagline` (wordmark beside the tagline). */
     variant?: BrandVariant
     /** Size token; sets the lockup height (16 / 24 / 32 px) while width scales automatically so each `variant` keeps its own aspect ratio. */
     size?: BrandSize
@@ -34,18 +34,21 @@
     treatment: 'color'
   })
 
+  const BrandTagline = defineAsyncComponent(() => import('../../../svg/azion/tagline/tagline.vue'))
+
   const attrs = useAttrs()
 
   const ROOT_CLASS =
-    'inline-flex items-center text-(--text-default) data-[treatment=knockout]:text-(--primary-foreground) ' +
+    'inline-flex max-w-full items-center text-(--text-default) data-[treatment=knockout]:text-(--primary-foreground) ' +
     'data-[treatment=monochrome]:[&_path]:fill-current data-[treatment=knockout]:[&_path]:fill-current ' +
-    '[&>svg]:w-auto [&[data-size=small]>svg]:h-4 [&[data-size=medium]>svg]:h-6 [&[data-size=large]>svg]:h-8'
+    '*:w-auto *:max-w-full data-[size=small]:*:h-4 data-[size=medium]:*:h-6 data-[size=large]:*:h-8'
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'brand')
 
   const asset = computed(() => {
     if (props.variant === 'reduced') return BrandReduced
     if (props.variant === 'extended') return BrandExtended
+    if (props.variant === 'tagline') return BrandTagline
     return BrandDefault
   })
 </script>

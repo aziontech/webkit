@@ -29,7 +29,8 @@
   {
     "name": "doc-layout",
     "path": "src/components/docs/doc-layout/doc-layout.vue",
-    "limit": "83.25 KB"
+    "limit": "83.25 KB",
+    "entryOnly": true
   },
   {
     "name": "doc-markdown",
@@ -212,7 +213,8 @@
   {
     "name": "doc-call-to-action",
     "path": "src/components/docs/doc-call-to-action/doc-call-to-action.vue",
-    "limit": "12.65 KB"
+    "limit": "12.75 KB",
+    "entryOnly": true
   },
   {
     "name": "doc-callout",
@@ -463,7 +465,8 @@
   {
     "name": "brand-globe-scene",
     "path": "src/assets/globe/brand-globe-scene.vue",
-    "limit": "14.9 KB"
+    "limit": "14.95 KB",
+    "entryOnly": true
   },
   {
     "name": "console-application-scene",
@@ -562,12 +565,13 @@
   {
     "name": "site-header-section",
     "path": "src/components/section/site-header-section/site-header-section.vue",
-    "limit": "61.3 KB"
+    "limit": "61.35 KB",
+    "entryOnly": true
   },
   {
     "name": "competitor-comparison-section",
     "path": "src/components/section/competitor-comparison-section/competitor-comparison-section.vue",
-    "limit": "21.3 KB",
+    "limit": "21.35 KB",
     "entryOnly": true
   },
   {
@@ -729,7 +733,7 @@
   {
     "name": "site-footer-section",
     "path": "src/components/section/site-footer-section/site-footer-section.vue",
-    "limit": "49.25 KB",
+    "limit": "49.3 KB",
     "entryOnly": true
   },
   {
@@ -1652,7 +1656,8 @@
   {
     "name": "brand",
     "path": "src/components/content/brand/brand.vue",
-    "limit": "8.1 KB"
+    "limit": "8.15 KB",
+    "entryOnly": true
   },
   {
     "name": "accordion",
