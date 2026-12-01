@@ -70,10 +70,7 @@
   const levelState = useSidebarMenuLevels(path)
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'sidebar-menu')
-  const role = computed(() => {
-    const value = attrs['role']
-    return typeof value === 'string' ? value : 'navigation'
-  })
+  const role = computed(() => `${attrs['role'] ?? 'navigation'}`)
 
   const ariaLabelAttr = computed(() =>
     role.value === 'presentation' || role.value === 'none'
@@ -94,7 +91,6 @@
 
   const seededExpandable = new Set<string>()
   const dev = (import.meta as ImportMeta & { env?: { DEV?: boolean } }).env?.DEV === true
-  const warnedShapes = new Set<string>()
 
   const setExpanded = (id: string, open: boolean) => {
     if (open === expandedModel.value.includes(id)) return
@@ -120,24 +116,27 @@
     }
   })
 
-  const auditShape = () => {
-    for (const problem of sidebarMenuShapeProblems(props.groups)) {
-      const text = describeSidebarMenuShapeProblem(problem)
-      if (warnedShapes.has(text)) continue
-      warnedShapes.add(text)
-      console.warn(
-        `[azion-ui] <SidebarMenu>: ${text}. A sidebar has two levels at most, and a group ` +
-          'separates the rows of one level only (rule azion-ui-navigation-levels).'
-      )
-    }
-  }
-
   onMounted(() => {
     if (props.enterOnMount) levelState.playEnter()
-    if (dev) auditShape()
   })
 
-  if (dev) watch(() => props.groups, auditShape)
+  if (dev) {
+    const warnedShapes = new Set<string>()
+    const auditShape = () => {
+      for (const problem of sidebarMenuShapeProblems(props.groups)) {
+        const text = describeSidebarMenuShapeProblem(problem)
+        if (warnedShapes.has(text)) continue
+        warnedShapes.add(text)
+        console.warn(
+          `[azion-ui] <SidebarMenu>: ${text}. A sidebar has two levels at most, and a group ` +
+            'separates the rows of one level only (rule azion-ui-navigation-levels).'
+        )
+      }
+    }
+
+    onMounted(auditShape)
+    watch(() => props.groups, auditShape)
+  }
 
   useElementListener(rootEl, 'keydown', (event: globalThis.KeyboardEvent) => {
     const key = logicalArrowKey(event.key, dir.value)
