@@ -27,6 +27,46 @@ pnpm update:visual                    # rewrite the baselines (only inside the P
 | `tests/audit-probe.spec.ts`      | the same pages, plus the component and block indexes and every demo route                                                         | phone (390, light, touch), phone right to left (390, dark) and desktop (1280, light): the audit's measurement probe (tap targets, page overflow, off-screen controls, small text, iOS-zoom fields, keyboard hints on touch, cut labels, unannounced new tabs, controls over text, broken images, values that reorder in right to left), unless `audit-probe-baseline.json` lists the hit |
 | `tests/toolbar-outlines.spec.ts` | the same pages, the docs home also in light                                                                                       | light 390 and 1280: fails on two outlined controls side by side in one header or toolbar (same row, same height) with different border colours; a text field keeps the field outline                                                                                                                                                                                                     |
 
+## Every engine
+
+`tests/engines.spec.ts` runs with its own config, `playwright.engines.config.ts`, and takes no
+screenshots (the baselines stay Chromium only). It opens every example of every component and every
+state of every block on eight projects:
+
+| Project            | Engine and profile                                  |
+| ------------------ | --------------------------------------------------- |
+| `desktop-chromium` | Chromium, 1280 px                                   |
+| `desktop-edge`     | Microsoft Edge (the `msedge` channel), 1280 px      |
+| `desktop-firefox`  | Firefox, 1280 px                                    |
+| `desktop-webkit`   | WebKit, the Safari engine, 1280 px                  |
+| `phone-chromium`   | Pixel 7, 412 px, touch, mobile user agent           |
+| `phone-webkit`     | iPhone 15, 393 px, touch, mobile user agent         |
+| `tablet-chromium`  | Galaxy Tab S9, 640 px, touch (Playwright has no S8) |
+| `tablet-webkit`    | iPad (gen 11), 820 px, touch                        |
+
+A page fails on a script error, a console error, a hydration warning, a failed request to the site,
+an example that renders nothing within 3 s, or sideways scrolling. The first example of each
+component and the primary state of each block also run the doubled-line and region-gap checks, and
+the docs home the band-edge check. The touch paths open and close Select, Combobox, DropdownMenu,
+Dialog, Drawer, Popover and DatePicker by tap (by click on the desktop projects), type in an Input
+and swipe a Carousel (a real touch drag on Chromium, the Next button elsewhere).
+
+Known findings are listed per project (or `*` for every project) and page in
+`engines-baseline.json`, with the reason under `why`; the list only shrinks, and a fixed entry is
+reported as an annotation. One Linux-only artifact is ignored: the WebKit build logs its media
+control icons as failed (`Button failed to load, iconName = …`), which Safari never does.
+
+```bash
+pnpm build:docs
+docker run --rm --ipc=host -v "$PWD":/w -w /w/apps/visual mcr.microsoft.com/playwright:v1.62.0-noble \
+  sh -c 'npx playwright install msedge && npx playwright test -c playwright.engines.config.ts'
+ENGINES_SCOPE=first npx playwright test -c playwright.engines.config.ts --project=phone-webkit   # first example only
+```
+
+`.github/workflows/cross-browser.yml` runs it sharded per project on every pull request that
+touches `packages/ui`, `packages/theme`, `packages/icons` or `apps/`, and every night, beside the
+component suite on Firefox and WebKit.
+
 ## Audit probe
 
 `tests/audit-probe.spec.ts` is the deterministic part of the design audit (ROADMAP 1.12, the

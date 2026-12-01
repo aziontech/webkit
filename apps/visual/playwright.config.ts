@@ -6,6 +6,7 @@ const DEMOS_PORT = 4174
 
 export default defineConfig({
   testDir: './tests',
+  testIgnore: ['engines.spec.ts'],
   snapshotPathTemplate: '{testDir}/../baselines/{arg}{ext}',
   outputDir: './test-results',
   fullyParallel: true,
