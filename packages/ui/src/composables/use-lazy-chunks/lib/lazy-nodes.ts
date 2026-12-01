@@ -1,30 +1,15 @@
 import {
-  Comment,
   computed,
   defineComponent,
-  Fragment,
   type FunctionalComponent,
   h,
-  isVNode,
   onBeforeUpdate,
   shallowRef,
-  type VNode,
-  type VNodeArrayChildren
+  type VNode
 } from 'vue'
 
+import { flattenNodes } from '../../../utils/slot-items'
 import { useLazyChunks } from '../use-lazy-chunks'
-
-function flatten(children: VNodeArrayChildren, out: VNode[] = []): VNode[] {
-  for (const child of children) {
-    if (Array.isArray(child)) flatten(child, out)
-    else if (isVNode(child) && child.type !== Comment) {
-      if (child.type === Fragment && Array.isArray(child.children)) {
-        flatten(child.children as VNodeArrayChildren, out)
-      } else out.push(child)
-    }
-  }
-  return out
-}
 
 const LazyChunk: FunctionalComponent<{ nodes: VNode[] }> = (props) => props.nodes
 LazyChunk.props = ['nodes']
@@ -49,7 +34,7 @@ export default defineComponent({
     onBeforeUpdate(() => {
       if (slots['default'] !== slot.value) slot.value = slots['default']
     })
-    const nodes = computed(() => flatten(slot.value?.() ?? []))
+    const nodes = computed(() => flattenNodes(slot.value?.() ?? []))
     const chunkNodes = computed(() => {
       const all = nodes.value
       if (all.length <= props.threshold) return [all]

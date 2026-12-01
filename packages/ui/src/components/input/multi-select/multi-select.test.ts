@@ -450,6 +450,38 @@ describe('MultiSelect', () => {
       expect(listbox()).toBeNull()
     })
 
+    it('mounts only the selected options to read their labels while closed', async () => {
+      let mounted = 0
+      const count = () => {
+        mounted += 1
+      }
+      const values = Array.from({ length: 50 }, (_, i) => `opt-${i}`)
+      const { getByTestId } = render({
+        components: {
+          MultiSelect,
+          MultiSelectTrigger,
+          MultiSelectContent,
+          MultiSelectGroup,
+          MultiSelectItem
+        },
+        setup: () => ({ values, count }),
+        template: `<MultiSelect :model-value="['opt-3', 'opt-9']">
+        <MultiSelectTrigger aria-label="Pick" />
+        <MultiSelectContent>
+          <MultiSelectGroup label="All">
+            <MultiSelectItem v-for="value in values" :key="value" :value="value" @vue:mounted="count">Label {{ value }}</MultiSelectItem>
+          </MultiSelectGroup>
+        </MultiSelectContent>
+      </MultiSelect>`
+      })
+      await nextTick()
+      await nextTick()
+      expect(getByTestId('multi-select-trigger__value').textContent?.trim()).toBe(
+        'Label opt-3, Label opt-9'
+      )
+      expect(mounted).toBe(2)
+    })
+
     it('renders no hidden options while closed with nothing selected', async () => {
       const { getByTestId } = render(Harness, { props: { initial: [], open: false } })
       expect(document.querySelector('[data-testid="multi-select-content__labels"]')).toBeNull()

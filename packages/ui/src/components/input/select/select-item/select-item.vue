@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import { computed, h, inject, useAttrs } from 'vue'
 
-  import { SelectInjectionKey, SelectLabelProbeInjectionKey } from '../injection-key'
+  import { SelectInjectionKey } from '../injection-key'
   import SelectItemRow from '../parts/select-item-row.vue'
 
   defineOptions({
@@ -33,13 +33,9 @@
     throw new Error('SelectItem must be used inside <Select>.')
   }
 
-  const probing = inject(SelectLabelProbeInjectionKey, false)
-
   const attrs = useAttrs()
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'select-item')
-
-  const shown = () => !probing || ctx.isSelected(props.value)
 
   const row = () =>
     h(
@@ -50,8 +46,5 @@
 </script>
 
 <template>
-  <component
-    :is="row()"
-    v-if="shown()"
-  />
+  <component :is="row()" />
 </template>
