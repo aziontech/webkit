@@ -98,15 +98,16 @@ rebrands them too.
 
 The entire public surface, from `package.json#exports`:
 
-| Path                            | What it is                                                                 |
-| ------------------------------- | -------------------------------------------------------------------------- |
-| `@aziontech/theme`              | the compiled stylesheet (`dist/globals.css`)                               |
-| `@aziontech/theme/fonts.css`    | the `@font-face` declarations (`dist/fonts.css`), optional                 |
-| `@aziontech/theme/colors`       | color primitives: `primitives`, `brandPrimitives`                          |
-| `@aziontech/theme/animations`   | motion primitives: `animate`, `curve`, `duration`, `useWhen`               |
-| `@aziontech/theme/typography`   | `typography` — font-size/line-height/weight bundles per text style         |
-| `@aziontech/theme/layout`       | `layout`, `layoutUtilities` — the page layout tokens and utilities         |
-| `@aziontech/theme/theme-colors` | semantic compiler: `compileThemeVars`, `compileThemeCss`, `injectThemeCss` |
+| Path                             | What it is                                                                                             |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `@aziontech/theme`               | the compiled stylesheet (`dist/globals.css`)                                                           |
+| `@aziontech/theme/fonts.css`     | the `@font-face` declarations (`dist/fonts.css`), optional                                             |
+| `@aziontech/theme/colors`        | color primitives: `primitives`, `brandPrimitives`                                                      |
+| `@aziontech/theme/animations`    | motion primitives: `animate`, `curve`, `duration`, `useWhen`                                           |
+| `@aziontech/theme/brand-palette` | brand data for slides and print: `brandColors`, `brandCombinations`, `brandLogoInks`, `brandLogoRules` |
+| `@aziontech/theme/typography`    | `typography` — font-size/line-height/weight bundles per text style                                     |
+| `@aziontech/theme/layout`        | `layout`, `layoutUtilities` — the page layout tokens and utilities                                     |
+| `@aziontech/theme/theme-colors`  | semantic compiler: `compileThemeVars`, `compileThemeCss`, `injectThemeCss`                             |
 
 ## JavaScript token access
 
@@ -125,6 +126,22 @@ brandPrimitives.absolute.white // '#FFFFFF'
 ```
 
 Available palettes: `base`, `blue`, `gray`, `indigo`, `slate`, `orange`, `violet`, `yellow`, `green`, `red` — plus the `brand` and `alpha` groups, and `chart`: the light and dark tone of each series hue that no palette step holds. `chart` resolves only through the `--chart-series-*` roles and ships no `--color-chart-*` variable.
+
+### Brand palette (slides and print)
+
+```javascript
+import { brandColors, brandCombinations, brandLogoInks } from '@aziontech/theme/brand-palette'
+
+brandColors.find((color) => color.id === 'orange-700')
+// { label: 'Deep orange', hex: '#CB4D17', rgb: [203, 77, 23], cmyk: [0, 62, 97, 20], pantone: 'Pantone 7579 C', … }
+```
+
+The wider palette of the Azion Brand Book: greys, the deep orange, lavender and the blacks, with RGB,
+CMYK and Pantone values, the colour pairings that keep contrast, and the three logo inks (orange,
+dark `#1E1E1E`, light `#F2F2F2`). It is data for slides, documents, print and the Brand pages, not
+theme tokens: none of these values is a CSS variable, and only the logo orange is in the product
+theme (`--primary`). Interface code uses the semantic variables; a test fails when a component,
+block or example imports this module.
 
 ### Motion primitives
 

@@ -64,6 +64,9 @@
       ],
       "theme-colors": [
         "./src/tokens/theme-colors.d.ts"
+      ],
+      "brand-palette": [
+        "./src/brand/brand-palette.d.ts"
       ]
     }
   },
@@ -78,6 +81,7 @@
     },
     "./fonts/*": "./fonts/*",
     "./animations": "./src/tokens/primitives/animations/animate.js",
+    "./brand-palette": "./src/brand/brand-palette.js",
     "./colors": "./src/tokens/primitives/colors/colors.js",
     "./layout": "./src/tokens/semantic/layout.js",
     "./typography": "./src/tokens/semantic/typography.js",
