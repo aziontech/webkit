@@ -1,9 +1,10 @@
-import { useElementSize } from '@vueuse/core'
+import { useResizeObserver } from '@vueuse/core'
 import {
   type ComponentPublicInstance,
   computed,
   type ComputedRef,
   onMounted,
+  onScopeDispose,
   type Ref,
   ref,
   useId,
@@ -41,7 +42,16 @@ export interface DataTableViewHost extends DataTableHost {
 
 const useStacked = (host: DataTableViewHost): ComputedRef<boolean> => {
   const stackWidth = ref<number>(STACK_FALLBACK_WIDTH)
-  const { width } = useElementSize(host.rootEl)
+  const width = ref<number>(0)
+  let frame = 0
+  useResizeObserver(host.rootEl, (entries) => {
+    const next = entries[0]?.contentRect.width ?? 0
+    globalThis.cancelAnimationFrame(frame)
+    frame = globalThis.requestAnimationFrame(() => {
+      width.value = next
+    })
+  })
+  onScopeDispose(() => globalThis.cancelAnimationFrame(frame))
   onMounted(() => {
     const el = host.rootEl.value
     const token = el

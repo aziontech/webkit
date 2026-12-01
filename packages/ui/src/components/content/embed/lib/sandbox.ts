@@ -8,6 +8,18 @@ const SANDBOX = [
   'allow-presentation'
 ]
 
+function supported(flags: string[]): string[] {
+  if (typeof document === 'undefined') return flags
+  const tokens = document.createElement('iframe').sandbox
+  return flags.filter((flag) => {
+    try {
+      return tokens.supports(flag)
+    } catch {
+      return true
+    }
+  })
+}
+
 export function embedSource(src: string): string | null {
   const url = safeWebUrl(src)
   return url && /^https:/i.test(url.replace(/[\s\p{Cf}]/gu, '')) ? url : null
@@ -21,5 +33,5 @@ export function embedSandbox(src: string, pageOrigin: string): string {
     frameOrigin = null
   }
   const foreign = frameOrigin !== null && frameOrigin !== pageOrigin
-  return (foreign ? [...SANDBOX, 'allow-same-origin'] : SANDBOX).join(' ')
+  return supported(foreign ? [...SANDBOX, 'allow-same-origin'] : SANDBOX).join(' ')
 }

@@ -15,6 +15,7 @@ export function usePromptInputAutosize(
 ): UsePromptInputAutosizeReturn {
   const multiline = ref<boolean>(false)
   let width = -1
+  let frame = 0
   const resize = (): void => {
     if (!textareaEl.value || typeof window === 'undefined') return
     const tall = autosize(textareaEl.value, minRows(), maxRows())
@@ -32,13 +33,17 @@ export function usePromptInputAutosize(
           const next = entries[0]?.contentRect.width ?? 0
           if (next === width) return
           width = next
-          resize()
+          globalThis.cancelAnimationFrame(frame)
+          frame = globalThis.requestAnimationFrame(resize)
         })
   watch(textareaEl, (el, old) => {
     if (old) observer?.unobserve(old)
     if (el) observer?.observe(el)
   })
-  onScopeDispose(() => observer?.disconnect())
+  onScopeDispose(() => {
+    observer?.disconnect()
+    globalThis.cancelAnimationFrame(frame)
+  })
   onMounted(() => observer || requestAnimationFrame(resize))
   return { multiline: readonly(multiline) }
 }

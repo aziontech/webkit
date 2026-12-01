@@ -112,6 +112,13 @@ describe('Embed', () => {
     )
   })
 
+  it('keeps only the sandbox flags this engine supports, so no engine logs an invalid flag', () => {
+    const tokens = document.createElement('iframe').sandbox
+    const flags = embedSandbox('https://example.org/demo', 'https://app.example.com').split(' ')
+    expect(flags.length).toBeGreaterThan(0)
+    for (const flag of flags) expect(tokens.supports(flag)).toBe(true)
+  })
+
   it('frames only https', () => {
     expect(embedSource('https://example.com/demo')).toBe('https://example.com/demo')
     expect(embedSource('http://example.com/demo')).toBeNull()
