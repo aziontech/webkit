@@ -13,7 +13,7 @@ const claims = [
   '100+ data centers',
   '100+ Tbps network capacity',
   '30 ms median latency',
-  '100% availability'
+  '99.99% uptime SLA'
 ]
 
 const outcomes = [
@@ -234,13 +234,13 @@ describe('NetworkSection', () => {
 
   it('marks a claim that sits out the narrow band, and keeps string claims on it', () => {
     const { getAllByRole } = band({
-      claims: ['100+ data centers', { label: '100% availability', mobile: false }]
+      claims: ['100+ data centers', { label: '99.99% uptime SLA', mobile: false }]
     })
 
     const items = getAllByRole('listitem')
     expect(items.map((item) => item.textContent?.trim())).toEqual([
       '100+ data centers',
-      '100% availability'
+      '99.99% uptime SLA'
     ])
     expect(items[0]?.hasAttribute('data-mobile')).toBe(false)
     expect(items[1]).toHaveAttribute('data-mobile', 'hidden')

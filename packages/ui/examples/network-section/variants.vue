@@ -17,7 +17,7 @@
         '100+ data centers',
         '100+ Tbps network capacity',
         '30 ms median latency',
-        '100% availability'
+        '99.99% uptime SLA'
       ]"
       :outcomes="[
         {
@@ -59,7 +59,7 @@
         '100+ data centers',
         '100+ Tbps network capacity',
         '30 ms median latency',
-        '100% availability'
+        '99.99% uptime SLA'
       ]"
       :benefits="[
         {
@@ -94,7 +94,7 @@
         '100+ data centers',
         '100+ Tbps network capacity',
         '30 ms median latency',
-        { label: '100% availability', mobile: false }
+        { label: '99.99% uptime SLA', mobile: false }
       ]"
       :stats="[
         { value: '7', suffix: 'x', label: 'faster pages' },

@@ -7,7 +7,7 @@
     '100+ data centers',
     '100+ Tbps network capacity',
     '30 ms median latency',
-    '100% availability'
+    '99.99% uptime SLA'
   ]
 
   const benefits = [
