@@ -455,7 +455,6 @@
 @source "../node_modules/@aziontech/ui/src/components/input/select/injection-key.ts";
 @source "../node_modules/@aziontech/ui/src/components/input/select/lib/group-options.ts";
 @source "../node_modules/@aziontech/ui/src/components/input/select/parts/select-item-row.vue";
-@source "../node_modules/@aziontech/ui/src/components/input/select/parts/select-label-probe.vue";
 @source "../node_modules/@aziontech/ui/src/components/input/select/parts/select-panel.vue";
 @source "../node_modules/@aziontech/ui/src/components/input/select/parts/select-trigger-button.vue";
 @source "../node_modules/@aziontech/ui/src/components/input/select/parts/state-outlet.ts";
@@ -776,6 +775,7 @@
 @source "../node_modules/@aziontech/ui/src/utils/rendered-content.ts";
 @source "../node_modules/@aziontech/ui/src/utils/safe-href.ts";
 @source "../node_modules/@aziontech/ui/src/utils/severity.ts";
+@source "../node_modules/@aziontech/ui/src/utils/slot-items.ts";
 @source "../node_modules/@aziontech/ui/src/utils/tabbable.ts";
 @source "../node_modules/@aziontech/ui/src/utils/text-direction.ts";
 @source "../node_modules/@aziontech/ui/src/utils/trigger-control.ts";

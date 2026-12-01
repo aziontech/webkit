@@ -1066,6 +1066,52 @@ describe('Select', () => {
       expect(document.querySelector('[data-testid="select-content__labels"]')).toBeNull()
     })
 
+    it('mounts only the selected option to read its label while closed', async () => {
+      let mounted = 0
+      const count = () => {
+        mounted += 1
+      }
+      const values = Array.from({ length: 50 }, (_, i) => `opt-${i}`)
+      const { getByTestId } = render({
+        components: { Select, SelectTrigger, SelectContent, SelectItem, SelectGroup },
+        setup: () => ({ values, count }),
+        template: `<Select model-value="opt-7">
+        <SelectTrigger aria-label="Pick" />
+        <SelectContent>
+          <SelectGroup label="All">
+            <SelectItem v-for="value in values" :key="value" :value="value" @vue:mounted="count">Label {{ value }}</SelectItem>
+          </SelectGroup>
+        </SelectContent>
+      </Select>`
+      })
+      await nextTick()
+      await nextTick()
+      expect(getByTestId('select-trigger__value').textContent?.trim()).toBe('Label opt-7')
+      expect(mounted).toBe(1)
+    })
+
+    it('still reads the label of an option wrapped in a consumer component', async () => {
+      const Wrapped = defineComponent({
+        components: { SelectItem },
+        props: { value: { type: String, required: true } },
+        template: `<SelectItem :value="value"><slot /></SelectItem>`
+      })
+      const { getByTestId } = render({
+        components: { Select, SelectTrigger, SelectContent, SelectItem, Wrapped },
+        template: `<Select model-value="opt-2">
+        <SelectTrigger aria-label="Pick" />
+        <SelectContent>
+          <SelectItem value="opt-1">Option 1</SelectItem>
+          <Wrapped value="opt-2">Option 2</Wrapped>
+        </SelectContent>
+      </Select>`
+      })
+      await nextTick()
+      await nextTick()
+      expect(getByTestId('select-trigger__value').textContent?.trim()).toBe('Option 2')
+      expect(document.querySelector('[data-testid="select-content__labels"]')).toBeNull()
+    })
+
     it('keeps a consumer displayValue over the option label', async () => {
       const { getByTestId } = render({
         components: { Select, SelectTrigger, SelectContent, SelectItem },

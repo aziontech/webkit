@@ -12,9 +12,9 @@
   import { useTranslate } from '../../../../composables/use-translate'
   import * as en from '../../../../locales/en'
   import { hasRenderedContent } from '../../../../utils/rendered-content'
+  import { findSlotItems } from '../../../../utils/slot-items'
   import ListState from '../../../feedback/list-state/list-state.vue'
   import { groupOptions } from '../../select/lib/group-options'
-  import SelectLabelProbe from '../../select/parts/select-label-probe.vue'
   import SelectPanel from '../../select/parts/select-panel.vue'
   import { MultiSelectInjectionKey } from '../injection-key'
   import MultiSelectGroup from '../multi-select-group/multi-select-group.vue'
@@ -79,6 +79,9 @@
   )
 
   const sections = computed(() => groupOptions(ctx.options.value))
+
+  const ProbeOptions = () =>
+    findSlotItems(slots.default?.(), ctx.isSelected, MultiSelectItem, MultiSelectGroup)
 
   const hasOptions = () => Boolean(slots.default) || ctx.options.value.length > 0
 
@@ -236,10 +239,11 @@
       />
     </template>
   </SelectPanel>
-  <SelectLabelProbe
+  <div
+    hidden
     v-if="$slots['default'] && !ctx.open.value && ctx.labelsPending.value"
     :data-testid="`${testId}__labels`"
   >
-    <slot />
-  </SelectLabelProbe>
+    <ProbeOptions />
+  </div>
 </template>

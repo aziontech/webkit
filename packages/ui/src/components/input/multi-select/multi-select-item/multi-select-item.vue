@@ -2,7 +2,6 @@
   import { computed, h, inject, onBeforeUnmount, onMounted, ref, useAttrs } from 'vue'
 
   import Checkbox from '../../checkbox/checkbox.vue'
-  import { SelectLabelProbeInjectionKey } from '../../select/injection-key'
   import SelectItemRow from '../../select/parts/select-item-row.vue'
   import { MultiSelectGroupInjectionKey, MultiSelectInjectionKey } from '../injection-key'
 
@@ -35,8 +34,6 @@
     throw new Error('MultiSelectItem must be used inside MultiSelect.')
   }
 
-  const probing = inject(SelectLabelProbeInjectionKey, false)
-
   const attrs = useAttrs()
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'multi-select-item')
@@ -53,7 +50,7 @@
     }
   }
   const visible = computed(() => ctx.matches(labelText.value))
-  if (group && !probing) {
+  if (group) {
     onMounted(() => group.register(id, visible))
     onBeforeUnmount(() => group.unregister(id))
   }
@@ -81,7 +78,6 @@
 <template>
   <component
     :is="row()"
-    v-if="!probing || ctx.isSelected(value)"
     v-show="visible"
   />
 </template>

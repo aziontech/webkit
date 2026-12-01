@@ -33,5 +33,3 @@ export interface SelectContext extends SelectRootContext {
 }
 
 export const SelectInjectionKey: InjectionKey<SelectContext> = Symbol('Select')
-
-export const SelectLabelProbeInjectionKey: InjectionKey<boolean> = Symbol('SelectLabelProbe')

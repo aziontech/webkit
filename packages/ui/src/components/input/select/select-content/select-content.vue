@@ -2,10 +2,10 @@
   import { computed, h, inject, useAttrs, type VNodeArrayChildren } from 'vue'
 
   import { hasRenderedContent } from '../../../../utils/rendered-content'
+  import { findSlotItems } from '../../../../utils/slot-items'
   import ListState from '../../../feedback/list-state/list-state.vue'
   import { SelectInjectionKey, type SelectOptionItem } from '../injection-key'
   import { groupOptions } from '../lib/group-options'
-  import SelectLabelProbe from '../parts/select-label-probe.vue'
   import SelectPanel from '../parts/select-panel.vue'
   import SelectGroup from '../select-group/select-group.vue'
   import SelectItem from '../select-item/select-item.vue'
@@ -85,6 +85,9 @@
         : section.options.map(optionNode)
     )
 
+  const ProbeOptions = () =>
+    findSlotItems(slots.default?.(), ctx.isSelected, SelectItem, SelectGroup)
+
   const options = (): unknown => (slots.default ? slots.default() : optionNodes())
 
   const hasOptions = () => Boolean(slots.default) || ctx.options.value.length > 0
@@ -151,10 +154,11 @@
 
 <template>
   <component :is="panel()" />
-  <SelectLabelProbe
+  <div
+    hidden
     v-if="$slots['default'] && !ctx.open.value && ctx.labelsPending.value"
     :data-testid="`${testId}__labels`"
   >
-    <slot />
-  </SelectLabelProbe>
+    <ProbeOptions />
+  </div>
 </template>
