@@ -19,7 +19,7 @@ import { FOUNDATION_SLUGS } from '../src/lib/foundations.ts'
 import type { Messages } from '../src/lib/i18n.ts'
 import { createNav } from '../src/lib/nav-build.ts'
 import { PATTERN_SLUGS, patternHref } from '../src/lib/patterns.ts'
-import { levelId, sidebarTree } from '../src/lib/sidebar-tree.ts'
+import { levelId, openLevelGroups, sidebarTree } from '../src/lib/sidebar-tree.ts'
 
 const index = navIndex(buildIndex())
 const nav = createNav(index)
@@ -138,6 +138,18 @@ test('every page sits in its own sidebar, with the level that holds it open', ()
   assert.deepEqual(tree('/components/button').path, [levelId('/components')])
   assert.deepEqual(tree('/components').path, [levelId('/components')])
   assert.deepEqual(tree('/product-ui').path, [])
+})
+
+test('the prerendered sidebar shows the open level, headed by a way back to the area', () => {
+  for (const route of ['/components/button', '/blocks', '/components/hero-section']) {
+    const view = tree(route)
+    const groups = openLevelGroups(view, 'back')
+    assert.equal(groups[0]?.items[0]?.id, 'back', route)
+    assert.equal(groups[0]?.items[0]?.href, rows(view.groups)[0]?.href, route)
+    assert.ok(rows(groups).some((node) => node.id === route), route)
+    assert.ok(rows(groups).every((node) => !node.groups && !node.children), route)
+  }
+  assert.deepEqual(openLevelGroups(tree('/product-ui'), 'back'), tree('/product-ui').groups)
 })
 
 test('the docs sidebar renders the tree through SidebarMenu data mode', async () => {

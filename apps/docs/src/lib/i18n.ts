@@ -447,6 +447,7 @@ export const en = {
   shortName: 'Short name',
   getStarted: 'Get started',
   overview: 'Overview',
+  backTo: 'Back to {label}',
   pageSections: 'Page sections',
   pageSectionsLead:
     'Ready bands for azion.com pages, each named by the id a page writes in its sections.',

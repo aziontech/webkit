@@ -11,6 +11,6 @@
     :aria-label="label"
     class="w-full"
   >
-    <SideNav />
+    <SideNav prerendered />
   </Sidebar>
 </template>

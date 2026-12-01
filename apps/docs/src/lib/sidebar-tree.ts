@@ -128,3 +128,12 @@ export function sidebarTree(nav: Nav, t: Messages, area: AreaId | '', route: str
   const path = trail(groups, current)
   return { label: root.label, groups, activeId: path ? current : '', path: path ?? [] }
 }
+
+export function openLevelGroups(tree: SidebarTree, back: string): SidebarMenuGroupNode[] {
+  const rows = tree.groups.flatMap((group) => group.items)
+  const level = rows.find((node) => node.id === tree.path[0])
+  if (!level?.groups) return tree.groups
+  const home = rows[0]?.href ?? '/'
+  const backRow = { id: 'back', label: back, icon: 'az az-chevron-left', href: home }
+  return [{ items: [backRow] }, ...level.groups]
+}

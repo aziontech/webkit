@@ -6,9 +6,11 @@
   import { useRoute, useRouter } from 'vue-router'
 
   import { activeArea } from '../lib/active-area'
-  import { messages } from '../lib/i18n'
+  import { format, messages } from '../lib/i18n'
   import { nav } from '../lib/nav'
-  import { sidebarTree } from '../lib/sidebar-tree'
+  import { openLevelGroups, sidebarTree } from '../lib/sidebar-tree'
+
+  const props = defineProps<{ prerendered?: boolean }>()
 
   const route = useRoute()
   const router = useRouter()
@@ -17,6 +19,12 @@
 
   const tree = computed(() =>
     sidebarTree(nav, messages.value, activeArea(current.value), current.value)
+  )
+
+  const live = ref(!props.prerendered || import.meta.env.DEV)
+
+  const stillGroups = computed(() =>
+    openLevelGroups(tree.value, format(messages.value.backTo, { label: tree.value.label }))
   )
 
   const path = ref<string[]>([...tree.value.path])
@@ -51,6 +59,7 @@
   })
 
   onMounted(() => {
+    live.value = true
     requestAnimationFrame(() => void revealActive())
   })
 
@@ -64,6 +73,8 @@
 
 <template>
   <SidebarMenuRoot
+    v-if="live"
+    key="live"
     ref="rootEl"
     v-model:path="path"
     v-model:open-keys="openKeys"
@@ -74,4 +85,11 @@
   >
     <SidebarMenuBack :label="tree.label" />
   </SidebarMenuRoot>
+  <SidebarMenuRoot
+    v-else
+    key="still"
+    :groups="stillGroups"
+    :active-id="tree.activeId"
+    role="presentation"
+  />
 </template>

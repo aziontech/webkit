@@ -447,6 +447,7 @@ export const ptBR: Messages = {
   shortName: 'Nome curto',
   getStarted: 'Primeiros passos',
   overview: 'Visão geral',
+  backTo: 'Voltar para {label}',
   pageSections: 'Seções de página',
   pageSectionsLead:
     'Faixas prontas para páginas do azion.com, cada uma com o id que a página escreve nas suas seções.',
