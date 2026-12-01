@@ -25,7 +25,6 @@
 
   const { t, locale } = useTranslate({ datePicker: en.datePicker })
   const { context: localeContext } = useLocaleContext()
-  const now = (): Date => new Date(localeContext?.now?.value ?? Date.now())
   const monthLabel = computed(
     () => new Intl.DateTimeFormat(intlLocale(locale.value), { month: 'long', year: 'numeric' })
   )
@@ -49,6 +48,7 @@
   )
 
   const ctx = inject(DatePickerInjectionKey, null)
+  const now = (): Date => ctx?.now?.() ?? new Date(localeContext?.now?.value ?? Date.now())
 
   const size = computed(() => ctx?.size.value ?? 'medium')
 

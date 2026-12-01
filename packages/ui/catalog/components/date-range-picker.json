@@ -81,7 +81,7 @@
    "type": "Date",
    "default": "undefined",
    "required": "false",
-   "doc": "Reference clock for relative ranges and stepping. Unset uses the nearest `ConfigProvider`'s `now`, then the real clock."
+   "doc": "Reference clock for relative ranges, stepping, the default limits and the calendar's today. Unset uses the nearest `ConfigProvider`'s `now`, then the real clock."
   },
   {
    "name": "placeholder",

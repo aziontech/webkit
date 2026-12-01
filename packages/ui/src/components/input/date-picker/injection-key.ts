@@ -48,6 +48,8 @@ export interface DatePickerContext {
   showTime: ComputedRef<boolean>
   /** Whether the popover uses the horizontal (side-by-side) layout. */
   horizontal: ComputedRef<boolean>
+  /** Today as wall-clock time for the grid and the fields. Unset, the nearest ConfigProvider now, then the real clock. */
+  now?: () => Date
   /** Drops the trailing weeks that hold no day of the month, so the grid has only the rows it needs. */
   trimWeeks?: ComputedRef<boolean>
   /** Staged (pre-Apply) selection the popover edits. */

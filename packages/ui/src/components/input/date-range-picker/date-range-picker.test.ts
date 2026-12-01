@@ -1097,6 +1097,31 @@ describe('DateRangePicker', () => {
       })
     })
 
+    it('opens the calendar on the provider today when the now prop is unset', async () => {
+      const { view } = host({ rangeSelectorMode: 'absolute-only' })
+      const popover = await open(view.getByTestId)
+      expect(within(popover).getByRole('grid').getAttribute('aria-label')).toBe('November 2026')
+      expect(popover.querySelector('[aria-current="date"]')?.textContent?.trim()).toBe('10')
+    })
+
+    it.each([
+      ['2030-03-15T12:00:00.000Z', 'UTC', 'March 2030', '15'],
+      ['2026-11-10T23:30:00.000Z', 'Pacific/Kiritimati', 'November 2026', '11'],
+      ['2026-11-11T06:30:00.000Z', 'America/Los_Angeles', 'November 2026', '10'],
+      ['2026-11-30T23:30:00.000Z', 'Pacific/Kiritimati', 'December 2026', '1'],
+      ['2026-12-01T06:30:00.000Z', 'America/Los_Angeles', 'November 2026', '30']
+    ])(
+      'takes the calendar today from the now prop %s in %s, not the real clock',
+      async (now, timeZone, month, today) => {
+        const view = render(DateRangePicker, {
+          props: { now: new Date(now), timeZone, rangeSelectorMode: 'absolute-only' }
+        })
+        const popover = await open(view.getByTestId)
+        expect(within(popover).getByRole('grid').getAttribute('aria-label')).toBe(month)
+        expect(popover.querySelector('[aria-current="date"]')?.textContent?.trim()).toBe(today)
+      }
+    )
+
     it('lets the now prop override the provider', async () => {
       const { view, values } = host({ now: new Date('2026-11-10T18:00:00.000Z') })
       await fireEvent.click(view.getByRole('button', { name: 'Previous range' }))

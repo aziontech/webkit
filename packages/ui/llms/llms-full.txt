@@ -26983,7 +26983,7 @@ Internal parts, not exported, shared with `date-range-picker`, in `parts/`: `par
 | `min` | `Date` | `undefined (the start of the day five years before today)` | false | Earliest selectable instant. Unset, the start of the day five years before today. |
 | `max` | `Date` | `undefined (the end of today)` | false | Latest selectable instant. Unset, the end of today; pass a later date to allow future dates. |
 | `maxDuration` | `DateRangeDuration` | `undefined` | false | Longest range a person may pick, for example 90 days. Unset, any length between min and max. |
-| `now` | `Date` | `undefined` | false | Reference clock for relative ranges and stepping. Unset uses the nearest `ConfigProvider`'s `now`, then the real clock. |
+| `now` | `Date` | `undefined` | false | Reference clock for relative ranges, stepping, the default limits and the calendar's today. Unset uses the nearest `ConfigProvider`'s `now`, then the real clock. |
 | `placeholder` | `string` | `''` | false | Trigger text with no range. Empty uses the locale catalog. |
 | `ariaLabel` | `string` | `''` | false | Accessible name of the trigger. Empty uses the Field label inside a `Field`, else the locale catalog. |
 | `disabled` | `boolean` | `false` | false | Disables the trigger and the step buttons. |

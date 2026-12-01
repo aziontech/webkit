@@ -62,7 +62,8 @@
   watch([() => ctx?.draft.value, locale], syncFromDraft, { immediate: true, deep: true })
 
   const { context: localeContext } = useLocaleContext()
-  const placeholderYear = new Date(localeContext?.now?.value ?? Date.now()).getFullYear()
+  const now = (): Date => ctx?.now?.() ?? new Date(localeContext?.now?.value ?? Date.now())
+  const placeholderYear = now().getFullYear()
   const datePlaceholder = computed(() =>
     t('datePicker.example', {
       value: formatDate(new Date(placeholderYear, 0, 31), '', locale.value)
@@ -94,7 +95,7 @@
   const endTimeOptions = computed(() => timeOptionsFor(endTimeText.value))
 
   const commitDate = (which: 'start' | 'end', text: string) => {
-    const parsed = parseFixedDate(text, new Date(), { locale: locale.value })
+    const parsed = parseFixedDate(text, now(), { locale: locale.value })
     if (!parsed) {
       syncFromDraft()
       return

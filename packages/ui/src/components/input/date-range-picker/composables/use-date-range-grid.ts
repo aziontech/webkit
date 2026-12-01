@@ -56,6 +56,7 @@ export function provideDateRangeGrid(
     showTime: computed(() => props.showTime),
     horizontal: computed(() => false),
     trimWeeks: computed(() => true),
+    now: () => toWallClock(bounds.now(), panel.value.zone),
     draft: computed<DatePickerDraft>(() =>
       panel.value.untilNow ? panel.value.range.start : panel.value.range
     ),
