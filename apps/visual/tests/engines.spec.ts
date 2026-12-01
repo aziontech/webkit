@@ -91,7 +91,9 @@ async function inspect(page: Page, root: string): Promise<Finding[]> {
     while (!drawn() && performance.now() < until) await new Promise((done) => setTimeout(done, 100))
     if (!drawn()) out.push({ kind: 'empty', detail: `nothing rendered inside ${selector}` })
     const page = document.documentElement
-    if (page.scrollWidth > page.clientWidth + 1)
+    const wide = () => page.scrollWidth > page.clientWidth + 1
+    if (wide()) await new Promise((done) => setTimeout(done, 1000))
+    if (wide())
       out.push({
         kind: 'sideways',
         detail: `${page.scrollWidth - page.clientWidth}px wider than ${page.clientWidth}px`
