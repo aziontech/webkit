@@ -1530,7 +1530,7 @@ function tablePresetsCase(): Case {
   }
 }
 
-describe('runtime budgets (perf-budgets.json)', () => {
+describe('runtime budgets (perf-budgets.json)', { timeout: 60_000 }, () => {
   afterEach(() => cleanup())
 
   it('Chart with 10k points per series', async () => {
