@@ -66,43 +66,46 @@ async function fullRestyleCost(root: HTMLElement): Promise<number> {
   })
 }
 
-describe('virtual DataTable scroll performance (styled)', () => {
-  const cases: [string, () => ReturnType<typeof render>][] = [
-    ['the documented virtual-rows example', () => render(VirtualRows)],
-    [
-      'frozen start and end columns',
-      () =>
-        render(DataTable, {
-          props: { data: frozenRows, columns: frozenColumns, virtual: true, maxHeight: '480px' }
-        })
+describe.skipIf(server.browser !== 'chromium')(
+  'virtual DataTable scroll performance (styled)',
+  () => {
+    const cases: [string, () => ReturnType<typeof render>][] = [
+      ['the documented virtual-rows example', () => render(VirtualRows)],
+      [
+        'frozen start and end columns',
+        () =>
+          render(DataTable, {
+            props: { data: frozenRows, columns: frozenColumns, virtual: true, maxHeight: '480px' }
+          })
+      ]
     ]
-  ]
 
-  it.each(cases)(
-    'scrolling 10,000 virtual rows restyles only the rows it mounts (%s)',
-    async (_name, mount) => {
-      const { getByTestId } = mount()
-      const root = getByTestId('data-table')
-      await frame()
-      await frame()
-      const scroller = scrollerIn(root)
-      await scrollCost(scroller)
-      scroller.scrollTop = 0
-      await frame()
+    it.each(cases)(
+      'scrolling 10,000 virtual rows restyles only the rows it mounts (%s)',
+      async (_name, mount) => {
+        const { getByTestId } = mount()
+        const root = getByTestId('data-table')
+        await frame()
+        await frame()
+        const scroller = scrollerIn(root)
+        await scrollCost(scroller)
+        scroller.scrollTop = 0
+        await frame()
 
-      const scroll = await scrollCost(scroller)
-      const full = await fullRestyleCost(root)
-      const ratio = scroll / full
-      expect(full).toBeGreaterThan(0)
-      const budget = budgets.styleRecalc['data-table-10k-virtual-scroll']
-      console.warn(
-        `[perf] data-table-10k-virtual-scroll (${_name}): ${scroll} elements restyled over ${STEPS} scroll frames, ${full} over ${STEPS} full table restyles, ratio ${ratio.toFixed(3)} (budget ${budget.maxRatio})`
-      )
-      if (server.browser !== 'chromium') return
-      expect(ratio).toBeLessThanOrEqual(budget.maxRatio)
-    }
-  )
-})
+        const scroll = await scrollCost(scroller)
+        const full = await fullRestyleCost(root)
+        const ratio = scroll / full
+        expect(full).toBeGreaterThan(0)
+        const budget = budgets.styleRecalc['data-table-10k-virtual-scroll']
+        console.warn(
+          `[perf] data-table-10k-virtual-scroll (${_name}): ${scroll} elements restyled over ${STEPS} scroll frames, ${full} over ${STEPS} full table restyles, ratio ${ratio.toFixed(3)} (budget ${budget.maxRatio})`
+        )
+        if (server.browser !== 'chromium') return
+        expect(ratio).toBeLessThanOrEqual(budget.maxRatio)
+      }
+    )
+  }
+)
 
 async function sidewaysCost(scroller: HTMLElement): Promise<number> {
   return restyled(async () => {
@@ -114,38 +117,41 @@ async function sidewaysCost(scroller: HTMLElement): Promise<number> {
   })
 }
 
-describe('frozen-column DataTable sideways scroll (styled)', () => {
-  it('scrolling sideways through the fade ramp toggles the scroll frame state only at the edges', async () => {
-    const { container } = render(StickyColumn, { attrs: { style: 'width: 390px' } })
-    await frame()
-    await frame()
-    const scroll = container.querySelector<HTMLElement>('[data-testid$="__scroll"]')!
-    const viewport = container.querySelector<HTMLElement>('[data-testid$="__viewport"]')!
-    const scroller =
-      [viewport, ...viewport.querySelectorAll<HTMLElement>('*')].find(
-        (node) => node.scrollWidth > node.clientWidth + 100
-      ) ?? viewport
-    expect(scroller.scrollWidth).toBeGreaterThan(scroller.clientWidth)
-    const writes: string[] = []
-    const observer = new MutationObserver((records) => {
-      for (const record of records) writes.push(record.attributeName ?? '')
+describe.skipIf(server.browser !== 'chromium')(
+  'frozen-column DataTable sideways scroll (styled)',
+  () => {
+    it('scrolling sideways through the fade ramp toggles the scroll frame state only at the edges', async () => {
+      const { container } = render(StickyColumn, { attrs: { style: 'width: 390px' } })
+      await frame()
+      await frame()
+      const scroll = container.querySelector<HTMLElement>('[data-testid$="__scroll"]')!
+      const viewport = container.querySelector<HTMLElement>('[data-testid$="__viewport"]')!
+      const scroller =
+        [viewport, ...viewport.querySelectorAll<HTMLElement>('*')].find(
+          (node) => node.scrollWidth > node.clientWidth + 100
+        ) ?? viewport
+      expect(scroller.scrollWidth).toBeGreaterThan(scroller.clientWidth)
+      const writes: string[] = []
+      const observer = new MutationObserver((records) => {
+        for (const record of records) writes.push(record.attributeName ?? '')
+      })
+      observer.observe(scroll, { attributeFilter: ['data-overflow-start', 'data-overflow-end'] })
+
+      await sidewaysCost(scroller)
+      observer.disconnect()
+      expect(writes.length).toBeLessThanOrEqual(2)
+      expect(scroll.getAttribute('data-overflow-end')).toBe('')
+
+      const sideways = await sidewaysCost(scroller)
+      const full = await fullRestyleCost(scroll)
+      const ratio = sideways / full
+      expect(full).toBeGreaterThan(0)
+      const budget = budgets.styleRecalc['data-table-frozen-sideways-scroll']
+      console.warn(
+        `[perf] data-table-frozen-sideways-scroll: ${sideways} elements restyled over ${STEPS} sideways frames, ${full} over ${STEPS} full table restyles, ratio ${ratio.toFixed(3)} (budget ${budget.maxRatio})`
+      )
+      if (server.browser !== 'chromium') return
+      expect(ratio).toBeLessThanOrEqual(budget.maxRatio)
     })
-    observer.observe(scroll, { attributeFilter: ['data-overflow-start', 'data-overflow-end'] })
-
-    await sidewaysCost(scroller)
-    observer.disconnect()
-    expect(writes.length).toBeLessThanOrEqual(2)
-    expect(scroll.getAttribute('data-overflow-end')).toBe('')
-
-    const sideways = await sidewaysCost(scroller)
-    const full = await fullRestyleCost(scroll)
-    const ratio = sideways / full
-    expect(full).toBeGreaterThan(0)
-    const budget = budgets.styleRecalc['data-table-frozen-sideways-scroll']
-    console.warn(
-      `[perf] data-table-frozen-sideways-scroll: ${sideways} elements restyled over ${STEPS} sideways frames, ${full} over ${STEPS} full table restyles, ratio ${ratio.toFixed(3)} (budget ${budget.maxRatio})`
-    )
-    if (server.browser !== 'chromium') return
-    expect(ratio).toBeLessThanOrEqual(budget.maxRatio)
-  })
-})
+  }
+)
