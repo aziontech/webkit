@@ -1,4 +1,4 @@
-import { fireEvent, render, waitFor, within } from '@testing-library/vue'
+import { cleanup, fireEvent, render, waitFor, within } from '@testing-library/vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
 
@@ -92,6 +92,7 @@ async function openField(id: string): Promise<void> {
 }
 
 afterEach(() => {
+  cleanup()
   document.body.innerHTML = ''
 })
 

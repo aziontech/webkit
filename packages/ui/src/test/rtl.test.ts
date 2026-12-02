@@ -1,4 +1,4 @@
-import { fireEvent, render, waitFor } from '@testing-library/vue'
+import { cleanup, fireEvent, render, waitFor } from '@testing-library/vue'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { type Component, defineComponent, h, ref } from 'vue'
 
@@ -190,6 +190,7 @@ const panels = () =>
 
 describe('overlays teleported to body keep the ConfigProvider dir and lang', () => {
   afterEach(() => {
+    cleanup()
     document.body.innerHTML = ''
   })
 
