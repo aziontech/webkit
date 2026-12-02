@@ -101,7 +101,8 @@ npx @aziontech/ui check --no-lint --url http://localhost:5173/policies/acme/acce
   - `Esc` closes only the top layer (menu, then dialog, then drawer), means Cancel on a full-page
     task (the unsaved-changes guard appears when the form is dirty) and does nothing on a browse page;
   - `⌘ S` / `Ctrl S` saves a page with a `SaveBar` and the browser's save dialog never opens;
-    `⌘ Enter` / `Ctrl Enter` submits from a textarea or the code editor, `Enter` from a short form;
+    `⌘ Enter` / `Ctrl Enter` submits from a textarea, the code editor, a form dialog or drawer
+    and a create page, and its primary shows the key; `Enter` submits a short form;
   - `/` focuses the page's search field, `?` opens the shortcut list, and the list names every
     shortcut the screen answers;
   - with focus in an input, a textarea, a `contenteditable` or a combobox, `/`, `?` and letter

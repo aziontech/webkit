@@ -122,7 +122,8 @@ every block and demo, and each overlay and list component's browser test covers 
   stack). On a full-page task it is Cancel, through the unsaved-changes guard; on a browse page it
   does nothing.
 - **Submit and save.** `Enter` submits a short single-line form; `⌘ Enter` (`Ctrl Enter` off Apple)
-  submits from a textarea or the code editor; `⌘ S` (`Ctrl S`) saves a page that has a `SaveBar`
+  submits from a textarea, the code editor, a form dialog or drawer and a create page, with `Kbd`
+  on the primary (never on Hide, Close, Done, Cancel or a confirm); `⌘ S` (`Ctrl S`) saves a page that has a `SaveBar`
   and prevents the browser's save.
 - **Search and help.** `⌘ K` is the layout's palette only; `/` focuses the page's search field when
   it has one; `?` opens the list of every shortcut the screen answers, and nothing is missing from it.

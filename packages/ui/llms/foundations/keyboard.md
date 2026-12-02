@@ -18,7 +18,7 @@ one control.
 | Opening a chat (assistant page, chat drawer)       | Focus lands in the message box, the field the next message is typed in.                                                                                                 |
 | Opening a page you browse (list, detail, settings) | Focus lands on the page `h1` (`tabindex="-1"`, no visible ring), so a screen reader announces the page.                                                                 |
 | `Esc`                                              | Closes the top layer only: menu, then dialog, then drawer. On a full-page task it means Cancel, through the unsaved-changes guard. On a browse page it does nothing.    |
-| `Enter`, `⌘ Enter` (`Ctrl Enter` off Apple)        | `Enter` submits a short single-line form; `⌘ Enter` submits from a textarea or the code editor.                                                                         |
+| `Enter`, `⌘ Enter` (`Ctrl Enter` off Apple)        | `Enter` submits a short single-line form; `⌘ Enter` submits from a textarea, the code editor, a form dialog or drawer and a create page, and its primary shows the key. |
 | `⌘ S` (`Ctrl S`)                                   | Saves a page that has a `SaveBar`, and stops the browser's own save.                                                                                                    |
 | `⌘ K` (`Ctrl K`)                                   | Opens the command palette (rule [`azion-ui-header-search`](https://github.com/aziontech/webkit/blob/main/rules/azion-ui-header-search.md)).                                                                               |
 | `/`                                                | Focuses the page's search field, when the page has one.                                                                                                                 |
@@ -144,6 +144,14 @@ in the message box. A nested provider can turn shortcuts off for its subtree, ne
   </template>
   ```
 
+- Submit a form dialog or drawer with `⌘ Enter` (`Ctrl Enter` off Apple). Every `Dialog` or
+  `Drawer` that holds a form (fields the person fills and a primary button that submits them)
+  binds `meta+enter` to that submit with `useShortcuts` (the form as `element`, inert while it is
+  closed, saving or its primary is disabled) and shows the key on the primary button with `Kbd`
+  and `aria-keyshortcuts`, as a create page does. A dialog or drawer without a form (a progress
+  run, a result, an acknowledgement, a `ConfirmDialog`, a file picker) binds no shortcut and shows
+  no hint: its buttons (Hide, Close, Done, Cancel, a confirm) close or confirm it, and `Esc`, which
+  closes the top layer, is a key of the layer, never a hint.
 - Give a menu action its shortcut through `DropdownMenu.Item`'s `command`: the item prints the
   keycap and runs the same action when the key is pressed.
 - Bind `/` to the page's search field, and keep `⌘ K` for the palette the layout already renders.
@@ -193,6 +201,9 @@ in the message box. A nested provider can turn shortcuts off for its subtree, ne
 - Do not take a key the browser or the screen reader needs: `Tab`, `F6`, `⌘ L`, `⌘ W`, `⌘ T`,
   `⌘ R`, and arrow keys outside a list, grid or menu.
 - Do not delete on `Delete` without asking first, and do not leave focus on `body` after a delete.
+- Do not leave a form dialog or drawer without `⌘ Enter` and its keycap, and do not put a `Kbd`
+  on a button that only closes, hides or confirms (Hide, Close, Done, Cancel, a `ConfirmDialog`
+  confirm), or on one whose key is not bound.
 - Do not print a shortcut as plain text (`Cmd+S`) or hard-code one platform's key: use `Kbd`.
 - Do not add a shortcut, a `keydown` listener for one or a key hint that ignores the
   keyboard-shortcuts preference, and do not keep a static `aria-keyshortcuts` or a hint in tooltip
@@ -211,5 +222,8 @@ in the message box. A nested provider can turn shortcuts off for its subtree, ne
 - **The on/off switch** — `ConfigProvider`'s browser test turns `keyboard-shortcuts` off and proves
   `⌘ K`, `⌘ S`, `/` and the menu commands do nothing, the `?` list is empty and no `Kbd` or
   `aria-keyshortcuts` is left.
+- **Form dialogs and drawers** — `form-dialog-shortcut.test.mjs` (the toolkit tests) fails a
+  `Dialog` or `Drawer` in a block or an example whose `<form>` has a submit button without
+  `meta+enter` bound in its file and a `Kbd` on that button.
 - **`⌘ K`** — `azion-ui/require-header-search` (ESLint) flags a `Meta+K` / `Control+K` shortcut
   outside `SearchTrigger`.
