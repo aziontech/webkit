@@ -1,6 +1,6 @@
 import { stripVTControlCharacters } from 'node:util'
 
-export const ENGINE_CRASH_SIGNATURES = [
+const ENGINE_CRASH_SIGNATURES = [
   'Browser connection was closed while running tests',
   'Stalled: no test started or finished'
 ]
