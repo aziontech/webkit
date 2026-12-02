@@ -84,10 +84,12 @@ export function useDataGridClipboard(
 ): UseDataGridClipboardReturn {
   const { announce } = useAnnouncer()
   let copyPending = false
+  const handled = new WeakSet<ClipboardEvent>()
   const rangeText = (): string => toTsv(rangeLines(cells, host))
 
   const onCopy = (event: ClipboardEvent): void => {
-    if (host.editing() || !event.clipboardData) return
+    if (host.editing() || !event.clipboardData || handled.has(event)) return
+    handled.add(event)
     copyPending = false
     const text = rangeText()
     event.clipboardData.setData('text/plain', text)

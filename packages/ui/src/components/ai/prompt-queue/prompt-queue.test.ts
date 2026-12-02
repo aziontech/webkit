@@ -101,11 +101,13 @@ describe('PromptQueue', () => {
   })
 
   it('moves focus to the last button when the owner sends the focused last row', async () => {
-    const { getAllByRole, rerender } = render(PromptQueue, { props: { items } })
-    const last = getAllByRole('button')[1]!
+    const { getAllByTestId, rerender } = render(PromptQueue, { props: { items } })
+    const last = getAllByTestId('prompt-queue__remove')[1]!
     last.focus()
     await rerender({ items: [items[0]!] })
-    await waitFor(() => expect(document.activeElement).toBe(getAllByRole('button')[0]))
+    await waitFor(() =>
+      expect(document.activeElement).toBe(getAllByTestId('prompt-queue__remove')[0])
+    )
   })
 
   it('lets the reader expand a clamped message and fold it back, and only a clamped one', async () => {

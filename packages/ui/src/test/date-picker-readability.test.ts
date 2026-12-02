@@ -1,6 +1,6 @@
 import './reflow.css'
 
-import { fireEvent, render, waitFor, within } from '@testing-library/vue'
+import { cleanup, fireEvent, render, waitFor, within } from '@testing-library/vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { page } from 'vitest/browser'
 import { type Component, defineComponent, h, nextTick } from 'vue'
@@ -76,6 +76,7 @@ const openPanel = async (view: ReturnType<typeof render>, testId: string) => {
 }
 
 afterEach(async () => {
+  cleanup()
   document.body.innerHTML = ''
   await page.viewport(1280, 800)
 })

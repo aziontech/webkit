@@ -153,6 +153,10 @@
 
   const onKeydown = (event: globalThis.KeyboardEvent) => {
     if (!canInteract.value || event.altKey || event.ctrlKey || event.metaKey) return
+    if (event.key === ',') {
+      insert(event, '.')
+      return
+    }
     const large = props.step * LARGE_STEP
     const steps: Partial<Record<string, number>> = {
       PageUp: large,

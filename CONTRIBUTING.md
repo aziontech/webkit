@@ -362,6 +362,14 @@ pnpm --filter @aziontech/ui test:coverage # v8 coverage report
 
 The first run installs the browser: `pnpm --filter @aziontech/ui exec playwright install chromium`.
 
+Every engine runs in CI too ([`cross-browser.yml`](./.github/workflows/cross-browser.yml), every PR that touches `packages/ui`, `packages/theme`, `packages/icons` or `apps/`, and every night): the component suite on Firefox and WebKit, and a page suite that opens every example and every block state on Chromium, Edge, Firefox, WebKit and on a phone and a tablet of each mobile engine with touch. Locally, inside the Playwright image (WebKit does not install on every host):
+
+```bash
+pnpm --filter @aziontech/ui test:browser-firefox   # component suite on Firefox
+pnpm --filter @aziontech/ui test:browser-webkit    # component suite on WebKit
+pnpm build:docs && pnpm --filter @aziontech/ui-visual exec playwright test -c playwright.engines.config.ts --project=phone-webkit
+```
+
 If pnpm aborts with a deps-verify error (common when `node_modules` is symlinked, e.g. a git worktree), prefix the command:
 
 ```bash

@@ -42,6 +42,16 @@
     "@aziontech/webkit(?:-mcp)?\\b(?=[^\\n]*(?:renamed|was|old|5\\.|v5|legacy|deprecate))",
     "(?<![@\\w-])aziontech\\\\/webkit\\b(?!-)",
     "\\bwebkit: 'azion-ui \\(the old name",
-    "`webkit`\u2192`azion-ui`"
+    "`webkit`→`azion-ui`",
+    "\\b(?:desktop|phone|tablet)-webkit\\b",
+    "server\\.browser [!=]== 'webkit'",
+    "\\bPlaywright's WebKit\\b",
+    "\\bthe WebKit build\\b",
+    "\\| WebKit\\s+\\|",
+    "\\bthe WebKit (?:phone|tablet)\\b",
+    "\\[firefox, webkit\\]",
+    "\\bWebKit, the Safari engine\\b",
+    "\\bsuite on WebKit\\b",
+    "\\(WebKit does not install\\b"
   ]
 }

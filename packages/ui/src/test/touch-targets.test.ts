@@ -2,7 +2,7 @@ import './reflow.css'
 
 import { fireEvent, render, waitFor } from '@testing-library/vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { commands, page } from 'vitest/browser'
+import { commands, page, server } from 'vitest/browser'
 import { h, nextTick } from 'vue'
 
 import AccordionDefault from '../../examples/accordion/default.vue'
@@ -95,7 +95,7 @@ describe('tap targets on a coarse pointer (styled)', () => {
     expect(hitSpan(field, 'y')).toBe(Math.round(field.getBoundingClientRect().height))
   })
 
-  describe('with touch', () => {
+  describe.skipIf(server.browser !== 'chromium')('with touch', () => {
     const touch = async () => {
       await commands.emulateTouch(true)
       await page.viewport(390, 844)

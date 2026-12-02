@@ -114,6 +114,8 @@ packages/ui/.vitest-attachments/
 # are the CI contract and ARE committed; results and reports are local-only.
 apps/visual/test-results/
 apps/visual/playwright-report/
+apps/visual/test-results-engines/
+apps/visual/playwright-report-engines/
 apps/visual/baseline-review/
 
 # AI bundle copies made by packages/ui's prepack (sources live in skills/, rules/, agents/, fragments/)

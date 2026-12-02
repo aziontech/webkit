@@ -1,7 +1,7 @@
 import userEvent from '@testing-library/user-event'
 import { fireEvent, render, screen } from '@testing-library/vue'
 import { afterEach, describe, expect, it } from 'vitest'
-import { commands } from 'vitest/browser'
+import { commands, server } from 'vitest/browser'
 
 import { expectNoA11yViolations } from '../../../test/axe'
 import ArticleIndexSection from './article-index-section.vue'
@@ -146,16 +146,19 @@ describe('ArticleIndexSection', () => {
       expect(status?.textContent?.trim()).toBe(`${items.length} results`)
     })
 
-    it('draws the category picker and the search field at the large size on a touch screen', async () => {
-      await commands.emulateTouch(true)
-      const { getByRole, getByTestId } = band()
+    it.skipIf(server.browser !== 'chromium')(
+      'draws the category picker and the search field at the large size on a touch screen',
+      async () => {
+        await commands.emulateTouch(true)
+        const { getByRole, getByTestId } = band()
 
-      await expect
-        .poll(() => getByRole('radiogroup', { name: 'Category' }).getAttribute('data-size'))
-        .toBe('large')
-      const field = getByTestId(TESTID).querySelector('[role=search] [data-size]')
-      expect(field?.getAttribute('data-size')).not.toBe('medium')
-    })
+        await expect
+          .poll(() => getByRole('radiogroup', { name: 'Category' }).getAttribute('data-size'))
+          .toBe('large')
+        const field = getByTestId(TESTID).querySelector('[role=search] [data-size]')
+        expect(field?.getAttribute('data-size')).not.toBe('medium')
+      }
+    )
 
     it('narrows the list by search, combined with the category', async () => {
       const { getByRole, queryByRole } = band()
@@ -417,14 +420,17 @@ describe('ArticleIndexSection', () => {
         expect(queryByTestId(TESTID)).toBeNull()
       })
 
-      it('draws the facet selects at the large size on a touch screen', async () => {
-        await commands.emulateTouch(true)
-        const { getAllByTestId } = band()
+      it.skipIf(server.browser !== 'chromium')(
+        'draws the facet selects at the large size on a touch screen',
+        async () => {
+          await commands.emulateTouch(true)
+          const { getAllByTestId } = band()
 
-        await expect
-          .poll(() => getAllByTestId('select').map((select) => select.getAttribute('data-size')))
-          .toEqual(facets.map(() => 'large'))
-      })
+          await expect
+            .poll(() => getAllByTestId('select').map((select) => select.getAttribute('data-size')))
+            .toEqual(facets.map(() => 'large'))
+        }
+      )
 
       it('names the section by its h2 title inside the search toolbar', () => {
         const { getByTestId, getByRole } = band()

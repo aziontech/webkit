@@ -181,14 +181,22 @@
 
   const contentWidth = ref(0)
   let sizeObserver: ResizeObserver | null = null
+  let sizeFrame = 0
   onMounted(() => {
     if (!contentEl.value || typeof ResizeObserver === 'undefined') return
     sizeObserver = new ResizeObserver(([entry]) => {
-      contentWidth.value = entry?.contentRect.width ?? 0
+      const width = entry?.contentRect.width ?? 0
+      cancelAnimationFrame(sizeFrame)
+      sizeFrame = requestAnimationFrame(() => {
+        contentWidth.value = width
+      })
     })
     sizeObserver.observe(contentEl.value)
   })
-  onScopeDispose(() => sizeObserver?.disconnect())
+  onScopeDispose(() => {
+    sizeObserver?.disconnect()
+    cancelAnimationFrame(sizeFrame)
+  })
   const SPLIT_MIN_WIDTH = 640
   const { isSplit, showDiffGutter, displayLines, splitRows } = useCodeBlockLines(
     activeTab,

@@ -2,6 +2,7 @@
   import { computed, inject, useAttrs, useId } from 'vue'
 
   import { useFieldControl } from '../../../../composables/use-field-control'
+  import { onNativeRadioKeydown } from '../../../../utils/radio-list'
   import { RadioGroupInjectionKey } from '../injection-key'
 
   defineOptions({
@@ -139,6 +140,7 @@
       class="absolute inset-0 size-full cursor-pointer appearance-none rounded-[inherit] opacity-0 disabled:cursor-not-allowed group-data-[readonly]/radio-item:cursor-default"
       @click="onControlClick"
       @change="select"
+      @keydown="onNativeRadioKeydown"
     />
     <span
       v-else
@@ -163,6 +165,7 @@
         :class="CONTROL_CLASS"
         @click="onControlClick"
         @change="select"
+        @keydown="onNativeRadioKeydown"
       />
       <span
         v-if="checked"

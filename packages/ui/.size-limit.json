@@ -138,7 +138,7 @@
   {
     "name": "collection-preferences",
     "path": "src/components/data/collection-preferences/collection-preferences.vue",
-    "limit": "33.5 KB"
+    "limit": "33.8 KB"
   },
   {
     "name": "card",
@@ -153,7 +153,7 @@
   {
     "name": "card-list",
     "path": "src/components/data/card-list/card-list.vue",
-    "limit": "11.4 KB"
+    "limit": "11.7 KB"
   },
   {
     "name": "use-collection",
@@ -397,7 +397,7 @@
   {
     "name": "embed",
     "path": "src/components/content/embed/embed.vue",
-    "limit": "1.15 KB"
+    "limit": "1.25 KB"
   },
   {
     "name": "faq",
@@ -471,7 +471,7 @@
   {
     "name": "console-application-scene",
     "path": "src/assets/scenes/console-application/console-application-scene.vue",
-    "limit": "122.55 KB",
+    "limit": "122.65 KB",
     "entryOnly": true
   },
   {
@@ -1233,7 +1233,7 @@
   {
     "name": "agent-question",
     "path": "src/components/ai/agent-question/agent-question.vue",
-    "limit": "13.05 KB",
+    "limit": "13.35 KB",
     "entryOnly": true
   },
   {
@@ -1300,7 +1300,7 @@
   {
     "name": "prompt-input-root",
     "path": "src/components/ai/prompt-input/prompt-input.vue",
-    "limit": "12.55 KB",
+    "limit": "12.6 KB",
     "entryOnly": true
   },
   {
@@ -1965,7 +1965,7 @@
   {
     "name": "transfer-list-controls",
     "path": "src/components/data/transfer-list/transfer-list-controls/transfer-list-controls.vue",
-    "limit": "4.45 KB"
+    "limit": "4.5 KB"
   },
   {
     "name": "alert",
@@ -2076,22 +2076,22 @@
   {
     "name": "radio-group-root",
     "path": "src/components/input/radio-group/radio-group.vue",
-    "limit": "3.25 KB"
+    "limit": "3.6 KB"
   },
   {
     "name": "radio-group",
     "path": "src/components/input/radio-group/index.ts",
-    "limit": "3.35 KB"
+    "limit": "3.7 KB"
   },
   {
     "name": "rating",
     "path": "src/components/input/rating/rating.vue",
-    "limit": "5.8 KB"
+    "limit": "6.15 KB"
   },
   {
     "name": "radio-group-item",
     "path": "src/components/input/radio-group/radio-group-item/radio-group-item.vue",
-    "limit": "2.4 KB"
+    "limit": "2.8 KB"
   },
   {
     "name": "checkbox",

@@ -4,6 +4,7 @@
   import { useFieldControl } from '../../../composables/use-field-control'
   import { intlLocale, useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
+  import { onNativeRadioKeydown } from '../../../utils/radio-list'
   import IconButton from '../../action/icon-button/icon-button.vue'
 
   defineOptions({
@@ -139,9 +140,13 @@
   }
 
   const onKeydown = (event: KeyboardEvent, n: number): void => {
-    if ((event.key !== 'Enter' && event.key !== ' ') || field.disabled.value) return
-    model.value = n
-    emit('select', event, n)
+    if (field.disabled.value) return
+    if (event.key === 'Enter' || event.key === ' ') {
+      model.value = n
+      emit('select', event, n)
+      return
+    }
+    onNativeRadioKeydown(event)
   }
 
   const onClear = async (): Promise<void> => {

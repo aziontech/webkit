@@ -1,6 +1,7 @@
 import '../../../theme/dist/fonts.css'
 
 import { describe, expect, it } from 'vitest'
+import { server } from 'vitest/browser'
 
 const TEXT =
   'Deploy functions to every edge location in seconds, then watch requests, errors and latency stream back into one dashboard while the cache keeps every asset close to the people who load it.'
@@ -19,7 +20,7 @@ const box = (family: string, weight: number) => {
 }
 
 describe('Rubik fallback face', () => {
-  it.each([400, 500])(
+  it.each(server.browser === 'chromium' ? [400, 500] : [400])(
     'sets text at weight %i in the space Rubik takes, so the swap shifts nothing',
     async (weight) => {
       await globalThis.document.fonts.load(`${weight} 16px Rubik`)

@@ -34,7 +34,7 @@
       "entry": ["src/blocks/*.{vue,ts}"]
     },
     "apps/visual": {
-      "entry": ["scripts/*.mjs"]
+      "entry": ["scripts/*.mjs", "playwright.engines.config.ts"]
     },
     "apps/icons-gallery": {
       "entry": ["azion.config.cjs"]

@@ -104,7 +104,7 @@ const grabPointer = (event: globalThis.PointerEvent): (() => void) => {
   return () => {
     if (captured?.hasPointerCapture(event.pointerId))
       captured.releasePointerCapture(event.pointerId)
-    globalThis.document.body.style.removeProperty('user-select')
+    globalThis.document.body.style.userSelect = ''
     globalThis.document.body.style.removeProperty('cursor')
   }
 }

@@ -5044,3 +5044,31 @@ Budget-raise: suggestion-group 2.05 KB → 2.15 KB (measured 2.10 KB): the `ghos
 ## Form dialogs submit on ⌘ Enter (2026-12-01)
 
 Budget-raise: feedback-reason-dialog 31 KB → 33.95 KB (measured 33.86 KB): Send feedback now submits on ⌘ Enter (`Ctrl Enter` off Apple) and shows the key, so the entry carries the shared shortcut registry (`useShortcuts`, `useShortcutsEnabled`) and `Kbd`; every form dialog and drawer binds ⌘ Enter to its submit (R1-GKBD-1).
+
+## Run R1, lane GXB (2026-12-01)
+
+The cross-engine fixes of roadmap 1.8 phase A (decisions R1-GXB-5, R1-GXB-6 and R1-GXB-8).
+
+Budget-raise: collection-preferences 33.5 KB → 33.8 KB (measured 33.74 KB): its RadioGroup carries the arrow keys of R1-GXB-8, and its DataTable applies the stacked layout in the next frame (R1-GXB-5).
+
+Budget-raise: card-list 11.4 KB → 11.7 KB (measured 11.68 KB): its RadioGroup carries the arrow keys of R1-GXB-8 (WebKit radios neither wrap nor mirror in right to left).
+
+Budget-raise: embed 1.15 KB → 1.25 KB (measured 1.22 KB): Embed keeps only the sandbox flags the engine supports (R1-GXB-6), so WebKit logs no invalid allow-presentation flag on every embed.
+
+Budget-raise: console-application-scene 122.55 KB → 122.65 KB (measured 122.60 KB): its DataTable applies the stacked layout in the next frame (R1-GXB-5), so WebKit reports no ResizeObserver loop.
+
+Budget-raise: agent-question 13.05 KB → 13.35 KB (measured 13.33 KB): its RadioGroup carries the arrow keys of R1-GXB-8 (WebKit radios neither wrap nor mirror in right to left).
+
+Budget-raise: prompt-input-root 12.55 KB → 12.6 KB (measured 12.56 KB): PromptInput autosize runs in the next frame after a width change (R1-GXB-5), so WebKit reports no ResizeObserver loop.
+
+Budget-raise: feedback-reason-dialog 31 KB → 31.3 KB (measured 31.26 KB): its RadioGroup carries the arrow keys of R1-GXB-8 (WebKit radios neither wrap nor mirror in right to left).
+
+Budget-raise: transfer-list-controls 4.45 KB → 4.5 KB (measured 4.45 KB): TransferList moves focus off a control the move disabled even when Firefox leaves focus on it (lane GXB).
+
+Budget-raise: radio-group-root 3.25 KB → 3.6 KB (measured 3.58 KB): the RadioGroupItem arrow keys of R1-GXB-8 (WebKit radios neither wrap nor mirror in right to left).
+
+Budget-raise: radio-group 3.35 KB → 3.7 KB (measured 3.66 KB): the RadioGroupItem arrow keys of R1-GXB-8 (WebKit radios neither wrap nor mirror in right to left).
+
+Budget-raise: rating 5.8 KB → 6.15 KB (measured 6.11 KB): Rating stars move with their own arrow keys (R1-GXB-8): WebKit's native radios neither wrap nor mirror in right to left.
+
+Budget-raise: radio-group-item 2.4 KB → 2.8 KB (measured 2.75 KB): RadioGroup radios move with their own arrow keys (`onNativeRadioKeydown`, R1-GXB-8), because WebKit's native radios neither wrap nor mirror in right to left.

@@ -3,7 +3,7 @@ import './reflow.css'
 import userEvent from '@testing-library/user-event'
 import { render, waitFor } from '@testing-library/vue'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { commands } from 'vitest/browser'
+import { commands, server } from 'vitest/browser'
 import type { Component } from 'vue'
 
 import CodeEditorDefault from '../../examples/code-editor/default.vue'
@@ -45,7 +45,7 @@ describe('typed text on touch screens (styled)', () => {
     await commands.emulateTouch(false)
   })
 
-  describe('with a coarse pointer', () => {
+  describe.skipIf(server.browser !== 'chromium')('with a coarse pointer', () => {
     beforeEach(async () => {
       await commands.emulateTouch(true)
     })

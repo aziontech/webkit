@@ -15,6 +15,8 @@ import AiChatDrawer from '../../../blocks/ai/ai-chat-drawer/ai-chat-drawer.vue'
 import type { AiChatInterrupt, AiChatMessage, AiChatToolCallPart } from '../../utils/ai-chat'
 
 afterEach(() => cleanup())
+const DICTATION = 'SpeechRecognition' in window || 'webkitSpeechRecognition' in window
+
 describe('ai', () => {
   it('the disclaimer shows only before the first message, at the foot of the page or drawer', () => {
     const shared =
@@ -154,9 +156,11 @@ describe('ai', () => {
       const buttons = within(box).getAllByRole('button')
       expect(buttons[0]).toHaveAccessibleName('Attach files')
       expect(buttons.at(-1)).toHaveAccessibleName('Start voice conversation')
-      await waitFor(() =>
-        expect(within(box).getAllByRole('button').at(-2)).toHaveAccessibleName('Dictate')
-      )
+      if (DICTATION)
+        await waitFor(() =>
+          expect(within(box).getAllByRole('button').at(-2)).toHaveAccessibleName('Dictate')
+        )
+      else expect(within(box).queryByRole('button', { name: 'Dictate' })).toBeNull()
       expect(view.getByTestId('prompt-input-model-picker')).toBeTruthy()
       expect(view.getByTestId('prompt-input-context-picker')).toBeTruthy()
       expect(view.queryByTestId('prompt-input-tools')).toBeNull()

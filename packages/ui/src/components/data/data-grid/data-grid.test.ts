@@ -10,6 +10,7 @@ import RowSelection from '../../../../examples/data-grid/row-selection.vue'
 import { announced, clearAnnouncer } from '../../../test/announcer'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { hostable } from '../../../test/hostable'
+import { pasteEvent } from '../../../test/paste-event'
 import { describeGridPattern } from '../../../test/patterns'
 import DataGridRoot from './data-grid.vue'
 import type { DataGridColumn } from './types'
@@ -93,7 +94,7 @@ const mount = (extra: Record<string, unknown> = {}, dir = 'ltr') => {
 const paste = (target: HTMLElement, text: string): ClipboardEvent => {
   const clipboardData = new DataTransfer()
   clipboardData.setData('text/plain', text)
-  const event = new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData })
+  const event = pasteEvent(clipboardData)
   target.dispatchEvent(event)
   return event
 }

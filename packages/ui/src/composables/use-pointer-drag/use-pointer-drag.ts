@@ -27,7 +27,7 @@ export function usePointerDrag(): UsePointerDragReturn {
 
     stopDrag = () => {
       dragging.value = false
-      body.style.removeProperty('user-select')
+      body.style.userSelect = ''
       if (cursor) body.style.removeProperty('cursor')
       globalThis.window.removeEventListener('pointermove', onMove)
       globalThis.window.removeEventListener('pointerup', stopDrag as () => void)

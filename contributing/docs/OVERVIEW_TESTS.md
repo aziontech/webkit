@@ -204,6 +204,12 @@ flowchart LR
 - Playwright Chromium only (`playwright install --with-deps chromium`), with the browser binary cached on `pnpm-lock.yaml` (`~/.cache/ms-playwright`).
 - The **gate job** (`test-check`) is the single required status — it passes when shards succeed _or_ the path filter skipped them.
 
+### 4.1b Every engine — `cross-browser.yml`
+
+- **Component suite on Firefox and WebKit**: the same Vitest files through `vitest.matrix.config.ts` (`BROWSER=firefox|webkit`), sharded ×4 per engine, in the Playwright image. Edge is the Chromium engine, so the `governance.yml` run covers it; runtime budgets assert on Chromium only.
+- **Page suite** (`apps/visual/tests/engines.spec.ts`, `playwright.engines.config.ts`): every example and every block state of the built docs site on eight projects (Chromium, Edge, Firefox and WebKit at 1280 px; Pixel 7, iPhone 15, Galaxy Tab S9 and iPad with touch). It fails on a script error, a hydration warning, a failed request, an empty example and sideways scrolling, runs the doubled-line and region-gap checks on the first example and the primary block state, and opens and closes Select, Combobox, DropdownMenu, Dialog, Drawer, Popover and DatePicker by tap, types in an Input and swipes a Carousel. No screenshots; known findings live in `apps/visual/engines-baseline.json`, which only shrinks.
+- Runs on every PR that touches `packages/ui`, `packages/theme`, `packages/icons` or `apps/`, every night and by hand. Not a required check yet.
+
 ### 4.2 Visual suite — `governance.yml` → `site` + `visual` jobs (+ `visual-baselines.yml` for baselines)
 
 - The `site` job builds the docs site and the demos once and uploads both `dist/` folders.
@@ -248,15 +254,16 @@ Two mechanisms, verified in CI (`governance.yml` → build job):
 
 ## 7. Command cheat sheet
 
-| Command (repo root)                      | What it runs                                                         |
-| ---------------------------------------- | -------------------------------------------------------------------- |
-| `pnpm test:browser-webkit`               | full browser-mode suite, headless                                    |
-| `pnpm test:ui:watch`                     | watch mode                                                           |
-| `pnpm test:ui:ui`                        | Vitest UI with a **headed** browser (debugging)                      |
-| `pnpm test:ui:coverage`                  | suite + V8 coverage report (`text` + `lcov`)                         |
-| `pnpm test:visual`                       | styled screenshots vs baselines (after `build:docs` + `build:demos`) |
-| `pnpm update:baselines`                  | dispatch the baseline workflow for this branch                       |
-| `pnpm --filter @aziontech/ui check:pack` | assert no test file leaks into the npm tarball                       |
+| Command (repo root)                                                        | What it runs                                                         |
+| -------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| `pnpm test:browser-webkit`                                                 | full browser-mode suite, headless                                    |
+| `pnpm test:ui:watch`                                                       | watch mode                                                           |
+| `pnpm test:ui:ui`                                                          | Vitest UI with a **headed** browser (debugging)                      |
+| `pnpm test:ui:coverage`                                                    | suite + V8 coverage report (`text` + `lcov`)                         |
+| `pnpm test:visual`                                                         | styled screenshots vs baselines (after `build:docs` + `build:demos`) |
+| `pnpm --filter @aziontech/ui test:browser-firefox` / `test:browser-webkit` | component suite on Firefox / WebKit                                  |
+| `pnpm update:baselines`                                                    | dispatch the baseline workflow for this branch                       |
+| `pnpm --filter @aziontech/ui check:pack`                                   | assert no test file leaks into the npm tarball                       |
 
 ---
 

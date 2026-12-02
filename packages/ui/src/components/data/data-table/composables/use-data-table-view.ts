@@ -1,4 +1,3 @@
-import { useElementSize } from '@vueuse/core'
 import {
   type ComponentPublicInstance,
   computed,
@@ -24,6 +23,7 @@ import { useDataTableLive } from './use-data-table-live'
 import { useDataTableReorder } from './use-data-table-reorder'
 import { useDataTableResize } from './use-data-table-resize'
 import { useDataTableRowFocus } from './use-data-table-row-focus'
+import { useDataTableWidth } from './use-data-table-width'
 import { useDataTableWindow } from './use-data-table-window'
 
 const FIRST_LOAD_ROWS = 10
@@ -41,7 +41,7 @@ export interface DataTableViewHost extends DataTableHost {
 
 const useStacked = (host: DataTableViewHost): ComputedRef<boolean> => {
   const stackWidth = ref<number>(STACK_FALLBACK_WIDTH)
-  const { width } = useElementSize(host.rootEl)
+  const width = useDataTableWidth(host.rootEl)
   onMounted(() => {
     const el = host.rootEl.value
     const token = el

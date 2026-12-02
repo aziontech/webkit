@@ -19,6 +19,8 @@ import type {
 } from '../../../utils/ai-chat'
 import { useToastRegion } from '../../toast-region'
 
+const DICTATION = 'SpeechRecognition' in window || 'webkitSpeechRecognition' in window
+
 describe('ai/ai-chat entry', () => {
   it('focuses the composer when the chat opens', async () => {
     const view = render(AiChat)
@@ -1151,9 +1153,11 @@ describe('ai/ai-chat', () => {
     expect(buttons[0]).toHaveAccessibleName('Attach files')
     const voice = within(box).getByRole('button', { name: 'Start voice conversation' })
     expect(buttons.at(-1)).toBe(voice)
-    await expect
-      .poll(() => within(box).getAllByRole('button').at(-2))
-      .toHaveAccessibleName('Dictate')
+    if (DICTATION)
+      await expect
+        .poll(() => within(box).getAllByRole('button').at(-2))
+        .toHaveAccessibleName('Dictate')
+    else expect(within(box).queryByRole('button', { name: 'Dictate' })).toBeNull()
     await userEvent.click(voice)
     expect(view.emitted('voice-start')).toHaveLength(1)
   })
@@ -1255,7 +1259,15 @@ describe('ai/ai-chat', () => {
             state: 'complete',
             content: [
               { type: 'text', content: 'Requests over the last hour.' },
-              { type: 'image', source: { type: 'url', value: 'https://example.com/chart.png' } }
+              {
+                type: 'image',
+                source: {
+                  type: 'data',
+                  value:
+                    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+                  mimeType: 'image/png'
+                }
+              }
             ]
           }
         ])
