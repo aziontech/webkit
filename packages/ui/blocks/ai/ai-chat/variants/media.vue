@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import branches from '@aziontech/ui/assets/branches.svg'
-  import placeholderClip from '@aziontech/ui/assets/placeholder-clip.webm'
+  import placeholderAudio from '@aziontech/ui/assets/placeholder-audio.webm'
   import usageChart from '@aziontech/ui/assets/usage-chart.svg'
   import type { AiChatMessage } from '@aziontech/ui/utils/ai-chat'
 
@@ -73,7 +73,7 @@
         {
           type: 'audio',
           id: 'summary',
-          source: { type: 'url', value: placeholderClip, mimeType: 'audio/webm' }
+          source: { type: 'url', value: placeholderAudio, mimeType: 'audio/webm' }
         }
       ],
       createdAt: new Date('2026-11-19T11:02:00')

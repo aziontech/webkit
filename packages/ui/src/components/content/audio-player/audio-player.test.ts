@@ -1,8 +1,8 @@
-import placeholderClip from '@aziontech/ui/assets/placeholder-clip.webm'
+import placeholderAudio from '@aziontech/ui/assets/placeholder-audio.webm'
 import userEvent from '@testing-library/user-event'
 import { render, waitFor } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
-import { server, userEvent as browserUser } from 'vitest/browser'
+import { userEvent as browserUser } from 'vitest/browser'
 import { h } from 'vue'
 
 import Default from '../../../../examples/audio-player/default.vue'
@@ -38,7 +38,7 @@ describe('AudioPlayer', () => {
 
   it('lets a consumer data-testid win and falls back to the catalog name', () => {
     const view = render(AudioPlayer, {
-      props: { src: placeholderClip },
+      props: { src: placeholderAudio },
       attrs: { 'data-testid': 'reply-audio' }
     })
     const root = view.getByTestId('reply-audio')
@@ -48,7 +48,7 @@ describe('AudioPlayer', () => {
 
   it('uses ariaLabel when there is no title', () => {
     const view = render(AudioPlayer, {
-      props: { src: placeholderClip },
+      props: { src: placeholderAudio },
       attrs: { 'aria-label': 'Spoken answer' }
     })
     expect(view.getByRole('group', { name: 'Spoken answer' })).toBeTruthy()
@@ -69,27 +69,24 @@ describe('AudioPlayer', () => {
     expect(view.getByTestId(`${TEST_ID}__duration`).textContent).toBe('1:02:05')
   })
 
-  it.skipIf(server.browser === 'firefox')(
-    'plays and pauses, emitting play and pause with the media event',
-    async () => {
-      const view = render(AudioPlayer, { props: { src: placeholderClip, title: 'Clip' } })
-      audioOf(view).muted = true
-      await waitFor(() => expect(seekInput(view).disabled).toBe(false))
+  it('plays and pauses, emitting play and pause with the media event', async () => {
+    const view = render(AudioPlayer, { props: { src: placeholderAudio, title: 'Clip' } })
+    audioOf(view).muted = true
+    await waitFor(() => expect(seekInput(view).disabled).toBe(false))
 
-      await browserUser.click(view.getByRole('button', { name: 'Play' }))
-      await waitFor(() => expect(view.emitted('play')).toHaveLength(1))
-      expect((view.emitted('play') as [Event][])[0][0].type).toBe('play')
-      expect(view.getByTestId(TEST_ID).hasAttribute('data-playing')).toBe(true)
+    await browserUser.click(view.getByRole('button', { name: 'Play' }))
+    await waitFor(() => expect(view.emitted('play')).toHaveLength(1))
+    expect((view.emitted('play') as [Event][])[0][0].type).toBe('play')
+    expect(view.getByTestId(TEST_ID).hasAttribute('data-playing')).toBe(true)
 
-      await browserUser.click(view.getByRole('button', { name: 'Pause' }))
-      await waitFor(() => expect(view.emitted('pause')).toHaveLength(1))
-      expect((view.emitted('pause') as [Event][])[0][0].type).toBe('pause')
-      expect(view.getByTestId(TEST_ID).hasAttribute('data-playing')).toBe(false)
-      expect(view.getByRole('button', { name: 'Play' })).toBeTruthy()
-    }
-  )
+    await browserUser.click(view.getByRole('button', { name: 'Pause' }))
+    await waitFor(() => expect(view.emitted('pause')).toHaveLength(1))
+    expect((view.emitted('pause') as [Event][])[0][0].type).toBe('pause')
+    expect(view.getByTestId(TEST_ID).hasAttribute('data-playing')).toBe(false)
+    expect(view.getByRole('button', { name: 'Play' })).toBeTruthy()
+  })
 
-  it.skipIf(server.browser === 'firefox')('seeks the audio element from the seek bar', async () => {
+  it('seeks the audio element from the seek bar', async () => {
     const view = render(Default)
     await waitFor(() => expect(seekInput(view).disabled).toBe(false))
     const input = seekInput(view)
@@ -98,7 +95,7 @@ describe('AudioPlayer', () => {
     await waitFor(() => expect(audioOf(view).currentTime).toBeGreaterThan(0))
   })
 
-  it.skipIf(server.browser === 'firefox')('mutes and unmutes', async () => {
+  it('mutes and unmutes', async () => {
     const user = userEvent.setup()
     const view = render(Default)
     await waitFor(() => expect(seekInput(view).disabled).toBe(false))
@@ -113,31 +110,28 @@ describe('AudioPlayer', () => {
     expect(view.getByRole('slider', { name: 'Volume' }).getAttribute('aria-valuetext')).toBe('100%')
   })
 
-  it.skipIf(server.browser === 'firefox')(
-    'cycles the playback speed and offers a named download link',
-    async () => {
-      const user = userEvent.setup()
-      const view = render(PlaybackRates)
-      const speed = view.getByRole('button', { name: 'Playback speed 1×' })
-      expect(speed.textContent?.trim()).toBe('1×')
+  it('cycles the playback speed and offers a named download link', async () => {
+    const user = userEvent.setup()
+    const view = render(PlaybackRates)
+    const speed = view.getByRole('button', { name: 'Playback speed 1×' })
+    expect(speed.textContent?.trim()).toBe('1×')
 
-      await user.click(speed)
-      expect(view.getByRole('button', { name: 'Playback speed 1.5×' })).toBeTruthy()
-      expect(audioOf(view).playbackRate).toBe(1.5)
-      await user.click(view.getByRole('button', { name: 'Playback speed 1.5×' }))
-      await user.click(view.getByRole('button', { name: 'Playback speed 2×' }))
-      expect(view.getByRole('button', { name: 'Playback speed 0.75×' })).toBeTruthy()
+    await user.click(speed)
+    expect(view.getByRole('button', { name: 'Playback speed 1.5×' })).toBeTruthy()
+    expect(audioOf(view).playbackRate).toBe(1.5)
+    await user.click(view.getByRole('button', { name: 'Playback speed 1.5×' }))
+    await user.click(view.getByRole('button', { name: 'Playback speed 2×' }))
+    expect(view.getByRole('button', { name: 'Playback speed 0.75×' })).toBeTruthy()
 
-      const download = view.getByRole('link', { name: 'Download Weekly traffic report' })
-      expect(download.getAttribute('download')).toBe('weekly-traffic-report.webm')
-      expect(download.getAttribute('href')).toBe(placeholderClip)
-      await expectNoA11yViolations(view.container)
-    }
-  )
+    const download = view.getByRole('link', { name: 'Download Weekly traffic report' })
+    expect(download.getAttribute('download')).toBe('weekly-traffic-report.webm')
+    expect(download.getAttribute('href')).toBe(placeholderAudio)
+    await expectNoA11yViolations(view.container)
+  })
 
   it('starts the speed at the first rate when 1 is not listed', () => {
     const view = render(AudioPlayer, {
-      props: { src: placeholderClip, playbackRates: [1.25, 2] }
+      props: { src: placeholderAudio, playbackRates: [1.25, 2] }
     })
     expect(view.getByRole('button', { name: 'Playback speed 1.25×' })).toBeTruthy()
   })
@@ -239,7 +233,7 @@ describe('AudioPlayer', () => {
     const view = render(ConfigProvider, {
       props: { locale: 'pt-BR', catalogs: LOCALES },
       slots: {
-        default: () => h(AudioPlayer, { src: placeholderClip, playbackRates: [1, 1.5] })
+        default: () => h(AudioPlayer, { src: placeholderAudio, playbackRates: [1, 1.5] })
       }
     })
     expect(view.getByRole('group', { name: 'Player de áudio' })).toBeTruthy()

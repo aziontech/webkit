@@ -2265,6 +2265,7 @@
     "./assets/pernambucanas-extended-mono.svg": "./src/assets/logos/clients/pernambucanas-extended-mono.svg",
     "./assets/pernambucanas-extended-reversed.svg": "./src/assets/logos/clients/pernambucanas-extended-reversed.svg",
     "./assets/personal-tokens.svg": "./src/assets/illustrations/personal-tokens.svg",
+    "./assets/placeholder-audio.webm": "./src/assets/placeholders/placeholder-audio.webm",
     "./assets/placeholder-clip.webm": "./src/assets/placeholders/placeholder-clip.webm",
     "./assets/placeholder-image.svg": "./src/assets/placeholders/placeholder-image.svg",
     "./assets/petz-extended-color.png": "./src/assets/logos/clients/petz-extended-color.png",

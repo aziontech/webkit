@@ -11267,6 +11267,12 @@
    "treeShakeableImport": "@aziontech/ui/assets/personal-tokens.svg",
    "surface": "site"
   },
+  "assets/placeholder-audio.webm": {
+   "import": "@aziontech/ui/assets/placeholder-audio.webm",
+   "target": "./src/assets/placeholders/placeholder-audio.webm",
+   "kind": "asset",
+   "treeShakeableImport": "@aziontech/ui/assets/placeholder-audio.webm"
+  },
   "assets/placeholder-clip.webm": {
    "import": "@aziontech/ui/assets/placeholder-clip.webm",
    "target": "./src/assets/placeholders/placeholder-clip.webm",
@@ -14603,7 +14609,7 @@
     "ArtifactCanvas",
     "ArtifactPreview",
     "branches",
-    "placeholderClip",
+    "placeholderAudio",
     "usageChart",
     "AudioPlayer",
     "Button",
@@ -14670,7 +14676,7 @@
     "@aziontech/ui/artifact-canvas",
     "@aziontech/ui/artifact-preview",
     "@aziontech/ui/assets/branches.svg",
-    "@aziontech/ui/assets/placeholder-clip.webm",
+    "@aziontech/ui/assets/placeholder-audio.webm",
     "@aziontech/ui/assets/usage-chart.svg",
     "@aziontech/ui/audio-player",
     "@aziontech/ui/button",

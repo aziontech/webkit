@@ -371,8 +371,9 @@ ink); `catalog.json` lists every file under `imports` with `"kind": "asset"`. A 
 reads on black (GPA, Zoop, HeroSpark, Magalu), `-extended-reversed` where the colour logo has dark
 lettering (Axur, Contabilizei, Dafiti, Global Fashion Group); a one-ink registry `mark` only for a client with no
 logo file. Photos, covers,
-banners and clips are your content: pass URLs your app serves, or
-`@aziontech/ui/assets/placeholder-image.svg` / `placeholder-clip.webm` until you have them.
+banners, clips and audio are your content: pass URLs your app serves, or
+`@aziontech/ui/assets/placeholder-image.svg` / `placeholder-clip.webm` / `placeholder-audio.webm`
+(audio only; the clip has no sound track) until you have them.
 Never copy a root-relative `/marketing-components/…` or `/media/…` URL from azion.com or the docs
 site: your app does not serve it (lint `azion-ui/no-root-relative-asset`).
 

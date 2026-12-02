@@ -13,11 +13,15 @@ runs as pasted, it passes a neutral stand-in from this folder:
 ```
 placeholder-image.svg   any photo, cover, banner or screenshot
 placeholder-clip.webm   any screen recording (2 s, loops)
+placeholder-audio.webm  any voice note, podcast or audio answer (2 s)
 ```
 
 - `placeholder-image.svg` is 3:2 by default and fills any box: `object-cover` crops it, a
   `h-auto` frame takes its ratio. Its translucent grey reads on both themes.
-- `placeholder-clip.webm` is a dark frame with a play mark and a progress bar, 10 KB.
+- `placeholder-clip.webm` is a dark frame with a play mark and a progress bar, 10 KB. It is a video
+  with no sound track, so never pass it to an audio element: Firefox refuses it there.
+- `placeholder-audio.webm` is a soft three-note chime, Opus in WebM, 9 KB. It plays in every
+  engine, so `AudioPlayer` examples use it.
 - Import them like any asset (`import placeholderImage from '@aziontech/ui/assets/placeholder-image.svg'`)
   and replace them with the app's own media. A list that keys on the URL (`PhotoMarqueeSection`) needs a
   distinct URL per item: append a fragment (`placeholderImage + '#office-desks'`).
