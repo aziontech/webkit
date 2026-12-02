@@ -5072,3 +5072,5 @@ Budget-raise: radio-group 3.35 KB → 3.7 KB (measured 3.66 KB): the RadioGroupI
 Budget-raise: rating 5.8 KB → 6.15 KB (measured 6.11 KB): Rating stars move with their own arrow keys (R1-GXB-8): WebKit's native radios neither wrap nor mirror in right to left.
 
 Budget-raise: radio-group-item 2.4 KB → 2.8 KB (measured 2.75 KB): RadioGroup radios move with their own arrow keys (`onNativeRadioKeydown`, R1-GXB-8), because WebKit's native radios neither wrap nor mirror in right to left.
+
+Budget-raise: feedback-reason-dialog 33.95 KB → 34.2 KB (measured 34.13 KB): the entry now carries both the ⌘ Enter submit with its `Kbd` keycap and shared shortcut registry (R1-GKBD-1) and the RadioGroup arrow keys that wrap and mirror in right to left (R1-GXB-8); each was measured alone, and together they add 0.18 KB more.
