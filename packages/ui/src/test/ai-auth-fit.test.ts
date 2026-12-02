@@ -65,6 +65,9 @@ describe('inline code in an AI response', () => {
     await frame()
     const code = view.container.querySelector('code')!
     expect(code.getClientRects().length).toBeGreaterThan(1)
-    expect(getComputedStyle(code).boxDecorationBreak).toBe('clone')
+    const style = getComputedStyle(code)
+    expect(style.boxDecorationBreak || style.getPropertyValue('-webkit-box-decoration-break')).toBe(
+      'clone'
+    )
   })
 })

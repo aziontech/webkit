@@ -127,7 +127,9 @@ function expectPlainBlock(root: Element) {
   const style = getComputedStyle(block)
   expect(style.boxShadow).toBe('none')
   expect(style.backgroundColor).toBe('rgba(0, 0, 0, 0)')
-  expect(style.boxDecorationBreak).toBe('slice')
+  expect(style.boxDecorationBreak || style.getPropertyValue('-webkit-box-decoration-break')).toBe(
+    'slice'
+  )
   expect(style.cursor).not.toBe('pointer')
 }
 
