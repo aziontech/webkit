@@ -52,6 +52,7 @@
     "\\[firefox, webkit\\]",
     "\\bWebKit, the Safari engine\\b",
     "\\bsuite on WebKit\\b",
-    "\\(WebKit does not install\\b"
+    "\\(WebKit does not install\\b",
+    "\\bbrowser === 'webkit'"
   ]
 }
