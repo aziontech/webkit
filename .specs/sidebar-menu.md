@@ -7,7 +7,7 @@ spec_version: 14
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=5993-33335
   node_id: '5993:33335'
-checksum: 8b756bbb160e404a8d755e8965ac4f425b11bcbb5eed03925904aa124f358d9e
+checksum: 263a7eb4a1fd170128d2a3d6317487b1f8b56fadcf6f1d7975000e1f995f191f
 created: 2026-08-03
 last_updated: 2026-12-01
 ---
@@ -80,7 +80,7 @@ mapping is in Tokens, and the single value with no token behind it is in Theme g
 - **A sidebar has two levels at most.** Level 1 is the rows of the root; level 2 is what one of those rows owns, in its drill level (`type: 'drill'`) or expanded in place (`type: 'inline'`). A row's children live in that row's own level, never in a third level and never as a **sibling group** listed after the row's group. A group title separates the siblings of one level; it never stands for the children of a row in another group. The header of the host (the areas of a site, the products switcher of a console) is the level above the sidebar, not a sidebar level. See the Do / Don't below and rule [`azion-ui-navigation-levels`](../rules/azion-ui-navigation-levels.md).
   - **Do:** put a page that has children on level 1 as a drill row with an `href`, and list its children in its level, grouped there: the level opens with the page itself (an `Overview` row), then one group per kind of child.
   - **Don't:** list a row on level 1 and then its children as more groups of the same level (the docs site's mistake until 6.0: a `Product UI` group holding `Components`, followed by `Actions`, `Inputs`, … groups of every component). Three levels flattened into one list read as peers, and the reader cannot tell which row owns which group.
-  - In data-driven mode `SidebarMenu` warns in development when the tree breaks this: a group whose every row routes under the `href` of a row in another group of the same level (`/components/button` under `/components`), or a row that owns children on level 2. The check is `sidebarMenuShapeProblems` in `lib/menu-shape.ts`; a host that builds its tree from data can run it in its own tests.
+  - In data-driven mode `SidebarMenu` warns in development when the tree breaks this: a group on level 1 whose every row routes under the `href` of a row in another group of level 1 (`/components/button` under `/components`), or a row that owns children on level 2. The groups of level 2 are not checked for this: moving their rows into a drill would make a third level, so a site header's mega-menu column may list the pages under another column's row. The check is `sidebarMenuShapeProblems` in `lib/menu-shape.ts`; a host that builds its tree from data can run it in its own tests.
 
   ```ts
   // Do: the children live in the drill level of the row that owns them
