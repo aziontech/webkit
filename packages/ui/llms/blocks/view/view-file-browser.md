@@ -5,7 +5,7 @@
 - Surface: app
 - Source: `blocks/view/view-file-browser/view-file-browser.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-file-browser")`
-- Components: [Alert](../../components/alert.md), [Breadcrumb](../../components/breadcrumb.md), [Button](../../components/button.md), [Card](../../components/card.md), [CollectionPreferences](../../components/collection-preferences.md), [Combobox](../../components/combobox.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DialogContent`, `DialogDescription`, [Dialog](../../components/dialog.md), `DialogTitle`, `DropdownMenuGroup`, `DropdownMenuItem`, [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), [FileDropzone](../../components/file-dropzone.md), [FileTokenGroup](../../components/file-token-group.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [SplitButton](../../components/split-button.md), `TableCellActions`, `TableCellTime`, `TableSearch`, [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), [UploadProgress](../../components/upload-progress.md), `use-collection`, `use-file-picker`, `use-locale`
+- Components: [Alert](../../components/alert.md), [Breadcrumb](../../components/breadcrumb.md), [Button](../../components/button.md), [Card](../../components/card.md), [CollectionPreferences](../../components/collection-preferences.md), [Combobox](../../components/combobox.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DialogContent`, `DialogDescription`, [Dialog](../../components/dialog.md), `DialogTitle`, `DropdownMenuGroup`, `DropdownMenuItem`, [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), [FileDropzone](../../components/file-dropzone.md), [FileTokenGroup](../../components/file-token-group.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Kbd](../../components/kbd.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [SplitButton](../../components/split-button.md), `TableCellActions`, `TableCellTime`, `TableSearch`, [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), [UploadProgress](../../components/upload-progress.md), `use-collection`, `use-file-picker`, `use-locale`, `use-shortcuts`
 - Skills: `azion-ui-tables`, `azion-ui-lists`, `azion-ui-states`
 
 ## Asked as
@@ -227,6 +227,7 @@ A file's object key is `path + entry.name`. To go live on Azion Object Storage, 
 - `UploadProgress` is a region named File transfers with a polite status that announces each file finishing and the outcome; percentages are not announced. The toast repeats the outcome for people who collapsed the card.
 - In the upload dialog each refused file's reason is the `aria-describedby` of its Remove button, and removing a file moves focus to the next one.
 - The Move dialog's `Field` wires the label, description and error to the `Combobox`; the error is read when focus returns to it.
+- `⌘ Enter` (`Ctrl Enter` off Apple) submits the Move dialog from any field, the same as Move file; Move file carries `aria-keyshortcuts` and a `Kbd` keycap.
 
 ## States
 
@@ -1383,10 +1384,16 @@ export const destinationOptionsOf = (paths: string[]) => [
   import Dialog from '@aziontech/ui/dialog-root'
   import DialogTitle from '@aziontech/ui/dialog-title'
   import Field from '@aziontech/ui/field'
+  import Kbd from '@aziontech/ui/kbd'
   import PanelBody from '@aziontech/ui/panel-body'
   import PanelFooter from '@aziontech/ui/panel-footer'
   import PanelHeader from '@aziontech/ui/panel-header'
   import { useLocale } from '@aziontech/ui/use-locale'
+  import {
+    toAriaKeyshortcuts,
+    useShortcuts,
+    useShortcutsEnabled
+  } from '@aziontech/ui/use-shortcuts'
   import { computed, ref, watch } from 'vue'
 
   import { destinationProblem, type FileRow, normalizeDestination } from '../lib/file-rows'
@@ -1408,9 +1415,14 @@ export const destinationOptionsOf = (paths: string[]) => [
 
   const destination = ref('')
   const destinationError = ref('')
+  const formEl = ref<HTMLFormElement | null>(null)
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
 
   const moveTitle = computed(() =>
     props.moving.length === 1 ? `Move ${props.moving[0].name}` : `Move ${props.moving.length} files`
+  )
+  const moveLabel = computed(() =>
+    props.moving.length === 1 ? 'Move file' : `Move ${props.moving.length} files`
   )
   const movingSize = computed(() =>
     formatFileSize(props.moving.reduce((sum, item) => sum + item.bytes, 0))
@@ -1427,6 +1439,15 @@ export const destinationOptionsOf = (paths: string[]) => [
     if (destinationError.value) return
     emit('move', event, normalizeDestination(destination.value))
   }
+
+  useShortcuts({
+    keys: 'meta+enter',
+    label: () => moveLabel.value,
+    group: 'Dialog',
+    element: formEl,
+    when: () => open.value,
+    handler: () => formEl.value?.requestSubmit()
+  })
 </script>
 
 <template>
@@ -1447,6 +1468,7 @@ export const destinationOptionsOf = (paths: string[]) => [
       </PanelHeader>
       <PanelBody>
         <form
+          ref="formEl"
           class="flex flex-col gap-(--spacing-md)"
           novalidate
           @submit.prevent="confirmMove"
@@ -1496,11 +1518,19 @@ export const destinationOptionsOf = (paths: string[]) => [
             @click="open = false"
           />
           <Button
-            :label="moving.length === 1 ? 'Move file' : `Move ${moving.length} files`"
             variant="primary"
             size="medium"
+            :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
             @click="confirmMove"
-          />
+          >
+            {{ moveLabel }}
+            <Kbd
+              meta
+              key-name="enter"
+              size="small"
+              aria-hidden="true"
+            />
+          </Button>
         </div>
       </PanelFooter>
     </DialogContent>

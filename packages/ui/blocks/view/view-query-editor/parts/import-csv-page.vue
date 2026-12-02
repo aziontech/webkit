@@ -6,6 +6,7 @@
   import DrawerTitle from '@aziontech/ui/drawer-title'
   import FileDropzone from '@aziontech/ui/file-dropzone'
   import FileTokenGroup from '@aziontech/ui/file-token-group'
+  import Kbd from '@aziontech/ui/kbd'
   import PanelBody from '@aziontech/ui/panel-body'
   import PanelFooter from '@aziontech/ui/panel-footer'
   import PanelHeader from '@aziontech/ui/panel-header'
@@ -13,6 +14,11 @@
   import SettingsGroup from '@aziontech/ui/settings-group'
   import { toast } from '@aziontech/ui/toast'
   import { useFilePicker } from '@aziontech/ui/use-file-picker'
+  import {
+    toAriaKeyshortcuts,
+    useShortcuts,
+    useShortcutsEnabled
+  } from '@aziontech/ui/use-shortcuts'
   import { computed, onBeforeUnmount, ref } from 'vue'
 
   import { checkRows, type ImportFile, type ImportRow, parseCsv, SKIP } from '../lib/csv-import'
@@ -67,6 +73,8 @@
   const importMapping = ref<Record<string, string>>({})
   const importSubmitted = ref(false)
   const importing = ref(false)
+  const importFormEl = ref<HTMLFormElement | null>(null)
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   let importTimer: ReturnType<typeof setTimeout> | undefined
 
   const clearImport = () => {
@@ -165,6 +173,11 @@
       ? 'Choose a CSV file to import.'
       : ''
   )
+  const insertLabel = computed(() =>
+    validRows.value.length
+      ? `Insert ${validRows.value.length} ${validRows.value.length === 1 ? 'row' : 'rows'}`
+      : 'Insert rows'
+  )
   const submitImport = () => {
     importSubmitted.value = true
     if (importing.value) return
@@ -201,6 +214,14 @@
       )
     }, 900)
   }
+  useShortcuts({
+    keys: 'meta+enter',
+    label: 'Insert rows',
+    group: 'Drawer',
+    element: importFormEl,
+    when: () => importOpen.value && !importing.value,
+    handler: () => importFormEl.value?.requestSubmit()
+  })
   onBeforeUnmount(() => {
     clearTimeout(importTimer)
     toast.dismiss('query-editor-rows')
@@ -224,6 +245,7 @@
   >
     <DrawerContent>
       <form
+        ref="importFormEl"
         class="flex min-h-0 flex-1 flex-col"
         :aria-label="`Import data into ${selectedTable?.name ?? 'the table'}`"
         novalidate
@@ -371,15 +393,19 @@
             />
             <Button
               type="submit"
-              :label="
-                validRows.length
-                  ? `Insert ${validRows.length} ${validRows.length === 1 ? 'row' : 'rows'}`
-                  : 'Insert rows'
-              "
               variant="primary"
               size="medium"
               :loading="importing"
-            />
+              :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
+            >
+              {{ insertLabel }}
+              <Kbd
+                meta
+                key-name="enter"
+                size="small"
+                aria-hidden="true"
+              />
+            </Button>
           </div>
         </PanelFooter>
       </form>

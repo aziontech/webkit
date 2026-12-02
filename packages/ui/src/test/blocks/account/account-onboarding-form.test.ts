@@ -144,6 +144,9 @@ describe('account/account-onboarding-form', () => {
     const drawer = await view.findByRole('dialog', { name: 'Upgrade to Pro' })
     const list = within(drawer).getByTestId('plan-feature-list')
     expect(within(list).getAllByRole('listitem').length).toBeGreaterThan(3)
+    expect(
+      within(drawer).getByRole('button', { name: 'Upgrade' }).getAttribute('aria-keyshortcuts')
+    ).toBe('Meta+Enter Control+Enter')
   })
 
   it('ends on Create organization, which asks for both answers first', async () => {

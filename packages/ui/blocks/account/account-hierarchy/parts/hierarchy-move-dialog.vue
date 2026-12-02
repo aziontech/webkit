@@ -5,10 +5,17 @@
   import Dialog from '@aziontech/ui/dialog-root'
   import DialogTitle from '@aziontech/ui/dialog-title'
   import Field from '@aziontech/ui/field'
+  import Kbd from '@aziontech/ui/kbd'
   import PanelBody from '@aziontech/ui/panel-body'
   import PanelFooter from '@aziontech/ui/panel-footer'
   import PanelHeader from '@aziontech/ui/panel-header'
   import Select from '@aziontech/ui/select'
+  import {
+    toAriaKeyshortcuts,
+    useShortcuts,
+    useShortcutsEnabled
+  } from '@aziontech/ui/use-shortcuts'
+  import { ref } from 'vue'
 
   import type {
     AccountHierarchyResource,
@@ -34,6 +41,18 @@
   }>()
 
   const confirmMove = (event: Event) => emit('confirm', event)
+
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
+  const formEl = ref<HTMLFormElement | null>(null)
+
+  useShortcuts({
+    keys: 'meta+enter',
+    label: 'Move',
+    group: 'Dialog',
+    element: formEl,
+    when: () => moveOpen.value,
+    handler: () => formEl.value?.requestSubmit()
+  })
 </script>
 
 <template>
@@ -57,6 +76,7 @@
       </PanelHeader>
       <PanelBody>
         <form
+          ref="formEl"
           class="flex flex-col gap-(--spacing-md)"
           novalidate
           @submit.prevent="confirmMove"
@@ -95,11 +115,19 @@
             @click="moveOpen = false"
           />
           <Button
-            label="Move"
             variant="primary"
             size="medium"
+            :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
             @click="confirmMove"
-          />
+          >
+            Move
+            <Kbd
+              meta
+              key-name="enter"
+              size="small"
+              aria-hidden="true"
+            />
+          </Button>
         </div>
       </PanelFooter>
     </DialogContent>

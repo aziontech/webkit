@@ -112,6 +112,29 @@ describe('FeedbackReasonDialog', () => {
     expect(payload).toEqual({ reason: 'slow', details: 'It took a minute.' })
   })
 
+  it('sends on Command Enter or Control Enter from the details field and shows the key on Send', async () => {
+    const view = render(Harness, { props: { reasons: [{ value: 'slow', label: 'Too slow' }] } })
+    await waitFor(() => expect(dialog()).toBeTruthy())
+    const send = view.getByRole('button', { name: 'Send feedback' })
+    expect(send.getAttribute('aria-keyshortcuts')).toBe('Meta+Enter Control+Enter')
+    expect(send.querySelector('kbd')).toBeTruthy()
+    await fireEvent.click(view.getByLabelText('Too slow'))
+    const details = view.getByLabelText('Details (optional)')
+    await userEvent.fill(details, 'Slow.')
+    const apple = /mac/i.test(navigator.platform || navigator.userAgent)
+    details.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        bubbles: true,
+        cancelable: true,
+        key: 'Enter',
+        ...(apple ? { metaKey: true } : { ctrlKey: true })
+      })
+    )
+    await waitFor(() => expect(view.emitted('sent')).toHaveLength(1))
+    const [, payload] = view.emitted('sent')![0] as [Event, FeedbackReasonDialogPayload]
+    expect(payload).toEqual({ reason: 'slow', details: 'Slow.' })
+  })
+
   it('locks the form while loading', async () => {
     const view = render(Harness, { props: { loading: true } })
     await waitFor(() => expect(dialog()).toBeTruthy())

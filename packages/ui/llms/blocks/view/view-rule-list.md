@@ -160,6 +160,7 @@ Then delete `sample.ts` and its import.
 - The review dialog traps focus, returns it to Review changes on close, and is not dismissible while saving; the failure `Alert` is read when it appears.
 - Drop targets show a 2 px accent line and the dragged row fades; transitions respect reduced motion.
 - `⌘ S` (`Ctrl S` off Apple) opens Review changes while the rules have unsaved changes, the same as the `SaveBar`'s primary button, so the save still goes through the review; with no changes it does nothing. Review changes carries `aria-keyshortcuts` and a `Kbd` keycap.
+- `⌘ Enter` (`Ctrl Enter` off Apple) submits the rule builder drawer from any field, the same as Save, and does nothing while saving; Save carries `aria-keyshortcuts` and a `Kbd` keycap.
 
 ## States
 
@@ -2554,6 +2555,7 @@ export const pageDescription = (subject: string) =>
   import FieldDescription from '@aziontech/ui/field-description'
   import Input from '@aziontech/ui/input'
   import Item from '@aziontech/ui/item'
+  import Kbd from '@aziontech/ui/kbd'
   import PanelBody from '@aziontech/ui/panel-body'
   import PanelFooter from '@aziontech/ui/panel-footer'
   import PanelHeader from '@aziontech/ui/panel-header'
@@ -2561,6 +2563,11 @@ export const pageDescription = (subject: string) =>
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
+  import {
+    toAriaKeyshortcuts,
+    useShortcuts,
+    useShortcutsEnabled
+  } from '@aziontech/ui/use-shortcuts'
   import { computed, reactive, ref } from 'vue'
 
   import { useBehaviorDrag } from '../composables/use-behavior-drag'
@@ -2612,6 +2619,16 @@ export const pageDescription = (subject: string) =>
   const behaviorList = useRuleBehaviors(form, newBehavior)
   const drag = useBehaviorDrag(form)
   const variablesForPhase = computed(() => variablesFor(form.phase))
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
+
+  useShortcuts({
+    keys: 'meta+enter',
+    label: 'Save rule',
+    group: 'Drawer',
+    element: formEl,
+    when: () => open.value && !submitting.value,
+    handler: () => formEl.value?.closest('form')?.requestSubmit()
+  })
 </script>
 
 <template>
@@ -2781,12 +2798,20 @@ export const pageDescription = (subject: string) =>
               @click="open = false"
             />
             <Button
-              label="Save"
               variant="primary"
               size="medium"
               :loading="submitting"
               type="submit"
-            />
+              :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
+            >
+              Save
+              <Kbd
+                meta
+                key-name="enter"
+                size="small"
+                aria-hidden="true"
+              />
+            </Button>
           </div>
         </PanelFooter>
       </form>

@@ -6,7 +6,7 @@
 - Source: `blocks/settings/settings-canned-responses/settings-canned-responses.vue` in `@aziontech/ui`
 - MCP: `get_block("settings/settings-canned-responses")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
-- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [Combobox](../../components/combobox.md), [ConfigProvider](../../components/config-provider.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DrawerContent`, [Drawer](../../components/drawer.md), `DrawerTitle`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [MarkdownEditor](../../components/markdown-editor.md), [PageHeader](../../components/page-header.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [PropertyFilter](../../components/property-filter.md), [RadioGroup](../../components/radio-group.md), [Select](../../components/select.md), [Table](../../components/table.md), `TableCellActions`, `TableCellTime`, [Tag](../../components/tag.md), [Tooltip](../../components/tooltip.md), `use-collection`, `use-locale`, `use-unsaved-changes`
+- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [Combobox](../../components/combobox.md), [ConfigProvider](../../components/config-provider.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DrawerContent`, [Drawer](../../components/drawer.md), `DrawerTitle`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Kbd](../../components/kbd.md), [MarkdownEditor](../../components/markdown-editor.md), [PageHeader](../../components/page-header.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [PropertyFilter](../../components/property-filter.md), [RadioGroup](../../components/radio-group.md), [Select](../../components/select.md), [Table](../../components/table.md), `TableCellActions`, `TableCellTime`, [Tag](../../components/tag.md), [Tooltip](../../components/tooltip.md), `use-collection`, `use-locale`, `use-shortcuts`, `use-unsaved-changes`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-form`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
@@ -218,6 +218,7 @@ Delete removes the row at once; when the request fails, the page says so in a to
 - The delete dialog names the response; after it closes the focused row's place goes to the next row, as `DataTable` does. The page's toast announces the outcome of save, duplicate and delete; the block itself announces nothing else.
 - User data reads in its own direction: the title, the reply excerpt and the folder render with `dir="auto"`, the Title field and the reply field set it too, and the delete dialog wraps the title in Unicode isolates (U+2068, U+2069) because its sentence is a string. Placeholder tokens are `dir="ltr"` in a `bdi`.
 - Layout uses logical sides only; at 320 px the controls row wraps, the table keeps Title and the menu with the other values under the title, and the drawer takes the full width.
+- `⌘ Enter` (`Ctrl Enter` off Apple) submits the response drawer from any field, the reply editor included, the same as Save response, and does nothing while saving; Save response carries `aria-keyshortcuts` and a `Kbd` keycap.
 
 ## States
 
@@ -728,12 +729,18 @@ export const samplePlaceholders: CannedResponsesPlaceholder[] = [
   import DropdownMenu, { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import Field from '@aziontech/ui/field'
   import Input from '@aziontech/ui/input'
+  import Kbd from '@aziontech/ui/kbd'
   import MarkdownEditor from '@aziontech/ui/markdown-editor'
   import PanelBody from '@aziontech/ui/panel-body'
   import PanelFooter from '@aziontech/ui/panel-footer'
   import PanelHeader from '@aziontech/ui/panel-header'
   import RadioGroup from '@aziontech/ui/radio-group-root'
   import Select from '@aziontech/ui/select'
+  import {
+    toAriaKeyshortcuts,
+    useShortcuts,
+    useShortcutsEnabled
+  } from '@aziontech/ui/use-shortcuts'
   import { useUnsavedChanges } from '@aziontech/ui/use-unsaved-changes'
   import { computed, nextTick, reactive, ref, useId, watch } from 'vue'
 
@@ -852,6 +859,17 @@ export const samplePlaceholders: CannedResponsesPlaceholder[] = [
   )
 
   const editorEl = ref<InstanceType<typeof MarkdownEditor> | null>(null)
+  const formEl = ref<HTMLFormElement | null>(null)
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
+
+  useShortcuts({
+    keys: 'meta+enter',
+    label: 'Save response',
+    group: 'Drawer',
+    element: formEl,
+    when: () => open.value && !props.saving,
+    handler: () => formEl.value?.requestSubmit()
+  })
 
   const tokenOf = (value: DropdownMenuItemValue) => `{{${value}}}`
 
@@ -890,6 +908,7 @@ export const samplePlaceholders: CannedResponsesPlaceholder[] = [
   >
     <DrawerContent>
       <form
+        ref="formEl"
         class="flex min-h-0 flex-1 flex-col"
         :aria-label="editing ? 'Edit response' : 'New response'"
         novalidate
@@ -1047,12 +1066,20 @@ export const samplePlaceholders: CannedResponsesPlaceholder[] = [
               @click="drawerOpen = false"
             />
             <Button
-              label="Save response"
               variant="primary"
               size="medium"
               type="submit"
               :loading="saving"
-            />
+              :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
+            >
+              Save response
+              <Kbd
+                meta
+                key-name="enter"
+                size="small"
+                aria-hidden="true"
+              />
+            </Button>
           </div>
         </PanelFooter>
       </form>

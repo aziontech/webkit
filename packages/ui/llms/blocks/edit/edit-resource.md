@@ -184,6 +184,7 @@ Then delete `sample.ts` and its import.
 - The changed-elsewhere notice sits in a polite live region and takes focus after Reload so the change of values is announced; both its actions are real buttons.
 - The delete confirmation `Input` is labelled by the "Type … to confirm." sentence (`aria-labelledby`) and takes focus when the dialog opens.
 - `⌘ S` (`Ctrl S` off Apple) saves while the `SaveBar` shows unsaved changes, the same as Save, and stops the browser's own save; with no changes it does nothing. Save carries `aria-keyshortcuts` and a `Kbd` keycap. Every variant with a `SaveBar` answers it the same way.
+- ⌘ Enter (`Ctrl Enter` off Apple) submits the Upload certificate drawer from any field, the PEM textarea included, the same as Upload; Upload carries `aria-keyshortcuts` and a `Kbd` keycap.
 
 ## States
 
@@ -4770,11 +4771,17 @@ export const ttlDuration = (
   import Field from '@aziontech/ui/field'
   import FieldError from '@aziontech/ui/field-error'
   import Input from '@aziontech/ui/input'
+  import Kbd from '@aziontech/ui/kbd'
   import PanelBody from '@aziontech/ui/panel-body'
   import PanelFooter from '@aziontech/ui/panel-footer'
   import PanelHeader from '@aziontech/ui/panel-header'
   import Textarea from '@aziontech/ui/textarea'
-  import { reactive } from 'vue'
+  import {
+    toAriaKeyshortcuts,
+    useShortcuts,
+    useShortcutsEnabled
+  } from '@aziontech/ui/use-shortcuts'
+  import { reactive, ref } from 'vue'
 
   import type { FieldProblems } from '../use-deploy-on-save'
 
@@ -4810,6 +4817,18 @@ export const ttlDuration = (
     upload.pem = ''
     uploadOpen.value = false
   }
+
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
+  const formEl = ref<HTMLFormElement | null>(null)
+
+  useShortcuts({
+    keys: 'meta+enter',
+    label: 'Upload certificate',
+    group: 'Drawer',
+    element: formEl,
+    when: () => uploadOpen.value,
+    handler: () => formEl.value?.requestSubmit()
+  })
 </script>
 
 <template>
@@ -4820,6 +4839,7 @@ export const ttlDuration = (
   >
     <DrawerContent>
       <form
+        ref="formEl"
         class="flex h-full min-h-0 flex-col"
         novalidate
         @submit.prevent="submitUpload"
@@ -4886,9 +4906,17 @@ export const ttlDuration = (
             />
             <Button
               type="submit"
-              label="Upload"
               variant="primary"
-            />
+              :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
+            >
+              Upload
+              <Kbd
+                meta
+                key-name="enter"
+                size="small"
+                aria-hidden="true"
+              />
+            </Button>
           </div>
         </PanelFooter>
       </form>

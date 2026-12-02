@@ -197,6 +197,7 @@ describe('account/account-deployment-settings', () => {
     await waitFor(() => expect(dialog()).not.toBeNull())
     expect(dialog()!.textContent).toContain('Create deployment setting')
     const submit = Array.from(dialog()!.querySelectorAll('button[type="submit"]'))[0] as HTMLElement
+    expect(submit.getAttribute('aria-keyshortcuts')).toBe('Meta+Enter Control+Enter')
     await fireEvent.click(submit)
     await waitFor(() => expect(dialog()!.textContent).toContain('This field is required.'))
     await userEvent.type(

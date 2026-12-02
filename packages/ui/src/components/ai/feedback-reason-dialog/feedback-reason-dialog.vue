@@ -1,9 +1,13 @@
 <script setup lang="ts">
   import { computed, nextTick, ref, useAttrs, useId, watch } from 'vue'
 
+  import { toAriaKeyshortcuts } from '../../../composables/use-shortcuts/lib/keys'
+  import { useShortcuts } from '../../../composables/use-shortcuts/use-shortcuts'
+  import { useShortcutsEnabled } from '../../../composables/use-shortcuts/use-shortcuts-enabled'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import Button from '../../action/button/button.vue'
+  import Kbd from '../../content/kbd/kbd.vue'
   import Field from '../../input/field/field.vue'
   import FieldError from '../../input/field/field-error/field-error.vue'
   import FieldLabel from '../../input/field/field-label/field-label.vue'
@@ -69,6 +73,18 @@
   const attrs = useAttrs()
   const { t } = useTranslate({ feedbackReasonDialog: en.feedbackReasonDialog })
   const uid = useId()
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
+
+  const formEl = ref<HTMLFormElement | null>(null)
+
+  useShortcuts({
+    keys: 'meta+enter',
+    label: () => t('feedbackReasonDialog.send'),
+    group: 'Dialog',
+    element: formEl,
+    when: () => open.value && !props.loading,
+    handler: () => formEl.value?.requestSubmit()
+  })
 
   const testId = computed<string>(
     () => (attrs['data-testid'] as string | undefined) ?? 'feedback-reason-dialog'
@@ -133,6 +149,7 @@
         </div>
       </PanelHeader>
       <form
+        ref="formEl"
         novalidate
         class="flex min-h-0 flex-1 flex-col"
         :data-testid="`${testId}__form`"
@@ -187,10 +204,18 @@
           <Button
             class="w-full md:w-auto"
             type="submit"
-            :label="t('feedbackReasonDialog.send')"
             variant="primary"
             :loading="loading"
-          />
+            :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
+          >
+            {{ t('feedbackReasonDialog.send') }}
+            <Kbd
+              meta
+              key-name="enter"
+              size="small"
+              aria-hidden="true"
+            />
+          </Button>
         </PanelFooter>
       </form>
     </DialogContent>

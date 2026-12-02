@@ -215,6 +215,7 @@ A file's object key is `path + entry.name`. To go live on Azion Object Storage, 
 - `UploadProgress` is a region named File transfers with a polite status that announces each file finishing and the outcome; percentages are not announced. The toast repeats the outcome for people who collapsed the card.
 - In the upload dialog each refused file's reason is the `aria-describedby` of its Remove button, and removing a file moves focus to the next one.
 - The Move dialog's `Field` wires the label, description and error to the `Combobox`; the error is read when focus returns to it.
+- `⌘ Enter` (`Ctrl Enter` off Apple) submits the Move dialog from any field, the same as Move file; Move file carries `aria-keyshortcuts` and a `Kbd` keycap.
 
 ## States
 

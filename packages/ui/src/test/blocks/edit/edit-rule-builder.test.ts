@@ -15,9 +15,16 @@ const wait = { timeout: 4000 }
 
 const dialog = () => document.querySelector('[role="dialog"]') as HTMLElement | null
 
+const labelOf = (node: Node): string =>
+  node.nodeType === Node.TEXT_NODE
+    ? (node.textContent ?? '')
+    : node instanceof Element && node.getAttribute('aria-hidden') === 'true'
+      ? ''
+      : Array.from(node.childNodes).map(labelOf).join('')
+
 const buttonIn = (root: Document | HTMLElement, text: string) =>
   Array.from(root.querySelectorAll('button')).find(
-    (button) => button.textContent?.trim() === text
+    (button) => labelOf(button).trim() === text
   ) as HTMLButtonElement
 
 afterEach(() => {
@@ -36,8 +43,11 @@ describe('edit-rule-builder behaviors', () => {
     const panel = await openRuleDrawer('Add rule')
     const footer = panel.querySelector('[data-testid="panel-footer"]') as HTMLElement
     expect(
-      Array.from(footer.querySelectorAll('button')).map((button) => button.textContent?.trim())
+      Array.from(footer.querySelectorAll('button')).map((button) => labelOf(button).trim())
     ).toEqual(['Cancel', 'Save'])
+    expect(buttonIn(footer, 'Save').getAttribute('aria-keyshortcuts')).toBe(
+      'Meta+Enter Control+Enter'
+    )
     await userEvent.click(buttonIn(footer, 'Cancel'))
     await waitFor(() => expect(dialog()).toBeNull(), wait)
   })
@@ -126,6 +136,22 @@ describe('edit-rule-builder data contract', () => {
       'Request phase'
     )
     expect(panel.querySelector('[role="radiogroup"][aria-label="Phase"]')).toBeNull()
+  })
+
+  it('submits the drawer form on Command Enter, the same as Save', async () => {
+    const { emitted } = render(EditRuleBuilder, { props: { rule: given } })
+    const panel = await openRuleDrawer('Edit rule')
+    panel.querySelector('input')?.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: 'Enter',
+        bubbles: true,
+        cancelable: true,
+        ...(/mac/i.test(navigator.platform || navigator.userAgent)
+          ? { metaKey: true }
+          : { ctrlKey: true })
+      })
+    )
+    await waitFor(() => expect(emitted().submit).toHaveLength(1))
   })
 
   it('emits submit with the values and closes once loading ends', async () => {

@@ -3,11 +3,17 @@
   import Button from '@aziontech/ui/button'
   import Field from '@aziontech/ui/field'
   import Input from '@aziontech/ui/input'
+  import Kbd from '@aziontech/ui/kbd'
   import PageHeader from '@aziontech/ui/page-header'
   import Select from '@aziontech/ui/select'
   import Skeleton from '@aziontech/ui/skeleton'
   import Textarea from '@aziontech/ui/textarea'
   import { toast } from '@aziontech/ui/toast'
+  import {
+    toAriaKeyshortcuts,
+    useShortcuts,
+    useShortcutsEnabled
+  } from '@aziontech/ui/use-shortcuts'
   import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 
   /** A field of the Create variable form. */
@@ -169,11 +175,24 @@
       if (next && !props.submitting) focusField('key')
     }
   )
+
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
+  const formEl = ref<HTMLFormElement | null>(null)
+
+  useShortcuts({
+    keys: 'meta+enter',
+    label: 'Create variable',
+    group: 'Page',
+    element: formEl,
+    when: () => !busy.value,
+    handler: () => formEl.value?.requestSubmit()
+  })
 </script>
 
 <template>
   <div>
     <form
+      ref="formEl"
       class="layout-column-form-single layout-boundary flex min-w-0 flex-col"
       aria-labelledby="create-variable-title"
       novalidate
@@ -294,12 +313,23 @@
           <Button
             class="w-full"
             type="submit"
-            label="Create"
             variant="primary"
             size="medium"
             :disabled="loading"
             :loading="submitting"
-          />
+            :aria-keyshortcuts="
+              shortcutsEnabled && !loading ? toAriaKeyshortcuts('meta+enter') : undefined
+            "
+          >
+            Create
+            <Kbd
+              v-if="!loading"
+              meta
+              key-name="enter"
+              size="small"
+              aria-hidden="true"
+            />
+          </Button>
         </div>
       </div>
     </form>

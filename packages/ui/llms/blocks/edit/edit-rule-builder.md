@@ -5,7 +5,7 @@
 - Surface: app
 - Source: `blocks/edit/edit-rule-builder/edit-rule-builder.vue` in `@aziontech/ui`
 - MCP: `get_block("edit/edit-rule-builder")`
-- Components: [Alert](../../components/alert.md), [AttributeEditor](../../components/attribute-editor.md), [Button](../../components/button.md), [Card](../../components/card.md), [Combobox](../../components/combobox.md), `DrawerContent`, [Drawer](../../components/drawer.md), `DrawerTitle`, `DrawerTrigger`, [Field](../../components/field.md), `FieldDescription`, [Input](../../components/input.md), [Item](../../components/item.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [RadioGroup](../../components/radio-group.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Switch](../../components/switch.md)
+- Components: [Alert](../../components/alert.md), [AttributeEditor](../../components/attribute-editor.md), [Button](../../components/button.md), [Card](../../components/card.md), [Combobox](../../components/combobox.md), `DrawerContent`, [Drawer](../../components/drawer.md), `DrawerTitle`, `DrawerTrigger`, [Field](../../components/field.md), `FieldDescription`, [Input](../../components/input.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [RadioGroup](../../components/radio-group.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Switch](../../components/switch.md), `use-shortcuts`
 - Skills: `azion-ui-form`, `azion-ui-errors`, `azion-ui-create-surface`
 
 ## Asked as
@@ -56,6 +56,10 @@ A flush `Card` with an `Item.List` holding one `SettingsRow` titled Active with 
 ### G. Footer — `PanelFooter`, `Button`, `Alert` (required)
 
 `PanelFooter` with an outlined medium Cancel `Button`, which closes the drawer and is disabled while saving, then the primary medium Save `Button` at the end (OD-1129-9), which submits the form and shows its loading state. Save emits `submit` with the values. A save that fails (`error` set) keeps the drawer open with every field and a danger `Alert` at the top of `PanelBody` holding that message ("Rule not saved. You are offline; check your connection and save again."); Save retries.
+
+### H. Shortcut keycap — `Kbd` (optional)
+
+A small `Kbd` (`aria-hidden`) inside the primary button shows its keyboard shortcut (⌘ Enter to submit, Ctrl off Apple); the button carries the same keys in `aria-keyshortcuts`.
 
 ## Data
 
@@ -130,6 +134,7 @@ With no `loading` set during the `submit` handler the block treats the save as d
 - Behaviors and criteria reorder through `AttributeEditor`: a native grip button, Move up and Move down, and Alt+Arrow keys, each move announced.
 - Decorative icons carry `aria-hidden="true"`.
 - The drawer traps focus while open and returns it to the trigger on close; motion respects reduced motion.
+- ⌘ Enter (`Ctrl Enter` off Apple) submits the rule from any field, the same as Save; it does nothing while saving. Save carries `aria-keyshortcuts` and a `Kbd` keycap.
 
 ## States
 
@@ -168,6 +173,7 @@ Each variant is the same screen in another state: `get_block("edit/edit-rule-bui
   import FieldDescription from '@aziontech/ui/field-description'
   import Input from '@aziontech/ui/input'
   import Item from '@aziontech/ui/item'
+  import Kbd from '@aziontech/ui/kbd'
   import PanelBody from '@aziontech/ui/panel-body'
   import PanelFooter from '@aziontech/ui/panel-footer'
   import PanelHeader from '@aziontech/ui/panel-header'
@@ -175,6 +181,11 @@ Each variant is the same screen in another state: `get_block("edit/edit-rule-bui
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
+  import {
+    toAriaKeyshortcuts,
+    useShortcuts,
+    useShortcutsEnabled
+  } from '@aziontech/ui/use-shortcuts'
   import { computed, nextTick, reactive, ref, watch } from 'vue'
 
   import { PHASES } from './lib/rule-behavior-data'
@@ -331,6 +342,17 @@ Each variant is the same screen in another state: `get_block("edit/edit-rule-bui
     }
     open.value = false
   }
+
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
+
+  useShortcuts({
+    keys: 'meta+enter',
+    label: 'Save rule',
+    group: 'Drawer',
+    element: formEl,
+    when: () => open.value && !submitting.value,
+    handler: () => formEl.value?.requestSubmit()
+  })
 </script>
 
 <template>
@@ -524,12 +546,20 @@ Each variant is the same screen in another state: `get_block("edit/edit-rule-bui
               @click="open = false"
             />
             <Button
-              label="Save"
               variant="primary"
               size="medium"
               :loading="submitting"
               type="submit"
-            />
+              :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
+            >
+              Save
+              <Kbd
+                meta
+                key-name="enter"
+                size="small"
+                aria-hidden="true"
+              />
+            </Button>
           </div>
         </PanelFooter>
       </form>

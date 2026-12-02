@@ -5,7 +5,7 @@
 - Surface: app
 - Source: `blocks/account/account-hierarchy/account-hierarchy.vue` in `@aziontech/ui`
 - MCP: `get_block("account/account-hierarchy")`
-- Components: [Alert](../../components/alert.md), [Avatar](../../components/avatar.md), [Button](../../components/button.md), [Card](../../components/card.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DialogContent`, `DialogDescription`, [Dialog](../../components/dialog.md), `DialogTitle`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), [Hint](../../components/hint.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [KeyValueList](../../components/key-value-list.md), [Link](../../components/link.md), [MultiSelect](../../components/multi-select.md), [PageHeader](../../components/page-header.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [Select](../../components/select.md), [Table](../../components/table.md), `TableCellActions`, `TableCellId`, `TableCellStatus`, `TableCellTags`, `TableCellTime`, `TableFooter`, [Tabs](../../components/tabs.md), [Tag](../../components/tag.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-locale`
+- Components: [Alert](../../components/alert.md), [Avatar](../../components/avatar.md), [Button](../../components/button.md), [Card](../../components/card.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DialogContent`, `DialogDescription`, [Dialog](../../components/dialog.md), `DialogTitle`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), [Hint](../../components/hint.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Kbd](../../components/kbd.md), [KeyValueList](../../components/key-value-list.md), [Link](../../components/link.md), [MultiSelect](../../components/multi-select.md), [PageHeader](../../components/page-header.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [Select](../../components/select.md), [Table](../../components/table.md), `TableCellActions`, `TableCellId`, `TableCellStatus`, `TableCellTags`, `TableCellTime`, `TableFooter`, [Tabs](../../components/tabs.md), [Tag](../../components/tag.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-locale`, `use-shortcuts`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
@@ -151,6 +151,7 @@ Then delete `sample.ts` and its import.
 - The action row is a `role="group"` named `Resource actions` (plain Tab order, no arrow-key toolbar); disabled bulk buttons stay visible so the actions are discoverable.
 - The details heading is a polite live region, so a change of selection is announced.
 - Dialogs trap focus and return it to the button that opened them.
+- `⌘ Enter` (`Ctrl Enter` off Apple) submits the Move and Labels dialogs, the same as Move and Save labels; Save labels takes it only once a label is chosen. Both buttons carry `aria-keyshortcuts` and a `Kbd` keycap.
 
 ## States
 
@@ -929,10 +930,17 @@ export const descendantsIn = (
   import Dialog from '@aziontech/ui/dialog-root'
   import DialogTitle from '@aziontech/ui/dialog-title'
   import Field from '@aziontech/ui/field'
+  import Kbd from '@aziontech/ui/kbd'
   import MultiSelect from '@aziontech/ui/multi-select'
   import PanelBody from '@aziontech/ui/panel-body'
   import PanelFooter from '@aziontech/ui/panel-footer'
   import PanelHeader from '@aziontech/ui/panel-header'
+  import {
+    toAriaKeyshortcuts,
+    useShortcuts,
+    useShortcutsEnabled
+  } from '@aziontech/ui/use-shortcuts'
+  import { ref } from 'vue'
 
   import type { AccountHierarchyResource } from '../account-hierarchy.vue'
   import { plural } from '../hierarchy-model'
@@ -957,6 +965,18 @@ export const descendantsIn = (
   }>()
 
   const confirmLabels = (event: Event) => emit('confirm', event)
+
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
+  const formEl = ref<HTMLFormElement | null>(null)
+
+  useShortcuts({
+    keys: 'meta+enter',
+    label: 'Save labels',
+    group: 'Dialog',
+    element: formEl,
+    when: () => labelsOpen.value && Boolean(addLabels.value.length || removeLabels.value.length),
+    handler: () => formEl.value?.requestSubmit()
+  })
 </script>
 
 <template>
@@ -980,6 +1000,7 @@ export const descendantsIn = (
       </PanelHeader>
       <PanelBody>
         <form
+          ref="formEl"
           class="flex flex-col gap-(--spacing-md)"
           novalidate
           @submit.prevent="confirmLabels"
@@ -1029,12 +1050,25 @@ export const descendantsIn = (
             @click="labelsOpen = false"
           />
           <Button
-            label="Save labels"
             variant="primary"
             size="medium"
             :disabled="!addLabels.length && !removeLabels.length"
+            :aria-keyshortcuts="
+              shortcutsEnabled && (addLabels.length || removeLabels.length)
+                ? toAriaKeyshortcuts('meta+enter')
+                : undefined
+            "
             @click="confirmLabels"
-          />
+          >
+            Save labels
+            <Kbd
+              v-if="addLabels.length || removeLabels.length"
+              meta
+              key-name="enter"
+              size="small"
+              aria-hidden="true"
+            />
+          </Button>
         </div>
       </PanelFooter>
     </DialogContent>
@@ -1052,10 +1086,17 @@ export const descendantsIn = (
   import Dialog from '@aziontech/ui/dialog-root'
   import DialogTitle from '@aziontech/ui/dialog-title'
   import Field from '@aziontech/ui/field'
+  import Kbd from '@aziontech/ui/kbd'
   import PanelBody from '@aziontech/ui/panel-body'
   import PanelFooter from '@aziontech/ui/panel-footer'
   import PanelHeader from '@aziontech/ui/panel-header'
   import Select from '@aziontech/ui/select'
+  import {
+    toAriaKeyshortcuts,
+    useShortcuts,
+    useShortcutsEnabled
+  } from '@aziontech/ui/use-shortcuts'
+  import { ref } from 'vue'
 
   import type {
     AccountHierarchyResource,
@@ -1081,6 +1122,18 @@ export const descendantsIn = (
   }>()
 
   const confirmMove = (event: Event) => emit('confirm', event)
+
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
+  const formEl = ref<HTMLFormElement | null>(null)
+
+  useShortcuts({
+    keys: 'meta+enter',
+    label: 'Move',
+    group: 'Dialog',
+    element: formEl,
+    when: () => moveOpen.value,
+    handler: () => formEl.value?.requestSubmit()
+  })
 </script>
 
 <template>
@@ -1104,6 +1157,7 @@ export const descendantsIn = (
       </PanelHeader>
       <PanelBody>
         <form
+          ref="formEl"
           class="flex flex-col gap-(--spacing-md)"
           novalidate
           @submit.prevent="confirmMove"
@@ -1142,11 +1196,19 @@ export const descendantsIn = (
             @click="moveOpen = false"
           />
           <Button
-            label="Move"
             variant="primary"
             size="medium"
+            :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
             @click="confirmMove"
-          />
+          >
+            Move
+            <Kbd
+              meta
+              key-name="enter"
+              size="small"
+              aria-hidden="true"
+            />
+          </Button>
         </div>
       </PanelFooter>
     </DialogContent>

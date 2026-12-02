@@ -13,9 +13,14 @@ afterEach(() => cleanup())
 const dialog = () =>
   document.querySelector('[role="dialog"], [role="alertdialog"]') as HTMLElement | null
 
+const labelOf = (button: HTMLElement) => {
+  const copy = button.cloneNode(true) as HTMLElement
+  copy.querySelectorAll('[aria-hidden="true"]').forEach((node) => node.remove())
+  return copy.textContent?.trim()
+}
 const buttonByText = (text: string, root: Document | HTMLElement = document) =>
   Array.from(root.querySelectorAll('button')).find(
-    (button) => button.textContent?.trim() === text
+    (button) => labelOf(button) === text
   ) as HTMLButtonElement
 describe('account/tokens', () => {
   it('counts the relative times from the sample clock, so a server render matches the browser', () => {
@@ -50,6 +55,9 @@ describe('account/tokens', () => {
       return dialog() as HTMLElement
     })
     expect(within(drawer).getByRole('heading', { name: 'Create personal token' })).toBeTruthy()
+    expect(buttonByText('Create personal token', drawer).getAttribute('aria-keyshortcuts')).toBe(
+      'Meta+Enter Control+Enter'
+    )
     await fireEvent.click(buttonByText('Create personal token', drawer))
     await waitFor(() => expect(drawer.textContent).toContain('This field is required.'))
     await userEvent.type(within(drawer).getByLabelText(/^Name/), 'Local CLI')

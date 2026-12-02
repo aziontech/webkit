@@ -144,6 +144,7 @@ Then delete `sample.ts` and its import.
 - Every icon-only button has an `aria-label` that matches its `Tooltip`; the per-column menu trigger names its column.
 - The read-only `CodeEditor`s are named (`Statements that will run`) and can be selected and copied.
 - Drawers and dialogs trap focus, close on Escape and return focus to the button that opened them.
+- ⌘ Enter (`Ctrl Enter` off Apple) submits the open Create table, Add column or Insert row drawer from any field, the same as its submit button; it does nothing while the change runs. The submit button carries `aria-keyshortcuts` and a `Kbd` keycap.
 
 ## States
 

@@ -6,10 +6,16 @@
   import Dialog from '@aziontech/ui/dialog-root'
   import DialogTitle from '@aziontech/ui/dialog-title'
   import Field from '@aziontech/ui/field'
+  import Kbd from '@aziontech/ui/kbd'
   import PanelBody from '@aziontech/ui/panel-body'
   import PanelFooter from '@aziontech/ui/panel-footer'
   import PanelHeader from '@aziontech/ui/panel-header'
   import { useLocale } from '@aziontech/ui/use-locale'
+  import {
+    toAriaKeyshortcuts,
+    useShortcuts,
+    useShortcutsEnabled
+  } from '@aziontech/ui/use-shortcuts'
   import { computed, ref, watch } from 'vue'
 
   import { destinationProblem, type FileRow, normalizeDestination } from '../lib/file-rows'
@@ -31,9 +37,14 @@
 
   const destination = ref('')
   const destinationError = ref('')
+  const formEl = ref<HTMLFormElement | null>(null)
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
 
   const moveTitle = computed(() =>
     props.moving.length === 1 ? `Move ${props.moving[0].name}` : `Move ${props.moving.length} files`
+  )
+  const moveLabel = computed(() =>
+    props.moving.length === 1 ? 'Move file' : `Move ${props.moving.length} files`
   )
   const movingSize = computed(() =>
     formatFileSize(props.moving.reduce((sum, item) => sum + item.bytes, 0))
@@ -50,6 +61,15 @@
     if (destinationError.value) return
     emit('move', event, normalizeDestination(destination.value))
   }
+
+  useShortcuts({
+    keys: 'meta+enter',
+    label: () => moveLabel.value,
+    group: 'Dialog',
+    element: formEl,
+    when: () => open.value,
+    handler: () => formEl.value?.requestSubmit()
+  })
 </script>
 
 <template>
@@ -70,6 +90,7 @@
       </PanelHeader>
       <PanelBody>
         <form
+          ref="formEl"
           class="flex flex-col gap-(--spacing-md)"
           novalidate
           @submit.prevent="confirmMove"
@@ -119,11 +140,19 @@
             @click="open = false"
           />
           <Button
-            :label="moving.length === 1 ? 'Move file' : `Move ${moving.length} files`"
             variant="primary"
             size="medium"
+            :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
             @click="confirmMove"
-          />
+          >
+            {{ moveLabel }}
+            <Kbd
+              meta
+              key-name="enter"
+              size="small"
+              aria-hidden="true"
+            />
+          </Button>
         </div>
       </PanelFooter>
     </DialogContent>

@@ -153,6 +153,7 @@ Then delete `sample.ts` and its import.
 - A Next that cannot advance (a required field empty, no plan picked) moves focus to the first invalid field and scrolls it into view.
 - The fields sit in a `fieldset` with a hidden legend.
 - The Wizard's `Step 1 of 3` line is a polite live region, so the step change is announced.
+- `⌘ Enter` (`Ctrl Enter` off Apple) submits the upgrade drawer from any field, the same as Upgrade; Upgrade carries `aria-keyshortcuts` and a `Kbd` keycap.
 
 ## States
 

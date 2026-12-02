@@ -7,12 +7,18 @@
   import Field from '@aziontech/ui/field'
   import FieldDescription from '@aziontech/ui/field-description'
   import Input from '@aziontech/ui/input'
+  import Kbd from '@aziontech/ui/kbd'
   import PanelBody from '@aziontech/ui/panel-body'
   import PanelFooter from '@aziontech/ui/panel-footer'
   import PanelHeader from '@aziontech/ui/panel-header'
   import Select from '@aziontech/ui/select'
   import SettingsGroup from '@aziontech/ui/settings-group'
   import Textarea from '@aziontech/ui/textarea'
+  import {
+    toAriaKeyshortcuts,
+    useShortcuts,
+    useShortcutsEnabled
+  } from '@aziontech/ui/use-shortcuts'
   import { computed, nextTick, reactive, ref, watch } from 'vue'
 
   import type { PersonalTokensCreateValues } from '../account-personal-tokens.vue'
@@ -27,6 +33,8 @@
   const emit = defineEmits<{ create: [event: Event, values: PersonalTokensCreateValues] }>()
 
   const open = defineModel<boolean>('open', { required: true })
+
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
 
   const DAY = 86_400_000
   const CUSTOM_EXPIRY = 'custom'
@@ -49,6 +57,7 @@
   }>({ name: '', description: '', expiresIn: '30', expiresAt: null })
   const errors = reactive({ name: '', expiresAt: '' })
   const expiresAtEl = ref<InstanceType<typeof DatePickerRoot> | null>(null)
+  const formEl = ref<HTMLFormElement | null>(null)
   const customExpiry = computed(() => form.expiresIn === CUSTOM_EXPIRY)
   const earliestExpiry = computed(() => props.daysFrom(0))
   const expiryMoment = computed(() =>
@@ -96,6 +105,15 @@
       expiresAt
     })
   }
+
+  useShortcuts({
+    keys: 'meta+enter',
+    label: 'Create personal token',
+    group: 'Drawer',
+    element: formEl,
+    when: () => open.value && !props.submitting,
+    handler: () => formEl.value?.requestSubmit()
+  })
 </script>
 
 <template>
@@ -106,6 +124,7 @@
   >
     <DrawerContent>
       <form
+        ref="formEl"
         class="flex min-h-0 flex-1 flex-col"
         aria-label="Create personal token"
         novalidate
@@ -209,12 +228,20 @@
               @click="open = false"
             />
             <Button
-              label="Create personal token"
               variant="primary"
               size="medium"
               type="submit"
               :loading="submitting"
-            />
+              :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
+            >
+              Create personal token
+              <Kbd
+                meta
+                key-name="enter"
+                size="small"
+                aria-hidden="true"
+              />
+            </Button>
           </div>
         </PanelFooter>
       </form>

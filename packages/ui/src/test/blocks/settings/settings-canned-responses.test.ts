@@ -11,6 +11,12 @@ import SaveError from '../../../../blocks/settings/settings-canned-responses/var
 import Saving from '../../../../blocks/settings/settings-canned-responses/variants/saving.vue'
 import { expectNoA11yViolations } from '../../axe'
 
+const labelOf = (button: Element) => {
+  const copy = button.cloneNode(true) as Element
+  copy.querySelectorAll('[aria-hidden="true"]').forEach((node) => node.remove())
+  return copy.textContent?.trim() ?? ''
+}
+
 afterEach(() => cleanup())
 
 const dialog = () =>
@@ -24,7 +30,7 @@ const openDialog = () =>
 
 const buttonByText = (text: string, root: Document | HTMLElement = document) =>
   Array.from(root.querySelectorAll('button')).find(
-    (button) => button.textContent?.trim() === text
+    (button) => labelOf(button) === text
   ) as HTMLButtonElement
 
 const response: CannedResponsesResponse = {

@@ -5,7 +5,7 @@
 - Surface: app
 - Source: `blocks/account/account-change-plan-drawer/account-change-plan-drawer.vue` in `@aziontech/ui`
 - MCP: `get_block("account/account-change-plan-drawer")`
-- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [Checkbox](../../components/checkbox.md), `DrawerContent`, `DrawerDescription`, [Drawer](../../components/drawer.md), `DrawerTitle`, [Field](../../components/field.md), [Input](../../components/input.md), [Link](../../components/link.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [PaymentBrand](../../components/payment-brand.md), [PlanFeatureList](../../components/plan-feature-list.md), [Select](../../components/select.md), [Separator](../../components/separator.md), [Tag](../../components/tag.md), [Toast](../../components/toast.md), [ToggleGroup](../../components/toggle-group.md)
+- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [Checkbox](../../components/checkbox.md), `DrawerContent`, `DrawerDescription`, [Drawer](../../components/drawer.md), `DrawerTitle`, [Field](../../components/field.md), [Input](../../components/input.md), [Kbd](../../components/kbd.md), [Link](../../components/link.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [PaymentBrand](../../components/payment-brand.md), [PlanFeatureList](../../components/plan-feature-list.md), [Select](../../components/select.md), [Separator](../../components/separator.md), [Tag](../../components/tag.md), [Toast](../../components/toast.md), [ToggleGroup](../../components/toggle-group.md), `use-shortcuts`
 - Skills: `azion-ui-navigation`, `azion-ui-microcopy`, `azion-ui-ux-heuristics`, `azion-ui-form`, `azion-ui-errors`
 
 ## Asked as
@@ -107,6 +107,10 @@ The plate before the card on file in the Payment method section, named after the
 
 What's included in the upgrade drawer, under its visible heading: one check per feature, with the usage allowance as the label and the overage price as its description. Do not hand-write the list with your own check icons. The plan cards use the same `PlanFeatureList`, so every feature list in the flow reads the same.
 
+### U. Shortcut keycap — `Kbd` (optional)
+
+A small `Kbd` (`aria-hidden`) inside the primary button shows its keyboard shortcut (⌘ Enter to submit, Ctrl off Apple); the button carries the same keys in `aria-keyshortcuts`.
+
 ### Toasts — through `toast`
 
 A failure no section owns (the payment service did not answer) is `toast.error` with Retry, and the drawer stays open with the entries kept; a successful upgrade closes both drawers and toasts `The account was upgraded to Pro.` This page body only calls `toast` from `@aziontech/ui/toast`; the app mounts the one toast region (`ToastPlugin`, or one `Toaster` at its root, as `shell/shell-console` does), so the page never renders a `Toaster`.
@@ -193,6 +197,7 @@ Then delete `sample.ts` and its import.
 - Each fieldset has a visually hidden legend (`Payment method`, `Address information`).
 - After a failed Update or Upgrade, focus moves to the first field in error; after a decline, to the card number.
 - The billing period toggle is labelled; a price change is visible text, not color only.
+- `⌘ Enter` (`Ctrl Enter` off Apple) submits the upgrade drawer from any field, the same as Upgrade, and does nothing while the upgrade runs; Upgrade carries `aria-keyshortcuts` and a `Kbd` keycap.
 
 ## States
 
@@ -220,11 +225,13 @@ Each variant is the same screen in another state: `get_block("account/account-ch
   import DrawerContent from '@aziontech/ui/drawer-content'
   import Drawer from '@aziontech/ui/drawer-root'
   import DrawerTitle from '@aziontech/ui/drawer-title'
+  import Kbd from '@aziontech/ui/kbd'
   import PanelBody from '@aziontech/ui/panel-body'
   import PanelFooter from '@aziontech/ui/panel-footer'
   import PanelHeader from '@aziontech/ui/panel-header'
   import { type SelectOptionItem } from '@aziontech/ui/select'
   import { toast } from '@aziontech/ui/toast'
+  import { useShortcuts, useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
   import { computed, nextTick, reactive, ref, watch } from 'vue'
 
   import { blankAddress, blankCard, cardErrorsOf, cardFieldIds } from './change-plan-card'
@@ -392,6 +399,9 @@ Each variant is the same screen in another state: `get_block("account/account-ch
 
   const changePlanOpen = defineModel<boolean>('open', { default: false })
   const upgradeOpen = defineModel<boolean>('upgradeOpen', { default: false })
+
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
+  const upgradeFormEl = ref<HTMLFormElement | null>(null)
 
   const planCards = computed(() => props.plans ?? samplePlans)
   const includedFeatures = computed(() => props.upgradeFeatures ?? sampleUpgradeFeatures)
@@ -574,6 +584,15 @@ Each variant is the same screen in another state: `get_block("account/account-ch
       toast.success('The account was upgraded to Pro.', { id: UPGRADE_TOAST })
     }
   )
+
+  useShortcuts({
+    keys: 'meta+enter',
+    label: 'Upgrade',
+    group: 'Drawer',
+    element: upgradeFormEl,
+    when: () => upgradeOpen.value && !submitting.value,
+    handler: () => upgradeFormEl.value?.requestSubmit()
+  })
 </script>
 
 <template>
@@ -599,6 +618,7 @@ Each variant is the same screen in another state: `get_block("account/account-ch
   >
     <DrawerContent>
       <form
+        ref="upgradeFormEl"
         class="flex min-h-0 flex-1 flex-col"
         aria-label="Upgrade to Pro"
         novalidate
@@ -671,12 +691,20 @@ Each variant is the same screen in another state: `get_block("account/account-ch
             <div class="w-full md:w-fit">
               <Button
                 class="w-full"
-                label="Upgrade"
                 variant="primary"
                 size="medium"
                 :loading="submitting"
                 type="submit"
-              />
+                :aria-keyshortcuts="shortcutsEnabled ? 'Meta+Enter Control+Enter' : undefined"
+              >
+                Upgrade
+                <Kbd
+                  meta
+                  key-name="enter"
+                  size="small"
+                  aria-hidden="true"
+                />
+              </Button>
             </div>
           </div>
         </PanelFooter>

@@ -1375,7 +1375,7 @@
   {
     "name": "feedback-reason-dialog",
     "path": "src/components/ai/feedback-reason-dialog/feedback-reason-dialog.vue",
-    "limit": "31 KB",
+    "limit": "33.95 KB",
     "entryOnly": true
   },
   {

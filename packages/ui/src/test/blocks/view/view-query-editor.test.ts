@@ -12,6 +12,12 @@ import ViewQueryEditor, {
 } from '../../../../blocks/view/view-query-editor/view-query-editor.vue'
 import { useToastRegion } from '../../toast-region'
 
+const labelOf = (button: Element) => {
+  const copy = button.cloneNode(true) as Element
+  copy.querySelectorAll('[aria-hidden="true"]').forEach((node) => node.remove())
+  return copy.textContent?.trim() ?? ''
+}
+
 useToastRegion()
 
 const drawer = () => document.querySelector('[role="dialog"]') as HTMLElement
@@ -20,9 +26,7 @@ const trigger = (header: string) =>
   drawer().querySelector<HTMLElement>(`[aria-label="Table column for ${header}"]`)!
 
 const button = (name: RegExp) =>
-  Array.from(drawer().querySelectorAll('button')).find((item) =>
-    name.test(item.textContent?.trim() ?? '')
-  )!
+  Array.from(drawer().querySelectorAll('button')).find((item) => name.test(labelOf(item)))!
 describe('view/view-query-editor Import data from CSV', () => {
   it('maps by header name, skips the rest and lists the errors per line', async () => {
     render(ImportCsv)

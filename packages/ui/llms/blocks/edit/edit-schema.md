@@ -5,7 +5,7 @@
 - Surface: app
 - Source: `blocks/edit/edit-schema/edit-schema.vue` in `@aziontech/ui`
 - MCP: `get_block("edit/edit-schema")`
-- Components: [Alert](../../components/alert.md), [AttributeEditor](../../components/attribute-editor.md), [Button](../../components/button.md), [Card](../../components/card.md), [Checkbox](../../components/checkbox.md), [CodeEditor](../../components/code-editor.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DrawerContent`, [Drawer](../../components/drawer.md), `DrawerTitle`, [DropdownMenu](../../components/dropdown-menu.md), [Field](../../components/field.md), `FieldError`, [FileDropzone](../../components/file-dropzone.md), [FileTokenGroup](../../components/file-token-group.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [Switch](../../components/switch.md), `TableCellActions`, [Tag](../../components/tag.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-file-picker`, `utils/csv`, `utils/focus-invalid`
+- Components: [Alert](../../components/alert.md), [AttributeEditor](../../components/attribute-editor.md), [Button](../../components/button.md), [Card](../../components/card.md), [Checkbox](../../components/checkbox.md), [CodeEditor](../../components/code-editor.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DrawerContent`, [Drawer](../../components/drawer.md), `DrawerTitle`, [DropdownMenu](../../components/dropdown-menu.md), [Field](../../components/field.md), `FieldError`, [FileDropzone](../../components/file-dropzone.md), [FileTokenGroup](../../components/file-token-group.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Kbd](../../components/kbd.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [Switch](../../components/switch.md), `TableCellActions`, [Tag](../../components/tag.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-file-picker`, `use-shortcuts`, `utils/csv`, `utils/focus-invalid`
 - Skills: `azion-ui-form`, `azion-ui-create-surface`, `azion-ui-tables`, `azion-ui-errors`, `azion-ui-states`
 
 ## Asked as
@@ -156,6 +156,7 @@ Then delete `sample.ts` and its import.
 - Every icon-only button has an `aria-label` that matches its `Tooltip`; the per-column menu trigger names its column.
 - The read-only `CodeEditor`s are named (`Statements that will run`) and can be selected and copied.
 - Drawers and dialogs trap focus, close on Escape and return focus to the button that opened them.
+- ⌘ Enter (`Ctrl Enter` off Apple) submits the open Create table, Add column or Insert row drawer from any field, the same as its submit button; it does nothing while the change runs. The submit button carries `aria-keyshortcuts` and a `Kbd` keycap.
 
 ## States
 
@@ -2203,18 +2204,40 @@ export const createdDescription = (rows: number, relations: number) =>
 ```ts
 <script setup lang="ts">
   import Button from '@aziontech/ui/button'
+  import Kbd from '@aziontech/ui/kbd'
   import PanelFooter from '@aziontech/ui/panel-footer'
+  import {
+    toAriaKeyshortcuts,
+    useShortcuts,
+    useShortcutsEnabled
+  } from '@aziontech/ui/use-shortcuts'
+  import { ref } from 'vue'
 
-  defineProps<{ submitLabel: string; submitting: boolean }>()
+  const props = defineProps<{ submitLabel: string; submitting: boolean }>()
 
   const emit = defineEmits<{
     cancel: []
   }>()
+
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
+  const footerEl = ref<HTMLElement | null>(null)
+
+  useShortcuts({
+    keys: 'meta+enter',
+    label: () => props.submitLabel,
+    group: 'Drawer',
+    element: footerEl,
+    when: () => !props.submitting,
+    handler: () => footerEl.value?.closest('form')?.requestSubmit()
+  })
 </script>
 
 <template>
   <PanelFooter>
-    <div class="flex w-full justify-end gap-(--spacing-xs)">
+    <div
+      ref="footerEl"
+      class="flex w-full justify-end gap-(--spacing-xs)"
+    >
       <Button
         type="button"
         label="Cancel"
@@ -2225,11 +2248,19 @@ export const createdDescription = (rows: number, relations: number) =>
       />
       <Button
         type="submit"
-        :label="submitLabel"
         variant="primary"
         size="medium"
         :loading="submitting"
-      />
+        :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
+      >
+        {{ submitLabel }}
+        <Kbd
+          meta
+          key-name="enter"
+          size="small"
+          aria-hidden="true"
+        />
+      </Button>
     </div>
   </PanelFooter>
 </template>

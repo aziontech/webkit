@@ -128,6 +128,7 @@ Then delete `sample.ts` and its import.
 - The dialog is a labelled `form`: its title names it, the reason is a required `Field` whose error is tied by `aria-describedby`, and Enter in a text field does not submit by accident because the reason is a `Textarea`.
 - The failure `Alert` is read when it appears; focus stays in the dialog and returns to the allow action on close.
 - Code-font values (rule ids, addresses, paths) are plain text; nothing depends on color.
+- `⌘ Enter` (`Ctrl Enter` off Apple) submits the allow dialog from the Reason field, where a bare Enter adds a line, the same as Allow rules, and does nothing while it runs; Allow rules carries `aria-keyshortcuts` and a `Kbd` keycap.
 
 ## States
 

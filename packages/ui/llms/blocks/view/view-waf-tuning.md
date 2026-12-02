@@ -5,7 +5,7 @@
 - Surface: app
 - Source: `blocks/view/view-waf-tuning/view-waf-tuning.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-waf-tuning")`
-- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [DataTable](../../components/data-table.md), `DialogContent`, `DialogDescription`, [Dialog](../../components/dialog.md), `DialogTitle`, [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [NumberInput](../../components/number-input.md), [PageHeader](../../components/page-header.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [Select](../../components/select.md), `TableCellTags`, [Textarea](../../components/textarea.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-collection`, `use-locale`, `use-shortcuts`
+- Components: [Alert](../../components/alert.md), [Button](../../components/button.md), [Card](../../components/card.md), [DataTable](../../components/data-table.md), `DialogContent`, `DialogDescription`, [Dialog](../../components/dialog.md), `DialogTitle`, [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Kbd](../../components/kbd.md), [NumberInput](../../components/number-input.md), [PageHeader](../../components/page-header.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [Select](../../components/select.md), `TableCellTags`, [Textarea](../../components/textarea.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-collection`, `use-locale`, `use-shortcuts`
 - Skills: `azion-ui-tables`, `azion-ui-lists`, `azion-ui-form`, `azion-ui-errors`
 
 ## Asked as
@@ -140,6 +140,7 @@ Then delete `sample.ts` and its import.
 - The dialog is a labelled `form`: its title names it, the reason is a required `Field` whose error is tied by `aria-describedby`, and Enter in a text field does not submit by accident because the reason is a `Textarea`.
 - The failure `Alert` is read when it appears; focus stays in the dialog and returns to the allow action on close.
 - Code-font values (rule ids, addresses, paths) are plain text; nothing depends on color.
+- `⌘ Enter` (`Ctrl Enter` off Apple) submits the allow dialog from the Reason field, where a bare Enter adds a line, the same as Allow rules, and does nothing while it runs; Allow rules carries `aria-keyshortcuts` and a `Kbd` keycap.
 
 ## States
 
@@ -625,10 +626,16 @@ export const sampleMatches: WafTuningMatch[] = [
   import Dialog from '@aziontech/ui/dialog-root'
   import DialogTitle from '@aziontech/ui/dialog-title'
   import Field from '@aziontech/ui/field'
+  import Kbd from '@aziontech/ui/kbd'
   import PanelBody from '@aziontech/ui/panel-body'
   import PanelFooter from '@aziontech/ui/panel-footer'
   import PanelHeader from '@aziontech/ui/panel-header'
   import Textarea from '@aziontech/ui/textarea'
+  import {
+    toAriaKeyshortcuts,
+    useShortcuts,
+    useShortcutsEnabled
+  } from '@aziontech/ui/use-shortcuts'
   import { computed, nextTick, ref, watch } from 'vue'
 
   import type { WafTuningMatch } from '../view-waf-tuning.vue'
@@ -652,6 +659,9 @@ export const sampleMatches: WafTuningMatch[] = [
   const submitted = ref(false)
   const reasonMissing = computed(() => submitted.value && !reason.value.trim())
   const reasonFieldEl = ref<HTMLElement | null>(null)
+  const formEl = ref<HTMLFormElement | null>(null)
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
+  const allowLabel = computed(() => (allowFailed.value ? 'Try again' : 'Allow rules'))
 
   const allow = (event: Event) => {
     submitted.value = true
@@ -663,6 +673,15 @@ export const sampleMatches: WafTuningMatch[] = [
     allowFailed.value = false
     emit('allow', event, reason.value.trim())
   }
+
+  useShortcuts({
+    keys: 'meta+enter',
+    label: 'Allow rules',
+    group: 'Dialog',
+    element: formEl,
+    when: () => open.value && !props.allowing,
+    handler: () => formEl.value?.requestSubmit()
+  })
 
   watch(open, (now) => {
     if (!now) return
@@ -695,6 +714,7 @@ export const sampleMatches: WafTuningMatch[] = [
   >
     <DialogContent>
       <form
+        ref="formEl"
         class="flex min-h-0 flex-1 flex-col"
         novalidate
         aria-labelledby="waf-allow-title"
@@ -767,10 +787,18 @@ export const sampleMatches: WafTuningMatch[] = [
               <Button
                 class="w-full"
                 type="submit"
-                :label="allowFailed ? 'Try again' : 'Allow rules'"
                 variant="primary"
                 :loading="allowing"
-              />
+                :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
+              >
+                {{ allowLabel }}
+                <Kbd
+                  meta
+                  key-name="enter"
+                  size="small"
+                  aria-hidden="true"
+                />
+              </Button>
             </div></div
         ></PanelFooter>
       </form>

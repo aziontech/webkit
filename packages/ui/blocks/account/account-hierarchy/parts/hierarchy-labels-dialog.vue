@@ -5,10 +5,17 @@
   import Dialog from '@aziontech/ui/dialog-root'
   import DialogTitle from '@aziontech/ui/dialog-title'
   import Field from '@aziontech/ui/field'
+  import Kbd from '@aziontech/ui/kbd'
   import MultiSelect from '@aziontech/ui/multi-select'
   import PanelBody from '@aziontech/ui/panel-body'
   import PanelFooter from '@aziontech/ui/panel-footer'
   import PanelHeader from '@aziontech/ui/panel-header'
+  import {
+    toAriaKeyshortcuts,
+    useShortcuts,
+    useShortcutsEnabled
+  } from '@aziontech/ui/use-shortcuts'
+  import { ref } from 'vue'
 
   import type { AccountHierarchyResource } from '../account-hierarchy.vue'
   import { plural } from '../hierarchy-model'
@@ -33,6 +40,18 @@
   }>()
 
   const confirmLabels = (event: Event) => emit('confirm', event)
+
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
+  const formEl = ref<HTMLFormElement | null>(null)
+
+  useShortcuts({
+    keys: 'meta+enter',
+    label: 'Save labels',
+    group: 'Dialog',
+    element: formEl,
+    when: () => labelsOpen.value && Boolean(addLabels.value.length || removeLabels.value.length),
+    handler: () => formEl.value?.requestSubmit()
+  })
 </script>
 
 <template>
@@ -56,6 +75,7 @@
       </PanelHeader>
       <PanelBody>
         <form
+          ref="formEl"
           class="flex flex-col gap-(--spacing-md)"
           novalidate
           @submit.prevent="confirmLabels"
@@ -105,12 +125,25 @@
             @click="labelsOpen = false"
           />
           <Button
-            label="Save labels"
             variant="primary"
             size="medium"
             :disabled="!addLabels.length && !removeLabels.length"
+            :aria-keyshortcuts="
+              shortcutsEnabled && (addLabels.length || removeLabels.length)
+                ? toAriaKeyshortcuts('meta+enter')
+                : undefined
+            "
             @click="confirmLabels"
-          />
+          >
+            Save labels
+            <Kbd
+              v-if="addLabels.length || removeLabels.length"
+              meta
+              key-name="enter"
+              size="small"
+              aria-hidden="true"
+            />
+          </Button>
         </div>
       </PanelFooter>
     </DialogContent>

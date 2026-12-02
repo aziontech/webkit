@@ -181,6 +181,7 @@ Then delete `sample.ts` and its import.
 - The Application field is required and labelled; its error is tied to the `Select` through the `Field`, and focus stays on Install so the person can correct and resubmit.
 - Toasts never take focus and are announced politely, the failure toast assertively; the failure toast stays until closed and its actions are reachable by keyboard.
 - In Configure, `⌘ S` (`Ctrl S` off Apple) saves the settings while the `SaveBar` shows unsaved changes, the same as Save; with no changes it does nothing. Save carries `aria-keyshortcuts` and a `Kbd` keycap.
+- `⌘ Enter` (`Ctrl Enter` off Apple) submits the install drawer, the same as Install (Reinstall after a failed run), and does nothing while the install runs or when no application is left; Install carries `aria-keyshortcuts` and a `Kbd` keycap.
 
 ## States
 

@@ -5,11 +5,17 @@
   import Dialog from '@aziontech/ui/dialog-root'
   import DialogTitle from '@aziontech/ui/dialog-title'
   import Field from '@aziontech/ui/field'
+  import Kbd from '@aziontech/ui/kbd'
   import PanelBody from '@aziontech/ui/panel-body'
   import PanelFooter from '@aziontech/ui/panel-footer'
   import PanelHeader from '@aziontech/ui/panel-header'
   import Select from '@aziontech/ui/select'
-  import { computed } from 'vue'
+  import {
+    toAriaKeyshortcuts,
+    useShortcuts,
+    useShortcutsEnabled
+  } from '@aziontech/ui/use-shortcuts'
+  import { computed, ref } from 'vue'
 
   import type { UsersRole, UsersUser } from '../account-users.vue'
   import { displayName, USERS_ROLES } from '../account-users-format'
@@ -24,6 +30,18 @@
   const roleHint = computed(
     () => USERS_ROLES.find((role) => role.value === nextRole.value)?.hint ?? ''
   )
+
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
+  const formEl = ref<HTMLFormElement | null>(null)
+
+  useShortcuts({
+    keys: 'meta+enter',
+    label: 'Save role',
+    group: 'Dialog',
+    element: formEl,
+    when: () => open.value,
+    handler: () => formEl.value?.requestSubmit()
+  })
 </script>
 
 <template>
@@ -33,6 +51,7 @@
   >
     <DialogContent>
       <form
+        ref="formEl"
         class="flex min-h-0 flex-1 flex-col"
         aria-label="Edit role"
         novalidate
@@ -80,10 +99,18 @@
             />
             <Button
               type="submit"
-              label="Save role"
               variant="primary"
               size="medium"
-            />
+              :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
+            >
+              Save role
+              <Kbd
+                meta
+                key-name="enter"
+                size="small"
+                aria-hidden="true"
+              />
+            </Button>
           </div>
         </PanelFooter>
       </form>

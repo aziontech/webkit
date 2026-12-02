@@ -154,6 +154,7 @@ Then delete `sample.ts` and its import, and persist `bind`, `create`, `update`, 
 - The Services cell is focusable so its tooltip with the service names is reachable by keyboard.
 - The SaveBar motion has a `motion-reduce` fallback.
 - `⌘ S` (`Ctrl S` off Apple) saves the deployment defaults while the `SaveBar` shows unsaved changes, the same as Save, and stops the browser's own save; with no changes it does nothing. Save carries `aria-keyshortcuts` and a `Kbd` keycap.
+- `⌘ Enter` (`Ctrl Enter` off Apple) submits the Deployment Setting drawer from any field, the same as Create deployment setting or Save changes; that button carries `aria-keyshortcuts` and a `Kbd` keycap.
 
 ## States
 
@@ -1363,6 +1364,7 @@ export const savedDefaultsDescription = (
   import DrawerTitle from '@aziontech/ui/drawer-title'
   import Field from '@aziontech/ui/field'
   import Input from '@aziontech/ui/input'
+  import Kbd from '@aziontech/ui/kbd'
   import PanelBody from '@aziontech/ui/panel-body'
   import PanelFooter from '@aziontech/ui/panel-footer'
   import PanelHeader from '@aziontech/ui/panel-header'
@@ -1370,6 +1372,11 @@ export const savedDefaultsDescription = (
   import SettingsGroup from '@aziontech/ui/settings-group'
   import Switch from '@aziontech/ui/switch'
   import Textarea from '@aziontech/ui/textarea'
+  import {
+    toAriaKeyshortcuts,
+    useShortcuts,
+    useShortcutsEnabled
+  } from '@aziontech/ui/use-shortcuts'
   import { computed, nextTick, reactive, ref } from 'vue'
 
   import type {
@@ -1398,6 +1405,8 @@ export const savedDefaultsDescription = (
     submit: [event: Event, editingId: string, values: DeploymentSettingDraftValues]
   }>()
 
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
+
   const blankDraft = () => ({
     name: '',
     description: '',
@@ -1412,6 +1421,9 @@ export const savedDefaultsDescription = (
   const formEl = ref<HTMLFormElement | null>(null)
   const drawerTitle = computed(() =>
     editingId.value ? 'Edit deployment setting' : 'Create deployment setting'
+  )
+  const submitLabel = computed(() =>
+    editingId.value ? 'Save changes' : 'Create deployment setting'
   )
 
   const openCreate = () => {
@@ -1453,6 +1465,15 @@ export const savedDefaultsDescription = (
     })
     drawerOpen.value = false
   }
+
+  useShortcuts({
+    keys: 'meta+enter',
+    label: () => submitLabel.value,
+    group: 'Drawer',
+    element: formEl,
+    when: () => drawerOpen.value,
+    handler: () => formEl.value?.requestSubmit()
+  })
 
   defineExpose({
     /** Opens the drawer on a blank setting. */
@@ -1596,10 +1617,18 @@ export const savedDefaultsDescription = (
             />
             <Button
               type="submit"
-              :label="editingId ? 'Save changes' : 'Create deployment setting'"
               variant="primary"
               size="medium"
-            />
+              :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
+            >
+              {{ submitLabel }}
+              <Kbd
+                meta
+                key-name="enter"
+                size="small"
+                aria-hidden="true"
+              />
+            </Button>
           </div>
         </PanelFooter>
       </form>

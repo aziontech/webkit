@@ -8,6 +8,7 @@
   import FieldDescription from '@aziontech/ui/field-description'
   import Input from '@aziontech/ui/input'
   import Item from '@aziontech/ui/item'
+  import Kbd from '@aziontech/ui/kbd'
   import PanelBody from '@aziontech/ui/panel-body'
   import PanelFooter from '@aziontech/ui/panel-footer'
   import PanelHeader from '@aziontech/ui/panel-header'
@@ -15,6 +16,11 @@
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
+  import {
+    toAriaKeyshortcuts,
+    useShortcuts,
+    useShortcutsEnabled
+  } from '@aziontech/ui/use-shortcuts'
   import { computed, reactive, ref } from 'vue'
 
   import { useBehaviorDrag } from '../composables/use-behavior-drag'
@@ -66,6 +72,16 @@
   const behaviorList = useRuleBehaviors(form, newBehavior)
   const drag = useBehaviorDrag(form)
   const variablesForPhase = computed(() => variablesFor(form.phase))
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
+
+  useShortcuts({
+    keys: 'meta+enter',
+    label: 'Save rule',
+    group: 'Drawer',
+    element: formEl,
+    when: () => open.value && !submitting.value,
+    handler: () => formEl.value?.closest('form')?.requestSubmit()
+  })
 </script>
 
 <template>
@@ -235,12 +251,20 @@
               @click="open = false"
             />
             <Button
-              label="Save"
               variant="primary"
               size="medium"
               :loading="submitting"
               type="submit"
-            />
+              :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
+            >
+              Save
+              <Kbd
+                meta
+                key-name="enter"
+                size="small"
+                aria-hidden="true"
+              />
+            </Button>
           </div>
         </PanelFooter>
       </form>

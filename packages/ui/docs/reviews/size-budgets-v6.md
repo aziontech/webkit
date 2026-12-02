@@ -5040,3 +5040,7 @@ Budget-raise: brand-globe-scene 14.9 KB → 14.95 KB (measured 14.90 KB): the ta
 ## Owner review of the chat and sign-in screens (2026-12-01)
 
 Budget-raise: suggestion-group 2.05 KB → 2.15 KB (measured 2.10 KB): the `ghost` variant, a light list of icon and muted text for the chat drawer and the full chat on phones, asked for by the owner on 2026-12-01 (R1-OWN-1).
+
+## Form dialogs submit on ⌘ Enter (2026-12-01)
+
+Budget-raise: feedback-reason-dialog 31 KB → 33.95 KB (measured 33.86 KB): Send feedback now submits on ⌘ Enter (`Ctrl Enter` off Apple) and shows the key, so the entry carries the shared shortcut registry (`useShortcuts`, `useShortcutsEnabled`) and `Kbd`; every form dialog and drawer binds ⌘ Enter to its submit (R1-GKBD-1).

@@ -4,9 +4,16 @@
   import DrawerDescription from '@aziontech/ui/drawer-description'
   import Drawer from '@aziontech/ui/drawer-root'
   import DrawerTitle from '@aziontech/ui/drawer-title'
+  import Kbd from '@aziontech/ui/kbd'
   import PanelBody from '@aziontech/ui/panel-body'
   import PanelFooter from '@aziontech/ui/panel-footer'
   import PanelHeader from '@aziontech/ui/panel-header'
+  import {
+    toAriaKeyshortcuts,
+    useShortcuts,
+    useShortcutsEnabled
+  } from '@aziontech/ui/use-shortcuts'
+  import { ref } from 'vue'
 
   export interface RecordDrawerProps {
     /** The drawer title, Add or Edit and the record kind. */
@@ -17,7 +24,7 @@
     submitLabel: string
   }
 
-  defineProps<RecordDrawerProps>()
+  const props = defineProps<RecordDrawerProps>()
 
   const emit = defineEmits<{
     submit: []
@@ -29,6 +36,18 @@
   }>()
 
   const drawerOpen = defineModel<boolean>('open', { required: true })
+
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
+  const formEl = ref<HTMLFormElement | null>(null)
+
+  useShortcuts({
+    keys: 'meta+enter',
+    label: () => props.submitLabel,
+    group: 'Drawer',
+    element: formEl,
+    when: () => drawerOpen.value,
+    handler: () => formEl.value?.requestSubmit()
+  })
 </script>
 
 <template>
@@ -39,6 +58,7 @@
   >
     <DrawerContent>
       <form
+        ref="formEl"
         class="flex min-h-0 flex-1 flex-col"
         :aria-label="title"
         novalidate
@@ -69,10 +89,18 @@
             />
             <Button
               type="submit"
-              :label="submitLabel"
               variant="primary"
               size="medium"
-            />
+              :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
+            >
+              {{ submitLabel }}
+              <Kbd
+                meta
+                key-name="enter"
+                size="small"
+                aria-hidden="true"
+              />
+            </Button>
           </div>
         </PanelFooter>
       </form>

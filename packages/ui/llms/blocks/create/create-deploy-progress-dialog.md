@@ -126,6 +126,7 @@ Then delete `sample.ts` and its import.
 - The `Progress` bar is named; a `role="status"` line announces the outcome once settled.
 - `OutcomeIcon` names its outcome; tags give the state in words, glyphs are `aria-hidden`.
 - The dropped files list is a focusable scroll region with an `aria-label`; paths are `dir="ltr"`.
+- Keyboard: `Esc` hides the dialog like Hide, and the run keeps going. The dialog holds no form, so Hide, Retry failed and Redeploy carry no shortcut and no `Kbd` keycap (rule `azion-ui-keyboard`, R1-GKBD-2).
 - Motion: the marks honour reduced motion and the `Spinner` stops under it.
 
 ## States

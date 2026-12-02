@@ -12,9 +12,14 @@ useToastRegion()
 const dialog = () =>
   document.querySelector('[role="dialog"], [role="alertdialog"]') as HTMLElement | null
 
+const labelOf = (button: HTMLElement) => {
+  const copy = button.cloneNode(true) as HTMLElement
+  copy.querySelectorAll('[aria-hidden="true"]').forEach((node) => node.remove())
+  return copy.textContent?.trim()
+}
 const button = (root: HTMLElement, label: string) =>
   Array.from(root.querySelectorAll('button')).find(
-    (item) => item.textContent?.trim() === label
+    (item) => labelOf(item) === label
   ) as HTMLButtonElement
 describe('account/account-users', () => {
   it('opens the profile on a row click as it does on Enter, but not from a control in the row', async () => {
@@ -32,6 +37,9 @@ describe('account/account-users', () => {
   it('validates the invitation after Send, then adds the person as Invited', async () => {
     const view = render(Invite)
     await waitFor(() => expect(dialog()).not.toBeNull())
+    expect(button(dialog()!, 'Send invitation').getAttribute('aria-keyshortcuts')).toBe(
+      'Meta+Enter Control+Enter'
+    )
     await fireEvent.click(button(dialog()!, 'Send invitation'))
     await waitFor(() =>
       expect(dialog()!.textContent).toContain('Enter the email address to invite.')
@@ -87,7 +95,21 @@ describe('account/account-users', () => {
     await userEvent.click(dialog()!.querySelector<HTMLElement>('#user-role')!)
     await userEvent.click(await view.findByRole('option', { name: 'Viewer' }))
     await waitFor(() => expect(dialog()!.textContent).toContain('changes nothing'))
-    await fireEvent.click(button(dialog()!, 'Save role'))
+    expect(button(dialog()!, 'Save role').getAttribute('aria-keyshortcuts')).toBe(
+      'Meta+Enter Control+Enter'
+    )
+    dialog()!
+      .querySelector('form')!
+      .dispatchEvent(
+        new KeyboardEvent('keydown', {
+          key: 'Enter',
+          bubbles: true,
+          cancelable: true,
+          ...(/mac/i.test(navigator.platform || navigator.userAgent)
+            ? { metaKey: true }
+            : { ctrlKey: true })
+        })
+      )
     await waitFor(() => expect(dialog()).toBeNull())
     const row = view.getByText('Jordan Reyes').closest('tr') as HTMLElement
     expect(row.textContent).toContain('Viewer')

@@ -3,11 +3,13 @@
   import DrawerContent from '@aziontech/ui/drawer-content'
   import Drawer from '@aziontech/ui/drawer-root'
   import DrawerTitle from '@aziontech/ui/drawer-title'
+  import Kbd from '@aziontech/ui/kbd'
   import PanelBody from '@aziontech/ui/panel-body'
   import PanelFooter from '@aziontech/ui/panel-footer'
   import PanelHeader from '@aziontech/ui/panel-header'
   import { type SelectOptionItem } from '@aziontech/ui/select'
   import { toast } from '@aziontech/ui/toast'
+  import { useShortcuts, useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
   import { computed, nextTick, reactive, ref, watch } from 'vue'
 
   import { blankAddress, blankCard, cardErrorsOf, cardFieldIds } from './change-plan-card'
@@ -175,6 +177,9 @@
 
   const changePlanOpen = defineModel<boolean>('open', { default: false })
   const upgradeOpen = defineModel<boolean>('upgradeOpen', { default: false })
+
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
+  const upgradeFormEl = ref<HTMLFormElement | null>(null)
 
   const planCards = computed(() => props.plans ?? samplePlans)
   const includedFeatures = computed(() => props.upgradeFeatures ?? sampleUpgradeFeatures)
@@ -357,6 +362,15 @@
       toast.success('The account was upgraded to Pro.', { id: UPGRADE_TOAST })
     }
   )
+
+  useShortcuts({
+    keys: 'meta+enter',
+    label: 'Upgrade',
+    group: 'Drawer',
+    element: upgradeFormEl,
+    when: () => upgradeOpen.value && !submitting.value,
+    handler: () => upgradeFormEl.value?.requestSubmit()
+  })
 </script>
 
 <template>
@@ -382,6 +396,7 @@
   >
     <DrawerContent>
       <form
+        ref="upgradeFormEl"
         class="flex min-h-0 flex-1 flex-col"
         aria-label="Upgrade to Pro"
         novalidate
@@ -454,12 +469,20 @@
             <div class="w-full md:w-fit">
               <Button
                 class="w-full"
-                label="Upgrade"
                 variant="primary"
                 size="medium"
                 :loading="submitting"
                 type="submit"
-              />
+                :aria-keyshortcuts="shortcutsEnabled ? 'Meta+Enter Control+Enter' : undefined"
+              >
+                Upgrade
+                <Kbd
+                  meta
+                  key-name="enter"
+                  size="small"
+                  aria-hidden="true"
+                />
+              </Button>
             </div>
           </div>
         </PanelFooter>

@@ -5,7 +5,7 @@
 - Surface: app
 - Source: `blocks/account/account-users/account-users.vue` in `@aziontech/ui`
 - MCP: `get_block("account/account-users")`
-- Components: [Alert](../../components/alert.md), [Avatar](../../components/avatar.md), [Button](../../components/button.md), [Card](../../components/card.md), [CollectionPreferences](../../components/collection-preferences.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DialogContent`, `DialogDescription`, [Dialog](../../components/dialog.md), `DialogTitle`, `DrawerContent`, `DrawerDescription`, [Drawer](../../components/drawer.md), `DrawerTitle`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [KeyValueList](../../components/key-value-list.md), [MultiSelect](../../components/multi-select.md), [PageHeader](../../components/page-header.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [PropertyFilter](../../components/property-filter.md), [Select](../../components/select.md), [Table](../../components/table.md), `TableCellActions`, `TableCellStatus`, `TableCellTime`, [Tag](../../components/tag.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-collection`
+- Components: [Alert](../../components/alert.md), [Avatar](../../components/avatar.md), [Button](../../components/button.md), [Card](../../components/card.md), [CollectionPreferences](../../components/collection-preferences.md), [ConfirmDialog](../../components/confirm-dialog.md), [DataTable](../../components/data-table.md), `DataTablePagination`, `DialogContent`, `DialogDescription`, [Dialog](../../components/dialog.md), `DialogTitle`, `DrawerContent`, `DrawerDescription`, [Drawer](../../components/drawer.md), `DrawerTitle`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Kbd](../../components/kbd.md), [KeyValueList](../../components/key-value-list.md), [MultiSelect](../../components/multi-select.md), [PageHeader](../../components/page-header.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [PropertyFilter](../../components/property-filter.md), [Select](../../components/select.md), [Table](../../components/table.md), `TableCellActions`, `TableCellStatus`, `TableCellTime`, [Tag](../../components/tag.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-collection`, `use-shortcuts`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-form`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
@@ -150,6 +150,7 @@ Then delete `sample.ts` and its import.
 - The owner's locked controls are disabled and the reason is on the tooltip, not only in color.
 - `/` focuses the property filter from anywhere on the page, except while typing in a field.
 - The rows are one tab stop: Arrow Up and Arrow Down move between rows, Home and End jump to the first and last, Enter opens the person's profile, and Delete or Backspace opens the remove (or cancel invitation) dialog; the owner's row ignores Delete. After a removal, focus lands on the next row.
+- `⌘ Enter` (`Ctrl Enter` off Apple) submits the Invite user drawer and the Edit role dialog from any field, the same as Send invitation and Save role; both buttons carry `aria-keyshortcuts` and a `Kbd` keycap.
 
 ## States
 
@@ -764,11 +765,17 @@ export const teamsLabelOf = (teams: UsersTeam[], values: string[]): string =>
   import DrawerTitle from '@aziontech/ui/drawer-title'
   import Field from '@aziontech/ui/field'
   import Input from '@aziontech/ui/input'
+  import Kbd from '@aziontech/ui/kbd'
   import MultiSelect from '@aziontech/ui/multi-select'
   import PanelBody from '@aziontech/ui/panel-body'
   import PanelFooter from '@aziontech/ui/panel-footer'
   import PanelHeader from '@aziontech/ui/panel-header'
   import Select from '@aziontech/ui/select'
+  import {
+    toAriaKeyshortcuts,
+    useShortcuts,
+    useShortcutsEnabled
+  } from '@aziontech/ui/use-shortcuts'
   import { computed, nextTick, reactive, ref, watch } from 'vue'
 
   import type { UsersInvitation, UsersRole, UsersTeam } from '../account-users.vue'
@@ -779,6 +786,8 @@ export const teamsLabelOf = (teams: UsersTeam[], values: string[]): string =>
   const emit = defineEmits<{ send: [event: Event, invitation: UsersInvitation] }>()
 
   const open = defineModel<boolean>('open', { required: true })
+
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
 
   const invite = reactive<{ email: string; role: Exclude<UsersRole, 'Owner'>; teams: string[] }>({
     email: '',
@@ -822,6 +831,15 @@ export const teamsLabelOf = (teams: UsersTeam[], values: string[]): string =>
       teams: [...invite.teams]
     })
   }
+
+  useShortcuts({
+    keys: 'meta+enter',
+    label: 'Send invitation',
+    group: 'Drawer',
+    element: formEl,
+    when: () => open.value,
+    handler: () => formEl.value?.requestSubmit()
+  })
 </script>
 
 <template>
@@ -920,10 +938,18 @@ export const teamsLabelOf = (teams: UsersTeam[], values: string[]): string =>
             />
             <Button
               type="submit"
-              label="Send invitation"
               variant="primary"
               icon="az az-send"
-            />
+              :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
+            >
+              Send invitation
+              <Kbd
+                meta
+                key-name="enter"
+                size="small"
+                aria-hidden="true"
+              />
+            </Button>
           </div>
         </PanelFooter>
       </form>
@@ -1042,11 +1068,17 @@ export const teamsLabelOf = (teams: UsersTeam[], values: string[]): string =>
   import Dialog from '@aziontech/ui/dialog-root'
   import DialogTitle from '@aziontech/ui/dialog-title'
   import Field from '@aziontech/ui/field'
+  import Kbd from '@aziontech/ui/kbd'
   import PanelBody from '@aziontech/ui/panel-body'
   import PanelFooter from '@aziontech/ui/panel-footer'
   import PanelHeader from '@aziontech/ui/panel-header'
   import Select from '@aziontech/ui/select'
-  import { computed } from 'vue'
+  import {
+    toAriaKeyshortcuts,
+    useShortcuts,
+    useShortcutsEnabled
+  } from '@aziontech/ui/use-shortcuts'
+  import { computed, ref } from 'vue'
 
   import type { UsersRole, UsersUser } from '../account-users.vue'
   import { displayName, USERS_ROLES } from '../account-users-format'
@@ -1061,6 +1093,18 @@ export const teamsLabelOf = (teams: UsersTeam[], values: string[]): string =>
   const roleHint = computed(
     () => USERS_ROLES.find((role) => role.value === nextRole.value)?.hint ?? ''
   )
+
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
+  const formEl = ref<HTMLFormElement | null>(null)
+
+  useShortcuts({
+    keys: 'meta+enter',
+    label: 'Save role',
+    group: 'Dialog',
+    element: formEl,
+    when: () => open.value,
+    handler: () => formEl.value?.requestSubmit()
+  })
 </script>
 
 <template>
@@ -1070,6 +1114,7 @@ export const teamsLabelOf = (teams: UsersTeam[], values: string[]): string =>
   >
     <DialogContent>
       <form
+        ref="formEl"
         class="flex min-h-0 flex-1 flex-col"
         aria-label="Edit role"
         novalidate
@@ -1117,10 +1162,18 @@ export const teamsLabelOf = (teams: UsersTeam[], values: string[]): string =>
             />
             <Button
               type="submit"
-              label="Save role"
               variant="primary"
               size="medium"
-            />
+              :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
+            >
+              Save role
+              <Kbd
+                meta
+                key-name="enter"
+                size="small"
+                aria-hidden="true"
+              />
+            </Button>
           </div>
         </PanelFooter>
       </form>

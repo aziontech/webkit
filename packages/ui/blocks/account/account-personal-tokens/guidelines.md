@@ -147,6 +147,7 @@ Then delete `sample.ts` and its import.
 - The reveal labels the secret field `Token`; the copy result is announced once, by the `CopyButton`.
 - `/` focuses the property filter from anywhere on the page, except while typing in a field.
 - The rows are one tab stop: Arrow Up and Arrow Down move between rows, Home and End jump to the first and last, and Delete or Backspace asks to revoke an active token or to delete a revoked or expired one, as the row menu does. After a delete, focus lands on the next row.
+- `⌘ Enter` (`Ctrl Enter` off Apple) submits the Create personal token drawer from any field, the same as Create personal token, and does nothing while the token is being created; the button carries `aria-keyshortcuts` and a `Kbd` keycap.
 
 ## States
 

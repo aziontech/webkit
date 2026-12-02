@@ -6,11 +6,17 @@
   import DrawerTitle from '@aziontech/ui/drawer-title'
   import Field from '@aziontech/ui/field'
   import Input from '@aziontech/ui/input'
+  import Kbd from '@aziontech/ui/kbd'
   import MultiSelect from '@aziontech/ui/multi-select'
   import PanelBody from '@aziontech/ui/panel-body'
   import PanelFooter from '@aziontech/ui/panel-footer'
   import PanelHeader from '@aziontech/ui/panel-header'
   import Select from '@aziontech/ui/select'
+  import {
+    toAriaKeyshortcuts,
+    useShortcuts,
+    useShortcutsEnabled
+  } from '@aziontech/ui/use-shortcuts'
   import { computed, nextTick, reactive, ref, watch } from 'vue'
 
   import type { UsersInvitation, UsersRole, UsersTeam } from '../account-users.vue'
@@ -21,6 +27,8 @@
   const emit = defineEmits<{ send: [event: Event, invitation: UsersInvitation] }>()
 
   const open = defineModel<boolean>('open', { required: true })
+
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
 
   const invite = reactive<{ email: string; role: Exclude<UsersRole, 'Owner'>; teams: string[] }>({
     email: '',
@@ -64,6 +72,15 @@
       teams: [...invite.teams]
     })
   }
+
+  useShortcuts({
+    keys: 'meta+enter',
+    label: 'Send invitation',
+    group: 'Drawer',
+    element: formEl,
+    when: () => open.value,
+    handler: () => formEl.value?.requestSubmit()
+  })
 </script>
 
 <template>
@@ -162,10 +179,18 @@
             />
             <Button
               type="submit"
-              label="Send invitation"
               variant="primary"
               icon="az az-send"
-            />
+              :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
+            >
+              Send invitation
+              <Kbd
+                meta
+                key-name="enter"
+                size="small"
+                aria-hidden="true"
+              />
+            </Button>
           </div>
         </PanelFooter>
       </form>

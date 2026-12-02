@@ -5,6 +5,7 @@
   import DrawerTitle from '@aziontech/ui/drawer-title'
   import Field from '@aziontech/ui/field'
   import Input from '@aziontech/ui/input'
+  import Kbd from '@aziontech/ui/kbd'
   import PanelBody from '@aziontech/ui/panel-body'
   import PanelFooter from '@aziontech/ui/panel-footer'
   import PanelHeader from '@aziontech/ui/panel-header'
@@ -12,6 +13,11 @@
   import SettingsGroup from '@aziontech/ui/settings-group'
   import Switch from '@aziontech/ui/switch'
   import Textarea from '@aziontech/ui/textarea'
+  import {
+    toAriaKeyshortcuts,
+    useShortcuts,
+    useShortcutsEnabled
+  } from '@aziontech/ui/use-shortcuts'
   import { computed, nextTick, reactive, ref } from 'vue'
 
   import type {
@@ -40,6 +46,8 @@
     submit: [event: Event, editingId: string, values: DeploymentSettingDraftValues]
   }>()
 
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
+
   const blankDraft = () => ({
     name: '',
     description: '',
@@ -54,6 +62,9 @@
   const formEl = ref<HTMLFormElement | null>(null)
   const drawerTitle = computed(() =>
     editingId.value ? 'Edit deployment setting' : 'Create deployment setting'
+  )
+  const submitLabel = computed(() =>
+    editingId.value ? 'Save changes' : 'Create deployment setting'
   )
 
   const openCreate = () => {
@@ -95,6 +106,15 @@
     })
     drawerOpen.value = false
   }
+
+  useShortcuts({
+    keys: 'meta+enter',
+    label: () => submitLabel.value,
+    group: 'Drawer',
+    element: formEl,
+    when: () => drawerOpen.value,
+    handler: () => formEl.value?.requestSubmit()
+  })
 
   defineExpose({
     /** Opens the drawer on a blank setting. */
@@ -238,10 +258,18 @@
             />
             <Button
               type="submit"
-              :label="editingId ? 'Save changes' : 'Create deployment setting'"
               variant="primary"
               size="medium"
-            />
+              :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
+            >
+              {{ submitLabel }}
+              <Kbd
+                meta
+                key-name="enter"
+                size="small"
+                aria-hidden="true"
+              />
+            </Button>
           </div>
         </PanelFooter>
       </form>

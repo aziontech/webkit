@@ -167,6 +167,7 @@ Then delete `sample.ts` and its import.
 - Focus order follows reading order: tabs, form fields, save bar; or heading actions, the property filter, toolbar, table, pagination.
 - Tab panel entrances respect reduced motion.
 - `⌘ S` (`Ctrl S` off Apple) saves the zone settings while the `SaveBar` shows unsaved changes, the same as Save, and stops the browser's own save; with no changes it does nothing. Save carries `aria-keyshortcuts` and a `Kbd` keycap.
+- ⌘ Enter (`Ctrl Enter` off Apple) imports the ready records in the Import zone file drawer, the textarea included, the same as Import; it does nothing while no record is ready. Import carries `aria-keyshortcuts` and a `Kbd` keycap.
 
 ## States
 

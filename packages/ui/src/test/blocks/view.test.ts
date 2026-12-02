@@ -19,13 +19,19 @@ import WafTuningNoMatch from '../../../blocks/view/view-waf-tuning/variants/no-m
 import { expectNoA11yViolations } from '../axe'
 import { useToastRegion } from '../toast-region'
 
+const labelOf = (button: Element) => {
+  const copy = button.cloneNode(true) as Element
+  copy.querySelectorAll('[aria-hidden="true"]').forEach((node) => node.remove())
+  return copy.textContent?.trim() ?? ''
+}
+
 useToastRegion()
 
 const dialog = () => document.querySelector('[role="dialog"]') as HTMLElement | null
 
 const buttonIn = (root: HTMLElement, text: string) =>
   Array.from(root.querySelectorAll('button')).find(
-    (button) => button.textContent?.trim() === text
+    (button) => labelOf(button) === text
   ) as HTMLButtonElement
 describe('open dialogs of the firewall-rules blocks', () => {
   it('view-rule-list review dialog has no axe violations', async () => {
@@ -104,11 +110,11 @@ describe('the no-match state of the view blocks', () => {
       expect(view.container.querySelector('[role="alert"]')).toBeNull()
       if (action) {
         const clear = Array.from(status.querySelectorAll('button')).find(
-          (button) => button.textContent?.trim() === action
+          (button) => labelOf(button) === action
         )
         expect(clear).toBeTruthy()
         const clears = Array.from(view.container.querySelectorAll('button')).filter(
-          (button) => button.textContent?.trim() === action
+          (button) => labelOf(button) === action
         )
         if (ONE_WAY_BACK.has(name)) expect(clears).toHaveLength(1)
       }

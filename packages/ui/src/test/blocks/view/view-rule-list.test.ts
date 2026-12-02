@@ -8,6 +8,12 @@ import Searching from '../../../../blocks/view/view-rule-list/variants/searching
 import RulesList from '../../../../blocks/view/view-rule-list/view-rule-list.vue'
 import { useToastRegion } from '../../toast-region'
 
+const labelOf = (button: Element) => {
+  const copy = button.cloneNode(true) as Element
+  copy.querySelectorAll('[aria-hidden="true"]').forEach((node) => node.remove())
+  return copy.textContent?.trim() ?? ''
+}
+
 useToastRegion()
 
 const namesIn = (root: HTMLElement, phase: string) =>
@@ -134,7 +140,7 @@ describe('view/view-rule-list block', () => {
     expect(dialog.textContent).toMatch(/Maintenance page\s*is turned on\./)
     expect(dialog.textContent).toMatch(/Security headers\s*moves from position 2 to 1\./)
     const save = Array.from(dialog.querySelectorAll('button')).find(
-      (button) => button.textContent?.trim() === 'Save'
+      (button) => labelOf(button) === 'Save'
     ) as HTMLButtonElement
     await fireEvent.click(save)
     const [event, rules] = view.emitted<unknown[]>('save')![0] as [
@@ -175,7 +181,7 @@ describe('view/view-rule-list block', () => {
     await waitFor(() => expect(dialog.textContent).toContain("The new order wasn't saved."))
     expect(
       Array.from(dialog.querySelectorAll('button')).some(
-        (button) => button.textContent?.trim() === 'Save again'
+        (button) => labelOf(button) === 'Save again'
       )
     ).toBe(true)
   })
@@ -315,7 +321,7 @@ describe('view/view-rule-list block', () => {
     const drawer = await waitFor(() => document.querySelector<HTMLElement>('[role="dialog"]')!)
     const footer = drawer.querySelector('[data-testid="panel-footer"]') as HTMLElement
     const buttons = Array.from(footer.querySelectorAll('button'))
-    expect(buttons.map((button) => button.textContent?.trim())).toEqual(['Cancel', 'Save'])
+    expect(buttons.map((button) => labelOf(button))).toEqual(['Cancel', 'Save'])
     await fireEvent.click(buttons[0]!)
     await waitFor(() => expect(document.querySelector('[role="dialog"]')).toBeNull())
   })
@@ -330,7 +336,7 @@ describe('view/view-rule-list block', () => {
     expect(name.value).toBe('Docs rewrite')
     await fireEvent.update(name, 'Docs rewrite v2')
     const save = Array.from(drawer.querySelectorAll('button')).find(
-      (button) => button.textContent?.trim() === 'Save'
+      (button) => labelOf(button) === 'Save'
     ) as HTMLButtonElement
     await fireEvent.click(save)
     await waitFor(() => expect(document.querySelector('[role="dialog"]')).toBeNull(), {
@@ -358,7 +364,7 @@ describe('view/view-rule-list block', () => {
     await fireEvent.update(drawer.querySelector<HTMLInputElement>('#rule-name')!, 'Docs moved')
     const submit = (root: HTMLElement) =>
       Array.from(root.querySelectorAll('button')).find(
-        (button) => button.textContent?.trim() === 'Save'
+        (button) => labelOf(button) === 'Save'
       ) as HTMLButtonElement
     await fireEvent.click(submit(drawer))
     await waitFor(() => expect(document.querySelector('[role="dialog"]')).toBeNull(), {

@@ -107,9 +107,10 @@ describe('account/account-hierarchy', () => {
     await userEvent.click(view.getByRole('button', { name: 'Move' }))
     const dialog = await view.findByRole('dialog', { name: 'Move Retail and marketplace' })
     const confirm = (): HTMLElement =>
-      Array.from(dialog.querySelectorAll<HTMLElement>('button')).find(
-        (button) => button.textContent?.trim() === 'Move'
+      Array.from(dialog.querySelectorAll<HTMLElement>('button')).find((button) =>
+        button.textContent?.trim().startsWith('Move')
       ) as HTMLElement
+    expect(confirm().getAttribute('aria-keyshortcuts')).toBe('Meta+Enter Control+Enter')
     await userEvent.click(confirm())
     expect(dialog.textContent).toContain('Choose where to move the resources.')
     await userEvent.click(dialog.querySelector<HTMLElement>('[role="combobox"]') as HTMLElement)

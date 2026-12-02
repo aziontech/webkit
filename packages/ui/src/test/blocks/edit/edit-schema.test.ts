@@ -14,9 +14,16 @@ useToastRegion()
 
 const drawer = () => document.querySelector('[role="dialog"]') as HTMLElement
 
+const labelOf = (node: Node): string =>
+  node.nodeType === Node.TEXT_NODE
+    ? (node.textContent ?? '')
+    : node instanceof Element && node.getAttribute('aria-hidden') === 'true'
+      ? ''
+      : Array.from(node.childNodes).map(labelOf).join('')
+
 const submitButton = (label: string) =>
   Array.from(drawer().querySelectorAll('button')).find(
-    (button) => button.textContent?.trim() === label
+    (button) => labelOf(button).trim() === label
   )!
 
 const columnNames = () =>
@@ -69,7 +76,7 @@ describe('edit/edit-schema Create table', () => {
     )!
     await fireEvent.click(add)
     const create = Array.from(drawer().querySelectorAll('button')).find(
-      (button) => button.textContent?.trim() === 'Create table'
+      (button) => labelOf(button).trim() === 'Create table'
     )!
     await fireEvent.click(create)
     await waitFor(() =>

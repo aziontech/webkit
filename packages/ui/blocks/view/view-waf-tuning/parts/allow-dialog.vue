@@ -6,10 +6,16 @@
   import Dialog from '@aziontech/ui/dialog-root'
   import DialogTitle from '@aziontech/ui/dialog-title'
   import Field from '@aziontech/ui/field'
+  import Kbd from '@aziontech/ui/kbd'
   import PanelBody from '@aziontech/ui/panel-body'
   import PanelFooter from '@aziontech/ui/panel-footer'
   import PanelHeader from '@aziontech/ui/panel-header'
   import Textarea from '@aziontech/ui/textarea'
+  import {
+    toAriaKeyshortcuts,
+    useShortcuts,
+    useShortcutsEnabled
+  } from '@aziontech/ui/use-shortcuts'
   import { computed, nextTick, ref, watch } from 'vue'
 
   import type { WafTuningMatch } from '../view-waf-tuning.vue'
@@ -33,6 +39,9 @@
   const submitted = ref(false)
   const reasonMissing = computed(() => submitted.value && !reason.value.trim())
   const reasonFieldEl = ref<HTMLElement | null>(null)
+  const formEl = ref<HTMLFormElement | null>(null)
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
+  const allowLabel = computed(() => (allowFailed.value ? 'Try again' : 'Allow rules'))
 
   const allow = (event: Event) => {
     submitted.value = true
@@ -44,6 +53,15 @@
     allowFailed.value = false
     emit('allow', event, reason.value.trim())
   }
+
+  useShortcuts({
+    keys: 'meta+enter',
+    label: 'Allow rules',
+    group: 'Dialog',
+    element: formEl,
+    when: () => open.value && !props.allowing,
+    handler: () => formEl.value?.requestSubmit()
+  })
 
   watch(open, (now) => {
     if (!now) return
@@ -76,6 +94,7 @@
   >
     <DialogContent>
       <form
+        ref="formEl"
         class="flex min-h-0 flex-1 flex-col"
         novalidate
         aria-labelledby="waf-allow-title"
@@ -148,10 +167,18 @@
               <Button
                 class="w-full"
                 type="submit"
-                :label="allowFailed ? 'Try again' : 'Allow rules'"
                 variant="primary"
                 :loading="allowing"
-              />
+                :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
+              >
+                {{ allowLabel }}
+                <Kbd
+                  meta
+                  key-name="enter"
+                  size="small"
+                  aria-hidden="true"
+                />
+              </Button>
             </div></div
         ></PanelFooter>
       </form>

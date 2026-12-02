@@ -75,6 +75,10 @@ Description. Optionality is said in the description (`Optional. Up to 200 charac
 
 A server rejection a field owns lands in two places, never in a toast: a danger `Alert` at the top of the section that owns the field (on this one-section form, above the fields; on a long form, under the section heading, as in SectionRejected), and the field's `invalid` state with its reason. The `Alert` says what happened, that nothing typed was lost and what to do; it closes once the user changes the value or recovers.
 
+### I. Shortcut keycap — `Kbd` (optional)
+
+A small `Kbd` (`aria-hidden`) inside the primary button shows its keyboard shortcut (⌘ Enter to submit, Ctrl off Apple); the button carries the same keys in `aria-keyshortcuts`.
+
 ### Section rejection (Section variants only)
 
 The Section variants add `AppHeader`, `IconButton`, `Tooltip`, `Brand`, `Breadcrumb`, `DropdownMenu`, `Avatar`, `Subheader`, `SettingsRow`, `SaveBar`, `Card`, `Item`, `MultiSelect`, `RadioGroup`, `Switch`, `NumberInput` and `FieldError` to the parts above. The Section variants are a Create service page under the creation header (`top-bar/top-bar-creation`): a back `IconButton` with a `Tooltip`, the `Brand`, a `Breadcrumb` (`Services › Create service`) and the account `DropdownMenu`. Each section is a `Subheader` over a flush `Card` whose `Item.List` holds `SettingsRow`s (`Input`, `MultiSelect`, `RadioGroup` with `variant="card"`, `Switch`, `NumberInput`), and a sticky `SaveBar` raised with `z-10` holds Cancel and Save. The Origin heading carries an id so the save can scroll it into view; the danger `Alert` opens under it with an expand transition (`motion-reduce:transition-none`) and the recovery action (`Reload origins`, `variant="secondary"`, `loading` while it runs) in its `action` slot. The Origin `Select` takes `invalid` when the server says the chosen origin no longer exists, and keeps `invalid` with a new message once the list is reloaded without it, each with a one-line `FieldError`. While the list reloads a `Skeleton` named `Loading origins` stands in for the select and Save is disabled.
@@ -169,6 +173,7 @@ Then delete `sample.ts` and its imports in the variants.
 - A section `Alert` sits in reading order before the fields it governs; its action is a real button reachable by keyboard.
 - In SectionRejected focus moves to the refused field with `preventScroll`, so the scroll to the section heading is the only movement; the reloading `Skeleton` has an accessible name.
 - In Section rejected, `⌘ S` (`Ctrl S` off Apple) submits the form, the same as Save, and stops the browser's own save; it does nothing while the form submits or a section reloads. Save carries `aria-keyshortcuts` and a `Kbd` keycap.
+- ⌘ Enter (`Ctrl Enter` off Apple) submits the form from any field, the Description textarea included, the same as Create; it does nothing while loading or saving. Create carries `aria-keyshortcuts` and a `Kbd` keycap.
 
 ## States
 
@@ -215,11 +220,17 @@ Each variant is the same screen in another state: `get_block("state/state-form-v
   import Button from '@aziontech/ui/button'
   import Field from '@aziontech/ui/field'
   import Input from '@aziontech/ui/input'
+  import Kbd from '@aziontech/ui/kbd'
   import PageHeader from '@aziontech/ui/page-header'
   import Select from '@aziontech/ui/select'
   import Skeleton from '@aziontech/ui/skeleton'
   import Textarea from '@aziontech/ui/textarea'
   import { toast } from '@aziontech/ui/toast'
+  import {
+    toAriaKeyshortcuts,
+    useShortcuts,
+    useShortcutsEnabled
+  } from '@aziontech/ui/use-shortcuts'
   import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 
   /** A field of the Create variable form. */
@@ -381,11 +392,24 @@ Each variant is the same screen in another state: `get_block("state/state-form-v
       if (next && !props.submitting) focusField('key')
     }
   )
+
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
+  const formEl = ref<HTMLFormElement | null>(null)
+
+  useShortcuts({
+    keys: 'meta+enter',
+    label: 'Create variable',
+    group: 'Page',
+    element: formEl,
+    when: () => !busy.value,
+    handler: () => formEl.value?.requestSubmit()
+  })
 </script>
 
 <template>
   <div>
     <form
+      ref="formEl"
       class="layout-column-form-single layout-boundary flex min-w-0 flex-col"
       aria-labelledby="create-variable-title"
       novalidate
@@ -506,12 +530,23 @@ Each variant is the same screen in another state: `get_block("state/state-form-v
           <Button
             class="w-full"
             type="submit"
-            label="Create"
             variant="primary"
             size="medium"
             :disabled="loading"
             :loading="submitting"
-          />
+            :aria-keyshortcuts="
+              shortcutsEnabled && !loading ? toAriaKeyshortcuts('meta+enter') : undefined
+            "
+          >
+            Create
+            <Kbd
+              v-if="!loading"
+              meta
+              key-name="enter"
+              size="small"
+              aria-hidden="true"
+            />
+          </Button>
         </div>
       </div>
     </form>

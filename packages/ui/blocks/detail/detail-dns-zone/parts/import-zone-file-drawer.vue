@@ -12,6 +12,7 @@
   import Field from '@aziontech/ui/field'
   import FieldError from '@aziontech/ui/field-error'
   import FileDropzone from '@aziontech/ui/file-dropzone'
+  import Kbd from '@aziontech/ui/kbd'
   import PanelBody from '@aziontech/ui/panel-body'
   import PanelFooter from '@aziontech/ui/panel-footer'
   import PanelHeader from '@aziontech/ui/panel-header'
@@ -19,6 +20,11 @@
   import Textarea from '@aziontech/ui/textarea'
   import { toast } from '@aziontech/ui/toast'
   import { useFilePicker } from '@aziontech/ui/use-file-picker'
+  import {
+    toAriaKeyshortcuts,
+    useShortcuts,
+    useShortcutsEnabled
+  } from '@aziontech/ui/use-shortcuts'
   import { computed, onBeforeUnmount, ref, watch } from 'vue'
 
   import type { DnsZoneDetailRecord } from '../detail-dns-zone.vue'
@@ -113,6 +119,18 @@
       }
     )
   }
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
+  const footerEl = ref<HTMLElement | null>(null)
+
+  useShortcuts({
+    keys: 'meta+enter',
+    label: 'Import records',
+    group: 'Drawer',
+    element: footerEl,
+    when: () => importOpen.value && readyLines.value.length > 0,
+    handler: runImport
+  })
+
   onBeforeUnmount(() => clearTimeout(parseTimer))
 </script>
 
@@ -253,20 +271,34 @@
         </div>
       </PanelBody>
       <PanelFooter>
-        <div class="flex w-full justify-end gap-(--spacing-xs)">
+        <div
+          ref="footerEl"
+          class="flex w-full justify-end gap-(--spacing-xs)"
+        >
           <Button
             label="Cancel"
             variant="outline"
             @click="importOpen = false"
           />
           <Button
-            :label="
-              readyLines.length === 1 ? 'Import 1 record' : `Import ${readyLines.length} records`
-            "
             variant="primary"
             :disabled="!readyLines.length"
+            :aria-keyshortcuts="
+              shortcutsEnabled && readyLines.length ? toAriaKeyshortcuts('meta+enter') : undefined
+            "
             @click="runImport"
-          />
+          >
+            {{
+              readyLines.length === 1 ? 'Import 1 record' : `Import ${readyLines.length} records`
+            }}
+            <Kbd
+              v-if="readyLines.length"
+              meta
+              key-name="enter"
+              size="small"
+              aria-hidden="true"
+            />
+          </Button>
         </div>
       </PanelFooter>
     </DrawerContent>

@@ -193,6 +193,7 @@ Then delete `sample.ts` and its import.
 - The Application field is required and labelled; its error is tied to the `Select` through the `Field`, and focus stays on Install so the person can correct and resubmit.
 - Toasts never take focus and are announced politely, the failure toast assertively; the failure toast stays until closed and its actions are reachable by keyboard.
 - In Configure, `⌘ S` (`Ctrl S` off Apple) saves the settings while the `SaveBar` shows unsaved changes, the same as Save; with no changes it does nothing. Save carries `aria-keyshortcuts` and a `Kbd` keycap.
+- `⌘ Enter` (`Ctrl Enter` off Apple) submits the install drawer, the same as Install (Reinstall after a failed run), and does nothing while the install runs or when no application is left; Install carries `aria-keyshortcuts` and a `Kbd` keycap.
 
 ## States
 
@@ -978,11 +979,17 @@ export const sampleSolutionApplications = ['storefront', 'checkout', 'docs', 'ap
   import Drawer from '@aziontech/ui/drawer-root'
   import DrawerTitle from '@aziontech/ui/drawer-title'
   import Field from '@aziontech/ui/field'
+  import Kbd from '@aziontech/ui/kbd'
   import KeyValueList from '@aziontech/ui/key-value-list'
   import PanelBody from '@aziontech/ui/panel-body'
   import PanelFooter from '@aziontech/ui/panel-footer'
   import PanelHeader from '@aziontech/ui/panel-header'
   import Select from '@aziontech/ui/select'
+  import {
+    toAriaKeyshortcuts,
+    useShortcuts,
+    useShortcutsEnabled
+  } from '@aziontech/ui/use-shortcuts'
   import { computed, ref } from 'vue'
 
   import type { MarketplaceIntegration } from '../view-marketplace.vue'
@@ -1024,6 +1031,8 @@ export const sampleSolutionApplications = ['storefront', 'checkout', 'docs', 'ap
   const application = defineModel<string>('application', { default: '' })
 
   const installEl = ref<HTMLElement | null>(null)
+  const formEl = ref<HTMLFormElement | null>(null)
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
 
   const submitLabel = computed(() =>
     props.run.state === 'failed' && application.value === props.run.application
@@ -1033,6 +1042,15 @@ export const sampleSolutionApplications = ['storefront', 'checkout', 'docs', 'ap
 
   const chooseApplication = () =>
     installEl.value?.querySelector<HTMLElement>('[role="combobox"], button')?.focus()
+
+  useShortcuts({
+    keys: 'meta+enter',
+    label: () => submitLabel.value,
+    group: 'Drawer',
+    element: formEl,
+    when: () => open.value && props.available.length > 0 && !props.installing,
+    handler: () => formEl.value?.requestSubmit()
+  })
 </script>
 
 <template>
@@ -1043,6 +1061,7 @@ export const sampleSolutionApplications = ['storefront', 'checkout', 'docs', 'ap
   >
     <DrawerContent>
       <form
+        ref="formEl"
         class="flex min-h-0 flex-1 flex-col"
         :aria-label="`Install ${integration.name}`"
         novalidate
@@ -1217,12 +1236,20 @@ export const sampleSolutionApplications = ['storefront', 'checkout', 'docs', 'ap
             <Button
               key="button-2"
               v-if="available.length"
-              :label="submitLabel"
               variant="primary"
               size="medium"
               type="submit"
               :loading="installing"
-            />
+              :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
+            >
+              {{ submitLabel }}
+              <Kbd
+                meta
+                key-name="enter"
+                size="small"
+                aria-hidden="true"
+              />
+            </Button>
           </div>
         </PanelFooter>
       </form>

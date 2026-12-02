@@ -3,13 +3,19 @@
   import DrawerContent from '@aziontech/ui/drawer-content'
   import Drawer from '@aziontech/ui/drawer-root'
   import DrawerTitle from '@aziontech/ui/drawer-title'
+  import Kbd from '@aziontech/ui/kbd'
   import Link from '@aziontech/ui/link'
   import PanelBody from '@aziontech/ui/panel-body'
   import PanelFooter from '@aziontech/ui/panel-footer'
   import PanelHeader from '@aziontech/ui/panel-header'
   import PlanFeatureList from '@aziontech/ui/plan-feature-list'
   import Separator from '@aziontech/ui/separator'
-  import { computed } from 'vue'
+  import {
+    toAriaKeyshortcuts,
+    useShortcuts,
+    useShortcutsEnabled
+  } from '@aziontech/ui/use-shortcuts'
+  import { computed, ref } from 'vue'
 
   import type {
     OnboardingFormAddress,
@@ -37,6 +43,18 @@
 
   const upgradeFeatures = computed(() => props.upgrade?.features ?? [])
   const charge = computed(() => props.upgrade?.charge?.[period.value] ?? null)
+
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
+  const formEl = ref<HTMLFormElement | null>(null)
+
+  useShortcuts({
+    keys: 'meta+enter',
+    label: 'Upgrade',
+    group: 'Drawer',
+    element: formEl,
+    when: () => props.open,
+    handler: () => formEl.value?.requestSubmit()
+  })
 </script>
 
 <template>
@@ -48,6 +66,7 @@
   >
     <DrawerContent>
       <form
+        ref="formEl"
         class="flex min-h-0 flex-1 flex-col"
         :aria-label="upgrade ? 'Upgrade to ' + upgrade.name : 'Upgrade'"
         novalidate
@@ -128,11 +147,19 @@
             <div class="w-full md:w-fit">
               <Button
                 class="w-full"
-                label="Upgrade"
                 variant="primary"
                 size="medium"
                 type="submit"
-              />
+                :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
+              >
+                Upgrade
+                <Kbd
+                  meta
+                  key-name="enter"
+                  size="small"
+                  aria-hidden="true"
+                />
+              </Button>
             </div>
           </div>
         </PanelFooter>

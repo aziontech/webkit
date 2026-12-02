@@ -6,6 +6,12 @@ import WafAllowError from '../../../../blocks/view/view-waf-tuning/variants/allo
 import ViewWafTuning from '../../../../blocks/view/view-waf-tuning/view-waf-tuning.vue'
 import { useToastRegion } from '../../toast-region'
 
+const labelOf = (button: Element) => {
+  const copy = button.cloneNode(true) as Element
+  copy.querySelectorAll('[aria-hidden="true"]').forEach((node) => node.remove())
+  return copy.textContent?.trim() ?? ''
+}
+
 useToastRegion()
 
 describe('view/view-waf-tuning block', () => {
@@ -101,7 +107,7 @@ describe('view/view-waf-tuning block', () => {
     const dialog = document.querySelector('[role="dialog"]') as HTMLElement
     await fireEvent.update(dialog.querySelector('textarea')!, 'Search accepts quotes.')
     const submit = Array.from(dialog.querySelectorAll('button')).find(
-      (button) => button.textContent?.trim() === 'Allow rules'
+      (button) => labelOf(button) === 'Allow rules'
     ) as HTMLButtonElement
     await fireEvent.click(submit)
     const [event, payload] = view.emitted('allow')![0] as [

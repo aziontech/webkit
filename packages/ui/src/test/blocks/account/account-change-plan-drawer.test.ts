@@ -13,9 +13,14 @@ afterEach(() => cleanup())
 const dialog = () =>
   document.querySelector('[role="dialog"], [role="alertdialog"]') as HTMLElement | null
 
+const labelOf = (button: HTMLElement) => {
+  const copy = button.cloneNode(true) as HTMLElement
+  copy.querySelectorAll('[aria-hidden="true"]').forEach((node) => node.remove())
+  return copy.textContent?.trim()
+}
 const buttonByText = (text: string, root: Document | HTMLElement = document) =>
   Array.from(root.querySelectorAll('button')).find(
-    (button) => button.textContent?.trim() === text
+    (button) => labelOf(button) === text
   ) as HTMLButtonElement
 describe('account-change-plan-drawer', () => {
   it('lists each tier with PlanFeatureList', async () => {
@@ -120,7 +125,7 @@ describe('account-change-plan-drawer', () => {
     expect(view.emitted<unknown[]>('plan-select')?.[0]?.[1]).toMatchObject({ id: 'team' })
     await waitFor(() => expect(document.body.textContent).toContain('Ending in 4242'))
     const upgrade = Array.from(document.querySelectorAll('button')).find(
-      (button) => button.textContent?.trim() === 'Upgrade'
+      (button) => labelOf(button) === 'Upgrade'
     ) as HTMLButtonElement
     await fireEvent.click(upgrade)
     await waitFor(() => expect(view.emitted<unknown[]>('upgrade')).toHaveLength(1))
@@ -141,6 +146,9 @@ describe('account-change-plan-drawer#Checkout', () => {
       return dialog() as HTMLElement
     })
     expect(panel.textContent).toContain('Due today')
+    expect(buttonByText('Upgrade', panel).getAttribute('aria-keyshortcuts')).toBe(
+      'Meta+Enter Control+Enter'
+    )
     await fireEvent.click(buttonByText('Upgrade', panel))
     await waitFor(() =>
       expect(panel.textContent).toContain(
