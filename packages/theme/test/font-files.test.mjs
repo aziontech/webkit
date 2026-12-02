@@ -87,7 +87,7 @@ test('Rubik swaps in over a metric-matched local fallback, listed right after it
   }
   for (const bold of fallbacks.filter((face) => Number.parseInt(weightOf(face), 10) >= 600)) {
     assert.match(bold, /src:\s*local\('Arial Bold'\)/, 'a bold fallback starts from the real bold face');
-    assert.match(bold, /local\('Arial'\)/, 'a bold fallback ends on the regular face, which WebKit matches by family');
+    assert.match(bold, /local\('Arial'\)/, 'a bold fallback ends on the regular face, which the Safari engine matches by family');
   }
   const stack = fontFamily.sans.split(',').map((name) => name.trim().replace(/^'|'$/g, ''));
   assert.deepEqual(stack.slice(0, 2), ['Rubik', 'Rubik Fallback']);
