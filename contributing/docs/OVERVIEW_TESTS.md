@@ -175,7 +175,7 @@ Determinism: a fixed clock (2026-11-10 12:00 UTC), `timezoneId: 'UTC'`, `locale:
 to `localhost` aborted; `streaming` states run on a fake clock advanced 1.5 s. `maxDiffPixels: 100`.
 
 Baselines (`apps/visual/baselines/`) are committed and valid only when rendered in
-`mcr.microsoft.com/playwright:v1.62.0-noble`, the image the CI job runs in. New examples, blocks
+`mcr.microsoft.com/playwright:v1.65.2-noble`, the image the CI job runs in. New examples, blocks
 and demo routes are picked up from the files; only their baseline is a manual step
 (`visual-baselines.yml`, `/baselines-regenerate`).
 
@@ -214,7 +214,7 @@ flowchart LR
 ### 4.2 Visual suite — `governance.yml` → `site` + `visual` jobs (+ `visual-baselines.yml` for baselines)
 
 - The `site` job builds the docs site and the demos once and uploads both `dist/` folders.
-- The `visual` job runs **in the Playwright image** (`mcr.microsoft.com/playwright:v1.62.0-noble`), sharded ×4 (`playwright test --shard=<i>/4`), after every upstream job; it downloads the built sites instead of rebuilding them.
+- The `visual` job runs **in the Playwright image** (`mcr.microsoft.com/playwright:v1.65.2-noble`), sharded ×4 (`playwright test --shard=<i>/4`), after every upstream job; it downloads the built sites instead of rebuilding them.
 - On failure it uploads the Playwright HTML report and `test-results/` (expected / actual / diff images).
 - Baseline regeneration is dispatch-only via `.github/workflows/visual-baselines.yml`: `update_baselines=true` runs `--update-snapshots=all` in the same image and uploads `visual-baselines` to review and commit; the optional `grep` input narrows it.
 

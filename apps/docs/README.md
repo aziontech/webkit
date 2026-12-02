@@ -270,5 +270,5 @@ the same goes for a finding of an Azion UI component used anywhere
 lists it for that component's example. Everything else fails. `SMOKE_ONLY=/blocks` limits it to matching routes. It needs a Playwright Chromium; in this repository's container:
 
 ```bash
-docker run --rm --ipc=host -v "$PWD":/w -w /w/apps/docs mcr.microsoft.com/playwright:v1.62.0-noble node scripts/test-smoke.mjs
+docker run --rm --ipc=host -v "$PWD":/w -w /w/apps/docs mcr.microsoft.com/playwright:v1.65.2-noble node scripts/test-smoke.mjs
 ```

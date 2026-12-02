@@ -2,7 +2,7 @@
 
 Regenerate the **styled visual baselines** (`apps/visual/baselines/`) for a PR branch **in CI**
 and land them on the branch. Baselines are valid only when rendered in
-`mcr.microsoft.com/playwright:v1.62.0-noble`, the image the `governance.yml` `visual` job runs in.
+`mcr.microsoft.com/playwright:v1.65.2-noble`, the image the `governance.yml` `visual` job runs in.
 
 Run the **baselines-regenerate** skill (`contributing/skills/baselines-regenerate/SKILL.md`). It:
 
