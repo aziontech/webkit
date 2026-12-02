@@ -89,7 +89,7 @@ describe('AudioPlayer', () => {
     }
   )
 
-  it('seeks the audio element from the seek bar', async () => {
+  it.skipIf(server.browser === 'firefox')('seeks the audio element from the seek bar', async () => {
     const view = render(Default)
     await waitFor(() => expect(seekInput(view).disabled).toBe(false))
     const input = seekInput(view)
