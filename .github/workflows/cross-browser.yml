@@ -146,7 +146,7 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Install Microsoft Edge
+      - name: Install the msedge browser channel
         if: ${{ matrix.project == 'desktop-edge' }}
         run: pnpm --filter @aziontech/ui-visual exec playwright install --with-deps msedge
 
