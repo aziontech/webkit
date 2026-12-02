@@ -206,8 +206,10 @@ const groups = [
   (`Sidebar`, `ConsoleLayout`, `DocLayout`, `AppLayout`). It has no exception. It is static and
   approximate, so it warns.
 - `SidebarMenu` warns in development, in data mode, when its tree has a row that owns children on
-  level 2 (a third level), or a group whose every row routes under the `href` of a row in another
-  group of the same level (`/components/button` under `/components`). The check is
+  level 2 (a third level), or a group on level 1 whose every row routes under the `href` of a row in
+  another group of level 1 (`/components/button` under `/components`). The groups of level 2 are
+  not checked: their children cannot move into a drill without making a third level, so a mega-menu
+  column of a site header may list the pages under another column's row. The check is
   `sidebarMenuShapeProblems`; the docs site runs it over every area's sidebar in its tests.
 - `ConsoleLayout` warns in development when a `SidebarMenu` in its default slot has a row whose `href`
   matches a rail row, naming both labels and the route.

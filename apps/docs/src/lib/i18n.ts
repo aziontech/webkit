@@ -344,6 +344,13 @@ export const en = {
   productUiIntro: 'Azion UI, the library the Azion Console is built from.',
   websiteIntro: 'Building azion.com and the docs site.',
   templatesIntro: 'Slides and documents, Azion team only.',
+  templatesOverview: 'Overview',
+  brandDownloads: 'Downloads',
+  brandDownloadsLead: 'Every logo file in SVG, public for anyone to download.',
+  brandDownloadsFonts:
+    'Rubik and Roboto Mono are open fonts that ship with the theme. Proto Mono is licensed, so its files are in Templates, for the Azion team.',
+  brandDownloadsAction: 'Download',
+  brandDownloadsFile: 'Download {name}',
   templatesComingSoon: 'Coming soon, for the Azion team',
   comingSoon: 'Coming soon',
   plannedNote: 'This page is being written. Its address and its place in the menu will not change.',
@@ -370,11 +377,6 @@ export const en = {
       title: 'Partners and co-branding',
       summary: 'How the Azion logo sits next to another logo.',
       lead: 'How the Azion logo sits next to a partner or customer logo, the extended technologies lockup for administrative documents, and the tagline lockup.'
-    },
-    brandDownloads: {
-      title: 'Downloads',
-      summary: 'The logo pack and the color values.',
-      lead: 'The logo pack in SVG and the color values, public for anyone. Rubik and Roboto Mono are open fonts that ship with the theme; Proto Mono is licensed, so its files are in Templates, for the Azion team.'
     },
     contentVoice: {
       title: 'Voice and tone',

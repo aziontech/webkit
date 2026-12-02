@@ -18,6 +18,7 @@
       "virtual:docs-assets": ["./src/lib/virtual/docs-assets.d.ts"],
       "virtual:docs-areas": ["./src/lib/virtual/docs-areas.d.ts"],
       "virtual:docs-names": ["./src/lib/virtual/docs-names.d.ts"],
+      "virtual:docs-logos": ["./src/lib/virtual/docs-logos.d.ts"],
       "virtual:docs-component-loaders": ["./src/lib/virtual/docs-component-loaders.d.ts"],
       "virtual:docs-example-loaders": ["./src/lib/virtual/docs-example-loaders.d.ts"],
       "virtual:docs-block-loaders": ["./src/lib/virtual/docs-block-loaders.d.ts"]

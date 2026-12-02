@@ -94,7 +94,7 @@ export function sidebarMenuShapeProblems(
     depth: number,
     landing: string
   ): SidebarMenuShapeProblem[] => [
-    ...misplacedChildren(level, landing),
+    ...(depth < maxLevels ? misplacedChildren(level, landing) : []),
     ...level.flatMap((group) =>
       group.items.flatMap((node) => {
         const children = levelOf(node)

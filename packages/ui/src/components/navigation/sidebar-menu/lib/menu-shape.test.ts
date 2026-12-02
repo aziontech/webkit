@@ -120,25 +120,34 @@ describe('menuShape', () => {
     )
   })
 
-  it('accepts two levels and checks the groups of a drill level too', () => {
+  it('leaves the groups of the last level alone, where a drill would make a third level', () => {
     const groups: SidebarMenuGroupNode[] = [
       {
         items: [
           { id: 'docs', label: 'Docs', children: [row('Install', '/install')] },
           {
-            id: 'more',
-            label: 'More',
+            id: 'products',
+            label: 'Products',
             type: 'drill',
             groups: [
-              { label: 'Guides', items: [row('Guides', '/guides')] },
-              { label: 'Guide pages', items: [row('One', '/guides/one')] }
+              { label: 'Platform', items: [row('All products', '/products')] },
+              {
+                label: 'Compute',
+                items: [row('Functions', '/products/functions'), row('Cache', '/products/cache')]
+              }
             ]
           }
         ]
       }
     ]
-    expect(sidebarMenuShapeProblems(groups)).toEqual([
-      { kind: 'misplaced-children', group: 'Guide pages', parent: 'Guides', parentHref: '/guides' }
+    expect(sidebarMenuShapeProblems(groups)).toEqual([])
+    expect(sidebarMenuShapeProblems(groups, 3)).toEqual([
+      {
+        kind: 'misplaced-children',
+        group: 'Compute',
+        parent: 'All products',
+        parentHref: '/products'
+      }
     ])
   })
 })
