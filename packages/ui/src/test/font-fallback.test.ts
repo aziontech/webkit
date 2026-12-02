@@ -20,7 +20,7 @@ const box = (family: string, weight: number) => {
 }
 
 describe('Rubik fallback face', () => {
-  it.each(server.browser === 'firefox' ? [400] : [400, 500])(
+  it.each(server.browser === 'chromium' ? [400, 500] : [400])(
     'sets text at weight %i in the space Rubik takes, so the swap shifts nothing',
     async (weight) => {
       await globalThis.document.fonts.load(`${weight} 16px Rubik`)

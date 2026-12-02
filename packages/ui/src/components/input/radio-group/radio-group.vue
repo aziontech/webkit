@@ -98,6 +98,34 @@
     }
   })
 
+  const ARROW_STEP: Record<string, number> = {
+    ArrowRight: 1,
+    ArrowDown: 1,
+    ArrowLeft: -1,
+    ArrowUp: -1
+  }
+
+  const onKeydown = (event: KeyboardEvent): void => {
+    const current = event.target
+    const step = ARROW_STEP[event.key]
+    if (!step || event.altKey || event.ctrlKey || event.metaKey) return
+    if (!(current instanceof HTMLInputElement) || current.type !== 'radio') return
+    const root = event.currentTarget as HTMLElement
+    const radios = Array.from(
+      root.querySelectorAll<HTMLInputElement>('input[type="radio"]:not(:disabled)')
+    ).filter((radio) => radio.name === current.name)
+    const index = radios.indexOf(current)
+    if (index < 0 || radios.length < 2) return
+    event.preventDefault()
+    const rtl =
+      !event.key.startsWith('ArrowU') &&
+      !event.key.startsWith('ArrowD') &&
+      getComputedStyle(current).direction === 'rtl'
+    const next = radios[(index + (rtl ? -step : step) + radios.length) % radios.length]!
+    next.focus()
+    if (!props.readonly) next.click()
+  }
+
   const ROOT_CLASS =
     'group/radio-group flex ' +
     'data-[orientation=vertical]:flex-col data-[orientation=vertical]:gap-(--spacing-sm) data-[orientation=horizontal]:flex-row data-[orientation=horizontal]:flex-wrap ' +
@@ -133,6 +161,7 @@
     :data-required="field.required.value || null"
     :data-invalid="field.invalid.value || null"
     :class="ROOT_CLASS"
+    @keydown="onKeydown"
   >
     <slot v-if="!options.length" />
     <RadioGroupItem

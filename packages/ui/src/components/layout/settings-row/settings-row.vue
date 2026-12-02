@@ -69,7 +69,7 @@
 
   const TEXT_CLASS =
     'flex flex-col ' +
-    '[&>[data-slot=item-description]]:line-clamp-none not-supports-[text-wrap:pretty]:[&>[data-slot=item-description]]:text-wrap [&>[data-slot=item-description]]:text-pretty ' +
+    '[&>[data-slot=item-description]]:line-clamp-none [&>[data-slot=item-description]]:text-wrap ' +
     DEPTH_CLASS
 
   const STACK_CLASS =
