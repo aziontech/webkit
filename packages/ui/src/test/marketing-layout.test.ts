@@ -2,7 +2,7 @@ import './reflow.css'
 
 import { cleanup, render } from '@testing-library/vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { commands, page } from 'vitest/browser'
+import { commands, page, userEvent } from 'vitest/browser'
 import type { Component } from 'vue'
 
 import ApplicationSceneBand from '../../examples/assets-console-application-scene/band.vue'
@@ -13,9 +13,19 @@ import MarqueeDefault from '../../examples/marquee/default.vue'
 
 const frame = () => new Promise((resolve) => requestAnimationFrame(() => resolve(null)))
 
+async function parkPointer() {
+  const spot = document.createElement('div')
+  spot.dataset['testid'] = 'pointer-spot'
+  spot.style.cssText = 'position: fixed; left: 0; top: 0; width: 8px; height: 8px'
+  document.body.append(spot)
+  await userEvent.hover(spot)
+  spot.remove()
+}
+
 async function mountAt(component: Component, width: number) {
   await page.viewport(width, 900)
   await vi.waitFor(() => expect(window.matchMedia(`(width: ${width}px)`).matches).toBe(true))
+  await parkPointer()
   const view = render(component)
   await frame()
   await frame()
