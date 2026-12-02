@@ -112,7 +112,11 @@ const kebab = (text: string) =>
     .replace(/^-|-$/g, '')
 
 const frontMatter = (text: string, key: string) =>
-  new RegExp(`^${key}: (.+)$`, 'm').exec(text.split(/^---$/m)[1] ?? '')?.[1]?.trim() ?? ''
+  (text.split(/^---$/m)[1] ?? '')
+    .split('\n')
+    .find((line) => line.startsWith(`${key}: `))
+    ?.slice(key.length + 2)
+    .trim() ?? ''
 
 export function brandContentLlms(): string {
   const lines = [
