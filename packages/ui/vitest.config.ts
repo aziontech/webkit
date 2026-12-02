@@ -14,6 +14,7 @@ import { emulateTouch } from './src/test/emulate-touch'
 import { freePort } from './src/test/free-port'
 import { LOAD_SENSITIVE_SUITES } from './src/test/load-sensitive'
 import { renderOnServer } from './src/test/server-render'
+import { StallWatchdog } from './src/test/stall-watchdog'
 import { styleTraceStart, styleTraceStop } from './src/test/style-metrics'
 
 const EXPORTS: Record<string, string | { default: string }> = JSON.parse(
@@ -53,6 +54,11 @@ export default defineConfig({
     setupFiles: ['./src/test/setup.ts'],
     onConsoleLog: keepConsoleLog,
     retry: process.env.CI ? 2 : 0,
+    reporters: [
+      'default',
+      ...(process.env.GITHUB_ACTIONS === 'true' ? ['github-actions'] : []),
+      new StallWatchdog({ minutes: Number(process.env.VITEST_STALL_MINUTES) || 5 })
+    ],
     sequence: { sequencer: DurationSequencer },
     provide: { perfOnCi: Boolean(process.env.CI) },
     browser: {
