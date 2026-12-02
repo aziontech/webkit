@@ -214,10 +214,16 @@ describe('ai/ai-chat', () => {
 
   it('emits send from a starter prompt', async () => {
     const view = render(AiChat)
-    await userEvent.click(view.getByRole('button', { name: 'Deploy a Next.js app from GitHub' }))
-    expect((view.emitted('send') as [[Event, string]])[0][1]).toBe(
+    const [chips, list] = view.getAllByRole('button', { name: 'Deploy a Next.js app from GitHub' })
+    expect(chips.closest('[data-variant]')).toHaveAttribute('data-variant', 'outline')
+    expect(list.closest('[data-variant]')).toHaveAttribute('data-variant', 'ghost')
+    await userEvent.click(chips)
+    await userEvent.click(list)
+    const sent = view.emitted('send') as [[Event, string]]
+    expect(sent.map((call) => call[1])).toEqual([
+      'Deploy a Next.js app from GitHub',
       'Deploy a Next.js app from GitHub'
-    )
+    ])
   })
 
   it('shows Stop while loading, emits stop and marks the stopped response', async () => {

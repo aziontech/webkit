@@ -6,7 +6,7 @@ status: implemented
 stability: preview
 spec_version: 6
 template: 2
-checksum: 1e1747381bbdfc2ccdfcbba85e8b1e982a033cad57aa323c49eb9294ac7dc65a
+checksum: cea8dc57d8357fce93367169064f49896dd157ddaa7cad757fb56ffa2e07585d
 created: 2026-11-11
 last_updated: 2026-11-22
 ---
@@ -76,6 +76,7 @@ types `SuggestionGroupItem`, `SuggestionGroupOrientation`._
 | `items`       | `SuggestionGroupItem[]`      | `[]`           | false    | Up to five prompts, most likely first.                                                                                                       |
 | `ariaLabel`   | `string`                     | `''`           | false    | Accessible name of the group. Empty uses the locale catalog (`Suggested prompts`).                                                           |
 | `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | false    | `horizontal` wraps chips in a row (follow-up questions under a response); `vertical` stacks them (support prompts on an empty conversation). |
+| `variant`     | `'outline' \| 'ghost'`       | `'outline'`    | false    | `outline` draws each prompt as a framed chip; `ghost` draws a light list of icon and muted text, for a drawer or a phone.                    |
 | `disabled`    | `boolean`                    | `false`        | false    | Disables every prompt, while a response is being generated.                                                                                  |
 
 ## Events
@@ -90,7 +91,7 @@ _No slots._
 
 ## States
 
-- `data-orientation`, `data-disabled`; renders nothing when `items` is empty.
+- `data-orientation`, `data-variant`, `data-disabled`; renders nothing when `items` is empty.
 
 ## Motion & Animations
 
@@ -104,6 +105,7 @@ _No slots._
 | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | prompt | `var(--shape-button)` (a suggestion is a button): `var(--bg-surface-raised)` at 88 % over the canvas, `var(--border-default)` → hover `var(--border-strong)` / `var(--bg-selected)` |
 | text   | `.text-body-sm`, `var(--text-default)`; icon `var(--text-muted)`; disabled `var(--text-disabled)`                                                                                   |
+| ghost  | no frame or fill, text `var(--text-muted)` → hover `var(--bg-hover)` / `var(--text-default)`; padding `var(--spacing-sm)`, gap `var(--spacing-2xs)`                                 |
 | gaps   | `var(--spacing-xs)`, padding `var(--spacing-md)` / `var(--spacing-xs)`                                                                                                              |
 
 ## Theme gaps
@@ -147,7 +149,7 @@ _None._
 
 ## Examples
 
-_Examples in `packages/ui/examples/suggestion-group/`: Follow-up questions (horizontal), Support prompts (vertical with icons)._
+_Examples in `packages/ui/examples/suggestion-group/`: Follow-up questions (horizontal), Support prompts (vertical with icons), Ghost (a light list for a drawer or a phone)._
 
 ## Constraints — DO NOT
 

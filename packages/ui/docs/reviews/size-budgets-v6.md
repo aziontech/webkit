@@ -5036,3 +5036,7 @@ Budget-raise: competitor-comparison-section 21.3 KB → 21.35 KB (measured 21.32
 Budget-raise: site-footer-section 49.25 KB → 49.3 KB (measured 49.24 KB): the tagline lockup of the Brand Book (`Brand variant="tagline"`, R1-B1-1), whose drawing loads lazily so only a page that shows it pays for it; the entry carries the loader and the fourth variant.
 
 Budget-raise: brand-globe-scene 14.9 KB → 14.95 KB (measured 14.90 KB): the tagline lockup of the Brand Book (`Brand variant="tagline"`, R1-B1-1), whose drawing loads lazily so only a page that shows it pays for it; the entry carries the loader and the fourth variant.
+
+## Owner review of the chat and sign-in screens (2026-12-01)
+
+Budget-raise: suggestion-group 2.05 KB → 2.15 KB (measured 2.10 KB): the `ghost` variant, a light list of icon and muted text for the chat drawer and the full chat on phones, asked for by the owner on 2026-12-01 (R1-OWN-1).

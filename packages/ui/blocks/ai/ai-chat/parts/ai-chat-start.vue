@@ -25,6 +25,14 @@
       <div class="flex md:order-last md:justify-center">
         <SuggestionGroup
           :items="starters"
+          class="max-md:hidden"
+          @select="(event, item) => emit('select', event, item)"
+        />
+        <SuggestionGroup
+          :items="starters"
+          orientation="vertical"
+          variant="ghost"
+          class="w-full md:hidden"
           @select="(event, item) => emit('select', event, item)"
         />
       </div>

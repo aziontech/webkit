@@ -5,6 +5,7 @@
   import * as en from '../../../locales/en'
 
   export type SuggestionGroupOrientation = 'horizontal' | 'vertical'
+  export type SuggestionGroupVariant = 'outline' | 'ghost'
 
   export interface SuggestionGroupItem {
     /** Stable identity, returned in `select`. */
@@ -27,6 +28,8 @@
     ariaLabel?: string
     /** `horizontal` wraps chips in a row (follow-up questions under a response); `vertical` stacks them (support prompts on an empty conversation). */
     orientation?: SuggestionGroupOrientation
+    /** `outline` draws each prompt as a framed chip; `ghost` draws a light list of icon and muted text, for a drawer or a phone. */
+    variant?: SuggestionGroupVariant
     /** Disables every prompt, while a response is being generated. */
     disabled?: boolean
   }
@@ -35,6 +38,7 @@
     items: () => [],
     ariaLabel: '',
     orientation: 'horizontal',
+    variant: 'outline',
     disabled: false
   })
 
@@ -62,6 +66,8 @@
     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color) ' +
     'focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas) disabled:cursor-not-allowed disabled:text-(--text-disabled) ' +
     'data-[orientation=vertical]:w-full ' +
+    'data-[variant=ghost]:border-transparent data-[variant=ghost]:bg-transparent data-[variant=ghost]:px-(--spacing-sm) data-[variant=ghost]:text-(--text-muted) ' +
+    'data-[variant=ghost]:hover:not-disabled:border-transparent data-[variant=ghost]:hover:not-disabled:bg-(--bg-hover) data-[variant=ghost]:hover:not-disabled:text-(--text-default) ' +
     'pointer-coarse:min-h-11'
 </script>
 
@@ -74,8 +80,9 @@
     :data-testid="testId"
     data-slot="suggestion-group"
     :data-orientation="orientation"
+    :data-variant="variant"
     :data-disabled="disabled || null"
-    class="flex flex-wrap gap-(--spacing-xs) data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch"
+    class="flex flex-wrap gap-(--spacing-xs) data-[orientation=vertical]:flex-col data-[variant=ghost]:gap-(--spacing-2xs) data-[orientation=vertical]:items-stretch"
   >
     <button
       v-for="item in items"
@@ -83,6 +90,7 @@
       type="button"
       :disabled="disabled"
       :data-orientation="orientation"
+      :data-variant="variant"
       :data-testid="`${testId}__item`"
       :class="ITEM_CLASS"
       @click="(event: MouseEvent) => choose(event, item)"

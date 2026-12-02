@@ -1386,7 +1386,7 @@
   {
     "name": "suggestion-group",
     "path": "src/components/ai/suggestion-group/suggestion-group.vue",
-    "limit": "2.05 KB"
+    "limit": "2.15 KB"
   },
   {
     "name": "prompt-queue",

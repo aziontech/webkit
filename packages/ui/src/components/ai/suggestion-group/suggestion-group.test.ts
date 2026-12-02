@@ -54,6 +54,14 @@ describe('SuggestionGroup', () => {
     expect(getByTestId('suggestion-group')).toHaveAttribute('data-orientation', 'vertical')
   })
 
+  it('maps variant to data-variant, outline by default', () => {
+    const { getByTestId, unmount } = render(SuggestionGroup, { props: { items } })
+    expect(getByTestId('suggestion-group')).toHaveAttribute('data-variant', 'outline')
+    unmount()
+    const ghost = render(SuggestionGroup, { props: { items, variant: 'ghost' } })
+    expect(ghost.getByTestId('suggestion-group')).toHaveAttribute('data-variant', 'ghost')
+  })
+
   it('renders nothing without items', () => {
     expect(render(SuggestionGroup).queryByRole('group')).toBeNull()
   })
