@@ -14,6 +14,7 @@ import type { Plugin, ResolvedConfig } from 'vite'
 
 import { WEBSITE_CATEGORIES } from '../src/lib/areas.ts'
 import { FOUNDATION_SLUGS } from '../src/lib/foundations.ts'
+import type { DocsLogoFile } from '../src/lib/types.ts'
 import {
   buildAssets,
   buildComponent,
@@ -45,6 +46,7 @@ const ASSETS = 'virtual:docs-assets'
 const ASSET_LLMS = ['illustrations', 'brand-marks']
 const AREAS = 'virtual:docs-areas'
 const NAMES = 'virtual:docs-names'
+const LOGOS = 'virtual:docs-logos'
 const NAME_LISTS = join(AZION_UI, 'test/catalog')
 const ICON_MANIFEST = join(REPO, 'packages/icons/src/icons.json')
 const LOADERS = 'virtual:docs-component-loaders'
@@ -60,9 +62,18 @@ const MARKDOWN = '\0docs-markdown:'
 const GUIDELINES = '\0docs-guidelines:'
 
 const LOGO_FILES = join(DOCS_CONTENT, 'brand/logo-files')
+const LOGO_FILE = /^azion-logo-[a-z-]+\.svg$/
+
+export function logoFiles(): DocsLogoFile[] {
+  if (!existsSync(LOGO_FILES)) return []
+  return readdirSync(LOGO_FILES)
+    .filter((name) => LOGO_FILE.test(name))
+    .sort()
+    .map((name) => ({ name, bytes: statSync(join(LOGO_FILES, name)).size }))
+}
 
 const STATIC_DIRS: { prefix: string; dir: string; only?: RegExp }[] = [
-  { prefix: '/logos/', dir: LOGO_FILES, only: /^azion-logo-[a-z-]+\.svg$/ },
+  { prefix: '/logos/', dir: LOGO_FILES, only: LOGO_FILE },
   ...CONTENT_GROUPS.map((group) => ({
     prefix: `/llms/${group}/`,
     dir: join(DOCS_CONTENT, group),
@@ -244,6 +255,7 @@ export function docsPlugin(): Plugin {
         id === ASSETS ||
         id === AREAS ||
         id === NAMES ||
+        id === LOGOS ||
         id === LOADERS ||
         id === EXAMPLE_LOADERS ||
         id === BLOCK_LOADERS ||
@@ -286,6 +298,10 @@ export function docsPlugin(): Plugin {
           this.addWatchFile(join(NAME_LISTS, file))
         this.addWatchFile(ICON_MANIFEST)
         return `export default ${JSON.stringify(buildNames())}`
+      }
+      if (id === `\0${LOGOS}`) {
+        this.addWatchFile(LOGO_FILES)
+        return `export default ${JSON.stringify(logoFiles())}`
       }
       if (id === `\0${TOKENS}`) {
         this.addWatchFile(join(THEME, 'dist/globals.css'))
@@ -379,11 +395,9 @@ export function docsPlugin(): Plugin {
             `${readFileSync(join(LLMS, 'llms.txt'), 'utf8').trimEnd()}\n\n${brandContentLlms()}`
           )
       }
-      if (existsSync(LOGO_FILES)) {
-        mkdirSync(join(out, 'logos'), { recursive: true })
-        for (const name of readdirSync(LOGO_FILES).filter((file) => file.endsWith('.svg')))
-          cpSync(join(LOGO_FILES, name), join(out, 'logos', name))
-      }
+      const logos = logoFiles()
+      if (logos.length) mkdirSync(join(out, 'logos'), { recursive: true })
+      for (const { name } of logos) cpSync(join(LOGO_FILES, name), join(out, 'logos', name))
       for (const group of CONTENT_GROUPS) {
         const dir = join(DOCS_CONTENT, group)
         if (!existsSync(dir)) continue

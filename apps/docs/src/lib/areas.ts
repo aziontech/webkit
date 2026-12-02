@@ -64,6 +64,11 @@ export const ENGLISH_ONLY_KEYS = [
   'contentIntro',
   'templatesIntro',
   'templatesOverview',
+  'brandDownloads',
+  'brandDownloadsLead',
+  'brandDownloadsFonts',
+  'brandDownloadsAction',
+  'brandDownloadsFile',
   'templatesComingSoon',
   'logo',
   'illustration',
@@ -253,7 +258,6 @@ export type PlannedKey =
   | 'brandColor'
   | 'brandTypography'
   | 'brandPartners'
-  | 'brandDownloads'
   | 'contentVoice'
   | 'contentMessages'
   | 'contentGlossary'
@@ -271,7 +275,6 @@ export type PlannedKey =
 export type PlannedPage = { path: string; area: AreaId; key: PlannedKey }
 
 export const PLANNED_PAGES: PlannedPage[] = [
-  { path: '/brand/downloads', area: 'brand', key: 'brandDownloads' },
   { path: '/content/messages', area: 'content', key: 'contentMessages' },
   { path: '/product-ui/demos', area: 'product-ui', key: 'productUiDemos' },
   { path: '/product-ui/releases', area: 'product-ui', key: 'productUiReleases' },
@@ -324,6 +327,7 @@ export const AREA_ROUTES = [
   '/brand',
   '/brand/logo',
   '/brand/illustration',
+  '/brand/downloads',
   '/content',
   '/content/names',
   '/foundations/icons',

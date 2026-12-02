@@ -142,6 +142,7 @@ const FIXED_CARDS: Record<string, (t: AreaLabels) => Omit<AreaCard, 'to'>> = {
   }),
   '/brand/logo': (t) => ({ title: t.logo, text: t.brandLead }),
   '/brand/illustration': (t) => ({ title: t.illustration, text: t.illustrationsLead }),
+  '/brand/downloads': (t) => ({ title: t.brandDownloads, text: t.brandDownloadsLead }),
   '/content': (t) => ({
     title: t.planned.contentVoice.title,
     text: t.planned.contentVoice.summary

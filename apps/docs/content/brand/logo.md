@@ -73,4 +73,4 @@ Keep an empty margin around the logo equal to half the height of the "A" on ever
 
 The logo pack has every lockup in every ink as a clean SVG, generated from the same drawings the `Brand` component uses: `azion-logo-<lockup>-<ink>.svg`, with `orange-on-dark` and `orange-on-light` for the lockups that carry a line of text.
 
-The logo files are public: anyone may download them from this site at `/logos/<file>`, for example [the default orange logo](/logos/azion-logo-default-orange.svg). Brand › Downloads will list the whole pack.
+The logo files are public: anyone may download them from this site at `/logos/<file>`, for example [the default orange logo](/logos/azion-logo-default-orange.svg). [Brand › Downloads](/brand/downloads) lists the whole pack.
