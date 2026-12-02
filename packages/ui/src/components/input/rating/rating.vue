@@ -138,10 +138,29 @@
     emit('select', event, n)
   }
 
+  const ARROW_STEP: Record<string, number> = {
+    ArrowRight: 1,
+    ArrowDown: 1,
+    ArrowLeft: -1,
+    ArrowUp: -1
+  }
+
   const onKeydown = (event: KeyboardEvent, n: number): void => {
-    if ((event.key !== 'Enter' && event.key !== ' ') || field.disabled.value) return
-    model.value = n
-    emit('select', event, n)
+    if (field.disabled.value) return
+    if (event.key === 'Enter' || event.key === ' ') {
+      model.value = n
+      emit('select', event, n)
+      return
+    }
+    const step = ARROW_STEP[event.key]
+    if (!step || event.altKey || event.ctrlKey || event.metaKey) return
+    event.preventDefault()
+    const target = event.currentTarget as HTMLElement
+    const mirrored = event.key.startsWith('ArrowL') || event.key.startsWith('ArrowR')
+    const rtl = mirrored && getComputedStyle(target).direction === 'rtl'
+    const next = ((n - 1 + (rtl ? -step : step) + count.value) % count.value) + 1
+    controlEls.value[next - 1]?.focus()
+    model.value = next
   }
 
   const onClear = async (): Promise<void> => {
