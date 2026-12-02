@@ -1,7 +1,7 @@
 import userEvent from '@testing-library/user-event'
 import { render, screen, within } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
-import { commands, userEvent as keys } from 'vitest/browser'
+import { commands, server, userEvent as keys } from 'vitest/browser'
 import { defineComponent, h, nextTick, ref } from 'vue'
 
 import DefaultExample from '../../../../examples/prompt-input/default.vue'
@@ -9,6 +9,7 @@ import ShortcutMenus from '../../../../examples/prompt-input/shortcut-menus.vue'
 import { announced } from '../../../test/announcer'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { LOCALES } from '../../../test/locales'
+import { pasteEvent } from '../../../test/paste-event'
 import ConfigProvider from '../../layout/config-provider/config-provider.vue'
 import { filterOptions, findQuery } from './composables/use-prompt-input-menu'
 import PromptInputCompound from './index'
@@ -66,24 +67,27 @@ describe('PromptInput', () => {
     expect(submitEvents[0]).toBeInstanceOf(KeyboardEvent)
   })
 
-  it('adds a line on Enter with a coarse pointer, where the Submit button sends', async () => {
-    await commands.emulateTouch(true)
-    try {
-      const { getByRole, value, submitted } = harness()
-      const textarea = getByRole('textbox')
-      expect(matchMedia('(pointer: coarse)').matches).toBe(true)
-      await nextTick()
-      expect(textarea).toHaveAttribute('enterkeyhint', 'enter')
-      await userEvent.click(textarea)
-      await userEvent.keyboard('line one{Enter}line two')
-      expect(value.value).toBe('line one\nline two')
-      expect(submitted).toEqual([])
-      await userEvent.click(getByRole('button', { name: 'Submit' }))
-      expect(submitted).toEqual(['line one\nline two'])
-    } finally {
-      await commands.emulateTouch(false)
+  it.skipIf(server.browser !== 'chromium')(
+    'adds a line on Enter with a coarse pointer, where the Submit button sends',
+    async () => {
+      await commands.emulateTouch(true)
+      try {
+        const { getByRole, value, submitted } = harness()
+        const textarea = getByRole('textbox')
+        expect(matchMedia('(pointer: coarse)').matches).toBe(true)
+        await nextTick()
+        expect(textarea).toHaveAttribute('enterkeyhint', 'enter')
+        await userEvent.click(textarea)
+        await userEvent.keyboard('line one{Enter}line two')
+        expect(value.value).toBe('line one\nline two')
+        expect(submitted).toEqual([])
+        await userEvent.click(getByRole('button', { name: 'Submit' }))
+        expect(submitted).toEqual(['line one\nline two'])
+      } finally {
+        await commands.emulateTouch(false)
+      }
     }
-  })
+  )
 
   it('submits from the Submit button, which stays disabled while empty', async () => {
     const { getByRole, submitted, submitEvents } = harness()
@@ -550,9 +554,7 @@ describe('PromptInput', () => {
 
       const transfer = new DataTransfer()
       transfer.items.add(sample('shot.png', 'image/png'))
-      getByRole('textbox').dispatchEvent(
-        new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData: transfer })
-      )
+      getByRole('textbox').dispatchEvent(pasteEvent(transfer))
       await nextTick()
       expect(names(scope.files!.value)).toEqual(['a.txt', 'shot.png'])
     })

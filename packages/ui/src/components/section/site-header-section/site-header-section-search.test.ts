@@ -3,7 +3,7 @@ import '../../../test/reflow.css'
 import userEvent from '@testing-library/user-event'
 import { render, waitFor, within } from '@testing-library/vue'
 import { afterEach, describe, expect, it } from 'vitest'
-import { commands, page } from 'vitest/browser'
+import { commands, page, server } from 'vitest/browser'
 
 import DefaultExample from '../../../../examples/site-header-section/default.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
@@ -48,15 +48,18 @@ describe('SiteHeaderSection', () => {
       expect(trigger.getBoundingClientRect().width).toBeGreaterThan(100)
     })
 
-    it('hides the keycap on a touch screen and keeps the field and its label', async () => {
-      await commands.emulateTouch(true)
-      await page.viewport(1440, 900)
-      const { trigger, keycap, label } = header()
+    it.skipIf(server.browser !== 'chromium')(
+      'hides the keycap on a touch screen and keeps the field and its label',
+      async () => {
+        await commands.emulateTouch(true)
+        await page.viewport(1440, 900)
+        const { trigger, keycap, label } = header()
 
-      await waitFor(() => expect(shown(label)).toBe(true))
-      expect(shown(keycap)).toBe(false)
-      expect(trigger).toHaveAttribute('aria-keyshortcuts', 'Meta+K Control+K')
-    })
+        await waitFor(() => expect(shown(label)).toBe(true))
+        expect(shown(keycap)).toBe(false)
+        expect(trigger).toHaveAttribute('aria-keyshortcuts', 'Meta+K Control+K')
+      }
+    )
 
     it('folds to a named magnifier button in the phone bar, before the call to action', async () => {
       await page.viewport(390, 844)

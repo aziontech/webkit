@@ -10,6 +10,7 @@ import Optional from '../../../../examples/number-input/optional.vue'
 import Sizes from '../../../../examples/number-input/sizes.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { hostable } from '../../../test/hostable'
+import { pasteEvent } from '../../../test/paste-event'
 import { describeSpinbuttonPattern } from '../../../test/patterns'
 import NumberInputRoot from './number-input.vue'
 
@@ -80,7 +81,7 @@ describe('NumberInput', () => {
       const { input, value } = await typed('')
       const clipboardData = new DataTransfer()
       clipboardData.setData('text', '1234,56')
-      input.dispatchEvent(new ClipboardEvent('paste', { clipboardData, cancelable: true }))
+      input.dispatchEvent(pasteEvent(clipboardData))
       await nextTick()
       expect(value.value).toBe(1234.56)
     })

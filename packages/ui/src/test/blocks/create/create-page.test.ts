@@ -9,6 +9,7 @@ import CreatePurge from '../../../../blocks/create/create-page/variants/create-p
 import CreateService from '../../../../blocks/create/create-page/variants/create-service.vue'
 import CreateZone from '../../../../blocks/create/create-page/variants/create-zone.vue'
 import { expectNoA11yViolations } from '../../axe'
+import { pasteEvent } from '../../paste-event'
 import { useToastRegion } from '../../toast-region'
 
 useToastRegion()
@@ -230,9 +231,7 @@ describe('create-page#CreateZone', () => {
         'shop 300 IN A 203.0.113.7'
       ].join('\n')
     )
-    domain.dispatchEvent(
-      new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true })
-    )
+    domain.dispatchEvent(pasteEvent(clipboardData))
     await nextTick()
     expect(recordRows()).toHaveLength(2)
     expect(screen.getByText(/203\.0\.113\.7/)).toBeTruthy()

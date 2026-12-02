@@ -10,6 +10,10 @@ declare module 'vitest/browser' {
 const sessions = new WeakMap<Page, CDPSession>()
 
 export const emulateTouch: BrowserCommand<[enabled: boolean]> = async ({ page }, enabled) => {
+  if (page.context().browser()?.browserType().name() !== 'chromium') {
+    if (enabled) throw new Error('emulateTouch needs Chromium: skip the test on other engines')
+    return
+  }
   const session = sessions.get(page) ?? (await page.context().newCDPSession(page))
   sessions.set(page, session)
   await session.send(
