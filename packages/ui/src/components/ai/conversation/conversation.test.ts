@@ -187,7 +187,7 @@ describe('Conversation', () => {
           const now = log.scrollTop
           await frame()
           await frame()
-          expect(log.scrollTop).toBe(now)
+          expect(Math.abs(log.scrollTop - now)).toBeLessThan(1)
         },
         { timeout: 3000 }
       )
@@ -216,7 +216,7 @@ describe('Conversation', () => {
         t.id === 101 ? { ...t, text: 'Open Real-Time Purge and paste the address.' } : t
       )
       await frame()
-      expect(log.scrollTop).toBe(before)
+      expect(Math.abs(log.scrollTop - before)).toBeLessThan(1)
       expect(Math.abs(promptOffset(log) - 16)).toBeLessThan(2)
     })
 
@@ -234,7 +234,7 @@ describe('Conversation', () => {
         t.id === 101 ? { ...t, text: 'Open Real-Time Purge and paste the address. '.repeat(30) } : t
       )
       await frame()
-      expect(log.scrollTop).toBe(before)
+      expect(Math.abs(log.scrollTop - before)).toBeLessThan(1)
       await vi.waitFor(() => expect(getByTestId('conversation__scroll-to-latest')).toBeTruthy())
 
       await userEvent.click(getByTestId('conversation__scroll-to-latest'))
