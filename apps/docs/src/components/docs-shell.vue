@@ -30,7 +30,7 @@
   import { useRouteFocus } from '../composables/use-route-focus'
   import { activeArea } from '../lib/active-area'
   import { afterIdle } from '../lib/after-idle'
-  import { AREA_LABEL, AREAS } from '../lib/areas'
+  import { AREA_LABEL, AREAS, englishOnlyLang } from '../lib/areas'
   import { LOCALES, messages } from '../lib/i18n'
   import { searchOpen } from '../lib/search-open'
   import { settings } from '../lib/settings'
@@ -85,6 +85,7 @@
     AREAS.map((area) => ({
       to: area.to,
       label: t.value[AREA_LABEL[area.id]],
+      lang: englishOnlyLang(area.id, settings.locale),
       ...(area.locked ? { locked: t.value.areaTeamOnly } : {})
     }))
   )

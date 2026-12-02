@@ -5,15 +5,21 @@
   import { useHead } from '@unhead/vue'
   import { computed } from 'vue'
 
+  import { englishOnlyLang } from '../lib/areas'
   import { messages, pageTitle } from '../lib/i18n'
   import { searchOpen } from '../lib/search-open'
+  import { settings } from '../lib/settings'
 
   const t = messages
   useHead({ title: pageTitle('Not found') })
 
   const sections = computed(() => [
-    { to: '/brand', label: t.value.areaBrand },
-    { to: '/content', label: t.value.areaContent },
+    { to: '/brand', label: t.value.areaBrand, lang: englishOnlyLang('brand', settings.locale) },
+    {
+      to: '/content',
+      label: t.value.areaContent,
+      lang: englishOnlyLang('content', settings.locale)
+    },
     { to: '/foundations', label: t.value.foundations },
     { to: '/product-ui', label: t.value.areaProductUi },
     { to: '/website', label: t.value.areaWebsite }
@@ -52,6 +58,7 @@
                 <Link
                   :label="section.label"
                   :href="section.to"
+                  :lang="'lang' in section ? section.lang : undefined"
                 />
               </li>
             </ul>

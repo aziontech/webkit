@@ -26,6 +26,7 @@ const leaf = (t: Messages, item: NavItem): SidebarMenuNode => ({
   id: item.to,
   label: item.label,
   href: item.to,
+  ...(item.lang ? { lang: item.lang } : {}),
   ...(item.preview ? { tagValue: t.stabilityPreview } : {})
 })
 
@@ -88,7 +89,7 @@ function levelsOf(t: Messages, nav: Nav, area: AreaId | ''): Map<string, Sidebar
   return new Map()
 }
 
-function areaRoot(t: Messages, area: AreaId | ''): NavGroup {
+function areaRoot(t: Messages, area: AreaId | '', locale: string): NavGroup {
   if (
     area === 'brand' ||
     area === 'content' ||
@@ -97,7 +98,7 @@ function areaRoot(t: Messages, area: AreaId | ''): NavGroup {
     area === 'templates'
   )
     return areaGroup(t, area)
-  const [group] = area === 'foundations' ? foundationGroups(t) : startGroups(t)
+  const [group] = area === 'foundations' ? foundationGroups(t) : startGroups(t, locale)
   return group ?? { label: t.start, items: [] }
 }
 
@@ -112,8 +113,14 @@ function trail(groups: SidebarMenuGroupNode[], id: string): string[] | null {
   return null
 }
 
-export function sidebarTree(nav: Nav, t: Messages, area: AreaId | '', route: string): SidebarTree {
-  const root = areaRoot(t, area)
+export function sidebarTree(
+  nav: Nav,
+  t: Messages,
+  area: AreaId | '',
+  route: string,
+  locale = 'en'
+): SidebarTree {
+  const root = areaRoot(t, area, locale)
   const levels = levelsOf(t, nav, area)
   const groups: SidebarMenuGroupNode[] = [
     {
