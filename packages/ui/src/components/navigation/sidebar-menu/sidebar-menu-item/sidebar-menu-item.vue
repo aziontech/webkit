@@ -38,6 +38,8 @@
     tagVariant?: SidebarMenuItemTagVariant
     /** Status colour of the optional trailing Tag; wins over `tagVariant`. With neither set the Tag is `info`. */
     tagSeverity?: SidebarMenuItemTagSeverity
+    /** BCP 47 language tag of the label when it differs from the page; rendered on the label element only. */
+    lang?: string
   }
 
   const props = withDefaults(defineProps<SidebarMenuItemProps>(), {
@@ -49,7 +51,8 @@
     target: '_self',
     tagValue: '',
     tagVariant: undefined,
-    tagSeverity: undefined
+    tagSeverity: undefined,
+    lang: ''
   })
 
   const emit = defineEmits<{
@@ -158,6 +161,7 @@
             'min-w-0 flex-1 truncate text-label-md data-[rail]:sr-only',
             !isAnchor && 'text-start'
           ]"
+          :lang="lang || undefined"
           :data-testid="`${testId}__label`"
         >
           <slot>{{ label }}</slot>
