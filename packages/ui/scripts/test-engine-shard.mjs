@@ -35,6 +35,6 @@ for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
   const crash = engineCrash(output)
   if (!crash || attempt === ATTEMPTS) process.exit(code)
   process.stdout.write(
-    `\n::warning::${process.env.BROWSER ?? 'The browser'} broke off the run (${crash}) with no failed test; running the shard again (attempt ${attempt + 1} of ${ATTEMPTS}).\n\n`
+    `\n::warning::${process.env.BROWSER ?? 'The browser'} broke off the run (${crash}) with no failure outside the file it lost; running the shard again (attempt ${attempt + 1} of ${ATTEMPTS}).\n\n`
   )
 }
