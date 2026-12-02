@@ -88,7 +88,11 @@
     clamped.value = props.items
       .filter((item) => {
         const element = textEls.get(item.id)
-        return element !== undefined && element.scrollHeight > element.clientHeight + 1
+        return (
+          element !== undefined &&
+          element.clientHeight > 0 &&
+          element.scrollHeight > element.clientHeight + 1
+        )
       })
       .map((item) => item.id)
   }

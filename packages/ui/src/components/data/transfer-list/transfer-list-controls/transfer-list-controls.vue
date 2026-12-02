@@ -83,7 +83,8 @@
   async function keepFocus(key: string): Promise<void> {
     await nextTick()
     const clicked = controlEl(key)
-    if (!clicked?.disabled || document.activeElement !== document.body) return
+    const active = document.activeElement
+    if (!clicked?.disabled || (active !== document.body && active !== clicked)) return
     const counterpart = controlEl(COUNTERPART[key] ?? '')
     const next = counterpart && !counterpart.disabled ? counterpart : null
     const fallback = rootEl.value?.querySelector<HTMLButtonElement>('button:not(:disabled)')
