@@ -78,6 +78,7 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:load-sensitive": "node scripts/test-load-sensitive.mjs",
+    "test:engine-shard": "node scripts/test-engine-shard.mjs",
     "test:browser-firefox": "BROWSER=firefox vitest run --config vitest.matrix.config.ts",
     "test:browser-webkit": "BROWSER=webkit vitest run --config vitest.matrix.config.ts",
     "test:ui": "vitest --ui --browser.headless=false",
