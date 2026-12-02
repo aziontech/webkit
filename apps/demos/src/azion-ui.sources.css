@@ -238,6 +238,7 @@
 @source "../node_modules/@aziontech/ui/src/components/data/data-table/composables/use-data-table-rows.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/data-table/composables/use-data-table-state.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/data-table/composables/use-data-table-view.ts";
+@source "../node_modules/@aziontech/ui/src/components/data/data-table/composables/use-data-table-width.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/data-table/composables/use-data-table-window.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/data-table/data-table-empty/data-table-empty.vue";
 @source "../node_modules/@aziontech/ui/src/components/data/data-table/data-table-pagination/data-table-pagination.vue";
@@ -539,6 +540,7 @@
 @source "../node_modules/@aziontech/ui/src/components/navigation/sidebar-menu/composables/use-sidebar-menu-sub-context.ts";
 @source "../node_modules/@aziontech/ui/src/components/navigation/sidebar-menu/composables/use-sidebar-menu-tip.ts";
 @source "../node_modules/@aziontech/ui/src/components/navigation/sidebar-menu/injection-key.ts";
+@source "../node_modules/@aziontech/ui/src/components/navigation/sidebar-menu/lib/menu-shape.ts";
 @source "../node_modules/@aziontech/ui/src/components/navigation/sidebar-menu/presets/transitions.ts";
 @source "../node_modules/@aziontech/ui/src/components/navigation/sidebar-menu/sidebar-menu-back/sidebar-menu-back.vue";
 @source "../node_modules/@aziontech/ui/src/components/navigation/sidebar-menu/sidebar-menu-group/sidebar-menu-group.vue";
@@ -772,6 +774,7 @@
 @source "../node_modules/@aziontech/ui/src/utils/lib/ai-chat-tools.ts";
 @source "../node_modules/@aziontech/ui/src/utils/lib/ai-chat-types.ts";
 @source "../node_modules/@aziontech/ui/src/utils/line-diff.ts";
+@source "../node_modules/@aziontech/ui/src/utils/radio-list.ts";
 @source "../node_modules/@aziontech/ui/src/utils/rendered-content.ts";
 @source "../node_modules/@aziontech/ui/src/utils/safe-href.ts";
 @source "../node_modules/@aziontech/ui/src/utils/severity.ts";

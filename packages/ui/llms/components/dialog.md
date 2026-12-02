@@ -157,7 +157,6 @@
       <form
         ref="formEl"
         class="flex min-h-0 flex-1 flex-col"
-        aria-label="Rename application"
         @submit.prevent="rename"
       >
         <Dialog.Header class="w-full">
