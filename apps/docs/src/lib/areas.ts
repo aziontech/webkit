@@ -63,6 +63,7 @@ export const ENGLISH_ONLY_KEYS = [
   'brandIntro',
   'contentIntro',
   'templatesIntro',
+  'templatesOverview',
   'templatesComingSoon',
   'logo',
   'illustration',

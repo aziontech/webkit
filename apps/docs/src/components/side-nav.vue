@@ -9,6 +9,7 @@
   import { isEnglishOnly } from '../lib/areas'
   import { format, pageMessages } from '../lib/i18n'
   import { nav } from '../lib/nav'
+  import { settings } from '../lib/settings'
   import { openLevelGroups, sidebarTree } from '../lib/sidebar-tree'
 
   const props = defineProps<{ prerendered?: boolean }>()
@@ -20,6 +21,9 @@
 
   const area = computed(() => activeArea(current.value))
   const words = pageMessages(() => isEnglishOnly(area.value))
+  const lang = computed(() =>
+    isEnglishOnly(area.value) && settings.locale !== 'en' ? 'en' : undefined
+  )
 
   const tree = computed(() => sidebarTree(nav, words.value, area.value, current.value))
 
@@ -82,7 +86,7 @@
     v-model:open-keys="openKeys"
     :groups="tree.groups"
     :active-id="tree.activeId"
-    :lang="isEnglishOnly(area) ? 'en' : undefined"
+    :lang="lang"
     role="presentation"
     @navigate="onNavigate"
   >
@@ -93,7 +97,7 @@
     key="still"
     :groups="stillGroups"
     :active-id="tree.activeId"
-    :lang="isEnglishOnly(area) ? 'en' : undefined"
+    :lang="lang"
     role="presentation"
   />
 </template>

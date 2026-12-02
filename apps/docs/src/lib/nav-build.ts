@@ -152,7 +152,7 @@ const FIXED_CARDS: Record<string, (t: AreaLabels) => Omit<AreaCard, 'to'>> = {
   '/blocks': (t) => ({ title: t.blocks, text: '' }),
   '/patterns': (t) => ({ title: t.patterns, text: t.patternsLead }),
   '/website': (t) => ({ title: t.overview, text: t.websiteIntro }),
-  '/templates': (t) => ({ title: t.overview, text: t.templatesIntro })
+  '/templates': (t) => ({ title: t.templatesOverview, text: t.templatesIntro })
 }
 
 function areaCard(t: AreaLabels, to: string): AreaCard {

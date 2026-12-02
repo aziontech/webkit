@@ -344,6 +344,7 @@ export const en = {
   productUiIntro: 'Azion UI, the library the Azion Console is built from.',
   websiteIntro: 'Building azion.com and the docs site.',
   templatesIntro: 'Slides and documents, Azion team only.',
+  templatesOverview: 'Overview',
   templatesComingSoon: 'Coming soon, for the Azion team',
   comingSoon: 'Coming soon',
   plannedNote: 'This page is being written. Its address and its place in the menu will not change.',

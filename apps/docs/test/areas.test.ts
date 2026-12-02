@@ -24,6 +24,8 @@ import {
   plannedBody
 } from '../src/lib/areas.ts'
 import { FOUNDATION_SLUGS } from '../src/lib/foundations.ts'
+import type { Messages } from '../src/lib/i18n.ts'
+import { areaCards } from '../src/lib/nav-build.ts'
 import { PATTERN_SLUGS } from '../src/lib/patterns.ts'
 
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
@@ -406,4 +408,45 @@ test('owner answers of 2026-12-01 hold: no uptime figure, no founder bio, a phot
   assert.match(imagery, /id="photography"/)
   assert.match(imagery, /t\.brandPhotographyNote/)
   assert.match(read('content/brand/logo.md'), /Roboto Mono/)
+})
+
+test('every sidebar row of Brand, Content and Templates reads English in every locale', () => {
+  const readKeys: string[] = []
+  const planned = new Proxy(
+    {},
+    {
+      get: (_, page) => {
+        readKeys.push(`planned.${String(page)}`)
+        return new Proxy({}, { get: (__, field) => `${String(page)}.${String(field)}` })
+      }
+    }
+  )
+  const t = new Proxy({} as Messages, {
+    get: (_, key) => {
+      if (key === 'planned') return planned
+      readKeys.push(String(key))
+      return String(key)
+    }
+  })
+  const english = new Set<string>(ENGLISH_ONLY_KEYS)
+  for (const id of ENGLISH_ONLY_AREAS) {
+    readKeys.length = 0
+    const cards = areaCards(t, id as 'brand' | 'content' | 'templates')
+    assert.ok(cards.length > 0, id)
+    for (const key of readKeys) {
+      const own = key.startsWith('planned.') ? key.slice('planned.'.length) : null
+      assert.ok(
+        own ? isEnglishOnlyPlanned(own) : english.has(key),
+        `${id} reads the translated string ${key}`
+      )
+    }
+  }
+  assert.equal(areaCards(t, 'templates')[0]?.title, 'templatesOverview')
+  const sideNav = read('src/components/side-nav.vue')
+  assert.match(sideNav, /pageMessages\(\(\) => isEnglishOnly\(area\.value\)\)/)
+  assert.match(
+    sideNav,
+    /isEnglishOnly\(area\.value\) && settings\.locale !== 'en' \? 'en' : undefined/
+  )
+  assert.equal(sideNav.match(/:lang="lang"/g)?.length, 2, 'the live and the prerendered menu')
 })
