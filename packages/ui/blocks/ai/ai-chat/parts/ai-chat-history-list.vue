@@ -21,12 +21,16 @@
   }>()
 
   const active = defineModel<string | null>({ required: true })
+
+  const DETAILED_CLASS =
+    '[--conversation-history-item-actions-top:calc(var(--spacing-xs)+0.6875rem)]'
 </script>
 
 <template>
   <ConversationHistory
     v-model="active"
     :items="items"
+    :class="viewMode === 'detailed' ? DETAILED_CLASS : undefined"
     :now="sampleHistoryNow"
   >
     <template #item="{ item }">

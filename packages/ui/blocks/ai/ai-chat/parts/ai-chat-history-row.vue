@@ -34,10 +34,11 @@
     'transition-opacity duration-fast-02 motion-reduce:transition-none pointer-coarse:invisible ' +
     'group-hover/item:opacity-0 group-focus-within/item:opacity-0 group-data-[active]/item:opacity-0'
 
-  const TITLE_CLASS =
-    'min-w-0 truncate text-label-md text-(--text-default) ' +
+  const BESIDE_ACTIONS_CLASS =
     'pointer-coarse:pe-(--ai-chat-history-actions-width) pointer-fine:group-hover/item:pe-(--ai-chat-history-actions-width) ' +
     'pointer-fine:group-focus-within/item:pe-(--ai-chat-history-actions-width) pointer-fine:group-data-[active]/item:pe-(--ai-chat-history-actions-width)'
+
+  const TITLE_CLASS = 'min-w-0 truncate text-label-md text-(--text-default)'
 </script>
 
 <template>
@@ -58,7 +59,10 @@
       >
         {{ project.code }}
       </span>
-      <span class="min-w-0 flex-1 truncate text-label-xs text-(--text-muted)">
+      <span
+        class="min-w-0 flex-1 truncate text-label-xs text-(--text-muted)"
+        :class="BESIDE_ACTIONS_CLASS"
+      >
         {{ project?.title ?? 'No project' }}
       </span>
       <time
@@ -180,7 +184,7 @@
     />
     <span
       class="flex-1"
-      :class="TITLE_CLASS"
+      :class="[TITLE_CLASS, BESIDE_ACTIONS_CLASS]"
     >
       {{ thread.title }}
     </span>

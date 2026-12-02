@@ -128,7 +128,7 @@
     'data-[actions=custom]:[--conversation-history-actions-width:var(--conversation-history-item-actions-width,var(--spacing-xs))]'
 
   const ACTIONS_CLASS =
-    'absolute end-(--spacing-2xs) top-1/2 flex -translate-y-1/2 items-center transition-opacity duration-fast-02 ease-productive-entrance motion-reduce:transition-none ' +
+    'absolute end-(--spacing-2xs) top-[var(--conversation-history-item-actions-top,50%)] flex -translate-y-1/2 items-center transition-opacity duration-fast-02 ease-productive-entrance motion-reduce:transition-none ' +
     'pointer-fine:opacity-0 pointer-fine:group-hover/item:opacity-100 pointer-fine:group-focus-within/item:opacity-100 pointer-fine:group-data-[active]/item:opacity-100 ' +
     'pointer-fine:group-has-[[data-state=open]]/item:opacity-100'
 </script>
