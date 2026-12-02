@@ -256,7 +256,7 @@
       <PageHeader
         :title="heading.title"
         :description="heading.description"
-        size="small"
+        size="large"
       />
 
       <SignInNotice

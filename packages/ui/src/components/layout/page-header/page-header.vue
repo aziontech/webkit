@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import { computed, useAttrs } from 'vue'
 
-  /** Heading scale of the page title: small for detail tabs and settings sub-pages, medium for first-level pages, large for a creation hub headline. */
+  /** Heading scale of the page title: small for detail tabs and settings sub-pages, medium for first-level pages, large for a creation hub headline or the card of a sign-in screen. */
   export type PageHeaderSize = 'small' | 'medium' | 'large'
 
   defineOptions({
@@ -77,7 +77,7 @@
           :data-size="size"
           :data-nested="$slots['breadcrumbs'] || size === 'small' ? '' : null"
           tabindex="-1"
-          class="outline-none text-balance text-(--text-default) text-title-md data-[nested]:text-title-nested"
+          class="outline-none text-balance text-(--text-default) text-title-md data-[size=large]:text-title-lg data-[nested]:text-title-nested"
         >
           {{ title }}
         </h1>

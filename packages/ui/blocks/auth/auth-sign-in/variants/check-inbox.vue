@@ -34,6 +34,7 @@
         <template #default>
           <div class="flex flex-col gap-(--spacing-lg) p-(--spacing-lg)">
             <PageHeader
+              size="large"
               title="Check your inbox"
               description="We sent a verification link to jane.doe@example.com. Check your inbox or spam folder and follow the instructions."
             />

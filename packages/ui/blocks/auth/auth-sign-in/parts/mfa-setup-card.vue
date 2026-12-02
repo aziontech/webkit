@@ -64,6 +64,7 @@
   <AuthCard>
     <div class="flex flex-col gap-(--spacing-lg) p-(--spacing-lg)">
       <PageHeader
+        size="large"
         title="Set up multi-factor authentication"
         description="Add a second step to sign in: a code from an authenticator app on your phone."
       />

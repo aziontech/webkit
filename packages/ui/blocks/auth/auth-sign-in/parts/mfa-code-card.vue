@@ -62,6 +62,7 @@
   <AuthCard>
     <div class="flex flex-col gap-(--spacing-lg) p-(--spacing-lg)">
       <PageHeader
+        size="large"
         title="Verify it's you"
         :description="
           recovery

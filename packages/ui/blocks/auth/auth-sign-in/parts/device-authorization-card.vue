@@ -71,6 +71,7 @@
       aria-labelledby="device-authorization-title"
     >
       <PageHeader
+        size="large"
         title-id="device-authorization-title"
         :title="`Connect ${request.client}`"
         :description="

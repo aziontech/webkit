@@ -139,7 +139,7 @@
             <PageHeader
               title="Sign in with a personal token"
               description="Paste a personal token from your Azion account. It is sent only to the Azion API."
-              size="small"
+              size="large"
             />
 
             <Alert

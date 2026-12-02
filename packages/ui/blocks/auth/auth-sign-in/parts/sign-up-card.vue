@@ -100,7 +100,7 @@
       >
         <PageHeader
           title="Sign up for a free account"
-          size="small"
+          size="large"
         />
 
         <Alert

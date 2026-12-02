@@ -43,6 +43,7 @@
           :alt="client.name"
         />
         <PageHeader
+          size="large"
           class="w-full"
           title-id="oauth-consent-title"
           :title="`Authorize ${client.name}`"

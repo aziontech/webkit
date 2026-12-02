@@ -3,7 +3,7 @@ name: page-header
 category: layout
 structure: monolithic
 status: implemented
-checksum: cec23b33eb406ac3445fd2f3f4e7566030c15359359d0d2736ed135ba20764ee
+checksum: e7d2ddd6292b02f2b5602d04bfc472c4e600e8fcc1a105243451d3e1b8adf379
 spec_version: 9
 template: 2
 created: 2026-11-10
@@ -19,7 +19,7 @@ The heading that opens a console page: an h1 in the console type set: 16px mediu
 ## When to use
 
 - Use PageHeader once per console page for the h1, description and page actions; a band inside the page uses Subheader.
-- The top of any console page: a first-level list (`medium`), a detail tab or settings sub-page (`small`), a creation hub headline (`large`).
+- The top of any console page: a first-level list (`medium`), a detail tab or settings sub-page (`small`), a creation hub headline or the card of a sign-in screen (`large`).
 - A page that owns actions (Documentation, a create action) that belong next to its title.
 - A resource detail page whose header carries the trail back to the list, the resource's icon, its status and the tabs of its sections (`breadcrumbs`, `icon`, `meta`, `tabs`).
 
@@ -125,12 +125,12 @@ The heading that opens a console page: an h1 in the console type set: 16px mediu
 
 ## Props
 
-| Prop          | Type                             | Default    | Required | JSDoc                                                                            |
-| ------------- | -------------------------------- | ---------- | -------- | -------------------------------------------------------------------------------- |
-| `title`       | `string`                         | `—`        | true     | The page title, rendered as the page h1.                                         |
-| `description` | `string`                         | `''`       | false    | One sentence under the title that says what the page is for.                     |
-| `size`        | `'small' \| 'medium' \| 'large'` | `'medium'` | false    | `small` marks a deeper page (14px semibold title); `medium` and `large` are 16px |
-| `titleId`     | `string`                         | `''`       | false    | Id set on the h1, so a landmark or form can name itself with aria-labelledby.    |
+| Prop          | Type                             | Default    | Required | JSDoc                                                                                                           |
+| ------------- | -------------------------------- | ---------- | -------- | --------------------------------------------------------------------------------------------------------------- |
+| `title`       | `string`                         | `—`        | true     | The page title, rendered as the page h1.                                                                        |
+| `description` | `string`                         | `''`       | false    | One sentence under the title that says what the page is for.                                                    |
+| `size`        | `'small' \| 'medium' \| 'large'` | `'medium'` | false    | `small` marks a deeper page (14px semibold title); `medium` is 16px; `large` steps up to 18px (`text-title-lg`) |
+| `titleId`     | `string`                         | `''`       | false    | Id set on the h1, so a landmark or form can name itself with aria-labelledby.                                   |
 
 ## Events
 
@@ -161,17 +161,17 @@ _none_
 
 ## Tokens
 
-| Region           | Token (TOKENS.md)                                                      |
-| ---------------- | ---------------------------------------------------------------------- |
-| title typography | `.text-title-md` (top-level page) · `.text-title-nested` (deeper page) |
-| title text       | `var(--text-default)`                                                  |
-| description      | `.text-body-sm` · `var(--text-muted)`                                  |
-| row gap          | `var(--spacing-md)`                                                    |
-| copy gap         | `var(--spacing-2xs)`                                                   |
-| actions gap      | `var(--spacing-sm)`                                                    |
-| icon             | `var(--text-muted)` · `.text-title-md` glyph size                      |
-| title-row gap    | `var(--spacing-xs)` (icon, title, meta)                                |
-| breadcrumb, tabs | full-width rows separated by the row gap, `var(--spacing-md)`          |
+| Region           | Token (TOKENS.md)                                                                                   |
+| ---------------- | --------------------------------------------------------------------------------------------------- |
+| title typography | `.text-title-md` (top-level page) · `.text-title-lg` (`large`) · `.text-title-nested` (deeper page) |
+| title text       | `var(--text-default)`                                                                               |
+| description      | `.text-body-sm` · `var(--text-muted)`                                                               |
+| row gap          | `var(--spacing-md)`                                                                                 |
+| copy gap         | `var(--spacing-2xs)`                                                                                |
+| actions gap      | `var(--spacing-sm)`                                                                                 |
+| icon             | `var(--text-muted)` · `.text-title-md` glyph size                                                   |
+| title-row gap    | `var(--spacing-xs)` (icon, title, meta)                                                             |
+| breadcrumb, tabs | full-width rows separated by the row gap, `var(--spacing-md)`                                       |
 
 ## Theme gaps
 
