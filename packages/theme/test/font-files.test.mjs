@@ -69,12 +69,26 @@ test('the first face of the sans and code stacks is declared', () => {
 });
 
 test('Rubik swaps in over a metric-matched local fallback, listed right after it', () => {
-  const fallback = faces.find((face) => familyOf(face) === 'Rubik Fallback');
-  assert.ok(fallback, 'no Rubik Fallback face');
-  for (const descriptor of ['size-adjust', 'ascent-override', 'descent-override', 'line-gap-override']) {
-    assert.match(fallback, new RegExp(`${descriptor}:\\s*[\\d.]+%;`), `Rubik Fallback has no ${descriptor}`);
+  const fallbacks = faces.filter((face) => familyOf(face) === 'Rubik Fallback');
+  assert.ok(fallbacks.length > 0, 'no Rubik Fallback face');
+  for (const fallback of fallbacks) {
+    for (const descriptor of ['size-adjust', 'ascent-override', 'descent-override', 'line-gap-override']) {
+      assert.match(fallback, new RegExp(`${descriptor}:\\s*[\\d.]+%;`), `Rubik Fallback has no ${descriptor}`);
+    }
+    assert.match(fallback, /unicode-range:/, 'Rubik Fallback must not claim the Arabic range of the next face');
   }
-  assert.match(fallback, /unicode-range:/, 'Rubik Fallback must not claim the Arabic range of the next face');
+  const weightOf = (face) => /font-weight:\s*([^;]+);/.exec(face)?.[1].trim();
+  assert.deepEqual(fallbacks.map(weightOf), ['400', '500', '600', '700 900'], 'one tuned fallback face per weight in use');
+  const sizeAdjust = (face) => Number(/size-adjust:\s*([\d.]+)%/.exec(face)[1]);
+  for (const fallback of fallbacks) {
+    const over = (name) => Number(new RegExp(`${name}:\\s*([\\d.]+)%`).exec(fallback)[1]);
+    assert.ok(Math.abs((over('ascent-override') * sizeAdjust(fallback)) / 100 - 93.5) < 0.05, 'ascent must land on Rubik 935/1000');
+    assert.ok(Math.abs((over('descent-override') * sizeAdjust(fallback)) / 100 - 25) < 0.05, 'descent must land on Rubik 250/1000');
+  }
+  for (const bold of fallbacks.filter((face) => Number.parseInt(weightOf(face), 10) >= 600)) {
+    assert.match(bold, /src:\s*local\('Arial Bold'\)/, 'a bold fallback starts from the real bold face');
+    assert.match(bold, /local\('Arial'\)/, 'a bold fallback ends on the regular face, which WebKit matches by family');
+  }
   const stack = fontFamily.sans.split(',').map((name) => name.trim().replace(/^'|'$/g, ''));
   assert.deepEqual(stack.slice(0, 2), ['Rubik', 'Rubik Fallback']);
 });
