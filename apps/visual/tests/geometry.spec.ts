@@ -125,7 +125,9 @@ for (const theme of THEMES) {
             .getByRole('button', { name: /Switch account/ })
             .first()
             .click()
-          await expect(page.getByRole('dialog').last()).toBeVisible()
+          const dialog = page.getByRole('dialog').last()
+          await expect(dialog).toBeVisible()
+          await expect(dialog.getByText('Acme Labs')).toBeVisible()
           await settle(page)
         }
         await expect(page).toHaveScreenshot(
