@@ -55,6 +55,13 @@
    "doc": "`horizontal` wraps chips in a row (follow-up questions under a response); `vertical` stacks them (support prompts on an empty conversation)."
   },
   {
+   "name": "variant",
+   "type": "'outline' | 'ghost'",
+   "default": "'outline'",
+   "required": "false",
+   "doc": "`outline` draws each prompt as a framed chip; `ghost` draws a light list of icon and muted text, for a drawer or a phone."
+  },
+  {
    "name": "disabled",
    "type": "boolean",
    "default": "false",
@@ -81,6 +88,10 @@
   {
    "name": "SupportPrompts",
    "file": "examples/suggestion-group/support-prompts.vue"
+  },
+  {
+   "name": "Ghost",
+   "file": "examples/suggestion-group/ghost.vue"
   }
  ],
  "docs": "components/suggestion-group.md"

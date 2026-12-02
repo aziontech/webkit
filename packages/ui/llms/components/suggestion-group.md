@@ -41,6 +41,7 @@
 | `items` | `SuggestionGroupItem[]` | `[]` | false | Up to five prompts, most likely first. |
 | `ariaLabel` | `string` | `''` | false | Accessible name of the group. Empty uses the locale catalog (`Suggested prompts`). |
 | `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | false | `horizontal` wraps chips in a row (follow-up questions under a response); `vertical` stacks them (support prompts on an empty conversation). |
+| `variant` | `'outline' \| 'ghost'` | `'outline'` | false | `outline` draws each prompt as a framed chip; `ghost` draws a light list of icon and muted text, for a drawer or a phone. |
 | `disabled` | `boolean` | `false` | false | Disables every prompt, while a response is being generated. |
 
 ## Events
@@ -56,7 +57,7 @@ types `SuggestionGroupItem`, `SuggestionGroupOrientation`._
 
 ## States
 
-- `data-orientation`, `data-disabled`; renders nothing when `items` is empty.
+- `data-orientation`, `data-variant`, `data-disabled`; renders nothing when `items` is empty.
 
 ## Accessibility
 
@@ -139,6 +140,30 @@ types `SuggestionGroupItem`, `SuggestionGroupOrientation`._
     <SuggestionGroup
       :items="items"
       orientation="vertical"
+    />
+  </div>
+</template>
+```
+
+### Ghost
+
+```vue
+<script setup>
+  import SuggestionGroup from '@aziontech/ui/suggestion-group'
+
+  const items = [
+    { id: 'deploy', label: 'Deploy a Next.js app from GitHub', icon: 'az az-github' },
+    { id: 'waf', label: 'Protect my site with a WAF', icon: 'az az-shield' },
+    { id: 'cache', label: 'Explain why my cache hit ratio dropped', icon: 'az az-chart-line' }
+  ]
+</script>
+
+<template>
+  <div class="w-full max-w-(--container-sm)">
+    <SuggestionGroup
+      :items="items"
+      orientation="vertical"
+      variant="ghost"
     />
   </div>
 </template>

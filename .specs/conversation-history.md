@@ -3,7 +3,7 @@ name: conversation-history
 category: ai
 structure: monolithic
 status: implemented
-spec_version: 13
+spec_version: 14
 template: 2
 checksum: 195d88b86bc7644f2c6fefe92f5b9405ee0fbe5aedebb0dc301239cb0f6cba8e
 created: 2026-11-11

@@ -9,7 +9,7 @@
 ## When to use
 
 - Use PageHeader once per console page for the h1, description and page actions; a band inside the page uses Subheader.
-- The top of any console page: a first-level list (`medium`), a detail tab or settings sub-page (`small`), a creation hub headline (`large`).
+- The top of any console page: a first-level list (`medium`), a detail tab or settings sub-page (`small`), a creation hub headline or the card of a sign-in screen (`large`).
 - A page that owns actions (Documentation, a create action) that belong next to its title.
 - A resource detail page whose header carries the trail back to the list, the resource's icon, its status and the tabs of its sections (`breadcrumbs`, `icon`, `meta`, `tabs`).
 
@@ -47,7 +47,7 @@
 | --- | --- | --- | --- | --- |
 | `title` | `string` | `—` | true | The page title, rendered as the page h1. |
 | `description` | `string` | `''` | false | One sentence under the title that says what the page is for. |
-| `size` | `'small' \| 'medium' \| 'large'` | `'medium'` | false | `small` marks a deeper page (14px semibold title); `medium` and `large` are 16px |
+| `size` | `'small' \| 'medium' \| 'large'` | `'medium'` | false | `small` marks a deeper page (14px semibold title); `medium` is 16px; `large` steps up to 18px (`text-title-lg`) |
 | `titleId` | `string` | `''` | false | Id set on the h1, so a landmark or form can name itself with aria-labelledby. |
 
 ## Slots

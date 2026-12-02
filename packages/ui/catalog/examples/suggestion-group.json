@@ -9,6 +9,11 @@
    "name": "SupportPrompts",
    "summary": "Three support prompts on an empty assistant, stacked vertically with an icon each, showing what the assistant can do before the first message.",
    "file": "examples/suggestion-group/support-prompts.vue"
+  },
+  {
+   "name": "Ghost",
+   "summary": "The same support prompts as a light list of icon and muted text, for a narrow drawer or a phone, where framed chips crowd the empty conversation.",
+   "file": "examples/suggestion-group/ghost.vue"
   }
  ]
 }

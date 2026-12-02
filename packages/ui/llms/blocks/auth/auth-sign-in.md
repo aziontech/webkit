@@ -51,7 +51,7 @@ Three roles, never more on one step:
 
 ### D. The card — `Card`, `Link` (required)
 
-One `Card` with `:padded="false"`, capped at `max-w-(--container-sm)` and centred in the column. It holds the `<form novalidate>`, its heading (`PageHeader`, `size="small"`: the `h1` plus a muted lead), the notice slot, the step body inside one `fieldset` and the primary action. Prompts that are not part of the form (Don't have an account? Sign up, the terms line) sit under the card, outside it; their links are `Link inline`, so they take the size of the sentence and keep the underline.
+One `Card` with `:padded="false"`, capped at `max-w-(--container-sm)` and centred in the column. It holds the `<form novalidate>`, its heading (`PageHeader`, `size="large"`: the `h1` at 18px plus a muted lead), the notice slot, the step body inside one `fieldset` and the primary action. Prompts that are not part of the form (Don't have an account? Sign up, the terms line) sit under the card, outside it; their links are `Link inline`, so they take the size of the sentence and keep the underline.
 
 ### E. Card notice — `Alert` (conditional)
 
@@ -109,7 +109,7 @@ Live checklist bound to the new password (`:value`), driven by `DEFAULT_PASSWORD
 
 ### P. Card heading — `PageHeader` (required)
 
-`size="small"`, the step's title and its lead (`Welcome back` / `Sign in to your account.`). The same part on every screen of the block, primary and variants, so the card always opens on one `h1`.
+`size="large"` (an 18px title, bigger than a console page title because the card is the whole screen), the step's title and its lead (`Welcome back` / `Sign in to your account.`). The same part on every screen of the block, primary and variants, so the card always opens on one `h1`.
 
 ### Q. Provider placeholder — `Skeleton` (while `providersLoading`)
 
@@ -627,7 +627,7 @@ Each variant is the same screen in another state: `get_block("auth/auth-sign-in"
       <PageHeader
         :title="heading.title"
         :description="heading.description"
-        size="small"
+        size="large"
       />
 
       <SignInNotice
@@ -949,7 +949,7 @@ export const recoveryCodes = [
             <PageHeader
               title="Sign in with a personal token"
               description="Paste a personal token from your Azion account. It is sent only to the Azion API."
-              size="small"
+              size="large"
             />
 
             <Alert
@@ -2473,7 +2473,7 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
       >
         <PageHeader
           title="Sign up for a free account"
-          size="small"
+          size="large"
         />
 
         <Alert
@@ -2612,6 +2612,7 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
   <AuthCard>
     <div class="flex flex-col gap-(--spacing-lg) p-(--spacing-lg)">
       <PageHeader
+        size="large"
         title="Verify it's you"
         :description="
           recovery
@@ -2768,6 +2769,7 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
   <AuthCard>
     <div class="flex flex-col gap-(--spacing-lg) p-(--spacing-lg)">
       <PageHeader
+        size="large"
         title="Set up multi-factor authentication"
         description="Add a second step to sign in: a code from an authenticator app on your phone."
       />
@@ -3002,6 +3004,7 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
           :alt="client.name"
         />
         <PageHeader
+          size="large"
           class="w-full"
           title-id="oauth-consent-title"
           :title="`Authorize ${client.name}`"
@@ -3149,6 +3152,7 @@ export const stepPrimaryAction = (step: SignInStep, copy: SignInCopy): SignInSte
       aria-labelledby="device-authorization-title"
     >
       <PageHeader
+        size="large"
         title-id="device-authorization-title"
         :title="`Connect ${request.client}`"
         :description="

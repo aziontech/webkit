@@ -1880,6 +1880,7 @@ export const sampleSpeeds: PromptInputMenuOption[] = [
     <SuggestionGroup
       :items="starters"
       orientation="vertical"
+      variant="ghost"
       @select="(event, item) => emit('select', event, item)"
     />
   </div>

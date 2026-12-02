@@ -7,6 +7,8 @@
   import AiChatHistoryActions from './ai-chat-history-actions.vue'
   import AiChatHistoryRow from './ai-chat-history-row.vue'
 
+  defineOptions({ inheritAttrs: false })
+
   defineProps<{
     items: ConversationHistoryItem[]
     threadMap: Map<string, AiChatThread>
@@ -27,28 +29,30 @@
 </script>
 
 <template>
-  <ConversationHistory
-    v-model="active"
-    :items="items"
-    :class="viewMode === 'detailed' ? DETAILED_CLASS : undefined"
-    :now="sampleHistoryNow"
-  >
-    <template #item="{ item }">
-      <AiChatHistoryRow
-        v-if="threadMap.get(item.id)"
-        :thread="threadMap.get(item.id)!"
-        :project="projectMap.get(threadMap.get(item.id)!.projectId)"
-        :view-mode="viewMode"
-      />
-    </template>
-    <template #item-actions="{ item }">
-      <AiChatHistoryActions
-        v-if="threadMap.get(item.id)"
-        :thread="threadMap.get(item.id)!"
-        @snooze="(event, id) => emit('snooze', event, id)"
-        @settle="(event, id) => emit('settle', event, id)"
-        @discard="(event, id) => emit('discard', event, id)"
-      />
-    </template>
-  </ConversationHistory>
+  <div :class="viewMode === 'detailed' ? DETAILED_CLASS : undefined">
+    <ConversationHistory
+      v-bind="$attrs"
+      v-model="active"
+      :items="items"
+      :now="sampleHistoryNow"
+    >
+      <template #item="{ item }">
+        <AiChatHistoryRow
+          v-if="threadMap.get(item.id)"
+          :thread="threadMap.get(item.id)!"
+          :project="projectMap.get(threadMap.get(item.id)!.projectId)"
+          :view-mode="viewMode"
+        />
+      </template>
+      <template #item-actions="{ item }">
+        <AiChatHistoryActions
+          v-if="threadMap.get(item.id)"
+          :thread="threadMap.get(item.id)!"
+          @snooze="(event, id) => emit('snooze', event, id)"
+          @settle="(event, id) => emit('settle', event, id)"
+          @discard="(event, id) => emit('discard', event, id)"
+        />
+      </template>
+    </ConversationHistory>
+  </div>
 </template>

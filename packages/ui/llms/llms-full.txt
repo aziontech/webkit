@@ -1681,7 +1681,7 @@ const hintId = useId() // stable id for the ARIA association
 | Opening a chat (assistant page, chat drawer) | Focus lands in the message box, the field the next message is typed in. |
 | Opening a page you browse (list, detail, settings) | Focus lands on the page `h1` (`tabindex="-1"`, no visible ring), so a screen reader announces the page. |
 | `Esc` | Closes the top layer only: menu, then dialog, then drawer. On a full-page task it means Cancel, through the unsaved-changes guard. On a browse page it does nothing. |
-| `Enter`, `⌘ Enter` (`Ctrl Enter` off Apple) | `Enter` submits a short single-line form; `⌘ Enter` submits from a textarea or the code editor. |
+| `Enter`, `⌘ Enter` (`Ctrl Enter` off Apple) | `Enter` submits a short single-line form; `⌘ Enter` submits from a textarea, the code editor, a form dialog or drawer and a create page, and its primary shows the key. |
 | `⌘ S` (`Ctrl S`) | Saves a page that has a `SaveBar`, and stops the browser's own save. |
 | `⌘ K` (`Ctrl K`) | Opens the command palette (rule [`azion-ui-header-search`](https://github.com/aziontech/webkit/blob/main/rules/azion-ui-header-search.md)). |
 | `/` | Focuses the page's search field, when the page has one. |
@@ -2502,7 +2502,7 @@ What each prop and event does, and the go-live code: [blocks/account/account-bil
 - Surface: app
 - Source: `blocks/account/account-change-plan-drawer/account-change-plan-drawer.vue` in `@aziontech/ui`
 - MCP: `get_block("account/account-change-plan-drawer")`
-- Components: Alert, Button, Card, Checkbox, `DrawerContent`, `DrawerDescription`, Drawer, `DrawerTitle`, Field, Input, Link, `PanelBody`, `PanelFooter`, `PanelHeader`, PaymentBrand, PlanFeatureList, Select, Separator, Tag, Toast, ToggleGroup
+- Components: Alert, Button, Card, Checkbox, `DrawerContent`, `DrawerDescription`, Drawer, `DrawerTitle`, Field, Input, Kbd, Link, `PanelBody`, `PanelFooter`, `PanelHeader`, PaymentBrand, PlanFeatureList, Select, Separator, Tag, Toast, ToggleGroup, `use-shortcuts`
 - Skills: `azion-ui-navigation`, `azion-ui-microcopy`, `azion-ui-ux-heuristics`, `azion-ui-form`, `azion-ui-errors`
 
 ## Asked as
@@ -2544,6 +2544,7 @@ The drawer the Billing page opens from its Subscription Plan card. The user want
 - R. Footer — `PanelFooter` (required)
 - S. Card brand — `PaymentBrand` (required)
 - T. Included features — `PlanFeatureList` (required)
+- U. Shortcut keycap — `Kbd` (optional)
 - Toasts — through `toast`
 
 What each part takes: [blocks/account/account-change-plan-drawer.md](blocks/account/account-change-plan-drawer.md).
@@ -2587,6 +2588,7 @@ What each prop and event does, and the go-live code: [blocks/account/account-cha
 - Each fieldset has a visually hidden legend (`Payment method`, `Address information`).
 - After a failed Update or Upgrade, focus moves to the first field in error; after a decline, to the card number.
 - The billing period toggle is labelled; a price change is visible text, not color only.
+- `⌘ Enter` (`Ctrl Enter` off Apple) submits the upgrade drawer from any field, the same as Upgrade, and does nothing while the upgrade runs; Upgrade carries `aria-keyshortcuts` and a `Kbd` keycap.
 
 ## States
 
@@ -2693,6 +2695,7 @@ What each prop and event does, and the go-live code: [blocks/account/account-dep
 - The Services cell is focusable so its tooltip with the service names is reachable by keyboard.
 - The SaveBar motion has a `motion-reduce` fallback.
 - `⌘ S` (`Ctrl S` off Apple) saves the deployment defaults while the `SaveBar` shows unsaved changes, the same as Save, and stops the browser's own save; with no changes it does nothing. Save carries `aria-keyshortcuts` and a `Kbd` keycap.
+- `⌘ Enter` (`Ctrl Enter` off Apple) submits the Deployment Setting drawer from any field, the same as Create deployment setting or Save changes; that button carries `aria-keyshortcuts` and a `Kbd` keycap.
 
 ## States
 
@@ -2723,7 +2726,7 @@ What each prop and event does, and the go-live code: [blocks/account/account-dep
 - Surface: app
 - Source: `blocks/account/account-hierarchy/account-hierarchy.vue` in `@aziontech/ui`
 - MCP: `get_block("account/account-hierarchy")`
-- Components: Alert, Avatar, Button, Card, ConfirmDialog, DataTable, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, DropdownMenu, EmptyState, Field, Hint, IconButton, Input, KeyValueList, Link, MultiSelect, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, Select, Table, `TableCellActions`, `TableCellId`, `TableCellStatus`, `TableCellTags`, `TableCellTime`, `TableFooter`, Tabs, Tag, Toast, Tooltip, `use-locale`
+- Components: Alert, Avatar, Button, Card, ConfirmDialog, DataTable, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, DropdownMenu, EmptyState, Field, Hint, IconButton, Input, Kbd, KeyValueList, Link, MultiSelect, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, Select, Table, `TableCellActions`, `TableCellId`, `TableCellStatus`, `TableCellTags`, `TableCellTime`, `TableFooter`, Tabs, Tag, Toast, Tooltip, `use-locale`, `use-shortcuts`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
@@ -2799,6 +2802,7 @@ What each prop and event does, and the go-live code: [blocks/account/account-hie
 - The action row is a `role="group"` named `Resource actions` (plain Tab order, no arrow-key toolbar); disabled bulk buttons stay visible so the actions are discoverable.
 - The details heading is a polite live region, so a change of selection is announced.
 - Dialogs trap focus and return it to the button that opened them.
+- `⌘ Enter` (`Ctrl Enter` off Apple) submits the Move and Labels dialogs, the same as Move and Save labels; Save labels takes it only once a label is chosen. Both buttons carry `aria-keyshortcuts` and a `Kbd` keycap.
 
 ## States
 
@@ -2927,7 +2931,7 @@ What each prop and event does, and the go-live code: [blocks/account/account-mfa
 - Surface: app
 - Source: `blocks/account/account-onboarding-form/account-onboarding-form.vue` in `@aziontech/ui`
 - MCP: `get_block("account/account-onboarding-form")`
-- Components: Alert, AppHeader, Avatar, Brand, Button, Card, Checkbox, `DrawerContent`, Drawer, `DrawerTitle`, Field, `FieldDescription`, `FieldError`, Input, Link, `PanelBody`, `PanelFooter`, `PanelHeader`, PaymentBrand, PlanFeatureList, RadioGroup, Select, Separator, Switch, Tag, ToggleGroup, `utils/focus-invalid`, Wizard
+- Components: Alert, AppHeader, Avatar, Brand, Button, Card, Checkbox, `DrawerContent`, Drawer, `DrawerTitle`, Field, `FieldDescription`, `FieldError`, Input, Kbd, Link, `PanelBody`, `PanelFooter`, `PanelHeader`, PaymentBrand, PlanFeatureList, RadioGroup, Select, Separator, Switch, Tag, ToggleGroup, `use-shortcuts`, `utils/focus-invalid`, Wizard
 - Skills: `azion-ui-form`, `azion-ui-errors`, `azion-ui-microcopy`
 
 ## Asked as
@@ -3001,6 +3005,7 @@ What each prop and event does, and the go-live code: [blocks/account/account-onb
 - A Next that cannot advance (a required field empty, no plan picked) moves focus to the first invalid field and scrolls it into view.
 - The fields sit in a `fieldset` with a hidden legend.
 - The Wizard's `Step 1 of 3` line is a polite live region, so the step change is announced.
+- `⌘ Enter` (`Ctrl Enter` off Apple) submits the upgrade drawer from any field, the same as Upgrade; Upgrade carries `aria-keyshortcuts` and a `Kbd` keycap.
 
 ## States
 
@@ -3129,7 +3134,7 @@ What each prop and event does, and the go-live code: [blocks/account/account-pay
 - Surface: app
 - Source: `blocks/account/account-personal-tokens/account-personal-tokens.vue` in `@aziontech/ui`
 - MCP: `get_block("account/account-personal-tokens")`
-- Components: Alert, Button, Card, CollectionPreferences, ConfigProvider, ConfirmDialog, CopyButton, DataTable, `DataTablePagination`, `DatePickerRoot`, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, `DrawerContent`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, `FieldDescription`, IconButton, Input, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, PasswordInput, PropertyFilter, Select, SettingsGroup, Table, `TableCellActions`, `TableCellStatus`, `TableCellTime`, Textarea, Tooltip, `use-collection`, `use-locale`
+- Components: Alert, Button, Card, CollectionPreferences, ConfigProvider, ConfirmDialog, CopyButton, DataTable, `DataTablePagination`, `DatePickerRoot`, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, `DrawerContent`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, `FieldDescription`, IconButton, Input, Kbd, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, PasswordInput, PropertyFilter, Select, SettingsGroup, Table, `TableCellActions`, `TableCellStatus`, `TableCellTime`, Textarea, Tooltip, `use-collection`, `use-locale`, `use-shortcuts`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-form`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
@@ -3204,6 +3209,7 @@ What each prop and event does, and the go-live code: [blocks/account/account-per
 - The reveal labels the secret field `Token`; the copy result is announced once, by the `CopyButton`.
 - `/` focuses the property filter from anywhere on the page, except while typing in a field.
 - The rows are one tab stop: Arrow Up and Arrow Down move between rows, Home and End jump to the first and last, and Delete or Backspace asks to revoke an active token or to delete a revoked or expired one, as the row menu does. After a delete, focus lands on the next row.
+- `⌘ Enter` (`Ctrl Enter` off Apple) submits the Create personal token drawer from any field, the same as Create personal token, and does nothing while the token is being created; the button carries `aria-keyshortcuts` and a `Kbd` keycap.
 
 ## States
 
@@ -3460,7 +3466,7 @@ What each prop and event does, and the go-live code: [blocks/account/account-use
 - Surface: app
 - Source: `blocks/account/account-users/account-users.vue` in `@aziontech/ui`
 - MCP: `get_block("account/account-users")`
-- Components: Alert, Avatar, Button, Card, CollectionPreferences, ConfirmDialog, DataTable, `DataTablePagination`, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, `DrawerContent`, `DrawerDescription`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, IconButton, Input, KeyValueList, MultiSelect, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, PropertyFilter, Select, Table, `TableCellActions`, `TableCellStatus`, `TableCellTime`, Tag, Toast, Tooltip, `use-collection`
+- Components: Alert, Avatar, Button, Card, CollectionPreferences, ConfirmDialog, DataTable, `DataTablePagination`, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, `DrawerContent`, `DrawerDescription`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, IconButton, Input, Kbd, KeyValueList, MultiSelect, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, PropertyFilter, Select, Table, `TableCellActions`, `TableCellStatus`, `TableCellTime`, Tag, Toast, Tooltip, `use-collection`, `use-shortcuts`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-form`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
@@ -3539,6 +3545,7 @@ What each prop and event does, and the go-live code: [blocks/account/account-use
 - The owner's locked controls are disabled and the reason is on the tooltip, not only in color.
 - `/` focuses the property filter from anywhere on the page, except while typing in a field.
 - The rows are one tab stop: Arrow Up and Arrow Down move between rows, Home and End jump to the first and last, Enter opens the person's profile, and Delete or Backspace opens the remove (or cancel invitation) dialog; the owner's row ignores Delete. After a removal, focus lands on the next row.
+- `⌘ Enter` (`Ctrl Enter` off Apple) submits the Invite user drawer and the Edit role dialog from any field, the same as Send invitation and Save role; both buttons carry `aria-keyshortcuts` and a `Kbd` keycap.
 
 ## States
 
@@ -4393,6 +4400,7 @@ What each prop and event does, and the go-live code: [blocks/create/create-deplo
 - The `Progress` bar is named; a `role="status"` line announces the outcome once settled.
 - `OutcomeIcon` names its outcome; tags give the state in words, glyphs are `aria-hidden`.
 - The dropped files list is a focusable scroll region with an `aria-label`; paths are `dir="ltr"`.
+- Keyboard: `Esc` hides the dialog like Hide, and the run keeps going. The dialog holds no form, so Hide, Retry failed and Redeploy carry no shortcut and no `Kbd` keycap (rule `azion-ui-keyboard`, R1-GKBD-2).
 - Motion: the marks honour reduced motion and the `Spinner` stops under it.
 
 ## States
@@ -7206,6 +7214,7 @@ What each prop and event does, and the go-live code: [blocks/detail/detail-dns-z
 - Focus order follows reading order: tabs, form fields, save bar; or heading actions, the property filter, toolbar, table, pagination.
 - Tab panel entrances respect reduced motion.
 - `⌘ S` (`Ctrl S` off Apple) saves the zone settings while the `SaveBar` shows unsaved changes, the same as Save, and stops the browser's own save; with no changes it does nothing. Save carries `aria-keyshortcuts` and a `Kbd` keycap.
+- ⌘ Enter (`Ctrl Enter` off Apple) imports the ready records in the Import zone file drawer, the textarea included, the same as Import; it does nothing while no record is ready. Import carries `aria-keyshortcuts` and a `Kbd` keycap.
 
 ## States
 
@@ -7938,7 +7947,7 @@ What each prop and event does, and the go-live code: [blocks/detail/detail-ticke
 - Surface: app
 - Source: `blocks/detail/detail-version/detail-version.vue` in `@aziontech/ui`
 - MCP: `get_block("detail/detail-version")`
-- Components: Avatar, Breadcrumb, Button, Card, CodeEditor, ConfigProvider, ConfirmDialog, ConsoleLayout, DataTable, `DataTablePagination`, `DrawerContent`, `DrawerDescription`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, `FieldError`, IconButton, Input, Item, Item, Link, MultiSelect, NumberInput, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, Resizable, SchemaForm, ScrollArea, Select, SettingsGroup, SettingsRow, Skeleton, Spinner, SplitButton, Switch, `TableCellLink`, `TableCellTime`, Tabs, Tag, Textarea, Toast, Tooltip, `use-collection`, `use-locale`
+- Components: Avatar, Breadcrumb, Button, Card, CodeEditor, ConfigProvider, ConfirmDialog, ConsoleLayout, DataTable, `DataTablePagination`, `DrawerContent`, `DrawerDescription`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, `FieldError`, IconButton, Input, Item, Item, Kbd, Link, MultiSelect, NumberInput, PageHeader, PageTabs, `PanelBody`, `PanelFooter`, `PanelHeader`, Resizable, SchemaForm, ScrollArea, Select, SettingsGroup, SettingsRow, Skeleton, Spinner, SplitButton, Switch, `TableCellLink`, `TableCellTime`, Tabs, Tag, Textarea, Toast, Tooltip, `use-collection`, `use-locale`, `use-shortcuts`
 - Skills: `azion-ui-layout`, `azion-ui-navigation`, `azion-ui-states`
 
 ## Asked as
@@ -8040,6 +8049,7 @@ What each prop and event does, and the go-live code: [blocks/detail/detail-versi
 - A disabled control with a reason gets a `Tooltip` that the keyboard can reach.
 - The revert dialog traps focus, is named by its title and returns focus to Revert on close. Each changed setting carries a visually hidden sentence ("changes from On to Off"); the struck-through values and the arrow are `aria-hidden`. The toasts live in the app's one `Toaster` region (the app mounts it; the page body only calls `toast`), and the bar's status line announces "Reverting to <id>…".
 - Icon-only buttons (Version actions, Close version history, Edit version info) have an `aria-label`; decorative icons are `aria-hidden`.
+- ⌘ Enter (`Ctrl Enter` off Apple) submits the open record drawer from any field, the same as its submit button; the button carries `aria-keyshortcuts` and a `Kbd` keycap.
 
 ## States
 
@@ -8435,6 +8445,7 @@ What each prop and event does, and the go-live code: [blocks/edit/edit-resource.
 - The changed-elsewhere notice sits in a polite live region and takes focus after Reload so the change of values is announced; both its actions are real buttons.
 - The delete confirmation `Input` is labelled by the "Type … to confirm." sentence (`aria-labelledby`) and takes focus when the dialog opens.
 - `⌘ S` (`Ctrl S` off Apple) saves while the `SaveBar` shows unsaved changes, the same as Save, and stops the browser's own save; with no changes it does nothing. Save carries `aria-keyshortcuts` and a `Kbd` keycap. Every variant with a `SaveBar` answers it the same way.
+- ⌘ Enter (`Ctrl Enter` off Apple) submits the Upload certificate drawer from any field, the PEM textarea included, the same as Upload; Upload carries `aria-keyshortcuts` and a `Kbd` keycap.
 
 ## States
 
@@ -8489,7 +8500,7 @@ Some settings only take effect once the resource is deployed (cache settings of 
 - Surface: app
 - Source: `blocks/edit/edit-rule-builder/edit-rule-builder.vue` in `@aziontech/ui`
 - MCP: `get_block("edit/edit-rule-builder")`
-- Components: Alert, AttributeEditor, Button, Card, Combobox, `DrawerContent`, Drawer, `DrawerTitle`, `DrawerTrigger`, Field, `FieldDescription`, Input, Item, `PanelBody`, `PanelFooter`, `PanelHeader`, RadioGroup, Select, SettingsGroup, SettingsRow, Switch
+- Components: Alert, AttributeEditor, Button, Card, Combobox, `DrawerContent`, Drawer, `DrawerTitle`, `DrawerTrigger`, Field, `FieldDescription`, Input, Item, Kbd, `PanelBody`, `PanelFooter`, `PanelHeader`, RadioGroup, Select, SettingsGroup, SettingsRow, Switch, `use-shortcuts`
 - Skills: `azion-ui-form`, `azion-ui-errors`, `azion-ui-create-surface`
 
 ## Asked as
@@ -8520,6 +8531,7 @@ A drawer where the user writes one rule of a rules engine: when it runs (the pha
 - E. Behaviors — `SettingsGroup`, `Card`, `AttributeEditor`, `Select`, `Input`, `FieldDescription` (required)
 - F. Status — `SettingsGroup`, `Card`, `Item`, `SettingsRow`, `Switch` (required)
 - G. Footer — `PanelFooter`, `Button`, `Alert` (required)
+- H. Shortcut keycap — `Kbd` (optional)
 
 What each part takes: [blocks/edit/edit-rule-builder.md](blocks/edit/edit-rule-builder.md).
 
@@ -8570,6 +8582,7 @@ What each prop and event does, and the go-live code: [blocks/edit/edit-rule-buil
 - Behaviors and criteria reorder through `AttributeEditor`: a native grip button, Move up and Move down, and Alt+Arrow keys, each move announced.
 - Decorative icons carry `aria-hidden="true"`.
 - The drawer traps focus while open and returns it to the trigger on close; motion respects reduced motion.
+- ⌘ Enter (`Ctrl Enter` off Apple) submits the rule from any field, the same as Save; it does nothing while saving. Save carries `aria-keyshortcuts` and a `Kbd` keycap.
 
 ## States
 
@@ -8601,7 +8614,7 @@ What each prop and event does, and the go-live code: [blocks/edit/edit-rule-buil
 - Surface: app
 - Source: `blocks/edit/edit-schema/edit-schema.vue` in `@aziontech/ui`
 - MCP: `get_block("edit/edit-schema")`
-- Components: Alert, AttributeEditor, Button, Card, Checkbox, CodeEditor, ConfirmDialog, DataTable, `DrawerContent`, Drawer, `DrawerTitle`, DropdownMenu, Field, `FieldError`, FileDropzone, FileTokenGroup, IconButton, Input, `PanelBody`, `PanelFooter`, `PanelHeader`, Select, SettingsGroup, Switch, `TableCellActions`, Tag, Toast, Tooltip, `use-file-picker`, `utils/csv`, `utils/focus-invalid`
+- Components: Alert, AttributeEditor, Button, Card, Checkbox, CodeEditor, ConfirmDialog, DataTable, `DrawerContent`, Drawer, `DrawerTitle`, DropdownMenu, Field, `FieldError`, FileDropzone, FileTokenGroup, IconButton, Input, Kbd, `PanelBody`, `PanelFooter`, `PanelHeader`, Select, SettingsGroup, Switch, `TableCellActions`, Tag, Toast, Tooltip, `use-file-picker`, `use-shortcuts`, `utils/csv`, `utils/focus-invalid`
 - Skills: `azion-ui-form`, `azion-ui-create-surface`, `azion-ui-tables`, `azion-ui-errors`, `azion-ui-states`
 
 ## Asked as
@@ -8681,6 +8694,7 @@ What each prop and event does, and the go-live code: [blocks/edit/edit-schema.md
 - Every icon-only button has an `aria-label` that matches its `Tooltip`; the per-column menu trigger names its column.
 - The read-only `CodeEditor`s are named (`Statements that will run`) and can be selected and copied.
 - Drawers and dialogs trap focus, close on Escape and return focus to the button that opened them.
+- ⌘ Enter (`Ctrl Enter` off Apple) submits the open Create table, Add column or Insert row drawer from any field, the same as its submit button; it does nothing while the change runs. The submit button carries `aria-keyshortcuts` and a `Kbd` keycap.
 
 ## States
 
@@ -8972,7 +8986,7 @@ What each prop and event does, and the go-live code: [blocks/settings/settings-a
 - Source: `blocks/settings/settings-canned-responses/settings-canned-responses.vue` in `@aziontech/ui`
 - MCP: `get_block("settings/settings-canned-responses")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
-- Components: Alert, Button, Card, Combobox, ConfigProvider, ConfirmDialog, DataTable, `DataTablePagination`, `DrawerContent`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, IconButton, Input, MarkdownEditor, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, PropertyFilter, RadioGroup, Select, Table, `TableCellActions`, `TableCellTime`, Tag, Tooltip, `use-collection`, `use-locale`, `use-unsaved-changes`
+- Components: Alert, Button, Card, Combobox, ConfigProvider, ConfirmDialog, DataTable, `DataTablePagination`, `DrawerContent`, Drawer, `DrawerTitle`, DropdownMenu, EmptyState, Field, IconButton, Input, Kbd, MarkdownEditor, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, PropertyFilter, RadioGroup, Select, Table, `TableCellActions`, `TableCellTime`, Tag, Tooltip, `use-collection`, `use-locale`, `use-shortcuts`, `use-unsaved-changes`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-form`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
@@ -9061,6 +9075,7 @@ What each prop and event does, and the go-live code: [blocks/settings/settings-c
 - The delete dialog names the response; after it closes the focused row's place goes to the next row, as `DataTable` does. The page's toast announces the outcome of save, duplicate and delete; the block itself announces nothing else.
 - User data reads in its own direction: the title, the reply excerpt and the folder render with `dir="auto"`, the Title field and the reply field set it too, and the delete dialog wraps the title in Unicode isolates (U+2068, U+2069) because its sentence is a string. Placeholder tokens are `dir="ltr"` in a `bdi`.
 - Layout uses logical sides only; at 320 px the controls row wraps, the table keeps Title and the menu with the other values under the title, and the drawer takes the full width.
+- `⌘ Enter` (`Ctrl Enter` off Apple) submits the response drawer from any field, the reply editor included, the same as Save response, and does nothing while saving; Save response carries `aria-keyshortcuts` and a `Kbd` keycap.
 
 ## States
 
@@ -10050,6 +10065,7 @@ This block is a page body for a create page: render it under the focused creatio
 - F. Long text — `Textarea` (optional)
 - G. Actions — `Button` (required)
 - H. Section notice — `Alert` (conflict and rejection only)
+- I. Shortcut keycap — `Kbd` (optional)
 - Section rejection (Section variants only)
 - Result notices — through `toast`
 
@@ -10110,6 +10126,7 @@ What each prop and event does, and the go-live code: [blocks/state/state-form-va
 - A section `Alert` sits in reading order before the fields it governs; its action is a real button reachable by keyboard.
 - In SectionRejected focus moves to the refused field with `preventScroll`, so the scroll to the section heading is the only movement; the reloading `Skeleton` has an accessible name.
 - In Section rejected, `⌘ S` (`Ctrl S` off Apple) submits the form, the same as Save, and stops the browser's own save; it does nothing while the form submits or a section reloads. Save carries `aria-keyshortcuts` and a `Kbd` keycap.
+- ⌘ Enter (`Ctrl Enter` off Apple) submits the form from any field, the Description textarea included, the same as Create; it does nothing while loading or saving. Create carries `aria-keyshortcuts` and a `Kbd` keycap.
 
 ## States
 
@@ -10804,7 +10821,7 @@ What each prop and event does, and the go-live code: [blocks/view/view-events-ex
 - Surface: app
 - Source: `blocks/view/view-file-browser/view-file-browser.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-file-browser")`
-- Components: Alert, Breadcrumb, Button, Card, CollectionPreferences, Combobox, ConfirmDialog, DataTable, `DataTablePagination`, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, Field, FileDropzone, FileTokenGroup, IconButton, Input, `PanelBody`, `PanelFooter`, `PanelHeader`, SplitButton, `TableCellActions`, `TableCellTime`, `TableSearch`, Toast, Tooltip, UploadProgress, `use-collection`, `use-file-picker`, `use-locale`
+- Components: Alert, Breadcrumb, Button, Card, CollectionPreferences, Combobox, ConfirmDialog, DataTable, `DataTablePagination`, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, `DropdownMenuGroup`, `DropdownMenuItem`, EmptyState, Field, FileDropzone, FileTokenGroup, IconButton, Input, Kbd, `PanelBody`, `PanelFooter`, `PanelHeader`, SplitButton, `TableCellActions`, `TableCellTime`, `TableSearch`, Toast, Tooltip, UploadProgress, `use-collection`, `use-file-picker`, `use-locale`, `use-shortcuts`
 - Skills: `azion-ui-tables`, `azion-ui-lists`, `azion-ui-states`
 
 ## Asked as
@@ -10911,6 +10928,7 @@ What each prop and event does, and the go-live code: [blocks/view/view-file-brow
 - `UploadProgress` is a region named File transfers with a polite status that announces each file finishing and the outcome; percentages are not announced. The toast repeats the outcome for people who collapsed the card.
 - In the upload dialog each refused file's reason is the `aria-describedby` of its Remove button, and removing a file moves focus to the next one.
 - The Move dialog's `Field` wires the label, description and error to the `Combobox`; the error is read when focus returns to it.
+- `⌘ Enter` (`Ctrl Enter` off Apple) submits the Move dialog from any field, the same as Move file; Move file carries `aria-keyshortcuts` and a `Kbd` keycap.
 
 ## States
 
@@ -11045,6 +11063,7 @@ What each prop and event does, and the go-live code: [blocks/view/view-marketpla
 - The Application field is required and labelled; its error is tied to the `Select` through the `Field`, and focus stays on Install so the person can correct and resubmit.
 - Toasts never take focus and are announced politely, the failure toast assertively; the failure toast stays until closed and its actions are reachable by keyboard.
 - In Configure, `⌘ S` (`Ctrl S` off Apple) saves the settings while the `SaveBar` shows unsaved changes, the same as Save; with no changes it does nothing. Save carries `aria-keyshortcuts` and a `Kbd` keycap.
+- `⌘ Enter` (`Ctrl Enter` off Apple) submits the install drawer, the same as Install (Reinstall after a failed run), and does nothing while the install runs or when no application is left; Install carries `aria-keyshortcuts` and a `Kbd` keycap.
 
 ## States
 
@@ -11178,6 +11197,7 @@ What each prop and event does, and the go-live code: [blocks/view/view-query-edi
 - In the import drawer each mapping `Select` is named `Table column for <CSV column>`, the mapping and the per-line errors are named lists, and the ready count is a polite live region, so changing a mapping announces the new count.
 - `⌘ Enter` (`Ctrl Enter` off Apple) runs the query from anywhere on the page, the SQL editor included, where a bare `Enter` stays a new line; it does nothing while a query runs. Run query carries `aria-keyshortcuts` and a `Kbd` keycap.
 - Create database opens with focus in the Name field, and `⌘ Enter` (`Ctrl Enter` off Apple) submits it from any field, the same as Create database.
+- `⌘ Enter` (`Ctrl Enter` off Apple) submits the Import data drawer, the same as Insert rows, and does nothing while the rows are inserted; Insert rows carries `aria-keyshortcuts` and a `Kbd` keycap.
 
 ## States
 
@@ -11303,6 +11323,7 @@ What each prop and event does, and the go-live code: [blocks/view/view-rule-list
 - The review dialog traps focus, returns it to Review changes on close, and is not dismissible while saving; the failure `Alert` is read when it appears.
 - Drop targets show a 2 px accent line and the dragged row fades; transitions respect reduced motion.
 - `⌘ S` (`Ctrl S` off Apple) opens Review changes while the rules have unsaved changes, the same as the `SaveBar`'s primary button, so the save still goes through the review; with no changes it does nothing. Review changes carries `aria-keyshortcuts` and a `Kbd` keycap.
+- `⌘ Enter` (`Ctrl Enter` off Apple) submits the rule builder drawer from any field, the same as Save, and does nothing while saving; Save carries `aria-keyshortcuts` and a `Kbd` keycap.
 
 ## States
 
@@ -11697,7 +11718,7 @@ What each prop and event does, and the go-live code: [blocks/view/view-ticket-in
 - Surface: app
 - Source: `blocks/view/view-waf-tuning/view-waf-tuning.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-waf-tuning")`
-- Components: Alert, Button, Card, DataTable, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, EmptyState, Field, IconButton, Input, NumberInput, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, Select, `TableCellTags`, Textarea, Toast, Tooltip, `use-collection`, `use-locale`, `use-shortcuts`
+- Components: Alert, Button, Card, DataTable, `DialogContent`, `DialogDescription`, Dialog, `DialogTitle`, EmptyState, Field, IconButton, Input, Kbd, NumberInput, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, Select, `TableCellTags`, Textarea, Toast, Tooltip, `use-collection`, `use-locale`, `use-shortcuts`
 - Skills: `azion-ui-tables`, `azion-ui-lists`, `azion-ui-form`, `azion-ui-errors`
 
 ## Asked as
@@ -11773,6 +11794,7 @@ What each prop and event does, and the go-live code: [blocks/view/view-waf-tunin
 - The dialog is a labelled `form`: its title names it, the reason is a required `Field` whose error is tied by `aria-describedby`, and Enter in a text field does not submit by accident because the reason is a `Textarea`.
 - The failure `Alert` is read when it appears; focus stays in the dialog and returns to the allow action on close.
 - Code-font values (rule ids, addresses, paths) are plain text; nothing depends on color.
+- `⌘ Enter` (`Ctrl Enter` off Apple) submits the allow dialog from the Reason field, where a bare Enter adds a line, the same as Allow rules, and does nothing while it runs; Allow rules carries `aria-keyshortcuts` and a `Kbd` keycap.
 
 ## States
 
@@ -13953,7 +13975,7 @@ never read as new.
 | --- | --- | --- |
 | `item` | { item: ConversationHistoryItem } | Replaces a chat row's tag, title and description; the row keeps its button and actions. |
 | `item-meta` | { item: ConversationHistoryItem } | Replaces the end of a chat row (age, lock, status). |
-| `item-actions` | { item: ConversationHistoryItem } | Replaces the row actions (Pin, More, Delete) with the app's own controls, outside the row button; they show like the built-in actions. The row content keeps its place while they show; set `--conversation-history-item-actions-width` on the list to make the row end that wide while they show (default: the row's own end padding, so nothing moves). |
+| `item-actions` | { item: ConversationHistoryItem } | Replaces the row actions (Pin, More, Delete) with the app's own controls, outside the row button; they show like the built-in actions. The row content keeps its place while they show; set `--conversation-history-item-actions-width` on the list to make the row end that wide while they show (default: the row's own end padding, so nothing moves). On a row of several lines, set `--conversation-history-item-actions-top` to the centre of its first line so the actions sit on that line (default: the middle of the row). |
 
 ## v-model
 
@@ -14197,7 +14219,7 @@ never read as new.
 - A modal `Dialog` named by its title and described by its one-line description; focus moves into it and returns to the Feedback button on close.
 - The reasons are a `fieldset` with a `legend` (`Reason`), a `RadioGroup` with one `RadioGroup.Item` per reason and its label; the details `Textarea` is labelled `Details (optional)`.
 - Submitting without a reason marks the fieldset invalid, shows the error text and focuses the first radio; nothing is sent.
-- Keyboard: `Tab` through radios (arrows within the group), details, Cancel, Send feedback; `Enter` in a radio submits; `Escape` closes.
+- Keyboard: `Tab` through radios (arrows within the group), details, Cancel, Send feedback; `Enter` in a radio submits; `⌘ Enter` (`Ctrl Enter` off Apple) submits from anywhere in the form, the details textarea included, and is listed in the `?` list under Dialog; `Escape` closes. Send feedback carries `aria-keyshortcuts` and an `aria-hidden` `Kbd` keycap; both drop, and the key does nothing, while keyboard shortcuts are off (`ConfigProvider` `keyboard-shortcuts`) or the feedback is being sent.
 
 ## Examples
 
@@ -15825,6 +15847,7 @@ _None. Exports: `"./subagent-card"`; type `SubagentCardStatus`. Composed DS comp
 | `items` | `SuggestionGroupItem[]` | `[]` | false | Up to five prompts, most likely first. |
 | `ariaLabel` | `string` | `''` | false | Accessible name of the group. Empty uses the locale catalog (`Suggested prompts`). |
 | `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | false | `horizontal` wraps chips in a row (follow-up questions under a response); `vertical` stacks them (support prompts on an empty conversation). |
+| `variant` | `'outline' \| 'ghost'` | `'outline'` | false | `outline` draws each prompt as a framed chip; `ghost` draws a light list of icon and muted text, for a drawer or a phone. |
 | `disabled` | `boolean` | `false` | false | Disables every prompt, while a response is being generated. |
 
 ## Events
@@ -15840,7 +15863,7 @@ types `SuggestionGroupItem`, `SuggestionGroupOrientation`._
 
 ## States
 
-- `data-orientation`, `data-disabled`; renders nothing when `items` is empty.
+- `data-orientation`, `data-variant`, `data-disabled`; renders nothing when `items` is empty.
 
 ## Accessibility
 
@@ -15883,7 +15906,7 @@ types `SuggestionGroupItem`, `SuggestionGroupOrientation`._
 </template>
 ```
 
-1 more example(s) in [components/suggestion-group.md](components/suggestion-group.md).
+2 more example(s) in [components/suggestion-group.md](components/suggestion-group.md).
 
 ---
 
@@ -31429,7 +31452,7 @@ Exported types: `DashboardGridLayoutItem = { id: string; span: number; height?: 
 ## When to use
 
 - Use PageHeader once per console page for the h1, description and page actions; a band inside the page uses Subheader.
-- The top of any console page: a first-level list (`medium`), a detail tab or settings sub-page (`small`), a creation hub headline (`large`).
+- The top of any console page: a first-level list (`medium`), a detail tab or settings sub-page (`small`), a creation hub headline or the card of a sign-in screen (`large`).
 - A page that owns actions (Documentation, a create action) that belong next to its title.
 - A resource detail page whose header carries the trail back to the list, the resource's icon, its status and the tabs of its sections (`breadcrumbs`, `icon`, `meta`, `tabs`).
 
@@ -31466,7 +31489,7 @@ Exported types: `DashboardGridLayoutItem = { id: string; span: number; height?: 
 | --- | --- | --- | --- | --- |
 | `title` | `string` | `—` | true | The page title, rendered as the page h1. |
 | `description` | `string` | `''` | false | One sentence under the title that says what the page is for. |
-| `size` | `'small' \| 'medium' \| 'large'` | `'medium'` | false | `small` marks a deeper page (14px semibold title); `medium` and `large` are 16px |
+| `size` | `'small' \| 'medium' \| 'large'` | `'medium'` | false | `small` marks a deeper page (14px semibold title); `medium` is 16px; `large` steps up to 18px (`text-title-lg`) |
 | `titleId` | `string` | `''` | false | Id set on the h1, so a landmark or form can name itself with aria-labelledby. |
 
 ## Slots
@@ -35617,10 +35640,31 @@ packages/ui/src/components/overlay/command/
   import Dialog from '@aziontech/ui/dialog'
   import Field from '@aziontech/ui/field'
   import Input from '@aziontech/ui/input'
+  import Kbd from '@aziontech/ui/kbd'
+  import {
+    toAriaKeyshortcuts,
+    useShortcuts,
+    useShortcutsEnabled
+  } from '@aziontech/ui/use-shortcuts'
   import { ref } from 'vue'
 
   const open = ref(false)
   const name = ref('')
+  const formEl = ref(null)
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
+
+  const rename = () => {
+    open.value = false
+  }
+
+  useShortcuts({
+    keys: 'meta+enter',
+    label: 'Rename',
+    group: 'Dialog',
+    element: formEl,
+    when: () => open.value,
+    handler: () => formEl.value?.requestSubmit()
+  })
 </script>
 
 <template>
@@ -35636,38 +35680,54 @@ packages/ui/src/components/overlay/command/
       />
     </Dialog.Trigger>
     <Dialog.Content>
-      <Dialog.Header class="w-full">
-        <Dialog.Title>Rename application</Dialog.Title>
-      </Dialog.Header>
-      <Dialog.Body>
-        <div class="flex flex-col gap-(--spacing-md)">
-          <Dialog.Description>
-            The new name shows in the console and in the API. URLs and domains do not change.
-          </Dialog.Description>
-          <Field>
-            <Field.Label>Name</Field.Label>
-            <Input
-              v-model="name"
-              name="name"
-              autocomplete="off"
+      <form
+        ref="formEl"
+        class="flex min-h-0 flex-1 flex-col"
+        aria-label="Rename application"
+        @submit.prevent="rename"
+      >
+        <Dialog.Header class="w-full">
+          <Dialog.Title>Rename application</Dialog.Title>
+        </Dialog.Header>
+        <Dialog.Body>
+          <div class="flex flex-col gap-(--spacing-md)">
+            <Dialog.Description>
+              The new name shows in the console and in the API. URLs and domains do not change.
+            </Dialog.Description>
+            <Field>
+              <Field.Label>Name</Field.Label>
+              <Input
+                v-model="name"
+                name="name"
+                autocomplete="off"
+              />
+            </Field>
+          </div>
+        </Dialog.Body>
+        <Dialog.Footer>
+          <div class="flex w-full flex-col gap-(--spacing-sm) md:flex-row md:justify-end">
+            <Button
+              type="button"
+              label="Cancel"
+              variant="outline"
+              @click="open = false"
             />
-          </Field>
-        </div>
-      </Dialog.Body>
-      <Dialog.Footer>
-        <div class="flex w-full flex-col gap-(--spacing-sm) md:flex-row md:justify-end">
-          <Button
-            label="Cancel"
-            variant="outline"
-            @click="open = false"
-          />
-          <Button
-            label="Rename"
-            variant="primary"
-            @click="open = false"
-          />
-        </div>
-      </Dialog.Footer>
+            <Button
+              type="submit"
+              variant="primary"
+              :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
+            >
+              Rename
+              <Kbd
+                meta
+                key-name="enter"
+                size="small"
+                aria-hidden="true"
+              />
+            </Button>
+          </div>
+        </Dialog.Footer>
+      </form>
     </Dialog.Content>
   </Dialog>
 </template>

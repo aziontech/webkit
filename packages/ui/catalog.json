@@ -13361,6 +13361,7 @@
     "DrawerTitle",
     "Field",
     "Input",
+    "Kbd",
     "Link",
     "PanelBody",
     "PanelFooter",
@@ -13371,7 +13372,8 @@
     "Separator",
     "Tag",
     "toast",
-    "ToggleGroup"
+    "ToggleGroup",
+    "use-shortcuts"
    ],
    "imports": [
     "@aziontech/ui/alert",
@@ -13384,6 +13386,7 @@
     "@aziontech/ui/drawer-title",
     "@aziontech/ui/field",
     "@aziontech/ui/input",
+    "@aziontech/ui/kbd",
     "@aziontech/ui/link",
     "@aziontech/ui/panel-body",
     "@aziontech/ui/panel-footer",
@@ -13394,7 +13397,8 @@
     "@aziontech/ui/separator",
     "@aziontech/ui/tag",
     "@aziontech/ui/toast",
-    "@aziontech/ui/toggle-group"
+    "@aziontech/ui/toggle-group",
+    "@aziontech/ui/use-shortcuts"
    ],
    "primary": "Default",
    "guidelinesSummary": "The drawer the Billing page opens from its Subscription Plan card. The user wants to compare tiers and move the account to one without leaving Billing: a Monthly or Yearly switch over the Free, Pro and Enterprise plan cards, each with its features and one action (the current plan has none). Continue with Pro stacks the Upgrade to Pro drawer on top (what is included, the charge, the payment method and the billing address, then Upgrade); Contact sales closes the drawer.",
@@ -13580,6 +13584,7 @@
     "Hint",
     "IconButton",
     "Input",
+    "Kbd",
     "KeyValueList",
     "Link",
     "MultiSelect",
@@ -13599,7 +13604,8 @@
     "Tag",
     "toast",
     "Tooltip",
-    "use-locale"
+    "use-locale",
+    "use-shortcuts"
    ],
    "imports": [
     "@aziontech/ui/alert",
@@ -13618,6 +13624,7 @@
     "@aziontech/ui/hint",
     "@aziontech/ui/icon-button",
     "@aziontech/ui/input",
+    "@aziontech/ui/kbd",
     "@aziontech/ui/key-value-list",
     "@aziontech/ui/link",
     "@aziontech/ui/multi-select",
@@ -13637,7 +13644,8 @@
     "@aziontech/ui/tag",
     "@aziontech/ui/toast",
     "@aziontech/ui/tooltip",
-    "@aziontech/ui/use-locale"
+    "@aziontech/ui/use-locale",
+    "@aziontech/ui/use-shortcuts"
    ],
    "primary": "Default",
    "guidelinesSummary": "Where an account admin arranges the account's hierarchy. Workspaces sit under groups, groups under organizations, and a role binding set on a parent applies to everything under it, so where a workspace lives decides who can reach it. The page shows the whole hierarchy as one tree table, lets the admin select across levels and act on the selection (move, label, delete), and shows the role bindings and labels of the one resource selected. It is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header and the `main`.",
@@ -13792,6 +13800,7 @@
     "FieldDescription",
     "FieldError",
     "Input",
+    "Kbd",
     "Link",
     "PanelBody",
     "PanelFooter",
@@ -13804,6 +13813,7 @@
     "Switch",
     "Tag",
     "ToggleGroup",
+    "use-shortcuts",
     "utils/focus-invalid",
     "Wizard"
    ],
@@ -13822,6 +13832,7 @@
     "@aziontech/ui/field-description",
     "@aziontech/ui/field-error",
     "@aziontech/ui/input",
+    "@aziontech/ui/kbd",
     "@aziontech/ui/link",
     "@aziontech/ui/panel-body",
     "@aziontech/ui/panel-footer",
@@ -13834,6 +13845,7 @@
     "@aziontech/ui/switch",
     "@aziontech/ui/tag",
     "@aziontech/ui/toggle-group",
+    "@aziontech/ui/use-shortcuts",
     "@aziontech/ui/utils/focus-invalid",
     "@aziontech/ui/wizard"
    ],
@@ -13961,6 +13973,7 @@
     "FieldDescription",
     "IconButton",
     "Input",
+    "Kbd",
     "PageHeader",
     "PanelBody",
     "PanelFooter",
@@ -13976,7 +13989,8 @@
     "Textarea",
     "Tooltip",
     "use-collection",
-    "use-locale"
+    "use-locale",
+    "use-shortcuts"
    ],
    "imports": [
     "@aziontech/ui/alert",
@@ -14002,6 +14016,7 @@
     "@aziontech/ui/field-description",
     "@aziontech/ui/icon-button",
     "@aziontech/ui/input",
+    "@aziontech/ui/kbd",
     "@aziontech/ui/page-header",
     "@aziontech/ui/panel-body",
     "@aziontech/ui/panel-footer",
@@ -14017,7 +14032,8 @@
     "@aziontech/ui/textarea",
     "@aziontech/ui/tooltip",
     "@aziontech/ui/use-collection",
-    "@aziontech/ui/use-locale"
+    "@aziontech/ui/use-locale",
+    "@aziontech/ui/use-shortcuts"
    ],
    "primary": "Default",
    "guidelinesSummary": "The Personal tokens page of the account settings. A person creates a token for a script, a CI job or the CLI, copies its secret the one time it is shown, sees which tokens are still alive and when each expires or was last used, and revokes one that leaked or is no longer needed. The secret never comes back: the list shows only the name, status and dates, and a lost secret means a new token. It is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header and the `main`.",
@@ -14365,6 +14381,7 @@
     "Field",
     "IconButton",
     "Input",
+    "Kbd",
     "KeyValueList",
     "MultiSelect",
     "PageHeader",
@@ -14380,7 +14397,8 @@
     "Tag",
     "toast",
     "Tooltip",
-    "use-collection"
+    "use-collection",
+    "use-shortcuts"
    ],
    "imports": [
     "@aziontech/ui/alert",
@@ -14404,6 +14422,7 @@
     "@aziontech/ui/field",
     "@aziontech/ui/icon-button",
     "@aziontech/ui/input",
+    "@aziontech/ui/kbd",
     "@aziontech/ui/key-value-list",
     "@aziontech/ui/multi-select",
     "@aziontech/ui/page-header",
@@ -14419,7 +14438,8 @@
     "@aziontech/ui/tag",
     "@aziontech/ui/toast",
     "@aziontech/ui/tooltip",
-    "@aziontech/ui/use-collection"
+    "@aziontech/ui/use-collection",
+    "@aziontech/ui/use-shortcuts"
    ],
    "primary": "Default",
    "guidelinesSummary": "Who can sign in to the account, with which role and through which teams. An admin invites a teammate by email, chooses their teams, sees who has not accepted yet, resends or cancels an invitation, changes a person's role, moves a person between teams and removes people who left. The role decides what a person can do on the account itself (Admin manages people, teams and billing; Developer and Viewer do not); resource permissions come only from teams (`account/account-team-permissions`), so this page never grants a single permission to a person. It is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header and the `main`.",
@@ -18364,6 +18384,7 @@
     "Input",
     "Item",
     "Item",
+    "Kbd",
     "Link",
     "MultiSelect",
     "NumberInput",
@@ -18390,7 +18411,8 @@
     "toast",
     "Tooltip",
     "use-collection",
-    "use-locale"
+    "use-locale",
+    "use-shortcuts"
    ],
    "imports": [
     "@aziontech/ui/avatar",
@@ -18415,6 +18437,7 @@
     "@aziontech/ui/input",
     "@aziontech/ui/item",
     "@aziontech/ui/item-root",
+    "@aziontech/ui/kbd",
     "@aziontech/ui/link",
     "@aziontech/ui/multi-select",
     "@aziontech/ui/number-input",
@@ -18441,7 +18464,8 @@
     "@aziontech/ui/toast",
     "@aziontech/ui/tooltip",
     "@aziontech/ui/use-collection",
-    "@aziontech/ui/use-locale"
+    "@aziontech/ui/use-locale",
+    "@aziontech/ui/use-shortcuts"
    ],
    "primary": "Draft",
    "guidelinesSummary": "One version of a resource, opened from its Versions tab. The user is here to change a draft and ship it, or to read what a built version holds and redeploy it or branch a new version from it. The page keeps the version they are on in the breadcrumb, where they can switch to another, puts the version's settings in tabs, pins the state and the save or deploy action to the bottom, and opens the version history beside the work when they need to see what changed. It is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header with the breadcrumb, the ⌘K palette and the `main`. The workspace pins its own bars, so its root carries `data-layout-fill`: the layout's `main` stops scrolling, the root fills it (`h-dvh` only sizes a standalone preview) and its panes scroll.",
@@ -18935,6 +18959,7 @@
     "FieldDescription",
     "Input",
     "Item",
+    "Kbd",
     "PanelBody",
     "PanelFooter",
     "PanelHeader",
@@ -18942,7 +18967,8 @@
     "Select",
     "SettingsGroup",
     "SettingsRow",
-    "Switch"
+    "Switch",
+    "use-shortcuts"
    ],
    "imports": [
     "@aziontech/ui/alert",
@@ -18958,6 +18984,7 @@
     "@aziontech/ui/field-description",
     "@aziontech/ui/input",
     "@aziontech/ui/item",
+    "@aziontech/ui/kbd",
     "@aziontech/ui/panel-body",
     "@aziontech/ui/panel-footer",
     "@aziontech/ui/panel-header",
@@ -18965,7 +18992,8 @@
     "@aziontech/ui/select",
     "@aziontech/ui/settings-group",
     "@aziontech/ui/settings-row",
-    "@aziontech/ui/switch"
+    "@aziontech/ui/switch",
+    "@aziontech/ui/use-shortcuts"
    ],
    "primary": "Default",
    "guidelinesSummary": "A drawer where the user writes one rule of a rules engine: when it runs (the phase), the conditions that decide whether it applies, and the ordered behaviors it performs when they match. The user composes groups of variable, operator and argument rows (every row in a group must match, any group is enough), picks behaviors that fit the phase, puts everything in order and saves, without leaving the resource's Rules tab.",
@@ -19026,6 +19054,7 @@
     "FileTokenGroup",
     "IconButton",
     "Input",
+    "Kbd",
     "PanelBody",
     "PanelFooter",
     "PanelHeader",
@@ -19037,6 +19066,7 @@
     "toast",
     "Tooltip",
     "use-file-picker",
+    "use-shortcuts",
     "utils/csv",
     "utils/focus-invalid"
    ],
@@ -19059,6 +19089,7 @@
     "@aziontech/ui/file-token-group",
     "@aziontech/ui/icon-button",
     "@aziontech/ui/input",
+    "@aziontech/ui/kbd",
     "@aziontech/ui/panel-body",
     "@aziontech/ui/panel-footer",
     "@aziontech/ui/panel-header",
@@ -19070,6 +19101,7 @@
     "@aziontech/ui/toast",
     "@aziontech/ui/tooltip",
     "@aziontech/ui/use-file-picker",
+    "@aziontech/ui/use-shortcuts",
     "@aziontech/ui/utils/csv",
     "@aziontech/ui/utils/focus-invalid"
    ],
@@ -19382,6 +19414,7 @@
     "Field",
     "IconButton",
     "Input",
+    "Kbd",
     "MarkdownEditor",
     "PageHeader",
     "PanelBody",
@@ -19397,6 +19430,7 @@
     "Tooltip",
     "use-collection",
     "use-locale",
+    "use-shortcuts",
     "use-unsaved-changes"
    ],
    "imports": [
@@ -19416,6 +19450,7 @@
     "@aziontech/ui/field",
     "@aziontech/ui/icon-button",
     "@aziontech/ui/input",
+    "@aziontech/ui/kbd",
     "@aziontech/ui/markdown-editor",
     "@aziontech/ui/page-header",
     "@aziontech/ui/panel-body",
@@ -19431,6 +19466,7 @@
     "@aziontech/ui/tooltip",
     "@aziontech/ui/use-collection",
     "@aziontech/ui/use-locale",
+    "@aziontech/ui/use-shortcuts",
     "@aziontech/ui/use-unsaved-changes"
    ],
    "primary": "Default",
@@ -20878,6 +20914,7 @@
     "FileTokenGroup",
     "IconButton",
     "Input",
+    "Kbd",
     "PanelBody",
     "PanelFooter",
     "PanelHeader",
@@ -20890,7 +20927,8 @@
     "UploadProgress",
     "use-collection",
     "use-file-picker",
-    "use-locale"
+    "use-locale",
+    "use-shortcuts"
    ],
    "imports": [
     "@aziontech/ui/alert",
@@ -20914,6 +20952,7 @@
     "@aziontech/ui/file-token-group",
     "@aziontech/ui/icon-button",
     "@aziontech/ui/input",
+    "@aziontech/ui/kbd",
     "@aziontech/ui/panel-body",
     "@aziontech/ui/panel-footer",
     "@aziontech/ui/panel-header",
@@ -20926,7 +20965,8 @@
     "@aziontech/ui/upload-progress",
     "@aziontech/ui/use-collection",
     "@aziontech/ui/use-file-picker",
-    "@aziontech/ui/use-locale"
+    "@aziontech/ui/use-locale",
+    "@aziontech/ui/use-shortcuts"
    ],
    "primary": "Default",
    "guidelinesSummary": "The contents of one storage resource. The user opens a bucket to find a file, walk into a folder and back out, upload something or add a folder, and download or delete what is there. The table's toolbar is the whole page header, so the storage name, search, the folder path and Add to files all sit on the one surface the files live on. This block is a page body: render it in the default slot of `ConsoleLayout` (`shell/shell-console`), which owns the rail, the header and the `main`.",
@@ -21769,6 +21809,7 @@
     "Field",
     "IconButton",
     "Input",
+    "Kbd",
     "NumberInput",
     "PageHeader",
     "PanelBody",
@@ -21796,6 +21837,7 @@
     "@aziontech/ui/field",
     "@aziontech/ui/icon-button",
     "@aziontech/ui/input",
+    "@aziontech/ui/kbd",
     "@aziontech/ui/number-input",
     "@aziontech/ui/page-header",
     "@aziontech/ui/panel-body",

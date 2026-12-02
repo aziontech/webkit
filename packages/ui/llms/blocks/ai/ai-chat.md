@@ -2422,6 +2422,8 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
   import AiChatHistoryActions from './ai-chat-history-actions.vue'
   import AiChatHistoryRow from './ai-chat-history-row.vue'
 
+  defineOptions({ inheritAttrs: false })
+
   defineProps<{
     items: ConversationHistoryItem[]
     threadMap: Map<string, AiChatThread>
@@ -2436,32 +2438,38 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
   }>()
 
   const active = defineModel<string | null>({ required: true })
+
+  const DETAILED_CLASS =
+    '[--conversation-history-item-actions-top:calc(var(--spacing-xs)+0.6875rem)]'
 </script>
 
 <template>
-  <ConversationHistory
-    v-model="active"
-    :items="items"
-    :now="sampleHistoryNow"
-  >
-    <template #item="{ item }">
-      <AiChatHistoryRow
-        v-if="threadMap.get(item.id)"
-        :thread="threadMap.get(item.id)!"
-        :project="projectMap.get(threadMap.get(item.id)!.projectId)"
-        :view-mode="viewMode"
-      />
-    </template>
-    <template #item-actions="{ item }">
-      <AiChatHistoryActions
-        v-if="threadMap.get(item.id)"
-        :thread="threadMap.get(item.id)!"
-        @snooze="(event, id) => emit('snooze', event, id)"
-        @settle="(event, id) => emit('settle', event, id)"
-        @discard="(event, id) => emit('discard', event, id)"
-      />
-    </template>
-  </ConversationHistory>
+  <div :class="viewMode === 'detailed' ? DETAILED_CLASS : undefined">
+    <ConversationHistory
+      v-bind="$attrs"
+      v-model="active"
+      :items="items"
+      :now="sampleHistoryNow"
+    >
+      <template #item="{ item }">
+        <AiChatHistoryRow
+          v-if="threadMap.get(item.id)"
+          :thread="threadMap.get(item.id)!"
+          :project="projectMap.get(threadMap.get(item.id)!.projectId)"
+          :view-mode="viewMode"
+        />
+      </template>
+      <template #item-actions="{ item }">
+        <AiChatHistoryActions
+          v-if="threadMap.get(item.id)"
+          :thread="threadMap.get(item.id)!"
+          @snooze="(event, id) => emit('snooze', event, id)"
+          @settle="(event, id) => emit('settle', event, id)"
+          @discard="(event, id) => emit('discard', event, id)"
+        />
+      </template>
+    </ConversationHistory>
+  </div>
 </template>
 ```
 
@@ -2742,10 +2750,20 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
         <h2 class="text-center text-title-md text-(--text-default)">What can I help with?</h2>
       </div>
       <div class="flex md:order-last md:justify-center">
-        <SuggestionGroup
-          :items="starters"
-          @select="(event, item) => emit('select', event, item)"
-        />
+        <div class="max-md:hidden">
+          <SuggestionGroup
+            :items="starters"
+            @select="(event, item) => emit('select', event, item)"
+          />
+        </div>
+        <div class="w-full md:hidden">
+          <SuggestionGroup
+            :items="starters"
+            orientation="vertical"
+            variant="ghost"
+            @select="(event, item) => emit('select', event, item)"
+          />
+        </div>
       </div>
       <div class="flex flex-col gap-(--spacing-xs)">
         <slot />

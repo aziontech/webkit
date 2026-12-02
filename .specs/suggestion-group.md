@@ -4,7 +4,7 @@ category: ai
 structure: monolithic
 status: implemented
 stability: preview
-spec_version: 6
+spec_version: 7
 template: 2
 checksum: cea8dc57d8357fce93367169064f49896dd157ddaa7cad757fb56ffa2e07585d
 created: 2026-11-11

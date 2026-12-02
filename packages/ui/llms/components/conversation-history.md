@@ -83,7 +83,7 @@
 | --- | --- | --- |
 | `item` | { item: ConversationHistoryItem } | Replaces a chat row's tag, title and description; the row keeps its button and actions. |
 | `item-meta` | { item: ConversationHistoryItem } | Replaces the end of a chat row (age, lock, status). |
-| `item-actions` | { item: ConversationHistoryItem } | Replaces the row actions (Pin, More, Delete) with the app's own controls, outside the row button; they show like the built-in actions. The row content keeps its place while they show; set `--conversation-history-item-actions-width` on the list to make the row end that wide while they show (default: the row's own end padding, so nothing moves). |
+| `item-actions` | { item: ConversationHistoryItem } | Replaces the row actions (Pin, More, Delete) with the app's own controls, outside the row button; they show like the built-in actions. The row content keeps its place while they show; set `--conversation-history-item-actions-width` on the list to make the row end that wide while they show (default: the row's own end padding, so nothing moves). On a row of several lines, set `--conversation-history-item-actions-top` to the centre of its first line so the actions sit on that line (default: the middle of the row). |
 
 ## v-model
 
