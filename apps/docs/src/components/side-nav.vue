@@ -10,7 +10,7 @@
   import { format, pageMessages } from '../lib/i18n'
   import { nav } from '../lib/nav'
   import { settings } from '../lib/settings'
-  import { openLevelGroups, sidebarTree } from '../lib/sidebar-tree'
+  import { openLevel, sidebarTree } from '../lib/sidebar-tree'
 
   const props = defineProps<{ prerendered?: boolean }>()
 
@@ -29,9 +29,21 @@
 
   const live = ref(!props.prerendered || import.meta.env.DEV)
 
-  const stillGroups = computed(() =>
-    openLevelGroups(tree.value, format(words.value.backTo, { label: tree.value.label }))
-  )
+  const still = computed(() => openLevel(tree.value))
+  const backLabel = computed(() => format(words.value.backTo, { label: tree.value.label }))
+
+  const BACK_CLASS =
+    'group relative flex h-8 w-fit max-w-full shrink-0 items-center gap-(--spacing-2xs) ' +
+    'mb-(--spacing-sm) ' +
+    'rounded-(--shape-control) px-(--spacing-sm) ' +
+    'text-(--text-default) ' +
+    "before:pointer-events-none before:absolute before:inset-0 before:rounded-[inherit] before:bg-(--bg-hover) before:opacity-0 before:content-[''] before:transition-opacity " +
+    'before:duration-fast-02 before:ease-productive-entrance ' +
+    "after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:bg-(--bg-active) after:opacity-0 after:content-[''] after:transition-opacity " +
+    'after:duration-fast-02 after:ease-productive-entrance ' +
+    'hover:before:opacity-100 active:after:opacity-100 ' +
+    'motion-reduce:before:transition-none motion-reduce:after:transition-none ' +
+    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--sidebar-menu-ring-offset,var(--bg-canvas))]'
 
   const path = ref<string[]>([...tree.value.path])
   const openKeys = ref<string[]>([])
@@ -95,9 +107,22 @@
   <SidebarMenuRoot
     v-else
     key="still"
-    :groups="stillGroups"
+    :groups="still.groups"
     :active-id="tree.activeId"
     :lang="lang"
     role="presentation"
-  />
+  >
+    <a
+      v-if="still.home"
+      :href="still.home"
+      :class="BACK_CLASS"
+      data-docs-sidebar-back
+    >
+      <i
+        class="az az-chevron-left size-4 shrink-0 leading-none text-[length:inherit] text-(--text-muted) rtl:-scale-x-100"
+        aria-hidden="true"
+      />
+      <span class="min-w-0 truncate text-label-md">{{ backLabel }}</span>
+    </a>
+  </SidebarMenuRoot>
 </template>

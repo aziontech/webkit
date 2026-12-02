@@ -129,11 +129,11 @@ export function sidebarTree(nav: Nav, t: Messages, area: AreaId | '', route: str
   return { label: root.label, groups, activeId: path ? current : '', path: path ?? [] }
 }
 
-export function openLevelGroups(tree: SidebarTree, back: string): SidebarMenuGroupNode[] {
+export type OpenLevel = { groups: SidebarMenuGroupNode[]; home: string | null }
+
+export function openLevel(tree: SidebarTree): OpenLevel {
   const rows = tree.groups.flatMap((group) => group.items)
   const level = rows.find((node) => node.id === tree.path[0])
-  if (!level?.groups) return tree.groups
-  const home = rows[0]?.href ?? '/'
-  const backRow = { id: 'back', label: back, icon: 'az az-chevron-left', href: home }
-  return [{ items: [backRow] }, ...level.groups]
+  if (!level?.groups) return { groups: tree.groups, home: null }
+  return { groups: level.groups, home: rows[0]?.href ?? '/' }
 }

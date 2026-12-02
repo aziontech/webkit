@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 
 import type { SidebarMenuGroupNode, SidebarMenuNode } from '@aziontech/ui/sidebar-menu'
@@ -19,7 +20,7 @@ import { FOUNDATION_SLUGS } from '../src/lib/foundations.ts'
 import type { Messages } from '../src/lib/i18n.ts'
 import { createNav } from '../src/lib/nav-build.ts'
 import { PATTERN_SLUGS, patternHref } from '../src/lib/patterns.ts'
-import { levelId, openLevelGroups, sidebarTree } from '../src/lib/sidebar-tree.ts'
+import { levelId, openLevel, sidebarTree } from '../src/lib/sidebar-tree.ts'
 
 const index = navIndex(buildIndex())
 const nav = createNav(index)
@@ -143,13 +144,51 @@ test('every page sits in its own sidebar, with the level that holds it open', ()
 test('the prerendered sidebar shows the open level, headed by a way back to the area', () => {
   for (const route of ['/components/button', '/blocks', '/components/hero-section']) {
     const view = tree(route)
-    const groups = openLevelGroups(view, 'back')
-    assert.equal(groups[0]?.items[0]?.id, 'back', route)
-    assert.equal(groups[0]?.items[0]?.href, rows(view.groups)[0]?.href, route)
-    assert.ok(rows(groups).some((node) => node.id === route), route)
-    assert.ok(rows(groups).every((node) => !node.groups && !node.children), route)
+    const { groups, home } = openLevel(view)
+    assert.equal(home, rows(view.groups)[0]?.href, route)
+    assert.ok(
+      rows(groups).some((node) => node.id === route),
+      route
+    )
+    assert.ok(
+      rows(groups).every((node) => !node.groups && !node.children),
+      route
+    )
   }
-  assert.deepEqual(openLevelGroups(tree('/product-ui'), 'back'), tree('/product-ui').groups)
+  assert.deepEqual(openLevel(tree('/product-ui')), {
+    groups: tree('/product-ui').groups,
+    home: null
+  })
+})
+
+test('the prerendered way back draws the live SidebarMenu.Back button, so nothing moves on hydration', () => {
+  const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
+  const back = read(
+    '../../../packages/ui/src/components/navigation/sidebar-menu/sidebar-menu-back/sidebar-menu-back.vue'
+  )
+  const sideNav = read('../src/components/side-nav.vue')
+  const literal = (source: string, name: string) => {
+    const start = source.indexOf(`const ${name} =`)
+    assert.ok(start >= 0, name)
+    const body = source.slice(start, source.indexOf('\n\n', start))
+    return [...body.matchAll(/'([^']*)'|"([^"]*)"/g)]
+      .map((match) => match[1] ?? match[2] ?? '')
+      .join('')
+      .split(/\s+/)
+      .filter(Boolean)
+      .sort()
+  }
+  assert.deepEqual(literal(sideNav, 'BACK_CLASS'), literal(back, 'ROOT_CLASS'))
+  const glyph = (source: string) =>
+    source
+      .match(/class="(az az-chevron-left[^"]*)"/)?.[1]
+      ?.split(/\s+/)
+      .sort()
+  assert.ok(glyph(back))
+  assert.deepEqual(glyph(sideNav), glyph(back))
+  const label = (source: string) => source.match(/<span class="([^"]*text-label-md[^"]*)"/)?.[1]
+  assert.equal(label(sideNav), label(back))
+  assert.match(sideNav, /data-docs-sidebar-back/)
 })
 
 test('the docs sidebar renders the tree through SidebarMenu data mode', async () => {
