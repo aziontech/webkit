@@ -198,16 +198,16 @@ function toSchema(type, { path, caps, drop }) {
   if (!type) return null
   const members = flatten(type)
   if (members.length > 1 || type.kind === 'union') {
-    const lits = members.filter((member) => member.kind === 'literal')
+    const literals = members.filter((member) => member.kind === 'literal')
     const nulls = members.filter((member) => member.kind === 'null')
     const rest = members.filter((member) => member.kind !== 'literal' && member.kind !== 'null')
-    if (!rest.length && lits.length) {
-      const values = [...lits.map((member) => member.value), ...(nulls.length ? [null] : [])]
+    if (!rest.length && literals.length) {
+      const values = [...literals.map((member) => member.value), ...(nulls.length ? [null] : [])]
       const types = [...new Set(values.map(jsonType))]
       return { type: types.length === 1 ? types[0] : types, enum: values }
     }
     if (
-      !lits.length &&
+      !literals.length &&
       rest.every((member) => ['string', 'number', 'boolean'].includes(member.kind))
     ) {
       const types = [...new Set([...rest.map((member) => member.kind), ...nulls.map(() => 'null')])]
@@ -217,8 +217,8 @@ function toSchema(type, { path, caps, drop }) {
       return schema
     }
     const anyOf = []
-    if (lits.length) {
-      const values = lits.map((member) => member.value)
+    if (literals.length) {
+      const values = literals.map((member) => member.value)
       const types = [...new Set(values.map(jsonType))]
       anyOf.push({ type: types.length === 1 ? types[0] : types, enum: values })
     }

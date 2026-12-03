@@ -5100,3 +5100,9 @@ Budget-raise: package unpacked 36,975,000 → 37,140,000 bytes (measured 37,102,
 Budget-raise: package packed 9,360,000 → 9,395,000 bytes (measured 9,385,383): the same generative UI files, packed.
 
 The `generative-view` entry is new at 15.6 KB (measured 15.59 KB), not a raise: about 9.5 KB is the view's own code, and 6 KB are the locale strings and the bundler runtime it shares with the lazy catalog components; `.specs/generative-view.md` records it.
+
+Budget-raise: config-provider 15.2 KB → 15.35 KB (measured 15.31 KB): the 11 `generativeView` strings (GU-10) the provider ships in its English catalog, the notices and placeholders of the generated view.
+
+Budget-raise: locales-pt-BR 13.5 KB → 13.65 KB (measured 13.62 KB): the same 11 `generativeView` strings in Portuguese.
+
+Budget-raise: locales-es 13.65 KB → 13.8 KB (measured 13.77 KB): the same 11 `generativeView` strings in Spanish.

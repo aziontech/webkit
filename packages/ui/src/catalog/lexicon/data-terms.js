@@ -256,5 +256,13 @@ export const DATA_TERMS = {
   'artifact-canvas': ['artifact canvas', 'canvas beside chat', 'generated document panel'],
   'artifact-preview': ['artifact preview', 'generated file card', 'artifact card'],
   'mcp-app-frame': ['mcp app', 'embedded mcp ui', 'mcp app frame'],
+  'generative-view': [
+    'generative ui',
+    'generated view',
+    'render ui from json',
+    'model generated components',
+    'ai drawn view',
+    'json ui tree'
+  ],
   'feedback-reason-dialog': ['feedback reason', 'thumbs down reason', 'why was this answer bad']
 }
