@@ -29,6 +29,11 @@
    "name": "Agent",
    "summary": "`AgentActivity` steps, a finished `SubagentCard` and a pending `AgentQuestion` that keeps its answer.",
    "file": "blocks/ai/ai-chat/variants/agent.vue"
+  },
+  {
+   "name": "ToolViews",
+   "summary": "The app's own components inside an answer through the `tool` and `structured` slots: a `get_metrics` call keeps its `ToolCall` row and shows its result as a `StatTileGroup` under it, a `purge_cache` call keeps only its row, and a structured diagnosis draws as a `KeyValueList` in place of its JSON.",
+   "file": "blocks/ai/ai-chat/variants/tool-views.vue"
   }
  ],
  "sfcFile": "blocks/ai/ai-chat/ai-chat.vue",
@@ -36,6 +41,7 @@
  "fileSources": [
   "sample.ts",
   "lib/ai-chat-failure.ts",
+  "lib/ai-chat-slot.ts",
   "composables/use-composer-focus.ts",
   "composables/use-wide-screen.ts",
   "parts/ai-chat-artifact.vue",

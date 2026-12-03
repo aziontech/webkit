@@ -14,12 +14,18 @@
    "name": "LongThread",
    "summary": "Six earlier turns about the workload in the narrow drawer: the log opens on the newest response and Scroll to the latest message returns after scrolling up.",
    "file": "blocks/ai/ai-chat-drawer/variants/long-thread.vue"
+  },
+  {
+   "name": "ToolViews",
+   "summary": "A response about the workload's 502 errors where the app draws its own views: the metrics tool's result as a `StatTileGroup` under its `ToolCall` row, and the structured diagnosis as a `KeyValueList` in place of its JSON.",
+   "file": "blocks/ai/ai-chat-drawer/variants/tool-views.vue"
   }
  ],
  "sfcFile": "blocks/ai/ai-chat-drawer/ai-chat-drawer.vue",
  "guidelinesFile": "blocks/ai/ai-chat-drawer/guidelines.md",
  "fileSources": [
   "sample.ts",
+  "lib/ai-chat-slot.ts",
   "parts/ai-chat-connection-status.vue",
   "parts/ai-chat-media-segment.vue",
   "parts/ai-chat-tool-segment.vue",
