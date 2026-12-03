@@ -5080,3 +5080,13 @@ Budget-raise: feedback-reason-dialog 33.95 KB → 34.2 KB (measured 34.13 KB): t
 Budget-raise: css-button 11.3 KB → 11.45 KB (measured 11.38 KB): `Rubik Fallback` is four faces, one per weight in use, each with its own size-adjust and bold local source (R1-HFONT-1), so the swap to Rubik shifts no text in Chromium, Firefox or WebKit; `fonts.css` grew 0.11 KB gzip.
 
 Budget-raise: css-icons 15.6 KB → 15.75 KB (measured 15.69 KB): the same four `Rubik Fallback` faces of R1-HFONT-1 in `fonts.css`, which this fixture loads with the button.
+
+## Run R1, lane I-lang (2026-12-02)
+
+Budget-raise: sidebar-menu 22.1 KB → 22.2 KB (measured 22.13 KB): `SidebarMenu.Item` and `SidebarMenu.SubTrigger` take a `lang` prop, and data-driven rows pass `SidebarMenuNode.lang` to it, so an English-only label on a translated page carries `lang="en"` on its label element (R1-ILANG-1).
+
+Budget-raise: doc-layout 83.25 KB → 83.35 KB (measured 83.29 KB): the same `lang` on SidebarMenu rows (R1-ILANG-1), which this layout bundles for its rail.
+
+Budget-raise: site-layout 92.65 KB → 92.75 KB (measured 92.65 KB, over by rounding): the same `lang` on SidebarMenu rows (R1-ILANG-1), which this layout bundles.
+
+Budget-raise: site-header-section 61.35 KB → 61.45 KB (measured 61.36 KB): the same `lang` on SidebarMenu rows (R1-ILANG-1), which the section bundles for its phone menu.
