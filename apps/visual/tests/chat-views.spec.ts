@@ -197,6 +197,7 @@ for (const mode of DRAWER_MODES) {
       await expectLoadingThenTiles(page)
       await expect(drawer.getByTestId('stat-tile')).toHaveCount(4)
       await expectNoAxeViolations(page, metricsView(page))
+      await expect(drawer.getByRole('button', { name: 'Stop generating' })).toHaveCount(0, ANSWER)
       await drawer.getByRole('textbox', { name: 'Prompt' }).focus()
       await page.keyboard.press('Escape')
       await expect(drawer).toBeHidden()
