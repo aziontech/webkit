@@ -91,6 +91,7 @@ function differences(expected: Styles, actual: Styles): string[] {
 async function navigate(page: Page, go: () => Promise<unknown>, path: string) {
   await go()
   await page.waitForURL((url) => url.pathname === path)
+  await page.mouse.move(0, 0)
   expect(
     await page.evaluate(() => (window as unknown as { __clientNav?: boolean }).__clientNav),
     `${path} was reached without a reload`
