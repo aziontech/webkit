@@ -1,5 +1,5 @@
 import { safeHref } from '../safe-href'
-import { A2UI_AZION_CATALOG_ID, a2uiComponentMap } from './a2ui-map'
+import { A2UI_AZION_CATALOG_ID, A2UI_OPEN_URL_ACTION, a2uiComponentMap } from './a2ui-map'
 import {
   type A2uiSurfaceState,
   assembleA2uiSurface,
@@ -15,6 +15,7 @@ import type {
   GenerativeNode,
   GenerativeTree
 } from './generative-types'
+import { GENERATIVE_TEXT } from './generative-validate.js'
 
 /** What `fromA2ui` returns: the tree to draw and every part it could not map. */
 export interface A2uiConversion {
@@ -41,11 +42,6 @@ interface Context {
   capped: boolean
   issues: GenerativeIssue[]
   unknownCatalogs: Set<string>
-}
-
-interface ConvertedAction {
-  action?: GenerativeAction
-  href?: string
 }
 
 const ROOT_SCOPE: Scope = { pointer: [], keySuffix: '' }
@@ -147,7 +143,7 @@ function convertAction(
   action: unknown,
   scope: Scope,
   where: string
-): ConvertedAction | undefined {
+): GenerativeAction | undefined {
   const event = isRecord(action) ? action['event'] : undefined
   if (isRecord(event) && typeof event['name'] === 'string' && event['name']) {
     const context = isRecord(event['context'])
@@ -156,17 +152,15 @@ function convertAction(
           unknown
         >)
       : {}
-    return {
-      action: Object.keys(context).length
-        ? { name: event['name'], args: context }
-        : { name: event['name'] }
-    }
+    return Object.keys(context).length
+      ? { name: event['name'], args: context }
+      : { name: event['name'] }
   }
   const call = isRecord(action) ? action['functionCall'] : undefined
   if (isRecord(call) && call['@call'] === 'openUrl') {
     const args = isRecord(call['args']) ? call['args'] : {}
     const href = safeHref(toText(resolveValue(ctx, args['url'], scope, `${where}.functionCall`)))
-    if (href) return { href }
+    if (href) return { name: A2UI_OPEN_URL_ACTION, args: { url: href } }
     ctx.issues.push({ path: where, message: 'openUrl has no safe link; the control is left out.' })
     return undefined
   }
@@ -183,13 +177,17 @@ function entryOf(ctx: Context, name: string): GenerativeCatalogEntry | undefined
   return ctx.catalog?.components[name]
 }
 
-function pickTarget(
-  ctx: Context,
-  targets: string[] = [],
-  requiresCatalog = false
-): string | undefined {
+function pickTarget(ctx: Context, targets: string[] = []): string | undefined {
   if (ctx.catalog) return targets.find((name) => entryOf(ctx, name))
-  return requiresCatalog ? undefined : targets[0]
+  return targets[0]
+}
+
+function takesText(entry: GenerativeCatalogEntry | undefined): boolean {
+  const children = entry?.children
+  return (
+    children === 'text' ||
+    (typeof children === 'object' && children.components.includes(GENERATIVE_TEXT))
+  )
 }
 
 function textOf(pieces: Piece[]): string {
@@ -200,16 +198,9 @@ function textOf(pieces: Piece[]): string {
 }
 
 function place(ctx: Context, pieces: Piece[], parent: string | undefined, where: string): Piece[] {
-  const entry = parent ? entryOf(ctx, parent) : undefined
-  const keepsText = parent !== undefined && (!ctx.catalog || entry?.children === 'text')
-  const textTarget = pickTarget(ctx, a2uiComponentMap['Text']?.targets)
-  const children = entry?.children
-  const takesTextTarget =
-    textTarget !== undefined &&
-    (!children || (typeof children === 'object' && children.components.includes(textTarget)))
+  const keepsText = parent !== undefined && (!ctx.catalog || takesText(entryOf(ctx, parent)))
   return pieces.flatMap((piece): Piece[] => {
     if (typeof piece !== 'string' || keepsText) return [piece]
-    if (textTarget && takesTextTarget) return [{ component: textTarget, children: [piece] }]
     ctx.issues.push({
       path: where,
       message: `Text has no place in ${parent ?? 'the view'}; it is left out.`
@@ -279,22 +270,13 @@ function mappedProps(
   component: A2uiComponent,
   mapping: A2uiMapping,
   scope: Scope
-): Record<string, unknown> | undefined {
-  const props: Record<string, unknown> = { ...mapping.fixedProps }
+): Record<string, unknown> {
+  const props: Record<string, unknown> = {}
   for (const [from, to] of Object.entries(mapping.props ?? {})) {
     if (component[from] === undefined) continue
     const where = `components.${component.id}.${from}`
     const value = resolveValue(ctx, component[from], scope, where)
     if (value === undefined) continue
-    if (mapping.links?.includes(from)) {
-      const href = safeHref(toText(value))
-      if (!href) {
-        ctx.issues.push({ path: where, message: 'The link is not safe; the part is left out.' })
-        return undefined
-      }
-      props[to] = href
-      continue
-    }
     const values = mapping.values?.[from]
     if (!values) props[to] = value
     else if (typeof value === 'string' && values[value]) props[to] = values[value]
@@ -321,18 +303,13 @@ function buildMapped(
   }
   if (mapping.kind === 'text') {
     const text = toText(resolveValue(ctx, component['text'], scope, `${where}.text`))
-    const heading = /^\s{0,3}(#{1,6})\s+([^\n]+)$/.exec(text)
-    const headingTarget = ctx.catalog ? pickTarget(ctx, mapping.headings) : undefined
-    if (heading && headingTarget) {
-      return [nodeOf(headingTarget, key, { level: heading[1].length }, [plainText(heading[2])])]
-    }
     const plain = plainText(text)
     return plain ? [plain] : []
   }
   const children = mapping.childSlots
     ? childrenOf(ctx, component, mapping.childSlots, scope, depth, ancestors)
     : []
-  const target = pickTarget(ctx, mapping.targets, mapping.requiresCatalog)
+  const target = pickTarget(ctx, mapping.targets)
   if (!target) {
     if (mapping.kind === 'layout') return children
     ctx.issues.push({
@@ -344,7 +321,6 @@ function buildMapped(
     return children
   }
   const props = mappedProps(ctx, component, mapping, scope)
-  if (!props) return []
   if (mapping.labelSlot) {
     const label = textOf(childrenOf(ctx, component, [mapping.labelSlot], scope, depth, ancestors))
     if (label) props['label'] = label
@@ -356,10 +332,8 @@ function buildMapped(
   }
   let action: GenerativeAction | undefined
   if (mapping.actionable) {
-    const converted = convertAction(ctx, component['action'], scope, `${where}.action`)
-    if (!converted) return []
-    action = converted.action
-    if (converted.href) props['href'] = converted.href
+    action = convertAction(ctx, component['action'], scope, `${where}.action`)
+    if (!action) return []
   }
   const node = nodeOf(target, key, props, place(ctx, children, target, where))
   if (action) node.action = action
@@ -381,7 +355,7 @@ function buildDirect(
     return []
   }
   const schema = entry && isRecord(entry.props['properties']) ? entry.props['properties'] : {}
-  const textMode = entry ? entry.children === 'text' && !('text' in schema) : false
+  const textMode = takesText(entry) && !('text' in schema)
   const props: Record<string, unknown> = {}
   for (const [key, value] of Object.entries(component)) {
     if (STRUCTURAL.has(key) || key.startsWith('@') || (textMode && key === 'text')) continue
@@ -390,20 +364,20 @@ function buildDirect(
   }
   let action: GenerativeAction | undefined
   if (component['action'] !== undefined) {
-    const converted = convertAction(ctx, component['action'], scope, `${where}.action`)
-    if (!converted) return []
-    action = converted.action
-    if (converted.href) props['href'] = converted.href
+    action = convertAction(ctx, component['action'], scope, `${where}.action`)
+    if (!action) return []
   }
   const text = textMode ? toText(resolveValue(ctx, component['text'], scope, `${where}.text`)) : ''
-  const children = textMode
-    ? [text].filter(Boolean)
-    : place(
-        ctx,
-        childrenOf(ctx, component, ['child', 'children'], scope, depth, ancestors),
-        name,
-        where
-      )
+  const nested =
+    entry?.children === 'text'
+      ? []
+      : place(
+          ctx,
+          childrenOf(ctx, component, ['child', 'children'], scope, depth, ancestors),
+          name,
+          where
+        )
+  const children = text ? [text, ...nested] : nested
   const node = nodeOf(name, component.id + scope.keySuffix, props, children)
   if (action) node.action = action
   return [node]

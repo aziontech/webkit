@@ -82,7 +82,7 @@ export type A2uiInput =
 
 /** Options of `fromA2ui`. */
 export interface A2uiOptions {
-  /** The generative catalog; with it, only components it holds are drawn and text finds a component that takes text. */
+  /** The generative catalog; with it, only components it holds are drawn and text stays only where the parent takes text. */
   catalog?: GenerativeCatalog
   /** The surface to convert when the messages hold several; the first one otherwise. */
   surfaceId?: string
@@ -96,22 +96,14 @@ export interface A2uiOptions {
 
 /** How an A2UI basic-catalog component becomes an Azion UI node. */
 export interface A2uiMapping {
-  /** `text` becomes plain text, `layout` a layout or its children in order, `component` a node, `unsupported` an issue. */
+  /** `text` becomes plain text where the parent takes text, `layout` its children in order, `component` a node, `unsupported` an issue. */
   kind: 'text' | 'layout' | 'component' | 'unsupported'
   /** Azion UI component names, first one the catalog holds wins. */
   targets?: string[]
-  /** Azion UI components for a Markdown heading, given a `level` prop; used only when the catalog holds one. */
-  headings?: string[]
-  /** The targets are used only when the catalog holds them; without a catalog the mapping falls back. */
-  requiresCatalog?: boolean
   /** A2UI property name to Azion UI prop name. */
   props?: Record<string, string>
-  /** Props set on every node of this mapping. */
-  fixedProps?: Record<string, unknown>
   /** A2UI value to Azion UI value, per A2UI property; a value missing from the map is dropped. */
   values?: Record<string, Record<string, string>>
-  /** Properties whose value must be a safe link. */
-  links?: string[]
   /** A2UI properties that hold child ids. */
   childSlots?: string[]
   /** The A2UI property whose child's text becomes the `label` prop. */
