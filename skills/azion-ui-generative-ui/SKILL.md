@@ -118,6 +118,20 @@ this for you, and loads each component only when a tree names it.
 </template>
 ```
 
+## In the chat
+
+The chat blocks `ai/ai-chat` and `ai/ai-chat-drawer` draw a generated view through their slots:
+the app gives the model a `render_ui` tool whose input is `{ tree }` and draws it with
+`GenerativeView` in `#tool`, under the call's row; a structured answer whose data is `{ tree }`
+draws the same way in `#structured`. Each block's `Generative` variant shows both, and the demos'
+`/assistant` streams one end to end.
+
+- **Do:** pass `streaming` while the call or the answer is still arriving, and draw the partial
+  arguments (`parsePartialJSON(call.arguments)`) so the view grows in place; route an allowed
+  action that changes something back to the model, whose tool asks through `ToolApproval`.
+- **Don't:** wait for the whole tree before drawing anything, or answer an action the allow-list
+  does not name with anything but a notice that nothing ran.
+
 ## Actions go through the app
 
 A node may carry `action: { name, args }` only on an actionable component. The view never runs it:
