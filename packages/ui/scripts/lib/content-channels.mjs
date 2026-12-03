@@ -568,7 +568,7 @@ export const CHAT_COMPONENTS = {
   }
 }
 
-export const CHAT_FOLDERS = new Set(
+const CHAT_FOLDERS = new Set(
   Object.values(CHAT_COMPONENTS)
     .filter((entry) => !entry.part)
     .map((entry) => entry.folder)

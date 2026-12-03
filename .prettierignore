@@ -13,3 +13,4 @@ packages/ui/llms/
 packages/ui/docs/migration-v6-maps.md
 
 packages/icons/docs/ICONS.md
+packages/ui/src/utils/lib/generative-validate.d.ts

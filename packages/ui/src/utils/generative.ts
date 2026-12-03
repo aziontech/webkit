@@ -1,15 +1,15 @@
-import {
-  GENERATIVE_LIMITS,
-  GENERATIVE_TEXT,
-  generativeNodeState as nodeState,
-  validateGenerativeTree as validateTree
-} from '../catalog/generative.js'
 import type {
   GenerativeCatalog,
   GenerativeIssue,
   GenerativeNode,
   GenerativeTree
 } from './lib/generative-types'
+import {
+  GENERATIVE_LIMITS,
+  GENERATIVE_TEXT,
+  generativeNodeState as nodeState,
+  validateGenerativeTree as validateTree
+} from './lib/generative-validate.js'
 
 export type {
   GenerativeAction,
@@ -58,9 +58,24 @@ export function generativeNodeState(
 
 let loading: Promise<GenerativeCatalog> | null = null
 
+function isGenerativeCatalog(value: unknown): value is GenerativeCatalog {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'version' in value &&
+    value.version === 1 &&
+    'components' in value &&
+    typeof value.components === 'object'
+  )
+}
+
 export function loadGenerativeCatalog(): Promise<GenerativeCatalog> {
   loading ??= import('../../catalog/generative.json').then(
-    (module) => module.default as unknown as GenerativeCatalog,
+    (module) => {
+      const catalog: unknown = module.default
+      if (!isGenerativeCatalog(catalog)) throw new Error('catalog/generative.json is not version 1')
+      return catalog
+    },
     (error: unknown) => {
       loading = null
       throw error

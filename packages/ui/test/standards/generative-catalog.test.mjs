@@ -12,7 +12,7 @@ import {
   specUnion
 } from '../../scripts/lib/generative-catalog.mjs'
 import { GENERATIVE_EXAMPLE } from '../../src/catalog/queries/generative.js'
-import { validateGenerativeTree } from '../../src/catalog/generative.js'
+import { validateGenerativeTree } from '../../src/utils/lib/generative-validate.js'
 
 const PKG = join(dirname(fileURLToPath(import.meta.url)), '../..')
 const generative = JSON.parse(readFileSync(join(PKG, GENERATIVE_FILE), 'utf8'))

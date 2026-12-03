@@ -1,8 +1,8 @@
 /**
- * @typedef {import('../utils/lib/generative-types').GenerativeCatalog} GenerativeCatalog
- * @typedef {import('../utils/lib/generative-types').GenerativeCatalogEntry} GenerativeCatalogEntry
- * @typedef {import('../utils/lib/generative-types').GenerativeIssue} GenerativeIssue
- * @typedef {import('../utils/lib/generative-types').GenerativeNode} GenerativeNode
+ * @typedef {import('./generative-types').GenerativeCatalog} GenerativeCatalog
+ * @typedef {import('./generative-types').GenerativeCatalogEntry} GenerativeCatalogEntry
+ * @typedef {import('./generative-types').GenerativeIssue} GenerativeIssue
+ * @typedef {import('./generative-types').GenerativeNode} GenerativeNode
  * @typedef {'valid' | 'pending' | 'invalid'} GenerativeNodeStateName
  * @typedef {{ state: GenerativeNodeStateName, issues: GenerativeIssue[] }} GenerativeNodeState
  * @typedef {{ partial?: boolean }} GenerativeValidateOptions

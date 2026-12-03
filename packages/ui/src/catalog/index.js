@@ -1,11 +1,11 @@
 export { LAYOUT_CLASS_FAMILIES } from '../eslint-plugin/lib/layout-classes.js'
-export { loadCatalog, loadCatalogFrom } from './catalog.js'
 export {
   GENERATIVE_LIMITS,
   generativeNodeState,
   validateGenerativeTree,
   validateGenerativeValue
-} from './generative.js'
+} from '../utils/lib/generative-validate.js'
+export { loadCatalog, loadCatalogFrom } from './catalog.js'
 export {
   getBestPractices,
   getBlock,

@@ -1,7 +1,7 @@
-import { GENERATIVE_LIMITS, validateGenerativeTree } from '../generative.js'
+import { GENERATIVE_LIMITS, validateGenerativeTree } from '../../utils/lib/generative-validate.js'
 import { NOT_AVAILABLE } from '../lib/results.js'
 
-export const GENERATIVE_HOW_TO = [
+const GENERATIVE_HOW_TO = [
   'A generated view is a JSON array of nodes: { component, props?, children?, key?, action? }.',
   '`component` is a PascalCase name from this catalog; `props` follows its JSON Schema (no other keys).',
   '`children` follows the entry: "none" takes none, "text" takes strings, { components } takes those nodes (and strings when it lists "text").',

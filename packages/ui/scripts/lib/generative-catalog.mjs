@@ -12,7 +12,7 @@ const SRC = join(PKG_ROOT, 'src')
 
 export const GENERATIVE_FILE = 'catalog/generative.json'
 
-export const DEFAULT_CAPS = { maxLength: 300, maxItems: 50 }
+const DEFAULT_CAPS = { maxLength: 300, maxItems: 50 }
 
 const LONG_TEXT = { description: 1000, emptyDescription: 1000, label: 500, code: 8000 }
 
@@ -47,7 +47,7 @@ function closing(text, start, open, close) {
 
 let typeIndex = null
 
-export function sourceTypes() {
+function sourceTypes() {
   if (typeIndex) return typeIndex
   typeIndex = new Map()
   for (const file of walk(SRC)) {
@@ -104,7 +104,7 @@ function wrapped(text) {
   return closing(text, 0, '(', ')') === text.length - 1
 }
 
-export function parseType(input, seen = new Set()) {
+function parseType(input, seen = new Set()) {
   const raw = String(input ?? '')
     .replace(/\/\*\*[\s\S]*?\*\//g, '')
     .trim()
@@ -193,7 +193,7 @@ function flatten(type) {
 const jsonType = (value) =>
   value === null ? 'null' : typeof value === 'number' ? 'number' : typeof value
 
-export function toSchema(type, { path, caps, drop }) {
+function toSchema(type, { path, caps, drop }) {
   const cap = (key, fallback) => caps[path] ?? fallback
   if (!type) return null
   const members = flatten(type)
@@ -276,7 +276,7 @@ function itemCaps(caps, path) {
   return Object.fromEntries(Object.entries(caps).filter(([key]) => key !== path))
 }
 
-export function specTypeText(typeText) {
+function specTypeText(typeText) {
   const text = unquote(String(typeText ?? '').replace(/\\/g, ''))
   const named = text.match(/^`?(\w+)`?\s*\(`([^`]+)`\)$/)
   return named ? named[2] : text.replace(/`/g, '')
