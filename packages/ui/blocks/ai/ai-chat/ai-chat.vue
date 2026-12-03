@@ -12,7 +12,6 @@
   } from '@aziontech/ui/prompt-input'
   import PromptQueue from '@aziontech/ui/prompt-queue'
   import SuggestionGroup, { type SuggestionGroupItem } from '@aziontech/ui/suggestion-group'
-  import type { ToolCallStatus } from '@aziontech/ui/tool-call'
   import { useAiChatTools } from '@aziontech/ui/use-ai-chat-tools'
   import { useAiChatVersions } from '@aziontech/ui/use-ai-chat-versions'
   import { useLocale } from '@aziontech/ui/use-locale'
@@ -23,11 +22,11 @@
     type AiChatMessage,
     type AiChatQueuedMessage,
     type AiChatSendContent,
-    type AiChatStructuredOutputPart,
+    type AiChatStructuredView,
     type AiChatTool,
     type AiChatToolAnswer,
     type AiChatToolCallPart,
-    type AiChatToolResultPart,
+    type AiChatToolView,
     type AiChatUiResourcePart,
     contentOf,
     hasAnswer,
@@ -168,14 +167,9 @@
     /** A resizable side pane beside the conversation, given as a Resizable handle and pane, such as an artifact canvas. */
     canvas?(): unknown
     /** Your own view of a tool's result, shown under the call's row, such as a StatTile or a Chart; render nothing for tools you leave to the row. */
-    tool?(props: {
-      call: AiChatToolCallPart
-      result?: AiChatToolResultPart
-      status: ToolCallStatus
-      tool?: AiChatTool
-    }): unknown
+    tool?(props: AiChatToolView): unknown
     /** Your own view of a structured answer, in place of its JSON; `data` is the partial object while it streams. */
-    structured?(props: { part: AiChatStructuredOutputPart; data: unknown }): unknown
+    structured?(props: AiChatStructuredView): unknown
   }>()
 
   const slots = useSlots()
@@ -372,9 +366,7 @@
           :busy="loading && turn === last"
           :ready="state === 'ready'"
           :stopped="stopped(turn)"
-          :questions="chatTools.questions.value[turn.id]"
-          :ask-of="chatTools.askOf"
-          :edit-of="chatTools.editOf"
+          :chat-tools="chatTools"
           :resolve-app-url="resolveAppUrl"
           :versions="versions"
           @retry="emit('retry', $event, turn)"
@@ -383,12 +375,6 @@
           @branch="(event) => emit('branch', event, turn)"
           @edit-prompt="(event, text) => emit('edit', event, turn, text)"
           @version-change="(next) => emit('version-change', next)"
-          @answer-tool="chatTools.answerTool"
-          @edit="chatTools.setEdit"
-          @approve="chatTools.approve"
-          @deny="chatTools.deny"
-          @answer="chatTools.answer"
-          @skip="chatTools.skip"
           @app-message="(message, part, reply) => emit('app-message', message, part, reply)"
         >
           <template #end>

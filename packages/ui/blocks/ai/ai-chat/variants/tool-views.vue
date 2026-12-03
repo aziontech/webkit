@@ -14,13 +14,6 @@
     requestsTrend: number[]
   }
 
-  interface Diagnosis {
-    workload?: string
-    status?: string
-    cause?: string
-    nextStep?: string
-  }
-
   const messages: AiChatMessage[] = [
     {
       id: 'q1',
@@ -80,7 +73,8 @@
   }
 
   const metricsOf = (output: unknown) => output as Metrics
-  const diagnosisOf = (data: unknown) => (data ?? {}) as Diagnosis
+  const diagnosisOf = (data: unknown) =>
+    (data ?? {}) as Partial<Record<'workload' | 'status' | 'cause' | 'nextStep', string>>
 </script>
 
 <template>

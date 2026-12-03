@@ -3,12 +3,13 @@
   import CodeBlock from '@aziontech/ui/code-block'
   import ImageGallery from '@aziontech/ui/image-gallery'
   import ToolApproval from '@aziontech/ui/tool-approval'
-  import ToolCall, { type ToolCallStatus } from '@aziontech/ui/tool-call'
+  import ToolCall from '@aziontech/ui/tool-call'
   import {
     type AiChatQuestion,
     type AiChatTool,
     type AiChatToolCallPart,
     type AiChatToolResultPart,
+    type AiChatToolView,
     answerable,
     approvalOf,
     json,
@@ -17,9 +18,6 @@
     toolContentOf,
     toolStatusOf
   } from '@aziontech/ui/utils/ai-chat'
-  import { useSlots } from 'vue'
-
-  import { hasContent } from '../lib/ai-chat-slot'
 
   defineProps<{
     call: AiChatToolCallPart
@@ -41,14 +39,8 @@
 
   defineSlots<{
     /** Your own view of the tool's result, under its row. */
-    tool?(props: {
-      call: AiChatToolCallPart
-      result?: AiChatToolResultPart
-      status: ToolCallStatus
-    }): unknown
+    tool?(props: Omit<AiChatToolView, 'tool'>): unknown
   }>()
-
-  const slots = useSlots()
 </script>
 
 <template>
@@ -127,21 +119,12 @@
         />
       </template>
     </ToolCall>
-    <div
-      v-if="
-        (!needsApproval(call) || approvalOf(call) === 'approved') &&
-        slots.tool &&
-        hasContent(slots.tool({ call, result, status: toolStatusOf(call, result) }))
-      "
-      class="flex min-w-0 flex-col gap-(--spacing-sm)"
-      data-testid="ai-chat-tool-segment__view"
-    >
-      <slot
-        name="tool"
-        :call="call"
-        :result="result"
-        :status="toolStatusOf(call, result)"
-      />
-    </div>
+    <slot
+      v-if="!needsApproval(call) || approvalOf(call) === 'approved'"
+      name="tool"
+      :call="call"
+      :result="result"
+      :status="toolStatusOf(call, result)"
+    />
   </template>
 </template>

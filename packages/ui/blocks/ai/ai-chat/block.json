@@ -56,7 +56,6 @@
   "files": [
     "sample.ts",
     "lib/ai-chat-failure.ts",
-    "lib/ai-chat-slot.ts",
     "composables/use-composer-focus.ts",
     "composables/use-wide-screen.ts",
     "parts/ai-chat-artifact.vue",

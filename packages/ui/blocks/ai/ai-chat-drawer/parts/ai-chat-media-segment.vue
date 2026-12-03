@@ -10,6 +10,7 @@
   import {
     type AiChatSegment,
     type AiChatStructuredOutputPart,
+    type AiChatStructuredView,
     documentNameOf,
     json,
     stopSubagent,
@@ -18,16 +19,15 @@
     subagentTextOf
   } from '@aziontech/ui/utils/ai-chat'
   import VideoPlayer from '@aziontech/ui/video-player'
-  import { computed, type FunctionalComponent, h, ref } from 'vue'
-
-  import { hasContent } from '../lib/ai-chat-slot'
+  import { computed, ref } from 'vue'
 
   const props = withDefaults(defineProps<{ segment: AiChatSegment; trusted?: boolean }>(), {
     trusted: false
   })
 
-  const slots = defineSlots<{
-    structured?(props: { part: AiChatStructuredOutputPart; data: unknown }): unknown
+  defineSlots<{
+    /** Your own view of a structured answer, in place of its JSON. */
+    structured?(props: AiChatStructuredView): unknown
   }>()
 
   const loaded = ref(false)
@@ -53,34 +53,15 @@
 
   const held = computed(() => !props.trusted && !loaded.value && remoteOrigin.value !== '')
 
+  const dataOf = (part: AiChatStructuredOutputPart): unknown =>
+    part.status === 'complete' ? part.data : part.partial
+
   const mediaWord = computed(() => {
     const type = props.segment.type
     if (type === 'gallery') return 'image'
     if (type === 'document') return 'document'
     return type
   })
-
-  const StructuredView: FunctionalComponent<{ part: AiChatStructuredOutputPart }> = ({ part }) => {
-    const nodes = slots.structured?.({
-      part,
-      data: part.status === 'complete' ? part.data : part.partial
-    })
-    if (Array.isArray(nodes) && hasContent(nodes))
-      return h(
-        'div',
-        { class: 'min-w-0', 'data-testid': 'ai-chat-media-segment__structured' },
-        nodes
-      )
-    const code = structuredOf(part)
-    if (!code) return null
-    return h(CodeBlock, {
-      code,
-      language: 'json',
-      showLineNumbers: false,
-      'aria-busy': part.status === 'streaming' || undefined
-    })
-  }
-  StructuredView.props = ['part']
 </script>
 
 <template>
@@ -162,9 +143,19 @@
     >
       {{ segment.part.errorMessage || 'The answer did not match the expected format.' }}
     </Alert>
-    <StructuredView
+    <slot
       v-else
+      name="structured"
       :part="segment.part"
-    />
+      :data="dataOf(segment.part)"
+    >
+      <CodeBlock
+        v-if="structuredOf(segment.part)"
+        :code="structuredOf(segment.part)"
+        language="json"
+        :show-line-numbers="false"
+        :aria-busy="segment.part.status === 'streaming' || undefined"
+      />
+    </slot>
   </template>
 </template>

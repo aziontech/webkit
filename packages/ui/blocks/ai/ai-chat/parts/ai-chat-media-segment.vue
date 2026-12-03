@@ -10,6 +10,7 @@
   import {
     type AiChatSegment,
     type AiChatStructuredOutputPart,
+    type AiChatStructuredView,
     documentNameOf,
     json,
     stopSubagent,
@@ -18,9 +19,7 @@
     subagentTextOf
   } from '@aziontech/ui/utils/ai-chat'
   import VideoPlayer from '@aziontech/ui/video-player'
-  import { computed, ref, useSlots } from 'vue'
-
-  import { hasContent } from '../lib/ai-chat-slot'
+  import { computed, ref } from 'vue'
 
   const props = withDefaults(defineProps<{ segment: AiChatSegment; trusted?: boolean }>(), {
     trusted: false
@@ -28,10 +27,8 @@
 
   defineSlots<{
     /** Your own view of a structured answer, in place of its JSON. */
-    structured?(props: { part: AiChatStructuredOutputPart; data: unknown }): unknown
+    structured?(props: AiChatStructuredView): unknown
   }>()
-
-  const slots = useSlots()
 
   const loaded = ref(false)
 
@@ -146,27 +143,19 @@
     >
       {{ segment.part.errorMessage || 'The answer did not match the expected format.' }}
     </Alert>
-    <div
-      v-else-if="
-        slots.structured &&
-        hasContent(slots.structured({ part: segment.part, data: dataOf(segment.part) }))
-      "
-      class="flex min-w-0 flex-col gap-(--spacing-sm)"
-      :aria-busy="segment.part.status === 'streaming' || undefined"
-      data-testid="ai-chat-media-segment__structured"
+    <slot
+      v-else
+      name="structured"
+      :part="segment.part"
+      :data="dataOf(segment.part)"
     >
-      <slot
-        name="structured"
-        :part="segment.part"
-        :data="dataOf(segment.part)"
+      <CodeBlock
+        v-if="structuredOf(segment.part)"
+        :code="structuredOf(segment.part)"
+        language="json"
+        :show-line-numbers="false"
+        :aria-busy="segment.part.status === 'streaming' || undefined"
       />
-    </div>
-    <CodeBlock
-      v-else-if="structuredOf(segment.part)"
-      :code="structuredOf(segment.part)"
-      language="json"
-      :show-line-numbers="false"
-      :aria-busy="segment.part.status === 'streaming' || undefined"
-    />
+    </slot>
   </template>
 </template>
