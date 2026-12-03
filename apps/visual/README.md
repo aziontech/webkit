@@ -58,7 +58,7 @@ control icons as failed (`Button failed to load, iconName = …`), which Safari 
 
 ```bash
 pnpm build:docs
-docker run --rm --ipc=host -v "$PWD":/w -w /w/apps/visual mcr.microsoft.com/playwright:v1.62.0-noble \
+docker run --rm --ipc=host -v "$PWD":/w -w /w/apps/visual mcr.microsoft.com/playwright:v1.65.2-noble \
   sh -c 'npx playwright install msedge && npx playwright test -c playwright.engines.config.ts'
 ENGINES_SCOPE=first npx playwright test -c playwright.engines.config.ts --project=phone-webkit   # first example only
 ```
@@ -134,7 +134,7 @@ enough to catch a legend swatch.
 ## Baselines
 
 `baselines/` is committed and is the CI contract. Screenshots differ between machines (font
-rasterization), so baselines are generated only in `mcr.microsoft.com/playwright:v1.62.0-noble`,
+rasterization), so baselines are generated only in `mcr.microsoft.com/playwright:v1.65.2-noble`,
 the image the `visual` job in `.github/workflows/governance.yml` runs in. To regenerate them for a
 branch, dispatch `.github/workflows/visual-baselines.yml` (`pnpm update:baselines`) and
 commit the artifact after reviewing it; the `baselines-regenerate` skill describes the flow. Locally,
@@ -142,7 +142,7 @@ run the suite inside the same image:
 
 ```bash
 docker run --rm --ipc=host -v "$PWD":/w -w /w/apps/visual \
-  mcr.microsoft.com/playwright:v1.62.0-noble npx playwright test
+  mcr.microsoft.com/playwright:v1.65.2-noble npx playwright test
 ```
 
 ## Reviewing a change

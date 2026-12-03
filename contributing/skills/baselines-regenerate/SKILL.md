@@ -17,7 +17,7 @@ suite lives in `apps/visual` (Playwright, `pnpm test:visual`): it serves the bui
 first example of every component (`/frame/example/<dir>/<file>`), the primary state of every block
 (`/frame/block/<id>/<state>`), every state of the AI blocks, every demo route, and the geometry checks
 in `tests/geometry.spec.ts`. Baselines live in `apps/visual/baselines/` and are valid only when
-rendered in `mcr.microsoft.com/playwright:v1.62.0-noble` (the CI job runs in that image), so a run
+rendered in `mcr.microsoft.com/playwright:v1.65.2-noble` (the CI job runs in that image), so a run
 on a laptop outside the container would poison the folder. Regeneration happens in CI through the
 `Visual baselines` workflow
 ([`visual-baselines.yml`](../../../.github/workflows/visual-baselines.yml)) and the artifact is
@@ -67,7 +67,7 @@ committed by hand. This skill is that end-to-end flow.
 9. **Report** (format below).
 
 Locally, the same container gives the same pixels:
-`docker run --rm --ipc=host -v "$PWD":/w -w /w/apps/visual mcr.microsoft.com/playwright:v1.62.0-noble npx playwright test --update-snapshots=all`
+`docker run --rm --ipc=host -v "$PWD":/w -w /w/apps/visual mcr.microsoft.com/playwright:v1.65.2-noble npx playwright test --update-snapshots=all`
 after `pnpm build:docs && pnpm build:demos`. Use it to look at a change before dispatching; the
 committed baselines still come from the workflow or from that exact image.
 
@@ -95,7 +95,7 @@ A list longer than 50 files per group is cut to 50 lines plus `and <n> more`; th
 
 ## Rules
 
-- Never commit baselines rendered outside `mcr.microsoft.com/playwright:v1.62.0-noble`.
+- Never commit baselines rendered outside `mcr.microsoft.com/playwright:v1.65.2-noble`.
 - Never mix unrelated files into the baseline commit, and never commit a diff you cannot explain.
 - Regenerate **after** merging `main`.
 
