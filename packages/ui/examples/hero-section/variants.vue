@@ -27,7 +27,7 @@
     <HeroSection
       variant="copy-beside-art"
       eyebrow="AWS Alternative Comparison"
-      title="AWS sells services. Your team becomes the integrator."
+      title="Stop being the integrator"
       description="Azion delivers one platform, distributed by default."
       :primary-action="{ label: 'Talk to sales', href: '/contact', trailing: true }"
       illustration="global-network"

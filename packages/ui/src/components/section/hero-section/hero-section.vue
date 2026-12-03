@@ -24,7 +24,7 @@
   export type HeroSectionVariant =
     'center' | 'title-band' | 'center-band' | 'compact-band' | 'copy-beside-art' | 'copy-on-top-art'
 
-  /** Length of the headline: `short` sets it on the narrow headline measure, `long` lets it take the whole column. */
+  /** Length of the headline: `short` sets it on a measure derived from its length, in two balanced lines; `long` lets it take the whole column. */
   export type HeroSectionTitleLength = 'short' | 'long'
 
   /** Vertical rhythm of the band. */
@@ -118,9 +118,10 @@
     /** Height of the site header above the band, taken out of a band that fills a screen; defaults to the SiteHeaderSection bar's token, any CSS length, empty for a page with no header above it. */
     headerOffset?: string
     /**
-     * Length of the headline: `short` sets it on the site's narrow headline measure in the
-     * centered layouts, so a four-to-seven-word headline breaks over two balanced lines while the
-     * sentence under it keeps the full column; `long` lets the headline take the whole column.
+     * Length of the headline: `short` (up to 45 characters) sets it on a measure derived from its
+     * length in the centered layouts, so it breaks over two balanced lines while the sentence under
+     * it keeps the full column; `long` (46 to 55 characters) lets the headline take the whole
+     * column, still in two lines.
      */
     titleLength?: HeroSectionTitleLength
     /** Drops the dot texture of the `center` layout. */
@@ -207,12 +208,9 @@
   })
 
   const titleWidth = computed(() => {
-    const long = props.titleLength === 'long'
-    if (props.variant === 'center') return long ? '3xl' : 'xl'
-    if (props.variant === 'copy-beside-art' || props.variant === 'copy-on-top-art') return 'xl'
-    if (props.variant === 'center-band' || props.variant === 'compact-band')
-      return long ? '3xl' : '2xl'
-    return '4xl'
+    if (props.variant === 'title-band') return '4xl'
+    if (props.variant === 'copy-beside-art') return 'xl'
+    return props.variant === 'copy-on-top-art' || props.titleLength === 'short' ? '2xl' : '3xl'
   })
 
   const narrowTitle = computed(
@@ -290,7 +288,8 @@
     data-slot="hero-section"
     :data-variant="variant"
     :data-title-measure="narrowTitle ? 'narrow' : null"
-    class="scroll-mt-(--spacing-2xl) data-[title-measure=narrow]:[&_h1]:max-w-(--container-lg)"
+    :style="narrowTitle ? { '--hero-section-title-chars': headline.length } : undefined"
+    class="scroll-mt-(--spacing-2xl) data-[title-measure=narrow]:[&_h1]:max-w-[min(100%,max(var(--container-lg),calc(var(--hero-section-title-chars)*0.4ch+3ch)))]"
   >
     <Hero
       v-if="title"

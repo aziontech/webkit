@@ -160,6 +160,29 @@ describe('HeroSection', () => {
     }
   })
 
+  it('sizes the narrow headline measure from the rendered headline, highlight included', () => {
+    const { getByTestId } = band({ variant: 'center', titleHighlight: HIGHLIGHT })
+
+    expect(getByTestId(TESTID).style.getPropertyValue('--hero-section-title-chars')).toBe(
+      String(`${HIGHLIGHT} ${TITLE}`.length)
+    )
+    expect(getByTestId(TESTID).className).toContain(
+      'data-[title-measure=narrow]:[&_h1]:max-w-[min(100%,max(var(--container-lg),calc(var(--hero-section-title-chars)*0.4ch+3ch)))]'
+    )
+  })
+
+  it('sets no headline measure off the narrow measure', () => {
+    for (const props of [
+      { variant: 'title-band', titleLength: 'long' },
+      { variant: 'compact-band' },
+      { variant: 'copy-on-top-art' }
+    ]) {
+      const { getByTestId, unmount } = band(props)
+      expect(getByTestId(TESTID).style.getPropertyValue('--hero-section-title-chars')).toBe('')
+      unmount()
+    }
+  })
+
   it('passes size to the hero rhythm', () => {
     const { getByTestId } = band({ size: 'large' })
 
@@ -178,10 +201,10 @@ describe('HeroSection', () => {
     expect(getByTestId(HERO_TITLE_TESTID).getAttribute('data-width')).toBe('4xl')
   })
 
-  it('sets the centered headline in the narrow column by default', () => {
+  it('sets the centered copy in the 2xl column by default', () => {
     const { getByTestId } = band({ variant: 'center' })
 
-    expect(getByTestId(HERO_TITLE_TESTID).getAttribute('data-width')).toBe('xl')
+    expect(getByTestId(HERO_TITLE_TESTID).getAttribute('data-width')).toBe('2xl')
   })
 
   it('widens the centered headline column with titleLength=long', () => {
@@ -190,17 +213,17 @@ describe('HeroSection', () => {
     expect(getByTestId(HERO_TITLE_TESTID).getAttribute('data-width')).toBe('3xl')
   })
 
-  it.each([['copy-beside-art', 'xl']] as const)(
-    'ignores titleLength with variant=%s',
-    (variant, width) => {
-      const short = band({ variant, titleLength: 'short' })
-      expect(short.getByTestId(HERO_TITLE_TESTID).getAttribute('data-width')).toBe(width)
-      short.unmount()
+  it.each([
+    ['copy-beside-art', 'xl'],
+    ['copy-on-top-art', '2xl']
+  ] as const)('ignores titleLength with variant=%s', (variant, width) => {
+    const short = band({ variant, titleLength: 'short' })
+    expect(short.getByTestId(HERO_TITLE_TESTID).getAttribute('data-width')).toBe(width)
+    short.unmount()
 
-      const long = band({ variant, titleLength: 'long' })
-      expect(long.getByTestId(HERO_TITLE_TESTID).getAttribute('data-width')).toBe(width)
-    }
-  )
+    const long = band({ variant, titleLength: 'long' })
+    expect(long.getByTestId(HERO_TITLE_TESTID).getAttribute('data-width')).toBe(width)
+  })
 
   it.each(['center', 'copy-beside-art'] as const)('fills a screen with variant=%s', (variant) => {
     const { getByTestId } = band({ variant })

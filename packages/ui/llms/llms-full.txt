@@ -1766,7 +1766,7 @@ Do, Don't, the Vue samples and what enforces each key, in full: `foundations/key
 | SD-04 | Action labels come from the Azion UI list |
 | SD-05 | A band hero is followed by no gap |
 | SD-06 | The client marquee belongs to the screen hero |
-| SD-07 | A short headline breaks in two lines, a long one in three |
+| SD-07 | A hero headline holds two lines, never three |
 | SD-08 | Retired; the ID is not reused |
 | SD-09 | Every hero has an eyebrow with the `//` prefix |
 | SD-10 | Section eyebrows are optional and plain |
