@@ -8,6 +8,7 @@
   import Tag from '../../../content/tag/tag.vue'
   import StatusIndicator from '../../../feedback/status-indicator/status-indicator.vue'
   import { useFlowDiagramMapContext } from '../composables/use-flow-diagram-map-context'
+  import { useFlowDiagramNodeMove } from '../composables/use-flow-diagram-node-move'
   import FlowDiagramDescription from '../flow-diagram-description/flow-diagram-description.vue'
   import FlowDiagramFooter from '../flow-diagram-footer/flow-diagram-footer.vue'
   import FlowDiagramItem from '../flow-diagram-item/flow-diagram-item.vue'
@@ -48,6 +49,17 @@
   const actionable = computed(() => Boolean(map.renderActions()))
   const header = computed(() => Boolean(icon.value || props.node.eyebrow || status.value))
 
+  const movable = computed(() => map.movable.value)
+  const offset = computed(() => (movable.value ? map.offsetOf(props.node.id) : null))
+  const offsetStyle = computed(() =>
+    offset.value ? { translate: `${offset.value.x}px ${offset.value.y}px` } : undefined
+  )
+  const name = computed(() => props.node.title || kind.value || props.node.id)
+  const { moving, onPointerdown, onPointermove, onPointerup, onKeydown } = useFlowDiagramNodeMove(
+    () => props.node.id,
+    map
+  )
+
   onBeforeUnmount(() => map.preview(null))
 
   const NodeActions = (): unknown => map.renderActions()?.(props.node)
@@ -58,10 +70,31 @@
     'data-[severity=danger]:border-(--danger-mark) data-[severity=warning]:border-(--warning-mark) data-[dashed]:border-dashed ' +
     'data-[selected]:outline-2 data-[selected]:outline-offset-2 data-[selected]:outline-(--accent) ' +
     'group/node data-[faded]:border-(--border-muted) data-[faded]:shadow-none data-[faded]:[&_i]:opacity-50 data-[disabled]:opacity-50 ' +
-    'group-data-[row]/flow-diagram:w-(--size-56) group-data-[uniform]/flow-diagram:h-full'
+    'group-data-[row]/flow-diagram:w-(--size-56) group-data-[uniform]/flow-diagram:h-full ' +
+    'hover:z-3 focus-within:z-3 data-[selected]:z-2 has-[[data-pending]]:z-3 data-[movable]:cursor-grab data-[moving]:z-4 data-[moving]:cursor-grabbing ' +
+    'data-[moving]:select-none data-[moving]:shadow-(--shadow-md)'
+
+  const ACTIONS_CLASS =
+    'absolute end-(--spacing-sm) top-0 z-1 flex -translate-y-3/4 items-center gap-(--spacing-2xs) rounded-(--shape-control) border border-solid ' +
+    'border-(--border-default) bg-(--bg-surface-raised) p-(--spacing-2xs) shadow-(--shadow-sm) empty:hidden ' +
+    'pointer-events-none opacity-0 transition-opacity duration-fast-02 ease-productive-entrance motion-reduce:transition-none ' +
+    'group-hover/node:pointer-events-auto group-hover/node:opacity-100 group-focus-within/node:pointer-events-auto group-focus-within/node:opacity-100 ' +
+    'group-data-[selected]/node:pointer-events-auto group-data-[selected]/node:opacity-100 has-[[data-pending]]:pointer-events-auto has-[[data-pending]]:opacity-100 ' +
+    'pointer-coarse:pointer-events-auto pointer-coarse:static pointer-coarse:translate-y-0 pointer-coarse:justify-end pointer-coarse:rounded-none ' +
+    'pointer-coarse:border-0 pointer-coarse:border-t ' +
+    'pointer-coarse:border-(--border-muted) pointer-coarse:bg-transparent pointer-coarse:px-(--spacing-md) pointer-coarse:py-(--spacing-xs) ' +
+    'pointer-coarse:opacity-100 pointer-coarse:shadow-none'
+
+  const MOVE_CLASS =
+    'absolute start-1/2 top-0 z-1 flex h-(--size-4) w-(--size-8) -translate-1/2 cursor-grab touch-none items-center justify-center rounded-full border ' +
+    'border-solid border-(--border-default) bg-(--bg-surface-raised) text-(--text-muted) outline-none ' +
+    'opacity-0 transition-opacity duration-fast-02 ease-productive-entrance motion-reduce:transition-none group-hover/node:opacity-100 ' +
+    'focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-(--ring-color) ' +
+    'pointer-coarse:opacity-100 hover:text-(--text-default) rtl:translate-x-1/2'
 
   const TITLE_CLASS =
-    'inline-flex min-h-6 min-w-0 items-center pointer-coarse:min-h-11 rounded-(--shape-control) text-start text-label-md wrap-break-word text-(--text-default) outline-none group-data-[faded]/node:text-(--text-muted) ' +
+    'inline-flex min-h-6 min-w-0 items-center pointer-coarse:min-h-11 rounded-(--shape-control) text-start text-label-md wrap-break-word ' +
+    'text-(--text-default) outline-none group-data-[faded]/node:text-(--text-muted) ' +
     'focus-visible:ring-2 focus-visible:ring-(--ring-color)'
 
   const SELECT_CLASS = `${TITLE_CLASS} cursor-pointer hover:underline underline-offset-2`
@@ -98,12 +131,39 @@
     :data-disabled="node.disabled || null"
     :data-dashed="node.dashed || unbound || null"
     :data-state="collapsible ? (open ? 'open' : 'closed') : undefined"
+    :data-movable="movable || null"
+    :data-moving="moving || null"
     :aria-disabled="node.disabled || undefined"
     :data-testid="`${testId}__node`"
+    :style="offsetStyle"
     :class="WRAPPER_CLASS"
     @pointerenter="map.preview(node.id)"
     @pointerleave="map.preview(null)"
+    @pointerdown="onPointerdown"
+    @pointermove="onPointermove"
+    @pointerup="onPointerup"
+    @pointercancel="onPointerup"
   >
+    <button
+      v-if="movable"
+      type="button"
+      data-slot="flow-diagram-move"
+      :aria-label="t('flowDiagram.move', { name })"
+      aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight"
+      :data-testid="`${testId}__move`"
+      :class="MOVE_CLASS"
+      @keydown="onKeydown"
+    >
+      <span
+        data-slot="touch-target"
+        aria-hidden="true"
+        class="absolute top-1/2 start-1/2 hidden size-11 -translate-1/2 pointer-coarse:block"
+      />
+      <i
+        class="az az-move text-body-xs leading-none"
+        aria-hidden="true"
+      />
+    </button>
     <div data-slot="flow-diagram-anchor">
       <div
         v-if="header"
@@ -185,16 +245,16 @@
           :data-testid="`${testId}__badge`"
           class="shrink-0"
         />
-        <span
-          v-if="actionable"
-          data-slot="flow-diagram-title-actions"
-          :data-testid="`${testId}__actions`"
-          class="ms-auto flex shrink-0 items-center gap-(--spacing-2xs) empty:hidden"
-        >
-          <NodeActions />
-        </span>
       </div>
     </div>
+    <span
+      v-if="actionable"
+      data-slot="flow-diagram-title-actions"
+      :data-testid="`${testId}__actions`"
+      :class="ACTIONS_CLASS"
+    >
+      <NodeActions />
+    </span>
     <FlowDiagramDescription v-if="node.description">{{ node.description }}</FlowDiagramDescription>
     <FlowDiagramFooter v-if="node.metrics?.length">
       <FlowDiagramItem

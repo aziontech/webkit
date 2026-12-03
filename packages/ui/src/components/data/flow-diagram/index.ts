@@ -51,6 +51,7 @@ export type {
   FlowDiagramNodeData,
   FlowDiagramNodeField,
   FlowDiagramNodeMetric,
+  FlowDiagramNodePosition,
   FlowDiagramNodeType,
   FlowDiagramOrientation,
   FlowDiagramProps,

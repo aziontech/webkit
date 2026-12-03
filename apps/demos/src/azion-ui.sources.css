@@ -272,6 +272,7 @@
 @source "../node_modules/@aziontech/ui/src/components/data/flow-diagram/composables/use-flow-diagram-connectors.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/flow-diagram/composables/use-flow-diagram-fit.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/flow-diagram/composables/use-flow-diagram-map-context.ts";
+@source "../node_modules/@aziontech/ui/src/components/data/flow-diagram/composables/use-flow-diagram-node-move.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/flow-diagram/composables/use-flow-diagram-paths.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/flow-diagram/flow-diagram-description/flow-diagram-description.vue";
 @source "../node_modules/@aziontech/ui/src/components/data/flow-diagram/flow-diagram-footer/flow-diagram-footer.vue";

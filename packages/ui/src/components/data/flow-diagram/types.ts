@@ -187,3 +187,11 @@ export interface FlowDiagramGroupData {
   /** Dashed frame, for a part outside your control or protection. */
   dashed?: boolean
 }
+
+/** Where a node was moved to, in pixels from its place in the layout. */
+export interface FlowDiagramNodePosition {
+  /** Horizontal distance; positive moves it right. */
+  x: number
+  /** Vertical distance; positive moves it down. */
+  y: number
+}

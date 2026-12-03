@@ -107,3 +107,16 @@ export const routeEdges = (canvas: HTMLElement, edges: MapEdge[]): MapPath[] => 
     return [routeOne(edge, from, to, stops, draw)]
   })
 }
+
+export const extentOf = (canvas: HTMLElement): { width: number; height: number } => {
+  const origin = originOf(canvas)
+  let width = canvas.offsetWidth
+  let height = canvas.offsetHeight
+  canvas.querySelectorAll<HTMLElement>('[data-map-id]').forEach((el) => {
+    if (!el.style.translate) return
+    const rect = el.getBoundingClientRect()
+    width = Math.max(width, Math.ceil((rect.right - origin.left) / origin.scale))
+    height = Math.max(height, Math.ceil((rect.bottom - origin.top) / origin.scale))
+  })
+  return { width, height }
+}

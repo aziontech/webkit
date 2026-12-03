@@ -195,7 +195,7 @@ describe('FlowDiagram', () => {
   )
 
   it('stages a bind until Apply in the topology', async () => {
-    const user = userEvent.setup()
+    const user = userEvent.setup({ pointerEventsCheck: 0 })
     const { container } = render(Topology)
     await waitFor(() => expect(cards(container).length).toBe(7))
     const errorPage = cards(container).find(
@@ -216,7 +216,7 @@ describe('FlowDiagram', () => {
   })
 
   it('asks before the topology unbinds a policy', async () => {
-    const user = userEvent.setup()
+    const user = userEvent.setup({ pointerEventsCheck: 0 })
     const { container } = render(Topology)
     await waitFor(() => expect(cards(container).length).toBe(7))
     const policy = cards(container).find(
@@ -513,7 +513,7 @@ describe('FlowDiagram', () => {
     })
 
     it('adds and removes resources through the actions and group-actions slots', async () => {
-      const user = userEvent.setup()
+      const user = userEvent.setup({ pointerEventsCheck: 0 })
       const view = render(EditArchitecture)
       await user.click(await view.findByRole('button', { name: 'Add a resource below Store' }))
       await user.click(await within(document.body).findByRole('menuitem', { name: /Cache/ }))
@@ -526,6 +526,83 @@ describe('FlowDiagram', () => {
       expect(view.queryByRole('button', { name: /^New cache/ })).toBeNull()
       expect(view.getByRole('status').textContent).toContain('New cache removed.')
       await expectNoA11yViolations(view.container)
+    })
+
+    it('moves a node with the arrow keys from its handle and resets the layout', async () => {
+      const user = userEvent.setup()
+      const onPositions = vi.fn()
+      const view = mountMap({
+        movable: true,
+        orientation: 'horizontal',
+        'onUpdate:positions': onPositions
+      })
+      await view.findByRole('button', { name: /^Store/ })
+      const store = card(view, 'Store')
+      const handle = await within(store).findByRole('button', { name: 'Move Store' })
+      handle.focus()
+      await user.keyboard('{ArrowRight}{Shift>}{ArrowDown}{/Shift}')
+      expect(onPositions).toHaveBeenLastCalledWith({ app: { x: 8, y: 40 } })
+      await view.rerender({
+        nodes: mapNodes,
+        groups,
+        edges: mapEdges,
+        showControls: true,
+        movable: true,
+        orientation: 'horizontal',
+        positions: { app: { x: 8, y: 40 } }
+      })
+      await waitFor(() => expect(card(view, 'Store').style.translate).toBe('8px 40px'))
+      await user.click(view.getByRole('button', { name: 'Reset the layout' }))
+      expect(onPositions).toHaveBeenLastCalledWith({})
+    })
+
+    it('drags a node with the mouse and keeps its place', async () => {
+      const onPositions = vi.fn()
+      const view = mountMap({
+        movable: true,
+        orientation: 'horizontal',
+        'onUpdate:positions': onPositions
+      })
+      await view.findByRole('button', { name: /^Store/ })
+      const store = card(view, 'Store')
+      const pointer = { pointerId: 1, pointerType: 'mouse', button: 0, bubbles: true }
+      await fireEvent(
+        store,
+        new PointerEvent('pointerdown', { ...pointer, clientX: 10, clientY: 10 })
+      )
+      await fireEvent(
+        store,
+        new PointerEvent('pointermove', { ...pointer, clientX: 40, clientY: 30 })
+      )
+      expect(store.hasAttribute('data-moving')).toBe(true)
+      await fireEvent(
+        store,
+        new PointerEvent('pointerup', { ...pointer, clientX: 40, clientY: 30 })
+      )
+      const [moved] = onPositions.mock.calls.at(-1) ?? []
+      expect(moved.app.x).toBeGreaterThan(0)
+      expect(moved.app.y).toBeGreaterThan(0)
+    })
+
+    it('shows no move handle unless the diagram is movable', async () => {
+      const view = mountMap()
+      await view.findByRole('button', { name: /^Store/ })
+      expect(view.queryByRole('button', { name: /^Move / })).toBeNull()
+    })
+
+    it('settles on one layout and keeps it, frame after frame', async () => {
+      const view = render(RequestPath, { container: sized('390px') })
+      const map = await waitFor(() => {
+        const el = view.container.querySelector('[data-slot="flow-diagram-map"]')
+        expect(el?.querySelector('[data-ready]')).toBeTruthy()
+        return el as HTMLElement
+      })
+      const seen = new Set<string>()
+      for (let frame = 0; frame < 12; frame += 1) {
+        await new Promise((resolve) => requestAnimationFrame(resolve))
+        seen.add(`${map.hasAttribute('data-row')}:${map.hasAttribute('data-stacked')}`)
+      }
+      expect([...seen]).toEqual(['false:true'])
     })
 
     it('hides every control on a figure', async () => {

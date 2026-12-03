@@ -23871,11 +23871,13 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 | `uniform` | `boolean` | `false` | false | Gives every step the width and height of the largest one. |
 | `loading` | `boolean` | `false` | false | Shows placeholder steps while the diagram loads. |
 | `error` | `string` | `''` | false | Message of a load that failed. When set, a danger state with this message replaces the steps, never the empty state. |
+| `movable` | `boolean` | `false` | false | Lets people drag the nodes of the graph to new places, or move them with the arrow keys from their move handle. Keep the places with `v-model:positions`. |
 | `showPorts` | `boolean` | `true` | false | Draws the port squares where connectors meet the steps; turn off for a diagram a reader only views. |
 | `ariaLabel` | `string` | `''` | false | Accessible name of the diagram. Empty uses the locale catalog (`Diagram`). |
 | `openKeys` | `string[]` | `undefined` | false | Two-way value (`v-model:openKeys`). |
 | `selectedKey` | `string \| null` | `null` | false | Two-way value (`v-model:selectedKey`). |
 | `orientation` | `FlowDiagramOrientation` | `'responsive'` | false | Two-way value (`v-model:orientation`). |
+| `positions` | `Record<string, FlowDiagramNodePosition>` | `—` | false | Two-way value (`v-model:positions`). |
 
 ## Events
 
@@ -23888,7 +23890,7 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 | Slot | Scope | Notes |
 | --- | --- | --- |
 | `default` | — | Composed mode: nodes and groups, in flow order. |
-| `actions` | { node: FlowDiagramNodeData } | Data mode: controls at the end of a node's title row, such as add, remove or bind. |
+| `actions` | { node: FlowDiagramNodeData } | Data mode: a node's controls, such as add, remove or bind. They float on the card's top edge, at the end, and never take room from the title (AM-9). |
 | `group-actions` | { group: FlowDiagramGroupData } | Data mode: controls in a group header, such as a button that adds a resource inside it. |
 | `empty` | — | Replaces the `EmptyState` shown when there are no nodes. |
 
@@ -23921,12 +23923,15 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 - **`v-model:openKeys`** — `string[]`, no default. Ids of the open groups and of the nodes whose details are open. Unbound, every group starts open and every node's details closed; bound, it lists exactly what is open.
 - **`v-model:selectedKey`** — `string | null`, default `null`. The node the reader selected; its path lights and the rest fades.
 - **`v-model:orientation`** — `'horizontal' | 'vertical' | 'responsive'`, default `'responsive'`. Lays the steps out as a graph (row), a list (column), or a graph only when it fits; the Graph and List switch writes it.
+- **`v-model:positions`** — `Record<string, FlowDiagramNodePosition>`, default `{}`. Where people moved nodes, by node id, while `movable` is on. The component keeps no storage: the page saves the record (the Arrange example uses `localStorage`) and passes it back; Reset the layout in the controls row writes `{}`.
 
 ## States
 
 - List: `data-orientation`, `data-direction` (`row` or `column`, the layout in use), `data-align`, `data-uniform`, `data-labelled` (wider gap for edge labels), `data-stacked` (rail drawn, ports hidden), `data-show-ports` (present while `showPorts` is on; without it no port is drawn).
 - Node: `data-disabled`, `data-dashed`, `data-terminal`, `data-node-key`, `data-entry` / `data-exit` (ports show only where a connector attaches).
 - Data mode (`flow-diagram-map` part): `data-orientation`, `data-row` (graph drawn), `data-stacked` (list), `data-labelled` (wider gaps for edge labels), `data-align`. A data node (`data-map-id`, `data-slot="flow-diagram-node"`) carries `data-severity` (danger and warning tint the border), `data-selected` (accent outline), `data-faded` (muted border, title and icon), `data-disabled`, `data-dashed`, `data-state` for its details; an Azion node draws its icon on an orange tile (`flow-diagram-azion-tile`); `badge` is a primary `Tag`. A group (`flow-diagram-frame`, `data-state="open|closed"`, `data-type`, `data-dashed`) closes to its resource count and its worst status. Edges carry `data-severity`, `data-active`, `data-faded`, and a dash array when `dashed`; a `step` draws an orange numbered badge on the edge label.
+- Actions (AM-9): the `actions` slot renders in a small raised toolbar (`flow-diagram-title-actions`) on the card's top edge, at the end, so the title keeps the whole width and never wraps around the buttons. On a fine pointer it shows while the card is hovered, holds focus, is selected or has a pending bind; the graph's scroll area gains top room (`data-actionable`) so it is never clipped. On a coarse pointer it is always shown, as a row inside the card under the title.
+- Moving (AM-9): with `movable`, a graph node carries `data-movable` (grab cursor) and `data-moving` while dragged (raised, above the others); its place is a CSS `translate`, the connectors re-route in the next frame, and the diagram box grows to hold moved nodes. A move handle (`flow-diagram-move`, `az-move`) sits on the card's top edge. The list never moves nodes.
 - Title: every row is one small control high (`min-h-7`) with `--spacing-sm` of bottom padding, so a button in the `actions` slot sits as far from the divider below as the header text sits from the border above, and cards with and without controls keep the same anchor height (their connectors stay level).
 - Data card: `data-state="open|closed"`; an unbound bindable node is dashed with `Not bound`; a pending bind dashes it too.
 - Loading: `aria-busy`, skeleton cards, one `role="status"` line. Empty: `EmptyState` unless the `empty` slot replaces it.
@@ -23942,6 +23947,7 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 - Connectors, ports and edge labels are `aria-hidden`; every data-mode node carries the sentence of what it connects to (visible in the list, `sr-only` in the graph).
 - A node title is a toggle button (`aria-pressed`) that selects it and lights its path, or a link when the node has `href`. A group toggle is an `IconButton` with `aria-expanded` and the name Show or Hide plus the group title.
 - `Tab` reaches the title, the actions, the Details toggle (`aria-expanded`, closed details `inert`), copy and bind controls, the group toggles and the controls row; `Enter` and `Space` select. The scroll area is a focusable named region only when it overflows, and in the server markup until it is measured.
+- Moving: the mouse drags a node from anywhere but its controls; touch and pen drag from the move handle only, so a swipe still scrolls. The handle is a button named Move plus the node name (`aria-keyshortcuts`): arrow keys move 8 px, Shift + arrow 40 px, Escape cancels a drag (WCAG 2.5.7, a pointer drag has a keyboard and single-pointer alternative). Its touch target is 44 px on a coarse pointer.
 - A faded node is faded by colour, never by opacity: its border goes to `--border-muted`, its title to `--text-muted` and its icon to half strength, so every text keeps WCAG AA and APCA contrast (AM-3); faded connectors are `aria-hidden` and drop to 25%. Status is a dot plus text; focus ring `--ring-color`; every transition has `motion-reduce:transition-none`.
 
 ## Examples

@@ -18,6 +18,11 @@
       "file": "edit-architecture.vue"
     },
     {
+      "name": "Arrange",
+      "summary": "`movable` lets people drag a node to a new place, or focus its move handle and use the arrow keys; the connectors follow. `v-model:positions` holds the places, so the page can keep them: this example saves them in the browser's localStorage and draws them again on the next visit. Reset the layout from the controls.",
+      "file": "arrange.vue"
+    },
+    {
       "name": "Highlight",
       "summary": "The ways to point at something: `highlightedKeys` lights one path and fades the rest, `badge` tags a node, `severity` colours a node or a connector, `dashed` marks a change not made yet, and `step` numbers the connectors of a story.",
       "file": "highlight.vue"

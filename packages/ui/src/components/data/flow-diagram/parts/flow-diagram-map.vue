@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, defineAsyncComponent, provide, ref } from 'vue'
+  import { computed, defineAsyncComponent, provide, ref, shallowRef, watch } from 'vue'
 
   import { useLocale } from '../../../../composables/use-locale/use-locale'
   import * as en from '../../../../locales/en'
@@ -15,7 +15,8 @@
     FlowDiagramAlign,
     FlowDiagramEdgeData,
     FlowDiagramGroupData,
-    FlowDiagramNodeData
+    FlowDiagramNodeData,
+    FlowDiagramNodePosition
   } from '../types'
   import FlowDiagramColumns from './flow-diagram-columns.vue'
 
@@ -34,6 +35,8 @@
     showControls: boolean
     /** Draws the port squares where connectors meet the nodes. */
     showPorts: boolean
+    /** Lets people move the nodes of the graph. */
+    movable: boolean
     /** Vertical alignment of the first-level columns. */
     align: FlowDiagramAlign
     /** Gives every first-level card one size. */
@@ -49,6 +52,9 @@
   const selectedKey = defineModel<string | null>('selectedKey', { required: true })
   const openKeys = defineModel<string[]>('openKeys')
   const orientation = defineModel<'horizontal' | 'vertical' | 'responsive'>('orientation', {
+    required: true
+  })
+  const positions = defineModel<Record<string, FlowDiagramNodePosition>>('positions', {
     required: true
   })
 
@@ -100,6 +106,29 @@
   })
   const onPath = (id: string): boolean => !trace.value || isTraced(tree.value, trace.value, id)
 
+  const dragged = shallowRef<{ id: string; position: FlowDiagramNodePosition } | null>(null)
+  const rootEl = ref<HTMLElement | null>(null)
+  const viewportEl = ref<HTMLElement | null>(null)
+  const canvasEl = ref<HTMLElement | null>(null)
+  const { paths, size, extent, zoom, stacked, row, overflowing, ready, zoomBy, fit, refresh } =
+    useFlowDiagramPaths(
+      rootEl,
+      viewportEl,
+      canvasEl,
+      () => tree.value.edges,
+      () => orientation.value,
+      () => dragged.value !== null
+    )
+
+  const offsetOf = (id: string): FlowDiagramNodePosition | null =>
+    dragged.value?.id === id ? dragged.value.position : (positions.value[id] ?? null)
+  const place = (id: string, position: FlowDiagramNodePosition | null, commit: boolean): void => {
+    dragged.value = position && !commit ? { id, position } : null
+    if (position && commit) positions.value = { ...positions.value, [id]: position }
+  }
+  const moved = computed(() => Object.keys(positions.value).length > 0)
+  watch([dragged, positions], refresh)
+
   provide(FlowDiagramMapInjectionKey, {
     testId: computed(() => props.testId),
     renderActions: () => props.renderActions,
@@ -123,19 +152,12 @@
     toggle: (id) => {
       const open = openKeys.value ?? props.groups.map((group) => group.id)
       openKeys.value = isOpen(id) ? open.filter((entry) => entry !== id) : [...open, id]
-    }
+    },
+    movable: computed(() => props.movable && row.value),
+    zoom,
+    offsetOf,
+    place
   })
-
-  const rootEl = ref<HTMLElement | null>(null)
-  const viewportEl = ref<HTMLElement | null>(null)
-  const canvasEl = ref<HTMLElement | null>(null)
-  const { paths, size, zoom, stacked, row, overflowing, ready, zoomBy, fit } = useFlowDiagramPaths(
-    rootEl,
-    viewportEl,
-    canvasEl,
-    () => tree.value.edges,
-    () => orientation.value
-  )
 
   const labelled = computed(() =>
     tree.value.edges.some((edge) => Boolean(edge.label) || Boolean(edge.step))
@@ -168,8 +190,8 @@
   const frameStyle = computed(() =>
     ready.value && !stacked.value
       ? {
-          width: `${size.value.width * zoom.value}px`,
-          height: `${size.value.height * zoom.value}px`
+          width: `${extent.value.width * zoom.value}px`,
+          height: `${extent.value.height * zoom.value}px`
         }
       : undefined
   )
@@ -179,7 +201,8 @@
 
   const VIEWPORT_CLASS =
     'flex w-full overflow-auto overscroll-x-contain p-(--spacing-md) outline-none [scrollbar-color:var(--border-muted)_transparent] [scrollbar-width:thin] ' +
-    'focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-inset'
+    'focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-inset ' +
+    'pointer-fine:group-data-[actionable]/flow-diagram:pt-(--size-8)'
 
   const EDGE_CLASS =
     'stroke-(--border-input) transition-opacity duration-fast-02 motion-reduce:transition-none ' +
@@ -221,6 +244,7 @@
     :data-align="align"
     :data-uniform="uniform || null"
     :data-stacked="stacked || null"
+    :data-actionable="renderActions ? '' : null"
     class="group/flow-diagram w-full"
   >
     <div
@@ -335,6 +359,15 @@
           size="large"
           :aria-label="t('flowDiagram.fit')"
           @click="fit"
+        />
+        <IconButton
+          v-if="movable && moved"
+          icon="az az-undo"
+          variant="outline"
+          size="large"
+          :aria-label="t('flowDiagram.resetLayout')"
+          :data-testid="`${testId}__reset`"
+          @click="positions = {}"
         />
       </template>
     </div>

@@ -15,7 +15,8 @@
     FlowDiagramAlign,
     FlowDiagramEdgeData,
     FlowDiagramGroupData,
-    FlowDiagramNodeData
+    FlowDiagramNodeData,
+    FlowDiagramNodePosition
   } from './types'
 
   export type {
@@ -26,6 +27,7 @@
     FlowDiagramNodeData,
     FlowDiagramNodeField,
     FlowDiagramNodeMetric,
+    FlowDiagramNodePosition,
     FlowDiagramNodeType,
     FlowDiagramSeverity
   } from './types'
@@ -57,6 +59,8 @@
     loading?: boolean
     /** Message of a load that failed. When set, a danger state with this message replaces the steps, never the empty state. */
     error?: string
+    /** Lets people drag the nodes of the graph to new places, or move them with the arrow keys from their move handle. Keep the places with `v-model:positions`. */
+    movable?: boolean
     /** Draws the port squares where connectors meet the steps; turn off for a diagram a reader only views. */
     showPorts?: boolean
     /** Accessible name of the diagram. Empty uses the locale catalog (`Diagram`). */
@@ -73,6 +77,7 @@
     uniform: false,
     loading: false,
     error: '',
+    movable: false,
     showPorts: true,
     ariaLabel: ''
   })
@@ -85,6 +90,9 @@
   const openKeys = defineModel<string[]>('openKeys')
   const selectedKey = defineModel<string | null>('selectedKey', { default: null })
   const orientation = defineModel<FlowDiagramOrientation>('orientation', { default: 'responsive' })
+  const positions = defineModel<Record<string, FlowDiagramNodePosition>>('positions', {
+    default: () => ({})
+  })
 
   const slots = defineSlots<{
     /** Hand-composed steps: nodes and groups, in flow order. */
@@ -239,12 +247,14 @@
       v-model:selected-key="selectedKey"
       v-model:open-keys="openKeys"
       v-model:orientation="orientation"
+      v-model:positions="positions"
       :nodes="nodes"
       :groups="groups"
       :edges="edges"
       :highlighted-keys="highlightedKeys"
       :show-controls="showControls"
       :show-ports="showPorts"
+      :movable="movable"
       :align="align"
       :uniform="uniform"
       :test-id="testId"

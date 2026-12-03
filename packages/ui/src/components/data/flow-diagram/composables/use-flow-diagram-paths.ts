@@ -12,7 +12,7 @@ import {
   watch
 } from 'vue'
 
-import { type MapPath, routeEdges } from '../lib/edge-route'
+import { extentOf, type MapPath, routeEdges } from '../lib/edge-route'
 import type { MapEdge } from '../lib/map-tree'
 
 const ZOOM_STEP = 0.1
@@ -26,6 +26,8 @@ export interface UseFlowDiagramPathsReturn {
   paths: ComputedRef<MapPath[]>
   /** Natural size of the map, before zoom. */
   size: ComputedRef<{ width: number; height: number }>
+  /** Size of the map with the nodes people moved, before zoom. */
+  extent: ComputedRef<{ width: number; height: number }>
   /** Zoom factor of the map. */
   zoom: ComputedRef<number>
   /** Whether the diagram is laid out top to bottom, without drawn connections. */
@@ -40,6 +42,8 @@ export interface UseFlowDiagramPathsReturn {
   zoomBy: (direction: 1 | -1) => void
   /** Zooms so the whole map fits its box. */
   fit: () => void
+  /** Measures the connections again on the next frame. */
+  refresh: () => void
 }
 
 const clamp = (value: number, min: number): number => Math.min(ZOOM_MAX, Math.max(min, value))
@@ -76,6 +80,7 @@ type FlowDiagramLayout = 'horizontal' | 'vertical' | 'responsive'
 
 const fitsRow = (root: HTMLElement, viewport: HTMLElement, canvas: HTMLElement): boolean => {
   root.setAttribute('data-row', '')
+  root.removeAttribute('data-stacked')
   const room = roomOf(viewport)
   const rem = Number.parseFloat(getComputedStyle(root).fontSize) || 16
   return canvas.offsetWidth * FIT_MIN <= room + 1 || room >= WIDE_ROW * rem
@@ -97,8 +102,18 @@ const useRowFit = (
     if (!root || !viewport || toValue(orientation) !== 'responsive') return
     fits.value = fitsRow(root, viewport, canvas)
     root.toggleAttribute('data-row', row.value)
+    root.toggleAttribute('data-stacked', !row.value)
   }
   return { row, stacked: computed(() => !row.value), probe }
+}
+
+const useFrame = (run: () => void): (() => void) => {
+  let pending = 0
+  onScopeDispose(() => globalThis.cancelAnimationFrame(pending))
+  return () => {
+    globalThis.cancelAnimationFrame(pending)
+    pending = globalThis.requestAnimationFrame(run)
+  }
 }
 
 export const useFlowDiagramPaths = (
@@ -106,10 +121,12 @@ export const useFlowDiagramPaths = (
   viewportEl: Ref<HTMLElement | null>,
   canvasEl: Ref<HTMLElement | null>,
   edges: MaybeRefOrGetter<MapEdge[]>,
-  orientation: MaybeRefOrGetter<FlowDiagramLayout>
+  orientation: MaybeRefOrGetter<FlowDiagramLayout>,
+  moving: MaybeRefOrGetter<boolean> = false
 ): UseFlowDiagramPathsReturn => {
   const paths = shallowRef<MapPath[]>([])
   const size = shallowRef({ width: 0, height: 0 })
+  const extent = shallowRef({ width: 0, height: 0 })
   const zoom = ref(1)
   const manual = ref(false)
   const fitMin = ref(FIT_MIN)
@@ -118,7 +135,7 @@ export const useFlowDiagramPaths = (
   const ready = ref(false)
 
   const fitTo = (min: number): void => {
-    const next = fitZoom(viewportEl.value, size.value.width, stacked.value, min)
+    const next = fitZoom(viewportEl.value, extent.value.width, stacked.value, min)
     if (next !== null) zoom.value = next
   }
 
@@ -128,17 +145,13 @@ export const useFlowDiagramPaths = (
     probe(canvas)
     size.value = { width: canvas.offsetWidth, height: canvas.offsetHeight }
     paths.value = stacked.value ? [] : routeEdges(canvas, toValue(edges))
-    if (!manual.value) fitTo(fitMin.value)
+    extent.value = stacked.value ? size.value : extentOf(canvas)
+    if (!manual.value && !toValue(moving)) fitTo(fitMin.value)
     overflowing.value = overflows(viewportEl.value)
     ready.value = true
   }
 
-  let pending = 0
-  const schedule = (): void => {
-    globalThis.cancelAnimationFrame(pending)
-    pending = globalThis.requestAnimationFrame(measure)
-  }
-  onScopeDispose(() => globalThis.cancelAnimationFrame(pending))
+  const schedule = useFrame(measure)
   useResizeObserver([viewportEl, canvasEl], schedule)
   watch(
     () => [toValue(edges), toValue(orientation)],
@@ -148,6 +161,7 @@ export const useFlowDiagramPaths = (
   return {
     paths: computed(() => paths.value),
     size: computed(() => size.value),
+    extent: computed(() => extent.value),
     zoom: computed(() => zoom.value),
     stacked,
     row,
@@ -161,6 +175,7 @@ export const useFlowDiagramPaths = (
       manual.value = false
       fitMin.value = ZOOM_MIN
       fitTo(ZOOM_MIN)
-    }
+    },
+    refresh: schedule
   }
 }

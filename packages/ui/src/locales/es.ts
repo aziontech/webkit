@@ -1483,6 +1483,8 @@ export const es: Messages = {
     layout: 'Diseño del diagrama',
     graph: 'Gráfico',
     list: 'Lista',
+    move: 'Mover {name}',
+    resetLayout: 'Restablecer el diseño',
     zoomIn: 'Acercar',
     zoomOut: 'Alejar',
     fit: 'Ajustar el diagrama',

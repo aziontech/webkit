@@ -1372,6 +1372,8 @@ export const flowDiagram = {
   layout: 'Diagram layout',
   graph: 'Graph',
   list: 'List',
+  move: 'Move {name}',
+  resetLayout: 'Reset the layout',
   zoomIn: 'Zoom in',
   zoomOut: 'Zoom out',
   fit: 'Fit the diagram',

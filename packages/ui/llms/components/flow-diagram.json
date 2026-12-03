@@ -108,6 +108,13 @@
    "doc": "Message of a load that failed. When set, a danger state with this message replaces the steps, never the empty state."
   },
   {
+   "name": "movable",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "Lets people drag the nodes of the graph to new places, or move them with the arrow keys from their move handle. Keep the places with `v-model:positions`."
+  },
+  {
    "name": "showPorts",
    "type": "boolean",
    "default": "true",
@@ -141,6 +148,13 @@
    "default": "'responsive'",
    "required": "false",
    "doc": "Two-way value (`v-model:orientation`)."
+  },
+  {
+   "name": "positions",
+   "type": "Record<string, FlowDiagramNodePosition>",
+   "default": "—",
+   "required": "false",
+   "doc": "Two-way value (`v-model:positions`)."
   }
  ],
  "events": [
@@ -159,7 +173,7 @@
   {
    "name": "actions",
    "scope": "{ node: FlowDiagramNodeData }",
-   "notes": "Data mode: controls at the end of a node's title row, such as add, remove or bind."
+   "notes": "Data mode: a node's controls, such as add, remove or bind. They float on the card's top edge, at the end, and never take room from the title (AM-9)."
   },
   {
    "name": "group-actions",

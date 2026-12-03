@@ -1482,6 +1482,8 @@ export const ptBR: Messages = {
     layout: 'Layout do diagrama',
     graph: 'Gráfico',
     list: 'Lista',
+    move: 'Mover {name}',
+    resetLayout: 'Redefinir o layout',
     zoomIn: 'Aumentar zoom',
     zoomOut: 'Diminuir zoom',
     fit: 'Ajustar o diagrama',

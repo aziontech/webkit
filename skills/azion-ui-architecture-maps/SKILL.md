@@ -175,6 +175,7 @@ screen turn it on: it adds the Graph and List switch, the zoom buttons and the g
 - Use brand logos in `icon` and keep the `type`, so the type stays in the data.
 - Put the details of a selected node in a panel beside the map (`v-model:selected-key`).
 - Let people change the architecture from the diagram: a + in the `actions` slot (`#actions="{ node }"`) opens a menu of types and adds a node connected below it, a + in the `group-actions` slot (`#group-actions="{ group }"`) adds one inside the group, and a remove button deletes it (`edit-architecture.vue`). The page calls its API and passes the new arrays back.
+- Let people arrange the graph with `movable`: they drag a node (or move it with the arrow keys from its handle) and the connectors follow. Bind `v-model:positions` and save the record where the page keeps settings, such as `localStorage` under a key per architecture, wrapped in `try`/`catch`; the controls row offers Reset the layout (`arrange.vue`).
 - Mark what is new or not deployed yet with `badge: 'New'` and `dashed: true` until it ships.
 - Point at what matters with the five highlights (`highlight.vue`): `highlightedKeys` for one path, `badge` for a tag beside the title, `severity` on a node or connector, `dashed` for a change not made yet, `step` to number a story.
 

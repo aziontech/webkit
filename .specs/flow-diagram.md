@@ -3,9 +3,9 @@ name: flow-diagram
 category: data
 structure: composition
 status: implemented
-spec_version: 12
+spec_version: 13
 template: 2
-checksum: da0dc8b293f93934f15f720d8b98f06c4a39c953a5b594ca710c204872208a47
+checksum: ab6b341410235ee1fe6f4f6998f437477392830286142a96ce2bca084923b480
 created: 2026-06-25
 last_updated: 2026-12-03
 ---
@@ -116,27 +116,29 @@ The root is also published standalone as `@aziontech/ui/flow-diagram-root`, and 
 
 ## Props
 
-| Prop          | Type                                         | Default        | Required | JSDoc                                                                                                                |
-| ------------- | -------------------------------------------- | -------------- | -------- | -------------------------------------------------------------------------------------------------------------------- |
-| `nodes`       | `FlowDiagramNodeData[]`                      | `[]`           | false    | Nodes of a data-driven diagram: people, devices, services, data; each renders as a card. Leave empty to compose the parts by hand. |
-| `groups`      | `FlowDiagramGroupData[]`                     | `[]`           | false    | Frames around the nodes: clouds, regions, networks, clusters. Nest one in another with its `group`. |
-| `edges`       | `FlowDiagramEdgeData[]`                      | `[]`           | false    | Connectors between nodes or groups by id; they also decide the columns. Empty joins each step to the next.                     |
-| `highlightedKeys` | `string[]`                               | `[]`           | false    | Ids of the nodes on one path, such as an attack path or a request path; the rest of the diagram fades. |
-| `showControls` | `boolean`                                   | `false`        | false    | Shows the Graph and List switch, the zoom buttons and the buttons that open and close groups. |
-| `align`       | `'start' \| 'center'`                        | `'start'`      | false    | Vertical alignment of the steps in a row.                                                                            |
-| `uniform`     | `boolean`                                    | `false`        | false    | Gives every step the width and height of the largest one.                                                            |
-| `loading`     | `boolean`                                    | `false`        | false    | Shows placeholder steps while the diagram loads.                                                                     |
-| `error`       | `string`                                     | `''`           | false    | Message of a load that failed. When set, a danger state with this message replaces the steps, never the empty state. |
-| `showPorts`   | `boolean`                                    | `true`         | false    | Draws the port squares where connectors meet the steps; turn off for a diagram a reader only views.                  |
-| `ariaLabel`   | `string`                                     | `''`           | false    | Accessible name of the diagram. Empty uses the locale catalog (`Diagram`).                                           |
+| Prop              | Type                     | Default   | Required | JSDoc                                                                                                                                                     |
+| ----------------- | ------------------------ | --------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `nodes`           | `FlowDiagramNodeData[]`  | `[]`      | false    | Nodes of a data-driven diagram: people, devices, services, data; each renders as a card. Leave empty to compose the parts by hand.                        |
+| `groups`          | `FlowDiagramGroupData[]` | `[]`      | false    | Frames around the nodes: clouds, regions, networks, clusters. Nest one in another with its `group`.                                                       |
+| `edges`           | `FlowDiagramEdgeData[]`  | `[]`      | false    | Connectors between nodes or groups by id; they also decide the columns. Empty joins each step to the next.                                                |
+| `highlightedKeys` | `string[]`               | `[]`      | false    | Ids of the nodes on one path, such as an attack path or a request path; the rest of the diagram fades.                                                    |
+| `showControls`    | `boolean`                | `false`   | false    | Shows the Graph and List switch, the zoom buttons and the buttons that open and close groups.                                                             |
+| `align`           | `'start' \| 'center'`    | `'start'` | false    | Vertical alignment of the steps in a row.                                                                                                                 |
+| `uniform`         | `boolean`                | `false`   | false    | Gives every step the width and height of the largest one.                                                                                                 |
+| `loading`         | `boolean`                | `false`   | false    | Shows placeholder steps while the diagram loads.                                                                                                          |
+| `error`           | `string`                 | `''`      | false    | Message of a load that failed. When set, a danger state with this message replaces the steps, never the empty state.                                      |
+| `movable`         | `boolean`                | `false`   | false    | Lets people drag the nodes of the graph to new places, or move them with the arrow keys from their move handle. Keep the places with `v-model:positions`. |
+| `showPorts`       | `boolean`                | `true`    | false    | Draws the port squares where connectors meet the steps; turn off for a diagram a reader only views.                                                       |
+| `ariaLabel`       | `string`                 | `''`      | false    | Accessible name of the diagram. Empty uses the locale catalog (`Diagram`).                                                                                |
 
-Types: `FlowDiagramNodeData = { id; title?; type?; group?; count?; badge?; eyebrow?; icon?; description?; href?; status?; severity?; metrics?: { label; value }[]; message?; fields?: { label; value; href?; copyable? }[]; dashed?; disabled?; terminal?; bindable?; bindOptions?; boundValue?; removable? }`; `FlowDiagramEdgeData = { from; to; label?; severity?; step?; dashed? }`; `FlowDiagramGroupData = { id; title; type?; icon?; group?; dashed? }`; `FlowDiagramNodeType` = the 71 node types of the `azion-ui-architecture-maps` pattern (people and devices, edge and network, places, compute, data, security, operations, business; `azion` marks an Azion group, `provider` any other vendor); `FlowDiagramSeverity = Severity`.
+Types: `FlowDiagramNodeData = { id; title?; type?; group?; count?; badge?; eyebrow?; icon?; description?; href?; status?; severity?; metrics?: { label; value }[]; message?; fields?: { label; value; href?; copyable? }[]; dashed?; disabled?; terminal?; bindable?; bindOptions?; boundValue?; removable? }`; `FlowDiagramEdgeData = { from; to; label?; severity?; step?; dashed? }`; `FlowDiagramGroupData = { id; title; type?; icon?; group?; dashed? }`; `FlowDiagramNodeType` = the 71 node types of the `azion-ui-architecture-maps` pattern (people and devices, edge and network, places, compute, data, security, operations, business; `azion` marks an Azion group, `provider` any other vendor); `FlowDiagramSeverity = Severity`; `FlowDiagramNodePosition = { x; y }` (pixels from the node's place in the layout).
 
 ## v-model
 
 - **`v-model:openKeys`** — `string[]`, no default. Ids of the open groups and of the nodes whose details are open. Unbound, every group starts open and every node's details closed; bound, it lists exactly what is open.
 - **`v-model:selectedKey`** — `string | null`, default `null`. The node the reader selected; its path lights and the rest fades.
 - **`v-model:orientation`** — `'horizontal' | 'vertical' | 'responsive'`, default `'responsive'`. Lays the steps out as a graph (row), a list (column), or a graph only when it fits; the Graph and List switch writes it.
+- **`v-model:positions`** — `Record<string, FlowDiagramNodePosition>`, default `{}`. Where people moved nodes, by node id, while `movable` is on. The component keeps no storage: the page saves the record (the Arrange example uses `localStorage`) and passes it back; Reset the layout in the controls row writes `{}`.
 
 ## Events
 
@@ -148,18 +150,20 @@ The bind events live on the `flow-diagram-bind` companion.
 
 ## Slots
 
-| Slot      | Scope                           | Notes                                                    |
-| --------- | ------------------------------- | -------------------------------------------------------- |
-| `default` | —                               | Composed mode: nodes and groups, in flow order.          |
-| `actions` | `{ node: FlowDiagramNodeData }` | Data mode: controls at the end of a node's title row, such as add, remove or bind. |
-| `group-actions` | `{ group: FlowDiagramGroupData }` | Data mode: controls in a group header, such as a button that adds a resource inside it. |
-| `empty`   | —                               | Replaces the `EmptyState` shown when there are no nodes. |
+| Slot            | Scope                             | Notes                                                                                                                                                |
+| --------------- | --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `default`       | —                                 | Composed mode: nodes and groups, in flow order.                                                                                                      |
+| `actions`       | `{ node: FlowDiagramNodeData }`   | Data mode: a node's controls, such as add, remove or bind. They float on the card's top edge, at the end, and never take room from the title (AM-9). |
+| `group-actions` | `{ group: FlowDiagramGroupData }` | Data mode: controls in a group header, such as a button that adds a resource inside it.                                                              |
+| `empty`         | —                                 | Replaces the `EmptyState` shown when there are no nodes.                                                                                             |
 
 ## States
 
 - List: `data-orientation`, `data-direction` (`row` or `column`, the layout in use), `data-align`, `data-uniform`, `data-labelled` (wider gap for edge labels), `data-stacked` (rail drawn, ports hidden), `data-show-ports` (present while `showPorts` is on; without it no port is drawn).
 - Node: `data-disabled`, `data-dashed`, `data-terminal`, `data-node-key`, `data-entry` / `data-exit` (ports show only where a connector attaches).
 - Data mode (`flow-diagram-map` part): `data-orientation`, `data-row` (graph drawn), `data-stacked` (list), `data-labelled` (wider gaps for edge labels), `data-align`. A data node (`data-map-id`, `data-slot="flow-diagram-node"`) carries `data-severity` (danger and warning tint the border), `data-selected` (accent outline), `data-faded` (muted border, title and icon), `data-disabled`, `data-dashed`, `data-state` for its details; an Azion node draws its icon on an orange tile (`flow-diagram-azion-tile`); `badge` is a primary `Tag`. A group (`flow-diagram-frame`, `data-state="open|closed"`, `data-type`, `data-dashed`) closes to its resource count and its worst status. Edges carry `data-severity`, `data-active`, `data-faded`, and a dash array when `dashed`; a `step` draws an orange numbered badge on the edge label.
+- Actions (AM-9): the `actions` slot renders in a small raised toolbar (`flow-diagram-title-actions`) on the card's top edge, at the end, so the title keeps the whole width and never wraps around the buttons. On a fine pointer it shows while the card is hovered, holds focus, is selected or has a pending bind; the graph's scroll area gains top room (`data-actionable`) so it is never clipped. On a coarse pointer it is always shown, as a row inside the card under the title.
+- Moving (AM-9): with `movable`, a graph node carries `data-movable` (grab cursor) and `data-moving` while dragged (raised, above the others); its place is a CSS `translate`, the connectors re-route in the next frame, and the diagram box grows to hold moved nodes. A move handle (`flow-diagram-move`, `az-move`) sits on the card's top edge. The list never moves nodes.
 - Title: every row is one small control high (`min-h-7`) with `--spacing-sm` of bottom padding, so a button in the `actions` slot sits as far from the divider below as the header text sits from the border above, and cards with and without controls keep the same anchor height (their connectors stay level).
 - Data card: `data-state="open|closed"`; an unbound bindable node is dashed with `Not bound`; a pending bind dashes it too.
 - Loading: `aria-busy`, skeleton cards, one `role="status"` line. Empty: `EmptyState` unless the `empty` slot replaces it.
@@ -171,12 +175,12 @@ The bind events live on the `flow-diagram-bind` companion.
 
 ## Motion & Animations
 
-| Trigger              | Animation / Transition                                                          | Token                                               | Reduced-motion fallback         |
-| -------------------- | ------------------------------------------------------------------------------- | --------------------------------------------------- | ------------------------------- |
-| composed connectors, on mount | `animate-flow-dash-settle`                                             | catalog `flow-dash-settle` (700ms × 6)              | `motion-reduce:animate-none`    |
-| data-mode connectors and nodes, fade on trace | `transition-opacity duration-fast-02` / `transition-[border-color,opacity] duration-fast-02 ease-productive-entrance` | duration `fast-02`, curve `productive-entrance` | `motion-reduce:transition-none` |
-| details open / close | `transition-[grid-template-rows] duration-moderate-01 ease-productive-entrance` | duration `moderate-01`, curve `productive-entrance` | `motion-reduce:transition-none` |
-| chevron, hover       | `transition-[rotate]` / `transition-colors` `duration-moderate-01`             | duration `moderate-01`                              | `motion-reduce:transition-none` |
+| Trigger                                       | Animation / Transition                                                                                                | Token                                               | Reduced-motion fallback         |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- | ------------------------------- |
+| composed connectors, on mount                 | `animate-flow-dash-settle`                                                                                            | catalog `flow-dash-settle` (700ms × 6)              | `motion-reduce:animate-none`    |
+| data-mode connectors and nodes, fade on trace | `transition-opacity duration-fast-02` / `transition-[border-color,opacity] duration-fast-02 ease-productive-entrance` | duration `fast-02`, curve `productive-entrance`     | `motion-reduce:transition-none` |
+| details open / close                          | `transition-[grid-template-rows] duration-moderate-01 ease-productive-entrance`                                       | duration `moderate-01`, curve `productive-entrance` | `motion-reduce:transition-none` |
+| chevron, hover                                | `transition-[rotate]` / `transition-colors` `duration-moderate-01`                                                    | duration `moderate-01`                              | `motion-reduce:transition-none` |
 
 ## Tokens
 
@@ -202,22 +206,23 @@ The bind events live on the `flow-diagram-bind` companion.
 - Connectors, ports and edge labels are `aria-hidden`; every data-mode node carries the sentence of what it connects to (visible in the list, `sr-only` in the graph).
 - A node title is a toggle button (`aria-pressed`) that selects it and lights its path, or a link when the node has `href`. A group toggle is an `IconButton` with `aria-expanded` and the name Show or Hide plus the group title.
 - `Tab` reaches the title, the actions, the Details toggle (`aria-expanded`, closed details `inert`), copy and bind controls, the group toggles and the controls row; `Enter` and `Space` select. The scroll area is a focusable named region only when it overflows, and in the server markup until it is measured.
+- Moving: the mouse drags a node from anywhere but its controls; touch and pen drag from the move handle only, so a swipe still scrolls. The handle is a button named Move plus the node name (`aria-keyshortcuts`): arrow keys move 8 px, Shift + arrow 40 px, Escape cancels a drag (WCAG 2.5.7, a pointer drag has a keyboard and single-pointer alternative). Its touch target is 44 px on a coarse pointer.
 - A faded node is faded by colour, never by opacity: its border goes to `--border-muted`, its title to `--text-muted` and its icon to half strength, so every text keeps WCAG AA and APCA contrast (AM-3); faded connectors are `aria-hidden` and drop to 25%. Status is a dot plus text; focus ring `--ring-color`; every transition has `motion-reduce:transition-none`.
 
 ## Internationalization
 
-| Key                                                                      | English source                                      | Override prop |
-| ------------------------------------------------------------------------ | --------------------------------------------------- | ------------- |
-| `flowDiagram.label`                                                      | Diagram                                             | `ariaLabel`   |
-| `flowDiagram.notBound`                                                   | Not bound                                           | node `status` |
-| `flowDiagram.bind` / `change` / `remove` / `create` / `apply` / `cancel` | Bind {kind} / Change {kind} / … / Cancel            | —             |
-| `flowDiagram.pending` / `existing` / `noOptions` / `copy`                | Pending / Existing / No options yet. / Copy {field} | —             |
-| `flowDiagram.details`                                                    | Details                                             | —             |
-| `flowDiagram.connectsTo` / `over` / `stepLink` / `danger` / `warning`   | Connects to {names} / {name} over {label} / {name} (step {step}) / {name}, at risk / {name}, with a warning | — |
-| `flowDiagram.show` / `hide` / `resources` / `times`                      | Show {title} / Hide {title} / {count} resources / ×{count} | — |
-| `flowDiagram.layout` / `graph` / `list` / `zoomIn` / `zoomOut` / `fit` / `viewport` | Diagram layout / Graph / List / Zoom in / Zoom out / Fit the diagram / Scrollable diagram | — |
-| `flowDiagram.emptyTitle` / `loading`                                     | Nothing is connected yet. / Loading the diagram     | `empty` slot  |
-| `flowDiagram.errorTitle` / `retry`                                       | Couldn't load the diagram / Try again               | —             |
+| Key                                                                                 | English source                                                                                              | Override prop |
+| ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ------------- |
+| `flowDiagram.label`                                                                 | Diagram                                                                                                     | `ariaLabel`   |
+| `flowDiagram.notBound`                                                              | Not bound                                                                                                   | node `status` |
+| `flowDiagram.bind` / `change` / `remove` / `create` / `apply` / `cancel`            | Bind {kind} / Change {kind} / … / Cancel                                                                    | —             |
+| `flowDiagram.pending` / `existing` / `noOptions` / `copy`                           | Pending / Existing / No options yet. / Copy {field}                                                         | —             |
+| `flowDiagram.details`                                                               | Details                                                                                                     | —             |
+| `flowDiagram.connectsTo` / `over` / `stepLink` / `danger` / `warning`               | Connects to {names} / {name} over {label} / {name} (step {step}) / {name}, at risk / {name}, with a warning | —             |
+| `flowDiagram.show` / `hide` / `resources` / `times`                                 | Show {title} / Hide {title} / {count} resources / ×{count}                                                  | —             |
+| `flowDiagram.layout` / `graph` / `list` / `zoomIn` / `zoomOut` / `fit` / `viewport` | Diagram layout / Graph / List / Zoom in / Zoom out / Fit the diagram / Scrollable diagram                   | —             |
+| `flowDiagram.emptyTitle` / `loading`                                                | Nothing is connected yet. / Loading the diagram                                                             | `empty` slot  |
+| `flowDiagram.errorTitle` / `retry`                                                  | Couldn't load the diagram / Try again                                                                       | —             |
 
 - Formatting: the connection list uses `Intl.ListFormat` (unit) through `useLocale`; metrics and labels arrive formatted.
 
@@ -245,6 +250,7 @@ The bind events live on the `flow-diagram-bind` companion.
 - Default — the rich data-driven default (all fields, labelled edges, parallel column).
 - Architecture — a whole architecture with groups, types, the Azion tile and the controls. Justified: the architecture-map use (AM-8).
 - Edit the architecture — + and remove buttons in the `actions` and `group-actions` slots, a `badge` and a dashed outline on what is new. Justified: the product screens add and remove resources on the diagram.
+- Arrange — `movable` and `v-model:positions` saved in `localStorage`, with Reset the layout. Justified: people arrange their own architecture and find it the same on the next visit.
 - Highlight — `highlightedKeys`, `badge`, `severity`, `dashed` and `step` side by side. Justified: the ways to point at something.
 - Attack path, Multi cloud — a lit path, and closed groups through `openKeys`. Justified: the two map behaviours.
 - Origin behind Azion, Azion native, Hybrid, Migration, API platform, AI application, IoT and stores, Observability — the architecture shapes the pattern starts from. Justified: the pattern skill copies them.
@@ -259,6 +265,8 @@ The bind events live on the `flow-diagram-bind` companion.
 ## Decisions and open questions
 
 - **AM-8 (decided 2026-12-03, owner)** — ArchitectureMap and FlowDiagram are one component, `FlowDiagram`. Its data mode draws on the map layout (groups, lanes, measured curves, zoom, Graph and List), with the FlowDiagram card in every node, so a product topology, a request path and a whole architecture share one API, one card and one docs page. `ArchitectureMap` (never released) is removed. Connectors are solid; `dashed` marks a call that is not inline. The phone shows a list where each node names what it connects to, with the Graph switch when `show-controls` is on.
+
+- **AM-9 (decided 2026-12-03, owner)** — a node's actions float on the card's top edge instead of sharing the title row (the bind controls wrapped the policy name), and `movable` + `v-model:positions` let people rearrange the graph; the page keeps the positions (the example uses `localStorage`).
 
 - **RV-Y1 (decided 2026-11-18, owner)** — one diagram named `flow-diagram` replaces the old `flow-diagram` and `topology-diagram` (removed in 6.0; `Parallel` is now `Group`, `levels` became `nodes` + `edges`, see MIGRATION_V6.md). The bind control is the `flow-diagram-bind` companion, status is a dot and text, and `responsive` stacks on phones by default.
 - **RV-F2-1 (decided 2026-11-18, owner)** — usable from Vue, Markdown and page JSON: `<FlowDiagram nodes edges />` in `DocMarkdown`, and the `FlowDiagram` scene in `SitePage` (no `flow-diagram-section`: only page sections take an `_id`).
