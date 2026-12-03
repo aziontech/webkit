@@ -19,6 +19,11 @@
    "name": "ToolViews",
    "summary": "A response about the workload's 502 errors where the app draws its own views: the metrics tool's result as a `StatTileGroup` under its `ToolCall` row, and the structured diagnosis as a `KeyValueList` in place of its JSON.",
    "file": "blocks/ai/ai-chat-drawer/variants/tool-views.vue"
+  },
+  {
+   "name": "Generative",
+   "summary": "The model draws its own answer with `GenerativeView`: a `render_ui` tool call's tree (error rate and latency tiles, a 5xx chart and a Roll back to b-4790 button) under its row and a structured diagnosis whose data is a tree; the button's action goes through the app's allow-list.",
+   "file": "blocks/ai/ai-chat-drawer/variants/generative.vue"
   }
  ],
  "sfcFile": "blocks/ai/ai-chat-drawer/ai-chat-drawer.vue",
