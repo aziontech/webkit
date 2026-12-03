@@ -1466,6 +1466,7 @@ export const es: Messages = {
     danger: '{name}, en riesgo',
     warning: '{name}, con una alerta',
     viewport: 'Mapa con desplazamiento',
+    stepLink: '{name} (paso {step})',
     connectsTo: 'Conecta con {names}',
     layout: 'Diseño del mapa',
     graph: 'Gráfico',

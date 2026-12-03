@@ -6,7 +6,7 @@ status: implemented
 stability: preview
 spec_version: 1
 template: 2
-checksum: 73b8dcb31256f1b5181075f4cf1e905acb7367f417fd89c5dd68afc7660e44dc
+checksum: a2a8a7be557671403dd9b3250882f9572051bc59f39b0c38df2f9357da243e00
 created: 2026-12-02
 last_updated: 2026-12-02
 ---
@@ -95,9 +95,9 @@ A map of a customer's whole architecture: the people, devices, bots and attacker
 
 - `ArchitectureMapNode` — `id`, `title`, and optional `type`, `description`, `icon`, `group`, `count`, `status`, `severity`.
 - `ArchitectureMapGroup` — `id`, `title`, and optional `type`, `icon`, `group` (a group inside a group), `dashed`.
-- `ArchitectureMapEdge` — `from`, `to`, and optional `label`, `severity`.
+- `ArchitectureMapEdge` — `from`, `to`, and optional `label`, `severity`, `step` (a numbered badge on the line) and `dashed` (a reply, an async or third-party call).
 - `ArchitectureMapLayout` — `auto`, `graph` or `list`.
-- `ArchitectureMapType` — 37 kinds of people, network, compute, data and operations; each has an icon.
+- `ArchitectureMapType` — 71 kinds in eight jobs (people and devices, edge and network, places, compute, data, security, operations, business); each has an icon, `provider` stands for any vendor that is not Azion.
 
 ## v-model
 
@@ -124,6 +124,7 @@ A map of a customer's whole architecture: the people, devices, bots and attacker
 - **Layout.** Connections decide the columns, inside every group and between groups. A connection that skips a column takes a lane through it, so one that skips Azion is drawn around it.
 - **Selected and hovered.** The node and everything connected to it stay lit; the rest fades (`data-faded`).
 - **Highlighted.** `highlightedKeys` lights a path while nothing is selected or hovered.
+- **Azion.** A node inside the `azion` group draws its icon on an orange tile.
 - **Closed group.** One card with the number of resources and the worst status; its connections meet at the card.
 - **Graph on a phone.** The Graph and List switch shows at every width.
 - **Zoom.** Fits down to 80 % (100 % on touch), then scrolls; Fit shows the whole map.
@@ -177,6 +178,7 @@ A map of a customer's whole architecture: the people, devices, bots and attacker
 | `architectureMap.danger`     | `{name}, at risk`                        | —             |
 | `architectureMap.warning`    | `{name}, with a warning`                 | —             |
 | `architectureMap.viewport`   | `Scrollable map`                         | —             |
+| `architectureMap.stepLink`   | `{name} (step {step})`                   | —             |
 | `architectureMap.connectsTo` | `Connects to {names}`                    | —             |
 | `architectureMap.layout`     | `Map layout`                             | —             |
 | `architectureMap.graph`      | `Graph`                                  | —             |
@@ -216,6 +218,14 @@ A map of a customer's whole architecture: the people, devices, bots and attacker
 - Default — a whole architecture, from people and attackers to clouds and data.
 - Attack path — one highlighted path beside its steps. Justified: shows `highlightedKeys`.
 - Multi cloud — some clouds start closed. Justified: shows `v-model:openKeys`.
+- Origin behind Azion — one app in one cloud behind Azion. Justified: a common shape the pattern starts from.
+- Azion native — everything runs on Azion. Justified: a common shape.
+- Hybrid — a cloud and a data center over a VPN. Justified: a common shape.
+- Migration — another provider, dashed, beside Azion. Justified: shows `provider`.
+- API platform — apps and partners to microservices in nested groups. Justified: a common shape.
+- AI application — AI Gateway, a vector database and a dashed call to an LLM provider. Justified: shows `dashed`.
+- IoT and stores — devices to a stream, a data lake and a warehouse. Justified: a common shape.
+- Observability — Data Stream and metrics to monitoring tools. Justified: a common shape.
 - Icons — every `type` with its icon. Justified: the types live in the data, not in a prop.
 - Loading — the placeholder.
 - Empty — nothing on the map.

@@ -1465,6 +1465,7 @@ export const ptBR: Messages = {
     danger: '{name}, em risco',
     warning: '{name}, com alerta',
     viewport: 'Mapa com rolagem',
+    stepLink: '{name} (passo {step})',
     connectsTo: 'Conecta a {names}',
     layout: 'Layout do mapa',
     graph: 'Gráfico',

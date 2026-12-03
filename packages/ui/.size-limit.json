@@ -600,7 +600,7 @@
   {
     "name": "feature-widgets-section",
     "path": "src/components/section/feature-widgets-section/feature-widgets-section.vue",
-    "limit": "21.25 KB",
+    "limit": "21.3 KB",
     "entryOnly": true
   },
   {
@@ -1887,7 +1887,7 @@
   {
     "name": "architecture-map",
     "path": "src/components/data/architecture-map/architecture-map.vue",
-    "limit": "25.9 KB",
+    "limit": "26.6 KB",
     "entryOnly": true
   },
   {

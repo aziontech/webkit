@@ -4,7 +4,7 @@
 
 yout, objects, git) and External (frameworks, AI models, developer tools, languages, online services). A monochrome icon is `az az-<name>`, coloured by the text colour; a colour logo is `az-color az-<name>`. Pick an icon by what it stands for: a product icon names only that product. Import `@aziontech/icons` once at the app entry (the font); the colour logos come with the Azion UI stylesheet, compiled only for the classes written whole in your sources. An `icon` prop takes the class string.
 
-573 names. These are the only values the components accept. An unknown class renders nothing. The MCP tool `list_assets({ kind: "icons" })` returns the same list (with a `query` to filter), and `catalog.json#assets.icons` points at it as data.
+658 names. These are the only values the components accept. An unknown class renders nothing. The MCP tool `list_assets({ kind: "icons" })` returns the same list (with a `query` to filter), and `catalog.json#assets.icons` points at it as data.
 
 Used by: [Alert](../components/alert.md), [ArtifactPreview](../components/artifact-preview.md), [Avatar](../components/avatar.md), [Button](../components/button.md), [Combobox](../components/combobox.md), [CopyButton](../components/copy-button.md), [DocCard](../components/doc-card.md), [DocItem](../components/doc-item.md), [DocPrompt](../components/doc-prompt.md), [EmptyState](../components/empty-state.md), [FeatureItem](../components/feature-item.md), [FileDropzone](../components/file-dropzone.md), [HighlightButton](../components/highlight-button.md), [IconButton](../components/icon-button.md), [Link](../components/link.md), [SettingsGroup](../components/settings-group.md), [SplitButton](../components/split-button.md), [Tag](../components/tag.md).
 
@@ -250,6 +250,9 @@ Generic glyphs for the interface. They name an action, an object or a state, nev
 | `az az-square-check` | Checked or selected | checkbox, done, success, confirm, ok |
 | `az az-triangle-alert` | Warning | exclamation, caution, notification, exclamation triangle |
 | `az az-verified` | Verified | check, approved, badge, digital certificates |
+| `az az-shield-check` | A protection that is on, such as a WAF from any vendor | security, safe, done, success, confirm, ok |
+| `az az-shield-exclamation-point` | A security alert or threat detection (SIEM) | protection, safe |
+| `az az-bug` | A vulnerability or a defect | status |
 
 #### Interface · Files
 
@@ -272,6 +275,8 @@ Generic glyphs for the interface. They name an action, an object or a state, nev
 | `az az-json` | JSON or code object | data, format |
 | `az az-json-text` | JSON as a file type | data, format, code |
 | `az az-paperclip` | Attachment | attach |
+| `az az-archive` | A backup or an archive | file |
+| `az az-scroll-text` | Logs | file |
 
 #### Interface · Media
 
@@ -299,6 +304,8 @@ Generic glyphs for the interface. They name an action, an object or a state, nev
 | `az az-volume-down` | Lower the volume | sound, audio |
 | `az az-volume-off` | Mute | sound, audio |
 | `az az-volume-up` | Raise the volume | sound, audio |
+| `az az-gamepad` | Games | media |
+| `az az-music` | Music or audio streaming | media |
 
 #### Interface · Communication
 
@@ -355,6 +362,8 @@ Generic glyphs for the interface. They name an action, an object or a state, nev
 | `az az-user-plus` | Add a user | person, account, profile, create, new |
 | `az az-users` | Users or a group | people, team, members |
 | `az az-venus` | Female | gender |
+| `az az-fingerprint-pattern` | An identity provider or sign-in | person |
+| `az az-contact` | A CRM or a customer record | person |
 
 #### Interface · Devices
 
@@ -369,6 +378,12 @@ Generic glyphs for the interface. They name an action, an object or a state, nev
 | `az az-server` | A server or host | infrastructure, compute |
 | `az az-tablet` | A tablet device | ipad |
 | `az az-wifi` | Wi-Fi or wireless connection | network |
+| `az az-laptop` | A laptop or a work computer | device |
+| `az az-router` | A router or a network gateway | device |
+| `az az-radio-tower` | A mobile network or telecom link | device |
+| `az az-server-settings` | A background job or worker | host, infrastructure, compute, gear, cog, preferences, configuration |
+| `az az-hard-drive` | A disk or block storage | device |
+| `az az-tv` | A TV or a streaming screen | device |
 
 #### Interface · Data
 
@@ -387,6 +402,8 @@ Generic glyphs for the interface. They name an action, an object or a state, nev
 | `az az-sql` | SQL as a language (not the product) | database, query |
 | `az az-table` | A table | grid, data, rows |
 | `az az-wave-pulse` | Activity or monitoring | health |
+| `az az-database-zap` | A cache or an in-memory store | data, storage, sql |
+| `az az-waves` | A data stream or a data lake | data |
 
 #### Interface · Layout
 
@@ -414,6 +431,8 @@ Generic glyphs for the interface. They name an action, an object or a state, nev
 | `az az-sliders-vertical` | Adjust settings or levels | controls, filters, sliders v |
 | `az az-app-window` | A window or an app; open something in a window | browser, window maximize |
 | `az az-window-minimize` | Minimize the window | browser, app, exit fullscreen, collapse, shrink |
+| `az az-waypoints` | An API gateway or a route between services | layout |
+| `az az-workflow` | A pipeline: CI/CD, ETL or a workflow | layout |
 
 #### Interface · Objects
 
@@ -484,6 +503,13 @@ Generic glyphs for the interface. They name an action, an object or a state, nev
 | `az az-warehouse` | A warehouse or storage | inventory |
 | `az az-wrench` | Tools or configuration | settings, fix, maintenance |
 | `az az-terminal` | A terminal or command line | object |
+| `az az-factory` | A factory or industrial site | object |
+| `az az-hexagon` | Another provider: any vendor that is not Azion, such as another CDN, cloud or security service | object |
+| `az az-globe-lock` | A private network, VPN or zero-trust access | world, global, language, web, secure, password, locked |
+| `az az-container` | A container | object |
+| `az az-boxes` | Microservices | object |
+| `az az-cloud-settings` | A managed cloud service | hosting, storage, gear, cog, preferences, configuration |
+| `az az-brain` | A vector database or AI memory | object |
 
 #### Interface · Git
 
@@ -559,6 +585,11 @@ Logos of other companies and projects. Azion does not own them; each is used to 
 | `az-color az-vuepress` | VuePress (framework) | brand, logo |
 | `az-color az-stencil` | Stencil (framework) | web components, compiler, brand, logo |
 | `az-color az-htmx` | htmx (framework) | framework |
+| `az-color az-dotnet` | .NET (framework) | framework |
+| `az-color az-laravel` | Laravel (framework) | framework |
+| `az-color az-rails` | Ruby on Rails (framework) | framework |
+| `az-color az-spring` | Spring (framework) | framework |
+| `az-color az-django` | Django (framework) | framework |
 
 #### External · Languages
 
@@ -577,6 +608,10 @@ Logos of other companies and projects. Azion does not own them; each is used to 
 | `az-color az-python` | Python | language |
 | `az-color az-rust` | Rust (language) | language |
 | `az-color az-webassembly` | WebAssembly (language) | language |
+| `az-color az-java` | Java (language) | language |
+| `az-color az-go` | Go (language) | language |
+| `az-color az-linux` | Linux (operating system) | language |
+| `az-color az-php` | PHP (language) | language |
 
 #### External · AI models
 
@@ -655,6 +690,16 @@ Logos of other companies and projects. Azion does not own them; each is used to 
 | `az-color az-github` | GitHub (developer tool) | brand, logo |
 | `az-color az-github-actions` | GitHub Actions (developer tool) | brand, logo |
 | `az-color az-visual-studio-code` | Visual Studio Code (developer tool) | source, snippet |
+| `az-color az-nginx` | NGINX (web server and proxy) | developer tool |
+| `az-color az-apache-http-server` | Apache HTTP Server (web server) | host, infrastructure, compute |
+| `az-color az-kong` | Kong (API gateway) | developer tool |
+| `az-color az-haproxy` | HAProxy (load balancer) | developer tool |
+| `az-color az-jenkins` | Jenkins (CI/CD) | developer tool |
+| `az-color az-jira` | Jira (work tracking) | developer tool |
+| `az-color az-confluence` | Confluence (team docs) | developer tool |
+| `az-color az-argo` | Argo (delivery on Kubernetes) | developer tool |
+| `az-color az-envoy` | Envoy (service proxy) | developer tool |
+| `az-color az-mqtt` | MQTT (device messaging protocol) | developer tool |
 
 #### External · Databases
 
@@ -678,6 +723,13 @@ Logos of other companies and projects. Azion does not own them; each is used to 
 | `az-color az-clickhouse` | ClickHouse (analytics database) | database |
 | `az-color az-snowflake` | Snowflake (data warehouse) | database |
 | `az-color az-databricks` | Databricks (data platform) | database |
+| `az-color az-cassandra` | Apache Cassandra (database) | database |
+| `az-color az-couchbase` | Couchbase (database) | database |
+| `az-color az-minio` | MinIO (object storage) | database |
+| `az-color az-dbt` | dbt (data transformation) | database |
+| `az-color az-opensearch` | OpenSearch (search) | database |
+| `az-color az-neo4j` | Neo4j (graph database) | database |
+| `az-color az-apache-spark` | Apache Spark (data processing) | database |
 
 #### External · Content management
 
@@ -687,6 +739,9 @@ Logos of other companies and projects. Azion does not own them; each is used to 
 | `az-color az-wordpress` | WordPress (CMS) | cms |
 | `az-color az-sanity` | Sanity (content management) | cms |
 | `az-color az-cosmic` | Cosmic (content management) | cms |
+| `az-color az-drupal` | Drupal (content management) | cms |
+| `az-color az-strapi` | Strapi (content management) | cms |
+| `az-color az-contentful` | Contentful (content management) | cms |
 
 #### External · Observability and data
 
@@ -703,6 +758,19 @@ Logos of other companies and projects. Azion does not own them; each is used to 
 | `az-color az-google-bigquery` | Google BigQuery (analytics) | brand, logo |
 | `az-color az-ibm` | IBM, maker of IBM QRadar (security analytics) | observability |
 | `az-color az-rabbitmq` | RabbitMQ (message queue) | observability |
+| `az-color az-elastic` | Elastic (search and logs) | observability |
+| `az-color az-nats` | NATS (messaging) | observability |
+| `az-color az-tableau` | Tableau (analytics) | observability |
+| `az-color az-looker` | Looker (analytics) | observability |
+| `az-color az-kibana` | Kibana (log analytics) | observability |
+| `az-color az-prometheus` | Prometheus (metrics) | observability |
+| `az-color az-opentelemetry` | OpenTelemetry (telemetry) | observability |
+| `az-color az-sentry` | Sentry (error tracking) | observability |
+| `az-color az-fluentd` | Fluentd (log collection) | observability |
+| `az-color az-airflow` | Apache Airflow (data pipelines) | observability |
+| `az-color az-new-relic` | New Relic (monitoring) | observability |
+| `az-color az-apache-pulsar` | Apache Pulsar (messaging) | observability |
+| `az-color az-apache-flink` | Apache Flink (stream processing) | observability |
 
 #### External · Identity and sign-in
 
@@ -724,6 +792,7 @@ Logos of other companies and projects. Azion does not own them; each is used to 
 | `az-color az-hcaptcha` | hCaptcha (bot protection) | security |
 | `az-color az-recaptcha` | reCAPTCHA by Google (bot protection) | security |
 | `az-color az-fingerprint-brand` | Fingerprint, the device identification service (security) | security |
+| `az-color az-hashicorp-vault` | HashiCorp Vault (secrets) | security |
 
 #### External · Online services
 
@@ -748,6 +817,16 @@ Logos of other companies and projects. Azion does not own them; each is used to 
 | `az-color az-stripe` | Stripe (payments) | online service |
 | `az-color az-resend` | Resend (email) | online service |
 | `az-color az-browserless` | Browserless (headless browsers) | online service |
+| `az-color az-pagerduty` | PagerDuty (incident alerts) | online service |
+| `az-color az-shopify` | Shopify (e-commerce) | online service |
+| `az-color az-vtex` | VTEX (e-commerce) | online service |
+| `az-color az-salesforce` | Salesforce (CRM) | online service |
+| `az-color az-zendesk` | Zendesk (customer support) | online service |
+| `az-color az-sap` | SAP (ERP) | online service |
+| `az-color az-magento` | Adobe Commerce (Magento) (e-commerce) | online service |
+| `az-color az-sendgrid` | SendGrid (email delivery) | online service |
+| `az-color az-twilio` | Twilio (messages and calls) | online service |
+| `az-color az-hubspot` | HubSpot (CRM and marketing) | online service |
 
 #### External · Clouds and runtimes
 
@@ -760,3 +839,9 @@ Logos of other companies and projects. Azion does not own them; each is used to 
 | `az-color az-kubernetes` | Kubernetes (containers) | cloud |
 | `az-color az-openshift` | Red Hat OpenShift (containers) | cloud |
 | `az-color az-docker` | Docker (containers) | cloud |
+| `az-color az-istio` | Istio (service mesh) | cloud |
+| `az-color az-helm` | Helm (Kubernetes packages) | cloud |
+| `az-color az-podman` | Podman (containers) | cloud |
+| `az-color az-consul` | Consul (service discovery) | cloud |
+| `az-color az-rancher` | Rancher (Kubernetes management) | cloud |
+| `az-color az-linkerd` | Linkerd (service mesh) | cloud |

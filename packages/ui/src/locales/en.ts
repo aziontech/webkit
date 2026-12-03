@@ -1355,6 +1355,7 @@ export const architectureMap = {
   danger: '{name}, at risk',
   warning: '{name}, with a warning',
   viewport: 'Scrollable map',
+  stepLink: '{name} (step {step})',
   connectsTo: 'Connects to {names}',
   layout: 'Map layout',
   graph: 'Graph',

@@ -74,6 +74,7 @@
 - **Layout.** Connections decide the columns, inside every group and between groups. A connection that skips a column takes a lane through it, so one that skips Azion is drawn around it.
 - **Selected and hovered.** The node and everything connected to it stay lit; the rest fades (`data-faded`).
 - **Highlighted.** `highlightedKeys` lights a path while nothing is selected or hovered.
+- **Azion.** A node inside the `azion` group draws its icon on an orange tile.
 - **Closed group.** One card with the number of resources and the worst status; its connections meet at the card.
 - **Graph on a phone.** The Graph and List switch shows at every width.
 - **Zoom.** Fits down to 80 % (100 % on touch), then scrolls; Fit shows the whole map.
@@ -109,6 +110,7 @@
 | `architectureMap.danger`     | `{name}, at risk`                        | —             |
 | `architectureMap.warning`    | `{name}, with a warning`                 | —             |
 | `architectureMap.viewport`   | `Scrollable map`                         | —             |
+| `architectureMap.stepLink`   | `{name} (step {step})`                   | —             |
 | `architectureMap.connectsTo` | `Connects to {names}`                    | —             |
 | `architectureMap.layout`     | `Map layout`                             | —             |
 | `architectureMap.graph`      | `Graph`                                  | —             |
@@ -317,15 +319,14 @@
     { from: 'waf', to: 'functions' },
     { from: 'functions', to: 'store' },
     { from: 'store', to: 'records' },
-    { from: 'attackers', to: 'test', severity: 'danger' },
-    { from: 'test', to: 'role', severity: 'danger' },
-    { from: 'role', to: 'records', severity: 'danger' }
+    { from: 'attackers', to: 'test', severity: 'danger', step: 1 },
+    { from: 'test', to: 'role', severity: 'danger', step: 2 },
+    { from: 'role', to: 'records', severity: 'danger', step: 3 }
   ]
   const path = ['attackers', 'test', 'role', 'records']
   const steps = [
-    'An attacker finds the test server, which is open to the internet.',
-    'The Log4j flaw lets them run commands on it.',
-    'The server holds an admin role.',
+    'An attacker reaches the test server, open to the internet, and uses its Log4j flaw to run commands.',
+    'The server holds an admin role, which the attacker takes.',
     'The role can read the customer records.'
   ]
 </script>

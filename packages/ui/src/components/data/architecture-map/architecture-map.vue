@@ -92,7 +92,8 @@
   )
   const linkText = (edge: MapEdge): string => {
     const name = titles.value.get(edge.to) ?? edge.to
-    const named = edge.label ? t('architectureMap.over', { name, label: edge.label }) : name
+    const over = edge.label ? t('architectureMap.over', { name, label: edge.label }) : name
+    const named = edge.step ? t('architectureMap.stepLink', { name: over, step: edge.step }) : over
     return edge.severity === 'danger' || edge.severity === 'warning'
       ? t(`architectureMap.${edge.severity}`, { name: named })
       : named
@@ -199,8 +200,11 @@
     'data-[active]:not-data-[severity]:bg-(--accent) data-[faded]:opacity-25'
 
   const LABEL_CLASS =
-    'pointer-events-none absolute z-2 -translate-1/2 rounded-(--shape-control) border border-solid border-(--border-default) bg-(--bg-canvas) px-(--spacing-2xs) ' +
-    'text-body-xs whitespace-nowrap text-(--text-muted) data-[faded]:opacity-25'
+    'pointer-events-none absolute z-2 flex -translate-1/2 items-center overflow-hidden rounded-(--shape-control) border border-solid border-(--border-default) ' +
+    'bg-(--bg-canvas) text-body-xs whitespace-nowrap text-(--text-muted) data-[faded]:opacity-25'
+
+  const STEP_CLASS =
+    'flex size-(--size-5) items-center justify-center bg-(--primary) text-label-sm text-(--primary-foreground) tabular-nums'
 
   const FRAME_CLASS =
     'm-auto w-full shrink-0 @xl/architecture-map:group-data-[layout=auto]/architecture-map:w-max group-data-[layout=graph]/architecture-map:w-max'
@@ -299,6 +303,7 @@
                 :data-severity="path.severity"
                 :data-active="path.active || null"
                 :data-faded="path.faded || null"
+                :stroke-dasharray="path.dashed ? '4 4' : undefined"
                 :class="EDGE_CLASS"
               />
             </svg>
@@ -317,13 +322,24 @@
               :key="`${path.key}:label`"
             >
               <span
-                v-if="path.label"
+                v-if="path.label || path.step"
                 aria-hidden="true"
                 :data-faded="path.faded || null"
+                :data-testid="`${testId}__label`"
                 :style="{ left: `${path.x}px`, top: `${path.y}px` }"
                 :class="LABEL_CLASS"
-                >{{ path.label }}</span
               >
+                <span
+                  v-if="path.step"
+                  :class="STEP_CLASS"
+                  >{{ path.step }}</span
+                >
+                <span
+                  v-if="path.label"
+                  class="px-(--spacing-2xs)"
+                  >{{ path.label }}</span
+                >
+              </span>
             </template>
           </div>
         </div>

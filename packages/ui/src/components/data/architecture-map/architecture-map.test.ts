@@ -210,6 +210,36 @@ describe('ArchitectureMap', () => {
     box.remove()
   })
 
+  it('draws Azion products on a tile, numbers a step and dashes a third-party call', async () => {
+    const box = document.createElement('div')
+    box.style.width = '1400px'
+    document.body.append(box)
+    const view = render(ArchitectureMap, {
+      props: {
+        nodes: nodes.map((entry) => (entry.id === 'waf' ? { ...entry, icon: 'az az-waf' } : entry)),
+        groups,
+        edges: [
+          { from: 'users', to: 'waf', step: 1 },
+          { from: 'waf', to: 'app', dashed: true },
+          { from: 'attackers', to: 'test' }
+        ]
+      },
+      container: box
+    })
+    expect(node(view, 'WAF').querySelector('[data-slot=architecture-map-azion-tile]')).toBeTruthy()
+    expect(node(view, 'Store').querySelector('[data-slot=architecture-map-azion-tile]')).toBeNull()
+    expect(node(view, 'Customers').textContent).toContain('WAF (step 1)')
+    await vi.waitFor(() =>
+      expect(view.getByTestId('architecture-map__label').textContent).toBe('1')
+    )
+    const dashed = [...box.querySelectorAll('svg path[d]')].filter((path) =>
+      path.hasAttribute('stroke-dasharray')
+    )
+    expect(dashed).toHaveLength(1)
+    view.unmount()
+    box.remove()
+  })
+
   it('hides every control on a figure', () => {
     const view = mount({ showControls: false })
     expect(view.queryByTestId('architecture-map__controls')).toBeNull()

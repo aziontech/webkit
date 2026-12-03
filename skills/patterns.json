@@ -51,6 +51,13 @@
       "skill": "azion-ui-data-viz"
     },
     {
+      "slug": "architecture-maps",
+      "title": "Architecture maps",
+      "summary": "Draw a whole architecture from data: who connects, Azion, clouds and data, with the type or logo of each piece.",
+      "group": "data",
+      "skill": "azion-ui-architecture-maps"
+    },
+    {
       "slug": "api-data",
       "title": "Showing API data",
       "summary": "References by name, pickers that keep their values, fresh lookups and typed records.",

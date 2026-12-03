@@ -24,6 +24,8 @@ export interface MapPath {
   y: number
   ends: [MapPoint, MapPoint]
   severity: ArchitectureMapSeverity | null
+  step: number | null
+  dashed: boolean
 }
 
 const boxOf = (el: Element, origin: Origin, width: number, rtl: boolean): Box => {
@@ -75,7 +77,9 @@ const routeOne = (edge: MapEdge, from: Box, to: Box, stops: Box[], draw: Draw): 
       { key: `${edge.from}:out`, x: across(first), y: down(from.middle) },
       { key: `${edge.to}:in`, x: across(to.start), y: down(to.middle) }
     ],
-    severity: edge.severity ?? null
+    severity: edge.severity ?? null,
+    step: edge.step ?? null,
+    dashed: Boolean(edge.dashed)
   }
 }
 

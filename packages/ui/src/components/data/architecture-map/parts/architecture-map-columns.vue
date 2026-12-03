@@ -87,6 +87,7 @@
         <ArchitectureMapNode
           v-else-if="item.kind === 'node'"
           :node="item.node"
+          :azion="item.azion"
         />
         <RegistrationFrame
           v-else

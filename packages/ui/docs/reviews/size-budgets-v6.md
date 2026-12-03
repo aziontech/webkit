@@ -5094,3 +5094,7 @@ Budget-raise: locales-pt-BR 13.5 KB → 13.75 KB (measured 13.63 KB): the Portug
 Budget-raise: locales-es 13.65 KB → 13.9 KB (measured 13.77 KB): the Spanish `architectureMap` strings of the new ArchitectureMap (AM-1).
 
 Budget-raise: feature-scroll-section 21.25 KB → 21.3 KB (measured 21.25 KB, over by rounding): the English catalog it bundles gains the ArchitectureMap layout switch strings (`architectureMap.layout`, `graph`, `list`, AM-4).
+
+Budget-raise: feature-widgets-section 21.25 KB → 21.3 KB (measured 21.26 KB): the English catalog it bundles gains the ArchitectureMap step string (`architectureMap.stepLink`, AM-6).
+
+Budget-raise: css-icons 15.75 KB → 15.95 KB (measured 15.9 KB): the icon font gains the 26 architecture glyphs ArchitectureMap types draw (API gateway, router, container, microservices, cache, stream, logs, pipeline and the others of AM-5 and AM-6), 0.15 KB gzip.

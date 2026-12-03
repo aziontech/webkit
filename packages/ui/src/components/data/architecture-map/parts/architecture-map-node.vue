@@ -13,6 +13,8 @@
   const props = defineProps<{
     /** The node to draw. */
     node: ArchitectureMapNode
+    /** The node is an Azion product: its icon sits on an orange tile. */
+    azion: boolean
   }>()
 
   const { t } = useTranslate({ architectureMap: en.architectureMap })
@@ -53,8 +55,19 @@
     @pointerenter="map.preview(node.id)"
     @pointerleave="map.preview(null)"
   >
+    <span
+      v-if="icon && azion"
+      data-slot="architecture-map-azion-tile"
+      class="flex size-(--size-7) shrink-0 items-center justify-center rounded-(--shape-control) bg-(--primary) text-(--primary-foreground)"
+    >
+      <i
+        :class="icon"
+        class="text-label-md leading-none"
+        aria-hidden="true"
+      />
+    </span>
     <i
-      v-if="icon"
+      v-else-if="icon"
       :class="icon"
       class="shrink-0 text-heading-sm leading-none text-(--text-default)"
       aria-hidden="true"

@@ -18,6 +18,46 @@
       "file": "multi-cloud.vue"
     },
     {
+      "name": "Origin behind Azion",
+      "summary": "One app in one cloud behind Azion DNS, WAF, cache and Connectors. Start here for a site or store that keeps its origin in a cloud.",
+      "file": "origin-behind-azion.vue"
+    },
+    {
+      "name": "Azion native",
+      "summary": "Everything runs on Azion: Functions with KV Store, SQL Database, Object Storage and AI Inference, and no other cloud. Start here for an app built on Azion alone.",
+      "file": "azion-native.vue"
+    },
+    {
+      "name": "Hybrid",
+      "summary": "A cloud and an on-premises data center reached over a VPN, both behind Azion. Start here when part of the system still runs in your own building.",
+      "file": "hybrid.vue"
+    },
+    {
+      "name": "Migration",
+      "summary": "A dashed current CDN beside Azion, both reaching the same origin while traffic moves over. Start here to show a move from another provider.",
+      "file": "migration.vue"
+    },
+    {
+      "name": "API platform",
+      "summary": "Apps, partners, AI agents and API clients reach an API gateway and services through Azion, inside nested cloud, region and network groups. Start here for an API business.",
+      "file": "api-platform.vue"
+    },
+    {
+      "name": "AI application",
+      "summary": "People and AI agents reach AI Gateway and AI Inference, which use a vector database and an LLM provider and send logs to a SIEM. Start here for a chat or agent product.",
+      "file": "ai-application.vue"
+    },
+    {
+      "name": "IoT and stores",
+      "summary": "Sensors, vans, payment terminals and machines send data through Azion to a stream, a data lake, a warehouse and reports. Start here for devices in the field.",
+      "file": "iot-and-stores.vue"
+    },
+    {
+      "name": "Observability",
+      "summary": "Data Stream and Real-Time Metrics feed monitoring, logs, SIEM and alerting tools. Start here to show where Azion data goes.",
+      "file": "observability.vue"
+    },
+    {
       "name": "Icons",
       "summary": "Every `type` with its icon, grouped by job. Any icon class, such as a brand logo, replaces it through `icon`.",
       "file": "icons.vue"

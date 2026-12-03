@@ -37,15 +37,14 @@
     { from: 'waf', to: 'functions' },
     { from: 'functions', to: 'store' },
     { from: 'store', to: 'records' },
-    { from: 'attackers', to: 'test', severity: 'danger' },
-    { from: 'test', to: 'role', severity: 'danger' },
-    { from: 'role', to: 'records', severity: 'danger' }
+    { from: 'attackers', to: 'test', severity: 'danger', step: 1 },
+    { from: 'test', to: 'role', severity: 'danger', step: 2 },
+    { from: 'role', to: 'records', severity: 'danger', step: 3 }
   ]
   const path = ['attackers', 'test', 'role', 'records']
   const steps = [
-    'An attacker finds the test server, which is open to the internet.',
-    'The Log4j flaw lets them run commands on it.',
-    'The server holds an admin role.',
+    'An attacker reaches the test server, open to the internet, and uses its Log4j flaw to run commands.',
+    'The server holds an admin role, which the attacker takes.',
     'The role can read the customer records.'
   ]
 </script>

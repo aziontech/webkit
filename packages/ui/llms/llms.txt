@@ -36,6 +36,7 @@ Brand and content (logo use, color, typography, imagery, partners, voice and ton
 - [Tables](https://github.com/aziontech/webkit/blob/main/skills/azion-ui-tables/SKILL.md): One data-driven table: columns, toolbar, internal scroll and the shared cell recipes.
 - [List pages](https://github.com/aziontech/webkit/blob/main/skills/azion-ui-lists/SKILL.md): One list page: the controls row, the collection model, filters in the URL, selection.
 - [Charts and figures](https://github.com/aziontech/webkit/blob/main/skills/azion-ui-data-viz/SKILL.md): Pick the chart for the question, take every colour from the chart role, render its states.
+- [Architecture maps](https://github.com/aziontech/webkit/blob/main/skills/azion-ui-architecture-maps/SKILL.md): Draw a whole architecture from data: who connects, Azion, clouds and data, with the type or logo of each piece.
 - [Showing API data](https://github.com/aziontech/webkit/blob/main/skills/azion-ui-api-data/SKILL.md): References by name, pickers that keep their values, fresh lookups and typed records.
 - [Loading, empty and error states](https://github.com/aziontech/webkit/blob/main/skills/azion-ui-states/SKILL.md): Every data-backed view owns its states, and an action locks its scope while it runs.
 - [Errors](https://github.com/aziontech/webkit/blob/main/skills/azion-ui-errors/SKILL.md): Where an error goes, what it carries there and what it says: field, section or toast.

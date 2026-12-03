@@ -15,6 +15,7 @@ export interface MapLeaf {
   kind: 'node'
   id: string
   node: ArchitectureMapNode
+  azion: boolean
 }
 
 export interface MapFrame {
@@ -102,6 +103,17 @@ const shownIn =
     return closed[closed.length - 1] ?? id
   }
 
+const mergeEdge = (same: MapEdge | undefined, edge: MapEdge): MapEdge =>
+  same
+    ? {
+        ...edge,
+        label: same.label || edge.label,
+        step: same.step ?? edge.step,
+        dashed: Boolean(same.dashed && edge.dashed),
+        severity: worst(same.severity, edge.severity)
+      }
+    : edge
+
 const visibleEdges = (
   edges: ArchitectureMapEdge[],
   parents: Parents,
@@ -115,15 +127,7 @@ const visibleEdges = (
     const to = shown(edge.to)
     if (chainOf(from, parents).includes(to) || chainOf(to, parents).includes(from)) continue
     const key = `${from}>${to}`
-    const same = byKey.get(key)
-    byKey.set(key, {
-      key,
-      from,
-      to,
-      lanes: [],
-      label: same ? same.label || edge.label : edge.label,
-      severity: worst(same?.severity, edge.severity)
-    })
+    byKey.set(key, mergeEdge(byKey.get(key), { ...edge, key, from, to, lanes: [] }))
   }
   return [...byKey.values()]
 }
@@ -184,6 +188,11 @@ interface TreeContext {
 const childOf = (ctx: TreeContext, id: string, container: string | undefined) =>
   chainOf(id, ctx.parents).find((entry) => ctx.parents.get(entry) === container)
 
+const inAzion = (ctx: TreeContext, id: string): boolean =>
+  chainOf(id, ctx.parents).some((entry) =>
+    ctx.groups.some((group) => group.id === entry && group.type === 'azion')
+  )
+
 const frameOf = (ctx: TreeContext, group: ArchitectureMapGroup): MapFrame => {
   const inside = ctx.nodes.filter((node) => chainOf(node.id, ctx.parents).includes(group.id))
   const severity = inside.reduce<ArchitectureMapSeverity | undefined>(
@@ -231,7 +240,7 @@ function columnsOf(ctx: TreeContext, container: string | undefined): MapItem[][]
       .map((group): MapItem => frameOf(ctx, group)),
     ...ctx.nodes
       .filter((node) => ctx.parents.get(node.id) === container)
-      .map((node): MapItem => ({ kind: 'node', id: node.id, node }))
+      .map((node): MapItem => ({ kind: 'node', id: node.id, node, azion: inAzion(ctx, node.id) }))
   ]
   const links = forward(inner.flatMap(({ from, to }) => (from && to ? [{ from, to }] : [])))
   const columns = rankItems(items, links)
