@@ -1,5 +1,5 @@
 <script setup>
-  import ArchitectureMap from '@aziontech/ui/architecture-map'
+  import FlowDiagram from '@aziontech/ui/flow-diagram-root'
   import { ref } from 'vue'
 
   const openKeys = ref(['internet', 'azion', 'azure', 'azure-network'])
@@ -79,7 +79,8 @@
 </script>
 
 <template>
-  <ArchitectureMap
+  <FlowDiagram
+    show-controls
     v-model:open-keys="openKeys"
     :nodes="nodes"
     :groups="groups"

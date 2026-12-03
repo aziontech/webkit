@@ -2,15 +2,15 @@
   import { useTranslate } from '../../../../composables/use-translate'
   import * as en from '../../../../locales/en'
   import IconButton from '../../../action/icon-button/icon-button.vue'
-  import Tag from '../../../content/tag/tag.vue'
+  import StatusIndicator from '../../../feedback/status-indicator/status-indicator.vue'
   import RegistrationFrame from '../../../layout/registration-frame/registration-frame.vue'
-  import { useArchitectureMapContext } from '../composables/use-architecture-map-context'
+  import { useFlowDiagramMapContext } from '../composables/use-flow-diagram-map-context'
   import type { MapFrame, MapItem } from '../lib/map-tree'
   import { TYPE_ICONS } from '../lib/type-icons'
-  import ArchitectureMapColumns from './architecture-map-columns.vue'
-  import ArchitectureMapNode from './architecture-map-node.vue'
+  import FlowDiagramCard from './flow-diagram-card.vue'
+  import FlowDiagramColumns from './flow-diagram-columns.vue'
 
-  defineOptions({ name: 'ArchitectureMapColumns' })
+  defineOptions({ name: 'FlowDiagramColumns' })
 
   withDefaults(
     defineProps<{
@@ -22,48 +22,37 @@
     { depth: 0 }
   )
 
-  const { t } = useTranslate({ architectureMap: en.architectureMap })
-  const map = useArchitectureMapContext()
+  const { t } = useTranslate({ flowDiagram: en.flowDiagram })
+  const map = useFlowDiagramMapContext()
 
   const GroupActions = (props: { group: MapFrame['group'] }): unknown =>
-    map.renderActions()?.(props.group)
+    map.renderGroupActions()?.(props.group)
 
   const iconOf = ({ group }: MapFrame): string | undefined =>
     group.icon || (group.type && TYPE_ICONS[group.type])
 
   const COLUMNS_CLASS =
-    'flex w-full flex-col gap-(--spacing-sm) @xl/architecture-map:group-data-[layout=auto]/architecture-map:w-max ' +
-    'group-data-[layout=graph]/architecture-map:w-max @xl/architecture-map:group-data-[layout=auto]/architecture-map:flex-row ' +
-    'group-data-[layout=graph]/architecture-map:flex-row @xl/architecture-map:group-data-[layout=auto]/architecture-map:items-stretch ' +
-    'group-data-[layout=graph]/architecture-map:items-stretch @xl/architecture-map:group-data-[layout=auto]/architecture-map:gap-(--spacing-xl) ' +
-    'group-data-[layout=graph]/architecture-map:gap-(--spacing-xl) ' +
-    '@xl/architecture-map:group-data-[layout=auto]/architecture-map:data-[root]:gap-(--spacing-2xl) ' +
-    'group-data-[layout=graph]/architecture-map:data-[root]:gap-(--spacing-2xl)'
+    'flex w-full flex-col gap-(--spacing-sm) group-data-[row]/flow-diagram:w-max group-data-[row]/flow-diagram:flex-row ' +
+    'group-data-[row]/flow-diagram:items-stretch group-data-[row]/flow-diagram:gap-(--spacing-xl) ' +
+    'group-data-[uniform]/flow-diagram:group-data-[stacked]/flow-diagram:data-[root]:grid group-data-[uniform]/flow-diagram:data-[root]:auto-rows-fr ' +
+    'group-data-[row]/flow-diagram:data-[root]:gap-(--spacing-2xl) group-data-[row]/flow-diagram:group-data-[labelled]/flow-diagram:gap-(--spacing-2xl)'
 
   const COLUMN_CLASS =
-    'flex min-w-0 flex-col justify-center gap-(--spacing-sm) ' +
-    '@xl/architecture-map:group-data-[layout=auto]/architecture-map:data-[root]:gap-(--spacing-lg) ' +
-    'group-data-[layout=graph]/architecture-map:data-[root]:gap-(--spacing-lg)'
+    'flex min-w-0 flex-col justify-center gap-(--spacing-sm) group-data-[align=start]/flow-diagram:data-[root]:justify-start ' +
+    'group-data-[row]/flow-diagram:data-[root]:gap-(--spacing-lg)'
 
   const FRAME_CLASS =
     'flex flex-col gap-(--spacing-sm) rounded-(--shape-flat) border border-solid border-(--border-default) p-(--spacing-sm) ' +
-    '@xl/architecture-map:group-data-[layout=auto]/architecture-map:data-[root]:p-(--spacing-md) ' +
-    'group-data-[layout=graph]/architecture-map:data-[root]:p-(--spacing-md) ' +
-    '@xl/architecture-map:group-data-[layout=auto]/architecture-map:not-data-[state=open]:w-(--size-48) ' +
-    'group-data-[layout=graph]/architecture-map:not-data-[state=open]:w-(--size-48) data-[type=azion]:bg-(--secondary-mask) ' +
+    'group-data-[row]/flow-diagram:data-[root]:p-(--spacing-md) ' +
+    'group-data-[row]/flow-diagram:not-data-[state=open]:w-(--size-48) data-[type=azion]:bg-(--secondary-mask) ' +
     'data-[dashed]:border-dashed'
 
-  const LANE_CLASS =
-    'hidden h-(--size-2) w-full @xl/architecture-map:group-data-[layout=auto]/architecture-map:block ' +
-    'group-data-[layout=graph]/architecture-map:block'
+  const LANE_CLASS = 'hidden h-(--size-2) w-full group-data-[row]/flow-diagram:block'
 
-  const GROUP_BOX_CLASS =
-    '@xl/architecture-map:group-data-[layout=auto]/architecture-map:data-[state=closed]:w-max ' +
-    'group-data-[layout=graph]/architecture-map:data-[state=closed]:w-max'
+  const GROUP_BOX_CLASS = 'group-data-[row]/flow-diagram:data-[state=closed]:w-max'
 
   const GROUP_TARGETS_CLASS =
-    'relative z-1 text-body-xs text-(--text-muted) @xl/architecture-map:group-data-[layout=auto]/architecture-map:sr-only ' +
-    'group-data-[layout=graph]/architecture-map:sr-only'
+    'relative z-1 text-body-xs text-(--text-muted) group-data-[row]/flow-diagram:sr-only'
 </script>
 
 <template>
@@ -87,7 +76,7 @@
           aria-hidden="true"
           :class="LANE_CLASS"
         />
-        <ArchitectureMapNode
+        <FlowDiagramCard
           v-else-if="item.kind === 'node'"
           :node="item.node"
           :azion="item.azion"
@@ -97,9 +86,9 @@
           borders="none"
           :marks="depth === 0 ? 'all' : 'none'"
           :data-map-id="item.id"
-          data-slot="architecture-map-group"
+          data-slot="flow-diagram-frame"
           :data-state="item.open ? 'open' : 'closed'"
-          :data-testid="`${map.testId.value}__group`"
+          :data-testid="`${map.testId.value}__frame`"
           :class="GROUP_BOX_CLASS"
         >
           <section
@@ -113,7 +102,7 @@
           >
             <span
               :data-faded="map.isFaded(item.id) || null"
-              class="relative z-1 flex min-w-0 items-center gap-(--spacing-xs) data-[faded]:opacity-50"
+              class="relative z-1 flex min-w-0 items-center gap-(--spacing-xs) data-[faded]:[&_i]:opacity-50"
             >
               <i
                 v-if="iconOf(item)"
@@ -125,7 +114,7 @@
                 item.group.title
               }}</bdi>
               <GroupActions
-                v-if="map.renderActions()"
+                v-if="map.renderGroupActions()"
                 :group="item.group"
               />
               <IconButton
@@ -134,12 +123,12 @@
                 variant="ghost"
                 size="medium"
                 :aria-label="
-                  t(item.open ? 'architectureMap.hide' : 'architectureMap.show', {
+                  t(item.open ? 'flowDiagram.hide' : 'flowDiagram.show', {
                     title: item.group.title
                   })
                 "
                 :aria-expanded="item.open"
-                @click="map.toggle(item.group)"
+                @click="map.toggle(item.id)"
               />
             </span>
             <span
@@ -147,7 +136,7 @@
               :class="GROUP_TARGETS_CLASS"
               >{{ map.targetsOf(item.id) }}</span
             >
-            <ArchitectureMapColumns
+            <FlowDiagramColumns
               v-if="item.open"
               :columns="item.columns"
               :depth="depth + 1"
@@ -156,12 +145,11 @@
               v-else
               class="relative z-1 flex flex-wrap items-center gap-(--spacing-xs) text-body-xs text-(--text-muted)"
             >
-              <bdi>{{ t('architectureMap.resources', { count: item.total }) }}</bdi>
-              <Tag
+              <bdi>{{ t('flowDiagram.resources', { count: item.total }) }}</bdi>
+              <StatusIndicator
                 v-if="item.status"
                 :label="item.status"
                 :severity="item.severity ?? 'neutral'"
-                size="small"
               />
             </span>
           </section>

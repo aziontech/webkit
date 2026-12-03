@@ -1,5 +1,5 @@
 <script setup>
-  import ArchitectureMap from '@aziontech/ui/architecture-map'
+  import FlowDiagram from '@aziontech/ui/flow-diagram-root'
 
   const groups = [
     { id: 'internet', title: 'From the internet', type: 'internet' },
@@ -51,7 +51,8 @@
 
 <template>
   <div class="flex flex-col gap-(--spacing-md)">
-    <ArchitectureMap
+    <FlowDiagram
+      show-controls
       :nodes="nodes"
       :groups="groups"
       :edges="edges"

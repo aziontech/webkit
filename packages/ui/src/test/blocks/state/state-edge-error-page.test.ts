@@ -52,8 +52,11 @@ const cardsLoaded = async (container: Element): Promise<void> => {
   )
 }
 
-const directionOf = (diagram: Element): string | null =>
-  diagram.querySelector('[data-testid$="__list"]')?.getAttribute('data-direction') ?? null
+const directionOf = (diagram: Element): string | null => {
+  const map = diagram.querySelector('[data-slot="flow-diagram-map"]')
+  if (!map?.querySelector('[data-ready]')) return null
+  return map.hasAttribute('data-row') ? 'row' : 'column'
+}
 
 const expectSameSize = (boxes: DOMRect[]): void => {
   expect(boxes).toHaveLength(3)
@@ -118,7 +121,7 @@ describe('state/state-edge-error-page', () => {
       expect(boxes[1]!.left).toBeGreaterThan(boxes[0]!.right)
       expect(boxes[2]!.left).toBeGreaterThan(boxes[1]!.right)
       await vi.waitFor(() => expect(diagram.querySelectorAll('svg path')).toHaveLength(2))
-      const scroller = diagram.querySelector<HTMLElement>('.overflow-x-auto')!
+      const scroller = diagram.querySelector<HTMLElement>('[data-testid$="__viewport"]')!
       expect(scroller.scrollWidth).toBeLessThanOrEqual(scroller.clientWidth)
     }
   )

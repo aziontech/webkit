@@ -1,6 +1,6 @@
-import type { ArchitectureMapType } from '../types'
+import type { FlowDiagramNodeType } from '../types'
 
-export const TYPE_ICONS: Record<ArchitectureMapType, string> = {
+export const TYPE_ICONS: Record<FlowDiagramNodeType, string> = {
   internet: 'az az-globe',
   user: 'az az-users',
   employee: 'az az-laptop',

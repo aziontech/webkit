@@ -41,7 +41,6 @@
         "src/components/ai/subagent-card": "SubagentCard: the disclosure button (aria-expanded) that shows and hides its own region, the job of Accordion.Trigger.",
         "src/components/ai/tool-call": "ToolCall: the disclosure button (aria-expanded) that shows and hides its own region, the job of Accordion.Trigger.",
         "src/components/layout/settings-group": "SettingsGroup: the disclosure button (aria-expanded) that shows and hides its own region, the job of Accordion.Trigger.",
-        "src/components/data/architecture-map/parts/architecture-map-node.vue": "ArchitectureMap node: the whole card is the toggle button (aria-pressed) that selects it and lights its path.",
         "src/components/data/flow-diagram/parts/flow-diagram-card.vue": "FlowDiagram card: the disclosure button (aria-expanded) that shows and hides its own region, the job of Accordion.Trigger.",
         "src/components/ai/conversation-history": "ConversationHistory: each row is the button that opens that conversation (aria-current).",
         "src/components/content/image-gallery": "ImageGallery: each thumbnail tile is the button that opens the viewer (aria-haspopup dialog).",

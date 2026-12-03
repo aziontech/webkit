@@ -526,7 +526,7 @@
   {
     "name": "hero-section",
     "path": "src/components/section/hero-section/hero-section.vue",
-    "limit": "14.55 KB",
+    "limit": "14.8 KB",
     "entryOnly": true
   },
   {
@@ -699,7 +699,7 @@
   {
     "name": "cli-terminal-section",
     "path": "src/components/section/cli-terminal-section/cli-terminal-section.vue",
-    "limit": "43.7 KB",
+    "limit": "44.3 KB",
     "entryOnly": true
   },
   {
@@ -1885,12 +1885,6 @@
     "limit": "2 KB"
   },
   {
-    "name": "architecture-map",
-    "path": "src/components/data/architecture-map/architecture-map.vue",
-    "limit": "26.8 KB",
-    "entryOnly": true
-  },
-  {
     "name": "flow-diagram",
     "path": "src/components/data/flow-diagram/index.ts",
     "limit": "23.55 KB",
@@ -1945,7 +1939,7 @@
   {
     "name": "flow-diagram-bind",
     "path": "src/components/data/flow-diagram/flow-diagram-bind/flow-diagram-bind.vue",
-    "limit": "22.15 KB",
+    "limit": "22.35 KB",
     "entryOnly": true
   },
   {

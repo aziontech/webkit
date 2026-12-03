@@ -25,7 +25,6 @@ export const sceneAssets = {
   AccordionContent: contentScene('AccordionContent'),
   AccordionItem: contentScene('AccordionItem'),
   AccordionTrigger: contentScene('AccordionTrigger'),
-  ArchitectureMap: contentScene('ArchitectureMap'),
   BarList: contentScene('BarList'),
   Card: contentScene('Card'),
   Chart: contentScene('Chart'),

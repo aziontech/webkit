@@ -1,5 +1,5 @@
-import { type Origin, originOf } from '../../flow-diagram/lib/connector-links'
-import type { ArchitectureMapSeverity } from '../types'
+import type { FlowDiagramSeverity } from '../types'
+import { type Origin, originOf } from './connector-links'
 import type { MapEdge } from './map-tree'
 
 interface Box {
@@ -23,19 +23,23 @@ export interface MapPath {
   x: number
   y: number
   ends: [MapPoint, MapPoint]
-  severity: ArchitectureMapSeverity | null
+  severity: FlowDiagramSeverity | null
   step: number | null
   dashed: boolean
 }
 
 const boxOf = (el: Element, origin: Origin, width: number, rtl: boolean): Box => {
   const rect = el.getBoundingClientRect()
+  const anchor = el
+    .querySelector(':scope > [data-slot=flow-diagram-anchor]')
+    ?.getBoundingClientRect()
   const left = (rect.left - origin.left) / origin.scale
   const right = (rect.right - origin.left) / origin.scale
+  const level = anchor ?? rect
   return {
     start: rtl ? width - right : left,
     end: rtl ? width - left : right,
-    middle: ((rect.top + rect.bottom) / 2 - origin.top) / origin.scale
+    middle: ((level.top + level.bottom) / 2 - origin.top) / origin.scale
   }
 }
 

@@ -265,13 +265,12 @@ Brand and content (logo use, color, typography, imagery, partners, voice and ton
 
 ## Components: Data
 
-- [ArchitectureMap](components/architecture-map.md): Preview. A map of a customer's whole architecture: the people, devices, bots and attackers that connect on one side, Azion in the middle, and the clouds, runtimes, databases and storage behind it on the other.
 - [CardList](components/card-list.md): Use CardList to show a collection of records as selectable cards instead of table rows; for one bordered box use Card, and for the frame of a dashboard chart use ChartCard.
 - [CollectionPreferences](components/collection-preferences.md): The preferences panel of a collection, after Cloudscape's collection preferences: a cog button opens a dialog (or a drawer) with the page size, the columns (shown, hidden and ordered; a locked column always shows), wr…
 - [DataGrid](components/data-grid.md): An editable, spreadsheet-like grid: rows of records and typed columns where people move a cell cursor with the keyboard, edit cells in place, select ranges, copy them and paste a block of cells from a spreadsheet, the…
 - [DataTable](components/data-table.md): The data-driven table: pass `data` + `columns` and it renders the header, rows, selection, sorting, empty / loading / error states itself, through the same `Table` parts (`Table.Header`, `Table.Row`, `Table.HeadCell`,…
 - [FilterMenu](components/filter-menu.md): The list filter of a console list: a Filter button that carries the number of applied filters and opens a drill-in menu.
-- [FlowDiagram](components/flow-diagram.md): The one in-product diagram (owner decision RV-Y1, 2026-11-18): it kept the old FlowDiagram parts and replaced TopologyDiagram in the 6.0 clean break.
+- [FlowDiagram](components/flow-diagram.md): The one diagram of the library (owner decisions RV-Y1, 2026-11-18, and AM-8, 2026-12-03): a request path, a deployment topology and a whole customer architecture are the same component.
 - [Pagination](components/pagination.md): Pagination controls for tables and lists, pixel-perfect to Figma, in two modes.
 - [PaginationButton](components/pagination-button.md): PaginationButton is one segment of the pagination's numbers strip: a 28px-tall native `button` that renders a page number or a Previous / Next chevron, or — for `type="more"` — an inert, decorative overflow ellipsis (…
 - [PropertyFilter](components/property-filter.md): One field that filters a collection by properties and free text, after Cloudscape's property filter.

@@ -1,6 +1,6 @@
 ---
 name: azion-ui-architecture-maps
-description: How to draw a customer's whole architecture with ArchitectureMap — who connects on the left, Azion in the middle, clouds, runtimes and data on the right — from a plain request such as "draw our architecture" or "show the attack path to the database". Covers the data model (nodes, groups, edges), which type or logo each piece takes, how to mark Azion and other providers, the eight common shapes, and how to check the result. Use when a screen, docs page or site band shows an architecture, a topology, an attack path or how traffic reaches an app.
+description: How to draw a customer's whole architecture with FlowDiagram (the one diagram component) — who connects on the left, Azion in the middle, clouds, runtimes and data on the right — from a plain request such as "draw our architecture" or "show the attack path to the database". Covers the data model (nodes, groups, edges), which type or logo each piece takes, how to mark Azion and other providers, the eight common shapes, and how to check the result. Use when a screen, docs page or site band shows an architecture, a topology, an attack path or how traffic reaches an app.
 status: active
 last_updated: 2026-12-02
 scope: general
@@ -11,14 +11,17 @@ enforced_by: [azion-ui-example-data, azion-ui-content-channels, ui-verify]
 
 ## Purpose
 
-`ArchitectureMap` draws a whole architecture from data: the people, devices, bots and attackers that
-connect, Azion in the middle, and the clouds, runtimes, databases and storage behind it. You never
+`FlowDiagram` draws a whole architecture from data: the people, devices, bots and attackers that
+connect, Azion in the middle, and the clouds, runtimes, databases and storage behind it. It is the
+same component the console uses for a deployment topology and a request path: one data model, one
+node card (status, metrics, details, bind and the `actions` slot), one docs page. There is no
+separate architecture-map component. You never
 place anything: you list what exists, frame it in groups and connect it, and the map works out the
 columns, routes the lines (a line that skips Azion is drawn around it), lights the path through a
 selected node and turns into a list on a phone (with a Graph switch to see the lines there too).
 
-Start from the closest example on the component page (`/components/architecture-map`), then change
-its data. Each shape below is one example file in `examples/architecture-map/`.
+Start from the closest example on the component page (`/components/flow-diagram`), then change
+its data. Each shape below is one example file in `examples/flow-diagram/`.
 
 ## When to use
 
@@ -56,7 +59,7 @@ icon: 'az-color az-postgresql', description: 'PostgreSQL' }`).
 
 ```vue
 <script setup>
-  import ArchitectureMap from '@aziontech/ui/architecture-map'
+  import FlowDiagramRoot from '@aziontech/ui/flow-diagram-root'
 
   const groups = [
     { id: 'internet', title: 'From the internet', type: 'internet' },
@@ -81,7 +84,8 @@ icon: 'az-color az-postgresql', description: 'PostgreSQL' }`).
 </script>
 
 <template>
-  <ArchitectureMap
+  <FlowDiagramRoot
+    show-controls
     :nodes="nodes"
     :groups="groups"
     :edges="edges"
@@ -144,7 +148,7 @@ A brand that is not listed keeps its `type` icon and names the brand in `descrip
 
 | Shape                | Example file              | What it shows                                                             |
 | -------------------- | ------------------------- | ------------------------------------------------------------------------- |
-| Whole architecture   | `default.vue`             | People and attackers, Azion, two clouds and an exposed data center        |
+| Whole architecture   | `architecture.vue`        | People and attackers, Azion, two clouds and an exposed data center        |
 | One app behind Azion | `origin-behind-azion.vue` | DNS, WAF, cache and Connectors in front of one origin                     |
 | Everything on Azion  | `azion-native.vue`        | Functions with KV, SQL, Object Storage and AI Inference, no other cloud   |
 | Hybrid               | `hybrid.vue`              | A cloud and an on-premises data center over a VPN                         |
@@ -158,9 +162,10 @@ A brand that is not listed keeps its `type` icon and names the brand in `descrip
 
 ## In docs and on the site
 
-The same data renders in a docs page as an `<ArchitectureMap groups={[…]} nodes={[…]} edges={[…]} />`
-tag (braced values are JSON) and on a site page as the `ArchitectureMap` scene of a band; pass
-`showControls: false` there, so the figure has no buttons (rule `azion-ui-content-channels`).
+The same data renders in a docs page as a `<FlowDiagram groups={[…]} nodes={[…]} edges={[…]} />`
+tag (braced values are JSON) and on a site page as the `FlowDiagram` scene of a band. Leave
+`show-controls` off there, so the figure has no buttons (rule `azion-ui-content-channels`). In an app
+screen turn it on: it adds the Graph and List switch, the zoom buttons and the group toggles.
 
 ## Do
 
@@ -169,7 +174,9 @@ tag (braced values are JSON) and on a site page as the `ArchitectureMap` scene o
 - Give each risk a `status` and the risky connections a `severity`.
 - Use brand logos in `icon` and keep the `type`, so the type stays in the data.
 - Put the details of a selected node in a panel beside the map (`v-model:selected-key`).
-- Let people add a resource with a + in the `actions` slot (`#actions="{ item }"`) that opens a menu of types and adds the node connected below that item (`add-resources.vue`).
+- Let people change the architecture from the diagram: a + in the `actions` slot (`#actions="{ node }"`) opens a menu of types and adds a node connected below it, a + in the `group-actions` slot (`#group-actions="{ group }"`) adds one inside the group, and a remove button deletes it (`edit-architecture.vue`). The page calls its API and passes the new arrays back.
+- Mark what is new or not deployed yet with `badge: 'New'` and `dashed: true` until it ships.
+- Point at what matters with the five highlights (`highlight.vue`): `highlightedKeys` for one path, `badge` for a tag beside the title, `severity` on a node or connector, `dashed` for a change not made yet, `step` to number a story.
 
 ## Don't
 

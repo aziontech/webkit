@@ -299,7 +299,9 @@ describe('DocMarkdown', () => {
     const diagram = await findByRole('group', { name: 'Request path' })
     expect(diagram.hasAttribute('data-doc-chrome')).toBe(true)
     expect(await findByText('api.example.com')).toBeTruthy()
-    expect(within(diagram).getAllByRole('listitem').length).toBeGreaterThanOrEqual(3)
+    expect(
+      diagram.querySelectorAll('[data-slot="flow-diagram-node"]').length
+    ).toBeGreaterThanOrEqual(3)
     expect(within(diagram).getByText('Azion')).toBeTruthy()
     await expectNoA11yViolations(container)
   })

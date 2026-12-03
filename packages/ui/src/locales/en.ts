@@ -1342,33 +1342,6 @@ export const contributionGraph = {
   dayZero: 'No contributions on {date}'
 } as const
 
-export const architectureMap = {
-  label: 'Architecture map',
-  show: 'Show {title}',
-  hide: 'Hide {title}',
-  resources: {
-    one: '{count} resource',
-    other: '{count} resources'
-  },
-  times: '×{count}',
-  over: '{name} over {label}',
-  danger: '{name}, at risk',
-  warning: '{name}, with a warning',
-  viewport: 'Scrollable map',
-  stepLink: '{name} (step {step})',
-  connectsTo: 'Connects to {names}',
-  layout: 'Map layout',
-  graph: 'Graph',
-  list: 'List',
-  zoomIn: 'Zoom in',
-  zoomOut: 'Zoom out',
-  fit: 'Fit the map',
-  emptyTitle: 'Nothing on the map yet.',
-  loading: 'Loading the map',
-  errorTitle: "Couldn't load the map",
-  retry: 'Try again'
-} as const
-
 export const flowDiagram = {
   label: 'Diagram',
   notBound: 'Not bound',
@@ -1383,9 +1356,25 @@ export const flowDiagram = {
   noOptions: 'No options yet.',
   copy: 'Copy {field}',
   details: 'Details',
-  connections: 'Connections',
-  connection: '{from} to {to}',
-  route: 'To {to}',
+  show: 'Show {title}',
+  hide: 'Hide {title}',
+  resources: {
+    one: '{count} resource',
+    other: '{count} resources'
+  },
+  times: '×{count}',
+  over: '{name} over {label}',
+  danger: '{name}, at risk',
+  warning: '{name}, with a warning',
+  viewport: 'Scrollable diagram',
+  stepLink: '{name} (step {step})',
+  connectsTo: 'Connects to {names}',
+  layout: 'Diagram layout',
+  graph: 'Graph',
+  list: 'List',
+  zoomIn: 'Zoom in',
+  zoomOut: 'Zoom out',
+  fit: 'Fit the diagram',
   emptyTitle: 'Nothing is connected yet.',
   loading: 'Loading the diagram',
   errorTitle: "Couldn't load the diagram",
@@ -1987,7 +1976,6 @@ export const en = {
   trace,
   toolCall,
   subagentCard,
-  architectureMap,
   flowDiagram,
   tracker,
   contributionGraph,

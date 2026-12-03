@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, defineAsyncComponent, provide, ref, useAttrs, useSlots } from 'vue'
+  import { computed, defineAsyncComponent, provide, ref, useAttrs } from 'vue'
 
   import { useHasListener } from '../../../composables/use-has-listener'
   import { useTranslate } from '../../../composables/use-translate'
@@ -9,22 +9,24 @@
   import { useFlowDiagramFit } from './composables/use-flow-diagram-fit'
   import FlowDiagramGroup from './flow-diagram-group/flow-diagram-group.vue'
   import FlowDiagramNode from './flow-diagram-node/flow-diagram-node.vue'
+  import type { FlowDiagramRenderGroupActions, FlowDiagramRenderNodeActions } from './injection-key'
   import { FlowDiagramInjectionKey } from './injection-key'
-  import { rankColumns } from './lib/rank'
   import type {
     FlowDiagramAlign,
     FlowDiagramEdgeData,
-    FlowDiagramNodeData,
-    FlowDiagramSeverity
+    FlowDiagramGroupData,
+    FlowDiagramNodeData
   } from './types'
 
   export type {
     FlowDiagramAlign,
     FlowDiagramBindOption,
     FlowDiagramEdgeData,
+    FlowDiagramGroupData,
     FlowDiagramNodeData,
     FlowDiagramNodeField,
     FlowDiagramNodeMetric,
+    FlowDiagramNodeType,
     FlowDiagramSeverity
   } from './types'
 
@@ -37,12 +39,16 @@
   export type FlowDiagramOrientation = 'horizontal' | 'vertical' | 'responsive'
 
   export interface FlowDiagramProps {
-    /** Nodes of a data-driven diagram; each renders as a full card. Leave empty to compose the parts by hand. */
+    /** Nodes of a data-driven diagram: people, devices, services, data; each renders as a card. Leave empty to compose the parts by hand. */
     nodes?: FlowDiagramNodeData[]
-    /** Connectors between nodes by id; they also decide the columns. Empty joins each step to the next. */
+    /** Frames around the nodes: clouds, regions, networks, clusters. Nest one in another with its `group`. */
+    groups?: FlowDiagramGroupData[]
+    /** Connectors between nodes or groups by id; they also decide the columns. Empty joins each step to the next. */
     edges?: FlowDiagramEdgeData[]
-    /** Lays the steps out in a row, in a column, or in a row that stacks when its container is narrow. */
-    orientation?: FlowDiagramOrientation
+    /** Ids of the nodes on one path, such as an attack path or a request path; the rest of the diagram fades. */
+    highlightedKeys?: string[]
+    /** Shows the Graph and List switch, the zoom buttons and the buttons that open and close groups. */
+    showControls?: boolean
     /** Vertical alignment of the steps in a row. */
     align?: FlowDiagramAlign
     /** Gives every step the width and height of the largest one. */
@@ -59,8 +65,10 @@
 
   const props = withDefaults(defineProps<FlowDiagramProps>(), {
     nodes: () => [],
+    groups: () => [],
     edges: () => [],
-    orientation: 'responsive',
+    highlightedKeys: () => [],
+    showControls: false,
     align: 'start',
     uniform: false,
     loading: false,
@@ -74,21 +82,24 @@
     retry: [event: MouseEvent]
   }>()
 
-  const openKeys = defineModel<string[]>('openKeys', { default: () => [] })
+  const openKeys = defineModel<string[]>('openKeys')
+  const selectedKey = defineModel<string | null>('selectedKey', { default: null })
+  const orientation = defineModel<FlowDiagramOrientation>('orientation', { default: 'responsive' })
 
-  defineSlots<{
+  const slots = defineSlots<{
     /** Hand-composed steps: nodes and groups, in flow order. */
-    default(): unknown
-    /** Controls at the end of a data node's title row. */
-    actions(props: { node: FlowDiagramNodeData }): unknown
+    default?(): unknown
+    /** Controls at the end of a data node's title row, such as a button that adds or removes a resource. */
+    actions?(props: { node: FlowDiagramNodeData }): unknown
+    /** Controls in the header of a group, such as a button that adds a resource inside it. */
+    'group-actions'?(props: { group: FlowDiagramGroupData }): unknown
     /** Replaces the empty state shown when there are no nodes. */
-    empty(): unknown
+    empty?(): unknown
   }>()
 
   const attrs = useAttrs()
-  const slots = useSlots()
   const hasListener = useHasListener()
-  const FlowDiagramCard = defineAsyncComponent(() => import('./parts/flow-diagram-card.vue'))
+  const FlowDiagramMap = defineAsyncComponent(() => import('./parts/flow-diagram-map.vue'))
   const EmptyState = defineAsyncComponent(
     () => import('../../feedback/empty-state/empty-state.vue')
   )
@@ -108,7 +119,7 @@
   )
   const label = computed<string>(() => props.ariaLabel || t('flowDiagram.label'))
 
-  const composed = (): boolean => !props.nodes.length && Boolean(slots['default'])
+  const composed = (): boolean => !props.nodes.length && Boolean(slots.default)
   const failed = (): boolean => !props.loading && Boolean(props.error)
   const empty = (): boolean => !props.loading && !composed() && !props.nodes.length
 
@@ -117,35 +128,6 @@
     [{ id: 'b' }],
     [{ id: 'c' }, { id: 'd', terminal: true }]
   ]
-  const columns = computed<FlowDiagramNodeData[][]>(() =>
-    props.loading ? PLACEHOLDER : rankColumns(props.nodes, props.edges)
-  )
-  const grouped = computed<boolean>(() => props.loading || props.edges.length > 0)
-  const labelled = computed<boolean>(() => props.edges.some((edge) => Boolean(edge.label)))
-  const titleOf = (id: string): string => {
-    const node = props.nodes.find((entry) => entry.id === id)
-    return node?.title || node?.eyebrow || id
-  }
-
-  const order = computed<string[]>(() => columns.value.flat().map((node) => node.id))
-  type FlowDiagramRoute = { to: string; label: string; severity: FlowDiagramSeverity | null }
-  const NO_ROUTES: FlowDiagramRoute[] = []
-  const routes = computed(() => {
-    const byNode = new Map<string, FlowDiagramRoute[]>()
-    if (!vertical.value) return byNode
-    const position = new Map(order.value.map((id, index) => [id, index]))
-    for (const edge of props.edges) {
-      if (position.get(edge.to) === (position.get(edge.from) ?? -2) + 1) continue
-      const list = byNode.get(edge.from) ?? []
-      list.push({ to: titleOf(edge.to), label: edge.label ?? '', severity: edge.severity ?? null })
-      byNode.set(edge.from, list)
-    }
-    return byNode
-  })
-  const routesFrom = (id: string): FlowDiagramRoute[] => routes.value.get(id) ?? NO_ROUTES
-
-  const routed = computed<boolean>(() => routes.value.size > 0)
-
   const scrollEl = ref<HTMLElement | null>(null)
   const containerEl = ref<HTMLElement | null>(null)
   const { paths, labels, viewBox, vertical } = useFlowDiagramConnectors(containerEl, () =>
@@ -155,7 +137,7 @@
   const { direction, overflowStart, overflowEnd, overflowBlock, measureEdges } = useFlowDiagramFit(
     scrollEl,
     containerEl,
-    () => props.orientation
+    () => orientation.value
   )
   const scrollable = computed<boolean>(
     () => overflowStart.value || overflowEnd.value || overflowBlock.value
@@ -166,14 +148,9 @@
     align: computed(() => props.align)
   })
 
-  const isOpen = (key: string): boolean => openKeys.value.includes(key)
-  const toggle = (key: string): void => {
-    openKeys.value = isOpen(key)
-      ? openKeys.value.filter((entry) => entry !== key)
-      : [...openKeys.value, key]
-  }
-  const onCardToggle = (_event: MouseEvent, key: string): void => toggle(key)
-  const renderActions = (node: FlowDiagramNodeData): unknown => slots['actions']?.({ node })
+  const renderActions: FlowDiagramRenderNodeActions = (node) => slots.actions?.({ node })
+  const renderGroupActions: FlowDiagramRenderGroupActions = (group) =>
+    slots['group-actions']?.({ group })
 
   const rootClass = computed(() =>
     cn('@container/flow-diagram w-full min-w-0 text-(--text-default)', attrs.class as string)
@@ -204,7 +181,6 @@
     'relative flex w-full gap-(--spacing-xl) ' +
     'data-[direction=column]:flex-col data-[direction=column]:max-w-(--container-xl) data-[direction=row]:w-fit data-[direction=row]:min-w-full data-[direction=row]:data-[align=start]:items-start ' +
     'data-[direction=row]:data-[align=center]:items-center ' +
-    'data-[labelled]:gap-x-(--spacing-2xl) data-[routed]:pe-(--spacing-xl) ' +
     'data-[direction=row]:data-[uniform]:grid data-[direction=row]:data-[uniform]:auto-cols-fr data-[direction=row]:data-[uniform]:grid-flow-col ' +
     'data-[direction=row]:data-[uniform]:*:self-stretch ' +
     'data-[stacked]:[&_[data-slot=flow-diagram-port]]:hidden not-data-[show-ports]:[&_[data-slot=flow-diagram-port]]:hidden ' +
@@ -258,6 +234,23 @@
         />
       </slot>
     </div>
+    <FlowDiagramMap
+      v-else-if="!loading && nodes.length"
+      v-model:selected-key="selectedKey"
+      v-model:open-keys="openKeys"
+      v-model:orientation="orientation"
+      :nodes="nodes"
+      :groups="groups"
+      :edges="edges"
+      :highlighted-keys="highlightedKeys"
+      :show-controls="showControls"
+      :show-ports="showPorts"
+      :align="align"
+      :uniform="uniform"
+      :test-id="testId"
+      :render-actions="$slots['actions'] ? renderActions : null"
+      :render-group-actions="$slots['group-actions'] ? renderGroupActions : null"
+    />
     <div
       v-else
       ref="scrollEl"
@@ -302,69 +295,37 @@
           :data-direction="direction"
           :data-align="align"
           :data-uniform="uniform || null"
-          :data-labelled="labelled || null"
           :data-stacked="vertical || null"
-          :data-routed="routed || null"
           :data-show-ports="showPorts || null"
           :data-testid="`${testId}__list`"
           :class="LIST_CLASS"
         >
           <slot v-if="composed()" />
           <template v-else>
-            <template
-              v-for="(column, index) in columns"
+            <FlowDiagramGroup
+              v-for="(column, index) in PLACEHOLDER"
               :key="index"
+              :data-testid="`${testId}__column`"
+              class="min-w-(--size-56) flex-1"
             >
-              <FlowDiagramGroup
-                v-if="grouped"
-                :data-testid="`${testId}__column`"
-                class="min-w-(--size-56) flex-1"
-              >
-                <template
-                  v-for="node in column"
-                  :key="node.id"
-                >
-                  <FlowDiagramNode
-                    v-if="loading"
-                    :terminal="node.terminal"
-                    class="w-full"
-                  >
-                    <span class="flex w-full flex-col gap-(--spacing-sm) py-(--spacing-2xs)">
-                      <Skeleton
-                        height="var(--size-3)"
-                        width="50%"
-                      />
-                      <Skeleton
-                        height="var(--size-4)"
-                        width="80%"
-                      />
-                    </span>
-                  </FlowDiagramNode>
-                  <FlowDiagramCard
-                    v-else
-                    :node="node"
-                    :open="isOpen(node.id)"
-                    :test-id="testId"
-                    :routes="routesFrom(node.id)"
-                    card
-                    :render-actions="$slots['actions'] ? renderActions : undefined"
-                    @toggle="onCardToggle"
-                  />
-                </template>
-              </FlowDiagramGroup>
-              <FlowDiagramCard
+              <FlowDiagramNode
                 v-for="node in column"
-                v-else
                 :key="node.id"
-                :node="node"
-                :open="isOpen(node.id)"
-                :test-id="testId"
-                :routes="routesFrom(node.id)"
-                :card="uniform"
-                :render-actions="$slots['actions'] ? renderActions : undefined"
-                @toggle="onCardToggle"
-              />
-            </template>
+                :terminal="node.terminal"
+                class="w-full"
+              >
+                <span class="flex w-full flex-col gap-(--spacing-sm) py-(--spacing-2xs)">
+                  <Skeleton
+                    height="var(--size-3)"
+                    width="50%"
+                  />
+                  <Skeleton
+                    height="var(--size-4)"
+                    width="80%"
+                  />
+                </span>
+              </FlowDiagramNode>
+            </FlowDiagramGroup>
           </template>
         </ul>
         <span
@@ -380,20 +341,6 @@
           >{{ mark.text }}</span
         >
       </div>
-      <ul
-        v-if="!composed() && !loading && edges.length"
-        :aria-label="t('flowDiagram.connections')"
-        :data-testid="`${testId}__connections`"
-        class="sr-only"
-      >
-        <li
-          v-for="edge in edges"
-          :key="`${edge.from}-${edge.to}`"
-        >
-          {{ t('flowDiagram.connection', { from: titleOf(edge.from), to: titleOf(edge.to) })
-          }}{{ edge.label ? `, ${edge.label}` : '' }}
-        </li>
-      </ul>
     </div>
   </div>
 </template>

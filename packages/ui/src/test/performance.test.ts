@@ -1124,7 +1124,7 @@ function flowDiagramCase(): Case {
           step.id === running.value ? { ...step, status: 'Running' } : step
         ),
         openKeys: openKeys.value,
-        'onUpdate:openKeys': (keys: string[]) => (openKeys.value = keys),
+        'onUpdate:openKeys': (keys: string[] | undefined) => (openKeys.value = keys ?? []),
         orientation: 'vertical',
         ariaLabel: 'Pipeline'
       })

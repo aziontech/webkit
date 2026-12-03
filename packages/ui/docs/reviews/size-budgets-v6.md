@@ -5098,3 +5098,11 @@ Budget-raise: feature-scroll-section 21.25 KB → 21.3 KB (measured 21.25 KB, ov
 Budget-raise: feature-widgets-section 21.25 KB → 21.3 KB (measured 21.26 KB): the English catalog it bundles gains the ArchitectureMap step string (`architectureMap.stepLink`, AM-6).
 
 Budget-raise: css-icons 15.75 KB → 15.95 KB (measured 15.9 KB): the icon font gains the 26 architecture glyphs ArchitectureMap types draw (API gateway, router, container, microservices, cache, stream, logs, pipeline and the others of AM-5 and AM-6), 0.15 KB gzip.
+
+## One diagram: ArchitectureMap merged into FlowDiagram (2026-12-03)
+
+Budget-raise: hero-section 14.55 KB → 14.8 KB (measured 14.72 KB): the hero topology statically imports the FlowDiagram root, which gains the map props and models (`groups`, `highlightedKeys`, `showControls`, `v-model:selectedKey`, `v-model:orientation`) and the slot that hands the data mode its node and group actions (AM-8); the map layout itself stays a lazy chunk.
+
+Budget-raise: cli-terminal-section 43.7 KB → 44.3 KB (measured 44.21 KB): it bundles the FlowDiagram root and the English catalog, which gain the map props and models and the map strings moved from `architectureMap` into `flowDiagram` (AM-8).
+
+Budget-raise: flow-diagram-bind 22.15 KB → 22.35 KB (measured 22.27 KB): the bind companion bundles the `flowDiagram` English strings, which gain the map strings (connections, steps, Graph and List, zoom) of the merged diagram (AM-8).

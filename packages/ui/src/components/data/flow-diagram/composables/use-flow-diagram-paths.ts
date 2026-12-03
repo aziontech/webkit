@@ -19,16 +19,19 @@ const ZOOM_STEP = 0.1
 const ZOOM_MIN = 0.2
 const ZOOM_MAX = 1.5
 const FIT_MIN = 0.8
+const WIDE_ROW = 64
 
-export interface UseArchitectureMapPathsReturn {
+export interface UseFlowDiagramPathsReturn {
   /** The measured connections. */
   paths: ComputedRef<MapPath[]>
   /** Natural size of the map, before zoom. */
   size: ComputedRef<{ width: number; height: number }>
   /** Zoom factor of the map. */
   zoom: ComputedRef<number>
-  /** Whether the map is laid out top to bottom, without drawn connections. */
+  /** Whether the diagram is laid out top to bottom, without drawn connections. */
   stacked: ComputedRef<boolean>
+  /** Whether the diagram is laid out as a row of columns. */
+  row: ComputedRef<boolean>
   /** Whether the map is larger than its box and scrolls. */
   overflowing: ComputedRef<boolean>
   /** Whether the first measure has landed. */
@@ -59,33 +62,70 @@ const overflows = (viewport: HTMLElement | null): boolean =>
 
 const coarsePointer = (): boolean => globalThis.matchMedia?.('(pointer: coarse)').matches === true
 
-export const useArchitectureMapPaths = (
+const fitZoom = (
+  viewport: HTMLElement | null,
+  width: number,
+  stacked: boolean,
+  min: number
+): number | null => {
+  if (!viewport || !width) return null
+  return stacked || coarsePointer() ? 1 : clamp(Math.min(1, roomOf(viewport) / width), min)
+}
+
+type FlowDiagramLayout = 'horizontal' | 'vertical' | 'responsive'
+
+const fitsRow = (root: HTMLElement, viewport: HTMLElement, canvas: HTMLElement): boolean => {
+  root.setAttribute('data-row', '')
+  const room = roomOf(viewport)
+  const rem = Number.parseFloat(getComputedStyle(root).fontSize) || 16
+  return canvas.offsetWidth * FIT_MIN <= room + 1 || room >= WIDE_ROW * rem
+}
+
+const useRowFit = (
+  rootEl: Ref<HTMLElement | null>,
+  viewportEl: Ref<HTMLElement | null>,
+  orientation: MaybeRefOrGetter<FlowDiagramLayout>
+) => {
+  const fits = ref(false)
+  const row = computed(() => {
+    const mode = toValue(orientation)
+    return mode === 'horizontal' || (mode === 'responsive' && fits.value)
+  })
+  const probe = (canvas: HTMLElement): void => {
+    const root = rootEl.value
+    const viewport = viewportEl.value
+    if (!root || !viewport || toValue(orientation) !== 'responsive') return
+    fits.value = fitsRow(root, viewport, canvas)
+    root.toggleAttribute('data-row', row.value)
+  }
+  return { row, stacked: computed(() => !row.value), probe }
+}
+
+export const useFlowDiagramPaths = (
+  rootEl: Ref<HTMLElement | null>,
   viewportEl: Ref<HTMLElement | null>,
   canvasEl: Ref<HTMLElement | null>,
-  edges: MaybeRefOrGetter<MapEdge[]>
-): UseArchitectureMapPathsReturn => {
+  edges: MaybeRefOrGetter<MapEdge[]>,
+  orientation: MaybeRefOrGetter<FlowDiagramLayout>
+): UseFlowDiagramPathsReturn => {
   const paths = shallowRef<MapPath[]>([])
   const size = shallowRef({ width: 0, height: 0 })
   const zoom = ref(1)
   const manual = ref(false)
   const fitMin = ref(FIT_MIN)
   const overflowing = ref(false)
-  const stacked = ref(false)
+  const { row, stacked, probe } = useRowFit(rootEl, viewportEl, orientation)
   const ready = ref(false)
 
   const fitTo = (min: number): void => {
-    const viewport = viewportEl.value
-    if (!viewport || !size.value.width) return
-    zoom.value =
-      stacked.value || coarsePointer()
-        ? 1
-        : clamp(Math.min(1, roomOf(viewport) / size.value.width), min)
+    const next = fitZoom(viewportEl.value, size.value.width, stacked.value, min)
+    if (next !== null) zoom.value = next
   }
 
   const measure = (): void => {
     const canvas = canvasEl.value
     if (!canvas) return
-    stacked.value = getComputedStyle(canvas).flexDirection === 'column'
+    probe(canvas)
     size.value = { width: canvas.offsetWidth, height: canvas.offsetHeight }
     paths.value = stacked.value ? [] : routeEdges(canvas, toValue(edges))
     if (!manual.value) fitTo(fitMin.value)
@@ -101,7 +141,7 @@ export const useArchitectureMapPaths = (
   onScopeDispose(() => globalThis.cancelAnimationFrame(pending))
   useResizeObserver([viewportEl, canvasEl], schedule)
   watch(
-    () => toValue(edges),
+    () => [toValue(edges), toValue(orientation)],
     () => void nextTick(schedule)
   )
 
@@ -109,7 +149,8 @@ export const useArchitectureMapPaths = (
     paths: computed(() => paths.value),
     size: computed(() => size.value),
     zoom: computed(() => zoom.value),
-    stacked: computed(() => stacked.value),
+    stacked,
+    row,
     overflowing: computed(() => overflowing.value),
     ready: computed(() => ready.value),
     zoomBy: (direction) => {

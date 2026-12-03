@@ -179,22 +179,22 @@ export const DATA_TERMS = {
     'list of resources'
   ],
   'card-list': ['card list', 'list of cards', 'grid of cards', 'card grid of resources'],
-  'architecture-map': [
+  'flow-diagram': [
+    'flow diagram',
+    'node diagram',
+    'architecture diagram',
+    'pipeline diagram',
+    'fluxograma',
+    'architecture map',
     'architecture overview',
     'cloud map',
     'infrastructure map',
     'security graph',
     'attack path',
     'asset map',
+    'topology',
     'mapa da arquitetura',
     'mapa de la arquitectura'
-  ],
-  'flow-diagram': [
-    'flow diagram',
-    'node diagram',
-    'architecture diagram',
-    'pipeline diagram',
-    'fluxograma'
   ],
   'error-boundary': ['error boundary', 'catch render error', 'crash fallback'],
   'outcome-icon': ['outcome icon', 'success icon', 'result icon', 'big check'],

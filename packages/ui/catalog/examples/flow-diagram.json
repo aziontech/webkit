@@ -6,14 +6,14 @@
    "file": "examples/flow-diagram/default.vue"
   },
   {
-   "name": "Composed",
-   "summary": "The naked root with parts written by hand: plain labelled steps, a group of parallel steps, and one node built from Header, Title, Description and Footer items. The connectors are drawn the same way as in the data mode.",
-   "file": "examples/flow-diagram/composed.vue"
+   "name": "Architecture",
+   "summary": "A whole architecture: customers, devices and attackers on one side, Azion in the middle, clouds and their data on the other. `groups` frame the nodes, `type` picks each icon, and `show-controls` adds the Graph and List switch and the zoom buttons. Select a node to light everything it reaches and everything that reaches it.",
+   "file": "examples/flow-diagram/architecture.vue"
   },
   {
-   "name": "Request path",
-   "summary": "Three equal boxes (`uniform`) for an error page: You, Azion and the Application, with the failing hop as a danger edge labelled 502. When the row does not fit its container it stacks into a vertical rail, so a phone needs no second list and no box is ever cut off.",
-   "file": "examples/flow-diagram/request-path.vue"
+   "name": "Edit the architecture",
+   "summary": "The `actions` and `group-actions` slots put a + and a remove button on nodes and groups. Here + opens a menu that adds a database, cache, storage or queue below the store or inside the cloud; a new resource carries a `badge` and a dashed outline until it is deployed.",
+   "file": "examples/flow-diagram/edit-architecture.vue"
   }
  ]
 }

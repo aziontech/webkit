@@ -3,23 +3,26 @@ name: flow-diagram
 category: data
 structure: composition
 status: implemented
-spec_version: 11
+spec_version: 12
 template: 2
-checksum: 3f89b5946cd53ab1a8b5b62d4cef9f40bddb096ca23cf1356c62f2dff63793f0
+checksum: da0dc8b293f93934f15f720d8b98f06c4a39c953a5b594ca710c204872208a47
 created: 2026-06-25
-last_updated: 2026-11-27
+last_updated: 2026-12-03
 ---
 
 # FlowDiagram — Component Spec
 
 ## Purpose
 
-The one in-product diagram (owner decision RV-Y1, 2026-11-18): it kept the old FlowDiagram parts and replaced TopologyDiagram in the 6.0 clean break. A naked root lays steps out and draws the connectors. **Data mode** (`nodes` + `edges`): edges set the columns and each node renders the richest card its data allows. **Composed mode**: hand-written parts in the default slot. `orientation="responsive"` lays the steps in a row only when the whole row fits its container, and stacks them into a rail otherwise.
+The one diagram of the library (owner decisions RV-Y1, 2026-11-18, and AM-8, 2026-12-03): a request path, a deployment topology and a whole customer architecture are the same component. **Data mode** (`nodes` + `edges`, optional `groups`): edges set the columns, groups frame nodes in clouds, regions and clusters, and each node renders the richest card its data allows (type icon, status, metrics, details, bind controls, the `actions` slot). The reader can select a node to light its path, the page can light one with `highlightedKeys`, and `show-controls` adds a Graph and List switch, zoom and group toggles. **Composed mode**: hand-written parts in the default slot. `orientation="responsive"` draws the graph when the whole row fits at 80% zoom or the box is at least 64rem wide, and a list (each node says what it connects to) otherwise.
 
 ## When to use
 
 - A request path or pipeline: steps in order joined by connectors.
 - A deployment or service topology with status, metrics, details and bind controls.
+- A whole customer architecture: users, devices and attackers, Azion, then clouds, runtimes and data (pattern `azion-ui-architecture-maps`).
+- An attack path or a request path lit inside a larger architecture (`highlightedKeys`, `step`).
+- A screen where people add or remove resources on the diagram (`actions` and `group-actions` slots).
 
 ## When NOT to use
 
@@ -115,9 +118,11 @@ The root is also published standalone as `@aziontech/ui/flow-diagram-root`, and 
 
 | Prop          | Type                                         | Default        | Required | JSDoc                                                                                                                |
 | ------------- | -------------------------------------------- | -------------- | -------- | -------------------------------------------------------------------------------------------------------------------- |
-| `nodes`       | `FlowDiagramNodeData[]`                      | `[]`           | false    | Nodes of a data-driven diagram; each renders as a full card. Leave empty to compose the parts by hand.               |
-| `edges`       | `FlowDiagramEdgeData[]`                      | `[]`           | false    | Connectors between nodes by id; they also decide the columns. Empty joins each step to the next.                     |
-| `orientation` | `'horizontal' \| 'vertical' \| 'responsive'` | `'responsive'` | false    | Lays the steps out in a row, in a column, or in a row that stacks when its container is narrow.                      |
+| `nodes`       | `FlowDiagramNodeData[]`                      | `[]`           | false    | Nodes of a data-driven diagram: people, devices, services, data; each renders as a card. Leave empty to compose the parts by hand. |
+| `groups`      | `FlowDiagramGroupData[]`                     | `[]`           | false    | Frames around the nodes: clouds, regions, networks, clusters. Nest one in another with its `group`. |
+| `edges`       | `FlowDiagramEdgeData[]`                      | `[]`           | false    | Connectors between nodes or groups by id; they also decide the columns. Empty joins each step to the next.                     |
+| `highlightedKeys` | `string[]`                               | `[]`           | false    | Ids of the nodes on one path, such as an attack path or a request path; the rest of the diagram fades. |
+| `showControls` | `boolean`                                   | `false`        | false    | Shows the Graph and List switch, the zoom buttons and the buttons that open and close groups. |
 | `align`       | `'start' \| 'center'`                        | `'start'`      | false    | Vertical alignment of the steps in a row.                                                                            |
 | `uniform`     | `boolean`                                    | `false`        | false    | Gives every step the width and height of the largest one.                                                            |
 | `loading`     | `boolean`                                    | `false`        | false    | Shows placeholder steps while the diagram loads.                                                                     |
@@ -125,11 +130,13 @@ The root is also published standalone as `@aziontech/ui/flow-diagram-root`, and 
 | `showPorts`   | `boolean`                                    | `true`         | false    | Draws the port squares where connectors meet the steps; turn off for a diagram a reader only views.                  |
 | `ariaLabel`   | `string`                                     | `''`           | false    | Accessible name of the diagram. Empty uses the locale catalog (`Diagram`).                                           |
 
-Types: `FlowDiagramNodeData = { id; title?; eyebrow?; icon?; description?; href?; status?; severity?; metrics?: { label; value }[]; message?; fields?: { label; value; href?; copyable? }[]; dashed?; disabled?; terminal?; bindable?; bindOptions?; boundValue?; removable? }`; `FlowDiagramEdgeData = { from; to; label?; severity? }`; `FlowDiagramSeverity = Severity`.
+Types: `FlowDiagramNodeData = { id; title?; type?; group?; count?; badge?; eyebrow?; icon?; description?; href?; status?; severity?; metrics?: { label; value }[]; message?; fields?: { label; value; href?; copyable? }[]; dashed?; disabled?; terminal?; bindable?; bindOptions?; boundValue?; removable? }`; `FlowDiagramEdgeData = { from; to; label?; severity?; step?; dashed? }`; `FlowDiagramGroupData = { id; title; type?; icon?; group?; dashed? }`; `FlowDiagramNodeType` = the 71 node types of the `azion-ui-architecture-maps` pattern (people and devices, edge and network, places, compute, data, security, operations, business; `azion` marks an Azion group, `provider` any other vendor); `FlowDiagramSeverity = Severity`.
 
 ## v-model
 
-- **`v-model:openKeys`** — `string[]`, default `[]`. Ids of the data-mode nodes whose details are open.
+- **`v-model:openKeys`** — `string[]`, no default. Ids of the open groups and of the nodes whose details are open. Unbound, every group starts open and every node's details closed; bound, it lists exactly what is open.
+- **`v-model:selectedKey`** — `string | null`, default `null`. The node the reader selected; its path lights and the rest fades.
+- **`v-model:orientation`** — `'horizontal' | 'vertical' | 'responsive'`, default `'responsive'`. Lays the steps out as a graph (row), a list (column), or a graph only when it fits; the Graph and List switch writes it.
 
 ## Events
 
@@ -144,13 +151,15 @@ The bind events live on the `flow-diagram-bind` companion.
 | Slot      | Scope                           | Notes                                                    |
 | --------- | ------------------------------- | -------------------------------------------------------- |
 | `default` | —                               | Composed mode: nodes and groups, in flow order.          |
-| `actions` | `{ node: FlowDiagramNodeData }` | Data mode: controls at the end of a node's title row.    |
+| `actions` | `{ node: FlowDiagramNodeData }` | Data mode: controls at the end of a node's title row, such as add, remove or bind. |
+| `group-actions` | `{ group: FlowDiagramGroupData }` | Data mode: controls in a group header, such as a button that adds a resource inside it. |
 | `empty`   | —                               | Replaces the `EmptyState` shown when there are no nodes. |
 
 ## States
 
 - List: `data-orientation`, `data-direction` (`row` or `column`, the layout in use), `data-align`, `data-uniform`, `data-labelled` (wider gap for edge labels), `data-stacked` (rail drawn, ports hidden), `data-show-ports` (present while `showPorts` is on; without it no port is drawn).
 - Node: `data-disabled`, `data-dashed`, `data-terminal`, `data-node-key`, `data-entry` / `data-exit` (ports show only where a connector attaches).
+- Data mode (`flow-diagram-map` part): `data-orientation`, `data-row` (graph drawn), `data-stacked` (list), `data-labelled` (wider gaps for edge labels), `data-align`. A data node (`data-map-id`, `data-slot="flow-diagram-node"`) carries `data-severity` (danger and warning tint the border), `data-selected` (accent outline), `data-faded` (muted border, title and icon), `data-disabled`, `data-dashed`, `data-state` for its details; an Azion node draws its icon on an orange tile (`flow-diagram-azion-tile`); `badge` is a primary `Tag`. A group (`flow-diagram-frame`, `data-state="open|closed"`, `data-type`, `data-dashed`) closes to its resource count and its worst status. Edges carry `data-severity`, `data-active`, `data-faded`, and a dash array when `dashed`; a `step` draws an orange numbered badge on the edge label.
 - Title: every row is one small control high (`min-h-7`) with `--spacing-sm` of bottom padding, so a button in the `actions` slot sits as far from the divider below as the header text sits from the border above, and cards with and without controls keep the same anchor height (their connectors stay level).
 - Data card: `data-state="open|closed"`; an unbound bindable node is dashed with `Not bound`; a pending bind dashes it too.
 - Loading: `aria-busy`, skeleton cards, one `role="status"` line. Empty: `EmptyState` unless the `empty` slot replaces it.
@@ -164,7 +173,8 @@ The bind events live on the `flow-diagram-bind` companion.
 
 | Trigger              | Animation / Transition                                                          | Token                                               | Reduced-motion fallback         |
 | -------------------- | ------------------------------------------------------------------------------- | --------------------------------------------------- | ------------------------------- |
-| connectors, on mount | `animate-flow-dash-settle`                                                      | catalog `flow-dash-settle` (700ms × 6)              | `motion-reduce:animate-none`    |
+| composed connectors, on mount | `animate-flow-dash-settle`                                             | catalog `flow-dash-settle` (700ms × 6)              | `motion-reduce:animate-none`    |
+| data-mode connectors and nodes, fade on trace | `transition-opacity duration-fast-02` / `transition-[border-color,opacity] duration-fast-02 ease-productive-entrance` | duration `fast-02`, curve `productive-entrance` | `motion-reduce:transition-none` |
 | details open / close | `transition-[grid-template-rows] duration-moderate-01 ease-productive-entrance` | duration `moderate-01`, curve `productive-entrance` | `motion-reduce:transition-none` |
 | chevron, hover       | `transition-[rotate]` / `transition-colors` `duration-moderate-01`             | duration `moderate-01`                              | `motion-reduce:transition-none` |
 
@@ -188,10 +198,11 @@ The bind events live on the `flow-diagram-bind` companion.
 
 ## Accessibility (WCAG 2.1 AA)
 
-- Root `role="group"` named by `ariaLabel`; steps are a native `ul` of `li` (each `FlowDiagramNode` and `FlowDiagramGroup` renders an `li`), a group a nested `ul` with a hidden label (`CODE_QUALITY.md` § 3.10).
-- Connectors, ports and edge labels are `aria-hidden`; data mode adds a hidden `Connections` list (`{from} to {to}, {label}`).
-- `Tab` reaches links, the Details toggle (`aria-expanded`, closed details `inert`), copy and bind controls; the scroll area is focusable only when it overflows, and in the server markup until hydration measures it.
-- Status is a dot plus text; the dashes stop after six runs; `motion-reduce:animate-none`; focus ring `--ring-color`.
+- Root `role="group"` named by `ariaLabel`. Composed steps are a native `ul` of `li`; a data-mode group is a `section role="group"` named by its title.
+- Connectors, ports and edge labels are `aria-hidden`; every data-mode node carries the sentence of what it connects to (visible in the list, `sr-only` in the graph).
+- A node title is a toggle button (`aria-pressed`) that selects it and lights its path, or a link when the node has `href`. A group toggle is an `IconButton` with `aria-expanded` and the name Show or Hide plus the group title.
+- `Tab` reaches the title, the actions, the Details toggle (`aria-expanded`, closed details `inert`), copy and bind controls, the group toggles and the controls row; `Enter` and `Space` select. The scroll area is a focusable named region only when it overflows, and in the server markup until it is measured.
+- A faded node is faded by colour, never by opacity: its border goes to `--border-muted`, its title to `--text-muted` and its icon to half strength, so every text keeps WCAG AA and APCA contrast (AM-3); faded connectors are `aria-hidden` and drop to 25%. Status is a dot plus text; focus ring `--ring-color`; every transition has `motion-reduce:transition-none`.
 
 ## Internationalization
 
@@ -202,12 +213,13 @@ The bind events live on the `flow-diagram-bind` companion.
 | `flowDiagram.bind` / `change` / `remove` / `create` / `apply` / `cancel` | Bind {kind} / Change {kind} / … / Cancel            | —             |
 | `flowDiagram.pending` / `existing` / `noOptions` / `copy`                | Pending / Existing / No options yet. / Copy {field} | —             |
 | `flowDiagram.details`                                                    | Details                                             | —             |
-| `flowDiagram.connections` / `connection`                                 | Connections / {from} to {to}                        | —             |
-| `flowDiagram.route`                                                      | To {to}                                             | —             |
+| `flowDiagram.connectsTo` / `over` / `stepLink` / `danger` / `warning`   | Connects to {names} / {name} over {label} / {name} (step {step}) / {name}, at risk / {name}, with a warning | — |
+| `flowDiagram.show` / `hide` / `resources` / `times`                      | Show {title} / Hide {title} / {count} resources / ×{count} | — |
+| `flowDiagram.layout` / `graph` / `list` / `zoomIn` / `zoomOut` / `fit` / `viewport` | Diagram layout / Graph / List / Zoom in / Zoom out / Fit the diagram / Scrollable diagram | — |
 | `flowDiagram.emptyTitle` / `loading`                                     | Nothing is connected yet. / Loading the diagram     | `empty` slot  |
 | `flowDiagram.errorTitle` / `retry`                                       | Couldn't load the diagram / Try again               | —             |
 
-- Formatting: none; metrics and labels arrive formatted.
+- Formatting: the connection list uses `Intl.ListFormat` (unit) through `useLocale`; metrics and labels arrive formatted.
 
 ## Right-to-left
 
@@ -215,20 +227,28 @@ The bind events live on the `flow-diagram-bind` companion.
 
 ## Responsive
 
-- `responsive` measures the row against its container (a ResizeObserver, re-checked when the container or the steps resize) and keeps the row only when every step fits; otherwise it stacks into a rail in reading order, labels beside it, so no step is ever clipped. In data mode the rail joins two neighbouring steps only where an edge joins them; an edge to a step that is not the next one (a branch or a join) is listed under its source card as a route (`__node-route`, `To {title}` and the edge label, a dot in the edge severity, `data-severity`), so every edge and its severity stay readable on a phone. That edge is also drawn as a connector: the list takes a `var(--spacing-xl)` gutter at the inline end (`data-routed`) and the branch runs in it from the bottom of its source card to the top of its target (up to three branches side by side, 6 px apart), in the edge severity, so the path never reads as broken between the cards (decision R1-N3-6, A7-218). Server render and first paint use the rail. The resolved layout is `data-direction="row|column"` on the list.
-- `horizontal` keeps the row and scrolls in its own area; `vertical` always stacks.
-- A stacked rail is capped at `var(--container-xl)` and centred in a wider container, so a wide frame never leaves the rail on its inline-start edge with the rest empty.
-- When the steps still overflow (a `horizontal` row, or a step wider than the rail), the scroll area keeps a thin visible scrollbar, becomes focusable, and fades the inline edge that still has content (`data-overflow-start`, `data-overflow-end`); the fade follows the text direction in right-to-left and is static, so it needs no reduced-motion fallback.
+- Data mode: `responsive` measures the graph (a ResizeObserver on the box and the canvas, re-checked when either resizes or the data changes) and draws it when the whole row fits at 80% zoom or the box is at least 64rem wide; otherwise it shows the list, nodes and groups stacked in reading order, each node naming what it connects to (`__targets`, with the label, the step and the risk), so every edge stays readable on a phone. The resolved layout is `data-row` on the `flow-diagram-map` part (`data-stacked` when it is the list). This list replaces the phone rail of decisions R1-N3-6 and A7-218 (AM-8).
+- In the graph the diagram zooms to fit down to 80%, then scrolls; the zoom buttons go to 20% and back to 150%. On a coarse pointer it stays at 100% and scrolls.
+- `horizontal` always draws the graph; `vertical` always shows the list, capped at `var(--container-xl)` and centred.
+- `uniform` gives every data card one size: one width in the graph and one height in both the graph and the list (the request path of the error page).
+- Composed mode keeps its own row and rail: the row stays only when every step fits, the rail is capped at `var(--container-xl)`, and an overflowing row fades the inline edge that still has content (`data-overflow-start`, `data-overflow-end`), in the text direction.
 
 ## Performance
 
 - Budgets (`.size-limit.json`): `flow-diagram-root` and `flow-diagram` are `entryOnly` — about 20 KB and 22 KB gzip, with the data-mode card as a lazy chunk (~9–11 KB, it carries `copy-button`), and `EmptyState`, `Skeleton` and the Try again `Button` as lazy chunks; `flow-diagram-bind` ~15 KB (dropdown-menu, tooltip); the card parts under 2.5 KB each.
 - Connectors re-measure on resize, DOM mutations and edge changes, in one animation frame.
-- The row-or-rail check runs once per animation frame on resize, and at once when the steps change (a lazily loaded data card arriving): it sets the row on the list, reads the scroll width, and settles the layout before paint, so a row that does not fit is never painted or seen by assistive technology (no flicker, no second render pass).
+- The row-or-rail check runs once per animation frame on resize, and at once when the steps change (a lazily loaded data card arriving): it sets the row on the list, reads the scroll width, and settles the layout before paint, so a row that does not fit is never painted or seen by assistive technology (no flicker, no second render pass). Data mode does the same on the map part (`data-row`), then measures the cards once and routes every connector in the same frame.
+- Data mode (the map layout, its card and its connector routing) is a lazy chunk, so a composed diagram never downloads it. Layout is pure CSS columns ranked from the edges; no layout library.
 
 ## Examples
 
 - Default — the rich data-driven default (all fields, labelled edges, parallel column).
+- Architecture — a whole architecture with groups, types, the Azion tile and the controls. Justified: the architecture-map use (AM-8).
+- Edit the architecture — + and remove buttons in the `actions` and `group-actions` slots, a `badge` and a dashed outline on what is new. Justified: the product screens add and remove resources on the diagram.
+- Highlight — `highlightedKeys`, `badge`, `severity`, `dashed` and `step` side by side. Justified: the ways to point at something.
+- Attack path, Multi cloud — a lit path, and closed groups through `openKeys`. Justified: the two map behaviours.
+- Origin behind Azion, Azion native, Hybrid, Migration, API platform, AI application, IoT and stores, Observability — the architecture shapes the pattern starts from. Justified: the pattern skill copies them.
+- Node types — every `type` and its icon. Justified: the icon reference.
 - Composed — the naked root composed by hand. Justified: the composition is the second half of the API.
 - Request path — `uniform` and the responsive rail. Justified: the edge error page's request path, the old Uniform example.
 - Topology — the bind companion. Justified: replaces the removed TopologyDiagram's Default and Binding examples.
@@ -237,6 +257,8 @@ The bind events live on the `flow-diagram-bind` companion.
 - Page JSON — the same data as a `FlowDiagram` scene in a `console-showcase-section` entry rendered by `SitePage`, with the JSON shown. Justified: the site channel (RV-F2-1).
 
 ## Decisions and open questions
+
+- **AM-8 (decided 2026-12-03, owner)** — ArchitectureMap and FlowDiagram are one component, `FlowDiagram`. Its data mode draws on the map layout (groups, lanes, measured curves, zoom, Graph and List), with the FlowDiagram card in every node, so a product topology, a request path and a whole architecture share one API, one card and one docs page. `ArchitectureMap` (never released) is removed. Connectors are solid; `dashed` marks a call that is not inline. The phone shows a list where each node names what it connects to, with the Graph switch when `show-controls` is on.
 
 - **RV-Y1 (decided 2026-11-18, owner)** — one diagram named `flow-diagram` replaces the old `flow-diagram` and `topology-diagram` (removed in 6.0; `Parallel` is now `Group`, `levels` became `nodes` + `edges`, see MIGRATION_V6.md). The bind control is the `flow-diagram-bind` companion, status is a dot and text, and `responsive` stacks on phones by default.
 - **RV-F2-1 (decided 2026-11-18, owner)** — usable from Vue, Markdown and page JSON: `<FlowDiagram nodes edges />` in `DocMarkdown`, and the `FlowDiagram` scene in `SitePage` (no `flow-diagram-section`: only page sections take an `_id`).

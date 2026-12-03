@@ -1,5 +1,5 @@
 <script setup>
-  import ArchitectureMap from '@aziontech/ui/architecture-map'
+  import FlowDiagram from '@aziontech/ui/flow-diagram-root'
 
   const groups = [
     { id: 'field', title: 'Devices in the field', type: 'internet' },
@@ -64,7 +64,8 @@
 </script>
 
 <template>
-  <ArchitectureMap
+  <FlowDiagram
+    show-controls
     :nodes="nodes"
     :groups="groups"
     :edges="edges"

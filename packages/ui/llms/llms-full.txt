@@ -1946,7 +1946,7 @@ table is in `/azion-ui-form` ("Pick the control from the kind of value"); for a 
 | Time left before a deadline (a response target, an expiry) | `Countdown` | a relative-time string you refresh by hand |
 | The events of one record in order (ticket activity, audit history) | `Timeline` | a list of dated paragraphs |
 | The messages of a ticket or case (replies, internal notes) | `MessageThread` | chat bubbles built from `Card` |
-| The whole architecture: people, Azion, clouds and their data | `ArchitectureMap` | boxes and lines drawn by hand |
+| The whole architecture: people, Azion, clouds and their data | `FlowDiagram` with `groups` (pattern `azion-ui-architecture-maps`) | boxes and lines drawn by hand, a second diagram |
 
 ### Look-alikes: which one
 
@@ -22900,248 +22900,6 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 
 ---
 
-<!-- components/architecture-map.md -->
-
-# Architecture Map
-
-> A map of a customer's whole architecture: the people, devices, bots and attackers that connect on one side, Azion in the middle, and the clouds, runtimes, databases and storage behind it on the other. The page passes `nodes`, `groups` and `edges`; the map lays out the columns, frames each cloud and lights the path through a selected node.
-
-- Import: `import ArchitectureMap from '@aziontech/ui/architecture-map'`
-- Category: data · Surface: app · Structure: monolithic
-- Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
-
-## When to use
-
-- Showing everything a customer runs across clouds, and how traffic reaches it; use `count` for many alike resources.
-- Showing an attack path from the internet to a database or a storage bucket.
-- Finding what reaches a server without passing through Azion.
-
-## Do
-
-- Put who connects in one group, Azion in one group with `type: 'azion'`, and each cloud in its own group.
-- Draw a connection from the node that starts it to the node that answers, so the map reads in one direction.
-- Use `severity` on a connection only for a path that carries risk, name the risk with `status`, and write a highlighted path as numbered steps beside the map.
-- Start large clouds closed with `v-model:open-keys`; a closed group still shows its worst status.
-
-## Don’t
-
-- The steps of one resource, with metrics, details and bind controls → use `flow-diagram`.
-- A small marketing figure laid out by hand, or an official Azion diagram → use `diagram`.
-- Locations on a world map → use `network-map`.
-- Folders and other trees → use `tree`.
-
-## Related
-
-- `flow-diagram` — one chain of resource cards; this map covers the whole estate in small cards.
-- `diagram` — a fixed figure for marketing pages; this map is interactive and lays itself out.
-
-## Props
-
-| Prop | Type | Default | Required | Description |
-| --- | --- | --- | --- | --- |
-| `nodes` | `ArchitectureMapNode[]` | `[]` | false | The people, devices, services and data on the map. |
-| `groups` | `ArchitectureMapGroup[]` | `[]` | false | The clouds, regions, networks and clusters that frame the nodes. |
-| `edges` | `ArchitectureMapEdge[]` | `[]` | false | The connections between nodes or groups; they also decide the columns. |
-| `highlightedKeys` | `string[]` | `[]` | false | Ids of the nodes on one path, such as an attack path; the rest of the map fades. |
-| `showControls` | `boolean` | `true` | false | Shows the zoom controls and the buttons that open and close groups; turn off for a figure on a page. |
-| `loading` | `boolean` | `false` | false | Shows a placeholder while the map loads. |
-| `error` | `string` | `''` | false | Message of a load that failed; a danger state with this message replaces the map. |
-| `ariaLabel` | `string` | `''` | false | Accessible name of the map. Empty uses the locale catalog (`Architecture map`). |
-| `selectedKey` | `string \| null` | `null` | false | Two-way value (`v-model:selectedKey`). |
-| `openKeys` | `string[]` | `undefined` | false | Two-way value (`v-model:openKeys`). |
-| `layout` | `ArchitectureMapLayout` | `'auto'` | false | Two-way value (`v-model:layout`). |
-
-## Events
-
-| Event | Payload | Notes |
-| --- | --- | --- |
-| `retry` | `(event: MouseEvent)` | The Try again button of the failed state was pressed. It shows only when the page listens. |
-
-## Slots
-
-| Slot | Scope | Notes |
-| --- | --- | --- |
-| `empty` | — | Replaces the empty state shown when there are no nodes. |
-| `actions` | `{ item: ArchitectureMapNode | ArchitectureMapGroup }` \| Controls at the end of a node or a group header, such as a + that adds a resource below it. |
-
-## v-model
-
-| Model | Type | Default | Emits | Notes |
-| --- | --- | --- | --- | --- |
-| `v-model:selected-key` | `string \| null` | `null` | `update:selectedKey` | Id of the selected node. Open its details in a panel beside the map. |
-| `v-model:layout` | `'auto' \| 'graph' \| 'list'` | `'auto'` | `update:layout` | `auto`: graph when wide, list when narrow. Set by the switch under the map. |
-| `v-model:open-keys` | `string[] \| undefined` | `undefined` | `update:openKeys` | Ids of the open groups. `undefined` opens every group. |
-
-## States
-
-- **Layout.** Connections decide the columns, inside every group and between groups. A connection that skips a column takes a lane through it, so one that skips Azion is drawn around it.
-- **Selected and hovered.** The node and everything connected to it stay lit; the rest fades (`data-faded`).
-- **Highlighted.** `highlightedKeys` lights a path while nothing is selected or hovered.
-- **Azion.** A node inside the `azion` group draws its icon on an orange tile.
-- **Closed group.** One card with the number of resources and the worst status; its connections meet at the card.
-- **Graph on a phone.** The Graph and List switch shows at every width.
-- **Zoom.** Fits down to 80 % (100 % on touch), then scrolls; Fit shows the whole map.
-- **Loops.** A connection closing a loop is drawn back, outside the column order.
-- `data-state` values: `open` | `closed` on a group; its toggle is a chevron, so + stays free for adding.
-
-## Accessibility
-
-- Visible focus: a 2 px ring on every node, button and on the scroll area.
-- Keyboard map: `Tab` moves through the nodes and groups in reading order; `Enter` or `Space` selects a node or opens a group; arrow keys scroll the focused map.
-- ARIA: the root is a `group` named by `ariaLabel`; each node is a button with `aria-pressed`, and its text names what it connects to, with the connection label and its risk; each group is a named `group` with the same connection text, and its button has `aria-expanded`. The scroll area is a focusable region (`Scrollable map`) only while the map overflows it. The drawn lines are hidden from assistive technology.
-- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): faded entries drop to 50 % and return on focus; each node's text keeps the facts. The resting fade of `highlightedKeys` awaits an owner decision (AM-3).
-- Colour is never the only sign: a node's risk is written in its status tag.
-- `motion-reduce:transition-none` on every transition.
-
-## Examples
-
-### Default
-
-```vue
-<script setup>
-  import ArchitectureMap from '@aziontech/ui/architecture-map'
-
-  const groups = [
-    { id: 'people', title: 'Who connects', type: 'internet' },
-    { id: 'azion', title: 'Azion', type: 'azion' },
-    { id: 'aws', title: 'Amazon Web Services', icon: 'az-color az-amazon-web-services' },
-    { id: 'aws-data', title: 'Private network', type: 'network', group: 'aws' },
-    { id: 'gcp', title: 'Google Cloud', icon: 'az-color az-google-cloud' },
-    { id: 'office', title: 'Data center', type: 'data-center', dashed: true }
-  ]
-
-  const nodes = [
-    {
-      id: 'users',
-      title: 'Customers',
-      type: 'user',
-      description: 'Web and mobile',
-      group: 'people'
-    },
-    { id: 'devices', title: 'Payment terminals', type: 'device', count: 320, group: 'people' },
-    {
-      id: 'agents',
-      title: 'AI agents',
-      type: 'ai-agent',
-      description: 'API and MCP',
-      group: 'people'
-    },
-    {
-      id: 'attackers',
-      title: 'Attackers',
-      type: 'attacker',
-      description: 'Bots and exploits',
-      severity: 'danger',
-      group: 'people'
-    },
-    { id: 'waf', title: 'WAF', icon: 'az az-waf', description: 'Filters requests', group: 'azion' },
-    {
-      id: 'functions',
-      title: 'Functions',
-      icon: 'az az-functions',
-      description: 'Run your code',
-      group: 'azion'
-    },
-    {
-      id: 'connectors',
-      title: 'Connectors',
-      icon: 'az az-connectors',
-      description: 'Reach your origins',
-      group: 'azion'
-    },
-    {
-      id: 'orders',
-      title: 'Orders',
-      icon: 'az-color az-kubernetes',
-      description: 'Kubernetes',
-      count: 24,
-      group: 'aws'
-    },
-    {
-      id: 'orders-db',
-      title: 'Orders data',
-      icon: 'az-color az-postgresql',
-      description: 'PostgreSQL',
-      group: 'aws-data'
-    },
-    {
-      id: 'sessions',
-      title: 'Sessions',
-      icon: 'az-color az-redis',
-      description: 'Redis',
-      group: 'aws-data'
-    },
-    {
-      id: 'receipts',
-      title: 'Receipts',
-      type: 'storage',
-      description: 'Object storage',
-      group: 'aws-data'
-    },
-    {
-      id: 'search',
-      title: 'Recommendations',
-      type: 'container',
-      description: 'Containers',
-      group: 'gcp'
-    },
-    {
-      id: 'analytics',
-      title: 'Analytics',
-      icon: 'az-color az-google-bigquery',
-      description: 'BigQuery',
-      group: 'gcp'
-    },
-    {
-      id: 'legacy',
-      title: 'Inventory',
-      type: 'server',
-      description: 'Open to the internet',
-      status: 'Critical',
-      severity: 'danger',
-      group: 'office'
-    },
-    {
-      id: 'legacy-db',
-      title: 'Stock records',
-      icon: 'az-color az-mongodb',
-      description: 'MongoDB',
-      group: 'office'
-    }
-  ]
-
-  const edges = [
-    { from: 'users', to: 'waf' },
-    { from: 'devices', to: 'waf' },
-    { from: 'agents', to: 'waf' },
-    { from: 'attackers', to: 'waf' },
-    { from: 'waf', to: 'functions' },
-    { from: 'functions', to: 'connectors' },
-    { from: 'connectors', to: 'orders' },
-    { from: 'connectors', to: 'search' },
-    { from: 'orders', to: 'orders-db' },
-    { from: 'orders', to: 'sessions' },
-    { from: 'orders', to: 'receipts' },
-    { from: 'search', to: 'analytics' },
-    { from: 'attackers', to: 'legacy', severity: 'danger' },
-    { from: 'legacy', to: 'legacy-db', severity: 'danger' }
-  ]
-</script>
-
-<template>
-  <ArchitectureMap
-    :nodes="nodes"
-    :groups="groups"
-    :edges="edges"
-    aria-label="Acme store architecture"
-  />
-</template>
-```
-
-2 more example(s) in [components/architecture-map.md](components/architecture-map.md).
-
----
-
 <!-- components/card-list.md -->
 
 # Card List
@@ -24067,7 +23825,7 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 
 # Flow Diagram
 
-> The one in-product diagram (owner decision RV-Y1, 2026-11-18): it kept the old FlowDiagram parts and replaced TopologyDiagram in the 6.0 clean break. A naked root lays steps out and draws the connectors. **Data mode** (`nodes` + `edges`): edges set the columns and each node renders the richest card its data allows. **Composed mode**: hand-written parts in the default slot. `orientation="responsive"` lays the steps in a row only when the whole row fits its container, and stacks them into a rail otherwise.
+> The one diagram of the library (owner decisions RV-Y1, 2026-11-18, and AM-8, 2026-12-03): a request path, a deployment topology and a whole customer architecture are the same component. **Data mode** (`nodes` + `edges`, optional `groups`): edges set the columns, groups frame nodes in clouds, regions and clusters, and each node renders the richest card its data allows (type icon, status, metrics, details, bind controls, the `actions` slot). The reader can select a node to light its path, the page can light one with `highlightedKeys`, and `show-controls` adds a Graph and List switch, zoom and group toggles. **Composed mode**: hand-written parts in the default slot. `orientation="responsive"` draws the graph when the whole row fits at 80% zoom or the box is at least 64rem wide, and a list (each node says what it connects to) otherwise.
 
 - Import: `import FlowDiagramRoot from '@aziontech/ui/flow-diagram-root'`
 - Compound import (dot notation, not tree-shakeable): `import FlowDiagram from '@aziontech/ui/flow-diagram'`
@@ -24077,6 +23835,9 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 
 - A request path or pipeline: steps in order joined by connectors.
 - A deployment or service topology with status, metrics, details and bind controls.
+- A whole customer architecture: users, devices and attackers, Azion, then clouds, runtimes and data (pattern `azion-ui-architecture-maps`).
+- An attack path or a request path lit inside a larger architecture (`highlightedKeys`, `step`).
+- A screen where people add or remove resources on the diagram (`actions` and `group-actions` slots).
 
 ## Do
 
@@ -24101,16 +23862,20 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 
 | Prop | Type | Default | Required | Description |
 | --- | --- | --- | --- | --- |
-| `nodes` | `FlowDiagramNodeData[]` | `[]` | false | Nodes of a data-driven diagram; each renders as a full card. Leave empty to compose the parts by hand. |
-| `edges` | `FlowDiagramEdgeData[]` | `[]` | false | Connectors between nodes by id; they also decide the columns. Empty joins each step to the next. |
-| `orientation` | `'horizontal' \| 'vertical' \| 'responsive'` | `'responsive'` | false | Lays the steps out in a row, in a column, or in a row that stacks when its container is narrow. |
+| `nodes` | `FlowDiagramNodeData[]` | `[]` | false | Nodes of a data-driven diagram: people, devices, services, data; each renders as a card. Leave empty to compose the parts by hand. |
+| `groups` | `FlowDiagramGroupData[]` | `[]` | false | Frames around the nodes: clouds, regions, networks, clusters. Nest one in another with its `group`. |
+| `edges` | `FlowDiagramEdgeData[]` | `[]` | false | Connectors between nodes or groups by id; they also decide the columns. Empty joins each step to the next. |
+| `highlightedKeys` | `string[]` | `[]` | false | Ids of the nodes on one path, such as an attack path or a request path; the rest of the diagram fades. |
+| `showControls` | `boolean` | `false` | false | Shows the Graph and List switch, the zoom buttons and the buttons that open and close groups. |
 | `align` | `'start' \| 'center'` | `'start'` | false | Vertical alignment of the steps in a row. |
 | `uniform` | `boolean` | `false` | false | Gives every step the width and height of the largest one. |
 | `loading` | `boolean` | `false` | false | Shows placeholder steps while the diagram loads. |
 | `error` | `string` | `''` | false | Message of a load that failed. When set, a danger state with this message replaces the steps, never the empty state. |
 | `showPorts` | `boolean` | `true` | false | Draws the port squares where connectors meet the steps; turn off for a diagram a reader only views. |
 | `ariaLabel` | `string` | `''` | false | Accessible name of the diagram. Empty uses the locale catalog (`Diagram`). |
-| `openKeys` | `string[]` | `() => []` | false | Two-way value (`v-model:openKeys`). |
+| `openKeys` | `string[]` | `undefined` | false | Two-way value (`v-model:openKeys`). |
+| `selectedKey` | `string \| null` | `null` | false | Two-way value (`v-model:selectedKey`). |
+| `orientation` | `FlowDiagramOrientation` | `'responsive'` | false | Two-way value (`v-model:orientation`). |
 
 ## Events
 
@@ -24123,7 +23888,8 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 | Slot | Scope | Notes |
 | --- | --- | --- |
 | `default` | — | Composed mode: nodes and groups, in flow order. |
-| `actions` | { node: FlowDiagramNodeData } | Data mode: controls at the end of a node's title row. |
+| `actions` | { node: FlowDiagramNodeData } | Data mode: controls at the end of a node's title row, such as add, remove or bind. |
+| `group-actions` | { group: FlowDiagramGroupData } | Data mode: controls in a group header, such as a button that adds a resource inside it. |
 | `empty` | — | Replaces the `EmptyState` shown when there are no nodes. |
 
 ## Sub-component imports
@@ -24152,12 +23918,15 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 
 ## v-model
 
-- **`v-model:openKeys`** — `string[]`, default `[]`. Ids of the data-mode nodes whose details are open.
+- **`v-model:openKeys`** — `string[]`, no default. Ids of the open groups and of the nodes whose details are open. Unbound, every group starts open and every node's details closed; bound, it lists exactly what is open.
+- **`v-model:selectedKey`** — `string | null`, default `null`. The node the reader selected; its path lights and the rest fades.
+- **`v-model:orientation`** — `'horizontal' | 'vertical' | 'responsive'`, default `'responsive'`. Lays the steps out as a graph (row), a list (column), or a graph only when it fits; the Graph and List switch writes it.
 
 ## States
 
 - List: `data-orientation`, `data-direction` (`row` or `column`, the layout in use), `data-align`, `data-uniform`, `data-labelled` (wider gap for edge labels), `data-stacked` (rail drawn, ports hidden), `data-show-ports` (present while `showPorts` is on; without it no port is drawn).
 - Node: `data-disabled`, `data-dashed`, `data-terminal`, `data-node-key`, `data-entry` / `data-exit` (ports show only where a connector attaches).
+- Data mode (`flow-diagram-map` part): `data-orientation`, `data-row` (graph drawn), `data-stacked` (list), `data-labelled` (wider gaps for edge labels), `data-align`. A data node (`data-map-id`, `data-slot="flow-diagram-node"`) carries `data-severity` (danger and warning tint the border), `data-selected` (accent outline), `data-faded` (muted border, title and icon), `data-disabled`, `data-dashed`, `data-state` for its details; an Azion node draws its icon on an orange tile (`flow-diagram-azion-tile`); `badge` is a primary `Tag`. A group (`flow-diagram-frame`, `data-state="open|closed"`, `data-type`, `data-dashed`) closes to its resource count and its worst status. Edges carry `data-severity`, `data-active`, `data-faded`, and a dash array when `dashed`; a `step` draws an orange numbered badge on the edge label.
 - Title: every row is one small control high (`min-h-7`) with `--spacing-sm` of bottom padding, so a button in the `actions` slot sits as far from the divider below as the header text sits from the border above, and cards with and without controls keep the same anchor height (their connectors stay level).
 - Data card: `data-state="open|closed"`; an unbound bindable node is dashed with `Not bound`; a pending bind dashes it too.
 - Loading: `aria-busy`, skeleton cards, one `role="status"` line. Empty: `EmptyState` unless the `empty` slot replaces it.
@@ -24169,10 +23938,11 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 
 ## Accessibility
 
-- Root `role="group"` named by `ariaLabel`; steps are a native `ul` of `li` (each `FlowDiagramNode` and `FlowDiagramGroup` renders an `li`), a group a nested `ul` with a hidden label (`CODE_QUALITY.md` § 3.10).
-- Connectors, ports and edge labels are `aria-hidden`; data mode adds a hidden `Connections` list (`{from} to {to}, {label}`).
-- `Tab` reaches links, the Details toggle (`aria-expanded`, closed details `inert`), copy and bind controls; the scroll area is focusable only when it overflows, and in the server markup until hydration measures it.
-- Status is a dot plus text; the dashes stop after six runs; `motion-reduce:animate-none`; focus ring `--ring-color`.
+- Root `role="group"` named by `ariaLabel`. Composed steps are a native `ul` of `li`; a data-mode group is a `section role="group"` named by its title.
+- Connectors, ports and edge labels are `aria-hidden`; every data-mode node carries the sentence of what it connects to (visible in the list, `sr-only` in the graph).
+- A node title is a toggle button (`aria-pressed`) that selects it and lights its path, or a link when the node has `href`. A group toggle is an `IconButton` with `aria-expanded` and the name Show or Hide plus the group title.
+- `Tab` reaches the title, the actions, the Details toggle (`aria-expanded`, closed details `inert`), copy and bind controls, the group toggles and the controls row; `Enter` and `Space` select. The scroll area is a focusable named region only when it overflows, and in the server markup until it is measured.
+- A faded node is faded by colour, never by opacity: its border goes to `--border-muted`, its title to `--text-muted` and its icon to half strength, so every text keeps WCAG AA and APCA contrast (AM-3); faded connectors are `aria-hidden` and drop to 25%. Status is a dot plus text; focus ring `--ring-color`; every transition has `motion-reduce:transition-none`.
 
 ## Examples
 

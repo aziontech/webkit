@@ -9,7 +9,6 @@ import DocSteps from '../../doc-steps/doc-steps.vue'
 import DocStepsStep from '../../doc-steps/doc-steps-step.vue'
 
 const CONTENT_ROOTS: ContentSceneName[] = [
-  'ArchitectureMap',
   'BarList',
   'Carousel',
   'Chart',

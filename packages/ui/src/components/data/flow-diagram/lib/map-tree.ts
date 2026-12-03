@@ -1,10 +1,10 @@
-import { rankColumns } from '../../flow-diagram/lib/rank'
 import type {
-  ArchitectureMapEdge,
-  ArchitectureMapGroup,
-  ArchitectureMapNode,
-  ArchitectureMapSeverity
+  FlowDiagramEdgeData,
+  FlowDiagramGroupData,
+  FlowDiagramNodeData,
+  FlowDiagramSeverity
 } from '../types'
+import { rankColumns } from './rank'
 
 export interface MapLane {
   kind: 'lane'
@@ -14,24 +14,24 @@ export interface MapLane {
 export interface MapLeaf {
   kind: 'node'
   id: string
-  node: ArchitectureMapNode
+  node: FlowDiagramNodeData
   azion: boolean
 }
 
 export interface MapFrame {
   kind: 'group'
   id: string
-  group: ArchitectureMapGroup
+  group: FlowDiagramGroupData
   open: boolean
   total: number
-  severity: ArchitectureMapSeverity | null
+  severity: FlowDiagramSeverity | null
   status: string
   columns: MapItem[][]
 }
 
 export type MapItem = MapLane | MapLeaf | MapFrame
 
-export interface MapEdge extends ArchitectureMapEdge {
+export interface MapEdge extends FlowDiagramEdgeData {
   key: string
   lanes: string[]
 }
@@ -43,7 +43,7 @@ export interface MapTree {
   edges: MapEdge[]
 }
 
-const WEIGHT: Record<ArchitectureMapSeverity, number> = {
+const WEIGHT: Record<FlowDiagramSeverity, number> = {
   neutral: 0,
   success: 1,
   info: 2,
@@ -52,9 +52,9 @@ const WEIGHT: Record<ArchitectureMapSeverity, number> = {
 }
 
 const worst = (
-  a: ArchitectureMapSeverity | undefined,
-  b: ArchitectureMapSeverity | undefined
-): ArchitectureMapSeverity | undefined => {
+  a: FlowDiagramSeverity | undefined,
+  b: FlowDiagramSeverity | undefined
+): FlowDiagramSeverity | undefined => {
   if (!a || !b) return a ?? b
   return WEIGHT[b] > WEIGHT[a] ? b : a
 }
@@ -115,7 +115,7 @@ const mergeEdge = (same: MapEdge | undefined, edge: MapEdge): MapEdge =>
     : edge
 
 const visibleEdges = (
-  edges: ArchitectureMapEdge[],
+  edges: FlowDiagramEdgeData[],
   parents: Parents,
   known: Set<string>,
   shown: (id: string) => string
@@ -178,8 +178,8 @@ const sortColumns = (columns: MapItem[][], inner: InnerEdge[]): MapItem[][] => {
 }
 
 interface TreeContext {
-  nodes: ArchitectureMapNode[]
-  groups: ArchitectureMapGroup[]
+  nodes: FlowDiagramNodeData[]
+  groups: FlowDiagramGroupData[]
   parents: Parents
   shown: MapEdge[]
   isOpen: (id: string) => boolean
@@ -193,9 +193,9 @@ const inAzion = (ctx: TreeContext, id: string): boolean =>
     ctx.groups.some((group) => group.id === entry && group.type === 'azion')
   )
 
-const frameOf = (ctx: TreeContext, group: ArchitectureMapGroup): MapFrame => {
+const frameOf = (ctx: TreeContext, group: FlowDiagramGroupData): MapFrame => {
   const inside = ctx.nodes.filter((node) => chainOf(node.id, ctx.parents).includes(group.id))
-  const severity = inside.reduce<ArchitectureMapSeverity | undefined>(
+  const severity = inside.reduce<FlowDiagramSeverity | undefined>(
     (value, node) => worst(value, node.severity),
     undefined
   )
@@ -249,9 +249,9 @@ function columnsOf(ctx: TreeContext, container: string | undefined): MapItem[][]
 }
 
 export const buildMapTree = (
-  nodes: ArchitectureMapNode[],
-  groups: ArchitectureMapGroup[],
-  edges: ArchitectureMapEdge[],
+  nodes: FlowDiagramNodeData[],
+  groups: FlowDiagramGroupData[],
+  edges: FlowDiagramEdgeData[],
   isOpen: (id: string) => boolean
 ): MapTree => {
   const groupIds = new Set(groups.map((group) => group.id))
