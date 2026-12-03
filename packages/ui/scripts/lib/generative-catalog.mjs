@@ -386,7 +386,12 @@ export function buildGenerativeCatalog(registry = CHAT_COMPONENTS) {
         continue
       }
       properties[name] = entry.limits?.[name] ? { ...schema, ...entry.limits[name] } : schema
-      if (prop.required) required.push(name)
+      if (prop.required || entry.require?.includes(name)) required.push(name)
+    }
+    for (const name of entry.require ?? []) {
+      if (!entry.props.includes(name)) {
+        problems.push(`${component}: require names "${name}", which is not in the chat props`)
+      }
     }
     for (const prop of props) {
       if (prop.required && !entry.props.includes(prop.name)) {

@@ -335,6 +335,9 @@
       "maxLength": 300
      }
     },
+    "required": [
+     "label"
+    ],
     "additionalProperties": false
    },
    "children": "none",

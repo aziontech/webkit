@@ -284,11 +284,6 @@ const roots = new Set(
 )
 const alert = vi.fn()
 
-const KNOWN_GAPS: Record<string, string> = {
-  Button:
-    'catalog: label is not required, so a Button drawn with only its required props has no accessible name'
-}
-
 const Unsafe = defineComponent({
   name: 'UnsafeProbe',
   props: { label: { type: String, default: '' } },
@@ -328,25 +323,20 @@ describe('generative ready · the harness', () => {
 })
 
 describe.each(names.map((name) => [name]))('generative ready · %s', (name) => {
-  const required = KNOWN_GAPS[name] ? it.skip : it
-  required(
-    'renders with only its required props, and passes axe',
-    { timeout: 30_000 },
-    async () => {
-      const tree = treeFor(catalog, name, 'required', roots)
-      expect(validateGenerativeTree(tree, catalog)).toEqual([])
-      const { container, errors, warnings } = await mount(catalog, tree)
-      if (roots.has(name)) {
-        expect(
-          container.querySelector(`[data-testid="${catalog.components[name]!.name}"]`),
-          'renders its root'
-        ).not.toBeNull()
-      }
-      expect(errors, 'console errors').toEqual([])
-      expect(warnings, 'Vue warnings').toEqual([])
-      await expectNoA11yViolations(container)
+  it('renders with only its required props, and passes axe', { timeout: 30_000 }, async () => {
+    const tree = treeFor(catalog, name, 'required', roots)
+    expect(validateGenerativeTree(tree, catalog)).toEqual([])
+    const { container, errors, warnings } = await mount(catalog, tree)
+    if (roots.has(name)) {
+      expect(
+        container.querySelector(`[data-testid="${catalog.components[name]!.name}"]`),
+        'renders its root'
+      ).not.toBeNull()
     }
-  )
+    expect(errors, 'console errors').toEqual([])
+    expect(warnings, 'Vue warnings').toEqual([])
+    await expectNoA11yViolations(container)
+  })
 
   it.each([['streaming-first'], ['streaming-start']] as const)(
     'renders a partial value while streaming (%s)',

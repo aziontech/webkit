@@ -586,7 +586,7 @@ describe('toA2uiCatalog', () => {
     expect(definition.protocolVersion).toBe('1.0')
     expect(Object.keys(definition.components)).toEqual(Object.keys(catalog.components))
     const button = definition.components.Button
-    expect(button.required).toEqual(['component'])
+    expect(button.required).toEqual(['component', 'label'])
     expect(button.properties).toMatchObject({
       component: { const: 'Button' },
       label: { anyOf: [{ type: 'string' }, { $ref: 'common_types.json#/$defs/DataBinding' }] },

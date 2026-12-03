@@ -233,6 +233,7 @@ export const CHAT_COMPONENTS = {
     description:
       'The one control a model may draw: asks the app to run the node action when pressed; the app decides whether it runs.',
     props: ['label', 'variant', 'size', 'icon', 'iconPosition', 'disabled', 'disabledReason'],
+    require: ['label'],
     children: 'none',
     actionable: true
   },
