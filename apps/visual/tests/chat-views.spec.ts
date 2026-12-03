@@ -1,16 +1,7 @@
-import { readFileSync } from 'node:fs'
-import { createRequire } from 'node:module'
+import { expect, type Page, test } from '@playwright/test'
 
-import { expect, type Locator, type Page, test } from '@playwright/test'
-
+import { expectNoAxeViolations, watchErrors } from './chat-checks'
 import { DEMOS, DOCS, label, type Mode, prepare, query, settle } from './lib'
-
-const AXE = readFileSync(
-  createRequire(new URL('../../../packages/ui/package.json', import.meta.url)).resolve(
-    'axe-core/axe.min.js'
-  ),
-  'utf8'
-)
 
 const MODES: Mode[] = [
   { theme: 'light', width: 390 },
@@ -20,39 +11,6 @@ const MODES: Mode[] = [
 ]
 
 const ANSWER = { timeout: 20_000 }
-
-function watchErrors(page: Page): string[] {
-  const errors: string[] = []
-  page.on('pageerror', (error) => errors.push(`pageerror: ${error.message}`))
-  page.on('console', (message) => {
-    if (message.type() === 'error') errors.push(message.text())
-  })
-  return errors
-}
-
-async function expectNoAxeViolations(page: Page, scope: Locator) {
-  await page.evaluate(AXE)
-  const violations = await scope.evaluate(async (element) => {
-    const axe = (
-      window as unknown as {
-        axe: {
-          run: (
-            context: Element,
-            options: object
-          ) => Promise<{ violations: { id: string; nodes: { target: string[] }[] }[] }>
-        }
-      }
-    ).axe
-    const result = await axe.run(element, {
-      runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] }
-    })
-    return result.violations.map(
-      (violation) =>
-        `${violation.id}: ${violation.nodes.map((node) => node.target.join(' ')).join(', ')}`
-    )
-  })
-  expect(violations).toEqual([])
-}
 
 const metricsView = (page: Page) => page.getByRole('group', { name: 'shop.example.com, last hour' })
 
