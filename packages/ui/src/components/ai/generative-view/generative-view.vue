@@ -78,7 +78,7 @@
     :role="role"
     :aria-label="name"
     :aria-busy="streaming ? 'true' : undefined"
-    class="flex min-w-0 max-w-full flex-col gap-(--layout-group-gap)"
+    class="grid min-w-0 max-w-full grid-cols-1 gap-(--layout-group-gap)"
   >
     <GenerativeViewNotice
       v-if="catalogLoad === 'error'"
