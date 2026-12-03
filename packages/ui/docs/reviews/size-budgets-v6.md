@@ -5090,3 +5090,7 @@ Budget-raise: doc-layout 83.25 KB → 83.35 KB (measured 83.29 KB): the same `la
 Budget-raise: site-layout 92.65 KB → 92.75 KB (measured 92.65 KB, over by rounding): the same `lang` on SidebarMenu rows (R1-ILANG-1), which this layout bundles.
 
 Budget-raise: site-header-section 61.35 KB → 61.45 KB (measured 61.36 KB): the same `lang` on SidebarMenu rows (R1-ILANG-1), which the section bundles for its phone menu.
+
+Budget-raise: footer 4 KB → 4.1 KB (measured 4.00 KB): FooterLink's hidden 24 px hit area (WCAG 2.5.8, R1-ILANG-4), which the compound bundles.
+
+Budget-raise: footer-link 0.77 KB → 0.9 KB (measured 0.85 KB): the hidden `data-slot="touch-target"` span that makes each footer link at least 24 px tall to a mouse (WCAG 2.5.8, R1-ILANG-4).

@@ -2234,7 +2234,7 @@
   {
     "name": "footer",
     "path": "src/components/layout/footer/index.ts",
-    "limit": "4 KB"
+    "limit": "4.1 KB"
   },
   {
     "name": "footer-column",
@@ -2244,7 +2244,7 @@
   {
     "name": "footer-link",
     "path": "src/components/layout/footer/footer-link/footer-link.vue",
-    "limit": "0.77 KB"
+    "limit": "0.9 KB"
   },
   {
     "name": "console-layout",
