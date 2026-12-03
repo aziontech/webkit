@@ -9,7 +9,12 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..')
 const PIN = JSON.parse(readFileSync(join(ROOT, 'playwright-version.json'), 'utf8'))
 const REGISTRY = 'mcr.microsoft.com/playwright'
 const PACKAGES = ['playwright', 'playwright-core', '@playwright/test']
-const DEPENDENCY_FIELDS = ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']
+const DEPENDENCY_FIELDS = [
+  'dependencies',
+  'devDependencies',
+  'peerDependencies',
+  'optionalDependencies'
+]
 const HISTORY = [
   /^ROADMAP\.md$/,
   /(^|\/)CHANGELOG\.md$/,
@@ -38,12 +43,15 @@ test('playwright-version.json names one version, its noble image and the image d
 
 test('every package.json pins the Playwright packages to exactly that version', () => {
   const wrong = []
-  for (const file of tracked.filter((f) => f === 'package.json' || /^(apps|packages)\/[^/]+\/package\.json$/.test(f))) {
+  for (const file of tracked.filter(
+    (f) => f === 'package.json' || /^(apps|packages)\/[^/]+\/package\.json$/.test(f)
+  )) {
     const manifest = JSON.parse(read(file))
     for (const field of DEPENDENCY_FIELDS) {
       for (const name of PACKAGES) {
         const range = manifest[field]?.[name]
-        if (range !== undefined && range !== PIN.version) wrong.push(`${file} ${field}.${name} = ${range}`)
+        if (range !== undefined && range !== PIN.version)
+          wrong.push(`${file} ${field}.${name} = ${range}`)
       }
     }
   }
@@ -55,13 +63,18 @@ test('the lockfile resolves only that version of the Playwright packages', () =>
   const resolved = new Set()
   for (const name of PACKAGES) {
     const escaped = name.replace(/[/@.-]/g, (c) => `\\${c}`)
-    for (const m of lock.matchAll(new RegExp(`^ {2}'?${escaped}@(\\d+\\.\\d+\\.\\d+[^':(]*)`, 'gm'))) {
+    for (const m of lock.matchAll(
+      new RegExp(`^ {2}'?${escaped}@(\\d+\\.\\d+\\.\\d+[^':(]*)`, 'gm')
+    )) {
       resolved.add(`${name}@${m[1]}`)
     }
   }
   const wrong = [...resolved].filter((entry) => !entry.endsWith(`@${PIN.version}`))
   assert.deepEqual(wrong, [], 'Run pnpm install after changing playwright-version.json')
-  assert.ok(resolved.has(`playwright@${PIN.version}`), `pnpm-lock.yaml has no playwright@${PIN.version}`)
+  assert.ok(
+    resolved.has(`playwright@${PIN.version}`),
+    `pnpm-lock.yaml has no playwright@${PIN.version}`
+  )
 })
 
 test('every workflow runs in the pinned image, pinned by its digest', () => {
