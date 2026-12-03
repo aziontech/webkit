@@ -9,6 +9,7 @@
   import SubagentCard from '@aziontech/ui/subagent-card'
   import {
     type AiChatSegment,
+    type AiChatStructuredOutputPart,
     documentNameOf,
     json,
     stopSubagent,
@@ -17,11 +18,17 @@
     subagentTextOf
   } from '@aziontech/ui/utils/ai-chat'
   import VideoPlayer from '@aziontech/ui/video-player'
-  import { computed, ref } from 'vue'
+  import { computed, type FunctionalComponent, h, ref } from 'vue'
+
+  import { hasSlotContent } from '../lib/slot-content'
 
   const props = withDefaults(defineProps<{ segment: AiChatSegment; trusted?: boolean }>(), {
     trusted: false
   })
+
+  const slots = defineSlots<{
+    structured?(props: { part: AiChatStructuredOutputPart; data: unknown }): unknown
+  }>()
 
   const loaded = ref(false)
 
@@ -52,6 +59,24 @@
     if (type === 'document') return 'document'
     return type
   })
+
+  const StructuredView: FunctionalComponent<{ part: AiChatStructuredOutputPart }> = ({ part }) => {
+    const nodes = slots.structured?.({
+      part,
+      data: part.status === 'complete' ? part.data : part.partial
+    })
+    if (Array.isArray(nodes) && hasSlotContent(nodes))
+      return h('div', { class: 'min-w-0', 'data-testid': 'ai-chat-media-segment__view' }, nodes)
+    const code = structuredOf(part)
+    if (!code) return null
+    return h(CodeBlock, {
+      code,
+      language: 'json',
+      showLineNumbers: false,
+      'aria-busy': part.status === 'streaming' || undefined
+    })
+  }
+  StructuredView.props = ['part']
 </script>
 
 <template>
@@ -133,12 +158,9 @@
     >
       {{ segment.part.errorMessage || 'The answer did not match the expected format.' }}
     </Alert>
-    <CodeBlock
-      v-else-if="structuredOf(segment.part)"
-      :code="structuredOf(segment.part)"
-      language="json"
-      :show-line-numbers="false"
-      :aria-busy="segment.part.status === 'streaming' || undefined"
+    <StructuredView
+      v-else
+      :part="segment.part"
     />
   </template>
 </template>

@@ -1,7 +1,7 @@
 import type { PromptInputMenuOption } from '@aziontech/ui/prompt-input'
 import type { SourcesItem } from '@aziontech/ui/sources'
 import type { SuggestionGroupItem } from '@aziontech/ui/suggestion-group'
-import type { AiChatMessage } from '@aziontech/ui/utils/ai-chat'
+import type { AiChatMessage, AiChatTool } from '@aziontech/ui/utils/ai-chat'
 
 const at = (time: string): Date => new Date(`2026-11-19T${time}:00`)
 
@@ -276,3 +276,76 @@ export const sampleSpeeds: PromptInputMenuOption[] = [
   { value: 'standard', label: 'Standard' },
   { value: 'fast', label: 'Fast', icon: 'az az-bolt' }
 ]
+
+export interface SampleWorkloadMetrics {
+  requests: number
+  errorRate: number
+  latency: number
+}
+
+export interface SampleDiagnosis {
+  cause?: string
+  origin?: string
+  firstSeen?: string
+  fix?: string
+}
+
+export const sampleMetricTools: Record<string, AiChatTool> = {
+  get_workload_metrics: { title: 'Read workload metrics' }
+}
+
+const metrics: SampleWorkloadMetrics = { requests: 1240, errorRate: 4.2, latency: 312 }
+
+const diagnosis: SampleDiagnosis = {
+  cause: 'The TLS certificate of the origin expired',
+  origin: 'api.example.com',
+  firstSeen: '14:05',
+  fix: 'Renew the certificate of api.example.com'
+}
+
+export const sampleToolViewMessages: AiChatMessage[] = [
+  user('m1', 'Why is storefront answering with 502 errors?', '14:12'),
+  {
+    id: 'm2',
+    role: 'assistant',
+    parts: [
+      {
+        type: 'tool-call',
+        id: 'call-metrics',
+        name: 'get_workload_metrics',
+        arguments: '{"workload":"storefront","window":"1h"}',
+        input: { workload: 'storefront', window: '1h' },
+        state: 'input-complete'
+      },
+      {
+        type: 'tool-result',
+        toolCallId: 'call-metrics',
+        content: JSON.stringify(metrics),
+        state: 'complete'
+      },
+      {
+        type: 'text',
+        content:
+          'The error rate rose to 4.2% in the last hour while traffic held steady, so the errors come from the origin, not from load.'
+      },
+      {
+        type: 'structured-output',
+        status: 'complete',
+        raw: JSON.stringify(diagnosis),
+        partial: diagnosis,
+        data: diagnosis
+      }
+    ],
+    createdAt: at('14:12')
+  }
+]
+
+export function sampleMetricsOf(content: unknown): SampleWorkloadMetrics | null {
+  if (typeof content !== 'string') return null
+  try {
+    const value: unknown = JSON.parse(content)
+    return value && typeof value === 'object' ? (value as SampleWorkloadMetrics) : null
+  } catch {
+    return null
+  }
+}
