@@ -1,0 +1,19 @@
+{
+ "examples": [
+  {
+   "name": "Default",
+   "summary": "A whole architecture: customers, devices and attackers on one side, Azion in the middle, clouds and their data on the other. Select a node to light everything it can reach and everything that reaches it.",
+   "file": "examples/architecture-map/default.vue"
+  },
+  {
+   "name": "Attack path",
+   "summary": "`highlightedKeys` lights one path and fades the rest, next to the same path written as steps. The path runs around Azion, so it is drawn around it.",
+   "file": "examples/architecture-map/attack-path.vue"
+  },
+  {
+   "name": "Multi cloud",
+   "summary": "`v-model:openKeys` starts some clouds closed, which keeps a large map short. A closed group shows how many resources it holds and its worst status.",
+   "file": "examples/architecture-map/multi-cloud.vue"
+  }
+ ]
+}

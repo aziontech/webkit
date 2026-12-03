@@ -5080,3 +5080,15 @@ Budget-raise: feedback-reason-dialog 33.95 KB → 34.2 KB (measured 34.13 KB): t
 Budget-raise: css-button 11.3 KB → 11.45 KB (measured 11.38 KB): `Rubik Fallback` is four faces, one per weight in use, each with its own size-adjust and bold local source (R1-HFONT-1), so the swap to Rubik shifts no text in Chromium, Firefox or WebKit; `fonts.css` grew 0.11 KB gzip.
 
 Budget-raise: css-icons 15.6 KB → 15.75 KB (measured 15.69 KB): the same four `Rubik Fallback` faces of R1-HFONT-1 in `fonts.css`, which this fixture loads with the button.
+
+## ArchitectureMap (2026-12-02)
+
+Budget-raise: doc-markdown 43.7 KB → 43.95 KB (measured 43.83 KB): DocMarkdown registers the `<ArchitectureMap>` tag (an async import and its name in the tag list), so a docs page can draw the architecture map (AM-1).
+
+Budget-raise: site-page 10.65 KB → 10.75 KB (measured 10.66 KB): the page-JSON scene registry names the `ArchitectureMap` scene, so a site band can draw the architecture map (AM-1).
+
+Budget-raise: config-provider 15.2 KB → 15.4 KB (measured 15.30 KB): the English catalog it bundles gains the 17 `architectureMap` strings of the new ArchitectureMap (AM-1).
+
+Budget-raise: locales-pt-BR 13.5 KB → 13.75 KB (measured 13.63 KB): the Portuguese `architectureMap` strings of the new ArchitectureMap (AM-1).
+
+Budget-raise: locales-es 13.65 KB → 13.9 KB (measured 13.77 KB): the Spanish `architectureMap` strings of the new ArchitectureMap (AM-1).

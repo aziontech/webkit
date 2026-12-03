@@ -264,6 +264,7 @@ Brand and content (logo use, color, typography, imagery, partners, voice and ton
 
 ## Components: Data
 
+- [ArchitectureMap](components/architecture-map.md): Preview. A map of a customer's whole architecture: the people, devices, bots and attackers that connect on one side, Azion in the middle, and the clouds, runtimes, databases and storage behind it on the other.
 - [CardList](components/card-list.md): Use CardList to show a collection of records as selectable cards instead of table rows; for one bordered box use Card, and for the frame of a dashboard chart use ChartCard.
 - [CollectionPreferences](components/collection-preferences.md): The preferences panel of a collection, after Cloudscape's collection preferences: a cog button opens a dialog (or a drawer) with the page size, the columns (shown, hidden and ordered; a locked column always shows), wr…
 - [DataGrid](components/data-grid.md): An editable, spreadsheet-like grid: rows of records and typed columns where people move a cell cursor with the keyboard, edit cells in place, select ranges, copy them and paste a block of cells from a spreadsheet, the…

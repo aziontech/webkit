@@ -6530,6 +6530,18 @@
    "surface": "app",
    "docsFile": "catalog/components/chat-message-feedback.json"
   },
+  "architecture-map": {
+   "import": "@aziontech/ui/architecture-map",
+   "target": "./src/components/data/architecture-map/architecture-map.vue",
+   "kind": "component",
+   "treeShakeableImport": "@aziontech/ui/architecture-map",
+   "category": "data",
+   "structure": "monolithic",
+   "stability": "preview",
+   "surface": "app",
+   "examplesFile": "catalog/examples/architecture-map.json",
+   "docsFile": "catalog/components/architecture-map.json"
+  },
   "flow-diagram": {
    "import": "@aziontech/ui/flow-diagram",
    "target": "./src/components/data/flow-diagram/index.ts",
@@ -13113,7 +13125,7 @@
     "split-button",
     "tag"
    ],
-   "count": 560,
+   "count": 573,
    "file": "catalog/assets/icons.json"
   }
  },

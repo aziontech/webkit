@@ -4,7 +4,7 @@
 
 yout, objects, git) and External (frameworks, AI models, developer tools, languages, online services). A monochrome icon is `az az-<name>`, coloured by the text colour; a colour logo is `az-color az-<name>`. Pick an icon by what it stands for: a product icon names only that product. Import `@aziontech/icons` once at the app entry (the font); the colour logos come with the Azion UI stylesheet, compiled only for the classes written whole in your sources. An `icon` prop takes the class string.
 
-560 names. These are the only values the components accept. An unknown class renders nothing. The MCP tool `list_assets({ kind: "icons" })` returns the same list (with a `query` to filter), and `catalog.json#assets.icons` points at it as data.
+573 names. These are the only values the components accept. An unknown class renders nothing. The MCP tool `list_assets({ kind: "icons" })` returns the same list (with a `query` to filter), and `catalog.json#assets.icons` points at it as data.
 
 Used by: [Alert](../components/alert.md), [ArtifactPreview](../components/artifact-preview.md), [Avatar](../components/avatar.md), [Button](../components/button.md), [Combobox](../components/combobox.md), [CopyButton](../components/copy-button.md), [DocCard](../components/doc-card.md), [DocItem](../components/doc-item.md), [DocPrompt](../components/doc-prompt.md), [EmptyState](../components/empty-state.md), [FeatureItem](../components/feature-item.md), [FileDropzone](../components/file-dropzone.md), [HighlightButton](../components/highlight-button.md), [IconButton](../components/icon-button.md), [Link](../components/link.md), [SettingsGroup](../components/settings-group.md), [SplitButton](../components/split-button.md), [Tag](../components/tag.md).
 
@@ -673,6 +673,11 @@ Logos of other companies and projects. Azion does not own them; each is used to 
 | `az-color az-mongodb` | MongoDB (database) | database |
 | `az-color az-tidb` | TiDB (database) | database |
 | `az-color az-drizzle` | Drizzle ORM (database tool) | database |
+| `az-color az-redis` | Redis (database and cache) | brand, logo |
+| `az-color az-mariadb` | MariaDB (database) | database |
+| `az-color az-clickhouse` | ClickHouse (analytics database) | database |
+| `az-color az-snowflake` | Snowflake (data warehouse) | database |
+| `az-color az-databricks` | Databricks (data platform) | database |
 
 #### External · Content management
 
@@ -697,6 +702,7 @@ Logos of other companies and projects. Azion does not own them; each is used to 
 | `az-color az-microsoft-azure` | Microsoft Azure: Azure Monitor and Azure Blob Storage | brand, logo |
 | `az-color az-google-bigquery` | Google BigQuery (analytics) | brand, logo |
 | `az-color az-ibm` | IBM, maker of IBM QRadar (security analytics) | observability |
+| `az-color az-rabbitmq` | RabbitMQ (message queue) | observability |
 
 #### External · Identity and sign-in
 
@@ -742,3 +748,15 @@ Logos of other companies and projects. Azion does not own them; each is used to 
 | `az-color az-stripe` | Stripe (payments) | online service |
 | `az-color az-resend` | Resend (email) | online service |
 | `az-color az-browserless` | Browserless (headless browsers) | online service |
+
+#### External · Clouds and runtimes
+
+| Class | Stands for | Keywords |
+| --- | --- | --- |
+| `az-color az-amazon-web-services` | Amazon Web Services (cloud) | aws, brand, logo |
+| `az-color az-google-cloud` | Google Cloud (cloud) | hosting, storage, brand, logo |
+| `az-color az-oracle` | Oracle (cloud and databases) | cloud |
+| `az-color az-digitalocean` | DigitalOcean (cloud) | cloud |
+| `az-color az-kubernetes` | Kubernetes (containers) | cloud |
+| `az-color az-openshift` | Red Hat OpenShift (containers) | cloud |
+| `az-color az-docker` | Docker (containers) | cloud |

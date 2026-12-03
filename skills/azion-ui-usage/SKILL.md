@@ -196,6 +196,7 @@ table is in `/azion-ui-form` ("Pick the control from the kind of value"); for a 
 | Time left before a deadline (a response target, an expiry)         | `Countdown`                                                                                                      | a relative-time string you refresh by hand             |
 | The events of one record in order (ticket activity, audit history) | `Timeline`                                                                                                       | a list of dated paragraphs                             |
 | The messages of a ticket or case (replies, internal notes)         | `MessageThread`                                                                                                  | chat bubbles built from `Card`                         |
+| The whole architecture: people, Azion, clouds and their data       | `ArchitectureMap`                                                                                                | boxes and lines drawn by hand                          |
 
 ### Look-alikes: which one
 

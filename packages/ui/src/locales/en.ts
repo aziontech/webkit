@@ -1342,6 +1342,29 @@ export const contributionGraph = {
   dayZero: 'No contributions on {date}'
 } as const
 
+export const architectureMap = {
+  label: 'Architecture map',
+  show: 'Show {title}',
+  hide: 'Hide {title}',
+  resources: {
+    one: '{count} resource',
+    other: '{count} resources'
+  },
+  times: '×{count}',
+  over: '{name} over {label}',
+  danger: '{name}, at risk',
+  warning: '{name}, with a warning',
+  viewport: 'Scrollable map',
+  connectsTo: 'Connects to {names}',
+  zoomIn: 'Zoom in',
+  zoomOut: 'Zoom out',
+  fit: 'Fit the map',
+  emptyTitle: 'Nothing on the map yet.',
+  loading: 'Loading the map',
+  errorTitle: "Couldn't load the map",
+  retry: 'Try again'
+} as const
+
 export const flowDiagram = {
   label: 'Diagram',
   notBound: 'Not bound',
@@ -1960,6 +1983,7 @@ export const en = {
   trace,
   toolCall,
   subagentCard,
+  architectureMap,
   flowDiagram,
   tracker,
   contributionGraph,

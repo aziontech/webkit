@@ -38,6 +38,7 @@ const TRACE =
   'App-only: it explores one run (expand, search, select a span for its details); docs and site explain where the time went with a FlowDiagram or a Chart.'
 
 export const CONTENT_CHANNELS = {
+  'data/architecture-map': { docs: 'ArchitectureMap', site: 'scene:ArchitectureMap' },
   'data/flow-diagram': { docs: 'FlowDiagram', site: 'scene:FlowDiagram' },
   'content/illustration': { docs: 'Illustration', site: 'scene:Illustration' },
   'content/console-mockup': { docs: 'ConsoleMockup', site: 'scene:ConsoleMockup' },

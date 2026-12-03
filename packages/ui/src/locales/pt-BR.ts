@@ -1452,6 +1452,28 @@ export const ptBR: Messages = {
       other: '{count} eventos'
     }
   },
+  architectureMap: {
+    label: 'Mapa da arquitetura',
+    show: 'Mostrar {title}',
+    hide: 'Ocultar {title}',
+    resources: {
+      one: '{count} recurso',
+      other: '{count} recursos'
+    },
+    times: '×{count}',
+    over: '{name} via {label}',
+    danger: '{name}, em risco',
+    warning: '{name}, com alerta',
+    viewport: 'Mapa com rolagem',
+    connectsTo: 'Conecta a {names}',
+    zoomIn: 'Aumentar zoom',
+    zoomOut: 'Diminuir zoom',
+    fit: 'Ajustar o mapa',
+    emptyTitle: 'Nada no mapa ainda.',
+    loading: 'Carregando o mapa',
+    errorTitle: 'Não foi possível carregar o mapa',
+    retry: 'Tentar novamente'
+  },
   flowDiagram: {
     label: 'Diagrama',
     notBound: 'Não vinculado',

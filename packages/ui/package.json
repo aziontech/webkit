@@ -926,6 +926,10 @@
       "types": "./types/components/data/pagination/pagination-page-size/pagination-page-size.vue.d.ts",
       "default": "./src/components/data/pagination/pagination-page-size/pagination-page-size.vue"
     },
+    "./architecture-map": {
+      "types": "./types/components/data/architecture-map/architecture-map.vue.d.ts",
+      "default": "./src/components/data/architecture-map/architecture-map.vue"
+    },
     "./flow-diagram": {
       "types": "./types/components/data/flow-diagram/index.d.ts",
       "default": "./src/components/data/flow-diagram/index.ts"
@@ -3341,6 +3345,9 @@
       ],
       "pagination-page-size": [
         "./types/components/data/pagination/pagination-page-size/pagination-page-size.vue.d.ts"
+      ],
+      "architecture-map": [
+        "./types/components/data/architecture-map/architecture-map.vue.d.ts"
       ],
       "flow-diagram": [
         "./types/components/data/flow-diagram/index.d.ts"

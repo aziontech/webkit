@@ -10,6 +10,7 @@ const loaders = {
   AccordionItem: () => import('../components/content/accordion/accordion-item/accordion-item.vue'),
   AccordionTrigger: () =>
     import('../components/content/accordion/accordion-trigger/accordion-trigger.vue'),
+  ArchitectureMap: () => import('../components/data/architecture-map/architecture-map.vue'),
   BarList: () => import('../components/chart/bar-list/bar-list.vue'),
   Card: () => import('../components/content/card/card.vue'),
   Carousel: () => import('../components/content/carousel/carousel.vue'),

@@ -35,7 +35,7 @@
   {
     "name": "doc-markdown",
     "path": "src/components/docs/doc-markdown/doc-markdown.vue",
-    "limit": "43.7 KB",
+    "limit": "43.95 KB",
     "entryOnly": true
   },
   {
@@ -375,7 +375,7 @@
   {
     "name": "site-page",
     "path": "src/components/marketing/site-page/site-page.vue",
-    "limit": "10.65 KB",
+    "limit": "10.75 KB",
     "entryOnly": true
   },
   {
@@ -1167,17 +1167,17 @@
   {
     "name": "config-provider",
     "path": "src/components/layout/config-provider/config-provider.vue",
-    "limit": "15.2 KB"
+    "limit": "15.4 KB"
   },
   {
     "name": "locales-pt-BR",
     "path": "src/locales/pt-BR.ts",
-    "limit": "13.5 KB"
+    "limit": "13.75 KB"
   },
   {
     "name": "locales-es",
     "path": "src/locales/es.ts",
-    "limit": "13.65 KB"
+    "limit": "13.9 KB"
   },
   {
     "name": "phone-input",
@@ -1883,6 +1883,12 @@
     "name": "pagination-page-size",
     "path": "src/components/data/pagination/pagination-page-size/pagination-page-size.vue",
     "limit": "2 KB"
+  },
+  {
+    "name": "architecture-map",
+    "path": "src/components/data/architecture-map/architecture-map.vue",
+    "limit": "25.2 KB",
+    "entryOnly": true
   },
   {
     "name": "flow-diagram",

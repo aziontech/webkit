@@ -96,6 +96,7 @@ const DOC_MARKDOWN_BLOCK_TAGS: readonly string[] = [
   'Quote',
   'Stats',
   'ThirdPartyLogo',
+  'ArchitectureMap',
   'BarList',
   'Chart',
   'ChartArea',

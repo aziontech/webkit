@@ -6980,6 +6980,155 @@
    "keywords": [
     "online service"
    ]
+  },
+  {
+   "name": "az-amazon-web-services",
+   "class": "az-color az-amazon-web-services",
+   "set": "color",
+   "group": "external",
+   "category": "cloud",
+   "label": "Amazon Web Services (cloud)",
+   "keywords": [
+    "aws",
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-google-cloud",
+   "class": "az-color az-google-cloud",
+   "set": "color",
+   "group": "external",
+   "category": "cloud",
+   "label": "Google Cloud (cloud)",
+   "keywords": [
+    "hosting",
+    "storage",
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-oracle",
+   "class": "az-color az-oracle",
+   "set": "color",
+   "group": "external",
+   "category": "cloud",
+   "label": "Oracle (cloud and databases)",
+   "keywords": [
+    "cloud"
+   ]
+  },
+  {
+   "name": "az-digitalocean",
+   "class": "az-color az-digitalocean",
+   "set": "color",
+   "group": "external",
+   "category": "cloud",
+   "label": "DigitalOcean (cloud)",
+   "keywords": [
+    "cloud"
+   ]
+  },
+  {
+   "name": "az-kubernetes",
+   "class": "az-color az-kubernetes",
+   "set": "color",
+   "group": "external",
+   "category": "cloud",
+   "label": "Kubernetes (containers)",
+   "keywords": [
+    "cloud"
+   ]
+  },
+  {
+   "name": "az-openshift",
+   "class": "az-color az-openshift",
+   "set": "color",
+   "group": "external",
+   "category": "cloud",
+   "label": "Red Hat OpenShift (containers)",
+   "keywords": [
+    "cloud"
+   ]
+  },
+  {
+   "name": "az-docker",
+   "class": "az-color az-docker",
+   "set": "color",
+   "group": "external",
+   "category": "cloud",
+   "label": "Docker (containers)",
+   "keywords": [
+    "cloud"
+   ]
+  },
+  {
+   "name": "az-redis",
+   "class": "az-color az-redis",
+   "set": "color",
+   "group": "external",
+   "category": "database",
+   "label": "Redis (database and cache)",
+   "keywords": [
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-mariadb",
+   "class": "az-color az-mariadb",
+   "set": "color",
+   "group": "external",
+   "category": "database",
+   "label": "MariaDB (database)",
+   "keywords": [
+    "database"
+   ]
+  },
+  {
+   "name": "az-clickhouse",
+   "class": "az-color az-clickhouse",
+   "set": "color",
+   "group": "external",
+   "category": "database",
+   "label": "ClickHouse (analytics database)",
+   "keywords": [
+    "database"
+   ]
+  },
+  {
+   "name": "az-snowflake",
+   "class": "az-color az-snowflake",
+   "set": "color",
+   "group": "external",
+   "category": "database",
+   "label": "Snowflake (data warehouse)",
+   "keywords": [
+    "database"
+   ]
+  },
+  {
+   "name": "az-databricks",
+   "class": "az-color az-databricks",
+   "set": "color",
+   "group": "external",
+   "category": "database",
+   "label": "Databricks (data platform)",
+   "keywords": [
+    "database"
+   ]
+  },
+  {
+   "name": "az-rabbitmq",
+   "class": "az-color az-rabbitmq",
+   "set": "color",
+   "group": "external",
+   "category": "observability",
+   "label": "RabbitMQ (message queue)",
+   "keywords": [
+    "observability"
+   ]
   }
  ]
 }

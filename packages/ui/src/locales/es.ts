@@ -1453,6 +1453,28 @@ export const es: Messages = {
       other: '{count} eventos'
     }
   },
+  architectureMap: {
+    label: 'Mapa de la arquitectura',
+    show: 'Mostrar {title}',
+    hide: 'Ocultar {title}',
+    resources: {
+      one: '{count} recurso',
+      other: '{count} recursos'
+    },
+    times: '×{count}',
+    over: '{name} por {label}',
+    danger: '{name}, en riesgo',
+    warning: '{name}, con una alerta',
+    viewport: 'Mapa con desplazamiento',
+    connectsTo: 'Conecta con {names}',
+    zoomIn: 'Acercar',
+    zoomOut: 'Alejar',
+    fit: 'Ajustar el mapa',
+    emptyTitle: 'Aún no hay nada en el mapa.',
+    loading: 'Cargando el mapa',
+    errorTitle: 'No se pudo cargar el mapa',
+    retry: 'Intentar de nuevo'
+  },
   flowDiagram: {
     label: 'Diagrama',
     notBound: 'Sin vincular',

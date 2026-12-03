@@ -1,0 +1,51 @@
+{
+  "component": "architecture-map",
+  "title": "Components/Data/ArchitectureMap",
+  "examples": [
+    {
+      "name": "Default",
+      "summary": "A whole architecture: customers, devices and attackers on one side, Azion in the middle, clouds and their data on the other. Select a node to light everything it can reach and everything that reaches it.",
+      "file": "default.vue"
+    },
+    {
+      "name": "Attack path",
+      "summary": "`highlightedKeys` lights one path and fades the rest, next to the same path written as steps. The path runs around Azion, so it is drawn around it.",
+      "file": "attack-path.vue"
+    },
+    {
+      "name": "Multi cloud",
+      "summary": "`v-model:openKeys` starts some clouds closed, which keeps a large map short. A closed group shows how many resources it holds and its worst status.",
+      "file": "multi-cloud.vue"
+    },
+    {
+      "name": "Icons",
+      "summary": "Every `type` with its icon, grouped by job. Any icon class, such as a brand logo, replaces it through `icon`.",
+      "file": "icons.vue"
+    },
+    {
+      "name": "Loading",
+      "summary": "The placeholder shown while the map loads.",
+      "file": "loading.vue"
+    },
+    {
+      "name": "Empty",
+      "summary": "The empty state shown when there is nothing on the map.",
+      "file": "empty.vue"
+    },
+    {
+      "name": "Error",
+      "summary": "A load that failed shows its message, and Try again when the page listens to `retry`.",
+      "file": "error.vue"
+    },
+    {
+      "name": "Markdown",
+      "summary": "The map in a docs page: `DocMarkdown` turns an `<ArchitectureMap>` tag into the component.",
+      "file": "markdown.vue"
+    },
+    {
+      "name": "Page entry",
+      "summary": "The map on a site page: a band of the page JSON draws it as the `ArchitectureMap` scene.",
+      "file": "page-entry.vue"
+    }
+  ]
+}

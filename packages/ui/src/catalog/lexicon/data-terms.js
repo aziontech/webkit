@@ -179,6 +179,16 @@ export const DATA_TERMS = {
     'list of resources'
   ],
   'card-list': ['card list', 'list of cards', 'grid of cards', 'card grid of resources'],
+  'architecture-map': [
+    'architecture overview',
+    'cloud map',
+    'infrastructure map',
+    'security graph',
+    'attack path',
+    'asset map',
+    'mapa da arquitetura',
+    'mapa de la arquitectura'
+  ],
   'flow-diagram': [
     'flow diagram',
     'node diagram',
