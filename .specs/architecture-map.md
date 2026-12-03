@@ -6,7 +6,7 @@ status: implemented
 stability: preview
 spec_version: 1
 template: 2
-checksum: a2a8a7be557671403dd9b3250882f9572051bc59f39b0c38df2f9357da243e00
+checksum: 5d93ef7b2fb5a5b3dc166107a5fa65a043e2960befecad57caa4044051d30c1f
 created: 2026-12-02
 last_updated: 2026-12-02
 ---
@@ -115,9 +115,10 @@ A map of a customer's whole architecture: the people, devices, bots and attacker
 
 ## Slots
 
-| Slot    | Scope | Notes                                                   |
-| ------- | ----- | ------------------------------------------------------- |
-| `empty` | —     | Replaces the empty state shown when there are no nodes. |
+| Slot      | Scope                                                   | Notes                                                                                       |
+| --------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `empty`   | —                                                       | Replaces the empty state shown when there are no nodes.                                     |
+| `actions` | `{ item: ArchitectureMapNode \| ArchitectureMapGroup }` | Controls at the end of a node or a group header, such as a + that adds a resource below it. |
 
 ## States
 
@@ -129,7 +130,7 @@ A map of a customer's whole architecture: the people, devices, bots and attacker
 - **Graph on a phone.** The Graph and List switch shows at every width.
 - **Zoom.** Fits down to 80 % (100 % on touch), then scrolls; Fit shows the whole map.
 - **Loops.** A connection closing a loop is drawn back, outside the column order.
-- `data-state` values: `open` | `closed` on a group.
+- `data-state` values: `open` | `closed` on a group; its toggle is a chevron, so + stays free for adding.
 
 ## Motion & Animations
 
@@ -226,6 +227,7 @@ A map of a customer's whole architecture: the people, devices, bots and attacker
 - AI application — AI Gateway, a vector database and a dashed call to an LLM provider. Justified: shows `dashed`.
 - IoT and stores — devices to a stream, a data lake and a warehouse. Justified: a common shape.
 - Observability — Data Stream and metrics to monitoring tools. Justified: a common shape.
+- Add resources — a + in the `actions` slot adds a resource below a node or inside a group. Justified: shows the `actions` slot.
 - Icons — every `type` with its icon. Justified: the types live in the data, not in a prop.
 - Loading — the placeholder.
 - Empty — nothing on the map.

@@ -169,6 +169,7 @@ tag (braced values are JSON) and on a site page as the `ArchitectureMap` scene o
 - Give each risk a `status` and the risky connections a `severity`.
 - Use brand logos in `icon` and keep the `type`, so the type stays in the data.
 - Put the details of a selected node in a panel beside the map (`v-model:selected-key`).
+- Let people add a resource with a + in the `actions` slot (`#actions="{ item }"`) that opens a menu of types and adds the node connected below that item (`add-resources.vue`).
 
 ## Don't
 

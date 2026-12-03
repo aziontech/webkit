@@ -60,6 +60,7 @@
 | Slot | Scope | Notes |
 | --- | --- | --- |
 | `empty` | — | Replaces the empty state shown when there are no nodes. |
+| `actions` | `{ item: ArchitectureMapNode | ArchitectureMapGroup }` \| Controls at the end of a node or a group header, such as a + that adds a resource below it. |
 
 ## v-model
 
@@ -79,7 +80,7 @@
 - **Graph on a phone.** The Graph and List switch shows at every width.
 - **Zoom.** Fits down to 80 % (100 % on touch), then scrolls; Fit shows the whole map.
 - **Loops.** A connection closing a loop is drawn back, outside the column order.
-- `data-state` values: `open` | `closed` on a group.
+- `data-state` values: `open` | `closed` on a group; its toggle is a chevron, so + stays free for adding.
 
 ## Accessibility
 

@@ -64,9 +64,11 @@
   const openKeys = defineModel<string[]>('openKeys')
   const layout = defineModel<ArchitectureMapLayout>('layout', { default: 'auto' })
 
-  defineSlots<{
+  const slots = defineSlots<{
     /** Replaces the empty state shown when there are no nodes. */
     empty(): unknown
+    /** Controls at the end of a node or of a group header, such as a button that adds a resource below it. */
+    actions?(props: { item: ArchitectureMapNode | ArchitectureMapGroup }): unknown
   }>()
 
   const EmptyState = defineAsyncComponent(
@@ -114,8 +116,12 @@
   })
   const onPath = (id: string): boolean => !trace.value || isTraced(tree.value, trace.value, id)
 
+  const renderActions = (item: ArchitectureMapNode | ArchitectureMapGroup): unknown =>
+    slots.actions?.({ item })
+
   provide(ArchitectureMapInjectionKey, {
     testId,
+    renderActions: () => (slots.actions ? renderActions : null),
     showControls: computed(() => props.showControls),
     selectedKey: computed(() => selectedKey.value),
     isFaded: (id) => !onPath(id),

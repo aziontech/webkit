@@ -95,6 +95,11 @@
    "name": "empty",
    "scope": "—",
    "notes": "Replaces the empty state shown when there are no nodes."
+  },
+  {
+   "name": "actions",
+   "scope": "`{ item: ArchitectureMapNode",
+   "notes": "ArchitectureMapGroup }` | Controls at the end of a node or a group header, such as a + that adds a resource below it."
   }
  ],
  "purpose": "A map of a customer's whole architecture: the people, devices, bots and attackers that connect on one side, Azion in the middle, and the clouds, runtimes, databases and storage behind it on the other. The page passes `nodes`, `groups` and `edges`; the map lays out the columns, frames each cloud and lights the path through a selected node.",

@@ -122,6 +122,11 @@
    "name": "empty",
    "scope": "—",
    "notes": "Replaces the empty state shown when there are no nodes."
+  },
+  {
+   "name": "actions",
+   "scope": "`{ item: ArchitectureMapNode",
+   "notes": "ArchitectureMapGroup }` | Controls at the end of a node or a group header, such as a + that adds a resource below it."
   }
  ],
  "styleSeam": false,

@@ -34,6 +34,9 @@ const mount = (props: Record<string, unknown> = {}) =>
 const node = (view: ReturnType<typeof mount>, name: string): HTMLElement =>
   view.getByRole('button', { name: new RegExp(`^${name}`) })
 
+const faded = (view: ReturnType<typeof mount>, name: string): boolean =>
+  Boolean(node(view, name).closest('[data-map-id]')?.hasAttribute('data-faded'))
+
 describe('ArchitectureMap', () => {
   describe('layout', () => {
     it('orders the columns by the connections between groups', () => {
@@ -116,11 +119,11 @@ describe('ArchitectureMap', () => {
     await fireEvent.click(node(view, 'Store'))
     expect(view.emitted('update:selectedKey')).toEqual([['app']])
     expect(node(view, 'Store').getAttribute('aria-pressed')).toBe('true')
-    expect(node(view, 'Customers').hasAttribute('data-faded')).toBe(false)
-    expect(node(view, 'Attackers').hasAttribute('data-faded')).toBe(true)
+    expect(faded(view, 'Customers')).toBe(false)
+    expect(faded(view, 'Attackers')).toBe(true)
     await fireEvent.click(node(view, 'Store'))
     expect(view.emitted('update:selectedKey')[1]).toEqual([null])
-    expect(node(view, 'Attackers').hasAttribute('data-faded')).toBe(false)
+    expect(faded(view, 'Attackers')).toBe(false)
   })
 
   it('selects a node from the keyboard', async () => {
@@ -180,8 +183,10 @@ describe('ArchitectureMap', () => {
     document.body.append(box)
     const view = render(ArchitectureMap, { props: { nodes, groups, edges }, container: box })
     await vi.waitFor(() => expect(box.querySelectorAll('svg path[d]')).toHaveLength(3))
-    const start = node(view, 'Customers').getBoundingClientRect()
-    const end = node(view, 'WAF').getBoundingClientRect()
+    const card = (name: string): DOMRect =>
+      (node(view, name).closest('[data-map-id]') ?? node(view, name)).getBoundingClientRect()
+    const start = card('Customers')
+    const end = card('WAF')
     expect(start.left < end.left).toBe(dir === 'ltr')
     const line = box.querySelector<SVGPathElement>('svg path[d]')
     const from = line?.getPointAtLength(0).matrixTransform(line.getScreenCTM() ?? undefined)
@@ -199,7 +204,7 @@ describe('ArchitectureMap', () => {
     const map = view.getByTestId('architecture-map')
     await vi.waitFor(() => expect(map.querySelector('[data-ready]')).toBeTruthy())
     expect(box.querySelectorAll('svg path[d]')).toHaveLength(0)
-    await userEvent.click(view.getByRole('radio', { name: 'Graph' }))
+    await userEvent.click(await view.findByRole('radio', { name: 'Graph' }))
     expect(view.emitted('update:layout')).toEqual([['graph']])
     expect(map.getAttribute('data-layout')).toBe('graph')
     await vi.waitFor(() => expect(box.querySelectorAll('svg path[d]')).toHaveLength(3))
@@ -238,6 +243,20 @@ describe('ArchitectureMap', () => {
     expect(dashed).toHaveLength(1)
     view.unmount()
     box.remove()
+  })
+
+  it('renders the actions slot on nodes and group headers, and toggles a group with a chevron', async () => {
+    const view = render(ArchitectureMap, {
+      props: { nodes, groups, edges },
+      slots: {
+        actions:
+          '<template #actions="{ item }"><button type="button">Add below {{ item.title }}</button></template>'
+      }
+    })
+    expect(view.getByRole('button', { name: 'Add below Store' })).toBeTruthy()
+    expect(view.getByRole('button', { name: 'Add below Cloud' })).toBeTruthy()
+    const toggle = view.getByRole('button', { name: 'Hide Cloud' })
+    expect(toggle.querySelector('.az-chevron-down')).toBeTruthy()
   })
 
   it('hides every control on a figure', () => {

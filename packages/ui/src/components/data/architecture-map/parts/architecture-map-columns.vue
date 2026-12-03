@@ -25,6 +25,9 @@
   const { t } = useTranslate({ architectureMap: en.architectureMap })
   const map = useArchitectureMapContext()
 
+  const GroupActions = (props: { group: MapFrame['group'] }): unknown =>
+    map.renderActions()?.(props.group)
+
   const iconOf = ({ group }: MapFrame): string | undefined =>
     group.icon || (group.type && TYPE_ICONS[group.type])
 
@@ -121,9 +124,13 @@
               <bdi class="min-w-0 flex-1 text-label-sm wrap-break-word text-(--text-muted)">{{
                 item.group.title
               }}</bdi>
+              <GroupActions
+                v-if="map.renderActions()"
+                :group="item.group"
+              />
               <IconButton
                 v-if="map.showControls.value"
-                :icon="item.open ? 'az az-minus' : 'az az-plus'"
+                :icon="item.open ? 'az az-chevron-down' : 'az az-chevron-right'"
                 variant="ghost"
                 size="medium"
                 :aria-label="

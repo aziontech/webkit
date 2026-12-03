@@ -2,9 +2,16 @@ import type { ComputedRef, InjectionKey } from 'vue'
 
 import type { ArchitectureMapGroup, ArchitectureMapNode } from './types'
 
+/** Renders the consumer's actions slot for a node or a group. */
+export type ArchitectureMapRenderActions = (
+  item: ArchitectureMapNode | ArchitectureMapGroup
+) => unknown
+
 export interface ArchitectureMapContext {
   /** Base data-testid of the map. */
   testId: ComputedRef<string>
+  /** Renders the actions slot for an entry; null when the page passes no actions slot. */
+  renderActions: () => ArchitectureMapRenderActions | null
   /** Whether groups can be opened and closed. */
   showControls: ComputedRef<boolean>
   /** Id of the selected node. */

@@ -1887,7 +1887,7 @@
   {
     "name": "architecture-map",
     "path": "src/components/data/architecture-map/architecture-map.vue",
-    "limit": "26.6 KB",
+    "limit": "26.8 KB",
     "entryOnly": true
   },
   {

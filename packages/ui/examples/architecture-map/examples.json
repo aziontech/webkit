@@ -18,6 +18,11 @@
       "file": "multi-cloud.vue"
     },
     {
+      "name": "Add resources",
+      "summary": "The `actions` slot puts a + on a node or a group; here it opens a menu that adds a database, cache, storage or queue below the store, connected to it, or inside the cloud.",
+      "file": "add-resources.vue"
+    },
+    {
       "name": "Origin behind Azion",
       "summary": "One app in one cloud behind Azion DNS, WAF, cache and Connectors. Start here for a site or store that keeps its origin in a cloud.",
       "file": "origin-behind-azion.vue"
