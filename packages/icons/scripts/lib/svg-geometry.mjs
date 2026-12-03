@@ -3,6 +3,8 @@ const ICON_CANVAS = 14
 const MIN_SQUARENESS = 0.6
 
 export const INTENTIONALLY_NON_SQUARE = {
+  'az-color/az-apache-spark.svg': 'the Spark star beside its wordmark, a wide logo',
+  'az-color/az-rancher.svg': 'the Rancher farm animal, a wide mark',
   'az-color/az-apache-http-server.svg': 'the Apache feather, a tall mark',
   'az-color/az-minio.svg': 'the MinIO bird, a tall mark',
   'az-color/az-php.svg': 'the PHP oval, a wide logo',

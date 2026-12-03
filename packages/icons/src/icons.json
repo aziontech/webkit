@@ -5157,7 +5157,7 @@
       "legacy": []
     },
     {
-      "name": "server-cog",
+      "name": "server-settings",
       "set": "mono",
       "group": "interface",
       "category": "device",
@@ -5167,7 +5167,7 @@
       "legacy": []
     },
     {
-      "name": "cloud-cog",
+      "name": "cloud-settings",
       "set": "mono",
       "group": "interface",
       "category": "object",
@@ -5263,6 +5263,36 @@
       "category": "person",
       "shows": "A contact card",
       "means": "A CRM or a customer record",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "tv",
+      "set": "mono",
+      "group": "interface",
+      "category": "device",
+      "shows": "A television",
+      "means": "A TV or a streaming screen",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "gamepad",
+      "set": "mono",
+      "group": "interface",
+      "category": "media",
+      "shows": "A game controller",
+      "means": "Games",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "music",
+      "set": "mono",
+      "group": "interface",
+      "category": "media",
+      "shows": "A music note",
+      "means": "Music or audio streaming",
       "status": "stable",
       "legacy": []
     },
@@ -6773,6 +6803,66 @@
       "category": "framework",
       "shows": "The Django logo",
       "means": "Django (framework)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "mqtt",
+      "set": "color",
+      "group": "external",
+      "category": "developer-tool",
+      "shows": "The MQTT logo",
+      "means": "MQTT (device messaging protocol)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "rancher",
+      "set": "color",
+      "group": "external",
+      "category": "cloud",
+      "shows": "The Rancher logo",
+      "means": "Rancher (Kubernetes management)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "apache-spark",
+      "set": "color",
+      "group": "external",
+      "category": "database",
+      "shows": "The Apache Spark logo",
+      "means": "Apache Spark (data processing)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "apache-pulsar",
+      "set": "color",
+      "group": "external",
+      "category": "observability",
+      "shows": "The Apache Pulsar logo",
+      "means": "Apache Pulsar (messaging)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "linkerd",
+      "set": "color",
+      "group": "external",
+      "category": "cloud",
+      "shows": "The Linkerd logo",
+      "means": "Linkerd (service mesh)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "apache-flink",
+      "set": "color",
+      "group": "external",
+      "category": "observability",
+      "shows": "The Apache Flink logo",
+      "means": "Apache Flink (stream processing)",
       "status": "stable",
       "legacy": []
     }
