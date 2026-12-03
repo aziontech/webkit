@@ -17,6 +17,8 @@ const EXAMPLE_DATA_ALLOWED_HOSTS = [
   'npmjs.org',
   'w3.org',
   'schema.org',
+  'json-schema.org',
+  'a2ui.org',
   'x.com',
   'twitter.com',
   'linkedin.com',

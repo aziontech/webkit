@@ -2585,6 +2585,10 @@
       "types": "./types/utils/clipboard.d.ts",
       "default": "./src/utils/clipboard.ts"
     },
+    "./utils/a2ui": {
+      "types": "./types/utils/a2ui.d.ts",
+      "default": "./src/utils/a2ui.ts"
+    },
     "./utils/ai-chat": {
       "types": "./types/utils/ai-chat.d.ts",
       "default": "./src/utils/ai-chat.ts"
@@ -4320,6 +4324,9 @@
       ],
       "utils/clipboard": [
         "./types/utils/clipboard.d.ts"
+      ],
+      "utils/a2ui": [
+        "./types/utils/a2ui.d.ts"
       ],
       "utils/ai-chat": [
         "./types/utils/ai-chat.d.ts"
