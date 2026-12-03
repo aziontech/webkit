@@ -457,6 +457,29 @@ await check(
   }
 )
 
+await check(
+  'a translated phone drawer and Patterns page mark English-only names lang="en"',
+  PHONE,
+  async (page, open) => {
+    const unmarked = (selector) =>
+      page
+        .locator(selector)
+        .evaluateAll((items) =>
+          items.length
+            ? items.filter((item) => item.closest('[lang]')?.getAttribute('lang') !== 'en').length
+            : -1
+        )
+    await open('/pt-BR/patterns')
+    if (await unmarked('#main a[data-slot="doc-card"][href$="/content/interface-text"]'))
+      return 'the Interface text card is missing or not lang=en'
+    await page.getByRole('button', { name: 'Abrir navegação' }).click()
+    await page.getByRole('dialog').waitFor()
+    for (const to of ['/brand', '/content', '/templates'])
+      if (await unmarked(`[role="dialog"] a[href$="${to}"]`))
+        return `drawer ${to} is missing or not lang=en`
+  }
+)
+
 await browser.close()
 server.close()
 console.log(results.join('\n'))

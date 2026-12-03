@@ -13,7 +13,6 @@ import {
   AREA_MENUS,
   type AreaId,
   areaOf,
-  AREAS,
   isEnglishOnly,
   isWebsiteCategory,
   type MenuArea
@@ -213,8 +212,8 @@ test('a translated sidebar marks every English-only row lang="en", and an Englis
       const here = area(route)
       if (isEnglishOnly(here)) continue
       for (const node of allRows(sidebarTree(nav, t, here, route, locale).groups)) {
-        const home = AREAS.find((item) => item.to === node.href)
-        const want = locale !== 'en' && isEnglishOnly(home?.id) ? 'en' : undefined
+        const target = node.href ? area(node.href) : undefined
+        const want = locale !== 'en' && isEnglishOnly(target) ? 'en' : undefined
         assert.equal(node.lang, want, `${locale} ${route}: ${node.href} lang`)
         if (want) english += 1
       }

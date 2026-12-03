@@ -193,7 +193,10 @@
 
     <div class="relative flex min-h-0 flex-1">
       <div class="sticky top-14 hidden h-[calc(100vh-3.5rem)] w-(--container-2xs) shrink-0 lg:flex">
-        <DocsSidebar :label="sidebarLabel" />
+        <DocsSidebar
+          :label="sidebarLabel"
+          :lang="englishOnlyLang(activeArea(route.path), settings.locale)"
+        />
       </div>
 
       <div class="flex min-w-0 flex-1 flex-col">
@@ -224,6 +227,7 @@
                 v-for="section in sections"
                 :key="section.to"
                 :href="section.to"
+                :lang="section.lang"
                 :label="section.label"
                 :aria-label="section.locked ? `${section.label}, ${section.locked}` : undefined"
                 :aria-current="activeSection === section.to ? 'page' : undefined"

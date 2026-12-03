@@ -483,6 +483,7 @@ test('every translated place that names Brand, Content or Templates marks it lan
 
   const shell = read('src/components/docs-shell.vue')
   assert.match(shell, /lang: englishOnlyLang\(area\.id, settings\.locale\)/)
+  assert.equal(shell.match(/:lang="section\.lang"/g)?.length, 1, 'the phone drawer buttons')
   assert.match(read('src/components/header-nav.vue'), /:lang="section\.lang"/)
   assert.match(
     read('src/components/search-command.vue'),

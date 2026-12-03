@@ -4,7 +4,6 @@ import {
   AREA_PAGES,
   type AreaId,
   AREAS,
-  englishOnlyLang,
   isWebsiteCategory,
   type MenuArea,
   PAGE_FRAME_COMPONENTS,
@@ -23,7 +22,7 @@ import { groupLabel, titleCase } from './words.ts'
 
 export { groupLabel, titleCase, tokenGroupTitle } from './words.ts'
 
-export type NavItem = { label: string; to: string; preview?: boolean; lang?: string }
+export type NavItem = { label: string; to: string; preview?: boolean }
 export type NavGroup = { id?: string; label: string; items: NavItem[] }
 
 const CATEGORY_ORDER = [
@@ -201,7 +200,7 @@ const AREA_NAV_LABEL: Partial<
   ai: 'forAi'
 }
 
-export function startGroups(t: AreaLabels, locale = 'en'): NavGroup[] {
+export function startGroups(t: AreaLabels): NavGroup[] {
   return [
     {
       label: t.start,
@@ -209,8 +208,7 @@ export function startGroups(t: AreaLabels, locale = 'en'): NavGroup[] {
         { label: t.homeNav, to: '/' },
         ...AREAS.flatMap((area) => {
           const key = AREA_NAV_LABEL[area.id]
-          const lang = englishOnlyLang(area.id, locale)
-          return key ? [{ label: t[key], to: area.to, ...(lang ? { lang } : {}) }] : []
+          return key ? [{ label: t[key], to: area.to }] : []
         })
       ]
     }

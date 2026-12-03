@@ -1,6 +1,6 @@
 import type { SidebarMenuGroupNode, SidebarMenuNode } from '@aziontech/ui/sidebar-menu'
 
-import { type AreaId, WEBSITE_INDEXES } from './areas.ts'
+import { type AreaId, pathLang, WEBSITE_INDEXES } from './areas.ts'
 import type { Messages } from './i18n.ts'
 import {
   areaGroup,
@@ -26,7 +26,6 @@ const leaf = (t: Messages, item: NavItem): SidebarMenuNode => ({
   id: item.to,
   label: item.label,
   href: item.to,
-  ...(item.lang ? { lang: item.lang } : {}),
   ...(item.preview ? { tagValue: t.stabilityPreview } : {})
 })
 
@@ -89,7 +88,7 @@ function levelsOf(t: Messages, nav: Nav, area: AreaId | ''): Map<string, Sidebar
   return new Map()
 }
 
-function areaRoot(t: Messages, area: AreaId | '', locale: string): NavGroup {
+function areaRoot(t: Messages, area: AreaId | ''): NavGroup {
   if (
     area === 'brand' ||
     area === 'content' ||
@@ -98,7 +97,7 @@ function areaRoot(t: Messages, area: AreaId | '', locale: string): NavGroup {
     area === 'templates'
   )
     return areaGroup(t, area)
-  const [group] = area === 'foundations' ? foundationGroups(t) : startGroups(t, locale)
+  const [group] = area === 'foundations' ? foundationGroups(t) : startGroups(t)
   return group ?? { label: t.start, items: [] }
 }
 
@@ -113,6 +112,19 @@ function trail(groups: SidebarMenuGroupNode[], id: string): string[] | null {
   return null
 }
 
+const withLang = (groups: SidebarMenuGroupNode[], locale: string): SidebarMenuGroupNode[] =>
+  groups.map((group) => ({
+    ...group,
+    items: group.items.map((node) => {
+      const lang = pathLang(node.href ?? '', locale)
+      return {
+        ...node,
+        ...(lang ? { lang } : {}),
+        ...(node.groups ? { groups: withLang(node.groups, locale) } : {})
+      }
+    })
+  }))
+
 export function sidebarTree(
   nav: Nav,
   t: Messages,
@@ -120,7 +132,7 @@ export function sidebarTree(
   route: string,
   locale = 'en'
 ): SidebarTree {
-  const root = areaRoot(t, area, locale)
+  const root = areaRoot(t, area)
   const levels = levelsOf(t, nav, area)
   const groups: SidebarMenuGroupNode[] = [
     {
@@ -133,7 +145,12 @@ export function sidebarTree(
   ]
   const current = route.replace(/\/+$/, '') || '/'
   const path = trail(groups, current)
-  return { label: root.label, groups, activeId: path ? current : '', path: path ?? [] }
+  return {
+    label: root.label,
+    groups: withLang(groups, locale),
+    activeId: path ? current : '',
+    path: path ?? []
+  }
 }
 
 export type OpenLevel = { groups: SidebarMenuGroupNode[]; home: string | null }
