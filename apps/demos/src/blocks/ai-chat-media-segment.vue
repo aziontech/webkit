@@ -9,6 +9,7 @@
   import SubagentCard from '@aziontech/ui/subagent-card'
   import {
     type AiChatSegment,
+    type AiChatStructuredOutputPart,
     documentNameOf,
     json,
     stopSubagent,
@@ -17,11 +18,20 @@
     subagentTextOf
   } from '@aziontech/ui/utils/ai-chat'
   import VideoPlayer from '@aziontech/ui/video-player'
-  import { computed, ref } from 'vue'
+  import { computed, ref, useSlots } from 'vue'
+
+  import { hasContent } from './ai-chat.ai-chat-slot'
 
   const props = withDefaults(defineProps<{ segment: AiChatSegment; trusted?: boolean }>(), {
     trusted: false
   })
+
+  defineSlots<{
+    /** Your own view of a structured answer, in place of its JSON. */
+    structured?(props: { part: AiChatStructuredOutputPart; data: unknown }): unknown
+  }>()
+
+  const slots = useSlots()
 
   const loaded = ref(false)
 
@@ -45,6 +55,9 @@
   })
 
   const held = computed(() => !props.trusted && !loaded.value && remoteOrigin.value !== '')
+
+  const dataOf = (part: AiChatStructuredOutputPart): unknown =>
+    part.status === 'complete' ? part.data : part.partial
 
   const mediaWord = computed(() => {
     const type = props.segment.type
@@ -133,6 +146,21 @@
     >
       {{ segment.part.errorMessage || 'The answer did not match the expected format.' }}
     </Alert>
+    <div
+      v-else-if="
+        slots.structured &&
+        hasContent(slots.structured({ part: segment.part, data: dataOf(segment.part) }))
+      "
+      class="flex min-w-0 flex-col gap-(--spacing-sm)"
+      :aria-busy="segment.part.status === 'streaming' || undefined"
+      data-testid="ai-chat-media-segment__structured"
+    >
+      <slot
+        name="structured"
+        :part="segment.part"
+        :data="dataOf(segment.part)"
+      />
+    </div>
     <CodeBlock
       v-else-if="structuredOf(segment.part)"
       :code="structuredOf(segment.part)"
