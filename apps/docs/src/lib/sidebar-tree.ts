@@ -1,6 +1,6 @@
 import type { SidebarMenuGroupNode, SidebarMenuNode } from '@aziontech/ui/sidebar-menu'
 
-import { type AreaId, WEBSITE_INDEXES } from './areas.ts'
+import { type AreaId, pathLang, WEBSITE_INDEXES } from './areas.ts'
 import type { Messages } from './i18n.ts'
 import {
   areaGroup,
@@ -112,7 +112,26 @@ function trail(groups: SidebarMenuGroupNode[], id: string): string[] | null {
   return null
 }
 
-export function sidebarTree(nav: Nav, t: Messages, area: AreaId | '', route: string): SidebarTree {
+const withLang = (groups: SidebarMenuGroupNode[], locale: string): SidebarMenuGroupNode[] =>
+  groups.map((group) => ({
+    ...group,
+    items: group.items.map((node) => {
+      const lang = pathLang(node.href ?? '', locale)
+      return {
+        ...node,
+        ...(lang ? { lang } : {}),
+        ...(node.groups ? { groups: withLang(node.groups, locale) } : {})
+      }
+    })
+  }))
+
+export function sidebarTree(
+  nav: Nav,
+  t: Messages,
+  area: AreaId | '',
+  route: string,
+  locale = 'en'
+): SidebarTree {
   const root = areaRoot(t, area)
   const levels = levelsOf(t, nav, area)
   const groups: SidebarMenuGroupNode[] = [
@@ -126,7 +145,12 @@ export function sidebarTree(nav: Nav, t: Messages, area: AreaId | '', route: str
   ]
   const current = route.replace(/\/+$/, '') || '/'
   const path = trail(groups, current)
-  return { label: root.label, groups, activeId: path ? current : '', path: path ?? [] }
+  return {
+    label: root.label,
+    groups: withLang(groups, locale),
+    activeId: path ? current : '',
+    path: path ?? []
+  }
 }
 
 export type OpenLevel = { groups: SidebarMenuGroupNode[]; home: string | null }

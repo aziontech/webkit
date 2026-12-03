@@ -28,6 +28,8 @@ export type SidebarMenuNode = {
   defaultOpen?: boolean
   /** Nested rows; a row with children renders as a sub instead of a leaf. */
   children?: SidebarMenuNode[]
+  /** BCP 47 language tag of the label when it differs from the page language. */
+  lang?: string
   /** Sections of a drilled level — same shape as the root's. Drill-only; wins over children. */
   groups?: SidebarMenuGroupNode[]
 }

@@ -420,6 +420,65 @@ await check(
   }
 )
 
+await check(
+  'a translated start page marks Brand, Content and Templates lang="en" in the menus and cards',
+  DESKTOP,
+  async (page, open) => {
+    for (const locale of ['pt-BR', 'es']) {
+      await open(`/${locale}/`)
+      await page.waitForTimeout(800)
+      const marked = (selector) =>
+        page
+          .locator(selector)
+          .evaluateAll((items) =>
+            items.map((item) => item.closest('[lang]')?.getAttribute('lang') ?? '')
+          )
+      for (const to of ['/brand', '/content']) {
+        const rows = await marked(
+          `[data-testid="sidebar-menu-item"] a[href="${to}"] [data-testid$="__label"]`
+        )
+        if (!rows.length) return `${locale}: no sidebar row for ${to}`
+        if (rows.some((lang) => lang !== 'en')) return `${locale}: sidebar ${to} is not lang=en`
+      }
+      const foundations = await marked(
+        '[data-testid="sidebar-menu-item"] a[href="/foundations"] [data-testid$="__label"]'
+      )
+      if (foundations.some((lang) => lang === 'en')) return `${locale}: Foundations marked lang=en`
+      for (const to of ['/brand', '/content', '/templates']) {
+        const links = await marked(`[data-testid="navigation-menu-link"][href="${to}"]`)
+        if (!links.length) return `${locale}: no header link for ${to}`
+        if (links.some((lang) => lang !== 'en')) return `${locale}: header ${to} is not lang=en`
+      }
+      const card = await marked('#main [data-slot="doc-card"][href="/brand"]')
+      if (!card.length || card.some((lang) => lang !== 'en'))
+        return `${locale}: Brand card is not lang=en`
+    }
+  }
+)
+
+await check(
+  'a translated phone drawer and Patterns page mark English-only names lang="en"',
+  PHONE,
+  async (page, open) => {
+    const unmarked = (selector) =>
+      page
+        .locator(selector)
+        .evaluateAll((items) =>
+          items.length
+            ? items.filter((item) => item.closest('[lang]')?.getAttribute('lang') !== 'en').length
+            : -1
+        )
+    await open('/pt-BR/patterns')
+    if (await unmarked('#main a[data-slot="doc-card"][href$="/content/interface-text"]'))
+      return 'the Interface text card is missing or not lang=en'
+    await page.getByRole('button', { name: 'Abrir navegação' }).click()
+    await page.getByRole('dialog').waitFor()
+    for (const to of ['/brand', '/content', '/templates'])
+      if (await unmarked(`[role="dialog"] a[href$="${to}"]`))
+        return `drawer ${to} is missing or not lang=en`
+  }
+)
+
 await browser.close()
 server.close()
 console.log(results.join('\n'))

@@ -3,7 +3,7 @@
 
   defineProps<{
     label: string
-    sections: { to: string; label: string; locked?: string }[]
+    sections: { to: string; label: string; lang?: string; locked?: string }[]
     active: string
   }>()
 </script>
@@ -21,6 +21,7 @@
         <NavigationMenu.Link
           :href="section.to"
           :active="active === section.to"
+          :lang="section.lang"
           :aria-label="section.locked ? `${section.label}, ${section.locked}` : undefined"
           >{{ section.label
           }}<i

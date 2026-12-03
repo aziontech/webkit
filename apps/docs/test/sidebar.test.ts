@@ -13,6 +13,7 @@ import {
   AREA_MENUS,
   type AreaId,
   areaOf,
+  isEnglishOnly,
   isWebsiteCategory,
   type MenuArea
 } from '../src/lib/areas.ts'
@@ -198,4 +199,25 @@ test('the docs sidebar renders the tree through SidebarMenu data mode', async ()
   assert.match(sideNav, /v-model:path="path"/)
   assert.match(sideNav, /router\.push\(node\.href\)/)
   assert.ok(!existsSync(new URL('../src/components/side-nav-group.vue', import.meta.url)))
+})
+
+const allRows = (groups: SidebarMenuGroupNode[]): SidebarMenuNode[] =>
+  rows(groups).flatMap((node) => [node, ...allRows(node.groups ?? [])])
+
+test('a translated sidebar marks every English-only row lang="en", and an English one none', () => {
+  const starts = ['/', '/foundations', '/product-ui', '/website', '/ai', '/components/button']
+  for (const locale of ['en', 'pt-BR', 'es']) {
+    let english = 0
+    for (const route of starts) {
+      const here = area(route)
+      if (isEnglishOnly(here)) continue
+      for (const node of allRows(sidebarTree(nav, t, here, route, locale).groups)) {
+        const target = node.href ? area(node.href) : undefined
+        const want = locale !== 'en' && isEnglishOnly(target) ? 'en' : undefined
+        assert.equal(node.lang, want, `${locale} ${route}: ${node.href} lang`)
+        if (want) english += 1
+      }
+    }
+    if (locale !== 'en') assert.ok(english >= 2, `${locale} start sidebar lists Brand and Content`)
+  }
 })

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { test } from 'node:test'
 
 import { buildIndex } from '../plugins/content.ts'
@@ -14,6 +14,7 @@ import {
   CONTENT_ROOT,
   ENGLISH_ONLY_AREAS,
   ENGLISH_ONLY_KEYS,
+  englishOnlyLang,
   isEnglishOnly,
   isEnglishOnlyPlanned,
   isWebsiteCategory,
@@ -421,9 +422,53 @@ test('every sidebar row of Brand, Content and Templates reads English in every l
   assert.equal(areaCards(t, 'templates')[0]?.title, 'templatesOverview')
   const sideNav = read('src/components/side-nav.vue')
   assert.match(sideNav, /pageMessages\(\(\) => isEnglishOnly\(area\.value\)\)/)
-  assert.match(
-    sideNav,
-    /isEnglishOnly\(area\.value\) && settings\.locale !== 'en' \? 'en' : undefined/
-  )
+  assert.match(sideNav, /englishOnlyLang\(area\.value, settings\.locale\)/)
   assert.equal(sideNav.match(/:lang="lang"/g)?.length, 2, 'the live and the prerendered menu')
+})
+
+test('englishOnlyLang marks an English-only area on a translated page only', () => {
+  for (const id of ENGLISH_ONLY_AREAS) {
+    assert.equal(englishOnlyLang(id, 'pt-BR'), 'en')
+    assert.equal(englishOnlyLang(id, 'es'), 'en')
+    assert.equal(englishOnlyLang(id, 'en'), undefined)
+  }
+  for (const id of ['foundations', 'product-ui', 'website', 'ai', undefined])
+    assert.equal(englishOnlyLang(id, 'pt-BR'), undefined)
+})
+
+test('every translated place that names Brand, Content or Templates marks it lang="en"', () => {
+  const files = (dir: string): string[] =>
+    readdirSync(new URL(`../${dir}`, import.meta.url)).flatMap((name) => {
+      const path = `${dir}/${name}`
+      if (statSync(new URL(`../${path}`, import.meta.url)).isDirectory()) return files(path)
+      return /\.(vue|ts)$/.test(name) ? [path] : []
+    })
+  const named =
+    /\b(?:t\.value|t|m)\.(?:areaBrand|areaContent|areaTemplates|brandIntro|contentIntro|templatesIntro)\b/
+  const skip = new Set(['src/lib/i18n.ts', 'src/lib/areas.ts', 'src/lib/nav-build.ts'])
+  const unmarked = files('src').filter((path) => {
+    if (skip.has(path) || /\/i18n-/.test(path)) return false
+    const text = read(path)
+    if (!named.test(text) || text.includes('<EnglishOnly')) return false
+    return !text.includes('englishOnlyLang(')
+  })
+  assert.deepEqual(
+    unmarked,
+    [],
+    'name an English-only area with englishOnlyLang on translated pages'
+  )
+
+  const shell = read('src/components/docs-shell.vue')
+  assert.match(shell, /lang: englishOnlyLang\(area\.id, settings\.locale\)/)
+  assert.equal(shell.match(/:lang="section\.lang"/g)?.length, 1, 'the phone drawer buttons')
+  assert.match(read('src/components/header-nav.vue'), /:lang="section\.lang"/)
+  assert.match(
+    read('src/components/search-command.vue'),
+    /:lang="'lang' in group \? group\.lang : undefined"/
+  )
+  assert.match(read('src/pages/home-page.vue'), /:lang="'lang' in item \? item\.lang : undefined"/)
+  assert.match(
+    read('src/pages/not-found-page.vue'),
+    /:lang="'lang' in section \? section\.lang : undefined"/
+  )
 })

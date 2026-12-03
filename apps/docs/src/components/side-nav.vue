@@ -6,7 +6,7 @@
   import { useRoute, useRouter } from 'vue-router'
 
   import { activeArea } from '../lib/active-area'
-  import { isEnglishOnly } from '../lib/areas'
+  import { englishOnlyLang, isEnglishOnly } from '../lib/areas'
   import { format, pageMessages } from '../lib/i18n'
   import { nav } from '../lib/nav'
   import { settings } from '../lib/settings'
@@ -21,11 +21,11 @@
 
   const area = computed(() => activeArea(current.value))
   const words = pageMessages(() => isEnglishOnly(area.value))
-  const lang = computed(() =>
-    isEnglishOnly(area.value) && settings.locale !== 'en' ? 'en' : undefined
-  )
+  const lang = computed(() => englishOnlyLang(area.value, settings.locale))
 
-  const tree = computed(() => sidebarTree(nav, words.value, area.value, current.value))
+  const tree = computed(() =>
+    sidebarTree(nav, words.value, area.value, current.value, settings.locale)
+  )
 
   const live = ref(!props.prerendered || import.meta.env.DEV)
 

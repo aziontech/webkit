@@ -31,6 +31,12 @@ export const ENGLISH_ONLY_AREAS: readonly AreaId[] = ['brand', 'content', 'templ
 export const isEnglishOnly = (area: string | undefined) =>
   area !== undefined && (ENGLISH_ONLY_AREAS as readonly string[]).includes(area)
 
+export const englishOnlyLang = (area: string | undefined, locale: string) =>
+  isEnglishOnly(area) && locale !== 'en' ? 'en' : undefined
+
+export const pathLang = (path: string, locale: string) =>
+  englishOnlyLang(path.split('/')[1], locale)
+
 export const ENGLISH_ONLY_KEYS = [
   'brand',
   'brandLead',
