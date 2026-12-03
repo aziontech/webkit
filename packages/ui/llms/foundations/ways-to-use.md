@@ -139,8 +139,11 @@ your component there for the tools you choose; every other tool keeps only its r
 </template>
 ```
 
-Drawing a whole screen from a tree of components a model writes is planned. It will reuse the page
-JSON scene shape, `{ component, props, children }`.
+**A model can draw the view itself.** The components tagged **Chat** on their page (charts, stat
+tiles, key-value lists, tables, timelines, alerts, tags and `Button` for an action) form the
+generative catalog: a model answers with a tree of them, `{ component, props, children, key }`, and
+the app checks and draws it. See the skill
+[`azion-ui-generative-ui`](https://github.com/aziontech/webkit/blob/main/skills/azion-ui-generative-ui/SKILL.md).
 
 ## Which components take which way
 

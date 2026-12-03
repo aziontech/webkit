@@ -146,6 +146,7 @@ on the docs site:
 | Page width, inset and rhythm                                                                                                                                             | `azion-ui-layout`          | `/patterns/layout`          |
 | Every interface string                                                                                                                                                   | `azion-ui-microcopy`       | `/patterns/microcopy`       |
 | AI chat, streamed answers and actions the reader approves                                                                                                                | `azion-ui-ai-surfaces`     | `/patterns/ai-surfaces`     |
+| A model that answers with Azion UI components (generative UI)                                                                                                            | `azion-ui-generative-ui`   | `/patterns/generative-ui`   |
 | Calling the Azion API: CORS, the dev and edge proxy, the token                                                                                                           | `azion-ui-azion-api`       | `/patterns/azion-api`       |
 | A Metrics or Events GraphQL explorer                                                                                                                                     | `azion-ui-query-explorer`  | `/patterns/query-explorer`  |
 

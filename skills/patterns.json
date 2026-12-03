@@ -107,6 +107,13 @@
       "skill": "azion-ui-ai-surfaces"
     },
     {
+      "slug": "generative-ui",
+      "title": "Generative UI",
+      "summary": "A model answers with Azion UI components: the catalog, the tree, validation and actions.",
+      "group": "ai",
+      "skill": "azion-ui-generative-ui"
+    },
+    {
       "slug": "azion-api",
       "title": "Calling the Azion API",
       "summary": "CORS, a dev proxy and an edge proxy, and where the personal token lives.",
