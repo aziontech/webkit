@@ -409,6 +409,11 @@ export const en = {
       summary: 'One component, four ways in: app, docs page, site page and AI agent.',
       lead: 'How the same component reaches an app, a docs page, a site page and an AI agent, and which kinds of component take which way.'
     },
+    aiGenerativeUi: {
+      title: 'Generative UI',
+      summary: 'A model answers with Azion UI components: the levels, the tree, the catalog and A2UI.',
+      lead: 'How a model answers with Azion UI components instead of only text: the three levels, the tree it writes, the catalog it picks from, the chat convention, the MCP tools and the A2UI adapter.'
+    },
     productUiDemos: {
       title: 'Demos',
       summary: 'Whole Console flows on sample data.',

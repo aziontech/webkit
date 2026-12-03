@@ -108,7 +108,10 @@
       },
       {
         heading: m.forAi,
-        items: [page('/ai', m.forAi, m.aiPageSummary, ['mcp', 'agent', 'llms', 'contribute'])]
+        items: [
+          page('/ai', m.forAi, m.aiPageSummary, ['mcp', 'agent', 'llms', 'contribute']),
+          ...areaPages('ai')
+        ]
       }
     ]
   })

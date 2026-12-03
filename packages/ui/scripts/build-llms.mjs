@@ -1104,7 +1104,18 @@ function foundations(catalog) {
       compact: [
         section(readRepo('packages/ui/docs/WAYS_TO_USE.md'), /^## The four ways in/),
         section(readRepo('packages/ui/docs/WAYS_TO_USE.md'), /^## Which components take/),
-        'The same StatTile in each way, and the AiChat `tool` slot, in full: `foundations/ways-to-use.md`.'
+        'The same StatTile in each way, in full: `foundations/ways-to-use.md`.'
+      ]
+    },
+    {
+      slug: 'generative-ui',
+      title: 'Generative UI',
+      summary:
+        'A model answers with Azion UI components: the controlled, declarative and open-ended levels, the tree, the generative catalog, actions, the chat convention, the MCP tools and the A2UI adapter.',
+      body: [withoutTitle(readRepo('packages/ui/docs/GENERATIVE_UI.md') ?? '')],
+      compact: [
+        section(readRepo('packages/ui/docs/GENERATIVE_UI.md'), /^## Three levels/),
+        'The tree format, the catalog, safety, actions, the `render_ui` chat convention, the MCP tools and the A2UI mapping, in full: `foundations/generative-ui.md`.'
       ]
     }
   ]

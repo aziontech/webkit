@@ -2,6 +2,8 @@ import type { A2uiMapping } from './a2ui-types'
 
 export const A2UI_VERSION = '1.0'
 
+export const A2UI_OPEN_URL_ACTION = 'openUrl'
+
 export const A2UI_BASIC_CATALOG_ID =
   'https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json'
 
@@ -10,28 +12,10 @@ export const A2UI_AZION_CATALOG_ID = 'https://azion.com/ui/a2ui/v1/catalog.json'
 const NOT_IN_A_VIEW = 'a generated view shows results and actions; it takes no input'
 
 export const a2uiComponentMap: Record<string, A2uiMapping> = {
-  Text: { kind: 'text', targets: ['Text'], headings: ['Heading'] },
-  Row: {
-    kind: 'layout',
-    targets: ['Stack'],
-    requiresCatalog: true,
-    childSlots: ['children'],
-    fixedProps: { orientation: 'horizontal' }
-  },
-  Column: {
-    kind: 'layout',
-    targets: ['Stack'],
-    requiresCatalog: true,
-    childSlots: ['children'],
-    fixedProps: { orientation: 'vertical' }
-  },
-  List: {
-    kind: 'layout',
-    targets: ['Stack'],
-    requiresCatalog: true,
-    childSlots: ['children'],
-    props: { direction: 'orientation' }
-  },
+  Text: { kind: 'text' },
+  Row: { kind: 'layout', childSlots: ['children'] },
+  Column: { kind: 'layout', childSlots: ['children'] },
+  List: { kind: 'layout', childSlots: ['children'] },
   Card: { kind: 'component', targets: ['Card'], childSlots: ['child'] },
   Button: {
     kind: 'component',
@@ -41,18 +25,10 @@ export const a2uiComponentMap: Record<string, A2uiMapping> = {
     props: { variant: 'variant' },
     values: { variant: { primary: 'primary', default: 'secondary', borderless: 'ghost' } }
   },
-  Image: {
-    kind: 'component',
-    targets: ['Image'],
-    requiresCatalog: true,
-    props: { url: 'src', description: 'alt' },
-    links: ['url']
-  },
+  Image: { kind: 'unsupported', reason: 'the generative catalog draws data, not pictures' },
   Divider: {
-    kind: 'component',
-    targets: ['Separator'],
-    props: { axis: 'orientation' },
-    values: { axis: { horizontal: 'horizontal', vertical: 'vertical' } }
+    kind: 'unsupported',
+    reason: 'the generative catalog has no divider; each part keeps its own spacing'
   },
   Icon: {
     kind: 'unsupported',

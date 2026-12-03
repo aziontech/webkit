@@ -1,5 +1,6 @@
 import { A2UI_AZION_CATALOG_ID, A2UI_VERSION } from './a2ui-map'
 import type { GenerativeCatalog, GenerativeCatalogEntry } from './generative-types'
+import { GENERATIVE_TEXT } from './generative-validate.js'
 
 /** An A2UI 1.0 catalog definition, the shape a renderer sends in `inlineCatalogs` or an agent reads in its prompt. */
 export interface A2uiCatalogDefinition {
@@ -30,7 +31,8 @@ const COMMON = 'common_types.json#/$defs'
 const INSTRUCTIONS = [
   'Draw only the components listed here, by their exact names.',
   'Children are component ids in `children`, or a template `{ "componentId", "path" }` over a list in the data model.',
-  'A component that takes text carries it in `text`.',
+  'A component that takes text carries it in `text`, drawn before its children.',
+  'A button opens a link only through the `openUrl` function; the app receives it as an `openUrl` action with `{ url }`.',
   'A button runs an `event` action; the app checks the event name against its allow-list.',
   'Bindings (`@path`, `formatString`) are read once, when the view is drawn; the view takes no input.'
 ].join('\n')
@@ -48,11 +50,15 @@ function componentSchema(name: string, entry: GenerativeCatalogEntry): Record<st
   const properties: Record<string, unknown> = { component: { const: name } }
   for (const [prop, schema] of Object.entries(declared)) properties[prop] = bindable(schema)
   const schema: Record<string, unknown> = { type: 'object', description: entry.description }
-  if (entry.children === 'text' && !('text' in properties)) {
+  const components = typeof entry.children === 'object' ? entry.children.components : []
+  const takesText = entry.children === 'text' || components.includes(GENERATIVE_TEXT)
+  if (takesText && !('text' in properties)) {
     properties['text'] = { $ref: `${COMMON}/DynamicString` }
-  } else if (typeof entry.children === 'object') {
+  }
+  const allowed = components.filter((child) => child !== GENERATIVE_TEXT)
+  if (allowed.length) {
     properties['children'] = { $ref: `${COMMON}/ChildList` }
-    schema['allowedChildren'] = [...entry.children.components]
+    schema['allowedChildren'] = allowed
   }
   if (entry.actionable) properties['action'] = { $ref: `${COMMON}/Action` }
   const required = Array.isArray(entry.props['required']) ? entry.props['required'] : []

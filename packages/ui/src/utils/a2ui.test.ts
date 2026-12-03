@@ -3,79 +3,27 @@ import { describe, expect, it } from 'vitest'
 import {
   A2UI_AZION_CATALOG_ID,
   A2UI_BASIC_CATALOG_ID,
+  A2UI_OPEN_URL_ACTION,
   a2uiComponentMap,
   type A2uiMessage,
   fromA2ui,
   toA2uiCatalog
 } from './a2ui'
-import type { GenerativeCatalog } from './lib/generative-types'
+import { loadGenerativeCatalog, validateGenerativeTree } from './generative'
 
-const catalog: GenerativeCatalog = {
-  version: 1,
-  components: {
-    Card: {
-      name: 'card',
-      description: 'Groups related content.',
-      props: { type: 'object', properties: { title: { type: 'string' } } },
-      children: { components: ['Text', 'Heading', 'Button', 'Separator', 'StatTile', 'Stack'] }
-    },
-    Stack: {
-      name: 'stack',
-      description: 'Lays parts out in a row or a column.',
-      props: {
-        type: 'object',
-        properties: { orientation: { enum: ['horizontal', 'vertical'] } }
-      },
-      children: { components: ['Text', 'Button', 'StatTile', 'Card'] }
-    },
-    Text: {
-      name: 'text',
-      description: 'A paragraph.',
-      props: { type: 'object', properties: {} },
-      children: 'text'
-    },
-    Heading: {
-      name: 'heading',
-      description: 'A heading.',
-      props: { type: 'object', properties: { level: { type: 'number' } } },
-      children: 'text'
-    },
-    Button: {
-      name: 'button',
-      description: 'Runs an action.',
-      props: {
-        type: 'object',
-        properties: { label: { type: 'string' }, variant: { enum: ['primary', 'secondary'] } },
-        required: ['label']
-      },
-      children: 'none',
-      actionable: true
-    },
-    Separator: {
-      name: 'separator',
-      description: 'A divider.',
-      props: { type: 'object', properties: {} },
-      children: 'none'
-    },
-    StatTile: {
-      name: 'stat-tile',
-      description: 'One metric.',
-      props: {
-        type: 'object',
-        properties: { label: { type: 'string' }, value: { type: 'string' } },
-        required: ['label', 'value']
-      },
-      children: 'none'
-    }
-  }
+const catalog = await loadGenerativeCatalog()
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
-const { Stack: _stack, ...withoutLayout } = catalog.components
-const noLayout: GenerativeCatalog = { version: 1, components: withoutLayout }
+function propertiesOf(name: string): Record<string, unknown> {
+  const properties = catalog.components[name]?.props['properties']
+  return isRecord(properties) ? properties : {}
+}
 
-const textOnly: GenerativeCatalog = {
-  version: 1,
-  components: { Card: catalog.components.Card, Text: catalog.components.Text }
+function enumOf(schema: unknown): unknown[] {
+  return isRecord(schema) && Array.isArray(schema['enum']) ? schema['enum'] : []
 }
 
 const statsCard: A2uiMessage[] = [
@@ -167,6 +115,33 @@ const childListTemplate: A2uiMessage[] = [
   }
 ]
 
+const buttonTemplate: A2uiMessage[] = [
+  {
+    version: '1.0',
+    createSurface: {
+      surfaceId: 'acme_purge',
+      catalogId: A2UI_BASIC_CATALOG_ID,
+      dataModel: { apps: [{ id: 'acme-store' }, { id: 'docs-site' }] },
+      components: [
+        { id: 'root', component: 'Card', child: 'buttons' },
+        { id: 'buttons', component: 'List', children: { componentId: 'purge', path: '/apps' } },
+        {
+          id: 'purge',
+          component: 'Button',
+          child: 'purge_label',
+          variant: 'default',
+          action: { event: { name: 'purge_cache', context: { applicationId: { '@path': 'id' } } } }
+        },
+        {
+          id: 'purge_label',
+          component: 'Text',
+          text: { '@call': 'formatString', args: { value: 'Purge ${id}' } }
+        }
+      ]
+    }
+  }
+]
+
 const interactiveButton: A2uiMessage[] = [
   {
     version: '1.0',
@@ -217,7 +192,7 @@ function surface(components: Record<string, unknown>[], dataModel?: Record<strin
 }
 
 describe('fromA2ui', () => {
-  it('nests the adjacency list, flattens layout without a catalog and reads bindings', () => {
+  it('nests the adjacency list, flattens layout and reads bindings', () => {
     const { tree, issues } = fromA2ui(statsCard)
     expect(tree).toEqual([
       {
@@ -233,65 +208,52 @@ describe('fromA2ui', () => {
     expect(issues[1].message).toContain('formatCurrency')
   })
 
-  it('wraps text in the catalog text component and keeps layout the catalog offers', () => {
-    const { tree } = fromA2ui(statsCard, { catalog })
+  it('keeps text only where the catalog parent takes text', () => {
+    const { tree, issues } = fromA2ui(statsCard, { catalog })
+    expect(tree).toEqual([
+      {
+        component: 'Card',
+        key: 'root',
+        children: ['Monthly requests', '+12.5% from last month']
+      }
+    ])
+    expect(issues).toHaveLength(2)
+  })
+
+  it('expands a child list template with relative paths and strips Markdown', () => {
+    const { tree, issues } = fromA2ui(childListTemplate, { catalog })
+    expect(issues).toEqual([])
+    expect(tree[0].children).toEqual([
+      'Acme applications',
+      'production',
+      'Owner: Jane Doe at Acme Inc.',
+      'staging',
+      'Owner: John Smith at Acme Inc.'
+    ])
+  })
+
+  it('keys template instances by their index and resolves their actions per item', () => {
+    const { tree, issues } = fromA2ui(buttonTemplate, { catalog })
+    expect(issues).toEqual([])
     expect(tree[0].children).toEqual([
       {
-        component: 'Stack',
-        key: 'main_column',
-        props: { orientation: 'vertical' },
-        children: [
-          {
-            component: 'Stack',
-            key: 'header',
-            props: { orientation: 'horizontal' },
-            children: [{ component: 'Text', children: ['Monthly requests'] }]
-          },
-          { component: 'Text', children: ['+12.5% from last month'] }
-        ]
+        component: 'Button',
+        key: 'purge/0',
+        props: { variant: 'secondary', label: 'Purge acme-store' },
+        action: { name: 'purge_cache', args: { applicationId: 'acme-store' } }
+      },
+      {
+        component: 'Button',
+        key: 'purge/1',
+        props: { variant: 'secondary', label: 'Purge docs-site' },
+        action: { name: 'purge_cache', args: { applicationId: 'docs-site' } }
       }
     ])
   })
 
-  it('expands a child list template with relative paths and stable keys', () => {
-    const { tree, issues } = fromA2ui(childListTemplate, { catalog: textOnly })
-    expect(issues).toEqual([])
-    expect(tree[0].children).toEqual([
-      { component: 'Text', children: ['Acme applications'] },
-      { component: 'Text', children: ['production'] },
-      { component: 'Text', children: ['Owner: Jane Doe at Acme Inc.'] },
-      { component: 'Text', children: ['staging'] },
-      { component: 'Text', children: ['Owner: John Smith at Acme Inc.'] }
-    ])
-  })
-
-  it('turns a Markdown heading into the catalog heading', () => {
-    const { tree } = fromA2ui(childListTemplate, { catalog })
-    const list = tree[0].children?.[0]
-    expect(typeof list === 'object' && list.children?.[0]).toEqual({
-      component: 'Heading',
-      key: 'title_text',
-      props: { level: 3 },
-      children: ['Acme applications']
-    })
-  })
-
-  it('keys template instances by their index', () => {
-    const { tree } = fromA2ui(childListTemplate, { catalog })
-    const column = tree[0].children?.[0]
-    const list = typeof column === 'object' ? column.children?.[1] : undefined
-    const rows = typeof list === 'object' ? list.children : []
-    expect(rows?.map((row) => (typeof row === 'object' ? row.key : row))).toEqual([
-      'item_row/0',
-      'item_row/1'
-    ])
-  })
-
-  it('maps a Button event to an action with resolved context and openUrl to a safe link', () => {
-    const { tree, issues } = fromA2ui(interactiveButton)
-    expect(issues).toEqual([])
+  it('maps a Button event to an action and openUrl to an openUrl action with a safe link', () => {
+    const { tree, issues } = fromA2ui(interactiveButton, { catalog })
     expect(tree).toEqual([
-      { component: 'Text', children: ['Purge the cache of acme-store?'] },
       {
         component: 'Button',
         key: 'action_button',
@@ -301,8 +263,12 @@ describe('fromA2ui', () => {
       {
         component: 'Button',
         key: 'docs_button',
-        props: { variant: 'ghost', label: 'Read the docs', href: 'https://example.com/docs' }
+        props: { variant: 'ghost', label: 'Read the docs' },
+        action: { name: A2UI_OPEN_URL_ACTION, args: { url: 'https://example.com/docs' } }
       }
+    ])
+    expect(issues).toEqual([
+      { path: 'components.root', message: 'Text has no place in the view; it is left out.' }
     ])
   })
 
@@ -334,20 +300,14 @@ describe('fromA2ui', () => {
     ])
   })
 
-  it('reads JSON Lines and reports the inputs a generated view does not take', () => {
-    const { tree, issues } = fromA2ui(contactForm, { catalog: noLayout })
+  it('reads JSON Lines and reports the parts a generated view does not draw', () => {
+    const { tree, issues } = fromA2ui(contactForm, { catalog })
     expect(tree).toEqual([
       {
         component: 'Card',
         key: 'root',
         children: [
-          {
-            component: 'Heading',
-            key: 'header_text',
-            props: { level: 1 },
-            children: ['Contact us']
-          },
-          { component: 'Separator', key: 'divider_1', props: { orientation: 'horizontal' } },
+          'Contact us',
           {
             component: 'Button',
             key: 'submit_button',
@@ -359,12 +319,13 @@ describe('fromA2ui', () => {
     ])
     expect(issues.map((issue) => issue.path)).toEqual([
       'components.email_field',
+      'components.divider_1',
       'components.newsletter_checkbox'
     ])
     expect(issues[0].message).toContain('not drawn in a generated view')
   })
 
-  it('reports unknown components, missing ids and cycles without throwing', () => {
+  it('reports unknown components, missing ids, cycles and loose text without throwing', () => {
     const { tree, issues } = fromA2ui(
       surface([
         { id: 'root', component: 'Column', children: ['loop', 'ghost', 'mystery', 'hello'] },
@@ -374,14 +335,12 @@ describe('fromA2ui', () => {
         { id: 'hello', component: 'Text', text: 'Hello from Acme' }
       ])
     )
-    expect(tree).toEqual([
-      { component: 'Card', key: 'loop' },
-      { component: 'Text', children: ['Hello from Acme'] }
-    ])
+    expect(tree).toEqual([{ component: 'Card', key: 'loop' }])
     expect(issues.map((issue) => issue.path)).toEqual([
       'components.loop',
       'components.ghost',
-      'components.mystery'
+      'components.mystery',
+      'components.root'
     ])
   })
 
@@ -395,7 +354,8 @@ describe('fromA2ui', () => {
     expect(deep.issues.at(-1)?.message).toContain('Deeper than 5')
     const wide = fromA2ui(
       surface([
-        { id: 'root', component: 'Column', children: ['a', 'b', 'c', 'd'] },
+        { id: 'root', component: 'Card', child: 'column' },
+        { id: 'column', component: 'Column', children: ['a', 'b', 'c', 'd'] },
         { id: 'a', component: 'Text', text: 'One' },
         { id: 'b', component: 'Text', text: 'Two' },
         { id: 'c', component: 'Text', text: 'Three' },
@@ -403,19 +363,15 @@ describe('fromA2ui', () => {
       ]),
       { maxNodes: 3 }
     )
-    expect(wide.tree).toHaveLength(2)
+    expect(wide.tree).toEqual([{ component: 'Card', key: 'root', children: ['One'] }])
     expect(wide.issues).toHaveLength(1)
   })
 
   it('waits for root and for bindings while the stream is still arriving', () => {
     expect(fromA2ui(statsCard.slice(0, 1)).issues[0].path).toBe('components.root')
-    const early = fromA2ui(statsCard.slice(0, 2), { catalog: textOnly })
+    const early = fromA2ui(statsCard.slice(0, 2), { catalog })
     expect(early.tree).toEqual([
-      {
-        component: 'Card',
-        key: 'root',
-        children: [{ component: 'Text', children: ['+% from last month'] }]
-      }
+      { component: 'Card', key: 'root', children: ['+% from last month'] }
     ])
     expect(early.issues.some((issue) => issue.message === 'No value at /metricName yet.')).toBe(
       true
@@ -429,7 +385,8 @@ describe('fromA2ui', () => {
           surfaceId: 'main',
           dataModel: { user: { name: 'Jane Doe', team: 'Edge' } },
           components: [
-            { id: 'root', component: 'Column', children: ['name', 'team'] },
+            { id: 'root', component: 'Card', child: 'column' },
+            { id: 'column', component: 'Column', children: ['name', 'team'] },
             { id: 'name', component: 'Text', text: { '@path': '/user/name' } },
             { id: 'team', component: 'Text', text: { '@path': '/user/team' } }
           ]
@@ -439,8 +396,8 @@ describe('fromA2ui', () => {
       { updateDataModel: { surfaceId: 'main', path: '/user/team', value: null } },
       { updateDataModel: { surfaceId: 'main', path: '/__proto__/polluted', value: true } }
     ]
-    const { tree, issues } = fromA2ui(messages)
-    expect(tree).toEqual([{ component: 'Text', children: ['Alex Morgan'] }])
+    const { tree, issues } = fromA2ui(messages, { catalog })
+    expect(tree).toEqual([{ component: 'Card', key: 'root', children: ['Alex Morgan'] }])
     expect(issues.map((issue) => issue.path)).toEqual([
       'messages[3].updateDataModel.path',
       'components.team.text'
@@ -452,36 +409,39 @@ describe('fromA2ui', () => {
   })
 
   it('picks a surface, skips deleted ones and other protocol versions', () => {
+    const card = (text: string) => [
+      { id: 'root', component: 'Card', child: 'text' },
+      { id: 'text', component: 'Text', text }
+    ]
     const messages: A2uiMessage[] = [
       { version: '0.9', createSurface: { surfaceId: 'old' } },
-      {
-        createSurface: {
-          surfaceId: 'first',
-          components: [{ id: 'root', component: 'Text', text: 'First' }]
-        }
-      },
-      {
-        createSurface: {
-          surfaceId: 'second',
-          components: [{ id: 'root', component: 'Text', text: 'Second' }]
-        }
-      },
+      { createSurface: { surfaceId: 'first', components: card('First') } },
+      { createSurface: { surfaceId: 'second', components: card('Second') } },
       { deleteSurface: { surfaceId: 'first' } }
     ]
-    expect(fromA2ui(messages).tree).toEqual([{ component: 'Text', children: ['Second'] }])
+    expect(fromA2ui(messages).tree).toEqual([
+      { component: 'Card', key: 'root', children: ['Second'] }
+    ])
     expect(fromA2ui(messages).issues[0].path).toBe('messages[0]')
     expect(fromA2ui(messages, { surfaceId: 'first' }).issues.at(-1)?.message).toBe(
       'No surface first.'
     )
   })
 
-  it('leaves out an image when the catalog has no safe image piece', () => {
+  it('leaves out an image and a divider, which the catalog does not draw', () => {
     const { tree, issues } = fromA2ui(
-      surface([{ id: 'root', component: 'Image', url: 'https://example.com/logo.png' }]),
+      surface([
+        { id: 'root', component: 'Column', children: ['logo', 'line'] },
+        { id: 'logo', component: 'Image', url: 'https://example.com/logo.png' },
+        { id: 'line', component: 'Divider' }
+      ]),
       { catalog }
     )
     expect(tree).toEqual([])
-    expect(issues[0].message).toContain('No Azion UI component for Image')
+    expect(issues.map((issue) => issue.message)).toEqual([
+      'Image is not drawn in a generated view: the generative catalog draws data, not pictures.',
+      'Divider is not drawn in a generated view: the generative catalog has no divider; each part keeps its own spacing.'
+    ])
   })
 
   it('draws Azion UI components directly when the surface targets the Azion UI catalog', () => {
@@ -492,13 +452,14 @@ describe('fromA2ui', () => {
           createSurface: {
             surfaceId: 'azion',
             catalogId: A2UI_AZION_CATALOG_ID,
-            dataModel: { requests: '1.2M' },
+            dataModel: { requests: 1200000 },
             components: [
               {
                 id: 'root',
                 component: 'Card',
                 title: 'Traffic',
-                children: ['tile', 'note', 'retry', 'x']
+                text: 'Last 24 hours',
+                children: ['tile', 'retry', 'x']
               },
               {
                 id: 'tile',
@@ -506,7 +467,6 @@ describe('fromA2ui', () => {
                 label: 'Requests',
                 value: { '@path': '/requests' }
               },
-              { id: 'note', component: 'Text', text: 'Last 24 hours' },
               {
                 id: 'retry',
                 component: 'Button',
@@ -526,8 +486,8 @@ describe('fromA2ui', () => {
         key: 'root',
         props: { title: 'Traffic' },
         children: [
-          { component: 'StatTile', key: 'tile', props: { label: 'Requests', value: '1.2M' } },
-          { component: 'Text', key: 'note', children: ['Last 24 hours'] },
+          'Last 24 hours',
+          { component: 'StatTile', key: 'tile', props: { label: 'Requests', value: 1200000 } },
           {
             component: 'Button',
             key: 'retry',
@@ -540,24 +500,32 @@ describe('fromA2ui', () => {
     expect(issues).toEqual([
       { path: 'components.x', message: 'Carousel is not in the generative catalog.' }
     ])
+    expect(validateGenerativeTree(tree, catalog)).toEqual([])
   })
 
   it('reports an unknown catalog once and reads its components by basic names', () => {
+    const other = 'https://example.com/catalog'
     const { tree, issues } = fromA2ui(
       surface([
-        {
-          id: 'root',
-          component: 'Column',
-          children: ['a'],
-          '@catalogId': 'https://example.com/catalog'
-        },
-        { id: 'a', component: 'Text', text: 'Hi', '@catalogId': 'https://example.com/catalog' }
+        { id: 'root', component: 'Card', child: 'a', '@catalogId': other },
+        { id: 'a', component: 'Text', text: 'Hi', '@catalogId': other }
       ])
     )
-    expect(tree).toEqual([{ component: 'Text', children: ['Hi'] }])
+    expect(tree).toEqual([{ component: 'Card', key: 'root', children: ['Hi'] }])
     expect(issues).toHaveLength(1)
   })
 
+  it('draws trees the shipped catalog accepts for every A2UI sample', () => {
+    const samples = { statsCard, childListTemplate, buttonTemplate, interactiveButton, contactForm }
+    for (const [name, sample] of Object.entries(samples)) {
+      const { tree } = fromA2ui(sample, { catalog })
+      expect(tree.length, name).toBeGreaterThan(0)
+      expect(validateGenerativeTree(tree, catalog), name).toEqual([])
+    }
+  })
+})
+
+describe('a2uiComponentMap', () => {
   it('keeps every basic catalog component in the mapping table', () => {
     expect(Object.keys(a2uiComponentMap).sort()).toEqual(
       [
@@ -582,6 +550,32 @@ describe('fromA2ui', () => {
       ].sort()
     )
   })
+
+  it('targets only components and props the shipped catalog holds', () => {
+    for (const [source, mapping] of Object.entries(a2uiComponentMap)) {
+      if (mapping.kind !== 'component') {
+        expect(mapping.targets, source).toBeUndefined()
+        continue
+      }
+      expect(mapping.targets?.length, source).toBeGreaterThan(0)
+      for (const target of mapping.targets ?? []) {
+        const entry = catalog.components[target]
+        expect(entry, `${source} → ${target}`).toBeDefined()
+        const properties = propertiesOf(target)
+        const set = Object.values(mapping.props ?? {})
+        if (mapping.labelSlot) set.push('label')
+        for (const prop of set) expect(properties[prop], `${target}.${prop}`).toBeDefined()
+        for (const [from, values] of Object.entries(mapping.values ?? {})) {
+          const allowed = enumOf(properties[mapping.props?.[from] ?? from])
+          for (const value of Object.values(values)) {
+            expect(allowed, `${target}.${from}=${value}`).toContain(value)
+          }
+        }
+        if (mapping.actionable) expect(entry?.actionable, target).toBe(true)
+        if (mapping.childSlots) expect(entry?.children, target).not.toBe('none')
+      }
+    }
+  })
 })
 
 describe('toA2uiCatalog', () => {
@@ -591,36 +585,23 @@ describe('toA2uiCatalog', () => {
     expect(definition.$id).toBe(definition.catalogId)
     expect(definition.protocolVersion).toBe('1.0')
     expect(Object.keys(definition.components)).toEqual(Object.keys(catalog.components))
-    expect(definition.components.Button).toEqual({
-      type: 'object',
-      description: 'Runs an action.',
-      properties: {
-        component: { const: 'Button' },
-        label: { anyOf: [{ type: 'string' }, { $ref: 'common_types.json#/$defs/DataBinding' }] },
-        variant: {
-          anyOf: [
-            { enum: ['primary', 'secondary'] },
-            { $ref: 'common_types.json#/$defs/DataBinding' }
-          ]
-        },
-        action: { $ref: 'common_types.json#/$defs/Action' }
-      },
-      required: ['component', 'label']
+    const button = definition.components.Button
+    expect(button.required).toEqual(['component'])
+    expect(button.properties).toMatchObject({
+      component: { const: 'Button' },
+      label: { anyOf: [{ type: 'string' }, { $ref: 'common_types.json#/$defs/DataBinding' }] },
+      action: { $ref: 'common_types.json#/$defs/Action' }
     })
     expect(definition.components.Card.properties).toMatchObject({
+      text: { $ref: 'common_types.json#/$defs/DynamicString' },
       children: { $ref: 'common_types.json#/$defs/ChildList' }
     })
-    expect(definition.components.Card.allowedChildren).toEqual([
-      'Text',
-      'Heading',
-      'Button',
-      'Separator',
-      'StatTile',
-      'Stack'
-    ])
-    expect(definition.components.Text.properties).toMatchObject({
+    expect(definition.components.Card.allowedChildren).not.toContain('text')
+    expect(definition.components.Card.allowedChildren).toContain('StatTile')
+    expect(definition.components.AccordionTrigger.properties).toMatchObject({
       text: { $ref: 'common_types.json#/$defs/DynamicString' }
     })
+    expect(definition.components.AccordionTrigger.properties).not.toHaveProperty('children')
     expect(definition.$defs.anyComponent).toMatchObject({
       discriminator: { propertyName: 'component' }
     })
@@ -632,11 +613,14 @@ describe('toA2uiCatalog', () => {
       {
         surfaceId: 'acme',
         catalogId: definition.catalogId,
-        components: [{ id: 'root', component: 'Text', text: 'Ready' }]
+        components: [{ id: 'root', component: 'Card', title: 'Status', text: 'Ready' }]
       },
       { catalog, catalogId: definition.catalogId }
     )
     expect(issues).toEqual([])
-    expect(tree).toEqual([{ component: 'Text', key: 'root', children: ['Ready'] }])
+    expect(tree).toEqual([
+      { component: 'Card', key: 'root', props: { title: 'Status' }, children: ['Ready'] }
+    ])
+    expect(validateGenerativeTree(tree, catalog)).toEqual([])
   })
 })

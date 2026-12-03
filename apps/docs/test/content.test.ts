@@ -13,6 +13,7 @@ import {
   markdownParts,
   pairWord,
   renderGuidelinesFile,
+  renderMarkdownFile,
   SPEC_SECTIONS,
   splitLead,
   stripReviewerNotes,
@@ -346,4 +347,27 @@ test('a component page lists its ways in from the catalog channels, agents on ev
   const page = readFileSync(new URL('../src/pages/component-page.vue', import.meta.url), 'utf8')
   assert.match(page, /href="\/product-ui\/ways-to-use"/)
   assert.match(page, /aria-labelledby="ways-in-label"/)
+})
+
+test('the Generative UI page renders its tree example, the A2UI mapping and its Do / Don’t', async () => {
+  const file = fileURLToPath(new URL('../../../packages/ui/docs/GENERATIVE_UI.md', import.meta.url))
+  const { parts, title, toc } = await renderMarkdownFile(file)
+  assert.equal(title, 'Generative UI')
+  const code = parts.flatMap((part) => ('code' in part ? [part.code] : []))
+  const tree = code.find((block) => block.lang === 'json' && block.code.includes('StatTileGroup'))
+  assert.ok(tree, 'the full tree example is a JSON code part')
+  const nodes = JSON.parse(tree.code) as { component: string }[]
+  assert.deepEqual(
+    nodes.map((node) => node.component),
+    ['StatTileGroup', 'KeyValueList', 'Button']
+  )
+  assert.match(tree.html, /StatTile/)
+  const pairs = parts.flatMap((part) => ('pair' in part ? [part.pair] : []))
+  assert.equal(pairs.length, 1)
+  assert.equal(pairs[0]?.type, 'guidance')
+  assert.match(pairs[0]?.do ?? '', /allow-list/)
+  assert.match(pairs[0]?.dont ?? '', /v-html/)
+  const html = parts.flatMap((part) => ('html' in part ? [part.html] : [])).join('')
+  assert.match(html, /a2uiComponentMap[\s\S]*<table[^>]*>[\s\S]*<code>Button<\/code>/)
+  assert.ok(toc.some((heading) => heading.id === 'a2ui'))
 })

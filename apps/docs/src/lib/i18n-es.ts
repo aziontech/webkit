@@ -328,6 +328,11 @@ export const es: Messages = {
       summary: 'Un componente, cuatro formas: app, página de docs, sitio y agente de IA.',
       lead: 'Cómo el mismo componente llega a una app, a una página de docs, a una página del sitio y a un agente de IA, y qué tipo de componente usa cada forma.'
     },
+    aiGenerativeUi: {
+      title: 'UI generativa',
+      summary: 'Un modelo responde con componentes de Azion UI: los niveles, el árbol, el catálogo y A2UI.',
+      lead: 'Cómo un modelo responde con componentes de Azion UI en lugar de solo texto: los tres niveles, el árbol que escribe, el catálogo del que elige, la convención del chat, las herramientas MCP y el adaptador A2UI.'
+    },
     productUiDemos: {
       title: 'Demos',
       summary: 'Flujos completos de la Console con datos de ejemplo.',
