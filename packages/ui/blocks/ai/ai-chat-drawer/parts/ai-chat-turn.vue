@@ -17,14 +17,17 @@
   import Sources from '@aziontech/ui/sources'
   import StreamingResponse from '@aziontech/ui/streaming-response'
   import { toast } from '@aziontech/ui/toast'
+  import type { ToolCallStatus } from '@aziontech/ui/tool-call'
   import type { UseAiChatVersionsReturn } from '@aziontech/ui/use-ai-chat-versions'
   import {
     activitiesBefore,
     type AiChatMessage,
     type AiChatQuestion,
     type AiChatSegment,
+    type AiChatStructuredOutputPart,
     type AiChatTool,
     type AiChatToolCallPart,
+    type AiChatToolResultPart,
     type AiChatUiResourcePart,
     segmentsOf,
     textOf
@@ -72,6 +75,16 @@
   }>()
 
   const answers = defineModel<Record<string, string>>('answers', { required: true })
+
+  defineSlots<{
+    tool?(props: {
+      call: AiChatToolCallPart
+      result?: AiChatToolResultPart
+      status: ToolCallStatus
+      tool?: AiChatTool
+    }): unknown
+    structured?(props: { part: AiChatStructuredOutputPart; data: unknown }): unknown
+  }>()
 
   const reasonOpen = ref(false)
   const rating = ref<ChatMessageFeedbackValue | null>(null)
@@ -172,12 +185,30 @@
         @edit="(text) => emit('edit', segment.call, text)"
         @approve="(event, text) => emit('approve', event, segment.call, text)"
         @deny="(event) => emit('deny', event, segment.call)"
-      />
+      >
+        <template #tool="{ call, result, status: callStatus }">
+          <slot
+            name="tool"
+            :call="call"
+            :result="result"
+            :status="callStatus"
+            :tool="tools[call.name]"
+          />
+        </template>
+      </AiChatToolSegment>
       <AiChatMediaSegment
         v-else-if="isMedia(segment)"
         :segment="segment"
         :trusted="turn.role === 'user'"
-      />
+      >
+        <template #structured="{ part, data }">
+          <slot
+            name="structured"
+            :part="part"
+            :data="data"
+          />
+        </template>
+      </AiChatMediaSegment>
       <McpAppFrame
         v-else-if="segment.type === 'app'"
         :ref="(el) => setAppFrame(segment.key, el)"

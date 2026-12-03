@@ -14,6 +14,7 @@
   } from '@aziontech/ui/prompt-input'
   import PromptQueue from '@aziontech/ui/prompt-queue'
   import SuggestionGroup, { type SuggestionGroupItem } from '@aziontech/ui/suggestion-group'
+  import type { ToolCallStatus } from '@aziontech/ui/tool-call'
   import { useAiChatTools } from '@aziontech/ui/use-ai-chat-tools'
   import { useAiChatVersions } from '@aziontech/ui/use-ai-chat-versions'
   import { useLocale } from '@aziontech/ui/use-locale'
@@ -24,9 +25,11 @@
     type AiChatMessage,
     type AiChatQueuedMessage,
     type AiChatSendContent,
+    type AiChatStructuredOutputPart,
     type AiChatTool,
     type AiChatToolAnswer,
     type AiChatToolCallPart,
+    type AiChatToolResultPart,
     type AiChatUiResourcePart,
     contentOf,
     hasAnswer,
@@ -169,6 +172,18 @@
   const contextKey = defineModel<string>('contextKey', { default: 'storefront' })
   /** The tools turned on in the composer, in `toolOptions` order; pass them to `sendMessage` as `{ body: { tools } }`. */
   const toolKeys = defineModel<string[]>('toolKeys', { default: () => [] })
+
+  defineSlots<{
+    /** Your own view of a tool's result, shown under the call's row, such as a StatTile or a Chart; render nothing for tools you leave to the row. */
+    tool?(props: {
+      call: AiChatToolCallPart
+      result?: AiChatToolResultPart
+      status: ToolCallStatus
+      tool?: AiChatTool
+    }): unknown
+    /** Your own view of a structured answer, in place of its JSON; `data` is the partial object while it streams. */
+    structured?(props: { part: AiChatStructuredOutputPart; data: unknown }): unknown
+  }>()
 
   const { formatDate } = useLocale()
   const versions = useAiChatVersions(() => props.messages)
@@ -373,7 +388,20 @@
                 @answer="chatTools.answer"
                 @skip="chatTools.skip"
                 @app-message="(message, part, reply) => emit('app-message', message, part, reply)"
-              />
+              >
+                <template #tool="scope">
+                  <slot
+                    name="tool"
+                    v-bind="scope"
+                  />
+                </template>
+                <template #structured="scope">
+                  <slot
+                    name="structured"
+                    v-bind="scope"
+                  />
+                </template>
+              </AiChatTurn>
               <ChatMessage
                 v-if="waiting && last"
                 :status="failure ? 'error' : 'pending'"

@@ -3,7 +3,7 @@
   import CodeBlock from '@aziontech/ui/code-block'
   import ImageGallery from '@aziontech/ui/image-gallery'
   import ToolApproval from '@aziontech/ui/tool-approval'
-  import ToolCall from '@aziontech/ui/tool-call'
+  import ToolCall, { type ToolCallStatus } from '@aziontech/ui/tool-call'
   import {
     type AiChatQuestion,
     type AiChatTool,
@@ -17,8 +17,11 @@
     toolContentOf,
     toolStatusOf
   } from '@aziontech/ui/utils/ai-chat'
+  import { type FunctionalComponent, h } from 'vue'
 
-  defineProps<{
+  import { hasSlotContent } from '../lib/slot-content'
+
+  const props = defineProps<{
     call: AiChatToolCallPart
     result?: AiChatToolResultPart
     tool: AiChatTool
@@ -35,6 +38,24 @@
   }>()
 
   const answer = defineModel<string>('answer')
+
+  const slots = defineSlots<{
+    tool?(props: {
+      call: AiChatToolCallPart
+      result?: AiChatToolResultPart
+      status: ToolCallStatus
+    }): unknown
+  }>()
+
+  const ToolView: FunctionalComponent = () => {
+    const nodes = slots.tool?.({
+      call: props.call,
+      result: props.result,
+      status: toolStatusOf(props.call, props.result)
+    })
+    if (!Array.isArray(nodes) || !hasSlotContent(nodes)) return null
+    return h('div', { class: 'min-w-0', 'data-testid': 'ai-chat-tool-segment__view' }, nodes)
+  }
 </script>
 
 <template>
@@ -113,5 +134,6 @@
         />
       </template>
     </ToolCall>
+    <ToolView v-if="slots.tool && (!needsApproval(call) || approvalOf(call) === 'approved')" />
   </template>
 </template>
