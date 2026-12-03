@@ -25,7 +25,6 @@
  "guidelinesFile": "blocks/ai/ai-chat-drawer/guidelines.md",
  "fileSources": [
   "sample.ts",
-  "lib/ai-chat-slot.ts",
   "parts/ai-chat-connection-status.vue",
   "parts/ai-chat-media-segment.vue",
   "parts/ai-chat-tool-segment.vue",

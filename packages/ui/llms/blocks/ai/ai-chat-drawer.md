@@ -340,7 +340,6 @@ Each variant is the same screen in another state: `get_block("ai/ai-chat-drawer"
   } from '@aziontech/ui/prompt-input'
   import PromptQueue from '@aziontech/ui/prompt-queue'
   import SuggestionGroup, { type SuggestionGroupItem } from '@aziontech/ui/suggestion-group'
-  import type { ToolCallStatus } from '@aziontech/ui/tool-call'
   import { useAiChatTools } from '@aziontech/ui/use-ai-chat-tools'
   import { useAiChatVersions } from '@aziontech/ui/use-ai-chat-versions'
   import { useLocale } from '@aziontech/ui/use-locale'
@@ -351,11 +350,11 @@ Each variant is the same screen in another state: `get_block("ai/ai-chat-drawer"
     type AiChatMessage,
     type AiChatQueuedMessage,
     type AiChatSendContent,
-    type AiChatStructuredOutputPart,
+    type AiChatStructuredView,
     type AiChatTool,
     type AiChatToolAnswer,
     type AiChatToolCallPart,
-    type AiChatToolResultPart,
+    type AiChatToolView,
     type AiChatUiResourcePart,
     contentOf,
     hasAnswer,
@@ -501,14 +500,9 @@ Each variant is the same screen in another state: `get_block("ai/ai-chat-drawer"
 
   defineSlots<{
     /** Your own view of a tool's result, shown under the call's row, such as a StatTile or a Chart; render nothing for tools you leave to the row. */
-    tool?(props: {
-      call: AiChatToolCallPart
-      result?: AiChatToolResultPart
-      status: ToolCallStatus
-      tool?: AiChatTool
-    }): unknown
+    tool?(props: AiChatToolView): unknown
     /** Your own view of a structured answer, in place of its JSON; `data` is the partial object while it streams. */
-    structured?(props: { part: AiChatStructuredOutputPart; data: unknown }): unknown
+    structured?(props: AiChatStructuredView): unknown
   }>()
 
   const { formatDate } = useLocale()
@@ -520,9 +514,8 @@ Each variant is the same screen in another state: `get_block("ai/ai-chat-drawer"
     wide.value = event.matches
   }
   onMounted(() => {
-    if (!wideQuery) return
-    wide.value = wideQuery.matches
-    wideQuery.addEventListener('change', onWideChange)
+    wide.value = wideQuery?.matches ?? true
+    wideQuery?.addEventListener('change', onWideChange)
   })
   onScopeDispose(() => wideQuery?.removeEventListener('change', onWideChange))
 
@@ -696,9 +689,7 @@ Each variant is the same screen in another state: `get_block("ai/ai-chat-drawer"
                 :busy="loading && turn === last"
                 :ready="state === 'ready'"
                 :stopped="stopped(turn)"
-                :questions="chatTools.questions.value[turn.id]"
-                :ask-of="chatTools.askOf"
-                :edit-of="chatTools.editOf"
+                :chat-tools="chatTools"
                 :resolve-app-url="resolveAppUrl"
                 :versions="versions"
                 @retry="emit('retry', $event, turn)"
@@ -707,12 +698,6 @@ Each variant is the same screen in another state: `get_block("ai/ai-chat-drawer"
                 @branch="(event) => emit('branch', event, turn)"
                 @edit-prompt="(event, text) => emit('edit', event, turn, text)"
                 @version-change="(next) => emit('version-change', next)"
-                @answer-tool="chatTools.answerTool"
-                @edit="chatTools.setEdit"
-                @approve="chatTools.approve"
-                @deny="chatTools.deny"
-                @answer="chatTools.answer"
-                @skip="chatTools.skip"
                 @app-message="(message, part, reply) => emit('app-message', message, part, reply)"
               >
                 <template #tool="scope">
@@ -1153,27 +1138,6 @@ export function sampleMetricsOf(content: unknown): SampleWorkloadMetrics | null 
 }
 ````
 
-## `lib/ai-chat-slot.ts`
-
-```ts
-import type { VNode, VNodeArrayChildren } from 'vue'
-import { Comment, Fragment, Text } from 'vue'
-
-export function hasContent(nodes: unknown): boolean {
-  if (!Array.isArray(nodes)) return false
-  return (nodes as VNodeArrayChildren).some((node) => {
-    if (Array.isArray(node)) return hasContent(node)
-    if (typeof node === 'string' || typeof node === 'number') return String(node).trim() !== ''
-    if (typeof node !== 'object' || node === null) return false
-    const vnode = node as VNode
-    if (vnode.type === Comment) return false
-    if (vnode.type === Text) return String(vnode.children ?? '').trim() !== ''
-    if (vnode.type === Fragment) return hasContent((vnode.children ?? []) as VNodeArrayChildren)
-    return true
-  })
-}
-```
-
 ## `parts/ai-chat-connection-status.vue`
 
 ```ts
@@ -1249,6 +1213,7 @@ export function hasContent(nodes: unknown): boolean {
   import {
     type AiChatSegment,
     type AiChatStructuredOutputPart,
+    type AiChatStructuredView,
     documentNameOf,
     json,
     stopSubagent,
@@ -1257,16 +1222,15 @@ export function hasContent(nodes: unknown): boolean {
     subagentTextOf
   } from '@aziontech/ui/utils/ai-chat'
   import VideoPlayer from '@aziontech/ui/video-player'
-  import { computed, type FunctionalComponent, h, ref } from 'vue'
-
-  import { hasContent } from '../lib/ai-chat-slot'
+  import { computed, ref } from 'vue'
 
   const props = withDefaults(defineProps<{ segment: AiChatSegment; trusted?: boolean }>(), {
     trusted: false
   })
 
-  const slots = defineSlots<{
-    structured?(props: { part: AiChatStructuredOutputPart; data: unknown }): unknown
+  defineSlots<{
+    /** Your own view of a structured answer, in place of its JSON. */
+    structured?(props: AiChatStructuredView): unknown
   }>()
 
   const loaded = ref(false)
@@ -1292,34 +1256,15 @@ export function hasContent(nodes: unknown): boolean {
 
   const held = computed(() => !props.trusted && !loaded.value && remoteOrigin.value !== '')
 
+  const dataOf = (part: AiChatStructuredOutputPart): unknown =>
+    part.status === 'complete' ? part.data : part.partial
+
   const mediaWord = computed(() => {
     const type = props.segment.type
     if (type === 'gallery') return 'image'
     if (type === 'document') return 'document'
     return type
   })
-
-  const StructuredView: FunctionalComponent<{ part: AiChatStructuredOutputPart }> = ({ part }) => {
-    const nodes = slots.structured?.({
-      part,
-      data: part.status === 'complete' ? part.data : part.partial
-    })
-    if (Array.isArray(nodes) && hasContent(nodes))
-      return h(
-        'div',
-        { class: 'min-w-0', 'data-testid': 'ai-chat-media-segment__structured' },
-        nodes
-      )
-    const code = structuredOf(part)
-    if (!code) return null
-    return h(CodeBlock, {
-      code,
-      language: 'json',
-      showLineNumbers: false,
-      'aria-busy': part.status === 'streaming' || undefined
-    })
-  }
-  StructuredView.props = ['part']
 </script>
 
 <template>
@@ -1401,10 +1346,20 @@ export function hasContent(nodes: unknown): boolean {
     >
       {{ segment.part.errorMessage || 'The answer did not match the expected format.' }}
     </Alert>
-    <StructuredView
+    <slot
       v-else
+      name="structured"
       :part="segment.part"
-    />
+      :data="dataOf(segment.part)"
+    >
+      <CodeBlock
+        v-if="structuredOf(segment.part)"
+        :code="structuredOf(segment.part)"
+        language="json"
+        :show-line-numbers="false"
+        :aria-busy="segment.part.status === 'streaming' || undefined"
+      />
+    </slot>
   </template>
 </template>
 ```
@@ -1417,12 +1372,13 @@ export function hasContent(nodes: unknown): boolean {
   import CodeBlock from '@aziontech/ui/code-block'
   import ImageGallery from '@aziontech/ui/image-gallery'
   import ToolApproval from '@aziontech/ui/tool-approval'
-  import ToolCall, { type ToolCallStatus } from '@aziontech/ui/tool-call'
+  import ToolCall from '@aziontech/ui/tool-call'
   import {
     type AiChatQuestion,
     type AiChatTool,
     type AiChatToolCallPart,
     type AiChatToolResultPart,
+    type AiChatToolView,
     answerable,
     approvalOf,
     json,
@@ -1431,11 +1387,8 @@ export function hasContent(nodes: unknown): boolean {
     toolContentOf,
     toolStatusOf
   } from '@aziontech/ui/utils/ai-chat'
-  import { type FunctionalComponent, h } from 'vue'
 
-  import { hasContent } from '../lib/ai-chat-slot'
-
-  const props = defineProps<{
+  defineProps<{
     call: AiChatToolCallPart
     result?: AiChatToolResultPart
     tool: AiChatTool
@@ -1453,23 +1406,10 @@ export function hasContent(nodes: unknown): boolean {
 
   const answer = defineModel<string>('answer')
 
-  const slots = defineSlots<{
-    tool?(props: {
-      call: AiChatToolCallPart
-      result?: AiChatToolResultPart
-      status: ToolCallStatus
-    }): unknown
+  defineSlots<{
+    /** Your own view of the tool's result, under its row. */
+    tool?(props: Omit<AiChatToolView, 'tool'>): unknown
   }>()
-
-  const ToolView: FunctionalComponent = () => {
-    const nodes = slots.tool?.({
-      call: props.call,
-      result: props.result,
-      status: toolStatusOf(props.call, props.result)
-    })
-    if (!Array.isArray(nodes) || !hasContent(nodes)) return null
-    return h('div', { class: 'min-w-0', 'data-testid': 'ai-chat-tool-segment__view' }, nodes)
-  }
 </script>
 
 <template>
@@ -1548,7 +1488,13 @@ export function hasContent(nodes: unknown): boolean {
         />
       </template>
     </ToolCall>
-    <ToolView v-if="slots.tool && (!needsApproval(call) || approvalOf(call) === 'approved')" />
+    <slot
+      v-if="!needsApproval(call) || approvalOf(call) === 'approved'"
+      name="tool"
+      :call="call"
+      :result="result"
+      :status="toolStatusOf(call, result)"
+    />
   </template>
 </template>
 ```
@@ -1575,17 +1521,16 @@ export function hasContent(nodes: unknown): boolean {
   import Sources from '@aziontech/ui/sources'
   import StreamingResponse from '@aziontech/ui/streaming-response'
   import { toast } from '@aziontech/ui/toast'
-  import type { ToolCallStatus } from '@aziontech/ui/tool-call'
+  import type { UseAiChatToolsReturn } from '@aziontech/ui/use-ai-chat-tools'
   import type { UseAiChatVersionsReturn } from '@aziontech/ui/use-ai-chat-versions'
   import {
     activitiesBefore,
     type AiChatMessage,
-    type AiChatQuestion,
     type AiChatSegment,
-    type AiChatStructuredOutputPart,
+    type AiChatStructuredView,
     type AiChatTool,
     type AiChatToolCallPart,
-    type AiChatToolResultPart,
+    type AiChatToolView,
     type AiChatUiResourcePart,
     segmentsOf,
     textOf
@@ -1606,9 +1551,7 @@ export function hasContent(nodes: unknown): boolean {
     ready: boolean
     stopped: boolean
     versions: UseAiChatVersionsReturn
-    questions?: AiChatQuestion[]
-    askOf: (call: AiChatToolCallPart) => AiChatQuestion
-    editOf: (call: AiChatToolCallPart) => string
+    chatTools: UseAiChatToolsReturn
     resolveAppUrl?: (resource: McpAppFrameResource) => string | Promise<string>
   }>()
 
@@ -1619,12 +1562,6 @@ export function hasContent(nodes: unknown): boolean {
     branch: [event: MouseEvent | KeyboardEvent]
     'edit-prompt': [event: MouseEvent | KeyboardEvent, text: string]
     'version-change': [messages: AiChatMessage[]]
-    'answer-tool': [event: Event, call: AiChatToolCallPart, value: string]
-    edit: [call: AiChatToolCallPart, text: string]
-    approve: [event: MouseEvent, call: AiChatToolCallPart, text: string]
-    deny: [event: MouseEvent, call: AiChatToolCallPart]
-    answer: [event: Event, question: AiChatQuestion, value: string]
-    skip: [question: AiChatQuestion]
     'app-message': [
       message: McpAppFrameMessage,
       part: AiChatUiResourcePart,
@@ -1635,13 +1572,8 @@ export function hasContent(nodes: unknown): boolean {
   const answers = defineModel<Record<string, string>>('answers', { required: true })
 
   defineSlots<{
-    tool?(props: {
-      call: AiChatToolCallPart
-      result?: AiChatToolResultPart
-      status: ToolCallStatus
-      tool?: AiChatTool
-    }): unknown
-    structured?(props: { part: AiChatStructuredOutputPart; data: unknown }): unknown
+    tool?(props: AiChatToolView): unknown
+    structured?(props: AiChatStructuredView): unknown
   }>()
 
   const reasonOpen = ref(false)
@@ -1736,21 +1668,19 @@ export function hasContent(nodes: unknown): boolean {
         :call="segment.call"
         :result="segment.result"
         :tool="toolOf(segment.call)"
-        :ask="askOf(segment.call)"
-        :edit="editOf(segment.call)"
+        :ask="chatTools.askOf(segment.call)"
+        :edit="chatTools.editOf(segment.call)"
         :busy="busy"
-        @answer="(event, value) => emit('answer-tool', event, segment.call, value)"
-        @edit="(text) => emit('edit', segment.call, text)"
-        @approve="(event, text) => emit('approve', event, segment.call, text)"
-        @deny="(event) => emit('deny', event, segment.call)"
+        @answer="(event, value) => chatTools.answerTool(event, segment.call, value)"
+        @edit="(text) => chatTools.setEdit(segment.call, text)"
+        @approve="(event, text) => chatTools.approve(event, segment.call, text)"
+        @deny="(event) => chatTools.deny(event, segment.call)"
       >
-        <template #tool="{ call, result, status: callStatus }">
+        <template #tool="view">
           <slot
             name="tool"
-            :call="call"
-            :result="result"
-            :status="callStatus"
-            :tool="tools[call.name]"
+            v-bind="view"
+            :tool="tools[view.call.name]"
           />
         </template>
       </AiChatToolSegment>
@@ -1759,11 +1689,10 @@ export function hasContent(nodes: unknown): boolean {
         :segment="segment"
         :trusted="turn.role === 'user'"
       >
-        <template #structured="{ part, data }">
+        <template #structured="view">
           <slot
             name="structured"
-            :part="part"
-            :data="data"
+            v-bind="view"
           />
         </template>
       </AiChatMediaSegment>
@@ -1849,11 +1778,11 @@ export function hasContent(nodes: unknown): boolean {
     </template>
   </ChatMessage>
   <ChatMessage
-    v-if="questions?.length"
+    v-if="chatTools.questions.value[turn.id]?.length"
     from="assistant"
   >
     <AgentQuestion
-      v-for="question in questions"
+      v-for="question in chatTools.questions.value[turn.id]"
       :key="question.id"
       v-model="answers[question.id]"
       :title="question.title"
@@ -1862,8 +1791,8 @@ export function hasContent(nodes: unknown): boolean {
       :status="question.status"
       :error="question.error"
       :skippable="question.bound"
-      @submit="(event, value) => emit('answer', event, question, value)"
-      @skip="emit('skip', question)"
+      @submit="(event, value) => chatTools.answer(event, question, value)"
+      @skip="chatTools.skip(question)"
     />
   </ChatMessage>
   <FeedbackReasonDialog

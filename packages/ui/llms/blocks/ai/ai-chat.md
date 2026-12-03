@@ -373,7 +373,6 @@ Each variant is the same screen in another state: `get_block("ai/ai-chat", { var
   } from '@aziontech/ui/prompt-input'
   import PromptQueue from '@aziontech/ui/prompt-queue'
   import SuggestionGroup, { type SuggestionGroupItem } from '@aziontech/ui/suggestion-group'
-  import type { ToolCallStatus } from '@aziontech/ui/tool-call'
   import { useAiChatTools } from '@aziontech/ui/use-ai-chat-tools'
   import { useAiChatVersions } from '@aziontech/ui/use-ai-chat-versions'
   import { useLocale } from '@aziontech/ui/use-locale'
@@ -384,11 +383,11 @@ Each variant is the same screen in another state: `get_block("ai/ai-chat", { var
     type AiChatMessage,
     type AiChatQueuedMessage,
     type AiChatSendContent,
-    type AiChatStructuredOutputPart,
+    type AiChatStructuredView,
     type AiChatTool,
     type AiChatToolAnswer,
     type AiChatToolCallPart,
-    type AiChatToolResultPart,
+    type AiChatToolView,
     type AiChatUiResourcePart,
     contentOf,
     hasAnswer,
@@ -529,14 +528,9 @@ Each variant is the same screen in another state: `get_block("ai/ai-chat", { var
     /** A resizable side pane beside the conversation, given as a Resizable handle and pane, such as an artifact canvas. */
     canvas?(): unknown
     /** Your own view of a tool's result, shown under the call's row, such as a StatTile or a Chart; render nothing for tools you leave to the row. */
-    tool?(props: {
-      call: AiChatToolCallPart
-      result?: AiChatToolResultPart
-      status: ToolCallStatus
-      tool?: AiChatTool
-    }): unknown
+    tool?(props: AiChatToolView): unknown
     /** Your own view of a structured answer, in place of its JSON; `data` is the partial object while it streams. */
-    structured?(props: { part: AiChatStructuredOutputPart; data: unknown }): unknown
+    structured?(props: AiChatStructuredView): unknown
   }>()
 
   const slots = useSlots()
@@ -733,9 +727,7 @@ Each variant is the same screen in another state: `get_block("ai/ai-chat", { var
           :busy="loading && turn === last"
           :ready="state === 'ready'"
           :stopped="stopped(turn)"
-          :questions="chatTools.questions.value[turn.id]"
-          :ask-of="chatTools.askOf"
-          :edit-of="chatTools.editOf"
+          :chat-tools="chatTools"
           :resolve-app-url="resolveAppUrl"
           :versions="versions"
           @retry="emit('retry', $event, turn)"
@@ -744,12 +736,6 @@ Each variant is the same screen in another state: `get_block("ai/ai-chat", { var
           @branch="(event) => emit('branch', event, turn)"
           @edit-prompt="(event, text) => emit('edit', event, turn, text)"
           @version-change="(next) => emit('version-change', next)"
-          @answer-tool="chatTools.answerTool"
-          @edit="chatTools.setEdit"
-          @approve="chatTools.approve"
-          @deny="chatTools.deny"
-          @answer="chatTools.answer"
-          @skip="chatTools.skip"
           @app-message="(message, part, reply) => emit('app-message', message, part, reply)"
         >
           <template #end>
@@ -1455,27 +1441,6 @@ export const turnTime = (
   formatDate: (value: Date | string | number, options?: Intl.DateTimeFormatOptions) => string
 ): string =>
   turn.createdAt ? formatDate(turn.createdAt, { hour: '2-digit', minute: '2-digit' }) : ''
-```
-
-## `lib/ai-chat-slot.ts`
-
-```ts
-import type { VNode, VNodeArrayChildren } from 'vue'
-import { Comment, Fragment, Text } from 'vue'
-
-export function hasContent(nodes: unknown): boolean {
-  if (!Array.isArray(nodes)) return false
-  return (nodes as VNodeArrayChildren).some((node) => {
-    if (Array.isArray(node)) return hasContent(node)
-    if (typeof node === 'string' || typeof node === 'number') return String(node).trim() !== ''
-    if (typeof node !== 'object' || node === null) return false
-    const vnode = node as VNode
-    if (vnode.type === Comment) return false
-    if (vnode.type === Text) return String(vnode.children ?? '').trim() !== ''
-    if (vnode.type === Fragment) return hasContent((vnode.children ?? []) as VNodeArrayChildren)
-    return true
-  })
-}
 ```
 
 ## `composables/use-composer-focus.ts`
@@ -2591,6 +2556,7 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
   import {
     type AiChatSegment,
     type AiChatStructuredOutputPart,
+    type AiChatStructuredView,
     documentNameOf,
     json,
     stopSubagent,
@@ -2599,9 +2565,7 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
     subagentTextOf
   } from '@aziontech/ui/utils/ai-chat'
   import VideoPlayer from '@aziontech/ui/video-player'
-  import { computed, ref, useSlots } from 'vue'
-
-  import { hasContent } from '../lib/ai-chat-slot'
+  import { computed, ref } from 'vue'
 
   const props = withDefaults(defineProps<{ segment: AiChatSegment; trusted?: boolean }>(), {
     trusted: false
@@ -2609,10 +2573,8 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
 
   defineSlots<{
     /** Your own view of a structured answer, in place of its JSON. */
-    structured?(props: { part: AiChatStructuredOutputPart; data: unknown }): unknown
+    structured?(props: AiChatStructuredView): unknown
   }>()
-
-  const slots = useSlots()
 
   const loaded = ref(false)
 
@@ -2727,28 +2689,20 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
     >
       {{ segment.part.errorMessage || 'The answer did not match the expected format.' }}
     </Alert>
-    <div
-      v-else-if="
-        slots.structured &&
-        hasContent(slots.structured({ part: segment.part, data: dataOf(segment.part) }))
-      "
-      class="flex min-w-0 flex-col gap-(--spacing-sm)"
-      :aria-busy="segment.part.status === 'streaming' || undefined"
-      data-testid="ai-chat-media-segment__structured"
+    <slot
+      v-else
+      name="structured"
+      :part="segment.part"
+      :data="dataOf(segment.part)"
     >
-      <slot
-        name="structured"
-        :part="segment.part"
-        :data="dataOf(segment.part)"
+      <CodeBlock
+        v-if="structuredOf(segment.part)"
+        :code="structuredOf(segment.part)"
+        language="json"
+        :show-line-numbers="false"
+        :aria-busy="segment.part.status === 'streaming' || undefined"
       />
-    </div>
-    <CodeBlock
-      v-else-if="structuredOf(segment.part)"
-      :code="structuredOf(segment.part)"
-      language="json"
-      :show-line-numbers="false"
-      :aria-busy="segment.part.status === 'streaming' || undefined"
-    />
+    </slot>
   </template>
 </template>
 ```
@@ -2884,12 +2838,13 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
   import CodeBlock from '@aziontech/ui/code-block'
   import ImageGallery from '@aziontech/ui/image-gallery'
   import ToolApproval from '@aziontech/ui/tool-approval'
-  import ToolCall, { type ToolCallStatus } from '@aziontech/ui/tool-call'
+  import ToolCall from '@aziontech/ui/tool-call'
   import {
     type AiChatQuestion,
     type AiChatTool,
     type AiChatToolCallPart,
     type AiChatToolResultPart,
+    type AiChatToolView,
     answerable,
     approvalOf,
     json,
@@ -2898,9 +2853,6 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
     toolContentOf,
     toolStatusOf
   } from '@aziontech/ui/utils/ai-chat'
-  import { useSlots } from 'vue'
-
-  import { hasContent } from '../lib/ai-chat-slot'
 
   defineProps<{
     call: AiChatToolCallPart
@@ -2922,14 +2874,8 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
 
   defineSlots<{
     /** Your own view of the tool's result, under its row. */
-    tool?(props: {
-      call: AiChatToolCallPart
-      result?: AiChatToolResultPart
-      status: ToolCallStatus
-    }): unknown
+    tool?(props: Omit<AiChatToolView, 'tool'>): unknown
   }>()
-
-  const slots = useSlots()
 </script>
 
 <template>
@@ -3008,22 +2954,13 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
         />
       </template>
     </ToolCall>
-    <div
-      v-if="
-        (!needsApproval(call) || approvalOf(call) === 'approved') &&
-        slots.tool &&
-        hasContent(slots.tool({ call, result, status: toolStatusOf(call, result) }))
-      "
-      class="flex min-w-0 flex-col gap-(--spacing-sm)"
-      data-testid="ai-chat-tool-segment__view"
-    >
-      <slot
-        name="tool"
-        :call="call"
-        :result="result"
-        :status="toolStatusOf(call, result)"
-      />
-    </div>
+    <slot
+      v-if="!needsApproval(call) || approvalOf(call) === 'approved'"
+      name="tool"
+      :call="call"
+      :result="result"
+      :status="toolStatusOf(call, result)"
+    />
   </template>
 </template>
 ```
@@ -3050,17 +2987,16 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
   import Sources from '@aziontech/ui/sources'
   import StreamingResponse from '@aziontech/ui/streaming-response'
   import { toast } from '@aziontech/ui/toast'
-  import type { ToolCallStatus } from '@aziontech/ui/tool-call'
+  import type { UseAiChatToolsReturn } from '@aziontech/ui/use-ai-chat-tools'
   import type { UseAiChatVersionsReturn } from '@aziontech/ui/use-ai-chat-versions'
   import {
     activitiesBefore,
     type AiChatMessage,
-    type AiChatQuestion,
     type AiChatSegment,
-    type AiChatStructuredOutputPart,
+    type AiChatStructuredView,
     type AiChatTool,
     type AiChatToolCallPart,
-    type AiChatToolResultPart,
+    type AiChatToolView,
     type AiChatUiResourcePart,
     segmentsOf,
     textOf
@@ -3081,9 +3017,7 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
     ready: boolean
     stopped: boolean
     versions: UseAiChatVersionsReturn
-    questions?: AiChatQuestion[]
-    askOf: (call: AiChatToolCallPart) => AiChatQuestion
-    editOf: (call: AiChatToolCallPart) => string
+    chatTools: UseAiChatToolsReturn
     resolveAppUrl?: (resource: McpAppFrameResource) => string | Promise<string>
   }>()
 
@@ -3094,12 +3028,6 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
     branch: [event: MouseEvent | KeyboardEvent]
     'edit-prompt': [event: MouseEvent | KeyboardEvent, text: string]
     'version-change': [messages: AiChatMessage[]]
-    'answer-tool': [event: Event, call: AiChatToolCallPart, value: string]
-    edit: [call: AiChatToolCallPart, text: string]
-    approve: [event: MouseEvent, call: AiChatToolCallPart, text: string]
-    deny: [event: MouseEvent, call: AiChatToolCallPart]
-    answer: [event: Event, question: AiChatQuestion, value: string]
-    skip: [question: AiChatQuestion]
     'app-message': [
       message: McpAppFrameMessage,
       part: AiChatUiResourcePart,
@@ -3113,14 +3041,9 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
     /** Content after an assistant response. */
     end?(): unknown
     /** Your own view of a tool's result, under the call's row. */
-    tool?(props: {
-      call: AiChatToolCallPart
-      result?: AiChatToolResultPart
-      status: ToolCallStatus
-      tool?: AiChatTool
-    }): unknown
+    tool?(props: AiChatToolView): unknown
     /** Your own view of a structured answer, in place of its JSON. */
-    structured?(props: { part: AiChatStructuredOutputPart; data: unknown }): unknown
+    structured?(props: AiChatStructuredView): unknown
   }>()
 
   const reasonOpen = ref(false)
@@ -3215,13 +3138,13 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
         :call="segment.call"
         :result="segment.result"
         :tool="toolOf(segment.call)"
-        :ask="askOf(segment.call)"
-        :edit="editOf(segment.call)"
+        :ask="chatTools.askOf(segment.call)"
+        :edit="chatTools.editOf(segment.call)"
         :busy="busy"
-        @answer="(event, value) => emit('answer-tool', event, segment.call, value)"
-        @edit="(text) => emit('edit', segment.call, text)"
-        @approve="(event, text) => emit('approve', event, segment.call, text)"
-        @deny="(event) => emit('deny', event, segment.call)"
+        @answer="(event, value) => chatTools.answerTool(event, segment.call, value)"
+        @edit="(text) => chatTools.setEdit(segment.call, text)"
+        @approve="(event, text) => chatTools.approve(event, segment.call, text)"
+        @deny="(event) => chatTools.deny(event, segment.call)"
       >
         <template #tool="view">
           <slot
@@ -3326,11 +3249,11 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
     </template>
   </ChatMessage>
   <ChatMessage
-    v-if="questions?.length"
+    v-if="chatTools.questions.value[turn.id]?.length"
     from="assistant"
   >
     <AgentQuestion
-      v-for="question in questions"
+      v-for="question in chatTools.questions.value[turn.id]"
       :key="question.id"
       v-model="answers[question.id]"
       :title="question.title"
@@ -3339,8 +3262,8 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
       :status="question.status"
       :error="question.error"
       :skippable="question.bound"
-      @submit="(event, value) => emit('answer', event, question, value)"
-      @skip="emit('skip', question)"
+      @submit="(event, value) => chatTools.answer(event, question, value)"
+      @skip="chatTools.skip(question)"
     />
   </ChatMessage>
   <FeedbackReasonDialog
