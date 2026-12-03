@@ -4,7 +4,7 @@ category: overlay
 structure: composition
 status: implemented
 spec_version: 11
-checksum: 526d6e779f078c37142b3d9bca0b9600219375c7caf0938f9e6b8dcff7676331
+checksum: cac6df865d5a1be976942e8b9ea084dfe3836527f4a43cbd094f3fb96c7563fa
 created: 2026-05-22
 last_updated: 2026-11-29
 ---
@@ -149,14 +149,15 @@ Tree-shaking: `@aziontech/ui/drawer-root` is the root alone (nothing attached), 
 
 ## Motion & Animations
 
-| Trigger              | Animation / Transition                                                                                                                                      | Token                                                                                                       | Reduced-motion fallback         |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------- |
-| panel open / close   | `transition-[translate] duration-slow-02 ease-expressive-entrance`, closing `data-[state=closed]:duration-slow-01 data-[state=closed]:ease-expressive-exit` | `duration['slow-02']` / `duration['slow-01']` + `curve['expressive-entrance']` / `curve['expressive-exit']` | `motion-reduce:transition-none` |
-| overlay open / close | `transition-opacity duration-slow-01 ease-productive-entrance`, closing `data-[state=closed]:duration-slow-02 data-[state=closed]:ease-productive-exit`     | `duration['slow-01']` / `duration['slow-02']` + `curve['productive-entrance']` / `curve['productive-exit']` | `motion-reduce:transition-none` |
+| Trigger                         | Animation / Transition                                                                                                                                                    | Token                                                                                                       | Reduced-motion fallback                                               |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| panel open / close (from `md`)  | `animate-slide-in-end` / `animate-slide-out-end` (`side="end"`), `animate-slide-in-start` / `animate-slide-out-start` (`side="start"`)                                    | `animate['slide-in-*']` / `animate['slide-out-*']` from `@aziontech/theme/animations`                       | `motion-reduce:animate-none` (and the closed panel is hidden at once) |
+| panel open / close (below `md`) | bottom sheet: `transition-[translate] duration-slow-02 ease-expressive-entrance`, closing `data-[state=closed]:duration-slow-01 data-[state=closed]:ease-expressive-exit` | `duration['slow-02']` / `duration['slow-01']` + `curve['expressive-entrance']` / `curve['expressive-exit']` | `motion-reduce:transition-none`                                       |
+| overlay open / close            | `animate-fade-in` / `animate-fade-out`                                                                                                                                    | `animate['fade-in']` / `animate['fade-out']`                                                                | `motion-reduce:animate-none`                                          |
 
-No element sets an inline `transition`, so `motion-reduce:transition-none` wins and the panel appears in place under `prefers-reduced-motion` (pinned by `dialog-motion.test.ts`).
+No element sets an inline `transition` or `animation`, so the `motion-reduce:` classes win and the panel appears in place under `prefers-reduced-motion` (pinned by `dialog-motion.test.ts`). The panel stays mounted until its exit has run (`duration['slow-01']`, the longest exit, the bottom sheet's).
 
-- From `md` up the panel slides in from its `side` edge (`translate-x`) and out to it. `side` is logical (`start` | `end`) and the panel anchors on that edge (`start-0` / `end-0`), so under `dir="rtl"` the slide mirrors with it (`rtl:` variants): a `start` drawer sits on the right and leaves to the right.
+- From `md` up the panel slides in from its `side` edge and out to it, on the catalog side-panel pair. `side` is logical (`start` | `end`) and the panel anchors on that edge (`start-0` / `end-0`); the slide keyframes read `--direction-sign`, so under `dir="rtl"` the slide mirrors with it: a `start` drawer sits on the right and leaves to the right.
 
 ## Tokens
 

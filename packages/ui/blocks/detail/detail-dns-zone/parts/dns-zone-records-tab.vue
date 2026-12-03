@@ -69,7 +69,7 @@
 </script>
 
 <template>
-  <section class="animate-page-enter motion-reduce:animate-none min-h-0 flex-1">
+  <section class="min-h-0 flex-1">
     <div class="layout-column layout-boundary flex min-w-0 flex-col">
       <PageHeader
         title="Records"

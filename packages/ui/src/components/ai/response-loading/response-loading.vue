@@ -78,10 +78,10 @@
           class="size-1.5 rounded-(--radius-full) bg-(--text-muted) animate-status-pulse motion-reduce:animate-none"
         />
         <span
-          class="size-1.5 rounded-(--radius-full) bg-(--text-muted) animate-status-pulse [animation-delay:200ms] motion-reduce:animate-none"
+          class="size-1.5 rounded-(--radius-full) bg-(--text-muted) animate-status-pulse [animation-delay:var(--transition-duration-moderate-02)] motion-reduce:animate-none"
         />
         <span
-          class="size-1.5 rounded-(--radius-full) bg-(--text-muted) animate-status-pulse [animation-delay:400ms] motion-reduce:animate-none"
+          class="size-1.5 rounded-(--radius-full) bg-(--text-muted) animate-status-pulse [animation-delay:var(--transition-duration-slow-01)] motion-reduce:animate-none"
         />
       </span>
       <span class="text-body-sm text-(--text-muted)">{{ text }}</span>

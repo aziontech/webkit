@@ -4,7 +4,7 @@ category: data
 structure: monolithic
 status: implemented
 spec_version: 7
-checksum: 027a14746a5adbeda92132b8eeb632ce67a45b5caa7cffbddf067c4215d12bd8
+checksum: a0e551dc8ae0cba95f9160f2296b2f4d4402974d988af161ccf962aff9d77c58
 created: 2026-11-10
 last_updated: 2026-11-17
 ---
@@ -106,10 +106,10 @@ PaginationButton is one segment of the pagination's numbers strip: a 28px-tall n
 
 ## Motion & Animations
 
-| Trigger                        | Animation / Transition                                                                | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback                                                        |
-| ------------------------------ | ------------------------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------ |
-| active / disabled color change | `transition-colors duration-150 ease-out`                                             | inline                                                 | `motion-reduce:transition-none`                                                |
-| hover / active layer           | `before:transition-opacity` / `after:transition-opacity` with `duration-150 ease-out` | inline                                                 | `motion-reduce:before:transition-none` / `motion-reduce:after:transition-none` |
+| Trigger                        | Animation / Transition                                                                                        | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback                                                        |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------ |
+| active / disabled color change | `transition-colors duration-moderate-01 ease-productive-entrance`                                             | inline                                                 | `motion-reduce:transition-none`                                                |
+| hover / active layer           | `before:transition-opacity` / `after:transition-opacity` with `duration-moderate-01 ease-productive-entrance` | inline                                                 | `motion-reduce:before:transition-none` / `motion-reduce:after:transition-none` |
 
 ## Tokens
 

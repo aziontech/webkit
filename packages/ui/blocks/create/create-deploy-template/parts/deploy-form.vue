@@ -205,150 +205,158 @@
               </Field>
             </div>
 
-            <div
-              v-if="loading"
-              class="flex flex-col gap-(--spacing-lg)"
-              aria-busy="true"
+            <Transition
+              mode="out-in"
+              enter-active-class="animate-content-enter motion-reduce:animate-none"
             >
               <div
-                v-for="row in 3"
-                :key="row"
-                class="flex flex-col gap-(--spacing-xs)"
-                aria-hidden="true"
+                v-if="loading"
+                class="flex flex-col gap-(--spacing-lg)"
+                aria-busy="true"
               >
-                <Skeleton
-                  width="30%"
-                  height="var(--size-4)"
-                />
-                <Skeleton height="var(--size-10)" />
-                <Skeleton
-                  width="55%"
-                  height="var(--size-3)"
-                />
-              </div>
-              <span
-                class="sr-only"
-                role="status"
-              >
-                Loading the template settings.
-              </span>
-            </div>
-            <template v-else>
-              <template v-if="settings.length">
-                <h3 class="text-heading-2xs text-(--text-default)">Template settings</h3>
-                <div class="grid grid-cols-1 items-start gap-(--spacing-lg) sm:grid-cols-2">
-                  <Field
-                    v-for="field in settings"
-                    :key="field.name"
-                    :required="field.required"
-                    :invalid="Boolean(errorOf(field))"
-                  >
-                    <Field.Label>{{ field.label }}</Field.Label>
-                    <Input
-                      v-model="values[field.name]"
-                      size="large"
-                      :placeholder="field.placeholder"
-                    />
-                    <Field.Error v-if="errorOf(field)">{{ errorOf(field) }}</Field.Error>
-                    <Field.Description v-else-if="field.description">{{
-                      field.description
-                    }}</Field.Description>
-                  </Field>
+                <div
+                  v-for="row in 3"
+                  :key="row"
+                  class="flex flex-col gap-(--spacing-xs)"
+                  aria-hidden="true"
+                >
+                  <Skeleton
+                    width="30%"
+                    height="var(--size-4)"
+                  />
+                  <Skeleton height="var(--size-10)" />
+                  <Skeleton
+                    width="55%"
+                    height="var(--size-3)"
+                  />
                 </div>
-              </template>
+                <span
+                  class="sr-only"
+                  role="status"
+                >
+                  Loading the template settings.
+                </span>
+              </div>
+              <div
+                v-else
+                class="flex flex-col gap-(--spacing-lg)"
+              >
+                <template v-if="settings.length">
+                  <h3 class="text-heading-2xs text-(--text-default)">Template settings</h3>
+                  <div class="grid grid-cols-1 items-start gap-(--spacing-lg) sm:grid-cols-2">
+                    <Field
+                      v-for="field in settings"
+                      :key="field.name"
+                      :required="field.required"
+                      :invalid="Boolean(errorOf(field))"
+                    >
+                      <Field.Label>{{ field.label }}</Field.Label>
+                      <Input
+                        v-model="values[field.name]"
+                        size="large"
+                        :placeholder="field.placeholder"
+                      />
+                      <Field.Error v-if="errorOf(field)">{{ errorOf(field) }}</Field.Error>
+                      <Field.Description v-else-if="field.description">{{
+                        field.description
+                      }}</Field.Description>
+                    </Field>
+                  </div>
+                </template>
 
-              <div class="flex flex-col gap-(--spacing-xs)">
-                <div
-                  class="overflow-hidden rounded-(--shape-card) border border-(--border-default)"
-                >
-                  <div class="-mb-px">
-                    <Accordion
-                      v-model="buildOpen"
-                      type="single"
-                      collapsible
-                      size="large"
-                      icon-position="leading"
-                    >
-                      <Accordion.Item value="build">
-                        <Accordion.Trigger>
-                          <span class="text-label-sm text-(--text-default)"
-                            >Build and output settings</span
-                          >
-                        </Accordion.Trigger>
-                        <Accordion.Content>
-                          <div class="flex min-w-0 flex-col gap-(--spacing-sm)">
-                            <BuildPresetField
-                              v-if="showPreset"
-                              v-model="preset"
-                              :detected-preset="detectedPreset"
-                            />
-                            <div
-                              class="grid grid-cols-1 items-start gap-(--spacing-lg) sm:grid-cols-2"
+                <div class="flex flex-col gap-(--spacing-xs)">
+                  <div
+                    class="overflow-hidden rounded-(--shape-card) border border-(--border-default)"
+                  >
+                    <div class="-mb-px">
+                      <Accordion
+                        v-model="buildOpen"
+                        type="single"
+                        collapsible
+                        size="large"
+                        icon-position="leading"
+                      >
+                        <Accordion.Item value="build">
+                          <Accordion.Trigger>
+                            <span class="text-label-sm text-(--text-default)"
+                              >Build and output settings</span
                             >
-                              <Field
-                                v-for="field in sampleBuildSettings"
-                                :key="field.name"
-                                :required="field.required"
-                                :invalid="Boolean(errorOf(field))"
+                          </Accordion.Trigger>
+                          <Accordion.Content>
+                            <div class="flex min-w-0 flex-col gap-(--spacing-sm)">
+                              <BuildPresetField
+                                v-if="showPreset"
+                                v-model="preset"
+                                :detected-preset="detectedPreset"
+                              />
+                              <div
+                                class="grid grid-cols-1 items-start gap-(--spacing-lg) sm:grid-cols-2"
                               >
-                                <Field.Label>{{ field.label }}</Field.Label>
-                                <Input
-                                  v-model="values[field.name]"
-                                  size="large"
-                                  :placeholder="field.placeholder"
-                                />
-                                <Field.Error v-if="errorOf(field)">{{
-                                  errorOf(field)
-                                }}</Field.Error>
-                                <Field.Description v-else-if="field.description">{{
-                                  field.description
-                                }}</Field.Description>
-                              </Field>
+                                <Field
+                                  v-for="field in sampleBuildSettings"
+                                  :key="field.name"
+                                  :required="field.required"
+                                  :invalid="Boolean(errorOf(field))"
+                                >
+                                  <Field.Label>{{ field.label }}</Field.Label>
+                                  <Input
+                                    v-model="values[field.name]"
+                                    size="large"
+                                    :placeholder="field.placeholder"
+                                  />
+                                  <Field.Error v-if="errorOf(field)">{{
+                                    errorOf(field)
+                                  }}</Field.Error>
+                                  <Field.Description v-else-if="field.description">{{
+                                    field.description
+                                  }}</Field.Description>
+                                </Field>
+                              </div>
                             </div>
-                          </div>
-                        </Accordion.Content>
-                      </Accordion.Item>
-                    </Accordion>
+                          </Accordion.Content>
+                        </Accordion.Item>
+                      </Accordion>
+                    </div>
                   </div>
-                </div>
-                <div
-                  v-if="variables.length"
-                  class="overflow-hidden rounded-(--shape-card) border border-(--border-default)"
-                >
-                  <div class="-mb-px">
-                    <Accordion
-                      v-model="variablesOpen"
-                      type="single"
-                      collapsible
-                      size="large"
-                      icon-position="leading"
-                    >
-                      <Accordion.Item value="variables">
-                        <Accordion.Trigger>
-                          <span class="text-label-sm text-(--text-default)"
-                            >Environment variables</span
-                          >
-                        </Accordion.Trigger>
-                        <Accordion.Content>
-                          <div class="flex min-w-0 flex-col gap-(--spacing-sm)">
-                            <DeployVariableField
-                              v-for="field in variables"
-                              :key="field.name"
-                              v-model="values[field.name]"
-                              :field="field"
-                              :error="errorOf(field)"
-                            />
-                            <p class="text-body-xs text-(--text-muted)">
-                              These values are passed to the build of {{ templateName }}.
-                            </p>
-                          </div>
-                        </Accordion.Content>
-                      </Accordion.Item>
-                    </Accordion>
+                  <div
+                    v-if="variables.length"
+                    class="overflow-hidden rounded-(--shape-card) border border-(--border-default)"
+                  >
+                    <div class="-mb-px">
+                      <Accordion
+                        v-model="variablesOpen"
+                        type="single"
+                        collapsible
+                        size="large"
+                        icon-position="leading"
+                      >
+                        <Accordion.Item value="variables">
+                          <Accordion.Trigger>
+                            <span class="text-label-sm text-(--text-default)"
+                              >Environment variables</span
+                            >
+                          </Accordion.Trigger>
+                          <Accordion.Content>
+                            <div class="flex min-w-0 flex-col gap-(--spacing-sm)">
+                              <DeployVariableField
+                                v-for="field in variables"
+                                :key="field.name"
+                                v-model="values[field.name]"
+                                :field="field"
+                                :error="errorOf(field)"
+                              />
+                              <p class="text-body-xs text-(--text-muted)">
+                                These values are passed to the build of {{ templateName }}.
+                              </p>
+                            </div>
+                          </Accordion.Content>
+                        </Accordion.Item>
+                      </Accordion>
+                    </div>
                   </div>
                 </div>
               </div>
-            </template>
+            </Transition>
           </div>
         </template>
 

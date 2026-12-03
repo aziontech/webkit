@@ -47,7 +47,7 @@
 <template>
   <div class="layout-boundary flex min-h-0 w-full flex-1 flex-col">
     <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-section-gap)">
-      <div class="[--popup-origin:top] animate-popup-scale-in motion-reduce:animate-none">
+      <div class="animate-fade-in motion-reduce:animate-none">
         <Alert
           :severity="severity"
           size="small"

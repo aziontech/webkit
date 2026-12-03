@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 10
 template: 2
-checksum: 0ab086b1414d6c983ab1a40d8b0e24187fbb7c070b2988737ed281465608ac17
+checksum: e09aeca4c264a945371ef1c185be600da4ea21fa93b7c2d42cb2c371d774ad60
 created: 2026-11-11
 last_updated: 2026-11-27
 ---
@@ -145,12 +145,12 @@ _none_ — one public `.vue` file. The list is rendered by the component itself 
 
 ## Motion & Animations
 
-| Trigger          | Animation / Transition                    | Token                           | Reduced-motion fallback         |
-| ---------------- | ----------------------------------------- | ------------------------------- | ------------------------------- |
-| list opens       | `animate-popup-scale-in`                  | semantic (150ms · cubic-bezier) | `motion-reduce:animate-none`    |
-| list closes      | `animate-popup-scale-out`                 | semantic (110ms · cubic-bezier) | `motion-reduce:animate-none`    |
-| option highlight | `transition-colors duration-150 ease-out` | inline (matches catalog)        | `motion-reduce:transition-none` |
-| loading          | `Spinner`                                 | component                       | `Spinner` handles it            |
+| Trigger          | Animation / Transition                                            | Token                           | Reduced-motion fallback         |
+| ---------------- | ----------------------------------------------------------------- | ------------------------------- | ------------------------------- |
+| list opens       | `animate-popup-scale-in`                                          | semantic (150ms · cubic-bezier) | `motion-reduce:animate-none`    |
+| list closes      | `animate-popup-scale-out`                                         | semantic (110ms · cubic-bezier) | `motion-reduce:animate-none`    |
+| option highlight | `transition-colors duration-moderate-01 ease-productive-entrance` | inline (matches catalog)        | `motion-reduce:transition-none` |
+| loading          | `Spinner`                                                         | component                       | `Spinner` handles it            |
 
 ## Tokens
 

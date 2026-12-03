@@ -6,7 +6,7 @@ status: implemented
 spec_version: 9
 created: 2026-11-05
 last_updated: 2026-11-24
-checksum: c6c1e1d9881825e37d92de45f4034733e1756976e8b5f90751342a6d3e9897c1
+checksum: d9b66513e188513c68c1ad62a48face3f8c0836322c1d6eeeff96189d18307bc
 template: 2
 ---
 
@@ -106,11 +106,11 @@ The last ask at the end of a landing page, followed by a hatched closing frame w
 
 ## Motion & Animations
 
-| Trigger                       | Animation / Transition                                                         | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback                                              |
-| ----------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------ | -------------------------------------------------------------------- |
-| audience switch (swapped row) | `animate-fade-in`                                                              | semantic                                               | `motion-reduce:animate-none`                                         |
-| each typed character enters   | `transition-[translate,opacity] duration-moderate-01 ease-productive-entrance` | semantic                                               | `motion-reduce:transition-none`                                      |
-| typed-line cursor             | `animate-blink`                                                                | semantic                                               | `motion-reduce:hidden` (and the word list is shown whole, not typed) |
+| Trigger                       | Animation / Transition                                                         | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback                                                                   |
+| ----------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
+| audience switch (swapped row) | `animate-fade-in`                                                              | semantic                                               | `motion-reduce:animate-none`                                                              |
+| each typed character enters   | `transition-[translate,opacity] duration-moderate-01 ease-productive-entrance` | semantic                                               | `motion-reduce:transition-none`                                                           |
+| typed-line cursor             | `animate-blink`                                                                | semantic                                               | `motion-reduce:animate-none`: a solid caret (and the word list is shown whole, not typed) |
 
 ## Tokens
 

@@ -145,7 +145,7 @@ Two cases **stay in brackets** — the paren form silently emits no CSS for them
     :data-selected="selected || null"
     class="
       flex flex-col rounded-(--shape-card)
-      transition-colors duration-150 ease-out motion-reduce:transition-none
+      transition-colors duration-moderate-01 ease-productive-entrance motion-reduce:transition-none
       data-[variant=filled]:bg-(--bg-surface) data-[variant=filled]:text-(--text-default)
       data-[variant=outline]:border data-[variant=outline]:border-(--border-default) data-[variant=outline]:bg-transparent
       data-[size=small]:gap-(--spacing-xs) data-[size=small]:p-(--spacing-sm)

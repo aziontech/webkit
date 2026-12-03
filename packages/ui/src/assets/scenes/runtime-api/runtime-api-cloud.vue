@@ -11,7 +11,7 @@
   export interface RuntimeApiCloudProps {
     /** Accessible name of the list of globals; empty uses the built-in "Globals available in the Azion Runtime". */
     ariaLabel?: string
-    /** Hands the highlight from pill to pill on a timer and drifts the rows with the page scroll; off draws the seeded field at rest. */
+    /** Hands the highlight from pill to pill a few times, settling back on the seeded field within five seconds, and drifts the rows with the page scroll; off draws the seeded field at rest. */
     animated?: boolean
   }
 
@@ -25,16 +25,19 @@
 
   const HANDOFF = 3
   const TICK_MS = 1100
+  const TICKS = 4
   const DRIFT = 72
   const REST = 26
 
   const fieldEl = ref<globalThis.HTMLElement | null>(null)
-  const lit = ref(RUNTIME_APIS.map((api) => Boolean(api.lit || api.azion)))
+  const seed = RUNTIME_APIS.map((api) => Boolean(api.lit || api.azion))
+  const lit = ref([...seed])
   const { progress } = useScrollProgress(() => (props.animated ? fieldEl.value : null))
 
   const shufflable = RUNTIME_APIS.flatMap((api, index) => (api.pinned || api.azion ? [] : [index]))
 
   let timer: ReturnType<typeof globalThis.setInterval> | undefined
+  let ticks = 0
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'runtime-api-cloud')
 
@@ -61,10 +64,12 @@
     timer = globalThis.setInterval(handoff, TICK_MS)
   })
 
-  onScopeDispose(() => {
+  function stop() {
     if (timer !== undefined) globalThis.clearInterval(timer)
     timer = undefined
-  })
+  }
+
+  onScopeDispose(stop)
 
   function pick(state: boolean, count: number): number[] {
     const candidates = shufflable.filter((index) => lit.value[index] === state)
@@ -76,6 +81,12 @@
   }
 
   function handoff() {
+    ticks += 1
+    if (ticks >= TICKS) {
+      lit.value = [...seed]
+      stop()
+      return
+    }
     const next = [...lit.value]
     for (const index of pick(true, HANDOFF)) next[index] = false
     for (const index of pick(false, HANDOFF)) next[index] = true

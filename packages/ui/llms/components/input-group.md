@@ -103,7 +103,7 @@ The root reads `invalid`, `disabled` and `required` from an enclosing `Field` to
 - ARIA: root uses `role="group"` with `aria-disabled`; `aria-invalid` is set on the controls inside (ARIA 1.2 does not allow it on `group`); `required` is styling only on the root. Each child keeps its own `aria-*` — the group does not duplicate.
 - `<InputGroup.Addon>` is decorative-by-default; when its content is not conveyed elsewhere the consumer should annotate it (`aria-hidden="true"` for pure decoration, or a visible-only label the middle input references via `aria-describedby`).
 - Contrast ≥4.5:1 for addon text against `var(--bg-canvas)`; ≥3:1 for the border in every state.
-- Motion: color transitions on state changes are `duration-150 ease-out` and pair with `motion-reduce:transition-none`.
+- Motion: color transitions on state changes are `duration-moderate-01 ease-productive-entrance` and pair with `motion-reduce:transition-none`.
 - Touch target ≥32×32 px for interactive children (matches root height `h-8`).
 
 ## Responsive

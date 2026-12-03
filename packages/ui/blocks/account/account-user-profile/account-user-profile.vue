@@ -181,12 +181,22 @@
       lastFieldEl.value.focus()
   })
 
+  let focusInvalidOnEnter = false
+
+  function onPanelEnter() {
+    if (focusInvalidOnEnter)
+      rootEl.value?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
+    focusInvalidOnEnter = false
+  }
+
   async function save() {
     if (Object.keys(profileFieldErrors(profileForm.value)).length) {
       saveTried.value = true
       activeTab.value = 'profile'
       await nextTick()
-      rootEl.value?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
+      const invalid = rootEl.value?.querySelector<HTMLElement>('[aria-invalid="true"]')
+      focusInvalidOnEnter = !invalid
+      invalid?.focus()
       return
     }
     saveTried.value = false
@@ -267,42 +277,48 @@
           :aria-labelledby="panelLabel"
           class="flex min-w-0 flex-col"
         >
-          <Skeleton
-            v-if="loading && activeTab !== 'overview'"
-            width="100%"
-            height="20rem"
-          />
-          <ProfileOverview
-            v-else-if="activeTab === 'overview'"
-            v-model:selected-year="selectedYear"
-            :years="years"
-            :loading="loading"
-          />
-          <ProfileBioTab
-            v-else-if="activeTab === 'profile'"
-            v-model:form="profileForm"
-            :errors="fieldErrors"
-            @upload-avatar="emit('upload-avatar', $event)"
-            @remove-avatar="emit('remove-avatar', $event)"
-          />
-          <ProfileSecurityTab
-            v-else-if="activeTab === 'security'"
-            v-model:form="securityForm"
-            :policy="securityPolicy"
-            @manage-tokens="emit('manage-tokens', $event)"
-            @change-password="(event, change) => emit('change-password', event, change)"
-            @mfa-change="emit('mfa-change', $event)"
-          />
-          <ProfileNotificationsTab
-            v-else-if="activeTab === 'notifications'"
-            v-model:form="notificationForm"
-            :emails="profile.alternateEmails"
-            @view-watched="emit('view-watched', $event)"
-          />
-          <ProfilePreferencesTab
-            v-else
-            v-model:form="preferencesForm"
-          />
+          <Transition
+            mode="out-in"
+            enter-active-class="animate-content-enter motion-reduce:animate-none"
+            @enter="onPanelEnter"
+          >
+            <Skeleton
+              v-if="loading && activeTab !== 'overview'"
+              width="100%"
+              height="20rem"
+            />
+            <ProfileOverview
+              v-else-if="activeTab === 'overview'"
+              v-model:selected-year="selectedYear"
+              :years="years"
+              :loading="loading"
+            />
+            <ProfileBioTab
+              v-else-if="activeTab === 'profile'"
+              v-model:form="profileForm"
+              :errors="fieldErrors"
+              @upload-avatar="emit('upload-avatar', $event)"
+              @remove-avatar="emit('remove-avatar', $event)"
+            />
+            <ProfileSecurityTab
+              v-else-if="activeTab === 'security'"
+              v-model:form="securityForm"
+              :policy="securityPolicy"
+              @manage-tokens="emit('manage-tokens', $event)"
+              @change-password="(event, change) => emit('change-password', event, change)"
+              @mfa-change="emit('mfa-change', $event)"
+            />
+            <ProfileNotificationsTab
+              v-else-if="activeTab === 'notifications'"
+              v-model:form="notificationForm"
+              :emails="profile.alternateEmails"
+              @view-watched="emit('view-watched', $event)"
+            />
+            <ProfilePreferencesTab
+              v-else
+              v-model:form="preferencesForm"
+            />
+          </Transition>
         </div>
 
         <SaveBar

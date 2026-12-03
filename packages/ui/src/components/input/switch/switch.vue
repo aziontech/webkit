@@ -75,7 +75,7 @@
 
   const ROOT_CLASS =
     'group relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-(--shape-control) border border-(--border-input) bg-(--bg-surface) px-0.5 transition-colors ' +
-    'duration-150 ease-out motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 ' +
+    'duration-moderate-01 ease-productive-entrance motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 ' +
     'focus-visible:ring-offset-(--bg-canvas) hover:shadow-[inset_0_0_0_999px_var(--bg-hover)] ' +
     'data-[invalid]:not-data-[checked]:border-(--danger-border) ' +
     'data-[checked]:border-transparent data-[checked]:bg-(--accent) ' +
@@ -85,7 +85,7 @@
     'disabled:data-[checked]:border-(--border-input) disabled:data-[checked]:bg-(--accent-mask) '
 
   const HANDLE_CLASS =
-    'pointer-events-none relative inline-flex h-4 w-4 items-center justify-center rounded-(--radius) bg-(--text-muted) transition-[translate] duration-150 ease-out ' +
+    'pointer-events-none relative inline-flex h-4 w-4 items-center justify-center rounded-(--radius) bg-(--text-muted) transition-[translate] duration-moderate-01 ease-productive-entrance ' +
     'motion-reduce:transition-none motion-reduce:transform-none ' +
     'group-data-[checked]:translate-x-3.5 ' +
     'rtl:group-data-[checked]:-translate-x-3.5 ' +

@@ -201,98 +201,103 @@
       </PageHeader>
 
       <div class="layout-section-start">
-        <section
-          v-if="loading"
-          class="flex min-w-0 flex-col gap-(--layout-group-gap) pt-(--layout-group-gap)"
-          aria-busy="true"
-          aria-label="Loading integrations"
+        <Transition
+          mode="out-in"
+          enter-active-class="animate-content-enter motion-reduce:animate-none"
         >
-          <PropertyFilter
-            v-bind="propertyFilterProps"
-            placeholder="Search integrations"
-            aria-label="Search integrations"
-            disabled
-          />
-          <IntegrationTilesLoading />
-        </section>
-        <div
-          v-else
-          class="flex min-w-0 flex-col gap-(--layout-section-gap) pt-(--layout-group-gap)"
-        >
-          <FeaturedIntegrations
-            v-if="!filtersActive"
-            :items="featured"
-            :context-labels="CONTEXTS"
-            @select="onSelect"
-          />
-
           <section
-            class="flex min-w-0 flex-col gap-(--layout-group-gap)"
-            aria-labelledby="marketplace-all"
+            v-if="loading"
+            class="flex min-w-0 flex-col gap-(--layout-group-gap) pt-(--layout-group-gap)"
+            aria-busy="true"
+            aria-label="Loading integrations"
           >
-            <h2
-              id="marketplace-all"
-              class="text-title-sm text-(--text-default)"
-            >
-              {{ filtersActive ? 'All integrations' : 'More integrations' }}
-            </h2>
             <PropertyFilter
               v-bind="propertyFilterProps"
               placeholder="Search integrations"
               aria-label="Search integrations"
+              disabled
+            />
+            <IntegrationTilesLoading />
+          </section>
+          <div
+            v-else
+            class="flex min-w-0 flex-col gap-(--layout-section-gap) pt-(--layout-group-gap)"
+          >
+            <FeaturedIntegrations
+              v-if="!filtersActive"
+              :items="featured"
+              :context-labels="CONTEXTS"
+              @select="onSelect"
             />
 
-            <EmptyState
-              :heading-level="3"
-              v-if="status === 'no-match'"
-              size="medium"
-              icon="az az-filter-off"
-              title="No matching integrations"
-              description="No integration matches this search. Remove a filter to widen the results."
+            <section
+              class="flex min-w-0 flex-col gap-(--layout-group-gap)"
+              aria-labelledby="marketplace-all"
             >
-              <template #actions>
-                <Button
-                  label="Clear filters"
-                  variant="outline"
-                  size="small"
-                  @click="clearFilters"
-                />
-              </template>
-            </EmptyState>
-
-            <ul
-              v-else
-              class="m-0 grid list-none grid-cols-1 gap-(--spacing-md) p-0 sm:grid-cols-2 xl:grid-cols-3"
-            >
-              <li
-                v-for="item in gridItems"
-                :key="item.id"
-                class="flex min-w-0"
+              <h2
+                id="marketplace-all"
+                class="text-title-sm text-(--text-default)"
               >
-                <IntegrationCard
-                  class="w-full"
-                  :title="item.name"
-                  :vendor="item.vendor"
-                  :logo="item.logo"
-                  :description="item.description"
-                  :badges="[{ label: item.category, severity: 'neutral' }]"
-                  :installed="item.status === 'installed'"
-                  @select="(event: MouseEvent) => onSelect(event, item)"
+                {{ filtersActive ? 'All integrations' : 'More integrations' }}
+              </h2>
+              <PropertyFilter
+                v-bind="propertyFilterProps"
+                placeholder="Search integrations"
+                aria-label="Search integrations"
+              />
+
+              <EmptyState
+                :heading-level="3"
+                v-if="status === 'no-match'"
+                size="medium"
+                icon="az az-filter-off"
+                title="No matching integrations"
+                description="No integration matches this search. Remove a filter to widen the results."
+              >
+                <template #actions>
+                  <Button
+                    label="Clear filters"
+                    variant="outline"
+                    size="small"
+                    @click="clearFilters"
+                  />
+                </template>
+              </EmptyState>
+
+              <ul
+                v-else
+                class="m-0 grid list-none grid-cols-1 gap-(--spacing-md) p-0 sm:grid-cols-2 xl:grid-cols-3"
+              >
+                <li
+                  v-for="item in gridItems"
+                  :key="item.id"
+                  class="flex min-w-0"
                 >
-                  <template #actions>
-                    <Button
-                      :label="item.status === 'installed' ? 'Configure' : 'Install'"
-                      :aria-label="`${item.status === 'installed' ? 'Configure' : 'Install'} ${item.name}`"
-                      variant="outline"
-                      size="small"
-                      @click="(event: MouseEvent) => onSelect(event, item)"
-                    />
-                  </template>
-                </IntegrationCard>
-              </li>
-            </ul>
-          </section>
-        </div>
+                  <IntegrationCard
+                    class="w-full"
+                    :title="item.name"
+                    :vendor="item.vendor"
+                    :logo="item.logo"
+                    :description="item.description"
+                    :badges="[{ label: item.category, severity: 'neutral' }]"
+                    :installed="item.status === 'installed'"
+                    @select="(event: MouseEvent) => onSelect(event, item)"
+                  >
+                    <template #actions>
+                      <Button
+                        :label="item.status === 'installed' ? 'Configure' : 'Install'"
+                        :aria-label="`${item.status === 'installed' ? 'Configure' : 'Install'} ${item.name}`"
+                        variant="outline"
+                        size="small"
+                        @click="(event: MouseEvent) => onSelect(event, item)"
+                      />
+                    </template>
+                  </IntegrationCard>
+                </li>
+              </ul>
+            </section>
+          </div>
+        </Transition>
       </div>
     </div>
 

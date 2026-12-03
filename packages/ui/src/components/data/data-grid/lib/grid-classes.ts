@@ -13,7 +13,7 @@ export const RESIZE_HANDLE_CLASS =
   'focus-visible:ring-2 focus-visible:ring-(--ring-color) pointer-coarse:-end-[1.375rem] pointer-coarse:w-11'
 
 export const CELL_CLASS =
-  'relative flex min-h-10 shrink-0 cursor-default items-center bg-(--bg-surface) px-(--spacing-sm) outline-none transition-colors duration-150 ease-out ' +
+  'relative flex min-h-10 shrink-0 cursor-default items-center bg-(--bg-surface) px-(--spacing-sm) outline-none transition-colors duration-moderate-01 ease-productive-entrance ' +
   'group-hover/row:bg-(--bg-canvas) ' +
   'group-data-[state=selected]/row:bg-(--bg-selected) ' +
   'data-[selected]:bg-(--bg-selected) ' +

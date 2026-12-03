@@ -174,7 +174,7 @@
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'console-layout')
 
   const appNavigation = useAppNavigation()
-  const { currentPath, hrefOf, follow } = appNavigation
+  const { currentPath, currentPage, hrefOf, follow } = appNavigation
 
   const appMenu = proxyRefs(
     useAppNavigationMenu(appNavigation, {
@@ -204,10 +204,13 @@
 
   const navDrawer: { close: () => void } = { close: () => {} }
 
-  watch(currentPath, (_next, previous) => {
+  watch(currentPage, (_next, previous) => {
     if (!previous) return
     pageKey.value += 1
-    navDrawer.close()
+  })
+
+  watch(currentPath, (_next, previous) => {
+    if (previous) navDrawer.close()
   })
 
   if (dev) useConsoleLayoutNavAudit(mainEl, currentPath, () => props.navigation, menuPath, hrefOf)

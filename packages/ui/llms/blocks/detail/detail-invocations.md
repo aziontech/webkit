@@ -449,7 +449,7 @@ Each variant is the same screen in another state: `get_block("detail/detail-invo
             >
               <StatusIndicator
                 severity="warning"
-                loading
+                live
                 label="Streaming"
               />
             </template>

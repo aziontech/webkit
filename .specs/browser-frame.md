@@ -6,7 +6,7 @@ status: implemented
 spec_version: 3
 created: 2026-10-20
 last_updated: 2026-11-25
-checksum: 121c5af8104762f0012f6d43bea252ad42cab9afd2fabda90d3a9d04bb6fdd74
+checksum: 66ed6a1b04fc0a5b48f7daba7d11764b81cdba3de50f6ad0c24b8d30bc411b22
 ---
 
 # BrowserFrame — Component Spec
@@ -126,9 +126,9 @@ The frame is static apart from its resize handles.
 
 ## Motion & Animations
 
-| Trigger                         | Animation / Transition                    | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
-| ------------------------------- | ----------------------------------------- | ------------------------------------------------------ | ------------------------------- |
-| handle hover/focus color change | `transition-colors duration-150 ease-out` | inline (matches catalog)                               | `motion-reduce:transition-none` |
+| Trigger                         | Animation / Transition                                            | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
+| ------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
+| handle hover/focus color change | `transition-colors duration-moderate-01 ease-productive-entrance` | inline (matches catalog)                               | `motion-reduce:transition-none` |
 
 Resizing itself is not animated — the size follows the pointer or key press immediately.
 

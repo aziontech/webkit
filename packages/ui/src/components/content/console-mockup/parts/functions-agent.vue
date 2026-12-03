@@ -11,6 +11,7 @@
 
   import { useMediaQuery } from '../../../../composables/use-media-query'
   import IconButton from '../../../action/icon-button/icon-button.vue'
+  import StatusIndicator from '../../../feedback/status-indicator/status-indicator.vue'
   import Tag from '../../tag/tag.vue'
   import { typeInto, useSceneScript } from '../composables/use-scene-script'
   import {
@@ -206,7 +207,14 @@
                 {{ entry.action }}
               </span>
               <span class="ms-auto flex shrink-0">
+                <StatusIndicator
+                  v-if="entry.status === 'running'"
+                  severity="neutral"
+                  :label="STATUSES.running.label"
+                  loading
+                />
                 <Tag
+                  v-else
                   size="small"
                   :label="STATUSES[entry.status ?? 'success'].label"
                   :severity="STATUSES[entry.status ?? 'success'].severity"

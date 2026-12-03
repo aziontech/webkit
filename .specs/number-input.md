@@ -7,7 +7,7 @@ spec_version: 6
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3714-10789&m=dev
   node_id: 3714:10789
-checksum: d62ffc4cf78031fa0da1143e00236af2af19d4131942b8d00135df6b554e53bf
+checksum: acc111591005acf5e1edbbdce307790e8827018d4d8dd0e304d0a72bab93e09a
 created: 2026-06-22
 last_updated: 2026-11-27
 ---
@@ -125,9 +125,9 @@ An optional field binds a `number | null` model and sets `nullable`:
 
 ## Motion & Animations
 
-| Trigger                            | Animation / Transition                    | Token                    | Reduced-motion fallback         |
-| ---------------------------------- | ----------------------------------------- | ------------------------ | ------------------------------- |
-| state change (hover/focus/invalid) | `transition-colors duration-150 ease-out` | inline (matches catalog) | `motion-reduce:transition-none` |
+| Trigger                            | Animation / Transition                                            | Token                    | Reduced-motion fallback         |
+| ---------------------------------- | ----------------------------------------------------------------- | ------------------------ | ------------------------------- |
+| state change (hover/focus/invalid) | `transition-colors duration-moderate-01 ease-productive-entrance` | inline (matches catalog) | `motion-reduce:transition-none` |
 
 ## Tokens
 

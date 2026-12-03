@@ -12,7 +12,9 @@ export const ConsoleMockupInjectionKey: InjectionKey<ConsoleMockupContext> = Sym
 export interface ConsoleMockupShellContext {
   /** Whether the mockup's entrance has landed; parts travel in when it flips. */
   entered: Readonly<Ref<boolean>>
-  /** Custom properties timing a part on the given beat: --console-mockup-shell-item-duration and --console-mockup-shell-item-delay. */
+  /** Whether the parts play their entrance; false under reduced motion or when the shell is not animated. */
+  animated: ComputedRef<boolean>
+  /** Custom properties staggering a part on the given beat: --content-enter-delay. */
   beatStyle: (order: number) => Record<string, string>
 }
 

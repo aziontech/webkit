@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 7
 template: 2
-checksum: c325d339910de890b6d5886292c4a487bed4a2fb3fe7b3e342d39a5df13d79dd
+checksum: 2597fa9dd5dedc66b25182dbe2a84cde759509c8e9c0b1450a0e1c2b77d81ae6
 created: 2026-11-11
 last_updated: 2026-11-27
 ---
@@ -105,9 +105,9 @@ The component is generic over the item: `TItem extends object`, inferred from `i
 
 ## Motion & Animations
 
-| Trigger          | Animation / Transition                    | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
-| ---------------- | ----------------------------------------- | ------------------------------------------------------ | ------------------------------- |
-| selection change | `transition-colors duration-150 ease-out` | inline (matches catalog)                               | `motion-reduce:transition-none` |
+| Trigger          | Animation / Transition                                            | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
+| ---------------- | ----------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
+| selection change | `transition-colors duration-moderate-01 ease-productive-entrance` | inline (matches catalog)                               | `motion-reduce:transition-none` |
 
 ## Tokens
 

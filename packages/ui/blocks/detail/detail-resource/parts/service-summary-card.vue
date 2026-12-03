@@ -29,7 +29,7 @@
 
   const MENU_TRIGGER_CLASS =
     'flex h-8 min-w-0 items-center gap-(--spacing-xs) rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface) px-(--spacing-sm) text-label-sm text-(--text-default) ' +
-    'transition-colors duration-150 ease-out motion-reduce:transition-none hover:border-(--border-strong)'
+    'transition-colors duration-moderate-01 ease-productive-entrance motion-reduce:transition-none hover:border-(--border-strong)'
 </script>
 
 <template>

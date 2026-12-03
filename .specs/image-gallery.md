@@ -7,7 +7,7 @@ spec_version: 3
 template: 2
 created: 2026-11-19
 last_updated: 2026-11-27
-checksum: afc6ea15ff3125ba82e07aacee9834bf14941e16f66b394fee555932de6fd2c3
+checksum: 9d9589bede7720f0f0497d50efc22d209d0b3e6c10983954f7b76e23c3edb950
 ---
 
 # ImageGallery — Component Spec
@@ -114,11 +114,11 @@ _No slots: the images come from `items`._
 
 ## Motion & Animations
 
-| Trigger               | Animation / Transition                       | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
-| --------------------- | -------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
-| thumbnail hover/focus | `transition-colors duration-150 ease-out`    | inline (matches catalog)                               | `motion-reduce:transition-none` |
-| viewer open / close   | from `Dialog` (its own motion and fallbacks) | `Dialog`                                               | from `Dialog`                   |
-| placeholder           | from `Skeleton`                              | `Skeleton`                                             | from `Skeleton`                 |
+| Trigger               | Animation / Transition                                            | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
+| --------------------- | ----------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
+| thumbnail hover/focus | `transition-colors duration-moderate-01 ease-productive-entrance` | inline (matches catalog)                               | `motion-reduce:transition-none` |
+| viewer open / close   | from `Dialog` (its own motion and fallbacks)                      | `Dialog`                                               | from `Dialog`                   |
+| placeholder           | from `Skeleton`                                                   | `Skeleton`                                             | from `Skeleton`                 |
 
 ## Tokens
 

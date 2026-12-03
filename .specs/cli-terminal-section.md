@@ -6,7 +6,7 @@ status: implemented
 spec_version: 7
 created: 2026-11-05
 last_updated: 2026-11-24
-checksum: 5681d1b8ec115d6acf1cdfb460f2d2709cd75c81385f511242b27f4eed4ef4b1
+checksum: c685624a67e8fdf93de2a06d072c1b2f5ec62edfe7b978325148ea01d4922a01
 ---
 
 # CliTerminalSection — Component Spec
@@ -87,9 +87,9 @@ The Azion CLI band of a product page: a horizontal section title with one outlin
 
 ## Motion & Animations
 
-| Trigger                          | Animation / Transition                                                                                                                                           | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback                                                                                                          |
-| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
-| `script` stage scrolls into view | `transition-[translate,scale,opacity] duration-slow-02 ease-expressive-entrance`, from `translate-y-(--spacing-xl) scale-95 opacity-0` to rest on `data-entered` | `slow-02` · `expressive-entrance`                      | `motion-reduce:transition-none`, drawn at rest (`motion-reduce:translate-y-0 motion-reduce:scale-100 motion-reduce:opacity-100`) |
+| Trigger                          | Animation / Transition                                                      | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback                                         |
+| -------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------ | --------------------------------------------------------------- |
+| `script` stage scrolls into view | `data-entered:animate-content-enter`, hidden with `opacity-0` until entered | `content-enter`                                        | `motion-reduce:animate-none motion-reduce:opacity-100`, at rest |
 
 ## Tokens
 

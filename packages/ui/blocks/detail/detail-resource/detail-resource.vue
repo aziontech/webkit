@@ -77,55 +77,61 @@
       :tabs="resourceTabs"
     />
 
-    <div
-      v-if="activeTab === 'overview'"
-      class="relative flex min-h-0 flex-1 flex-col"
+    <Transition
+      mode="out-in"
+      enter-active-class="animate-content-enter motion-reduce:animate-none"
     >
-      <section class="min-h-0 flex-1">
-        <div class="flex min-h-full flex-col">
-          <div class="layout-column layout-boundary flex min-w-0 flex-col">
-            <section
-              class="layout-section-start flex min-w-0 flex-col gap-(--layout-section-gap) pb-(--layout-section-gap)"
-            >
-              <ResourceSummaryCard
-                :resource="resource"
-                :created="created"
-                @action="(event, value) => emit('resource-action', event, value)"
+      <div
+        v-if="activeTab === 'overview'"
+        class="relative flex min-h-0 flex-1 flex-col"
+      >
+        <section class="min-h-0 flex-1">
+          <div class="flex min-h-full flex-col">
+            <div class="layout-column layout-boundary flex min-w-0 flex-col">
+              <section
+                class="layout-section-start flex min-w-0 flex-col gap-(--layout-section-gap) pb-(--layout-section-gap)"
               >
-                <template #source>
-                  <Button
-                    variant="link"
-                    label="Connect Git repository"
-                    @click="(event: MouseEvent) => emit('connect-repository', event)"
-                  />
-                </template>
-                <p
-                  class="min-w-0 flex-1 basis-(--container-2xs) text-pretty text-body-sm text-(--text-muted)"
+                <ResourceSummaryCard
+                  :resource="resource"
+                  :created="created"
+                  @action="(event, value) => emit('resource-action', event, value)"
                 >
-                  To deploy to Production,
-                  <span class="hidden pointer-fine:inline"
-                    >drop your project anywhere on this page,
-                  </span>
-                  connect Git, or run
-                  <code class="text-body-code-sm text-(--text-default)">platform deploy</code>
-                  via the CLI.
-                </p>
-              </ResourceSummaryCard>
+                  <template #source>
+                    <Button
+                      variant="link"
+                      label="Connect Git repository"
+                      @click="(event: MouseEvent) => emit('connect-repository', event)"
+                    />
+                  </template>
+                  <p
+                    class="min-w-0 flex-1 basis-(--container-2xs) text-pretty text-body-sm text-(--text-muted)"
+                  >
+                    To deploy to Production,
+                    <span class="hidden pointer-fine:inline"
+                      >drop your project anywhere on this page,
+                    </span>
+                    connect Git, or run
+                    <code class="text-body-code-sm text-(--text-default)">platform deploy</code>
+                    via the CLI.
+                  </p>
+                </ResourceSummaryCard>
 
-              <ResourceGetStarted :name="resource.name" />
-            </section>
+                <ResourceGetStarted :name="resource.name" />
+              </section>
+            </div>
           </div>
-        </div>
-      </section>
-    </div>
-    <div
-      v-else
-      class="relative flex min-h-0 flex-1 flex-col"
-    >
-      <TabRouteEmpty
-        :label="tabLabel"
-        :href="`/resources/${resource.name}/${activeTab}`"
-      />
-    </div>
+        </section>
+      </div>
+      <div
+        v-else
+        :key="activeTab"
+        class="relative flex min-h-0 flex-1 flex-col"
+      >
+        <TabRouteEmpty
+          :label="tabLabel"
+          :href="`/resources/${resource.name}/${activeTab}`"
+        />
+      </div>
+    </Transition>
   </div>
 </template>

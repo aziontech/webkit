@@ -94,12 +94,17 @@
     to="body"
     :disabled="!teleportReady"
   >
-    <div
-      v-if="open"
-      aria-hidden="true"
-      :data-testid="`${testId}__backdrop`"
-      class="fixed inset-0 z-1099 bg-(--bg-backdrop) sm:hidden"
-    />
+    <Transition
+      enter-active-class="animate-fade-in motion-reduce:animate-none"
+      leave-active-class="animate-fade-out motion-reduce:animate-none"
+    >
+      <div
+        v-if="open"
+        aria-hidden="true"
+        :data-testid="`${testId}__backdrop`"
+        class="fixed inset-0 z-1099 bg-(--bg-backdrop) sm:hidden"
+      />
+    </Transition>
     <Transition
       enter-active-class="animate-popup-scale-in motion-reduce:animate-none"
       leave-active-class="animate-popup-scale-out motion-reduce:animate-none"

@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 4
 template: 2
-checksum: 401c7b93137047c911a0d868fc2d38bec041337c6bd3e45a8540c0dfdb64e909
+checksum: 0aca6d4bea2c8f5c7ddbb77b5d9517597c9d1be71eb61a9cefe73eb7a12dca19
 created: 2026-11-19
 last_updated: 2026-11-27
 ---
@@ -111,11 +111,11 @@ _none_
 
 ## Motion & Animations
 
-| Trigger                  | Animation / Transition                                     | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback                   |
-| ------------------------ | ---------------------------------------------------------- | ------------------------------------------------------ | ----------------------------------------- |
-| loading indicator        | `Spinner` (inside `IconButton`)                            | semantic (Spinner's own)                               | `Spinner`'s own `motion-reduce:` fallback |
-| hover/focus state change | inherited from `IconButton`, `Button` and `Slider`         | inherited                                              | inherited `motion-reduce:transition-none` |
-| transcript open / close  | `transition-[rotate] duration-150 ease-out` on the chevron | semantic                                               | `motion-reduce:transition-none`           |
+| Trigger                  | Animation / Transition                                                             | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback                   |
+| ------------------------ | ---------------------------------------------------------------------------------- | ------------------------------------------------------ | ----------------------------------------- |
+| loading indicator        | `Spinner` (inside `IconButton`)                                                    | semantic (Spinner's own)                               | `Spinner`'s own `motion-reduce:` fallback |
+| hover/focus state change | inherited from `IconButton`, `Button` and `Slider`                                 | inherited                                              | inherited `motion-reduce:transition-none` |
+| transcript open / close  | `transition-[rotate] duration-moderate-01 ease-productive-entrance` on the chevron | semantic                                               | `motion-reduce:transition-none`           |
 
 ## Tokens
 

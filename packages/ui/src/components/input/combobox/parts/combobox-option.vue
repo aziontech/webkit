@@ -38,7 +38,7 @@
 
   const OPTION_CLASS =
     'flex min-h-8 cursor-pointer select-none items-center gap-(--spacing-sm) rounded-(--shape-control) border-y border-transparent bg-clip-padding ' +
-    'forced-colors:border-y-0 px-(--spacing-sm) py-(--spacing-2xs) text-start text-label-sm text-(--text-default) transition-colors duration-150 ease-out ' +
+    'forced-colors:border-y-0 px-(--spacing-sm) py-(--spacing-2xs) text-start text-label-sm text-(--text-default) transition-colors duration-moderate-01 ease-productive-entrance ' +
     'hover:bg-(--bg-hover) ' +
     'data-[active]:bg-(--bg-hover) ' +
     'data-[selected]:bg-(--bg-selected) ' +

@@ -17,7 +17,7 @@ interface InputFrameProps {
 
 const FRAME_CLASS =
   'relative inline-flex items-center w-full cursor-text rounded-(--shape-control) border border-(--border-input) bg-(--bg-surface) ' +
-  'text-(--text-default) transition-colors duration-150 ease-out motion-reduce:transition-none ' +
+  'text-(--text-default) transition-colors duration-moderate-01 ease-productive-entrance motion-reduce:transition-none ' +
   '[&:not(:focus-within):not([data-disabled]):not([data-readonly])]:hover:border-(--border-strong) ' +
   'focus-within:outline-none focus-within:ring-2 focus-within:ring-(--ring-color) focus-within:ring-offset-2 ' +
   'focus-within:ring-offset-[var(--input-ring-offset,var(--bg-canvas))] ' +

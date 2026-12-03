@@ -189,12 +189,13 @@
 
   const ITEM_DESCRIPTION_CLASS =
     'm-0 max-w-(--container-sm) pt-(--spacing-sm) text-body-md text-(--text-muted) transition-[opacity,translate] duration-moderate-02 ease-productive-entrance ' +
-    'motion-reduce:transition-none lg:translate-y-(--spacing-sm) lg:opacity-0 lg:group-data-[active]:translate-y-0 lg:group-data-[active]:opacity-100 lg:group-data-[active]:delay-100'
+    'motion-reduce:transition-none lg:translate-y-(--spacing-sm) lg:opacity-0 ' +
+    'lg:group-data-[active]:translate-y-0 lg:group-data-[active]:opacity-100 lg:group-data-[active]:[transition-delay:var(--transition-duration-fast-02)]'
 
   const ITEM_ACTIONS_CLASS =
     'mt-(--spacing-xl) flex items-center gap-(--spacing-sm) transition-[opacity,translate] duration-moderate-02 ease-productive-entrance ' +
     'motion-reduce:transition-none lg:invisible lg:mt-auto lg:translate-y-(--spacing-sm) lg:pt-(--spacing-xl) lg:opacity-0 lg:group-data-[active]:visible ' +
-    'lg:group-data-[active]:translate-y-0 lg:group-data-[active]:opacity-100 lg:group-data-[active]:delay-200'
+    'lg:group-data-[active]:translate-y-0 lg:group-data-[active]:opacity-100 lg:group-data-[active]:[transition-delay:var(--transition-duration-moderate-02)]'
 </script>
 
 <template>

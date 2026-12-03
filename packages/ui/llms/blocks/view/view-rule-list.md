@@ -5,7 +5,7 @@
 - Surface: app
 - Source: `blocks/view/view-rule-list/view-rule-list.vue` in `@aziontech/ui`
 - MCP: `get_block("view/view-rule-list")`
-- Components: [Accordion](../../components/accordion.md), [Alert](../../components/alert.md), [AttributeEditor](../../components/attribute-editor.md), [Button](../../components/button.md), [Card](../../components/card.md), [Combobox](../../components/combobox.md), [DataTable](../../components/data-table.md), `DialogContent`, `DialogDescription`, [Dialog](../../components/dialog.md), `DialogTitle`, `DrawerContent`, [Drawer](../../components/drawer.md), `DrawerTitle`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), `FieldDescription`, [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [PageHeader](../../components/page-header.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [RadioGroup](../../components/radio-group.md), [SaveBar](../../components/save-bar.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Switch](../../components/switch.md), `TableCellTime`, [Tag](../../components/tag.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-shortcuts`
+- Components: [Accordion](../../components/accordion.md), [Alert](../../components/alert.md), [AttributeEditor](../../components/attribute-editor.md), [Button](../../components/button.md), [Card](../../components/card.md), [Combobox](../../components/combobox.md), [DataTable](../../components/data-table.md), `DialogContent`, `DialogDescription`, [Dialog](../../components/dialog.md), `DialogTitle`, `DrawerContent`, [Drawer](../../components/drawer.md), `DrawerTitle`, [DropdownMenu](../../components/dropdown-menu.md), [EmptyState](../../components/empty-state.md), [Field](../../components/field.md), `FieldDescription`, [IconButton](../../components/icon-button.md), [Input](../../components/input.md), [Item](../../components/item.md), [Kbd](../../components/kbd.md), [PageHeader](../../components/page-header.md), `PanelBody`, `PanelFooter`, `PanelHeader`, [RadioGroup](../../components/radio-group.md), [SaveBar](../../components/save-bar.md), [Select](../../components/select.md), [SettingsGroup](../../components/settings-group.md), [SettingsRow](../../components/settings-row.md), [Skeleton](../../components/skeleton.md), [Switch](../../components/switch.md), `TableCellTime`, [Tag](../../components/tag.md), [Toast](../../components/toast.md), [Tooltip](../../components/tooltip.md), `use-shortcuts`
 - Skills: `azion-ui-lists`, `azion-ui-tables`, `azion-ui-form`, `azion-ui-errors`
 
 ## Asked as
@@ -38,9 +38,9 @@ This block is a page body: render it in the default slot of `ConsoleLayout` (`sh
 
 A medium `Input` with a search icon, named "Search rules", matching name, description and author. While it holds text, an info `Alert` says reordering is off and how to turn it back on; phases with matches open, and each trigger reads "n of total".
 
-### C. Phases — `Card`, `Accordion` (required)
+### C. Phases — `Card`, `Accordion`, `Skeleton` (required)
 
-A flush `Card` holding an `Accordion` with `type="multiple"`, `size="large"`, the arrow on the start side, one item per phase, all open by default. Each trigger is an `h2` reading "Request phase" with the rule count in muted tabular figures. A resource with a single phase keeps the same anatomy with one item.
+A flush `Card` holding an `Accordion` with `type="multiple"`, `size="large"`, the arrow on the start side, one item per phase, all open by default. Each trigger is an `h2` reading "Request phase" with the rule count in muted tabular figures. While the rules load, a small `Skeleton` stands in for the count. A resource with a single phase keeps the same anatomy with one item.
 
 ### D. Rules table — `DataTable`, `Tag`, `Field`, `Switch`, `TableCellTime` (required)
 
@@ -210,6 +210,7 @@ Each variant is the same screen in another state: `get_block("view/view-rule-lis
   import Kbd from '@aziontech/ui/kbd'
   import PageHeader from '@aziontech/ui/page-header'
   import SaveBar from '@aziontech/ui/save-bar'
+  import Skeleton from '@aziontech/ui/skeleton'
   import { toast } from '@aziontech/ui/toast'
   import { useShortcuts, useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
   import { computed, reactive, ref, watch } from 'vue'
@@ -223,6 +224,7 @@ Each variant is the same screen in another state: `get_block("view/view-rule-lis
     ALL_PHASES,
     matchesSearch,
     pageDescription,
+    phaseCount,
     ruleColumns,
     type RuleListDraft
   } from './lib/rule-list'
@@ -528,16 +530,18 @@ Each variant is the same screen in another state: `get_block("view/view-rule-lis
                   <span class="flex min-w-0 items-center gap-(--spacing-sm)">
                     <span class="truncate">{{ group.label }} phase</span>
                     <span
-                      class="shrink-0 text-body-xs tabular-nums text-(--text-muted)"
+                      class="flex shrink-0 items-center text-body-xs tabular-nums text-(--text-muted)"
+                      :data-loading="loading || null"
                       :data-testid="`rule-list__count-${group.value}`"
                     >
-                      {{
-                        loading
-                          ? 'Loading'
-                          : searching
-                            ? `${group.items.length} of ${group.total}`
-                            : `${group.total} ${group.total === 1 ? 'rule' : 'rules'}`
-                      }}
+                      <Skeleton
+                        v-if="loading"
+                        width="var(--size-12)"
+                        height="var(--size-3)"
+                      />
+                      <span class="in-data-[loading]:sr-only">{{
+                        loading ? 'Loading' : phaseCount(group.items.length, group.total, searching)
+                      }}</span>
                     </span>
                   </span>
                 </Accordion.Trigger>
@@ -2248,6 +2252,9 @@ export const pageDescription = (subject: string) =>
   subject === 'firewall'
     ? 'Rules run top to bottom on every request this firewall sees, until one of them refuses it. Turn a rule off to skip it without losing its place.'
     : 'Rules run top to bottom within each phase, so their order is their behavior. Turn a rule off to skip it without losing its place.'
+
+export const phaseCount = (shown: number, total: number, searching: boolean) =>
+  searching ? `${shown} of ${total}` : `${total} ${total === 1 ? 'rule' : 'rules'}`
 ```
 
 ## `parts/rule-behaviors-card.vue`

@@ -4,7 +4,7 @@ category: navigation
 structure: monolithic
 status: implemented
 spec_version: 7
-checksum: 70c15ea1c6b649c3801f78c2b6013e71a18a516e892dc64e8cd2f8298122e581
+checksum: 8c68a83b716cbe793a20859da7ec6938355f75b16c4a13ef8c530564ec1f15ac
 created: 2026-05-22
 last_updated: 2026-11-21
 figma:
@@ -110,9 +110,9 @@ Helps users move between views or sections. Migrated from the existing implement
 
 ## Motion & Animations
 
-| Trigger      | Animation / Transition                    | Token  | Reduced-motion fallback         |
-| ------------ | ----------------------------------------- | ------ | ------------------------------- |
-| state change | `transition-colors duration-150 ease-out` | inline | `motion-reduce:transition-none` |
+| Trigger      | Animation / Transition                                            | Token  | Reduced-motion fallback         |
+| ------------ | ----------------------------------------------------------------- | ------ | ------------------------------- |
+| state change | `transition-colors duration-moderate-01 ease-productive-entrance` | inline | `motion-reduce:transition-none` |
 
 ## Tokens
 

@@ -130,14 +130,14 @@
     'data-[frozen=end]:before:from-transparent data-[frozen=end]:before:to-[var(--table-row-bg,var(--bg-surface))]'
 
   const SORT_CLASS =
-    'flex h-full shrink-0 items-center justify-center opacity-0 transition-opacity duration-150 ease-out ' +
+    'flex h-full shrink-0 items-center justify-center opacity-0 transition-opacity duration-moderate-01 ease-productive-entrance ' +
     'motion-reduce:transition-none group-hover/head:opacity-100 focus-within:opacity-100 ' +
     'group-data-[sort=ascending]/head:opacity-100 group-data-[sort=descending]/head:opacity-100'
 
   const RESIZE_CLASS =
     'absolute inset-y-0 end-0 z-20 w-2 shrink-0 cursor-col-resize touch-none select-none ' +
-    "before:absolute before:inset-y-2 before:end-0 before:w-[2px] before:rounded-full before:bg-transparent before:content-[''] before:transition-colors before:duration-150 " +
-    'before:ease-out motion-reduce:before:transition-none hover:before:bg-(--border-strong) ' +
+    "before:absolute before:inset-y-2 before:end-0 before:w-[2px] before:rounded-full before:bg-transparent before:content-[''] before:transition-colors before:duration-moderate-01 " +
+    'before:ease-productive-entrance motion-reduce:before:transition-none hover:before:bg-(--border-strong) ' +
     'data-[resizing]:before:bg-(--ring-color)'
 </script>
 

@@ -135,3 +135,27 @@ describe('useAppNavigation', () => {
     expect(blocks.flatMap((block) => block.items.map((item) => item.id))).toEqual(['home'])
   })
 })
+
+describe('useAppNavigation currentPage', () => {
+  const route = (path: string, components: Record<string, unknown>) => ({
+    path,
+    matched: [{ components }]
+  })
+
+  it('keeps the page when a route only adds an overlay view over the same page', () => {
+    const table = {}
+    const dialog = {}
+    const details = {}
+    const router = { push: vi.fn(), currentRoute: ref(route('/resources', { default: table })) }
+    const { currentPage } = setup(router as unknown as ReturnType<typeof fakeRouter>)
+    expect(currentPage.value).toBe('/resources')
+    router.currentRoute.value = route('/resources/1/delete', { default: table, dialog })
+    expect(currentPage.value).toBe('/resources')
+    router.currentRoute.value = route('/resources', { default: table })
+    expect(currentPage.value).toBe('/resources')
+    router.currentRoute.value = route('/resources/1', { default: details })
+    expect(currentPage.value).toBe('/resources/1')
+    router.currentRoute.value = route('/resources/2', { default: details })
+    expect(currentPage.value).toBe('/resources/2')
+  })
+})

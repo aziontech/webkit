@@ -8,7 +8,7 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=2053-7649
   node_id: 2053:7649
-checksum: ea4527cd513e4837a08920d7d6e998e288bec0ab66c140a2ab7881b099a2b660
+checksum: e64f4ae4ce8390582a58e25785ce4fea8cbbc9d5b30acdaea7d16f6ec0da9198
 created: 2026-11-15
 last_updated: 2026-11-27
 ---
@@ -174,9 +174,9 @@ An editable, spreadsheet-like grid: rows of records and typed columns where peop
 
 ## Motion & Animations
 
-| Trigger                 | Animation / Transition                    | Token  | Reduced-motion fallback         |
-| ----------------------- | ----------------------------------------- | ------ | ------------------------------- |
-| row hover / cell select | `transition-colors duration-150 ease-out` | inline | `motion-reduce:transition-none` |
+| Trigger                 | Animation / Transition                                            | Token  | Reduced-motion fallback         |
+| ----------------------- | ----------------------------------------------------------------- | ------ | ------------------------------- |
+| row hover / cell select | `transition-colors duration-moderate-01 ease-productive-entrance` | inline | `motion-reduce:transition-none` |
 
 ## Tokens
 

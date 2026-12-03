@@ -349,69 +349,75 @@ Each variant is the same screen in another state: `get_block("state/state-async-
         </template>
       </PageHeader>
 
-      <div
-        v-if="status === 'error'"
-        key="status-failed"
-        class="[--popup-origin:top] layout-section-start animate-popup-scale-in motion-reduce:animate-none"
+      <Transition
+        mode="out-in"
+        enter-active-class="animate-fade-in motion-reduce:animate-none"
+        leave-active-class="animate-fade-out motion-reduce:animate-none"
       >
-        <Alert
-          severity="danger"
-          :label="error"
+        <div
+          v-if="status === 'error'"
+          key="status-failed"
+          class="layout-section-start"
         >
-          <template #actions>
-            <div class="flex items-center gap-(--spacing-xs)">
-              <Button
-                label="Edit"
-                variant="ghost"
-                size="medium"
-                @click="edit"
-              />
-              <Button
-                label="Redeploy"
-                variant="secondary"
-                size="medium"
-                icon="az az-refresh"
-                @click="redeploy"
-              />
-            </div>
-          </template>
-        </Alert>
-      </div>
+          <Alert
+            severity="danger"
+            :label="error"
+          >
+            <template #actions>
+              <div class="flex items-center gap-(--spacing-xs)">
+                <Button
+                  label="Edit"
+                  variant="ghost"
+                  size="medium"
+                  @click="edit"
+                />
+                <Button
+                  label="Redeploy"
+                  variant="secondary"
+                  size="medium"
+                  icon="az az-refresh"
+                  @click="redeploy"
+                />
+              </div>
+            </template>
+          </Alert>
+        </div>
 
-      <div
-        v-else-if="status === 'success' && deployment"
-        key="status-live"
-        class="[--popup-origin:top] layout-section-start animate-popup-scale-in motion-reduce:animate-none"
-      >
-        <Alert
-          severity="success"
-          :label="`${REPO.name} is live at ${deployment.domain}. It took ${deployment.attempts} attempt${deployment.attempts > 1 ? 's' : ''}.`"
+        <div
+          v-else-if="status === 'success' && deployment"
+          key="status-live"
+          class="layout-section-start"
         >
-          <template #actions>
-            <div class="flex items-center gap-(--spacing-xs)">
-              <Button
-                label="Edit"
-                variant="ghost"
-                size="medium"
-                @click="edit"
-              />
-              <Button
-                label="Redeploy"
-                variant="ghost"
-                size="medium"
-                icon="az az-refresh"
-                @click="redeploy"
-              />
-              <Button
-                label="Open service"
-                variant="secondary"
-                size="medium"
-                @click="emit('open-service', $event)"
-              />
-            </div>
-          </template>
-        </Alert>
-      </div>
+          <Alert
+            severity="success"
+            :label="`${REPO.name} is live at ${deployment.domain}. It took ${deployment.attempts} attempt${deployment.attempts > 1 ? 's' : ''}.`"
+          >
+            <template #actions>
+              <div class="flex items-center gap-(--spacing-xs)">
+                <Button
+                  label="Edit"
+                  variant="ghost"
+                  size="medium"
+                  @click="edit"
+                />
+                <Button
+                  label="Redeploy"
+                  variant="ghost"
+                  size="medium"
+                  icon="az az-refresh"
+                  @click="redeploy"
+                />
+                <Button
+                  label="Open service"
+                  variant="secondary"
+                  size="medium"
+                  @click="emit('open-service', $event)"
+                />
+              </div>
+            </template>
+          </Alert>
+        </div>
+      </Transition>
 
       <div
         v-if="status === 'running' || (status === 'error' && steps.length)"

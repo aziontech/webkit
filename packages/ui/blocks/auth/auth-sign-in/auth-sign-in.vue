@@ -121,7 +121,19 @@
   const heading = computed(() => stepHeading(step.value, copy.value, resetEmail.value))
   const primaryAction = computed(() => stepPrimaryAction(step.value, copy.value))
 
-  const focusField = (id: string) => nextTick(() => document.getElementById(id)?.focus())
+  let pendingFocus = ''
+
+  const focusField = (id: string) =>
+    nextTick(() => {
+      const field = document.getElementById(id)
+      pendingFocus = field ? '' : id
+      field?.focus()
+    })
+
+  const onStepEnter = () => {
+    if (pendingFocus) document.getElementById(pendingFocus)?.focus()
+    pendingFocus = ''
+  }
 
   const showOutcome = () => {
     cardNotice.value = noticeFromProps()
@@ -273,59 +285,69 @@
         :disabled="verifying"
       >
         <legend class="sr-only">{{ heading.title }}</legend>
-        <SignInProviders
-          v-if="step === 'email'"
-          :copy="copy"
-          :loading="providersLoading"
-          :last-used="lastUsed"
-          @provider-click="(event, provider) => emit('provider-click', event, provider)"
-        />
+        <Transition
+          mode="out-in"
+          enter-active-class="animate-content-enter motion-reduce:animate-none"
+          @enter="onStepEnter"
+        >
+          <div
+            v-if="step === 'email'"
+            class="flex min-w-0 flex-col"
+          >
+            <SignInProviders
+              :copy="copy"
+              :loading="providersLoading"
+              :last-used="lastUsed"
+              @provider-click="(event, provider) => emit('provider-click', event, provider)"
+            />
 
-        <div v-if="step === 'email'">
-          <EmailField
-            id="login-email"
-            v-model="email"
-            name="email"
-            :label="copy.email"
-            autocomplete="username"
-            :error="errors.email"
-            @update:model-value="errors.email = ''"
+            <div>
+              <EmailField
+                id="login-email"
+                v-model="email"
+                name="email"
+                :label="copy.email"
+                autocomplete="username"
+                :error="errors.email"
+                @update:model-value="errors.email = ''"
+              />
+            </div>
+          </div>
+
+          <PasswordStep
+            v-else-if="step === 'password'"
+            v-model="password"
+            v-model:error="errors.password"
+            :copy="copy"
+            :email="email"
+            @back="backToEmail"
+            @forgot-password="forgotPassword"
           />
-        </div>
 
-        <PasswordStep
-          v-else-if="step === 'password'"
-          v-model="password"
-          v-model:error="errors.password"
-          :copy="copy"
-          :email="email"
-          @back="backToEmail"
-          @forgot-password="forgotPassword"
-        />
+          <ResetStep
+            v-else-if="step === 'reset'"
+            v-model="resetEmail"
+            v-model:error="errors.resetEmail"
+            :copy="copy"
+            @back="backToSignIn"
+          />
 
-        <ResetStep
-          v-else-if="step === 'reset'"
-          v-model="resetEmail"
-          v-model:error="errors.resetEmail"
-          :copy="copy"
-          @back="backToSignIn"
-        />
+          <NewPasswordStep
+            v-else-if="step === 'new-password'"
+            v-model:new-password="newPassword"
+            v-model:confirm-password="confirmPassword"
+            v-model:new-password-error="errors.newPassword"
+            v-model:confirm-password-error="errors.confirmPassword"
+            :copy="copy"
+          />
 
-        <NewPasswordStep
-          v-else-if="step === 'new-password'"
-          v-model:new-password="newPassword"
-          v-model:confirm-password="confirmPassword"
-          v-model:new-password-error="errors.newPassword"
-          v-model:confirm-password-error="errors.confirmPassword"
-          :copy="copy"
-        />
-
-        <SentStep
-          v-else
-          :copy="copy"
-          @resend="resendEmail"
-          @open-reset="openResetLink"
-        />
+          <SentStep
+            v-else
+            :copy="copy"
+            @resend="resendEmail"
+            @open-reset="openResetLink"
+          />
+        </Transition>
       </fieldset>
 
       <div class="relative">

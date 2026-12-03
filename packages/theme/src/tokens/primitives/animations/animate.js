@@ -61,50 +61,54 @@ export const animate = {
 }
 
 export const useWhen = {
-  'page-enter':
-    'A page arriving on a route change — on the CONTENT ZONE only, never the shell. The chrome is the same before and after, and sliding it announces a reload that did not happen. Key it on the route path so a component serving several paths still replays it. Nothing inside the page may animate on mount at the same time: the two run in lockstep and read as one element travelling on a diagonal.',
-  'content-enter':
-    'Content settling INSIDE a page that is already on screen — a loading window resolving, a filtered list swapping, a step changing. Never on first paint of a page whose own entrance is already running (use it after that entrance, or after a wire). Stagger a follower with --content-enter-delay.',
-  spin: 'Indeterminate circular spinners (loading icons).',
-  shimmer: 'Skeleton shimmer sweep while content loads.',
-  blink:
-    'Text caret / terminal cursor blink while text is being typed or streamed (stops when the typing does).',
-  'spin-settle':
-    'One eased revolution, then still (4.2s): a decorative rotating glow that must stop by itself within 5 seconds (WCAG 2.2.2). Ends on its start frame.',
-  'ping-settle':
-    'Three attention rings radiating from a small element, then still (3s): draws the eye once without looping (WCAG 2.2.2). Remount the element to replay it.',
-  'pulse-settle':
-    'Two opacity pulses, then still at full strength (4s): a decorative pulse that must stop by itself within 5 seconds (WCAG 2.2.2). Keep any stagger delay under 1s so the last pulse still ends within 5 seconds.',
-  'blink-settle':
-    'Four caret blinks, then a solid caret (4s): a decorative cursor that must stop by itself within 5 seconds (WCAG 2.2.2).',
+  spin: 'Owned by the Spinner component: render <Spinner /> (or the loading prop of Button, IconButton and StatusIndicator), never the class on an icon. For a wait whose length is unknown. Not for a live status (status-pulse) or decoration (spin-settle).',
+  shimmer:
+    'Owned by the Skeleton component: render <Skeleton />, never the class by hand. For the placeholder of content that is still loading. Not on real text or on a running step, which shows a Spinner.',
+  'progress-indeterminate':
+    'Owned by the Progress component (<Progress indeterminate />): the primary sweep of a linear bar whose end is unknown. Never by hand.',
+  'progress-indeterminate-short':
+    'Owned by the Progress component: the secondary short sweep that follows progress-indeterminate. Never by hand.',
   'status-pulse':
-    'A small status mark (a live dot, a streaming sparkle, the dots of a reply on its way) pulsing for as long as the status it shows lasts: the signal is the motion, so it stops when the status ends. Never for loading placeholders (Skeleton) or decoration (pulse-settle).',
-  'fade-in': 'Content or backdrop appearing in place (no directional origin).',
-  'fade-out': 'Content or backdrop leaving in place (pair of fade-in).',
+    'A small status mark that pulses for as long as the status lasts: a live dot, a streaming sparkle, the dots of a reply on its way (StatusIndicator with live, ResponseLoading, Reasoning, TableLiveButton, ArtifactCanvas). The motion is the signal, so it stops when the status ends. Not for a loading placeholder (Skeleton), a wait (Spinner) or decoration (pulse-settle).',
+  blink:
+    'The caret while text is being typed or streamed (StreamingResponse); it stops when the typing does. A typing loop that never ends needs a visible pause control. A caret that is only decoration is blink-settle.',
+  'blink-settle':
+    'Four caret blinks, then a solid caret (4s): a decorative cursor that stops by itself within 5 seconds (WCAG 2.2.2), as in Eyebrow and HeroTitle. Not while text is really being typed (blink).',
+  'spin-settle':
+    'One eased revolution, then still (4.2s): a decorative rotating glow that stops by itself within 5 seconds (WCAG 2.2.2), as in HighlightButton and CopyPromptButton. Ends on its start frame. Not for loading (Spinner).',
+  'ping-settle':
+    'Three attention rings radiating from a small element, then still (3s): draws the eye once without looping (WCAG 2.2.2), as in the TutorialPanel hotspot. Remount the element to replay it. Not for a status that lasts (status-pulse).',
+  'pulse-settle':
+    'Two opacity pulses, then still at full strength (4s): a decorative pulse that stops by itself within 5 seconds (WCAG 2.2.2), as in the NetworkMap points. Keep any stagger delay under 1s so the last pulse still ends within 5 seconds. Not for a live status (status-pulse).',
+  'fade-in':
+    'Something appearing in place with no direction: a backdrop, an in-page Alert or banner, a disclosure body opening, a skeleton swapping to its content in place, an overlay that covers the page. Not for an anchored popup (popup-scale-in), a side panel (slide-in-*) or content settling into a page (content-enter).',
+  'fade-out':
+    'The exit of fade-in: a backdrop, banner or overlay leaving in place. Use it as the leave-active-class of the same Transition.',
   'popup-scale-in':
-    'Anchored overlays opening (dropdown, popover, tooltip, menu); set --popup-origin.',
-  'popup-scale-out': 'Anchored overlays closing (pair of popup-scale-in).',
+    'An anchored overlay or a modal panel opening: Dropdown, Popover, Tooltip, HoverCard, Select, Combobox, DatePicker, a slash-command menu, the Dialog panel. Set --popup-origin to the side of the trigger (center for a dialog). Not for content in the page flow such as an Alert (fade-in).',
+  'popup-scale-out': 'The exit of popup-scale-in, on the same element (leave-active-class).',
   'slide-in-start':
-    'Start-anchored panel entering (sidebar, navigation drawer); flips with the reading direction. Wrap the v-if region in a Vue Transition with enter-active-class.',
-  'slide-out-start':
-    'Start-anchored panel leaving (pair of slide-in-start; use as leave-active-class).',
+    'A panel entering from the start edge: a sidebar or navigation drawer, a start-anchored Drawer, a collapsible side list. Flips with the reading direction. Wrap the v-if in a Transition with enter-active-class. Not for a bottom sheet on a phone (that slides up, which the catalog does not cover).',
+  'slide-out-start': 'The exit of slide-in-start (leave-active-class).',
   'slide-in-end':
-    'End-anchored panel entering (settings/detail drawer); flips with the reading direction.',
-  'slide-out-end': 'End-anchored panel leaving (pair of slide-in-end).',
-  'progress-indeterminate': 'Indeterminate linear progress bar (primary sweep).',
-  'progress-indeterminate-short': 'Indeterminate linear progress bar (secondary short sweep).',
+    'A panel entering from the end edge: the Drawer (settings, details, create forms), a detail panel. Flips with the reading direction.',
+  'slide-out-end': 'The exit of slide-in-end (leave-active-class).',
+  'page-enter':
+    'A page arriving on a route change, on the CONTENT ZONE only, never the shell: ConsoleLayout and the docs shell already do it, so a block rendered inside them adds nothing. A full page without a shell (create, onboarding, sign-in, error pages) puts it on its <main>, keyed on the route path. Never on a tab panel. Nothing inside the page may animate on mount at the same time: the two run in lockstep and read as one element travelling on a diagonal.',
+  'content-enter':
+    'Content settling INSIDE a page that is already on screen: loading resolving to content, a wire resolving to a result, a tab or step switching, a filtered list swapping, a row being added. Never on first paint: wrap the swap in a Transition WITHOUT appear (mode="out-in", enter-active-class="animate-content-enter motion-reduce:animate-none"), so only later swaps move. Also the scroll-into-view entrance of a marketing scene. Stagger a follower with --content-enter-delay.',
   'autoplay-progress':
-    'The hairline that fills while a rotating band (tabs, quotes, highlights) waits to advance. Set animation-duration ON THE ELEMENT to the rotation interval, key the element on the slide so it restarts, pause it with animation-play-state while the rotation holds, and anchor its transform origin at the inline start.',
+    'The hairline that fills while a rotating band (QuoteTabs, MediaTabs, ArticleHighlightSection) waits to advance. Set animation-duration ON THE ELEMENT to the rotation interval, key the element on the slide so it restarts, pause it with animation-play-state while the rotation holds, and anchor its transform origin at the inline start.',
   'flow-dash':
-    'Flowing connection along an SVG connector stroke in a node-based / network diagram. Set a stroke-dasharray whose cycle divides 24 (e.g. 4 4) so the loop is seamless.',
+    'Dashes flowing along an SVG connector that shows a LIVE status (a clone or deploy in progress, with an aria-live label); it stops when the status ends. Set a stroke-dasharray whose cycle divides 24 (e.g. 4 4) so the loop is seamless. A decorative connector is flow-dash-settle.',
   'flow-dash-settle':
-    'Marching dashes along a decorative SVG connector, six cycles then still (4.2s, WCAG 2.2.2); same stroke-dasharray contract as flow-dash. Keep the infinite flow-dash for a stroke that shows a live status.',
+    'Marching dashes along a decorative SVG connector, six cycles then still (4.2s, WCAG 2.2.2), as in FlowDiagram and the highlighted path of Diagram; same stroke-dasharray contract as flow-dash.',
   'texture-wave-a':
-    'One of the two crossing bands of a pixelate texture, drifting left and easing to a stop (4.8s, WCAG 2.2.2), holding where it lands. Set --texture-wave-shift on the element to one period of its banding measured along X, and overhang the element by that much on the side it travels toward, or the field uncovers.',
+    'Owned by the Texture component: one of the two crossing bands of a pixelate texture, drifting and easing to a stop (4.8s, WCAG 2.2.2). Set --texture-wave-shift on the element to one period of its banding measured along X, and overhang the element by that much on the side it travels toward, or the field uncovers.',
   'texture-wave-b':
-    'The counter-drifting band of that pair (pair of texture-wave-a; same --texture-wave-shift contract, opposite direction).',
+    'Owned by the Texture component: the counter-drifting band of that pair (same --texture-wave-shift contract, opposite direction).',
   'brand-marquee':
-    'A strip of logos looping forever (client trust strips, framework strips). Apply to a track holding its row exactly twice, the duplicate aria-hidden, and set animation-duration ON THE ELEMENT from the mark count so every strip on a site moves at one speed rather than one duration — a var in this shorthand would resolve at :root and never see it. Pause it on hover and focus-within so a linked mark can be reached.'
+    'Owned by the Marquee component: a strip of logos or photos looping forever, which is allowed only because Marquee pauses on hover and focus-within and shows a pause button. Render <Marquee />, never the class by hand.'
 }
 
 export default { animate, curve, duration, useWhen }

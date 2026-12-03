@@ -37,13 +37,14 @@
   }>()
 
   const TRIGGER_CLASS =
-    'relative text-label-sm inline-flex min-w-0 flex-1 items-center gap-(--spacing-xs) px-(--spacing-sm) py-(--spacing-2xs) text-(--text-default) transition-colors duration-150 ease-out ' +
+    'relative text-label-sm inline-flex min-w-0 flex-1 items-center gap-(--spacing-xs) ' +
+    'px-(--spacing-sm) py-(--spacing-2xs) text-(--text-default) transition-colors duration-moderate-01 ease-productive-entrance ' +
     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color) disabled:cursor-not-allowed disabled:text-(--text-disabled) ' +
     'data-[empty]:text-(--text-muted) ' +
     'motion-reduce:transition-none'
 
   const CHEVRON_CLASS =
-    'az az-chevron-down shrink-0 text-[length:inherit] leading-none text-(--text-muted) transition-[rotate] duration-150 ease-out ' +
+    'az az-chevron-down shrink-0 text-[length:inherit] leading-none text-(--text-muted) transition-[rotate] duration-moderate-01 ease-productive-entrance ' +
     'data-[state=open]:rotate-180 ' +
     'motion-reduce:transition-none'
 </script>

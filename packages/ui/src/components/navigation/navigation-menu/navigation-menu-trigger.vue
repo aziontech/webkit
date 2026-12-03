@@ -58,7 +58,7 @@
   const ROOT_CLASS =
     'relative z-1 inline-flex cursor-pointer items-center gap-(--spacing-xs) pointer-coarse:min-h-11 ' +
     'rounded-(--shape-button) bg-transparent px-(--spacing-sm) py-(--spacing-xs) ' +
-    'no-underline transition-colors duration-moderate-02 ease-in-out motion-reduce:transition-none ' +
+    'no-underline transition-colors duration-moderate-02 ease-productive-entrance motion-reduce:transition-none ' +
     'text-label-md text-(--text-default) ' +
     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color) ' +
     'focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas) ' +

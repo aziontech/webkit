@@ -38,38 +38,43 @@
 </script>
 
 <template>
-  <FirstUseLoading v-if="loading" />
-  <div
-    v-else
-    class="flex flex-col items-start gap-(--spacing-lg)"
+  <Transition
+    mode="out-in"
+    enter-active-class="animate-content-enter motion-reduce:animate-none"
   >
-    <Card
-      :padded="false"
-      class="w-full"
+    <FirstUseLoading v-if="loading" />
+    <div
+      v-else
+      class="flex flex-col items-start gap-(--spacing-lg)"
     >
-      <template #default>
-        <EmptyState
-          icon="az az-box"
-          :title="title"
-          :description="description"
-        >
-          <template #actions>
-            <Link
-              label="Documentation"
-              :href="docsHref"
-              target="_blank"
-            />
-          </template>
-        </EmptyState>
+      <Card
+        :padded="false"
+        class="w-full"
+      >
+        <template #default>
+          <EmptyState
+            icon="az az-box"
+            :title="title"
+            :description="description"
+          >
+            <template #actions>
+              <Link
+                label="Documentation"
+                :href="docsHref"
+                target="_blank"
+              />
+            </template>
+          </EmptyState>
 
-        <FirstUseMethods
-          :command="command"
-          @import="(event: MouseEvent) => emit('import', event)"
-          @create="(event: MouseEvent) => emit('create', event)"
-        />
-      </template>
-    </Card>
+          <FirstUseMethods
+            :command="command"
+            @import="(event: MouseEvent) => emit('import', event)"
+            @create="(event: MouseEvent) => emit('create', event)"
+          />
+        </template>
+      </Card>
 
-    <FirstUsePromos :agent-setup-href="agentSetupHref" />
-  </div>
+      <FirstUsePromos :agent-setup-href="agentSetupHref" />
+    </div>
+  </Transition>
 </template>

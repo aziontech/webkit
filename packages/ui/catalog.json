@@ -1778,107 +1778,379 @@
   "animationGuide": {
    "autoplay-progress": {
     "value": "autoplayProgress 2100ms linear forwards",
-    "useWhen": "The hairline that fills while a rotating band (tabs, quotes, highlights) waits to advance. Set animation-duration ON THE ELEMENT to the rotation interval, key the element on the slide so it restarts, pause it with animation-play-state while the rotation holds, and anchor its transform origin at the inline start."
+    "useWhen": "The hairline that fills while a rotating band (QuoteTabs, MediaTabs, ArticleHighlightSection) waits to advance. Set animation-duration ON THE ELEMENT to the rotation interval, key the element on the slide so it restarts, pause it with animation-play-state while the rotation holds, and anchor its transform origin at the inline start.",
+    "usedBy": {
+     "components": [
+      "ArticleHighlightSection",
+      "MediaTabs",
+      "QuoteTabs"
+     ],
+     "blocks": []
+    }
    },
    "blink": {
     "value": "blink 1s step-end infinite",
-    "useWhen": "Text caret / terminal cursor blink while text is being typed or streamed (stops when the typing does)."
+    "useWhen": "The caret while text is being typed or streamed (StreamingResponse); it stops when the typing does. A typing loop that never ends needs a visible pause control. A caret that is only decoration is blink-settle.",
+    "usedBy": {
+     "components": [
+      "ClosingCallToActionSection",
+      "StreamingResponse"
+     ],
+     "blocks": []
+    }
    },
    "blink-settle": {
     "value": "blink 1s step-end 4",
-    "useWhen": "Four caret blinks, then a solid caret (4s): a decorative cursor that must stop by itself within 5 seconds (WCAG 2.2.2)."
+    "useWhen": "Four caret blinks, then a solid caret (4s): a decorative cursor that stops by itself within 5 seconds (WCAG 2.2.2), as in Eyebrow and HeroTitle. Not while text is really being typed (blink).",
+    "usedBy": {
+     "components": [
+      "Eyebrow"
+     ],
+     "blocks": []
+    }
    },
    "brand-marquee": {
     "value": "brandMarquee 59s linear infinite",
-    "useWhen": "A strip of logos looping forever (client trust strips, framework strips). Apply to a track holding its row exactly twice, the duplicate aria-hidden, and set animation-duration ON THE ELEMENT from the mark count so every strip on a site moves at one speed rather than one duration — a var in this shorthand would resolve at :root and never see it. Pause it on hover and focus-within so a linked mark can be reached."
+    "useWhen": "Owned by the Marquee component: a strip of logos or photos looping forever, which is allowed only because Marquee pauses on hover and focus-within and shows a pause button. Render <Marquee />, never the class by hand.",
+    "usedBy": {
+     "components": [
+      "Marquee"
+     ],
+     "blocks": []
+    }
    },
    "content-enter": {
     "value": "contentEnter 240ms cubic-bezier(0.39, 0.57, 0.56, 1) var(--content-enter-delay, 0s) backwards",
-    "useWhen": "Content settling INSIDE a page that is already on screen — a loading window resolving, a filtered list swapping, a step changing. Never on first paint of a page whose own entrance is already running (use it after that entrance, or after a wire). Stagger a follower with --content-enter-delay."
+    "useWhen": "Content settling INSIDE a page that is already on screen: loading resolving to content, a wire resolving to a result, a tab or step switching, a filtered list swapping, a row being added. Never on first paint: wrap the swap in a Transition WITHOUT appear (mode=\"out-in\", enter-active-class=\"animate-content-enter motion-reduce:animate-none\"), so only later swaps move. Also the scroll-into-view entrance of a marketing scene. Stagger a follower with --content-enter-delay.",
+    "usedBy": {
+     "components": [
+      "CliTerminalSection",
+      "ConsoleApplicationScene",
+      "ConsoleMockup",
+      "HeroSection",
+      "Tabs",
+      "Wizard"
+     ],
+     "blocks": [
+      "account/account-billing",
+      "account/account-user-profile",
+      "auth/auth-sign-in",
+      "create/create-deploy-drawer",
+      "create/create-deploy-success",
+      "create/create-deploy-template",
+      "create/create-ticket",
+      "dashboard/dashboard-home",
+      "detail/detail-dns-zone",
+      "detail/detail-resource",
+      "detail/detail-version",
+      "edit/edit-function",
+      "edit/edit-resource",
+      "settings/settings-form",
+      "state/state-first-use",
+      "state/state-form-validation",
+      "view/view-marketplace",
+      "view/view-query-editor",
+      "view/view-template-browser"
+     ]
+    }
    },
    "fade-in": {
     "value": "fadeIn 220ms ease-in-out",
-    "useWhen": "Content or backdrop appearing in place (no directional origin)."
+    "useWhen": "Something appearing in place with no direction: a backdrop, an in-page Alert or banner, a disclosure body opening, a skeleton swapping to its content in place, an overlay that covers the page. Not for an anchored popup (popup-scale-in), a side panel (slide-in-*) or content settling into a page (content-enter).",
+    "usedBy": {
+     "components": [
+      "Accordion",
+      "ClosingCallToActionSection",
+      "ConsoleApplicationScene",
+      "Conversation",
+      "DatePicker",
+      "Dialog",
+      "DocFrame",
+      "Drawer",
+      "FileDropzone",
+      "MediaScroll",
+      "PricingCard",
+      "Reasoning",
+      "Sidebar",
+      "StreamingResponse",
+      "SubagentCard",
+      "Tabs",
+      "ToolCall",
+      "UploadProgress"
+     ],
+     "blocks": [
+      "dashboard/dashboard-home",
+      "detail/detail-deployment-logs",
+      "detail/detail-resource",
+      "state/state-async-submit",
+      "state/state-page-skeleton",
+      "state/state-project-intake"
+     ]
+    }
    },
    "fade-out": {
     "value": "fadeOut 220ms ease-in-out",
-    "useWhen": "Content or backdrop leaving in place (pair of fade-in)."
+    "useWhen": "The exit of fade-in: a backdrop, banner or overlay leaving in place. Use it as the leave-active-class of the same Transition.",
+    "usedBy": {
+     "components": [
+      "Accordion",
+      "Conversation",
+      "DatePicker",
+      "Dialog",
+      "DocFrame",
+      "Drawer",
+      "FileDropzone",
+      "MediaScroll",
+      "PricingCard",
+      "Reasoning",
+      "Sidebar",
+      "SubagentCard",
+      "Tabs",
+      "ToolCall"
+     ],
+     "blocks": [
+      "dashboard/dashboard-home",
+      "detail/detail-resource",
+      "state/state-async-submit",
+      "state/state-project-intake"
+     ]
+    }
    },
    "flow-dash": {
     "value": "flowDash 700ms linear infinite",
-    "useWhen": "Flowing connection along an SVG connector stroke in a node-based / network diagram. Set a stroke-dasharray whose cycle divides 24 (e.g. 4 4) so the loop is seamless."
+    "useWhen": "Dashes flowing along an SVG connector that shows a LIVE status (a clone or deploy in progress, with an aria-live label); it stops when the status ends. Set a stroke-dasharray whose cycle divides 24 (e.g. 4 4) so the loop is seamless. A decorative connector is flow-dash-settle.",
+    "usedBy": {
+     "components": [],
+     "blocks": [
+      "detail/detail-deployment-logs"
+     ]
+    }
    },
    "flow-dash-settle": {
     "value": "flowDash 700ms linear 6",
-    "useWhen": "Marching dashes along a decorative SVG connector, six cycles then still (4.2s, WCAG 2.2.2); same stroke-dasharray contract as flow-dash. Keep the infinite flow-dash for a stroke that shows a live status."
+    "useWhen": "Marching dashes along a decorative SVG connector, six cycles then still (4.2s, WCAG 2.2.2), as in FlowDiagram and the highlighted path of Diagram; same stroke-dasharray contract as flow-dash.",
+    "usedBy": {
+     "components": [
+      "Diagram",
+      "FlowDiagram"
+     ],
+     "blocks": []
+    }
    },
    "page-enter": {
     "value": "pageEnter 240ms cubic-bezier(0.39, 0.57, 0.56, 1)",
-    "useWhen": "A page arriving on a route change — on the CONTENT ZONE only, never the shell. The chrome is the same before and after, and sliding it announces a reload that did not happen. Key it on the route path so a component serving several paths still replays it. Nothing inside the page may animate on mount at the same time: the two run in lockstep and read as one element travelling on a diagonal."
+    "useWhen": "A page arriving on a route change, on the CONTENT ZONE only, never the shell: ConsoleLayout and the docs shell already do it, so a block rendered inside them adds nothing. A full page without a shell (create, onboarding, sign-in, error pages) puts it on its <main>, keyed on the route path. Never on a tab panel. Nothing inside the page may animate on mount at the same time: the two run in lockstep and read as one element travelling on a diagonal.",
+    "usedBy": {
+     "components": [
+      "ConsoleApplicationScene",
+      "ConsoleLayout",
+      "ConsoleTraceScene",
+      "DocLayout",
+      "SiteLayout"
+     ],
+     "blocks": [
+      "account/account-onboarding-form",
+      "account/account-team-permissions",
+      "auth/auth-sign-in",
+      "create/create-deploy-template",
+      "create/create-hub",
+      "create/create-page",
+      "create/create-release-impact",
+      "create/create-ticket",
+      "create/create-wizard",
+      "state/state-edge-error-page",
+      "state/state-form-validation",
+      "view/view-query-editor"
+     ]
+    }
    },
    "ping-settle": {
     "value": "ping 1s cubic-bezier(0, 0, 0.2, 1) 3",
-    "useWhen": "Three attention rings radiating from a small element, then still (3s): draws the eye once without looping (WCAG 2.2.2). Remount the element to replay it."
+    "useWhen": "Three attention rings radiating from a small element, then still (3s): draws the eye once without looping (WCAG 2.2.2), as in the TutorialPanel hotspot. Remount the element to replay it. Not for a status that lasts (status-pulse).",
+    "usedBy": {
+     "components": [
+      "TutorialPanel"
+     ],
+     "blocks": []
+    }
    },
    "popup-scale-in": {
     "value": "popupScaleIn 150ms cubic-bezier(0.39, 0.57, 0.56, 1)",
-    "useWhen": "Anchored overlays opening (dropdown, popover, tooltip, menu); set --popup-origin."
+    "useWhen": "An anchored overlay or a modal panel opening: Dropdown, Popover, Tooltip, HoverCard, Select, Combobox, DatePicker, a slash-command menu, the Dialog panel. Set --popup-origin to the side of the trigger (center for a dialog). Not for content in the page flow such as an Alert (fade-in).",
+    "usedBy": {
+     "components": [
+      "Combobox",
+      "ConsoleMockup",
+      "DatePicker",
+      "Dialog",
+      "DocProse",
+      "DropdownMenu",
+      "HoverCard",
+      "Popover",
+      "PromptInput",
+      "PropertyFilter",
+      "Select",
+      "Tooltip"
+     ],
+     "blocks": []
+    }
    },
    "popup-scale-out": {
     "value": "popupScaleOut 110ms cubic-bezier(0.55, 0.09, 0.68, 0.53)",
-    "useWhen": "Anchored overlays closing (pair of popup-scale-in)."
+    "useWhen": "The exit of popup-scale-in, on the same element (leave-active-class).",
+    "usedBy": {
+     "components": [
+      "Combobox",
+      "ConsoleMockup",
+      "DatePicker",
+      "Dialog",
+      "DocProse",
+      "DropdownMenu",
+      "HoverCard",
+      "Popover",
+      "PromptInput",
+      "PropertyFilter",
+      "Select",
+      "Tooltip"
+     ],
+     "blocks": []
+    }
    },
    "progress-indeterminate": {
     "value": "progressIndeterminate 2100ms cubic-bezier(0.39, 0.57, 0.56, 1) infinite",
-    "useWhen": "Indeterminate linear progress bar (primary sweep)."
+    "useWhen": "Owned by the Progress component (<Progress indeterminate />): the primary sweep of a linear bar whose end is unknown. Never by hand.",
+    "usedBy": {
+     "components": [
+      "Progress"
+     ],
+     "blocks": []
+    }
    },
    "progress-indeterminate-short": {
     "value": "progressIndeterminateShort 2100ms cubic-bezier(0.17, 0.84, 0.44, 1) 1100ms infinite",
-    "useWhen": "Indeterminate linear progress bar (secondary short sweep)."
+    "useWhen": "Owned by the Progress component: the secondary short sweep that follows progress-indeterminate. Never by hand.",
+    "usedBy": {
+     "components": [
+      "Progress"
+     ],
+     "blocks": []
+    }
    },
    "pulse-settle": {
     "value": "pulse 2s cubic-bezier(0.4, 0, 0.6, 1) 2",
-    "useWhen": "Two opacity pulses, then still at full strength (4s): a decorative pulse that must stop by itself within 5 seconds (WCAG 2.2.2). Keep any stagger delay under 1s so the last pulse still ends within 5 seconds."
+    "useWhen": "Two opacity pulses, then still at full strength (4s): a decorative pulse that stops by itself within 5 seconds (WCAG 2.2.2), as in the NetworkMap points. Keep any stagger delay under 1s so the last pulse still ends within 5 seconds. Not for a live status (status-pulse).",
+    "usedBy": {
+     "components": [
+      "NetworkMap"
+     ],
+     "blocks": []
+    }
    },
    "shimmer": {
     "value": "shimmer 1.6s linear infinite",
-    "useWhen": "Skeleton shimmer sweep while content loads."
+    "useWhen": "Owned by the Skeleton component: render <Skeleton />, never the class by hand. For the placeholder of content that is still loading. Not on real text or on a running step, which shows a Spinner.",
+    "usedBy": {
+     "components": [
+      "Skeleton"
+     ],
+     "blocks": []
+    }
    },
    "slide-in-end": {
     "value": "slideInEnd 240ms cubic-bezier(0.39, 0.57, 0.56, 1)",
-    "useWhen": "End-anchored panel entering (settings/detail drawer); flips with the reading direction."
+    "useWhen": "A panel entering from the end edge: the Drawer (settings, details, create forms), a detail panel. Flips with the reading direction.",
+    "usedBy": {
+     "components": [
+      "ConsoleApplicationScene",
+      "Drawer"
+     ],
+     "blocks": []
+    }
    },
    "slide-in-start": {
     "value": "slideInStart 240ms cubic-bezier(0.39, 0.57, 0.56, 1)",
-    "useWhen": "Start-anchored panel entering (sidebar, navigation drawer); flips with the reading direction. Wrap the v-if region in a Vue Transition with enter-active-class."
+    "useWhen": "A panel entering from the start edge: a sidebar or navigation drawer, a start-anchored Drawer, a collapsible side list. Flips with the reading direction. Wrap the v-if in a Transition with enter-active-class. Not for a bottom sheet on a phone (that slides up, which the catalog does not cover).",
+    "usedBy": {
+     "components": [
+      "Drawer"
+     ],
+     "blocks": []
+    }
    },
    "slide-out-end": {
     "value": "slideOutEnd 150ms cubic-bezier(0.55, 0.09, 0.68, 0.53)",
-    "useWhen": "End-anchored panel leaving (pair of slide-in-end)."
+    "useWhen": "The exit of slide-in-end (leave-active-class).",
+    "usedBy": {
+     "components": [
+      "Drawer"
+     ],
+     "blocks": []
+    }
    },
    "slide-out-start": {
     "value": "slideOutStart 150ms cubic-bezier(0.55, 0.09, 0.68, 0.53)",
-    "useWhen": "Start-anchored panel leaving (pair of slide-in-start; use as leave-active-class)."
+    "useWhen": "The exit of slide-in-start (leave-active-class).",
+    "usedBy": {
+     "components": [
+      "Drawer"
+     ],
+     "blocks": []
+    }
    },
    "spin": {
     "value": "spin 1s linear infinite",
-    "useWhen": "Indeterminate circular spinners (loading icons)."
+    "useWhen": "Owned by the Spinner component: render <Spinner /> (or the loading prop of Button, IconButton and StatusIndicator), never the class on an icon. For a wait whose length is unknown. Not for a live status (status-pulse) or decoration (spin-settle).",
+    "usedBy": {
+     "components": [
+      "Spinner"
+     ],
+     "blocks": []
+    }
    },
    "spin-settle": {
     "value": "spin 4200ms cubic-bezier(0.4, 0, 0.2, 1)",
-    "useWhen": "One eased revolution, then still (4.2s): a decorative rotating glow that must stop by itself within 5 seconds (WCAG 2.2.2). Ends on its start frame."
+    "useWhen": "One eased revolution, then still (4.2s): a decorative rotating glow that stops by itself within 5 seconds (WCAG 2.2.2), as in HighlightButton and CopyPromptButton. Ends on its start frame. Not for loading (Spinner).",
+    "usedBy": {
+     "components": [
+      "CopyPromptButton",
+      "HighlightButton"
+     ],
+     "blocks": []
+    }
    },
    "status-pulse": {
     "value": "pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite",
-    "useWhen": "A small status mark (a live dot, a streaming sparkle, the dots of a reply on its way) pulsing for as long as the status it shows lasts: the signal is the motion, so it stops when the status ends. Never for loading placeholders (Skeleton) or decoration (pulse-settle)."
+    "useWhen": "A small status mark that pulses for as long as the status lasts: a live dot, a streaming sparkle, the dots of a reply on its way (StatusIndicator with live, ResponseLoading, Reasoning, TableLiveButton, ArtifactCanvas). The motion is the signal, so it stops when the status ends. Not for a loading placeholder (Skeleton), a wait (Spinner) or decoration (pulse-settle).",
+    "usedBy": {
+     "components": [
+      "ArtifactCanvas",
+      "Reasoning",
+      "ResponseLoading",
+      "StatusIndicator",
+      "Table"
+     ],
+     "blocks": []
+    }
    },
    "texture-wave-a": {
     "value": "textureWaveA 4800ms cubic-bezier(0.39, 0.57, 0.56, 1) forwards",
-    "useWhen": "One of the two crossing bands of a pixelate texture, drifting left and easing to a stop (4.8s, WCAG 2.2.2), holding where it lands. Set --texture-wave-shift on the element to one period of its banding measured along X, and overhang the element by that much on the side it travels toward, or the field uncovers."
+    "useWhen": "Owned by the Texture component: one of the two crossing bands of a pixelate texture, drifting and easing to a stop (4.8s, WCAG 2.2.2). Set --texture-wave-shift on the element to one period of its banding measured along X, and overhang the element by that much on the side it travels toward, or the field uncovers.",
+    "usedBy": {
+     "components": [
+      "Texture"
+     ],
+     "blocks": []
+    }
    },
    "texture-wave-b": {
     "value": "textureWaveB 4800ms cubic-bezier(0.39, 0.57, 0.56, 1) forwards",
-    "useWhen": "The counter-drifting band of that pair (pair of texture-wave-a; same --texture-wave-shift contract, opposite direction)."
+    "useWhen": "Owned by the Texture component: the counter-drifting band of that pair (same --texture-wave-shift contract, opposite direction).",
+    "usedBy": {
+     "components": [
+      "Texture"
+     ],
+     "blocks": []
+    }
    }
   },
   "themes": [
@@ -14873,7 +15145,7 @@
    "title": "Blocks/Auth/AuthSignIn",
    "source": "blocks/auth/auth-sign-in/auth-sign-in.vue",
    "surface": "app",
-   "summary": "The signed-out screens of a platform app, frame included: a full-height page with the signed-out `AppHeader` (the product mark and a Documentation button) over a centred column that holds one `Card` and the prompt and terms under it. It serves /login, /signup and /signup/verify, and the signed-in hand-offs that share the frame: the OAuth authorize screen (scopes, Allow / Deny) and device or CLI authorization (compare the code, Confirm). An app that signs in with an Azion personal token instead of an account uses the PersonalToken variant (`token-sign-in.vue`): one masked `PasswordInput` for the token, a link to where tokens are created, a Remember for this tab option, and a `sign-in` event that hands the token to the app, which answers with `loading` and `error`. The Google and GitHub buttons lead the card, over an “or” `Separator`. The card opens on a `PageHeader` and signs in in two steps: email, then password. Each field is a `Field` whose `Field.Label` sits over an `Input`, or over a `PasswordInput` with `PasswordRequirements`; a `FieldError` (email) or `Field.Error` (password) appears only after the primary action. While a request is in flight the primary `Button` shows its loading state and the step's fieldset is disabled. The rest is `Button`, `IconButton` in a `Tooltip`, a `Tag` and an `Alert`. Errors follow one rule: the error goes on the thing the user has to change, and auth never toasts. Each error story is the primary flow with one endpoint response, on the same two-step card's password step. A 401 goes on the password field (cleared, `invalid`, its `Field.Error` in neutral words, focused), because it is the one field on the step and the one the user retypes; an outcome no field can fix goes in the same small `Alert` under the heading, with Retry when nobody can fix it (503, 500, timeout); and on sign-up a 409 (address already registered) answers exactly like a new address, so the screen never reveals which addresses have an account. In-page actions (Forgot your password?, Resend email, Set a new password) are `Button` with `variant=\"link\"`, never an anchor to `#`. Built from `PageHeader`, `AppHeader`, `Tag`, `Card`, `Alert`, `Input`, `Field`, `PasswordInput`, `PasswordRequirements`, `FieldError` and `Button`. The card column slides in from the inline start with a fade on mount (`starting:` styles, `duration-slow-01`, `ease-expressive-entrance`, none under reduced motion), and the card height eases between steps. A full page routed outside ConsoleLayout. The sign-in card's copy ships in English, Portuguese (Brazil) and Spanish and follows the app's Azion UI locale (`useLocale`), so the screen translates with Azion UI's own strings.",
+   "summary": "The signed-out screens of a platform app, frame included: a full-height page with the signed-out `AppHeader` (the product mark and a Documentation button) over a centred column that holds one `Card` and the prompt and terms under it. It serves /login, /signup and /signup/verify, and the signed-in hand-offs that share the frame: the OAuth authorize screen (scopes, Allow / Deny) and device or CLI authorization (compare the code, Confirm). An app that signs in with an Azion personal token instead of an account uses the PersonalToken variant (`token-sign-in.vue`): one masked `PasswordInput` for the token, a link to where tokens are created, a Remember for this tab option, and a `sign-in` event that hands the token to the app, which answers with `loading` and `error`. The Google and GitHub buttons lead the card, over an “or” `Separator`. The card opens on a `PageHeader` and signs in in two steps: email, then password. Each field is a `Field` whose `Field.Label` sits over an `Input`, or over a `PasswordInput` with `PasswordRequirements`; a `FieldError` (email) or `Field.Error` (password) appears only after the primary action. While a request is in flight the primary `Button` shows its loading state and the step's fieldset is disabled. The rest is `Button`, `IconButton` in a `Tooltip`, a `Tag` and an `Alert`. Errors follow one rule: the error goes on the thing the user has to change, and auth never toasts. Each error story is the primary flow with one endpoint response, on the same two-step card's password step. A 401 goes on the password field (cleared, `invalid`, its `Field.Error` in neutral words, focused), because it is the one field on the step and the one the user retypes; an outcome no field can fix goes in the same small `Alert` under the heading, with Retry when nobody can fix it (503, 500, timeout); and on sign-up a 409 (address already registered) answers exactly like a new address, so the screen never reveals which addresses have an account. In-page actions (Forgot your password?, Resend email, Set a new password) are `Button` with `variant=\"link\"`, never an anchor to `#`. Built from `PageHeader`, `AppHeader`, `Tag`, `Card`, `Alert`, `Input`, `Field`, `PasswordInput`, `PasswordRequirements`, `FieldError` and `Button`. The page content enters with `animate-page-enter` on mount, a step change plays `animate-content-enter` on the new step (none on first paint, none under reduced motion), and the card height eases between steps. A full page routed outside ConsoleLayout. The sign-in card's copy ships in English, Portuguese (Brazil) and Spanish and follows the app's Azion UI locale (`useLocale`), so the screen translates with Azion UI's own strings.",
    "intents": [
     "login",
     "log in",
@@ -21327,6 +21599,7 @@
     "Select",
     "SettingsGroup",
     "SettingsRow",
+    "Skeleton",
     "Switch",
     "TableCellTime",
     "Tag",
@@ -21366,6 +21639,7 @@
     "@aziontech/ui/select",
     "@aziontech/ui/settings-group",
     "@aziontech/ui/settings-row",
+    "@aziontech/ui/skeleton",
     "@aziontech/ui/switch",
     "@aziontech/ui/table-cell-time",
     "@aziontech/ui/tag",

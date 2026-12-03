@@ -91,7 +91,7 @@
 
   const OVERFLOW_CLASS =
     'relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full border border-(--border-default) bg-(--bg-surface-raised) text-(--text-default) select-none ' +
-    'text-label-sm size-8 ring-2 ring-(--bg-canvas) transition-colors duration-150 ease-out ' +
+    'text-label-sm size-8 ring-2 ring-(--bg-canvas) transition-colors duration-moderate-01 ease-productive-entrance ' +
     'motion-reduce:transition-none hover:z-1 hover:bg-(--bg-hover) focus-visible:z-1 focus-visible:outline-none focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 ' +
     'focus-visible:ring-offset-(--bg-canvas) ' +
     'data-[state=open]:z-1 data-[state=open]:bg-(--bg-hover) ' +

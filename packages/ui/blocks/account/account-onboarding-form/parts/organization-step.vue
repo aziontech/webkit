@@ -18,7 +18,7 @@
   <fieldset class="m-0 flex min-w-0 flex-col gap-(--spacing-lg) border-0 p-0">
     <legend class="sr-only">Create your organization</legend>
 
-    <div class="animate-fade-in motion-reduce:animate-none">
+    <div>
       <div class="flex flex-col gap-(--spacing-lg)">
         <Field
           required

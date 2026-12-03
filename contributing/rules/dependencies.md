@@ -52,7 +52,7 @@ Use Vue `<Teleport to="body">` when the overlay must escape an `overflow: hidden
 
 ```html
 <!-- Tailwind utilities composed with our tokens -->
-<div class="transition-opacity duration-150 ease-out motion-reduce:transition-none">
+<div class="transition-opacity duration-moderate-01 ease-productive-entrance motion-reduce:transition-none">
   <!-- The semantic animation utilities -->
   <div class="animate-popup-scale-in motion-reduce:animate-none">
     <!-- Vue <Transition> binding to the semantic classes -->

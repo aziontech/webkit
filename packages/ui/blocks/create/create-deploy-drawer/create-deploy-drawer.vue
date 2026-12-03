@@ -220,102 +220,107 @@
     :reason-id="blocker ? blockerId : ''"
     @submit="submit"
   >
-    <DeployLoading v-if="loading" />
-
-    <SettingsGroup
-      v-else-if="error"
-      label="Deploy targets"
+    <Transition
+      mode="out-in"
+      enter-active-class="animate-content-enter motion-reduce:animate-none"
     >
-      <div class="flex min-w-0 flex-col items-start gap-(--spacing-sm)">
-        <Alert
-          severity="danger"
-          :label="error"
-        />
-        <Button
-          label="Retry"
-          variant="outline"
-          size="small"
-          icon="az az-refresh"
-          @click="(event: MouseEvent) => emit('retry', event)"
-        />
-      </div>
-    </SettingsGroup>
+      <DeployLoading v-if="loading" />
 
-    <fieldset
-      v-else
-      class="m-0 flex min-w-0 flex-col border-0 p-0"
-    >
-      <legend class="sr-only">{{ title }}</legend>
       <SettingsGroup
-        label="Resources"
-        hint="The service version this deployment sends live, and the version of every module and integration it references."
+        v-else-if="error"
+        label="Deploy targets"
       >
-        <BuildItem
-          v-if="build"
-          :build="build"
-        />
-        <DeployResourcesCard
-          v-else
-          v-model:picks="picks"
-          :resources="resources"
-          :dependencies-open="dependenciesOpen"
-          :dependencies-loading-keys="dependenciesLoadingKeys"
-        />
+        <div class="flex min-w-0 flex-col items-start gap-(--spacing-sm)">
+          <Alert
+            severity="danger"
+            :label="error"
+          />
+          <Button
+            label="Retry"
+            variant="outline"
+            size="small"
+            icon="az az-refresh"
+            @click="(event: MouseEvent) => emit('retry', event)"
+          />
+        </div>
       </SettingsGroup>
 
-      <div
-        :inert="!!build || undefined"
-        :data-pending="build ? 'true' : undefined"
-        class="mt-(--layout-section-gap) flex min-w-0 flex-col data-[pending]:opacity-50"
+      <fieldset
+        v-else
+        class="m-0 flex min-w-0 flex-col border-0 p-0"
       >
+        <legend class="sr-only">{{ title }}</legend>
         <SettingsGroup
-          label="Project"
-          hint="The project whose domains serve the service. Create one to deploy it on a new domain."
+          label="Resources"
+          hint="The service version this deployment sends live, and the version of every module and integration it references."
         >
-          <ProjectCard
-            v-model:project-mode="projectMode"
-            v-model:project-id="projectId"
-            :project="project"
-            :project-groups="projectGroups"
+          <BuildItem
+            v-if="build"
+            :build="build"
+          />
+          <DeployResourcesCard
+            v-else
+            v-model:picks="picks"
+            :resources="resources"
+            :dependencies-open="dependenciesOpen"
+            :dependencies-loading-keys="dependenciesLoadingKeys"
           />
         </SettingsGroup>
 
-        <SettingsGroup
-          label="Environment"
-          hint="Where the deployment goes live, from the environments this project serves. Each one goes live with the Deployment Settings set on the project."
+        <div
+          :inert="!!build || undefined"
+          :data-pending="build ? 'true' : undefined"
+          class="mt-(--layout-section-gap) flex min-w-0 flex-col data-[pending]:opacity-50"
         >
-          <EnvironmentChoices
-            v-model="environment"
-            :environments="environmentChoices"
-            name="service-deploy-environment"
-          />
+          <SettingsGroup
+            label="Project"
+            hint="The project whose domains serve the service. Create one to deploy it on a new domain."
+          >
+            <ProjectCard
+              v-model:project-mode="projectMode"
+              v-model:project-id="projectId"
+              :project="project"
+              :project-groups="projectGroups"
+            />
+          </SettingsGroup>
 
-          <slot
-            name="environment-alerts"
-            :environment="environment"
-            :project="project"
-          />
-        </SettingsGroup>
+          <SettingsGroup
+            label="Environment"
+            hint="Where the deployment goes live, from the environments this project serves. Each one goes live with the Deployment Settings set on the project."
+          >
+            <EnvironmentChoices
+              v-model="environment"
+              :environments="environmentChoices"
+              name="service-deploy-environment"
+            />
 
-        <SettingsGroup
-          v-if="impacted.length"
-          label="Projects impacted"
-          hint="This environment deploys with shared Deployment Settings, so the deployment reaches every project below, in every environment they are linked to, and the domains they serve."
+            <slot
+              name="environment-alerts"
+              :environment="environment"
+              :project="project"
+            />
+          </SettingsGroup>
+
+          <SettingsGroup
+            v-if="impacted.length"
+            label="Projects impacted"
+            hint="This environment deploys with shared Deployment Settings, so the deployment reaches every project below, in every environment they are linked to, and the domains they serve."
+          >
+            <ImpactedProjects
+              :impacted="impacted"
+              :loading="impactedLoading"
+            />
+          </SettingsGroup>
+        </div>
+
+        <span
+          class="sr-only"
+          role="status"
         >
-          <ImpactedProjects
-            :impacted="impacted"
-            :loading="impactedLoading"
-          />
-        </SettingsGroup>
-      </div>
-
-      <span
-        class="sr-only"
-        role="status"
-      >
-        {{ impactedLoading ? 'Loading the projects this deployment reaches' : '' }}
-      </span>
-    </fieldset>
+          {{ impactedLoading ? 'Loading the projects this deployment reaches' : '' }}
+        </span>
+      </fieldset>
+    </Transition>
     <template #footer-start>
       <p
         v-if="blocker"

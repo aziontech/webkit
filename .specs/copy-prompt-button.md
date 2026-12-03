@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 8
 template: 2
-checksum: cad59b2f52fc71b1ace44013ecd17183b2f3d8e2f94dfaf35c8f91c6352e8bb0
+checksum: c39251cb9f983af30785e716b4e8c7401be7e778de8253609704bdf8d54dbc42
 created: 2026-11-12
 last_updated: 2026-11-24
 ---
@@ -87,10 +87,10 @@ The "Copy prompt" button of a docs or product home: one dark chip that copies a 
 
 ## Events
 
-| Event   | Payload                              | Notes                                                                                                                                                                                                                                                 |
-| ------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Event   | Payload                              | Notes                                                                                                                                                                                                                                             |
+| ------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `copy`  | `(event: MouseEvent, value: string)` | Fires with the click and `value` after the clipboard write succeeds (the async clipboard, or the copy-command fallback of `@aziontech/ui/utils/clipboard` on an insecure origin). When both are refused, the copy fallback popover opens instead. |
-| `close` | `MouseEvent`                         | Fires with the click on the dismiss button (`closable`), after the chip removes itself; whether it stays away is the page's decision.                                                                                                                 |
+| `close` | `MouseEvent`                         | Fires with the click on the dismiss button (`closable`), after the chip removes itself; whether it stays away is the page's decision.                                                                                                             |
 
 ## Slots
 
@@ -104,11 +104,11 @@ _none_
 
 ## Motion & Animations
 
-| Trigger              | Animation / Transition                                                                                                                                                        | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback                             |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | --------------------------------------------------- |
-| on mount             | the glow layer turns once and rests (4.2 s, so it stops by itself within 5 s, WCAG 2.2.2): `animate-spin-settle`                                                              | catalog `spin-settle`, as `HighlightButton`            | `motion-reduce:animate-none` (the glow holds still) |
-| hover state change   | the gradient and scrim layers' `transition-opacity duration-300 ease-out`, and the chip's `transition-colors duration-fast-02 ease-productive-entrance`, as `HighlightButton` | semantic (fast-02 · productive entrance)               | `motion-reduce:transition-none` on every layer      |
-| tooltip open / close | owned by `Tooltip` (its popup scale-in and scale-out)                                                                                                                         | semantic                                               | `motion-reduce:animate-none` (in `Tooltip`)         |
+| Trigger              | Animation / Transition                                                                                                                                                                                | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback                             |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | --------------------------------------------------- |
+| on mount             | the glow layer turns once and rests (4.2 s, so it stops by itself within 5 s, WCAG 2.2.2): `animate-spin-settle`                                                                                      | catalog `spin-settle`, as `HighlightButton`            | `motion-reduce:animate-none` (the glow holds still) |
+| hover state change   | the gradient and scrim layers' `transition-opacity duration-moderate-02 ease-productive-entrance`, and the chip's `transition-colors duration-fast-02 ease-productive-entrance`, as `HighlightButton` | semantic (moderate-02, fast-02 · productive entrance)  | `motion-reduce:transition-none` on every layer      |
+| tooltip open / close | owned by `Tooltip` (its popup scale-in and scale-out)                                                                                                                                                 | semantic                                               | `motion-reduce:animate-none` (in `Tooltip`)         |
 
 ## Tokens
 

@@ -432,38 +432,43 @@ Each variant is the same screen in another state: `get_block("detail/detail-dns-
       </PageTabs>
     </div>
 
-    <DnsZoneSettingsTab
-      v-if="activeTab === 'main-settings'"
-      :settings="settings"
-      :errors="errors"
-      :zone="zone"
-      :saving="saving"
-      :dirty="dirty"
-      :name-message-id="nameMessageId"
-      :domain-message-id="domainMessageId"
-      :nameserver-message-id="nameserverMessageId"
-      @save="save"
-      @shortcut="onSaveShortcut"
-      @discard="discard"
-    />
+    <Transition
+      mode="out-in"
+      enter-active-class="animate-content-enter motion-reduce:animate-none"
+    >
+      <DnsZoneSettingsTab
+        v-if="activeTab === 'main-settings'"
+        :settings="settings"
+        :errors="errors"
+        :zone="zone"
+        :saving="saving"
+        :dirty="dirty"
+        :name-message-id="nameMessageId"
+        :domain-message-id="domainMessageId"
+        :nameserver-message-id="nameserverMessageId"
+        @save="save"
+        @shortcut="onSaveShortcut"
+        @discard="discard"
+      />
 
-    <DnsZoneRecordsTab
-      v-else
-      :zone="zone"
-      :collection="collection"
-      :loading="loading"
-      :error="error"
-      :importable="importable"
-      :blocked="blocked"
-      @create="(event: MouseEvent) => emit('create', event)"
-      @import="(event: MouseEvent) => emit('import', event)"
-      @refresh="(event: MouseEvent) => emit('refresh', event)"
-      @retry="(event: MouseEvent) => emit('retry', event)"
-      @row-action="
-        (event: Event, payload: { value: DropdownMenuItemValue; record: DnsZoneDetailRecord }) =>
-          emit('row-action', event, payload)
-      "
-    />
+      <DnsZoneRecordsTab
+        v-else
+        :zone="zone"
+        :collection="collection"
+        :loading="loading"
+        :error="error"
+        :importable="importable"
+        :blocked="blocked"
+        @create="(event: MouseEvent) => emit('create', event)"
+        @import="(event: MouseEvent) => emit('import', event)"
+        @refresh="(event: MouseEvent) => emit('refresh', event)"
+        @retry="(event: MouseEvent) => emit('retry', event)"
+        @row-action="
+          (event: Event, payload: { value: DropdownMenuItemValue; record: DnsZoneDetailRecord }) =>
+            emit('row-action', event, payload)
+        "
+      />
+    </Transition>
   </div>
 </template>
 ```
@@ -599,7 +604,7 @@ export const dnsZonePolicyLabel = (value: string) =>
 </script>
 
 <template>
-  <section class="animate-page-enter motion-reduce:animate-none min-h-0 flex-1">
+  <section class="min-h-0 flex-1">
     <div class="layout-column layout-boundary flex min-w-0 flex-col">
       <PageHeader
         title="Records"
@@ -904,7 +909,7 @@ export const dnsZonePolicyLabel = (value: string) =>
 </script>
 
 <template>
-  <section class="animate-page-enter motion-reduce:animate-none flex min-h-0 flex-1 flex-col">
+  <section class="flex min-h-0 flex-1 flex-col">
     <form
       class="flex min-h-full min-w-0 flex-col"
       aria-label="Zone settings"

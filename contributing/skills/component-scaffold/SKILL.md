@@ -109,7 +109,7 @@ packages/ui/src/components/<category>/<name>/
 
      const ROOT_CLASS =
        'relative inline-flex items-center justify-center whitespace-nowrap rounded-(--shape-button) ' +
-       'transition-colors duration-150 ease-out motion-reduce:transition-none ' +
+       'transition-colors duration-moderate-01 ease-productive-entrance motion-reduce:transition-none ' +
        'focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas) ' +
        'data-[disabled]:bg-(--bg-disabled) data-[disabled]:text-(--text-disabled) data-[disabled]:cursor-not-allowed ' +
        'data-[variant=primary]:bg-(--primary) data-[variant=primary]:text-(--primary-foreground) ' +
@@ -280,7 +280,7 @@ export default Object.assign(Dialog, {
 - A transition on a transform names the property the utility sets (`transition-[translate,opacity]`, `transition-[scale,opacity]`), never `transform` ([`styling.md`](../../rules/styling.md)).
 - Every motion-bearing class pairs with the reduced-motion escape in the same class string:
   ```
-  transition-colors duration-150 ease-out motion-reduce:transition-none
+  transition-colors duration-moderate-01 ease-productive-entrance motion-reduce:transition-none
   animate-popup-scale-in motion-reduce:animate-none
   ```
 - `<style>` blocks are forbidden; **never** declare component-local `@keyframes`.

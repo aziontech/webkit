@@ -4,7 +4,7 @@ category: content
 structure: monolithic
 status: implemented
 spec_version: 3
-checksum: 1d1dbfe5b156a7b7ee619d6ce209733ad6ba33657e8d26c4ee5be6c75dcdd425
+checksum: 1cf083f52093e9b63161a2c8e61926c69d08761c3167fd16c2174620edb513f2
 created: 2026-09-26
 last_updated: 2026-11-25
 ---
@@ -109,7 +109,7 @@ A decorative, full-bleed layer that paints the dotted world map with Azion's dat
 
 | Trigger                                                                                         | Animation / Transition | Token (see `contributing/docs/TOKENS.md` § Animations)      | Reduced-motion fallback                            |
 | ----------------------------------------------------------------------------------------------- | ---------------------- | ----------------------------------------------------------- | -------------------------------------------------- |
-| `animated` set — data center pulse, three waves at 0 / 350 / 700ms, two pulses each, then still | `animate-pulse-settle` | catalog `pulse-settle` (2s, 2 runs; last wave ends at 4.7s) | `motion-reduce:animate-none` (static data centers) |
+| `animated` set — data center pulse, three waves at 0 / 400 / 700ms, two pulses each, then still | `animate-pulse-settle` | catalog `pulse-settle` (2s, 2 runs; last wave ends at 4.7s) | `motion-reduce:animate-none` (static data centers) |
 
 | `traffic` with `animated` — a packet grows out of one data center, crosses its ray and is absorbed into the other (dash length 0 → 30 → 0 and offset 0 → −100 over the first 45% of the ray's cycle, then parked); each ray stops by itself within 4.8 s of mount, on a parked frame | Web Animations API on each packet path; every ray on its own 3.4–6.2 s clock so the field never pulses in step, with a finite iteration count that ends either at the 4.8 s mark (when that falls in the parked part of the cycle) or at the last whole cycle before it | — (one-off geometry, no token) | none: the packets stay parked at zero length and the links draw at 0.24 instead of 0.12, the still frame of the mesh |
 

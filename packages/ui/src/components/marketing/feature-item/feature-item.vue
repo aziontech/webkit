@@ -47,7 +47,7 @@
   const opensElsewhere = computed<boolean>(() => attrs['target'] === '_blank')
 
   const ROOT_CLASS =
-    'group flex flex-col gap-(--spacing-sm) text-(--text-default) no-underline transition-colors duration-150 ease-out ' +
+    'group flex flex-col gap-(--spacing-sm) text-(--text-default) no-underline transition-colors duration-moderate-01 ease-productive-entrance ' +
     'motion-reduce:transition-none ' +
     'data-[linked]:relative data-[linked]:rounded-(--shape-control) data-[linked]:after:absolute ' +
     'data-[linked]:after:inset-x-0 data-[linked]:after:-inset-y-(--spacing-xs) data-[linked]:focus-visible:outline-2 ' +

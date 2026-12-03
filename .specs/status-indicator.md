@@ -3,10 +3,10 @@ name: status-indicator
 category: feedback
 structure: monolithic
 status: implemented
-spec_version: 8
-checksum: a2c899e8e2c0bdd98be3f1ac07ff9c49147c721ef162cce616d4173bdff104ce
+spec_version: 9
+checksum: 81e0a6cbd7a7a3e2f73283c6a6fc7be3803f6b68d8303c06440142b610dc51e3
 created: 2026-05-22
-last_updated: 2026-11-16
+last_updated: 2026-12-02
 ---
 
 # Status Indicator — Component Spec
@@ -21,6 +21,7 @@ Shows the settled or transitional state of one resource as a colored dot (or a s
 
 - The state of a resource in a table cell, a list row or a detail header: Active, Failed, Paused.
 - A transitional state such as Deploying or Propagating, with `loading`.
+- A live state that lasts while you watch it, such as Streaming, Listening or Recording, with `live`: the dot pulses for as long as the state lasts.
 
 ## When NOT to use
 
@@ -34,6 +35,7 @@ Shows the settled or transitional state of one resource as a colored dot (or a s
 - `badge` — filled count indicator, usually overlaid on an icon or avatar.
 - `tag` — labelled chip for categories and statuses.
 - `spinner` — replaces the dot while `loading` is true.
+- `response-loading` — the pulsing dots of a reply on its way, which use the same `status-pulse` motion as `live`.
 - `progress` — continuous progress instead of a discrete state.
 
 ## Best practices
@@ -41,6 +43,7 @@ Shows the settled or transitional state of one resource as a colored dot (or a s
 - Always pass `label`. The default is the literal `'Status'`, and the color alone does not carry the meaning.
 - Map `severity` to meaning and keep it consistent across the app: `success`, `info`, `warning` and `danger` follow their tokens and `neutral` is muted.
 - With `loading`, pass the bare verb (`"Deploying"`). The component appends the ellipsis character (`…`, not three periods) and swaps the dot for a spinner. A label that already ends in `…` or `...` (copy pasted from a design: `"Building..."`) is trimmed first, so it renders `Building…`, never `Building......`.
+- `loading` is a wait that ends (Deploying, Building); `live` is a state you are watching (Streaming, Listening). With `live`, pass the label as is: no ellipsis is added. When both are set, `loading` wins.
 - It is a non-interactive element with no role, no click and no keyboard behavior. Don't attach handlers to it. When a status change must be announced (a single deploy you are watching), announce it through a toast or a live region the page owns, not by making every indicator live.
 
 ## Usage
@@ -64,6 +67,7 @@ Shows the settled or transitional state of one resource as a colored dot (or a s
 | ---------- | ------------------------------------------------------------------------ | ----------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `severity` | `Severity` (`'neutral' \| 'info' \| 'success' \| 'warning' \| 'danger'`) | `'success'` | false    | Severity token driving the status dot color. `Severity` is the shared status scale, exported from this component (and from `badge` and `tag`).                                    |
 | `loading`  | `boolean`                                                                | `false`     | false    | Transitional state: a spinner replaces the dot and the label gains a trailing ellipsis (`…`), so pass the bare verb; a trailing `…` or `...` already in the label is not doubled. |
+| `live`     | `boolean`                                                                | `false`     | false    | Live state that lasts while it is watched (Streaming, Listening): the dot pulses until it turns false. Ignored while `loading`.                                                   |
 | `label`    | `string`                                                                 | `''`        | false    | Visible label text. Empty uses the locale catalog (`Status`).                                                                                                                     |
 
 ## Events
@@ -81,17 +85,19 @@ Shows the settled or transitional state of one resource as a colored dot (or a s
 
 ## Motion & Animations
 
-_none_
+| Trigger | Animation / Transition | Token          | Reduced-motion fallback      |
+| ------- | ---------------------- | -------------- | ---------------------------- |
+| `live`  | `animate-status-pulse` | `status-pulse` | `motion-reduce:animate-none` |
 
 ## Tokens
 
-| Region     | Token (TOKENS.md)      |
-| ---------- | ---------------------- |
-| typography | .text-body-sm          |
-| text       | `var(--text-default)`  |
-| spacing    | `var(--spacing-3)`     |
-| shape      | `var(--shape-control)` |
-| ring       | `var(--ring-color)`    |
+| Region     | Token (TOKENS.md)                                                                                                         |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------- |
+| typography | .text-body-sm                                                                                                             |
+| text       | `var(--text-default)`                                                                                                     |
+| spacing    | `var(--spacing-3)`                                                                                                        |
+| shape      | `var(--shape-control)`                                                                                                    |
+| ring       | `var(--ring-color)`                                                                                                       |
 | dot        | `var(--success-mark)`, `var(--info-mark)`, `var(--warning-mark)`, `var(--danger-mark)`; `var(--text-muted)` for `neutral` |
 
 ## Theme gaps
@@ -115,6 +121,7 @@ _none_
 - Default
 - Status
 - Loading
+- Live (justified: the pulsing dot is a distinct state from `loading`, and the docs page is where its difference is seen)
 
 ## Constraints — DO NOT
 

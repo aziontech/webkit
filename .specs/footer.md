@@ -7,7 +7,7 @@ spec_version: 8
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=5467-1638
   node_id: 5467:1638
-checksum: 03f1f4cf8404fce54beddb107559d0493bbd87bf1e68871358e108145a0a77f7
+checksum: 3c59a7972fe5c68da0d7aad9c6dcbeae239467ce1e85e2411aa90d554653e3d7
 created: 2026-08-10
 last_updated: 2026-11-27
 ---
@@ -175,7 +175,7 @@ Tree-shaking alternative — the standalone root and each sub-component from its
 
 | Trigger                       | Animation / Transition                                                               | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
 | ----------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------ | ------------------------------- |
-| link hover/focus color change | `transition-colors duration-150 ease-out`                                            | inline (matches catalog)                               | `motion-reduce:transition-none` |
+| link hover/focus color change | `transition-colors duration-moderate-01 ease-productive-entrance`                    | inline (matches catalog)                               | `motion-reduce:transition-none` |
 | home link hover               | `transition-opacity duration-fast-02 ease-productive-entrance` to `hover:opacity-80` | `duration['fast-02']` · `curve['productive-entrance']` | `motion-reduce:transition-none` |
 
 ## Tokens

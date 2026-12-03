@@ -56,7 +56,7 @@
   )
 
   const ROOT_CLASS =
-    'group/item items-start transition-colors duration-150 ease-out has-[a:hover]:bg-(--bg-hover) has-[a:focus-visible]:outline-none has-[a:focus-visible]:ring-2 ' +
+    'group/item items-start transition-colors duration-moderate-01 ease-productive-entrance has-[a:hover]:bg-(--bg-hover) has-[a:focus-visible]:outline-none has-[a:focus-visible]:ring-2 ' +
     'has-[a:focus-visible]:ring-inset has-[a:focus-visible]:ring-(--ring-color) motion-reduce:transition-none'
 
   const DESCRIPTION_CLASS =

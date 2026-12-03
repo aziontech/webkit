@@ -540,6 +540,22 @@ describe('ConsoleMockup', () => {
       }
     )
 
+    it('marks a running agent tool call with a spinner, not a static tag', async () => {
+      if (reducedMotion()) return
+      await page.viewport(1280, 896)
+      const view = render(sessionHost({ name: 'functions-start', tab: 'agents' }))
+      const frame = await frameOf(view)
+      await expect
+        .poll(() => frame.querySelector('[data-testid="status-indicator"][data-loading]'), {
+          timeout: 8000,
+          interval: 20
+        })
+        .not.toBeNull()
+      const indicator = frame.querySelector('[data-testid="status-indicator"][data-loading]')!
+      expect(indicator.textContent?.trim()).toBe('Running…')
+      expect(indicator.querySelector('[data-testid="status-indicator__loading"]')).not.toBeNull()
+    })
+
     it('has no violations with the session pause control shown', async () => {
       const view = render(sessionHost({ name: 'cli-terminal-start' }))
       await view.findByTestId(PAUSE_TESTID, {}, { timeout: 5000 })

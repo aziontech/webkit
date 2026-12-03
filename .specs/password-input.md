@@ -7,7 +7,7 @@ spec_version: 8
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3714-10788&m=dev
   node_id: 3714:10788
-checksum: 21c252c7944233ca08852bee463503cd9965c75a9254506df1b879e1de2d426b
+checksum: f95752bf895f04b984169b63bb475f2b661d38e5db8b177c2df55ed65cd058e2
 created: 2026-06-16
 last_updated: 2026-11-19
 ---
@@ -120,10 +120,10 @@ _none_
 
 ## Motion & Animations
 
-| Trigger                             | Animation / Transition                     | Token  | Reduced-motion fallback         |
-| ----------------------------------- | ------------------------------------------ | ------ | ------------------------------- |
-| state change (border/ring/bg)       | `transition-colors duration-150 ease-out`  | inline | `motion-reduce:transition-none` |
-| toggle icon swap (visible ↔ hidden) | `transition-opacity duration-150 ease-out` | inline | `motion-reduce:transition-none` |
+| Trigger                             | Animation / Transition                                             | Token  | Reduced-motion fallback         |
+| ----------------------------------- | ------------------------------------------------------------------ | ------ | ------------------------------- |
+| state change (border/ring/bg)       | `transition-colors duration-moderate-01 ease-productive-entrance`  | inline | `motion-reduce:transition-none` |
+| toggle icon swap (visible ↔ hidden) | `transition-opacity duration-moderate-01 ease-productive-entrance` | inline | `motion-reduce:transition-none` |
 
 ## Tokens
 
