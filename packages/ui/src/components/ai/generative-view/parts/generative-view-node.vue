@@ -4,6 +4,7 @@
   import type { GenerativeAction, GenerativeNode } from '../../../../utils/generative'
   import Skeleton from '../../../feedback/skeleton/skeleton.vue'
   import { loadGenerativeComponent, resolvedGenerativeComponent } from '../lib/components'
+  import { dev } from '../lib/dev'
   import { generativeViewPlaceholder } from '../lib/placeholders'
   import type { GenerativeViewItem } from '../lib/plan'
   import GenerativeViewNode from './generative-view-node.vue'
@@ -24,8 +25,6 @@
     /** The reader activated a node that carries an action. */
     action: [event: MouseEvent | KeyboardEvent, action: GenerativeAction, node: GenerativeNode]
   }>()
-
-  const dev = (import.meta as ImportMeta & { env?: { DEV?: boolean } }).env?.DEV === true
 
   const component = shallowRef<Component | null>(null)
   const loadFailed = ref(false)

@@ -101,9 +101,7 @@
   let runToken = 0
   let disposed = false
 
-  const testId = computed<string>(
-    () => (attrs['data-testid'] as string | undefined) ?? 'mcp-app-frame'
-  )
+  const testId = computed<string>(() => String(attrs['data-testid'] ?? 'mcp-app-frame'))
 
   const contentKey = computed(() =>
     JSON.stringify([

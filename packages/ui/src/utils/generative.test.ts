@@ -133,13 +133,15 @@ describe('validateGenerativeTree', () => {
 
   it('takes an action only on an actionable component, with a name and JSON args', () => {
     expect(paths([{ component: 'Tag', action: { name: 'go' } }])).toEqual(['[0].action'])
-    expect(paths([{ component: 'Button', action: { args: {} } }])).toEqual(['[0].action.name'])
-    expect(paths([{ component: 'Button', action: { name: 'go', run: 'x' } }])).toEqual([
-      '[0].action.run'
+    expect(paths([{ component: 'Button', props: { label: 'Go' }, action: { args: {} } }])).toEqual([
+      '[0].action.name'
     ])
-    expect(paths([{ component: 'Button', action: { name: 'go', args: [] } }])).toEqual([
-      '[0].action.args'
-    ])
+    expect(
+      paths([{ component: 'Button', props: { label: 'Go' }, action: { name: 'go', run: 'x' } }])
+    ).toEqual(['[0].action.run'])
+    expect(
+      paths([{ component: 'Button', props: { label: 'Go' }, action: { name: 'go', args: [] } }])
+    ).toEqual(['[0].action.args'])
   })
 
   it('caps the depth and the node count', () => {

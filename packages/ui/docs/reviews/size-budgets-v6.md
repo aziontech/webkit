@@ -5090,3 +5090,13 @@ Budget-raise: doc-layout 83.25 KB → 83.35 KB (measured 83.29 KB): the same `la
 Budget-raise: site-layout 92.65 KB → 92.75 KB (measured 92.65 KB, over by rounding): the same `lang` on SidebarMenu rows (R1-ILANG-1), which this layout bundles.
 
 Budget-raise: site-header-section 61.35 KB → 61.45 KB (measured 61.36 KB): the same `lang` on SidebarMenu rows (R1-ILANG-1), which the section bundles for its phone menu.
+
+## Generative UI run, lane fix (2026-12-03)
+
+Budget-raise: llms-full.txt 2,750,000 → 2,765,000 bytes (measured 2,760,302): the `GenerativeView` component page (preview, GU-9; about 13 KB after its spec's Purpose and States were cut to the contract), the Generative UI and Ways to use foundation entries, and the AI chat blocks' `tool` and `structured` slots (GU-6).
+
+Budget-raise: package unpacked 36,975,000 → 37,140,000 bytes (measured 37,102,827): the generative UI run: `catalog/generative.json` (36 KB), `GenerativeView` and its catalog and llms pages, `utils/generative` and `utils/a2ui`, the Generative UI guide, the `azion-ui-generative-ready` rule and the `azion-ui-generative-ui` skill.
+
+Budget-raise: package packed 9,360,000 → 9,395,000 bytes (measured 9,385,383): the same generative UI files, packed.
+
+The `generative-view` entry is new at 15.6 KB (measured 15.59 KB), not a raise: about 9.5 KB is the view's own code, and 6 KB are the locale strings and the bundler runtime it shares with the lazy catalog components; `.specs/generative-view.md` records it.

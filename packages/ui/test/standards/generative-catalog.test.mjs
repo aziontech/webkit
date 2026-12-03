@@ -70,7 +70,11 @@ for (const [name, entry] of Object.entries(generative.components)) {
       )
     }
     for (const required of schema.required ?? []) {
-      assert.ok(props.find((candidate) => candidate.name === required)?.required)
+      assert.ok(
+        props.find((candidate) => candidate.name === required)?.required ||
+          registry.require?.includes(required),
+        `${name}.${required} is required by the schema but neither by the spec nor by require`
+      )
     }
   })
 
@@ -101,6 +105,21 @@ test('only Button is actionable', () => {
     .filter(([, entry]) => entry.actionable)
     .map(([name]) => name)
   assert.deepEqual(actionable, ['Button'])
+})
+
+test('require adds a prop to the required list that the spec leaves optional', () => {
+  assert.deepEqual(CHAT_COMPONENTS.Button.require, ['label'])
+  assert.equal(
+    specProps(CHAT_COMPONENTS.Button).find((prop) => prop.name === 'label')?.required,
+    false
+  )
+  assert.ok(generative.components.Button.props.required.includes('label'))
+  const { catalog: built, problems } = buildGenerativeCatalog({
+    Button: { ...CHAT_COMPONENTS.Button, require: ['label', 'href'] }
+  })
+  assert.ok(built.components.Button.props.required.includes('label'))
+  assert.ok(!built.components.Button.props.required.includes('href'))
+  assert.deepEqual(problems, ['Button: require names "href", which is not in the chat props'])
 })
 
 test('a root in the chat channel lists chat among its catalog channels', () => {

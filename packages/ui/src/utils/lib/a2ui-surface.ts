@@ -142,56 +142,85 @@ function newState(surfaceId: string, catalogId?: unknown): A2uiSurfaceState {
   }
 }
 
-function applyMessage(
-  surfaces: Map<string, A2uiSurfaceState>,
+function messageBody(
   message: unknown,
   path: string,
   issues: GenerativeIssue[]
-): void {
+): { kind: string; body: Record<string, unknown>; surfaceId: string } | undefined {
   if (!isRecord(message)) {
     issues.push({ path, message: 'A message is a JSON object.' })
-    return
+    return undefined
   }
   const version = message['version']
   if (version !== undefined && version !== A2UI_VERSION) {
-    issues.push({
-      path,
-      message: `A2UI ${String(version)} is not read; only ${A2UI_VERSION}.`
-    })
-    return
+    issues.push({ path, message: `A2UI ${String(version)} is not read; only ${A2UI_VERSION}.` })
+    return undefined
   }
   const kind = MESSAGE_KEYS.find((key) => isRecord(message[key]))
   if (!kind) {
     if (!SILENT_KEYS.some((key) => key in message)) {
       issues.push({ path, message: 'Not an A2UI message the adapter knows.' })
     }
-    return
+    return undefined
   }
   const body = message[kind]
-  if (!isRecord(body)) return
+  if (!isRecord(body)) return undefined
   const surfaceId = body['surfaceId']
   if (typeof surfaceId !== 'string') {
     issues.push({ path: `${path}.${kind}`, message: 'surfaceId is missing.' })
+    return undefined
+  }
+  return { kind, body, surfaceId }
+}
+
+function createSurface(
+  surfaces: Map<string, A2uiSurfaceState>,
+  surfaceId: string,
+  body: Record<string, unknown>,
+  path: string,
+  issues: GenerativeIssue[]
+): void {
+  if (surfaces.has(surfaceId)) {
+    issues.push({ path: `${path}.createSurface`, message: `Surface ${surfaceId} already exists.` })
     return
   }
+  const state = newState(surfaceId, body['catalogId'])
+  if (body['dataModel'] !== undefined) state.dataModel = clone(body['dataModel'])
+  if (body['components'] !== undefined) {
+    addComponents(state, body['components'], `${path}.createSurface.components`, issues)
+  }
+  surfaces.set(surfaceId, state)
+}
+
+function updateDataModel(
+  state: A2uiSurfaceState,
+  body: Record<string, unknown>,
+  path: string,
+  issues: GenerativeIssue[]
+): void {
+  const tokens = pointerTokens(typeof body['path'] === 'string' ? body['path'] : '/')
+  if (tokens.some((token) => UNSAFE_KEYS.has(token))) {
+    issues.push({ path: `${path}.updateDataModel.path`, message: 'This path is not written.' })
+    return
+  }
+  state.dataModel = writePointer(state.dataModel, tokens, clone(body['value'] ?? null))
+}
+
+function applyMessage(
+  surfaces: Map<string, A2uiSurfaceState>,
+  message: unknown,
+  path: string,
+  issues: GenerativeIssue[]
+): void {
+  const parsed = messageBody(message, path, issues)
+  if (!parsed) return
+  const { kind, body, surfaceId } = parsed
   if (kind === 'deleteSurface') {
     surfaces.delete(surfaceId)
     return
   }
   if (kind === 'createSurface') {
-    if (surfaces.has(surfaceId)) {
-      issues.push({
-        path: `${path}.createSurface`,
-        message: `Surface ${surfaceId} already exists.`
-      })
-      return
-    }
-    const state = newState(surfaceId, body['catalogId'])
-    if (body['dataModel'] !== undefined) state.dataModel = clone(body['dataModel'])
-    if (body['components'] !== undefined) {
-      addComponents(state, body['components'], `${path}.createSurface.components`, issues)
-    }
-    surfaces.set(surfaceId, state)
+    createSurface(surfaces, surfaceId, body, path, issues)
     return
   }
   const state = surfaces.get(surfaceId) ?? newState(surfaceId)
@@ -200,12 +229,7 @@ function applyMessage(
     addComponents(state, body['components'], `${path}.updateComponents.components`, issues)
     return
   }
-  const tokens = pointerTokens(typeof body['path'] === 'string' ? body['path'] : '/')
-  if (tokens.some((token) => UNSAFE_KEYS.has(token))) {
-    issues.push({ path: `${path}.updateDataModel.path`, message: 'This path is not written.' })
-    return
-  }
-  state.dataModel = writePointer(state.dataModel, tokens, clone(body['value'] ?? null))
+  updateDataModel(state, body, path, issues)
 }
 
 export function assembleA2uiSurface(
