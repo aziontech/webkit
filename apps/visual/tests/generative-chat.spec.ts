@@ -250,7 +250,9 @@ for (const frame of FRAMES) {
       await page.goto(`${DOCS}/frame/block/${frame.id}/generative${query(mode)}`)
       await settle(page)
       for (const name of frame.views) await expect(page.getByRole('region', { name })).toBeVisible()
-      await expect(page.getByRole('button', { name: frame.button })).toBeVisible()
+      await expect(
+        page.getByTestId('conversation__viewport').getByRole('button', { name: frame.button })
+      ).toBeVisible()
       await expect(page.getByTestId('generative-view__issue')).toHaveCount(0)
       await expect(page.getByTestId('generative-view__pending')).toHaveCount(0)
       expect(errors).toEqual([])
