@@ -276,7 +276,7 @@ export default Object.assign(Dialog, {
 
 ## Animations — apply the spec's Motion & Animations table verbatim
 
-- Every animation class **must** come from `packages/theme/src/tokens/primitives/animations/animate.js` (for example `animate-fade-in`, `animate-fade-out`, `animate-slide-down`, `animate-popup-scale-in`, `animate-popup-scale-out`, `animate-highlight-fade`, `animate-blink-settle`, `animate-spin-settle`; read the file for the full list) — see the Animations section of [`contributing/docs/TOKENS.md`](../../docs/TOKENS.md#animations).
+- Every animation class **must** come from `packages/theme/src/tokens/primitives/animations/animate.js` (for example `animate-fade-in`, `animate-fade-out`, `animate-popup-scale-in`, `animate-popup-scale-out`, `animate-blink-settle`, `animate-spin-settle`; read the file for the full list) — see the Animations section of [`contributing/docs/TOKENS.md`](../../docs/TOKENS.md#animations).
 - A transition on a transform names the property the utility sets (`transition-[translate,opacity]`, `transition-[scale,opacity]`), never `transform` ([`styling.md`](../../rules/styling.md)).
 - Every motion-bearing class pairs with the reduced-motion escape in the same class string:
   ```

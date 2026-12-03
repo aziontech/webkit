@@ -26,8 +26,7 @@ one it was authored against. Do not add a catalog entry for these; use the recip
 | A value that grows into place inside an element that keeps its size otherwise (a chip gaining its filter value)          | The target width is the content's, unknown at author time                                 | Single-column grid, `transition-[grid-template-columns]` from `grid-cols-[0fr]` to `grid-cols-[1fr]`; keep the clip bare and put padding on the row inside it                                                                                          |
 | A composition assembling on first paint, its parts staggered from opposite edges                                         | Per-instance offsets, direction, and a lead/follow delay — a keyframe would fix all three | `translate`/`opacity` on `data-[entered]:` variants, timing inline from the `duration` / `curve` tokens, flipped after two `requestAnimationFrame`s. `lib/auth-entrance.js` in the sample app is the working form.                                     |
 
-`animate-slide-down` (0 → auto disclosure) is the one _catalogued_ size animation and stays that
-way — it does not generalise to the incremental resizes above.
+No catalogued animation changes a size. A disclosure is `Accordion`, or the first recipe above.
 
 The third row is about a composition whose parts each need their **own** offset and direction — not
 about arrivals in general. A shell's two arrivals ARE fixed journeys and ARE catalogued:

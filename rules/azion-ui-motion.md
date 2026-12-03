@@ -8,13 +8,12 @@ always has a reduced-motion escape. This is the invariant behind the `/azion-ui-
 
 ## Do
 
-- Animate with the catalogued `animate-*` utilities (`animate-fade-in`, `animate-slide-down`,
+- Animate with the catalogued `animate-*` utilities (`animate-fade-in`, `animate-content-enter`,
   `animate-popup-scale-in/out`, …) — discover the catalog via the Azion UI MCP or
   `node_modules/@aziontech/theme`. For `animate-popup-scale-*`, set `--popup-origin` per instance.
 - Take timing only from tokens: `duration-fast-01/02`, `duration-moderate-01/02`,
   `duration-slow-01/02`; curves `ease-productive-entrance/exit`, `ease-expressive-entrance/exit`.
-- Animate **only compositor props** — `transform` and `opacity` (plus the catalogued
-  `animate-slide-down` for disclosure height). Interaction feedback is ≤ `duration-moderate-01`
+- Animate **only compositor props** — `transform` and `opacity`. Interaction feedback is ≤ `duration-moderate-01`
   (150ms): `ease-out` on entrance, `ease-in` on exit.
 - Pair **every** motion-bearing class with a `motion-reduce:*` escape on the same class string:
   `motion-reduce:transition-none` / `motion-reduce:transform-none` / `motion-reduce:animate-none`.
@@ -26,7 +25,7 @@ always has a reduced-motion escape. This is the invariant behind the `/azion-ui-
 - A hardcoded duration (`duration-[180ms]`, `transition: opacity 200ms`) or an inline
   `ease-[cubic-bezier(...)]` — the values live in the theme tokens.
 - Animating layout props (`width`, `height`, `top`, `left`, `margin`, `padding`) — they thrash
-  layout (exception: the catalogued `animate-slide-down`).
+  layout.
 - A component-local `@keyframes`, or any external animation library (`gsap`, `framer-motion`,
   `motion`, `@vueuse/motion`, `@formkit/auto-animate`, lottie, popmotion). Use the utilities above +
   Vue `<Transition>` / `<TransitionGroup>`.
@@ -48,7 +47,7 @@ and hand the enter/leave phases to the catalogued utilities. For lateral panels 
 ```
 
 Content or backdrops appearing in place use `animate-fade-in` / `animate-fade-out` in the same
-shape; vertical disclosure uses `animate-slide-down`. Ask the Azion UI MCP
+shape; a vertical disclosure is the `Accordion` component. Ask the Azion UI MCP
 (`list_tokens` with category `animations`) for every utility, its timing, and when to use it.
 
 ## Enforcement

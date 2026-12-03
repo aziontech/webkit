@@ -7,17 +7,9 @@ export const keyframes = {
     '0%': 'opacity: 1',
     '100%': 'opacity: 0'
   },
-  slideDown: {
-    '0%': 'height: 0',
-    '100%': 'height: auto'
-  },
   blink: {
     '0%, 100%': 'opacity: 1',
     '50%': 'opacity: 0'
-  },
-  highlight: {
-    '0%, 40%': 'background-color: var(--bg-hover); font-weight: 500',
-    '100%': 'background-color: transparent; font-weight: 400'
   },
   shimmer: {
     '0%': 'background-position: 200% 0',

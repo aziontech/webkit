@@ -11,7 +11,7 @@ const css = readFileSync(resolve(ROOT, 'packages/theme/dist/globals.css'), 'utf8
 const readme = readFileSync(resolve(ROOT, 'packages/theme/README.md'), 'utf8')
 
 const REMOVED =
-  /^--(surface-\d+|color-surface-\d+|height-\d+|width-\w+|z-input-popup|z-input-field|z-input-overlay|[\w-]+-xx[sl](-[\w-]+)?|(primary|secondary|accent|success|warning|danger|info)-contrast|text-primary|code-sintax-[\w-]+|line-height-\w+|border-\d|container-(px|py|max-width)|shape-elements|animate-slide-(in|out)-(left|right))$/
+  /^--(surface-\d+|color-surface-\d+|height-\d+|width-\w+|z-input-popup|z-input-field|z-input-overlay|[\w-]+-xx[sl](-[\w-]+)?|(primary|secondary|accent|success|warning|danger|info)-contrast|text-primary|code-sintax-[\w-]+|line-height-\w+|border-\d|container-(px|py|max-width)|shape-elements|animate-slide-(in|out)-(left|right)|animate-(ping|pulse|bounce|slide-down|highlight-fade))$/
 
 test('the variables removed in 6.0 no longer ship', () => {
   const shipped = [...css.matchAll(/^\s*(--[\w-]+):/gm)].map((match) => match[1])
@@ -25,7 +25,9 @@ test('the variables removed in 6.0 no longer ship', () => {
 
 test('every theme variable the keyframes read is defined', () => {
   const setByComponent = new Set(['--texture-wave-shift'])
-  const keyframes = [...css.matchAll(/@keyframes[^{]+\{([\s\S]*?)\n\}/g)].map((match) => match[1]).join('\n')
+  const keyframes = [...css.matchAll(/@keyframes[^{]+\{([\s\S]*?)\n\}/g)]
+    .map((match) => match[1])
+    .join('\n')
   const defined = new Set([...css.matchAll(/(--[\w-]+)\s*:/g)].map((match) => match[1]))
   const read = [...keyframes.matchAll(/var\((--[\w-]+)\)/g)].map((match) => match[1])
   assert.ok(read.length > 0)
@@ -55,6 +57,7 @@ test('the README maps every removed variable family to its replacement', () => {
     '--container-px',
     '--shape-elements',
     'animate-slide-in-left',
+    'animate-slide-down',
     'surfacePrimitives'
   ]) {
     assert.ok(section.includes(`\`${family}\``), `${family} is missing from the README`)

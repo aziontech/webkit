@@ -260,8 +260,7 @@
     "animate-pulse": {
       "use": "Skeleton",
       "owners": {
-        "src/components/feedback/skeleton": "Skeleton: the loading placeholder.",
-        "src/components/ai/response-loading": "ResponseLoading: its pulsing dots are the loading indicator itself, the job Spinner has for animate-spin."
+        "src/components/feedback/skeleton": "Skeleton: the loading placeholder."
       }
     }
   }

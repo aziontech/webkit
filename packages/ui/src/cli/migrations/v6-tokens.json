@@ -130,6 +130,11 @@
     "py-container": "use the layout-column* utilities and the --layout-* tokens",
     "max-container-width": "use the layout-column* utilities and the --layout-* tokens",
     "azion-dark": "the .azion.azion-dark theme class is gone: set data-theme=\"dark\" on html (the dark class still works)",
-    "azion-light": "the .azion.azion-light theme class is gone: set data-theme=\"light\" on html"
+    "azion-light": "the .azion.azion-light theme class is gone: set data-theme=\"light\" on html",
+    "animate-slide-down": "it never animated (a height cannot run to auto): use Accordion for a disclosure, or animate-content-enter for content that appears in place",
+    "animate-highlight-fade": "transition the row's background with transition-colors and a duration-* token",
+    "animate-ping": "use animate-ping-settle, which stops by itself, or animate-status-pulse for a live status",
+    "animate-bounce": "no replacement: use animate-ping-settle to draw the eye once",
+    "animate-pulse": "use Skeleton for a loading placeholder, or animate-status-pulse for a live status"
   }
 }

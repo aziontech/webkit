@@ -6,7 +6,7 @@ status: implemented
 stability: preview
 spec_version: 5
 template: 2
-checksum: 75f8c7c10098151d11ef9a8a242315c171688029865479a7c5ff8c0446dde4f4
+checksum: ddcd11cc05019da1710f8e92469e615fba93b7a1f0eec807a635cfba94bec759
 created: 2026-11-11
 last_updated: 2026-11-15
 ---
@@ -88,10 +88,10 @@ _No slots._
 
 ## Motion & Animations
 
-| Trigger | Animation / Transition            | Token     | Reduced-motion fallback                    |
-| ------- | --------------------------------- | --------- | ------------------------------------------ |
-| dots    | `animate-pulse`, staggered 200 ms | `pulse`   | `motion-reduce:animate-none` (static dots) |
-| bar     | `Progress` indeterminate sweep    | component | handled by `Progress` (full static bar)    |
+| Trigger | Animation / Transition                   | Token          | Reduced-motion fallback                    |
+| ------- | ---------------------------------------- | -------------- | ------------------------------------------ |
+| dots    | `animate-status-pulse`, staggered 200 ms | `status-pulse` | `motion-reduce:animate-none` (static dots) |
+| bar     | `Progress` indeterminate sweep           | component      | handled by `Progress` (full static bar)    |
 
 ## Tokens
 

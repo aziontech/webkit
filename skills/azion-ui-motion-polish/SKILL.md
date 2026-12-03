@@ -50,13 +50,11 @@ The `animate-*` utilities from the animation token catalog (listed by the Azion 
 | Utility                                                                                                                      | Behavior                                                                                       |
 | ---------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
 | `animate-fade-in` / `animate-fade-out`                                                                                       | opacity in / out                                                                               |
-| `animate-slide-down`                                                                                                         | height 0 → auto (the one catalogued height animation — see note)                               |
 | `animate-popup-scale-in` / `animate-popup-scale-out`                                                                         | scale + fade for popovers/menus                                                                |
 | `animate-slide-in-start` / `animate-slide-out-start`                                                                         | start-anchored panel enter/leave (sidebar, nav drawer)                                         |
 | `animate-slide-in-end` / `animate-slide-out-end`                                                                             | end-anchored panel enter/leave (settings/detail drawer)                                        |
 | `animate-blink`                                                                                                              | caret/blink                                                                                    |
 | `animate-blink-settle` / `animate-ping-settle` / `animate-pulse-settle` / `animate-spin-settle` / `animate-flow-dash-settle` | a decorative blink, ring, pulse, turn or dash that runs a few times and stops within 5 seconds |
-| `animate-highlight-fade`                                                                                                     | row-flash highlight                                                                            |
 
 Decorative motion that starts by itself must stop by itself within 5 seconds (WCAG 2.2.2), so a
 decorative loop uses a `*-settle` utility; the infinite ones are for loading and live status only.
@@ -77,8 +75,8 @@ and hand the phases to the catalogued pair:
 </Transition>
 ```
 
-Same shape with `animate-fade-in/out` for in-place content and backdrops, and
-`animate-slide-down` for vertical disclosure.
+Same shape with `animate-fade-in/out` for in-place content and backdrops. A vertical disclosure is
+the `Accordion` component.
 
 ### Size transitions — the two sanctioned layout exceptions
 
@@ -372,8 +370,7 @@ them expensive. When motion "doesn't work" and nothing is red, start here.
 
 - **MUST** animate compositor props only: `transform` and `opacity`.
 - **NEVER** animate layout props (`width`, `height`, `top`, `left`, `margin`, `padding`) — they
-  thrash layout. Three exceptions, and only three: the catalogued `animate-slide-down` for a
-  0 → auto disclosure, and the two recipes in **Size transitions** below (a box that follows its
+  thrash layout. Two exceptions, and only two: the recipes in **Size transitions** below (a box that follows its
   own content's height, a value that grows into a `0fr → 1fr` grid track). Anything else that
   wants to resize is a `transform` in disguise — find it.
 - **Name the property the utility actually sets.** Tailwind v4 compiles `translate-x-*` to the
@@ -436,8 +433,8 @@ End with: `motion clean` or `N violations`.
 ## Definition of Done
 
 - [ ] Only `animate-*` utilities and `duration-*` / `ease-*` / `curve` tokens are used.
-- [ ] Only `transform` / `opacity` animate — plus catalogued `animate-slide-down` and the two
-      sanctioned size recipes, each in the exact shape above.
+- [ ] Only `transform` / `opacity` animate — plus the two sanctioned size recipes, each in
+      the exact shape above.
 - [ ] Every `transition-[…]` names the property the utility actually sets (`translate` / `scale`,
       not `transform`).
 - [ ] Interaction feedback ≤ 150ms; entrance `ease-out`, exit `ease-in`. A first-paint entrance is

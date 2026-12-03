@@ -33,9 +33,6 @@ export const duration = {
 
 export const animate = {
   spin: 'spin 1s linear infinite',
-  ping: 'ping 1s cubic-bezier(0, 0, 0.2, 1) infinite',
-  pulse: 'pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-  bounce: 'bounce 1s infinite',
   shimmer: 'shimmer 1.6s linear infinite',
   blink: 'blink 1s step-end infinite',
   'spin-settle': `spin ${SETTLE_SPIN} cubic-bezier(0.4, 0, 0.2, 1)`,
@@ -45,8 +42,6 @@ export const animate = {
   'blink-settle': 'blink 1s step-end 4',
   'fade-in': 'fadeIn 220ms ease-in-out',
   'fade-out': 'fadeOut 220ms ease-in-out',
-  'slide-down': 'slideDown 220ms ease-in-out',
-  'highlight-fade': `highlight ${SLOW_03} ease-in forwards`,
   'page-enter': `pageEnter ${MODERATE_02} ${PRODUCTIVE_ENTRANCE}`,
   'content-enter': `contentEnter ${MODERATE_02} ${PRODUCTIVE_ENTRANCE} var(--content-enter-delay, 0s) backwards`,
   'popup-scale-in': `popupScaleIn ${MODERATE_01} ${PRODUCTIVE_ENTRANCE}`,
@@ -71,9 +66,6 @@ export const useWhen = {
   'content-enter':
     'Content settling INSIDE a page that is already on screen — a loading window resolving, a filtered list swapping, a step changing. Never on first paint of a page whose own entrance is already running (use it after that entrance, or after a wire). Stagger a follower with --content-enter-delay.',
   spin: 'Indeterminate circular spinners (loading icons).',
-  ping: 'One-off attention ring radiating from a small element (notification dot).',
-  pulse: 'Skeleton/placeholder opacity pulse while content loads.',
-  bounce: 'Playful attention bounce (scroll-down hints); use sparingly.',
   shimmer: 'Skeleton shimmer sweep while content loads.',
   blink:
     'Text caret / terminal cursor blink while text is being typed or streamed (stops when the typing does).',
@@ -86,11 +78,9 @@ export const useWhen = {
   'blink-settle':
     'Four caret blinks, then a solid caret (4s): a decorative cursor that must stop by itself within 5 seconds (WCAG 2.2.2).',
   'status-pulse':
-    'A small status mark (a live dot, a streaming sparkle) pulsing for as long as the status it shows lasts: the signal is the motion, so it stops when the status ends. Never for loading placeholders (pulse, on Skeleton) or decoration (pulse-settle).',
+    'A small status mark (a live dot, a streaming sparkle, the dots of a reply on its way) pulsing for as long as the status it shows lasts: the signal is the motion, so it stops when the status ends. Never for loading placeholders (Skeleton) or decoration (pulse-settle).',
   'fade-in': 'Content or backdrop appearing in place (no directional origin).',
   'fade-out': 'Content or backdrop leaving in place (pair of fade-in).',
-  'slide-down': 'Vertical disclosure expanding (accordion panel, expandable row).',
-  'highlight-fade': 'Row/item briefly highlighted after an update (recently changed).',
   'popup-scale-in':
     'Anchored overlays opening (dropdown, popover, tooltip, menu); set --popup-origin.',
   'popup-scale-out': 'Anchored overlays closing (pair of popup-scale-in).',
