@@ -1,13 +1,9 @@
 import { chat, chatParamsFromRequestBody, type ModelMessage, toolDefinition } from '@tanstack/ai'
-import {
-  type FakeResponse,
-  type FakeResponseStep,
-  fakeText,
-  FakeTextAdapter
-} from '@tanstack/ai/testing'
+import { type FakeResponse, type FakeResponseStep, FakeTextAdapter } from '@tanstack/ai/testing'
 import { stream } from '@tanstack/ai-vue'
 
 import { answerFor, asksForDiagnosis, asksForMetrics } from './assistant'
+import { assistantViews, viewAskedFor, viewReply, viewText, viewThinking } from './assistant-views'
 
 export const deployWorkload = toolDefinition({
   name: 'deploy_workload',
@@ -36,6 +32,32 @@ const getMetrics = toolDefinition({
     required: ['application', 'domain']
   }
 })
+
+const renderUi = toolDefinition({
+  name: 'render_ui',
+  description:
+    'Answer with a view: a tree of Azion UI catalog components, { component, props, children, key, action }',
+  inputSchema: {
+    type: 'object',
+    properties: { tree: { type: 'array', items: { type: 'object' } } },
+    required: ['tree']
+  }
+})
+
+export const renderUiClient = renderUi.client(() => ({ drawn: true }))
+
+export const purgeCache = toolDefinition({
+  name: 'purge_cache',
+  description: 'Purge every cached object of a workload',
+  needsApproval: true,
+  inputSchema: {
+    type: 'object',
+    properties: { workload: { type: 'string' } },
+    required: ['workload']
+  }
+})
+
+const purgeCacheServer = purgeCache.server(async () => ({ purged: true, objects: 18240 }))
 
 export interface AssistantMetrics {
   requests: number
@@ -116,10 +138,48 @@ const toolNameOf = (messages: ModelMessage[], callId: string | undefined): strin
   messages.flatMap((message) => message.toolCalls ?? []).find((call) => call.id === callId)
     ?.function.name ?? ''
 
+const ARGS_PIECE = 64
+
+const ARGS_PACE_MS = 50
+
+class GenerativeModel extends FakeTextAdapter<'fake-model'> {
+  override async *chatStream(options: Parameters<FakeTextAdapter<'fake-model'>['chatStream']>[0]) {
+    for await (const chunk of super.chatStream(options)) {
+      if (chunk.type !== 'TOOL_CALL_ARGS' || chunk.delta.length <= ARGS_PIECE * 3) {
+        yield chunk
+        continue
+      }
+      for (let at = 0; at < chunk.delta.length; at += ARGS_PIECE) {
+        await new Promise((resolve) => setTimeout(resolve, ARGS_PACE_MS))
+        yield { ...chunk, delta: chunk.delta.slice(at, at + ARGS_PIECE) }
+      }
+    }
+  }
+}
+
+const afterTool = (name: string, content: string, question: string): FakeResponse | null => {
+  if (name === 'get_metrics') return { text: answerFor('metrics').content }
+  if (name === 'render_ui') return { text: viewReply[viewAskedFor(question) ?? 'cache'] }
+  if (name !== 'purge_cache') return null
+  return /denied|cancel/i.test(content)
+    ? { text: 'Got it, nothing was purged. The cache of acme-store stays as it is.' }
+    : {
+        text: 'Purged 18,240 cached objects of acme-store. The next requests go to the origin for a few minutes while the cache fills again.'
+      }
+}
+
+const purgeAskedFor = (text: string): boolean =>
+  /^purge the cache of acme-store$/i.test(text.trim())
+
 const reply: FakeResponseStep = ({ request }): FakeResponse => {
   const last = request.messages[request.messages.length - 1]
-  if (last?.role === 'tool' && toolNameOf(request.messages, last.toolCallId) === 'get_metrics') {
-    return { text: answerFor('metrics').content }
+  if (last?.role === 'tool') {
+    const after = afterTool(
+      toolNameOf(request.messages, last.toolCallId),
+      JSON.stringify(last.content),
+      lastQuestion(request.messages)
+    )
+    if (after) return after
   }
   if (last?.role === 'tool') {
     return /denied|cancel/i.test(JSON.stringify(last.content))
@@ -131,6 +191,20 @@ const reply: FakeResponseStep = ({ request }): FakeResponse => {
         }
   }
   const question = lastQuestion(request.messages)
+  if (purgeAskedFor(question)) {
+    return {
+      text: 'Purging the cache of acme-store needs your approval.',
+      toolCalls: [{ name: 'purge_cache', input: { workload: 'acme-store' } }]
+    }
+  }
+  const view = viewAskedFor(question)
+  if (view) {
+    return {
+      thinking: viewThinking[view],
+      text: viewText[view],
+      toolCalls: [{ name: 'render_ui', input: { tree: assistantViews[view] } }]
+    }
+  }
   if (asksForDiagnosis(question)) {
     return { thinking: answerFor(question).reasoning, text: JSON.stringify(sampleDiagnosis) }
   }
@@ -162,7 +236,7 @@ const reply: FakeResponseStep = ({ request }): FakeResponse => {
   return { thinking: answer.reasoning, text: answer.content }
 }
 
-const model = fakeText({ tokensPerSecond: 120 })
+const model = new GenerativeModel('fake-model', { tokensPerSecond: 120 })
 
 const structuredModel = new StructuredModel('fake-model', { tokensPerSecond: 30 })
 
@@ -177,7 +251,7 @@ export const assistantConnection = stream(async function* (_messages, _data, _si
     runId: params.runId,
     parentRunId: params.parentRunId,
     ...(params.resume ? { resume: params.resume } : {}),
-    tools: [deployWorkloadServer, getMetrics]
+    tools: [deployWorkloadServer, getMetrics, renderUi, purgeCacheServer]
   }
   const last = params.messages[params.messages.length - 1]
   if (last?.role === 'user' && asksForDiagnosis(JSON.stringify(last))) {
@@ -193,6 +267,16 @@ export const assistantConnection = stream(async function* (_messages, _data, _si
 })
 
 export const assistantTools = {
+  render_ui: {
+    title: 'Drawing the answer'
+  },
+  purge_cache: {
+    title: 'Purging the cache of acme-store',
+    question: 'Allow `purge_cache` on acme-store?',
+    description:
+      'Removes every cached object of acme-store from all edge locations. The next requests go to the origin until the cache fills again.',
+    approveLabel: 'Purge'
+  },
   get_metrics: {
     title: 'Reading the traffic of shop.example.com'
   },

@@ -1,7 +1,8 @@
 import type { PromptInputMenuOption } from '@aziontech/ui/prompt-input'
 import type { SourcesItem } from '@aziontech/ui/sources'
 import type { SuggestionGroupItem } from '@aziontech/ui/suggestion-group'
-import type { AiChatInterrupt, AiChatMessage } from '@aziontech/ui/utils/ai-chat'
+import type { AiChatInterrupt, AiChatMessage, AiChatTool } from '@aziontech/ui/utils/ai-chat'
+import type { GenerativeTree } from '@aziontech/ui/utils/generative'
 
 const at = (time: string): Date => new Date(`2026-11-19T${time}:00`)
 
@@ -606,4 +607,171 @@ export const sampleAccessModes: PromptInputMenuOption[] = [
 export const sampleSpeeds: PromptInputMenuOption[] = [
   { value: 'standard', label: 'Standard' },
   { value: 'fast', label: 'Fast', icon: 'az az-bolt' }
+]
+
+const hours = ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00']
+
+const cacheOverview: GenerativeTree = [
+  {
+    component: 'StatTileGroup',
+    key: 'cache',
+    props: { ariaLabel: 'Cache of acme-store, last 24 hours' },
+    children: [
+      {
+        component: 'StatTile',
+        key: 'hit-ratio',
+        props: { label: 'Cache hit ratio', value: 94.2, unit: '%', delta: 1.3 }
+      },
+      {
+        component: 'StatTile',
+        key: 'cached',
+        props: { label: 'Requests from cache', value: 3120000 }
+      },
+      {
+        component: 'StatTile',
+        key: 'saved',
+        props: { label: 'Bandwidth saved', value: 412, unit: 'GB' }
+      }
+    ]
+  },
+  {
+    component: 'Card',
+    key: 'requests',
+    props: { title: 'Requests, last 24 hours' },
+    children: [
+      {
+        component: 'Chart',
+        key: 'chart',
+        props: {
+          ariaLabel: 'Requests of acme-store by source, last 24 hours',
+          labels: hours,
+          series: [
+            { id: 'cache', name: 'From cache', values: [410, 380, 520, 690, 640, 480] },
+            { id: 'origin', name: 'From origin', values: [28, 24, 31, 42, 39, 30] }
+          ]
+        },
+        children: [
+          { component: 'ChartGrid', key: 'grid' },
+          { component: 'ChartAxis', key: 'x', props: { type: 'x' } },
+          { component: 'ChartAxis', key: 'y', props: { type: 'y' } },
+          { component: 'ChartArea', key: 'area', props: { stacked: true } },
+          { component: 'ChartLegend', key: 'legend' }
+        ]
+      }
+    ]
+  },
+  {
+    component: 'KeyValueList',
+    key: 'settings',
+    props: { ariaLabel: 'Cache settings of acme-store', variant: 'split' },
+    children: [
+      {
+        component: 'KeyValueListItem',
+        key: 'workload',
+        props: { label: 'Workload' },
+        children: ['acme-store']
+      },
+      {
+        component: 'KeyValueListItem',
+        key: 'ttl',
+        props: { label: 'Default TTL' },
+        children: ['1 hour']
+      },
+      {
+        component: 'KeyValueListItem',
+        key: 'purge',
+        props: { label: 'Last purge' },
+        children: ['Nov 18, 2026, 14:05 UTC']
+      }
+    ]
+  },
+  {
+    component: 'Button',
+    key: 'purge',
+    props: { label: 'Purge the cache', variant: 'outline' },
+    action: { name: 'purge_cache', args: { workload: 'acme-store' } }
+  }
+]
+
+const wafSummary: GenerativeTree = [
+  {
+    component: 'Timeline',
+    key: 'events',
+    props: { ariaLabel: 'WAF events on acme-store this week', timeFormat: 'utc', size: 'small' },
+    children: [
+      {
+        component: 'TimelineItem',
+        key: 'sqli',
+        props: {
+          title: 'SQL injection attempts blocked',
+          description: '1,204 requests from 203.0.113.24',
+          time: '2026-11-18T09:12:00Z',
+          severity: 'danger'
+        }
+      },
+      {
+        component: 'TimelineItem',
+        key: 'xss',
+        props: {
+          title: 'Cross-site scripting attempts blocked',
+          description: '311 requests on /search',
+          time: '2026-11-16T21:40:00Z',
+          severity: 'warning'
+        }
+      },
+      {
+        component: 'TimelineItem',
+        key: 'rule',
+        props: {
+          title: 'Rule set updated',
+          actor: 'Jane Doe',
+          time: '2026-11-15T10:00:00Z',
+          severity: 'info'
+        }
+      }
+    ]
+  }
+]
+
+export const sampleGenerativeTools: Record<string, AiChatTool> = {
+  render_ui: { title: 'Drawing the answer' }
+}
+
+export const sampleGenerativeMessages: AiChatMessage[] = [
+  user('g1', 'Show me the cache overview for acme-store', '11:02'),
+  {
+    id: 'g2',
+    role: 'assistant',
+    parts: [
+      {
+        type: 'tool-call',
+        id: 'render-cache',
+        name: 'render_ui',
+        arguments: JSON.stringify({ tree: cacheOverview }),
+        input: { tree: cacheOverview },
+        state: 'complete',
+        output: { drawn: true }
+      },
+      {
+        type: 'text',
+        content:
+          'The cache of acme-store answers 94.2% of requests. Purge it if new prices do not show yet.'
+      }
+    ],
+    createdAt: at('11:02')
+  },
+  user('g3', 'Summarize the WAF events this week', '11:04'),
+  {
+    id: 'g4',
+    role: 'assistant',
+    parts: [
+      {
+        type: 'structured-output',
+        status: 'complete',
+        raw: JSON.stringify({ tree: wafSummary }),
+        data: { tree: wafSummary }
+      }
+    ],
+    createdAt: at('11:04')
+  }
 ]
