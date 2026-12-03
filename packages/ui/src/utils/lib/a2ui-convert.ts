@@ -146,12 +146,10 @@ function convertAction(
 ): GenerativeAction | undefined {
   const event = isRecord(action) ? action['event'] : undefined
   if (isRecord(event) && typeof event['name'] === 'string' && event['name']) {
-    const context = isRecord(event['context'])
-      ? (resolveValue(ctx, event['context'], scope, `${where}.event.context`) as Record<
-          string,
-          unknown
-        >)
-      : {}
+    const resolved = isRecord(event['context'])
+      ? resolveValue(ctx, event['context'], scope, `${where}.event.context`)
+      : undefined
+    const context = isRecord(resolved) ? resolved : {}
     return Object.keys(context).length
       ? { name: event['name'], args: context }
       : { name: event['name'] }

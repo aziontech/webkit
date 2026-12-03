@@ -13,9 +13,17 @@ import { loadGenerativeCatalog, validateGenerativeTree } from './generative'
 
 const catalog = await loadGenerativeCatalog()
 
-function propertiesOf(name: string): Record<string, { enum?: unknown[] }> {
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+function propertiesOf(name: string): Record<string, unknown> {
   const properties = catalog.components[name]?.props['properties']
-  return (properties ?? {}) as Record<string, { enum?: unknown[] }>
+  return isRecord(properties) ? properties : {}
+}
+
+function enumOf(schema: unknown): unknown[] {
+  return isRecord(schema) && Array.isArray(schema['enum']) ? schema['enum'] : []
 }
 
 const statsCard: A2uiMessage[] = [
@@ -558,7 +566,7 @@ describe('a2uiComponentMap', () => {
         if (mapping.labelSlot) set.push('label')
         for (const prop of set) expect(properties[prop], `${target}.${prop}`).toBeDefined()
         for (const [from, values] of Object.entries(mapping.values ?? {})) {
-          const allowed = properties[mapping.props?.[from] ?? from]?.enum ?? []
+          const allowed = enumOf(properties[mapping.props?.[from] ?? from])
           for (const value of Object.values(values)) {
             expect(allowed, `${target}.${from}=${value}`).toContain(value)
           }
