@@ -1439,6 +1439,20 @@ merge of 6.0.
 **Done when:** the guide is on the docs site, every command and skill points to it, the stale
 documents are gone or link to it, the coverage test passes, and the fresh-agent run passes.
 
+## M2.15 — Generative UI (owner, 2026-12-02)
+
+**Why.** An AI agent or a chat should be able to show Azion UI components, not only text and JSON. Three levels exist on the market: **controlled** (the app picks a component for each tool), **declarative** (the model writes a tree of catalog components and the app draws it) and **open-ended** (a tool server sends HTML that runs in a sandbox, MCP Apps). Azion UI already covers the open-ended level (`McpAppFrame`) and the TanStack AI parts; this milestone adds the other two. Decisions GU-1 to GU-7.
+
+| Phase | What | Status |
+| ----- | ---- | ------ |
+| 1 | Controlled: `ai/ai-chat` and `ai/ai-chat-drawer` gain the `tool` and `structured` slots (an app draws its own component under a tool's row, or in place of a structured answer's JSON), a `ToolViews` variant each, the `azion-ui-ai-surfaces` skill section, the demos assistant's `get_metrics` tool drawn as stat tiles, and the "Ways to use a component" page (`/product-ui/ways-to-use`) with a "Ways in" line on every component page | Done (branch `feat/genui-integrate`, not pushed) |
+| 2 | A catalog the model can use: a curated set of components marked `generative`, a JSON Schema of each one's props generated from its types into `catalog/generative.json`, an MCP tool that returns it, a consumer skill that teaches a model to write a tree; `agent` joins the channel registry | Next |
+| 3 | The renderer: a new `ai` component that draws a validated tree (`{ component, props, children }`, the page-JSON scene shape), loads each component on demand, shows a `Skeleton` for nodes still streaming and an `Alert` for an invalid node, never runs model code, and emits a typed `action` the app checks against an allow-list (sensitive actions through `ToolApproval`). Decide the validator (GU-4) first | Later |
+| 4 | Adapters: A2UI 1.0 to Azion UI; Azion MCP servers return trees the Console draws natively, and the same renderer ships as an MCP App for outside hosts | Later |
+| 5 | Quality: an eval set (prompt, tree, validation, render, axe) in the visual suite; a `generative-ready` rule for every component in the generative catalog (props a JSON can carry, renders with partial props, own empty and error states, model text untrusted) | Later |
+
+**Done when:** a model in the demos assistant answers with a tree of catalog components that renders, validates, passes axe and acts only through the app's allow-list.
+
 ## How to keep it current
 
 When an item closes, delete its row in the same PR. The maintenance rules themselves live in
