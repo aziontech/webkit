@@ -6,23 +6,15 @@ import AiChatDrawer from '../../../../blocks/ai/ai-chat-drawer/ai-chat-drawer.vu
 import ToolViews from '../../../../blocks/ai/ai-chat-drawer/variants/tool-views.vue'
 import type {
   AiChatMessage,
-  AiChatStructuredOutputPart,
+  AiChatStructuredView,
   AiChatTool,
   AiChatToolCallPart,
-  AiChatToolResultPart
+  AiChatToolResultPart,
+  AiChatToolView
 } from '../../../utils/ai-chat'
 
-interface ToolScope {
-  call: AiChatToolCallPart
-  result?: AiChatToolResultPart
-  status: string
-  tool?: AiChatTool
-}
-
-interface StructuredScope {
-  part: AiChatStructuredOutputPart
-  data: unknown
-}
+type ToolScope = AiChatToolView
+type StructuredScope = AiChatStructuredView
 
 const prompt: AiChatMessage = {
   id: 'u1',
@@ -62,7 +54,8 @@ const tools: Record<string, AiChatTool> = {
 function host(
   toolScopes: ToolScope[] = [],
   structuredScopes: StructuredScope[] = [],
-  viewTools: string[] = ['get_workload_metrics']
+  viewTools: string[] = ['get_workload_metrics'],
+  drawStructured = true
 ) {
   return defineComponent({
     props: {
@@ -83,7 +76,9 @@ function host(
             },
             structured: (scope: StructuredScope) => {
               structuredScopes.push(scope)
-              return h('p', { 'data-testid': 'structured-view' }, JSON.stringify(scope.data))
+              return drawStructured
+                ? h('p', { 'data-testid': 'structured-view' }, JSON.stringify(scope.data))
+                : null
             }
           }
         )
@@ -99,10 +94,11 @@ describe('ai/ai-chat-drawer tool slot', () => {
     })
     await shown()
     const row = q('[data-testid="tool-call"]')
-    const wrapper = q('[data-testid="ai-chat-tool-segment__view"]')
+    const appView = q('[data-testid="metrics-view"]')
     expect(row).toHaveAttribute('data-status', 'success')
-    expect(wrapper?.textContent).toBe('Error rate success')
-    expect(row!.compareDocumentPosition(wrapper!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(appView?.textContent).toBe('Error rate success')
+    expect(row!.contains(appView)).toBe(false)
+    expect(row!.compareDocumentPosition(appView!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     const scope = toolScopes.at(-1)!
     expect(scope.call.id).toBe('call-1')
     expect(scope.result?.toolCallId).toBe('call-1')
@@ -120,13 +116,15 @@ describe('ai/ai-chat-drawer tool slot', () => {
     expect(toolScopes.at(-1)?.status).toBe('running')
   })
 
-  it('draws no wrapper when the slot renders nothing for a call', async () => {
+  it('draws nothing under the row when the slot renders nothing for a call', async () => {
     render(host([], [], []), {
       props: { messages: answer([{ ...metricsCall, name: 'list_domains' }]) }
     })
     await shown()
-    expect(q('[data-testid="tool-call"]')).not.toBeNull()
-    expect(q('[data-testid="ai-chat-tool-segment__view"]')).toBeNull()
+    const row = q('[data-testid="tool-call"]')
+    expect(row).not.toBeNull()
+    expect(q('[data-testid="metrics-view"]')).toBeNull()
+    expect(row!.nextElementSibling).toBeNull()
   })
 
   it('keeps the row without the view while the call waits for approval or was denied', async () => {
@@ -139,14 +137,14 @@ describe('ai/ai-chat-drawer tool slot', () => {
     const view = render(host(toolScopes), { props: { messages: answer([pending]) } })
     await shown()
     expect(q('[data-testid="tool-approval"]')).not.toBeNull()
-    expect(q('[data-testid="ai-chat-tool-segment__view"]')).toBeNull()
+    expect(q('[data-testid="metrics-view"]')).toBeNull()
     await view.rerender({
       messages: answer([
         { ...pending, approval: { id: 'approval-1', needsApproval: true, approved: false } }
       ])
     })
     await shown()
-    expect(q('[data-testid="ai-chat-tool-segment__view"]')).toBeNull()
+    expect(q('[data-testid="metrics-view"]')).toBeNull()
     expect(toolScopes).toHaveLength(0)
     await view.rerender({
       messages: answer([
@@ -159,7 +157,7 @@ describe('ai/ai-chat-drawer tool slot', () => {
       ])
     })
     await shown()
-    expect(q('[data-testid="ai-chat-tool-segment__view"]')?.textContent).toBe('Error rate success')
+    expect(q('[data-testid="metrics-view"]')?.textContent).toBe('Error rate success')
   })
 
   it('keeps the tool row output beside the view', async () => {
@@ -206,6 +204,29 @@ describe('ai/ai-chat-drawer structured slot', () => {
     expect(screen.getByTestId('structured-view').textContent).toBe(
       '{"cause":"Origin timeout","origin":"origin.example.com"}'
     )
+  })
+
+  it('keeps the JSON, busy while it streams, when the slot renders nothing', async () => {
+    const structuredScopes: StructuredScope[] = []
+    render(host([], structuredScopes, [], false), {
+      props: {
+        messages: answer([
+          {
+            type: 'structured-output',
+            status: 'streaming',
+            raw: '{"plan":"Busi',
+            partial: { plan: 'Busi' }
+          }
+        ]),
+        loading: true
+      }
+    })
+    await shown()
+    expect(structuredScopes.at(-1)?.data).toEqual({ plan: 'Busi' })
+    expect(screen.queryByTestId('structured-view')).toBeNull()
+    const code = q('[data-testid="code-block"]')
+    expect(code?.textContent).toContain('"plan": "Busi"')
+    expect(code).toHaveAttribute('aria-busy', 'true')
   })
 
   it('keeps the JSON when the app leaves the slot out', async () => {
