@@ -94,7 +94,8 @@ function areaRoot(t: Messages, area: AreaId | ''): NavGroup {
     area === 'content' ||
     area === 'product-ui' ||
     area === 'website' ||
-    area === 'templates'
+    area === 'templates' ||
+    area === 'ai'
   )
     return areaGroup(t, area)
   const [group] = area === 'foundations' ? foundationGroups(t) : startGroups(t)

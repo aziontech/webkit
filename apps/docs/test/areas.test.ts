@@ -155,7 +155,8 @@ const PROPOSAL = {
     '/templates/spreadsheets',
     '/templates/social',
     '/templates/fonts'
-  ]
+  ],
+  ai: ['/ai', '/ai/generative-ui']
 } as const
 
 test('every page the areas proposal lists is built, in its area and in its sidebar, in order', () => {
