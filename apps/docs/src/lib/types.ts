@@ -20,7 +20,7 @@ export type GuidelinesDoc = {
 }
 export type Row = Record<string, string>
 
-export type ComponentChannel = 'app' | 'docs' | 'site' | 'agent'
+export type ComponentChannel = 'app' | 'docs' | 'site' | 'chat' | 'agent'
 
 export type ComponentDoc = {
   name: string
