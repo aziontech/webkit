@@ -4,9 +4,11 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath, URL } from 'node:url'
 
 import {
+  checkGenerativeTree,
   getBestPractices,
   getBlock,
   getComponent,
+  getGenerativeCatalog,
   getImport,
   getUsageExample,
   LAYOUT_CLASS_FAMILIES,
@@ -51,6 +53,8 @@ async function main() {
         'the screen from scratch. For a single piece, use suggest_component and get_component. ' +
         'For a marketing band, suggest_component returns the page section to import. ' +
         'Once a page runs, check_page uses it by role and name to prove it works. ' +
+        'To answer a chat with Azion UI components (generative UI), read get_generative_catalog ' +
+        'and check the tree with validate_generative_tree. ' +
         'Brand and writing questions (logo use, colors, voice, product names) are not in this ' +
         'catalog: read https://design.azion.com/llms.txt, section Brand and content.'
     }
@@ -352,6 +356,44 @@ async function main() {
     },
     async ({ import: importPath, classes, component }) =>
       json(validateUsage(catalog, { import: importPath, classes, component }))
+  )
+
+  tool(
+    'get_generative_catalog',
+    {
+      title: 'Get the generative UI catalog',
+      description:
+        'The components a model may draw at run time in a chat (the chat channel): for each, ' +
+        'one sentence on when to use it, its props as JSON Schema (no other keys), what it takes ' +
+        'as children and whether it takes an action. Also returns how to write a tree and one ' +
+        'example. Read it before you write a generated view; answer with a tree, never HTML.',
+      inputSchema: {}
+    },
+    async () => json(getGenerativeCatalog(catalog))
+  )
+
+  tool(
+    'validate_generative_tree',
+    {
+      title: 'Validate a generated view',
+      description:
+        'Checks a generated view (a JSON array of { component, props?, children?, key?, action? } ' +
+        'nodes) against the generative catalog: unknown components, props outside the schema, ' +
+        'wrong children, actions on a component that takes none, and the size limits. Returns ' +
+        '{ ok, issues } with a JSON path per issue; fix every issue before you send the tree.',
+      inputSchema: {
+        tree: z
+          .unknown()
+          .describe('The generated view: an array of nodes, e.g. [{ "component": "StatTile" }].'),
+        partial: z
+          .boolean()
+          .optional()
+          .describe(
+            'The tree is still streaming: missing required props and truncated values are not issues.'
+          )
+      }
+    },
+    async ({ tree, partial }) => json(checkGenerativeTree(catalog, tree, { partial }))
   )
 
   tool(

@@ -85,7 +85,9 @@ test('the server answers over stdio from the installed @aziontech/ui catalog', a
     'search_blocks',
     'search_components',
     'suggest_component',
-    'validate_usage'
+    'validate_usage',
+    'get_generative_catalog',
+    'validate_generative_tree'
   ]) {
     assert.ok(names.includes(name), `missing tool ${name}`)
   }
@@ -168,6 +170,40 @@ test('the server answers over stdio from the installed @aziontech/ui catalog', a
   assert.equal('sfc' in block, false)
   assert.ok(block.guidelines)
   assert.deepEqual(block.omitted, ['sfc'])
+
+  const generative = JSON.parse(
+    (await server.request('tools/call', { name: 'get_generative_catalog', arguments: {} })).result
+      .content[0].text
+  )
+  assert.equal(generative.ok, true)
+  assert.equal(generative.version, 1)
+  assert.equal(generative.components.Button.actionable, true)
+  assert.equal(generative.components.StatTile.props.additionalProperties, false)
+  assert.ok(generative.howTo.length > 0)
+  assert.ok(Buffer.byteLength(JSON.stringify(generative)) < 60_000)
+
+  const check = async (args) =>
+    JSON.parse(
+      (await server.request('tools/call', { name: 'validate_generative_tree', arguments: args }))
+        .result.content[0].text
+    )
+  assert.deepEqual(await check({ tree: generative.example }), { ok: true, issues: [] })
+  const bad = await check({
+    tree: [
+      { component: 'Marquee' },
+      { component: 'Tag', props: { severity: 'error' }, action: { name: 'go' } }
+    ]
+  })
+  assert.equal(bad.ok, false)
+  assert.deepEqual(
+    bad.issues.map((issue) => issue.path),
+    ['[0].component', '[1].props.severity', '[1].action']
+  )
+  assert.deepEqual(await check({ tree: [{ component: 'EmptyState' }], partial: true }), {
+    ok: true,
+    issues: []
+  })
+  assert.equal((await check({ tree: 'StatTile' })).ok, false)
 
   assert.match(server.stderr(), /@aziontech\/ui-mcp ready \(Azion UI \d+\.\d+\.\d+, \d+ exports\)/)
 })
