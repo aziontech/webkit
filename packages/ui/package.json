@@ -71,6 +71,8 @@
     "check:api-diff": "node scripts/check-api-diff.mjs",
     "test:hooks": "node ../../contributing/hooks/test/run.mjs",
     "check:cited-names": "node scripts/check-cited-names.mjs",
+    "check:generative": "node scripts/check-generative.mjs",
+    "test:generative-live": "node scripts/test-generative-live.mjs",
     "test:consume": "node scripts/test-consume.mjs",
     "check:consumer-types": "node scripts/check-consumer-types.mjs",
     "check:usage": "node scripts/check-usage.mjs",

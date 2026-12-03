@@ -422,6 +422,9 @@ jobs:
       - name: Examples — every example passes the lint `azion-ui init` installs (strict preset), ratcheted by a baseline
         run: pnpm --filter @aziontech/ui run check:examples-lint
 
+      - name: Generative catalog — chat components take JSON props with caps, Button is the one actionable, no markup from strings
+        run: pnpm --filter @aziontech/ui run check:generative
+
       - name: Cited names — skills, rules and blocks only cite exports that exist
         run: pnpm --filter @aziontech/ui run check:cited-names
 
