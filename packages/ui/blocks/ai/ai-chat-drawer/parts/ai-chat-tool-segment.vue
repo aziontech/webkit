@@ -19,7 +19,7 @@
   } from '@aziontech/ui/utils/ai-chat'
   import { type FunctionalComponent, h } from 'vue'
 
-  import { hasSlotContent } from '../lib/slot-content'
+  import { hasContent } from '../lib/ai-chat-slot'
 
   const props = defineProps<{
     call: AiChatToolCallPart
@@ -53,7 +53,7 @@
       result: props.result,
       status: toolStatusOf(props.call, props.result)
     })
-    if (!Array.isArray(nodes) || !hasSlotContent(nodes)) return null
+    if (!Array.isArray(nodes) || !hasContent(nodes)) return null
     return h('div', { class: 'min-w-0', 'data-testid': 'ai-chat-tool-segment__view' }, nodes)
   }
 </script>

@@ -20,7 +20,7 @@
   import VideoPlayer from '@aziontech/ui/video-player'
   import { computed, type FunctionalComponent, h, ref } from 'vue'
 
-  import { hasSlotContent } from '../lib/slot-content'
+  import { hasContent } from '../lib/ai-chat-slot'
 
   const props = withDefaults(defineProps<{ segment: AiChatSegment; trusted?: boolean }>(), {
     trusted: false
@@ -65,8 +65,12 @@
       part,
       data: part.status === 'complete' ? part.data : part.partial
     })
-    if (Array.isArray(nodes) && hasSlotContent(nodes))
-      return h('div', { class: 'min-w-0', 'data-testid': 'ai-chat-media-segment__view' }, nodes)
+    if (Array.isArray(nodes) && hasContent(nodes))
+      return h(
+        'div',
+        { class: 'min-w-0', 'data-testid': 'ai-chat-media-segment__structured' },
+        nodes
+      )
     const code = structuredOf(part)
     if (!code) return null
     return h(CodeBlock, {

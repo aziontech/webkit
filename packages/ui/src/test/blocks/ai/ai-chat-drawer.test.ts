@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { defineComponent, h, type PropType } from 'vue'
 
 import AiChatDrawer from '../../../../blocks/ai/ai-chat-drawer/ai-chat-drawer.vue'
-import ToolView from '../../../../blocks/ai/ai-chat-drawer/variants/tool-view.vue'
+import ToolViews from '../../../../blocks/ai/ai-chat-drawer/variants/tool-views.vue'
 import type {
   AiChatMessage,
   AiChatStructuredOutputPart,
@@ -247,9 +247,9 @@ describe('ai/ai-chat-drawer structured slot', () => {
   })
 })
 
-describe('ai/ai-chat-drawer ToolView variant', () => {
+describe('ai/ai-chat-drawer ToolViews variant', () => {
   it('draws the metrics as stat tiles under the row and the diagnosis as a key-value list', async () => {
-    render(ToolView)
+    render(ToolViews)
     await shown()
     expect(q('[data-testid="tool-call"]')).not.toBeNull()
     expect(screen.getByRole('group', { name: 'Storefront, last hour' })).toBeInTheDocument()

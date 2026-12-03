@@ -41,7 +41,7 @@
   },
   "files": [
     "sample.ts",
-    "lib/slot-content.ts",
+    "lib/ai-chat-slot.ts",
     "parts/ai-chat-connection-status.vue",
     "parts/ai-chat-media-segment.vue",
     "parts/ai-chat-tool-segment.vue",
@@ -68,9 +68,9 @@
       "file": "variants/long-thread.vue"
     },
     {
-      "name": "ToolView",
+      "name": "ToolViews",
       "summary": "A response about the workload's 502 errors where the app draws its own views: the metrics tool's result as a `StatTileGroup` under its `ToolCall` row, and the structured diagnosis as a `KeyValueList` in place of its JSON.",
-      "file": "variants/tool-view.vue"
+      "file": "variants/tool-views.vue"
     }
   ]
 }
