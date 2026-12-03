@@ -1,7 +1,5 @@
 import type { InjectionKey, Ref } from 'vue'
 
-import type { TabsSlideDirection } from './presets/transitions'
-
 export type TabsValue = string | number
 
 export interface TabsTabRegistration {
@@ -14,8 +12,6 @@ export interface TabsContext {
   testId: string
   baseId: string
   value: Ref<TabsValue | null>
-  /** Last horizontal slide direction when the active tab changed. */
-  slideDirection: Ref<TabsSlideDirection>
   setValue: (next: TabsValue | null) => void
   registerTab: (registration: TabsTabRegistration) => void
   /** Hands a registered tab's element over once mounted, so the order follows the document. */

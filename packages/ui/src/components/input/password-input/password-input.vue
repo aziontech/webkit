@@ -103,7 +103,7 @@
     'group-data-[monospace]:text-label-code-sm ' +
     'pointer-coarse:text-body-md pointer-coarse:group-data-[monospace]:text-label-code-lg ' +
     'text-(--text-default) placeholder:text-(--text-muted) disabled:cursor-not-allowed disabled:text-(--text-disabled) read-only:cursor-default ' +
-    'transition-opacity duration-150 ease-out motion-reduce:transition-none'
+    'transition-opacity duration-moderate-01 ease-productive-entrance motion-reduce:transition-none'
 </script>
 
 <template>

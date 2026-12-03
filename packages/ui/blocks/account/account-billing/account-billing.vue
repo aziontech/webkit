@@ -271,47 +271,58 @@
       <section
         class="@container/bands flex min-w-0 flex-col gap-(--layout-section-gap) pb-(--layout-boundary-end)"
       >
-        <Alert
-          v-if="error"
-          severity="danger"
+        <Transition
+          mode="out-in"
+          enter-active-class="animate-content-enter motion-reduce:animate-none"
         >
-          {{ error }}
-          <template #actions>
-            <Button
-              label="Retry"
-              variant="secondary"
-              size="small"
-              @click="emit('retry', $event)"
+          <Alert
+            v-if="error"
+            severity="danger"
+          >
+            {{ error }}
+            <template #actions>
+              <Button
+                label="Retry"
+                variant="secondary"
+                size="small"
+                @click="emit('retry', $event)"
+              />
+            </template>
+          </Alert>
+
+          <div
+            v-else-if="activeTab === 'bills'"
+            class="flex min-w-0 flex-col gap-(--layout-section-gap)"
+          >
+            <BillingPlanCards
+              :subscription="subscription"
+              :default-method="defaultMethod"
+              :loading="loading"
             />
-          </template>
-        </Alert>
+            <BillingInvoices
+              :invoices="invoiceSource"
+              :default-query="defaultQuery"
+              :loading="loading"
+              @refresh="(event) => emit('refresh', event)"
+            />
+          </div>
 
-        <template v-else-if="activeTab === 'bills'">
-          <BillingPlanCards
-            :subscription="subscription"
-            :default-method="defaultMethod"
-            :loading="loading"
-          />
-          <BillingInvoices
-            :invoices="invoiceSource"
-            :default-query="defaultQuery"
-            :loading="loading"
-            @refresh="(event) => emit('refresh', event)"
-          />
-        </template>
-
-        <template v-else>
-          <BillingPaymentDetails
-            :payment-information="paymentInformation"
-            :loading="loading"
-          />
-          <BillingPaymentMethods
-            :methods="methodRows"
-            :loading="loading"
-            @action="onMethodAction"
-            @row-remove="onMethodRemove"
-          />
-        </template>
+          <div
+            v-else
+            class="flex min-w-0 flex-col gap-(--layout-section-gap)"
+          >
+            <BillingPaymentDetails
+              :payment-information="paymentInformation"
+              :loading="loading"
+            />
+            <BillingPaymentMethods
+              :methods="methodRows"
+              :loading="loading"
+              @action="onMethodAction"
+              @row-remove="onMethodRemove"
+            />
+          </div>
+        </Transition>
       </section>
     </div>
 

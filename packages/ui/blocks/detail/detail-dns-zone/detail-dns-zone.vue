@@ -211,37 +211,42 @@
       </PageTabs>
     </div>
 
-    <DnsZoneSettingsTab
-      v-if="activeTab === 'main-settings'"
-      :settings="settings"
-      :errors="errors"
-      :zone="zone"
-      :saving="saving"
-      :dirty="dirty"
-      :name-message-id="nameMessageId"
-      :domain-message-id="domainMessageId"
-      :nameserver-message-id="nameserverMessageId"
-      @save="save"
-      @shortcut="onSaveShortcut"
-      @discard="discard"
-    />
+    <Transition
+      mode="out-in"
+      enter-active-class="animate-content-enter motion-reduce:animate-none"
+    >
+      <DnsZoneSettingsTab
+        v-if="activeTab === 'main-settings'"
+        :settings="settings"
+        :errors="errors"
+        :zone="zone"
+        :saving="saving"
+        :dirty="dirty"
+        :name-message-id="nameMessageId"
+        :domain-message-id="domainMessageId"
+        :nameserver-message-id="nameserverMessageId"
+        @save="save"
+        @shortcut="onSaveShortcut"
+        @discard="discard"
+      />
 
-    <DnsZoneRecordsTab
-      v-else
-      :zone="zone"
-      :collection="collection"
-      :loading="loading"
-      :error="error"
-      :importable="importable"
-      :blocked="blocked"
-      @create="(event: MouseEvent) => emit('create', event)"
-      @import="(event: MouseEvent) => emit('import', event)"
-      @refresh="(event: MouseEvent) => emit('refresh', event)"
-      @retry="(event: MouseEvent) => emit('retry', event)"
-      @row-action="
-        (event: Event, payload: { value: DropdownMenuItemValue; record: DnsZoneDetailRecord }) =>
-          emit('row-action', event, payload)
-      "
-    />
+      <DnsZoneRecordsTab
+        v-else
+        :zone="zone"
+        :collection="collection"
+        :loading="loading"
+        :error="error"
+        :importable="importable"
+        :blocked="blocked"
+        @create="(event: MouseEvent) => emit('create', event)"
+        @import="(event: MouseEvent) => emit('import', event)"
+        @refresh="(event: MouseEvent) => emit('refresh', event)"
+        @retry="(event: MouseEvent) => emit('retry', event)"
+        @row-action="
+          (event: Event, payload: { value: DropdownMenuItemValue; record: DnsZoneDetailRecord }) =>
+            emit('row-action', event, payload)
+        "
+      />
+    </Transition>
   </div>
 </template>

@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 2
 template: 2
-checksum: 6458296991072e0805c2d765a7968550096d686948285bf69c1a05edcc869d6b
+checksum: 429822d41ecfbd1044abb9aea58c9346a6e74192648f34dc6d4984d5f957c003
 created: 2026-11-14
 last_updated: 2026-11-23
 ---
@@ -96,9 +96,9 @@ _No slots._
 
 ## Motion & Animations
 
-| Trigger                    | Animation / Transition                    | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
-| -------------------------- | ----------------------------------------- | ------------------------------------------------------ | ------------------------------- |
-| `+N` button hover or focus | `transition-colors duration-150 ease-out` | inline (matches catalog)                               | `motion-reduce:transition-none` |
+| Trigger                    | Animation / Transition                                            | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
+| -------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
+| `+N` button hover or focus | `transition-colors duration-moderate-01 ease-productive-entrance` | inline (matches catalog)                               | `motion-reduce:transition-none` |
 
 ## Tokens
 

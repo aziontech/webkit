@@ -34,7 +34,8 @@
 
   const ROOT_CLASS =
     'group relative flex w-full items-center gap-(--spacing-xs) rounded-(--shape-control) border border-(--border-input) bg-(--bg-surface) px-(--spacing-sm) text-label-sm ' +
-    'text-(--text-default) transition-colors duration-150 ease-out motion-reduce:transition-none hover:border-(--border-strong) focus-visible:outline-none focus-visible:ring-2 ' +
+    'text-(--text-default) transition-colors duration-moderate-01 ease-productive-entrance ' +
+    'motion-reduce:transition-none hover:border-(--border-strong) focus-visible:outline-none focus-visible:ring-2 ' +
     'focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas) ' +
     'data-[size=small]:h-7 data-[size=medium]:h-8 data-[size=large]:h-10 ' +
     'data-[invalid]:border-(--danger-border) data-[invalid]:focus-visible:ring-(--danger) ' +
@@ -45,7 +46,7 @@
   const CHEVRON_CLASS =
     'az az-chevron-down shrink-0 text-(--text-muted) ' +
     'group-data-[disabled]:text-(--text-disabled) ' +
-    'transition-[rotate] duration-150 ease-out motion-reduce:transition-none ' +
+    'transition-[rotate] duration-moderate-01 ease-productive-entrance motion-reduce:transition-none ' +
     'data-[state=open]:rotate-180'
 </script>
 

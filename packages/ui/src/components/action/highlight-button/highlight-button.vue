@@ -73,7 +73,7 @@
   const BASE_CLASS =
     'absolute inset-px pointer-events-none rounded-[inherit] ' +
     '[background-image:linear-gradient(120deg,var(--color-brand-accent-900)_17%,var(--color-brand-accent-100)_53%,var(--color-brand-accent-600)_96%)] ' +
-    'transition-opacity duration-300 ease-out motion-reduce:transition-none ' +
+    'transition-opacity duration-moderate-02 ease-productive-entrance motion-reduce:transition-none ' +
     'group-hover/highlight:opacity-25 ' +
     'group-data-[inert]/highlight:[background-image:none] ' +
     'group-data-[inert]/highlight:bg-(--bg-disabled) ' +
@@ -82,7 +82,7 @@
   const SCRIM_CLASS =
     'absolute inset-px pointer-events-none rounded-[inherit] ' +
     'bg-(--bg-backdrop) ' +
-    'transition-opacity duration-300 ease-out motion-reduce:transition-none ' +
+    'transition-opacity duration-moderate-02 ease-productive-entrance motion-reduce:transition-none ' +
     'group-hover/highlight:opacity-25 ' +
     'group-data-[inert]/highlight:hidden'
 

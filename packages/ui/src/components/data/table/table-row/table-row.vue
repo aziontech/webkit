@@ -29,7 +29,7 @@
 
   const ROOT_CLASS =
     'flex w-full items-stretch [--table-row-bg:var(--bg-surface)] bg-(--table-row-bg) border-b-(length:--border-width-default) border-solid border-(--border-default) transition-colors ' +
-    'duration-150 ease-out motion-reduce:transition-none ' +
+    'duration-moderate-01 ease-productive-entrance motion-reduce:transition-none ' +
     'data-[hoverable]:hover:[--table-row-bg:var(--bg-canvas)] ' +
     'data-[state=selected]:[--table-row-bg:var(--bg-selected)] data-[state=selected]:hover:[--table-row-bg:var(--bg-selected)] ' +
     'relative data-[frozen]:sticky data-[frozen]:top-0 data-[frozen]:z-10 ' +

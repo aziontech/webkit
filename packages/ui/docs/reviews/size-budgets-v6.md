@@ -5091,6 +5091,64 @@ Budget-raise: site-layout 92.65 KB → 92.75 KB (measured 92.65 KB, over by roun
 
 Budget-raise: site-header-section 61.35 KB → 61.45 KB (measured 61.36 KB): the same `lang` on SidebarMenu rows (R1-ILANG-1), which the section bundles for its phone menu.
 
+## Motion review (2026-12-02)
+
+Budget-raise: app-layout 24.75 KB → 24.8 KB (measured 24.77 KB): useAppNavigation returns `currentPage`, the page key the shells use (MO-4).
+
+Budget-raise: console-layout-root 94 KB → 94.1 KB (measured 94.08 KB): the same `currentPage` page key as console-layout (MO-4).
+
+Budget-raise: site-layout 92.65 KB → 93.05 KB (measured 92.99 KB): SiteLayout now plays page-enter on its content zone, keyed on `currentPage` (MO-4).
+
+Budget-raise: doc-layout 83.25 KB → 83.55 KB (measured 83.51 KB): DocLayout now plays page-enter on its content zone, keyed on `currentPage` (MO-4).
+
+Budget-raise: doc-markdown 43.7 KB → 43.85 KB (measured 43.81 KB): its Tabs and Accordion now swap content through catalog Transitions (content-enter on a tab switch, fade-in/fade-out on a disclosure) instead of a hand-made slide and a JS fade (MO-3, MO-4).
+
+Budget-raise: date-range-picker 61.5 KB → 61.6 KB (measured 61.56 KB): the phone backdrop of its shared popover fades in and out (MO-3).
+
+Budget-raise: property-filter 37.7 KB → 37.75 KB (measured 37.71 KB): its suggestion rows take the duration and curve tokens (`duration-moderate-01 ease-productive-entrance`) in place of `duration-150 ease-out` (MO-6).
+
+Budget-raise: brand-globe-scene 14.95 KB → 15 KB (measured 14.96 KB): the spinning globe now makes one eased turn and stops within 5 seconds (WCAG 2.2.2, MO-5).
+
+Budget-raise: runtime-api-cloud 3.5 KB → 3.55 KB (measured 3.53 KB): the pill relight timer now stops after four ticks (WCAG 2.2.2, MO-5).
+
+Budget-raise: site-header-section 61.35 KB → 61.45 KB (measured 61.40 KB): its navigation menu backdrop leaves on the exit curve and its rows take the duration tokens (MO-3, MO-6).
+
+Budget-raise: feature-scroll-section 21.25 KB → 21.3 KB (measured 21.26 KB): MediaScroll staggers its text with the duration tokens in place of `delay-100` / `delay-200` (MO-6).
+
+Budget-raise: network-section 28.3 KB → 28.35 KB (measured 28.31 KB): NetworkMap staggers its pulses with the duration tokens in place of literal delays (MO-6).
+
+Budget-raise: prompt-input 16.8 KB → 16.95 KB (measured 16.90 KB): the slash and mention menu opens and closes with popup-scale-in/out from the side it opens on (MO-3).
+
+Budget-raise: prompt-input-root 12.6 KB → 12.7 KB (measured 12.66 KB): the same popup-scale menu motion as prompt-input (MO-3).
+
+Budget-raise: reasoning 5.25 KB → 5.3 KB (measured 5.26 KB): its body fades in and out when it opens and closes (MO-3).
+
+Budget-raise: subagent-card 6.9 KB → 7 KB (measured 6.97 KB): its body fades in and out when it opens and closes (MO-3).
+
+Budget-raise: tool-call 3.55 KB → 3.7 KB (measured 3.64 KB): its body fades in and out when it opens and closes (MO-3).
+
+Budget-raise: date-picker 16.2 KB → 16.25 KB (measured 16.22 KB): the phone backdrop of its popover fades in and out (MO-3).
+
+Budget-raise: dropdown-menu-root 14.95 KB → 15 KB (measured 14.95 KB): its rows take the duration tokens in place of `duration-150 ease-out` (MO-6).
+
+Budget-raise: console-layout 94.6 KB → 94.7 KB (measured 94.67 KB): ConsoleLayout keys its page on `currentPage`, so a route that only adds an overlay view (a delete dialog) keeps the page behind it still instead of replaying page-enter and remounting it (MO-4).
+
+Budget-raise: command-root 27.8 KB → 27.85 KB (measured 27.82 KB): Command reuses Dialog, whose panel now scales in and out with the catalog popup pair and whose backdrop fades (MO-3).
+
+Budget-raise: dialog-content 18.3 KB → 18.35 KB (measured 18.30 KB): the panel scales in and out with the catalog popup pair and the backdrop fades in and out (MO-3).
+
+Budget-raise: drawer 23.9 KB → 23.95 KB (measured 23.91 KB): the side panel slides with the catalog slide pair for its side and the backdrop fades (MO-3).
+
+Budget-raise: drawer-content 18.45 KB → 18.55 KB (measured 18.52 KB): the side panel slides with the catalog slide pair for its side and the backdrop fades (MO-3).
+
+Budget-raise: console-layout-root 94.1 KB → 94.15 KB (measured 94.11 KB): the shell renders SidebarMenu, whose rows now carry `lang` for a label in another language (R1-ILANG-1), on top of the `currentPage` page key of MO-4.
+
+Budget-raise: console-layout 94.7 KB → 94.75 KB (measured 94.71 KB): the shell renders SidebarMenu, whose rows now carry `lang` for a label in another language (R1-ILANG-1), on top of the `currentPage` page key of MO-4.
+
+Budget-raise: doc-layout 83.55 KB → 83.6 KB (measured 83.55 KB): the shell renders SidebarMenu, whose rows now carry `lang` for a label in another language (R1-ILANG-1), on top of the `currentPage` page key of MO-4.
+
 Budget-raise: footer 4 KB → 4.1 KB (measured 4.00 KB): FooterLink's hidden 24 px hit area (WCAG 2.5.8, R1-ILANG-4), which the compound bundles.
 
 Budget-raise: footer-link 0.77 KB → 0.9 KB (measured 0.85 KB): the hidden `data-slot="touch-target"` span that makes each footer link at least 24 px tall to a mouse (WCAG 2.5.8, R1-ILANG-4).
+
+Budget-raise: message-thread 33.5 KB → 33.6 KB (measured 33.50 KB, over by rounding on CI): its turns now enter with the motion catalog's utilities (MO-3, MO-6) and the log keeps its pin after scroll to latest (1a992e473).

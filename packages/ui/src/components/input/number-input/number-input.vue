@@ -186,11 +186,11 @@
 
   const INCREMENT_CLASS =
     'relative flex flex-1 items-center justify-center border-b border-(--border-input) ' +
-    'pointer-coarse:border-b-0 pointer-coarse:border-s text-(--text-default) transition-colors duration-150 ease-out ' +
+    'pointer-coarse:border-b-0 pointer-coarse:border-s text-(--text-default) transition-colors duration-moderate-01 ease-productive-entrance ' +
     'motion-reduce:transition-none hover:bg-(--bg-hover) disabled:cursor-not-allowed disabled:text-(--text-disabled)'
 
   const DECREMENT_CLASS =
-    'relative flex flex-1 items-center justify-center text-(--text-default) transition-colors duration-150 ease-out ' +
+    'relative flex flex-1 items-center justify-center text-(--text-default) transition-colors duration-moderate-01 ease-productive-entrance ' +
     'motion-reduce:transition-none hover:bg-(--bg-hover) disabled:cursor-not-allowed disabled:text-(--text-disabled)'
 </script>
 

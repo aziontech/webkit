@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 4
 template: 2
-checksum: f968b2f0b4e2c88a8ca202ef765aa388b7628c77a2ba0a5f22317d458410dea1
+checksum: b4aae73e64c34b87487d6ef3d51f9a26cdd861636819519b04daacf7acb0515e
 created: 2026-11-14
 last_updated: 2026-11-25
 ---
@@ -64,11 +64,11 @@ Timestamp shows one moment — when a request ran, a deployment finished, a key 
 
 ## Props
 
-| Prop       | Type                             | Default     | Required | JSDoc                                                                                                                                                                                             |
-| ---------- | -------------------------------- | ----------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `value`    | `string \| number \| Date`       | `undefined` | false    | The moment: a `Date`, an epoch in milliseconds (microseconds when the number has 15 digits or more), a numeric string, or an ISO string. Empty or unparseable renders a muted dash with no panel. |
+| Prop       | Type                                       | Default     | Required | JSDoc                                                                                                                                                                                                                                              |
+| ---------- | ------------------------------------------ | ----------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `value`    | `string \| number \| Date`                 | `undefined` | false    | The moment: a `Date`, an epoch in milliseconds (microseconds when the number has 15 digits or more), a numeric string, or an ISO string. Empty or unparseable renders a muted dash with no panel.                                                  |
 | `format`   | `'relative' \| 'local' \| 'utc' \| 'time'` | `'local'`   | false    | What the text shows: the relative phrase that updates every minute, the date and time in the time zone, the date and time in UTC, or only the hour and minute in the time zone (for a row under a date header). The panel always lists every form. |
-| `timeZone` | `string`                         | `''`        | false    | IANA time zone of the local time (`America/New_York`). Empty reads the nearest `ConfigProvider`'s `time-zone`, then the browser's zone.                                                           |
+| `timeZone` | `string`                                   | `''`        | false    | IANA time zone of the local time (`America/New_York`). Empty reads the nearest `ConfigProvider`'s `time-zone`, then the browser's zone.                                                                                                            |
 
 ## Events
 
@@ -94,7 +94,7 @@ _none_
 | Trigger            | Animation / Transition                                            | Token                       | Reduced-motion fallback                           |
 | ------------------ | ----------------------------------------------------------------- | --------------------------- | ------------------------------------------------- |
 | panel open / close | the scale-in and scale-out of `PopoverContent` (owned by Popover) | semantic animations catalog | reduced-motion fallback owned by `PopoverContent` |
-| trigger hover      | `transition-colors duration-150 ease-out`                         | —                           | `motion-reduce:transition-none`                   |
+| trigger hover      | `transition-colors duration-moderate-01 ease-productive-entrance` | —                           | `motion-reduce:transition-none`                   |
 
 ## Tokens
 

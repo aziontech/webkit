@@ -92,6 +92,7 @@ export default [
     plugins: { 'azion-ui': azionUi },
     rules: {
       'azion-ui/no-unowned-element': ['error', { owners: true }],
+      'azion-ui/no-hardcoded-motion': 'error',
       'azion-ui/prefer-hint': 'error'
     }
   }

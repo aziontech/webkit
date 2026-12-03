@@ -241,7 +241,7 @@
     'data-[diff]:h-[calc(var(--code-editor-height)*2)] @lg/code-editor:data-[diff]:h-(--code-editor-height)'
 
   const ROOT_CLASS =
-    '@container/code-editor flex w-full min-w-0 flex-col overflow-hidden border-(--border-default) bg-(--bg-surface) transition-colors duration-150 ease-out ' +
+    '@container/code-editor flex w-full min-w-0 flex-col overflow-hidden border-(--border-default) bg-(--bg-surface) transition-colors duration-moderate-01 ease-productive-entrance ' +
     'focus-within:ring-2 focus-within:ring-(--ring-color) ' +
     'not-data-[bordered]:focus-within:ring-inset data-[bordered]:rounded-(--shape-control) data-[bordered]:border data-[bordered]:focus-within:ring-offset-2 ' +
     'data-[bordered]:focus-within:ring-offset-(--bg-canvas) ' +

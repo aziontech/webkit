@@ -135,13 +135,18 @@
         @click="(event: MouseEvent) => emit('skip', event)"
       />
     </div>
-    <div
-      v-show="isOpen"
-      :id="panelId"
-      :data-testid="`${testId}__content`"
-      class="flex flex-col gap-(--spacing-xs) ms-(--spacing-xs) border-s border-(--border-default) ps-(--spacing-md) text-body-md text-(--text-muted)"
+    <Transition
+      enter-active-class="animate-fade-in motion-reduce:animate-none"
+      leave-active-class="animate-fade-out motion-reduce:animate-none"
     >
-      <slot />
-    </div>
+      <div
+        v-show="isOpen"
+        :id="panelId"
+        :data-testid="`${testId}__content`"
+        class="flex flex-col gap-(--spacing-xs) ms-(--spacing-xs) border-s border-(--border-default) ps-(--spacing-md) text-body-md text-(--text-muted)"
+      >
+        <slot />
+      </div>
+    </Transition>
   </div>
 </template>

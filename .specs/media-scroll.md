@@ -4,7 +4,7 @@ category: marketing
 structure: monolithic
 status: implemented
 spec_version: 4
-checksum: 273c5374908cd7a67517926872aeb63d2afe8d31c5977a16bd04a2c709785821
+checksum: 511f6bf59d2ac8ddaa36f5e0bb522e4111bfe4ac686fc461365c14d6dd8d4c23
 created: 2026-09-25
 last_updated: 2026-11-18
 ---
@@ -133,14 +133,14 @@ A band that pins to the viewport and is read by scrolling through it: a stack of
 
 ## Motion & Animations
 
-| Trigger                                                | Animation / Transition                                                                              | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
-| ------------------------------------------------------ | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
-| a claim opens or collapses as the scroll moves         | `transition-[grid-template-rows] duration-moderate-01 ease-productive-entrance`                     | inline (catalog duration + easing)                     | `motion-reduce:transition-none` |
-| a claim dims as it is read past                        | `transition-[color,opacity] duration-moderate-01 ease-out`                                          | inline (matches catalog)                               | `motion-reduce:transition-none` |
-| the open claim's description arrives, after its title  | `transition-[opacity,translate] duration-moderate-02 ease-productive-entrance delay-100` while open | inline (catalog duration + easing)                     | `motion-reduce:transition-none` |
-| the open claim's actions arrive, after its description | `transition-[opacity,translate] duration-moderate-02 ease-productive-entrance delay-200` while open | inline (catalog duration + easing)                     | `motion-reduce:transition-none` |
-| the medium for the newly open claim arrives            | `animate-fade-in`                                                                                   | semantic (fade-in)                                     | `motion-reduce:animate-none`    |
-| the medium for the claim just closed leaves            | `animate-fade-out`                                                                                  | semantic (fade-out)                                    | `motion-reduce:animate-none`    |
+| Trigger                                                | Animation / Transition                                                                                                              | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
+| ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
+| a claim opens or collapses as the scroll moves         | `transition-[grid-template-rows] duration-moderate-01 ease-productive-entrance`                                                     | inline (catalog duration + easing)                     | `motion-reduce:transition-none` |
+| a claim dims as it is read past                        | `transition-[color,opacity] duration-moderate-01 ease-out`                                                                          | inline (matches catalog)                               | `motion-reduce:transition-none` |
+| the open claim's description arrives, after its title  | `transition-[opacity,translate] duration-moderate-02 ease-productive-entrance [transition-delay:var(--transition-duration-fast-02)]` while open     | inline (catalog duration + easing)                     | `motion-reduce:transition-none` |
+| the open claim's actions arrive, after its description | `transition-[opacity,translate] duration-moderate-02 ease-productive-entrance [transition-delay:var(--transition-duration-moderate-02)]` while open | inline (catalog duration + easing)                     | `motion-reduce:transition-none` |
+| the medium for the newly open claim arrives            | `animate-fade-in`                                                                                                                   | semantic (fade-in)                                     | `motion-reduce:animate-none`    |
+| the medium for the claim just closed leaves            | `animate-fade-out`                                                                                                                  | semantic (fade-out)                                    | `motion-reduce:animate-none`    |
 
 ## Tokens
 

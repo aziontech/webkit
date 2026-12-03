@@ -2005,6 +2005,30 @@ describe('DataTable', () => {
       expect(refreshes[0][0]).toBeInstanceOf(MouseEvent)
     })
 
+    it('spins TableRefreshButton while the table loads and blocks a second press', async () => {
+      const refreshes: unknown[][] = []
+      const view = render(
+        defineComponent({
+          setup: () => () =>
+            h(
+              DataTable,
+              {
+                columns,
+                data: rows,
+                loading: true,
+                onRefresh: (...args: unknown[]) => refreshes.push(args)
+              },
+              { toolbar: () => h(TableRefreshButton) }
+            )
+        })
+      )
+      const button = view.getByRole('button', { name: /refresh/i })
+      expect(button.getAttribute('aria-busy')).toBe('true')
+      expect(view.getByTestId('table-refresh-button__loading')).toBeTruthy()
+      await fireEvent.click(button)
+      expect(refreshes).toHaveLength(0)
+    })
+
     it('names TableSearch from the locale catalog and an ariaLabel', () => {
       const view = render(
         defineComponent({

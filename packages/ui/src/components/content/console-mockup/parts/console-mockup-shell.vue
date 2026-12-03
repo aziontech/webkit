@@ -26,7 +26,7 @@
   export type ConsoleMockupShellShell = 'console' | 'legacy'
   /** Edge the mockup fades out along; y fades top and bottom. */
   export type ConsoleMockupShellFade = 'none' | 'bottom' | 'top' | 'left' | 'right' | 'y'
-  /** Duration tokens the entrance timing can be set to. */
+  /** Duration tokens the gap between entrance beats can be set to. */
   export type ConsoleMockupShellDuration =
     'fast-01' | 'fast-02' | 'moderate-01' | 'moderate-02' | 'slow-01' | 'slow-02'
 
@@ -51,8 +51,6 @@
     texture?: TextureVariant
     /** How the frame's texture fades out before its edges. */
     textureFade?: TextureFade
-    /** Duration token of each part's travel. */
-    travel?: ConsoleMockupShellDuration
     /** Duration token of the gap between one part's beat and the next. */
     beat?: ConsoleMockupShellDuration
     /** Whether this mockup is the one showing; parts replay their entrance each time it becomes active. */
@@ -74,7 +72,6 @@
     rail: '',
     texture: 'none',
     textureFade: 'vignette',
-    travel: 'slow-01',
     beat: 'fast-01',
     active: true,
     interactive: false,
@@ -182,19 +179,20 @@
     )
   }
 
+  const moving = computed(() => props.animated && !reduced.value)
+
   function beatStyle(order: number): Record<string, string> {
-    if (reduced.value || !props.animated)
-      return {
-        '--console-mockup-shell-item-duration': '0ms',
-        '--console-mockup-shell-item-delay': '0ms'
-      }
+    if (!moving.value) return {}
     return {
-      '--console-mockup-shell-item-duration': duration[props.travel],
-      '--console-mockup-shell-item-delay': `${Math.round(globalThis.parseFloat(duration[props.beat]) * order)}ms`
+      '--content-enter-delay': `${Math.round(globalThis.parseFloat(duration[props.beat]) * order)}ms`
     }
   }
 
-  provide(ConsoleMockupShellInjectionKey, { entered: readonly(entered), beatStyle })
+  provide(ConsoleMockupShellInjectionKey, {
+    entered: readonly(entered),
+    animated: moving,
+    beatStyle
+  })
 
   const FRAME_CLASS =
     'absolute top-0 start-0 flex origin-top-left rtl:origin-top-right flex-col data-[variant=window]:bg-(--bg-canvas) ' +

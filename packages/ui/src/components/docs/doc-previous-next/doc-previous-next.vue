@@ -54,7 +54,7 @@
     'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ring-color)'
 
   const PREVIOUS_ICON_CLASS =
-    'az az-chevron-left size-4 text-label-sm text-(--text-default) transition-[translate] duration-150 ease-out ' +
+    'az az-chevron-left size-4 text-label-sm text-(--text-default) transition-[translate] duration-moderate-01 ease-productive-entrance ' +
     'group-hover:-translate-x-0.5 rtl:group-hover:translate-x-0.5 motion-reduce:transition-none rtl:-scale-x-100'
 
   const NEXT_CLASS =
@@ -62,7 +62,7 @@
     'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ring-color)'
 
   const NEXT_ICON_CLASS =
-    'az az-chevron-right size-4 text-label-sm text-(--text-default) transition-[translate] duration-150 ease-out ' +
+    'az az-chevron-right size-4 text-label-sm text-(--text-default) transition-[translate] duration-moderate-01 ease-productive-entrance ' +
     'group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 motion-reduce:transition-none rtl:-scale-x-100'
 </script>
 

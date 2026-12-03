@@ -94,4 +94,37 @@ describe('Dialog', () => {
       expect(Math.round(shell.bottom)).toBe(844)
     })
   })
+
+  describe('exit motion (styled)', () => {
+    const names = (element: HTMLElement | null) =>
+      (element?.getAnimations() ?? []).map((animation) => (animation as CSSAnimation).animationName)
+
+    const closeWithEscape = async () => {
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+      await nextTick()
+    }
+
+    it('Dialog scales its panel and fades its backdrop out before it unmounts', async () => {
+      await page.viewport(1280, 900)
+      render(DialogDefault)
+      await settle()
+      await fireEvent.click(byTestId('dialog-trigger')!)
+      await settle()
+      expect(names(byTestId('dialog-content__panel-shell'))).toContain('popupScaleIn')
+      await closeWithEscape()
+      expect(names(byTestId('dialog-content__panel-shell'))).toEqual(['popupScaleOut'])
+      expect(names(byTestId('dialog-content__backdrop'))).toEqual(['fadeOut'])
+    })
+
+    it('Drawer slides its panel and fades its backdrop out before it unmounts', async () => {
+      await page.viewport(1280, 900)
+      render(DrawerDefault)
+      await settle()
+      await fireEvent.click(byTestId('drawer-trigger')!)
+      await settle()
+      await closeWithEscape()
+      expect(names(byTestId('drawer-content'))).toEqual(['slideOutEnd'])
+      expect(names(byTestId('drawer-content__backdrop'))).toEqual(['fadeOut'])
+    })
+  })
 })

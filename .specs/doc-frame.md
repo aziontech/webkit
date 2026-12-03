@@ -4,7 +4,7 @@ category: docs
 structure: monolithic
 status: implemented
 spec_version: 3
-checksum: 44df631a1b267744148d4a3bb5973365a7763d5fbce6796fff8afae9dc25c4a3
+checksum: 26b70b371275913fb540885aaf19fe89914121be4b87f98e1a0822fb7cfb5158
 created: 2026-08-22
 last_updated: 2026-11-27
 ---
@@ -69,7 +69,7 @@ The bordered surface every screenshot, diagram and clip in a documentation page 
 | `alt`      | `string`  | `''`    | false    | Alternative text for the framed media.                                                                                               |
 | `autoplay` | `boolean` | `false` | false    | Plays the clip on its own, muted, inline and looping, with a pause control instead of the player controls; off under reduced motion. |
 | `width`    | `number`  | `0`     | false    | Intrinsic width of the still or clip in pixels; with `height` it reserves the space before the media loads. 0 leaves it unset.       |
-| `height`   | `number`  | `0`     | false    | Intrinsic height of the still or clip in pixels; with `width` it reserves the space before the media loads. 0 leaves it unset.      |
+| `height`   | `number`  | `0`     | false    | Intrinsic height of the still or clip in pixels; with `width` it reserves the space before the media loads. 0 leaves it unset.       |
 
 ## Events
 
@@ -101,7 +101,7 @@ The bordered surface every screenshot, diagram and clip in a documentation page 
 | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | autoplaying clip (loop)                                 | clip playback started by the frame after mount                                                                               | —                                                      | not started under `prefers-reduced-motion: reduce` (first frame, play control shown); pausable at any time from the pause control                                                                              |
 | hover / keyboard focus on the zoom trigger (badge fade) | `transition-opacity duration-fast-02 ease-productive-entrance`                                                               | semantic                                               | `motion-reduce:transition-none`                                                                                                                                                                                |
-| lightbox open (overlay)                                 | `animate-fade-in`                                                                                                            | semantic                                               | `motion-reduce:animate-none`                                                                                                                                                                                   |
+| lightbox open / close (overlay)                         | Vue `<Transition>`: `animate-fade-in` / `animate-fade-out`                                                                   | semantic                                               | `motion-reduce:animate-none`                                                                                                                                                                                   |
 | lightbox open/close (FLIP travel of the picture)        | `data-[flip=armed]:transition-[transform] data-[flip=armed]:duration-moderate-02 data-[flip=armed]:ease-expressive-entrance` | semantic                                               | `motion-reduce:transition-none!` — and the FLIP is also skipped in JS: the transform is never written under a reduced-motion preference, so the close path (which unmounts on `transitionend`) stays reachable |
 
 The FLIP transform itself is an inline style because it is a measurement (the rectangle where that one thumbnail sits), not a style choice; the transition stays a class so a consumer can override it. It legitimately names `transform`: the animated value is the inline `transform`, not Tailwind's translate/scale utilities.

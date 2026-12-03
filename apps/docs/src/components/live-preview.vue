@@ -42,22 +42,27 @@
     :data-example="`${dir}/${file}`"
     class="flex h-full w-full items-center justify-center [contain-intrinsic-size:auto_13rem] [content-visibility:auto]"
   >
-    <div
-      v-if="live"
-      class="w-full min-w-0"
+    <Transition
+      mode="out-in"
+      enter-active-class="animate-fade-in motion-reduce:animate-none"
     >
-      <component :is="live" />
-    </div>
-    <div
-      v-else
-      class="flex w-full max-w-60 flex-col gap-(--spacing-xs)"
-      aria-hidden="true"
-    >
-      <Skeleton height="2rem" />
-      <Skeleton
-        width="70%"
-        height="1rem"
-      />
-    </div>
+      <div
+        v-if="live"
+        class="w-full min-w-0"
+      >
+        <component :is="live" />
+      </div>
+      <div
+        v-else
+        class="flex w-full max-w-60 flex-col gap-(--spacing-xs)"
+        aria-hidden="true"
+      >
+        <Skeleton height="2rem" />
+        <Skeleton
+          width="70%"
+          height="1rem"
+        />
+      </div>
+    </Transition>
   </div>
 </template>

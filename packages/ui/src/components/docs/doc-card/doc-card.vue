@@ -58,9 +58,13 @@
   )
 
   const ROOT_CLASS =
-    'group relative flex h-full flex-col bg-(--bg-surface) p-(--spacing-xl) no-underline transition-colors duration-150 ease-out ' +
+    'group relative flex h-full flex-col bg-(--bg-surface) p-(--spacing-xl) no-underline transition-colors duration-moderate-01 ease-productive-entrance ' +
     'in-data-[columns=3]:lg:p-(--spacing-lg) in-data-[columns=3]:lg:pe-(--spacing-8) in-data-[columns=4]:lg:p-(--spacing-lg) in-data-[columns=4]:lg:pe-(--spacing-8) ' +
     'hover:bg-(--bg-hover) focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-(--ring-color) motion-reduce:transition-none'
+
+  const ICON_CLASS =
+    'mb-(--spacing-md) size-6 text-[1.5rem] leading-none text-(--text-muted) ' +
+    'transition-colors duration-moderate-01 ease-productive-entrance group-hover:text-(--primary) motion-reduce:transition-none'
 
   const LINK_GLYPH_CLASS =
     'az absolute end-(--spacing-md) top-(--spacing-md) text-body-xs ' +
@@ -87,8 +91,7 @@
     </span>
     <i
       v-else-if="icon"
-      :class="icon"
-      class="mb-(--spacing-md) size-6 text-[1.5rem] leading-none text-(--text-muted) transition-colors duration-150 ease-out group-hover:text-(--primary) motion-reduce:transition-none"
+      :class="[ICON_CLASS, icon]"
       aria-hidden="true"
     />
     <span

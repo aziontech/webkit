@@ -47,6 +47,7 @@
   const MENU_CLASS =
     'absolute inset-x-0 z-(--z-control-overlay) m-0 flex ' +
     'data-[side=bottom]:top-full data-[side=bottom]:mt-(--spacing-2xs) data-[side=top]:bottom-full data-[side=top]:mb-(--spacing-2xs) ' +
+    'data-[side=bottom]:[--popup-origin:top] data-[side=top]:[--popup-origin:bottom] ' +
     'max-h-72 list-none flex-col overflow-y-auto rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface-raised) p-(--spacing-2xs) shadow-(--shadow-xs)'
 
   const OPTION_CLASS =

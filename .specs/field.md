@@ -4,7 +4,7 @@ category: input
 structure: composition
 status: implemented
 spec_version: 11
-checksum: 78ec9134f76b38e7d4b48fd01e95b95c83952a5f1253a7dcb73e88caf6bb8acf
+checksum: 84b64aa2e40c70e33897dbce06845648fb52c2cd1fc045defd637dcf51796556
 created: 2026-11-10
 last_updated: 2026-11-29
 ---
@@ -182,9 +182,9 @@ The root `Field` provides `FieldInjectionKey` (`injection-key.ts`): a generated 
 
 ## Motion & Animations
 
-| Trigger                 | Animation / Transition                    | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
-| ----------------------- | ----------------------------------------- | ------------------------------------------------------ | ------------------------------- |
-| choice card hover/focus | `transition-colors duration-150 ease-out` | inline (matches catalog)                               | `motion-reduce:transition-none` |
+| Trigger                 | Animation / Transition                                            | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
+| ----------------------- | ----------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
+| choice card hover/focus | `transition-colors duration-moderate-01 ease-productive-entrance` | inline (matches catalog)                               | `motion-reduce:transition-none` |
 
 ## Tokens
 

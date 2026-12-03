@@ -7,7 +7,7 @@ spec_version: 9
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=483-929
   node_id: 483:929
-checksum: d14faca1b81e7c19fc41393fcbb219ad9e549d256d5086825d35398bed7b2e7d
+checksum: 3f518f6fdd04d8dcb40cb5d66c0f1d593c50715af4e1764a68a9bc340709d2c1
 created: 2026-06-16
 last_updated: 2026-11-27
 ---
@@ -181,9 +181,9 @@ _None of its own._ The two-way values above are the root's only emits.
 
 ## Motion & Animations
 
-| Trigger               | Animation / Transition                    | Token  | Reduced-motion fallback         |
-| --------------------- | ----------------------------------------- | ------ | ------------------------------- |
-| button hover / active | `transition-colors duration-150 ease-out` | inline | `motion-reduce:transition-none` |
+| Trigger               | Animation / Transition                                            | Token  | Reduced-motion fallback         |
+| --------------------- | ----------------------------------------------------------------- | ------ | ------------------------------- |
+| button hover / active | `transition-colors duration-moderate-01 ease-productive-entrance` | inline | `motion-reduce:transition-none` |
 
 ## Tokens
 

@@ -7,7 +7,7 @@ status: implemented
 spec_version: 5
 created: 2026-11-05
 last_updated: 2026-11-16
-checksum: dd5b2ac6fa621f1d88286ec7272a61a7a058c66580659f21a49d512ae3ce8dec
+checksum: 7cc7ad31d47b40c8efa011f72d402e44a0ce5a71e4c3e545d8f7832e29b8185a
 ---
 
 # SubjectGridSection — Component Spec
@@ -70,12 +70,12 @@ A library of learning subjects in a divider grid: each subject is one framed car
 
 ## Props
 
-| Prop        | Type                          | Default     | Required | JSDoc                                                                                                                                                                                                           |
-| ----------- | ----------------------------- | ----------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `anchor`    | `string`                      | `''`        | false    | In-page `id` of the band, the target of a `#hash` link.                                                                                                                                                         |
-| `subjects`  | `SubjectGridSectionSubject[]` | `[]`        | false    | The subject cards, in order; each is `{ slug, title, description, articles }` where every article is `{ label, href }`. Subjects without a title or a linked article are skipped.                               |
+| Prop        | Type                          | Default     | Required | JSDoc                                                                                                                                                                                                                       |
+| ----------- | ----------------------------- | ----------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `anchor`    | `string`                      | `''`        | false    | In-page `id` of the band, the target of a `#hash` link.                                                                                                                                                                     |
+| `subjects`  | `SubjectGridSectionSubject[]` | `[]`        | false    | The subject cards, in order; each is `{ slug, title, description, articles }` where every article is `{ label, href }`. Subjects without a title or a linked article are skipped.                                           |
 | `closing`   | `SubjectGridSectionClosing`   | `undefined` | false    | Call to action across the cells left in the grid's last row; `{ eyebrow, title, titleMuted, description, primaryAction, secondaryAction }` where each action is `{ label, href, trailing?, target? }`. Omitted when absent. |
-| `ariaLabel` | `string`                      | `''`        | false    | Accessible name of the band; empty leaves the section unnamed. Set it so the band is a named region landmark.                                                                                                   |
+| `ariaLabel` | `string`                      | `''`        | false    | Accessible name of the band; empty leaves the section unnamed. Set it so the band is a named region landmark.                                                                                                               |
 
 ## Events
 
@@ -93,9 +93,9 @@ A library of learning subjects in a divider grid: each subject is one framed car
 
 ## Motion & Animations
 
-| Trigger                  | Animation / Transition                    | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
-| ------------------------ | ----------------------------------------- | ------------------------------------------------- | ------------------------------- |
-| hover on an article link | `transition-colors duration-150 ease-out` | inline (matches catalog)                          | `motion-reduce:transition-none` |
+| Trigger                  | Animation / Transition                                            | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
+| ------------------------ | ----------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
+| hover on an article link | `transition-colors duration-moderate-01 ease-productive-entrance` | inline (matches catalog)                               | `motion-reduce:transition-none` |
 
 ## Tokens
 

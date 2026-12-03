@@ -342,10 +342,8 @@
   </div>
 
   <Transition
-    enter-active-class="transition-opacity duration-moderate-01 ease-productive-entrance motion-reduce:transition-none"
-    leave-active-class="transition-opacity duration-moderate-01 ease-productive-entrance motion-reduce:transition-none"
-    enter-from-class="opacity-0"
-    leave-to-class="opacity-0"
+    enter-active-class="animate-fade-in motion-reduce:animate-none"
+    leave-active-class="animate-fade-out motion-reduce:animate-none"
   >
     <div
       v-if="collapseMode === 'offcanvas' && collapsed"

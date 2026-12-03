@@ -54,7 +54,7 @@
   const name = computed(() => props.ariaLabel || t('hint.label'))
 
   const TRIGGER_CLASS =
-    'relative inline-flex size-5 items-center justify-center rounded-(--shape-button) text-(--text-muted) transition-colors duration-150 ease-out ' +
+    'relative inline-flex size-5 items-center justify-center rounded-(--shape-button) text-(--text-muted) transition-colors duration-moderate-01 ease-productive-entrance ' +
     'hover:text-(--text-default) aria-expanded:text-(--text-default) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color) motion-reduce:transition-none'
 </script>
 

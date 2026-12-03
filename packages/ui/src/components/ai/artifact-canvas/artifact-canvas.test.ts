@@ -118,6 +118,18 @@ describe('ArtifactCanvas', () => {
     expect(announced()).toContain('Generating a new version')
   })
 
+  it('pulses the type icon only while streaming', async () => {
+    const idle = harness()
+    const still = idle.container.querySelector('header i')!
+    expect(still.hasAttribute('data-streaming')).toBe(false)
+    idle.unmount()
+    const view = harness({ streaming: true })
+    const icon = view.container.querySelector('header i')!
+    expect(icon.hasAttribute('data-streaming')).toBe(true)
+    expect(icon.classList.contains('data-[streaming]:animate-status-pulse')).toBe(true)
+    expect(icon.classList.contains('motion-reduce:animate-none')).toBe(true)
+  })
+
   it('focus() moves focus to the title', async () => {
     const view = harness()
     view.canvas.value!.focus()

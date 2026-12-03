@@ -202,7 +202,8 @@
       <div class="flex min-w-0 flex-1 flex-col">
         <main
           id="main"
-          class="@container/main min-w-0 flex-1"
+          :key="route.path"
+          class="@container/main animate-page-enter motion-reduce:animate-none min-w-0 flex-1"
         >
           <slot />
         </main>

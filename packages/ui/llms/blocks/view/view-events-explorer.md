@@ -541,7 +541,7 @@ Each variant is the same screen in another state: `get_block("view/view-events-e
 
     <section
       ref="explorerEl"
-      class="animate-content-enter motion-reduce:animate-none relative flex min-h-0 min-w-0 flex-1 overflow-hidden"
+      class="relative flex min-h-0 min-w-0 flex-1 overflow-hidden"
     >
       <Resizable
         orientation="horizontal"

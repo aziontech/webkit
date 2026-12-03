@@ -6,7 +6,7 @@ status: implemented
 stability: preview
 spec_version: 4
 template: 2
-checksum: d97c1bf203956c30a299cf061561a15913fd9e11a5c5118b56722ad1a01a2414
+checksum: 9f84139042e6b6b459aec7e105d8b90bfa05e1e006864c50ac50fff682732217
 created: 2026-11-11
 last_updated: 2026-11-27
 ---
@@ -97,11 +97,12 @@ _None. Exports: `"./reasoning"`. Composed DS components: `button` (Skip thinking
 
 ## Motion & Animations
 
-| Trigger            | Animation / Transition                                           | Token          | Reduced-motion fallback         |
-| ------------------ | ---------------------------------------------------------------- | -------------- | ------------------------------- |
-| streaming glyph    | `animate-status-pulse`                                           | `status-pulse` | `motion-reduce:animate-none`    |
-| chevron open/close | `transition-[rotate] duration-fast-02 ease-productive-entrance` | `fast-02`      | `motion-reduce:transition-none` |
-| label color hover  | `transition-colors`                                              | `fast-02`      | `motion-reduce:transition-none` |
+| Trigger            | Animation / Transition                                                          | Token                 | Reduced-motion fallback         |
+| ------------------ | ------------------------------------------------------------------------------- | --------------------- | ------------------------------- |
+| streaming glyph    | `animate-status-pulse`                                                          | `status-pulse`        | `motion-reduce:animate-none`    |
+| chevron open/close | `transition-[rotate] duration-fast-02 ease-productive-entrance`                 | `fast-02`             | `motion-reduce:transition-none` |
+| body open / close  | Vue `<Transition>` on the `v-show` body: `animate-fade-in` / `animate-fade-out` | `fade-in`, `fade-out` | `motion-reduce:animate-none`    |
+| label color hover  | `transition-colors`                                                             | `fast-02`             | `motion-reduce:transition-none` |
 
 ## Tokens
 

@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 11
 template: 2
-checksum: 4bb8ab2a7b8b05fd3260cced67185341d862ee80dfdc5d7367d27cd7ff98c4b2
+checksum: 75015f47f34c9f9805ac3e93cf2348ed763bf259bd43c4bca972da30e7bfa9a6
 created: 2026-11-11
 last_updated: 2026-11-19
 ---
@@ -163,9 +163,9 @@ Types: `CodeEditorMarker = { line: number; column?: number; endLine?: number; en
 
 ## Motion & Animations
 
-| Trigger          | Animation / Transition                    | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
-| ---------------- | ----------------------------------------- | ------------------------------------------------------ | ------------------------------- |
-| frame focus ring | `transition-colors duration-150 ease-out` | inline (matches catalog)                               | `motion-reduce:transition-none` |
+| Trigger          | Animation / Transition                                            | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
+| ---------------- | ----------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
+| frame focus ring | `transition-colors duration-moderate-01 ease-productive-entrance` | inline (matches catalog)                               | `motion-reduce:transition-none` |
 
 ## Tokens
 

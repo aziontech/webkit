@@ -4,7 +4,7 @@ category: marketing
 structure: monolithic
 status: implemented
 spec_version: 5
-checksum: 0343dd6bd5ea873baeada2bf3cf9427ee188d6bf1ea5212c64b8b1ae450b1ff8
+checksum: 8e295b43f65bca21290d4caf95597fad1be580783749b0d6504f1a36db4925a8
 created: 2026-10-21
 last_updated: 2026-11-18
 ---
@@ -138,9 +138,10 @@ _None — every node is drawn from `spec`._
 
 ## Motion & Animations
 
-| Trigger                            | Animation / Transition                                             | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
-| ---------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------ | ------------------------------- |
-| first measure lands (`data-ready`) | `transition-opacity duration-moderate-02 ease-productive-entrance` | duration `moderate-02` · easing `productive-entrance`  | `motion-reduce:transition-none` |
+| Trigger                                               | Animation / Transition                                              | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
+| ----------------------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
+| first measure lands (`data-ready`)                    | `transition-opacity duration-moderate-02 ease-productive-entrance`  | duration `moderate-02` · easing `productive-entrance`  | `motion-reduce:transition-none` |
+| a highlighted connector (`data-active`, dashed `4 4`) | `animate-flow-dash-settle` — the dashes march six cycles, then stop | `flow-dash-settle`                                     | `motion-reduce:animate-none`    |
 
 ## Tokens
 
@@ -182,7 +183,7 @@ _None — every node is drawn from `spec`._
 - Keyboard map: none — the diagram is a figure and takes no input.
 - ARIA: the root is a `figure`; with `ariaLabel` set it is `role="img"` named by it. The canvas is `aria-hidden="true"`, so the nodes, connectors and chips are never read one by one — the label carries the meaning.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): node and chip text use `var(--text-default)` / `var(--text-muted)` on `var(--bg-surface)`; connectors meet 3:1 as non-text graphics against `var(--bg-canvas)`.
-- `motion-reduce:transition-none` on the canvas fade; nothing else moves.
+- `motion-reduce:transition-none` on the canvas fade and `motion-reduce:animate-none` on the highlighted connectors' dash march, which also stops by itself after about four seconds.
 - Touch target: not applicable — nothing in the diagram is interactive.
 
 ## Examples

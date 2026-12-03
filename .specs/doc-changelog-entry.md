@@ -4,7 +4,7 @@ category: docs
 structure: monolithic
 status: implemented
 spec_version: 4
-checksum: c27d63dfba2d2ac6f3ff407f98f05d1ed241c71cbaf416228d6c1d84316686c8
+checksum: e79db4841edf3250f71843dba1f26b9b86e3eeb1320b227e4e5f2a601404218a
 created: 2026-08-22
 last_updated: 2026-11-16
 ---
@@ -91,9 +91,9 @@ One entry in a changelog: what shipped, when, and under which version. The relea
 
 ## Motion & Animations
 
-| Trigger                                                        | Animation / Transition                     | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
-| -------------------------------------------------------------- | ------------------------------------------ | ------------------------------------------------------ | ------------------------------- |
-| hover / focus-visible on the label anchor (chain-glyph reveal) | `transition-opacity duration-150 ease-out` | inline (matches catalog)                               | `motion-reduce:transition-none` |
+| Trigger                                                        | Animation / Transition                                             | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
+| -------------------------------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------ | ------------------------------- |
+| hover / focus-visible on the label anchor (chain-glyph reveal) | `transition-opacity duration-moderate-01 ease-productive-entrance` | inline (matches catalog)                               | `motion-reduce:transition-none` |
 
 ## Tokens
 

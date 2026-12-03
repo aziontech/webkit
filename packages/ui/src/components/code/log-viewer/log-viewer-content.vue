@@ -101,8 +101,9 @@
   )
 
   const LINE_CLASS =
-    'text-label-code-sm relative flex gap-(--spacing-md) border-s-2 border-s-transparent px-(--spacing-md) py-(--spacing-2xs) transition-colors duration-150 ease-out ' +
-    "before:pointer-events-none before:absolute before:inset-0 before:bg-(--bg-hover) before:opacity-0 before:transition-opacity before:duration-150 before:ease-out before:content-[''] " +
+    'text-label-code-sm relative flex gap-(--spacing-md) border-s-2 border-s-transparent px-(--spacing-md) py-(--spacing-2xs) transition-colors duration-moderate-01 ease-productive-entrance ' +
+    'before:pointer-events-none before:absolute before:inset-0 before:bg-(--bg-hover) before:opacity-0 ' +
+    "before:transition-opacity before:duration-moderate-01 before:ease-productive-entrance before:content-[''] " +
     'hover:border-s-(--ring-color) hover:bg-(--bg-surface-raised) hover:before:opacity-100 ' +
     'data-[level=warn]:bg-(--warning) data-[level=warn]:hover:bg-(--warning) data-[level=error]:bg-(--danger) data-[level=error]:hover:bg-(--danger) ' +
     'motion-reduce:transition-none motion-reduce:before:transition-none'

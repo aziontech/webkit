@@ -318,44 +318,49 @@
       to="body"
       :disabled="!teleportReady"
     >
-      <div
-        v-if="zoomed"
-        :dir="portalLocale.dir"
-        :lang="portalLocale.lang"
-        ref="overlayEl"
-        role="dialog"
-        aria-modal="true"
-        data-state="open"
-        :data-testid="`${testId}__zoom`"
-        :aria-label="alt || t('docFrame.zoomedImage')"
-        class="fixed inset-0 z-1200 flex items-center justify-center p-(--spacing-lg) animate-fade-in motion-reduce:animate-none"
+      <Transition
+        enter-active-class="animate-fade-in motion-reduce:animate-none"
+        leave-active-class="animate-fade-out motion-reduce:animate-none"
       >
         <div
-          aria-hidden="true"
-          :data-testid="`${testId}__zoom-backdrop`"
-          class="absolute inset-0 cursor-zoom-out bg-(--bg-backdrop)"
-          @click="close"
-        ></div>
-        <div class="fixed top-(--spacing-lg) end-(--spacing-lg)">
-          <Button
-            variant="outline"
-            size="small"
-            :label="t('docFrame.close')"
-            :aria-label="t('docFrame.closeFullScreen')"
-            :data-testid="`${testId}__zoom-close`"
+          v-if="zoomed"
+          :dir="portalLocale.dir"
+          :lang="portalLocale.lang"
+          ref="overlayEl"
+          role="dialog"
+          aria-modal="true"
+          data-state="open"
+          :data-testid="`${testId}__zoom`"
+          :aria-label="alt || t('docFrame.zoomedImage')"
+          class="fixed inset-0 z-1200 flex items-center justify-center p-(--spacing-lg)"
+        >
+          <div
+            aria-hidden="true"
+            :data-testid="`${testId}__zoom-backdrop`"
+            class="absolute inset-0 cursor-zoom-out bg-(--bg-backdrop)"
             @click="close"
+          ></div>
+          <div class="fixed top-(--spacing-lg) end-(--spacing-lg)">
+            <Button
+              variant="outline"
+              size="small"
+              :label="t('docFrame.close')"
+              :aria-label="t('docFrame.closeFullScreen')"
+              :data-testid="`${testId}__zoom-close`"
+              @click="close"
+            />
+          </div>
+          <img
+            ref="zoomImageEl"
+            :src="src"
+            :alt="alt"
+            :style="{ transform: flip }"
+            :data-flip="armed ? 'armed' : 'start'"
+            :class="ZOOM_IMAGE_CLASS"
+            @transitionend="onZoomTransitionend"
           />
         </div>
-        <img
-          ref="zoomImageEl"
-          :src="src"
-          :alt="alt"
-          :style="{ transform: flip }"
-          :data-flip="armed ? 'armed' : 'start'"
-          :class="ZOOM_IMAGE_CLASS"
-          @transitionend="onZoomTransitionend"
-        />
-      </div>
+      </Transition>
     </Teleport>
   </figure>
 </template>

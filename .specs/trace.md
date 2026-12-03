@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 9
 template: 2
-checksum: c09b4f964142b4890ec01fb5795ddfcad7b03dde39a08c076f2d994f6e0c63c0
+checksum: c9b3557688c4e7994999af7961816dd8a385f26add3cde96e478299f1de836f5
 created: 2026-11-11
 last_updated: 2026-11-27
 ---
@@ -131,9 +131,9 @@ _none_ — the search, the axis, the rows and the details are fixed parts.
 
 ## Motion & Animations
 
-| Trigger   | Animation / Transition                    | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
-| --------- | ----------------------------------------- | ------------------------------------------------------ | ------------------------------- |
-| row hover | `transition-colors duration-150 ease-out` | inline (matches catalog)                               | `motion-reduce:transition-none` |
+| Trigger   | Animation / Transition                                            | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
+| --------- | ----------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
+| row hover | `transition-colors duration-moderate-01 ease-productive-entrance` | inline (matches catalog)                               | `motion-reduce:transition-none` |
 
 ## Tokens
 

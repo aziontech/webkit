@@ -63,116 +63,110 @@
 </script>
 
 <template>
-  <Transition
-    appear
-    enter-active-class="transition-[translate,opacity] duration-moderate-02 ease-productive-entrance motion-reduce:transition-none"
-    enter-from-class="translate-y-2 opacity-0"
+  <footer
+    class="flex min-h-14 shrink-0 flex-col border-t border-(--border-default) bg-(--bg-surface)"
+    data-testid="version-detail-bar"
   >
-    <footer
-      class="flex min-h-14 shrink-0 flex-col border-t border-(--border-default) bg-(--bg-surface)"
-      data-testid="version-detail-bar"
+    <div
+      class="layout-boundary-inline flex min-w-0 flex-1 flex-wrap items-center gap-(--spacing-sm) py-(--spacing-xs) sm:flex-nowrap"
     >
-      <div
-        class="layout-boundary-inline flex min-w-0 flex-1 flex-wrap items-center gap-(--spacing-sm) py-(--spacing-xs) sm:flex-nowrap"
+      <span
+        v-if="creating || isDraft"
+        class="hidden size-8 shrink-0 items-center justify-center rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface-raised) md:flex"
+        aria-hidden="true"
       >
         <span
-          v-if="creating || isDraft"
-          class="hidden size-8 shrink-0 items-center justify-center rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface-raised) md:flex"
-          aria-hidden="true"
+          v-if="creating"
+          class="flex size-4"
         >
-          <span
-            v-if="creating"
-            class="flex size-4"
-          >
-            <Spinner class="w-full" />
-          </span>
-          <i
-            v-else
-            class="az az-file-pen text-body-sm text-(--text-default)"
-          />
+          <Spinner class="w-full" />
         </span>
-        <div
-          class="flex min-w-0 flex-[1_1_100%] flex-col sm:flex-1"
-          role="status"
-        >
-          <div class="flex min-w-0 items-center gap-(--spacing-xs)">
-            <span class="truncate text-body-sm text-(--text-default)">{{ statusLabel }}</span>
-            <span
-              v-if="!creating"
-              class="hidden shrink-0 sm:inline-flex"
-            >
-              <Tag
-                :label="isDraft ? 'Editable' : 'Read-only'"
-                :severity="isDraft ? 'info' : 'neutral'"
-                :icon="isDraft ? '' : 'az az-lock'"
-                size="small"
-              />
-            </span>
-          </div>
-          <p
-            class="hidden truncate text-body-xs text-(--text-muted) md:block"
-            :title="statusLine"
+        <i
+          v-else
+          class="az az-file-pen text-body-sm text-(--text-default)"
+        />
+      </span>
+      <div
+        class="flex min-w-0 flex-[1_1_100%] flex-col sm:flex-1"
+        role="status"
+      >
+        <div class="flex min-w-0 items-center gap-(--spacing-xs)">
+          <span class="truncate text-body-sm text-(--text-default)">{{ statusLabel }}</span>
+          <span
+            v-if="!creating"
+            class="hidden shrink-0 sm:inline-flex"
           >
-            {{ statusLine }}
-          </p>
+            <Tag
+              :label="isDraft ? 'Editable' : 'Read-only'"
+              :severity="isDraft ? 'info' : 'neutral'"
+              :icon="isDraft ? '' : 'az az-lock'"
+              size="small"
+            />
+          </span>
         </div>
+        <p
+          class="hidden truncate text-body-xs text-(--text-muted) md:block"
+          :title="statusLine"
+        >
+          {{ statusLine }}
+        </p>
+      </div>
 
-        <div class="flex shrink-0 items-center gap-(--spacing-xs)">
-          <SplitButton
-            v-if="isDraft && !creating"
-            :label="saveOptions.find((option) => option.value === saveAction)?.label"
-            :icon="saveAction === 'deploy' ? 'az az-cloud-upload' : ''"
+      <div class="flex shrink-0 items-center gap-(--spacing-xs)">
+        <SplitButton
+          v-if="isDraft && !creating"
+          :label="saveOptions.find((option) => option.value === saveAction)?.label"
+          :icon="saveAction === 'deploy' ? 'az az-cloud-upload' : ''"
+          variant="primary"
+          size="medium"
+          :items="saveOptions"
+          @click="save"
+          @item-click="(_event, item) => (saveAction = item.value)"
+        />
+        <template v-else>
+          <Button
+            label="Add version"
+            variant="outline"
+            size="medium"
+            icon="az az-plus"
+            :loading="creating"
+            @click="(event: MouseEvent) => emit('add-version', event)"
+          />
+          <Button
+            v-if="viewed.state !== 'ready'"
+            label="Redeploy"
+            variant="outline"
+            size="medium"
+            icon="az az-refresh"
+            :disabled="creating"
+            @click="(event: MouseEvent) => emit('redeploy', event)"
+          />
+          <ConfirmDialog
+            v-else
+            v-model:open="confirmOpen"
+            :title="`Revert to ${viewed.name}?`"
+            :description="`Reverting deploys ${viewed.name} to Production in place of ${version.name}. ${version.name} stays in the version history, so you can redeploy it later.`"
+            :confirm-label="`Revert to ${viewed.name}`"
             variant="primary"
             size="medium"
-            :items="saveOptions"
-            @click="save"
-            @item-click="(_event, item) => (saveAction = item.value)"
-          />
-          <template v-else>
-            <Button
-              label="Add version"
-              variant="outline"
-              size="medium"
-              icon="az az-plus"
-              :loading="creating"
-              @click="(event: MouseEvent) => emit('add-version', event)"
-            />
-            <Button
-              v-if="viewed.state !== 'ready'"
-              label="Redeploy"
-              variant="outline"
-              size="medium"
-              icon="az az-refresh"
-              :disabled="creating"
-              @click="(event: MouseEvent) => emit('redeploy', event)"
-            />
-            <ConfirmDialog
-              v-else
-              v-model:open="confirmOpen"
-              :title="`Revert to ${viewed.name}?`"
-              :description="`Reverting deploys ${viewed.name} to Production in place of ${version.name}. ${version.name} stays in the version history, so you can redeploy it later.`"
-              :confirm-label="`Revert to ${viewed.name}`"
-              variant="primary"
-              size="medium"
-              @confirm="confirmRevert"
-            >
-              <template #trigger>
-                <Button
-                  :label="`Revert to ${viewed.name}`"
-                  variant="primary"
-                  size="medium"
-                  icon="az az-undo"
-                  :loading="reverting"
-                />
-              </template>
-              <RevertDiff
-                :revert-diff="revertDiff"
-                :deployed-name="version.name"
+            @confirm="confirmRevert"
+          >
+            <template #trigger>
+              <Button
+                :label="`Revert to ${viewed.name}`"
+                variant="primary"
+                size="medium"
+                icon="az az-undo"
+                :loading="reverting"
               />
-            </ConfirmDialog>
-          </template>
-        </div>
+            </template>
+            <RevertDiff
+              :revert-diff="revertDiff"
+              :deployed-name="version.name"
+            />
+          </ConfirmDialog>
+        </template>
       </div>
-    </footer>
-  </Transition>
+    </div>
+  </footer>
 </template>
