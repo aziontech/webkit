@@ -82,6 +82,26 @@
       ]
     },
     {
+      "id": "assistant-diagnosis",
+      "flow": "assistant → structured answer → key-value list",
+      "path": "/assistant",
+      "steps": [
+        "click button \"Diagnose acme-store\"",
+        "expect text \"Keep the current cache settings\""
+      ]
+    },
+    {
+      "id": "workload-assistant",
+      "flow": "workload → Agent drawer → metrics tool → stat tiles",
+      "path": "/workloads/storefront",
+      "steps": [
+        "click button \"Agent\"",
+        "click button \"How is shop.example.com doing?\"",
+        "expect text \"Cache hit ratio\"",
+        "expect text \"is healthy\""
+      ]
+    },
+    {
       "id": "ticket-create",
       "flow": "create a ticket → ticket",
       "path": "/support/tickets/new",

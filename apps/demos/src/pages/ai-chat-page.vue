@@ -1,23 +1,17 @@
 <script setup lang="ts">
-  import StatTile from '@aziontech/ui/stat-tile'
-  import StatTileGroup from '@aziontech/ui/stat-tile-group'
   import type { SuggestionGroupItem } from '@aziontech/ui/suggestion-group'
-  import type { ToolCallStatus } from '@aziontech/ui/tool-call'
-  import type {
-    AiChatMessage,
-    AiChatToolCallPart,
-    AiChatToolResultPart
-  } from '@aziontech/ui/utils/ai-chat'
+  import type { AiChatMessage } from '@aziontech/ui/utils/ai-chat'
   import { useChat } from '@tanstack/ai-vue'
   import { computed, ref, watch } from 'vue'
   import { useRoute } from 'vue-router'
 
   import { sampleLongThread, sampleSuggestions } from '../blocks/ai-chat.sample'
   import AiChat from '../blocks/ai-chat.vue'
+  import AssistantDiagnosis from '../components/assistant-diagnosis.vue'
+  import AssistantMetrics from '../components/assistant-metrics.vue'
   import { answerFor } from '../lib/assistant'
   import {
     assistantConnection,
-    type AssistantMetrics,
     assistantTools,
     deployWorkload,
     getMetricsClient
@@ -52,25 +46,9 @@
 
   const suggestions: SuggestionGroupItem[] = [
     { id: 'metrics', label: 'How is shop.example.com doing?', icon: 'az az-chart-line' },
+    { id: 'diagnosis', label: 'Diagnose acme-store', icon: 'az az-wave-pulse' },
     ...sampleSuggestions
   ]
-
-  const DRAWN: ToolCallStatus[] = ['pending', 'streaming', 'running', 'success']
-
-  const metricsOf = (
-    call: AiChatToolCallPart,
-    result?: AiChatToolResultPart
-  ): Partial<AssistantMetrics> => {
-    if (call.output && typeof call.output === 'object') return call.output as AssistantMetrics
-    if (typeof result?.content !== 'string') return {}
-    try {
-      return JSON.parse(result.content) as AssistantMetrics
-    } catch {
-      return {}
-    }
-  }
-
-  const percent = (value: number) => `${value.toFixed(1)}`
 
   const loadingOlder = ref(false)
 
@@ -166,41 +144,17 @@
     @new-chat="clear()"
   >
     <template #tool="{ call, result, status }">
-      <StatTileGroup
-        v-if="call.name === 'get_metrics' && DRAWN.includes(status)"
-        aria-label="shop.example.com, last hour"
-      >
-        <StatTile
-          label="Requests"
-          :value="metricsOf(call, result).requests ?? null"
-          :trend="metricsOf(call, result).requestsTrend ?? []"
-          :loading="status !== 'success'"
-        />
-        <StatTile
-          label="Cache hit ratio"
-          :value="metricsOf(call, result).cacheHitRatio ?? null"
-          :trend="metricsOf(call, result).cacheHitRatioTrend ?? []"
-          :format-value="percent"
-          unit="%"
-          :loading="status !== 'success'"
-        />
-        <StatTile
-          label="Error rate"
-          :value="metricsOf(call, result).errorRate ?? null"
-          :trend="metricsOf(call, result).errorRateTrend ?? []"
-          :format-value="percent"
-          unit="%"
-          inverse
-          :loading="status !== 'success'"
-        />
-        <StatTile
-          label="Latency p95"
-          :value="metricsOf(call, result).latency ?? null"
-          :trend="metricsOf(call, result).latencyTrend ?? []"
-          unit="ms"
-          :loading="status !== 'success'"
-        />
-      </StatTileGroup>
+      <AssistantMetrics
+        :call="call"
+        :result="result"
+        :status="status"
+      />
+    </template>
+    <template #structured="{ part, data }">
+      <AssistantDiagnosis
+        :data="data"
+        :streaming="part.status === 'streaming'"
+      />
     </template>
   </AiChat>
 </template>

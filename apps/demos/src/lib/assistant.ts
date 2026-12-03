@@ -8,7 +8,7 @@ export type Answer = {
   followUps: SuggestionGroupItem[]
 }
 
-const knowledge: { cache: Answer; errors: Answer; metrics: Answer } = {
+const knowledge: { cache: Answer; errors: Answer; metrics: Answer; diagnosis: Answer } = {
   cache: {
     reasoning:
       'The question is about one URL, so a full purge would be too broad. Real-Time Purge by URL is the narrowest option, and the CLI does the same from a terminal.',
@@ -84,13 +84,32 @@ const knowledge: { cache: Answer; errors: Answer; metrics: Answer } = {
       { id: 'misses', label: 'Which pages miss the cache?' },
       { id: 'alert', label: 'Alert me when the error rate goes over 5%' }
     ]
+  },
+  diagnosis: {
+    reasoning:
+      'The reader asks for a diagnosis of acme-store. Its traffic, cache and errors over the last hour give the status, the cause and the next step.',
+    content: 'Checking the traffic, cache and errors of acme-store over the last hour.',
+    sources: [
+      {
+        title: 'Real-Time Metrics',
+        href: 'https://www.azion.com/en/documentation/',
+        description: 'Azion documentation · Observe'
+      }
+    ],
+    followUps: [
+      { id: 'cache', label: 'Which pages miss the cache?' },
+      { id: 'alert', label: 'Alert me when the error rate goes over 5%' }
+    ]
   }
 }
 
 export const asksForMetrics = (text: string): boolean =>
   /how is .+ doing|metrics|traffic/i.test(text)
 
+export const asksForDiagnosis = (text: string): boolean => /diagnos/i.test(text)
+
 export function answerFor(text: string): Answer {
+  if (asksForDiagnosis(text)) return knowledge.diagnosis
   if (asksForMetrics(text)) return knowledge.metrics
   return /error|502|5xx|fail/i.test(text) ? knowledge.errors : knowledge.cache
 }
