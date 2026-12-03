@@ -37,6 +37,32 @@ function serverVersion() {
 
 const LIST_LIMIT = 60
 
+const GENERATIVE_VIEW_URI = 'ui://azion-ui/generative-view'
+const MCP_APP_MIME_TYPE = 'text/html;profile=mcp-app'
+const GENERATIVE_VIEW_FILE = new URL('../dist/generative-view.html', import.meta.url)
+
+function readGenerativeView() {
+  try {
+    return readFileSync(fileURLToPath(GENERATIVE_VIEW_FILE), 'utf-8')
+  } catch {
+    throw new Error(
+      'The generative view app is not built: run pnpm --filter @aziontech/ui-mcp build.'
+    )
+  }
+}
+
+function countNodes(tree) {
+  return tree.reduce(
+    (total, node) =>
+      total +
+      1 +
+      (Array.isArray(node?.children)
+        ? countNodes(node.children.filter((child) => child && typeof child === 'object'))
+        : 0),
+    0
+  )
+}
+
 function json(result) {
   return { content: [{ type: 'text', text: JSON.stringify(result) }] }
 }
@@ -54,7 +80,8 @@ async function main() {
         'For a marketing band, suggest_component returns the page section to import. ' +
         'Once a page runs, check_page uses it by role and name to prove it works. ' +
         'To answer a chat with Azion UI components (generative UI), read get_generative_catalog ' +
-        'and check the tree with validate_generative_tree. ' +
+        'and check the tree with validate_generative_tree; render_ui shows a valid tree to the ' +
+        'reader in hosts that support MCP Apps. ' +
         'Brand and writing questions (logo use, colors, voice, product names) are not in this ' +
         'catalog: read https://design.azion.com/llms.txt, section Brand and content.'
     }
@@ -394,6 +421,66 @@ async function main() {
       }
     },
     async ({ tree, partial }) => json(checkGenerativeTree(catalog, tree, { partial }))
+  )
+
+  server.registerResource(
+    'generative-view',
+    GENERATIVE_VIEW_URI,
+    {
+      title: 'Azion UI generated view',
+      description:
+        'The MCP App that draws a generated view (a render_ui tree) with Azion UI components. ' +
+        'One self-contained HTML file: no network, no remote scripts, styles or fonts.',
+      mimeType: MCP_APP_MIME_TYPE
+    },
+    async (uri) => ({
+      contents: [
+        {
+          uri: uri.href,
+          mimeType: MCP_APP_MIME_TYPE,
+          text: readGenerativeView(),
+          _meta: { ui: { prefersBorder: true } }
+        }
+      ]
+    })
+  )
+
+  tool(
+    'render_ui',
+    {
+      title: 'Show a generated view',
+      description:
+        'Shows the reader a generated view drawn with Azion UI components (an MCP App, ' +
+        `${GENERATIVE_VIEW_URI}). Write the tree with get_generative_catalog: a JSON array of ` +
+        '{ component, props?, children?, key?, action? } nodes. The tree is checked first; an ' +
+        'invalid tree returns the issues and no view, so fix them and call again. A Button ' +
+        "action reaches the host as a tools/call; the host's allow-list decides whether it runs.",
+      inputSchema: {
+        tree: z
+          .unknown()
+          .describe('The generated view: an array of nodes, e.g. [{ "component": "StatTile" }].'),
+        title: z
+          .string()
+          .max(300)
+          .optional()
+          .describe('What the view shows, e.g. "Traffic for acme-store"; its accessible name.')
+      },
+      _meta: { ui: { resourceUri: GENERATIVE_VIEW_URI }, 'ui/resourceUri': GENERATIVE_VIEW_URI }
+    },
+    async ({ tree, title }) => {
+      const check = checkGenerativeTree(catalog, tree)
+      if (!check.ok) return { ...json(check), isError: true }
+      const named = title ? ` "${title}"` : ''
+      return {
+        content: [
+          {
+            type: 'text',
+            text: `The reader sees the view${named} (${countNodes(tree)} components). Do not repeat its content in text.`
+          }
+        ],
+        structuredContent: { tree, ...(title ? { title } : {}) }
+      }
+    }
   )
 
   tool(

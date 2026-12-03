@@ -467,7 +467,8 @@ A script that runs `node scripts/<file>.mjs` with no arguments is named after th
 
 - CLI commands are one lowercase word: `add`, `check`, `diff`, `doctor`, `migrate`, `search`.
 - MCP tools are snake_case `<verb>_<noun>` with verbs `list`, `get`, `search`, `suggest`,
-  `check`, `validate`, `explain`; never "pattern" or "template".
+  `check`, `validate`, `explain`, `find`, and `render` for the one tool that shows the reader a
+  view (`render_ui`, an MCP App); never "pattern" or "template".
 
 | ✅                           | ❌                               |
 | ---------------------------- | -------------------------------- |
