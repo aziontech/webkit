@@ -101,6 +101,13 @@
    "default": "undefined",
    "required": "false",
    "doc": "Two-way value (`v-model:openKeys`)."
+  },
+  {
+   "name": "layout",
+   "type": "ArchitectureMapLayout",
+   "default": "'auto'",
+   "required": "false",
+   "doc": "Two-way value (`v-model:layout`)."
   }
  ],
  "events": [

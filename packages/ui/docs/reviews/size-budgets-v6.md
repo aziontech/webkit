@@ -5092,3 +5092,5 @@ Budget-raise: config-provider 15.2 KB → 15.4 KB (measured 15.30 KB): the Engli
 Budget-raise: locales-pt-BR 13.5 KB → 13.75 KB (measured 13.63 KB): the Portuguese `architectureMap` strings of the new ArchitectureMap (AM-1).
 
 Budget-raise: locales-es 13.65 KB → 13.9 KB (measured 13.77 KB): the Spanish `architectureMap` strings of the new ArchitectureMap (AM-1).
+
+Budget-raise: feature-scroll-section 21.25 KB → 21.3 KB (measured 21.25 KB, over by rounding): the English catalog it bundles gains the ArchitectureMap layout switch strings (`architectureMap.layout`, `graph`, `list`, AM-4).

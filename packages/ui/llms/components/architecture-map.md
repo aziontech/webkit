@@ -47,6 +47,7 @@
 | `ariaLabel` | `string` | `''` | false | Accessible name of the map. Empty uses the locale catalog (`Architecture map`). |
 | `selectedKey` | `string \| null` | `null` | false | Two-way value (`v-model:selectedKey`). |
 | `openKeys` | `string[]` | `undefined` | false | Two-way value (`v-model:openKeys`). |
+| `layout` | `ArchitectureMapLayout` | `'auto'` | false | Two-way value (`v-model:layout`). |
 
 ## Events
 
@@ -62,20 +63,21 @@
 
 ## v-model
 
-| Model                  | Type                    | Default     | Emits                | Notes                                                                |
-| ---------------------- | ----------------------- | ----------- | -------------------- | -------------------------------------------------------------------- |
-| `v-model:selected-key` | `string \| null`        | `null`      | `update:selectedKey` | Id of the selected node. Open its details in a panel beside the map. |
-| `v-model:open-keys`    | `string[] \| undefined` | `undefined` | `update:openKeys`    | Ids of the open groups. `undefined` opens every group.               |
+| Model                  | Type                          | Default     | Emits                | Notes                                                                       |
+| ---------------------- | ----------------------------- | ----------- | -------------------- | --------------------------------------------------------------------------- |
+| `v-model:selected-key` | `string \| null`              | `null`      | `update:selectedKey` | Id of the selected node. Open its details in a panel beside the map.        |
+| `v-model:layout`       | `'auto' \| 'graph' \| 'list'` | `'auto'`    | `update:layout`      | `auto`: graph when wide, list when narrow. Set by the switch under the map. |
+| `v-model:open-keys`    | `string[] \| undefined`       | `undefined` | `update:openKeys`    | Ids of the open groups. `undefined` opens every group.                      |
 
 ## States
 
-- **Layout.** Connections decide the columns, inside every group and between groups. A connection that passes a column takes a free lane through it, so one that skips Azion is drawn around it.
-- **Selected and hovered.** The node, everything it reaches and everything that reaches it stay lit; the rest fades (`data-faded`).
+- **Layout.** Connections decide the columns, inside every group and between groups. A connection that skips a column takes a lane through it, so one that skips Azion is drawn around it.
+- **Selected and hovered.** The node and everything connected to it stay lit; the rest fades (`data-faded`).
 - **Highlighted.** `highlightedKeys` lights a path while nothing is selected or hovered.
 - **Closed group.** One card with the number of resources and the worst status; its connections meet at the card.
-- **Zoom.** The map fits its box down to 80 % (100 % on a coarse pointer) and scrolls past that. The buttons zoom from 40 % to 150 %; Fit then fits down to 40 % and keeps that choice on resize.
-- **Loops.** A connection that closes a loop is kept out of the column order and drawn back to its target.
-- **Loading, empty, error.** A Skeleton, an `EmptyState` and a danger state with the message.
+- **Graph on a phone.** The Graph and List switch shows at every width.
+- **Zoom.** Fits down to 80 % (100 % on touch), then scrolls; Fit shows the whole map.
+- **Loops.** A connection closing a loop is drawn back, outside the column order.
 - `data-state` values: `open` | `closed` on a group.
 
 ## Accessibility
@@ -83,7 +85,7 @@
 - Visible focus: a 2 px ring on every node, button and on the scroll area.
 - Keyboard map: `Tab` moves through the nodes and groups in reading order; `Enter` or `Space` selects a node or opens a group; arrow keys scroll the focused map.
 - ARIA: the root is a `group` named by `ariaLabel`; each node is a button with `aria-pressed`, and its text names what it connects to, with the connection label and its risk; each group is a named `group` with the same connection text, and its button has `aria-expanded`. The scroll area is a focusable region (`Scrollable map`) only while the map overflows it. The drawn lines are hidden from assistive technology.
-- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): faded entries drop to 50 % opacity and come back to full on focus; the same facts stay in the text of each node. A faded resting state set by `highlightedKeys` is an open owner decision (it is not in `a11y-accepted.json`).
+- Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): faded entries drop to 50 % and return on focus; each node's text keeps the facts. The resting fade of `highlightedKeys` awaits an owner decision (AM-3).
 - Colour is never the only sign: a node's risk is written in its status tag.
 - `motion-reduce:transition-none` on every transition.
 
@@ -108,6 +110,9 @@
 | `architectureMap.warning`    | `{name}, with a warning`                 | —             |
 | `architectureMap.viewport`   | `Scrollable map`                         | —             |
 | `architectureMap.connectsTo` | `Connects to {names}`                    | —             |
+| `architectureMap.layout`     | `Map layout`                             | —             |
+| `architectureMap.graph`      | `Graph`                                  | —             |
+| `architectureMap.list`       | `List`                                   | —             |
 | `architectureMap.zoomIn`     | `Zoom in`                                | —             |
 | `architectureMap.zoomOut`    | `Zoom out`                               | —             |
 | `architectureMap.fit`        | `Fit the map`                            | —             |
@@ -121,7 +126,7 @@
 ## Responsive
 
 - Container queries: the root is a container. From the `xl` container width the columns sit side by side.
-- Narrow (≤ 640 px): the columns stack, lines are not drawn and each node lists what it connects to.
+- Narrow (≤ 640 px): with `auto` the columns stack, lines are not drawn and each node lists what it connects to; the Graph switch draws the graph instead, which scrolls in its box.
 - Touch: on a coarse pointer the map never zooms below 100 %, so every node keeps a 44 px target; it scrolls instead. A tap selects a node.
 - Reflow: the map scrolls inside its own box and never widens the page.
 

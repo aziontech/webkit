@@ -588,7 +588,7 @@
   {
     "name": "feature-scroll-section",
     "path": "src/components/section/feature-scroll-section/feature-scroll-section.vue",
-    "limit": "21.25 KB",
+    "limit": "21.3 KB",
     "entryOnly": true
   },
   {
@@ -1887,7 +1887,7 @@
   {
     "name": "architecture-map",
     "path": "src/components/data/architecture-map/architecture-map.vue",
-    "limit": "25.2 KB",
+    "limit": "25.9 KB",
     "entryOnly": true
   },
   {

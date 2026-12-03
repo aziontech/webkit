@@ -16,7 +16,7 @@ import { type MapPath, routeEdges } from '../lib/edge-route'
 import type { MapEdge } from '../lib/map-tree'
 
 const ZOOM_STEP = 0.1
-const ZOOM_MIN = 0.4
+const ZOOM_MIN = 0.2
 const ZOOM_MAX = 1.5
 const FIT_MIN = 0.8
 

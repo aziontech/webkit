@@ -25,12 +25,17 @@
   onBeforeUnmount(() => map.preview(null))
 
   const NODE_CLASS =
-    'relative z-1 flex w-full cursor-pointer items-start gap-(--spacing-xs) rounded-(--shape-card) border border-solid border-(--border-default) bg-(--bg-surface) p-(--spacing-sm) ' +
-    'text-start shadow-(--shadow-xs) outline-none transition-[border-color,opacity] duration-fast-02 ease-productive-entrance motion-reduce:transition-none ' +
-    'hover:border-(--border-strong) focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas) ' +
-    'data-[severity=danger]:border-(--danger-mark) data-[severity=warning]:border-(--warning-mark) ' +
-    'data-[selected]:outline-2 data-[selected]:outline-offset-2 data-[selected]:outline-(--accent) data-[faded]:opacity-50 focus-visible:opacity-100 ' +
-    '@xl/architecture-map:w-(--size-48)'
+    'relative z-1 flex w-full cursor-pointer items-start gap-(--spacing-xs) rounded-(--shape-card) border border-solid border-(--border-default) ' +
+    'bg-(--bg-surface) p-(--spacing-sm) text-start shadow-(--shadow-xs) outline-none transition-[border-color,opacity] duration-fast-02 ' +
+    'ease-productive-entrance motion-reduce:transition-none hover:border-(--border-strong) focus-visible:ring-2 focus-visible:ring-(--ring-color) ' +
+    'focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas) data-[severity=danger]:border-(--danger-mark) ' +
+    'data-[severity=warning]:border-(--warning-mark) data-[selected]:outline-2 data-[selected]:outline-offset-2 ' +
+    'data-[selected]:outline-(--accent) data-[faded]:opacity-50 focus-visible:opacity-100 ' +
+    '@xl/architecture-map:group-data-[layout=auto]/architecture-map:w-(--size-48) group-data-[layout=graph]/architecture-map:w-(--size-48)'
+
+  const TARGETS_CLASS =
+    'text-body-xs text-(--text-muted) @xl/architecture-map:group-data-[layout=auto]/architecture-map:sr-only ' +
+    'group-data-[layout=graph]/architecture-map:sr-only'
 </script>
 
 <template>
@@ -79,7 +84,7 @@
       <span
         v-if="targets"
         :data-testid="`${map.testId.value}__targets`"
-        class="text-body-xs text-(--text-muted) @xl/architecture-map:sr-only"
+        :class="TARGETS_CLASS"
         >{{ targets }}</span
       >
     </span>

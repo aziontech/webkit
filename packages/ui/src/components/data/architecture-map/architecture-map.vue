@@ -22,6 +22,9 @@
 
   defineOptions({ name: 'ArchitectureMap', inheritAttrs: false })
 
+  /** How the map is drawn: a graph with lines, a list, or a graph that turns into a list when its box is narrow. */
+  export type ArchitectureMapLayout = 'auto' | 'graph' | 'list'
+
   export interface ArchitectureMapProps {
     /** The people, devices, services and data on the map. */
     nodes?: ArchitectureMapNode[]
@@ -59,6 +62,7 @@
 
   const selectedKey = defineModel<string | null>('selectedKey', { default: null })
   const openKeys = defineModel<string[]>('openKeys')
+  const layout = defineModel<ArchitectureMapLayout>('layout', { default: 'auto' })
 
   defineSlots<{
     /** Replaces the empty state shown when there are no nodes. */
@@ -70,6 +74,9 @@
   )
   const EmptyStateError = defineAsyncComponent(
     () => import('../../feedback/empty-state/parts/empty-state-error.vue')
+  )
+  const ToggleGroup = defineAsyncComponent(
+    () => import('../../action/toggle-group/toggle-group.vue')
   )
   const Skeleton = defineAsyncComponent(() => import('../../feedback/skeleton/skeleton.vue'))
 
@@ -137,6 +144,17 @@
     () => tree.value.edges
   )
 
+  const shownLayout = computed(() =>
+    layout.value === 'auto' ? (stacked.value ? 'list' : 'graph') : layout.value
+  )
+  const layoutOptions = computed(() => [
+    { value: 'graph', label: t('architectureMap.graph'), icon: 'az az-sitemap' },
+    { value: 'list', label: t('architectureMap.list'), icon: 'az az-list' }
+  ])
+  const onLayout = (value: string | number | undefined): void => {
+    if (value === 'graph' || value === 'list') layout.value = value
+  }
+
   const drawn = computed(() =>
     paths.value
       .map((path) => {
@@ -183,6 +201,14 @@
   const LABEL_CLASS =
     'pointer-events-none absolute z-2 -translate-1/2 rounded-(--shape-control) border border-solid border-(--border-default) bg-(--bg-canvas) px-(--spacing-2xs) ' +
     'text-body-xs whitespace-nowrap text-(--text-muted) data-[faded]:opacity-25'
+
+  const FRAME_CLASS =
+    'm-auto w-full shrink-0 @xl/architecture-map:group-data-[layout=auto]/architecture-map:w-max group-data-[layout=graph]/architecture-map:w-max'
+
+  const CANVAS_CLASS =
+    'relative isolate flex w-full origin-top-left flex-col rtl:origin-top-right ' +
+    '@xl/architecture-map:group-data-[layout=auto]/architecture-map:w-max group-data-[layout=graph]/architecture-map:w-max ' +
+    '@xl/architecture-map:group-data-[layout=auto]/architecture-map:flex-row group-data-[layout=graph]/architecture-map:flex-row'
 </script>
 
 <template>
@@ -195,9 +221,10 @@
     :data-loading="loading || null"
     data-plain-ground
     data-slot="architecture-map"
+    :data-layout="layout"
     :class="
       cn(
-        '@container/architecture-map relative w-full min-w-0',
+        'group/architecture-map @container/architecture-map relative w-full min-w-0',
         typeof attrs['class'] === 'string' ? attrs['class'] : ''
       )
     "
@@ -249,13 +276,13 @@
       >
         <div
           :style="frameStyle"
-          class="m-auto w-full shrink-0 @xl/architecture-map:w-max"
+          :class="FRAME_CLASS"
         >
           <div
             ref="canvasEl"
             :style="canvasStyle"
             :data-ready="ready || null"
-            class="relative isolate flex w-full origin-top-left flex-col rtl:origin-top-right @xl/architecture-map:w-max @xl/architecture-map:flex-row"
+            :class="CANVAS_CLASS"
           >
             <ArchitectureMapColumns :columns="tree.columns" />
             <svg
@@ -302,31 +329,40 @@
         </div>
       </div>
       <div
-        v-if="showControls && !stacked"
+        v-if="showControls"
         :data-testid="`${testId}__controls`"
-        class="flex justify-end gap-(--spacing-2xs) px-(--spacing-md) pb-(--spacing-md)"
+        class="flex flex-wrap items-center justify-end gap-(--spacing-2xs) px-(--spacing-md) pb-(--spacing-md)"
       >
-        <IconButton
-          icon="az az-zoom-out"
-          variant="outline"
-          size="small"
-          :aria-label="t('architectureMap.zoomOut')"
-          @click="zoomBy(-1)"
+        <ToggleGroup
+          :model-value="shownLayout"
+          :options="layoutOptions"
+          :aria-label="t('architectureMap.layout')"
+          class="me-auto"
+          @update:model-value="onLayout"
         />
-        <IconButton
-          icon="az az-zoom-in"
-          variant="outline"
-          size="small"
-          :aria-label="t('architectureMap.zoomIn')"
-          @click="zoomBy(1)"
-        />
-        <IconButton
-          icon="az az-maximize"
-          variant="outline"
-          size="small"
-          :aria-label="t('architectureMap.fit')"
-          @click="fit"
-        />
+        <template v-if="!stacked">
+          <IconButton
+            icon="az az-zoom-out"
+            variant="outline"
+            size="large"
+            :aria-label="t('architectureMap.zoomOut')"
+            @click="zoomBy(-1)"
+          />
+          <IconButton
+            icon="az az-zoom-in"
+            variant="outline"
+            size="large"
+            :aria-label="t('architectureMap.zoomIn')"
+            @click="zoomBy(1)"
+          />
+          <IconButton
+            icon="az az-maximize"
+            variant="outline"
+            size="large"
+            :aria-label="t('architectureMap.fit')"
+            @click="fit"
+          />
+        </template>
       </div>
     </template>
   </div>

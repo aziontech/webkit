@@ -191,6 +191,25 @@ describe('ArchitectureMap', () => {
     box.remove()
   })
 
+  it('draws the graph in a narrow box when the layout is graph, and switches back to the list', async () => {
+    const box = document.createElement('div')
+    box.style.width = '390px'
+    document.body.append(box)
+    const view = render(ArchitectureMap, { props: { nodes, groups, edges }, container: box })
+    const map = view.getByTestId('architecture-map')
+    await vi.waitFor(() => expect(map.querySelector('[data-ready]')).toBeTruthy())
+    expect(box.querySelectorAll('svg path[d]')).toHaveLength(0)
+    await userEvent.click(view.getByRole('radio', { name: 'Graph' }))
+    expect(view.emitted('update:layout')).toEqual([['graph']])
+    expect(map.getAttribute('data-layout')).toBe('graph')
+    await vi.waitFor(() => expect(box.querySelectorAll('svg path[d]')).toHaveLength(3))
+    expect(view.getByRole('button', { name: 'Fit the map' })).toBeTruthy()
+    await userEvent.click(view.getByRole('radio', { name: 'List' }))
+    await vi.waitFor(() => expect(box.querySelectorAll('svg path[d]')).toHaveLength(0))
+    view.unmount()
+    box.remove()
+  })
+
   it('hides every control on a figure', () => {
     const view = mount({ showControls: false })
     expect(view.queryByTestId('architecture-map__controls')).toBeNull()

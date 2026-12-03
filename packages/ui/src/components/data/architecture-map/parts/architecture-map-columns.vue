@@ -29,17 +29,38 @@
     group.icon || (group.type && TYPE_ICONS[group.type])
 
   const COLUMNS_CLASS =
-    'flex w-full flex-col gap-(--spacing-sm) ' +
-    '@xl/architecture-map:w-max @xl/architecture-map:flex-row @xl/architecture-map:items-stretch @xl/architecture-map:gap-(--spacing-xl) ' +
-    '@xl/architecture-map:data-[root]:gap-(--spacing-2xl)'
+    'flex w-full flex-col gap-(--spacing-sm) @xl/architecture-map:group-data-[layout=auto]/architecture-map:w-max ' +
+    'group-data-[layout=graph]/architecture-map:w-max @xl/architecture-map:group-data-[layout=auto]/architecture-map:flex-row ' +
+    'group-data-[layout=graph]/architecture-map:flex-row @xl/architecture-map:group-data-[layout=auto]/architecture-map:items-stretch ' +
+    'group-data-[layout=graph]/architecture-map:items-stretch @xl/architecture-map:group-data-[layout=auto]/architecture-map:gap-(--spacing-xl) ' +
+    'group-data-[layout=graph]/architecture-map:gap-(--spacing-xl) ' +
+    '@xl/architecture-map:group-data-[layout=auto]/architecture-map:data-[root]:gap-(--spacing-2xl) ' +
+    'group-data-[layout=graph]/architecture-map:data-[root]:gap-(--spacing-2xl)'
 
   const COLUMN_CLASS =
-    'flex min-w-0 flex-col justify-center gap-(--spacing-sm) @xl/architecture-map:data-[root]:gap-(--spacing-lg)'
+    'flex min-w-0 flex-col justify-center gap-(--spacing-sm) ' +
+    '@xl/architecture-map:group-data-[layout=auto]/architecture-map:data-[root]:gap-(--spacing-lg) ' +
+    'group-data-[layout=graph]/architecture-map:data-[root]:gap-(--spacing-lg)'
 
   const FRAME_CLASS =
     'flex flex-col gap-(--spacing-sm) rounded-(--shape-flat) border border-solid border-(--border-default) p-(--spacing-sm) ' +
-    '@xl/architecture-map:data-[root]:p-(--spacing-md) @xl/architecture-map:not-data-[state=open]:w-(--size-48) ' +
-    'data-[type=azion]:bg-(--secondary-mask) data-[dashed]:border-dashed'
+    '@xl/architecture-map:group-data-[layout=auto]/architecture-map:data-[root]:p-(--spacing-md) ' +
+    'group-data-[layout=graph]/architecture-map:data-[root]:p-(--spacing-md) ' +
+    '@xl/architecture-map:group-data-[layout=auto]/architecture-map:not-data-[state=open]:w-(--size-48) ' +
+    'group-data-[layout=graph]/architecture-map:not-data-[state=open]:w-(--size-48) data-[type=azion]:bg-(--secondary-mask) ' +
+    'data-[dashed]:border-dashed'
+
+  const LANE_CLASS =
+    'hidden h-(--size-2) w-full @xl/architecture-map:group-data-[layout=auto]/architecture-map:block ' +
+    'group-data-[layout=graph]/architecture-map:block'
+
+  const GROUP_BOX_CLASS =
+    '@xl/architecture-map:group-data-[layout=auto]/architecture-map:data-[state=closed]:w-max ' +
+    'group-data-[layout=graph]/architecture-map:data-[state=closed]:w-max'
+
+  const GROUP_TARGETS_CLASS =
+    'relative z-1 text-body-xs text-(--text-muted) @xl/architecture-map:group-data-[layout=auto]/architecture-map:sr-only ' +
+    'group-data-[layout=graph]/architecture-map:sr-only'
 </script>
 
 <template>
@@ -61,7 +82,7 @@
           v-if="item.kind === 'lane'"
           :data-map-id="item.id"
           aria-hidden="true"
-          class="hidden h-(--size-2) w-full @xl/architecture-map:block"
+          :class="LANE_CLASS"
         />
         <ArchitectureMapNode
           v-else-if="item.kind === 'node'"
@@ -75,7 +96,7 @@
           data-slot="architecture-map-group"
           :data-state="item.open ? 'open' : 'closed'"
           :data-testid="`${map.testId.value}__group`"
-          class="@xl/architecture-map:data-[state=closed]:w-max"
+          :class="GROUP_BOX_CLASS"
         >
           <section
             role="group"
@@ -115,7 +136,7 @@
             </span>
             <span
               v-if="map.targetsOf(item.id)"
-              class="relative z-1 text-body-xs text-(--text-muted) @xl/architecture-map:sr-only"
+              :class="GROUP_TARGETS_CLASS"
               >{{ map.targetsOf(item.id) }}</span
             >
             <ArchitectureMapColumns
