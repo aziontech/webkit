@@ -52,6 +52,36 @@ const isJson = (value, depth = 0) => {
   return false
 }
 
+const growsInto = (partial, value, option) =>
+  partial && typeof value === 'string' && typeof option === 'string' && option.startsWith(value)
+
+function checkLiteral(value, schema, path, partial, issues) {
+  if ('const' in schema && value !== schema.const && !growsInto(partial, value, schema.const)) {
+    issues.push({ path, message: `must be ${quote(schema.const)}` })
+  }
+  if (Array.isArray(schema.enum) && !schema.enum.includes(value)) {
+    if (!schema.enum.some((option) => growsInto(partial, value, option))) {
+      issues.push({ path, message: `must be one of ${describe(schema.enum)}` })
+    }
+  }
+}
+
+function checkBounds(value, schema, path, issues) {
+  if (typeof value === 'number') {
+    if (typeof schema.minimum === 'number' && value < schema.minimum) {
+      issues.push({ path, message: `must be at least ${schema.minimum}` })
+    }
+    if (typeof schema.maximum === 'number' && value > schema.maximum) {
+      issues.push({ path, message: `must be at most ${schema.maximum}` })
+    }
+  }
+  if (typeof value === 'string' && typeof schema.maxLength === 'number') {
+    if (value.length > schema.maxLength) {
+      issues.push({ path, message: `must be at most ${schema.maxLength} characters` })
+    }
+  }
+}
+
 /**
  * @param {unknown} value
  * @param {Record<string, unknown>} schema
@@ -62,8 +92,7 @@ const isJson = (value, depth = 0) => {
 function checkValue(value, schema, path, partial, issues) {
   if (!isObject(schema)) return
   if (Array.isArray(schema.anyOf)) {
-    const options = schema.anyOf.filter(isObject)
-    const fits = options.some((option) => {
+    const fits = schema.anyOf.filter(isObject).some((option) => {
       const found = []
       checkValue(value, option, path, partial, found)
       return found.length === 0
@@ -78,33 +107,8 @@ function checkValue(value, schema, path, partial, issues) {
       return
     }
   }
-  if ('const' in schema && value !== schema.const) {
-    const truncated =
-      partial && typeof value === 'string' && typeof schema.const === 'string'
-        ? schema.const.startsWith(value)
-        : false
-    if (!truncated) issues.push({ path, message: `must be ${quote(schema.const)}` })
-  }
-  if (Array.isArray(schema.enum) && !schema.enum.includes(value)) {
-    const truncated =
-      partial &&
-      typeof value === 'string' &&
-      schema.enum.some((option) => typeof option === 'string' && option.startsWith(value))
-    if (!truncated) issues.push({ path, message: `must be one of ${describe(schema.enum)}` })
-  }
-  if (typeof value === 'number') {
-    if (typeof schema.minimum === 'number' && value < schema.minimum) {
-      issues.push({ path, message: `must be at least ${schema.minimum}` })
-    }
-    if (typeof schema.maximum === 'number' && value > schema.maximum) {
-      issues.push({ path, message: `must be at most ${schema.maximum}` })
-    }
-  }
-  if (typeof value === 'string' && typeof schema.maxLength === 'number') {
-    if (value.length > schema.maxLength) {
-      issues.push({ path, message: `must be at most ${schema.maxLength} characters` })
-    }
-  }
+  checkLiteral(value, schema, path, partial, issues)
+  checkBounds(value, schema, path, issues)
   if (Array.isArray(value)) {
     if (typeof schema.maxItems === 'number' && value.length > schema.maxItems) {
       issues.push({ path, message: `must have at most ${schema.maxItems} items` })
@@ -177,7 +181,7 @@ function allowedChildren(entry) {
   return `only ${kind.components.join(', ')}`
 }
 
-function checkOwn(node, catalog, path, partial, issues) {
+function checkComponent(node, catalog, path, partial, issues) {
   if (!isObject(node)) {
     issues.push({ path, message: 'must be a node object with a component' })
     return null
@@ -190,72 +194,77 @@ function checkOwn(node, catalog, path, partial, issues) {
     return null
   }
   const entry = entryOf(catalog, node.component)
-  if (!entry) {
-    const growing =
-      partial && Object.keys(catalog.components).some((name) => name.startsWith(node.component))
-    if (!growing) {
-      issues.push({
-        path: `${path}.component`,
-        message: `unknown component ${quote(node.component)}`
-      })
-    }
-    return null
+  if (entry) return entry
+  const growing =
+    partial && Object.keys(catalog.components).some((name) => name.startsWith(node.component))
+  if (!growing) {
+    issues.push({
+      path: `${path}.component`,
+      message: `unknown component ${quote(node.component)}`
+    })
   }
-  if (node.key !== undefined) {
-    if (
-      typeof node.key !== 'string' ||
-      !node.key ||
-      node.key.length > GENERATIVE_LIMITS.keyLength
-    ) {
-      issues.push({
-        path: `${path}.key`,
-        message: `must be a non-empty string of at most ${GENERATIVE_LIMITS.keyLength} characters`
-      })
-    }
-  }
-  if (node.props !== undefined) {
-    if (!isObject(node.props)) issues.push({ path: `${path}.props`, message: 'must be an object' })
-    else if (!isJson(node.props)) {
-      issues.push({ path: `${path}.props`, message: 'must hold JSON values only' })
-    } else checkValue(node.props, entry.props, `${path}.props`, partial, issues)
-  } else if (!partial && Array.isArray(entry.props?.required) && entry.props.required.length) {
+  return null
+}
+
+const boundedName = (value, limit) => typeof value === 'string' && value && value.length <= limit
+
+function checkProps(node, entry, path, partial, issues) {
+  if (node.props === undefined) {
+    if (partial || !Array.isArray(entry.props?.required)) return
     for (const key of entry.props.required) {
       issues.push({ path: `${path}.props.${key}`, message: 'is required' })
     }
+    return
   }
-  if (node.action !== undefined) checkAction(node.action, entry, `${path}.action`, issues)
-  if (node.children !== undefined) {
-    if (!Array.isArray(node.children)) {
-      issues.push({ path: `${path}.children`, message: 'must be an array' })
-    } else {
-      const keys = new Set()
-      node.children.forEach((child, index) => {
-        const at = `${path}.children[${index}]`
-        if (typeof child === 'string' && child.length > GENERATIVE_LIMITS.textLength) {
-          issues.push({
-            path: at,
-            message: `must be at most ${GENERATIVE_LIMITS.textLength} characters`
-          })
-        }
-        if (typeof child !== 'string' && !isObject(child)) {
-          issues.push({ path: at, message: 'must be a node or text' })
-          return
-        }
-        if (isObject(child) && typeof child.key === 'string') {
-          if (keys.has(child.key))
-            issues.push({ path: `${at}.key`, message: `repeats ${quote(child.key)}` })
-          keys.add(child.key)
-        }
-        const known = typeof child === 'string' || entryOf(catalog, child.component)
-        if (known && !childAllowed(entry, child)) {
-          issues.push({
-            path: at,
-            message: `${node.component} takes ${allowedChildren(entry)}`
-          })
-        }
+  if (!isObject(node.props)) issues.push({ path: `${path}.props`, message: 'must be an object' })
+  else if (!isJson(node.props)) {
+    issues.push({ path: `${path}.props`, message: 'must hold JSON values only' })
+  } else checkValue(node.props, entry.props, `${path}.props`, partial, issues)
+}
+
+function checkChildren(node, entry, catalog, path, issues) {
+  if (node.children === undefined) return
+  if (!Array.isArray(node.children)) {
+    issues.push({ path: `${path}.children`, message: 'must be an array' })
+    return
+  }
+  const keys = new Set()
+  node.children.forEach((child, index) => {
+    const at = `${path}.children[${index}]`
+    if (typeof child === 'string' && child.length > GENERATIVE_LIMITS.textLength) {
+      issues.push({
+        path: at,
+        message: `must be at most ${GENERATIVE_LIMITS.textLength} characters`
       })
     }
+    if (typeof child !== 'string' && !isObject(child)) {
+      issues.push({ path: at, message: 'must be a node or text' })
+      return
+    }
+    if (isObject(child) && typeof child.key === 'string') {
+      if (keys.has(child.key))
+        issues.push({ path: `${at}.key`, message: `repeats ${quote(child.key)}` })
+      keys.add(child.key)
+    }
+    const known = typeof child === 'string' || entryOf(catalog, child.component)
+    if (known && !childAllowed(entry, child)) {
+      issues.push({ path: at, message: `${node.component} takes ${allowedChildren(entry)}` })
+    }
+  })
+}
+
+function checkOwn(node, catalog, path, partial, issues) {
+  const entry = checkComponent(node, catalog, path, partial, issues)
+  if (!entry) return null
+  if (node.key !== undefined && !boundedName(node.key, GENERATIVE_LIMITS.keyLength)) {
+    issues.push({
+      path: `${path}.key`,
+      message: `must be a non-empty string of at most ${GENERATIVE_LIMITS.keyLength} characters`
+    })
   }
+  checkProps(node, entry, path, partial, issues)
+  if (node.action !== undefined) checkAction(node.action, entry, `${path}.action`, issues)
+  checkChildren(node, entry, catalog, path, issues)
   return entry
 }
 
@@ -273,25 +282,20 @@ function checkAction(action, entry, path, issues) {
       issues.push({ path: prop(path, key), message: 'is not an action field' })
     }
   }
-  if (
-    typeof action.name !== 'string' ||
-    !action.name ||
-    action.name.length > GENERATIVE_LIMITS.actionNameLength
-  ) {
+  if (!boundedName(action.name, GENERATIVE_LIMITS.actionNameLength)) {
     issues.push({
       path: `${path}.name`,
       message: `must be a non-empty string of at most ${GENERATIVE_LIMITS.actionNameLength} characters`
     })
   }
-  if (action.args !== undefined) {
-    if (!isObject(action.args) || !isJson(action.args)) {
-      issues.push({ path: `${path}.args`, message: 'must be a JSON object' })
-    } else if (JSON.stringify(action.args).length > GENERATIVE_LIMITS.actionArgsLength) {
-      issues.push({
-        path: `${path}.args`,
-        message: `must be at most ${GENERATIVE_LIMITS.actionArgsLength} characters as JSON`
-      })
-    }
+  if (action.args === undefined) return
+  if (!isObject(action.args) || !isJson(action.args)) {
+    issues.push({ path: `${path}.args`, message: 'must be a JSON object' })
+  } else if (JSON.stringify(action.args).length > GENERATIVE_LIMITS.actionArgsLength) {
+    issues.push({
+      path: `${path}.args`,
+      message: `must be at most ${GENERATIVE_LIMITS.actionArgsLength} characters as JSON`
+    })
   }
 }
 

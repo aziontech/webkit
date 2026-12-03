@@ -3,6 +3,7 @@
 
   import { useTranslate } from '../../../../composables/use-translate'
   import * as en from '../../../../locales/en'
+  import { dev } from '../lib/dev'
 
   defineOptions({ name: 'GenerativeViewNotice', inheritAttrs: false })
 
@@ -53,8 +54,6 @@
     }
     return ''
   })
-
-  const dev = (import.meta as ImportMeta & { env?: { DEV?: boolean } }).env?.DEV === true
 
   onMounted(() => {
     if (dev && props.issue) console.warn(`[azion-ui] GenerativeView: ${props.issue}`)

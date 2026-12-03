@@ -45,7 +45,7 @@
     () => props.streaming
   )
 
-  const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'generative-view')
+  const testId = computed(() => String(attrs['data-testid'] ?? 'generative-view'))
 
   const isEmpty = computed(() => catalogLoad.value !== 'error' && plan.value.result === 'empty')
 
