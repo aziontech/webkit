@@ -94,8 +94,29 @@ export async function issuesOf(tree: unknown) {
 While the answer streams, pass `{ partial: true }`: a required prop that has not arrived yet, or a
 string cut mid-word, is not an issue. `generativeNodeState(node, catalog, partial)` gives one node's
 state for the renderer: `valid` draws it, `pending` shows a skeleton until the stream completes it,
-`invalid` shows an alert in its place. `GenerativeView` does this
-for you, and loads each component only when a tree names it.
+`invalid` shows an alert in its place. `GenerativeView` (`@aziontech/ui/generative-view`) does
+this for you, and loads each component only when a tree names it.
+
+```vue
+<script setup lang="ts">
+  import GenerativeView from '@aziontech/ui/generative-view'
+  import type { GenerativeAction, GenerativeTree } from '@aziontech/ui/utils/generative'
+
+  defineProps<{ tree: GenerativeTree; streaming: boolean }>()
+
+  const emit = defineEmits<{ run: [name: string, args: Record<string, unknown>] }>()
+
+  const allowed = ['purge_cache']
+
+  function onAction(_event: Event, action: GenerativeAction) {
+    if (allowed.includes(action.name)) emit('run', action.name, action.args ?? {})
+  }
+</script>
+
+<template>
+  <GenerativeView :tree="tree" :streaming="streaming" aria-label="Traffic for acme-store" @action="onAction" />
+</template>
+```
 
 ## Actions go through the app
 

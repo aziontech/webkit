@@ -1259,6 +1259,12 @@
     "limit": "10.55 KB"
   },
   {
+    "name": "generative-view",
+    "path": "src/components/ai/generative-view/generative-view.vue",
+    "limit": "15.6 KB",
+    "entryOnly": true
+  },
+  {
     "name": "chat-message",
     "path": "src/components/ai/chat-message/index.ts",
     "limit": "17.65 KB",

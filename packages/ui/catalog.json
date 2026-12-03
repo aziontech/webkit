@@ -4659,6 +4659,18 @@
    "examplesFile": "catalog/examples/mcp-app-frame.json",
    "docsFile": "catalog/components/mcp-app-frame.json"
   },
+  "generative-view": {
+   "import": "@aziontech/ui/generative-view",
+   "target": "./src/components/ai/generative-view/generative-view.vue",
+   "kind": "component",
+   "treeShakeableImport": "@aziontech/ui/generative-view",
+   "category": "ai",
+   "structure": "monolithic",
+   "stability": "preview",
+   "surface": "app",
+   "examplesFile": "catalog/examples/generative-view.json",
+   "docsFile": "catalog/components/generative-view.json"
+  },
   "chat-message": {
    "import": "@aziontech/ui/chat-message",
    "target": "./src/components/ai/chat-message/index.ts",
@@ -13062,6 +13074,7 @@
     "feature-tabs-section",
     "feature-tiles-section",
     "feature-widgets-section",
+    "generative-view",
     "hero-section",
     "illustration",
     "media-split-section",
@@ -13083,6 +13096,7 @@
     "feature-scroll-section",
     "feature-tabs-section",
     "feature-widgets-section",
+    "generative-view",
     "media-split-section",
     "media-split-stack-section",
     "site-page"

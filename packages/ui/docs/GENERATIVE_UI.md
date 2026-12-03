@@ -97,7 +97,13 @@ and `action`. The types, the catalog loader and the validator come from
 Draw it with:
 
 ```vue
-<GenerativeView :tree="tree" aria-label="Traffic for acme-store" @action="onAction" />
+<script setup>
+  import GenerativeView from '@aziontech/ui/generative-view'
+</script>
+
+<template>
+  <GenerativeView :tree="tree" aria-label="Traffic for acme-store" @action="onAction" />
+</template>
 ```
 
 ### The catalog

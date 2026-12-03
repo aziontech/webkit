@@ -2,7 +2,7 @@
 name: generative-view
 category: ai
 structure: monolithic
-status: approved
+status: implemented
 stability: preview
 spec_version: 1
 template: 2
