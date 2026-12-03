@@ -336,6 +336,87 @@
         }
       ]
     },
+    "ai/ai-chat-drawer": {
+      "version": "5.13.0",
+      "files": [
+        {
+          "path": "src/blocks/ai-chat-drawer-ai-chat-connection-status.vue",
+          "source": "blocks/ai/ai-chat-drawer/parts/ai-chat-connection-status.vue",
+          "variant": "Data",
+          "checksum": "sha256:0407415c889801ebf7f8b0b3f8e71aca4a57164dc52b248bb521c5bc692b5346"
+        },
+        {
+          "path": "src/blocks/ai-chat-drawer-ai-chat-media-segment.vue",
+          "source": "blocks/ai/ai-chat-drawer/parts/ai-chat-media-segment.vue",
+          "variant": "Data",
+          "checksum": "sha256:cfda0e2877d0938319758e29fec7c725739216e00c451c10ee9ef13966526946"
+        },
+        {
+          "path": "src/blocks/ai-chat-drawer-ai-chat-tool-segment.vue",
+          "source": "blocks/ai/ai-chat-drawer/parts/ai-chat-tool-segment.vue",
+          "variant": "Data",
+          "checksum": "sha256:6da55f6ea6c3c7abf33a94a3bb2eab1f018c858d4faff1ccade195f05eaaa2c6"
+        },
+        {
+          "path": "src/blocks/ai-chat-drawer-ai-chat-turn.vue",
+          "source": "blocks/ai/ai-chat-drawer/parts/ai-chat-turn.vue",
+          "variant": "Data",
+          "imports": {
+            "./ai-chat-media-segment.vue": "./ai-chat-drawer-ai-chat-media-segment.vue",
+            "./ai-chat-tool-segment.vue": "./ai-chat-drawer-ai-chat-tool-segment.vue"
+          },
+          "checksum": "sha256:9df942a0760010675da229eaa6c9212c9e8d2b14aac13ba512e07e44e3fa5b7e"
+        },
+        {
+          "path": "src/blocks/ai-chat-drawer-drawer-chat-composer.vue",
+          "source": "blocks/ai/ai-chat-drawer/parts/drawer-chat-composer.vue",
+          "variant": "Data",
+          "imports": {
+            "../sample": "./ai-chat-drawer.sample"
+          },
+          "checksum": "sha256:0554041565141c4019bbfed220f4180cb6391a3c3848358efbd22cc1cf9c6369"
+        },
+        {
+          "path": "src/blocks/ai-chat-drawer-drawer-chat-header.vue",
+          "source": "blocks/ai/ai-chat-drawer/parts/drawer-chat-header.vue",
+          "variant": "Data",
+          "checksum": "sha256:ed62e9ba49b7707fc1c3368ae8a8d5feee426f3bc72dc7d23a005fe1a6b5f94d"
+        },
+        {
+          "path": "src/blocks/ai-chat-drawer-drawer-chat-start.vue",
+          "source": "blocks/ai/ai-chat-drawer/parts/drawer-chat-start.vue",
+          "variant": "Data",
+          "checksum": "sha256:a3b20608c0e446cb667061bb8d9071cbe27dac8bef2deb830732ba6ae3e0db93"
+        },
+        {
+          "path": "src/blocks/ai-chat-drawer-workload-overview.vue",
+          "source": "blocks/ai/ai-chat-drawer/parts/workload-overview.vue",
+          "variant": "Data",
+          "checksum": "sha256:96803d522cdec22d691750d4b6c019a78d2bd48dfab141f061b225435692c490"
+        },
+        {
+          "path": "src/blocks/ai-chat-drawer.sample.ts",
+          "source": "blocks/ai/ai-chat-drawer/sample.ts",
+          "variant": "Data",
+          "checksum": "sha256:be76f6ccea781e28f94a87e15b19fa9be9009c7cde763094459f8172ad466f05"
+        },
+        {
+          "path": "src/blocks/ai-chat-drawer.vue",
+          "source": "blocks/ai/ai-chat-drawer/ai-chat-drawer.vue",
+          "variant": "Empty",
+          "imports": {
+            "./parts/ai-chat-connection-status.vue": "./ai-chat-drawer-ai-chat-connection-status.vue",
+            "./parts/ai-chat-turn.vue": "./ai-chat-drawer-ai-chat-turn.vue",
+            "./parts/drawer-chat-composer.vue": "./ai-chat-drawer-drawer-chat-composer.vue",
+            "./parts/drawer-chat-header.vue": "./ai-chat-drawer-drawer-chat-header.vue",
+            "./parts/drawer-chat-start.vue": "./ai-chat-drawer-drawer-chat-start.vue",
+            "./parts/workload-overview.vue": "./ai-chat-drawer-workload-overview.vue",
+            "./sample": "./ai-chat-drawer.sample"
+          },
+          "checksum": "sha256:48e0ae812e2815496477aceb1065ed9fbb54a3b66a43a819a3e22ac3373a4caa"
+        }
+      ]
+    },
     "create/create-page": {
       "version": "5.13.0",
       "files": [
