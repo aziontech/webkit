@@ -121,7 +121,12 @@ function partReaders(imports, blocks, assets, baseDir) {
   const exampleCache = new Map()
   const detailCache = new Map()
   const assetCache = new Map()
+  let generative
   return {
+    generative() {
+      if (generative === undefined) generative = readPart(baseDir, 'catalog/generative.json')
+      return generative
+    },
     assetItems(kind) {
       const meta = assets[kind]
       if (!meta) return []
@@ -222,6 +227,7 @@ function empty() {
     blockAliases: {},
     assets: {},
     assetItems: () => [],
+    generative: () => null,
     has: () => false,
     getEntry: () => null,
     getDetails: () => null,

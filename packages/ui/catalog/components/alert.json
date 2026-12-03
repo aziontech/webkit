@@ -107,5 +107,9 @@
   "The `life` timer pauses while the pointer is over the alert or focus is inside it, and resumes with the time left when both leave, so the alert never disappears while it is being read or used. Keep `life` for `info` and `success` status messages.",
   "Once `closable` or `life` dismisses the message, it stays hidden until it is remounted. Listen to `close` to keep your own state in sync.",
   "Use `size=\"small\"` inside dense surfaces such as cards and drawers."
+ ],
+ "channels": [
+  "app",
+  "chat"
  ]
 }

@@ -1,0 +1,1950 @@
+{
+ "version": 1,
+ "components": {
+  "Accordion": {
+   "name": "accordion",
+   "description": "Folds long answers into titled sections the reader opens one at a time.",
+   "props": {
+    "type": "object",
+    "properties": {
+     "type": {
+      "type": "string",
+      "enum": [
+       "single",
+       "multiple"
+      ]
+     },
+     "collapsible": {
+      "type": "boolean"
+     },
+     "size": {
+      "type": "string",
+      "enum": [
+       "medium",
+       "large"
+      ]
+     },
+     "iconPosition": {
+      "type": "string",
+      "enum": [
+       "leading",
+       "trailing"
+      ]
+     }
+    },
+    "additionalProperties": false
+   },
+   "children": {
+    "components": [
+     "AccordionItem"
+    ]
+   }
+  },
+  "AccordionItem": {
+   "name": "accordion-item",
+   "description": "One section of an Accordion: a trigger and its content, named by a unique value.",
+   "props": {
+    "type": "object",
+    "properties": {
+     "value": {
+      "type": "string",
+      "maxLength": 300
+     },
+     "disabled": {
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "value"
+    ],
+    "additionalProperties": false
+   },
+   "children": {
+    "components": [
+     "AccordionTrigger",
+     "AccordionContent"
+    ]
+   }
+  },
+  "AccordionTrigger": {
+   "name": "accordion-trigger",
+   "description": "The title row of an AccordionItem; its text children are the title.",
+   "props": {
+    "type": "object",
+    "properties": {
+     "headingLevel": {
+      "type": "number",
+      "enum": [
+       2,
+       3,
+       4,
+       5,
+       6
+      ]
+     }
+    },
+    "additionalProperties": false
+   },
+   "children": "text"
+  },
+  "AccordionContent": {
+   "name": "accordion-content",
+   "description": "The body of an AccordionItem, shown when it is open.",
+   "props": {
+    "type": "object",
+    "properties": {
+     "padded": {
+      "type": "boolean"
+     }
+    },
+    "additionalProperties": false
+   },
+   "children": {
+    "components": [
+     "text",
+     "Alert",
+     "BarList",
+     "Badge",
+     "Button",
+     "Chart",
+     "CodeBlock",
+     "DonutChart",
+     "EmptyState",
+     "FlowDiagram",
+     "GaugeChart",
+     "KeyValueList",
+     "Progress",
+     "SeverityTag",
+     "SparkChart",
+     "StatTile",
+     "StatTileGroup",
+     "StatusIndicator",
+     "Table",
+     "Tag",
+     "Timeline",
+     "Tracker"
+    ]
+   }
+  },
+  "Alert": {
+   "name": "alert",
+   "description": "A banner that tells the reader something went well, needs attention or failed.",
+   "props": {
+    "type": "object",
+    "properties": {
+     "severity": {
+      "type": "string",
+      "enum": [
+       "info",
+       "success",
+       "warning",
+       "danger"
+      ]
+     },
+     "size": {
+      "type": "string",
+      "enum": [
+       "small",
+       "medium"
+      ]
+     },
+     "title": {
+      "type": "string",
+      "maxLength": 300
+     },
+     "label": {
+      "type": "string",
+      "maxLength": 500
+     }
+    },
+    "additionalProperties": false
+   },
+   "children": "none"
+  },
+  "Badge": {
+   "name": "badge",
+   "description": "A short count or label beside another value, such as a plan name.",
+   "props": {
+    "type": "object",
+    "properties": {
+     "label": {
+      "type": "string",
+      "maxLength": 500
+     },
+     "variant": {
+      "type": "string",
+      "enum": [
+       "primary",
+       "secondary"
+      ]
+     },
+     "severity": {
+      "type": "string",
+      "enum": [
+       "neutral",
+       "info",
+       "success",
+       "warning",
+       "danger"
+      ]
+     },
+     "size": {
+      "type": "string",
+      "enum": [
+       "small",
+       "medium",
+       "large"
+      ]
+     }
+    },
+    "additionalProperties": false
+   },
+   "children": "none"
+  },
+  "BarList": {
+   "name": "bar-list",
+   "description": "Ranks a few named values with horizontal bars, such as the top paths by requests.",
+   "props": {
+    "type": "object",
+    "properties": {
+     "items": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string",
+         "maxLength": 300
+        },
+        "name": {
+         "type": "string",
+         "maxLength": 300
+        },
+        "value": {
+         "type": "number"
+        }
+       },
+       "required": [
+        "name",
+        "value"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "sort": {
+      "type": "string",
+      "enum": [
+       "descending",
+       "ascending",
+       "none"
+      ]
+     },
+     "color": {
+      "type": [
+       "number",
+       "string"
+      ],
+      "enum": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       "other",
+       "info",
+       "success",
+       "warning",
+       "danger",
+       "severity-critical",
+       "severity-high",
+       "severity-medium",
+       "severity-low",
+       "severity-info"
+      ]
+     },
+     "error": {
+      "type": "string",
+      "maxLength": 300
+     },
+     "emptyTitle": {
+      "type": "string",
+      "maxLength": 300
+     },
+     "emptyDescription": {
+      "type": "string",
+      "maxLength": 1000
+     },
+     "ariaLabel": {
+      "type": "string",
+      "maxLength": 300
+     }
+    },
+    "additionalProperties": false
+   },
+   "children": "none"
+  },
+  "Button": {
+   "name": "button",
+   "description": "The one control a model may draw: asks the app to run the node action when pressed; the app decides whether it runs.",
+   "props": {
+    "type": "object",
+    "properties": {
+     "label": {
+      "type": "string",
+      "maxLength": 500
+     },
+     "variant": {
+      "type": "string",
+      "enum": [
+       "primary",
+       "secondary",
+       "outline",
+       "ghost",
+       "danger",
+       "link"
+      ]
+     },
+     "size": {
+      "type": "string",
+      "enum": [
+       "small",
+       "medium",
+       "large"
+      ]
+     },
+     "icon": {
+      "type": "string",
+      "maxLength": 300
+     },
+     "iconPosition": {
+      "type": "string",
+      "enum": [
+       "leading",
+       "trailing"
+      ]
+     },
+     "disabled": {
+      "type": "boolean"
+     },
+     "disabledReason": {
+      "type": "string",
+      "maxLength": 300
+     }
+    },
+    "additionalProperties": false
+   },
+   "children": "none",
+   "actionable": true
+  },
+  "Card": {
+   "name": "card",
+   "description": "A titled surface that groups related content, such as a metric with its chart.",
+   "props": {
+    "type": "object",
+    "properties": {
+     "title": {
+      "type": "string",
+      "maxLength": 300
+     },
+     "padded": {
+      "type": "boolean"
+     }
+    },
+    "additionalProperties": false
+   },
+   "children": {
+    "components": [
+     "text",
+     "Alert",
+     "BarList",
+     "Badge",
+     "Button",
+     "Chart",
+     "CodeBlock",
+     "DonutChart",
+     "EmptyState",
+     "FlowDiagram",
+     "GaugeChart",
+     "KeyValueList",
+     "Progress",
+     "SeverityTag",
+     "SparkChart",
+     "StatTile",
+     "StatTileGroup",
+     "StatusIndicator",
+     "Table",
+     "Tag",
+     "Timeline",
+     "Tracker"
+    ]
+   }
+  },
+  "Chart": {
+   "name": "chart",
+   "description": "Plots one or more series over labels as lines, areas, bars or dots; its children are the marks to draw.",
+   "props": {
+    "type": "object",
+    "properties": {
+     "series": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string",
+         "maxLength": 300
+        },
+        "name": {
+         "type": "string",
+         "maxLength": 300
+        },
+        "values": {
+         "type": "array",
+         "maxItems": 366,
+         "items": {
+          "type": [
+           "number",
+           "null"
+          ]
+         }
+        },
+        "color": {
+         "type": [
+          "number",
+          "string"
+         ],
+         "enum": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          "other",
+          "info",
+          "success",
+          "warning",
+          "danger",
+          "severity-critical",
+          "severity-high",
+          "severity-medium",
+          "severity-low",
+          "severity-info"
+         ]
+        }
+       },
+       "required": [
+        "id",
+        "name",
+        "values"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "labels": {
+      "type": "array",
+      "maxItems": 366,
+      "items": {
+       "type": [
+        "string",
+        "number"
+       ],
+       "maxLength": 300
+      }
+     },
+     "orientation": {
+      "type": "string",
+      "enum": [
+       "vertical",
+       "horizontal"
+      ]
+     },
+     "labelScale": {
+      "type": "string",
+      "enum": [
+       "category",
+       "linear"
+      ]
+     },
+     "min": {
+      "type": "number"
+     },
+     "max": {
+      "type": "number"
+     },
+     "cap": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 8
+     },
+     "otherLabel": {
+      "type": "string",
+      "maxLength": 300
+     },
+     "height": {
+      "type": "number",
+      "minimum": 120,
+      "maximum": 640
+     },
+     "error": {
+      "type": "string",
+      "maxLength": 300
+     },
+     "emptyTitle": {
+      "type": "string",
+      "maxLength": 300
+     },
+     "emptyDescription": {
+      "type": "string",
+      "maxLength": 1000
+     },
+     "ariaLabel": {
+      "type": "string",
+      "maxLength": 300
+     }
+    },
+    "additionalProperties": false
+   },
+   "children": {
+    "components": [
+     "ChartGrid",
+     "ChartAxis",
+     "ChartLine",
+     "ChartArea",
+     "ChartBar",
+     "ChartScatter",
+     "ChartReference",
+     "ChartCrosshair",
+     "ChartTooltip",
+     "ChartLegend"
+    ]
+   }
+  },
+  "ChartArea": {
+   "name": "chart-area",
+   "description": "Draws the series of its Chart as filled areas, stacked when asked.",
+   "props": {
+    "type": "object",
+    "properties": {
+     "ids": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+       "type": "string",
+       "maxLength": 300
+      }
+     },
+     "stacked": {
+      "type": "boolean"
+     },
+     "curve": {
+      "type": "string",
+      "enum": [
+       "linear",
+       "monotone"
+      ]
+     }
+    },
+    "additionalProperties": false
+   },
+   "children": "none"
+  },
+  "ChartAxis": {
+   "name": "chart-axis",
+   "description": "Draws the x or the y axis of its Chart with tick labels.",
+   "props": {
+    "type": "object",
+    "properties": {
+     "type": {
+      "type": "string",
+      "enum": [
+       "x",
+       "y"
+      ]
+     },
+     "ticks": {
+      "type": "number",
+      "minimum": 2,
+      "maximum": 24
+     }
+    },
+    "required": [
+     "type"
+    ],
+    "additionalProperties": false
+   },
+   "children": "none"
+  },
+  "ChartBar": {
+   "name": "chart-bar",
+   "description": "Draws the series of its Chart as bars, grouped or stacked.",
+   "props": {
+    "type": "object",
+    "properties": {
+     "ids": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+       "type": "string",
+       "maxLength": 300
+      }
+     },
+     "stacked": {
+      "type": "boolean"
+     },
+     "showLabels": {
+      "type": "boolean"
+     },
+     "type": {
+      "type": "string",
+      "enum": [
+       "default",
+       "histogram"
+      ]
+     }
+    },
+    "additionalProperties": false
+   },
+   "children": "none"
+  },
+  "ChartCrosshair": {
+   "name": "chart-crosshair",
+   "description": "Draws a hairline at the point the reader hovers or focuses.",
+   "props": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+   },
+   "children": "none"
+  },
+  "ChartGrid": {
+   "name": "chart-grid",
+   "description": "Draws gridlines at the value ticks of its Chart.",
+   "props": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+   },
+   "children": "none"
+  },
+  "ChartLegend": {
+   "name": "chart-legend",
+   "description": "Names each series of its Chart under the plot, with its total when asked.",
+   "props": {
+    "type": "object",
+    "properties": {
+     "total": {
+      "type": "boolean"
+     }
+    },
+    "additionalProperties": false
+   },
+   "children": "none"
+  },
+  "ChartLine": {
+   "name": "chart-line",
+   "description": "Draws the series of its Chart as lines.",
+   "props": {
+    "type": "object",
+    "properties": {
+     "ids": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+       "type": "string",
+       "maxLength": 300
+      }
+     },
+     "curve": {
+      "type": "string",
+      "enum": [
+       "linear",
+       "monotone"
+      ]
+     },
+     "markers": {
+      "type": "boolean"
+     }
+    },
+    "additionalProperties": false
+   },
+   "children": "none"
+  },
+  "ChartReference": {
+   "name": "chart-reference",
+   "description": "Marks a limit on the value axis of its Chart as a line, or a range as a band.",
+   "props": {
+    "type": "object",
+    "properties": {
+     "value": {
+      "type": "number"
+     },
+     "from": {
+      "type": "number"
+     },
+     "to": {
+      "type": "number"
+     },
+     "label": {
+      "type": "string",
+      "maxLength": 500
+     },
+     "severity": {
+      "type": "string",
+      "enum": [
+       "neutral",
+       "info",
+       "success",
+       "warning",
+       "danger",
+       "severity-critical",
+       "severity-high",
+       "severity-medium",
+       "severity-low",
+       "severity-info"
+      ]
+     }
+    },
+    "additionalProperties": false
+   },
+   "children": "none"
+  },
+  "ChartScatter": {
+   "name": "chart-scatter",
+   "description": "Draws the series of its Chart as dots.",
+   "props": {
+    "type": "object",
+    "properties": {
+     "ids": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+       "type": "string",
+       "maxLength": 300
+      }
+     }
+    },
+    "additionalProperties": false
+   },
+   "children": "none"
+  },
+  "ChartTooltip": {
+   "name": "chart-tooltip",
+   "description": "Shows every series value at the point the reader hovers or focuses.",
+   "props": {
+    "type": "object",
+    "properties": {
+     "total": {
+      "type": "boolean"
+     }
+    },
+    "additionalProperties": false
+   },
+   "children": "none"
+  },
+  "CodeBlock": {
+   "name": "code-block",
+   "description": "Shows a snippet the reader copies, or the output a command printed.",
+   "props": {
+    "type": "object",
+    "properties": {
+     "code": {
+      "type": "string",
+      "maxLength": 8000
+     },
+     "language": {
+      "type": "string",
+      "maxLength": 300
+     },
+     "type": {
+      "type": "string",
+      "enum": [
+       "code",
+       "output"
+      ]
+     },
+     "title": {
+      "type": "string",
+      "maxLength": 300
+     },
+     "showLabel": {
+      "type": "boolean"
+     },
+     "showLineNumbers": {
+      "type": "boolean"
+     },
+     "copyable": {
+      "type": "boolean"
+     },
+     "size": {
+      "type": "string",
+      "enum": [
+       "small",
+       "medium"
+      ]
+     }
+    },
+    "additionalProperties": false
+   },
+   "children": "none"
+  },
+  "DonutChart": {
+   "name": "donut-chart",
+   "description": "Shows how a whole splits into a few parts, such as traffic by country.",
+   "props": {
+    "type": "object",
+    "properties": {
+     "series": {
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string",
+         "maxLength": 300
+        },
+        "name": {
+         "type": "string",
+         "maxLength": 300
+        },
+        "values": {
+         "type": "array",
+         "maxItems": 366,
+         "items": {
+          "type": [
+           "number",
+           "null"
+          ]
+         }
+        },
+        "color": {
+         "type": [
+          "number",
+          "string"
+         ],
+         "enum": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          "other",
+          "info",
+          "success",
+          "warning",
+          "danger",
+          "severity-critical",
+          "severity-high",
+          "severity-medium",
+          "severity-low",
+          "severity-info"
+         ]
+        }
+       },
+       "required": [
+        "id",
+        "name",
+        "values"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "type": {
+      "type": "string",
+      "enum": [
+       "donut",
+       "pie"
+      ]
+     },
+     "size": {
+      "type": "string",
+      "enum": [
+       "small",
+       "medium",
+       "large"
+      ]
+     },
+     "cap": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 12
+     },
+     "otherLabel": {
+      "type": "string",
+      "maxLength": 300
+     },
+     "totalLabel": {
+      "type": "string",
+      "maxLength": 300
+     },
+     "error": {
+      "type": "string",
+      "maxLength": 300
+     },
+     "emptyTitle": {
+      "type": "string",
+      "maxLength": 300
+     },
+     "emptyDescription": {
+      "type": "string",
+      "maxLength": 1000
+     },
+     "ariaLabel": {
+      "type": "string",
+      "maxLength": 300
+     }
+    },
+    "additionalProperties": false
+   },
+   "children": "none"
+  },
+  "EmptyState": {
+   "name": "empty-state",
+   "description": "Says there is nothing to show yet, or that a list failed to load, and why.",
+   "props": {
+    "type": "object",
+    "properties": {
+     "title": {
+      "type": "string",
+      "maxLength": 300
+     },
+     "description": {
+      "type": "string",
+      "maxLength": 1000
+     },
+     "icon": {
+      "type": "string",
+      "maxLength": 300
+     },
+     "size": {
+      "type": "string",
+      "enum": [
+       "small",
+       "medium"
+      ]
+     },
+     "bordered": {
+      "type": "boolean"
+     },
+     "severity": {
+      "type": "string",
+      "enum": [
+       "neutral",
+       "danger"
+      ]
+     },
+     "headingLevel": {
+      "type": "number",
+      "enum": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6
+      ]
+     }
+    },
+    "required": [
+     "title"
+    ],
+    "additionalProperties": false
+   },
+   "children": "none"
+  },
+  "FlowDiagram": {
+   "name": "flow-diagram",
+   "description": "Draws the steps a request or a deploy goes through, joined by connectors.",
+   "props": {
+    "type": "object",
+    "properties": {
+     "nodes": {
+      "type": "array",
+      "maxItems": 24,
+      "items": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string",
+         "maxLength": 300
+        },
+        "title": {
+         "type": "string",
+         "maxLength": 300
+        },
+        "eyebrow": {
+         "type": "string",
+         "maxLength": 300
+        },
+        "icon": {
+         "type": "string",
+         "maxLength": 300
+        },
+        "description": {
+         "type": "string",
+         "maxLength": 1000
+        },
+        "status": {
+         "type": "string",
+         "maxLength": 300
+        },
+        "severity": {
+         "type": "string",
+         "enum": [
+          "neutral",
+          "info",
+          "success",
+          "warning",
+          "danger"
+         ]
+        },
+        "metrics": {
+         "type": "array",
+         "maxItems": 4,
+         "items": {
+          "type": "object",
+          "properties": {
+           "label": {
+            "type": "string",
+            "maxLength": 500
+           },
+           "value": {
+            "type": "string",
+            "maxLength": 300
+           }
+          },
+          "required": [
+           "label",
+           "value"
+          ],
+          "additionalProperties": false
+         }
+        },
+        "message": {
+         "type": "string",
+         "maxLength": 300
+        },
+        "fields": {
+         "type": "array",
+         "maxItems": 12,
+         "items": {
+          "type": "object",
+          "properties": {
+           "label": {
+            "type": "string",
+            "maxLength": 500
+           },
+           "value": {
+            "type": "string",
+            "maxLength": 300
+           }
+          },
+          "required": [
+           "label",
+           "value"
+          ],
+          "additionalProperties": false
+         }
+        },
+        "dashed": {
+         "type": "boolean"
+        },
+        "disabled": {
+         "type": "boolean"
+        },
+        "terminal": {
+         "type": "boolean"
+        }
+       },
+       "required": [
+        "id"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "edges": {
+      "type": "array",
+      "maxItems": 48,
+      "items": {
+       "type": "object",
+       "properties": {
+        "from": {
+         "type": "string",
+         "maxLength": 300
+        },
+        "to": {
+         "type": "string",
+         "maxLength": 300
+        },
+        "label": {
+         "type": "string",
+         "maxLength": 500
+        },
+        "severity": {
+         "type": "string",
+         "enum": [
+          "neutral",
+          "info",
+          "success",
+          "warning",
+          "danger"
+         ]
+        }
+       },
+       "required": [
+        "from",
+        "to"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "orientation": {
+      "type": "string",
+      "enum": [
+       "horizontal",
+       "vertical",
+       "responsive"
+      ]
+     },
+     "align": {
+      "type": "string",
+      "enum": [
+       "start",
+       "center"
+      ]
+     },
+     "uniform": {
+      "type": "boolean"
+     },
+     "error": {
+      "type": "string",
+      "maxLength": 300
+     },
+     "showPorts": {
+      "type": "boolean"
+     },
+     "ariaLabel": {
+      "type": "string",
+      "maxLength": 300
+     }
+    },
+    "additionalProperties": false
+   },
+   "children": "none"
+  },
+  "GaugeChart": {
+   "name": "gauge-chart",
+   "description": "Shows one reading against a range with thresholds, such as CPU usage.",
+   "props": {
+    "type": "object",
+    "properties": {
+     "value": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "min": {
+      "type": "number"
+     },
+     "max": {
+      "type": "number"
+     },
+     "label": {
+      "type": "string",
+      "maxLength": 500
+     },
+     "thresholds": {
+      "type": "array",
+      "maxItems": 6,
+      "items": {
+       "type": "object",
+       "properties": {
+        "value": {
+         "type": "number"
+        },
+        "severity": {
+         "type": "string",
+         "enum": [
+          "neutral",
+          "info",
+          "success",
+          "warning",
+          "danger",
+          "severity-critical",
+          "severity-high",
+          "severity-medium",
+          "severity-low",
+          "severity-info"
+         ]
+        },
+        "label": {
+         "type": "string",
+         "maxLength": 500
+        }
+       },
+       "required": [
+        "value",
+        "severity"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "size": {
+      "type": "string",
+      "enum": [
+       "small",
+       "medium",
+       "large"
+      ]
+     },
+     "error": {
+      "type": "string",
+      "maxLength": 300
+     },
+     "emptyTitle": {
+      "type": "string",
+      "maxLength": 300
+     },
+     "emptyDescription": {
+      "type": "string",
+      "maxLength": 1000
+     },
+     "ariaLabel": {
+      "type": "string",
+      "maxLength": 300
+     }
+    },
+    "additionalProperties": false
+   },
+   "children": "none"
+  },
+  "KeyValueList": {
+   "name": "key-value-list",
+   "description": "Lists the settings or facts of one thing as labelled values.",
+   "props": {
+    "type": "object",
+    "properties": {
+     "variant": {
+      "type": "string",
+      "enum": [
+       "stacked",
+       "split"
+      ]
+     },
+     "columns": {
+      "type": "number",
+      "enum": [
+       1,
+       2,
+       3,
+       4
+      ]
+     },
+     "ariaLabel": {
+      "type": "string",
+      "maxLength": 300
+     }
+    },
+    "additionalProperties": false
+   },
+   "children": {
+    "components": [
+     "KeyValueListItem",
+     "KeyValueListGroup"
+    ]
+   }
+  },
+  "KeyValueListGroup": {
+   "name": "key-value-list-group",
+   "description": "A titled column of KeyValueListItems inside a KeyValueList.",
+   "props": {
+    "type": "object",
+    "properties": {
+     "label": {
+      "type": "string",
+      "maxLength": 500
+     }
+    },
+    "required": [
+     "label"
+    ],
+    "additionalProperties": false
+   },
+   "children": {
+    "components": [
+     "KeyValueListItem"
+    ]
+   }
+  },
+  "KeyValueListItem": {
+   "name": "key-value-list-item",
+   "description": "One labelled value of a KeyValueList; its children are the value.",
+   "props": {
+    "type": "object",
+    "properties": {
+     "label": {
+      "type": "string",
+      "maxLength": 500
+     }
+    },
+    "required": [
+     "label"
+    ],
+    "additionalProperties": false
+   },
+   "children": {
+    "components": [
+     "text",
+     "Tag",
+     "Badge",
+     "SeverityTag",
+     "StatusIndicator"
+    ]
+   }
+  },
+  "Progress": {
+   "name": "progress",
+   "description": "Shows how far a known amount of work or a quota has gone.",
+   "props": {
+    "type": "object",
+    "properties": {
+     "value": {
+      "type": "number"
+     },
+     "max": {
+      "type": "number"
+     },
+     "variant": {
+      "type": "string",
+      "enum": [
+       "rounded",
+       "flat"
+      ]
+     },
+     "size": {
+      "type": "string",
+      "enum": [
+       "small",
+       "medium",
+       "large"
+      ]
+     },
+     "severity": {
+      "type": "string",
+      "enum": [
+       "neutral",
+       "info",
+       "success",
+       "warning",
+       "danger"
+      ]
+     }
+    },
+    "additionalProperties": false
+   },
+   "children": "none"
+  },
+  "SeverityTag": {
+   "name": "severity-tag",
+   "description": "Labels a finding or an event with its security level.",
+   "props": {
+    "type": "object",
+    "properties": {
+     "severity": {
+      "type": "string",
+      "enum": [
+       "critical",
+       "high",
+       "medium",
+       "low",
+       "info"
+      ]
+     },
+     "label": {
+      "type": "string",
+      "maxLength": 500
+     },
+     "size": {
+      "type": "string",
+      "enum": [
+       "small",
+       "medium"
+      ]
+     }
+    },
+    "additionalProperties": false
+   },
+   "children": "none"
+  },
+  "SparkChart": {
+   "name": "spark-chart",
+   "description": "A small trend line inline with text or in a table cell, with no axes.",
+   "props": {
+    "type": "object",
+    "properties": {
+     "values": {
+      "type": "array",
+      "maxItems": 366,
+      "items": {
+       "type": [
+        "number",
+        "null"
+       ]
+      }
+     },
+     "type": {
+      "type": "string",
+      "enum": [
+       "area",
+       "line",
+       "bar"
+      ]
+     },
+     "color": {
+      "type": [
+       "number",
+       "string"
+      ],
+      "enum": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       "other",
+       "info",
+       "success",
+       "warning",
+       "danger",
+       "severity-critical",
+       "severity-high",
+       "severity-medium",
+       "severity-low",
+       "severity-info"
+      ]
+     },
+     "size": {
+      "type": "string",
+      "enum": [
+       "small",
+       "medium",
+       "large"
+      ]
+     },
+     "fromZero": {
+      "type": "boolean"
+     },
+     "ariaLabel": {
+      "type": "string",
+      "maxLength": 300
+     }
+    },
+    "additionalProperties": false
+   },
+   "children": "none"
+  },
+  "StatTile": {
+   "name": "stat-tile",
+   "description": "One headline metric: a label, a big figure, its change and an optional trend.",
+   "props": {
+    "type": "object",
+    "properties": {
+     "label": {
+      "type": "string",
+      "maxLength": 500
+     },
+     "value": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "variant": {
+      "type": "string",
+      "enum": [
+       "mono",
+       "sans"
+      ]
+     },
+     "unit": {
+      "type": "string",
+      "maxLength": 300
+     },
+     "delta": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "deltaLabel": {
+      "type": "string",
+      "maxLength": 300
+     },
+     "inverse": {
+      "type": "boolean"
+     },
+     "trend": {
+      "type": "array",
+      "maxItems": 366,
+      "items": {
+       "type": [
+        "number",
+        "null"
+       ]
+      }
+     },
+     "error": {
+      "type": "string",
+      "maxLength": 300
+     }
+    },
+    "additionalProperties": false
+   },
+   "children": "none"
+  },
+  "StatTileGroup": {
+   "name": "stat-tile-group",
+   "description": "A strip of related StatTiles in one card, such as the headline numbers of a report.",
+   "props": {
+    "type": "object",
+    "properties": {
+     "ariaLabel": {
+      "type": "string",
+      "maxLength": 300
+     }
+    },
+    "additionalProperties": false
+   },
+   "children": {
+    "components": [
+     "StatTile"
+    ]
+   }
+  },
+  "StatusIndicator": {
+   "name": "status-indicator",
+   "description": "A coloured dot and a short label for the current state of a resource.",
+   "props": {
+    "type": "object",
+    "properties": {
+     "severity": {
+      "type": "string",
+      "enum": [
+       "neutral",
+       "info",
+       "success",
+       "warning",
+       "danger"
+      ]
+     },
+     "label": {
+      "type": "string",
+      "maxLength": 500
+     }
+    },
+    "additionalProperties": false
+   },
+   "children": "none"
+  },
+  "Table": {
+   "name": "table",
+   "description": "A read-only table of rows and columns; its children are a TableHeader and a TableBody.",
+   "props": {
+    "type": "object",
+    "properties": {
+     "bordered": {
+      "type": "boolean"
+     },
+     "density": {
+      "type": "string",
+      "enum": [
+       "comfortable",
+       "compact"
+      ]
+     },
+     "wrapLines": {
+      "type": "boolean"
+     },
+     "error": {
+      "type": "string",
+      "maxLength": 300
+     },
+     "emptyTitle": {
+      "type": "string",
+      "maxLength": 300
+     },
+     "emptyDescription": {
+      "type": "string",
+      "maxLength": 1000
+     }
+    },
+    "additionalProperties": false
+   },
+   "children": {
+    "components": [
+     "TableCaption",
+     "TableHeader",
+     "TableBody"
+    ]
+   }
+  },
+  "TableBody": {
+   "name": "table-body",
+   "description": "The body rows of a Table, under its header.",
+   "props": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+   },
+   "children": {
+    "components": [
+     "TableRow"
+    ]
+   }
+  },
+  "TableCaption": {
+   "name": "table-caption",
+   "description": "The line that names a Table; its text children are the name.",
+   "props": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+   },
+   "children": "text"
+  },
+  "TableCell": {
+   "name": "table-cell",
+   "description": "One cell of a body row; its children are the value.",
+   "props": {
+    "type": "object",
+    "properties": {
+     "align": {
+      "type": "string",
+      "enum": [
+       "start",
+       "center",
+       "end"
+      ]
+     },
+     "grow": {
+      "type": "number",
+      "enum": [
+       1,
+       2,
+       3
+      ]
+     },
+     "principal": {
+      "type": "boolean"
+     }
+    },
+    "additionalProperties": false
+   },
+   "children": {
+    "components": [
+     "text",
+     "Tag",
+     "Badge",
+     "SeverityTag",
+     "StatusIndicator"
+    ]
+   }
+  },
+  "TableHeadCell": {
+   "name": "table-head-cell",
+   "description": "One column heading; its text children are the heading.",
+   "props": {
+    "type": "object",
+    "properties": {
+     "align": {
+      "type": "string",
+      "enum": [
+       "start",
+       "center",
+       "end"
+      ]
+     },
+     "grow": {
+      "type": "number",
+      "enum": [
+       1,
+       2,
+       3
+      ]
+     },
+     "principal": {
+      "type": "boolean"
+     }
+    },
+    "additionalProperties": false
+   },
+   "children": "text"
+  },
+  "TableHeader": {
+   "name": "table-header",
+   "description": "The heading row band of a Table.",
+   "props": {
+    "type": "object",
+    "properties": {
+     "density": {
+      "type": "string",
+      "enum": [
+       "comfortable",
+       "compact"
+      ]
+     }
+    },
+    "additionalProperties": false
+   },
+   "children": {
+    "components": [
+     "TableRow"
+    ]
+   }
+  },
+  "TableRow": {
+   "name": "table-row",
+   "description": "One row: TableHeadCells in the header, TableCells in the body.",
+   "props": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+   },
+   "children": {
+    "components": [
+     "TableHeadCell",
+     "TableCell"
+    ]
+   }
+  },
+  "Tag": {
+   "name": "tag",
+   "description": "A short status or category label, such as Active or Production.",
+   "props": {
+    "type": "object",
+    "properties": {
+     "label": {
+      "type": "string",
+      "maxLength": 500
+     },
+     "variant": {
+      "type": "string",
+      "enum": [
+       "primary",
+       "accent",
+       "contrast"
+      ]
+     },
+     "severity": {
+      "type": "string",
+      "enum": [
+       "neutral",
+       "info",
+       "success",
+       "warning",
+       "danger"
+      ]
+     },
+     "size": {
+      "type": "string",
+      "enum": [
+       "small",
+       "medium"
+      ]
+     },
+     "icon": {
+      "type": "string",
+      "maxLength": 300
+     }
+    },
+    "additionalProperties": false
+   },
+   "children": "none"
+  },
+  "Timeline": {
+   "name": "timeline",
+   "description": "Lists what happened to one thing, newest or oldest first, as dated events.",
+   "props": {
+    "type": "object",
+    "properties": {
+     "size": {
+      "type": "string",
+      "enum": [
+       "small",
+       "medium"
+      ]
+     },
+     "timeFormat": {
+      "type": "string",
+      "enum": [
+       "relative",
+       "local",
+       "utc"
+      ]
+     },
+     "ariaLabel": {
+      "type": "string",
+      "maxLength": 300
+     },
+     "emptyTitle": {
+      "type": "string",
+      "maxLength": 300
+     },
+     "emptyDescription": {
+      "type": "string",
+      "maxLength": 1000
+     },
+     "error": {
+      "type": "string",
+      "maxLength": 300
+     },
+     "headingLevel": {
+      "type": "number",
+      "enum": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6
+      ]
+     }
+    },
+    "additionalProperties": false
+   },
+   "children": {
+    "components": [
+     "TimelineItem",
+     "TimelineGroup"
+    ]
+   }
+  },
+  "TimelineGroup": {
+   "name": "timeline-group",
+   "description": "The events of one period in a Timeline, under its label.",
+   "props": {
+    "type": "object",
+    "properties": {
+     "label": {
+      "type": "string",
+      "maxLength": 500
+     }
+    },
+    "additionalProperties": false
+   },
+   "children": {
+    "components": [
+     "TimelineItem"
+    ]
+   }
+  },
+  "TimelineItem": {
+   "name": "timeline-item",
+   "description": "One event of a Timeline: what happened, who did it and when.",
+   "props": {
+    "type": "object",
+    "properties": {
+     "title": {
+      "type": "string",
+      "maxLength": 300
+     },
+     "description": {
+      "type": "string",
+      "maxLength": 1000
+     },
+     "actor": {
+      "type": "string",
+      "maxLength": 300
+     },
+     "time": {
+      "type": [
+       "string",
+       "number"
+      ],
+      "maxLength": 300
+     },
+     "severity": {
+      "type": "string",
+      "enum": [
+       "neutral",
+       "info",
+       "success",
+       "warning",
+       "danger"
+      ]
+     },
+     "icon": {
+      "type": "string",
+      "maxLength": 300
+     }
+    },
+    "additionalProperties": false
+   },
+   "children": "none"
+  },
+  "Tracker": {
+   "name": "tracker",
+   "description": "A strip of blocks, one per period, coloured by state, such as daily uptime.",
+   "props": {
+    "type": "object",
+    "properties": {
+     "items": {
+      "type": "array",
+      "maxItems": 90,
+      "items": {
+       "type": "object",
+       "properties": {
+        "id": {
+         "type": "string",
+         "maxLength": 300
+        },
+        "severity": {
+         "type": "string",
+         "enum": [
+          "info",
+          "success",
+          "warning",
+          "danger"
+         ]
+        },
+        "label": {
+         "type": "string",
+         "maxLength": 500
+        }
+       },
+       "required": [
+        "label"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "error": {
+      "type": "string",
+      "maxLength": 300
+     },
+     "ariaLabel": {
+      "type": "string",
+      "maxLength": 300
+     }
+    },
+    "additionalProperties": false
+   },
+   "children": "none"
+  }
+ }
+}

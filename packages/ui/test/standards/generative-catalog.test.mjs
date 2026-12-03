@@ -1,0 +1,122 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import test from 'node:test'
+import { fileURLToPath } from 'node:url'
+
+import { CHAT_COMPONENTS, channelsOf } from '../../scripts/lib/content-channels.mjs'
+import {
+  buildGenerativeCatalog,
+  GENERATIVE_FILE,
+  specProps,
+  specUnion
+} from '../../scripts/lib/generative-catalog.mjs'
+import { GENERATIVE_EXAMPLE } from '../../src/catalog/queries/generative.js'
+import { validateGenerativeTree } from '../../src/catalog/generative.js'
+
+const PKG = join(dirname(fileURLToPath(import.meta.url)), '../..')
+const generative = JSON.parse(readFileSync(join(PKG, GENERATIVE_FILE), 'utf8'))
+const catalog = JSON.parse(readFileSync(join(PKG, 'catalog.json'), 'utf8'))
+
+const sameSet = (a, b) =>
+  a.length === b.length && a.every((value) => b.includes(value)) && b.every((v) => a.includes(v))
+
+function walkSchemas(schema, path, visit) {
+  visit(schema, path)
+  for (const option of schema.anyOf ?? []) walkSchemas(option, path, visit)
+  if (schema.items) walkSchemas(schema.items, `${path}[]`, visit)
+  for (const [key, value] of Object.entries(schema.properties ?? {})) {
+    walkSchemas(value, `${path}.${key}`, visit)
+  }
+}
+
+test('the chat channel builds with no problem, and the committed file is current', () => {
+  const { catalog: built, problems } = buildGenerativeCatalog()
+  assert.deepEqual(problems, [])
+  assert.deepEqual(
+    generative,
+    JSON.parse(JSON.stringify(built)),
+    'Run: pnpm --filter @aziontech/ui build:catalog'
+  )
+})
+
+for (const [name, entry] of Object.entries(generative.components)) {
+  test(`${name}: its schema names only spec props, keeps the required ones and the spec unions`, () => {
+    const registry = CHAT_COMPONENTS[name]
+    assert.ok(registry, `${name} is not in CHAT_COMPONENTS`)
+    const props = specProps(registry)
+    assert.ok(props, `no spec props for ${name}`)
+    const schema = entry.props
+    assert.equal(schema.type, 'object')
+    assert.equal(schema.additionalProperties, false)
+    for (const [prop, propSchema] of Object.entries(schema.properties)) {
+      const spec = props.find((candidate) => candidate.name === prop)
+      assert.ok(spec, `${name}.${prop} is not a prop in the spec`)
+      assert.doesNotMatch(spec.type, /=>/, `${name}.${prop} is a function prop`)
+      const union = specUnion(spec.type)
+      if (union) {
+        const values = propSchema.enum ?? propSchema.anyOf?.flatMap((option) => option.enum ?? [])
+        assert.ok(values, `${name}.${prop} has no enum for the spec union ${spec.type}`)
+        assert.ok(
+          sameSet(values, union),
+          `${name}.${prop}: ${JSON.stringify(values)} ≠ ${spec.type}`
+        )
+      }
+    }
+    for (const spec of props.filter((candidate) => candidate.required)) {
+      assert.ok(
+        schema.required?.includes(spec.name),
+        `${name}.${spec.name} is required by the spec but not by the schema`
+      )
+    }
+    for (const required of schema.required ?? []) {
+      assert.ok(props.find((candidate) => candidate.name === required)?.required)
+    }
+  })
+
+  test(`${name}: every string and list is capped, and its children are catalog components`, () => {
+    walkSchemas(entry.props, name, (schema, path) => {
+      const types = [].concat(schema.type ?? [])
+      if (types.includes('string') && !schema.enum) {
+        assert.equal(typeof schema.maxLength, 'number', `${path} has no maxLength`)
+      }
+      if (types.includes('array')) {
+        assert.equal(typeof schema.maxItems, 'number', `${path} has no maxItems`)
+      }
+    })
+    if (typeof entry.children === 'object') {
+      for (const child of entry.children.components) {
+        assert.ok(child === 'text' || generative.components[child], `${name} lists ${child}`)
+      }
+    } else {
+      assert.ok(['none', 'text'].includes(entry.children))
+    }
+    assert.ok(entry.description.length > 20 && entry.description.length < 200)
+    assert.ok(catalog.imports[entry.name], `${entry.name} is not an export`)
+  })
+}
+
+test('only Button is actionable', () => {
+  const actionable = Object.entries(generative.components)
+    .filter(([, entry]) => entry.actionable)
+    .map(([name]) => name)
+  assert.deepEqual(actionable, ['Button'])
+})
+
+test('a root in the chat channel lists chat among its catalog channels', () => {
+  for (const [name, entry] of Object.entries(CHAT_COMPONENTS)) {
+    if (entry.part) continue
+    const target = catalog.imports[generative.components[name].name].target
+    assert.ok(channelsOf(target)?.includes('chat'), `${name} (${target})`)
+  }
+})
+
+test('a spec union that changes fails the enum check', () => {
+  assert.deepEqual(specUnion("'small' \\| 'medium'"), ['small', 'medium'])
+  assert.deepEqual(specUnion("`Severity` (`'neutral' | 'info'`)"), ['neutral', 'info'])
+  assert.equal(specUnion('string'), null)
+})
+
+test('the MCP example tree is valid against the catalog', () => {
+  assert.deepEqual(validateGenerativeTree(GENERATIVE_EXAMPLE, generative), [])
+})

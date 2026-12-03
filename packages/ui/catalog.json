@@ -4214,7 +4214,8 @@
  "channels": {
   "app": "Vue: the component imported from @aziontech/ui/<name> in an app, a block or a page.",
   "docs": "Markdown: a tag DocMarkdown renders, such as <FlowDiagram nodes={[…]} />.",
-  "site": "Page JSON: an entry SitePage renders, either a page section by _id or a scene a band draws by name."
+  "site": "Page JSON: an entry SitePage renders, either a page section by _id or a scene a band draws by name.",
+  "chat": "Chat: a node of a generated view a model writes at run time, drawn by GenerativeView from catalog/generative.json."
  },
  "aliases": {
   "alert-dialog": "confirm-dialog",
@@ -4502,6 +4503,12 @@
    "target": "./catalog.json",
    "kind": "other",
    "treeShakeableImport": "@aziontech/ui/catalog.json"
+  },
+  "catalog/generative.json": {
+   "import": "@aziontech/ui/catalog/generative.json",
+   "target": "./catalog/generative.json",
+   "kind": "other",
+   "treeShakeableImport": "@aziontech/ui/catalog/generative.json"
   },
   "catalog-queries": {
    "import": "@aziontech/ui/catalog-queries",
@@ -12615,6 +12622,12 @@
    "target": "./src/utils/ai-chat-questions.ts",
    "kind": "util",
    "treeShakeableImport": "@aziontech/ui/utils/ai-chat-questions"
+  },
+  "utils/generative": {
+   "import": "@aziontech/ui/utils/generative",
+   "target": "./src/utils/generative.ts",
+   "kind": "util",
+   "treeShakeableImport": "@aziontech/ui/utils/generative"
   },
   "utils/csv": {
    "import": "@aziontech/ui/utils/csv",

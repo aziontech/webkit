@@ -242,6 +242,7 @@
  "channels": [
   "app",
   "docs",
-  "site"
+  "site",
+  "chat"
  ]
 }
