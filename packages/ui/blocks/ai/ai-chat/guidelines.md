@@ -110,6 +110,29 @@ An app shows its own Azion UI component for a tool's result or a structured answ
 - **Do:** match on `call.name` and render a real component (`StatTile`, `Chart`, `KeyValueList`, `Table`) from the result the tool returned; render nothing for the other tools.
 - **Don't:** hide or repeat the `ToolCall` row, draw HTML the model wrote (a server-made widget is a `ui-resource` part and draws in `McpAppFrame`), or show a figure before `status` is `success`.
 
+### P3. A view the model draws — `GenerativeView` in the slots
+
+With generative UI the model writes the view itself: a tree of catalog components (`@aziontech/ui/catalog/generative.json`) that `GenerativeView` (`@aziontech/ui/generative-view`) draws, loading each component only when the tree names it. By convention the app gives the model a `render_ui` tool whose input is `{ tree }` and draws it in `#tool`; a structured answer whose data is `{ tree }` draws the same way in `#structured`. Pass `streaming` while the call or the answer is still arriving, so a half-written node holds a `Skeleton` and keeps its place; an unknown component or a prop outside its schema shows a warning `Alert` in its place, and the rest of the view still draws. A node with an `action` (a `Button`) emits `action (event, action, node)`: the view runs nothing, and the app looks the name up in its own allow-list, checks `args` like any input and sends a sensitive one through `ToolApproval`.
+
+```vue
+<AiChat :messages="messages" :tools="tools">
+  <template #tool="{ call, status }">
+    <GenerativeView
+      v-if="call.name === 'render_ui'"
+      :tree="call.input?.tree ?? []"
+      :streaming="status === 'streaming'"
+      aria-label="Cache of acme-store"
+      @action="(event, action) => allowed[action.name]?.(action.args ?? {})"
+    />
+  </template>
+</AiChat>
+```
+
+`call.input` is set once the arguments are complete; an app that wants the view to grow while the model writes it parses the partial `call.arguments` (TanStack AI's `parsePartialJSON`) and passes that tree with `streaming`.
+
+- **Do:** keep the allow-list in the app, map each allowed action to what the app itself runs, and route deploy, purge, delete or pay through `ToolApproval` before anything happens.
+- **Don't:** run an action because the model named it, build a URL or a command from `args` without checking it, or draw a tree with `v-html` or your own renderer.
+
 ### Q. Restoring — `Skeleton`
 
 While `hydrating` (`isHydrating` of `useChat`) and no message is in place yet, three `Skeleton` rows stand in for the conversation in a status named Loading the conversation, instead of the empty state.
@@ -317,6 +340,7 @@ A tool that needs approval is declared once with `toolDefinition({ name, inputSc
 - Media: an answer with two charts in an `ImageGallery`, a CSV report in a `FilePreview` and an audio summary.
 - Agent: activity steps, a finished `SubagentCard` and a pending `AgentQuestion`; answering it resolves the interrupt and the card keeps the answer.
 - ToolViews: the `tool` slot shows a metrics tool's result as a `StatTileGroup` under its row while another tool keeps only its row, and the `structured` slot draws a diagnosis as a `KeyValueList`.
+- Generative: the model draws its own answers with `GenerativeView`: a `render_ui` call's tree (stat tiles, a requests chart, a key-value list and a Purge the cache button) under its row, and a structured answer whose data is a tree (a timeline of WAF events); the button's action passes the app's allow-list and sends Purge the cache of acme-store.
 - Restoring: `hydrating` with no messages yet shows `Skeleton` bubbles and lines and a disabled composer.
 - History: the side panel on desktop, the start drawer on a phone, with New chat and search.
 - Attachments, structured answers and rich tool results: a prompt with an image and a PDF, a `structured-output` part as JSON and a tool result with text and an image (variant Media).

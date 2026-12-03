@@ -2,6 +2,7 @@ import type { PromptInputMenuOption } from '@aziontech/ui/prompt-input'
 import type { SourcesItem } from '@aziontech/ui/sources'
 import type { SuggestionGroupItem } from '@aziontech/ui/suggestion-group'
 import type { AiChatMessage, AiChatTool } from '@aziontech/ui/utils/ai-chat'
+import type { GenerativeTree } from '@aziontech/ui/utils/generative'
 
 const at = (time: string): Date => new Date(`2026-11-19T${time}:00`)
 
@@ -349,3 +350,109 @@ export function sampleMetricsOf(content: unknown): SampleWorkloadMetrics | null 
     return null
   }
 }
+
+const storefrontErrors: GenerativeTree = [
+  {
+    component: 'StatTileGroup',
+    key: 'health',
+    props: { ariaLabel: 'storefront, last hour' },
+    children: [
+      {
+        component: 'StatTile',
+        key: 'errors',
+        props: { label: 'Error rate', value: 4.2, unit: '%', inverse: true, delta: 3.9 }
+      },
+      {
+        component: 'StatTile',
+        key: 'latency',
+        props: { label: 'Latency, p95', value: 312, unit: 'ms', inverse: true }
+      }
+    ]
+  },
+  {
+    component: 'Chart',
+    key: 'errors-chart',
+    props: {
+      ariaLabel: '5xx responses of storefront, last hour',
+      labels: ['13:20', '13:30', '13:40', '13:50', '14:00', '14:10'],
+      series: [{ id: '5xx', name: '5xx responses', values: [2, 3, 2, 4, 61, 58], color: 'danger' }],
+      height: 160
+    },
+    children: [
+      { component: 'ChartAxis', key: 'x', props: { type: 'x' } },
+      { component: 'ChartAxis', key: 'y', props: { type: 'y' } },
+      { component: 'ChartLine', key: 'line' }
+    ]
+  },
+  {
+    component: 'Button',
+    key: 'rollback',
+    props: { label: 'Roll back to b-4790', variant: 'outline' },
+    action: { name: 'rollback_workload', args: { workload: 'storefront', build: 'b-4790' } }
+  }
+]
+
+const storefrontDiagnosis: GenerativeTree = [
+  {
+    component: 'KeyValueList',
+    key: 'diagnosis',
+    props: { ariaLabel: 'Diagnosis of storefront' },
+    children: [
+      {
+        component: 'KeyValueListItem',
+        key: 'cause',
+        props: { label: 'Cause' },
+        children: ['The TLS certificate of the origin expired']
+      },
+      {
+        component: 'KeyValueListItem',
+        key: 'origin',
+        props: { label: 'Origin' },
+        children: ['api.example.com']
+      },
+      {
+        component: 'KeyValueListItem',
+        key: 'status',
+        props: { label: 'Status' },
+        children: [
+          { component: 'StatusIndicator', props: { severity: 'danger', label: 'Failing' } }
+        ]
+      }
+    ]
+  }
+]
+
+export const sampleGenerativeTools: Record<string, AiChatTool> = {
+  render_ui: { title: 'Drawing the answer' }
+}
+
+export const sampleGenerativeMessages: AiChatMessage[] = [
+  user('g1', 'Why is storefront failing?', '14:12'),
+  {
+    id: 'g2',
+    role: 'assistant',
+    parts: [
+      {
+        type: 'tool-call',
+        id: 'render-errors',
+        name: 'render_ui',
+        arguments: JSON.stringify({ tree: storefrontErrors }),
+        input: { tree: storefrontErrors },
+        state: 'complete',
+        output: { drawn: true }
+      },
+      {
+        type: 'text',
+        content:
+          'The 5xx responses started at 14:00. Rolling back to build b-4790 stops them while you renew the certificate.'
+      },
+      {
+        type: 'structured-output',
+        status: 'complete',
+        raw: JSON.stringify({ tree: storefrontDiagnosis }),
+        data: { tree: storefrontDiagnosis }
+      }
+    ],
+    createdAt: at('14:12')
+  }
+]

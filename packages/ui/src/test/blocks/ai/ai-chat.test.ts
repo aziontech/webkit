@@ -6,9 +6,11 @@ import { h, nextTick } from 'vue'
 import AiChat from '../../../../blocks/ai/ai-chat/ai-chat.vue'
 import Agent from '../../../../blocks/ai/ai-chat/variants/agent.vue'
 import Artifact from '../../../../blocks/ai/ai-chat/variants/artifact.vue'
+import Generative from '../../../../blocks/ai/ai-chat/variants/generative.vue'
 import LongThread from '../../../../blocks/ai/ai-chat/variants/long-thread.vue'
 import Media from '../../../../blocks/ai/ai-chat/variants/media.vue'
 import ToolViews from '../../../../blocks/ai/ai-chat/variants/tool-views.vue'
+import GenerativeView from '../../../components/ai/generative-view/generative-view.vue'
 import type { McpAppFrameMessage } from '../../../components/ai/mcp-app-frame/mcp-app-frame.vue'
 import type {
   AiChatContent,
@@ -1646,5 +1648,81 @@ describe('ai/ai-chat tool and structured slots', () => {
     expect(diagnosis.closest('[data-testid="code-block"]')).toBeNull()
     const blocks = Array.from(view.container.querySelectorAll('[data-testid="code-block"]'))
     expect(blocks.some((block) => block.textContent?.includes('Healthy'))).toBe(false)
+  })
+})
+
+describe('ai/ai-chat Generative variant', () => {
+  it('draws the render_ui tree under its row with the catalog components', async () => {
+    const view = render(Generative)
+    const answer = await view.findByRole('region', { name: 'Cache of acme-store' })
+    const row = view.getAllByTestId('tool-call')[0]!
+    expect(row.getAttribute('data-status')).toBe('success')
+    expect(row.compareDocumentPosition(answer) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    await waitFor(() =>
+      expect(answer.querySelectorAll('[data-testid="stat-tile"]')).toHaveLength(3)
+    )
+    await waitFor(() =>
+      expect(within(answer).getByLabelText(/Requests of acme-store/)).toBeTruthy()
+    )
+    expect(within(answer).getByLabelText('Cache settings of acme-store').textContent).toContain(
+      '1 hour'
+    )
+    expect(await within(answer).findByRole('button', { name: 'Purge the cache' })).toBeTruthy()
+    expect(answer.querySelector('[data-testid="generative-view__issue"]')).toBeNull()
+  })
+
+  it('draws the structured tree in place of its JSON', async () => {
+    const view = render(Generative)
+    const answer = await view.findByRole('region', { name: 'WAF events this week' })
+    await waitFor(() => expect(answer.textContent).toContain('SQL injection attempts blocked'))
+    const blocks = Array.from(view.container.querySelectorAll('[data-testid="code-block"]'))
+    expect(blocks.some((block) => block.textContent?.includes('TimelineItem'))).toBe(false)
+  })
+
+  it('sends an allowed action back as a prompt', async () => {
+    const view = render(Generative)
+    const answer = await view.findByRole('region', { name: 'Cache of acme-store' })
+    await userEvent.click(await within(answer).findByRole('button', { name: 'Purge the cache' }))
+    await waitFor(() =>
+      expect(view.container.textContent).toContain('Purge the cache of acme-store')
+    )
+  })
+
+  it('holds placeholders while the render_ui arguments stream', async () => {
+    const call: AiChatToolCallPart = {
+      type: 'tool-call',
+      id: 'render-call',
+      name: 'render_ui',
+      arguments:
+        '{"tree":[{"component":"StatTileGroup","key":"cache","children":[{"component":"Stat',
+      state: 'input-streaming'
+    }
+    const view = render(AiChat, {
+      props: {
+        messages: [
+          { id: 'u1', role: 'user', parts: [{ type: 'text', content: 'Show the cache' }] },
+          {
+            id: 'a1',
+            role: 'assistant',
+            parts: [{ type: 'text', content: 'Drawing the cache of acme-store.' }, call]
+          }
+        ],
+        loading: true
+      },
+      slots: {
+        tool: (props: { call: AiChatToolCallPart; status: string }) =>
+          h(GenerativeView, {
+            tree: [{ component: 'StatTileGroup', key: 'cache', children: [{ component: 'Stat' }] }],
+            streaming: props.status === 'streaming',
+            ariaLabel: 'Cache'
+          })
+      }
+    })
+    const answer = await view.findByRole('region', { name: 'Cache' })
+    expect(answer).toHaveAttribute('aria-busy', 'true')
+    await waitFor(() =>
+      expect(answer.querySelector('[data-testid="generative-view__pending"]')).not.toBeNull()
+    )
+    expect(answer.querySelector('[data-testid="generative-view__issue"]')).toBeNull()
   })
 })

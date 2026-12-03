@@ -1,8 +1,10 @@
-import { render, screen, waitFor } from '@testing-library/vue'
+import { render, screen, waitFor, within } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
+import { userEvent } from 'vitest/browser'
 import { defineComponent, h, type PropType } from 'vue'
 
 import AiChatDrawer from '../../../../blocks/ai/ai-chat-drawer/ai-chat-drawer.vue'
+import Generative from '../../../../blocks/ai/ai-chat-drawer/variants/generative.vue'
 import ToolViews from '../../../../blocks/ai/ai-chat-drawer/variants/tool-views.vue'
 import type {
   AiChatMessage,
@@ -279,5 +281,32 @@ describe('ai/ai-chat-drawer ToolViews variant', () => {
     const list = q('[aria-label="Diagnosis"]')
     expect(list?.textContent).toContain('api.example.com')
     expect(list?.textContent).toContain('Renew the certificate of api.example.com')
+  })
+})
+
+describe('ai/ai-chat-drawer Generative variant', () => {
+  it('draws the render_ui tree under its row and the structured tree in place of its JSON', async () => {
+    render(Generative)
+    const answer = await screen.findByRole('region', { name: 'storefront errors' })
+    const row = q('[data-testid="tool-call"]')!
+    expect(row.compareDocumentPosition(answer) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    await waitFor(() =>
+      expect(answer.querySelectorAll('[data-testid="stat-tile"]')).toHaveLength(2)
+    )
+    expect(await within(answer).findByRole('button', { name: 'Roll back to b-4790' })).toBeTruthy()
+    const diagnosis = await screen.findByRole('region', { name: 'Answer about storefront' })
+    await waitFor(() => expect(diagnosis.textContent).toContain('api.example.com'))
+    expect(document.body.querySelector('[data-testid="generative-view__issue"]')).toBeNull()
+  })
+
+  it('sends the allowed rollback back as a prompt', async () => {
+    render(Generative)
+    const answer = await screen.findByRole('region', { name: 'storefront errors' })
+    await userEvent.click(
+      await within(answer).findByRole('button', { name: 'Roll back to b-4790' })
+    )
+    await waitFor(() =>
+      expect(document.body.textContent).toContain('Roll back storefront to b-4790')
+    )
   })
 })
