@@ -766,6 +766,7 @@
 @source "../node_modules/@aziontech/ui/src/utils/file-accept.ts";
 @source "../node_modules/@aziontech/ui/src/utils/file-entries.ts";
 @source "../node_modules/@aziontech/ui/src/utils/focus-invalid.ts";
+@source "../node_modules/@aziontech/ui/src/utils/generative.ts";
 @source "../node_modules/@aziontech/ui/src/utils/initials.ts";
 @source "../node_modules/@aziontech/ui/src/utils/lib/ai-chat-attachments.ts";
 @source "../node_modules/@aziontech/ui/src/utils/lib/ai-chat-interrupts.ts";
@@ -773,6 +774,8 @@
 @source "../node_modules/@aziontech/ui/src/utils/lib/ai-chat-segments.ts";
 @source "../node_modules/@aziontech/ui/src/utils/lib/ai-chat-tools.ts";
 @source "../node_modules/@aziontech/ui/src/utils/lib/ai-chat-types.ts";
+@source "../node_modules/@aziontech/ui/src/utils/lib/generative-types.ts";
+@source "../node_modules/@aziontech/ui/src/utils/lib/generative-validate.js";
 @source "../node_modules/@aziontech/ui/src/utils/line-diff.ts";
 @source "../node_modules/@aziontech/ui/src/utils/radio-list.ts";
 @source "../node_modules/@aziontech/ui/src/utils/rendered-content.ts";
