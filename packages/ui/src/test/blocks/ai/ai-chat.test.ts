@@ -1444,10 +1444,11 @@ describe('ai/ai-chat tool and structured slots', () => {
       }
     })
     const own = await view.findByTestId('metrics-view')
-    const wrapper = own.closest('[data-testid="ai-chat-tool-segment__view"]')!
-    expect(wrapper).toBeTruthy()
-    expect(wrapper.previousElementSibling).toHaveAttribute('data-testid', 'tool-call')
-    expect(wrapper.previousElementSibling).toHaveAttribute('data-status', 'success')
+    const row = view.getByTestId('tool-call')
+    expect(row).toHaveAttribute('data-status', 'success')
+    expect(row.contains(own)).toBe(false)
+    expect(row.compareDocumentPosition(own) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(own.textContent).toBe('8.4 million requests')
     const last = seen[seen.length - 1]!
     expect(last.call.id).toBe('metrics-call')
     expect(last.result?.toolCallId).toBe('metrics-call')
@@ -1456,20 +1457,29 @@ describe('ai/ai-chat tool and structured slots', () => {
   })
 
   it('adds nothing under a call the view returns nothing for', async () => {
+    const messages = answer([{ ...metrics, name: 'purge_cache' }, metricsResult])
+    const plain = render(AiChat, { props: { messages } })
+    const plainRow = await plain.findByTestId('tool-call')
+    const siblings = plainRow.parentElement!.children.length
+    plain.unmount()
     const seen: ToolView[] = []
     const view = render(AiChat, {
-      props: { messages: answer([{ ...metrics, name: 'purge_cache' }, metricsResult]) },
+      props: { messages },
       slots: {
         tool: (props: ToolView) => {
           seen.push(props)
-          return props.call.name === 'get_metrics' ? h('p', 'Metrics') : null
+          return props.call.name === 'get_metrics'
+            ? h('p', { 'data-testid': 'metrics-view' }, 'Metrics')
+            : null
         }
       }
     })
-    await view.findByTestId('tool-call')
+    const row = await view.findByTestId('tool-call')
     expect(seen.length).toBeGreaterThan(0)
+    expect(seen[seen.length - 1]!.call.name).toBe('purge_cache')
     expect(seen[seen.length - 1]!.tool).toBeUndefined()
-    expect(view.container.querySelector('[data-testid="ai-chat-tool-segment__view"]')).toBeNull()
+    expect(view.queryByTestId('metrics-view')).toBeNull()
+    expect(row.parentElement!.children).toHaveLength(siblings)
   })
 
   it('keeps the view out while an approval is pending or denied', async () => {
@@ -1532,9 +1542,6 @@ describe('ai/ai-chat tool and structured slots', () => {
     expect((await view.findByTestId('plan-view')).textContent).toBe('{"plan":"Busi"}')
     expect(seen[seen.length - 1]!.part.status).toBe('streaming')
     expect(view.container.querySelector('[data-testid="code-block"]')).toBeNull()
-    expect(
-      view.container.querySelector('[data-testid="ai-chat-media-segment__structured"]')
-    ).toHaveAttribute('aria-busy', 'true')
     await view.rerender({
       messages: answer([
         {
@@ -1560,11 +1567,12 @@ describe('ai/ai-chat tool and structured slots', () => {
         messages: answer([
           {
             type: 'structured-output',
-            status: 'complete',
-            raw: '{"plan":"Business"}',
-            data: { plan: 'Business' }
+            status: 'streaming',
+            raw: '{"plan":"Busi',
+            partial: { plan: 'Busi' }
           }
-        ])
+        ]),
+        loading: true
       },
       slots: {
         structured: (props: StructuredView) => {
@@ -1575,8 +1583,32 @@ describe('ai/ai-chat tool and structured slots', () => {
     })
     await waitFor(() =>
       expect(view.container.querySelector('[data-testid="code-block"]')?.textContent).toContain(
+        '"plan": "Busi"'
+      )
+    )
+    expect(calls[calls.length - 1]!.data).toEqual({ plan: 'Busi' })
+    expect(view.container.querySelector('[data-testid="code-block"]')).toHaveAttribute(
+      'aria-busy',
+      'true'
+    )
+    await view.rerender({
+      messages: answer([
+        {
+          type: 'structured-output',
+          status: 'complete',
+          raw: '{"plan":"Business"}',
+          data: { plan: 'Business' }
+        }
+      ]),
+      loading: false
+    })
+    await waitFor(() =>
+      expect(view.container.querySelector('[data-testid="code-block"]')?.textContent).toContain(
         '"plan": "Business"'
       )
+    )
+    expect(view.container.querySelector('[data-testid="code-block"]')).not.toHaveAttribute(
+      'aria-busy'
     )
     calls.length = 0
     await view.rerender({
@@ -1600,12 +1632,19 @@ describe('ai/ai-chat tool and structured slots', () => {
     const view = render(ToolViews)
     const figures = await view.findByRole('group', { name: 'acme-store this week' })
     expect(figures.textContent).toContain('Cache hit ratio')
+    const [metricsRow, purgeRow] = view.getAllByTestId('tool-call')
     expect(view.getAllByTestId('tool-call')).toHaveLength(2)
     expect(
-      view.container.querySelectorAll('[data-testid="ai-chat-tool-segment__view"]')
-    ).toHaveLength(1)
+      metricsRow!.compareDocumentPosition(figures) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy()
+    expect(
+      figures.compareDocumentPosition(purgeRow!) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy()
+    expect(view.getAllByRole('group', { name: 'acme-store this week' })).toHaveLength(1)
     const diagnosis = view.getByLabelText('Workload diagnosis')
     expect(diagnosis.textContent).toContain('Healthy')
-    expect(diagnosis.closest('[data-testid="ai-chat-media-segment__structured"]')).toBeTruthy()
+    expect(diagnosis.closest('[data-testid="code-block"]')).toBeNull()
+    const blocks = Array.from(view.container.querySelectorAll('[data-testid="code-block"]'))
+    expect(blocks.some((block) => block.textContent?.includes('Healthy'))).toBe(false)
   })
 })
