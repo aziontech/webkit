@@ -100,6 +100,11 @@ export const ptBR: Messages = {
   install: 'Adicionar ao projeto',
   states: 'Estados',
   stabilityPreview: 'Prévia',
+  waysIn: 'Formas de usar',
+  waysInApp: 'App (Vue)',
+  waysInDocs: 'Docs (Markdown)',
+  waysInSite: 'Site (JSON da página)',
+  waysInAgent: 'Agentes',
   previewNote: 'Prévia: a API ainda pode mudar em uma versão minor até ser marcada como GA.',
   previewLink: 'Como funcionam prévia e GA',
   guidelines: 'Diretrizes',
@@ -315,6 +320,11 @@ export const ptBR: Messages = {
     'As páginas de Brand e Content são só em inglês e mudam com frequência, por isso não vão no pacote npm. Os agentes as leem neste site: o /llms.txt as lista em Brand and content, cada uma em /llms/brand/<página>.md ou /llms/content/<página>.md. Uso do logo, cores, voz e nomes de produtos vêm de lá.',
   planned: {
     ...en.planned,
+    productUiWaysToUse: {
+      title: 'Formas de usar um componente',
+      summary: 'Um componente, quatro formas: app, página de docs, site e agente de IA.',
+      lead: 'Como o mesmo componente chega a um app, a uma página de docs, a uma página do site e a um agente de IA, e que tipo de componente usa cada forma.'
+    },
     productUiDemos: {
       title: 'Demos',
       summary: 'Fluxos completos do Console com dados de exemplo.',

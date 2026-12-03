@@ -207,6 +207,15 @@ export const AREA_PAGES: AreaPage[] = [
     markdown: 'packages/ui/README.md',
     llms: '/llms/foundations/usage.md'
   },
+  {
+    path: '/product-ui/ways-to-use',
+    area: 'product-ui',
+    title: 'Ways to use a component',
+    summary: 'One component, four ways in: app, docs page, site page and AI agent.',
+    markdown: 'packages/ui/docs/WAYS_TO_USE.md',
+    llms: '/llms/foundations/ways-to-use.md',
+    copy: 'productUiWaysToUse'
+  },
   fromPattern('site-pages', '/website', 'website'),
   {
     path: '/website/rules',
@@ -255,6 +264,7 @@ export type PlannedKey =
   | 'contentMessages'
   | 'contentMessaging'
   | 'contentStyle'
+  | 'productUiWaysToUse'
   | 'productUiDemos'
   | 'productUiReleases'
   | 'websitePageFiles'
@@ -301,7 +311,14 @@ export const AREA_MENUS: Record<MenuArea, string[]> = {
     '/content/sample-data',
     '/content/messages'
   ],
-  'product-ui': ['/product-ui', '/components', '/blocks', '/patterns', ...plannedIn('product-ui')],
+  'product-ui': [
+    '/product-ui',
+    '/product-ui/ways-to-use',
+    '/components',
+    '/blocks',
+    '/patterns',
+    ...plannedIn('product-ui')
+  ],
   website: [
     '/website',
     '/website/rules',
