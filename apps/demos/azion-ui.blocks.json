@@ -250,10 +250,7 @@
           "path": "src/blocks/ai-chat-media-segment.vue",
           "source": "blocks/ai/ai-chat/parts/ai-chat-media-segment.vue",
           "variant": "Data",
-          "imports": {
-            "../lib/ai-chat-slot": "./ai-chat.ai-chat-slot"
-          },
-          "checksum": "sha256:7bba6518b87086683d7d62e78c0047dc830b6c6031f3ae6b3b7b329a07a3aac6"
+          "checksum": "sha256:cfda0e2877d0938319758e29fec7c725739216e00c451c10ee9ef13966526946"
         },
         {
           "path": "src/blocks/ai-chat-remove-dialog.vue",
@@ -286,16 +283,13 @@
           "path": "src/blocks/ai-chat-tool-segment.vue",
           "source": "blocks/ai/ai-chat/parts/ai-chat-tool-segment.vue",
           "variant": "Data",
-          "imports": {
-            "../lib/ai-chat-slot": "./ai-chat.ai-chat-slot"
-          },
-          "checksum": "sha256:166e4f74f1f0a8e40ac8594cf29888bc53a35d9cd1e4722e83c5130e93e54cea"
+          "checksum": "sha256:6da55f6ea6c3c7abf33a94a3bb2eab1f018c858d4faff1ccade195f05eaaa2c6"
         },
         {
           "path": "src/blocks/ai-chat-turn.vue",
           "source": "blocks/ai/ai-chat/parts/ai-chat-turn.vue",
           "variant": "Data",
-          "checksum": "sha256:08c57be0e6f845f0d507d7fe8010f139bf2dc268b18851f5b18f409f7c5572f3"
+          "checksum": "sha256:aaed726ad7718a3c7e669d3745cfa8bc05837510db233cb41141dba92da0e956"
         },
         {
           "path": "src/blocks/ai-chat-voice.vue",
@@ -308,12 +302,6 @@
           "source": "blocks/ai/ai-chat/lib/ai-chat-failure.ts",
           "variant": "Data",
           "checksum": "sha256:c39328eae583bc1bd263ff1c1e314810bb7097462b056016b8eb99b255c73c2f"
-        },
-        {
-          "path": "src/blocks/ai-chat.ai-chat-slot.ts",
-          "source": "blocks/ai/ai-chat/lib/ai-chat-slot.ts",
-          "variant": "Data",
-          "checksum": "sha256:7b2f163b4cc0135fd54fd45c35fb21cfe5061cb2044c45d232c599461f821aa9"
         },
         {
           "path": "src/blocks/ai-chat.sample.ts",
@@ -344,7 +332,7 @@
             "./parts/ai-chat-turn.vue": "./ai-chat-turn.vue",
             "./sample": "./ai-chat.sample"
           },
-          "checksum": "sha256:0b723d81ff041d5b71bd9e9c0b2eccfa365ae310268672f94e404cf8c924cf78"
+          "checksum": "sha256:db7dcf5197188b9493b81b40a0a9448f47c499527c9484e3c456cd14a1560bd1"
         }
       ]
     },

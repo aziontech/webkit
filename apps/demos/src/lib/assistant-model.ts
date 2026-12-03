@@ -19,7 +19,7 @@ export const deployWorkload = toolDefinition({
   }
 })
 
-export const getMetrics = toolDefinition({
+const getMetrics = toolDefinition({
   name: 'get_metrics',
   description: 'Read the traffic of an application for the last hour',
   inputSchema: {
@@ -43,7 +43,7 @@ export interface AssistantMetrics {
   latencyTrend: number[]
 }
 
-export const sampleMetrics: AssistantMetrics = {
+const sampleMetrics: AssistantMetrics = {
   requests: 182400,
   requestsTrend: [2810, 2960, 3020, 2940, 3110, 3240, 3180, 3050],
   cacheHitRatio: 94.2,
