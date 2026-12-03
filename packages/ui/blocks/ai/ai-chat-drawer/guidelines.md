@@ -102,10 +102,8 @@ The block draws every tool call as a `ToolCall` row with its input and output as
 </AiChatDrawer>
 ```
 
-- **Do:** pick the view by `call.name` and draw it only once `status` is `success`; read the values from `result.content`, and keep each view a real component (`StatTile`, `Chart`, `KeyValueList`) with an accessible name.
-- **Do:** let `#structured` draw what is there while `data` is partial: a list of the fields that have arrived, not a spinner.
-- **Don't:** hide or repeat the `ToolCall` row: the row is the record of what the assistant ran, and the view sits under it.
-- **Don't:** act on a tool's result from the slot (navigate, change a setting); a view shows the result, and an action goes through approval.
+- **Do:** pick the view by `call.name` and draw it only once `status` is `success`; read the values from `result.content`, keep each view a real component (`StatTile`, `Chart`, `KeyValueList`) with an accessible name, and let `#structured` draw what is there while `data` is partial: a list of the fields that have arrived, not a spinner.
+- **Don't:** hide or repeat the `ToolCall` row (the row is the record of what the assistant ran, and the view sits under it), or act on a tool's result from the slot (navigate, change a setting); a view shows the result, and an action goes through approval.
 
 ## A view the model draws
 

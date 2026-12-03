@@ -120,9 +120,6 @@ An app shows its own Azion UI component for a tool's result or a structured answ
 </AiChat>
 ```
 
-- **Do:** match on `call.name` and render a real component (`StatTile`, `Chart`, `KeyValueList`, `Table`) from the result the tool returned; render nothing for the other tools.
-- **Don't:** hide or repeat the `ToolCall` row, draw HTML the model wrote (a server-made widget is a `ui-resource` part and draws in `McpAppFrame`), or show a figure before `status` is `success`.
-
 ### P3. A view the model draws — `GenerativeView` in the slots
 
 With generative UI the model writes the view itself: a tree of catalog components (`@aziontech/ui/catalog/generative.json`) that `GenerativeView` (`@aziontech/ui/generative-view`) draws, loading each component only when the tree names it. By convention the app gives the model a `render_ui` tool whose input is `{ tree }` and draws it in `#tool`; a structured answer whose data is `{ tree }` draws the same way in `#structured`. Pass `streaming` while the call or the answer is still arriving, so a half-written node holds a `Skeleton` and keeps its place; an unknown component or a prop outside its schema shows a warning `Alert` in its place, and the rest of the view still draws. A node with an `action` (a `Button`) emits `action (event, action, node)`: the view runs nothing, and the app looks the name up in its own allow-list, checks `args` like any input and sends a sensitive one through `ToolApproval`.
@@ -142,9 +139,6 @@ With generative UI the model writes the view itself: a tree of catalog component
 ```
 
 `call.input` is set once the arguments are complete; an app that wants the view to grow while the model writes it parses the partial `call.arguments` (TanStack AI's `parsePartialJSON`) and passes that tree with `streaming`.
-
-- **Do:** keep the allow-list in the app, map each allowed action to what the app itself runs, and route deploy, purge, delete or pay through `ToolApproval` before anything happens.
-- **Don't:** run an action because the model named it, build a URL or a command from `args` without checking it, or draw a tree with `v-html` or your own renderer.
 
 ### Q. Restoring — `Skeleton`
 
@@ -303,6 +297,8 @@ A tool that needs approval is declared once with `toolDefinition({ name, inputSc
 - Let the reader stop a response and keep what streamed, marked as stopped.
 - Keep the composer usable while a response streams so the reader can draft the next prompt.
 - Return focus to the composer when a response finishes.
+- In the `tool` and `structured` slots, match on `call.name` and render a real component (`StatTile`, `Chart`, `KeyValueList`, `Table`) from the result the tool returned; render nothing for the other tools.
+- Keep the allow-list of generated actions in the app, map each allowed action to what the app itself runs, and route deploy, purge, delete or pay through `ToolApproval` before anything happens.
 
 ## Don't
 
@@ -312,6 +308,8 @@ A tool that needs approval is declared once with `toolDefinition({ name, inputSc
 - Don't use the feedback thumbs for anything but the AI response.
 - Don't put more than five support prompts or three follow-ups on screen.
 - Don't call the assistant by a person's name or make it apologize; state what happened.
+- Don't hide or repeat the `ToolCall` row under a tool view, draw HTML the model wrote (a server-made widget is a `ui-resource` part and draws in `McpAppFrame`), or show a figure before `status` is `success`.
+- Don't run a generated action because the model named it, build a URL or a command from `args` without checking it, or draw a `GenerativeView` tree with `v-html` or your own renderer.
 
 ## Copy
 

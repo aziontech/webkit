@@ -3838,6 +3838,8 @@ What each prop and event does, and the go-live code: [blocks/ai/ai-chat.md](bloc
 - Let the reader stop a response and keep what streamed, marked as stopped.
 - Keep the composer usable while a response streams so the reader can draft the next prompt.
 - Return focus to the composer when a response finishes.
+- In the `tool` and `structured` slots, match on `call.name` and render a real component (`StatTile`, `Chart`, `KeyValueList`, `Table`) from the result the tool returned; render nothing for the other tools.
+- Keep the allow-list of generated actions in the app, map each allowed action to what the app itself runs, and route deploy, purge, delete or pay through `ToolApproval` before anything happens.
 
 ## Don't
 
@@ -3847,6 +3849,8 @@ What each prop and event does, and the go-live code: [blocks/ai/ai-chat.md](bloc
 - Don't use the feedback thumbs for anything but the AI response.
 - Don't put more than five support prompts or three follow-ups on screen.
 - Don't call the assistant by a person's name or make it apologize; state what happened.
+- Don't hide or repeat the `ToolCall` row under a tool view, draw HTML the model wrote (a server-made widget is a `ui-resource` part and draws in `McpAppFrame`), or show a figure before `status` is `success`.
+- Don't run a generated action because the model named it, build a URL or a command from `args` without checking it, or draw a `GenerativeView` tree with `v-html` or your own renderer.
 
 ## Copy
 
@@ -3982,10 +3986,8 @@ The block draws every tool call as a `ToolCall` row with its input and output as
 </AiChatDrawer>
 ```
 
-- **Do:** pick the view by `call.name` and draw it only once `status` is `success`; read the values from `result.content`, and keep each view a real component (`StatTile`, `Chart`, `KeyValueList`) with an accessible name.
-- **Do:** let `#structured` draw what is there while `data` is partial: a list of the fields that have arrived, not a spinner.
-- **Don't:** hide or repeat the `ToolCall` row: the row is the record of what the assistant ran, and the view sits under it.
-- **Don't:** act on a tool's result from the slot (navigate, change a setting); a view shows the result, and an action goes through approval.
+- **Do:** pick the view by `call.name` and draw it only once `status` is `success`; read the values from `result.content`, keep each view a real component (`StatTile`, `Chart`, `KeyValueList`) with an accessible name, and let `#structured` draw what is there while `data` is partial: a list of the fields that have arrived, not a spinner.
+- **Don't:** hide or repeat the `ToolCall` row (the row is the record of what the assistant ran, and the view sits under it), or act on a tool's result from the slot (navigate, change a setting); a view shows the result, and an action goes through approval.
 
 ## A view the model draws
 
