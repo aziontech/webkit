@@ -5152,3 +5152,5 @@ Budget-raise: footer 4 KB → 4.1 KB (measured 4.00 KB): FooterLink's hidden 24 
 Budget-raise: footer-link 0.77 KB → 0.9 KB (measured 0.85 KB): the hidden `data-slot="touch-target"` span that makes each footer link at least 24 px tall to a mouse (WCAG 2.5.8, R1-ILANG-4).
 
 Budget-raise: message-thread 33.5 KB → 33.6 KB (measured 33.50 KB, over by rounding on CI): its turns now enter with the motion catalog's utilities (MO-3, MO-6) and the log keeps its pin after scroll to latest (1a992e473).
+
+Budget-raise: site-layout 93.05 KB → 93.15 KB (measured 93.07 KB): the layout bundles SidebarMenu rows with `lang` (R1-ILANG-1) and FooterLink's 24 px hit area (R1-ILANG-4), on top of the page-enter of MO-4.
