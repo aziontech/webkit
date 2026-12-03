@@ -86,7 +86,29 @@ A `ui-resource` part (an MCP app a tool returned) draws as a `McpAppFrame` under
 
 ### P. Structured answers — `CodeBlock`, `Alert`
 
-A `structured-output` part (an answer against a schema) draws as a JSON `CodeBlock`: the progressive `partial` (else `raw`) while it streams, `data` once complete. Its `reasoning` joins the response's `Reasoning`. On `error` a danger `Alert` says The structured answer failed with its `errorMessage`.
+A `structured-output` part (an answer against a schema) draws as a JSON `CodeBlock`: the progressive `partial` (else `raw`) while it streams, `data` once complete. Its `reasoning` joins the response's `Reasoning`. On `error` a danger `Alert` says The structured answer failed with its `errorMessage`. Give the `structured` slot to draw it as your own component instead (see Your own view of a tool).
+
+### P2. Your own view of a tool — `tool` and `structured` slots
+
+An app shows its own Azion UI component for a tool's result or a structured answer, the way TanStack AI's `toolsComponents` does, without losing the record of the call. The `tool` slot draws once per tool call, under its `ToolCall` row, with `{ call, result, status, tool }` (`status` is the row's status, `tool` the app's `tools[call.name]` entry); it draws only while the row shows, never while the reader answers the tool or an approval is pending or denied, and only for the calls you return something for, so every other tool keeps only its row. The row keeps its own input and output. The `structured` slot gets `{ part, data }` and replaces the JSON `CodeBlock` when it returns something; `data` is the partial object while the answer streams (each field may still be missing) and `data` of the part once complete. A failed structured answer keeps the block's `Alert`.
+
+```vue
+<AiChat :messages="messages" :tools="tools">
+  <template #tool="{ call, status }">
+    <StatTileGroup v-if="call.name === 'get_metrics' && status === 'success'" aria-label="This week">
+      <StatTile label="Requests" :value="call.output.requests" />
+    </StatTileGroup>
+  </template>
+  <template #structured="{ data }">
+    <KeyValueList aria-label="Diagnosis">
+      <KeyValueList.Item label="Status">{{ data?.status }}</KeyValueList.Item>
+    </KeyValueList>
+  </template>
+</AiChat>
+```
+
+- **Do:** match on `call.name` and render a real component (`StatTile`, `Chart`, `KeyValueList`, `Table`) from the result the tool returned; render nothing for the other tools.
+- **Don't:** hide or repeat the `ToolCall` row, draw HTML the model wrote (a server-made widget is a `ui-resource` part and draws in `McpAppFrame`), or show a figure before `status` is `success`.
 
 ### Q. Restoring — `Skeleton`
 
@@ -294,6 +316,7 @@ A tool that needs approval is declared once with `toolDefinition({ name, inputSc
 - LongThread: six earlier turns as `messages` that overflow the log, opened on the newest response with its Sources pill, with `followUps`.
 - Media: an answer with two charts in an `ImageGallery`, a CSV report in a `FilePreview` and an audio summary.
 - Agent: activity steps, a finished `SubagentCard` and a pending `AgentQuestion`; answering it resolves the interrupt and the card keeps the answer.
+- ToolViews: the `tool` slot shows a metrics tool's result as a `StatTileGroup` under its row while another tool keeps only its row, and the `structured` slot draws a diagnosis as a `KeyValueList`.
 - Restoring: `hydrating` with no messages yet shows `Skeleton` bubbles and lines and a disabled composer.
 - History: the side panel on desktop, the start drawer on a phone, with New chat and search.
 - Attachments, structured answers and rich tool results: a prompt with an image and a PDF, a `structured-output` part as JSON and a tool result with text and an image (variant Media).
