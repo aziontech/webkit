@@ -2,7 +2,7 @@
 
 > Generated from `src/icons.json` by `scripts/build-docs.mjs`. Edit the JSON, then run `npm run build`; do not edit this page by hand.
 
-560 icons in three groups. A monochrome icon is `az az-<name>` and takes the text colour; a colour logo is `az-color az-<name>` and keeps its own colours. Browse the drawings in the icons gallery (`apps/icons-gallery`).
+573 icons in three groups. A monochrome icon is `az az-<name>` and takes the text colour; a colour logo is `az-color az-<name>` and keeps its own colours. Browse the drawings in the icons gallery (`apps/icons-gallery`).
 
 ## How the icons are organised
 
@@ -26,18 +26,19 @@
   - Layout (22) — Alignment, grids, columns, windows, menus and controls.
   - Objects (65) — Everyday objects and symbols: calendar, clock, lock, key, globe, star, flag, tools.
   - Git (15) — Branches, commits, merges and pull requests.
-- **External** (179) — Logos of other companies and projects. Azion does not own them; each is used to name that third party.
+- **External** (192) — Logos of other companies and projects. Azion does not own them; each is used to name that third party.
   - Frameworks (46) — Web frameworks and site generators an app can be built with.
   - Languages (13) — Programming and markup languages.
   - AI models (38) — AI models and the labs that make them: language, vision, embedding, speech and audio models, open and closed.
   - AI tools (15) — AI agents, coding assistants, agent frameworks and the Model Context Protocol that connects them to Azion.
   - Developer tools (10) — Code hosts, CI/CD, editors, build tools and infrastructure as code.
-  - Databases (13) — Databases, data platforms and the ORMs an app connects to them with.
+  - Databases (18) — Databases, data platforms and the ORMs an app connects to them with.
   - Content management (4) — Headless CMSs and site builders an app reads its content from.
-  - Observability and data (10) — Log, metrics, streaming, storage and analytics platforms that Data Stream sends data to.
+  - Observability and data (11) — Log, metrics, streaming, storage and analytics platforms that Data Stream sends data to.
   - Identity and sign-in (8) — Identity providers for single sign-on, commercial and open source.
   - Security services (3) — Bot protection, captcha and device identification services that Marketplace integrations call.
   - Online services (19) — Social networks, video and community sites, and online APIs such as payments and email.
+  - Clouds and runtimes (7) — Cloud providers and the platforms that run an app in them: containers, clusters and virtual machines.
 
 Pick an icon by what it stands for, not by how it looks. A product icon names only that product; for a generic idea (a database, a table, a route) use an Interface icon. Never use an External logo to stand for an Azion product.
 
@@ -736,6 +737,11 @@ Databases, data platforms and the ORMs an app connects to them with.
 | `az-color az-mongodb` | MongoDB (database) | The MongoDB leaf |  |
 | `az-color az-tidb` | TiDB (database) | The TiDB logo |  |
 | `az-color az-drizzle` | Drizzle ORM (database tool) | The Drizzle logo |  |
+| `az-color az-redis` | Redis (database and cache) | The Redis logo |  |
+| `az-color az-mariadb` | MariaDB (database) | The MariaDB logo |  |
+| `az-color az-clickhouse` | ClickHouse (analytics database) | The ClickHouse logo |  |
+| `az-color az-snowflake` | Snowflake (data warehouse) | The Snowflake logo |  |
+| `az-color az-databricks` | Databricks (data platform) | The Databricks logo |  |
 
 ### External · Content management
 
@@ -764,6 +770,7 @@ Log, metrics, streaming, storage and analytics platforms that Data Stream sends 
 | `az-color az-microsoft-azure` | Microsoft Azure: Azure Monitor and Azure Blob Storage | The Microsoft Azure logo |  |
 | `az-color az-google-bigquery` | Google BigQuery (analytics) | The Google BigQuery logo |  |
 | `az-color az-ibm` | IBM, maker of IBM QRadar (security analytics) | The IBM striped logo |  |
+| `az-color az-rabbitmq` | RabbitMQ (message queue) | The RabbitMQ logo |  |
 
 ### External · Identity and sign-in
 
@@ -815,6 +822,20 @@ Social networks, video and community sites, and online APIs such as payments and
 | `az-color az-stripe` | Stripe (payments) | The Stripe logo |  |
 | `az-color az-resend` | Resend (email) | The Resend logo |  |
 | `az-color az-browserless` | Browserless (headless browsers) | The Browserless logo |  |
+
+### External · Clouds and runtimes
+
+Cloud providers and the platforms that run an app in them: containers, clusters and virtual machines.
+
+| Class | Stands for | Shows | Notes |
+| --- | --- | --- | --- |
+| `az-color az-amazon-web-services` | Amazon Web Services (cloud) | The Amazon Web Services logo |  |
+| `az-color az-google-cloud` | Google Cloud (cloud) | The Google Cloud logo |  |
+| `az-color az-oracle` | Oracle (cloud and databases) | The Oracle logo |  |
+| `az-color az-digitalocean` | DigitalOcean (cloud) | The DigitalOcean logo |  |
+| `az-color az-kubernetes` | Kubernetes (containers) | The Kubernetes logo |  |
+| `az-color az-openshift` | Red Hat OpenShift (containers) | The Red Hat OpenShift logo |  |
+| `az-color az-docker` | Docker (containers) | The Docker logo |  |
 
 ## Old names
 

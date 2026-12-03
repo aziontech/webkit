@@ -3,6 +3,7 @@ const ICON_CANVAS = 14
 const MIN_SQUARENESS = 0.6
 
 export const INTENTIONALLY_NON_SQUARE = {
+  'az-color/az-amazon-web-services.svg': 'a wordmark over a smile, wider than it is tall',
   'az/az-minus.svg': 'a single horizontal bar',
   'az/az-equals.svg': 'two horizontal bars',
   'az/az-ellipsis.svg': 'three dots in a row',

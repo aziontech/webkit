@@ -131,6 +131,10 @@
         "online-service": {
           "title": "Online services",
           "summary": "Social networks, video and community sites, and online APIs such as payments and email."
+        },
+        "cloud": {
+          "title": "Clouds and runtimes",
+          "summary": "Cloud providers and the platforms that run an app in them: containers, clusters and virtual machines."
         }
       }
     }
@@ -5879,6 +5883,136 @@
       "category": "online-service",
       "shows": "The Browserless logo",
       "means": "Browserless (headless browsers)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "amazon-web-services",
+      "set": "color",
+      "group": "external",
+      "category": "cloud",
+      "shows": "The Amazon Web Services logo",
+      "means": "Amazon Web Services (cloud)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "google-cloud",
+      "set": "color",
+      "group": "external",
+      "category": "cloud",
+      "shows": "The Google Cloud logo",
+      "means": "Google Cloud (cloud)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "oracle",
+      "set": "color",
+      "group": "external",
+      "category": "cloud",
+      "shows": "The Oracle logo",
+      "means": "Oracle (cloud and databases)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "digitalocean",
+      "set": "color",
+      "group": "external",
+      "category": "cloud",
+      "shows": "The DigitalOcean logo",
+      "means": "DigitalOcean (cloud)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "kubernetes",
+      "set": "color",
+      "group": "external",
+      "category": "cloud",
+      "shows": "The Kubernetes logo",
+      "means": "Kubernetes (containers)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "openshift",
+      "set": "color",
+      "group": "external",
+      "category": "cloud",
+      "shows": "The Red Hat OpenShift logo",
+      "means": "Red Hat OpenShift (containers)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "docker",
+      "set": "color",
+      "group": "external",
+      "category": "cloud",
+      "shows": "The Docker logo",
+      "means": "Docker (containers)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "redis",
+      "set": "color",
+      "group": "external",
+      "category": "database",
+      "shows": "The Redis logo",
+      "means": "Redis (database and cache)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "mariadb",
+      "set": "color",
+      "group": "external",
+      "category": "database",
+      "shows": "The MariaDB logo",
+      "means": "MariaDB (database)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "clickhouse",
+      "set": "color",
+      "group": "external",
+      "category": "database",
+      "shows": "The ClickHouse logo",
+      "means": "ClickHouse (analytics database)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "snowflake",
+      "set": "color",
+      "group": "external",
+      "category": "database",
+      "shows": "The Snowflake logo",
+      "means": "Snowflake (data warehouse)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "databricks",
+      "set": "color",
+      "group": "external",
+      "category": "database",
+      "shows": "The Databricks logo",
+      "means": "Databricks (data platform)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "rabbitmq",
+      "set": "color",
+      "group": "external",
+      "category": "observability",
+      "shows": "The RabbitMQ logo",
+      "means": "RabbitMQ (message queue)",
       "status": "stable",
       "legacy": []
     }
