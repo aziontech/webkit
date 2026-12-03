@@ -4,7 +4,7 @@ description: Generative UI on @aziontech/ui — a model answers a chat with a vi
 status: active
 last_updated: 2026-12-03
 scope: general
-enforced_by: [azion-ui-content-channels, azion-ui-example-data, ui-verify]
+enforced_by: [azion-ui-content-channels, azion-ui-generative-ready, azion-ui-example-data, ui-verify]
 ---
 
 # Skill: azion-ui-generative-ui
@@ -123,6 +123,9 @@ it emits `action (event, action, node)`, and the app looks the name up in its ow
 5. An action runs only when the app's allow-list names it, and a sensitive one only after
    `ToolApproval`.
 6. A failed or invalid node shows an `Alert` in its place; the rest of the view still draws.
+7. A component joins the catalog only when it meets the rule `azion-ui-generative-ready`: JSON
+   props with caps, renders with only its required props and while streaming, owns its empty and
+   error state, and draws every string as text.
 
 ## How to check it works
 
