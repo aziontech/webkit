@@ -1,6 +1,8 @@
 import type { SourcesItem } from '@aziontech/ui/sources'
 import type { SuggestionGroupItem } from '@aziontech/ui/suggestion-group'
 
+import { viewAskedFor } from './assistant-views'
+
 export type Answer = {
   reasoning: string
   content: string
@@ -8,7 +10,13 @@ export type Answer = {
   followUps: SuggestionGroupItem[]
 }
 
-const knowledge: { cache: Answer; errors: Answer; metrics: Answer; diagnosis: Answer } = {
+const knowledge: {
+  cache: Answer
+  errors: Answer
+  metrics: Answer
+  diagnosis: Answer
+  views: Answer
+} = {
   cache: {
     reasoning:
       'The question is about one URL, so a full purge would be too broad. Real-Time Purge by URL is the narrowest option, and the CLI does the same from a terminal.',
@@ -85,6 +93,21 @@ const knowledge: { cache: Answer; errors: Answer; metrics: Answer; diagnosis: An
       { id: 'alert', label: 'Alert me when the error rate goes over 5%' }
     ]
   },
+  views: {
+    reasoning: 'The reader asked for a view of acme-store, so the answer is drawn with components.',
+    content: 'The view above answers it.',
+    sources: [
+      {
+        title: 'Cache settings',
+        href: 'https://www.azion.com/en/documentation/',
+        description: 'Azion documentation · Cache'
+      }
+    ],
+    followUps: [
+      { id: 'waf', label: 'Show the WAF events this week' },
+      { id: 'misses', label: 'Which pages miss the cache?' }
+    ]
+  },
   diagnosis: {
     reasoning:
       'The reader asks for a diagnosis of acme-store. Its traffic, cache and errors over the last hour give the status, the cause and the next step.',
@@ -109,6 +132,7 @@ export const asksForMetrics = (text: string): boolean =>
 export const asksForDiagnosis = (text: string): boolean => /diagnos/i.test(text)
 
 export function answerFor(text: string): Answer {
+  if (viewAskedFor(text)) return knowledge.views
   if (asksForDiagnosis(text)) return knowledge.diagnosis
   if (asksForMetrics(text)) return knowledge.metrics
   return /error|502|5xx|fail/i.test(text) ? knowledge.errors : knowledge.cache

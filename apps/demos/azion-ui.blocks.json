@@ -307,7 +307,7 @@
           "path": "src/blocks/ai-chat.sample.ts",
           "source": "blocks/ai/ai-chat/sample.ts",
           "variant": "Data",
-          "checksum": "sha256:0b5abb0467352d9f9ab885ee709c5368666a5b6101fbdd1fe82ee182e54a94e3"
+          "checksum": "sha256:4155be960c82e9b56df07d098d61fe71b101f0438e27a9e992c235d19140f1ff"
         },
         {
           "path": "src/blocks/ai-chat.use-composer-focus.ts",
@@ -398,7 +398,7 @@
           "path": "src/blocks/ai-chat-drawer.sample.ts",
           "source": "blocks/ai/ai-chat-drawer/sample.ts",
           "variant": "Data",
-          "checksum": "sha256:be76f6ccea781e28f94a87e15b19fa9be9009c7cde763094459f8172ad466f05"
+          "checksum": "sha256:471532aea91e3754064b28501053975176d7271eff5cba262f7bfa0cf1f2beb4"
         },
         {
           "path": "src/blocks/ai-chat-drawer.vue",

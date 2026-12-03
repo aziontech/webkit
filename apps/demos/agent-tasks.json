@@ -91,6 +91,19 @@
       ]
     },
     {
+      "id": "assistant-generated-view",
+      "flow": "assistant → render_ui → generated components → purge with approval",
+      "path": "/assistant",
+      "steps": [
+        "click button \"Show me the cache overview for acme-store\"",
+        "expect text \"Cache hit ratio\"",
+        "expect text \"answers 94.2% of requests\"",
+        "click button \"Purge the cache\"",
+        "click button \"Purge\"",
+        "expect text \"Purged 18,240 cached objects\""
+      ]
+    },
+    {
       "id": "workload-assistant",
       "flow": "workload → Agent drawer → metrics tool → stat tiles",
       "path": "/workloads/storefront",
