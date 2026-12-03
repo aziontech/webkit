@@ -12604,6 +12604,12 @@
    "kind": "util",
    "treeShakeableImport": "@aziontech/ui/utils/clipboard"
   },
+  "utils/a2ui": {
+   "import": "@aziontech/ui/utils/a2ui",
+   "target": "./src/utils/a2ui.ts",
+   "kind": "util",
+   "treeShakeableImport": "@aziontech/ui/utils/a2ui"
+  },
   "utils/ai-chat": {
    "import": "@aziontech/ui/utils/ai-chat",
    "target": "./src/utils/ai-chat.ts",
