@@ -352,7 +352,6 @@ await check(
     for (const [path, title, heading] of [
       ['/brand/color', 'Color', 'Checked pairings'],
       ['/brand/typography', 'Typography', 'Building a hierarchy'],
-      ['/content/glossary', 'Glossary and translation', 'Words to leave out'],
       ['/brand/logo', 'Logo', 'Clear space'],
       ['/brand', 'Brand', 'What Azion is'],
       ['/content', 'Voice and tone', 'Four traits']

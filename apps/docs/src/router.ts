@@ -62,11 +62,6 @@ export const routes: RouteRecordRaw[] = [
     component: () => import('./pages/brand-downloads-page.vue')
   },
   { path: '/content', name: 'content', component: () => import('./pages/content-page.vue') },
-  {
-    path: '/content/names',
-    name: 'content-names',
-    component: () => import('./pages/names-page.vue')
-  },
   ...AREA_PAGES.map((page) => ({
     path: page.path,
     name: `area:${page.path}`,

@@ -71,12 +71,7 @@ export const ENGLISH_ONLY_KEYS = [
   'brandDownloadsFile',
   'templatesComingSoon',
   'logo',
-  'illustration',
-  'productNames',
-  'productNamesLead',
-  'products',
-  'solutions',
-  'shortName'
+  'illustration'
 ] as const satisfies readonly (keyof Messages)[]
 
 export const isEnglishOnlyPlanned = (key: string) => /^(brand|content|templates)[A-Z]/.test(key)
@@ -164,14 +159,6 @@ const SOURCE_PAGES: SourcePage[] = [
     title: 'Writing style',
     summary:
       'Spelling, punctuation, numbers and capitals for everything Azion writes outside the product interface.'
-  },
-  {
-    path: '/content/glossary',
-    area: 'content',
-    source: 'content/glossary',
-    copy: 'contentGlossary',
-    title: 'Glossary and translation',
-    summary: 'How Azion spells the technical words it uses most.'
   }
 ]
 
@@ -260,7 +247,6 @@ export type PlannedKey =
   | 'brandPartners'
   | 'contentVoice'
   | 'contentMessages'
-  | 'contentGlossary'
   | 'contentMessaging'
   | 'contentStyle'
   | 'productUiDemos'
@@ -306,10 +292,8 @@ export const AREA_MENUS: Record<MenuArea, string[]> = {
     '/content/messaging',
     '/content/style',
     '/content/interface-text',
-    '/content/names',
     '/content/sample-data',
-    '/content/messages',
-    '/content/glossary'
+    '/content/messages'
   ],
   'product-ui': ['/product-ui', '/components', '/blocks', '/patterns', ...plannedIn('product-ui')],
   website: [
@@ -329,7 +313,6 @@ export const AREA_ROUTES = [
   '/brand/illustration',
   '/brand/downloads',
   '/content',
-  '/content/names',
   '/foundations/icons',
   '/templates',
   ...AREA_PAGES.map((page) => page.path),

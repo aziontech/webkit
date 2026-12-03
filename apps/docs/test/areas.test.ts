@@ -3,7 +3,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
 
 import { buildIndex } from '../plugins/content.ts'
-import { brandContentLlms, buildNames } from '../plugins/docs-plugin.ts'
+import { brandContentLlms } from '../plugins/docs-plugin.ts'
 import {
   AREA_MENUS,
   AREA_PAGES,
@@ -111,26 +111,6 @@ test('every area page renders a file that exists', () => {
   for (const page of AREA_PAGES) assert.ok(read(`../../${page.markdown}`).length > 0, page.markdown)
 })
 
-test('the names page lists every official product and solution', () => {
-  const lists = (file: string) =>
-    JSON.parse(read(`../../packages/ui/test/catalog/${file}`)) as {
-      products?: { product: string }[]
-      solutions?: { solution: string }[]
-    }
-  const names = buildNames()
-  const products = names.products.flatMap((group) => group.items.map((item) => item.name))
-  const solutions = names.solutions.flatMap((group) => group.items.map((item) => item.name))
-  assert.deepEqual(
-    products.sort(),
-    (lists('azion-products.json').products ?? []).map((entry) => entry.product).sort()
-  )
-  assert.deepEqual(
-    solutions.sort(),
-    (lists('azion-solutions.json').solutions ?? []).map((entry) => entry.solution).sort()
-  )
-  assert.ok(names.products.every((group) => group.items.every((item) => item.icon)))
-})
-
 const PROPOSAL = {
   brand: [
     '/brand',
@@ -146,10 +126,8 @@ const PROPOSAL = {
     '/content/messaging',
     '/content/style',
     '/content/interface-text',
-    '/content/names',
     '/content/sample-data',
-    '/content/messages',
-    '/content/glossary'
+    '/content/messages'
   ],
   'product-ui': [
     '/product-ui',
@@ -260,7 +238,7 @@ const SOURCES = readdirSync(new URL('../content/', import.meta.url), {
   .map((name) => ({ markdown: `${CONTENT_ROOT}/${name}`, text: read(`content/${name}`) }))
 
 test('every Brand Book source is wired into the page its front matter names', () => {
-  assert.equal(SOURCES.length, 11)
+  assert.equal(SOURCES.length, 10)
   const wired = new Map([
     ...AREA_PAGES.map((page) => [page.markdown, page.path] as const),
     ...PAGE_SOURCES.map((page) => [page.markdown, page.path] as const)
@@ -352,7 +330,6 @@ test('Brand, Content and Templates are English only: no translated strings, page
     'src/pages/brand-logo-page.vue',
     'src/pages/brand-illustration-page.vue',
     'src/pages/content-page.vue',
-    'src/pages/names-page.vue',
     'src/pages/templates-page.vue'
   ]
   for (const file of whole) {
