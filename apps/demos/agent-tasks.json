@@ -72,6 +72,16 @@
       ]
     },
     {
+      "id": "assistant-metrics",
+      "flow": "assistant → metrics tool → stat tiles",
+      "path": "/assistant",
+      "steps": [
+        "click button \"How is shop.example.com doing?\"",
+        "expect text \"Cache hit ratio\"",
+        "expect text \"is healthy\""
+      ]
+    },
+    {
       "id": "ticket-create",
       "flow": "create a ticket → ticket",
       "path": "/support/tickets/new",

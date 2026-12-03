@@ -1,13 +1,27 @@
 <script setup lang="ts">
-  import type { AiChatMessage } from '@aziontech/ui/utils/ai-chat'
+  import StatTile from '@aziontech/ui/stat-tile'
+  import StatTileGroup from '@aziontech/ui/stat-tile-group'
+  import type { SuggestionGroupItem } from '@aziontech/ui/suggestion-group'
+  import type { ToolCallStatus } from '@aziontech/ui/tool-call'
+  import type {
+    AiChatMessage,
+    AiChatToolCallPart,
+    AiChatToolResultPart
+  } from '@aziontech/ui/utils/ai-chat'
   import { useChat } from '@tanstack/ai-vue'
   import { computed, ref, watch } from 'vue'
   import { useRoute } from 'vue-router'
 
-  import { sampleLongThread } from '../blocks/ai-chat.sample'
+  import { sampleLongThread, sampleSuggestions } from '../blocks/ai-chat.sample'
   import AiChat from '../blocks/ai-chat.vue'
   import { answerFor } from '../lib/assistant'
-  import { assistantConnection, assistantTools, deployWorkload } from '../lib/assistant-model'
+  import {
+    assistantConnection,
+    type AssistantMetrics,
+    assistantTools,
+    deployWorkload,
+    getMetricsClient
+  } from '../lib/assistant-model'
 
   const {
     messages,
@@ -33,8 +47,30 @@
   } = useChat({
     connection: assistantConnection,
     threadId: 'demo-assistant',
-    tools: [deployWorkload]
+    tools: [deployWorkload, getMetricsClient]
   })
+
+  const suggestions: SuggestionGroupItem[] = [
+    { id: 'metrics', label: 'How is shop.example.com doing?', icon: 'az az-chart-line' },
+    ...sampleSuggestions
+  ]
+
+  const DRAWN: ToolCallStatus[] = ['pending', 'streaming', 'running', 'success']
+
+  const metricsOf = (
+    call: AiChatToolCallPart,
+    result?: AiChatToolResultPart
+  ): Partial<AssistantMetrics> => {
+    if (call.output && typeof call.output === 'object') return call.output as AssistantMetrics
+    if (typeof result?.content !== 'string') return {}
+    try {
+      return JSON.parse(result.content) as AssistantMetrics
+    } catch {
+      return {}
+    }
+  }
+
+  const percent = (value: number) => `${value.toFixed(1)}`
 
   const loadingOlder = ref(false)
 
@@ -100,6 +136,7 @@
     class="max-md:[&_span:has(>button[aria-label='Open_conversation_history'])]:hidden"
     :messages="withSources"
     :follow-ups="followUps"
+    :suggestions="suggestions"
     :loading="isLoading"
     :error="error"
     :tools="assistantTools"
@@ -127,5 +164,43 @@
     @edit="(_event, message, text) => edit(message, text)"
     @version-change="(next) => setMessages(toChat(next))"
     @new-chat="clear()"
-  />
+  >
+    <template #tool="{ call, result, status }">
+      <StatTileGroup
+        v-if="call.name === 'get_metrics' && DRAWN.includes(status)"
+        aria-label="shop.example.com, last hour"
+      >
+        <StatTile
+          label="Requests"
+          :value="metricsOf(call, result).requests ?? null"
+          :trend="metricsOf(call, result).requestsTrend ?? []"
+          :loading="status !== 'success'"
+        />
+        <StatTile
+          label="Cache hit ratio"
+          :value="metricsOf(call, result).cacheHitRatio ?? null"
+          :trend="metricsOf(call, result).cacheHitRatioTrend ?? []"
+          :format-value="percent"
+          unit="%"
+          :loading="status !== 'success'"
+        />
+        <StatTile
+          label="Error rate"
+          :value="metricsOf(call, result).errorRate ?? null"
+          :trend="metricsOf(call, result).errorRateTrend ?? []"
+          :format-value="percent"
+          unit="%"
+          inverse
+          :loading="status !== 'success'"
+        />
+        <StatTile
+          label="Latency p95"
+          :value="metricsOf(call, result).latency ?? null"
+          :trend="metricsOf(call, result).latencyTrend ?? []"
+          unit="ms"
+          :loading="status !== 'success'"
+        />
+      </StatTileGroup>
+    </template>
+  </AiChat>
 </template>

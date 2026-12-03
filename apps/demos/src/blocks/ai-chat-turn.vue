@@ -17,14 +17,17 @@
   import Sources from '@aziontech/ui/sources'
   import StreamingResponse from '@aziontech/ui/streaming-response'
   import { toast } from '@aziontech/ui/toast'
+  import type { ToolCallStatus } from '@aziontech/ui/tool-call'
   import type { UseAiChatVersionsReturn } from '@aziontech/ui/use-ai-chat-versions'
   import {
     activitiesBefore,
     type AiChatMessage,
     type AiChatQuestion,
     type AiChatSegment,
+    type AiChatStructuredOutputPart,
     type AiChatTool,
     type AiChatToolCallPart,
+    type AiChatToolResultPart,
     type AiChatUiResourcePart,
     segmentsOf,
     textOf
@@ -76,6 +79,15 @@
   defineSlots<{
     /** Content after an assistant response. */
     end?(): unknown
+    /** Your own view of a tool's result, under the call's row. */
+    tool?(props: {
+      call: AiChatToolCallPart
+      result?: AiChatToolResultPart
+      status: ToolCallStatus
+      tool?: AiChatTool
+    }): unknown
+    /** Your own view of a structured answer, in place of its JSON. */
+    structured?(props: { part: AiChatStructuredOutputPart; data: unknown }): unknown
   }>()
 
   const reasonOpen = ref(false)
@@ -177,12 +189,27 @@
         @edit="(text) => emit('edit', segment.call, text)"
         @approve="(event, text) => emit('approve', event, segment.call, text)"
         @deny="(event) => emit('deny', event, segment.call)"
-      />
+      >
+        <template #tool="view">
+          <slot
+            name="tool"
+            v-bind="view"
+            :tool="tools[view.call.name]"
+          />
+        </template>
+      </AiChatToolSegment>
       <AiChatMediaSegment
         v-else-if="isMedia(segment)"
         :segment="segment"
         :trusted="turn.role === 'user'"
-      />
+      >
+        <template #structured="view">
+          <slot
+            name="structured"
+            v-bind="view"
+          />
+        </template>
+      </AiChatMediaSegment>
       <McpAppFrame
         v-else-if="segment.type === 'app'"
         :ref="(el) => setAppFrame(segment.key, el)"
