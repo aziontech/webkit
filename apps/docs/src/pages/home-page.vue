@@ -9,7 +9,9 @@
   import index from 'virtual:docs-nav'
   import { computed } from 'vue'
 
+  import { englishOnlyLang } from '../lib/areas'
   import { format, messages, pageTitle } from '../lib/i18n'
+  import { settings } from '../lib/settings'
 
   const t = messages
   useHead({
@@ -88,7 +90,13 @@
       icon: 'az az-app-window',
       text: t.value.exploreBlocks
     },
-    { to: '/brand', label: t.value.areaBrand, icon: 'az az-images', text: t.value.brandIntro },
+    {
+      to: '/brand',
+      label: t.value.areaBrand,
+      icon: 'az az-images',
+      text: t.value.brandIntro,
+      lang: englishOnlyLang('brand', settings.locale)
+    },
     { to: '/ai', label: t.value.forAi, icon: 'az az-sparkles', text: t.value.exploreAi }
   ])
 
@@ -218,6 +226,7 @@
           :title="item.label"
           :icon="item.icon"
           :label="item.text"
+          :lang="'lang' in item ? item.lang : undefined"
         />
       </DocCardGroup>
       <DocCardGroup

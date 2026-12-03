@@ -5,7 +5,7 @@
   import { useRoute } from 'vue-router'
 
   import EnglishOnly from '../components/english-only.vue'
-  import { AREA_LABEL, AREAS, isEnglishOnly,PLANNED_PAGES, plannedBody } from '../lib/areas'
+  import { AREA_LABEL, AREAS, isEnglishOnly, PLANNED_PAGES, plannedBody } from '../lib/areas'
   import { pageMessages, pageTitle } from '../lib/i18n'
   import NotFound from './not-found-page.vue'
 

@@ -70,6 +70,7 @@ export function settle(s: ConversationScroll): void {
     if (Math.abs(delta) >= 1) el.scrollTop += delta
   }
   measureEnd(s)
+  if (!s.turn && s.atEnd.value) s.pinned.value = true
   findAnchor(s)
 }
 
@@ -85,6 +86,8 @@ export function scrollToBottom(s: ConversationScroll, smooth = false): void {
   const el = s.viewportEl.value
   if (!el) return
   endTurn(s)
+  s.intent = false
+  if (s.intentTimer) clearTimeout(s.intentTimer)
   s.pinned.value = true
   glide(s, el, el.scrollHeight, smooth)
 }

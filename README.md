@@ -269,7 +269,7 @@ pnpm build:docs && pnpm build:demos
 pnpm test:visual
 ```
 
-Baselines come only from the `mcr.microsoft.com/playwright:v1.62.0-noble` image (the CI job runs in it), so never commit screenshots taken outside it. The full testing contract — coverage, the matrix, regenerating baselines — is in [CONTRIBUTING.md](./CONTRIBUTING.md#testing).
+Baselines come only from the `mcr.microsoft.com/playwright:v1.65.2-noble` image (the CI job runs in it), so never commit screenshots taken outside it. The full testing contract — coverage, the matrix, regenerating baselines — is in [CONTRIBUTING.md](./CONTRIBUTING.md#testing).
 
 #### Most used commands
 

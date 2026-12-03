@@ -401,10 +401,48 @@ pnpm test:visual             # compare with apps/visual/baselines
 **Add an example and you are done**: the docs page and its visual test follow from
 `packages/ui/examples/<name>/`, and a new block from `packages/ui/blocks/`. The only manual
 step is the baseline. Baselines are committed and are valid only when taken in
-`mcr.microsoft.com/playwright:v1.62.0-noble` (the image the CI `visual` job runs in): dispatch
+`mcr.microsoft.com/playwright:v1.65.2-noble` (the image the CI `visual` job runs in): dispatch
 `.github/workflows/visual-baselines.yml` with `update_baselines=true`
 (`pnpm update:baselines`), review the `visual-baselines` artifact and commit it
 (`/baselines-regenerate`). Failed comparisons upload the Playwright report (with diffs) as an artifact.
+
+### Playwright version (one pin)
+
+Every browser test in this repo runs on **one Playwright version**, written in one place:
+[`playwright-version.json`](./playwright-version.json) at the repo root.
+
+| What                | Today                                                                                                  |
+| ------------------- | ------------------------------------------------------------------------------------------------------ |
+| npm packages        | `playwright` and `@playwright/test` `1.65.2`, exact (no `^`)                                           |
+| Container image     | `mcr.microsoft.com/playwright:v1.65.2-noble`                                                           |
+| Image digest        | `sha256:d25b33f3d4d72b7cdc149823ebe8ced8df5d9cd2ceb543cfc92e1bfac071d2e5` (the multi-arch index)       |
+| Where it is checked | `pnpm check:playwright` (also in the `toolkit` job and the `toolkit` gate)                             |
+
+- **Why the image matters.** A screenshot depends on the browser build, the fonts and the
+  rasterizer, so the visual baselines are valid only when taken in that exact image. The CI
+  `visual` job, the baselines workflow and the cross-browser jobs run in it, pinned by digest, so a
+  tag that is pushed again cannot change the pixels. Never commit baselines taken on your own
+  machine or in another image.
+- **What the check fails on.** A `package.json` whose `playwright`, `playwright-core` or
+  `@playwright/test` is not exactly the pinned version; a lockfile that resolves another version;
+  a workflow whose image tag or digest differs; a doc, script or skill that names another image
+  tag or another "Playwright X.Y" version. History (`ROADMAP.md`, changelogs, `DECISIONS.md`,
+  `packages/ui/docs/reviews/`) is not checked.
+
+**To upgrade:**
+
+1. Pick the newest release that has a `vX.Y.Z-noble` tag on `mcr.microsoft.com/playwright`, and
+   read its digest:
+   `curl -sI -H 'Accept: application/vnd.oci.image.index.v1+json' https://mcr.microsoft.com/v2/playwright/manifests/vX.Y.Z-noble | grep -i docker-content-digest`.
+2. Write the version, image and digest in `playwright-version.json`.
+3. Run `pnpm check:playwright`. It lists every `package.json`, workflow and doc that still names
+   the old version; update each, then `pnpm install` for the lockfile, and run it again until it
+   passes.
+4. Rebuild the docs and demos and regenerate every baseline in the new image
+   (`/baselines-regenerate`); commit them on their own, as
+   `test(visual): regenerate baselines for Playwright X.Y.Z`.
+5. Run the component suite on Chromium, and the Firefox and Safari engine shards, in the new
+   image before you open the PR.
 
 ## Commit convention
 

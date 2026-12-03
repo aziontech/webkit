@@ -5081,6 +5081,16 @@ Budget-raise: css-button 11.3 KB → 11.45 KB (measured 11.38 KB): `Rubik Fallba
 
 Budget-raise: css-icons 15.6 KB → 15.75 KB (measured 15.69 KB): the same four `Rubik Fallback` faces of R1-HFONT-1 in `fonts.css`, which this fixture loads with the button.
 
+## Run R1, lane I-lang (2026-12-02)
+
+Budget-raise: sidebar-menu 22.1 KB → 22.2 KB (measured 22.13 KB): `SidebarMenu.Item` and `SidebarMenu.SubTrigger` take a `lang` prop, and data-driven rows pass `SidebarMenuNode.lang` to it, so an English-only label on a translated page carries `lang="en"` on its label element (R1-ILANG-1).
+
+Budget-raise: doc-layout 83.25 KB → 83.35 KB (measured 83.29 KB): the same `lang` on SidebarMenu rows (R1-ILANG-1), which this layout bundles for its rail.
+
+Budget-raise: site-layout 92.65 KB → 92.75 KB (measured 92.65 KB, over by rounding): the same `lang` on SidebarMenu rows (R1-ILANG-1), which this layout bundles.
+
+Budget-raise: site-header-section 61.35 KB → 61.45 KB (measured 61.36 KB): the same `lang` on SidebarMenu rows (R1-ILANG-1), which the section bundles for its phone menu.
+
 ## Motion review (2026-12-02)
 
 Budget-raise: app-layout 24.75 KB → 24.8 KB (measured 24.77 KB): useAppNavigation returns `currentPage`, the page key the shells use (MO-4).
@@ -5130,3 +5140,9 @@ Budget-raise: dialog-content 18.3 KB → 18.35 KB (measured 18.30 KB): the panel
 Budget-raise: drawer 23.9 KB → 23.95 KB (measured 23.91 KB): the side panel slides with the catalog slide pair for its side and the backdrop fades (MO-3).
 
 Budget-raise: drawer-content 18.45 KB → 18.55 KB (measured 18.52 KB): the side panel slides with the catalog slide pair for its side and the backdrop fades (MO-3).
+
+Budget-raise: console-layout-root 94.1 KB → 94.15 KB (measured 94.11 KB): the shell renders SidebarMenu, whose rows now carry `lang` for a label in another language (R1-ILANG-1), on top of the `currentPage` page key of MO-4.
+
+Budget-raise: console-layout 94.7 KB → 94.75 KB (measured 94.71 KB): the shell renders SidebarMenu, whose rows now carry `lang` for a label in another language (R1-ILANG-1), on top of the `currentPage` page key of MO-4.
+
+Budget-raise: doc-layout 83.55 KB → 83.6 KB (measured 83.55 KB): the shell renders SidebarMenu, whose rows now carry `lang` for a label in another language (R1-ILANG-1), on top of the `currentPage` page key of MO-4.

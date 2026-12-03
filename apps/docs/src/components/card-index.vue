@@ -20,6 +20,7 @@
         title: string
         to: string
         text: string
+        lang?: string
         preview?: boolean
         image?: { light: string; dark: string }
       }[]
@@ -101,6 +102,7 @@
           :key="item.to"
           :title="item.title"
           :href="item.to"
+          :lang="item.lang"
         >
           <span
             v-if="item.image"

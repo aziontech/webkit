@@ -7,7 +7,7 @@
   {
     "name": "console-layout-root",
     "path": "src/components/layout/console-layout/console-layout.vue",
-    "limit": "94.1 KB",
+    "limit": "94.15 KB",
     "entryOnly": true
   },
   {
@@ -29,7 +29,7 @@
   {
     "name": "doc-layout",
     "path": "src/components/docs/doc-layout/doc-layout.vue",
-    "limit": "83.55 KB",
+    "limit": "83.6 KB",
     "entryOnly": true
   },
   {
@@ -2249,7 +2249,7 @@
   {
     "name": "console-layout",
     "path": "src/components/layout/console-layout/index.ts",
-    "limit": "94.7 KB",
+    "limit": "94.75 KB",
     "entryOnly": true
   },
   {
@@ -2398,7 +2398,7 @@
   {
     "name": "sidebar-menu",
     "path": "src/components/navigation/sidebar-menu/index.ts",
-    "limit": "22.1 KB"
+    "limit": "22.2 KB"
   },
   {
     "name": "sidebar-menu-root",

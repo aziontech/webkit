@@ -11,6 +11,7 @@
   import {
     AREA_PAGES,
     type AreaId,
+    englishOnlyLang,
     isWebsiteCategory,
     WEBSITE_INDEX_LABEL,
     WEBSITE_INDEXES
@@ -20,6 +21,7 @@
   import { searchableCards } from '../lib/nav'
   import { PATTERN_HOMES, PRODUCT_PATTERNS } from '../lib/patterns'
   import { searchKeywords } from '../lib/search'
+  import { settings } from '../lib/settings'
   import type { DocsIndex } from '../lib/types'
 
   const open = defineModel<boolean>('open', { default: false })
@@ -66,10 +68,12 @@
     return [
       {
         heading: m.areaBrand,
+        lang: englishOnlyLang('brand', settings.locale),
         items: writtenPages('brand')
       },
       {
         heading: m.areaContent,
+        lang: englishOnlyLang('content', settings.locale),
         items: writtenPages('content')
       },
       {
@@ -132,6 +136,7 @@
         v-for="group in groups"
         :key="group.heading"
         :label="group.heading"
+        :lang="'lang' in group ? group.lang : undefined"
       >
         <CommandItem
           v-for="item in group.items"

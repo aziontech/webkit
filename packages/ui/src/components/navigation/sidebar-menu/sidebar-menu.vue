@@ -154,6 +154,7 @@
       href: node.href ?? '',
       target: node.target ?? '_self',
       tagValue: node.tagValue,
+      lang: node.lang ?? '',
       disabled: node.disabled ?? false,
       active: props.activeId !== '' && node.id === props.activeId,
       onClick: (event: globalThis.MouseEvent) => emit('navigate', event, node)
@@ -181,6 +182,7 @@
             icon: node.icon ?? '',
             href: node.href ?? '',
             disabled: node.disabled ?? false,
+            lang: node.lang ?? '',
             onClick: (event: globalThis.MouseEvent) => emit('navigate', event, node)
           }),
           h(SidebarMenuSubContent, null, {
