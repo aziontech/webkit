@@ -1,21 +1,25 @@
 import { render, waitFor, within } from '@testing-library/vue'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
-import { nextTick } from 'vue'
+import { h, nextTick } from 'vue'
 
 import AiChat from '../../../../blocks/ai/ai-chat/ai-chat.vue'
 import Agent from '../../../../blocks/ai/ai-chat/variants/agent.vue'
 import Artifact from '../../../../blocks/ai/ai-chat/variants/artifact.vue'
 import LongThread from '../../../../blocks/ai/ai-chat/variants/long-thread.vue'
 import Media from '../../../../blocks/ai/ai-chat/variants/media.vue'
+import ToolViews from '../../../../blocks/ai/ai-chat/variants/tool-views.vue'
 import type { McpAppFrameMessage } from '../../../components/ai/mcp-app-frame/mcp-app-frame.vue'
 import type {
   AiChatContent,
   AiChatInterrupt,
   AiChatMessage,
   AiChatQueuedMessage,
+  AiChatStructuredOutputPart,
   AiChatSubagentPart,
-  AiChatToolCallPart
+  AiChatTool,
+  AiChatToolCallPart,
+  AiChatToolResultPart
 } from '../../../utils/ai-chat'
 import { useToastRegion } from '../../toast-region'
 
@@ -1383,5 +1387,225 @@ describe('ai/ai-chat', () => {
       'data-status',
       'success'
     )
+  })
+})
+
+describe('ai/ai-chat tool and structured slots', () => {
+  interface ToolView {
+    call: AiChatToolCallPart
+    result?: AiChatToolResultPart
+    status: string
+    tool?: AiChatTool
+  }
+
+  interface StructuredView {
+    part: AiChatStructuredOutputPart
+    data: unknown
+  }
+
+  const prompt: AiChatMessage = {
+    id: 'u1',
+    role: 'user',
+    parts: [{ type: 'text', content: 'How is acme-store doing?' }]
+  }
+
+  const answer = (parts: AiChatMessage['parts']): AiChatMessage[] => [
+    prompt,
+    { id: 'a1', role: 'assistant', parts }
+  ]
+
+  const metrics: AiChatToolCallPart = {
+    type: 'tool-call',
+    id: 'metrics-call',
+    name: 'get_metrics',
+    arguments: '{"workload":"acme-store"}',
+    state: 'complete'
+  }
+
+  const metricsResult: AiChatToolResultPart = {
+    type: 'tool-result',
+    toolCallId: 'metrics-call',
+    state: 'complete',
+    content: '{"requests":8400000}'
+  }
+
+  it('shows the view under a completed call with the call, its result, status and tool', async () => {
+    const seen: ToolView[] = []
+    const tools = { get_metrics: { title: 'Reading the metrics' } }
+    const view = render(AiChat, {
+      props: { messages: answer([metrics, metricsResult]), tools },
+      slots: {
+        tool: (props: ToolView) => {
+          seen.push(props)
+          return props.call.name === 'get_metrics'
+            ? h('p', { 'data-testid': 'metrics-view' }, '8.4 million requests')
+            : null
+        }
+      }
+    })
+    const own = await view.findByTestId('metrics-view')
+    const wrapper = own.closest('[data-testid="ai-chat-tool-segment__view"]')!
+    expect(wrapper).toBeTruthy()
+    expect(wrapper.previousElementSibling).toHaveAttribute('data-testid', 'tool-call')
+    expect(wrapper.previousElementSibling).toHaveAttribute('data-status', 'success')
+    const last = seen[seen.length - 1]!
+    expect(last.call.id).toBe('metrics-call')
+    expect(last.result?.toolCallId).toBe('metrics-call')
+    expect(last.status).toBe('success')
+    expect(last.tool).toEqual({ title: 'Reading the metrics' })
+  })
+
+  it('adds nothing under a call the view returns nothing for', async () => {
+    const seen: ToolView[] = []
+    const view = render(AiChat, {
+      props: { messages: answer([{ ...metrics, name: 'purge_cache' }, metricsResult]) },
+      slots: {
+        tool: (props: ToolView) => {
+          seen.push(props)
+          return props.call.name === 'get_metrics' ? h('p', 'Metrics') : null
+        }
+      }
+    })
+    await view.findByTestId('tool-call')
+    expect(seen.length).toBeGreaterThan(0)
+    expect(seen[seen.length - 1]!.tool).toBeUndefined()
+    expect(view.container.querySelector('[data-testid="ai-chat-tool-segment__view"]')).toBeNull()
+  })
+
+  it('keeps the view out while an approval is pending or denied', async () => {
+    const pending: AiChatToolCallPart = {
+      ...metrics,
+      state: 'approval-requested',
+      approval: { id: 'approval-1', needsApproval: true }
+    }
+    const tool = () => h('p', { 'data-testid': 'metrics-view' }, 'Metrics')
+    const view = render(AiChat, {
+      props: { messages: answer([pending]) },
+      slots: { tool }
+    })
+    await view.findByTestId('tool-approval')
+    expect(view.queryByTestId('metrics-view')).toBeNull()
+    await view.rerender({
+      messages: answer([
+        {
+          ...pending,
+          state: 'approval-responded',
+          approval: { id: 'approval-1', needsApproval: true, approved: false }
+        }
+      ])
+    })
+    await nextTick()
+    expect(view.queryByTestId('metrics-view')).toBeNull()
+    await view.rerender({
+      messages: answer([
+        {
+          ...pending,
+          state: 'complete',
+          approval: { id: 'approval-1', needsApproval: true, approved: true }
+        },
+        metricsResult
+      ])
+    })
+    expect(await view.findByTestId('metrics-view')).toBeTruthy()
+  })
+
+  it('draws a structured answer through the slot in place of its JSON, partial while it streams', async () => {
+    const seen: StructuredView[] = []
+    const structured = (props: StructuredView) => {
+      seen.push(props)
+      return h('p', { 'data-testid': 'plan-view' }, JSON.stringify(props.data))
+    }
+    const view = render(AiChat, {
+      props: {
+        messages: answer([
+          {
+            type: 'structured-output',
+            status: 'streaming',
+            raw: '{"plan":"Busi',
+            partial: { plan: 'Busi' }
+          }
+        ]),
+        loading: true
+      },
+      slots: { structured }
+    })
+    expect((await view.findByTestId('plan-view')).textContent).toBe('{"plan":"Busi"}')
+    expect(seen[seen.length - 1]!.part.status).toBe('streaming')
+    expect(view.container.querySelector('[data-testid="code-block"]')).toBeNull()
+    expect(
+      view.container.querySelector('[data-testid="ai-chat-media-segment__structured"]')
+    ).toHaveAttribute('aria-busy', 'true')
+    await view.rerender({
+      messages: answer([
+        {
+          type: 'structured-output',
+          status: 'complete',
+          raw: '{"plan":"Business","seats":12}',
+          partial: { plan: 'Business' },
+          data: { plan: 'Business', seats: 12 }
+        }
+      ]),
+      loading: false
+    })
+    await waitFor(() =>
+      expect(view.getByTestId('plan-view').textContent).toBe('{"plan":"Business","seats":12}')
+    )
+    expect(view.container.querySelector('[data-testid="code-block"]')).toBeNull()
+  })
+
+  it('keeps the JSON when the structured view returns nothing, and the alert when it failed', async () => {
+    const calls: StructuredView[] = []
+    const view = render(AiChat, {
+      props: {
+        messages: answer([
+          {
+            type: 'structured-output',
+            status: 'complete',
+            raw: '{"plan":"Business"}',
+            data: { plan: 'Business' }
+          }
+        ])
+      },
+      slots: {
+        structured: (props: StructuredView) => {
+          calls.push(props)
+          return null
+        }
+      }
+    })
+    await waitFor(() =>
+      expect(view.container.querySelector('[data-testid="code-block"]')?.textContent).toContain(
+        '"plan": "Business"'
+      )
+    )
+    calls.length = 0
+    await view.rerender({
+      messages: answer([
+        {
+          type: 'structured-output',
+          status: 'error',
+          raw: '',
+          errorMessage: 'The plan is missing.'
+        }
+      ])
+    })
+    await waitFor(() =>
+      expect(view.container.textContent).toContain('The structured answer failed')
+    )
+    expect(view.container.textContent).toContain('The plan is missing.')
+    expect(calls).toHaveLength(0)
+  })
+
+  it('shows the app components of the ToolViews variant beside the rows', async () => {
+    const view = render(ToolViews)
+    const figures = await view.findByRole('group', { name: 'acme-store this week' })
+    expect(figures.textContent).toContain('Cache hit ratio')
+    expect(view.getAllByTestId('tool-call')).toHaveLength(2)
+    expect(
+      view.container.querySelectorAll('[data-testid="ai-chat-tool-segment__view"]')
+    ).toHaveLength(1)
+    const diagnosis = view.getByLabelText('Workload diagnosis')
+    expect(diagnosis.textContent).toContain('Healthy')
+    expect(diagnosis.closest('[data-testid="ai-chat-media-segment__structured"]')).toBeTruthy()
   })
 })

@@ -7,7 +7,7 @@
   "keyboard": {
     "entry": "prompt"
   },
-  "summary": "The full-page generative AI assistant in the chat-app look: a thread history grouped by date (search, a project filter, New thread; each row shows its project, the Azion product it started on with how many it touches or the version it edits, a `HoverCard` of details, and Snooze and Settle) in a side panel on desktop and a start `Drawer` behind a floating menu button on a phone; no header bar, only floating controls over the thread: on a phone the menu button and one grouped New chat and More control, on desktop the title of the open conversation with Share and More (Rename, Archive, Delete) at the end; before the first message a welcome page with \"What can I help with?\", the composer in the middle on desktop and at the foot on a phone, and the support prompts as `SuggestionGroup` chips; then a `Conversation` in a centered reading column where the reader's prompts sit in bubbles at the inline end and each response is plain text in a `ChatMessage` that goes pending, thinking (`Reasoning`), streaming (`StreamingResponse` with site-name citation chips) and complete (Copy, Feedback with Good and Bad response, Read aloud, Share, Try again and More, with the `Sources` pill on the same line; a `FeedbackReasonDialog` after Bad response and a `ResponseBranches` pager over regenerated answers and edited prompts, which carry Copy and Edit), followed by follow-up questions; a `PromptInput` pinned at the foot of the column while the thread scrolls behind it, with the \"+\" menu at the start (Camera, Photos, Files, then tools such as Web search that ride in the composer as chips, `v-model:toolKeys`), the model picker (`v-model:modelKey`, with speed, Ultracode and access in its footer) and Dictate before the button at the end (Voice while empty, Send once there is text, Stop while generating), a 4,000-character limit with a counter near it; the disclaimer only on the welcome page, at its foot. The primary state is the empty assistant; sending a support prompt runs the whole response cycle. Takes TanStack AI's `useChat` messages as they are and reports share, edit, branch, version and feedback for the app to run with `setMessages`, `sendMessage` and `reload`. A page body for ConsoleLayout that fills its content region (`data-layout-fill`).",
+  "summary": "The full-page generative AI assistant in the chat-app look: a thread history grouped by date (search, a project filter, New thread; each row shows its project, the Azion product it started on with how many it touches or the version it edits, a `HoverCard` of details, and Snooze and Settle) in a side panel on desktop and a start `Drawer` behind a floating menu button on a phone; no header bar, only floating controls over the thread: on a phone the menu button and one grouped New chat and More control, on desktop the title of the open conversation with Share and More (Rename, Archive, Delete) at the end; before the first message a welcome page with \"What can I help with?\", the composer in the middle on desktop and at the foot on a phone, and the support prompts as `SuggestionGroup` chips; then a `Conversation` in a centered reading column where the reader's prompts sit in bubbles at the inline end and each response is plain text in a `ChatMessage` that goes pending, thinking (`Reasoning`), streaming (`StreamingResponse` with site-name citation chips) and complete (Copy, Feedback with Good and Bad response, Read aloud, Share, Try again and More, with the `Sources` pill on the same line; a `FeedbackReasonDialog` after Bad response and a `ResponseBranches` pager over regenerated answers and edited prompts, which carry Copy and Edit), followed by follow-up questions; a `PromptInput` pinned at the foot of the column while the thread scrolls behind it, with the \"+\" menu at the start (Camera, Photos, Files, then tools such as Web search that ride in the composer as chips, `v-model:toolKeys`), the model picker (`v-model:modelKey`, with speed, Ultracode and access in its footer) and Dictate before the button at the end (Voice while empty, Send once there is text, Stop while generating), a 4,000-character limit with a counter near it; the disclaimer only on the welcome page, at its foot. The primary state is the empty assistant; sending a support prompt runs the whole response cycle. Its `tool` slot shows your own Azion UI component under a tool call's row (a `StatTileGroup` for a metrics tool) and its `structured` slot draws a structured answer as your own component (a `KeyValueList`) in place of its JSON. Takes TanStack AI's `useChat` messages as they are and reports share, edit, branch, version and feedback for the app to run with `setMessages`, `sendMessage` and `reload`. A page body for ConsoleLayout that fills its content region (`data-layout-fill`).",
   "preview": {
     "layout": "fullscreen",
     "background": "dark"
@@ -42,7 +42,11 @@
     "usechat",
     "agent activity",
     "subagent",
-    "agent question"
+    "agent question",
+    "tool ui",
+    "generative ui",
+    "custom tool view",
+    "tool result component"
   ],
   "skills": ["azion-ui-ai-surfaces", "azion-ui-states", "azion-ui-microcopy"],
   "primary": {
@@ -52,6 +56,7 @@
   "files": [
     "sample.ts",
     "lib/ai-chat-failure.ts",
+    "lib/ai-chat-slot.ts",
     "composables/use-composer-focus.ts",
     "composables/use-wide-screen.ts",
     "parts/ai-chat-artifact.vue",
@@ -100,6 +105,11 @@
       "name": "Agent",
       "summary": "`AgentActivity` steps, a finished `SubagentCard` and a pending `AgentQuestion` that keeps its answer.",
       "file": "variants/agent.vue"
+    },
+    {
+      "name": "ToolViews",
+      "summary": "The app's own components inside an answer through the `tool` and `structured` slots: a `get_metrics` call keeps its `ToolCall` row and shows its result as a `StatTileGroup` under it, a `purge_cache` call keeps only its row, and a structured diagnosis draws as a `KeyValueList` in place of its JSON.",
+      "file": "variants/tool-views.vue"
     }
   ]
 }
