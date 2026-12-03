@@ -365,10 +365,8 @@ test.describe('demo flows', () => {
   test('assistant draws the metrics tool result as stat tiles', async ({ page }) => {
     await page.goto(`${DEMOS}/assistant`)
     await page.getByRole('button', { name: 'How is shop.example.com doing?' }).click()
-    const view = page.getByTestId('ai-chat-tool-segment__view')
-    await expect(view.getByRole('group', { name: 'shop.example.com, last hour' })).toBeVisible({
-      timeout: 15_000
-    })
+    const view = page.getByRole('group', { name: 'shop.example.com, last hour' })
+    await expect(view).toBeVisible({ timeout: 15_000 })
     await expect(page.getByText('is healthy').first()).toBeVisible({ timeout: 15_000 })
     await expect(view.getByTestId('stat-tile')).toHaveCount(4)
     await expect(view.getByTestId('stat-tile__loading')).toHaveCount(0)
