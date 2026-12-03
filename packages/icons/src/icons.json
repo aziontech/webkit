@@ -5037,6 +5037,236 @@
       "legacy": ["ai ai-terminal"]
     },
     {
+      "name": "laptop",
+      "set": "mono",
+      "group": "interface",
+      "category": "device",
+      "shows": "A laptop",
+      "means": "A laptop or a work computer",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "factory",
+      "set": "mono",
+      "group": "interface",
+      "category": "object",
+      "shows": "A factory with a chimney",
+      "means": "A factory or industrial site",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "hexagon",
+      "set": "mono",
+      "group": "interface",
+      "category": "object",
+      "shows": "A plain hexagon",
+      "means": "Another provider: any vendor that is not Azion, such as another CDN, cloud or security service",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "shield-check",
+      "set": "mono",
+      "group": "interface",
+      "category": "status",
+      "shows": "A shield with a check",
+      "means": "A protection that is on, such as a WAF from any vendor",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "shield-exclamation-point",
+      "set": "mono",
+      "group": "interface",
+      "category": "status",
+      "shows": "A shield with an exclamation point",
+      "means": "A security alert or threat detection (SIEM)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "bug",
+      "set": "mono",
+      "group": "interface",
+      "category": "status",
+      "shows": "A bug",
+      "means": "A vulnerability or a defect",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "waypoints",
+      "set": "mono",
+      "group": "interface",
+      "category": "layout",
+      "shows": "Points joined by a winding line",
+      "means": "An API gateway or a route between services",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "router",
+      "set": "mono",
+      "group": "interface",
+      "category": "device",
+      "shows": "A router with an antenna",
+      "means": "A router or a network gateway",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "globe-lock",
+      "set": "mono",
+      "group": "interface",
+      "category": "object",
+      "shows": "A globe with a lock",
+      "means": "A private network, VPN or zero-trust access",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "radio-tower",
+      "set": "mono",
+      "group": "interface",
+      "category": "device",
+      "shows": "A radio tower",
+      "means": "A mobile network or telecom link",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "container",
+      "set": "mono",
+      "group": "interface",
+      "category": "object",
+      "shows": "A shipping container",
+      "means": "A container",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "boxes",
+      "set": "mono",
+      "group": "interface",
+      "category": "object",
+      "shows": "Three stacked boxes",
+      "means": "Microservices",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "server-cog",
+      "set": "mono",
+      "group": "interface",
+      "category": "device",
+      "shows": "A server with a gear",
+      "means": "A background job or worker",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "cloud-cog",
+      "set": "mono",
+      "group": "interface",
+      "category": "object",
+      "shows": "A cloud with a gear",
+      "means": "A managed cloud service",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "database-zap",
+      "set": "mono",
+      "group": "interface",
+      "category": "data",
+      "shows": "A database with a lightning bolt",
+      "means": "A cache or an in-memory store",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "waves",
+      "set": "mono",
+      "group": "interface",
+      "category": "data",
+      "shows": "Three waves",
+      "means": "A data stream or a data lake",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "hard-drive",
+      "set": "mono",
+      "group": "interface",
+      "category": "device",
+      "shows": "A hard drive",
+      "means": "A disk or block storage",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "archive",
+      "set": "mono",
+      "group": "interface",
+      "category": "file",
+      "shows": "An archive box",
+      "means": "A backup or an archive",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "brain",
+      "set": "mono",
+      "group": "interface",
+      "category": "object",
+      "shows": "A brain",
+      "means": "A vector database or AI memory",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "fingerprint-pattern",
+      "set": "mono",
+      "group": "interface",
+      "category": "person",
+      "shows": "A fingerprint",
+      "means": "An identity provider or sign-in",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "scroll-text",
+      "set": "mono",
+      "group": "interface",
+      "category": "file",
+      "shows": "A scroll with lines of text",
+      "means": "Logs",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "workflow",
+      "set": "mono",
+      "group": "interface",
+      "category": "layout",
+      "shows": "Two boxes joined by a line",
+      "means": "A pipeline: CI/CD, ETL or a workflow",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "contact",
+      "set": "mono",
+      "group": "interface",
+      "category": "person",
+      "shows": "A contact card",
+      "means": "A CRM or a customer record",
+      "status": "stable",
+      "legacy": []
+    },
+    {
       "name": "docusaurus",
       "set": "color",
       "group": "external",
@@ -6013,6 +6243,536 @@
       "category": "observability",
       "shows": "The RabbitMQ logo",
       "means": "RabbitMQ (message queue)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "nginx",
+      "set": "color",
+      "group": "external",
+      "category": "developer-tool",
+      "shows": "The NGINX logo",
+      "means": "NGINX (web server and proxy)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "apache-http-server",
+      "set": "color",
+      "group": "external",
+      "category": "developer-tool",
+      "shows": "The Apache HTTP Server logo",
+      "means": "Apache HTTP Server (web server)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "istio",
+      "set": "color",
+      "group": "external",
+      "category": "cloud",
+      "shows": "The Istio logo",
+      "means": "Istio (service mesh)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "kong",
+      "set": "color",
+      "group": "external",
+      "category": "developer-tool",
+      "shows": "The Kong logo",
+      "means": "Kong (API gateway)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "haproxy",
+      "set": "color",
+      "group": "external",
+      "category": "developer-tool",
+      "shows": "The HAProxy logo",
+      "means": "HAProxy (load balancer)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "helm",
+      "set": "color",
+      "group": "external",
+      "category": "cloud",
+      "shows": "The Helm logo",
+      "means": "Helm (Kubernetes packages)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "podman",
+      "set": "color",
+      "group": "external",
+      "category": "cloud",
+      "shows": "The Podman logo",
+      "means": "Podman (containers)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "jenkins",
+      "set": "color",
+      "group": "external",
+      "category": "developer-tool",
+      "shows": "The Jenkins logo",
+      "means": "Jenkins (CI/CD)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "hashicorp-vault",
+      "set": "color",
+      "group": "external",
+      "category": "security",
+      "shows": "The HashiCorp Vault logo",
+      "means": "HashiCorp Vault (secrets)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "consul",
+      "set": "color",
+      "group": "external",
+      "category": "cloud",
+      "shows": "The Consul logo",
+      "means": "Consul (service discovery)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "cassandra",
+      "set": "color",
+      "group": "external",
+      "category": "database",
+      "shows": "The Apache Cassandra logo",
+      "means": "Apache Cassandra (database)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "couchbase",
+      "set": "color",
+      "group": "external",
+      "category": "database",
+      "shows": "The Couchbase logo",
+      "means": "Couchbase (database)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "elastic",
+      "set": "color",
+      "group": "external",
+      "category": "observability",
+      "shows": "The Elastic logo",
+      "means": "Elastic (search and logs)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "minio",
+      "set": "color",
+      "group": "external",
+      "category": "database",
+      "shows": "The MinIO logo",
+      "means": "MinIO (object storage)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "nats",
+      "set": "color",
+      "group": "external",
+      "category": "observability",
+      "shows": "The NATS logo",
+      "means": "NATS (messaging)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "dbt",
+      "set": "color",
+      "group": "external",
+      "category": "database",
+      "shows": "The dbt logo",
+      "means": "dbt (data transformation)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "tableau",
+      "set": "color",
+      "group": "external",
+      "category": "observability",
+      "shows": "The Tableau logo",
+      "means": "Tableau (analytics)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "looker",
+      "set": "color",
+      "group": "external",
+      "category": "observability",
+      "shows": "The Looker logo",
+      "means": "Looker (analytics)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "kibana",
+      "set": "color",
+      "group": "external",
+      "category": "observability",
+      "shows": "The Kibana logo",
+      "means": "Kibana (log analytics)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "prometheus",
+      "set": "color",
+      "group": "external",
+      "category": "observability",
+      "shows": "The Prometheus logo",
+      "means": "Prometheus (metrics)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "opentelemetry",
+      "set": "color",
+      "group": "external",
+      "category": "observability",
+      "shows": "The OpenTelemetry logo",
+      "means": "OpenTelemetry (telemetry)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "sentry",
+      "set": "color",
+      "group": "external",
+      "category": "observability",
+      "shows": "The Sentry logo",
+      "means": "Sentry (error tracking)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "fluentd",
+      "set": "color",
+      "group": "external",
+      "category": "observability",
+      "shows": "The Fluentd logo",
+      "means": "Fluentd (log collection)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "pagerduty",
+      "set": "color",
+      "group": "external",
+      "category": "online-service",
+      "shows": "The PagerDuty logo",
+      "means": "PagerDuty (incident alerts)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "jira",
+      "set": "color",
+      "group": "external",
+      "category": "developer-tool",
+      "shows": "The Jira logo",
+      "means": "Jira (work tracking)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "confluence",
+      "set": "color",
+      "group": "external",
+      "category": "developer-tool",
+      "shows": "The Confluence logo",
+      "means": "Confluence (team docs)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "java",
+      "set": "color",
+      "group": "external",
+      "category": "language",
+      "shows": "The Java logo",
+      "means": "Java (language)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "go",
+      "set": "color",
+      "group": "external",
+      "category": "language",
+      "shows": "The Go logo",
+      "means": "Go (language)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "dotnet",
+      "set": "color",
+      "group": "external",
+      "category": "framework",
+      "shows": "The .NET logo",
+      "means": ".NET (framework)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "laravel",
+      "set": "color",
+      "group": "external",
+      "category": "framework",
+      "shows": "The Laravel logo",
+      "means": "Laravel (framework)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "rails",
+      "set": "color",
+      "group": "external",
+      "category": "framework",
+      "shows": "The Ruby on Rails logo",
+      "means": "Ruby on Rails (framework)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "drupal",
+      "set": "color",
+      "group": "external",
+      "category": "cms",
+      "shows": "The Drupal logo",
+      "means": "Drupal (content management)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "strapi",
+      "set": "color",
+      "group": "external",
+      "category": "cms",
+      "shows": "The Strapi logo",
+      "means": "Strapi (content management)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "shopify",
+      "set": "color",
+      "group": "external",
+      "category": "online-service",
+      "shows": "The Shopify logo",
+      "means": "Shopify (e-commerce)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "vtex",
+      "set": "color",
+      "group": "external",
+      "category": "online-service",
+      "shows": "The VTEX logo",
+      "means": "VTEX (e-commerce)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "salesforce",
+      "set": "color",
+      "group": "external",
+      "category": "online-service",
+      "shows": "The Salesforce logo",
+      "means": "Salesforce (CRM)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "zendesk",
+      "set": "color",
+      "group": "external",
+      "category": "online-service",
+      "shows": "The Zendesk logo",
+      "means": "Zendesk (customer support)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "sap",
+      "set": "color",
+      "group": "external",
+      "category": "online-service",
+      "shows": "The SAP logo",
+      "means": "SAP (ERP)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "airflow",
+      "set": "color",
+      "group": "external",
+      "category": "observability",
+      "shows": "The Apache Airflow logo",
+      "means": "Apache Airflow (data pipelines)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "linux",
+      "set": "color",
+      "group": "external",
+      "category": "language",
+      "shows": "The Linux logo",
+      "means": "Linux (operating system)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "php",
+      "set": "color",
+      "group": "external",
+      "category": "language",
+      "shows": "The PHP logo",
+      "means": "PHP (language)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "contentful",
+      "set": "color",
+      "group": "external",
+      "category": "cms",
+      "shows": "The Contentful logo",
+      "means": "Contentful (content management)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "magento",
+      "set": "color",
+      "group": "external",
+      "category": "online-service",
+      "shows": "The Adobe Commerce (Magento) logo",
+      "means": "Adobe Commerce (Magento) (e-commerce)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "argo",
+      "set": "color",
+      "group": "external",
+      "category": "developer-tool",
+      "shows": "The Argo logo",
+      "means": "Argo (delivery on Kubernetes)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "envoy",
+      "set": "color",
+      "group": "external",
+      "category": "developer-tool",
+      "shows": "The Envoy logo",
+      "means": "Envoy (service proxy)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "new-relic",
+      "set": "color",
+      "group": "external",
+      "category": "observability",
+      "shows": "The New Relic logo",
+      "means": "New Relic (monitoring)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "opensearch",
+      "set": "color",
+      "group": "external",
+      "category": "database",
+      "shows": "The OpenSearch logo",
+      "means": "OpenSearch (search)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "sendgrid",
+      "set": "color",
+      "group": "external",
+      "category": "online-service",
+      "shows": "The SendGrid logo",
+      "means": "SendGrid (email delivery)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "spring",
+      "set": "color",
+      "group": "external",
+      "category": "framework",
+      "shows": "The Spring logo",
+      "means": "Spring (framework)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "twilio",
+      "set": "color",
+      "group": "external",
+      "category": "online-service",
+      "shows": "The Twilio logo",
+      "means": "Twilio (messages and calls)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "hubspot",
+      "set": "color",
+      "group": "external",
+      "category": "online-service",
+      "shows": "The HubSpot logo",
+      "means": "HubSpot (CRM and marketing)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "neo4j",
+      "set": "color",
+      "group": "external",
+      "category": "database",
+      "shows": "The Neo4j logo",
+      "means": "Neo4j (graph database)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "django",
+      "set": "color",
+      "group": "external",
+      "category": "framework",
+      "shows": "The Django logo",
+      "means": "Django (framework)",
       "status": "stable",
       "legacy": []
     }

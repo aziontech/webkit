@@ -2,7 +2,7 @@
 
 > Generated from `src/icons.json` by `scripts/build-docs.mjs`. Edit the JSON, then run `npm run build`; do not edit this page by hand.
 
-573 icons in three groups. A monochrome icon is `az az-<name>` and takes the text colour; a colour logo is `az-color az-<name>` and keeps its own colours. Browse the drawings in the icons gallery (`apps/icons-gallery`).
+649 icons in three groups. A monochrome icon is `az az-<name>` and takes the text colour; a colour logo is `az-color az-<name>` and keeps its own colours. Browse the drawings in the icons gallery (`apps/icons-gallery`).
 
 ## How the icons are organised
 
@@ -12,33 +12,33 @@
   - Platform (9) — The Azion brand, its tools (CLI, API, Ask Azion) and the platform pillars.
   - Solutions (8) — The Azion Solutions, one icon each: the five By Need Solutions and the three By Industry Solutions, named after the Solution's short name.
   - Services (8) — Support plans and professional services.
-- **Interface** (315) — Generic glyphs for the interface. They name an action, an object or a state, never a product.
+- **Interface** (338) — Generic glyphs for the interface. They name an action, an object or a state, never a product.
   - Arrows (50) — Arrows, chevrons, carets, sorting and moving.
   - Actions (37) — Things a person does: edit, copy, delete, search, share, download, zoom.
-  - Status (24) — Alerts, information, success, help and states such as on, off or loading.
-  - Files (17) — Files, folders, documents and attachments.
+  - Status (27) — Alerts, information, success, help and states such as on, off or loading.
+  - Files (19) — Files, folders, documents and attachments.
   - Media (22) — Playback, sound, images, video and recording.
   - Communication (13) — Mail, chat, notifications, calls, feeds and webhooks.
   - Commerce (18) — Money, currencies, carts, shops, payment and billing.
-  - People (10) — People, accounts and identity.
-  - Devices (9) — Computers, phones, servers, chips and hardware.
-  - Data (13) — Charts, tables, lists, databases and measurement.
-  - Layout (22) — Alignment, grids, columns, windows, menus and controls.
-  - Objects (65) — Everyday objects and symbols: calendar, clock, lock, key, globe, star, flag, tools.
+  - People (12) — People, accounts and identity.
+  - Devices (14) — Computers, phones, servers, chips and hardware.
+  - Data (15) — Charts, tables, lists, databases and measurement.
+  - Layout (24) — Alignment, grids, columns, windows, menus and controls.
+  - Objects (72) — Everyday objects and symbols: calendar, clock, lock, key, globe, star, flag, tools.
   - Git (15) — Branches, commits, merges and pull requests.
-- **External** (192) — Logos of other companies and projects. Azion does not own them; each is used to name that third party.
-  - Frameworks (46) — Web frameworks and site generators an app can be built with.
-  - Languages (13) — Programming and markup languages.
+- **External** (245) — Logos of other companies and projects. Azion does not own them; each is used to name that third party.
+  - Frameworks (51) — Web frameworks and site generators an app can be built with.
+  - Languages (17) — Programming and markup languages.
   - AI models (38) — AI models and the labs that make them: language, vision, embedding, speech and audio models, open and closed.
   - AI tools (15) — AI agents, coding assistants, agent frameworks and the Model Context Protocol that connects them to Azion.
-  - Developer tools (10) — Code hosts, CI/CD, editors, build tools and infrastructure as code.
-  - Databases (18) — Databases, data platforms and the ORMs an app connects to them with.
-  - Content management (4) — Headless CMSs and site builders an app reads its content from.
-  - Observability and data (11) — Log, metrics, streaming, storage and analytics platforms that Data Stream sends data to.
+  - Developer tools (19) — Code hosts, CI/CD, editors, build tools and infrastructure as code.
+  - Databases (24) — Databases, data platforms and the ORMs an app connects to them with.
+  - Content management (7) — Headless CMSs and site builders an app reads its content from.
+  - Observability and data (22) — Log, metrics, streaming, storage and analytics platforms that Data Stream sends data to.
   - Identity and sign-in (8) — Identity providers for single sign-on, commercial and open source.
-  - Security services (3) — Bot protection, captcha and device identification services that Marketplace integrations call.
-  - Online services (19) — Social networks, video and community sites, and online APIs such as payments and email.
-  - Clouds and runtimes (7) — Cloud providers and the platforms that run an app in them: containers, clusters and virtual machines.
+  - Security services (4) — Bot protection, captcha and device identification services that Marketplace integrations call.
+  - Online services (29) — Social networks, video and community sites, and online APIs such as payments and email.
+  - Clouds and runtimes (11) — Cloud providers and the platforms that run an app in them: containers, clusters and virtual machines.
 
 Pick an icon by what it stands for, not by how it looks. A product icon names only that product; for a generic idea (a database, a table, a route) use an Interface icon. Never use an External logo to stand for an Azion product.
 
@@ -282,6 +282,9 @@ Alerts, information, success, help and states such as on, off or loading.
 | `az az-square-check` | Checked or selected | A check mark inside a square |  |
 | `az az-triangle-alert` | Warning | An exclamation mark inside a triangle |  |
 | `az az-verified` | Verified | A check mark inside a scalloped badge |  |
+| `az az-shield-check` | A protection that is on, such as a WAF from any vendor | A shield with a check |  |
+| `az az-shield-exclamation-point` | A security alert or threat detection (SIEM) | A shield with an exclamation point |  |
+| `az az-bug` | A vulnerability or a defect | A bug |  |
 
 ### Interface · Files
 
@@ -306,6 +309,8 @@ Files, folders, documents and attachments.
 | `az az-json` | JSON or code object | Curly braces with dots |  |
 | `az az-json-text` | JSON as a file type | The word JSON |  |
 | `az az-paperclip` | Attachment | A paperclip |  |
+| `az az-archive` | A backup or an archive | An archive box |  |
+| `az az-scroll-text` | Logs | A scroll with lines of text |  |
 
 ### Interface · Media
 
@@ -397,6 +402,8 @@ People, accounts and identity.
 | `az az-user-plus` | Add a user | A person with a plus sign |  |
 | `az az-users` | Users or a group | Two people, one behind the other |  |
 | `az az-venus` | Female | The Venus symbol, a circle with a cross below |  |
+| `az az-fingerprint-pattern` | An identity provider or sign-in | A fingerprint |  |
+| `az az-contact` | A CRM or a customer record | A contact card |  |
 
 ### Interface · Devices
 
@@ -413,6 +420,11 @@ Computers, phones, servers, chips and hardware.
 | `az az-server` | A server or host | Two stacked server units, each with a status dot |  |
 | `az az-tablet` | A tablet device | A tall rounded rectangle tablet |  |
 | `az az-wifi` | Wi-Fi or wireless connection | A Wi-Fi signal with three arcs and a dot |  |
+| `az az-laptop` | A laptop or a work computer | A laptop |  |
+| `az az-router` | A router or a network gateway | A router with an antenna |  |
+| `az az-radio-tower` | A mobile network or telecom link | A radio tower |  |
+| `az az-server-cog` | A background job or worker | A server with a gear |  |
+| `az az-hard-drive` | A disk or block storage | A hard drive |  |
 
 ### Interface · Data
 
@@ -433,6 +445,8 @@ Charts, tables, lists, databases and measurement.
 | `az az-sql` | SQL as a language (not the product) | The letters SQL |  |
 | `az az-table` | A table | A grid of four cells inside a rounded square |  |
 | `az az-wave-pulse` | Activity or monitoring | A zigzag pulse line inside a rounded square |  |
+| `az az-database-zap` | A cache or an in-memory store | A database with a lightning bolt |  |
+| `az az-waves` | A data stream or a data lake | Three waves |  |
 
 ### Interface · Layout
 
@@ -462,6 +476,8 @@ Alignment, grids, columns, windows, menus and controls.
 | `az az-sliders-vertical` | Adjust settings or levels | Three vertical sliders with knobs |  |
 | `az az-app-window` | A window or an app; open something in a window | A window with two dots in its title bar |  |
 | `az az-window-minimize` | Minimize the window | An arrow pointing into a small square at the lower left of a larger square |  |
+| `az az-waypoints` | An API gateway or a route between services | Points joined by a winding line |  |
+| `az az-workflow` | A pipeline: CI/CD, ETL or a workflow | Two boxes joined by a line |  |
 
 ### Interface · Objects
 
@@ -534,6 +550,13 @@ Everyday objects and symbols: calendar, clock, lock, key, globe, star, flag, too
 | `az az-warehouse` | A warehouse or storage | A building with a pitched roof and a stack of shelves inside |  |
 | `az az-wrench` | Tools or configuration | A wrench |  |
 | `az az-terminal` | A terminal or command line | A prompt chevron and an underscore |  |
+| `az az-factory` | A factory or industrial site | A factory with a chimney |  |
+| `az az-hexagon` | Another provider: any vendor that is not Azion, such as another CDN, cloud or security service | A plain hexagon |  |
+| `az az-globe-lock` | A private network, VPN or zero-trust access | A globe with a lock |  |
+| `az az-container` | A container | A shipping container |  |
+| `az az-boxes` | Microservices | Three stacked boxes |  |
+| `az az-cloud-cog` | A managed cloud service | A cloud with a gear |  |
+| `az az-brain` | A vector database or AI memory | A brain |  |
 
 ### Interface · Git
 
@@ -613,6 +636,11 @@ Web frameworks and site generators an app can be built with.
 | `az-color az-vuepress` | VuePress (framework) | The VuePress logo in green |  |
 | `az-color az-stencil` | Stencil (framework) | The Stencil logo |  |
 | `az-color az-htmx` | htmx (framework) | The htmx logo |  |
+| `az-color az-dotnet` | .NET (framework) | The .NET logo |  |
+| `az-color az-laravel` | Laravel (framework) | The Laravel logo |  |
+| `az-color az-rails` | Ruby on Rails (framework) | The Ruby on Rails logo |  |
+| `az-color az-spring` | Spring (framework) | The Spring logo |  |
+| `az-color az-django` | Django (framework) | The Django logo |  |
 
 ### External · Languages
 
@@ -633,6 +661,10 @@ Programming and markup languages.
 | `az-color az-python` | Python | The Python logo in blue and yellow |  |
 | `az-color az-rust` | Rust (language) | The Rust gear logo |  |
 | `az-color az-webassembly` | WebAssembly (language) | The WebAssembly logo |  |
+| `az-color az-java` | Java (language) | The Java logo |  |
+| `az-color az-go` | Go (language) | The Go logo |  |
+| `az-color az-linux` | Linux (operating system) | The Linux logo |  |
+| `az-color az-php` | PHP (language) | The PHP logo |  |
 
 ### External · AI models
 
@@ -717,6 +749,15 @@ Code hosts, CI/CD, editors, build tools and infrastructure as code.
 | `az-color az-github` | GitHub (developer tool) | The GitHub Octocat |  |
 | `az-color az-github-actions` | GitHub Actions (developer tool) | The GitHub Actions logo |  |
 | `az-color az-visual-studio-code` | Visual Studio Code (developer tool) | The Visual Studio Code logo |  |
+| `az-color az-nginx` | NGINX (web server and proxy) | The NGINX logo |  |
+| `az-color az-apache-http-server` | Apache HTTP Server (web server) | The Apache HTTP Server logo |  |
+| `az-color az-kong` | Kong (API gateway) | The Kong logo |  |
+| `az-color az-haproxy` | HAProxy (load balancer) | The HAProxy logo |  |
+| `az-color az-jenkins` | Jenkins (CI/CD) | The Jenkins logo |  |
+| `az-color az-jira` | Jira (work tracking) | The Jira logo |  |
+| `az-color az-confluence` | Confluence (team docs) | The Confluence logo |  |
+| `az-color az-argo` | Argo (delivery on Kubernetes) | The Argo logo |  |
+| `az-color az-envoy` | Envoy (service proxy) | The Envoy logo |  |
 
 ### External · Databases
 
@@ -742,6 +783,12 @@ Databases, data platforms and the ORMs an app connects to them with.
 | `az-color az-clickhouse` | ClickHouse (analytics database) | The ClickHouse logo |  |
 | `az-color az-snowflake` | Snowflake (data warehouse) | The Snowflake logo |  |
 | `az-color az-databricks` | Databricks (data platform) | The Databricks logo |  |
+| `az-color az-cassandra` | Apache Cassandra (database) | The Apache Cassandra logo |  |
+| `az-color az-couchbase` | Couchbase (database) | The Couchbase logo |  |
+| `az-color az-minio` | MinIO (object storage) | The MinIO logo |  |
+| `az-color az-dbt` | dbt (data transformation) | The dbt logo |  |
+| `az-color az-opensearch` | OpenSearch (search) | The OpenSearch logo |  |
+| `az-color az-neo4j` | Neo4j (graph database) | The Neo4j logo |  |
 
 ### External · Content management
 
@@ -753,6 +800,9 @@ Headless CMSs and site builders an app reads its content from.
 | `az-color az-wordpress` | WordPress (CMS) | The WordPress logo in blue |  |
 | `az-color az-sanity` | Sanity (content management) | The Sanity logo |  |
 | `az-color az-cosmic` | Cosmic (content management) | The Cosmic logo |  |
+| `az-color az-drupal` | Drupal (content management) | The Drupal logo |  |
+| `az-color az-strapi` | Strapi (content management) | The Strapi logo |  |
+| `az-color az-contentful` | Contentful (content management) | The Contentful logo |  |
 
 ### External · Observability and data
 
@@ -771,6 +821,17 @@ Log, metrics, streaming, storage and analytics platforms that Data Stream sends 
 | `az-color az-google-bigquery` | Google BigQuery (analytics) | The Google BigQuery logo |  |
 | `az-color az-ibm` | IBM, maker of IBM QRadar (security analytics) | The IBM striped logo |  |
 | `az-color az-rabbitmq` | RabbitMQ (message queue) | The RabbitMQ logo |  |
+| `az-color az-elastic` | Elastic (search and logs) | The Elastic logo |  |
+| `az-color az-nats` | NATS (messaging) | The NATS logo |  |
+| `az-color az-tableau` | Tableau (analytics) | The Tableau logo |  |
+| `az-color az-looker` | Looker (analytics) | The Looker logo |  |
+| `az-color az-kibana` | Kibana (log analytics) | The Kibana logo |  |
+| `az-color az-prometheus` | Prometheus (metrics) | The Prometheus logo |  |
+| `az-color az-opentelemetry` | OpenTelemetry (telemetry) | The OpenTelemetry logo |  |
+| `az-color az-sentry` | Sentry (error tracking) | The Sentry logo |  |
+| `az-color az-fluentd` | Fluentd (log collection) | The Fluentd logo |  |
+| `az-color az-airflow` | Apache Airflow (data pipelines) | The Apache Airflow logo |  |
+| `az-color az-new-relic` | New Relic (monitoring) | The New Relic logo |  |
 
 ### External · Identity and sign-in
 
@@ -796,6 +857,7 @@ Bot protection, captcha and device identification services that Marketplace inte
 | `az-color az-hcaptcha` | hCaptcha (bot protection) | The hCaptcha logo |  |
 | `az-color az-recaptcha` | reCAPTCHA by Google (bot protection) | The reCAPTCHA logo |  |
 | `az-color az-fingerprint-brand` | Fingerprint, the device identification service (security) | The Fingerprint logo |  |
+| `az-color az-hashicorp-vault` | HashiCorp Vault (secrets) | The HashiCorp Vault logo |  |
 
 ### External · Online services
 
@@ -822,6 +884,16 @@ Social networks, video and community sites, and online APIs such as payments and
 | `az-color az-stripe` | Stripe (payments) | The Stripe logo |  |
 | `az-color az-resend` | Resend (email) | The Resend logo |  |
 | `az-color az-browserless` | Browserless (headless browsers) | The Browserless logo |  |
+| `az-color az-pagerduty` | PagerDuty (incident alerts) | The PagerDuty logo |  |
+| `az-color az-shopify` | Shopify (e-commerce) | The Shopify logo |  |
+| `az-color az-vtex` | VTEX (e-commerce) | The VTEX logo |  |
+| `az-color az-salesforce` | Salesforce (CRM) | The Salesforce logo |  |
+| `az-color az-zendesk` | Zendesk (customer support) | The Zendesk logo |  |
+| `az-color az-sap` | SAP (ERP) | The SAP logo |  |
+| `az-color az-magento` | Adobe Commerce (Magento) (e-commerce) | The Adobe Commerce (Magento) logo |  |
+| `az-color az-sendgrid` | SendGrid (email delivery) | The SendGrid logo |  |
+| `az-color az-twilio` | Twilio (messages and calls) | The Twilio logo |  |
+| `az-color az-hubspot` | HubSpot (CRM and marketing) | The HubSpot logo |  |
 
 ### External · Clouds and runtimes
 
@@ -836,6 +908,10 @@ Cloud providers and the platforms that run an app in them: containers, clusters 
 | `az-color az-kubernetes` | Kubernetes (containers) | The Kubernetes logo |  |
 | `az-color az-openshift` | Red Hat OpenShift (containers) | The Red Hat OpenShift logo |  |
 | `az-color az-docker` | Docker (containers) | The Docker logo |  |
+| `az-color az-istio` | Istio (service mesh) | The Istio logo |  |
+| `az-color az-helm` | Helm (Kubernetes packages) | The Helm logo |  |
+| `az-color az-podman` | Podman (containers) | The Podman logo |  |
+| `az-color az-consul` | Consul (service discovery) | The Consul logo |  |
 
 ## Old names
 
