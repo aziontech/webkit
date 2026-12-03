@@ -179,6 +179,7 @@
   ],
   "exports": {
     "./catalog.json": "./catalog.json",
+    "./catalog/generative.json": "./catalog/generative.json",
     "./catalog-queries": {
       "types": "./types/catalog/index.d.ts",
       "default": "./src/catalog/index.js"
@@ -2592,6 +2593,10 @@
       "types": "./types/utils/ai-chat-questions.d.ts",
       "default": "./src/utils/ai-chat-questions.ts"
     },
+    "./utils/generative": {
+      "types": "./types/utils/generative.d.ts",
+      "default": "./src/utils/generative.ts"
+    },
     "./utils/csv": {
       "types": "./types/utils/csv.d.ts",
       "default": "./src/utils/csv.ts"
@@ -4321,6 +4326,9 @@
       ],
       "utils/ai-chat-questions": [
         "./types/utils/ai-chat-questions.d.ts"
+      ],
+      "utils/generative": [
+        "./types/utils/generative.d.ts"
       ],
       "utils/csv": [
         "./types/utils/csv.d.ts"

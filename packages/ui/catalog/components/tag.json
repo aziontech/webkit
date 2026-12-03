@@ -62,5 +62,9 @@
   "Pick the colour by meaning with the table in When to use. Do not use `danger` for a state that is only off (Inactive): it reads as an error.",
   "Do not restyle a Tag with colour classes to get a tint; every tint is a `variant` or a `severity`.",
   "Do not round a Tag into a pill with a class: every Tag has the one control shape, so tags in a row line up."
+ ],
+ "channels": [
+  "app",
+  "chat"
  ]
 }

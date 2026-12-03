@@ -54,5 +54,9 @@
  "bestPractices": [
   "Keep the content to a number (`12`, `99+`); words belong in `tag` or `status-indicator`.",
   "Drive color from `variant` or `severity`, never a hardcoded color or a raw palette class."
+ ],
+ "channels": [
+  "app",
+  "chat"
  ]
 }

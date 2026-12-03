@@ -105,6 +105,7 @@ export const en = {
   waysInApp: 'App (Vue)',
   waysInDocs: 'Docs (Markdown)',
   waysInSite: 'Site (page JSON)',
+  waysInChat: 'Chat',
   waysInAgent: 'Agents',
   previewNote: 'Preview: the API may still change in a minor release until it is marked GA.',
   previewLink: 'How preview and GA work',

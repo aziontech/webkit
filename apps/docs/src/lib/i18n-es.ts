@@ -104,6 +104,7 @@ export const es: Messages = {
   waysInApp: 'App (Vue)',
   waysInDocs: 'Docs (Markdown)',
   waysInSite: 'Sitio (JSON de la página)',
+  waysInChat: 'Chat',
   waysInAgent: 'Agentes',
   previewNote:
     'Vista previa: la API todavía puede cambiar en una versión minor hasta que se marque como GA.',

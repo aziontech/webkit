@@ -66,6 +66,7 @@
     app: 'waysInApp',
     docs: 'waysInDocs',
     site: 'waysInSite',
+    chat: 'waysInChat',
     agent: 'waysInAgent'
   } as const satisfies Record<ComponentChannel, keyof Messages>
 

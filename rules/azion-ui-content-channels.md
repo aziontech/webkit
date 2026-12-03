@@ -19,7 +19,9 @@ An AI agent reaches every component, content or not, through every channel above
 finds the component and writes its Vue import, its Markdown tag or its page JSON through the MCP
 server `@aziontech/ui-mcp` (`search_components`, `get_component`), the catalog and the `llms/`
 files. Inside an AI chat, an app shows a component for a tool's result with the `tool` slot of the
-`ai/ai-chat` block, and for a typed answer with its `structured` slot. The four ways side by side:
+`ai/ai-chat` block, and for a typed answer with its `structured` slot. A fourth channel, `chat`,
+marks the components a model may draw itself at run time: they form the generative catalog
+(`catalog/generative.json`, skill `azion-ui-generative-ui`). The four ways side by side:
 [Ways to use a component](https://github.com/aziontech/webkit/blob/main/packages/ui/docs/WAYS_TO_USE.md).
 
 ## Do

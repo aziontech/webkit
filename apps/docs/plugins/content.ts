@@ -717,7 +717,7 @@ function specSections(name: string): Record<string, string> {
   return out
 }
 
-const WAYS_IN = ['app', 'docs', 'site'] as const
+const WAYS_IN = ['app', 'docs', 'site', 'chat'] as const
 
 export function waysIn(entry: CatalogEntry): ((typeof WAYS_IN)[number] | 'agent')[] {
   const listed = Array.isArray(entry.channels) ? (entry.channels as string[]) : []

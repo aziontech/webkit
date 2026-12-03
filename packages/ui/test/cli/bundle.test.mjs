@@ -370,7 +370,7 @@ test('the bundle is read from the repo-root layout: skills/, rules/, agents/, fr
   assert.ok(bundle.includes('rules/azion-ui-keyboard.md'))
   assert.ok(bundle.includes('rules/azion-ui-api-data.md'))
   assert.ok(bundle.includes('agents/azion-ui-advisor.md'))
-  assert.equal(bundle.filter((rel) => rel.startsWith('skills/')).length, 25)
+  assert.equal(bundle.filter((rel) => rel.startsWith('skills/')).length, 26)
 })
 
 test('copyAiBundle writes skills/, rules/, agents/ and fragments/ only — no legacy cli-templates/ copy', () => {

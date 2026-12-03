@@ -104,6 +104,7 @@ export const ptBR: Messages = {
   waysInApp: 'App (Vue)',
   waysInDocs: 'Docs (Markdown)',
   waysInSite: 'Site (JSON da página)',
+  waysInChat: 'Chat',
   waysInAgent: 'Agentes',
   previewNote: 'Prévia: a API ainda pode mudar em uma versão minor até ser marcada como GA.',
   previewLink: 'Como funcionam prévia e GA',
