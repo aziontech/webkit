@@ -2,7 +2,7 @@ import { chat, chatParamsFromRequestBody, type ModelMessage, toolDefinition } fr
 import { type FakeResponse, type FakeResponseStep, fakeText } from '@tanstack/ai/testing'
 import { stream } from '@tanstack/ai-vue'
 
-import { answerFor } from './assistant'
+import { answerFor, asksForMetrics } from './assistant'
 
 export const deployWorkload = toolDefinition({
   name: 'deploy_workload',
@@ -19,6 +19,48 @@ export const deployWorkload = toolDefinition({
   }
 })
 
+export const getMetrics = toolDefinition({
+  name: 'get_metrics',
+  description: 'Read the traffic of an application for the last hour',
+  inputSchema: {
+    type: 'object',
+    properties: {
+      application: { type: 'string' },
+      domain: { type: 'string' }
+    },
+    required: ['application', 'domain']
+  }
+})
+
+export interface AssistantMetrics {
+  requests: number
+  requestsTrend: number[]
+  cacheHitRatio: number
+  cacheHitRatioTrend: number[]
+  errorRate: number
+  errorRateTrend: number[]
+  latency: number
+  latencyTrend: number[]
+}
+
+export const sampleMetrics: AssistantMetrics = {
+  requests: 182400,
+  requestsTrend: [2810, 2960, 3020, 2940, 3110, 3240, 3180, 3050],
+  cacheHitRatio: 94.2,
+  cacheHitRatioTrend: [93.1, 93.4, 93.8, 93.6, 94.0, 94.1, 94.3, 94.2],
+  errorRate: 0.3,
+  errorRateTrend: [0.4, 0.3, 0.3, 0.4, 0.3, 0.2, 0.3, 0.3],
+  latency: 38,
+  latencyTrend: [41, 40, 39, 42, 38, 37, 39, 38]
+}
+
+export const getMetricsClient = getMetrics.client(
+  () =>
+    new Promise<AssistantMetrics>((resolve) => {
+      setTimeout(() => resolve(sampleMetrics), 900)
+    })
+)
+
 const deployWorkloadServer = deployWorkload.server(async () => ({
   status: 'live',
   build: 'b-4821'
@@ -29,8 +71,15 @@ const textOf = (message: ModelMessage | undefined): string =>
     ? message.content
     : (message?.content ?? []).map((part) => (part.type === 'text' ? part.content : '')).join('')
 
+const toolNameOf = (messages: ModelMessage[], callId: string | undefined): string =>
+  messages.flatMap((message) => message.toolCalls ?? []).find((call) => call.id === callId)
+    ?.function.name ?? ''
+
 const reply: FakeResponseStep = ({ request }): FakeResponse => {
   const last = request.messages[request.messages.length - 1]
+  if (last?.role === 'tool' && toolNameOf(request.messages, last.toolCallId) === 'get_metrics') {
+    return { text: answerFor('metrics').content }
+  }
   if (last?.role === 'tool') {
     return /denied|cancel/i.test(JSON.stringify(last.content))
       ? {
@@ -43,6 +92,18 @@ const reply: FakeResponseStep = ({ request }): FakeResponse => {
   const question = textOf(
     [...request.messages].reverse().find((message) => message.role === 'user')
   )
+  if (asksForMetrics(question)) {
+    return {
+      thinking: answerFor(question).reasoning,
+      text: 'Reading the traffic of shop.example.com for the last hour.',
+      toolCalls: [
+        {
+          name: 'get_metrics',
+          input: { application: 'acme-store', domain: 'shop.example.com' }
+        }
+      ]
+    }
+  }
   if (/deploy/i.test(question)) {
     return {
       thinking: 'The reader wants to deploy. Build b-4821 of storefront passed its checks.',
@@ -71,11 +132,14 @@ export const assistantConnection = stream(async function* (_messages, _data, _si
     runId: params.runId,
     parentRunId: params.parentRunId,
     ...(params.resume ? { resume: params.resume } : {}),
-    tools: [deployWorkloadServer]
+    tools: [deployWorkloadServer, getMetrics]
   })
 })
 
 export const assistantTools = {
+  get_metrics: {
+    title: 'Reading the traffic of shop.example.com'
+  },
   deploy_workload: {
     title: 'Deploying storefront to production',
     question: 'Allow `deploy_workload` on production?',
