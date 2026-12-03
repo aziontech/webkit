@@ -27,7 +27,7 @@ Each theme ties a product pillar to the ideas it should bring to mind. Write new
 | Observe | Analysis, insight, data-driven decisions  | "Act on insights close to where the data is created."                           |
 | Store   | Data, storage, databases at global scale  | "Keep data close to your users with SQL Database, Object Storage and KV Store." |
 
-Name products exactly as Content › Names lists them, and capitalize them; what a customer creates with a product stays lower case ("Customers use Firewall to protect their applications").
+Use the official product names, and capitalize them; what a customer creates with a product stays lower case ("Customers use Firewall to protect their applications").
 
 ## Do
 

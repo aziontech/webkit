@@ -388,11 +388,6 @@ export const en = {
       summary: 'The words of errors, empty states, confirmations and toasts.',
       lead: 'How to word errors, empty states, confirmations and toasts. Where each message goes stays in the Errors pattern under Product UI; this page is about the words.'
     },
-    contentGlossary: {
-      title: 'Glossary and translation',
-      summary: 'How Azion spells the technical words it uses most.',
-      lead: 'The approved terms in English, Portuguese and Spanish, and the words to avoid.'
-    },
     contentMessaging: {
       title: 'Messaging',
       summary: 'The headline, the tagline and the four themes Azion talks about.',
@@ -446,11 +441,6 @@ export const en = {
   },
   logo: 'Logo',
   illustration: 'Illustration and imagery',
-  productNames: 'Product and solution names',
-  productNamesLead: 'Every official Azion product and solution name, spelled as it is written.',
-  products: 'Products',
-  solutions: 'Solutions',
-  shortName: 'Short name',
   getStarted: 'Get started',
   overview: 'Overview',
   backTo: 'Back to {label}',
