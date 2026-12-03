@@ -59,6 +59,12 @@ The pages of this site are the same Markdown files an agent reads:
 - **llms.txt** (`node_modules/@aziontech/ui/llms/llms.txt`, also at [/llms.txt](/llms.txt)):
   one Markdown page per component, block and foundation, for an agent with no MCP.
 
+### Components inside an AI chat
+
+An agent reaches every component the same way an app, a docs page and a site page do, and an AI
+chat in your app can show one for a tool's result with the AiChat `tool` slot. See
+[Ways to use a component](./WAYS_TO_USE.md).
+
 ### The checks that hold the line
 
 - **Lint**: the ESLint plugin and the Stylelint config block a raw colour, a left or right utility

@@ -6,6 +6,7 @@ tooling that keeps every project using them on-pattern: an ESLint plugin (every 
 wires it all in one command.
 
 - **Docs site:** every component with its examples live beside their source, every block in every state, and the foundations.
+- **Ways to use a component:** [in an app, on a docs page, on a site page and through an AI agent](./docs/WAYS_TO_USE.md).
 - **Guidelines:** the one-page digest of how to use Azion UI on-pattern ships in the package, at `node_modules/@aziontech/ui/docs/GUIDELINES.md`.
 
 Install it and render a first component with the first three steps below. Using Claude Code, Cursor or

@@ -132,6 +132,7 @@ const PROPOSAL = {
   ],
   'product-ui': [
     '/product-ui',
+    '/product-ui/ways-to-use',
     '/components',
     '/blocks',
     '/patterns',

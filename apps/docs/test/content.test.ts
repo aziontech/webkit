@@ -15,7 +15,8 @@ import {
   renderGuidelinesFile,
   SPEC_SECTIONS,
   splitLead,
-  stripReviewerNotes
+  stripReviewerNotes,
+  waysIn
 } from '../plugins/content.ts'
 import { readBlocks, readCatalog } from '../plugins/paths.ts'
 import { usageKey, usageSections } from '../src/lib/token-usage.ts'
@@ -330,4 +331,17 @@ test('a link to a repository file opens a new tab and says so', async () => {
     /<a href="https:\/\/github\.com\/aziontech\/webkit\/[^"]+" target="_blank" rel="noopener noreferrer">the rules<span class="sr-only"> \(opens in a new tab\)<\/span><\/a>/
   )
   assert.match(html, /<a href="#start">the start<\/a>/)
+})
+
+test('a component page lists its ways in from the catalog channels, agents on every component', () => {
+  const catalog = readCatalog()
+  const ways = (name: string) => waysIn(catalog.imports[name] ?? { import: '', kind: 'component' })
+  assert.deepEqual(ways('stat-tile'), ['app', 'docs', 'site', 'agent'])
+  assert.deepEqual(ways('doc-callout'), ['app', 'docs', 'agent'])
+  assert.deepEqual(ways('hero-section'), ['app', 'site', 'agent'])
+  assert.deepEqual(ways('data-table'), ['app', 'agent'])
+  assert.deepEqual(ways('button'), ['app', 'agent'])
+  const page = readFileSync(new URL('../src/pages/component-page.vue', import.meta.url), 'utf8')
+  assert.match(page, /href="\/product-ui\/ways-to-use"/)
+  assert.match(page, /aria-labelledby="ways-in-label"/)
 })

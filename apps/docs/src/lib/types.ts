@@ -20,12 +20,15 @@ export type GuidelinesDoc = {
 }
 export type Row = Record<string, string>
 
+export type ComponentChannel = 'app' | 'docs' | 'site' | 'agent'
+
 export type ComponentDoc = {
   name: string
   import: string
   kind: string
   surface: string
   structure: string | null
+  channels: ComponentChannel[]
   purpose: string
   purposeRest: string
   useWhen: string[]

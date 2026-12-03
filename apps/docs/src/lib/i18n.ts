@@ -101,6 +101,11 @@ export const en = {
   install: 'Add to your project',
   states: 'States',
   stabilityPreview: 'Preview',
+  waysIn: 'Ways in',
+  waysInApp: 'App (Vue)',
+  waysInDocs: 'Docs (Markdown)',
+  waysInSite: 'Site (page JSON)',
+  waysInAgent: 'Agents',
   previewNote: 'Preview: the API may still change in a minor release until it is marked GA.',
   previewLink: 'How preview and GA work',
   guidelines: 'Guidelines',
@@ -397,6 +402,11 @@ export const en = {
       title: 'Writing style',
       summary: 'Spelling, punctuation, numbers and capitals outside the product interface.',
       lead: 'Spelling, punctuation, numbers and capitals for everything Azion writes outside the product interface.'
+    },
+    productUiWaysToUse: {
+      title: 'Ways to use a component',
+      summary: 'One component, four ways in: app, docs page, site page and AI agent.',
+      lead: 'How the same component reaches an app, a docs page, a site page and an AI agent, and which kinds of component take which way.'
     },
     productUiDemos: {
       title: 'Demos',

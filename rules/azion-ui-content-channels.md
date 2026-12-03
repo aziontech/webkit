@@ -13,6 +13,15 @@ is usable through all three unless the Azion UI channel registry records why not
 The catalog lists the channels a component is wired for (`channels` on its entry, and the
 `channels` legend at the top), so `get_component` tells you which ways in exist before you write.
 
+## Agents
+
+An AI agent reaches every component, content or not, through every channel above. A coding agent
+finds the component and writes its Vue import, its Markdown tag or its page JSON through the MCP
+server `@aziontech/ui-mcp` (`search_components`, `get_component`), the catalog and the `llms/`
+files. Inside an AI chat, an app shows a component for a tool's result with the `tool` slot of the
+`ai/ai-chat` block, and for a typed answer with its `structured` slot. The four ways side by side:
+[Ways to use a component](https://github.com/aziontech/webkit/blob/main/packages/ui/docs/WAYS_TO_USE.md).
+
 ## Do
 
 - Use the same data shape in every channel. The Markdown attribute values and the page JSON

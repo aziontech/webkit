@@ -1094,6 +1094,18 @@ function foundations(catalog) {
       summary:
         'Start from a block, find a component, import it tree-shakeably, app-level setup and the quality checklist.',
       body: [withoutTitle(usage ?? ''), withoutTitle(section(guidelines, /^## Part B/))]
+    },
+    {
+      slug: 'ways-to-use',
+      title: 'Ways to use a component',
+      summary:
+        'One component, four ways in: an app in Vue, a docs page in Markdown, a site page in JSON and an AI agent, with the kinds of component each way takes.',
+      body: [withoutTitle(readRepo('packages/ui/docs/WAYS_TO_USE.md') ?? '')],
+      compact: [
+        section(readRepo('packages/ui/docs/WAYS_TO_USE.md'), /^## The four ways in/),
+        section(readRepo('packages/ui/docs/WAYS_TO_USE.md'), /^## Which components take/),
+        'The same StatTile in each way, and the AiChat `tool` slot, in full: `foundations/ways-to-use.md`.'
+      ]
     }
   ]
   pages.push(...assetPages(catalog))
