@@ -2219,7 +2219,7 @@ has to reject the wrong one.
 | App (Vue) | a developer, in an app, a block or a page | `import StatTile from '@aziontech/ui/stat-tile'` | every component |
 | Docs (Markdown) | a docs author, in a Markdown page | a tag `DocMarkdown` renders: `<StatTile label="…" value={48210} />` | content components |
 | Site (page JSON) | the marketing site's page files | an entry `SitePage` renders: a page section by `_id`, or a scene inside a band | page sections and content components |
-| Agents | an AI coding agent, or an AI chat in your app | the MCP server, the catalog, the llms files and the skills; the AiChat `tool` slot | every component |
+| Agents | an AI coding agent, or an AI chat in your app | the MCP server, the catalog, the llms files and the skills; generative UI in a chat | every component |
 
 ## Which components take which way
 
@@ -2238,7 +2238,29 @@ A few content components are app-only, because a person works in them: `DataTabl
 `LogViewer` and `Trace`. On a docs or site page, show the same content as a Markdown pipe table, a
 code fence or `CodeBlock`, a `Chart` or a `FlowDiagram`.
 
-The same StatTile in each way, and the AiChat `tool` slot, in full: `foundations/ways-to-use.md`.
+The same StatTile in each way, in full: `foundations/ways-to-use.md`.
+
+---
+
+<!-- foundations/generative-ui.md -->
+
+# Generative UI
+
+> A model answers with Azion UI components: the controlled, declarative and open-ended levels, the tree, the generative catalog, actions, the chat convention, the MCP tools and the A2UI adapter.
+
+## Three levels
+
+| Level | Who decides the view | What you use |
+| --- | --- | --- |
+| Controlled | Your app maps a tool to its own component | The AiChat `tool` and `structured` slots |
+| Declarative | The model writes a tree from a catalog | `GenerativeView` and the generative catalog |
+| Open-ended | A tool returns its own HTML app | `McpAppFrame`, a sandboxed frame for MCP Apps |
+
+Start with the controlled level: when your app already knows how to show a tool's result, draw
+your own component in the `tool` slot. Reach for the declarative level when the model should
+choose how to show an answer. Use the open-ended level only for an MCP server's own widget.
+
+The tree format, the catalog, safety, actions, the `render_ui` chat convention, the MCP tools and the A2UI mapping, in full: `foundations/generative-ui.md`.
 
 ---
 

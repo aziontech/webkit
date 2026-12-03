@@ -9,12 +9,12 @@ ways it supports under **Ways in**.
 
 ## The four ways in
 
-| Way              | Who writes it                                 | How                                                                                | Which components                     |
-| ---------------- | --------------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------ |
-| App (Vue)        | a developer, in an app, a block or a page     | `import StatTile from '@aziontech/ui/stat-tile'`                                   | every component                      |
-| Docs (Markdown)  | a docs author, in a Markdown page             | a tag `DocMarkdown` renders: `<StatTile label="…" value={48210} />`                | content components                   |
-| Site (page JSON) | the marketing site's page files               | an entry `SitePage` renders: a page section by `_id`, or a scene inside a band     | page sections and content components |
-| Agents           | an AI coding agent, or an AI chat in your app | the MCP server, the catalog, the llms files and the skills; the AiChat `tool` slot | every component                      |
+| Way              | Who writes it                                 | How                                                                                 | Which components                     |
+| ---------------- | --------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------ |
+| App (Vue)        | a developer, in an app, a block or a page     | `import StatTile from '@aziontech/ui/stat-tile'`                                    | every component                      |
+| Docs (Markdown)  | a docs author, in a Markdown page             | a tag `DocMarkdown` renders: `<StatTile label="…" value={48210} />`                 | content components                   |
+| Site (page JSON) | the marketing site's page files               | an entry `SitePage` renders: a page section by `_id`, or a scene inside a band      | page sections and content components |
+| Agents           | an AI coding agent, or an AI chat in your app | the MCP server, the catalog, the llms files and the skills; generative UI in a chat | every component                      |
 
 ## One component, four ways
 
@@ -107,43 +107,10 @@ and rules. The agent then asks the server:
 An agent with no MCP server reads the same facts from `catalog.json` and the `llms/` files in the
 package.
 
-**An AI chat in your app** shows a component for a tool's result. The `ai/ai-chat` block (and
-`ai/ai-chat-drawer`) keeps the record of each tool call and gives you a `tool` slot under it. Render
-your component there for the tools you choose; every other tool keeps only its record. The
-`structured` slot does the same for a typed answer, in place of its JSON.
-
-```vue
-<script setup lang="ts">
-  import StatTile from '@aziontech/ui/stat-tile'
-  import type { AiChatToolResultPart } from '@aziontech/ui/utils/ai-chat'
-
-  import AiChat from './ai-chat.vue'
-
-  const metricsOf = (result?: AiChatToolResultPart) =>
-    typeof result?.content === 'string' ? JSON.parse(result.content) : null
-</script>
-
-<template>
-  <AiChat :messages="messages">
-    <template #tool="{ call, result, status }">
-      <StatTile
-        v-if="call.name === 'get_firewall_metrics' && status === 'success'"
-        label="Blocked threats"
-        :value="metricsOf(result)?.blocked"
-        :delta="metricsOf(result)?.delta"
-        delta-label="vs previous 24 hours"
-        inverse
-      />
-    </template>
-  </AiChat>
-</template>
-```
-
-**A model can draw the view itself.** The components tagged **Chat** on their page (charts, stat
-tiles, key-value lists, tables, timelines, alerts, tags and `Button` for an action) form the
-generative catalog: a model answers with a tree of them, `{ component, props, children, key }`, and
-the app checks and draws it. See the skill
-[`azion-ui-generative-ui`](https://github.com/aziontech/webkit/blob/main/skills/azion-ui-generative-ui/SKILL.md).
+**An AI chat in your app** shows Azion UI components in its answers. Your app can draw its own
+component for a tool's result in the AiChat `tool` slot, or let the model write a tree of the
+components tagged **Chat** on their page and draw it with `GenerativeView`. Both, with the catalog,
+the MCP tools and A2UI, are on the [Generative UI](https://github.com/aziontech/webkit/blob/main/packages/ui/docs/GENERATIVE_UI.md) page.
 
 ## Which components take which way
 
