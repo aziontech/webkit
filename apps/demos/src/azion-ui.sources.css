@@ -102,6 +102,7 @@
 @source "../node_modules/@aziontech/ui/src/components/ai/generative-view/composables/use-generative-view-plan.ts";
 @source "../node_modules/@aziontech/ui/src/components/ai/generative-view/generative-view.vue";
 @source "../node_modules/@aziontech/ui/src/components/ai/generative-view/lib/components.ts";
+@source "../node_modules/@aziontech/ui/src/components/ai/generative-view/lib/dev.ts";
 @source "../node_modules/@aziontech/ui/src/components/ai/generative-view/lib/guard.ts";
 @source "../node_modules/@aziontech/ui/src/components/ai/generative-view/lib/loaders.ts";
 @source "../node_modules/@aziontech/ui/src/components/ai/generative-view/lib/placeholders.ts";
