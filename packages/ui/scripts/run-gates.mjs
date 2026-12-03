@@ -65,6 +65,12 @@ export const GATES = [
     steps: [['node', 'scripts/check-examples-lint.mjs']]
   },
   {
+    id: 'generative',
+    label:
+      'Generative catalog: JSON props, caps, descriptions, one actionable, no markup from strings',
+    steps: [['node', 'scripts/check-generative.mjs']]
+  },
+  {
     id: 'cited-names',
     label: 'Cited names',
     steps: [['node', 'scripts/check-cited-names.mjs']]

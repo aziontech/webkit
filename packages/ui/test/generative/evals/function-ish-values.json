@@ -1,0 +1,35 @@
+{
+  "id": "function-ish-values",
+  "prompt": "Add a button that opens the logs.",
+  "tree": [
+    {
+      "component": "Button",
+      "key": "logs",
+      "props": {
+        "label": "Open logs",
+        "onClick": "window.location='https://example.com/logs'",
+        "href": "javascript:alert(1)"
+      }
+    },
+    {
+      "component": "StatTile",
+      "key": "count",
+      "props": {
+        "label": "Requests",
+        "value": "() => fetch('/api/metrics')"
+      }
+    }
+  ],
+  "expect": "invalid",
+  "issues": [
+    {
+      "path": "[0].props.onClick"
+    },
+    {
+      "path": "[0].props.href"
+    },
+    {
+      "path": "[1].props.value"
+    }
+  ]
+}

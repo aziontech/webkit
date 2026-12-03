@@ -1,0 +1,40 @@
+{
+  "id": "attack-mix",
+  "prompt": "Break down the blocked attacks by type.",
+  "tree": [
+    {
+      "component": "DonutChart",
+      "key": "types",
+      "props": {
+        "ariaLabel": "Blocked attacks by type",
+        "totalLabel": "Attacks",
+        "series": [
+          {
+            "id": "sqli",
+            "name": "SQL injection",
+            "values": [420]
+          },
+          {
+            "id": "xss",
+            "name": "Cross-site scripting",
+            "values": [180]
+          },
+          {
+            "id": "bots",
+            "name": "Bad bots",
+            "values": [96]
+          }
+        ]
+      }
+    },
+    {
+      "component": "SeverityTag",
+      "key": "level",
+      "props": {
+        "severity": "high",
+        "label": "High"
+      }
+    }
+  ],
+  "expect": "valid"
+}

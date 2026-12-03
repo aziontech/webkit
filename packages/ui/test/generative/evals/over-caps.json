@@ -1,0 +1,79 @@
+{
+  "id": "over-caps",
+  "prompt": "Plot every edge location separately.",
+  "tree": [
+    {
+      "component": "Chart",
+      "key": "too-many",
+      "props": {
+        "labels": ["10:00"],
+        "series": [
+          {
+            "id": "s0",
+            "name": "Location 0",
+            "values": [0]
+          },
+          {
+            "id": "s1",
+            "name": "Location 1",
+            "values": [1]
+          },
+          {
+            "id": "s2",
+            "name": "Location 2",
+            "values": [2]
+          },
+          {
+            "id": "s3",
+            "name": "Location 3",
+            "values": [3]
+          },
+          {
+            "id": "s4",
+            "name": "Location 4",
+            "values": [4]
+          },
+          {
+            "id": "s5",
+            "name": "Location 5",
+            "values": [5]
+          },
+          {
+            "id": "s6",
+            "name": "Location 6",
+            "values": [6]
+          },
+          {
+            "id": "s7",
+            "name": "Location 7",
+            "values": [7]
+          },
+          {
+            "id": "s8",
+            "name": "Location 8",
+            "values": [8]
+          }
+        ]
+      }
+    },
+    {
+      "component": "Alert",
+      "key": "long",
+      "props": {
+        "severity": "info",
+        "title": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      }
+    }
+  ],
+  "expect": "invalid",
+  "issues": [
+    {
+      "path": "[0].props.series",
+      "message": "8"
+    },
+    {
+      "path": "[1].props.title",
+      "message": "300"
+    }
+  ]
+}

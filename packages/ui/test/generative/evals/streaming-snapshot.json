@@ -1,0 +1,39 @@
+{
+  "id": "streaming-snapshot",
+  "prompt": "Chart requests per hour (the answer is still streaming).",
+  "tree": [
+    {
+      "component": "Chart",
+      "key": "requests",
+      "props": {
+        "labels": ["10:00", "11:00"],
+        "series": [
+          {
+            "id": "requests",
+            "values": [48210]
+          }
+        ]
+      },
+      "children": [
+        {
+          "component": "ChartAxis",
+          "key": "x",
+          "props": {}
+        },
+        {
+          "component": "ChartLi",
+          "key": "line"
+        }
+      ]
+    },
+    {
+      "component": "Alert",
+      "key": "note",
+      "props": {
+        "severity": "inf"
+      }
+    }
+  ],
+  "expect": "valid",
+  "partial": true
+}
