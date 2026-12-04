@@ -80,6 +80,18 @@ describe('shell/shell-docs page bodies', () => {
     expect(view.queryByText('Ready to build?')).toBeNull()
   })
 
+  it('names every Landing section by its heading without joining the outline (A7-R6-9)', () => {
+    const view = render(Landing)
+    const sections = view.container.querySelectorAll('section[aria-labelledby]')
+    expect(sections.length).toBeGreaterThanOrEqual(6)
+    for (const section of sections) {
+      const label = document.getElementById(section.getAttribute('aria-labelledby') ?? '')
+      expect(label).toBeTruthy()
+      expect(section.querySelector('h2')?.contains(label)).toBe(true)
+      expect(section.querySelector('h2')?.hasAttribute('id')).toBe(false)
+    }
+  })
+
   it('outlines its stand-in guide when rendered alone', async () => {
     const view = render(DocsShell)
     const rail = await view.findByTestId('doc-layout__aside')

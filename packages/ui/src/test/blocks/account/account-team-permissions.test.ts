@@ -1,8 +1,10 @@
-import { cleanup, fireEvent, render, waitFor } from '@testing-library/vue'
+import { cleanup, fireEvent, render, waitFor, within } from '@testing-library/vue'
 import { afterEach, describe, expect, it } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
 import AccountTeamPermissions from '../../../../blocks/account/account-team-permissions/account-team-permissions.vue'
+import CreateTeamPage from '../../../../blocks/account/account-team-permissions/parts/create-team-page.vue'
+import EditTeamPage from '../../../../blocks/account/account-team-permissions/parts/edit-team-page.vue'
 import CreateTeam from '../../../../blocks/account/account-team-permissions/variants/create-team.vue'
 import EditTeam from '../../../../blocks/account/account-team-permissions/variants/edit-team.vue'
 import { expectNoA11yViolations } from '../../axe'
@@ -282,5 +284,29 @@ describe('account/account-team-permissions keyboard', () => {
     name.focus()
     expect(pressShortcut('s', name).defaultPrevented).toBe(true)
     await waitFor(() => expect(save.getAttribute('aria-busy')).toBe('true'))
+  })
+})
+
+describe('account/account-team-permissions parts are props in, events out (A7-R6-3)', () => {
+  it('EditTeam emits the values and delete, and says nothing itself', async () => {
+    const view = render(EditTeamPage)
+    await fireEvent.update(view.getByLabelText(/^Name\b/), 'Platform')
+    await userEvent.click(view.getByRole('button', { name: 'Save changes' }))
+    expect(view.emitted<[{ name: string }]>('submit')?.[0]?.[0]?.name).toBe('Platform')
+    await userEvent.click(view.getByRole('button', { name: 'Delete team' }))
+    const dialog = await view.findByRole('alertdialog', { name: 'Delete team' })
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Delete team' }))
+    expect(view.emitted('delete')).toHaveLength(1)
+    await new Promise((resolve) => setTimeout(resolve, 900))
+    expect(document.body.textContent).not.toMatch(/updated\.|deleted\./)
+  })
+
+  it('CreateTeam emits the values instead of announcing a team it never created', async () => {
+    const view = render(CreateTeamPage)
+    await userEvent.type(view.getByLabelText(/^Name/), 'Support')
+    await fireEvent.click(buttonByText('Create'))
+    expect(view.emitted<[{ name: string }]>('submit')?.[0]?.[0]?.name).toBe('Support')
+    await new Promise((resolve) => setTimeout(resolve, 900))
+    expect(document.body.textContent).not.toContain('created with')
   })
 })

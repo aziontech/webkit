@@ -248,6 +248,7 @@
         </div>
 
         <EmptyState
+          :heading-level="3"
           v-if="!loading && history.length === 0"
           :title="emptyTitle"
           :description="
@@ -277,6 +278,7 @@
           :loading-count="5"
           time-format="utc"
           aria-label="Contribution history"
+          :heading-level="3"
         >
           <Timeline.Group
             v-for="month in history"

@@ -240,7 +240,7 @@
                 </span>
               </span>
               <i
-                class="az az-arrow-right hidden shrink-0 text-body-xs text-(--text-muted) sm:block"
+                class="az az-arrow-right hidden shrink-0 text-body-xs text-(--text-muted) sm:block rtl:-scale-x-100"
                 aria-hidden="true"
               />
               <span

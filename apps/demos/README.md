@@ -92,15 +92,18 @@ content changes, which `npx @aziontech/ui diff <file>` lists:
   stops above the demo bar, like `create-ticket` and `onboarding-form` (`h-(--demo-viewport-height)`).
 - `settings-form` is the Preferences page: the General band (full name and email) is dropped, since
   `/profile` owns them, the page is titled Preferences and its first band Time and language.
-- `table-view` stacks its rows on a phone and hands Delete to the page, which opens the shared
-  delete dialog route.
+- `table-view` hands Delete to the page, which opens the shared delete dialog route, so the copy
+  drops the block's own delete dialog (and its `deleting`, `deleteError` and `delete`). It keeps the
+  block's columns: no `stackable` on a resource index, and ID, Domains and Last modified hide on a
+  narrow table (`narrow: false`).
 - `resource-detail` and `edit-resource` share one header and one tab set: the resource name, then
   Overview, Versions, Build, Deployments and Settings. Settings on the detail opens the edit page;
   the edit page asks before a route change drops unsaved edits, as `settings-form` does.
 - `async-submit` takes the service `name` and leaves the toasts to `src/lib/deploy.ts`, so the run
   reports back after you leave the page.
 - The `ai-chat` copies call the assistant the Agent, and the chat history lives in the shell's
-  side menu (`src/components/copilot-history.vue`), so the block's own history panel is left out.
+  side menu (`src/components/copilot-history.vue`): the pages pass `:history="false"`, and the copy
+  drops the history part it then never renders.
 - `create-ticket`'s header shows the demo account.
 - `ai-chat-drawer` changes only the order of its imports; `src/pages/ai-chat-drawer-page.vue` starts it closed and
   passes it the assistant's model, tools and views.

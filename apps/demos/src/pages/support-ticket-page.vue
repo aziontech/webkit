@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import ConsoleLayout from '@aziontech/ui/console-layout'
   import { toast } from '@aziontech/ui/toast'
   import { copyText } from '@aziontech/ui/utils/clipboard'
@@ -80,13 +81,39 @@
     }
     if (action === 'print') globalThis.print()
     if (action === 'spam' || action === 'delete') {
-      deleteTickets([id])
-      toast.success(
-        action === 'spam' ? `Ticket #${id} was marked as spam.` : `Ticket #${id} was deleted.`,
-        { closable: true }
-      )
-      router.push('/support')
+      pendingAction.value = action
+      confirmOpen.value = true
     }
+  }
+
+  const pendingAction = ref<'spam' | 'delete'>('delete')
+  const confirmOpen = ref(false)
+  const confirmCopy = computed(() => {
+    const id = record.value?.id ?? ''
+    return pendingAction.value === 'spam'
+      ? {
+          title: `Mark ticket #${id} as spam?`,
+          description: 'The ticket leaves the inbox and is filed as spam.',
+          confirmLabel: 'Mark as spam'
+        }
+      : {
+          title: `Delete ticket #${id}?`,
+          description: 'The ticket, its messages and its notes are removed. This cannot be undone.',
+          confirmLabel: 'Delete ticket'
+        }
+  })
+
+  const onConfirmAction = () => {
+    const action = pendingAction.value
+    if (!record.value) return
+    const { id } = record.value
+    confirmOpen.value = false
+    deleteTickets([id])
+    toast.success(
+      action === 'spam' ? `Ticket #${id} was marked as spam.` : `Ticket #${id} was deleted.`,
+      { closable: true }
+    )
+    router.push('/support')
   }
 
   const onMerge = () =>
@@ -111,6 +138,14 @@
     @merge="onMerge"
     @ticket-action="onAction"
     @reopen="setStatus(record.id, 'Open')"
+  />
+  <ConfirmDialog
+    v-model:open="confirmOpen"
+    variant="danger"
+    :title="confirmCopy.title"
+    :description="confirmCopy.description"
+    :confirm-label="confirmCopy.confirmLabel"
+    @confirm="onConfirmAction"
   />
   <SupportNotFound
     label="Ticket"

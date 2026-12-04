@@ -1,4 +1,5 @@
 import type { TeamPermissionsTeam } from './account-team-permissions.vue'
+import type { EditTeamRecord, EditTeamUser } from './parts/edit-team-page.vue'
 
 export const sampleTeams: TeamPermissionsTeam[] = [
   {
@@ -74,3 +75,27 @@ export const sampleTeams: TeamPermissionsTeam[] = [
     status: 'Inactive'
   }
 ]
+
+export const sampleAccountUsers: EditTeamUser[] = [
+  { email: 'ava.wilson@example.com', name: 'Ava Wilson' },
+  { email: 'brian.hughes@example.com', name: 'Brian Hughes' },
+  { email: 'chloe.park@example.com', name: 'Chloe Park' },
+  { email: 'dylan.ross@example.com', name: 'Dylan Ross' },
+  { email: 'ella.grant@example.com', name: 'Ella Grant' },
+  { email: 'finn.walsh@example.com', name: 'Finn Walsh' }
+]
+
+export const sampleEditedTeam: EditTeamRecord = {
+  name: 'Developers',
+  description: 'Builds and ships applications and their domains.',
+  active: true,
+  permissions: [
+    'applications.view',
+    'applications.edit',
+    'domains.view',
+    'domains.edit',
+    'metrics.view',
+    'logs.view'
+  ],
+  members: ['ava.wilson@example.com', 'brian.hughes@example.com', 'chloe.park@example.com']
+}

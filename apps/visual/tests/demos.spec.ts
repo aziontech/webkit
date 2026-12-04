@@ -272,6 +272,21 @@ test.describe('demo flows', () => {
     ).toBeVisible()
   })
 
+  test('ticket → Delete ticket asks first and keeps the ticket on Cancel', async ({ page }) => {
+    await page.goto(`${DEMOS}/support/tickets/${TICKET}`)
+    await page.getByRole('button', { name: 'More ticket actions' }).click()
+    await page.getByRole('menuitem', { name: 'Delete ticket' }).click()
+    const dialog = page.getByRole('alertdialog', { name: `Delete ticket #${TICKET}?` })
+    await expect(dialog).toBeVisible()
+    await dialog.getByRole('button', { name: 'Cancel' }).click()
+    await expect(page).toHaveURL(new RegExp(`/support/tickets/${TICKET}$`))
+    await page.getByRole('button', { name: 'More ticket actions' }).click()
+    await page.getByRole('menuitem', { name: 'Delete ticket' }).click()
+    await dialog.getByRole('button', { name: 'Delete ticket' }).click()
+    await expect(page).toHaveURL(/\/support$/)
+    await expect(toastTitle(page, `Ticket #${TICKET} was deleted.`)).toBeVisible()
+  })
+
   test('onboarding → plan', async ({ page }) => {
     await page.goto(`${DEMOS}/onboarding`)
     await page.getByRole('button', { name: 'Next', exact: true }).click()

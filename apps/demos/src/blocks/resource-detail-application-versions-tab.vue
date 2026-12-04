@@ -76,7 +76,7 @@
           </template>
           <template #cell-name="{ value }">
             <span class="flex min-w-0 items-center gap-(--spacing-xs)">
-              <span class="truncate font-(family-name:--font-code) text-body-sm">{{ value }}</span>
+              <span class="truncate text-body-code-sm">{{ value }}</span>
               <span
                 v-if="value === latest"
                 class="shrink-0 text-body-sm text-(--text-muted)"

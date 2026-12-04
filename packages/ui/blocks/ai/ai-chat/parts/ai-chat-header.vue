@@ -14,7 +14,8 @@
 
   const props = defineProps<{
     empty: boolean
-    historyOpen: boolean
+    /** Whether the history panel is open; null when the chat has no history, which drops both toggles. */
+    historyOpen: boolean | null
     conversationKey: string | null
   }>()
 
@@ -56,7 +57,10 @@
 <template>
   <header :class="HEADER_CLASS">
     <div class="flex min-w-0 items-center gap-(--spacing-xs)">
-      <span :class="FLOATING_CLASS">
+      <span
+        v-if="historyOpen !== null"
+        :class="FLOATING_CLASS"
+      >
         <IconButton
           icon="az az-menu"
           aria-label="Open conversation history"
@@ -64,11 +68,14 @@
           @click="emit('open-history', $event)"
         />
       </span>
-      <span class="pointer-events-auto inline-flex max-md:hidden">
+      <span
+        v-if="historyOpen !== null"
+        class="pointer-events-auto inline-flex max-md:hidden"
+      >
         <IconButton
           icon="az az-history"
           :aria-label="historyOpen ? 'Hide conversation history' : 'Show conversation history'"
-          :aria-expanded="historyOpen"
+          :aria-expanded="Boolean(historyOpen)"
           aria-controls="ai-chat-history"
           variant="ghost"
           size="medium"

@@ -12,9 +12,35 @@
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
-  import { toast } from '@aziontech/ui/toast'
   import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
-  import { computed, nextTick, reactive, ref } from 'vue'
+  import { computed, nextTick, reactive, ref, watch } from 'vue'
+
+  import { sampleWaitingRoomSettings } from '../sample'
+
+  /** The Waiting Room settings the form edits, and the values Save sends. */
+  export interface WaitingRoomSettings {
+    enabled: boolean
+    /** Requests per second let in, as typed. */
+    capacity: string
+    title: string
+    /** Session length in minutes. */
+    session: string
+  }
+
+  const props = withDefaults(
+    defineProps<{
+      /** The saved settings; a new value after a save resets what Discard returns to. Left out, the sample renders. */
+      settings?: WaitingRoomSettings
+      /** The save is in flight: Discard locks and Save spins. */
+      loading?: boolean
+    }>(),
+    { settings: undefined, loading: false }
+  )
+
+  const emit = defineEmits<{
+    /** A valid Save: run the request, then pass the saved settings back as `settings`. */
+    submit: [values: WaitingRoomSettings]
+  }>()
 
   interface FormErrors {
     capacity?: string
@@ -29,11 +55,11 @@
     { value: '60', label: '1 hour' }
   ]
 
-  const saved = ref({ enabled: true, capacity: '400', title: 'You are in line', session: '15' })
+  const saved = computed(() => props.settings ?? sampleWaitingRoomSettings)
   const form = reactive({ ...saved.value })
   const dirty = computed(() => JSON.stringify(form) !== JSON.stringify(saved.value))
   const submitted = ref(false)
-  const saving = ref(false)
+  const saving = computed(() => props.loading)
   const formEl = ref<HTMLElement | null>(null)
 
   const errors = computed((): FormErrors => {
@@ -59,18 +85,13 @@
       nextTick(() => formEl.value?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus())
       return
     }
-    saving.value = true
-    setTimeout(() => {
-      saved.value = { ...form }
-      saving.value = false
-      submitted.value = false
-      toast.success('Waiting Room settings saved.', {
-        description: form.enabled
-          ? `storefront queues visitors above ${form.capacity} requests per second.`
-          : 'The queue is off; every visitor goes straight in.'
-      })
-    }, 800)
+    emit('submit', { ...form })
   }
+
+  watch(saved, (next) => {
+    Object.assign(form, next)
+    submitted.value = false
+  })
 
   const onSaveShortcut = () => {
     if (!dirty.value || saving.value) return

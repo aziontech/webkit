@@ -15,13 +15,35 @@
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
-  import { toast } from '@aziontech/ui/toast'
   import {
     toAriaKeyshortcuts,
     useShortcuts,
     useShortcutsEnabled
   } from '@aziontech/ui/use-shortcuts'
-  import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
+  import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
+
+  /** The values Create database sends. */
+  export interface CreateDatabaseValues {
+    name: string
+    active: boolean
+  }
+
+  const props = withDefaults(
+    defineProps<{
+      /** The create request is in flight: the form locks and Create spins. */
+      saving?: boolean
+      /** Why the API refused the name (taken, reserved); shown under Name when the request ends. */
+      nameError?: string
+      /** Why the create failed otherwise; set when the request ends, the entries stay unsaved for a retry. */
+      error?: string
+    }>(),
+    { saving: false, nameError: '', error: '' }
+  )
+
+  const emit = defineEmits<{
+    /** A valid Create: run the request; end it with `nameError`, `error` or a success toast. */
+    submit: [values: CreateDatabaseValues]
+  }>()
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const breadcrumb = [{ label: 'Databases', href: '/databases' }, { label: 'Create database' }]
@@ -35,11 +57,10 @@
     nameKind: 'required'
   })
   const advancedOpen = ref(false)
-  const submitting = ref(false)
+  const submitting = computed(() => props.saving)
   const nameInputEl = ref<InstanceType<typeof Input> | null>(null)
 
   const NAME_PATTERN = /^[A-Za-z0-9-]{6,50}$/
-  const TAKEN = ['acme-store', 'feature-flags']
 
   const validate = () => {
     const name = form.name.trim()
@@ -60,56 +81,28 @@
     nameInputEl.value?.focus()
   }
 
-  const CREATE_TOAST = 'create-database'
-  let timer: ReturnType<typeof setTimeout> | undefined
-
   const submit = () => {
     if (submitting.value) return
     if (!validate()) {
       focusName()
       return
     }
-    const name = form.name.trim()
-    submitting.value = true
-    toast.dismiss(CREATE_TOAST)
-    clearTimeout(timer)
-    timer = setTimeout(() => {
-      submitting.value = false
-      if (TAKEN.includes(name.toLowerCase())) {
-        errors.nameKind = 'invalid'
-        errors.name = `A database named ${name} already exists. Pick another name.`
-        focusName()
-        return
-      }
-      if (name.toLowerCase().startsWith('offline')) {
-        toast.error("The database wasn't created.", {
-          id: CREATE_TOAST,
-          description: "The request didn't reach the server. Your entries are kept.",
-          action: { label: 'Retry', onClick: () => submit() }
-        })
-        return
-      }
-      baseline.value = JSON.stringify(form)
-      toast.success(`Database ${name} created.`, {
-        id: CREATE_TOAST,
-        description: 'It is empty. Create a table or run a query to add one.',
-        actions: [
-          { label: 'Open database', onClick: () => {} },
-          { label: 'Create table', onClick: () => {} }
-        ]
-      })
-    }, 900)
+    emit('submit', { name: form.name.trim(), active: form.active })
   }
+
+  watch(submitting, (now, before) => {
+    if (!before || now) return
+    if (props.nameError) {
+      errors.nameKind = 'invalid'
+      errors.name = props.nameError
+      focusName()
+    } else if (!props.error) baseline.value = JSON.stringify(form)
+  })
 
   const cancel = () => {
     Object.assign(form, blank())
     Object.assign(errors, { name: '', nameKind: 'required' })
   }
-
-  onBeforeUnmount(() => {
-    clearTimeout(timer)
-    toast.dismiss(CREATE_TOAST)
-  })
 
   const formEl = ref<HTMLFormElement | null>(null)
 

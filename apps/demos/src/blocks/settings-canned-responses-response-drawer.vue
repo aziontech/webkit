@@ -9,12 +9,18 @@
   import DropdownMenu, { type DropdownMenuItemValue } from '@aziontech/ui/dropdown-menu'
   import Field from '@aziontech/ui/field'
   import Input from '@aziontech/ui/input'
+  import Kbd from '@aziontech/ui/kbd'
   import MarkdownEditor from '@aziontech/ui/markdown-editor'
   import PanelBody from '@aziontech/ui/panel-body'
   import PanelFooter from '@aziontech/ui/panel-footer'
   import PanelHeader from '@aziontech/ui/panel-header'
   import RadioGroup from '@aziontech/ui/radio-group-root'
   import Select from '@aziontech/ui/select'
+  import {
+    toAriaKeyshortcuts,
+    useShortcuts,
+    useShortcutsEnabled
+  } from '@aziontech/ui/use-shortcuts'
   import { useUnsavedChanges } from '@aziontech/ui/use-unsaved-changes'
   import { computed, nextTick, reactive, ref, useId, watch } from 'vue'
 
@@ -133,6 +139,17 @@
   )
 
   const editorEl = ref<InstanceType<typeof MarkdownEditor> | null>(null)
+  const formEl = ref<HTMLFormElement | null>(null)
+  const { enabled: shortcutsEnabled } = useShortcutsEnabled()
+
+  useShortcuts({
+    keys: 'meta+enter',
+    label: 'Save response',
+    group: 'Drawer',
+    element: formEl,
+    when: () => open.value && !props.saving,
+    handler: () => formEl.value?.requestSubmit()
+  })
 
   const tokenOf = (value: DropdownMenuItemValue) => `{{${value}}}`
 
@@ -171,6 +188,7 @@
   >
     <DrawerContent>
       <form
+        ref="formEl"
         class="flex min-h-0 flex-1 flex-col"
         :aria-label="editing ? 'Edit response' : 'New response'"
         novalidate
@@ -328,12 +346,20 @@
               @click="drawerOpen = false"
             />
             <Button
-              label="Save response"
               variant="primary"
               size="medium"
               type="submit"
               :loading="saving"
-            />
+              :aria-keyshortcuts="shortcutsEnabled ? toAriaKeyshortcuts('meta+enter') : undefined"
+            >
+              Save response
+              <Kbd
+                meta
+                key-name="enter"
+                size="small"
+                aria-hidden="true"
+              />
+            </Button>
           </div>
         </PanelFooter>
       </form>

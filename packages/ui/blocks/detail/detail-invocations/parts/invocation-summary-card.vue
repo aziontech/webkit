@@ -200,7 +200,7 @@
         <div class="flex min-w-0 flex-1 basis-(--container-2xs) items-center gap-(--spacing-xs)">
           <i
             :data-severity="severity"
-            class="az az-arrow-right shrink-0 text-(--text-muted) data-[severity=danger]:text-(--danger-foreground)"
+            class="az az-arrow-right shrink-0 text-(--text-muted) data-[severity=danger]:text-(--danger-foreground) rtl:-scale-x-100"
             aria-hidden="true"
           />
           <span class="truncate text-label-code-sm text-(--text-muted)">{{ run.trigger }}</span>

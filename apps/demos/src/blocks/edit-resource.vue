@@ -405,7 +405,7 @@
                             <Tooltip content="Contact sales to activate this module.">
                               <Switch
                                 v-model="form.modules[mod.key]"
-                                disabled
+                                readonly
                                 :aria-label="mod.title"
                               />
                             </Tooltip>

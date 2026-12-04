@@ -22,7 +22,6 @@
     cancel: [event: MouseEvent]
     'add-another': [event: MouseEvent]
   }>()
-
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
 </script>
 

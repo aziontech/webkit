@@ -131,7 +131,7 @@
 
 <template>
   <AiChat
-    class="max-md:[&_span:has(>button[aria-label='Open_conversation_history'])]:hidden"
+    :history="false"
     :messages="withSources"
     :follow-ups="followUps"
     :suggestions="suggestions"

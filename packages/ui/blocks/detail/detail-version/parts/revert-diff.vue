@@ -38,7 +38,7 @@
             aria-hidden="true"
           >
             <span class="text-(--text-muted) line-through">{{ change.from }}</span>
-            <i class="az az-arrow-right text-body-xs text-(--text-muted)" />
+            <i class="az az-arrow-right text-body-xs text-(--text-muted) rtl:-scale-x-100" />
             <span class="text-(--text-default)">{{ change.to }}</span>
           </span>
         </li>

@@ -12,54 +12,75 @@
   import SaveBar from '@aziontech/ui/save-bar'
   import SettingsGroup from '@aziontech/ui/settings-group'
   import Textarea from '@aziontech/ui/textarea'
-  import { toast } from '@aziontech/ui/toast'
   import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
-  import { computed, reactive, ref } from 'vue'
+  import { computed, reactive, ref, watch } from 'vue'
 
   import { useTeamLeaveGuard } from '../composables/use-team-leave-guard'
   import { focusById, validateTeam } from '../lib/team-form'
+  import { sampleAccountUsers, sampleEditedTeam } from '../sample'
   import TeamFormHeader from './team-form-header.vue'
   import TeamLeaveDialog from './team-leave-dialog.vue'
   import TeamPermissionsField from './team-permissions-field.vue'
   import TeamStatusGroup from './team-status-group.vue'
 
+  /** A user of the account that can join the team. */
+  export interface EditTeamUser {
+    email: string
+    name: string
+  }
+
+  /** The saved team the form edits, and the values Save sends. */
+  export interface EditTeamRecord {
+    name: string
+    description: string
+    active: boolean
+    permissions: string[]
+    /** Member emails, users of the account. */
+    members: string[]
+  }
+
+  const props = withDefaults(
+    defineProps<{
+      /** The saved team; the form opens on it, and a new one after a save resets what Discard returns to. Left out, the sample renders. */
+      team?: EditTeamRecord
+      /** The users of the account the Add member picker lists. Left out, the sample renders. */
+      users?: EditTeamUser[]
+      /** The save is in flight: the form locks and Save spins. */
+      saving?: boolean
+      /** The delete is in flight: Delete team spins; the dialog closes when it ends. */
+      deleting?: boolean
+    }>(),
+    { team: undefined, users: undefined, saving: false, deleting: false }
+  )
+
+  const emit = defineEmits<{
+    /** A valid Save: run the request, then pass the saved team back as `team`. */
+    submit: [values: EditTeamRecord]
+    /** Delete team was confirmed: run the request, then go back to the teams list. */
+    delete: []
+  }>()
+
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
-  const accountUsers = [
-    { email: 'ava.wilson@example.com', name: 'Ava Wilson' },
-    { email: 'brian.hughes@example.com', name: 'Brian Hughes' },
-    { email: 'chloe.park@example.com', name: 'Chloe Park' },
-    { email: 'dylan.ross@example.com', name: 'Dylan Ross' },
-    { email: 'ella.grant@example.com', name: 'Ella Grant' },
-    { email: 'finn.walsh@example.com', name: 'Finn Walsh' }
-  ]
-  const userByEmail = (email: string) => accountUsers.find((user) => user.email === email)
+  const accountUsers = computed(() => props.users ?? sampleAccountUsers)
+  const userByEmail = (email: string) => accountUsers.value.find((user) => user.email === email)
   const initials = (name: string): string =>
     name
       .split(' ')
       .map((part) => part[0])
       .join('')
 
-  const saved = {
-    name: 'Developers',
-    description: 'Builds and ships applications and their domains.',
-    active: true,
-    permissions: [
-      'applications.view',
-      'applications.edit',
-      'domains.view',
-      'domains.edit',
-      'metrics.view',
-      'logs.view'
-    ],
-    members: ['ava.wilson@example.com', 'brian.hughes@example.com', 'chloe.park@example.com']
-  }
+  const saved = computed(() => props.team ?? sampleEditedTeam)
 
-  const form = reactive({ name: saved.name, description: saved.description, active: saved.active })
-  const selected = ref([...saved.permissions])
-  const members = ref([...saved.members])
+  const form = reactive({
+    name: saved.value.name,
+    description: saved.value.description,
+    active: saved.value.active
+  })
+  const selected = ref([...saved.value.permissions])
+  const members = ref([...saved.value.members])
   const errors = reactive({ name: '', permissions: '', member: '' })
-  const submitting = ref(false)
-  const baseline = ref(JSON.stringify(saved))
+  const submitting = computed(() => props.saving)
+  const baseline = ref(JSON.stringify(saved.value))
   const snapshot = () =>
     JSON.stringify({
       name: form.name,
@@ -78,7 +99,7 @@
 
   const candidate = ref('')
   const candidateOptions = computed(() =>
-    accountUsers
+    accountUsers.value
       .filter((user) => !members.value.includes(user.email))
       .map((user) => ({ value: user.email, label: user.name, description: user.email }))
   )
@@ -103,27 +124,23 @@
   }
 
   const deleteOpen = ref(false)
-  const deleting = ref(false)
+  const deleting = computed(() => props.deleting)
   const deleteTeam = () => {
-    deleting.value = true
-    setTimeout(() => {
-      deleting.value = false
-      deleteOpen.value = false
-      toast.success(`Team "${saved.name}" deleted. Its members lost the permissions it granted.`)
-    }, 700)
+    if (!deleting.value) emit('delete')
   }
+  watch(deleting, (now, before) => {
+    if (before && !now) deleteOpen.value = false
+  })
 
   const submit = () => {
     if (submitting.value) return
     if (!validateTeam(form.name, selected.value, errors)) return
-    submitting.value = true
-    setTimeout(() => {
-      submitting.value = false
-      form.name = form.name.trim()
-      baseline.value = snapshot()
-      toast.success(`Team "${form.name}" updated.`)
-    }, 700)
+    emit('submit', { ...JSON.parse(snapshot()), name: form.name.trim() })
   }
+  watch(saved, (next) => {
+    baseline.value = JSON.stringify(next)
+    discard()
+  })
   const onSaveShortcut = () => {
     if (!dirty.value || submitting.value) return
     submit()

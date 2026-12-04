@@ -9,12 +9,34 @@
   import SettingsGroup from '@aziontech/ui/settings-group'
   import Switch from '@aziontech/ui/switch'
   import Textarea from '@aziontech/ui/textarea'
-  import { toast } from '@aziontech/ui/toast'
-  import { nextTick, reactive, ref, watch } from 'vue'
+  import { computed, nextTick, reactive, watch } from 'vue'
 
   import { useDrawerGuard } from '../composables/use-drawer-guard'
   import FormDrawer from './form-drawer.vue'
   import UnsavedChangesDialog from './unsaved-changes-dialog.vue'
+
+  /** The values Create environment sends. */
+  export interface DeploymentSettingsValues {
+    name: string
+    description: string
+    active: boolean
+    bindingPolicy: string
+    deploymentPolicy: string
+    shared: boolean
+  }
+
+  const props = withDefaults(
+    defineProps<{
+      /** The save is in flight: the fieldset locks and the button spins. The app closes the drawer through `v-model:open` once it succeeds. */
+      loading?: boolean
+    }>(),
+    { loading: false }
+  )
+
+  const emit = defineEmits<{
+    /** A valid save: run the request, then close the drawer and confirm it. */
+    submit: [values: DeploymentSettingsValues]
+  }>()
 
   const bindingPolicies = [
     {
@@ -51,28 +73,23 @@
     shared: true
   })
 
-  const open = ref(false)
+  const open = defineModel<boolean>('open', { default: false })
   const form = reactive(blankForm())
   const errors = reactive({ name: '' })
-  const submitting = ref(false)
+  const submitting = computed(() => props.loading)
 
   watch(open, (isOpen) => {
     if (!isOpen) return
     Object.assign(form, blankForm())
     errors.name = ''
-    submitting.value = false
     nextTick(() => guard.commit())
   })
 
-  const submit = async () => {
+  const submit = () => {
     if (submitting.value) return
     errors.name = form.name.trim() ? '' : 'This field is required.'
     if (errors.name) return
-    submitting.value = true
-    await new Promise((resolve) => setTimeout(resolve, 500))
-    submitting.value = false
-    open.value = false
-    toast.success(`${form.name.trim()} created.`)
+    emit('submit', { ...form, name: form.name.trim() })
   }
 
   const { guard, onOpenChange } = useDrawerGuard({

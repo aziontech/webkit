@@ -24,6 +24,7 @@
       size="small"
       time-format="relative"
       aria-label="Ticket activity"
+      :heading-level="3"
       :loading="loading"
     >
       <Timeline.Group
