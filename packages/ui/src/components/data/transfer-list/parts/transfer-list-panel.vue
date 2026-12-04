@@ -74,10 +74,22 @@
     listEl.value = node instanceof HTMLElement ? node : null
   }
 
+  // The row index comes from the row's own data-index, never from its DOM position: a moved row
+  // stays in the list while it fades out (marked data-leaving and inert), and would shift every
+  // row below it by one.
   const optionIndex = (event: Event): number => {
-    const option = event.target instanceof Element ? event.target.closest('[role="option"]') : null
-    if (!option || !listEl.value) return -1
-    return Array.from(listEl.value.querySelectorAll('[role="option"]')).indexOf(option)
+    const option =
+      event.target instanceof Element
+        ? event.target.closest<HTMLElement>('[role="option"]:not([data-leaving])')
+        : null
+    if (!option || !listEl.value?.contains(option)) return -1
+    const index = Number(option.dataset['index'])
+    return Number.isInteger(index) ? index : -1
+  }
+
+  const onBeforeLeave = (el: Element): void => {
+    el.setAttribute('data-leaving', '')
+    ;(el as HTMLElement).inert = true
   }
 
   const onOptionClick = (event: MouseEvent): void => {
@@ -138,6 +150,7 @@
         leave-to-class="opacity-0"
         leave-active-class="motion-reduce:transition-none"
         :class="LIST_CLASS"
+        @before-leave="onBeforeLeave"
         @click="onOptionClick"
         @dblclick="onOptionDblclick"
         @keydown="onOptionKeydown"
@@ -146,6 +159,7 @@
           v-for="(item, index) in visibleItems"
           :key="ctx.itemKey(item, index)"
           role="option"
+          :data-index="index"
           :aria-selected="ctx.isSelected(side, index)"
           :tabindex="tabindexFor(index)"
           :data-selected="ctx.isSelected(side, index) || null"
