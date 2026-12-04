@@ -294,6 +294,17 @@ describe('DocMarkdown', () => {
     })
   })
 
+  it('drops attributes that would set DOM content or an event handler (A7-R7-1)', () => {
+    expect(
+      parseAttributes(
+        'title="Hi" innerHTML="<img src=x>" onclick="alert(1)" onClick="x" textContent="y" srcdoc="z"'
+      )
+    ).toEqual({ title: 'Hi' })
+    const { container } = mount('<Note innerHTML="INJECTED">Safe body</Note>')
+    expect(container.textContent).not.toContain('INJECTED')
+    expect(container.textContent).toContain('Safe body')
+  })
+
   it('renders a FlowDiagram tag with JSON nodes and edges as a real FlowDiagram', async () => {
     const { container, findByRole, findByText } = render(FlowDiagramMarkdown)
     const diagram = await findByRole('group', { name: 'Request path' })
