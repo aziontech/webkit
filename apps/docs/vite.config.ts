@@ -1,6 +1,5 @@
 import { fileURLToPath } from 'node:url'
 
-import tailwindcss from '@tailwindcss/vite'
 import vue from '@vitejs/plugin-vue'
 import { defineConfig, type UserConfig } from 'vite'
 import type { ViteSSGOptions } from 'vite-ssg'
@@ -14,6 +13,7 @@ import { buildIndex, exampleFrameRoutes } from './plugins/content.ts'
 import { cssSourcesPlugin, writeDocsSources } from './plugins/css-sources.ts'
 import { docsPlugin } from './plugins/docs-plugin.ts'
 import { fontPreloadPlugin } from './plugins/font-preload.ts'
+import { tailwindPerSheet } from './plugins/tailwind-per-sheet.ts'
 import { AREA_ROUTES } from './src/lib/areas.ts'
 import { FOUNDATION_SLUGS } from './src/lib/foundations.ts'
 import { localizedRoutes } from './src/lib/locale-path.ts'
@@ -76,7 +76,7 @@ export default defineConfig({
     chunkGraphPlugin(),
     fontPreloadPlugin(),
     vue({ template: { transformAssetUrls: { includeAbsolute: false } } }),
-    tailwindcss()
+    tailwindPerSheet()
   ],
   define: {
     __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: 'true'
