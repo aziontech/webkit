@@ -107,6 +107,11 @@
 
   const loadingTestId = computed(() => `${testId.value}-loading`)
 
+  const resolveButtonType = (type: unknown): 'button' | 'submit' | 'reset' => {
+    const normalizedType = typeof type === 'string' ? type.toLowerCase() : ''
+    return normalizedType === 'submit' || normalizedType === 'reset' ? normalizedType : 'button'
+  }
+
   const handleClick = (event: MouseEvent) => {
     if (isInactive.value) {
       event.preventDefault()
@@ -150,8 +155,8 @@
 
   <button
     v-else
-    type="button"
     v-bind="$attrs"
+    :type="resolveButtonType($attrs.type)"
     :disabled="disabled"
     :aria-disabled="isInactive || undefined"
     :aria-busy="loading || undefined"
