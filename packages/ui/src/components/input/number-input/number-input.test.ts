@@ -109,50 +109,97 @@ describe('NumberInput', () => {
       expect(events[events.length - 1]).toEqual([8])
     })
 
-    it('clamps a typed value above max down to max', async () => {
+    it('clamps a typed value above max down to max on commit, not while typing', async () => {
       const { getByTestId, emitted } = render(NumberInput, {
         props: { modelValue: 0, max: 10 }
       })
       const input = getByTestId('number-input') as HTMLInputElement
 
       await fireEvent.update(input, '50')
+      expect(emitted()['update:modelValue']).toBeUndefined()
+      expect(input.value).toBe('50')
+      await fireEvent.change(input)
 
       const events = emitted()['update:modelValue']
       expect(events[events.length - 1]).toEqual([10])
+      expect(emitted()['change']).toEqual([[10]])
+      expect(input.value).toBe('10')
     })
 
-    it('clamps a typed value below min up to min', async () => {
+    it('clamps a typed value below min up to min on commit', async () => {
       const { getByTestId, emitted } = render(NumberInput, {
         props: { modelValue: 5, min: 2 }
       })
       const input = getByTestId('number-input') as HTMLInputElement
 
       await fireEvent.update(input, '-4')
+      await fireEvent.change(input)
 
       const events = emitted()['update:modelValue']
       expect(events[events.length - 1]).toEqual([2])
     })
 
-    it('falls back to min when the input is cleared (empty -> NaN)', async () => {
+    it('falls back to min when the input is committed empty (empty -> NaN)', async () => {
       const { getByTestId, emitted } = render(NumberInput, {
         props: { modelValue: 5, min: 3 }
       })
       const input = getByTestId('number-input') as HTMLInputElement
 
       await fireEvent.update(input, '')
+      expect(input.value).toBe('')
+      await fireEvent.change(input)
 
       const events = emitted()['update:modelValue']
       expect(events[events.length - 1]).toEqual([3])
+      expect(input.value).toBe('3')
     })
 
-    it('falls back to 0 when the input is cleared and no min is set', async () => {
+    it('falls back to 0 when the input is committed empty and no min is set', async () => {
       const { getByTestId, emitted } = render(NumberInput, { props: { modelValue: 5 } })
       const input = getByTestId('number-input') as HTMLInputElement
 
       await fireEvent.update(input, '')
+      await fireEvent.change(input)
 
       const events = emitted()['update:modelValue']
       expect(events[events.length - 1]).toEqual([0])
+    })
+
+    const controlled = (props: Record<string, unknown>) => {
+      const value = ref<number>(50)
+      const Host = defineComponent({
+        setup: () => () =>
+          h(NumberInput, {
+            ...props,
+            modelValue: value.value,
+            'onUpdate:modelValue': (next: number) => (value.value = next)
+          })
+      })
+      const input = render(Host).getByTestId('number-input') as HTMLInputElement
+      return { input, value }
+    }
+
+    it('lets a value below min be typed digit by digit (A7-R1-1)', async () => {
+      const { input, value } = controlled({ min: 10 })
+      await userEvent.click(input)
+      input.select()
+      await userEvent.keyboard('2')
+      expect(input.value).toBe('2')
+      expect(value.value).toBe(50)
+      await userEvent.keyboard('5')
+      expect(input.value).toBe('25')
+      expect(value.value).toBe(25)
+    })
+
+    it('lets a negative number be typed over a selected value (A7-R1-1)', async () => {
+      const { input, value } = controlled({})
+      await userEvent.click(input)
+      input.select()
+      await userEvent.keyboard('-')
+      expect(value.value).toBe(50)
+      await userEvent.keyboard('5')
+      expect(input.value).toBe('-5')
+      expect(value.value).toBe(-5)
     })
   })
 
@@ -186,6 +233,7 @@ describe('NumberInput', () => {
       await fireEvent.click(getByLabelText('Increment'))
       expect(value.value).toBe(4)
       await fireEvent.update(input, '42')
+      await fireEvent.change(input)
       expect(value.value).toBe(10)
       value.value = 6
       await nextTick()
@@ -234,6 +282,7 @@ describe('NumberInput', () => {
       })
 
       await fireEvent.update(getByTestId('number-input'), '50')
+      await fireEvent.change(getByTestId('number-input'))
 
       const events = emitted()['update:modelValue']
       expect(events[events.length - 1]).toEqual([10])
@@ -360,6 +409,28 @@ describe('NumberInput', () => {
 
       const events = emitted()['update:modelValue']
       expect(events[events.length - 1]).toEqual([0])
+    })
+
+    it('rounds a decimal step instead of storing float noise (A7-R1-2)', async () => {
+      const { getByTestId, getByLabelText, emitted } = render(NumberInput, {
+        props: { modelValue: 0.2, step: 0.1 }
+      })
+      await fireEvent.click(getByLabelText('Increment'))
+      expect(emitted()['update:modelValue']?.at(-1)).toEqual([0.3])
+      await fireEvent.keyDown(getByTestId('number-input'), { key: 'PageUp' })
+      expect(emitted()['update:modelValue']?.at(-1)).toEqual([1.3])
+    })
+
+    it('emits change after a spinner press and a handled key, not when nothing changes (A7-R1-3)', async () => {
+      const { getByTestId, getByLabelText, emitted } = render(NumberInput, {
+        props: { modelValue: 5, max: 9 }
+      })
+      await fireEvent.click(getByLabelText('Increment'))
+      expect(emitted()['change']).toEqual([[6]])
+      await fireEvent.keyDown(getByTestId('number-input'), { key: 'End' })
+      expect(emitted()['change']).toEqual([[6], [9]])
+      await fireEvent.click(getByLabelText('Increment'))
+      expect(emitted()['change']).toEqual([[6], [9]])
     })
   })
 

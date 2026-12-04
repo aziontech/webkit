@@ -109,11 +109,28 @@
   }
 
   const onInput = (event: Event) => {
-    model.value = readValue(event)
+    const target = event.target as HTMLInputElement
+    const raw = target.valueAsNumber
+    if (Number.isNaN(raw)) {
+      if (isNullable.value && !target.validity.badInput) model.value = toModel(null)
+      return
+    }
+    if (clamp(raw) === raw) model.value = toModel(raw)
   }
 
   const onChange = (event: Event) => {
-    emit('change', readValue(event))
+    const value = readValue(event)
+    const target = event.target as HTMLInputElement
+    const text = value === null ? '' : String(value)
+    if (target.value !== text || target.validity.badInput) target.value = text
+    model.value = value
+    emit('change', value)
+  }
+
+  const commit = (value: NumberInputValue<TNullable>) => {
+    if (value === model.value) return
+    model.value = value
+    emit('change', value)
   }
 
   const insert = (event: Event, text: string) => {
@@ -134,19 +151,26 @@
 
   const canInteract = computed(() => !isDisabled.value && !props.readonly)
 
+  const decimals = (value: number): number => {
+    const [mantissa = '', exponent = '0'] = String(value).split('e')
+    return Math.max(0, (mantissa.split('.')[1] ?? '').length - Number(exponent))
+  }
+
   const stepBy = (delta: number): NumberInputValue<TNullable> => {
     const current: number | null = model.value
-    return toModel(clamp(current === null ? fallback() : current + delta))
+    if (current === null) return toModel(clamp(fallback()))
+    const places = Math.min(20, Math.max(decimals(current), decimals(delta)))
+    return toModel(clamp(Number((current + delta).toFixed(places))))
   }
 
   const onIncrement = () => {
     if (!canInteract.value) return
-    model.value = stepBy(props.step)
+    commit(stepBy(props.step))
   }
 
   const onDecrement = () => {
     if (!canInteract.value) return
-    model.value = stepBy(-props.step)
+    commit(stepBy(-props.step))
   }
 
   const LARGE_STEP = 10
@@ -166,13 +190,13 @@
     const delta = steps[event.key]
     if (delta !== undefined) {
       event.preventDefault()
-      model.value = stepBy(delta)
+      commit(stepBy(delta))
       return
     }
     const bound = event.key === 'Home' ? props.min : event.key === 'End' ? props.max : undefined
     if (typeof bound !== 'number') return
     event.preventDefault()
-    model.value = toModel(bound)
+    commit(toModel(bound))
   }
 
   const ROOT_CLASS =
