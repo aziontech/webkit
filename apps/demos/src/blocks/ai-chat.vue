@@ -93,6 +93,8 @@
     models?: PromptInputMenuOption[]
     /** The tools the composer turns on (web search, deep research); left out, the sample tools show. Read the turned-on ones from `v-model:toolKeys`. */
     toolOptions?: PromptInputMenuOption[]
+    /** Shows the conversation history panel and its header toggles; false leaves them out, for an app that keeps the history elsewhere. */
+    history?: boolean
   }
 
   const props = withDefaults(defineProps<AiChatProps>(), {
@@ -118,7 +120,8 @@
     maxFileSize: 10485760,
     resolveAppUrl: undefined,
     models: undefined,
-    toolOptions: undefined
+    toolOptions: undefined,
+    history: true
   })
 
   const emit = defineEmits<{
@@ -180,7 +183,7 @@
   const composerEl = ref<InstanceType<typeof AiChatComposer> | null>(null)
   const stoppedIds = ref<Set<string>>(new Set())
   const answers = ref<Record<string, string>>({})
-  const historyPanel = ref(false)
+  const historyPanel = ref(true)
   const historyDrawer = ref(false)
 
   const turns = computed(() =>
@@ -239,18 +242,15 @@
     return last.value?.role === 'assistant' && hasAnswer(last.value) ? 'streaming' : 'pending'
   })
 
-  function stopped(turn: AiChatMessage): boolean {
-    return Boolean(turn.metadata?.stopped) || stoppedIds.value.has(turn.id)
-  }
+  const stopped = (turn: AiChatMessage) =>
+    Boolean(turn.metadata?.stopped) || stoppedIds.value.has(turn.id)
 
-  const lastAnswer = computed(() => {
-    const turn = last.value
-    return turn?.role === 'assistant' && statusOf(turn) === 'success' && !stopped(turn)
-      ? turn
+  const lastAnswer = computed(() =>
+    last.value?.role === 'assistant' && statusOf(last.value) === 'success' && !stopped(last.value)
+      ? last.value
       : null
-  })
+  )
 
-  const timeOf = (turn: AiChatMessage) => turnTime(turn, formatDate)
   const { refocusAfterWelcome } = useComposerFocus(composerEl, () => props.loading, welcome)
 
   async function send(event: MouseEvent | KeyboardEvent, text: string, typed = false) {
@@ -309,7 +309,7 @@
     <AiChatSplit :split="Boolean(slots.canvas)">
       <AiChatHeader
         :empty="!turns.length"
-        :history-open="historyPanel"
+        :history-open="history ? historyPanel : null"
         :conversation-key="activeKey"
         @new-chat="newChat"
         @open-history="historyDrawer = true"
@@ -353,7 +353,7 @@
           :turn="turn"
           :messages="messages"
           :status="statusOf(turn)"
-          :time="timeOf(turn)"
+          :time="turnTime(turn, formatDate)"
           :failure="failure"
           :tools="tools"
           :busy="loading && turn === last"

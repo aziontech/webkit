@@ -102,7 +102,8 @@ content changes, which `npx @aziontech/ui diff <file>` lists:
 - `async-submit` takes the service `name` and leaves the toasts to `src/lib/deploy.ts`, so the run
   reports back after you leave the page.
 - The `ai-chat` copies call the assistant the Agent, and the chat history lives in the shell's
-  side menu (`src/components/copilot-history.vue`), so the block's own history panel is left out.
+  side menu (`src/components/copilot-history.vue`): the pages pass `:history="false"`, and the copy
+  drops the history part it then never renders.
 - `create-ticket`'s header shows the demo account.
 - `ai-chat-drawer` changes only the order of its imports; `src/pages/ai-chat-drawer-page.vue` starts it closed and
   passes it the assistant's model, tools and views.
