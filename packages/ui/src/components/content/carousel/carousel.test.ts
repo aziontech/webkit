@@ -1,6 +1,6 @@
 import { fireEvent, render } from '@testing-library/vue'
 import { describe, expect, it, vi } from 'vitest'
-import { defineComponent } from 'vue'
+import { defineComponent, nextTick } from 'vue'
 
 import { expectNoA11yViolations } from '../../../test/axe'
 import CarouselItem from './carousel-item/carousel-item.vue'
@@ -93,6 +93,16 @@ describe('Carousel', () => {
       expect(rendered).toHaveLength(slides.length)
       expect(rendered.map((item) => item.tagName)).toEqual(slides.map(() => 'LI'))
       expect(rendered.map((item) => item.querySelector('p')?.textContent)).toEqual(slides)
+    })
+
+    it('names each slide N of M (R2-A-7)', async () => {
+      const { getAllByTestId } = render(host())
+      await nextTick()
+      const rendered = getAllByTestId(ITEM_TESTID)
+      expect(rendered.map((item) => item.getAttribute('aria-label'))).toEqual(
+        slides.map((_, index) => `${index + 1} of ${slides.length}`)
+      )
+      expect(rendered[0]!.getAttribute('aria-roledescription')).toBe('slide')
     })
 
     it('makes the track keyboard-reachable', () => {

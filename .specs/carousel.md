@@ -3,11 +3,11 @@ name: carousel
 category: content
 structure: composition
 status: implemented
-spec_version: 5
+spec_version: 6
 template: 2
-checksum: f6b50e6f1d28eaaa33db3c45a4869a217ae7c43e9ead9be067fa8e39c594ca85
+checksum: 11d3e1b339d5cccac8f9ed41fd6b037fa96582511861a3d32b8acaab4cd30e33
 created: 2026-09-22
-last_updated: 2026-11-27
+last_updated: 2026-12-04
 ---
 
 # Carousel — Component Spec
@@ -160,7 +160,7 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 
 - Visible focus: the track and both controls carry `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)`.
 - Keyboard map: `Tab` reaches the controls and the track itself; with the track focused the arrow keys scroll it natively, and `Enter` / `Space` on a control steps one slide. No custom key handler replaces native scrolling. A slide less than half in view is `inert` (the root measures the slides on scroll and resize), so `Tab` and screen readers reach only the slides that show; scrolling it into view makes it reachable again. Pointer dragging is an addition for mice, never the only way to move the track — the keyboard, the wheel, touch and the step controls all still reach every slide.
-- ARIA: the root is a `<section>` with `aria-roledescription="carousel"` named by `ariaLabel`; the track is a `<ul>` of `<li>` slides carrying `tabindex="0"` so the scrollable region is keyboard-reachable (WCAG 2.1.1); each control is a real `<button>` with its own `ariaLabel`, and `aria-disabled="true"` (never the native `disabled`, which would drop it from the tab order) at its end of the track.
+- ARIA: the root is a `<section>` with `aria-roledescription="carousel"` named by `ariaLabel`; the track is a `<ul>` of `<li>` slides carrying `tabindex="0"` so the scrollable region is keyboard-reachable (WCAG 2.1.1); each slide keeps its list item role and names its place, `aria-roledescription="slide"` with `aria-label="N of M"` (catalog keys `carousel.slideRoleDescription` and `carousel.slideLabel`, counted in reading order through the shared item registry, so the server HTML has them too; a `group` role is not allowed on `<li>` in ARIA in HTML, so the list stays a list). Tests: `carousel.test.ts` › names each slide N of M; each control is a real `<button>` with its own `ariaLabel`, and `aria-disabled="true"` (never the native `disabled`, which would drop it from the tab order) at its end of the track.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): the control glyph is `var(--text-muted)` on `var(--bg-surface)` and darkens to `var(--text-default)` on hover; slide content carries its own colours.
 - `motion-reduce:scroll-auto` on the track and `motion-reduce:transition-none` on the controls. The track never auto-advances, so WCAG 2.2.2 (pause, stop, hide) does not apply by construction.
 - Touch target ≥40×40 px — each step control is a 40×40 button.

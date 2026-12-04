@@ -346,7 +346,9 @@ export const ptBR: Messages = {
   carousel: {
     next: 'Próximo slide',
     previous: 'Slide anterior',
-    roleDescription: 'carrossel'
+    roleDescription: 'carrossel',
+    slideLabel: '{index} de {count}',
+    slideRoleDescription: 'slide'
   },
   chart: {
     emptyTitle: 'Nenhum dado disponível',

@@ -346,7 +346,9 @@ export const es: Messages = {
   carousel: {
     next: 'Diapositiva siguiente',
     previous: 'Diapositiva anterior',
-    roleDescription: 'carrusel'
+    roleDescription: 'carrusel',
+    slideLabel: '{index} de {count}',
+    slideRoleDescription: 'diapositiva'
   },
   chart: {
     emptyTitle: 'No hay datos disponibles',

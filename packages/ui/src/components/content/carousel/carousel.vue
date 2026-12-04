@@ -3,6 +3,7 @@
   import { computed, onMounted, provide, type Ref, ref, shallowReadonly, useAttrs } from 'vue'
 
   import { resolveDirection } from '../../../composables/use-direction'
+  import { useItemRegistry } from '../../../composables/use-item-registry'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import { CarouselInjectionKey, type CarouselLayout } from './injection-key'
@@ -149,7 +150,8 @@
     canScrollNext,
     canScroll,
     scrollPrev,
-    scrollNext
+    scrollNext,
+    slides: useItemRegistry()
   })
 
   const TRACK_CLASS =

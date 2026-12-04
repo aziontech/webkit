@@ -1,6 +1,8 @@
 <script setup lang="ts">
-  import { computed, useAttrs } from 'vue'
+  import { computed, onBeforeUnmount, onMounted, ref, useAttrs } from 'vue'
 
+  import { useTranslate } from '../../../../composables/use-translate'
+  import * as en from '../../../../locales/en'
   import { useCarouselContext } from '../composables/use-carousel-context'
 
   defineOptions({
@@ -27,6 +29,16 @@
 
   const context = useCarouselContext()
   const attrs = useAttrs()
+  const { t } = useTranslate({ carousel: en.carousel })
+
+  const slideId = Symbol('carousel-item')
+  const slideEl = ref<HTMLElement | null>(null)
+  const { index } = context.slides.register(slideId)
+  const slideLabel = computed(() =>
+    t('carousel.slideLabel', { index: index.value, count: context.slides.items.value.length })
+  )
+  onMounted(() => context.slides.attach(slideId, slideEl.value))
+  onBeforeUnmount(() => context.slides.unregister(slideId))
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'carousel-item')
 
@@ -39,7 +51,10 @@
 
 <template>
   <li
+    ref="slideEl"
     data-slot="carousel-item"
+    :aria-roledescription="t('carousel.slideRoleDescription')"
+    :aria-label="slideLabel"
     v-bind="$attrs"
     :data-testid="testId"
     :data-size="size"

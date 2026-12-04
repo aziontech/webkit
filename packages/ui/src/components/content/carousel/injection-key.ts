@@ -1,5 +1,7 @@
 import type { ComputedRef, InjectionKey, Ref } from 'vue'
 
+import type { UseItemRegistryReturn } from '../../../composables/use-item-registry'
+
 /** Layout of the row: one ruled strip, or standalone cards with a gutter. */
 export type CarouselLayout = 'strip' | 'cards'
 
@@ -18,6 +20,8 @@ export interface CarouselContext {
   scrollPrev: () => void
   /** Steps the track forward by one slide. */
   scrollNext: () => void
+  /** The slides in reading order, so each one can name itself "N of M". */
+  slides: UseItemRegistryReturn
 }
 
 export const CarouselInjectionKey: InjectionKey<CarouselContext> = Symbol('Carousel')

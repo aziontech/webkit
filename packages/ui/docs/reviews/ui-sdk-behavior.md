@@ -292,11 +292,11 @@ region is a landmark only while it holds toasts.
 Same: Previous and Next stay focusable with `aria-disabled` at the ends; right-to-left aware; fields in
 slides keep their keys.
 
-| UI SDK                                              | Ours                           | Gap                           | Result                                                                                                                    |
-| --------------------------------------------------- | ------------------------------ | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Slides less than half in view are `inert`           | every slide reachable by `Tab` | focus landed on hidden slides | **Fixed** (`carousel.vue`, measured on scroll and resize); `carousel.test.ts` › makes slides less than half in view inert |
-| Arrows in the viewport page by slide and move focus | native scrolling (spec)        | deliberate                    | **Kept** (UI-17)                                                                                                          |
-| Slides are groups labelled "N of M"                 | plain list items               | screen-reader only            | **Left** (R1-L4-L7)                                                                                                       |
+| UI SDK                                              | Ours                           | Gap                           | Result                                                                                                                                                                                  |
+| --------------------------------------------------- | ------------------------------ | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Slides less than half in view are `inert`           | every slide reachable by `Tab` | focus landed on hidden slides | **Fixed** (`carousel.vue`, measured on scroll and resize); `carousel.test.ts` › makes slides less than half in view inert                                                               |
+| Arrows in the viewport page by slide and move focus | native scrolling (spec)        | deliberate                    | **Kept** (UI-17)                                                                                                                                                                        |
+| Slides are groups labelled "N of M"                 | plain list items               | screen-reader only            | **Fixed** in R2 (R2-A-8) as labelled list items: `aria-roledescription="slide"`, `aria-label="N of M"` (`group` is not allowed on `<li>`); `carousel.test.ts` › names each slide N of M |
 
 ### Resizable (`resizable`)
 
