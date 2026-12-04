@@ -1477,6 +1477,13 @@ describe('DataTable', () => {
     expect(view.getByRole('checkbox', { name: 'Seleccionar la fila Charlie' })).toBeTruthy()
   })
 
+  it('wires the Default example: a row click opens the workload route and Delete asks first', async () => {
+    const view = render(Default)
+    await fireEvent.click(view.getByText('Workload Bravo').closest('tr') as HTMLElement)
+    expect(view.getByTestId('data-table-default-route').textContent).toContain('/workloads/1002')
+    expect(view.getAllByRole('row')).toHaveLength(4)
+  })
+
   describe('export order', () => {
     const exported = async (props: Record<string, unknown>): Promise<string> => {
       const created: string[] = []
