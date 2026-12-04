@@ -5180,3 +5180,5 @@ Budget-raise: hero-section 14.55 KB → 14.8 KB (measured 14.72 KB): the hero to
 Budget-raise: cli-terminal-section 43.7 KB → 44.3 KB (measured 44.21 KB): it bundles the FlowDiagram root and the English catalog, which gain the map props and models and the map strings moved from `architectureMap` into `flowDiagram` (AM-8).
 
 Budget-raise: flow-diagram-bind 22.15 KB → 22.35 KB (measured 22.27 KB): the bind companion bundles the `flowDiagram` English strings, which gain the map strings (connections, steps, Graph and List, zoom) of the merged diagram (AM-8).
+
+Budget-raise: doc-markdown 43.95 KB → 44.05 KB (measured 43.99 KB): DocMarkdown carries both the `<FlowDiagram>` map tag of AM-8 and the catalog Transitions of its Tabs and Accordion (MO-3), each of which grew the entry on its own.

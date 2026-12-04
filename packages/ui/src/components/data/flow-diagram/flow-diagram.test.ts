@@ -621,20 +621,20 @@ describe('FlowDiagram', () => {
       await expectNoA11yViolations(view.container)
     })
   })
-})
 
-describe('FlowDiagram Azion mark', () => {
-  it('paints the Azion logo of a node orange and leaves other icons muted', async () => {
-    const view = mountMap({
-      groups: [],
-      nodes: [
-        { id: 'users', title: 'Customers', type: 'user' },
-        { id: 'edge', title: 'Ashburn', type: 'azion' }
-      ],
-      edges: [{ from: 'users', to: 'edge' }]
+  describe('FlowDiagram Azion mark', () => {
+    it('paints the Azion logo of a node orange and leaves other icons muted', async () => {
+      const view = mountMap({
+        groups: [],
+        nodes: [
+          { id: 'users', title: 'Customers', type: 'user' },
+          { id: 'edge', title: 'Ashburn', type: 'azion' }
+        ],
+        edges: [{ from: 'users', to: 'edge' }]
+      })
+      await view.findByRole('button', { name: /^Ashburn/ })
+      expect(card(view, 'Ashburn').querySelector('i[data-azion]')).toBeTruthy()
+      expect(card(view, 'Customers').querySelector('i[data-azion]')).toBeNull()
     })
-    await view.findByRole('button', { name: /^Ashburn/ })
-    expect(card(view, 'Ashburn').querySelector('i[data-azion]')).toBeTruthy()
-    expect(card(view, 'Customers').querySelector('i[data-azion]')).toBeNull()
   })
 })
