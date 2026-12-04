@@ -80,6 +80,7 @@
 
 <template>
   <FlowDiagram
+    movable
     show-controls
     v-model:open-keys="openKeys"
     :nodes="nodes"

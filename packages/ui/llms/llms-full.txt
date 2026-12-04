@@ -24036,6 +24036,7 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 
 <template>
   <FlowDiagram
+    movable
     v-model:open-keys="openKeys"
     :nodes="nodes"
     :edges="edges"

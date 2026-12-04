@@ -64,6 +64,7 @@
       class="self-start"
     />
     <FlowDiagram
+      movable
       show-controls
       :nodes="nodes"
       :groups="groups"

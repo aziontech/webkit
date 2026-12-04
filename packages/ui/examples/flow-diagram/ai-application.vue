@@ -76,6 +76,7 @@
 
 <template>
   <FlowDiagram
+    movable
     show-controls
     :nodes="nodes"
     :groups="groups"

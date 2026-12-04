@@ -242,6 +242,7 @@
 
 <template>
   <FlowDiagram
+    movable
     v-model:open-keys="openKeys"
     :nodes="nodes"
     :edges="edges"
@@ -385,6 +386,7 @@
 
 <template>
   <FlowDiagram
+    movable
     show-controls
     :nodes="nodes"
     :groups="groups"
@@ -455,6 +457,7 @@
 <template>
   <div class="flex flex-col gap-(--spacing-sm)">
     <FlowDiagram
+      movable
       show-controls
       :nodes="nodes"
       :groups="groups"

@@ -52,6 +52,7 @@
 <template>
   <div class="flex flex-col gap-(--spacing-md)">
     <FlowDiagram
+      movable
       show-controls
       :nodes="nodes"
       :groups="groups"

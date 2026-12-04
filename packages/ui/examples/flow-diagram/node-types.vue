@@ -122,6 +122,7 @@
 
 <template>
   <FlowDiagram
+    movable
     :nodes="nodes"
     :groups="groups"
     :edges="edges"
