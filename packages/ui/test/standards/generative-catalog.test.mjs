@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-import { CHAT_COMPONENTS, channelsOf } from '../../scripts/lib/content-channels.mjs'
+import { CHAT_COMPONENTS, channelsOf, MEDIA_URL } from '../../scripts/lib/content-channels.mjs'
 import {
   buildGenerativeCatalog,
   GENERATIVE_FILE,
@@ -138,4 +138,26 @@ test('a spec union that changes fails the enum check', () => {
 
 test('the MCP example tree is valid against the catalog', () => {
   assert.deepEqual(validateGenerativeTree(GENERATIVE_EXAMPLE, generative), [])
+})
+
+test('every media URL in the catalog is an https URL or a path on the app', () => {
+  const pattern = new RegExp(MEDIA_URL.pattern)
+  let fields = 0
+  for (const [name, entry] of Object.entries(generative.components)) {
+    walkSchemas(entry.props, name, (schema, path) => {
+      const field = path
+        .split(/[.[\]]/)
+        .filter(Boolean)
+        .at(-1)
+      if (!['src', 'poster'].includes(field)) return
+      fields++
+      assert.equal(schema.pattern, MEDIA_URL.pattern, path)
+    })
+  }
+  assert.ok(fields >= 5)
+  assert.ok(pattern.test('https://cdn.example.com/a.mp4'))
+  assert.ok(pattern.test('/media/a.mp4'))
+  for (const bad of ['http://a.example.com/x', '//a.example.com/x', 'data:x', 'javascript:x']) {
+    assert.ok(!pattern.test(bad), bad)
+  }
 })

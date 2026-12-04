@@ -362,6 +362,62 @@ describe('GenerativeView', () => {
     await waitFor(() => expect(result.getByText('Safe')).toBeTruthy())
   })
 
+  it('draws generated audio, video, images and files from https URLs', async () => {
+    const result = view({
+      tree: [
+        {
+          component: 'AudioPlayer',
+          props: { src: 'https://cdn.example.com/summary.mp3', title: 'Summary' }
+        },
+        {
+          component: 'VideoPlayer',
+          props: {
+            src: 'https://cdn.example.com/clip.mp4',
+            poster: 'https://cdn.example.com/still.png',
+            ariaLabel: 'Launch clip'
+          }
+        },
+        {
+          component: 'ImageGallery',
+          props: { items: [{ src: 'https://cdn.example.com/a.png', alt: 'A diagram' }] }
+        },
+        {
+          component: 'FilePreview',
+          props: { fileName: 'notes.txt', mimeType: 'text/plain', content: 'Hello' }
+        }
+      ]
+    })
+    await waitFor(() => {
+      for (const id of ['audio-player', 'video-player', 'image-gallery', 'file-preview']) {
+        expect(result.getByTestId(id)).toBeTruthy()
+      }
+    })
+    expect(notices(result.container)).toHaveLength(0)
+    expect(result.container.querySelector('video')?.getAttribute('poster')).toBe(
+      'https://cdn.example.com/still.png'
+    )
+    expect(result.container.querySelector('audio')?.hasAttribute('autoplay')).toBe(false)
+  })
+
+  it('saves a generated file when its Download button is pressed', async () => {
+    const clicked = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+    const result = view({
+      tree: [
+        {
+          component: 'FilePreview',
+          props: { fileName: 'report.pdf', src: 'https://cdn.example.com/report.pdf' }
+        }
+      ]
+    })
+    const button = await waitFor(() => result.getByTestId('file-preview__download'))
+    await userEvent.click(button)
+    expect(clicked).toHaveBeenCalledTimes(1)
+    const link = clicked.mock.contexts[0] as HTMLAnchorElement
+    expect(link.href).toBe('https://cdn.example.com/report.pdf')
+    expect(link.download).toBe('report.pdf')
+    expect(link.rel).toBe('noopener noreferrer')
+  })
+
   it('has a loader for every entry of the shipped catalog', async () => {
     const names = Object.keys(catalog.components)
     expect(names.filter((name) => !generativeViewLoader(name))).toEqual([])

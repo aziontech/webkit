@@ -428,18 +428,42 @@ describe('fromA2ui', () => {
     )
   })
 
-  it('leaves out an image and a divider, which the catalog does not draw', () => {
+  it('draws an image, a video and an audio clip with the media components', () => {
     const { tree, issues } = fromA2ui(
       surface([
-        { id: 'root', component: 'Column', children: ['logo', 'line'] },
-        { id: 'logo', component: 'Image', url: 'https://example.com/logo.png' },
+        { id: 'root', component: 'Column', children: ['logo', 'clip', 'voice', 'line'] },
+        {
+          id: 'logo',
+          component: 'Image',
+          url: 'https://example.com/logo.png',
+          description: 'Acme logo'
+        },
+        { id: 'clip', component: 'Video', url: 'https://example.com/clip.mp4' },
+        {
+          id: 'voice',
+          component: 'AudioPlayer',
+          url: 'https://example.com/voice.mp3',
+          description: 'Summary'
+        },
         { id: 'line', component: 'Divider' }
       ]),
       { catalog }
     )
-    expect(tree).toEqual([])
+    expect(tree).toEqual([
+      {
+        component: 'ImageGallery',
+        key: 'logo',
+        props: { items: [{ src: 'https://example.com/logo.png', alt: 'Acme logo' }] }
+      },
+      { component: 'VideoPlayer', key: 'clip', props: { src: 'https://example.com/clip.mp4' } },
+      {
+        component: 'AudioPlayer',
+        key: 'voice',
+        props: { src: 'https://example.com/voice.mp3', title: 'Summary' }
+      }
+    ])
+    expect(validateGenerativeTree(tree, catalog)).toEqual([])
     expect(issues.map((issue) => issue.message)).toEqual([
-      'Image is not drawn in a generated view: the generative catalog draws data, not pictures.',
       'Divider is not drawn in a generated view: the generative catalog has no divider; each part keeps its own spacing.'
     ])
   })
@@ -561,7 +585,11 @@ describe('a2uiComponentMap', () => {
       for (const target of mapping.targets ?? []) {
         const entry = catalog.components[target]
         expect(entry, `${source} → ${target}`).toBeDefined()
-        const properties = propertiesOf(target)
+        const own = propertiesOf(target)
+        const list = mapping.itemOf ? (own[mapping.itemOf] as { items?: unknown }) : undefined
+        const properties = mapping.itemOf
+          ? ((list?.items as { properties?: Record<string, unknown> })?.properties ?? {})
+          : own
         const set = Object.values(mapping.props ?? {})
         if (mapping.labelSlot) set.push('label')
         for (const prop of set) expect(properties[prop], `${target}.${prop}`).toBeDefined()

@@ -3,7 +3,7 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { getSection, parseSpecFile, parseTable2 } from '../../../../contributing/hooks/lib/spec.mjs'
-import { CHAT_COMPONENTS } from './content-channels.mjs'
+import { CHAT_COMPONENTS, MEDIA_URL } from './content-channels.mjs'
 
 const PKG_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const REPO_ROOT = resolve(PKG_ROOT, '../..')
@@ -17,6 +17,13 @@ const DEFAULT_CAPS = { maxLength: 300, maxItems: 50 }
 const LONG_TEXT = { description: 1000, emptyDescription: 1000, label: 500, code: 8000 }
 
 const NESTED_DROP = ['href', 'target', 'copyable', 'copyValue']
+
+export const MEDIA_URL_FIELDS = ['src', 'poster']
+
+const stringSchema = (path, cap) =>
+  MEDIA_URL_FIELDS.includes(leaf(path))
+    ? { type: 'string', ...MEDIA_URL }
+    : { type: 'string', maxLength: cap(path, LONG_TEXT[leaf(path)] ?? DEFAULT_CAPS.maxLength) }
 
 const unquote = (text) =>
   String(text ?? '')
@@ -233,10 +240,7 @@ function toSchema(type, { path, caps, drop }) {
     case 'literal':
       return { type: jsonType(type.value), enum: [type.value] }
     case 'string':
-      return {
-        type: 'string',
-        maxLength: cap(path, LONG_TEXT[leaf(path)] ?? DEFAULT_CAPS.maxLength)
-      }
+      return stringSchema(path, cap)
     case 'number':
     case 'boolean':
     case 'null':

@@ -109,6 +109,37 @@ describe('validateGenerativeTree', () => {
     expect(paths([{ component: 'Chart', props: { height: 5000 } }])).toEqual(['[0].props.height'])
   })
 
+  it('takes media only from an https URL or a path on the app', () => {
+    const audio = (src: string) => [{ component: 'AudioPlayer', props: { src } }]
+    for (const src of ['https://cdn.example.com/a.mp3', '/media/a.mp3']) {
+      expect(paths(audio(src))).toEqual([])
+    }
+    for (const src of [
+      'http://cdn.example.com/a.mp3',
+      '//cdn.example.com/a.mp3',
+      'javascript:alert(1)',
+      'data:audio/mpeg;base64,AAAA',
+      'blob:https://example.com/1',
+      'media/a.mp3'
+    ]) {
+      expect(paths(audio(src))).toEqual(['[0].props.src'])
+    }
+    expect(
+      paths([
+        {
+          component: 'VideoPlayer',
+          props: {
+            src: 'https://cdn.example.com/clip.mp4',
+            poster: 'http://cdn.example.com/still.png',
+            captions: [{ src: 'data:text/vtt,WEBVTT', srclang: 'en', label: 'English' }]
+          }
+        },
+        { component: 'ImageGallery', props: { items: [{ src: 'ftp://example.com/a.png' }] } }
+      ])
+    ).toEqual(['[0].props.poster', '[0].props.captions[0].src', '[1].props.items[0].src'])
+    expect(paths(audio('htt'), true)).toEqual([])
+  })
+
   it('rejects values JSON cannot carry', () => {
     expect(paths([tile({ value: Number.NaN })])).toEqual(['[0].props'])
     expect(paths([tile({ value: () => 1 })])).toEqual(['[0].props'])

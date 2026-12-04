@@ -76,7 +76,8 @@ export function mappedProps(
     if (!values) props[to] = value
     else if (typeof value === 'string' && values[value]) props[to] = values[value]
   }
-  return props
+  if (!mapping.itemOf) return props
+  return Object.keys(props).length ? { [mapping.itemOf]: [props] } : {}
 }
 
 export function withAction(node: GenerativeNode, action: GenerativeAction | undefined): Piece[] {

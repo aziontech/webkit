@@ -66,7 +66,7 @@ function checkLiteral(value, schema, path, partial, issues) {
   }
 }
 
-function checkBounds(value, schema, path, issues) {
+function checkBounds(value, schema, path, partial, issues) {
   if (typeof value === 'number') {
     if (typeof schema.minimum === 'number' && value < schema.minimum) {
       issues.push({ path, message: `must be at least ${schema.minimum}` })
@@ -78,6 +78,11 @@ function checkBounds(value, schema, path, issues) {
   if (typeof value === 'string' && typeof schema.maxLength === 'number') {
     if (value.length > schema.maxLength) {
       issues.push({ path, message: `must be at most ${schema.maxLength} characters` })
+    }
+  }
+  if (typeof value === 'string' && typeof schema.pattern === 'string' && !partial) {
+    if (!new RegExp(schema.pattern).test(value)) {
+      issues.push({ path, message: `must match ${schema.pattern}` })
     }
   }
 }
@@ -108,7 +113,7 @@ function checkValue(value, schema, path, partial, issues) {
     }
   }
   checkLiteral(value, schema, path, partial, issues)
-  checkBounds(value, schema, path, issues)
+  checkBounds(value, schema, path, partial, issues)
   if (Array.isArray(value)) {
     if (typeof schema.maxItems === 'number' && value.length > schema.maxItems) {
       issues.push({ path, message: `must have at most ${schema.maxItems} items` })

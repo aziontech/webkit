@@ -10,6 +10,7 @@ export const generativeViewLoaders: Readonly<Record<string, GenerativeViewLoader
   AccordionItem: sceneAssets.AccordionItem,
   AccordionTrigger: sceneAssets.AccordionTrigger,
   Alert: () => import('../../../feedback/alert/alert.vue'),
+  AudioPlayer: () => import('../../../content/audio-player/audio-player.vue'),
   Badge: () => import('../../../content/badge/badge.vue'),
   BarList: sceneAssets.BarList,
   Button: () => import('../../../action/button/button.vue'),
@@ -28,8 +29,10 @@ export const generativeViewLoaders: Readonly<Record<string, GenerativeViewLoader
   CodeBlock: sceneAssets.CodeBlock,
   DonutChart: sceneAssets.DonutChart,
   EmptyState: () => import('../../../feedback/empty-state/empty-state.vue'),
+  FilePreview: () => import('../../../content/file-preview/file-preview.vue'),
   FlowDiagram: sceneAssets.FlowDiagram,
   GaugeChart: sceneAssets.GaugeChart,
+  ImageGallery: () => import('../../../content/image-gallery/image-gallery.vue'),
   KeyValueList: sceneAssets.KeyValueList,
   KeyValueListGroup: sceneAssets.KeyValueListGroup,
   KeyValueListItem: sceneAssets.KeyValueListItem,
@@ -50,7 +53,8 @@ export const generativeViewLoaders: Readonly<Record<string, GenerativeViewLoader
   Timeline: () => import('../../../content/timeline/timeline.vue'),
   TimelineGroup: () => import('../../../content/timeline/timeline-group/timeline-group.vue'),
   TimelineItem: () => import('../../../content/timeline/timeline-item/timeline-item.vue'),
-  Tracker: sceneAssets.Tracker
+  Tracker: sceneAssets.Tracker,
+  VideoPlayer: () => import('../../../content/video-player/video-player.vue')
 }
 
 export const generativeViewActivation: Readonly<Record<string, string>> = {

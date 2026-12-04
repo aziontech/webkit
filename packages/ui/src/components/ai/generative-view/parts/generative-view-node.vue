@@ -5,6 +5,7 @@
   import Skeleton from '../../../feedback/skeleton/skeleton.vue'
   import { loadGenerativeComponent, resolvedGenerativeComponent } from '../lib/components'
   import { dev } from '../lib/dev'
+  import { generativeViewHandlers } from '../lib/handlers'
   import { generativeViewPlaceholder } from '../lib/placeholders'
   import type { GenerativeViewItem } from '../lib/plan'
   import GenerativeViewNode from './generative-view-node.vue'
@@ -37,7 +38,8 @@
   const bound = computed<Record<string, unknown>>(() => {
     const item = props.item
     if (item.kind !== 'component') return {}
-    return item.listener ? { ...item.props, [item.listener]: onActivate } : item.props
+    const own = { ...item.props, ...generativeViewHandlers(item.name, item.props) }
+    return item.listener ? { ...own, [item.listener]: onActivate } : own
   })
 
   watch(

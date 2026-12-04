@@ -1496,7 +1496,7 @@ A component joins when a model can draw it from JSON alone and the view only sho
 | `QrCode` | 1 | the encoded value passes `safeHref` |
 | `IntegrationCard` | 1 | its `select` becomes a catalog action; the logo comes from `ThirdPartyLogo` by name |
 
-**Waits for an owner decision (4).** `FilePreview`, `ImageGallery`, `VideoPlayer` and `AudioPlayer` show media from a URL the model writes. A remote URL can track the reader or show anything, so they join only once the owner decides where media may come from (for example only the app's own hosts, or attachments the reader sent).
+**Media, done (4, GU-17).** `FilePreview`, `ImageGallery`, `VideoPlayer` and `AudioPlayer` joined the catalog on 2026-12-03 with the market rule for model-written media: every media URL is `https://` or a path on the app (one schema pattern, checked by `check:generative`, the validator and the MCP server); which hosts may serve it is the app's Content-Security-Policy (`img-src`, `media-src`), as MCP Apps (`resourceDomains`) and the OpenAI Apps SDK do; nothing autoplays; `FilePreview`'s Download saves the file in the view. A2UI `Image`, `Video` and `AudioPlayer` now map onto them. The catalog holds 50 names.
 
 **Stays out, on purpose.**
 

@@ -103,6 +103,7 @@
     "components": [
      "text",
      "Alert",
+     "AudioPlayer",
      "BarList",
      "Badge",
      "Button",
@@ -110,8 +111,10 @@
      "CodeBlock",
      "DonutChart",
      "EmptyState",
+     "FilePreview",
      "FlowDiagram",
      "GaugeChart",
+     "ImageGallery",
      "KeyValueList",
      "Progress",
      "SeverityTag",
@@ -122,7 +125,8 @@
      "Table",
      "Tag",
      "Timeline",
-     "Tracker"
+     "Tracker",
+     "VideoPlayer"
     ]
    }
   },
@@ -195,6 +199,51 @@
        "medium",
        "large"
       ]
+     }
+    },
+    "additionalProperties": false
+   },
+   "children": "none"
+  },
+  "AudioPlayer": {
+   "name": "audio-player",
+   "description": "Plays one audio clip, such as speech or music a model generated, with its transcript; src is an https URL or a path on the app.",
+   "props": {
+    "type": "object",
+    "properties": {
+     "src": {
+      "type": "string",
+      "maxLength": 2048,
+      "pattern": "^$|^(https://|/[^/])\\S*$"
+     },
+     "title": {
+      "type": "string",
+      "maxLength": 300
+     },
+     "duration": {
+      "type": "number"
+     },
+     "transcript": {
+      "type": "string",
+      "maxLength": 8000
+     },
+     "downloadable": {
+      "type": "boolean"
+     },
+     "fileName": {
+      "type": "string",
+      "maxLength": 300
+     },
+     "loading": {
+      "type": "boolean"
+     },
+     "error": {
+      "type": "string",
+      "maxLength": 300
+     },
+     "ariaLabel": {
+      "type": "string",
+      "maxLength": 300
      }
     },
     "additionalProperties": false
@@ -363,6 +412,7 @@
     "components": [
      "text",
      "Alert",
+     "AudioPlayer",
      "BarList",
      "Badge",
      "Button",
@@ -370,8 +420,10 @@
      "CodeBlock",
      "DonutChart",
      "EmptyState",
+     "FilePreview",
      "FlowDiagram",
      "GaugeChart",
+     "ImageGallery",
      "KeyValueList",
      "Progress",
      "SeverityTag",
@@ -382,7 +434,8 @@
      "Table",
      "Tag",
      "Timeline",
-     "Tracker"
+     "Tracker",
+     "VideoPlayer"
     ]
    }
   },
@@ -966,6 +1019,47 @@
    },
    "children": "none"
   },
+  "FilePreview": {
+   "name": "file-preview",
+   "description": "Shows one file inline: an image or PDF from src (an https URL or a path on the app), or the text of a text or JSON file from content.",
+   "props": {
+    "type": "object",
+    "properties": {
+     "fileName": {
+      "type": "string",
+      "maxLength": 300
+     },
+     "mimeType": {
+      "type": "string",
+      "maxLength": 300
+     },
+     "bytes": {
+      "type": "number"
+     },
+     "src": {
+      "type": "string",
+      "maxLength": 2048,
+      "pattern": "^$|^(https://|/[^/])\\S*$"
+     },
+     "content": {
+      "type": "string",
+      "maxLength": 8000
+     },
+     "loading": {
+      "type": "boolean"
+     },
+     "error": {
+      "type": "string",
+      "maxLength": 300
+     }
+    },
+    "required": [
+     "fileName"
+    ],
+    "additionalProperties": false
+   },
+   "children": "none"
+  },
   "FlowDiagram": {
    "name": "flow-diagram",
    "description": "Draws the steps a request or a deploy goes through, joined by connectors.",
@@ -1225,6 +1319,59 @@
       "maxLength": 1000
      },
      "ariaLabel": {
+      "type": "string",
+      "maxLength": 300
+     }
+    },
+    "additionalProperties": false
+   },
+   "children": "none"
+  },
+  "ImageGallery": {
+   "name": "image-gallery",
+   "description": "Shows images, such as ones a model generated, as a grid the reader opens full size; each src is an https URL or a path on the app.",
+   "props": {
+    "type": "object",
+    "properties": {
+     "items": {
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+       "type": "object",
+       "properties": {
+        "key": {
+         "type": "string",
+         "maxLength": 100
+        },
+        "src": {
+         "type": "string",
+         "maxLength": 2048,
+         "pattern": "^$|^(https://|/[^/])\\S*$"
+        },
+        "alt": {
+         "type": "string",
+         "maxLength": 300
+        },
+        "fileName": {
+         "type": "string",
+         "maxLength": 300
+        }
+       },
+       "required": [
+        "src"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "loading": {
+      "type": "boolean"
+     },
+     "expectedCount": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 12
+     },
+     "error": {
       "type": "string",
       "maxLength": 300
      }
@@ -1935,6 +2082,84 @@
        ],
        "additionalProperties": false
       }
+     },
+     "error": {
+      "type": "string",
+      "maxLength": 300
+     },
+     "ariaLabel": {
+      "type": "string",
+      "maxLength": 300
+     }
+    },
+    "additionalProperties": false
+   },
+   "children": "none"
+  },
+  "VideoPlayer": {
+   "name": "video-player",
+   "description": "Plays one video, such as a clip a model generated, with a poster and captions; status running with progress shows it still generating. Every URL is https or a path on the app.",
+   "props": {
+    "type": "object",
+    "properties": {
+     "src": {
+      "type": "string",
+      "maxLength": 2048,
+      "pattern": "^$|^(https://|/[^/])\\S*$"
+     },
+     "mimeType": {
+      "type": "string",
+      "maxLength": 300
+     },
+     "poster": {
+      "type": "string",
+      "maxLength": 2048,
+      "pattern": "^$|^(https://|/[^/])\\S*$"
+     },
+     "captions": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+       "type": "object",
+       "properties": {
+        "src": {
+         "type": "string",
+         "maxLength": 2048,
+         "pattern": "^$|^(https://|/[^/])\\S*$"
+        },
+        "srclang": {
+         "type": "string",
+         "maxLength": 300
+        },
+        "label": {
+         "type": "string",
+         "maxLength": 500
+        },
+        "default": {
+         "type": "boolean"
+        }
+       },
+       "required": [
+        "src",
+        "srclang",
+        "label"
+       ],
+       "additionalProperties": false
+      }
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "pending",
+       "running",
+       "success",
+       "error"
+      ]
+     },
+     "progress": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
      },
      "error": {
       "type": "string",

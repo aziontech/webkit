@@ -5,8 +5,8 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 import { getSection, parseSpecFile, parseTable } from '../../../contributing/hooks/lib/spec.mjs'
-import { CHAT_COMPONENTS } from './lib/content-channels.mjs'
-import { GENERATIVE_FILE, specProps } from './lib/generative-catalog.mjs'
+import { CHAT_COMPONENTS, MEDIA_URL } from './lib/content-channels.mjs'
+import { GENERATIVE_FILE, MEDIA_URL_FIELDS, specProps } from './lib/generative-catalog.mjs'
 
 const PKG = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const ROOT = resolve(PKG, '../..')
@@ -43,6 +43,15 @@ export function schemaProblems(schema, path) {
   }
   if (types.includes('string') && typeof schema.maxLength !== 'number') {
     problems.push(`${path}: a string without maxLength`)
+  }
+  const field = path
+    .split(/[.[\]]/)
+    .filter(Boolean)
+    .at(-1)
+  if (types.includes('string') && MEDIA_URL_FIELDS.includes(field)) {
+    if (schema.pattern !== MEDIA_URL.pattern) {
+      problems.push(`${path}: a media URL without the https-or-app-path pattern`)
+    }
   }
   if (types.includes('array')) {
     if (typeof schema.maxItems !== 'number') problems.push(`${path}: an array without maxItems`)

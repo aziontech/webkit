@@ -102,6 +102,8 @@ export interface A2uiMapping {
   targets?: string[]
   /** A2UI property name to Azion UI prop name. */
   props?: Record<string, string>
+  /** Azion UI list prop that holds the mapped props as its one item, such as `items` for one image. */
+  itemOf?: string
   /** A2UI value to Azion UI value, per A2UI property; a value missing from the map is dropped. */
   values?: Record<string, Record<string, string>>
   /** A2UI properties that hold child ids. */

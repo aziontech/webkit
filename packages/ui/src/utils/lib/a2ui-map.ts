@@ -25,7 +25,12 @@ export const a2uiComponentMap: Record<string, A2uiMapping> = {
     props: { variant: 'variant' },
     values: { variant: { primary: 'primary', default: 'secondary', borderless: 'ghost' } }
   },
-  Image: { kind: 'unsupported', reason: 'the generative catalog draws data, not pictures' },
+  Image: {
+    kind: 'component',
+    targets: ['ImageGallery'],
+    props: { url: 'src', description: 'alt' },
+    itemOf: 'items'
+  },
   Divider: {
     kind: 'unsupported',
     reason: 'the generative catalog has no divider; each part keeps its own spacing'
@@ -34,8 +39,12 @@ export const a2uiComponentMap: Record<string, A2uiMapping> = {
     kind: 'unsupported',
     reason: 'A2UI icons are named from another icon set, and an icon alone carries no meaning'
   },
-  Video: { kind: 'unsupported', reason: 'a generated view plays no media' },
-  AudioPlayer: { kind: 'unsupported', reason: 'a generated view plays no media' },
+  Video: { kind: 'component', targets: ['VideoPlayer'], props: { url: 'src' } },
+  AudioPlayer: {
+    kind: 'component',
+    targets: ['AudioPlayer'],
+    props: { url: 'src', description: 'title' }
+  },
   Tabs: { kind: 'unsupported', reason: 'a generated view keeps every part on screen' },
   Modal: { kind: 'unsupported', reason: 'a generated view opens no dialog' },
   TextField: { kind: 'unsupported', reason: NOT_IN_A_VIEW },

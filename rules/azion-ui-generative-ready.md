@@ -27,6 +27,11 @@ to that contract.
   `maxItems`; every object lists its properties and closes with `additionalProperties: false`.
   A chart takes at most 8 series, a list at most a few dozen rows: a model summarizes before it
   draws.
+- **Media from https or the app only.** A media URL (`src`, `poster`, a caption's `src`) is an
+  `https://` URL or a path on the app (`/media/clip.mp4`), held by one schema pattern; `http:`,
+  `data:`, `blob:`, `javascript:` and `//host` fail. Which hosts may serve media is the app's
+  Content-Security-Policy (`img-src`, `media-src`), the way MCP Apps and the OpenAI Apps SDK
+  declare resource domains. Media never autoplays.
 - **One control.** `Button` is the only actionable entry. It never runs anything itself: it asks
   the app, and the app checks the action against its allow-list.
 

@@ -11,6 +11,7 @@ const sizes: Readonly<Record<string, GenerativeViewPlaceholder>> = {
   AccordionTrigger: { width: FULL, height: '2.5rem' },
   AccordionContent: { width: FULL, height: '3rem' },
   Alert: { width: FULL, height: '2.25rem' },
+  AudioPlayer: { width: FULL, height: '5rem' },
   Badge: { width: '3rem', height: '1.25rem' },
   BarList: { width: FULL, height: '10rem' },
   Button: { width: '8rem', height: '2.5rem' },
@@ -19,8 +20,10 @@ const sizes: Readonly<Record<string, GenerativeViewPlaceholder>> = {
   CodeBlock: { width: FULL, height: '7rem' },
   DonutChart: { width: '12rem', height: '12rem' },
   EmptyState: { width: FULL, height: '8rem' },
+  FilePreview: { width: FULL, height: '12rem' },
   FlowDiagram: { width: FULL, height: '12rem' },
   GaugeChart: { width: '12rem', height: '8rem' },
+  ImageGallery: { width: FULL, height: '12rem' },
   KeyValueList: { width: FULL, height: '8rem' },
   KeyValueListGroup: { width: FULL, height: '5rem' },
   KeyValueListItem: { width: FULL, height: '1.5rem' },
@@ -35,7 +38,8 @@ const sizes: Readonly<Record<string, GenerativeViewPlaceholder>> = {
   Tag: { width: '4rem', height: '1.5rem' },
   Timeline: { width: FULL, height: '10rem' },
   TimelineItem: { width: FULL, height: '3rem' },
-  Tracker: { width: FULL, height: '2.5rem' }
+  Tracker: { width: FULL, height: '2.5rem' },
+  VideoPlayer: { width: FULL, height: '15rem' }
 }
 
 const FALLBACK: GenerativeViewPlaceholder = { width: FULL, height: '2.5rem' }

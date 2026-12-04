@@ -59,6 +59,10 @@ function capped(text: string, schema: Schema): string {
 
 function stringFor(schema: Schema, mode: Mode, key: string, index: number): string | undefined {
   if (mode === 'streaming-start') return ''
+  if (typeof schema.pattern === 'string') {
+    const tail = mode === 'hostile' ? encodeURIComponent(HOSTILE[index % HOSTILE.length]!) : key
+    return capped(`https://cdn.example.com/${tail || 'file'}`, schema)
+  }
   if (mode === 'hostile') {
     const hostile = [...HOSTILE, LONG_WORD]
     return capped(hostile[index % hostile.length]!, schema)

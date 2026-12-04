@@ -1,3 +1,5 @@
+export const MEDIA_URL = { maxLength: 2048, pattern: '^$|^(https://|/[^/])\\S*$' }
+
 export const CHANNELS = {
   app: 'Vue: the component imported from @aziontech/ui/<name> in an app, a block or a page.',
   docs: 'Markdown: a tag DocMarkdown renders, such as <FlowDiagram nodes={[…]} />.',
@@ -143,6 +145,7 @@ const INLINE = ['text', 'Tag', 'Badge', 'SeverityTag', 'StatusIndicator']
 const CONTENT = [
   'text',
   'Alert',
+  'AudioPlayer',
   'BarList',
   'Badge',
   'Button',
@@ -150,8 +153,10 @@ const CONTENT = [
   'CodeBlock',
   'DonutChart',
   'EmptyState',
+  'FilePreview',
   'FlowDiagram',
   'GaugeChart',
+  'ImageGallery',
   'KeyValueList',
   'Progress',
   'SeverityTag',
@@ -162,7 +167,8 @@ const CONTENT = [
   'Table',
   'Tag',
   'Timeline',
-  'Tracker'
+  'Tracker',
+  'VideoPlayer'
 ]
 
 const CHART_MARKS = [
@@ -218,6 +224,24 @@ export const CHAT_COMPONENTS = {
     folder: 'content/badge',
     description: 'A short count or label beside another value, such as a plan name.',
     props: ['label', 'variant', 'severity', 'size'],
+    children: 'none'
+  },
+  AudioPlayer: {
+    folder: 'content/audio-player',
+    description:
+      'Plays one audio clip, such as speech or music a model generated, with its transcript; src is an https URL or a path on the app.',
+    props: [
+      'src',
+      'title',
+      'duration',
+      'transcript',
+      'downloadable',
+      'fileName',
+      'loading',
+      'error',
+      'ariaLabel'
+    ],
+    limits: { transcript: { maxLength: 8000 } },
     children: 'none'
   },
   BarList: {
@@ -382,6 +406,14 @@ export const CHAT_COMPONENTS = {
     props: ['title', 'description', 'icon', 'size', 'bordered', 'severity', 'headingLevel'],
     children: 'none'
   },
+  FilePreview: {
+    folder: 'content/file-preview',
+    description:
+      'Shows one file inline: an image or PDF from src (an https URL or a path on the app), or the text of a text or JSON file from content.',
+    props: ['fileName', 'mimeType', 'bytes', 'src', 'content', 'loading', 'error'],
+    limits: { content: { maxLength: 8000 } },
+    children: 'none'
+  },
   FlowDiagram: {
     folder: 'data/flow-diagram',
     description: 'Draws the steps a request or a deploy goes through, joined by connectors.',
@@ -406,6 +438,31 @@ export const CHAT_COMPONENTS = {
       'ariaLabel'
     ],
     caps: { thresholds: 6 },
+    children: 'none'
+  },
+  ImageGallery: {
+    folder: 'content/image-gallery',
+    description:
+      'Shows images, such as ones a model generated, as a grid the reader opens full size; each src is an https URL or a path on the app.',
+    props: ['items', 'loading', 'expectedCount', 'error'],
+    schemas: {
+      items: {
+        type: 'array',
+        maxItems: 12,
+        items: {
+          type: 'object',
+          properties: {
+            key: { type: 'string', maxLength: 100 },
+            src: { type: 'string', ...MEDIA_URL },
+            alt: { type: 'string', maxLength: 300 },
+            fileName: { type: 'string', maxLength: 300 }
+          },
+          required: ['src'],
+          additionalProperties: false
+        }
+      }
+    },
+    limits: { expectedCount: { minimum: 1, maximum: 12 } },
     children: 'none'
   },
   KeyValueList: {
@@ -565,6 +622,15 @@ export const CHAT_COMPONENTS = {
     description: 'A strip of blocks, one per period, coloured by state, such as daily uptime.',
     props: ['items', 'error', 'ariaLabel'],
     caps: { items: 90 },
+    children: 'none'
+  },
+  VideoPlayer: {
+    folder: 'content/video-player',
+    description:
+      'Plays one video, such as a clip a model generated, with a poster and captions; status running with progress shows it still generating. Every URL is https or a path on the app.',
+    props: ['src', 'mimeType', 'poster', 'captions', 'status', 'progress', 'error', 'ariaLabel'],
+    caps: { captions: 8 },
+    limits: { progress: { minimum: 0, maximum: 100 } },
     children: 'none'
   }
 }

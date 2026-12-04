@@ -13,7 +13,6 @@ const BLOCKED = new Set([
   'srcdoc',
   'formaction',
   'action',
-  'poster',
   'xlink:href'
 ])
 
@@ -23,7 +22,8 @@ const isObject = (value: unknown): value is Record<string, unknown> =>
 const isBlockedProp = (name: string): boolean =>
   BLOCKED.has(name.toLowerCase()) || /^on/i.test(name)
 
-const isSourceProp = (name: string): boolean => name === 'src' || name.endsWith('Src')
+const isSourceProp = (name: string): boolean =>
+  name === 'src' || name === 'poster' || name.endsWith('Src')
 
 const isUrlProp = (name: string): boolean =>
   ['href', 'url'].includes(name) ||
@@ -33,7 +33,8 @@ const isUrlProp = (name: string): boolean =>
 
 function unsafeUrl(name: string, value: unknown): boolean {
   if (typeof value !== 'string' || !isUrlProp(name)) return false
-  return (isSourceProp(name) ? safeWebUrl(value) : safeHref(value)) === null
+  if (!isSourceProp(name)) return safeHref(value) === null
+  return safeWebUrl(value) === null && !/^\/[^/\\]/.test(value)
 }
 
 function scan(value: unknown, path: string, issues: GenerativeIssue[], depth: number): void {
