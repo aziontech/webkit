@@ -3,10 +3,10 @@ name: spark-chart
 category: chart
 structure: monolithic
 status: implemented
-spec_version: 3
+spec_version: 4
 created: 2026-11-10
-last_updated: 2026-11-18
-checksum: 8c91fe85e63512b6be67b95a9193f7c87c580c1dad381d4977569af3d8686cef
+last_updated: 2026-12-04
+checksum: d30febf7c9a348a9d38f3d54191947fab4c80db36b4af6f94ec60927d3c1d60e
 ---
 
 # SparkChart — Component Spec
@@ -117,6 +117,10 @@ _No slots._
 - With `ariaLabel` the SVG is `role="img"` named by it; without, it is `aria-hidden` and the number beside it carries the information.
 - Not focusable; no keyboard map.
 - The mark clears 3:1 against the chart surfaces in both themes (the `--chart-*` role guarantees it).
+
+## Right-to-left
+
+- The series runs from the inline start: the oldest value sits at the start edge, so under `dir="rtl"` the line, area and bars are mirrored (the first value on the right), as in `chart` and `tracker`. A rising metric reads as rising next to its own chart in both directions. The direction is read from the nearest `dir` (`useDirection`).
 
 ## Examples
 

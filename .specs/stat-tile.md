@@ -3,10 +3,10 @@ name: stat-tile
 category: chart
 structure: monolithic
 status: implemented
-checksum: 7015a532f08cf292f2abfee739b9c6da5afbe3b37eb01fade61ea6a209272b6b
-spec_version: 11
+checksum: 3014f6576e2b3b997cd86cdbd9a48a0f06047c729942e0e618446f70a43f7d48
+spec_version: 12
 created: 2026-10-20
-last_updated: 2026-11-27
+last_updated: 2026-12-04
 ---
 
 # StatTile — Component Spec
@@ -140,7 +140,7 @@ _No events — a tile is content; wrap it in a link or button to make it interac
 | figure           | `mono`: `.text-big-number-sm`; `sans`: `.text-heading-lg`; `var(--text-default)`                                                                                                      |
 | unit             | `mono`: `.text-body-xs`; `sans`: `.text-body-md`; `var(--text-muted)`                                                                                                                 |
 | delta            | `tag` at `size="small"` (`success` / `danger` / `neutral`); period in `.text-label-sm`, `var(--text-muted)`                                                                           |
-| sparkline        | `spark-chart` at `size="medium"`, area variant, `var(--chart-series-1)`, edge to edge                                                                                                 |
+| sparkline        | `spark-chart` at `size="medium"`, area variant, `var(--chart-series-1)`, edge to edge, oldest point at the inline start (mirrored under `dir="rtl"`)                                                                                                 |
 | placeholder band | `spark-chart` `color="other"` (`--chart-series-other`) at 40% opacity, `tag` `severity="neutral"` at `size="small"`                                                                   |
 | spacing          | `var(--spacing-2xs)`, `var(--spacing-xs)`, `var(--spacing-md)`                                                                                                                        |
 

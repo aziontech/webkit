@@ -3,6 +3,7 @@
   import { computed, onMounted, onScopeDispose, ref, useAttrs, useId } from 'vue'
 
   import { useChartEntrance } from '../../../composables/use-chart-entrance'
+  import { useDirection } from '../../../composables/use-direction'
   import {
     areaPath,
     barPath,
@@ -13,7 +14,8 @@
     linearScale,
     linePath,
     maxOf,
-    minOf
+    minOf,
+    mirrorLayout
   } from '../lib'
 
   defineOptions({ name: 'SparkChart', inheritAttrs: false })
@@ -50,6 +52,12 @@
   const attrs = useAttrs()
   const gradientId = `spark-chart-${useId()}`
   const { entered, scheduleEnter } = useChartEntrance()
+  // The oldest value sits at the inline start, as in Chart and Tracker: right-to-left mirrors x.
+  const direction = useDirection()
+  const inline = (start: number, length: number, banded: boolean) => {
+    const layout = categoryLayout(props.values.length, start, length, banded)
+    return direction.value === 'rtl' ? mirrorLayout(layout, start, length) : layout
+  }
   const rootEl = ref<globalThis.HTMLDivElement | null>(null)
   const measuredWidth = ref(0)
   let measureFrame = 0
@@ -84,12 +92,7 @@
     const floor = props.fromZero ? Math.min(0, low) : low
     const domain: [number, number] = high === floor ? [floor - 1, high + 1] : [floor, high]
     const scale = linearScale(domain, [height.value - STROKE_INSET, STROKE_INSET])
-    const layout = categoryLayout(
-      props.values.length,
-      STROKE_INSET,
-      width.value - STROKE_INSET * 2,
-      false
-    )
+    const layout = inline(STROKE_INSET, width.value - STROKE_INSET * 2, false)
     const upper = props.values.map((value, index) =>
       isFiniteNumber(value) ? ([layout.position(index), scale(value)] as const) : null
     )
@@ -106,7 +109,7 @@
     const high = maxOf(finite.value, 0)
     const scale = linearScale([low, high], [height.value, 0])
     const base = scale(0)
-    const layout = categoryLayout(props.values.length, 0, width.value, true)
+    const layout = inline(0, width.value, true)
     const thickness = Math.max(1, layout.bandwidth - BAR_GAP)
     return props.values.flatMap((value, index) => {
       if (!isFiniteNumber(value)) return []
