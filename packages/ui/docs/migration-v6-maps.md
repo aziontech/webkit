@@ -2839,7 +2839,7 @@ Generated from `src/cli/migrations/*.json` by `scripts/build-migration-maps.mjs`
 
 ## Tokens, classes and theme imports
 
-`v6-tokens.json`, 114 entries.
+`v6-tokens.json`, 119 entries.
 
 | Where | Old | New |
 | --- | --- | --- |
@@ -2957,6 +2957,11 @@ Generated from `src/cli/migrations/*.json` by `scripts/build-migration-maps.mjs`
 | removed | `max-container-width` | use the layout-column* utilities and the --layout-* tokens |
 | removed | `azion-dark` | the .azion.azion-dark theme class is gone: set data-theme="dark" on html (the dark class still works) |
 | removed | `azion-light` | the .azion.azion-light theme class is gone: set data-theme="light" on html |
+| removed | `animate-slide-down` | it never animated (a height cannot run to auto): use Accordion for a disclosure, or animate-content-enter for content that appears in place |
+| removed | `animate-highlight-fade` | transition the row's background with transition-colors and a duration-* token |
+| removed | `animate-ping` | use animate-ping-settle, which stops by itself, or animate-status-pulse for a live status |
+| removed | `animate-bounce` | no replacement: use animate-ping-settle to draw the eye once |
+| removed | `animate-pulse` | use Skeleton for a loading placeholder, or animate-status-pulse for a live status |
 
 ## ESLint rules
 

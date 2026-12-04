@@ -6,7 +6,7 @@ status: implemented
 stability: preview
 spec_version: 5
 template: 2
-checksum: a3ca5d2251f1fcc81386189ce545a5504291f124a5b1fa1c5314496ed88b2647
+checksum: f649d2dbef6fc55f8a00d3fbb3d14515c52151c99f26b712c41b9cbabd932c3d
 created: 2026-11-11
 last_updated: 2026-11-27
 ---
@@ -126,23 +126,24 @@ _none_ — monolithic. The split and the handle are `Resizable`'s; the pager is 
 
 ## Slots
 
-| Slot      | Scope                 | Notes                                                                                   |
-| --------- | --------------------- | --------------------------------------------------------------------------------------- |
-| `default` | `{ version: number }` | The artifact of the version shown: a `CodeBlock`, a `TableRoot`, prose. Scrolls inside. |
+| Slot      | Scope                 | Notes                                                                                                                   |
+| --------- | --------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `default` | `{ version: number }` | The artifact of the version shown: a `CodeBlock`, a `TableRoot`, prose. Scrolls inside.                                 |
 | `actions` | —                     | Extra icon actions before Copy and Download (Insert into editor, Run), in the toolbar or, with one version, the header. |
 
 ## States
 
 - `data-type` on the root (`code`, `table`, `document`); `data-streaming` while a version is generated.
 - One version: no pager and no toolbar row; Copy, Download and the `actions` slot sit in the header before Close (A7-100).
-- `streaming`: the pager is disabled, the body has `aria-busy="true"`, and the status reads `Generating a new version`.
+- `streaming`: the pager is disabled, the body has `aria-busy="true"`, the type icon pulses (`data-streaming`, `animate-status-pulse`) so sighted users see the version is on its way, and the status reads `Generating a new version`.
 - No `copyValue` / `downloadHref`: that control is not drawn.
 
 ## Motion & Animations
 
-| Trigger | Animation / Transition                                            | Token | Reduced-motion fallback |
-| ------- | ----------------------------------------------------------------- | ----- | ----------------------- |
-| —       | none; opening and resizing belong to the owner's pane or `Drawer` | —     | —                       |
+| Trigger                     | Animation / Transition                                       | Token                    | Reduced-motion fallback      |
+| --------------------------- | ------------------------------------------------------------ | ------------------------ | ---------------------------- |
+| `streaming` (the type icon) | `animate-status-pulse` for as long as a version is generated | `--animate-status-pulse` | `motion-reduce:animate-none` |
+| opening, resizing           | none; they belong to the owner's pane or `Drawer`            | —                        | —                            |
 
 ## Tokens
 

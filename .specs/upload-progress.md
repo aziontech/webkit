@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 6
 template: 2
-checksum: ee6e4860154e26fa1f80b6700c87b82f1a444ff200f77f12613912e85ca2cb0e
+checksum: 4168ff0222822ce6cab6553b24056cbe4f0380b21b781139d4b2295850a45c7a
 created: 2026-11-11
 last_updated: 2026-11-15
 ---
@@ -104,11 +104,11 @@ Types: `UploadProgressStatus = 'pending' | 'running' | 'success' | 'error' | 'ca
 
 ## Motion & Animations
 
-| Trigger        | Animation / Transition                           | Token                  | Reduced-motion fallback      |
-| -------------- | ------------------------------------------------ | ---------------------- | ---------------------------- |
-| card appears   | `animate-popup-scale-in`                         | popup scale-in (theme) | `motion-reduce:animate-none` |
-| progress moves | inherited from `progress` (`transition-[width]`) | duration `moderate-02` | inherited                    |
-| finished mark  | `OutcomeIcon` `animated`                         | as in `outcome-icon`   | static under reduced motion  |
+| Trigger        | Animation / Transition                                                                                                       | Token                  | Reduced-motion fallback      |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------- | ---------------------- | ---------------------------- |
+| card appears   | `animate-fade-in` (in place; the consumer that unmounts the card owns its exit, with a Vue `<Transition>` that fades it out) | `fade-in`              | `motion-reduce:animate-none` |
+| progress moves | inherited from `progress` (`transition-[width]`)                                                                             | duration `moderate-02` | inherited                    |
+| finished mark  | `OutcomeIcon` `animated`                                                                                                     | as in `outcome-icon`   | static under reduced motion  |
 
 ## Tokens
 

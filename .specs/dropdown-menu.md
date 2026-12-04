@@ -8,7 +8,7 @@ template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3775-16746&m=dev
   node_id: 3775:16746
-checksum: dbd4923d5a28403a2551b8ba60d8802d89a55755b9c51c9d051e0f84391e9a43
+checksum: 02a2e5935f57e7ce157ba99fe91cbc4dbcb141a6af63fd785551ac9f62f8425e
 created: 2026-06-26
 last_updated: 2026-11-29
 ---
@@ -268,11 +268,11 @@ Sub-menus and checkable options:
 
 ## Motion & Animations
 
-| Trigger                        | Animation / Transition                                  | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback                |
-| ------------------------------ | ------------------------------------------------------- | ------------------------------------------------------ | -------------------------------------- |
-| panel open                     | `animate-popup-scale-in` (origin from `--popup-origin`) | semantic (`moderate-01` · `productive-entrance`)       | `motion-reduce:animate-none` (instant) |
-| panel close                    | `animate-popup-scale-out`                               | semantic (`fast-02` · `productive-exit`)               | `motion-reduce:animate-none` (instant) |
-| option hover / selected change | `transition-colors duration-150 ease-out`               | inline (matches catalog)                               | `motion-reduce:transition-none`        |
+| Trigger                        | Animation / Transition                                            | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback                |
+| ------------------------------ | ----------------------------------------------------------------- | ------------------------------------------------------ | -------------------------------------- |
+| panel open                     | `animate-popup-scale-in` (origin from `--popup-origin`)           | semantic (`moderate-01` · `productive-entrance`)       | `motion-reduce:animate-none` (instant) |
+| panel close                    | `animate-popup-scale-out`                                         | semantic (`fast-02` · `productive-exit`)               | `motion-reduce:animate-none` (instant) |
+| option hover / selected change | `transition-colors duration-moderate-01 ease-productive-entrance` | inline (matches catalog)                               | `motion-reduce:transition-none`        |
 
 ## Tokens
 

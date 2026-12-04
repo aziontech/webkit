@@ -147,7 +147,6 @@ const FIXED_CARDS: Record<string, (t: AreaLabels) => Omit<AreaCard, 'to'>> = {
     title: t.planned.contentVoice.title,
     text: t.planned.contentVoice.summary
   }),
-  '/content/names': (t) => ({ title: t.productNames, text: t.productNamesLead }),
   '/product-ui': (t) => ({ title: t.getStarted, text: t.productUiIntro }),
   '/components': (t) => ({ title: t.components, text: '' }),
   '/blocks': (t) => ({ title: t.blocks, text: '' }),

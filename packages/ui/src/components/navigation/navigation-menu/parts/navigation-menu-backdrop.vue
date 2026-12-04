@@ -16,7 +16,7 @@
   const ROOT_CLASS =
     'fixed inset-0 z-40 bg-[color-mix(in_srgb,var(--bg-canvas)_20%,transparent)] ' +
     'transition-opacity duration-slow-01 ease-productive-entrance motion-reduce:transition-none ' +
-    'data-[starting-style]:opacity-0 data-[starting-style]:transition-none data-[ending-style]:opacity-0'
+    'data-[starting-style]:opacity-0 data-[starting-style]:transition-none data-[ending-style]:opacity-0 data-[ending-style]:ease-productive-exit'
 
   const backdropHidden = computed(() => !root.menuPopupMounted.value)
 

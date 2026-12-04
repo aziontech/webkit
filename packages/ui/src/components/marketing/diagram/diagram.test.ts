@@ -95,6 +95,12 @@ describe('Diagram', () => {
       const canvas = await ready(container)
 
       expect(canvas.querySelectorAll('svg path[data-active]')).toHaveLength(2)
+      for (const path of canvas.querySelectorAll('svg path[data-active]')) {
+        expect(path).toHaveAttribute('stroke-dasharray', '4 4')
+      }
+      for (const path of canvas.querySelectorAll('svg path:not([data-active])')) {
+        expect(path).not.toHaveAttribute('stroke-dasharray')
+      }
     })
 
     it('draws a chip for every labelled edge', async () => {

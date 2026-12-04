@@ -328,7 +328,7 @@
           >
             <i
               :data-state="isOpen ? 'open' : 'closed'"
-              class="az az-chevron-down text-[length:inherit] leading-none transition-[rotate] duration-150 ease-out data-[state=open]:rotate-180 motion-reduce:transition-none"
+              class="az az-chevron-down text-[length:inherit] leading-none transition-[rotate] duration-moderate-01 ease-productive-entrance data-[state=open]:rotate-180 motion-reduce:transition-none"
               aria-hidden="true"
             />
           </DatePickerControlButton>

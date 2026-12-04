@@ -250,96 +250,106 @@
           >
             {{ moveStatus }}
           </p>
-          <div
-            v-show="activeTab === 'code'"
-            class="flex min-h-0 flex-1 flex-col"
+          <Transition
+            enter-active-class="animate-content-enter motion-reduce:animate-none"
+            leave-active-class="hidden"
           >
-            <div class="flex min-h-0 flex-1 flex-col overflow-hidden">
-              <div
-                class="flex shrink-0 flex-wrap items-center gap-(--spacing-xs) border-b border-(--border-default) px-(--spacing-sm) py-(--spacing-xs)"
-              >
-                <ToggleGroup
-                  v-model="activeDocument"
-                  :options="documents"
-                  aria-label="Editor document"
-                />
-                <p class="min-w-0 truncate text-body-xs text-(--text-muted)">
-                  {{
-                    activeDocument === 'code'
-                      ? runtimeLabel + ', running on request'
-                      : 'The fields an instance is asked for, and their defaults.'
-                  }}
-                </p>
-                <slot name="editor-actions" />
-              </div>
-              <div class="flex min-h-0 flex-1 flex-col">
+            <div
+              v-show="activeTab === 'code'"
+              class="flex min-h-0 flex-1 flex-col"
+            >
+              <div class="flex min-h-0 flex-1 flex-col overflow-hidden">
                 <div
-                  v-show="activeDocument === 'code'"
-                  class="flex min-h-0 flex-1 flex-col"
+                  class="flex shrink-0 flex-wrap items-center gap-(--spacing-xs) border-b border-(--border-default) px-(--spacing-sm) py-(--spacing-xs)"
                 >
-                  <component
-                    :is="split() ? ResizableRoot : 'div'"
-                    :orientation="split() ? 'vertical' : undefined"
-                    :aria-label="split() ? 'Code and test run' : undefined"
-                    :class="split() ? SPLIT_CLASS : 'flex min-h-0 w-full flex-1 flex-col'"
+                  <ToggleGroup
+                    v-model="activeDocument"
+                    :options="documents"
+                    aria-label="Editor document"
+                  />
+                  <p class="min-w-0 truncate text-body-xs text-(--text-muted)">
+                    {{
+                      activeDocument === 'code'
+                        ? runtimeLabel + ', running on request'
+                        : 'The fields an instance is asked for, and their defaults.'
+                    }}
+                  </p>
+                  <slot name="editor-actions" />
+                </div>
+                <div class="flex min-h-0 flex-1 flex-col">
+                  <div
+                    v-show="activeDocument === 'code'"
+                    class="flex min-h-0 flex-1 flex-col"
                   >
                     <component
-                      :is="split() ? ResizablePane : 'div'"
-                      :aria-label="split() ? 'Source code' : undefined"
-                      class="flex min-h-0 w-full flex-1 flex-col"
+                      :is="split() ? ResizableRoot : 'div'"
+                      :orientation="split() ? 'vertical' : undefined"
+                      :aria-label="split() ? 'Code and test run' : undefined"
+                      :class="split() ? SPLIT_CLASS : 'flex min-h-0 w-full flex-1 flex-col'"
                     >
-                      <div class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-                        <div class="flex min-h-0 flex-1 flex-col">
-                          <CodeEditor
-                            :readonly="saving"
-                            id="service-source-code"
-                            v-model="form.code"
-                            language="javascript"
-                            path="index.js"
-                            fill
-                            :bordered="false"
-                            pad-line-numbers
-                            :loader="loadMonaco"
-                            :invalid="!!codeError"
-                            aria-label="Source code"
-                            @ready="(editor: unknown) => emit('editor-ready', editor)"
-                            @update:model-value="codeError = ''"
-                          />
-                        </div>
-                      </div>
-                      <div
-                        v-if="codeError"
-                        class="px-(--spacing-sm) py-(--spacing-xs)"
+                      <component
+                        :is="split() ? ResizablePane : 'div'"
+                        :aria-label="split() ? 'Source code' : undefined"
+                        class="flex min-h-0 w-full flex-1 flex-col"
                       >
-                        <FieldError>{{ codeError }}</FieldError>
-                      </div>
+                        <div class="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+                          <div class="flex min-h-0 flex-1 flex-col">
+                            <CodeEditor
+                              :readonly="saving"
+                              id="service-source-code"
+                              v-model="form.code"
+                              language="javascript"
+                              path="index.js"
+                              fill
+                              :bordered="false"
+                              pad-line-numbers
+                              :loader="loadMonaco"
+                              :invalid="!!codeError"
+                              aria-label="Source code"
+                              @ready="(editor: unknown) => emit('editor-ready', editor)"
+                              @update:model-value="codeError = ''"
+                            />
+                          </div>
+                        </div>
+                        <div
+                          v-if="codeError"
+                          class="px-(--spacing-sm) py-(--spacing-xs)"
+                        >
+                          <FieldError>{{ codeError }}</FieldError>
+                        </div>
+                      </component>
+                      <slot name="code-panel" />
                     </component>
-                    <slot name="code-panel" />
-                  </component>
-                </div>
-                <div
-                  v-show="activeDocument === 'arguments'"
-                  class="flex min-h-0 flex-1 flex-col"
-                >
-                  <FunctionArguments
-                    v-model:schema="form.schema"
-                    v-model:draft-fields="draftFields"
-                    :saving="saving"
-                    :form-id="formId"
-                    :fields="fieldList"
-                  />
+                  </div>
+                  <div
+                    v-show="activeDocument === 'arguments'"
+                    class="flex min-h-0 flex-1 flex-col"
+                  >
+                    <FunctionArguments
+                      v-model:schema="form.schema"
+                      v-model:draft-fields="draftFields"
+                      :saving="saving"
+                      :form-id="formId"
+                      :fields="fieldList"
+                    />
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-          <FunctionSettingsTab
-            v-show="activeTab === 'settings'"
-            :form="form"
-            v-model:name-error="nameError"
-            :saving="saving"
-            :name-message-id="nameMessageId"
-            :group-name="groupName"
-          />
+          </Transition>
+          <Transition
+            enter-active-class="animate-content-enter motion-reduce:animate-none"
+            leave-active-class="hidden"
+          >
+            <FunctionSettingsTab
+              v-show="activeTab === 'settings'"
+              :form="form"
+              v-model:name-error="nameError"
+              :saving="saving"
+              :name-message-id="nameMessageId"
+              :group-name="groupName"
+            />
+          </Transition>
         </fieldset>
       </div>
     </section>

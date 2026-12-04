@@ -373,6 +373,58 @@ describe('SidebarMenu', () => {
       expect(events.map((node) => node.id)).toEqual(['getting-started'])
     })
 
+    it('marks a label in another language with lang on the label element only', () => {
+      const view = render(SidebarMenu, {
+        props: {
+          groups: [
+            {
+              items: [
+                { id: 'brand', label: 'Brand', href: '/brand', lang: 'en' },
+                { id: 'inicio', label: 'Início', href: '/' },
+                {
+                  id: 'content',
+                  label: 'Content',
+                  href: '/content',
+                  lang: 'en',
+                  type: 'drill',
+                  children: [{ id: 'voice', label: 'Voice', href: '/content/voice' }]
+                },
+                {
+                  id: 'guias',
+                  label: 'Guias',
+                  children: [{ id: 'install', label: 'Instalação', href: '/install' }]
+                }
+              ]
+            }
+          ] satisfies SidebarMenuGroupNode[]
+        }
+      })
+
+      const [brand, inicio] = view.getAllByTestId('sidebar-menu-item')
+      expect(
+        brand.querySelector('[data-testid="sidebar-menu-item__label"]')?.getAttribute('lang')
+      ).toBe('en')
+      expect(brand.querySelector('a')?.hasAttribute('lang')).toBe(false)
+      expect(
+        inicio.querySelector('[data-testid="sidebar-menu-item__label"]')?.hasAttribute('lang')
+      ).toBe(false)
+
+      const [content, guias] = view.getAllByTestId('sidebar-menu-sub-trigger')
+      expect(
+        content
+          .querySelector('[data-testid="sidebar-menu-sub-trigger__label"]')
+          ?.getAttribute('lang')
+      ).toBe('en')
+      expect(
+        content
+          .querySelector('[data-testid="sidebar-menu-sub-trigger__chevron"]')
+          ?.hasAttribute('lang')
+      ).toBe(false)
+      expect(
+        guias.querySelector('[data-testid="sidebar-menu-sub-trigger__label"]')?.hasAttribute('lang')
+      ).toBe(false)
+    })
+
     it('renders a drill trigger icon and withholds one from an inline trigger', () => {
       const view = render(SidebarMenu, {
         props: {

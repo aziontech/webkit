@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 18
 template: 2
-checksum: c1c990b1d62b1e664242432f6e4e1f8a808f12cce7cfa0a1ddcf339c352c36d0
+checksum: ba6ca75b14b1f949c096be3df96d4b9c0eb20a8c4f3d60ecf2c69f293664ebae
 created: 2026-11-11
 last_updated: 2026-11-30
 ---
@@ -154,12 +154,13 @@ _none_ — the trigger, the panel and its two tabs are fixed parts.
 
 ## Motion & Animations
 
-| Trigger         | Animation / Transition                      | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
-| --------------- | ------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
-| panel open      | `animate-popup-scale-in`                    | semantic (150ms · cubic-bezier)                        | `motion-reduce:animate-none`    |
-| panel close     | `animate-popup-scale-out`                   | semantic (110ms · cubic-bezier)                        | `motion-reduce:animate-none`    |
-| chevron         | `transition-[rotate] duration-150 ease-out` | inline (matches `date-picker`)                         | `motion-reduce:transition-none` |
-| hover / options | `transition-colors duration-150 ease-out`   | inline (matches `date-picker`)                         | `motion-reduce:transition-none` |
+| Trigger                     | Animation / Transition                                              | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
+| --------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
+| panel open                  | `animate-popup-scale-in`                                            | semantic (150ms · cubic-bezier)                        | `motion-reduce:animate-none`    |
+| panel close                 | `animate-popup-scale-out`                                           | semantic (110ms · cubic-bezier)                        | `motion-reduce:animate-none`    |
+| phone backdrop open / close | Vue `<Transition>`: `animate-fade-in` / `animate-fade-out`          | `fade-in` / `fade-out`                                 | `motion-reduce:animate-none`    |
+| chevron                     | `transition-[rotate] duration-moderate-01 ease-productive-entrance` | inline (matches `date-picker`)                         | `motion-reduce:transition-none` |
+| hover / options             | `transition-colors duration-moderate-01 ease-productive-entrance`   | inline (matches `date-picker`)                         | `motion-reduce:transition-none` |
 
 Below 640 px the same `animate-popup-scale-in` / `animate-popup-scale-out` run from the bottom centre of the sheet (`transform-origin: bottom center`); the backdrop appears and disappears with the panel, without motion.
 

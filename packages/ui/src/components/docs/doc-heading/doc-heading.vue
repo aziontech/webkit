@@ -52,7 +52,7 @@
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'doc-heading')
 
   const ANCHOR_ICON_CLASS =
-    'az az-link ms-(--spacing-xs) align-middle text-label-md text-(--text-muted) opacity-0 transition-opacity duration-150 ease-out ' +
+    'az az-link ms-(--spacing-xs) align-middle text-label-md text-(--text-muted) opacity-0 transition-opacity duration-moderate-01 ease-productive-entrance ' +
     'group-hover/anchor:opacity-100 group-focus-visible/anchor:opacity-100 motion-reduce:transition-none'
 </script>
 

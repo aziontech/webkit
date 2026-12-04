@@ -214,7 +214,7 @@
 
   const BACK_LINK_CLASS =
     'inline-flex min-h-10 items-center gap-(--spacing-2xs) self-start rounded-(--shape-control) text-body-sm text-(--text-muted) no-underline ' +
-    'transition-colors duration-150 ease-out hover:text-(--text-default) motion-reduce:transition-none ' +
+    'transition-colors duration-moderate-01 ease-productive-entrance hover:text-(--text-default) motion-reduce:transition-none ' +
     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color) sm:hidden'
 
   const ARTICLE_GRID_CLASS =

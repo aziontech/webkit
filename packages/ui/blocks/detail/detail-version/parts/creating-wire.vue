@@ -27,7 +27,7 @@
       <div
         role="status"
         aria-busy="true"
-        class="layout-column-form layout-boundary-inline flex min-w-0 flex-col pb-(--layout-section-gap) pt-(--layout-section-gap) animate-fade-in motion-reduce:animate-none"
+        class="layout-column-form layout-boundary-inline flex min-w-0 flex-col pb-(--layout-section-gap) pt-(--layout-section-gap)"
         data-testid="version-detail-wire"
       >
         <span class="sr-only">Creating a new version from {{ versionName }}.</span>

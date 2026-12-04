@@ -169,7 +169,7 @@
 
   const ROOT_CLASS =
     'flex min-h-8 pointer-coarse:min-h-11 items-center gap-(--spacing-xs) rounded-(--shape-button) border-y border-transparent bg-clip-padding ' +
-    'forced-colors:border-y-0 px-(--spacing-sm) py-(--spacing-2xs) text-label-sm text-(--text-default) transition-colors duration-150 ease-out ' +
+    'forced-colors:border-y-0 px-(--spacing-sm) py-(--spacing-2xs) text-label-sm text-(--text-default) transition-colors duration-moderate-01 ease-productive-entrance ' +
     'motion-reduce:transition-none ' +
     'data-[active]:bg-(--bg-selected) ' +
     'data-[disabled]:cursor-not-allowed data-[disabled]:text-(--text-disabled)'

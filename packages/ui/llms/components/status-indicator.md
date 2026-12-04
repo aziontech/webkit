@@ -10,12 +10,14 @@
 
 - The state of a resource in a table cell, a list row or a detail header: Active, Failed, Paused.
 - A transitional state such as Deploying or Propagating, with `loading`.
+- A live state that lasts while you watch it, such as Streaming, Listening or Recording, with `live`: the dot pulses for as long as the state lasts.
 
 ## Do
 
 - Always pass `label`. The default is the literal `'Status'`, and the color alone does not carry the meaning.
 - Map `severity` to meaning and keep it consistent across the app: `success`, `info`, `warning` and `danger` follow their tokens and `neutral` is muted.
 - With `loading`, pass the bare verb (`"Deploying"`). The component appends the ellipsis character (`…`, not three periods) and swaps the dot for a spinner. A label that already ends in `…` or `...` (copy pasted from a design: `"Building..."`) is trimmed first, so it renders `Building…`, never `Building......`.
+- `loading` is a wait that ends (Deploying, Building); `live` is a state you are watching (Streaming, Listening). With `live`, pass the label as is: no ellipsis is added. When both are set, `loading` wins.
 - It is a non-interactive element with no role, no click and no keyboard behavior. Don't attach handlers to it. When a status change must be announced (a single deploy you are watching), announce it through a toast or a live region the page owns, not by making every indicator live.
 
 ## Don’t
@@ -31,6 +33,7 @@
 - [badge](badge.md) — filled count indicator, usually overlaid on an icon or avatar.
 - [tag](tag.md) — labelled chip for categories and statuses.
 - [spinner](spinner.md) — replaces the dot while `loading` is true.
+- [response-loading](response-loading.md) — the pulsing dots of a reply on its way, which use the same `status-pulse` motion as `live`.
 - [progress](progress.md) — continuous progress instead of a discrete state.
 
 ## Props
@@ -39,6 +42,7 @@
 | --- | --- | --- | --- | --- |
 | `severity` | ``Severity` (`'neutral' \| 'info' \| 'success' \| 'warning' \| 'danger'`)` | `'success'` | false | Severity token driving the status dot color. `Severity` is the shared status scale, exported from this component (and from `badge` and `tag`). |
 | `loading` | `boolean` | `false` | false | Transitional state: a spinner replaces the dot and the label gains a trailing ellipsis (`…`), so pass the bare verb; a trailing `…` or `...` already in the label is not doubled. |
+| `live` | `boolean` | `false` | false | Live state that lasts while it is watched (Streaming, Listening): the dot pulses until it turns false. Ignored while `loading`. |
 | `label` | `string` | `''` | false | Visible label text. Empty uses the locale catalog (`Status`). |
 
 ## States

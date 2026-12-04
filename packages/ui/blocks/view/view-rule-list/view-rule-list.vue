@@ -8,6 +8,7 @@
   import Kbd from '@aziontech/ui/kbd'
   import PageHeader from '@aziontech/ui/page-header'
   import SaveBar from '@aziontech/ui/save-bar'
+  import Skeleton from '@aziontech/ui/skeleton'
   import { toast } from '@aziontech/ui/toast'
   import { useShortcuts, useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
   import { computed, reactive, ref, watch } from 'vue'
@@ -21,6 +22,7 @@
     ALL_PHASES,
     matchesSearch,
     pageDescription,
+    phaseCount,
     ruleColumns,
     type RuleListDraft
   } from './lib/rule-list'
@@ -326,16 +328,18 @@
                   <span class="flex min-w-0 items-center gap-(--spacing-sm)">
                     <span class="truncate">{{ group.label }} phase</span>
                     <span
-                      class="shrink-0 text-body-xs tabular-nums text-(--text-muted)"
+                      class="flex shrink-0 items-center text-body-xs tabular-nums text-(--text-muted)"
+                      :data-loading="loading || null"
                       :data-testid="`rule-list__count-${group.value}`"
                     >
-                      {{
-                        loading
-                          ? 'Loading'
-                          : searching
-                            ? `${group.items.length} of ${group.total}`
-                            : `${group.total} ${group.total === 1 ? 'rule' : 'rules'}`
-                      }}
+                      <Skeleton
+                        v-if="loading"
+                        width="var(--size-12)"
+                        height="var(--size-3)"
+                      />
+                      <span class="in-data-[loading]:sr-only">{{
+                        loading ? 'Loading' : phaseCount(group.items.length, group.total, searching)
+                      }}</span>
                     </span>
                   </span>
                 </Accordion.Trigger>

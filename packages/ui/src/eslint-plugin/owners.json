@@ -257,12 +257,53 @@
         "src/components/feedback/spinner": "Spinner: the spinning loading mark."
       }
     },
-    "animate-pulse": {
+    "animate-shimmer": {
       "use": "Skeleton",
       "owners": {
-        "src/components/feedback/skeleton": "Skeleton: the loading placeholder.",
-        "src/components/ai/response-loading": "ResponseLoading: its pulsing dots are the loading indicator itself, the job Spinner has for animate-spin."
+        "src/components/feedback/skeleton": "Skeleton: the loading placeholder."
       }
+    },
+    "animate-progress-indeterminate": {
+      "use": "Progress",
+      "owners": {
+        "src/components/feedback/progress": "Progress: the indeterminate bar."
+      }
+    },
+    "animate-progress-indeterminate-short": {
+      "use": "Progress",
+      "owners": {
+        "src/components/feedback/progress": "Progress: the indeterminate bar."
+      }
+    },
+    "animate-brand-marquee": {
+      "use": "Marquee",
+      "owners": {
+        "src/components/marketing/marquee": "Marquee: the looping strip, which pauses on hover, focus and its pause button."
+      }
+    },
+    "animate-texture-wave-a": {
+      "use": "Texture",
+      "owners": {
+        "src/components/content/texture": "Texture: the drifting pixelate bands."
+      }
+    },
+    "animate-texture-wave-b": {
+      "use": "Texture",
+      "owners": {
+        "src/components/content/texture": "Texture: the drifting pixelate bands."
+      }
+    },
+    "animate-pulse": {
+      "use": "Skeleton for a placeholder, or animate-status-pulse for a live mark",
+      "owners": {}
+    },
+    "animate-ping": {
+      "use": "animate-ping-settle, which stops by itself",
+      "owners": {}
+    },
+    "animate-bounce": {
+      "use": "animate-ping-settle to draw the eye once",
+      "owners": {}
     }
   }
 }

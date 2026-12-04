@@ -428,7 +428,7 @@ Each variant is the same screen in another state: `get_block("create/create-rele
 
 <template>
   <div class="flex min-h-dvh flex-col bg-(--bg-canvas)">
-    <main class="flex min-h-0 flex-1 flex-col">
+    <main class="animate-page-enter motion-reduce:animate-none flex min-h-0 flex-1 flex-col">
       <div
         class="layout-column-focused layout-boundary flex min-w-0 flex-1 flex-col gap-(--layout-section-gap)"
       >

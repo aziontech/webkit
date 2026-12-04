@@ -76,7 +76,7 @@
 </script>
 
 <template>
-  <section class="animate-page-enter motion-reduce:animate-none flex min-h-0 flex-1 flex-col">
+  <section class="flex min-h-0 flex-1 flex-col">
     <form
       class="flex min-h-full min-w-0 flex-col"
       aria-label="Zone settings"

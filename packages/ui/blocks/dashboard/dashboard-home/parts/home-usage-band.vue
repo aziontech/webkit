@@ -57,7 +57,7 @@
 
 <template>
   <aside
-    class="animate-content-enter motion-reduce:animate-none flex w-full shrink-0 flex-col gap-(--layout-group-gap) xl:flex-row xl:items-stretch xl:gap-(--layout-section-gap)"
+    class="flex w-full shrink-0 flex-col gap-(--layout-group-gap) xl:flex-row xl:items-stretch xl:gap-(--layout-section-gap)"
     aria-label="Usage"
   >
     <div class="min-w-0 xl:flex-1">

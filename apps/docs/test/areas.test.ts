@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { test } from 'node:test'
 
 import { buildIndex } from '../plugins/content.ts'
-import { brandContentLlms, buildNames } from '../plugins/docs-plugin.ts'
+import { brandContentLlms } from '../plugins/docs-plugin.ts'
 import {
   AREA_MENUS,
   AREA_PAGES,
@@ -14,6 +14,7 @@ import {
   CONTENT_ROOT,
   ENGLISH_ONLY_AREAS,
   ENGLISH_ONLY_KEYS,
+  englishOnlyLang,
   isEnglishOnly,
   isEnglishOnlyPlanned,
   isWebsiteCategory,
@@ -111,26 +112,6 @@ test('every area page renders a file that exists', () => {
   for (const page of AREA_PAGES) assert.ok(read(`../../${page.markdown}`).length > 0, page.markdown)
 })
 
-test('the names page lists every official product and solution', () => {
-  const lists = (file: string) =>
-    JSON.parse(read(`../../packages/ui/test/catalog/${file}`)) as {
-      products?: { product: string }[]
-      solutions?: { solution: string }[]
-    }
-  const names = buildNames()
-  const products = names.products.flatMap((group) => group.items.map((item) => item.name))
-  const solutions = names.solutions.flatMap((group) => group.items.map((item) => item.name))
-  assert.deepEqual(
-    products.sort(),
-    (lists('azion-products.json').products ?? []).map((entry) => entry.product).sort()
-  )
-  assert.deepEqual(
-    solutions.sort(),
-    (lists('azion-solutions.json').solutions ?? []).map((entry) => entry.solution).sort()
-  )
-  assert.ok(names.products.every((group) => group.items.every((item) => item.icon)))
-})
-
 const PROPOSAL = {
   brand: [
     '/brand',
@@ -146,10 +127,8 @@ const PROPOSAL = {
     '/content/messaging',
     '/content/style',
     '/content/interface-text',
-    '/content/names',
     '/content/sample-data',
-    '/content/messages',
-    '/content/glossary'
+    '/content/messages'
   ],
   'product-ui': [
     '/product-ui',
@@ -260,7 +239,7 @@ const SOURCES = readdirSync(new URL('../content/', import.meta.url), {
   .map((name) => ({ markdown: `${CONTENT_ROOT}/${name}`, text: read(`content/${name}`) }))
 
 test('every Brand Book source is wired into the page its front matter names', () => {
-  assert.equal(SOURCES.length, 11)
+  assert.equal(SOURCES.length, 10)
   const wired = new Map([
     ...AREA_PAGES.map((page) => [page.markdown, page.path] as const),
     ...PAGE_SOURCES.map((page) => [page.markdown, page.path] as const)
@@ -352,7 +331,6 @@ test('Brand, Content and Templates are English only: no translated strings, page
     'src/pages/brand-logo-page.vue',
     'src/pages/brand-illustration-page.vue',
     'src/pages/content-page.vue',
-    'src/pages/names-page.vue',
     'src/pages/templates-page.vue'
   ]
   for (const file of whole) {
@@ -444,9 +422,53 @@ test('every sidebar row of Brand, Content and Templates reads English in every l
   assert.equal(areaCards(t, 'templates')[0]?.title, 'templatesOverview')
   const sideNav = read('src/components/side-nav.vue')
   assert.match(sideNav, /pageMessages\(\(\) => isEnglishOnly\(area\.value\)\)/)
-  assert.match(
-    sideNav,
-    /isEnglishOnly\(area\.value\) && settings\.locale !== 'en' \? 'en' : undefined/
-  )
+  assert.match(sideNav, /englishOnlyLang\(area\.value, settings\.locale\)/)
   assert.equal(sideNav.match(/:lang="lang"/g)?.length, 2, 'the live and the prerendered menu')
+})
+
+test('englishOnlyLang marks an English-only area on a translated page only', () => {
+  for (const id of ENGLISH_ONLY_AREAS) {
+    assert.equal(englishOnlyLang(id, 'pt-BR'), 'en')
+    assert.equal(englishOnlyLang(id, 'es'), 'en')
+    assert.equal(englishOnlyLang(id, 'en'), undefined)
+  }
+  for (const id of ['foundations', 'product-ui', 'website', 'ai', undefined])
+    assert.equal(englishOnlyLang(id, 'pt-BR'), undefined)
+})
+
+test('every translated place that names Brand, Content or Templates marks it lang="en"', () => {
+  const files = (dir: string): string[] =>
+    readdirSync(new URL(`../${dir}`, import.meta.url)).flatMap((name) => {
+      const path = `${dir}/${name}`
+      if (statSync(new URL(`../${path}`, import.meta.url)).isDirectory()) return files(path)
+      return /\.(vue|ts)$/.test(name) ? [path] : []
+    })
+  const named =
+    /\b(?:t\.value|t|m)\.(?:areaBrand|areaContent|areaTemplates|brandIntro|contentIntro|templatesIntro)\b/
+  const skip = new Set(['src/lib/i18n.ts', 'src/lib/areas.ts', 'src/lib/nav-build.ts'])
+  const unmarked = files('src').filter((path) => {
+    if (skip.has(path) || /\/i18n-/.test(path)) return false
+    const text = read(path)
+    if (!named.test(text) || text.includes('<EnglishOnly')) return false
+    return !text.includes('englishOnlyLang(')
+  })
+  assert.deepEqual(
+    unmarked,
+    [],
+    'name an English-only area with englishOnlyLang on translated pages'
+  )
+
+  const shell = read('src/components/docs-shell.vue')
+  assert.match(shell, /lang: englishOnlyLang\(area\.id, settings\.locale\)/)
+  assert.equal(shell.match(/:lang="section\.lang"/g)?.length, 1, 'the phone drawer buttons')
+  assert.match(read('src/components/header-nav.vue'), /:lang="section\.lang"/)
+  assert.match(
+    read('src/components/search-command.vue'),
+    /:lang="'lang' in group \? group\.lang : undefined"/
+  )
+  assert.match(read('src/pages/home-page.vue'), /:lang="'lang' in item \? item\.lang : undefined"/)
+  assert.match(
+    read('src/pages/not-found-page.vue'),
+    /:lang="'lang' in section \? section\.lang : undefined"/
+  )
 })

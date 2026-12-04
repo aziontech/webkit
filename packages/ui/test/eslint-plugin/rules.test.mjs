@@ -243,7 +243,8 @@ test('no-hardcoded-motion (script + template)', () => {
     valid: [
       // catalogued utility + tokens: fine
       "const c = 'animate-slide-in-start motion-reduce:animate-none'",
-      "const c = 'transition-colors duration-150 ease-out motion-reduce:transition-none'",
+      "const c = 'transition-colors duration-fast-02 ease-productive-entrance motion-reduce:transition-none'",
+      "const c = 'transition-none duration-0'",
       // timing from tokens in a style string: fine
       "const s = 'transition: opacity var(--duration-fast-01)'",
       // arbitrary transition PROPERTY (not timing) is allowed — the width-collapse recipe
@@ -251,6 +252,10 @@ test('no-hardcoded-motion (script + template)', () => {
     ],
     invalid: [
       { code: "const c = 'duration-[180ms]'", errors: [{ messageId: 'arbitrary' }] },
+      { code: "const c = 'transition-colors duration-150'", errors: [{ messageId: 'arbitrary' }] },
+      { code: "const c = 'hover:delay-300'", errors: [{ messageId: 'arbitrary' }] },
+      { code: "const c = '[transition:opacity_200ms]'", errors: [{ messageId: 'arbitrary' }] },
+      { code: "const c = '[animation-delay:350ms]'", errors: [{ messageId: 'arbitrary' }] },
       {
         code: "const c = 'ease-[cubic-bezier(0.4,0,0.2,1)]'",
         errors: [{ messageId: 'arbitrary' }]
@@ -289,7 +294,7 @@ test('no-hardcoded-motion (script + template)', () => {
         errors: [{ messageId: 'pairing' }]
       },
       {
-        code: '<template><div class="transition-colors duration-150 ease-out">x</div></template>',
+        code: '<template><div class="transition-colors duration-moderate-01 ease-productive-entrance">x</div></template>',
         filename: 'e.vue',
         errors: [{ messageId: 'pairing' }]
       },

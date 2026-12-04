@@ -4,7 +4,7 @@ category: input
 structure: monolithic
 status: implemented
 spec_version: 8
-checksum: 1814a557c350dd7da60edc510bb941cadad17fc4425fbb4b7ce4e0d43db6a753
+checksum: d3445f4f244ad208b54ff61a882f678532e14e7250f6771f2f21342bdb727c80
 created: 2026-05-22
 last_updated: 2026-11-27
 ---
@@ -103,9 +103,9 @@ The checkbox is a leaf primitive — no slots. Label/description live in the enc
 
 ## Motion & Animations
 
-| Trigger                            | Animation / Transition                    | Token                    | Reduced-motion fallback         |
-| ---------------------------------- | ----------------------------------------- | ------------------------ | ------------------------------- |
-| state change (border / bg / color) | `transition-colors duration-150 ease-out` | inline (matches catalog) | `motion-reduce:transition-none` |
+| Trigger                            | Animation / Transition                                            | Token                    | Reduced-motion fallback         |
+| ---------------------------------- | ----------------------------------------------------------------- | ------------------------ | ------------------------------- |
+| state change (border / bg / color) | `transition-colors duration-moderate-01 ease-productive-entrance` | inline (matches catalog) | `motion-reduce:transition-none` |
 
 ## Tokens
 

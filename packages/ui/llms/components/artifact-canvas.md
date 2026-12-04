@@ -78,7 +78,7 @@ _none_ — monolithic. The split and the handle are `Resizable`'s; the pager is 
 
 - `data-type` on the root (`code`, `table`, `document`); `data-streaming` while a version is generated.
 - One version: no pager and no toolbar row; Copy, Download and the `actions` slot sit in the header before Close (A7-100).
-- `streaming`: the pager is disabled, the body has `aria-busy="true"`, and the status reads `Generating a new version`.
+- `streaming`: the pager is disabled, the body has `aria-busy="true"`, the type icon pulses (`data-streaming`, `animate-status-pulse`) so sighted users see the version is on its way, and the status reads `Generating a new version`.
 - No `copyValue` / `downloadHref`: that control is not drawn.
 
 ## Accessibility

@@ -116,7 +116,11 @@
         aria-hidden="true"
         class="inline-flex size-8 shrink-0 items-center justify-center rounded-(--shape-control) bg-(--bg-surface-raised) text-(--text-muted)"
       >
-        <i :class="icon" />
+        <i
+          :class="icon"
+          :data-streaming="streaming || null"
+          class="data-[streaming]:animate-status-pulse motion-reduce:animate-none"
+        />
       </span>
       <div class="flex min-w-0 flex-1 flex-col">
         <h2

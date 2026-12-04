@@ -75,7 +75,10 @@ export type Catalog = {
   imports: Record<string, CatalogEntry>
   tokens: {
     typography: string[]
-    animationGuide: Record<string, { value: string; useWhen: string }>
+    animationGuide: Record<
+      string,
+      { value: string; useWhen: string; usedBy?: { components: string[]; blocks: string[] } }
+    >
   }
   [key: string]: unknown
 }

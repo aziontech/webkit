@@ -115,6 +115,18 @@ describe('RuntimeApiScene', () => {
     }
   })
 
+  it('settles back on the seeded highlight and stops within five seconds', async () => {
+    vi.useFakeTimers()
+    const { getByTestId } = render(RuntimeApiCloud)
+    const cloud = getByTestId(CLOUD)
+    const seeded = litLabels(cloud)
+
+    vi.advanceTimersByTime(5000)
+    await nextTick()
+    expect(litLabels(cloud)).toEqual(seeded)
+    expect(vi.getTimerCount()).toBe(0)
+  })
+
   it('holds the highlight still when not animated', async () => {
     vi.useFakeTimers()
     const { getByTestId } = render(RuntimeApiCloud, { props: { animated: false } })

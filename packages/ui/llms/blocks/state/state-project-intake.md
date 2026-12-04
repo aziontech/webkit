@@ -240,86 +240,91 @@ Each variant is the same screen in another state: `get_block("state/state-projec
 </script>
 
 <template>
-  <div
-    v-if="uploads"
-    class="relative h-dvh [contain:layout]"
+  <Transition
+    mode="out-in"
+    leave-active-class="animate-fade-out motion-reduce:animate-none"
   >
     <div
-      class="animate-fade-in motion-reduce:animate-none fixed inset-0 z-(--z-control-overlay) flex flex-col items-center justify-center gap-(--spacing-lg) bg-(--bg-canvas) p-(--spacing-xl)"
+      v-if="uploads"
+      class="relative h-dvh [contain:layout]"
     >
-      <header class="flex flex-col items-center gap-(--spacing-2xs) text-center">
-        <h1 class="text-title-md text-(--text-default)">
-          {{ failedCount ? 'Upload paused' : 'Initializing' }}
-        </h1>
-        <p
-          v-if="!failedCount"
-          class="text-body-sm text-(--text-muted)"
-        >
-          Setting up your deployment.
+      <div
+        class="animate-fade-in motion-reduce:animate-none fixed inset-0 z-(--z-control-overlay) flex flex-col items-center justify-center gap-(--spacing-lg) bg-(--bg-canvas) p-(--spacing-xl)"
+      >
+        <header class="flex flex-col items-center gap-(--spacing-2xs) text-center">
+          <h1 class="text-title-md text-(--text-default)">
+            {{ failedCount ? 'Upload paused' : 'Initializing' }}
+          </h1>
+          <p
+            v-if="!failedCount"
+            class="text-body-sm text-(--text-muted)"
+          >
+            Setting up your deployment.
+          </p>
+        </header>
+
+        <Alert
+          v-if="failedCount"
+          severity="danger"
+          size="small"
+          class="w-full max-w-(--container-md)"
+          :label="failedLabel"
+          action-label="Retry"
+          @action="(event: MouseEvent) => retry(event)"
+        />
+
+        <UploadProgress
+          :items="shownFiles"
+          :title="failedCount ? pausedTitle : ''"
+          :floating="false"
+          class="w-full max-w-(--container-md)"
+          @retry="retry"
+          @cancel="cancel"
+        />
+
+        <p class="text-body-xs text-(--text-muted)">
+          {{ files.length }} files, {{ formatFileSize(totalSize) }}
         </p>
-      </header>
-
-      <Alert
-        v-if="failedCount"
-        severity="danger"
-        size="small"
-        class="w-full max-w-(--container-md)"
-        :label="failedLabel"
-        action-label="Retry"
-        @action="(event: MouseEvent) => retry(event)"
-      />
-
-      <UploadProgress
-        :items="shownFiles"
-        :title="failedCount ? pausedTitle : ''"
-        :floating="false"
-        class="w-full max-w-(--container-md)"
-        @retry="retry"
-        @cancel="cancel"
-      />
-
-      <p class="text-body-xs text-(--text-muted)">
-        {{ files.length }} files, {{ formatFileSize(totalSize) }}
-      </p>
+      </div>
     </div>
-  </div>
-  <div
-    v-else
-    class="layout-boundary flex min-h-full flex-1 flex-col"
-  >
-    <FileDropzone
-      directories
-      :title="title"
-      :description="description"
-      class="flex-1"
-      @drop="onDrop"
+    <div
+      v-else
+      class="layout-boundary flex min-h-full flex-1 flex-col"
     >
-      <div class="flex flex-wrap items-center justify-center gap-(--spacing-xs)">
-        <span class="contents pointer-coarse:hidden">
+      <FileDropzone
+        directories
+        :title="title"
+        :description="description"
+        class="flex-1"
+        @drop="onDrop"
+      >
+        <div class="flex flex-wrap items-center justify-center gap-(--spacing-xs)">
+          <span class="contents pointer-coarse:hidden">
+            <Button
+              label="Choose a folder"
+              variant="outline"
+              size="medium"
+              icon="az az-folder-open"
+              @click="(event: MouseEvent) => choose(event, folderPicker)"
+            />
+          </span>
           <Button
-            label="Choose a folder"
+            label="Choose files"
             variant="outline"
             size="medium"
-            icon="az az-folder-open"
-            @click="(event: MouseEvent) => choose(event, folderPicker)"
+            icon="az az-file"
+            @click="(event: MouseEvent) => choose(event, filePicker)"
           />
-        </span>
-        <Button
-          label="Choose files"
-          variant="outline"
-          size="medium"
-          icon="az az-file"
-          @click="(event: MouseEvent) => choose(event, filePicker)"
-        />
-      </div>
-    </FileDropzone>
-    <p
-      class="sr-only"
-      role="status"
-    >
-      {{ received ? `${received} files received.` : '' }}
-    </p>
-  </div>
+        </div>
+      </FileDropzone>
+      <p
+        class="sr-only"
+        role="status"
+      >
+        {{ received ? `${received} files received.` : '' }}
+      </p>
+    </div>
+  </Transition>
 </template>
 ```
 

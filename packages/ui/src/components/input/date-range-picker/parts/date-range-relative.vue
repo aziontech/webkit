@@ -43,7 +43,7 @@
 
   const OPTION_CLASS =
     'text-label-sm flex min-h-8 cursor-pointer items-center justify-between gap-(--spacing-xs) rounded-(--shape-control) px-(--spacing-xs) py-(--spacing-2xs) text-(--text-default) ' +
-    'transition-colors duration-150 ease-out hover:bg-(--bg-hover) has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-(--ring-color) has-[:focus-visible]:ring-inset ' +
+    'transition-colors duration-moderate-01 ease-productive-entrance hover:bg-(--bg-hover) has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-(--ring-color) has-[:focus-visible]:ring-inset ' +
     'data-[selected]:bg-(--bg-selected) ' +
     'motion-reduce:transition-none pointer-coarse:min-h-11'
 </script>

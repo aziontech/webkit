@@ -4,7 +4,7 @@ category: docs
 structure: monolithic
 status: implemented
 spec_version: 7
-checksum: 8ad7abf63f619ab90bc92470ea108d9aeebad15dec6c6f337fd93f66e30e2d3e
+checksum: b3e51887b48674190b7a8027bbecbde89c799f5f4a502c05a45b9455bc130fe5
 created: 2026-08-21
 last_updated: 2026-11-27
 ---
@@ -60,8 +60,8 @@ The typography contract every documentation page inherits. A markdown or MDX pip
 
 ## Props
 
-| Prop   | Type                  | Default    | Required | Description                                                                                                   |
-| ------ | --------------------- | ---------- | -------- | ------------------------------------------------------------------------------------------------------------- |
+| Prop   | Type                  | Default    | Required | Description                                                                                                 |
+| ------ | --------------------- | ---------- | -------- | ----------------------------------------------------------------------------------------------------------- |
 | `size` | `'small' \| 'medium'` | `'medium'` | false    | Running text size: `medium` for a documentation page, `small` for prose inside a drawer, a card or a panel. |
 
 ## Events
@@ -87,10 +87,10 @@ The typography contract every documentation page inherits. A markdown or MDX pip
 
 ## Motion & Animations
 
-| Trigger                     | Animation / Transition                               | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
-| --------------------------- | ---------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
-| descendant link hover/focus | `transition-colors duration-150 ease-out`            | inline (matches catalog)                               | `motion-reduce:transition-none` |
-| copy tooltip enter/leave    | `animate-popup-scale-in` / `animate-popup-scale-out` | `popup-scale-in` / `popup-scale-out`                   | `motion-reduce:animate-none`    |
+| Trigger                     | Animation / Transition                                            | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
+| --------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
+| descendant link hover/focus | `transition-colors duration-moderate-01 ease-productive-entrance` | inline (matches catalog)                               | `motion-reduce:transition-none` |
+| copy tooltip enter/leave    | `animate-popup-scale-in` / `animate-popup-scale-out`              | `popup-scale-in` / `popup-scale-out`                   | `motion-reduce:animate-none`    |
 
 ## Tokens
 

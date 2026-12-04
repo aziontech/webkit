@@ -56,7 +56,7 @@ test('the Brand and Content sources use Do / Don’t and no task list', () => {
   const pages = readdirSync(root, { recursive: true, encoding: 'utf8' }).filter(
     (name) => name.endsWith('.md') && !name.endsWith('README.md')
   )
-  assert.ok(pages.length >= 11)
+  assert.ok(pages.length >= 10)
   const findings = pages.flatMap((name) =>
     scanMarkdown(readFileSync(`${root}${name}`, 'utf8'), { rendered: true }).map(
       (finding) => `${name}:${finding.line} ${finding.message}`

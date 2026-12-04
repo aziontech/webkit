@@ -3,7 +3,7 @@ name: subheader
 category: layout
 structure: monolithic
 status: implemented
-checksum: eb809f7edad843e0351ee8a1cd1baf966ef22d9b395bbe4b34cb5964e1319eb7
+checksum: a7faf8d9aa0af4589ff58a4533e06c409908856a286dffd89d91b8c958f3d38c
 spec_version: 7
 template: 2
 created: 2026-11-10
@@ -97,9 +97,9 @@ The heading of one band inside a page: an h2 with a one-line description, a copy
 
 ## Motion & Animations
 
-| Trigger                      | Animation / Transition                     | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
-| ---------------------------- | ------------------------------------------ | ------------------------------------------------------ | ------------------------------- |
-| heading hover / focus-within | `transition-opacity duration-150 ease-out` | inline (matches catalog)                               | `motion-reduce:transition-none` |
+| Trigger                      | Animation / Transition                                             | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
+| ---------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------ | ------------------------------- |
+| heading hover / focus-within | `transition-opacity duration-moderate-01 ease-productive-entrance` | inline (matches catalog)                               | `motion-reduce:transition-none` |
 
 ## Tokens
 

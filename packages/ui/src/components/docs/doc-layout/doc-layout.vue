@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, proxyRefs, ref, useAttrs, useId } from 'vue'
+  import { computed, proxyRefs, ref, useAttrs, useId, watch } from 'vue'
 
   import {
     type AppNavGroup,
@@ -133,7 +133,13 @@
   const mainId = `${useId()}-main`
 
   const appNavigation = useAppNavigation()
-  const { hrefOf, follow } = appNavigation
+  const { currentPage, hrefOf, follow } = appNavigation
+
+  const pageKey = ref(0)
+
+  watch(currentPage, (_next, previous) => {
+    if (previous) pageKey.value += 1
+  })
 
   const appMenu = proxyRefs(
     useAppNavigationMenu(appNavigation, {
@@ -296,8 +302,9 @@
         />
         <main
           :id="mainId"
+          :key="pageKey"
           :data-testid="`${testId}__main`"
-          class="flex min-w-0 flex-1 flex-col"
+          class="animate-page-enter motion-reduce:animate-none flex min-w-0 flex-1 flex-col"
         >
           <slot />
         </main>

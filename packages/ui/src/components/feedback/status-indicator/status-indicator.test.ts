@@ -150,4 +150,26 @@ describe('StatusIndicator', () => {
     expect(getByTestId('status-indicator__loading')).toBeTruthy()
     await expectNoA11yViolations(container)
   })
+
+  it('pulses the dot while live, with no ellipsis, and stays still otherwise', () => {
+    const { getByTestId, rerender } = render(StatusIndicator, {
+      props: { label: 'Streaming', live: true }
+    })
+    const dot = getByTestId('status-indicator__dot')
+    expect(dot.hasAttribute('data-live')).toBe(true)
+    expect(dot.className).toContain('data-[live]:animate-status-pulse')
+    expect(dot.className).toContain('motion-reduce:animate-none')
+    expect(getByTestId('status-indicator__label').textContent?.trim()).toBe('Streaming')
+    return rerender({ live: false }).then(() => {
+      expect(getByTestId('status-indicator__dot').hasAttribute('data-live')).toBe(false)
+    })
+  })
+
+  it('shows the spinner, not a pulsing dot, when loading and live are both set', () => {
+    const { getByTestId, queryByTestId } = render(StatusIndicator, {
+      props: { label: 'Deploying', live: true, loading: true }
+    })
+    expect(getByTestId('status-indicator__loading')).toBeTruthy()
+    expect(queryByTestId('status-indicator__dot')).toBeNull()
+  })
 })

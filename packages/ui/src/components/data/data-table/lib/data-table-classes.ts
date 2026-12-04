@@ -7,7 +7,7 @@ export const ROOT_CLASS =
 
 export const EXPAND_TOGGLE_CLASS =
   'flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-(--shape-button) border-(length:--border-width-default) border-solid border-(--border-default) ' +
-  'bg-(--bg-surface) text-(--text-default) transition-colors duration-150 ease-out ' +
+  'bg-(--bg-surface) text-(--text-default) transition-colors duration-moderate-01 ease-productive-entrance ' +
   'hover:bg-(--bg-canvas) motion-reduce:transition-none'
 
 export const FADE_START_CLASS =

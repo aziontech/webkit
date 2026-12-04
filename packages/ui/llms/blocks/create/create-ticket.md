@@ -515,55 +515,60 @@ Each variant is the same screen in another state: `get_block("create/create-tick
               action-label="Retry"
               @action="(event: MouseEvent) => submit(event, addAnother)"
             />
-            <TicketLoadingBands
-              v-if="loading"
-              class="mt-(--layout-section-gap)"
-            />
-
-            <fieldset
-              v-else
-              :disabled="submitting"
-              class="mx-0 mt-(--layout-section-gap) flex min-w-0 flex-col border-0 p-0"
+            <Transition
+              mode="out-in"
+              enter-active-class="animate-content-enter motion-reduce:animate-none"
             >
-              <legend class="sr-only">Create ticket</legend>
+              <TicketLoadingBands
+                v-if="loading"
+                class="mt-(--layout-section-gap)"
+              />
 
-              <TicketRequesterBand
-                ref="requesterEl"
-                v-model:requester-email="draft.requesterEmail"
-                v-model:contact-name="draft.contactName"
-                v-model:contact-email="draft.contactEmail"
-                v-model:new-contact="newContact"
-                v-model:cc="draft.cc"
-                :contacts="contacts"
+              <fieldset
+                v-else
                 :disabled="submitting"
-                :errors="{
-                  requester: message('requester'),
-                  contactName: message('contactName'),
-                  contactEmail: message('contactEmail'),
-                  cc: message('cc')
-                }"
-              />
-              <TicketRequestBand
-                v-model:subject="draft.subject"
-                v-model:description="draft.description"
-                v-model:attachments="attachments"
-                v-model:channel="draft.channel"
-                v-model:type="draft.type"
-                v-model:priority="draft.priority"
-                :mentions="mentions"
-                :disabled="submitting"
-                :errors="{ subject: message('subject'), description: message('description') }"
-              />
-              <TicketAssignmentBand
-                v-model:group-id="draft.groupId"
-                v-model:assignee-id="draft.assigneeId"
-                v-model:tags="draft.tags"
-                :groups="groups"
-                :agents="agents"
-                :tag-options="tagOptions"
-                :disabled="submitting"
-              />
-            </fieldset>
+                class="mx-0 mt-(--layout-section-gap) flex min-w-0 flex-col border-0 p-0"
+              >
+                <legend class="sr-only">Create ticket</legend>
+
+                <TicketRequesterBand
+                  ref="requesterEl"
+                  v-model:requester-email="draft.requesterEmail"
+                  v-model:contact-name="draft.contactName"
+                  v-model:contact-email="draft.contactEmail"
+                  v-model:new-contact="newContact"
+                  v-model:cc="draft.cc"
+                  :contacts="contacts"
+                  :disabled="submitting"
+                  :errors="{
+                    requester: message('requester'),
+                    contactName: message('contactName'),
+                    contactEmail: message('contactEmail'),
+                    cc: message('cc')
+                  }"
+                />
+                <TicketRequestBand
+                  v-model:subject="draft.subject"
+                  v-model:description="draft.description"
+                  v-model:attachments="attachments"
+                  v-model:channel="draft.channel"
+                  v-model:type="draft.type"
+                  v-model:priority="draft.priority"
+                  :mentions="mentions"
+                  :disabled="submitting"
+                  :errors="{ subject: message('subject'), description: message('description') }"
+                />
+                <TicketAssignmentBand
+                  v-model:group-id="draft.groupId"
+                  v-model:assignee-id="draft.assigneeId"
+                  v-model:tags="draft.tags"
+                  :groups="groups"
+                  :agents="agents"
+                  :tag-options="tagOptions"
+                  :disabled="submitting"
+                />
+              </fieldset>
+            </Transition>
           </div>
           <SaveBar variant="centered">
             <template #actions>

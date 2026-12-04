@@ -1039,7 +1039,10 @@ export function buildTokens(catalog: Catalog = readCatalog()) {
       animations: Object.entries(catalog.tokens.animationGuide).map(([name, info]) => ({
         name: `animate-${name}`,
         value: info.value,
-        usage: { job: info.useWhen, usedBy: '' }
+        usage: {
+          job: info.useWhen,
+          usedBy: [...(info.usedBy?.components ?? []), ...(info.usedBy?.blocks ?? [])].join(', ')
+        }
       }))
     },
     zIndex: uniq([...prefixed('--z'), ...pick(light, (name) => name.startsWith('--z'))]),

@@ -1,6 +1,6 @@
 # AuthSignIn (`auth/auth-sign-in`)
 
-> The signed-out screens of a platform app, frame included: a full-height page with the signed-out `AppHeader` (the product mark and a Documentation button) over a centred column that holds one `Card` and the prompt and terms under it. It serves /login, /signup and /signup/verify, and the signed-in hand-offs that share the frame: the OAuth authorize screen (scopes, Allow / Deny) and device or CLI authorization (compare the code, Confirm). An app that signs in with an Azion personal token instead of an account uses the PersonalToken variant (`token-sign-in.vue`): one masked `PasswordInput` for the token, a link to where tokens are created, a Remember for this tab option, and a `sign-in` event that hands the token to the app, which answers with `loading` and `error`. The Google and GitHub buttons lead the card, over an “or” `Separator`. The card opens on a `PageHeader` and signs in in two steps: email, then password. Each field is a `Field` whose `Field.Label` sits over an `Input`, or over a `PasswordInput` with `PasswordRequirements`; a `FieldError` (email) or `Field.Error` (password) appears only after the primary action. While a request is in flight the primary `Button` shows its loading state and the step's fieldset is disabled. The rest is `Button`, `IconButton` in a `Tooltip`, a `Tag` and an `Alert`. Errors follow one rule: the error goes on the thing the user has to change, and auth never toasts. Each error story is the primary flow with one endpoint response, on the same two-step card's password step. A 401 goes on the password field (cleared, `invalid`, its `Field.Error` in neutral words, focused), because it is the one field on the step and the one the user retypes; an outcome no field can fix goes in the same small `Alert` under the heading, with Retry when nobody can fix it (503, 500, timeout); and on sign-up a 409 (address already registered) answers exactly like a new address, so the screen never reveals which addresses have an account. In-page actions (Forgot your password?, Resend email, Set a new password) are `Button` with `variant="link"`, never an anchor to `#`. Built from `PageHeader`, `AppHeader`, `Tag`, `Card`, `Alert`, `Input`, `Field`, `PasswordInput`, `PasswordRequirements`, `FieldError` and `Button`. The card column slides in from the inline start with a fade on mount (`starting:` styles, `duration-slow-01`, `ease-expressive-entrance`, none under reduced motion), and the card height eases between steps. A full page routed outside ConsoleLayout. The sign-in card's copy ships in English, Portuguese (Brazil) and Spanish and follows the app's Azion UI locale (`useLocale`), so the screen translates with Azion UI's own strings.
+> The signed-out screens of a platform app, frame included: a full-height page with the signed-out `AppHeader` (the product mark and a Documentation button) over a centred column that holds one `Card` and the prompt and terms under it. It serves /login, /signup and /signup/verify, and the signed-in hand-offs that share the frame: the OAuth authorize screen (scopes, Allow / Deny) and device or CLI authorization (compare the code, Confirm). An app that signs in with an Azion personal token instead of an account uses the PersonalToken variant (`token-sign-in.vue`): one masked `PasswordInput` for the token, a link to where tokens are created, a Remember for this tab option, and a `sign-in` event that hands the token to the app, which answers with `loading` and `error`. The Google and GitHub buttons lead the card, over an “or” `Separator`. The card opens on a `PageHeader` and signs in in two steps: email, then password. Each field is a `Field` whose `Field.Label` sits over an `Input`, or over a `PasswordInput` with `PasswordRequirements`; a `FieldError` (email) or `Field.Error` (password) appears only after the primary action. While a request is in flight the primary `Button` shows its loading state and the step's fieldset is disabled. The rest is `Button`, `IconButton` in a `Tooltip`, a `Tag` and an `Alert`. Errors follow one rule: the error goes on the thing the user has to change, and auth never toasts. Each error story is the primary flow with one endpoint response, on the same two-step card's password step. A 401 goes on the password field (cleared, `invalid`, its `Field.Error` in neutral words, focused), because it is the one field on the step and the one the user retypes; an outcome no field can fix goes in the same small `Alert` under the heading, with Retry when nobody can fix it (503, 500, timeout); and on sign-up a 409 (address already registered) answers exactly like a new address, so the screen never reveals which addresses have an account. In-page actions (Forgot your password?, Resend email, Set a new password) are `Button` with `variant="link"`, never an anchor to `#`. Built from `PageHeader`, `AppHeader`, `Tag`, `Card`, `Alert`, `Input`, `Field`, `PasswordInput`, `PasswordRequirements`, `FieldError` and `Button`. The page content enters with `animate-page-enter` on mount, a step change plays `animate-content-enter` on the new step (none on first paint, none under reduced motion), and the card height eases between steps. A full page routed outside ConsoleLayout. The sign-in card's copy ships in English, Portuguese (Brazil) and Spanish and follows the app's Azion UI locale (`useLocale`), so the screen translates with Azion UI's own strings.
 
 - Surface: app
 - Source: `blocks/auth/auth-sign-in/auth-sign-in.vue` in `@aziontech/ui`
@@ -235,7 +235,7 @@ To go live, render the block from the route that owns the session and pass what 
 - Keep the credentials after a 503, a 500 or a timeout; Retry re-sends the same request.
 - Carry the email between steps (sign in to reset, reset back to sign in) so the user never types it twice.
 - While a request is in flight, show the primary `Button` `loading`, disable the step's `fieldset` and mark the form `aria-busy`; release the lock on every outcome so Retry can run again.
-- Enter the card column once, on mount: it slides in from the inline start with a fade (`starting:-translate-x-6 starting:opacity-0`, `rtl:starting:translate-x-6`, `transition-[translate,opacity] duration-slow-01 ease-expressive-entrance`). Steps inside the card do not replay it.
+- Enter the page once, on mount: `animate-page-enter motion-reduce:animate-none` on the `main` content zone, never the header. A step change swaps the step through a Vue `Transition` (`mode="out-in"`, `animate-content-enter`, no `appear`), so the first step is still and only a later step settles in.
 - Let the card height follow the step: a `ResizeObserver` on the form sets the wrapper height, which eases with `transition-[height] duration-moderate-02 ease-productive-entrance` and clips only while it moves.
 - While the identity providers load, hold their place with two `Skeleton` bars of the buttons' height in a `role="status"` region named `Preparing sign-in providers`; keep email sign-in usable.
 
@@ -492,7 +492,19 @@ Each variant is the same screen in another state: `get_block("auth/auth-sign-in"
   const heading = computed(() => stepHeading(step.value, copy.value, resetEmail.value))
   const primaryAction = computed(() => stepPrimaryAction(step.value, copy.value))
 
-  const focusField = (id: string) => nextTick(() => document.getElementById(id)?.focus())
+  let pendingFocus = ''
+
+  const focusField = (id: string) =>
+    nextTick(() => {
+      const field = document.getElementById(id)
+      pendingFocus = field ? '' : id
+      field?.focus()
+    })
+
+  const onStepEnter = () => {
+    if (pendingFocus) document.getElementById(pendingFocus)?.focus()
+    pendingFocus = ''
+  }
 
   const showOutcome = () => {
     cardNotice.value = noticeFromProps()
@@ -644,59 +656,69 @@ Each variant is the same screen in another state: `get_block("auth/auth-sign-in"
         :disabled="verifying"
       >
         <legend class="sr-only">{{ heading.title }}</legend>
-        <SignInProviders
-          v-if="step === 'email'"
-          :copy="copy"
-          :loading="providersLoading"
-          :last-used="lastUsed"
-          @provider-click="(event, provider) => emit('provider-click', event, provider)"
-        />
+        <Transition
+          mode="out-in"
+          enter-active-class="animate-content-enter motion-reduce:animate-none"
+          @enter="onStepEnter"
+        >
+          <div
+            v-if="step === 'email'"
+            class="flex min-w-0 flex-col"
+          >
+            <SignInProviders
+              :copy="copy"
+              :loading="providersLoading"
+              :last-used="lastUsed"
+              @provider-click="(event, provider) => emit('provider-click', event, provider)"
+            />
 
-        <div v-if="step === 'email'">
-          <EmailField
-            id="login-email"
-            v-model="email"
-            name="email"
-            :label="copy.email"
-            autocomplete="username"
-            :error="errors.email"
-            @update:model-value="errors.email = ''"
+            <div>
+              <EmailField
+                id="login-email"
+                v-model="email"
+                name="email"
+                :label="copy.email"
+                autocomplete="username"
+                :error="errors.email"
+                @update:model-value="errors.email = ''"
+              />
+            </div>
+          </div>
+
+          <PasswordStep
+            v-else-if="step === 'password'"
+            v-model="password"
+            v-model:error="errors.password"
+            :copy="copy"
+            :email="email"
+            @back="backToEmail"
+            @forgot-password="forgotPassword"
           />
-        </div>
 
-        <PasswordStep
-          v-else-if="step === 'password'"
-          v-model="password"
-          v-model:error="errors.password"
-          :copy="copy"
-          :email="email"
-          @back="backToEmail"
-          @forgot-password="forgotPassword"
-        />
+          <ResetStep
+            v-else-if="step === 'reset'"
+            v-model="resetEmail"
+            v-model:error="errors.resetEmail"
+            :copy="copy"
+            @back="backToSignIn"
+          />
 
-        <ResetStep
-          v-else-if="step === 'reset'"
-          v-model="resetEmail"
-          v-model:error="errors.resetEmail"
-          :copy="copy"
-          @back="backToSignIn"
-        />
+          <NewPasswordStep
+            v-else-if="step === 'new-password'"
+            v-model:new-password="newPassword"
+            v-model:confirm-password="confirmPassword"
+            v-model:new-password-error="errors.newPassword"
+            v-model:confirm-password-error="errors.confirmPassword"
+            :copy="copy"
+          />
 
-        <NewPasswordStep
-          v-else-if="step === 'new-password'"
-          v-model:new-password="newPassword"
-          v-model:confirm-password="confirmPassword"
-          v-model:new-password-error="errors.newPassword"
-          v-model:confirm-password-error="errors.confirmPassword"
-          :copy="copy"
-        />
-
-        <SentStep
-          v-else
-          :copy="copy"
-          @resend="resendEmail"
-          @open-reset="openResetLink"
-        />
+          <SentStep
+            v-else
+            :copy="copy"
+            @resend="resendEmail"
+            @open-reset="openResetLink"
+          />
+        </Transition>
       </fieldset>
 
       <div class="relative">
@@ -1478,10 +1500,6 @@ export function useCodeCheck(options: UseCodeCheckOptions): UseCodeCheckReturn {
     /** The card and what sits under it, in the centred column. */
     default(): unknown
   }>()
-
-  const FORM_COLUMN_CLASS =
-    'm-auto flex w-full flex-col items-center gap-(--spacing-md) transition-[translate,opacity] duration-slow-01 ease-expressive-entrance ' +
-    'starting:-translate-x-6 starting:opacity-0 rtl:starting:translate-x-6 motion-reduce:transition-none'
 </script>
 
 <template>
@@ -1511,10 +1529,12 @@ export function useCodeCheck(options: UseCodeCheckOptions): UseCodeCheckReturn {
       </AppHeader.End>
     </AppHeader>
 
-    <main class="flex min-h-0 flex-1 flex-col overflow-y-auto lg:overflow-hidden">
+    <main
+      class="animate-page-enter motion-reduce:animate-none flex min-h-0 flex-1 flex-col overflow-y-auto lg:overflow-hidden"
+    >
       <div class="layout-column-site flex flex-1 flex-col lg:min-h-0">
         <div class="flex flex-1 flex-col py-(--spacing-xl) lg:min-h-0 lg:overflow-y-auto">
-          <div :class="FORM_COLUMN_CLASS">
+          <div class="m-auto flex w-full flex-col items-center gap-(--spacing-md)">
             <slot />
           </div>
         </div>

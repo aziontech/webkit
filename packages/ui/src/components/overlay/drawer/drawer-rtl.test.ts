@@ -15,11 +15,15 @@ const closedTranslate = async (side: 'start' | 'end') => {
   )
   await nextTick()
   await nextTick()
-  const panel = document.body.querySelector<HTMLElement>('[data-testid="drawer-content"]')
-  panel?.setAttribute('data-state', 'closed')
-  const translate = panel ? getComputedStyle(panel).translate : ''
+  const portal = document.body.querySelector<HTMLElement>('[data-testid="drawer-content__portal"]')
+  const shell = document.body.querySelector<HTMLElement>('[data-testid="drawer-content"]')
+  portal?.setAttribute('data-state', 'closed')
+  const exit = shell?.getAnimations()[0]
+  exit?.finish()
+  const shift = shell ? new DOMMatrix(getComputedStyle(shell).transform).m41 : 0
+  const width = shell?.getBoundingClientRect().width ?? 0
   view.unmount()
-  return translate
+  return `${Math.round((shift / width) * 100)}%`
 }
 
 afterEach(() => {

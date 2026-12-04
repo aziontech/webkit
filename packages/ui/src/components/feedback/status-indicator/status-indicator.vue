@@ -24,6 +24,8 @@
      * not doubled.
      */
     loading?: boolean
+    /** Live state that lasts while it is watched (Streaming, Listening): the dot pulses until it turns false. Ignored while loading. */
+    live?: boolean
     /** Visible label text. Empty uses the locale catalog (`Status`). */
     label?: string
   }
@@ -31,6 +33,7 @@
   const props = withDefaults(defineProps<StatusIndicatorProps>(), {
     severity: 'success',
     loading: false,
+    live: false,
     label: ''
   })
 
@@ -49,6 +52,7 @@
     'size-2 shrink-0 rounded-full ' +
     'data-[severity=success]:bg-(--success-mark) data-[severity=info]:bg-(--info-mark) data-[severity=neutral]:bg-(--text-muted) data-[severity=warning]:bg-(--warning-mark) ' +
     'data-[severity=danger]:bg-(--danger-mark) ' +
+    'data-[live]:animate-status-pulse motion-reduce:animate-none ' +
     'forced-colors:forced-color-adjust-none forced-colors:bg-[CanvasText]'
 </script>
 
@@ -72,6 +76,7 @@
       aria-hidden="true"
       :data-testid="`${testId}__dot`"
       :data-severity="severity"
+      :data-live="live || null"
       :class="DOT_CLASS"
     />
     <span

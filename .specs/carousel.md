@@ -5,7 +5,7 @@ structure: composition
 status: implemented
 spec_version: 5
 template: 2
-checksum: 8d8f623093b67e097692ebb80658e6bb479dc7cf3006ede5cbbf0f142ac32ca5
+checksum: f6b50e6f1d28eaaa33db3c45a4869a217ae7c43e9ead9be067fa8e39c594ca85
 created: 2026-09-22
 last_updated: 2026-11-27
 ---
@@ -127,7 +127,7 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 | Trigger               | Animation / Transition                                                                                 | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback                                 |
 | --------------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------ | ------------------------------------------------------- |
 | step control pressed  | `scroll-smooth` on the track                                                                           | native smooth scrolling                                | `motion-reduce:scroll-auto` (jumps instantly)           |
-| control hover / focus | `transition-colors duration-150 ease-out`                                                              | inline (matches catalog)                               | `motion-reduce:transition-none`                         |
+| control hover / focus | `transition-colors duration-moderate-01 ease-productive-entrance`                                      | inline (matches catalog)                               | `motion-reduce:transition-none`                         |
 | pointer drag          | none — the track follows the pointer 1:1 (`data-[dragging]:scroll-auto` stands the smooth scroll down) | —                                                      | unaffected; the drag is direct manipulation, not motion |
 
 ## Tokens

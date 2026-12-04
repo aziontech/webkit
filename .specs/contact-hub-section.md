@@ -6,7 +6,7 @@ status: implemented
 spec_version: 5
 created: 2026-11-05
 last_updated: 2026-11-25
-checksum: ac00cec9c3aaa88cd16cf41dc49ccbd6d738c54be338c2b090019eaaafefbfee
+checksum: 6666f95cdb7ef58ed05610f37e4425e75b48a7aa03f51c3a71f49e72d74fde83
 ---
 
 # ContactHubSection — Component Spec
@@ -99,9 +99,9 @@ The band under the Contact title band: the team lanes side by side (Sales and Su
 
 ## Motion & Animations
 
-| Trigger           | Animation / Transition                    | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
-| ----------------- | ----------------------------------------- | ------------------------------------------------------ | ------------------------------- |
-| status link hover | `transition-colors duration-150 ease-out` | inline (matches catalog)                               | `motion-reduce:transition-none` |
+| Trigger           | Animation / Transition                                            | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback         |
+| ----------------- | ----------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------- |
+| status link hover | `transition-colors duration-moderate-01 ease-productive-entrance` | inline (matches catalog)                               | `motion-reduce:transition-none` |
 
 ## Tokens
 

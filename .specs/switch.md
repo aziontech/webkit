@@ -7,7 +7,7 @@ spec_version: 19
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=2027-1247
   node_id: 2027:1247
-checksum: 25bf212a647521e4e3a31aebe347580635c4cbcfdb4f084401a6f3795d26ba5f
+checksum: cec361fd2ee2ddcad1b38273adbe492f4ca87a684472703528b52569cd3d5539
 created: 2026-05-22
 last_updated: 2026-11-27
 ---
@@ -102,10 +102,10 @@ _none_
 
 ## Motion & Animations
 
-| Trigger            | Animation / Transition                       | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback                                      |
-| ------------------ | -------------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------ |
-| track color change | `transition-colors duration-150 ease-out`    | inline (matches catalog)                               | `motion-reduce:transition-none`                              |
-| handle slide       | `transition-[translate] duration-150 ease-out` | inline (matches catalog)                               | `motion-reduce:transition-none motion-reduce:transform-none` |
+| Trigger            | Animation / Transition                                                 | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback                                      |
+| ------------------ | ---------------------------------------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------ |
+| track color change | `transition-colors duration-moderate-01 ease-productive-entrance`      | inline (matches catalog)                               | `motion-reduce:transition-none`                              |
+| handle slide       | `transition-[translate] duration-moderate-01 ease-productive-entrance` | inline (matches catalog)                               | `motion-reduce:transition-none motion-reduce:transform-none` |
 
 The handle slides toward the inline end when checked: `translate-x-3.5` in LTR, `-translate-x-3.5` under `rtl:`, so on a right-to-left page the on position is the left end.
 

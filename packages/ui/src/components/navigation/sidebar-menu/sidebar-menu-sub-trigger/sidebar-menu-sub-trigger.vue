@@ -36,6 +36,8 @@
     href?: string
     /** Blocks toggling and pushing. */
     disabled?: boolean
+    /** BCP 47 language tag of the label when it differs from the page; rendered on the label element only. */
+    lang?: string
   }
 
   const props = withDefaults(defineProps<SidebarMenuSubTriggerProps>(), {
@@ -43,7 +45,8 @@
     type: 'inline',
     icon: '',
     href: '',
-    disabled: false
+    disabled: false,
+    lang: ''
   })
 
   const emit = defineEmits<{
@@ -252,6 +255,7 @@
         </span>
         <span
           :class="labelTextClass"
+          :lang="lang || undefined"
           :data-testid="`${testId}__label`"
         >
           <slot>{{ label }}</slot>

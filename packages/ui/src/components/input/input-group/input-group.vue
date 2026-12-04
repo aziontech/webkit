@@ -67,7 +67,7 @@
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'input-group')
 
   const ROOT_CLASS =
-    'relative inline-flex items-center w-full rounded-(--shape-control) border border-(--border-input) bg-(--bg-surface) transition-colors duration-150 ease-out ' +
+    'relative inline-flex items-center w-full rounded-(--shape-control) border border-(--border-input) bg-(--bg-surface) transition-colors duration-moderate-01 ease-productive-entrance ' +
     'motion-reduce:transition-none ' +
     'data-[size=small]:h-7 data-[size=medium]:h-8 data-[size=large]:h-10 [&>*]:max-h-full ' +
     '[&_[role=combobox]]:-my-px [&_[role=combobox]]:bg-clip-padding ' +

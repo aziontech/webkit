@@ -7,7 +7,7 @@ spec_version: 12
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=482-954
   node_id: 482:954
-checksum: c622ed661c1c8c6081329749c2c3aadacc4a16fc0f5abc30a12a223a26865905
+checksum: 9e19dc547fd99ce64684386e54fa9c8f9b30cfa2a9f4c460d4cf260316a358b6
 created: 2026-06-30
 last_updated: 2026-11-27
 ---
@@ -210,11 +210,11 @@ _No events of its own: `update:open` comes from `v-model:open` (see v-model abov
 
 ## Motion & Animations
 
-| Trigger                       | Animation / Transition                                  | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback                |
-| ----------------------------- | ------------------------------------------------------- | ------------------------------------------------------ | -------------------------------------- |
-| panel open                    | `animate-popup-scale-in` (origin from `--popup-origin`) | semantic (`moderate-01` · `productive-entrance`)       | `motion-reduce:animate-none` (instant) |
-| panel close                   | `animate-popup-scale-out`                               | semantic (`fast-02` · `productive-exit`)               | `motion-reduce:animate-none` (instant) |
-| trigger / close hover / focus | `transition-colors duration-150 ease-out`               | inline (matches catalog)                               | `motion-reduce:transition-none`        |
+| Trigger                       | Animation / Transition                                            | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback                |
+| ----------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------ | -------------------------------------- |
+| panel open                    | `animate-popup-scale-in` (origin from `--popup-origin`)           | semantic (`moderate-01` · `productive-entrance`)       | `motion-reduce:animate-none` (instant) |
+| panel close                   | `animate-popup-scale-out`                                         | semantic (`fast-02` · `productive-exit`)               | `motion-reduce:animate-none` (instant) |
+| trigger / close hover / focus | `transition-colors duration-moderate-01 ease-productive-entrance` | inline (matches catalog)                               | `motion-reduce:transition-none`        |
 
 `--popup-origin` is set per instance from the resolved side and alignment (e.g. `bottom` + `start` → `top left`, `top right` under `rtl`).
 

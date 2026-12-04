@@ -18,7 +18,7 @@
     region?: NetworkMapRegion
     /** How many data centers are lit, from `none` to `high`. */
     density?: NetworkMapDensity
-    /** Spins the globe; static when false. */
+    /** Turns the globe into place, easing to a stop within five seconds; static when false. */
     animated?: boolean
     /** Opacity of the landmass dots, from 0 to 1; the data centers stay at full strength. */
     opacity?: number
@@ -32,7 +32,7 @@
     offsetY?: number
     /** Fades the globe out along an axis so it meets content without a hard edge. */
     fade?: NetworkMapFade
-    /** Seconds one full turn of the globe takes. */
+    /** Pace of the settling turn: the seconds one full turn would take at its average speed. */
     duration?: number
     /** Degrees the north pole leans toward the viewer. */
     tilt?: number
@@ -74,9 +74,12 @@
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'spinning-globe')
 
+  const SETTLE_MS = 4200
+
   let frame = 0
   let last = 0
   let turn = 0
+  let elapsed = 0
   let visible = false
   let reduced = false
   const cleanups: Array<() => void> = []
@@ -88,16 +91,18 @@
   }
 
   const tick = (now: number) => {
-    turn += ((now - last) / 1000 / props.duration) * Math.PI * 2
+    elapsed = Math.min(SETTLE_MS, elapsed + Math.max(0, now - last))
     last = now
+    const sweep = (SETTLE_MS / 1000 / props.duration) * Math.PI * 2
+    turn = sweep * (1 - (1 - elapsed / SETTLE_MS) ** 3)
     draw()
-    frame = requestAnimationFrame(tick)
+    frame = elapsed < SETTLE_MS ? requestAnimationFrame(tick) : 0
   }
 
   const sync = () => {
     cancelAnimationFrame(frame)
     frame = 0
-    if (props.animated && visible && !reduced) {
+    if (props.animated && visible && !reduced && elapsed < SETTLE_MS) {
       last = performance.now()
       frame = requestAnimationFrame(tick)
     } else draw()

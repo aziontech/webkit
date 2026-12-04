@@ -207,95 +207,101 @@
       />
 
       <div class="layout-section-start flex flex-col gap-(--spacing-md)">
-        <div
-          v-if="loading"
-          class="flex flex-col gap-(--spacing-md)"
-          role="status"
-          aria-label="Loading the form"
+        <Transition
+          mode="out-in"
+          enter-active-class="animate-content-enter motion-reduce:animate-none"
         >
           <div
-            v-for="row in 4"
-            :key="row"
-            class="flex flex-col gap-(--spacing-xs)"
+            v-if="loading"
+            class="flex flex-col gap-(--spacing-md)"
+            role="status"
+            aria-label="Loading the form"
           >
-            <Skeleton
-              width="var(--size-24)"
-              height="var(--size-3)"
-            />
-            <Skeleton height="var(--size-8)" />
+            <div
+              v-for="row in 4"
+              :key="row"
+              class="flex flex-col gap-(--spacing-xs)"
+            >
+              <Skeleton
+                width="var(--size-24)"
+                height="var(--size-3)"
+              />
+              <Skeleton height="var(--size-8)" />
+            </div>
           </div>
-        </div>
 
-        <div
-          v-else
-          class="flex flex-col gap-(--spacing-md)"
-        >
-          <Alert
-            v-if="conflict"
-            severity="danger"
-            :label="`A variable named ${form.key} already exists in this account, so it wasn't created. Your entries are kept: change the key and press Create again.`"
-          />
-          <Field
-            required
-            :invalid="Boolean(message('key'))"
-            :disabled="busy"
+          <div
+            v-else
+            class="flex flex-col gap-(--spacing-md)"
           >
-            <Field.Label :for="fieldIds.key">Key</Field.Label>
-            <Input
-              :id="fieldIds.key"
-              v-model="form.key"
-              name="key"
+            <Alert
+              v-if="conflict"
+              severity="danger"
+              :label="`A variable named ${form.key} already exists in this account, so it wasn't created. Your entries are kept: change the key and press Create again.`"
             />
-            <Field.Description
-              >Uppercase letters, digits and underscores, for example API_TOKEN.</Field.Description
+            <Field
+              required
+              :invalid="Boolean(message('key'))"
+              :disabled="busy"
             >
-            <Field.Error v-if="message('key')">{{ message('key') }}</Field.Error>
-          </Field>
-          <Field
-            required
-            :invalid="Boolean(message('value'))"
-            :disabled="busy"
-          >
-            <Field.Label :for="fieldIds.value">Value</Field.Label>
-            <Input
-              :id="fieldIds.value"
-              v-model="form.value"
-              name="value"
-            />
-            <Field.Description>The value your services read at runtime.</Field.Description>
-            <Field.Error v-if="message('value')">{{ message('value') }}</Field.Error>
-          </Field>
-          <Field
-            required
-            :invalid="Boolean(message('environment'))"
-            :disabled="busy"
-          >
-            <Field.Label :for="fieldIds.environment">Environment</Field.Label>
-            <Select
-              :options="environments"
-              v-model="form.environment"
-              placeholder="Select an environment"
+              <Field.Label :for="fieldIds.key">Key</Field.Label>
+              <Input
+                :id="fieldIds.key"
+                v-model="form.key"
+                name="key"
+              />
+              <Field.Description
+                >Uppercase letters, digits and underscores, for example
+                API_TOKEN.</Field.Description
+              >
+              <Field.Error v-if="message('key')">{{ message('key') }}</Field.Error>
+            </Field>
+            <Field
+              required
+              :invalid="Boolean(message('value'))"
+              :disabled="busy"
             >
-              <Select.Trigger :id="fieldIds.environment" />
-              <Select.Content />
-            </Select>
-            <Field.Description>Where this variable is available.</Field.Description>
-            <Field.Error v-if="message('environment')">{{ message('environment') }}</Field.Error>
-          </Field>
-          <Field
-            :invalid="Boolean(message('description'))"
-            :disabled="busy"
-          >
-            <Field.Label :for="fieldIds.description">Description</Field.Label>
-            <Textarea
-              :id="fieldIds.description"
-              v-model="form.description"
-              name="description"
-            />
-            <Field.Description>Optional. Up to 200 characters.</Field.Description>
-            <Field.Error v-if="message('description')">{{ message('description') }}</Field.Error>
-          </Field>
-        </div>
+              <Field.Label :for="fieldIds.value">Value</Field.Label>
+              <Input
+                :id="fieldIds.value"
+                v-model="form.value"
+                name="value"
+              />
+              <Field.Description>The value your services read at runtime.</Field.Description>
+              <Field.Error v-if="message('value')">{{ message('value') }}</Field.Error>
+            </Field>
+            <Field
+              required
+              :invalid="Boolean(message('environment'))"
+              :disabled="busy"
+            >
+              <Field.Label :for="fieldIds.environment">Environment</Field.Label>
+              <Select
+                :options="environments"
+                v-model="form.environment"
+                placeholder="Select an environment"
+              >
+                <Select.Trigger :id="fieldIds.environment" />
+                <Select.Content />
+              </Select>
+              <Field.Description>Where this variable is available.</Field.Description>
+              <Field.Error v-if="message('environment')">{{ message('environment') }}</Field.Error>
+            </Field>
+            <Field
+              :invalid="Boolean(message('description'))"
+              :disabled="busy"
+            >
+              <Field.Label :for="fieldIds.description">Description</Field.Label>
+              <Textarea
+                :id="fieldIds.description"
+                v-model="form.description"
+                name="description"
+              />
+              <Field.Description>Optional. Up to 200 characters.</Field.Description>
+              <Field.Error v-if="message('description')">{{ message('description') }}</Field.Error>
+            </Field>
+          </div>
+        </Transition>
       </div>
 
       <div class="layout-section-start flex flex-col gap-(--spacing-sm) md:flex-row md:justify-end">

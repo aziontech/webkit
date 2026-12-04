@@ -15,8 +15,8 @@ These rules cover long-form writing: web pages, blog posts, emails, press releas
 - **American English.** "Organize", not "organise", unless you write to one person in the UK or Europe. Keep to plain words that travel across cultures and translate well; skip idioms.
 - **Contractions are welcome.** "We're", "it's", "you'll" keep the tone conversational.
 - **They.** For a person whose gender you don't know, write "they".
-- **Product names are capitalized;** what a customer builds with them is not: "Customers use Firewall to protect their applications." Content › Names has every official name.
-- **Hyphens** follow Merriam-Webster (the APA style guide when a word is not there), with house exceptions such as "multi-cloud" in Content › Glossary.
+- **Product names are capitalized;** what a customer builds with them is not: "Customers use Firewall to protect their applications."
+- **Hyphens** follow Merriam-Webster (the APA style guide when a word is not there), with house exceptions such as "multi-cloud".
 
 ## Capitals
 

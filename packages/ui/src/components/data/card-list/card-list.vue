@@ -111,7 +111,8 @@
   const SKELETONS = 6
 
   const CARD_CLASS =
-    'flex min-w-0 flex-col gap-(--spacing-sm) rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface) p-(--spacing-md) transition-colors duration-150 ease-out ' +
+    'flex min-w-0 flex-col gap-(--spacing-sm) rounded-(--shape-card) border ' +
+    'border-(--border-default) bg-(--bg-surface) p-(--spacing-md) transition-colors duration-moderate-01 ease-productive-entrance ' +
     'motion-reduce:transition-none ' +
     'data-[selected]:border-(--border-selected) data-[selected]:bg-(--bg-selected)'
 </script>

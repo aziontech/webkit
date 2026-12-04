@@ -3,8 +3,10 @@
   import { computed } from 'vue'
 
   import CardIndex from '../components/card-index.vue'
+  import { pathLang } from '../lib/areas'
   import { messages, pageTitle } from '../lib/i18n'
   import { PATTERN_GROUPS, patternHref, PRODUCT_PATTERNS } from '../lib/patterns'
+  import { settings } from '../lib/settings'
 
   const t = messages
   useHead({ title: pageTitle('Patterns') })
@@ -15,7 +17,8 @@
       items: PRODUCT_PATTERNS.filter((page) => page.group === group).map((page) => ({
         title: page.title,
         to: patternHref(page.slug),
-        text: page.summary
+        text: page.summary,
+        lang: pathLang(patternHref(page.slug), settings.locale)
       }))
     }))
   )

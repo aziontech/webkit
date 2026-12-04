@@ -20,7 +20,7 @@
   >
     <legend class="sr-only">Tell us about your work</legend>
 
-    <div class="animate-fade-in motion-reduce:animate-none">
+    <div>
       <div class="flex flex-col gap-(--spacing-lg)">
         <fieldset class="m-0 flex min-w-0 flex-col gap-(--spacing-xs) border-0 p-0">
           <Field.Legend type="label">How are you planning to use the platform?</Field.Legend>

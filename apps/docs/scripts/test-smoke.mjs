@@ -70,6 +70,28 @@ const axeFailures = []
 let axeChecked = 0
 let knownAzionUi = 0
 
+async function stillMotionSamples(page) {
+  await page.waitForLoadState('networkidle')
+  await page.waitForFunction(() => document.querySelector('#app')?.__vue_app__)
+  const still = []
+  const samples = page.locator('[data-motion-sample]')
+  for (let at = 0; at < (await samples.count()); at += 1) {
+    const sample = samples.nth(at)
+    await sample.getByRole('button').click()
+    const moves = await sample.evaluate((el) =>
+      el.getAnimations({ subtree: true }).some((animation) => {
+        const frames = animation.effect.getKeyframes()
+        const timing = ['offset', 'computedOffset', 'easing', 'composite']
+        return Object.keys(frames[0])
+          .filter((key) => !timing.includes(key))
+          .some((key) => frames.some((frame) => frame[key] !== frames[0][key]))
+      })
+    )
+    if (!moves) still.push(await sample.getAttribute('data-motion-sample'))
+  }
+  return still
+}
+
 async function visit(route) {
   const page = await context.newPage()
   const errors = []
@@ -108,6 +130,10 @@ async function visit(route) {
           ).length
       )
       if (headings !== 1) errors.push(`${headings} visible h1 headings, not one`)
+    }
+    if (route === '/foundations/motion') {
+      const still = await stillMotionSamples(page)
+      if (still.length) errors.push(`motion samples that do not move: ${still.join(', ')}`)
     }
     if (axeRoutes.has(route)) {
       await page.evaluate(AXE_SOURCE)

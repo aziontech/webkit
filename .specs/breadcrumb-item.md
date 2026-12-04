@@ -7,7 +7,7 @@ spec_version: 7
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3374-6288
   node_id: 3374:6288
-checksum: 55a88aa5e16e9cd88a73c7d4fc25dbc6a5585c1070db185036a372efda77c631
+checksum: b2653afd3674c6f33f80b7729bd4407263682926064d082c4d58c93f37aaec15
 created: 2026-05-25
 last_updated: 2026-11-15
 ---
@@ -88,9 +88,9 @@ Single segment in a breadcrumb trail. Ancestor segments use muted label text and
 
 ## Motion & Animations
 
-| Trigger      | Animation / Transition                    | Token  | Reduced-motion fallback         |
-| ------------ | ----------------------------------------- | ------ | ------------------------------- |
-| state change | `transition-colors duration-150 ease-out` | inline | `motion-reduce:transition-none` |
+| Trigger      | Animation / Transition                                            | Token  | Reduced-motion fallback         |
+| ------------ | ----------------------------------------------------------------- | ------ | ------------------------------- |
+| state change | `transition-colors duration-moderate-01 ease-productive-entrance` | inline | `motion-reduce:transition-none` |
 
 ## Tokens
 

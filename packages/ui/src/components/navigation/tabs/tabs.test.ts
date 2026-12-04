@@ -73,13 +73,9 @@ describe('Tabs', () => {
       expect(view.getByTestId('panel-b')).toHaveAttribute('tabindex', '0')
     })
 
-    // The panel slide offset is a Tailwind `translate-x-*` utility, which in v4 compiles to
-    // the standalone `translate` property — NOT to `transform`. If `translate` is dropped
-    // from this list the offset stops interpolating and the swap pops instead of sliding,
-    // in this component and in Calendar's month strip, which shares the preset. <Transition>
-    // is stubbed by Vue Test Utils, so the rendered animation cannot be asserted; this
-    // guards the css contract behind it. Verified in real Chromium: with only
-    // `transform, opacity`, a mid-flight sample is already at its final value.
+    // The month strip of the date picker still slides with this preset. A Tailwind
+    // `translate-x-*` utility compiles to the standalone `translate` property in v4, so the
+    // list must name `translate` or the offset pops instead of interpolating.
     describe('panel motion contract', () => {
       it('transitions translate (not just transform) so translate-x offsets interpolate', () => {
         const { transition } = getTabViewPanelTransitionStyle()
@@ -87,18 +83,17 @@ describe('Tabs', () => {
         expect(transition).toContain('opacity ')
       })
 
-      it('renders the initially active panel visible and runs the enter motion only on a change', async () => {
-        const { getByText } = render(Tree)
+      it('keeps the first panel still and plays content-enter only on a tab switch', async () => {
+        const { getByText } = render(Tree, { global: { stubs: { transition: false } } })
         const first = getByText('Content one') as HTMLElement
-        expect(first).not.toHaveAttribute('data-motion')
+        expect(first.className).not.toContain('animate-content-enter')
 
         await fireEvent.click(getByText('Second'))
-        const second = getByText('Content two') as HTMLElement
-        expect(second).toHaveAttribute('data-motion', 'enter')
-        expect(second).toHaveAttribute('data-slide', 'end')
-        await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)))
         await nextTick()
-        expect(second).not.toHaveAttribute('data-motion')
+        const second = getByText('Content two') as HTMLElement
+        expect(second.className).toContain('animate-content-enter')
+        expect(second.className).toContain('motion-reduce:animate-none')
+        expect(second).not.toHaveAttribute('data-slide')
       })
     })
 

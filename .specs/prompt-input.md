@@ -5,7 +5,7 @@ structure: composition
 status: implemented
 spec_version: 12
 template: 2
-checksum: 9b11c647a9dd57ef23981c21d1e73476e9f80e347b286639d977e6c8a9db76d6
+checksum: 9d5debd9829c2389d3f42659afeccf93d847381c515e71e1fcb58284d76cde4f
 created: 2026-11-11
 last_updated: 2026-11-27
 ---
@@ -368,9 +368,10 @@ Types: `PromptInputMenu = { trigger: string; label: string; options: PromptInput
 
 ## Motion & Animations
 
-| Trigger         | Animation / Transition                                        | Token                            | Reduced-motion fallback         |
-| --------------- | ------------------------------------------------------------- | -------------------------------- | ------------------------------- |
-| focus / invalid | `transition-colors duration-fast-02 ease-productive-entrance` | `fast-02`, `productive-entrance` | `motion-reduce:transition-none` |
+| Trigger                     | Animation / Transition                                                                                                           | Token                               | Reduced-motion fallback         |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- | ------------------------------- |
+| focus / invalid             | `transition-colors duration-fast-02 ease-productive-entrance`                                                                    | `fast-02`, `productive-entrance`    | `motion-reduce:transition-none` |
+| `@` / `/` menu open / close | Vue `<Transition>`: `animate-popup-scale-in` / `animate-popup-scale-out`, `--popup-origin` on the input edge the menu opens from | `popup-scale-in`, `popup-scale-out` | `motion-reduce:animate-none`    |
 
 ## Tokens
 

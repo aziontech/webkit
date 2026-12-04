@@ -2,6 +2,9 @@ import { loadCatalog } from '../lib/catalog.js'
 import { ctxCwd, templateBodyVisitorFactory } from '../lib/rule-utils.js'
 
 const ARBITRARY_TIMING = /\b(?:duration|delay|ease|animate)-\[[^\]]*\]/
+const NUMERIC_TIMING = /(?:^|[\s:'"`])((?:duration|delay)-(?!0(?![0-9]))\d+)(?=$|[\s'"`])/
+const ARBITRARY_PROPERTY_TIMING =
+  /\[(?:transition|animation)[a-z-]*:[^\]]*?\d+(?:\.\d+)?m?s[^\]]*\]/
 const STYLE_SIGNAL = /[:;]/
 const STYLE_LITERAL_TIMING = /\b(?:transition|animation)\s*:[^;]*?\b\d+(?:\.\d+)?m?s\b/
 const STYLE_CUBIC_BEZIER = /cubic-bezier\s*\(/
@@ -32,6 +35,10 @@ function unknownAnimation(text, animationNames) {
 function motionFinding(text, animationNames) {
   const arbitrary = text.match(ARBITRARY_TIMING)
   if (arbitrary) return { messageId: 'arbitrary', data: { sample: arbitrary[0] } }
+  const numeric = text.match(NUMERIC_TIMING)
+  if (numeric) return { messageId: 'arbitrary', data: { sample: numeric[1] } }
+  const property = text.match(ARBITRARY_PROPERTY_TIMING)
+  if (property) return { messageId: 'arbitrary', data: { sample: property[0] } }
   const styleHit = styleTimingHit(text)
   if (styleHit) return { messageId: 'styleTiming', data: { sample: styleHit[0] } }
   const name = unknownAnimation(text, animationNames)

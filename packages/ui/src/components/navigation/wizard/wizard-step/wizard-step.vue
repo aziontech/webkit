@@ -85,46 +85,42 @@
     :data-optional="optional || null"
     :data-invalid="invalid || null"
   >
-    <template v-if="active">
-      <div class="flex flex-col gap-(--spacing-2xs)">
-        <p
-          :id="counterId"
-          class="text-body-sm text-(--text-muted) @max-2xl/wizard:hidden"
-        >
-          {{ t('wizard.stepOf', { step: index + 1, total: context.total.value }) }}
-        </p>
-        <div class="flex items-baseline gap-(--spacing-xs)">
-          <h2
-            :id="headingId"
-            ref="headingEl"
-            tabindex="-1"
-            :aria-describedby="counterId"
-            class="text-heading-sm text-(--text-default) outline-none"
+    <Transition enter-active-class="animate-content-enter motion-reduce:animate-none">
+      <div v-if="active">
+        <div class="flex flex-col gap-(--spacing-2xs)">
+          <p
+            :id="counterId"
+            class="text-body-sm text-(--text-muted) @max-2xl/wizard:hidden"
           >
-            {{ title }}
-          </h2>
-          <span
-            v-if="optional"
+            {{ t('wizard.stepOf', { step: index + 1, total: context.total.value }) }}
+          </p>
+          <div class="flex items-baseline gap-(--spacing-xs)">
+            <h2
+              :id="headingId"
+              ref="headingEl"
+              tabindex="-1"
+              :aria-describedby="counterId"
+              class="text-heading-sm text-(--text-default) outline-none"
+            >
+              {{ title }}
+            </h2>
+            <span
+              v-if="optional"
+              class="text-body-sm text-(--text-muted)"
+              >{{ t('wizard.optional') }}</span
+            >
+          </div>
+          <p
+            v-if="description"
             class="text-body-sm text-(--text-muted)"
-            >{{ t('wizard.optional') }}</span
           >
+            {{ description }}
+          </p>
         </div>
-        <p
-          v-if="description"
-          class="text-body-sm text-(--text-muted)"
-        >
-          {{ description }}
-        </p>
-      </div>
-      <Transition
-        appear
-        enter-from-class="opacity-0"
-        enter-active-class="transition-opacity duration-moderate-01 ease-productive-entrance motion-reduce:transition-none"
-      >
         <div class="pt-(--spacing-lg)">
           <slot />
         </div>
-      </Transition>
-    </template>
+      </div>
+    </Transition>
   </div>
 </template>

@@ -47,7 +47,7 @@
     'data-[disabled]:text-(--text-muted) ' +
     'has-[>[data-slot=field]]:relative has-[>[data-slot=field]]:flex has-[>[data-slot=field]]:w-full has-[>[data-slot=field]]:cursor-pointer ' +
     'has-[>[data-slot=field]]:rounded-(--shape-button) has-[>[data-slot=field]]:border has-[>[data-slot=field]]:border-(--border-muted) has-[>[data-slot=field]]:bg-(--bg-surface) ' +
-    'has-[>[data-slot=field]]:p-(--spacing-sm) has-[>[data-slot=field]]:transition-colors has-[>[data-slot=field]]:duration-150 has-[>[data-slot=field]]:ease-out ' +
+    'has-[>[data-slot=field]]:p-(--spacing-sm) has-[>[data-slot=field]]:transition-colors has-[>[data-slot=field]]:duration-moderate-01 has-[>[data-slot=field]]:ease-productive-entrance ' +
     'motion-reduce:transition-none ' +
     'has-[>[data-slot=field]]:hover:bg-(--bg-hover) has-[>[data-slot=field]]:has-[:focus-visible]:outline-none has-[>[data-slot=field]]:has-[:focus-visible]:ring-2 ' +
     'has-[>[data-slot=field]]:has-[:focus-visible]:ring-(--ring-color) has-[>[data-slot=field]]:has-[:focus-visible]:ring-offset-1 ' +

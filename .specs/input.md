@@ -4,7 +4,7 @@ category: input
 structure: monolithic
 status: implemented
 spec_version: 13
-checksum: 87da02a2ff0e82ee95b6f65339ad6247344a53cbdc3daa2c1230972e61d7f0bf
+checksum: 6436b0be8e63ed28620d79552a44bfe8c137c45eea588138f0d3f05225c40f81
 created: 2026-05-22
 last_updated: 2026-11-25
 ---
@@ -122,9 +122,9 @@ _none_
 
 ## Motion & Animations
 
-| Trigger                       | Animation / Transition                    | Token  | Reduced-motion fallback         |
-| ----------------------------- | ----------------------------------------- | ------ | ------------------------------- |
-| state change (border/ring/bg) | `transition-colors duration-150 ease-out` | inline | `motion-reduce:transition-none` |
+| Trigger                       | Animation / Transition                                            | Token  | Reduced-motion fallback         |
+| ----------------------------- | ----------------------------------------------------------------- | ------ | ------------------------------- |
+| state change (border/ring/bg) | `transition-colors duration-moderate-01 ease-productive-entrance` | inline | `motion-reduce:transition-none` |
 
 ## Tokens
 

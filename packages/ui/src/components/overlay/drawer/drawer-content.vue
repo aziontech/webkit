@@ -23,7 +23,7 @@
   const ctx = inject(DrawerInjectionKey)
   const contentEl = ref<HTMLElement | null>(null)
   const isModal = computed(() => ctx?.modal ?? true)
-  const { isPresent, motionState, onBackdropClick } = useModalOverlay(ctx, contentEl, {
+  const { isOpen, isPresent, motionState, onBackdropClick } = useModalOverlay(ctx, contentEl, {
     exitMs: DRAWER_EXIT_MS,
     openFrames: 2,
     modal: isModal
@@ -46,12 +46,12 @@
   const side = computed(() => (ctx?.side === 'start' ? 'start' : 'end'))
   const drawerSize = computed(() => unref(ctx?.size) ?? 'large')
 
+  const presenceState = computed(() => (isOpen.value ? 'open' : 'closed'))
+
   const BACKDROP_CLASS =
-    'fixed inset-0 z-1000 bg-(--bg-backdrop) opacity-0 ' +
-    'data-[state=open]:opacity-100 ' +
-    'transition-opacity duration-slow-01 ease-productive-entrance ' +
-    'data-[state=closed]:duration-slow-02 data-[state=closed]:ease-productive-exit ' +
-    'motion-reduce:transition-none'
+    'fixed inset-0 z-1000 bg-(--bg-backdrop) ' +
+    'data-[state=open]:animate-fade-in data-[state=closed]:animate-fade-out data-[state=closed]:opacity-0 ' +
+    'motion-reduce:animate-none'
 
   const PANEL_SHELL_CLASS =
     'pointer-events-auto flex h-full min-h-0 flex-col max-md:h-fit max-md:max-h-[80dvh] max-md:w-full max-md:max-w-none max-md:rounded-t-(--shape-card) max-md:rounded-b-(--shape-flat) ' +
@@ -63,10 +63,12 @@
     'data-[state=closed]:duration-slow-01 data-[state=closed]:ease-expressive-exit ' +
     'motion-reduce:transition-none max-md:inset-x-0 max-md:top-auto max-md:bottom-0 max-md:h-fit max-md:max-h-[80dvh] max-md:w-full max-md:justify-center max-md:translate-x-0 ' +
     'max-md:data-[state=closed]:translate-y-full max-md:data-[state=open]:translate-y-0 max-sm:top-0 max-sm:h-dvh max-sm:max-h-dvh md:inset-y-0 md:h-full md:min-h-full md:w-full ' +
-    'md:translate-y-0 md:data-[state=open]:translate-x-0 ' +
-    'data-[side=start]:md:start-0 data-[side=start]:md:justify-start data-[side=start]:md:data-[state=closed]:-translate-x-full ' +
-    'data-[side=start]:rtl:md:data-[state=closed]:translate-x-full data-[side=end]:md:end-0 data-[side=end]:md:justify-end data-[side=end]:md:data-[state=closed]:translate-x-full ' +
-    'data-[side=end]:rtl:md:data-[state=closed]:-translate-x-full ' +
+    'md:translate-y-0 md:translate-x-0 ' +
+    'data-[side=start]:md:start-0 data-[side=start]:md:justify-start data-[side=end]:md:end-0 data-[side=end]:md:justify-end ' +
+    'data-[side=start]:md:group-data-[state=open]/portal:animate-slide-in-start data-[side=start]:md:group-data-[state=closed]/portal:animate-slide-out-start ' +
+    'data-[side=end]:md:group-data-[state=open]/portal:animate-slide-in-end data-[side=end]:md:group-data-[state=closed]/portal:animate-slide-out-end ' +
+    'data-[side=start]:md:group-data-[state=closed]/portal:[animation-fill-mode:forwards] data-[side=end]:md:group-data-[state=closed]/portal:[animation-fill-mode:forwards] ' +
+    'motion-reduce:animate-none motion-reduce:md:group-data-[state=closed]/portal:invisible ' +
     'data-[size=small]:md:max-w-(--container-sm) data-[size=medium]:md:max-w-[max(30vw,var(--container-md))] data-[size=large]:md:max-w-[max(40vw,var(--container-lg))]'
 </script>
 
@@ -77,14 +79,15 @@
   >
     <div
       :data-testid="`${testId}__portal`"
-      class="contents"
+      class="group/portal contents"
+      :data-state="presenceState"
       :dir="portalLocale.dir"
       :lang="portalLocale.lang"
     >
       <div
         v-if="isModal"
         :class="BACKDROP_CLASS"
-        :data-state="motionState"
+        :data-state="presenceState"
         :data-testid="`${testId}__backdrop`"
         aria-hidden="true"
         @click="onBackdropClick"

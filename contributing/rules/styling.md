@@ -95,7 +95,7 @@ Styles live on the **template root element's `class` attribute**, not in JavaScr
     :disabled="disabled"
     class="
       relative inline-flex items-center justify-center whitespace-nowrap
-      transition-colors duration-150 ease-out motion-reduce:transition-none
+      transition-colors duration-moderate-01 ease-productive-entrance motion-reduce:transition-none
       rounded-(--shape-button)
       focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)
 

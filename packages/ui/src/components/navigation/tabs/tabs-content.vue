@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, inject, nextTick, onBeforeUnmount, ref, useAttrs, watch } from 'vue'
+  import { computed, inject, onBeforeUnmount, useAttrs } from 'vue'
 
   import { cn } from '../../../utils/cn'
   import { type TabsContext, TabsInjectionKey, type TabsValue } from './injection-key'
@@ -40,42 +40,6 @@
 
   context.registerPanel(props.value)
   onBeforeUnmount(() => context.unregisterPanel(props.value))
-
-  const contentKey = computed(() => String(context.value.value))
-
-  const motionReady = ref(true)
-
-  const slide = computed(() => {
-    const direction = context.slideDirection.value
-    if (direction === 'right') return 'end'
-    if (direction === 'left') return 'start'
-    return undefined
-  })
-
-  const runEnterMotion = () => {
-    motionReady.value = false
-    if (typeof globalThis.requestAnimationFrame !== 'function') return
-    nextTick(() => {
-      globalThis.requestAnimationFrame(() => {
-        motionReady.value = true
-      })
-    })
-  }
-
-  watch(
-    () => context.value.value,
-    (activeValue) => {
-      if (activeValue === props.value) {
-        runEnterMotion()
-      }
-    }
-  )
-
-  const PANEL_CLASS =
-    'w-full translate-x-0 opacity-100 transition-[translate,opacity] duration-moderate-02 ease-productive-entrance ' +
-    'motion-reduce:transition-none motion-safe:data-[motion=enter]:opacity-0 motion-safe:data-[slide=end]:translate-x-(--spacing-md) ' +
-    'motion-safe:data-[slide=start]:-translate-x-(--spacing-md) motion-safe:rtl:data-[slide=end]:-translate-x-(--spacing-md) ' +
-    'motion-safe:rtl:data-[slide=start]:translate-x-(--spacing-md)'
 </script>
 
 <template>
@@ -96,14 +60,13 @@
     :aria-labelledby="tabId"
     :hidden="!isActive ? true : undefined"
   >
-    <div
-      v-if="isActive"
-      :key="contentKey"
-      :data-motion="motionReady ? undefined : 'enter'"
-      :data-slide="motionReady ? undefined : slide"
-      :class="PANEL_CLASS"
-    >
-      <slot />
-    </div>
+    <Transition enter-active-class="animate-content-enter motion-reduce:animate-none">
+      <div
+        v-if="isActive"
+        class="w-full"
+      >
+        <slot />
+      </div>
+    </Transition>
   </div>
 </template>
