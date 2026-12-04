@@ -146,6 +146,14 @@ describe('ArticleIndexSection', () => {
       expect(status?.textContent?.trim()).toBe(`${items.length} results`)
     })
 
+    it('announces that nothing matches when a search leaves no rows', async () => {
+      const { getByRole, getByTestId } = band()
+      const status = getByTestId(TESTID).querySelector('[data-slot="result-count"]')
+
+      await userEvent.type(getByRole('textbox'), 'zzzz-no-such-article')
+      await expect.poll(() => status?.textContent?.trim()).toBe('No results')
+    })
+
     it.skipIf(server.browser !== 'chromium')(
       'draws the category picker and the search field at the large size on a touch screen',
       async () => {
@@ -432,12 +440,15 @@ describe('ArticleIndexSection', () => {
         }
       )
 
-      it('names the section by its h2 title inside the search toolbar', () => {
+      it('names the section by its h2 title and keeps it outside the search landmark', () => {
         const { getByTestId, getByRole } = band()
 
         expect(getByTestId(TESTID).getAttribute('aria-label')).toBe(TITLE)
         const heading = getByRole('heading', { level: 2, name: TITLE })
-        expect(getByRole('search').contains(heading)).toBe(true)
+        expect(getByRole('search').contains(heading)).toBe(false)
+        expect(getByRole('search').querySelectorAll('[data-testid="select"]')).toHaveLength(
+          facets.length
+        )
       })
 
       it('renders one named dropdown per facet showing its all label', () => {

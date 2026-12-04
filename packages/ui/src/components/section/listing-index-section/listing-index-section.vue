@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { useMediaQuery, useMounted } from '@vueuse/core'
-  import { computed, onMounted, ref, useAttrs } from 'vue'
+  import { computed, onMounted, ref, useAttrs, watch } from 'vue'
 
   import { useLazyChunks } from '../../../composables/use-lazy-chunks'
   import { useTranslate } from '../../../composables/use-translate'
@@ -187,6 +187,15 @@
   )
 
   const listed = computed(() => listing.groupRows(props.groups, matches.value))
+
+  const announcement = ref('')
+  watch(
+    [query, selected, sort],
+    () => {
+      announcement.value = t('listingIndexSection.results', { count: matches.value.length })
+    },
+    { deep: true }
+  )
 
   const phoneChunks = useLazyChunks({ rowHeight: 1, chunkSize: 1, threshold: 0 })
   const tableChunks = useLazyChunks({ rowHeight: 1, chunkSize: 1, threshold: 0 })
@@ -466,5 +475,12 @@
         />
       </template>
     </EmptyState>
+    <p
+      role="status"
+      data-slot="result-count"
+      class="sr-only"
+    >
+      {{ announcement }}
+    </p>
   </SectionBand>
 </template>

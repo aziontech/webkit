@@ -176,7 +176,15 @@
       : label
   })
 
-  watch([query, selection], resetPages)
+  const announcement = ref('')
+  watch(
+    [query, selection],
+    () => {
+      resetPages()
+      announcement.value = t('storyIndexSection.results', { count: matches.value.length })
+    },
+    { deep: true }
+  )
 
   onMounted(() => {
     if (!props.seedFromQuery) return
@@ -331,5 +339,12 @@
       :action-label="emptyActionLabel"
       @clear="clear"
     />
+    <p
+      role="status"
+      data-slot="result-count"
+      class="sr-only"
+    >
+      {{ announcement }}
+    </p>
   </SectionBand>
 </template>

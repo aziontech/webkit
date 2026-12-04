@@ -3,11 +3,11 @@ name: listing-index-section
 category: section
 structure: monolithic
 status: implemented
-spec_version: 9
+spec_version: 10
 template: 2
 created: 2026-11-05
-last_updated: 2026-11-29
-checksum: 9bbf1f1576c42427a9c9d1b02d4fe6f49afb18ba50fd0a3cdd74aec1a75f3c6e
+last_updated: 2026-12-04
+checksum: 882d6015b46824db65ef0d94d790fa0b0b568ec5a32f4e0c970acfb23629160e
 ---
 
 # ListingIndexSection — Component Spec
@@ -171,20 +171,21 @@ The full, browsable listing of a page such as the Careers jobs list: a headline 
 
 - Visible focus: owned by the composed `input`, `select` and `button`; each row link draws `focus-visible:ring-2 focus-visible:ring-(--ring-color)`.
 - Keyboard map: `Tab` moves through the filter button (below the large breakpoint), the search field, the selects, the applied-filter chips and the row links in reading order; a select opens on `Enter`, `Space` or `ArrowDown`, moves with the arrows and closes on `Escape` (all `select`'s own); `Enter` follows a row link.
-- ARIA: the band is a `<section>` named by its title (`aria-label`) when one is set; the toolbar is a `role="search"` region; the search field is named by `searchAriaLabel`, each facet select by its `label` and the order select by `sortAriaLabel`; the filter button reports `aria-expanded` and controls the selects; each applied chip's remove button is named by the chip; a client mark is named by the client; each group is an `h3`; the table is `table`'s `role="table"`, and the phone list is `item`'s `role="list"` of `role="listitem"` rows.
+- ARIA: the band is a `<section>` named by its title (`aria-label`) when one is set; the toolbar is a `role="search"` region; the search field is named by `searchAriaLabel`, each facet select by its `label` and the order select by `sortAriaLabel`; the filter button reports `aria-expanded` and controls the selects; each applied chip's remove button is named by the chip; a client mark is named by the client; each group is an `h3`; the table is `table`'s `role="table"`, and the phone list is `item`'s `role="list"` of `role="listitem"` rows; after a filter, a sort or a search a visually hidden polite `status` announces the match count, `No results` at zero.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): row links and group headings `var(--text-default)`, headers and meta `var(--text-muted)`.
 - `motion-reduce:transition-none motion-reduce:transform-none` — the field, select and button transitions belong to the composed components, which carry their own reduced-motion fallback; this band adds no motion.
 - Touch target ≥40×40 px — the search field, selects and empty-state button are large; each phone row link stretches over its whole item and each table row is a whole-row target.
 
 ## Internationalization
 
-| Key                                  | English source      | Override prop |
-| ------------------------------------ | ------------------- | ------------- |
-| `listingIndexSection.filters`        | `Filters`           | `filterLabel` |
-| `listingIndexSection.filtersApplied` | `{label} ({count})` | —             |
-| `listingIndexSection.search`         | `Search`            | —             |
-| `listingIndexSection.searchFacet`    | `Search {facet}`    | —             |
-| `listingIndexSection.noMatch`        | `No results found.` | —             |
+| Key                                  | English source                                      | Override prop |
+| ------------------------------------ | --------------------------------------------------- | ------------- |
+| `listingIndexSection.filters`        | `Filters`                                           | `filterLabel` |
+| `listingIndexSection.filtersApplied` | `{label} ({count})`                                 | —             |
+| `listingIndexSection.search`         | `Search`                                            | —             |
+| `listingIndexSection.searchFacet`    | `Search {facet}`                                    | —             |
+| `listingIndexSection.noMatch`        | `No results found.`                                 | —             |
+| `listingIndexSection.results`        | `No results` / `{count} result` / `{count} results` | —             |
 
 - Every other string (title, column labels, facet labels, placeholders, the empty state) arrives through props.
 - Formatting: none; values arrive pre-formatted.

@@ -254,6 +254,7 @@ export const es: Messages = {
     searchFacet: 'Buscar {facet}',
     noMatch: 'No se encontraron resultados.',
     results: {
+      zero: 'Ningún resultado',
       one: '{count} resultado',
       other: '{count} resultados'
     }
@@ -945,7 +946,12 @@ export const es: Messages = {
     filtersApplied: '{label} ({count})',
     search: 'Buscar',
     searchFacet: 'Buscar {facet}',
-    noMatch: 'No se encontraron resultados.'
+    noMatch: 'No se encontraron resultados.',
+    results: {
+      zero: 'Ningún resultado',
+      one: '{count} resultado',
+      other: '{count} resultados'
+    }
   },
   logViewer: {
     searchPlaceholder: 'Buscar en los registros',
@@ -1281,7 +1287,12 @@ export const es: Messages = {
     searchFacet: 'Buscar {facet}',
     noMatch: 'No se encontraron resultados.',
     filters: 'Filtros',
-    filtersApplied: '{label} ({count})'
+    filtersApplied: '{label} ({count})',
+    results: {
+      zero: 'Ningún resultado',
+      one: '{count} resultado',
+      other: '{count} resultados'
+    }
   },
   dataGrid: {
     selectAll: 'Seleccionar todas las filas',

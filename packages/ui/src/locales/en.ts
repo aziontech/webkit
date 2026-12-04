@@ -27,6 +27,7 @@ export const articleIndexSection = {
   searchFacet: 'Search {facet}',
   noMatch: 'No results found.',
   results: {
+    zero: 'No results',
     one: '{count} result',
     other: '{count} results'
   }
@@ -751,7 +752,12 @@ export const listingIndexSection = {
   filtersApplied: '{label} ({count})',
   search: 'Search',
   searchFacet: 'Search {facet}',
-  noMatch: 'No results found.'
+  noMatch: 'No results found.',
+  results: {
+    zero: 'No results',
+    one: '{count} result',
+    other: '{count} results'
+  }
 } as const
 
 export const logViewer = {
@@ -1112,7 +1118,12 @@ export const storyIndexSection = {
   searchFacet: 'Search {facet}',
   noMatch: 'No results found.',
   filters: 'Filters',
-  filtersApplied: '{label} ({count})'
+  filtersApplied: '{label} ({count})',
+  results: {
+    zero: 'No results',
+    one: '{count} result',
+    other: '{count} results'
+  }
 } as const
 
 export const dataGrid = {

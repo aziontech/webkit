@@ -254,6 +254,7 @@ export const ptBR: Messages = {
     searchFacet: 'Buscar {facet}',
     noMatch: 'Nenhum resultado encontrado.',
     results: {
+      zero: 'Nenhum resultado',
       one: '{count} resultado',
       other: '{count} resultados'
     }
@@ -944,7 +945,12 @@ export const ptBR: Messages = {
     filtersApplied: '{label} ({count})',
     search: 'Buscar',
     searchFacet: 'Buscar {facet}',
-    noMatch: 'Nenhum resultado encontrado.'
+    noMatch: 'Nenhum resultado encontrado.',
+    results: {
+      zero: 'Nenhum resultado',
+      one: '{count} resultado',
+      other: '{count} resultados'
+    }
   },
   logViewer: {
     searchPlaceholder: 'Buscar nos logs',
@@ -1280,7 +1286,12 @@ export const ptBR: Messages = {
     searchFacet: 'Buscar {facet}',
     noMatch: 'Nenhum resultado encontrado.',
     filters: 'Filtros',
-    filtersApplied: '{label} ({count})'
+    filtersApplied: '{label} ({count})',
+    results: {
+      zero: 'Nenhum resultado',
+      one: '{count} resultado',
+      other: '{count} resultados'
+    }
   },
   dataGrid: {
     selectAll: 'Selecionar todas as linhas',
