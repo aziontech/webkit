@@ -8,13 +8,12 @@
   import SaveBar from '@aziontech/ui/save-bar'
   import SettingsGroup from '@aziontech/ui/settings-group'
   import Textarea from '@aziontech/ui/textarea'
-  import { toast } from '@aziontech/ui/toast'
   import {
     toAriaKeyshortcuts,
     useShortcuts,
     useShortcutsEnabled
   } from '@aziontech/ui/use-shortcuts'
-  import { onMounted, reactive, ref } from 'vue'
+  import { computed, onMounted, reactive, ref, watch } from 'vue'
 
   import { useTeamLeaveGuard } from '../composables/use-team-leave-guard'
   import { validateTeam } from '../lib/team-form'
@@ -23,11 +22,34 @@
   import TeamPermissionsField from './team-permissions-field.vue'
   import TeamStatusGroup from './team-status-group.vue'
 
+  /** The values Create team sends. */
+  export interface CreateTeamValues {
+    name: string
+    description: string
+    active: boolean
+    permissions: string[]
+  }
+
+  const props = withDefaults(
+    defineProps<{
+      /** The create request is in flight: the form locks and Create team spins. */
+      saving?: boolean
+      /** Why the create failed; set when the request ends, it keeps the form and its unsaved-changes guard. */
+      error?: string
+    }>(),
+    { saving: false, error: '' }
+  )
+
+  const emit = defineEmits<{
+    /** A valid Create team: run the request, then open the new team. */
+    submit: [values: CreateTeamValues]
+  }>()
+
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
   const form = reactive({ name: '', description: '', active: true })
   const selected = ref<string[]>(['applications.view', 'domains.view', 'metrics.view'])
   const errors = reactive({ name: '', permissions: '' })
-  const submitting = ref(false)
+  const submitting = computed(() => props.saving)
   const pageEl = ref<HTMLElement | null>(null)
   const guard = useTeamLeaveGuard(
     pageEl,
@@ -38,13 +60,11 @@
   const submit = () => {
     if (submitting.value) return
     if (!validateTeam(form.name, selected.value, errors)) return
-    submitting.value = true
-    setTimeout(() => {
-      submitting.value = false
-      guard.commit()
-      toast.success(`Team "${form.name.trim()}" created with ${selected.value.length} permissions.`)
-    }, 700)
+    emit('submit', { ...form, name: form.name.trim(), permissions: [...selected.value] })
   }
+  watch(submitting, (now, before) => {
+    if (before && !now && !props.error) guard.commit()
+  })
 
   const formEl = ref<HTMLFormElement | null>(null)
   const nameEl = ref<InstanceType<typeof Input> | null>(null)
