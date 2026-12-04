@@ -325,12 +325,15 @@ not part of run R1.
 
 ## What is left
 
-| Id       | Component                               | Gap                                                                                                                    |
-| -------- | --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| R1-L4-L1 | Dialog, Drawer                          | Page behind a modal is not `inert`; focus after a removed trigger; non-modal drawer `Escape` from outside              |
-| R1-L4-L2 | Popover                                 | One outside press should close a whole nested chain (needs a spec change)                                              |
-| R1-L4-L3 | Tooltip                                 | Open from focus only when it is keyboard focus; one tooltip at a time                                                  |
-| R1-L4-L4 | Context menu, Command                   | Focus after a pointer-opened context menu; Command restores the previous page's query                                  |
-| R1-L4-L5 | Tabs, Navigation menu                   | Disabled selected tab leaves no tab stop; panel tab stop; bar `Home`/`End`; fields and modifiers in a panel            |
-| R1-L4-L6 | Date picker, Date range picker          | Focusable unavailable days; `Escape` cancels an unfinished range first; keyboard range preview                         |
-| R1-L4-L7 | Toast, Carousel, Resizable, Scroll area | `Tab` past the last toast; pause on hidden window; slide labels; handle `aria-controls`; conditional viewport tab stop |
+Nothing. Every row run R1 left was closed in run R2, lane A (2026-12-04); the decisions are
+`R2-A-1` to `R2-A-10` in `contributing/docs/DECISIONS.md`.
+
+| Id       | Component                               | Closed by                                                                                                             |
+| -------- | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| R1-L4-L1 | Dialog, Drawer                          | R2-A-1: `use-inert-outside`; focus to the next stop after a removed trigger; non-modal drawer `Escape`                |
+| R1-L4-L2 | Popover                                 | R2-A-2: spec changed, one outside press closes the nested chain (`chain` layers in `use-overlay-layer`)               |
+| R1-L4-L3 | Tooltip                                 | R2-A-3: opens from keyboard focus only; one at a time was already done (b158e2ea2)                                    |
+| R1-L4-L4 | Context menu, Command                   | R2-A-4: focus returns to where it was; Command restores the page query on the way back                                |
+| R1-L4-L5 | Tabs, Navigation menu                   | R2-A-5: fallback tab stop, panel tab stop only when empty (`use-holds-tabbable`); bar `Home`/`End`, fields, modifiers |
+| R1-L4-L6 | Date picker, Date range picker          | R2-A-6: `aria-disabled` days; `Escape` drops an unfinished range first; keyboard range preview                        |
+| R1-L4-L7 | Toast, Carousel, Resizable, Scroll area | R2-A-7 to R2-A-9: `Tab` past the last toast, window pause, slide labels, `aria-controls`, viewport tab stop           |
