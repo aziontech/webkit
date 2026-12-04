@@ -174,7 +174,7 @@
                           <Tooltip content="Contact sales to activate this module.">
                             <Switch
                               v-model="form.modules.web_socket_proxy"
-                              disabled
+                              readonly
                               aria-label="WebSocket Proxy"
                             />
                           </Tooltip>

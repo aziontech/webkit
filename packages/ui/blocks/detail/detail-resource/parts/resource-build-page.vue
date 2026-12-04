@@ -132,19 +132,17 @@
                               description="The preset the CLI builds with."
                             >
                               <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
-                                <div class="flex flex-1 cursor-not-allowed">
+                                <div class="flex flex-1">
                                   <Tooltip
                                     content="Detected from platform.config and can't be changed here."
                                     class="w-full"
                                   >
-                                    <div class="pointer-events-none">
-                                      <Input
-                                        model-value="Next.js"
-                                        size="large"
-                                        disabled
-                                        aria-label="Framework preset"
-                                      />
-                                    </div>
+                                    <Input
+                                      model-value="Next.js"
+                                      size="large"
+                                      readonly
+                                      aria-label="Framework preset"
+                                    />
                                   </Tooltip>
                                 </div>
                               </div>

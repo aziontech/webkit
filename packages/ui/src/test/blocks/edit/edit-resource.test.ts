@@ -449,3 +449,22 @@ describe('edit/edit-resource leave guard', () => {
     )
   })
 })
+
+describe('edit-resource subscription modules (A7-R6-10)', () => {
+  it('keeps a sales-locked module switch focusable and says why on focus', async () => {
+    render(EditResource)
+    const proxy = await screen.findByRole('switch', { name: 'WebSocket Proxy' })
+    expect(proxy.matches(':disabled')).toBe(false)
+    expect(proxy.getAttribute('aria-readonly')).toBe('true')
+    const checked = proxy.getAttribute('aria-checked')
+    await fireEvent.click(proxy)
+    expect(proxy.getAttribute('aria-checked')).toBe(checked)
+    proxy.focus()
+    await fireEvent.focusIn(proxy)
+    await waitFor(() =>
+      expect(screen.getByRole('tooltip').textContent).toContain(
+        'Contact sales to activate this module.'
+      )
+    )
+  })
+})
