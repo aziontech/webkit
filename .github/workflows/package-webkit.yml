@@ -44,11 +44,19 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Verify the tag points to a commit on v3
+      - name: Verify the tag points to the release commit on v3
+        env:
+          EXPECTED: ${{ steps.tag.outputs.version }}
         run: |
           COMMIT="$(git rev-parse HEAD)"
           if ! git rev-list --first-parent refs/remotes/origin/v3 | grep -Fx -- "$COMMIT" >/dev/null; then
             echo "Release tag does not point to a commit on the first-parent history of v3." >&2
+            exit 1
+          fi
+          CURRENT="$(git show "${COMMIT}:.release-please-manifest.json" | jq -er '.["packages/webkit"]')"
+          PREVIOUS="$(git show "${COMMIT}^1:.release-please-manifest.json" 2>/dev/null | jq -r '.["packages/webkit"] // empty' || true)"
+          if [ "$CURRENT" != "$EXPECTED" ] || [ "$PREVIOUS" = "$EXPECTED" ]; then
+            echo "Release tag does not point to the commit that bumps packages/webkit to $EXPECTED." >&2
             exit 1
           fi
 
