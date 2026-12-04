@@ -80,14 +80,6 @@
   const mediaWidth = computed(() => props.width || undefined)
   const mediaHeight = computed(() => props.height || undefined)
 
-  onMounted(() => {
-    if (props.src || !surfaceEl.value) return
-    slotClipNames.value = Array.from(
-      surfaceEl.value.querySelectorAll<HTMLVideoElement>('video[autoplay]'),
-      adoptSlotClip
-    )
-  })
-
   const autoplays = computed(() =>
     props.src ? isClip.value && props.autoplay : slotClipNames.value.length > 0
   )
@@ -105,6 +97,15 @@
 
   const autoplayClipEls = () =>
     Array.from(surfaceEl.value?.querySelectorAll<HTMLVideoElement>('video[data-autoplay]') ?? [])
+
+  onMounted(() => {
+    if (props.src || !surfaceEl.value) return
+    slotClipNames.value = Array.from(
+      surfaceEl.value.querySelectorAll<HTMLVideoElement>('video[autoplay]'),
+      adoptSlotClip
+    )
+    if (!playing.value) for (const clip of autoplayClipEls()) clip.pause()
+  })
 
   watch(
     [playing, () => props.src],
@@ -242,7 +243,7 @@
     </div>
     <div
       ref="surfaceEl"
-      class="relative flex flex-col items-center justify-center overflow-hidden rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface-raised) p-(--spacing-sm)"
+      class="relative flex flex-col items-center justify-center overflow-hidden rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface-raised) p-(--spacing-sm) motion-reduce:[&_video[autoplay]]:invisible"
     >
       <video
         v-if="isClip"
