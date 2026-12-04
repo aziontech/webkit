@@ -760,6 +760,10 @@ export const listingIndexSection = {
   }
 } as const
 
+export const jobPostingSection = {
+  rejected: 'This file type is not accepted.'
+} as const
+
 export const logViewer = {
   searchPlaceholder: 'Find in logs',
   search: 'Search logs',
@@ -1940,6 +1944,7 @@ export const en = {
   languageSelect,
   link,
   listingIndexSection,
+  jobPostingSection,
   logoWall,
   logViewer,
   mapChart,

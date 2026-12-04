@@ -209,6 +209,39 @@ describe('JobPostingSection', () => {
     expect(values.resume).toBe('jane-doe.pdf')
   })
 
+  it('returns focus to the browse button when the picked file is removed', async () => {
+    const { container, getByRole } = band()
+
+    const input = container.querySelector<HTMLInputElement>('input[type="file"][name="resume"]')!
+    const file = new File(['%PDF'], 'jane-doe.pdf', { type: 'application/pdf' })
+    Object.defineProperty(input, 'files', { value: [file], configurable: true })
+    await fireEvent.change(input)
+
+    const remove = container.querySelector<HTMLElement>('[data-slot="file-token-remove"] button')!
+    remove.focus()
+    await fireEvent.click(remove)
+
+    await waitFor(() =>
+      expect(document.activeElement).toBe(getByRole('button', { name: 'Browse files, Resume' }))
+    )
+  })
+
+  it('marks the file field invalid with a message when a dropped file does not match accept', async () => {
+    const { container, getByText, getByRole } = band()
+
+    const dropzone = container.querySelector<HTMLElement>('[data-testid="file-dropzone"]')!
+    const transfer = new DataTransfer()
+    transfer.items.add(new File(['png'], 'photo.png', { type: 'image/png' }))
+    dropzone.dispatchEvent(
+      new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: transfer })
+    )
+
+    await waitFor(() => expect(getByText('This file type is not accepted.')).toBeInTheDocument())
+    expect(
+      getByRole('button', { name: 'Browse files, Resume' }).closest('[data-slot="field"]')
+    ).toHaveAttribute('data-invalid')
+  })
+
   it('names the browse button with the field label', () => {
     const { getByRole } = band()
 

@@ -952,6 +952,9 @@ export const ptBR: Messages = {
       other: '{count} resultados'
     }
   },
+  jobPostingSection: {
+    rejected: 'Este tipo de arquivo não é aceito.'
+  },
   logViewer: {
     searchPlaceholder: 'Buscar nos logs',
     search: 'Buscar logs',

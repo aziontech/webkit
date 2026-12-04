@@ -953,6 +953,9 @@ export const es: Messages = {
       other: '{count} resultados'
     }
   },
+  jobPostingSection: {
+    rejected: 'Este tipo de archivo no se acepta.'
+  },
   logViewer: {
     searchPlaceholder: 'Buscar en los registros',
     search: 'Buscar registros',
