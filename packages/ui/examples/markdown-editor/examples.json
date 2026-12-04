@@ -24,7 +24,7 @@
     },
     {
       "name": "WithFooter",
-      "summary": "The composer of a ticket: the `footer` slot holds an attach button and the Send reply button under the field.",
+      "summary": "The composer of a ticket: the `footer` slot holds an attach button that lists the picked files and a Send reply button, disabled while the reply is empty, that posts the reply above and clears the field.",
       "file": "with-footer.vue"
     }
   ]
