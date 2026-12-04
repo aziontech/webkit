@@ -178,11 +178,13 @@
   const close = () => {
     const image = zoomImageEl.value
     const from = triggerEl.value?.getBoundingClientRect()
-    if (!image || !from || prefersReducedMotion()) {
+    const back =
+      image && from && armed.value ? flipTransform(from, image.getBoundingClientRect()) : ''
+    if (!back || prefersReducedMotion()) {
       zoomed.value = false
       return
     }
-    flip.value = flipTransform(from, image.getBoundingClientRect())
+    flip.value = back
   }
 
   const onZoomTransitionend = (event: TransitionEvent) => {

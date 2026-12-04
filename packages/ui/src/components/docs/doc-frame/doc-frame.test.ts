@@ -367,6 +367,19 @@ describe('DocFrame', () => {
         restore()
       }
     })
+    it('closes at once when there is no zoom transform to animate back (A7-R7-5)', async () => {
+      const { getByTestId } = render(DocFrame, {
+        props: { src: '/docs/missing-shot.png', alt: '' }
+      })
+      // A failed image with an empty alt draws no box, so there is no transform to run back.
+      await userEvent.click(getByTestId('doc-frame__zoom-trigger'))
+      await flush()
+      expect(zoomDialog()).not.toBeNull()
+      const closeButton = document.body.querySelector('[data-testid="doc-frame__zoom-close"]')
+      await fireEvent.click(closeButton as Element)
+      await flush()
+      expect(zoomDialog()).toBeNull()
+    })
   })
 
   describe('accessibility', () => {
