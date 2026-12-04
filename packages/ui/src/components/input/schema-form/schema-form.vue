@@ -179,6 +179,7 @@
   const errorOf = (node: SchemaFormNode) => {
     const server = props.errors[node.path]
     if (server && !dismissed.has(node.path)) return server
+    if (node.readOnly) return ''
     if (!submitted.value && !(props.validateOn === 'blur' && touched.has(node.path))) return ''
     const issue = issueOf(node)
     return issue ? messageOf(issue, node) : ''
@@ -199,7 +200,7 @@
     setDraft,
     draftOf: (path) => drafts.get(path)?.text,
     errorOf,
-    isDisabled: (node) => props.disabled || (node.readOnly && !props.readonly),
+    isDisabled: () => props.disabled,
     isReadonly: (node) => props.readonly || node.readOnly,
     onFocusout,
     openSections,
