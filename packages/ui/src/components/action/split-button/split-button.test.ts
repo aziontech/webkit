@@ -342,6 +342,11 @@ describe('SplitButton', () => {
         expect(segment.getAttribute('title')).toBe(reason)
       }
       expect(view.getByTestId('split-button').getAttribute('data-slot')).toBe('split-button')
+      expect(view.getByTestId('split-button').hasAttribute('aria-describedby')).toBe(false)
+      const describedBy = primary.getAttribute('aria-describedby')
+      expect(describedBy).toBeTruthy()
+      expect(toggle.getAttribute('aria-describedby')).toBe(describedBy)
+      expect(document.getElementById(describedBy ?? '')?.textContent).toContain(reason)
       await fireEvent.click(toggle)
       expect(document.querySelector('[role="menu"]')).toBeNull()
       await expectNoA11yViolations(view.container)
