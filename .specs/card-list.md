@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 8
 template: 2
-checksum: 3e83a333044468b04eceab3e01914439c5841dae31a18e1f15dcd59a0d4eb1e3
+checksum: e87250e6248b5d345509c69d016fc4870cc3f31fb5814963b52e640420b0fd1c
 created: 2026-11-11
 last_updated: 2026-12-04
 ---
@@ -99,7 +99,7 @@ The component is generic over the item: `TItem extends object`, inferred from `i
 ## States
 
 - Visual states: `default`, `selected`, `loading`, `empty`, `error`
-- Load states (decision R1-L7-3, roadmap 1.11): precedence is loading, then error, then the cards or empty. `loading` draws six placeholder cards and sets `aria-busy`. Empty (no data) draws the neutral `EmptyState` (`cardList.emptyTitle`), or the `empty` slot. A failed load (`error` set) is never shown as empty: the cards and the select-all give way to a small danger `EmptyState` (`severity="danger"`, `role="alert"`, `__error`) with `cardList.errorTitle`, the `error` message and a secondary Try again button (`__retry`) that emits `retry`, shown only when the app listens to it. No match: CardList has no search or filter of its own, so a filter the app applies that matches nothing is the empty state, with no-match copy passed through the `empty` slot. Not enough data: one card is still data, so there is no separate not-enough-data state.
+- Load states (decision R1-L7-3, roadmap 1.11): precedence is loading, then error, then the cards or empty. `loading` draws two rows of placeholder cards (six in the markup; the cards past the second row are hidden at one and two columns) and sets `aria-busy`. Loading, empty and failed keep one box: each state is at least 15rem tall (`min-h-60`), the two placeholder rows fit inside it, and the empty and failed blocks centre in it, so the list does not jump when the load ends or fails (R2-E3-1). Empty (no data) draws the neutral `EmptyState` (`cardList.emptyTitle`), or the `empty` slot. A failed load (`error` set) is never shown as empty: the cards and the select-all give way to a small danger `EmptyState` (`severity="danger"`, `role="alert"`, `__error`) with `cardList.errorTitle`, the `error` message and a secondary Try again button (`__retry`) that emits `retry`, shown only when the app listens to it. No match: CardList has no search or filter of its own, so a filter the app applies that matches nothing is the empty state, with no-match copy passed through the `empty` slot. Not enough data: one card is still data, so there is no separate not-enough-data state.
 - `data-state` on each card: `selected` | `unselected`; `data-selected` when selected
 - `data-selection` on the root mirrors `selectionMode`; `aria-busy` while loading
 

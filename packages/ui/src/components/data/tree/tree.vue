@@ -338,6 +338,7 @@
     <ListState
       size="medium"
       :data-testid="`${testId}__state`"
+      :class="!showTree && ['min-h-60', !loading && 'justify-center']"
       :loading="loading"
       :error="error"
       :more-rows="moreRows"

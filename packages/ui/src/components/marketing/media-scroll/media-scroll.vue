@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { useEventListener } from '@vueuse/core'
-  import { computed, onMounted, onScopeDispose, ref, useAttrs, watch } from 'vue'
+  import { computed, onMounted, onScopeDispose, ref, useAttrs, type VNode, watch } from 'vue'
 
   import { useMediaQuery } from '../../../composables/use-media-query'
   import { hasRenderedContent } from '../../../utils/rendered-content'
@@ -53,7 +53,7 @@
     /** The claim's medium; replaces the image built from the item's own source. */
     media?(props: { item: MediaScrollItem; index: number; active: boolean }): unknown
     /** The claim's own controls, under its description; shown while the claim is open. */
-    actions?(props: { item: MediaScrollItem; index: number; active: boolean }): unknown
+    actions?(props: { item: MediaScrollItem; index: number; active: boolean }): VNode[]
     /** Fills the media frame behind every claim's medium; mounted once, so it holds still as the claims change. */
     backdrop?(): unknown
   }>()
@@ -105,8 +105,7 @@
   })
 
   function hasActions(item: MediaScrollItem, index: number): boolean {
-    const nodes = slots.actions?.({ item, index, active: isActive(index) })
-    return Array.isArray(nodes) && hasRenderedContent(nodes)
+    return hasRenderedContent(slots.actions?.({ item, index, active: isActive(index) }) ?? [])
   }
 
   function isActive(index: number): boolean {

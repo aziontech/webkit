@@ -151,6 +151,7 @@
 
 <template>
   <IconButton
+    data-slot="prompt-input-model-picker"
     v-bind="$attrs"
     :icon="modelIcon || 'az az-sparkles'"
     :aria-label="`${t('promptInput.model')}: ${triggerName}`"
@@ -160,7 +161,6 @@
     size="medium"
     :disabled="disabled || models.length === 0"
     :data-testid="`${testId}__compact`"
-    data-slot="prompt-input-model-picker"
     class="md:hidden"
     @click="openDialog"
   />

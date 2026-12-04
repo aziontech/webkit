@@ -19,9 +19,15 @@
     loading?: boolean
     /** Why the rows could not load; a danger alert with Retry replaces them. */
     error?: string
+    /** The row filter the view opens with. */
+    defaultFilter?: string
   }
 
-  const props = withDefaults(defineProps<TableDataViewProps>(), { loading: false, error: '' })
+  const props = withDefaults(defineProps<TableDataViewProps>(), {
+    loading: false,
+    error: '',
+    defaultFilter: ''
+  })
 
   const emit = defineEmits<{
     refresh: [event: MouseEvent]
@@ -36,7 +42,7 @@
   const selectedKeys = defineModel<string[]>('selectedKeys', { required: true })
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
-  const rowFilter = ref('')
+  const rowFilter = ref(props.defaultFilter)
   const searchEl = ref<InstanceType<typeof Input> | null>(null)
   useShortcuts({
     keys: '/',

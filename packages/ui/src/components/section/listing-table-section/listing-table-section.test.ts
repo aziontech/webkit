@@ -210,6 +210,20 @@ describe('ListingTableSection', () => {
     expect(queryByRole('table')).toBeNull()
   })
 
+  it('holds the unmounted rows of a long phone list with li placeholders', () => {
+    const many = Array.from({ length: 400 }, (_, index) => ({
+      href: `/careers/role-${index}`,
+      values: { role: `Role ${index}`, team: 'Engineering', type: 'Remote' }
+    }))
+    const { getByTestId } = band({ data: many })
+    const list = getByTestId('item-list')
+    const placeholders = list.querySelectorAll(':scope > [data-chunk]')
+
+    expect(placeholders.length).toBeGreaterThan(0)
+    for (const placeholder of placeholders) expect(placeholder.tagName).toBe('LI')
+    expect(list.querySelector(':scope > div')).toBeNull()
+  })
+
   it('has no a11y violations in the phone list', async () => {
     const { getByTestId } = band()
 

@@ -109,6 +109,9 @@
 
   const headerId = (index: number): string => `${uid}-card-${index}`
   const SKELETONS = 6
+  const SKELETON_CARD_CLASS =
+    'flex flex-col gap-(--spacing-sm) rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface) p-(--spacing-md) ' +
+    '@max-xl/card-list:nth-[n+3]:hidden @max-4xl/card-list:nth-[n+5]:hidden'
 
   const CARD_CLASS =
     'flex min-w-0 flex-col gap-(--spacing-sm) rounded-(--shape-card) border ' +
@@ -152,13 +155,13 @@
       v-if="loading"
       :aria-label="ariaLabel || t('cardList.label')"
       :data-testid="`${testId}__list`"
-      class="grid grid-cols-1 gap-(--spacing-sm) @xl/card-list:grid-cols-2 @4xl/card-list:grid-cols-3 @6xl/card-list:grid-cols-4"
+      class="grid min-h-60 grid-cols-1 content-start gap-(--spacing-sm) @xl/card-list:grid-cols-2 @4xl/card-list:grid-cols-3 @6xl/card-list:grid-cols-4"
     >
       <li
         v-for="n in SKELETONS"
         :key="n"
         :data-testid="`${testId}__loading`"
-        class="flex flex-col gap-(--spacing-sm) rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface) p-(--spacing-md)"
+        :class="SKELETON_CARD_CLASS"
       >
         <Skeleton
           height="1rem"
@@ -180,6 +183,7 @@
       :title="t('cardList.errorTitle')"
       :description="error"
       :data-testid="`${testId}__error`"
+      class="min-h-60"
     >
       <template
         v-if="hasListener('retry')"
@@ -275,6 +279,7 @@
     <div
       v-else
       :data-testid="`${testId}__empty`"
+      class="flex min-h-60 flex-col justify-center"
     >
       <slot name="empty">
         <EmptyState

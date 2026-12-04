@@ -80,14 +80,6 @@
   const mediaWidth = computed(() => props.width || undefined)
   const mediaHeight = computed(() => props.height || undefined)
 
-  onMounted(() => {
-    if (props.src || !surfaceEl.value) return
-    slotClipNames.value = Array.from(
-      surfaceEl.value.querySelectorAll<HTMLVideoElement>('video[autoplay]'),
-      adoptSlotClip
-    )
-  })
-
   const autoplays = computed(() =>
     props.src ? isClip.value && props.autoplay : slotClipNames.value.length > 0
   )
@@ -105,6 +97,15 @@
 
   const autoplayClipEls = () =>
     Array.from(surfaceEl.value?.querySelectorAll<HTMLVideoElement>('video[data-autoplay]') ?? [])
+
+  onMounted(() => {
+    if (props.src || !surfaceEl.value) return
+    slotClipNames.value = Array.from(
+      surfaceEl.value.querySelectorAll<HTMLVideoElement>('video[autoplay]'),
+      adoptSlotClip
+    )
+    if (!playing.value) for (const clip of autoplayClipEls()) clip.pause()
+  })
 
   watch(
     [playing, () => props.src],
@@ -219,6 +220,10 @@
     'data-[flip=armed]:transition-[transform] data-[flip=armed]:duration-moderate-02 data-[flip=armed]:ease-expressive-entrance ' +
     'motion-reduce:transition-none!'
 
+  const SURFACE_CLASS =
+    'relative flex flex-col items-center justify-center overflow-hidden rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface-raised) p-(--spacing-sm) ' +
+    'motion-reduce:[&_video[autoplay]]:invisible'
+
   const CAPTION_CLASS =
     'pt-(--spacing-xs) text-center text-body-xs text-(--text-muted) [&_a]:text-link [&_a]:motion-reduce:transition-none [&_a]:forced-colors:text-[LinkText]'
 
@@ -242,7 +247,7 @@
     </div>
     <div
       ref="surfaceEl"
-      class="relative flex flex-col items-center justify-center overflow-hidden rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface-raised) p-(--spacing-sm)"
+      :class="SURFACE_CLASS"
     >
       <video
         v-if="isClip"

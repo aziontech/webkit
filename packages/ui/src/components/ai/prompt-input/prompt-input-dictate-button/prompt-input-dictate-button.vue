@@ -162,6 +162,7 @@
 <template>
   <template v-if="available">
     <IconButton
+      data-slot="prompt-input-dictate-button"
       v-bind="$attrs"
       :icon="voiceActive ? 'az az-microphone-off' : listening ? 'az az-stop' : 'az az-microphone'"
       :variant="voiceActive || listening ? 'secondary' : 'ghost'"
@@ -170,7 +171,6 @@
       :disabled="disabled || voiceActive"
       :disabled-reason="disabledReason || undefined"
       :data-testid="testId"
-      data-slot="prompt-input-dictate-button"
       :data-listening="listening || null"
       @click="listening = !listening"
     />

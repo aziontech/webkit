@@ -108,7 +108,10 @@
   >
     <div class="sm:hidden">
       <ItemList>
-        <LazyNodes :row-height="76">
+        <LazyNodes
+          :row-height="76"
+          tag="li"
+        >
           <Item
             v-for="row in data"
             :key="row.href"

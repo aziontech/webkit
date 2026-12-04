@@ -3,11 +3,11 @@ name: listing-table-section
 category: section
 structure: monolithic
 status: implemented
-spec_version: 7
+spec_version: 8
 template: 2
 created: 2026-11-05
-last_updated: 2026-11-29
-checksum: 329700803b64318ea0665ca5c43f2b85320ffbadbe6ea0c24b8d4fb13177696f
+last_updated: 2026-12-04
+checksum: 30fb50abb88df2df0ce73e666600e981f9ceb09ea0cc598e77bdc015c45b1ff4
 ---
 
 # ListingTableSection — Component Spec
@@ -149,7 +149,7 @@ A titled preview of a longer listing: a few linked rows in columns, and one outl
 
 - Bundle budget: the `./listing-table-section` entry in `.size-limit.json`.
 - Runtime budget: `listing-table-1k` in `perf-budgets.json` (mount and replace 1k rows), measured by `src/test/performance.test.ts`.
-- Heavy parts: the phone list and the table are both rendered and switched by CSS at the small breakpoint, so the server-rendered and hydrated markup stays one for every screen; the table composes the `table` root, which brings its state engine. Above 300 rows each of the two mounts its rows in chunks of 100 as the page scrolls near them (`LazyNodes`; an `aria-hidden` placeholder holds each chunk's place), so only the first 100 rows of a long listing are in the server-rendered HTML. Keep the listing to the dozens of rows a page shows and link to the full listing with `primaryAction`.
+- Heavy parts: the phone list and the table are both rendered and switched by CSS at the small breakpoint, so the server-rendered and hydrated markup stays one for every screen; the table composes the `table` root, which brings its state engine. Above 300 rows each of the two mounts its rows in chunks of 100 as the page scrolls near them (`LazyNodes`; an `aria-hidden` placeholder of the list's own element, an `<li>` in the phone list and a `<tr>` in the table, holds each chunk's place), so only the first 100 rows of a long listing are in the server-rendered HTML. Keep the listing to the dozens of rows a page shows and link to the full listing with `primaryAction`.
 
 ## Examples
 

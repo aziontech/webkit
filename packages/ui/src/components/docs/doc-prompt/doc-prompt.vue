@@ -144,12 +144,12 @@
 
   const PROMPT_CLASS =
     'm-0 text-body-code-sm text-(--text-default) ' +
-    'data-[variant=block]:max-h-[3.5lh] data-[variant=block]:overflow-hidden data-[variant=block]:whitespace-pre-wrap ' +
+    'data-[variant=block]:max-h-[3.5lh] data-[variant=block]:overflow-hidden data-[variant=block]:whitespace-pre-line ' +
     'data-[variant=line]:overflow-x-auto data-[variant=line]:whitespace-nowrap ' +
     'data-[variant=line]:rounded-(--shape-control) data-[variant=line]:[scrollbar-width:none] data-[variant=block]:data-[state=open]:max-h-none ' +
     'data-[variant=line]:focus-visible:outline-2 data-[variant=line]:focus-visible:outline-offset-2 ' +
     'data-[variant=line]:focus-visible:outline-(--ring-color) data-[variant=line]:[&::-webkit-scrollbar]:hidden ' +
-    'data-[variant=line]:@max-sm/doc-prompt:whitespace-pre-wrap'
+    'data-[variant=line]:@max-sm/doc-prompt:whitespace-pre-line'
 
   const FADE_CLASS =
     'pointer-events-none absolute inset-x-0 bottom-0 h-(--spacing-lg) bg-gradient-to-b from-transparent to-(--doc-prompt-background) transition-opacity duration-moderate-01 ' +

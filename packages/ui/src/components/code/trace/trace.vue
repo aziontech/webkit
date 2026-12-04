@@ -85,7 +85,7 @@
   const { t, locale } = useTranslate({ trace: en.trace })
   const uid = useId()
   const detailId = `${uid}-detail`
-  const LOADING_ROWS = 5
+  const LOADING_ROWS = 7
 
   const testId = computed<string>(() => (attrs['data-testid'] as string | undefined) ?? 'trace')
   const rootAttrs = computed(() =>
@@ -348,7 +348,7 @@
         role="status"
         :aria-label="t('trace.loading')"
         :data-testid="`${testId}__loading`"
-        class="flex flex-col"
+        class="flex min-h-68 flex-col"
       >
         <div
           v-for="n in LOADING_ROWS"
@@ -370,7 +370,7 @@
 
       <div
         v-else-if="error"
-        class="p-(--spacing-md)"
+        class="flex min-h-68 flex-col justify-center p-(--spacing-md)"
         :data-testid="`${testId}__error`"
       >
         <EmptyStateError
@@ -413,7 +413,7 @@
 
       <div
         v-else
-        class="p-(--spacing-md)"
+        class="flex min-h-68 flex-col justify-center p-(--spacing-md)"
         :data-testid="`${testId}__empty`"
       >
         <EmptyState
