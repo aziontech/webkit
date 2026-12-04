@@ -2,6 +2,7 @@ import { fireEvent, render, waitFor } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
 
+import { sampleResources } from '../../../../blocks/view/view-table/sample'
 import TableViewDeployments from '../../../../blocks/view/view-table/variants/deployments.vue'
 import TableViewEmpty from '../../../../blocks/view/view-table/variants/empty.vue'
 import TableViewFailed from '../../../../blocks/view/view-table/variants/error.vue'
@@ -176,5 +177,67 @@ describe('view/view-table#Deployments', () => {
     await waitFor(() =>
       expect(document.body.textContent).toContain('AY3MQWWR queued for redeploy.')
     )
+  })
+})
+
+describe('view/view-table delete with app-owned resources (A7-R6-4)', () => {
+  const openDialogFor = async (name: string) => {
+    const actions = await waitFor(() => {
+      const button = document.body.querySelector<HTMLElement>(
+        `button[aria-label="Actions for ${name}"]`
+      )
+      expect(button).not.toBeNull()
+      return button!
+    })
+    await fireEvent.click(actions)
+    const item = await waitFor(() => {
+      const el = Array.from(document.body.querySelectorAll<HTMLElement>('[role=menuitem]')).find(
+        (node) => node.textContent?.trim() === 'Delete'
+      )
+      expect(el).toBeTruthy()
+      return el!
+    })
+    await fireEvent.click(item)
+    const dialog = await waitFor(() => {
+      const el = document.body.querySelector<HTMLElement>('[role=alertdialog]')
+      expect(el).not.toBeNull()
+      return el!
+    })
+    await fireEvent.update(dialog.querySelector<HTMLInputElement>('input')!, name)
+    const confirm = Array.from(dialog.querySelectorAll('button')).find(
+      (button) => button.textContent?.trim() === 'Delete resource'
+    )!
+    await waitFor(() => expect(confirm.hasAttribute('disabled')).toBe(false))
+    return { dialog, confirm }
+  }
+
+  it('keeps the row and the dialog until the app answers, and shows a refusal', async () => {
+    const resources = sampleResources.slice(0, 3)
+    const doomed = resources[0]!.name
+    const view = render(ViewTable, { props: { resources } })
+    const { dialog, confirm } = await openDialogFor(doomed)
+    await fireEvent.click(confirm)
+    expect(view.emitted<unknown[]>('delete')).toHaveLength(1)
+    await view.rerender({ resources, deleting: true })
+    expect(document.body.querySelector('[role=alertdialog]')).toBe(dialog)
+    expect(resourceNames(document.body)).toContain(doomed)
+    await view.rerender({ resources, deleting: false, deleteError: 'resource-01 is in use.' })
+    await nextTick()
+    expect(document.body.querySelector('[role=alertdialog]')?.textContent).toContain(
+      'resource-01 is in use.'
+    )
+    expect(resourceNames(document.body)).toContain(doomed)
+  })
+
+  it('closes when the request ends with no error and drops the row from the new resources', async () => {
+    const resources = sampleResources.slice(0, 3)
+    const doomed = resources[0]!.name
+    const view = render(ViewTable, { props: { resources } })
+    const { confirm } = await openDialogFor(doomed)
+    await fireEvent.click(confirm)
+    await view.rerender({ resources, deleting: true })
+    await view.rerender({ resources: resources.slice(1), deleting: false })
+    await waitFor(() => expect(document.body.querySelector('[role=alertdialog]')).toBeNull())
+    expect(resourceNames(document.body)).not.toContain(doomed)
   })
 })

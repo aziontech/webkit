@@ -53,7 +53,7 @@ Every cell is a preset from `@aziontech/ui/table`, so the list reads like every 
 
 ### H. Delete confirmation — `ConfirmDialog`, `Alert` (required)
 
-The `edit/edit-delete-dialog` dialog, opened from the row menu without a trigger of its own: a medium `ConfirmDialog` titled `Delete resource`, a warning `Alert` (`Once confirmed, this action can't be reversed.`), one sentence of consequence, and the typed confirmation `ConfirmDialog` draws from `confirmation-phrase` (`Type <name> to confirm.`, exact and case-sensitive). The danger `Delete resource` enables only when the typed text matches the row's name; confirming removes the row. The typed text resets each time the dialog opens.
+The `edit/edit-delete-dialog` contract, drawn by the page and opened from the row menu without a trigger of its own: a medium `ConfirmDialog` titled `Delete resource`, a warning `Alert` (`Once confirmed, this action can't be reversed.`), one sentence of consequence, and the typed confirmation `ConfirmDialog` draws from `confirmation-phrase` (`Type <name> to confirm.`, exact and case-sensitive). The danger `Delete resource` enables only when the typed text matches the row's name; confirming emits `delete` and the dialog stays open while the app's request runs (`deleting` spins Delete and locks the dialog). It closes when `deleting` ends with no `deleteError`, and the row leaves when the app passes `resources` without it; never drop the row before the API answers. A refusal (in use, no permission, a server error) comes back as `deleteError`, a danger `Alert` in place of the warning, with the dialog still open and the row still listed. The typed text resets each time the dialog opens.
 
 ### I. No matching resources — `EmptyState`, `Button` (required)
 
@@ -67,7 +67,7 @@ When `status` is `empty`, the table and its header and footer give way to a flus
 
 ## Data
 
-The block takes its records through props and emits every action; it fetches nothing. `TableViewResource` and `TableViewProps` are exported from `view-table.vue`, and `sample.ts` holds the sample rows the block renders when `resources` is left out (and never while `loading` or `error` is set). The filter row (the `PropertyFilter`, Refresh, Download CSV and preferences) is the private part `parts/collection-controls.vue`; the Deployments state is `parts/deployments-page.vue`, which renders `parts/deployments-table.vue` with the columns, properties and statuses of `lib/deployments.ts` and the sample runs `sampleDeployments` of `sample.ts`.
+The block takes its records through props and emits every action; it fetches nothing. `TableViewResource` and `TableViewProps` are exported from `view-table.vue`, and `sample.ts` holds the sample rows the block renders when `resources` is left out (and never while `loading` or `error` is set). With the sample (no `resources`), a confirmed delete drops the sample row itself so the preview works; with `resources`, the row stays until the app passes the list without it. The filter row (the `PropertyFilter`, Refresh, Download CSV and preferences) is the private part `parts/collection-controls.vue`; the Deployments state is `parts/deployments-page.vue`, which renders `parts/deployments-table.vue` with the columns, properties and statuses of `lib/deployments.ts` and the sample runs `sampleDeployments` of `sample.ts`.
 
 | Prop          | Type                  | What it does                                                                                                                                |
 | ------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -75,23 +75,31 @@ The block takes its records through props and emits every action; it fetches not
 | `loading`     | `boolean`             | A request is in flight. With no rows it is the first load (the controls disable, the table shows skeleton rows); with rows it is a refresh. |
 | `error`       | `string`              | Why the load failed, shown in the danger `Alert` with Retry that replaces the table.                                                        |
 | `defaultText` | `string`              | Search text the filter starts with, shown as a free-text token.                                                                             |
+| `deleting`    | `boolean`             | The delete request is in flight: the dialog stays open and Delete spins; when it ends with no `deleteError`, the dialog closes.             |
+| `deleteError` | `string`              | Why the delete was refused, shown in a danger `Alert` in place of the warning; the dialog stays open and the row stays.                     |
 
-| Event        | Payload                        | When                                                                     |
-| ------------ | ------------------------------ | ------------------------------------------------------------------------ |
-| `create`     | `(event)`                      | Create resource, in the heading or the empty card.                       |
-| `refresh`    | `(event)`                      | Refresh.                                                                 |
-| `retry`      | `(event)`                      | Retry in the error alert.                                                |
-| `row-action` | `(event, { value, resource })` | Deploy, View details or Clone in the row menu.                           |
-| `delete`     | `(event, resource)`            | The delete dialog was confirmed; the row is already gone from the table. |
+| Event        | Payload                        | When                                                                                                                         |
+| ------------ | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| `create`     | `(event)`                      | Create resource, in the heading or the empty card.                                                                           |
+| `refresh`    | `(event)`                      | Refresh.                                                                                                                     |
+| `retry`      | `(event)`                      | Retry in the error alert.                                                                                                    |
+| `row-action` | `(event, { value, resource })` | Deploy, View details or Clone in the row menu.                                                                               |
+| `delete`     | `(event, resource)`            | The delete dialog was confirmed: run the request, drive `deleting` and `deleteError`, then pass `resources` without the row. |
 
 To go live, render the block from a page that owns the request and pass what it returns:
 
 ```vue
 <script setup lang="ts">
-  import ViewTable from './view-table.vue'
+  import ViewTable, { type TableViewResource } from './view-table.vue'
 
   const { data, pending, error, refresh } = useResources()
+  const { run: removeResource, pending: deleting, error: deleteError } = useDeleteResource()
   const loadError = "Couldn't load the resources. Check your connection and retry."
+
+  const onDelete = async (_event: Event, resource: TableViewResource) => {
+    await removeResource(resource.id)
+    if (!deleteError.value) await refresh()
+  }
 </script>
 
 <template>
@@ -99,8 +107,11 @@ To go live, render the block from a page that owns the request and pass what it 
     :resources="data ?? []"
     :loading="pending"
     :error="error ? loadError : ''"
+    :deleting="deleting"
+    :delete-error="deleteError?.message ?? ''"
     @refresh="refresh"
     @retry="refresh"
+    @delete="onDelete"
   />
 </template>
 ```

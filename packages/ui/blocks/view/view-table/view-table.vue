@@ -54,13 +54,19 @@
     error?: string
     /** Search text the filter starts with, shown as a free-text token. */
     defaultText?: string
+    /** The delete request is in flight: the dialog stays open and Delete spins; when it ends with no `deleteError`, the dialog closes. */
+    deleting?: boolean
+    /** Why the delete was refused, shown in a danger alert in place of the warning; the dialog stays open and the row stays. */
+    deleteError?: string
   }
 
   const props = withDefaults(defineProps<TableViewProps>(), {
     resources: undefined,
     loading: false,
     error: '',
-    defaultText: ''
+    defaultText: '',
+    deleting: false,
+    deleteError: ''
   })
 
   const emit = defineEmits<{
@@ -166,13 +172,22 @@
     askDelete(row)
   }
 
+  // The row leaves when the app passes `resources` without it; only the sample drops its own row.
   const confirmDelete = (event: Event) => {
     const resource = pending.value
-    if (!resource) return
+    if (!resource || props.deleting) return
+    emit('delete', event, resource)
+    if (props.resources !== undefined) return
     items.value = items.value.filter((item) => item.id !== resource.id)
     deleteOpen.value = false
-    emit('delete', event, resource)
   }
+
+  watch(
+    () => props.deleting,
+    (now, before) => {
+      if (before && !now && !props.deleteError) deleteOpen.value = false
+    }
+  )
 </script>
 
 <template>
@@ -385,11 +400,20 @@
       title="Delete resource"
       size="medium"
       confirm-label="Delete resource"
+      :loading="deleting"
       :confirmation-phrase="pending?.name ?? ''"
       @confirm="confirmDelete"
     >
       <div class="flex flex-col gap-(--spacing-md)">
         <Alert
+          v-if="deleteError"
+          key="delete-error"
+          severity="danger"
+          :label="deleteError"
+        />
+        <Alert
+          v-else
+          key="delete-warning"
           severity="warning"
           label="Once confirmed, this action can't be reversed."
         />
