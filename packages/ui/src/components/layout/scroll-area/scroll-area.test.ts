@@ -116,6 +116,19 @@ describe('ScrollArea', () => {
       await vi.waitFor(() => expect(viewport.getAttribute('tabindex')).toBe('0'))
     })
 
+    it('draws the same 2px focus ring as its sibling regions (A7-R3-15)', () => {
+      const view = render(
+        defineComponent({
+          components: { ScrollArea },
+          template: `<ScrollArea class="scroll-fixture"><p>Text</p></ScrollArea>`
+        })
+      )
+      const classes = area(view).classList
+      expect(classes.contains('focus-visible:ring-2')).toBe(true)
+      expect(classes.contains('focus-visible:ring-offset-(--bg-canvas)')).toBe(true)
+      expect(classes.contains('data-[fade]:focus-visible:inset-ring-2')).toBe(true)
+    })
+
     it('keeps its tab stop while its only control is hidden by CSS or out of the Tab order (A7-R3-8)', async () => {
       const view = render(
         defineComponent({
