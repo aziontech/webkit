@@ -175,53 +175,56 @@
           :data-wide="(!hasCode && index === items.length - 1 && items.length % 2 === 1) || null"
           class="sm:data-[wide]:col-span-2"
         >
-          <MediaTile
-            variant="plain"
-            :title="item.title"
-            :description="item.description"
-          >
-            <template #media>
-              <div
-                v-if="scenes[index]"
-                class="h-80 w-full min-w-0"
-              >
-                <component
-                  :is="scenes[index]"
-                  v-bind="{ ...item.scene?.props, active: false }"
+          <div class="flex h-full flex-col">
+            <MediaTile
+              variant="plain"
+              class="flex-1"
+              :title="item.title"
+              :description="item.description"
+            >
+              <template #media>
+                <div
+                  v-if="scenes[index]"
+                  class="h-80 w-full min-w-0"
+                >
+                  <component
+                    :is="scenes[index]"
+                    v-bind="{ ...item.scene?.props, active: false }"
+                  />
+                </div>
+                <div
+                  v-else-if="item.code"
+                  class="w-full min-w-0 py-(--spacing-md)"
+                >
+                  <CodeBlock
+                    :tabs="tileTabs(item.code)"
+                    show-label
+                    show-line-numbers
+                    :copy-aria-label="item.code.copyAriaLabel || undefined"
+                  />
+                </div>
+                <Illustration
+                  v-else-if="item.illustration"
+                  :name="item.illustration"
                 />
-              </div>
-              <div
-                v-else-if="item.code"
-                class="w-full min-w-0 py-(--spacing-md)"
-              >
-                <CodeBlock
-                  :tabs="tileTabs(item.code)"
-                  show-label
-                  show-line-numbers
-                  :copy-aria-label="item.code.copyAriaLabel || undefined"
-                />
-              </div>
-              <Illustration
-                v-else-if="item.illustration"
-                :name="item.illustration"
+              </template>
+            </MediaTile>
+            <div
+              v-if="item.action"
+              class="px-(--spacing-lg) pb-(--spacing-lg)"
+            >
+              <Button
+                :label="item.action.label"
+                :href="item.action.href"
+                :target="item.action.target"
+                :aria-label="newTabName(item.action)"
+                :variant="item.action.variant ?? 'secondary'"
+                size="large"
+                :icon="item.action.trailing ? 'az az-chevron-right' : ''"
+                icon-position="trailing"
+                :animated="Boolean(item.action.trailing)"
               />
-            </template>
-          </MediaTile>
-          <div
-            v-if="item.action"
-            class="px-(--spacing-lg) pb-(--spacing-lg)"
-          >
-            <Button
-              :label="item.action.label"
-              :href="item.action.href"
-              :target="item.action.target"
-              :aria-label="newTabName(item.action)"
-              :variant="item.action.variant ?? 'secondary'"
-              size="large"
-              :icon="item.action.trailing ? 'az az-chevron-right' : ''"
-              icon-position="trailing"
-              :animated="Boolean(item.action.trailing)"
-            />
+            </div>
           </div>
         </CardGridCell>
       </CardGrid>
