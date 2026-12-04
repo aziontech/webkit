@@ -198,14 +198,17 @@ describe('ArchitectureTabsSection', () => {
       expect(await activeAfter({ autoplay: false, autoplayInterval: 1000 }, 3000)).toBe(0)
     })
 
-    it('carries the composed pause control', () => {
+    it('carries the composed pause control', async () => {
       const { getByRole } = band()
+      // MediaTabs reads its lg query once mounted, like a server render (A7-R5-1).
+      await nextTick()
       expect(getByRole('button', { name: 'Pause rotation' })).toBeInTheDocument()
     })
   })
 
   it('has no a11y violations', async () => {
     const { container } = band()
+    await nextTick()
 
     await expectNoA11yViolations(container)
   })

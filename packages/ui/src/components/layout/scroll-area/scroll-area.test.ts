@@ -172,8 +172,10 @@ describe('ScrollArea', () => {
         await nextTick()
         expect(reads).not.toHaveBeenCalled()
         const viewport = container.querySelector<HTMLElement>('[data-testid="scroll-area"]')!
-        await vi.waitFor(() => expect(viewport.hasAttribute('tabindex')).toBe(false))
-        expect(reads).toHaveBeenCalled()
+        // The link drops the tab stop from the attribute-only pass at mount (A7-R3-8), before
+        // the observer's first tick, so wait for the observer's measurement itself.
+        await vi.waitFor(() => expect(reads).toHaveBeenCalled())
+        expect(viewport.hasAttribute('tabindex')).toBe(false)
         mounted.unmount()
       } finally {
         reads.mockRestore()

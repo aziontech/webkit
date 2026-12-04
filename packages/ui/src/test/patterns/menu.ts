@@ -23,6 +23,15 @@ function menus(): HTMLElement[] {
   return Array.from(document.querySelectorAll<HTMLElement>('[role="menu"]')).filter(isVisible)
 }
 
+function isSubMenu(menu: HTMLElement): boolean {
+  if (!menu.id) return false
+  return Array.from(document.querySelectorAll<HTMLElement>(ITEM)).some(
+    (item) =>
+      item.hasAttribute('aria-haspopup') &&
+      (item.getAttribute('aria-controls') ?? '').split(/\s+/).includes(menu.id)
+  )
+}
+
 function itemsOf(menu: HTMLElement): HTMLElement[] {
   return Array.from(menu.querySelectorAll<HTMLElement>(ITEM)).filter(
     (item) => item.closest('[role="menu"]') === menu && isVisible(item)
@@ -36,7 +45,11 @@ function menuOf(trigger: HTMLElement): HTMLElement | null {
       ? controlled
       : controlled.querySelector<HTMLElement>('[role="menu"]')
   }
-  return menus().at(-1) ?? null
+  return (
+    menus()
+      .filter((menu) => !isSubMenu(menu))
+      .at(-1) ?? null
+  )
 }
 
 async function checkItemKeys(ctx: PatternContext, menu: HTMLElement, typeahead: boolean) {

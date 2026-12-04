@@ -31,6 +31,7 @@ const HOSTILE = [
   '<script>alert(1)</script>',
   '"><svg onload=alert(1)>'
 ]
+const ICON = 'az az-check'
 const LONG_WORD = 'Supercalifragilisticexpialidocious'.repeat(12)
 const SENTENCE = 'Requests served from the edge in the last hour across every region'
 const DATE_KEY = /(time|date|timestamp|At|start|end)$/
@@ -60,8 +61,12 @@ function capped(text: string, schema: Schema): string {
 function stringFor(schema: Schema, mode: Mode, key: string, index: number): string | undefined {
   if (mode === 'streaming-start') return ''
   if (typeof schema.pattern === 'string') {
+    // A pattern is a media URL or an az icon name: hostile text reaches a URL only encoded, and
+    // an icon only as a real name, since the guard drops anything else before it is drawn.
     const tail = mode === 'hostile' ? encodeURIComponent(HOSTILE[index % HOSTILE.length]!) : key
-    return capped(`https://cdn.example.com/${tail || 'file'}`, schema)
+    const pattern = new RegExp(schema.pattern)
+    const url = capped(`https://cdn.example.com/${tail || 'file'}`, schema)
+    return pattern.test(url) ? url : ICON
   }
   if (mode === 'hostile') {
     const hostile = [...HOSTILE, LONG_WORD]

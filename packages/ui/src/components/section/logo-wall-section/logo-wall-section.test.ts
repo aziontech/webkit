@@ -19,6 +19,8 @@ const primaryAction = {
   trailing: true,
   target: '_blank' as const
 }
+// A `_blank` action announces the new tab in its name (A7-R5-4).
+const PRIMARY_NAME = `${primaryAction.label} (opens in a new tab)`
 
 const logos = [
   { name: 'Magalu', logo: '/logos/magalu.svg', href: '/success-case/magalu' },
@@ -145,7 +147,7 @@ describe('LogoWallSection', () => {
       secondaryAction: { label: 'See all customers', href: '/customers' }
     })
 
-    expect(getByRole('link', { name: primaryAction.label })).toBeInTheDocument()
+    expect(getByRole('link', { name: PRIMARY_NAME })).toBeInTheDocument()
     expect(getByRole('link', { name: 'See all customers' })).toHaveAttribute('href', '/customers')
   })
 
@@ -153,10 +155,7 @@ describe('LogoWallSection', () => {
     const { getByText, getByRole } = band()
 
     expect(getByText(quote.text)).toBeInTheDocument()
-    expect(getByRole('link', { name: primaryAction.label })).toHaveAttribute(
-      'href',
-      primaryAction.href
-    )
+    expect(getByRole('link', { name: PRIMARY_NAME })).toHaveAttribute('href', primaryAction.href)
   })
 
   it('renders no quote and no link when they are omitted', () => {
@@ -165,7 +164,7 @@ describe('LogoWallSection', () => {
     })
 
     expect(queryByText(quote.text)).toBeNull()
-    expect(queryByRole('link', { name: primaryAction.label })).toBeNull()
+    expect(queryByRole('link', { name: PRIMARY_NAME })).toBeNull()
   })
 
   it('renders only the section when logos is empty', () => {

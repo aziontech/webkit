@@ -1,3 +1,5 @@
+import '../../../test/reflow.css'
+
 import userEvent from '@testing-library/user-event'
 import { fireEvent, render, waitFor, within } from '@testing-library/vue'
 import { afterEach, describe, expect, it } from 'vitest'

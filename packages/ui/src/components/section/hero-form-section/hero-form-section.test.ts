@@ -53,7 +53,9 @@ describe('HeroFormSection', () => {
       const fields = [
         { name: 'topic', variant: 'select', label: 'Topic' }
       ] as unknown as HeroFormSectionField[]
-      const { getByRole } = render(HeroFormSection, { props: { title: 'Talk to us', fields } })
+      const { getByRole } = render(HeroFormSection, {
+        props: { title: 'Talk to us', fields, messages }
+      })
 
       expect(warn).toHaveBeenCalledWith(expect.stringContaining('topic has no known type'))
       expect(getByRole('textbox', { name: 'Topic' })).toBeInTheDocument()

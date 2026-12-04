@@ -136,14 +136,15 @@ describe('detail/detail-deployment-logs', () => {
 
   it('announces the outcome in the same status region once the run settles (A7-R6-1)', async () => {
     const view = render(DetailDeploymentLogs, { props: { steps: sampleSteps } })
-    const root = view.container as HTMLElement
-    const region = within(root).getByRole('status')
+    // Once settled, the open step's Copy button carries its own status region; read the header's.
+    const header = view.getByTestId('log-viewer-steps__toolbar')
+    const region = within(header).getByRole('status')
     await view.rerender({ steps: sampleFailedSteps, duration: '9s' })
-    expect(within(root).getByRole('status')).toBe(region)
+    expect(within(header).getByRole('status')).toBe(region)
     expect(region.textContent).toContain('Failed: Routing rules')
     expect(region.textContent).toContain('Failed after 9s')
     await view.rerender({ steps: sampleSucceededSteps, duration: '9s' })
-    expect(within(root).getByRole('status').textContent).toMatch(/Completed\s*Deployed in 9s/)
+    expect(within(header).getByRole('status').textContent).toMatch(/Completed\s*Deployed in 9s/)
   })
 
   it('DeploymentQueued shows a not-started state with no view switch', () => {

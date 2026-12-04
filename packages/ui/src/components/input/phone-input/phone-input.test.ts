@@ -3,7 +3,7 @@ import '../../../test/reflow.css'
 import userEvent from '@testing-library/user-event'
 import { fireEvent, render } from '@testing-library/vue'
 import { afterEach, describe, expect, it } from 'vitest'
-import { defineComponent, nextTick } from 'vue'
+import { defineComponent, nextTick, ref } from 'vue'
 
 import Default from '../../../../examples/phone-input/default.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
@@ -199,6 +199,22 @@ describe('PhoneInput', () => {
       await userEvent.keyboard('9')
       expect(input.value).toBe('(415) 595-5010')
       expect(input.selectionStart).toBe(8)
+    })
+
+    it('keeps the caret at the end while typing into a controlled field', async () => {
+      // The parent's value reaches the prop only on the next render: the caret must not be
+      // placed from the stale prop, or it jumps to the start after the first key.
+      const Host = defineComponent({
+        components: { PhoneInput },
+        setup: () => ({ value: ref('') }),
+        template: `<PhoneInput :model-value="value" @update:model-value="value = $event" />`
+      })
+      const { getByRole } = render(Host)
+      const input = getByRole('textbox') as HTMLInputElement
+      input.focus()
+      await userEvent.keyboard('2025550123')
+      expect(input.value).toBe('(202) 555-0123')
+      expect(input.selectionStart).toBe(input.value.length)
     })
 
     it('deletes the digit before a separator on Backspace (A7-R1-18)', async () => {

@@ -236,7 +236,9 @@ describe('Resizable', () => {
                   basis: 480,
                   min: 40,
                   max: 600,
-                  'onUpdate:basis': (value: number) => basis.push(value)
+                  'onUpdate:basis': (value: number | undefined) => {
+                    if (value !== undefined) basis.push(value)
+                  }
                 },
                 { default: () => 'preview' }
               )

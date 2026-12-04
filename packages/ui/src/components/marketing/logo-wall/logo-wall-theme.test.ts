@@ -16,30 +16,32 @@ afterEach(async () => {
   await commands.emulateMedia({ colorScheme: null })
 })
 
-describe('LogoWall theme files', () => {
-  it('shows the dark file under the system dark theme when no theme is pinned', async () => {
-    await commands.emulateMedia({ colorScheme: 'dark' })
-    const { container } = render(LogoWall, { props: { items: ITEMS } })
+describe('LogoWall', () => {
+  describe('theme files', () => {
+    it('shows the dark file under the system dark theme when no theme is pinned', async () => {
+      await commands.emulateMedia({ colorScheme: 'dark' })
+      const { container } = render(LogoWall, { props: { items: ITEMS } })
 
-    expect(shown(container, 'dark')).toBe(true)
-    expect(shown(container, 'light')).toBe(false)
-  })
+      expect(shown(container, 'dark')).toBe(true)
+      expect(shown(container, 'light')).toBe(false)
+    })
 
-  it('keeps the light file when the light theme is pinned on a dark system', async () => {
-    await commands.emulateMedia({ colorScheme: 'dark' })
-    document.documentElement.dataset.theme = 'light'
-    const { container } = render(LogoWall, { props: { items: ITEMS } })
+    it('keeps the light file when the light theme is pinned on a dark system', async () => {
+      await commands.emulateMedia({ colorScheme: 'dark' })
+      document.documentElement.dataset.theme = 'light'
+      const { container } = render(LogoWall, { props: { items: ITEMS } })
 
-    expect(shown(container, 'light')).toBe(true)
-    expect(shown(container, 'dark')).toBe(false)
-  })
+      expect(shown(container, 'light')).toBe(true)
+      expect(shown(container, 'dark')).toBe(false)
+    })
 
-  it('shows the dark file when the dark theme is pinned on a light system', async () => {
-    await commands.emulateMedia({ colorScheme: 'light' })
-    document.documentElement.dataset.theme = 'dark'
-    const { container } = render(LogoWall, { props: { items: ITEMS } })
+    it('shows the dark file when the dark theme is pinned on a light system', async () => {
+      await commands.emulateMedia({ colorScheme: 'light' })
+      document.documentElement.dataset.theme = 'dark'
+      const { container } = render(LogoWall, { props: { items: ITEMS } })
 
-    expect(shown(container, 'dark')).toBe(true)
-    expect(shown(container, 'light')).toBe(false)
+      expect(shown(container, 'dark')).toBe(true)
+      expect(shown(container, 'light')).toBe(false)
+    })
   })
 })

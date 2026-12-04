@@ -590,46 +590,41 @@ describe('MediaTabs', () => {
     const ground = container.querySelector('[data-testid="texture"]')
     expect(ground?.getAttribute('data-variant')).toBe('none')
   })
-})
 
-describe('MediaTabs side by side (lg and up)', () => {
-  beforeEach(async () => {
-    await page.viewport(1280, 800)
-    await vi.waitFor(() => expect(window.matchMedia('(min-width: 64rem)').matches).toBe(true))
-  })
+  describe('side by side (lg and up)', () => {
+    describeTabsPattern(Default, { activation: 'automatic' })
 
-  describeTabsPattern(Default, { activation: 'automatic' })
+    it('hydrates a real server render (no matchMedia) into tabs that keep focus on the arrow keys', async () => {
+      vi.stubGlobal('matchMedia', undefined)
+      const html = await renderToString(createSSRApp(MediaTabs, { items: ITEMS, autoplay: false }))
+      vi.unstubAllGlobals()
+      expect(html).not.toContain('role="tab"')
 
-  it('hydrates a real server render (no matchMedia) into tabs that keep focus on the arrow keys', async () => {
-    vi.stubGlobal('matchMedia', undefined)
-    const html = await renderToString(createSSRApp(MediaTabs, { items: ITEMS, autoplay: false }))
-    vi.unstubAllGlobals()
-    expect(html).not.toContain('role="tab"')
+      const host = document.createElement('div')
+      host.innerHTML = html
+      document.body.appendChild(host)
+      const app = createSSRApp(MediaTabs, { items: ITEMS, autoplay: false, selectOn: 'click' })
+      app.config.warnHandler = () => {}
+      app.mount(host)
+      try {
+        await vi.waitFor(() =>
+          expect(host.querySelectorAll('[role="tab"]')).toHaveLength(ITEMS.length)
+        )
+        const tabs = () => [...host.querySelectorAll<HTMLElement>('[role="tab"]')]
+        expect(tabs().map((tab) => tab.getAttribute('aria-selected'))).toEqual([
+          'true',
+          'false',
+          'false'
+        ])
+        expect(tabs()[0].hasAttribute('aria-expanded')).toBe(false)
 
-    const host = document.createElement('div')
-    host.innerHTML = html
-    document.body.appendChild(host)
-    const app = createSSRApp(MediaTabs, { items: ITEMS, autoplay: false, selectOn: 'click' })
-    app.config.warnHandler = () => {}
-    app.mount(host)
-    try {
-      await vi.waitFor(() =>
-        expect(host.querySelectorAll('[role="tab"]')).toHaveLength(ITEMS.length)
-      )
-      const tabs = () => [...host.querySelectorAll<HTMLElement>('[role="tab"]')]
-      expect(tabs().map((tab) => tab.getAttribute('aria-selected'))).toEqual([
-        'true',
-        'false',
-        'false'
-      ])
-      expect(tabs()[0].hasAttribute('aria-expanded')).toBe(false)
-
-      tabs()[0].focus()
-      await userEvent.keyboard('{ArrowDown}')
-      await vi.waitFor(() => expect(document.activeElement).toBe(tabs()[1]))
-    } finally {
-      app.unmount()
-      host.remove()
-    }
+        tabs()[0].focus()
+        await userEvent.keyboard('{ArrowDown}')
+        await vi.waitFor(() => expect(document.activeElement).toBe(tabs()[1]))
+      } finally {
+        app.unmount()
+        host.remove()
+      }
+    })
   })
 })

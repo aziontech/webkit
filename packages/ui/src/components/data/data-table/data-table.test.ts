@@ -1523,7 +1523,12 @@ describe('DataTable', () => {
     }
 
     it('exports the filtered scope in the sort order the table shows', async () => {
-      const csv = await exported({ data: rows, sorting: [{ id: 'name', desc: false }] })
+      // Sorting applies only to a sortable column; the table shows (and exports) the data order otherwise.
+      const csv = await exported({
+        data: rows,
+        sortable: true,
+        sorting: [{ id: 'name', desc: false }]
+      })
       expect(csv).toBe('Name\r\nAlpha\r\nBravo\r\nCharlie')
     })
 

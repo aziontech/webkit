@@ -206,7 +206,8 @@ describe('account/account-team-permissions EditTeam', () => {
     await waitFor(() =>
       expect(document.activeElement).toBe(view.getByRole('button', { name: 'Remove Chloe Park' }))
     )
-    expect(view.getByText('You have unsaved changes.')).toBeTruthy()
+    // The announcer repeats the sentence in its own region; read the SaveBar's message.
+    expect(view.getByTestId('save-bar__message').textContent).toContain('You have unsaved changes.')
     await userEvent.click(view.getByRole('button', { name: 'Discard' }))
     expect(memberNames()).toEqual(['Ava Wilson', 'Brian Hughes', 'Chloe Park'])
     expect(view.getByRole('button', { name: 'Save changes' })).toBeDisabled()

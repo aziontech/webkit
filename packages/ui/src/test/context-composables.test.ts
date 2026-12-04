@@ -78,7 +78,7 @@ const CASES: Case[] = [
     use: useRadioGroupContext,
     key: RadioGroupInjectionKey as InjectionKey<unknown>,
     root: 'RadioGroup',
-    host: around(RadioGroup, 'default')
+    host: around(RadioGroup as unknown as Component, 'default')
   },
   {
     name: 'useDatePickerContext',

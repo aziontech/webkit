@@ -196,7 +196,10 @@ describe('JobPostingSection', () => {
 
     const input = container.querySelector<HTMLInputElement>('input[type="file"][name="resume"]')!
     const file = new File(['%PDF'], 'jane-doe.pdf', { type: 'application/pdf' })
-    Object.defineProperty(input, 'files', { value: [file], configurable: true })
+    // A real FileList, so the section can clear it again when the file is removed.
+    const transfer = new DataTransfer()
+    transfer.items.add(file)
+    input.files = transfer.files
     await fireEvent.change(input)
 
     expect(getByText('jane-doe.pdf')).toBeInTheDocument()
@@ -214,7 +217,10 @@ describe('JobPostingSection', () => {
 
     const input = container.querySelector<HTMLInputElement>('input[type="file"][name="resume"]')!
     const file = new File(['%PDF'], 'jane-doe.pdf', { type: 'application/pdf' })
-    Object.defineProperty(input, 'files', { value: [file], configurable: true })
+    // A real FileList, so the section can clear it again when the file is removed.
+    const transfer = new DataTransfer()
+    transfer.items.add(file)
+    input.files = transfer.files
     await fireEvent.change(input)
 
     const remove = container.querySelector<HTMLElement>('[data-slot="file-token-remove"] button')!

@@ -456,7 +456,8 @@ describe('FlowDiagram', () => {
     })
 
     it('fades an edge label by colour, never by opacity, so its text keeps its contrast', async () => {
-      const view = render(HighlightExample)
+      // Wide enough for the map: a narrow host stacks the cards and draws no edges or labels.
+      const view = render(() => h('div', { style: 'width: 1400px' }, [h(HighlightExample)]))
       await view.findAllByTestId('flow-diagram__node')
       await waitFor(() => expect(view.getAllByTestId('flow-diagram__edge-label').length).toBe(4))
       const labels = view.getAllByTestId('flow-diagram__edge-label')

@@ -9,7 +9,7 @@ const ACTIONS = [
   { label: 'Pricing', href: '/pricing', variant: 'outline' as const }
 ]
 
-describe('section action buttons', () => {
+describe('SectionActions', () => {
   it.each([
     ['SectionActions', SectionActions],
     ['CapabilityGridSectionActions', CapabilityGridSectionActions]

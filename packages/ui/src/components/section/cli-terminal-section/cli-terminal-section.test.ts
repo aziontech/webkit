@@ -16,6 +16,8 @@ const primaryAction = {
   trailing: true,
   target: '_blank' as const
 }
+// A `_blank` action announces the new tab in its name (A7-R5-4).
+const PRIMARY_NAME = `${primaryAction.label} (opens in a new tab)`
 
 const band = (props: Record<string, unknown> = {}) =>
   render(CliTerminalSection, {
@@ -80,7 +82,7 @@ describe('CliTerminalSection', () => {
   it('links the primary action with its target', () => {
     const { getByRole } = band()
 
-    const link = getByRole('link', { name: primaryAction.label })
+    const link = getByRole('link', { name: PRIMARY_NAME })
     expect(link.getAttribute('href')).toBe(primaryAction.href)
     expect(link.getAttribute('target')).toBe('_blank')
   })

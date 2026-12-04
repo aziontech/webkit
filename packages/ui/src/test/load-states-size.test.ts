@@ -87,7 +87,7 @@ const CASES: Case[] = [
   },
   {
     name: 'CardList',
-    component: CardList,
+    component: CardList as Component,
     testId: 'card-list',
     base: { items: [], ariaLabel: 'Applications' },
     empty: {}

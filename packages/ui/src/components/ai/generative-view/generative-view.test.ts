@@ -243,7 +243,13 @@ describe('GenerativeView', () => {
   it('survives a hostile tree nested far deeper than the engine reads', async () => {
     let deep: unknown = 'x'
     for (let level = 0; level < 20000; level += 1) deep = [deep]
-    const result = view({ tree: [{ component: 'Badge', props: { label: 'a', x: deep } }] })
+    // Mount first and pass the deep tree as a prop update: Vue Test Utils' mount walks every
+    // prop recursively looking for refs and would overflow before GenerativeView ever ran.
+    const result = view({ tree: [] })
+    await result.rerender({
+      catalog,
+      tree: [{ component: 'Badge', props: { label: 'a', x: deep } }]
+    })
     await waitFor(() => expect(notices(result.container)).toHaveLength(1))
     expect(notices(result.container)[0]?.getAttribute('data-issue')).toBe(
       'props must hold JSON values only'
@@ -474,9 +480,9 @@ describe('GenerativeView', () => {
       return first
     })
     expect(block.getAttribute('data-hosts')).toBe('attacker.example self')
-    expect(block.textContent).toContain('ImageGallery loads from')
-    expect(block.textContent).toContain('attacker.example')
-    expect(block.textContent).toContain('this site')
+    expect(block.textContent).toContain('\u2068ImageGallery\u2069 loads from')
+    expect(block.textContent).toContain('\u2068attacker.example\u2069')
+    expect(block.textContent).toContain('\u2068this site\u2069')
     expect(result.container.querySelector('img')).toBeNull()
     await userEvent.click(result.getByRole('button', { name: 'Load media' }))
     await waitFor(() => expect(result.getByTestId('image-gallery')).toBeTruthy())

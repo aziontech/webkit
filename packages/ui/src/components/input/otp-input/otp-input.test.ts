@@ -166,8 +166,9 @@ describe('OtpInput', () => {
     expect(field()).toHaveAttribute('aria-label', 'Código de uso único')
   })
 
-  it('marks invalid and disabled from the Field', () => {
+  it('marks invalid and disabled from the Field', async () => {
     const view = render(States)
+    await nextTick()
     const inputs = view.getAllByLabelText('Authentication code') as HTMLInputElement[]
     expect(inputs[0]).toHaveAttribute('aria-invalid', 'true')
     expect(inputs[0]).toHaveAccessibleDescription(/That code is not valid/)

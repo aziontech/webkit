@@ -218,7 +218,8 @@ describe('auth/auth-sign-in#DeviceAuthorization', () => {
 
     await fireEvent.click(view.getByRole('button', { name: 'Enter the code' }))
     const input = await waitFor(() => view.getByLabelText('Device code'))
-    expect(input).toHaveAttribute('maxlength', '8')
+    // OtpInput has no maxlength since A7-R1-21; the length shows as its boxes.
+    expect(input.parentElement!.querySelectorAll('[data-testid$="__box"]')).toHaveLength(8)
 
     await userEvent.click(input)
     await userEvent.keyboard('00000000')
@@ -255,7 +256,8 @@ describe('auth#MfaCode', () => {
     const view = render(MfaCode)
     await fireEvent.click(view.getByText('Use a recovery code'))
     const input = await waitFor(() => view.getByLabelText('Recovery code'))
-    expect(input).toHaveAttribute('maxlength', '8')
+    // OtpInput has no maxlength since A7-R1-21; the length shows as its boxes.
+    expect(input.parentElement!.querySelectorAll('[data-testid$="__box"]')).toHaveLength(8)
     expect(input).toHaveAttribute('inputmode', 'text')
   })
 

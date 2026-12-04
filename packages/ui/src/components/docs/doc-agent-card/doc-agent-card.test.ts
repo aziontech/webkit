@@ -111,7 +111,10 @@ describe('DocAgentCard', () => {
     await expectNoA11yViolations(a.container)
     a.unmount()
     const b = render(NarrowExample)
-    expect(b.getByRole('link', { name: 'Agent setup' })).toHaveAttribute('href', '#')
+    expect(b.getByRole('link', { name: 'Agent setup' })).toHaveAttribute(
+      'href',
+      '/docs/agent-setup'
+    )
     await expectNoA11yViolations(b.container)
   })
 })

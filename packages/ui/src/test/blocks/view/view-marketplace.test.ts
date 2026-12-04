@@ -1,5 +1,6 @@
 import { fireEvent, render, waitFor, within } from '@testing-library/vue'
 import { afterEach, describe, expect, it } from 'vitest'
+import { userEvent } from 'vitest/browser'
 
 import ConfigurePage from '../../../../blocks/view/view-marketplace/parts/configure-page.vue'
 import SolutionPage from '../../../../blocks/view/view-marketplace/parts/solution-page.vue'
@@ -170,7 +171,9 @@ describe('view/view-marketplace block', () => {
 describe('view/view-marketplace pages are props in, events out (A7-R6-3)', () => {
   it('SolutionPage emits install and announces nothing itself', async () => {
     const view = render(SolutionPage)
-    const update = view.getAllByRole('button', { name: /^Update to/ })[0]!
+    // Update sits on the Applications tab; the page opens on Overview.
+    await userEvent.click(view.getByRole('tab', { name: 'Applications' }))
+    const update = (await view.findAllByRole('button', { name: /^Update to/ }))[0]!
     await fireEvent.click(update)
     expect(view.emitted<[string, boolean]>('install')?.[0]).toEqual(['storefront', true])
     expect(document.body.textContent).not.toContain('Updating Waiting Room')
