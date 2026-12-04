@@ -1,4 +1,5 @@
 import type { GenerativeAction } from '@aziontech/ui/utils/generative'
+import { type Ref, watch } from 'vue'
 
 type ActionCheck = (args: Record<string, unknown>) => string | null
 
@@ -17,4 +18,15 @@ export function actionOutcome(action: GenerativeAction): ActionOutcome {
   return prompt
     ? { prompt }
     : { refused: `${named(action.name)} came with values this page does not accept. Nothing ran.` }
+}
+
+export function whenSettled(busy: Readonly<Ref<boolean>>): Promise<void> {
+  if (!busy.value) return Promise.resolve()
+  return new Promise((resolve) => {
+    const stop = watch(busy, (value) => {
+      if (value) return
+      stop()
+      resolve()
+    })
+  })
 }
