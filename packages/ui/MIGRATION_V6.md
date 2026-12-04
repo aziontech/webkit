@@ -1501,6 +1501,14 @@ words (`azion-ui/prefer-hint` flags one longer than 80 characters).
 <SaveBar shortcut="meta+s" @save="save">…</SaveBar>
 ```
 
+### `PricingCard` reads its default words from the locale
+
+`PricingCard`'s `tagLabel`, `suffix` and `actionLabel` no longer default to the English strings
+`'Popular'`, `'/ month'` and `'Label'`; left unset, they read `pricingCard.tag`,
+`pricingCard.perMonth` and `pricingCard.action` from the locale catalog, so an `es` or `pt-BR` app
+shows its own words. In English nothing changes. An app that relied on the English text in another
+language sets the prop.
+
 ### `LineFigure` is removed
 
 `LineFigure` (`@aziontech/ui/line-figure`) and its line figures are removed, with no

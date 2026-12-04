@@ -316,7 +316,6 @@ addEventListener('fetch', (event) => {
       : []
   )
 
-  // Run reads the arguments the function would get and shows what it answers, in the hint's place.
   const output = ref('')
   const run = () => {
     try {

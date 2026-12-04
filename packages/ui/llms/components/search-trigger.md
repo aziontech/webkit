@@ -137,7 +137,6 @@
   import SearchTrigger from '@aziontech/ui/search-trigger'
   import { ref } from 'vue'
 
-  /** Layout demo: no Command is mounted, so the triggers take no shortcut and only report the press. */
   const opened = ref('')
 </script>
 

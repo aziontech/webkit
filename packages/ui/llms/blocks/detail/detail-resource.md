@@ -2135,3 +2135,749 @@ jobs:
   />
 </template>
 ```
+
+## `parts/production-checklist-card.vue`
+
+```ts
+<script setup lang="ts">
+  import Card from '@aziontech/ui/card'
+  import IconButton from '@aziontech/ui/icon-button'
+  import Item from '@aziontech/ui/item'
+  import { computed } from 'vue'
+
+  import ProductionProgressTag, { type ProductionStep } from './production-progress-tag.vue'
+
+  export interface ProductionChecklistCardProps {
+    /** The steps of the checklist. */
+    steps: ProductionStep[]
+  }
+
+  const props = defineProps<ProductionChecklistCardProps>()
+
+  const emit = defineEmits<{
+    expand: [event: MouseEvent]
+  }>()
+
+  const complete = computed(() => props.steps.length > 0 && props.steps.every((step) => step.done))
+</script>
+
+<template>
+  <Card
+    :padded="false"
+    :data-complete="complete || null"
+  >
+    <template #header>
+      <div class="flex min-w-0 flex-1 items-center gap-(--spacing-sm)">
+        <h2 class="truncate text-label-md text-(--text-default)">Ship to production</h2>
+
+        <ProductionProgressTag :steps="steps" />
+      </div>
+
+      <IconButton
+        icon="az az-app-window"
+        aria-label="Expand the production checklist"
+        variant="outline"
+        size="small"
+        class="shrink-0"
+        @click="(event: MouseEvent) => emit('expand', event)"
+      />
+    </template>
+
+    <template #default>
+      <div
+        v-if="!complete"
+        class="flex flex-col"
+      >
+        <div
+          v-for="step in steps"
+          :key="`${step.id}:${step.done ? 'done' : 'todo'}`"
+          :data-done="step.done || null"
+          class="group/step transition-colors duration-fast-02 ease-productive-entrance data-done:bg-(--primary-mask) motion-reduce:transition-none"
+        >
+          <Item
+            size="small"
+            clickable
+          >
+            <Item.Media>
+              <i
+                :class="step.icon"
+                class="text-body-sm leading-none text-(--text-muted) group-data-done/step:text-(--primary)"
+                aria-hidden="true"
+              />
+            </Item.Media>
+
+            <Item.Content>
+              <Item.Title>
+                {{ step.title }}
+              </Item.Title>
+            </Item.Content>
+
+            <Item.Actions>
+              <i
+                v-if="step.done"
+                class="az az-check text-body-sm leading-none text-(--primary)"
+                aria-hidden="true"
+              />
+              <span class="sr-only">{{ step.done ? 'Done' : 'Not started' }}</span>
+            </Item.Actions>
+          </Item>
+        </div>
+      </div>
+    </template>
+  </Card>
+</template>
+```
+
+## `parts/production-checklist-drawer.vue`
+
+```ts
+<script setup lang="ts">
+  import Button from '@aziontech/ui/button'
+  import DrawerContent from '@aziontech/ui/drawer-content'
+  import Drawer from '@aziontech/ui/drawer-root'
+  import DrawerTitle from '@aziontech/ui/drawer-title'
+  import Item from '@aziontech/ui/item'
+  import PanelBody from '@aziontech/ui/panel-body'
+  import PanelFooter from '@aziontech/ui/panel-footer'
+  import PanelHeader from '@aziontech/ui/panel-header'
+  import Tag from '@aziontech/ui/tag'
+
+  import ProductionProgressTag, { type ProductionStep } from './production-progress-tag.vue'
+
+  export interface ProductionChecklistDrawerProps {
+    /** The steps of the checklist. */
+    steps: ProductionStep[]
+  }
+
+  defineProps<ProductionChecklistDrawerProps>()
+
+  const open = defineModel<boolean>('open', { required: true })
+
+  const emit = defineEmits<{
+    step: [event: MouseEvent, id: string]
+  }>()
+
+  const STEP_MEDIA_CLASS =
+    'flex size-8 items-center justify-center rounded-(--shape-control) border border-(--border-muted) bg-(--bg-surface) text-(--text-default) transition-colors duration-fast-02 ' +
+    'ease-productive-entrance ' +
+    'group-data-done/item:border-(--primary) group-data-done/item:bg-transparent group-data-done/item:text-(--primary) ' +
+    'motion-reduce:transition-none'
+</script>
+
+<template>
+  <Drawer
+    v-model:open="open"
+    size="large"
+    side="end"
+  >
+    <DrawerContent>
+      <PanelHeader class="w-full">
+        <div class="flex min-w-0 flex-1 flex-col gap-(--spacing-2xs)">
+          <div class="flex min-w-0 items-center gap-(--spacing-sm)">
+            <DrawerTitle>Ship to production</DrawerTitle>
+            <ProductionProgressTag :steps="steps" />
+          </div>
+          <p class="text-body-sm text-(--text-muted)">
+            The create put this service live on a generated hostname. These are the gates between
+            that and production.
+          </p>
+        </div>
+      </PanelHeader>
+
+      <PanelBody>
+        <div class="flex flex-col gap-(--spacing-sm)">
+          <Item
+            v-for="step in steps"
+            :key="`${step.id}:${step.done ? 'done' : 'todo'}`"
+            size="medium"
+            :data-done="step.done || null"
+          >
+            <Item.Media>
+              <span
+                :class="STEP_MEDIA_CLASS"
+                aria-hidden="true"
+              >
+                <i
+                  :class="step.done ? 'az az-check' : step.icon"
+                  class="text-body-sm leading-none"
+                />
+              </span>
+            </Item.Media>
+
+            <Item.Content>
+              <Item.Title>
+                {{ step.title }}
+              </Item.Title>
+              <Item.Description>
+                {{ step.description }}
+              </Item.Description>
+            </Item.Content>
+
+            <Item.Footer>
+              <Tag
+                v-if="step.done"
+                icon="az az-check"
+                :label="step.doneNote || 'Done'"
+                severity="neutral"
+                size="medium"
+              />
+              <Button
+                v-else
+                :label="step.actionLabel || step.title"
+                variant="outline"
+                size="small"
+                @click="(event: MouseEvent) => emit('step', event, step.id)"
+              />
+            </Item.Footer>
+          </Item>
+        </div>
+      </PanelBody>
+
+      <PanelFooter>
+        <div class="flex w-full items-center justify-end gap-(--spacing-sm)">
+          <Button
+            label="Done"
+            variant="primary"
+            size="medium"
+            @click="open = false"
+          />
+        </div>
+      </PanelFooter>
+    </DrawerContent>
+  </Drawer>
+</template>
+```
+
+## `parts/service-overview-tab.vue`
+
+```ts
+<script setup lang="ts">
+  import IconButton from '@aziontech/ui/icon-button'
+  import Tooltip from '@aziontech/ui/tooltip'
+  import { computed, ref } from 'vue'
+
+  import { productionSteps, serviceEdges, serviceTargets, serviceTopology } from '../sample'
+  import type { UseTopologyStagingReturn } from '../use-topology-staging'
+  import ProductionChecklistCard from './production-checklist-card.vue'
+  import ProductionChecklistDrawer from './production-checklist-drawer.vue'
+  import ServiceSummaryCard from './service-summary-card.vue'
+  import TopologyPanel from './topology-panel.vue'
+
+  export interface ServiceOverviewTabProps {
+    /** The staged topology of the service. */
+    staging: UseTopologyStagingReturn
+  }
+
+  const props = defineProps<ServiceOverviewTabProps>()
+
+  const environment = defineModel<string>('environment', { required: true })
+
+  const detailOpen = ref(false)
+  const expanded = ref<string[]>([])
+  const topologyEl = ref<InstanceType<typeof TopologyPanel> | null>(null)
+
+  const topologyNodes = computed(() => [
+    serviceTopology.domains,
+    serviceTopology.service,
+    props.staging.slotNode('policy'),
+    serviceTopology.resource,
+    props.staging.slotNode('errorPage'),
+    props.staging.slotNode('origin'),
+    serviceTopology.storage
+  ])
+
+  const reveal = () => topologyEl.value?.reveal()
+
+  const showStep = (_event: MouseEvent, key: string) => {
+    detailOpen.value = false
+    if (!(key in serviceTargets)) return
+    if (!expanded.value.includes(key)) expanded.value = [...expanded.value, key]
+    reveal()
+  }
+
+  defineExpose({
+    /** Scrolls the topology into view. */
+    reveal
+  })
+</script>
+
+<template>
+  <div>
+    <div class="layout-column layout-boundary flex min-w-0 flex-col">
+      <section class="layout-section-start flex min-w-0 flex-col gap-(--layout-section-gap)">
+        <ServiceSummaryCard v-model:environment="environment" />
+        <ProductionChecklistCard
+          :steps="productionSteps"
+          @expand="detailOpen = true"
+        />
+        <ProductionChecklistDrawer
+          v-model:open="detailOpen"
+          :steps="productionSteps"
+          @step="showStep"
+        />
+        <TopologyPanel
+          ref="topologyEl"
+          v-model:open-keys="expanded"
+          tag="div"
+          class="flex scroll-mt-(--spacing-lg) flex-col gap-(--layout-group-gap)"
+          description="How a request reaches this service in Production. Bind, change or remove a policy, an error page or the origin here; the change is staged until you deploy."
+          :nodes="topologyNodes"
+          :edges="serviceEdges"
+          :staged-count="staging.stagedCount.value"
+          :staged-note="staging.stagedNote.value"
+          @bind="staging.bind"
+          @remove="staging.unbind"
+          @create="staging.createTarget"
+        >
+          <template #node-actions="{ node }">
+            <Tooltip
+              v-if="node.id === 'domains'"
+              content="Add domain"
+            >
+              <IconButton
+                icon="az az-plus"
+                variant="outline"
+                size="small"
+                aria-label="Add domain"
+                href="/domains/create"
+              />
+            </Tooltip>
+          </template>
+        </TopologyPanel>
+      </section>
+    </div>
+  </div>
+</template>
+```
+
+## `parts/service-summary-card.vue`
+
+```ts
+<script setup lang="ts">
+  import Avatar from '@aziontech/ui/avatar'
+  import Button from '@aziontech/ui/button'
+  import Card from '@aziontech/ui/card'
+  import CopyButton from '@aziontech/ui/copy-button'
+  import DropdownMenu from '@aziontech/ui/dropdown-menu'
+  import IconButton from '@aziontech/ui/icon-button'
+  import Item from '@aziontech/ui/item-root'
+  import Popover from '@aziontech/ui/popover'
+  import StatusIndicator from '@aziontech/ui/status-indicator'
+  import Tooltip from '@aziontech/ui/tooltip'
+
+  import { serviceDomains as domains } from '../sample'
+  import ServiceDeploymentSettings from './service-deployment-settings.vue'
+  import SummaryFact from './summary-fact.vue'
+  import SummaryFacts from './summary-facts.vue'
+  import SummarySubjectBand from './summary-subject-band.vue'
+
+  const environments = [{ name: 'Production' }, { name: 'Preview' }]
+  const environment = defineModel<string>('environment', { required: true })
+
+  const menu = [
+    [{ value: 'copy-url', label: 'Copy URL', icon: 'az az-copy' }],
+    [
+      { value: 'manage-domains', label: 'Manage domains', icon: 'az az-globe' },
+      { value: 'settings', label: 'Settings', icon: 'az az-settings' }
+    ]
+  ]
+
+  const MENU_TRIGGER_CLASS =
+    'flex h-8 min-w-0 items-center gap-(--spacing-xs) rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface) px-(--spacing-sm) text-label-sm text-(--text-default) ' +
+    'transition-colors duration-moderate-01 ease-productive-entrance motion-reduce:transition-none hover:border-(--border-strong)'
+</script>
+
+<template>
+  <Card :padded="false">
+    <template #default>
+      <SummarySubjectBand
+        icon="az az-globe"
+        label="service-01.example.com"
+        href="https://service-01.example.com"
+        visit="https://service-01.example.com"
+        actions-label="Service actions"
+        :menu="menu"
+      >
+        <template #subject-trailing>
+          <Popover
+            side="bottom"
+            align="start"
+            size="small"
+          >
+            <Popover.Trigger>
+              <Button
+                class="shrink-0"
+                variant="outline"
+                size="small"
+                :label="`+${domains.length - 1}`"
+                :aria-label="`Show all ${domains.length} generated hostnames`"
+              />
+            </Popover.Trigger>
+
+            <Popover.Content>
+              <div
+                class="flex flex-col gap-(--spacing-xs) border-b border-(--border-default) px-(--spacing-sm) pb-(--spacing-xs) pt-(--spacing-sm)"
+              >
+                <p class="text-label-sm text-(--text-muted)">
+                  {{ domains.length }} generated hostnames
+                </p>
+              </div>
+
+              <div
+                class="max-h-(--container-xs) overflow-auto overscroll-contain p-(--spacing-2xs)"
+              >
+                <Item
+                  v-for="domain in domains"
+                  :key="domain"
+                  :href="`https://${domain}`"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  variant="option"
+                >
+                  <span class="truncate">{{ domain }}</span>
+                  <i
+                    class="az az-external-link ms-auto shrink-0 text-body-xs leading-none"
+                    aria-hidden="true"
+                  />
+                </Item>
+              </div>
+
+              <span
+                class="sr-only"
+                role="status"
+                >{{ domains.length }} generated hostnames</span
+              >
+            </Popover.Content>
+          </Popover>
+        </template>
+        <template #actions>
+          <div class="contents md:hidden">
+            <Tooltip
+              content="Select an environment to see its deployment and settings, or add another one"
+            >
+              <DropdownMenu
+                side="bottom"
+                align="end"
+                @select="
+                  (_event, value) => {
+                    if (value !== '__add-environment__') environment = String(value)
+                  }
+                "
+              >
+                <DropdownMenu.Trigger>
+                  <span :class="MENU_TRIGGER_CLASS">
+                    <i
+                      class="az az-layers shrink-0 text-(--text-muted)"
+                      aria-hidden="true"
+                    />
+                    <span class="truncate">{{ environment }}</span>
+                    <i
+                      class="az az-chevron-down shrink-0 text-(--text-muted)"
+                      aria-hidden="true"
+                    />
+                  </span>
+                </DropdownMenu.Trigger>
+
+                <DropdownMenu.Group label="Environments">
+                  <DropdownMenu.Item
+                    v-for="option in environments"
+                    :key="option.name"
+                    :value="option.name"
+                    :label="option.name"
+                    :selected="option.name === environment"
+                  />
+                </DropdownMenu.Group>
+
+                <DropdownMenu.Group>
+                  <DropdownMenu.Item
+                    value="__add-environment__"
+                    label="Add environment"
+                  >
+                    <template #leading>
+                      <i
+                        class="az az-plus"
+                        aria-hidden="true"
+                      />
+                    </template>
+                  </DropdownMenu.Item>
+                </DropdownMenu.Group>
+              </DropdownMenu>
+            </Tooltip>
+          </div>
+        </template>
+      </SummarySubjectBand>
+
+      <SummaryFacts columns="sm:grid-cols-4">
+        <SummaryFact>
+          <template #label>
+            <span class="flex min-w-0 items-center gap-(--spacing-2xs)">
+              <span class="text-label-sm text-(--text-muted)">Custom domains</span>
+              <Tooltip content="Add a custom domain">
+                <IconButton
+                  icon="az az-circle-plus"
+                  variant="ghost"
+                  size="small"
+                  aria-label="Add a custom domain"
+                />
+              </Tooltip>
+            </span>
+          </template>
+          <span class="truncate text-body-sm text-(--text-muted)"> None </span>
+        </SummaryFact>
+
+        <SummaryFact
+          label="Status"
+          value-class=""
+        >
+          <StatusIndicator
+            severity="success"
+            label="Live"
+          />
+        </SummaryFact>
+
+        <SummaryFact label="Service ID">
+          <span class="truncate text-body-sm tabular-nums text-(--text-default)"> 1020655 </span>
+          <CopyButton
+            variant="outline"
+            value="1020655"
+            aria-label="Copy service ID"
+            class="shrink-0"
+            size="small"
+          />
+        </SummaryFact>
+
+        <SummaryFact label="Created">
+          <span class="truncate text-body-sm text-(--text-default)"> Sep 22 by Ethan Brooks </span>
+          <Avatar
+            alt="Ethan Brooks"
+            label="Ethan Brooks"
+            size="small"
+            variant="square"
+            class="shrink-0"
+          />
+        </SummaryFact>
+      </SummaryFacts>
+
+      <ServiceDeploymentSettings />
+    </template>
+  </Card>
+</template>
+```
+
+## `parts/service-deployment-settings.vue`
+
+```ts
+<script setup lang="ts">
+  import Accordion from '@aziontech/ui/accordion'
+  import Alert from '@aziontech/ui/alert'
+  import TableCellLink from '@aziontech/ui/table-cell-link'
+  import Tag from '@aziontech/ui/tag'
+
+  const ENABLED = ['Canary', 'Skew protection']
+
+  const DEPLOYMENT_SETTINGS_SUMMARY_CLASS =
+    'flex flex-wrap items-center gap-x-(--spacing-sm) gap-y-(--spacing-2xs) px-(--spacing-md) pb-(--spacing-md) ' +
+    '@lg/band:pointer-events-none @lg/band:absolute @lg/band:inset-y-0 @lg/band:end-0 @lg/band:max-w-[calc(100%-12rem)] @lg/band:justify-end @lg/band:px-0 @lg/band:pe-(--spacing-md) ' +
+    '@lg/band:pb-0'
+</script>
+
+<template>
+  <div
+    class="@container/band flex min-h-(--size-12) flex-wrap items-center gap-x-(--spacing-md) gap-y-(--spacing-xs) border-t border-(--border-muted) bg-(--bg-canvas)"
+  >
+    <Accordion
+      type="single"
+      icon-position="leading"
+      collapsible
+    >
+      <Accordion.Item value="deployment-settings">
+        <div class="relative">
+          <Accordion.Trigger :heading-level="3">
+            <span class="flex min-h-12 items-center">
+              <span class="text-label-md text-(--text-default)">Deployment Settings</span>
+            </span>
+          </Accordion.Trigger>
+
+          <div :class="DEPLOYMENT_SETTINGS_SUMMARY_CLASS">
+            <Tag
+              label="Shared · 3 services"
+              severity="warning"
+              size="medium"
+              class="shrink-0"
+            />
+            <div class="pointer-events-auto">
+              <TableCellLink
+                label="acme-production"
+                href="/account/build-deployment"
+                destination="Build and deployment settings"
+              />
+            </div>
+          </div>
+        </div>
+
+        <Accordion.Content>
+          <div>
+            <Alert
+              severity="warning"
+              size="small"
+              label="Deploying with this setting also publishes to service-05, service-09."
+            />
+          </div>
+
+          <div
+            class="grid grid-cols-1 gap-(--spacing-lg) px-(--spacing-md) pt-(--spacing-xs) pb-(--spacing-md) sm:grid-cols-2 lg:grid-cols-4"
+          >
+            <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
+              <span class="text-label-sm text-(--text-muted)">Binding policy</span>
+              <span class="flex min-w-0 items-center gap-(--spacing-2xs)">
+                <span class="truncate text-body-sm text-(--text-default)"> Strict </span>
+              </span>
+            </div>
+            <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">
+              <span class="text-label-sm text-(--text-muted)">Deployment policy</span>
+              <span class="flex min-w-0 items-center gap-(--spacing-2xs)">
+                <span class="truncate text-body-sm text-(--text-default)"> Single </span>
+              </span>
+            </div>
+            <div
+              v-for="label in ENABLED"
+              :key="label"
+              class="flex min-w-0 flex-col gap-(--spacing-2xs)"
+            >
+              <span class="text-label-sm text-(--text-muted)">{{ label }}</span>
+              <span class="flex min-w-0 items-center gap-(--spacing-2xs)">
+                <svg
+                  class="h-(--size-4) w-(--size-4) shrink-0 text-(--success-foreground)"
+                  viewBox="0 0 16 16"
+                  fill="currentColor"
+                  fill-rule="evenodd"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M8 0a8 8 0 100 16A8 8 0 008 0z M11.53 5.47a.75.75 0 010 1.06l-4 4a.75.75 0 01-1.06 0l-2-2a.75.75 0 011.06-1.06L7 8.94l3.47-3.47a.75.75 0 011.06 0z"
+                  />
+                </svg>
+                <span class="truncate text-body-sm text-(--text-default)"> Enabled </span>
+              </span>
+            </div>
+          </div>
+        </Accordion.Content>
+      </Accordion.Item>
+    </Accordion>
+  </div>
+</template>
+```
+
+## `parts/topology-panel.vue`
+
+```ts
+<script setup lang="ts">
+  import FlowDiagramBind from '@aziontech/ui/flow-diagram-bind'
+  import type {
+    FlowDiagramEdgeData,
+    FlowDiagramNodeData,
+    FlowDiagramOrientation
+  } from '@aziontech/ui/flow-diagram-root'
+  import FlowDiagram from '@aziontech/ui/flow-diagram-root'
+  import Subheader from '@aziontech/ui/subheader'
+  import { computed, onMounted, onScopeDispose, ref } from 'vue'
+
+  export interface TopologyPanelProps {
+    /** The element the panel renders as. */
+    tag?: 'section' | 'div'
+    /** What the topology shows and what can change in it. */
+    description: string
+    /** The nodes of the diagram. */
+    nodes: FlowDiagramNodeData[]
+    /** The connectors of the diagram. */
+    edges: FlowDiagramEdgeData[]
+    /** How many changes wait for the next deploy. */
+    stagedCount: number
+    /** The last thing that was staged. */
+    stagedNote: string
+  }
+
+  withDefaults(defineProps<TopologyPanelProps>(), {
+    tag: 'section'
+  })
+
+  const openKeys = defineModel<string[]>('openKeys', { required: true })
+
+  const emit = defineEmits<{
+    bind: [key: string, value: string]
+    remove: [key: string]
+    create: [key: string]
+  }>()
+
+  defineSlots<{
+    'node-actions'?(props: { node: FlowDiagramNodeData }): unknown
+  }>()
+
+  const panelEl = ref<HTMLElement | null>(null)
+
+  const wide = ref(false)
+  let media: MediaQueryList | null = null
+  const onMediaChange = () => {
+    wide.value = Boolean(media?.matches)
+  }
+  onMounted(() => {
+    media = globalThis.matchMedia?.('(min-width: 64rem)') ?? null
+    onMediaChange()
+    media?.addEventListener('change', onMediaChange)
+  })
+  onScopeDispose(() => media?.removeEventListener('change', onMediaChange))
+  const orientation = computed<FlowDiagramOrientation>(() =>
+    wide.value ? 'horizontal' : 'responsive'
+  )
+
+  defineExpose({
+    /** Scrolls the panel into view. */
+    reveal: () => panelEl.value?.scrollIntoView({ block: 'start' })
+  })
+</script>
+
+<template>
+  <component
+    :is="tag"
+    ref="panelEl"
+  >
+    <Subheader
+      title="Deployment topology"
+      :description="description"
+      size="small"
+    />
+    <div class="rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface-raised)">
+      <FlowDiagram
+        v-model:open-keys="openKeys"
+        :nodes="nodes"
+        :edges="edges"
+        :orientation="orientation"
+        aria-label="Deployment topology"
+      >
+        <template #actions="{ node }">
+          <slot
+            name="node-actions"
+            :node="node"
+          />
+          <FlowDiagramBind
+            v-if="node.bindable"
+            :label="node.eyebrow"
+            :options="node.bindOptions"
+            :value="node.boundValue"
+            :removable="node.removable"
+            @bind="(_event, value) => emit('bind', node.id, value)"
+            @remove="() => emit('remove', node.id)"
+            @create="() => emit('create', node.id)"
+          />
+        </template>
+      </FlowDiagram>
+    </div>
+    <p
+      role="status"
+      class="m-0 text-body-sm text-(--text-muted)"
+    >
+      {{ stagedCount ? `${stagedNote} ${stagedCount} staged. Deploy to apply.` : stagedNote }}
+    </p>
+  </component>
+</template>
+```

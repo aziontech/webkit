@@ -39,7 +39,17 @@
     "name": "Default",
     "file": "account-team-permissions.vue"
   },
-  "files": ["sample.ts"],
+  "files": [
+    "sample.ts",
+    "parts/create-team-page.vue",
+    "parts/edit-team-page.vue",
+    "parts/team-form-header.vue",
+    "parts/team-leave-dialog.vue",
+    "parts/team-permissions-field.vue",
+    "parts/team-status-group.vue",
+    "composables/use-team-leave-guard.ts",
+    "lib/team-form.ts"
+  ],
   "variants": [
     {
       "name": "CreateTeam",

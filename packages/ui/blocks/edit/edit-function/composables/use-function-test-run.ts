@@ -79,8 +79,6 @@ export function useFunctionTestRun(): UseFunctionTestRunReturn {
     handler: () => runTest()
   })
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
-  // A context key gates the Monaco binding: while shortcuts are off the binding does not match,
-  // so ⌘ Enter falls through to Monaco's own command (insert a line below) instead of being eaten.
   let runKey: MonacoEditor.IContextKey<boolean> | null = null
   watch(shortcutsEnabled, (enabled) => runKey?.set(enabled))
   const onEditorReady = async (editor: unknown) => {

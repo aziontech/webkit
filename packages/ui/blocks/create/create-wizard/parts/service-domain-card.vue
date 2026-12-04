@@ -20,7 +20,6 @@
   /** The domain and deployment answers. */
   const form = defineModel<ServiceWizardForm>('form', { required: true })
 
-  /** The suffix shows as a trailing adornment, which is hidden from assistive tech; the input is described by it instead. */
   const suffixId = `service-domain-suffix-${useId()}`
 
   const DOMAIN_SLOT_CLASS =

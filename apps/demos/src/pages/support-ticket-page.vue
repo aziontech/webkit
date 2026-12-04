@@ -139,6 +139,11 @@
     @ticket-action="onAction"
     @reopen="setStatus(record.id, 'Open')"
   />
+  <SupportNotFound
+    v-else
+    label="Ticket"
+    :id="String(route.params.id)"
+  />
   <ConfirmDialog
     v-model:open="confirmOpen"
     variant="danger"
@@ -146,10 +151,5 @@
     :description="confirmCopy.description"
     :confirm-label="confirmCopy.confirmLabel"
     @confirm="onConfirmAction"
-  />
-  <SupportNotFound
-    label="Ticket"
-    v-else
-    :id="String(route.params.id)"
   />
 </template>

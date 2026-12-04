@@ -70,13 +70,12 @@
   const statusSeverity = (status) =>
     status === 'Active' ? 'success' : status === 'Degraded' ? 'warning' : 'danger'
 
-  // The app's router: here a route line under the table, in the console `router.push`.
   const route = ref('')
   const pending = ref(null)
   const confirming = ref(false)
 
   const open = (row) => (route.value = `/workloads/${row.id}`)
-  const onRowClick = (row) => open(row)
+  const onRowClick = (_event, row) => open(row)
   const onRowAction = ({ row, value }) => {
     if (value === 'view') open(row)
     else if (value === 'edit') route.value = `/workloads/${row.id}/edit`

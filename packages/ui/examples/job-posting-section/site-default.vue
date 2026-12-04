@@ -145,7 +145,6 @@
   const submitted = ref(false)
   const failed = ref(false)
 
-  // The form's FormData carries the picked resume file next to the text values.
   const onSubmit = async (event) => {
     loading.value = true
     failed.value = false

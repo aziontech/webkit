@@ -799,7 +799,7 @@ export const sampleDeployment: AsyncSubmitDeployment = {
 
 ```ts
 import { toast } from '@aziontech/ui/toast'
-import { computed, onBeforeUnmount, onMounted, watch } from 'vue'
+import { computed, type ComputedRef, onBeforeUnmount, onMounted, watch } from 'vue'
 
 import type {
   AsyncSubmitDeployment,
@@ -808,7 +808,6 @@ import type {
   AsyncSubmitTag
 } from './state-async-submit.vue'
 
-/** The repository the run deploys, named in the heading, the Alerts and the toasts. */
 export const REPO = { name: 'web-app', scope: 'acme' }
 
 const RUN_TOAST = 'async-submit-run'
@@ -824,11 +823,18 @@ export interface AsyncSubmitRunActions {
   redeploy: (event: MouseEvent) => void
 }
 
-/**
- * The run's status, its heading tag and the run toast: progress while it runs, and the outcome
- * with Edit and Redeploy when it ends out of view. Edit dismisses the toast before it emits.
- */
-export function useStateAsyncSubmit(props: AsyncSubmitRunProps, actions: AsyncSubmitRunActions) {
+/** The run's status and heading tag, and the Edit and Redeploy handlers the page and toasts share. */
+export interface UseStateAsyncSubmitReturn {
+  status: ComputedRef<AsyncSubmitStatus>
+  statusTag: ComputedRef<AsyncSubmitTag>
+  edit: (event: MouseEvent) => void
+  redeploy: (event: MouseEvent) => void
+}
+
+export function useStateAsyncSubmit(
+  props: AsyncSubmitRunProps,
+  actions: AsyncSubmitRunActions
+): UseStateAsyncSubmitReturn {
   const status = computed<AsyncSubmitStatus>(() => {
     if (props.loading) return 'running'
     if (props.error) return 'error'
@@ -850,6 +856,11 @@ export function useStateAsyncSubmit(props: AsyncSubmitRunProps, actions: AsyncSu
 
   const redeploy = (event: MouseEvent) => actions.redeploy(event)
 
+  const outcomeActions = [
+    { label: 'Edit', onClick: edit },
+    { label: 'Redeploy', onClick: redeploy }
+  ]
+
   const reportRunning = () =>
     toast.loading(`Deploying ${REPO.name}…`, {
       description: `${REPO.scope}/${REPO.name}. It keeps running if you leave.`,
@@ -863,10 +874,7 @@ export function useStateAsyncSubmit(props: AsyncSubmitRunProps, actions: AsyncSu
       id: RUN_TOAST,
       duration: 0,
       closable: true,
-      actions: [
-        { label: 'Edit', onClick: edit },
-        { label: 'Redeploy', onClick: redeploy }
-      ]
+      actions: outcomeActions
     })
   }
 
@@ -875,10 +883,7 @@ export function useStateAsyncSubmit(props: AsyncSubmitRunProps, actions: AsyncSu
       description: `It is available at ${deployment.domain}.`,
       id: RUN_TOAST,
       closable: true,
-      actions: [
-        { label: 'Edit', onClick: edit },
-        { label: 'Redeploy', onClick: redeploy }
-      ]
+      actions: outcomeActions
     })
 
   const pageInView = () => globalThis.document?.visibilityState !== 'hidden'

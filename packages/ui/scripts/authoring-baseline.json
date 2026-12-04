@@ -245,7 +245,5 @@
   "packages/ui/src/components/content/console-mockup/widgets/workloads-list-widget.vue::i18n:hardcoded-ui-string",
   "packages/ui/src/components/content/console-mockup/widgets/workloads-list-widget.vue::i18n:hardcoded-ui-string",
   "packages/ui/src/components/content/console-mockup/widgets/workloads-list-widget.vue::i18n:hardcoded-ui-string",
-  "packages/ui/src/components/content/console-mockup/widgets/workloads-list-widget.vue::i18n:hardcoded-ui-string",
-  "packages/ui/src/components/content/pricing-card/pricing-card.vue::i18n:hardcoded-default-string",
-  "packages/ui/src/components/content/pricing-card/pricing-card.vue::i18n:hardcoded-default-string"
+  "packages/ui/src/components/content/console-mockup/widgets/workloads-list-widget.vue::i18n:hardcoded-ui-string"
 ]
