@@ -5,6 +5,14 @@
 - **theme:** restore theme to @aziontech/theme@2.6.0 ([#1022](https://github.com/aziontech/webkit/issues/1022)) ([3882556](https://github.com/aziontech/webkit/commit/3882556539000cd660ad891700cf4fa5746141ae))
 - **webkit:** link field-multi-select option labels to their checkbox input ([#1041](https://github.com/aziontech/webkit/issues/1041)) ([194bf55](https://github.com/aziontech/webkit/commit/194bf559b7484730a25773a26a6ab3379971d267))
 
+## [3.9.5](https://github.com/aziontech/webkit/compare/@aziontech/webkit@3.9.4...@aziontech/webkit@3.9.5) (2026-12-04)
+
+
+### Bug Fixes
+
+* **webkit:** [ENG-51103] cap the list-data-table loading skeleton at skeletonRows ([#1221](https://github.com/aziontech/webkit/issues/1221)) ([5288de1](https://github.com/aziontech/webkit/commit/5288de138365e4ff7936bf502215275828cfc4c5))
+* **webkit:** forward attributes to the content/tag root on v3 ([#1223](https://github.com/aziontech/webkit/issues/1223)) ([9bfcc26](https://github.com/aziontech/webkit/commit/9bfcc264807ff24df22f624aa9c4f6bb85efc5b1))
+
 ## [3.9.3](https://github.com/aziontech/webkit/compare/@aziontech/webkit@3.9.2...@aziontech/webkit@3.9.3) (2026-09-25)
 
 ### Bug Fixes
