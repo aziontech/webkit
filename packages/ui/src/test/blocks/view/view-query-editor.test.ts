@@ -2,6 +2,7 @@ import { fireEvent, render, waitFor } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
+import CreateDatabasePage from '../../../../blocks/view/view-query-editor/parts/create-database-page.vue'
 import CreateDatabase from '../../../../blocks/view/view-query-editor/variants/create-database.vue'
 import ImportCsv from '../../../../blocks/view/view-query-editor/variants/import-csv.vue'
 import QueryEditorQuery from '../../../../blocks/view/view-query-editor/variants/query.vue'
@@ -337,5 +338,20 @@ describe('view/view-query-editor keyboard', () => {
     expect(hint.classList.contains('pointer-coarse:hidden')).toBe(true)
     pressShortcut('Enter', name)
     await waitFor(() => expect(view.getByText('This field is required.')).toBeTruthy())
+  })
+})
+
+describe('view/view-query-editor CreateDatabase page is props in, events out (A7-R6-3)', () => {
+  it('emits the values and shows a refused name from the app', async () => {
+    const view = render(CreateDatabasePage)
+    await userEvent.type(view.getByRole('textbox', { name: 'Name' }), 'acme-store')
+    await userEvent.click(view.getByRole('button', { name: 'Create database' }))
+    expect(view.emitted<[{ name: string }]>('submit')?.[0]?.[0]?.name).toBe('acme-store')
+    await view.rerender({ saving: true })
+    await view.rerender({ saving: false, nameError: 'A database named acme-store already exists.' })
+    await waitFor(() =>
+      expect(view.getByText('A database named acme-store already exists.')).toBeTruthy()
+    )
+    expect(document.body.textContent).not.toContain('Database acme-store created.')
   })
 })

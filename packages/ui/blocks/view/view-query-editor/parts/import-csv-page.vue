@@ -12,14 +12,13 @@
   import PanelHeader from '@aziontech/ui/panel-header'
   import Select from '@aziontech/ui/select'
   import SettingsGroup from '@aziontech/ui/settings-group'
-  import { toast } from '@aziontech/ui/toast'
   import { useFilePicker } from '@aziontech/ui/use-file-picker'
   import {
     toAriaKeyshortcuts,
     useShortcuts,
     useShortcutsEnabled
   } from '@aziontech/ui/use-shortcuts'
-  import { computed, onBeforeUnmount, ref } from 'vue'
+  import { computed, ref, watch } from 'vue'
 
   import { checkRows, type ImportFile, type ImportRow, parseCsv, SKIP } from '../lib/csv-import'
   import { sampleCsvOnStart, sampleTablesWithSubscribers } from '../sample'
@@ -33,37 +32,42 @@
   export interface ImportCsvPageProps {
     /** Opens the Import drawer on mount, with the sample CSV read. */
     defaultOpen?: boolean
+    /** The tables of the database. Left out, the sample renders. */
+    tables?: QueryEditorTable[]
+    /** The insert is in flight: the drawer locks and Insert rows spins; it closes when the insert ends with no `error`. */
+    importing?: boolean
+    /** Why the insert failed; set when it ends, the drawer stays open with the file and mapping. */
+    error?: string
   }
 
-  const props = withDefaults(defineProps<ImportCsvPageProps>(), { defaultOpen: false })
+  const props = withDefaults(defineProps<ImportCsvPageProps>(), {
+    defaultOpen: false,
+    tables: undefined,
+    importing: false,
+    error: ''
+  })
 
-  const tables = ref<QueryEditorTable[]>(
-    sampleTablesWithSubscribers.map((table) => ({ ...table, rows: [...table.rows] }))
-  )
+  const emit = defineEmits<{
+    /** Insert rows: run the request, then pass `tables` with the rows added. `skipped` counts the rows with errors. */
+    'import-rows': [table: QueryEditorTable, rows: QueryEditorRow[], skipped: number]
+    /** Rows deleted from the table view. */
+    'delete-rows': [event: Event, payload: { table: QueryEditorTable; rows: QueryEditorRow[] }]
+    /** A table deleted from the table view. */
+    'delete-table': [event: Event, table: QueryEditorTable]
+  }>()
+
+  const tables = computed(() => props.tables ?? sampleTablesWithSubscribers)
   const selectedTableId = ref<string | null>('tbl-subscribers')
   const selectedTable = computed(
     () =>
       tables.value.find((table) => table.id === selectedTableId.value) ?? tables.value[0] ?? null
   )
-  const setRows = (id: string, rows: QueryEditorRow[]) => {
-    tables.value = tables.value.map((table) => (table.id === id ? { ...table, rows } : table))
-  }
   const onDeleteRows = (
-    _event: Event,
+    event: Event,
     payload: { table: QueryEditorTable; rows: QueryEditorRow[] }
-  ) => {
-    const keys = new Set(payload.rows.map((row) => row.__k))
-    const table = tables.value.find((item) => item.id === payload.table.id)
-    if (table)
-      setRows(
-        table.id,
-        table.rows.filter((row) => !keys.has(row.__k))
-      )
-  }
-  const onDeleteTable = (_event: Event, table: QueryEditorTable) => {
-    tables.value = tables.value.filter((item) => item.id !== table.id)
-  }
-
+  ) => emit('delete-rows', event, payload)
+  const onDeleteTable = (event: Event, table: QueryEditorTable) =>
+    emit('delete-table', event, table)
   const importOpen = ref(props.defaultOpen)
   const csvPicker = useFilePicker({ accept: '.csv,text/csv' })
   const importFile = ref<ImportFile | null>(null)
@@ -72,10 +76,9 @@
   const importRows = ref<ImportRow[]>([])
   const importMapping = ref<Record<string, string>>({})
   const importSubmitted = ref(false)
-  const importing = ref(false)
+  const importing = computed(() => props.importing)
   const importFormEl = ref<HTMLFormElement | null>(null)
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
-  let importTimer: ReturnType<typeof setTimeout> | undefined
 
   const clearImport = () => {
     importFile.value = null
@@ -189,31 +192,11 @@
       ...row.values,
       __k: `import-${row.line}-${index}`
     }))
-    const skipped = failedRows.value.length
-    const snapshot = table.rows
-    importing.value = true
-    clearTimeout(importTimer)
-    importTimer = setTimeout(() => {
-      importing.value = false
-      setRows(table.id, [...table.rows, ...inserted])
-      importOpen.value = false
-      toast.success(
-        `${inserted.length} ${inserted.length === 1 ? 'row' : 'rows'} inserted into ${table.name}.`,
-        {
-          id: 'query-editor-rows',
-          description: skipped
-            ? `${skipped} ${skipped === 1 ? 'row' : 'rows'} with errors ${skipped === 1 ? 'was' : 'were'} skipped.`
-            : undefined,
-          actions: [
-            {
-              label: 'Undo',
-              onClick: () => setRows(table.id, snapshot)
-            }
-          ]
-        }
-      )
-    }, 900)
+    emit('import-rows', table, inserted, failedRows.value.length)
   }
+  watch(importing, (now, before) => {
+    if (before && !now && !props.error) importOpen.value = false
+  })
   useShortcuts({
     keys: 'meta+enter',
     label: 'Insert rows',
@@ -221,10 +204,6 @@
     element: importFormEl,
     when: () => importOpen.value && !importing.value,
     handler: () => importFormEl.value?.requestSubmit()
-  })
-  onBeforeUnmount(() => {
-    clearTimeout(importTimer)
-    toast.dismiss('query-editor-rows')
   })
   readCsv(sampleCsvOnStart.file, sampleCsvOnStart.text)
 </script>
