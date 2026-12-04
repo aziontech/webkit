@@ -147,7 +147,7 @@ describe('state state-async-submit and state-form-validation', () => {
   it('page-skeleton: the status region reads the label it is given', () => {
     const view = render(PageSkeleton, { props: { label: 'Loading the workloads.' } })
     // The shared announcer region (use-announcer) stays on <body> after earlier tests; query the block itself.
-    expect(within(view.container).getByRole('status').textContent).toContain(
+    expect(within(view.container as HTMLElement).getByRole('status').textContent).toContain(
       'Loading the workloads.'
     )
   })
