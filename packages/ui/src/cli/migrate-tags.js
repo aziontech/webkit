@@ -33,17 +33,26 @@ function manualValueWarning(rules, { subpath, binding }, prop, expr, kind) {
     : `${tag} is a bound expression; map its ${old.join(', ')} values by hand (or, when only a comparison keeps an old value, put <!-- ${MIGRATE_OK} --> on the line above the tag)`
 }
 
-function childSlotEdits(source, end, rules) {
+const slotRule = ([key, to]) =>
+  typeof to === 'string' ? [key.slice(1), to] : [key.slice(1), to.to, to.holds]
+
+function childSlotEdits(source, tag, warnings) {
+  const { end, rules, subpath, binding } = tag
   const slots = Object.entries(rules)
-    .filter(([key, to]) => key.startsWith('#') && typeof to === 'string')
-    .map(([key, to]) => [key.slice(1), to])
+    .filter(([key, to]) => key.startsWith('#') && (typeof to === 'string' || to?.holds))
+    .map(slotRule)
   if (!slots.length || source[end - 1] === '/') return []
-  return renameChildSlots(source, end + 1, slots)
+  return renameChildSlots(source, end + 1, slots, (from, to, part) =>
+    warnings.push(
+      `${PREFIX}${subpath}: <${binding}> #${from} holds <${part}> and other content: move ` +
+        `<${part}> into its own <template #${to}> and keep the rest in #${from}`
+    )
+  )
 }
 
 function tagEdits(source, tag, warnings) {
   const { index, start, end, rules } = tag
-  const edits = childSlotEdits(source, end, rules)
+  const edits = childSlotEdits(source, tag, warnings)
   const attrs = source.slice(start, end)
   warnings.push(...removedPropWarnings(attrs, rules, tag))
   const reviewed = acknowledged(source, index)

@@ -1,14 +1,13 @@
 <script setup lang="ts">
-  import { computed, onScopeDispose, useAttrs, watch } from 'vue'
+  import { computed, h, onScopeDispose, useAttrs, watch } from 'vue'
 
-  import Skeleton from '../../../feedback/skeleton/skeleton.vue'
-  import Pagination from '../../pagination/pagination.vue'
-  import TableFooter from '../../table/table-footer/table-footer.vue'
   import { useDataTableContext } from '../composables/use-data-table-context'
+  import DataTablePaginationBar from '../parts/data-table-pagination-bar.vue'
 
   defineOptions({
     name: 'DataTablePagination',
-    inheritAttrs: false
+    inheritAttrs: false,
+    render: () => null
   })
 
   export interface DataTablePaginationProps {
@@ -32,13 +31,24 @@
   const pageSize = defineModel<number>('pageSize', { default: 10 })
 
   const attrs = useAttrs()
-  const { paging, loading } = useDataTableContext()
+  const { paging } = useDataTableContext()
 
   const testId = computed<string>(
     () => (attrs['data-testid'] as string | undefined) ?? 'data-table-pagination'
   )
 
-  onScopeDispose(paging.register(() => ({ manual: props.manual, total: props.total })))
+  onScopeDispose(
+    paging.register(() => ({
+      manual: props.manual,
+      total: props.total,
+      bar: () =>
+        h(DataTablePaginationBar, {
+          ...attrs,
+          pageSizeOptions: props.pageSizeOptions,
+          testId: testId.value
+        })
+    }))
+  )
   if (pageSize.value !== paging.pageSize.value) paging.setPageSize(pageSize.value)
   if (page.value !== paging.page.value) paging.setPage(page.value)
 
@@ -47,41 +57,3 @@
   watch(paging.page, (next) => next !== page.value && (page.value = next))
   watch(paging.pageSize, (next) => next !== pageSize.value && (pageSize.value = next))
 </script>
-
-<template>
-  <TableFooter
-    data-slot="data-table-pagination"
-    v-bind="$attrs"
-    :data-testid="testId"
-  >
-    <div class="flex items-center px-(--spacing-sm) py-(--spacing-xs)">
-      <Skeleton
-        v-if="loading && paging.total.value === 0"
-        width="12rem"
-        height="1rem"
-        :data-testid="`${testId}__loading`"
-      />
-      <Pagination
-        v-else
-        class="w-full"
-        :page="paging.page.value"
-        :total="paging.total.value"
-        :page-size="paging.pageSize.value"
-        :page-size-options="pageSizeOptions"
-        @update:page="paging.setPage"
-        @update:page-size="paging.setPageSize"
-      >
-        <template
-          v-if="loading"
-          #info
-        >
-          <Skeleton
-            width="12rem"
-            height="1rem"
-            :data-testid="`${testId}__loading`"
-          />
-        </template>
-      </Pagination>
-    </div>
-  </TableFooter>
-</template>

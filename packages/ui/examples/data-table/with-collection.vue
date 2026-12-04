@@ -40,7 +40,7 @@
       aria-label="Search domains"
     />
     <DataTable v-bind="tableProps">
-      <template #footer>
+      <template #pagination>
         <DataTablePagination
           v-bind="paginationProps"
           manual

@@ -302,7 +302,7 @@
   "table": {
     "border": "bordered",
     "rowsPerPageOptions": {
-      "removed": "the data-driven table moved to DataTable: import DataTable from '@aziontech/ui/data-table' and move the tag, its props, events and slots to it; move :page-size-options onto DataTablePagination: import DataTablePagination from '@aziontech/ui/data-table-pagination' and write <template #footer><DataTablePagination :page-size-options=\"…\" /></template>."
+      "removed": "the data-driven table moved to DataTable: import DataTable from '@aziontech/ui/data-table' and move the tag, its props, events and slots to it; move :page-size-options onto DataTablePagination: import DataTablePagination from '@aziontech/ui/data-table-pagination' and write <template #pagination><DataTablePagination :page-size-options=\"…\" /></template>."
     },
     "columns": {
       "removed": "the data-driven table moved to DataTable: import DataTable from '@aziontech/ui/data-table' and move the tag, its props, events and slots to it"
@@ -353,28 +353,28 @@
       "removed": "the data-driven table moved to DataTable: import DataTable from '@aziontech/ui/data-table' and move the tag, its props, events and slots to it"
     },
     "manualPagination": {
-      "removed": "the data-driven table moved to DataTable: import DataTable from '@aziontech/ui/data-table' and move the tag, its props, events and slots to it; set manual on DataTablePagination: <template #footer><DataTablePagination manual :total=\"…\" /></template> (import DataTablePagination from '@aziontech/ui/data-table-pagination')."
+      "removed": "the data-driven table moved to DataTable: import DataTable from '@aziontech/ui/data-table' and move the tag, its props, events and slots to it; set manual on DataTablePagination: <template #pagination><DataTablePagination manual :total=\"…\" /></template> (import DataTablePagination from '@aziontech/ui/data-table-pagination')."
     },
     "manualSorting": {
       "removed": "the data-driven table moved to DataTable: import DataTable from '@aziontech/ui/data-table' and move the tag, its props, events and slots to it"
     },
     "pageSize": {
-      "removed": "the data-driven table moved to DataTable: import DataTable from '@aziontech/ui/data-table' and move the tag, its props, events and slots to it; move v-model:page-size (or :page-size) onto DataTablePagination: <template #footer><DataTablePagination v-model:page-size=\"…\" /></template> (import DataTablePagination from '@aziontech/ui/data-table-pagination')."
+      "removed": "the data-driven table moved to DataTable: import DataTable from '@aziontech/ui/data-table' and move the tag, its props, events and slots to it; move v-model:page-size (or :page-size) onto DataTablePagination: <template #pagination><DataTablePagination v-model:page-size=\"…\" /></template> (import DataTablePagination from '@aziontech/ui/data-table-pagination')."
     },
     "pageSizeOptions": {
-      "removed": "the data-driven table moved to DataTable: import DataTable from '@aziontech/ui/data-table' and move the tag, its props, events and slots to it; move :page-size-options onto DataTablePagination: import DataTablePagination from '@aziontech/ui/data-table-pagination' and write <template #footer><DataTablePagination :page-size-options=\"…\" /></template>."
+      "removed": "the data-driven table moved to DataTable: import DataTable from '@aziontech/ui/data-table' and move the tag, its props, events and slots to it; move :page-size-options onto DataTablePagination: import DataTablePagination from '@aziontech/ui/data-table-pagination' and write <template #pagination><DataTablePagination :page-size-options=\"…\" /></template>."
     },
     "paginated": {
-      "removed": "the data-driven table moved to DataTable: import DataTable from '@aziontech/ui/data-table' and move the tag, its props, events and slots to it; paging is a companion part: import DataTablePagination from '@aziontech/ui/data-table-pagination' and place it in the DataTable footer slot: <template #footer><DataTablePagination /></template>; without it every row renders."
+      "removed": "the data-driven table moved to DataTable: import DataTable from '@aziontech/ui/data-table' and move the tag, its props, events and slots to it; paging is a companion part: import DataTablePagination from '@aziontech/ui/data-table-pagination' and place it in the DataTable pagination slot: <template #pagination><DataTablePagination /></template>; without it every row renders."
     },
     "pagination": {
-      "removed": "the data-driven table moved to DataTable: import DataTable from '@aziontech/ui/data-table' and move the tag, its props, events and slots to it; the page moved to DataTablePagination: <template #footer><DataTablePagination v-model:page=\"…\" /></template> (1-based; import DataTablePagination from '@aziontech/ui/data-table-pagination')."
+      "removed": "the data-driven table moved to DataTable: import DataTable from '@aziontech/ui/data-table' and move the tag, its props, events and slots to it; the page moved to DataTablePagination: <template #pagination><DataTablePagination v-model:page=\"…\" /></template> (1-based; import DataTablePagination from '@aziontech/ui/data-table-pagination')."
     },
     "reorderable": {
       "removed": "the data-driven table moved to DataTable: import DataTable from '@aziontech/ui/data-table' and move the tag, its props, events and slots to it"
     },
     "rowCount": {
-      "removed": "the data-driven table moved to DataTable: import DataTable from '@aziontech/ui/data-table' and move the tag, its props, events and slots to it; move :row-count onto DataTablePagination as :total, with manual: <template #footer><DataTablePagination manual :total=\"…\" /></template> (import DataTablePagination from '@aziontech/ui/data-table-pagination')."
+      "removed": "the data-driven table moved to DataTable: import DataTable from '@aziontech/ui/data-table' and move the tag, its props, events and slots to it; move :row-count onto DataTablePagination as :total, with manual: <template #pagination><DataTablePagination manual :total=\"…\" /></template> (import DataTablePagination from '@aziontech/ui/data-table-pagination')."
     },
     "rowKey": {
       "removed": "the data-driven table moved to DataTable: import DataTable from '@aziontech/ui/data-table' and move the tag, its props, events and slots to it"
@@ -1336,7 +1336,7 @@
     "rowSelection": "selectedKeys",
     "expanded": "openKeys",
     "pagination": {
-      "removed": "the page moved to DataTablePagination: <template #footer><DataTablePagination v-model:page=\"…\" /></template> (1-based; import DataTablePagination from '@aziontech/ui/data-table-pagination')."
+      "removed": "the page moved to DataTablePagination: <template #pagination><DataTablePagination v-model:page=\"…\" /></template> (1-based; import DataTablePagination from '@aziontech/ui/data-table-pagination')."
     },
     "state": {
       "removed": "read the state with tableEl.value.getSnapshot() and write it back with tableEl.value.setSnapshot(snapshot) through a template ref."
@@ -1345,22 +1345,22 @@
       "removed": "call tableEl.value.setSnapshot(snapshot) once the table is mounted (a template ref and onMounted)."
     },
     "paginated": {
-      "removed": "paging is a companion part: import DataTablePagination from '@aziontech/ui/data-table-pagination' and place it in the DataTable footer slot: <template #footer><DataTablePagination /></template>; without it every row renders."
+      "removed": "paging is a companion part: import DataTablePagination from '@aziontech/ui/data-table-pagination' and place it in the DataTable pagination slot: <template #pagination><DataTablePagination /></template>; without it every row renders."
     },
     "pageSizeOptions": {
-      "removed": "move :page-size-options onto DataTablePagination: import DataTablePagination from '@aziontech/ui/data-table-pagination' and write <template #footer><DataTablePagination :page-size-options=\"…\" /></template>."
+      "removed": "move :page-size-options onto DataTablePagination: import DataTablePagination from '@aziontech/ui/data-table-pagination' and write <template #pagination><DataTablePagination :page-size-options=\"…\" /></template>."
     },
     "rowCount": {
-      "removed": "move :row-count onto DataTablePagination as :total, with manual: <template #footer><DataTablePagination manual :total=\"…\" /></template> (import DataTablePagination from '@aziontech/ui/data-table-pagination')."
+      "removed": "move :row-count onto DataTablePagination as :total, with manual: <template #pagination><DataTablePagination manual :total=\"…\" /></template> (import DataTablePagination from '@aziontech/ui/data-table-pagination')."
     },
     "manualPagination": {
-      "removed": "set manual on DataTablePagination: <template #footer><DataTablePagination manual :total=\"…\" /></template> (import DataTablePagination from '@aziontech/ui/data-table-pagination')."
+      "removed": "set manual on DataTablePagination: <template #pagination><DataTablePagination manual :total=\"…\" /></template> (import DataTablePagination from '@aziontech/ui/data-table-pagination')."
     },
     "page": {
-      "removed": "move v-model:page onto DataTablePagination: <template #footer><DataTablePagination v-model:page=\"…\" /></template> (import DataTablePagination from '@aziontech/ui/data-table-pagination')."
+      "removed": "move v-model:page onto DataTablePagination: <template #pagination><DataTablePagination v-model:page=\"…\" /></template> (import DataTablePagination from '@aziontech/ui/data-table-pagination')."
     },
     "pageSize": {
-      "removed": "move v-model:page-size (or :page-size) onto DataTablePagination: <template #footer><DataTablePagination v-model:page-size=\"…\" /></template> (import DataTablePagination from '@aziontech/ui/data-table-pagination')."
+      "removed": "move v-model:page-size (or :page-size) onto DataTablePagination: <template #pagination><DataTablePagination v-model:page-size=\"…\" /></template> (import DataTablePagination from '@aziontech/ui/data-table-pagination')."
     },
     "moreRows": {
       "removed": "infinite loading is a companion part: import DataTableLoadMore from '@aziontech/ui/data-table-load-more' and place it in the DataTable load-more slot: <template #load-more><DataTableLoadMore :more-rows=\"…\" :loading-more=\"…\" @load-more=\"…\" /></template>."
@@ -1397,6 +1397,10 @@
     },
     "estimateRowHeight": {
       "removed": "virtual rows measure themselves; before the first row is measured a row counts 48 px, so drop the prop."
+    },
+    "#footer": {
+      "to": "pagination",
+      "holds": "DataTablePagination"
     }
   },
   "data-grid": {

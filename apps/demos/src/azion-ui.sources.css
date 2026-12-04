@@ -490,10 +490,11 @@
 @source "../node_modules/@aziontech/ui/src/components/data/data-table/lib/row-offsets.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/data-table/lib/row-tab-order.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/data-table/lib/row-tracker.ts";
-@source "../node_modules/@aziontech/ui/src/components/data/data-table/lib/slot-part-props.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/data-table/lib/table-state.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/data-table/parts/data-table-filters.vue";
 @source "../node_modules/@aziontech/ui/src/components/data/data-table/parts/data-table-head.vue";
+@source "../node_modules/@aziontech/ui/src/components/data/data-table/parts/data-table-pagination-bar.vue";
+@source "../node_modules/@aziontech/ui/src/components/data/data-table/parts/data-table-pagination-outlet.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/data-table/parts/data-table-row-checkbox.vue";
 @source "../node_modules/@aziontech/ui/src/components/data/data-table/parts/data-table-rows.vue";
 @source "../node_modules/@aziontech/ui/src/components/data/data-table/parts/data-table-skeleton.vue";

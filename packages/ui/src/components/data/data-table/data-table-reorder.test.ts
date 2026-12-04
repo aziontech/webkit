@@ -165,7 +165,7 @@ describe('DataTable', () => {
     it('keeps grips with row selection and maps positions under pagination', async () => {
       const { data } = mountTable(
         { selectable: true },
-        { footer: () => h(DataTablePagination, { pageSize: 2 }) }
+        { pagination: () => h(DataTablePagination, { pageSize: 2 }) }
       )
       await waitFor(() => expect(handles()).toHaveLength(2))
       expect(

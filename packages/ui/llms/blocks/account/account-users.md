@@ -1400,7 +1400,7 @@ export const teamsLabelOf = (teams: UsersTeam[], values: string[]): string =>
             </template>
           </EmptyState>
         </template>
-        <template #footer>
+        <template #pagination>
           <DataTablePagination
             v-bind="paginationProps"
             manual

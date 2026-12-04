@@ -345,7 +345,7 @@
               </template>
               <template
                 v-if="hasListedRows"
-                #footer
+                #pagination
               >
                 <DataTablePagination
                   :page-size="50"

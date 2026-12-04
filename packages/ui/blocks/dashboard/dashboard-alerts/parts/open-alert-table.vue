@@ -83,7 +83,7 @@
         :severity="statusSeverity[row.status]"
       />
     </template>
-    <template #footer>
+    <template #pagination>
       <DataTablePagination
         :page-size="10"
         :page-size-options="[10, 25, 50]"

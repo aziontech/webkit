@@ -261,7 +261,7 @@
                       size="small"
                     />
                   </template>
-                  <template #footer>
+                  <template #pagination>
                     <DataTablePagination :page-size="10" />
                   </template>
                 </DataTable>

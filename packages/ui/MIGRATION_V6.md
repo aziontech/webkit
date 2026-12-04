@@ -1254,7 +1254,7 @@ takes `data` + `columns` moved to `DataTable`:
 + <DataTable :data="rows" :columns="columns">
 -   <template #toolbar><Table.Search /></template>
 +   <template #toolbar><TableSearch /></template>
-+   <template #footer><DataTablePagination /></template>
++   <template #pagination><DataTablePagination /></template>
 - </Table>
 + </DataTable>
 ```
@@ -1294,23 +1294,47 @@ the export rows moved to the parts that show them (CODE_QUALITY 3.4): each reads
 has its own import and stays out of a table that does not use it, so a root-only table no longer
 carries them. The codemod reports every moved name with the line to write; move them by hand:
 
-| v6 before                                                                                   | v6 now                                                                                                                                                       |
-| ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `paginated`, `:page-size-options`, `v-model:page`, `v-model:page-size`                      | `<template #footer><DataTablePagination v-model:page="…" v-model:page-size="…" :page-size-options="…" /></template>` (`@aziontech/ui/data-table-pagination`) |
-| `manual-pagination`, `:row-count`                                                           | `manual` and `:total` on `DataTablePagination`                                                                                                               |
-| `:more-rows`, `:loading-more`, `@load-more`                                                 | `<template #load-more><DataTableLoadMore :more-rows="…" :loading-more="…" @load-more="…" /></template>` (`@aziontech/ui/data-table-load-more`)               |
-| `v-model:global-filter`                                                                     | `<TableSearch v-model="…" />` in the toolbar; a search field outside the table filters `data` itself (`matchesText` from `@aziontech/ui/use-collection`)     |
-| `:filter-fields`, `v-model:filters`                                                         | `<TableFilter v-model="…" :fields="…" />`; `FilterMenu.ChipGroup` labels its chips with the fields the mounted `TableFilter` registers                       |
-| `v-model:live`                                                                              | `<TableLiveButton v-model="…" />`                                                                                                                            |
-| `:export-rows`, `export-filename`                                                           | `<TableExportButton :rows="…" filename="…" />` (`useCollection().exportItems` for `rows`), or `exportCsv({ filename, rows })` on the ref                     |
-| `v-model:snapshot`, `:default-snapshot`                                                     | `tableEl.value.getSnapshot()` / `tableEl.value.setSnapshot(snapshot)` (call it once the table is mounted to seed it)                                         |
-| `:estimate-row-height`                                                                      | removed: virtual rows measure themselves, a row counts 48 px until the first is measured                                                                     |
-| `useCollection().tableProps` with `paginated`, `page`, `pageSize`, `rowCount`, `exportRows` | `tableProps` on the DataTable, `<DataTablePagination v-bind="paginationProps" manual />` in its `footer` slot, `exportItems` for `TableExportButton` `rows`  |
+| v6 before                                                                                   | v6 now                                                                                                                                                           |
+| ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `paginated`, `:page-size-options`, `v-model:page`, `v-model:page-size`                      | `<template #pagination><DataTablePagination v-model:page="…" v-model:page-size="…" :page-size-options="…" /></template>` (`@aziontech/ui/data-table-pagination`) |
+| `manual-pagination`, `:row-count`                                                           | `manual` and `:total` on `DataTablePagination`                                                                                                                   |
+| `:more-rows`, `:loading-more`, `@load-more`                                                 | `<template #load-more><DataTableLoadMore :more-rows="…" :loading-more="…" @load-more="…" /></template>` (`@aziontech/ui/data-table-load-more`)                   |
+| `v-model:global-filter`                                                                     | `<TableSearch v-model="…" />` in the toolbar; a search field outside the table filters `data` itself (`matchesText` from `@aziontech/ui/use-collection`)         |
+| `:filter-fields`, `v-model:filters`                                                         | `<TableFilter v-model="…" :fields="…" />`; `FilterMenu.ChipGroup` labels its chips with the fields the mounted `TableFilter` registers                           |
+| `v-model:live`                                                                              | `<TableLiveButton v-model="…" />`                                                                                                                                |
+| `:export-rows`, `export-filename`                                                           | `<TableExportButton :rows="…" filename="…" />` (`useCollection().exportItems` for `rows`), or `exportCsv({ filename, rows })` on the ref                         |
+| `v-model:snapshot`, `:default-snapshot`                                                     | `tableEl.value.getSnapshot()` / `tableEl.value.setSnapshot(snapshot)` (call it once the table is mounted to seed it)                                             |
+| `:estimate-row-height`                                                                      | removed: virtual rows measure themselves, a row counts 48 px until the first is measured                                                                         |
+| `useCollection().tableProps` with `paginated`, `page`, `pageSize`, `rowCount`, `exportRows` | `tableProps` on the DataTable, `<DataTablePagination v-bind="paginationProps" manual />` in its `pagination` slot, `exportItems` for `TableExportButton` `rows`  |
 
 Test ids: the footer band is `data-table-pagination` (was `data-table__footer`, its loading line
 `data-table-pagination__loading`), the load-more line `data-table-load-more` (was `data-table__more`;
 its parts `__sentinel`, `__loading`, `__load` and `__end`, were `__more-sentinel`, `__more-loading`,
 `__more-button` and `__more-end`).
+
+### `DataTablePagination` goes in the `pagination` slot
+
+**Breaking** for code written against a 6.0 pre-release: `DataTablePagination` moves from DataTable's
+`footer` slot to its own `pagination` slot (decision R3-PAG-1). The table sets that slot up before
+its rows, so the page and page size the part names apply from the first render, the server render
+included, without the table reading the slot's content; the part draws nothing where it is written
+and the table renders its bar under the rows, where it was. The `footer` slot stays, for other
+content below the bar.
+
+```diff
+  <DataTable :data="rows" :columns="columns">
+-   <template #footer><DataTablePagination :page-size="25" /></template>
++   <template #pagination><DataTablePagination :page-size="25" /></template>
+  </DataTable>
+```
+
+`npx @aziontech/ui migrate v6` renames the slot wherever it holds only a `DataTablePagination`
+(`v-if` and other attributes on the `template` stay). A `footer` template that holds the part next to
+other content is listed as `MANUAL`: move the part into its own `<template #pagination>` and leave
+the rest in `#footer`. In a render function, pass the part as the `pagination` slot
+(`h(DataTable, props, { pagination: () => h(DataTablePagination, { pageSize: 25 }) })`). Left in
+`#footer`, the part still pages the rows and shows its bar, but only after the first render: the
+server HTML and the first frame hold every row.
 
 ### Two table filters and one column chooser
 

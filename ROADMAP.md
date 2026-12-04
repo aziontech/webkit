@@ -175,7 +175,7 @@ an interactive control (a dialog, a select, a table) has no meaning outside the 
 
 #### W2 table — merged (2026-11-28)
 
-- DataTable still reads DataTablePagination props from its footer slot before first render (CQ-E11): fixing needs a pageSize root prop (DataTable at the 20-prop limit) — move a feature (e.g. row reordering) to a companion part, or accept paging after mount. Kept as CQ-E11 for now. Still open after run R2 (owner, R2-E4-3): no way keeps the server render paged within 20 props without a breaking change; recommended: a `#pagination` slot rendered before the rows whose part hands its bar to the footer (67 files move, codemod).
+- Done in run R3 (R3-PAG-1, CQ-E11 and R1-TABLE-7 closed): `DataTablePagination` sits in DataTable's own `pagination` slot, which the root renders before the rows; the part registers its page and page size during setup and the root draws its bar under the viewport, so the first render, the server render included, is paged with no root prop and no slot read (`slot-part-props.ts` removed). `npx @aziontech/ui migrate v6` moves `#footer` to `#pagination` where it holds only the part (R3-PAG-2); the `footer` slot stays for other content.
 - Done in run R2 (7e69d5c11, R2-E4-1): ListState has a `no-match-actions` slot and `noMatchDescription`; DataTableEmpty renders its no-match block through it.
 - forced-colors Chip focus outline test fails on the lane base too (pre-existing; check after merge).
 - Integration fix: TableCellTags' shared ResizeObserver restored to the module script block (the lane had moved it into setup: 20 observers instead of 1).

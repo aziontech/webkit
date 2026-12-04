@@ -94,7 +94,7 @@
         <template #cell-method="{ row }">
           <span class="font-mono text-body-sm">{{ row.method }}</span>
         </template>
-        <template #footer>
+        <template #pagination>
           <DataTablePagination
             :page-size="10"
             :page-size-options="[10, 25, 50]"

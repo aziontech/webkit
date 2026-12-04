@@ -1256,7 +1256,7 @@ export function useTopologyStaging(options: UseTopologyStagingOptions): UseTopol
               description="Deploy this application and each run lands here."
             />
           </template>
-          <template #footer>
+          <template #pagination>
             <DataTablePagination :page-size="10" />
           </template>
         </DataTable>
@@ -1370,7 +1370,7 @@ export function useTopologyStaging(options: UseTopologyStagingOptions): UseTopol
               description="Every deploy creates a version of this application."
             />
           </template>
-          <template #footer>
+          <template #pagination>
             <DataTablePagination :page-size="10" />
           </template>
         </DataTable>

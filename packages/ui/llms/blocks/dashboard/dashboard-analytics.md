@@ -1578,7 +1578,7 @@ export const hiddenForStatusForm = (form: string, series: { id: string }[]): str
         formatCount('requests' in row ? Number(row.requests) : 0)
       }}</span>
     </template>
-    <template #footer>
+    <template #pagination>
       <DataTablePagination :page-size="10" />
     </template>
   </DataTable>
@@ -1983,7 +1983,7 @@ export const hiddenForStatusForm = (form: string, series: { id: string }[]): str
             formatCount('requests' in row ? Number(row.requests) : 0)
           }}</span>
         </template>
-        <template #footer>
+        <template #pagination>
           <DataTablePagination
             :page-size="5"
             :page-size-options="[5, 10, 25]"

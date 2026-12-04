@@ -42,7 +42,7 @@
         formatCount('requests' in row ? Number(row.requests) : 0)
       }}</span>
     </template>
-    <template #footer>
+    <template #pagination>
       <DataTablePagination :page-size="10" />
     </template>
   </DataTable>

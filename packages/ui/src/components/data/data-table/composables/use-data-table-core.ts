@@ -154,8 +154,7 @@ export function useDataTableCore(host: DataTableHost): UseDataTableCoreReturn {
     table,
     state: base.state,
     records,
-    lean,
-    footer: host.slots['footer']
+    lean
   })
   late.paging = paging
   return {

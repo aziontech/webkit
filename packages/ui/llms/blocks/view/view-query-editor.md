@@ -1376,7 +1376,7 @@ export const SIDEBAR_FRAME_CLASS =
         row-key="__k"
         :bordered="false"
       >
-        <template #footer>
+        <template #pagination>
           <DataTablePagination
             :page-size="50"
             :page-size-options="[10, 25, 50, 100]"
@@ -1683,7 +1683,7 @@ export const SIDEBAR_FRAME_CLASS =
             </template>
           </EmptyState>
         </template>
-        <template #footer>
+        <template #pagination>
           <DataTablePagination
             :page-size="25"
             :page-size-options="[25, 50, 100]"

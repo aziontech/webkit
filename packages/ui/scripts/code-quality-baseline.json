@@ -9,15 +9,13 @@
     "live-region": [],
     "native-role": [],
     "props-type": [],
-    "slot-reading": [
-      "slot-reading:src/components/data/data-table/composables/use-data-table-paging.ts",
-      "slot-reading:src/components/data/data-table/lib/slot-part-props.ts"
-    ],
+    "slot-reading": [],
     "vnode-props": []
   },
   "accepted": {
     "context-export:console-layout": "R1-W2NL-3: the context composable is useConsoleLayout (its own export and spec decision of 2026-11-12, with the optional mode); index.ts exports it and ConsoleLayoutContext under that one name.",
     "data-slot:console-layout-breadcrumb": "R1-W2NL-2: renders nothing; it hands its crumbs to the ConsoleLayout header, whose breadcrumb carries the slot.",
+    "data-slot:data-table-pagination": "R3-PAG-1: renders nothing in its pagination slot; it hands its bar to the DataTable, which renders it under the viewport with data-slot=\"data-table-pagination\".",
     "data-slot:doc-item": "R1-W2CD-2: DocItem is an Item row; its root keeps data-slot=\"item\" so ItemList styles it like every other row.",
     "data-slot:tutorial-panel-provider": "R1-W2CD-1: renderless provider, it renders only its slot and has no element to carry data-slot.",
     "disabled-reason:prompt-input-attach-button": "R1-W2-AI-3: the attach control is disabled only with the whole composer, whose fieldset disables every control natively, so a reason could never be focused; the app says why next to the composer (hint slot).",
