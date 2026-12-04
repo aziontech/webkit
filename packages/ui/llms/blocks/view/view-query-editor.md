@@ -109,6 +109,7 @@ The block takes its records through props and emits every action; it fetches not
 | `v-model:table`        | `string \| null`            | The id of the open table; the first table when `null`.                                                              |
 | `v-model:sql`          | `string`                    | The statement in the editor.                                                                                        |
 | `defaultSearch`        | `string`                    | The table search the side panel opens with.                                                                         |
+| `defaultRowFilter`     | `string`                    | The row filter the Data view opens with.                                                                            |
 
 | Event              | Payload                    | When                                                                                 |
 | ------------------ | -------------------------- | ------------------------------------------------------------------------------------ |
@@ -212,6 +213,7 @@ Then delete `sample.ts` and its import.
 - CreateDatabase: the create database page with its Name and Active fields; try `acme-store` for the name conflict and a name starting with `offline` for the failed request.
 - Error: `error`, the selected table's rows did not load; the Data view shows a danger `Alert` that names the table and offers Retry.
 - NoMatch: `defaultSearch="kubernetes"`, a table search that matches no table; the side panel says no tables match with Clear search and the pane keeps the selected table.
+- RowNoMatch: `table="tbl-events"` and `defaultRowFilter="refund"`, a row filter that matches no event; the Data toolbar keeps the filter and the rows table says No rows match with Clear filter.
 
 ## Related
 
@@ -229,6 +231,7 @@ Then delete `sample.ts` and its import.
 - `Schema` — The Definition view of customers: the Columns heading with Add column over a card holding the column name, its type as a Tag, and its constraints.
 - `NoTables` — A database with no tables yet: the side panel says so and the working pane shows the Create table empty state.
 - `NoMatch` — A table search that matches no table: the side panel keeps its search and says no tables match with Clear search, while the selected table's rows stay in the pane.
+- `RowNoMatch` — A row filter that matches no row of the events table: the Data toolbar keeps the filter, and the rows table says No rows match with Clear filter, which brings the 137 rows back.
 - `Query` — The Editor tab after the Select all query ran: the query history in the side panel, the statement in the editor, and its three rows in the Results band, switchable to JSON.
 - `Templates` — The Editor tab before anything ran, with the SQL quick templates drawer open over it: a search and one outlined clickable Item per snippet; choosing one loads its SQL into the editor and closes the drawer.
 - `Loading` — The tables and the selected table's rows are loading: Skeleton lines hold the side panel and the rows DataTable shows its loading state.
@@ -302,6 +305,8 @@ Each variant is the same screen in another state: `get_block("view/view-query-ed
     defaultTemplatesOpen?: boolean
     /** The table search the side panel opens with. */
     defaultSearch?: string
+    /** The row filter the Data view opens with. */
+    defaultRowFilter?: string
   }
 
   const props = withDefaults(defineProps<QueryEditorProps>(), {
@@ -314,7 +319,8 @@ Each variant is the same screen in another state: `get_block("view/view-query-ed
     defaultTableView: 'data',
     defaultSelectedKeys: () => [],
     defaultTemplatesOpen: false,
-    defaultSearch: ''
+    defaultSearch: '',
+    defaultRowFilter: ''
   })
 
   const emit = defineEmits<{
@@ -570,6 +576,7 @@ Each variant is the same screen in another state: `get_block("view/view-query-ed
               :table="selectedTable"
               :loading="loading"
               :error="error"
+              :default-filter="defaultRowFilter"
               @refresh="(event: MouseEvent) => emit('refresh', event)"
               @retry="(event: MouseEvent) => emit('retry', event)"
               @insert-row="
@@ -1430,9 +1437,15 @@ export const SIDEBAR_FRAME_CLASS =
     loading?: boolean
     /** Why the rows could not load; a danger alert with Retry replaces them. */
     error?: string
+    /** The row filter the view opens with. */
+    defaultFilter?: string
   }
 
-  const props = withDefaults(defineProps<TableDataViewProps>(), { loading: false, error: '' })
+  const props = withDefaults(defineProps<TableDataViewProps>(), {
+    loading: false,
+    error: '',
+    defaultFilter: ''
+  })
 
   const emit = defineEmits<{
     refresh: [event: MouseEvent]
@@ -1447,7 +1460,7 @@ export const SIDEBAR_FRAME_CLASS =
   const selectedKeys = defineModel<string[]>('selectedKeys', { required: true })
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
-  const rowFilter = ref('')
+  const rowFilter = ref(props.defaultFilter)
   const searchEl = ref<InstanceType<typeof Input> | null>(null)
   useShortcuts({
     keys: '/',
@@ -2155,4 +2168,45 @@ export interface QueryEditorHistoryEntry {
   /** The statement that ran. */
   sql: string
 }
+```
+
+## `parts/no-tables-state.vue`
+
+```ts
+<script setup lang="ts">
+  import Button from '@aziontech/ui/button'
+  import EmptyState from '@aziontech/ui/empty-state'
+
+  defineOptions({ name: 'NoTablesState' })
+
+  const emit = defineEmits<{
+    'create-table': [event: MouseEvent]
+  }>()
+</script>
+
+<template>
+  <div class="flex flex-1 items-center justify-center p-(--spacing-md)">
+    <EmptyState
+      bordered
+      size="medium"
+      icon="az az-table"
+      title="No tables yet"
+      description="Create your first table to store your data."
+      class="w-full max-w-(--container-2xl)"
+    >
+      <template #actions>
+        <div class="w-full md:w-fit">
+          <Button
+            label="Create table"
+            icon="az az-plus"
+            variant="secondary"
+            size="medium"
+            class="w-full"
+            @click="(event: MouseEvent) => emit('create-table', event)"
+          />
+        </div>
+      </template>
+    </EmptyState>
+  </div>
+</template>
 ```

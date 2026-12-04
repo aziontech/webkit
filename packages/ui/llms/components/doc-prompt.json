@@ -68,7 +68,7 @@
   {
    "name": "default",
    "scope": "—",
-   "notes": "The prompt itself: one or more sentences of literal text, drawn without the whitespace that opens and closes the slot (trimmed in the DOM after mount, never by reading the slot vnodes). Also the string the copy control carries."
+   "notes": "The prompt itself: one or more sentences of literal text, drawn without the whitespace that opens and closes the slot: the wrapping prompt is `white-space: pre-line`, which drops the spaces at the start and end of each line in the server markup too, and the DOM text is trimmed after mount (never by reading the slot vnodes), so the copied and announced text matches (R2-E3-4). Also the string the copy control carries."
   }
  ],
  "styleSeam": false,

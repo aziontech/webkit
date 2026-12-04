@@ -162,7 +162,7 @@ Unbound, each one keeps its own local state.
   const splitPanelOpen = ref(true)
   const notice = ref(true)
 
-  const crumbs = [{ label: 'Services', href: '#' }, { label: 'web-app-prod' }]
+  const crumbs = [{ label: 'Services', href: '/services' }, { label: 'web-app-prod' }]
   const searchOpen = ref(false)
   const searchPages = ['Applications', 'Workloads', 'Functions', 'Firewall']
 </script>
@@ -329,7 +329,7 @@ Unbound, each one keeps its own local state.
   import EmptyState from '@aziontech/ui/empty-state'
   import PageHeader from '@aziontech/ui/page-header'
 
-  const crumbs = [{ label: 'Workloads', href: '#' }, { label: 'Domains' }]
+  const crumbs = [{ label: 'Workloads', href: '/workloads' }, { label: 'Domains' }]
 </script>
 
 <template>
@@ -391,7 +391,7 @@ Unbound, each one keeps its own local state.
     toolsOpen.value = window.matchMedia('(min-width: 48rem)').matches
   })
 
-  const crumbs = [{ label: 'Workloads', href: '#' }, { label: 'Firewall' }]
+  const crumbs = [{ label: 'Workloads', href: '/workloads' }, { label: 'Firewall' }]
 </script>
 
 <template>

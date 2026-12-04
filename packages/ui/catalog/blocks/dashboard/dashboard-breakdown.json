@@ -21,6 +21,7 @@
  "fileSources": [
   "sample.ts",
   "parts/contributors-table.vue",
-  "parts/spend-card.vue"
+  "parts/spend-card.vue",
+  "composables/use-narrow-viewport.ts"
  ]
 }

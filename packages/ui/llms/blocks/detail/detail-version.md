@@ -1297,7 +1297,7 @@ export const ADD_ENVIRONMENT = '__create-environment__'
     "
   >
     <Select.Trigger aria-label="Switch environment" />
-    <Select.Content>
+    <Select.Content :no-match="`No environments match “${environmentQuery}”.`">
       <template #search>
         <Input
           v-model="environmentQuery"
@@ -1315,7 +1315,10 @@ export const ADD_ENVIRONMENT = '__create-environment__'
           </template>
         </Input>
       </template>
-      <Select.Group label="Environments">
+      <Select.Group
+        v-if="environmentMatches.length"
+        label="Environments"
+      >
         <Select.Item
           v-for="entry in environmentMatches"
           :key="entry.name"
@@ -1330,12 +1333,6 @@ export const ADD_ENVIRONMENT = '__create-environment__'
             />
           </template>
         </Select.Item>
-        <p
-          v-if="!environmentMatches.length"
-          class="px-(--spacing-xs) py-(--spacing-2xs) text-body-sm text-(--text-muted)"
-        >
-          No environments match "{{ environmentQuery }}".
-        </p>
       </Select.Group>
       <template #footer>
         <Select.Item
@@ -2122,7 +2119,7 @@ export const ADD_ENVIRONMENT = '__create-environment__'
     "
   >
     <Select.Trigger aria-label="Switch version" />
-    <Select.Content>
+    <Select.Content :no-match="`No versions match “${query}”.`">
       <template #search>
         <Input
           v-model="query"
@@ -2140,7 +2137,10 @@ export const ADD_ENVIRONMENT = '__create-environment__'
           </template>
         </Input>
       </template>
-      <Select.Group label="Versions">
+      <Select.Group
+        v-if="matches.length"
+        label="Versions"
+      >
         <Select.Item
           v-for="entry in matches"
           :key="entry.id"
@@ -2162,12 +2162,6 @@ export const ADD_ENVIRONMENT = '__create-environment__'
             />
           </template>
         </Select.Item>
-        <p
-          v-if="!matches.length"
-          class="px-(--spacing-xs) py-(--spacing-2xs) text-body-sm text-(--text-muted)"
-        >
-          No versions match "{{ query }}".
-        </p>
       </Select.Group>
       <template #footer>
         <Select.Item
@@ -2289,4 +2283,25 @@ export const ADD_ENVIRONMENT = '__create-environment__'
     </template>
   </PageTabs>
 </template>
+```
+
+## `composables/use-phone-width.ts`
+
+```ts
+import { onMounted, onScopeDispose, readonly, type Ref, ref } from 'vue'
+
+export function usePhoneWidth(): Readonly<Ref<boolean>> {
+  const phone = ref(false)
+  let media: MediaQueryList | null = null
+  const onChange = () => {
+    phone.value = Boolean(media?.matches)
+  }
+  onMounted(() => {
+    media = globalThis.matchMedia?.('(max-width: 767px)') ?? null
+    onChange()
+    media?.addEventListener('change', onChange)
+  })
+  onScopeDispose(() => media?.removeEventListener('change', onChange))
+  return readonly(phone)
+}
 ```

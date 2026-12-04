@@ -37,7 +37,7 @@ In the `actions` slot: Create (`primary`, `medium`, with its icon) while not com
 
 ### C. Agent — `HighlightButton` (required)
 
-The AI assistant entry in the `actions` slot, after Create, while not compact.
+The AI assistant entry in the `actions` slot, after Create, while not compact. It goes to the assistant page, so it is a link (`href="/assistant"`, followed with the app's router), not a button; an Agent that opens a panel in place (the workload drawer of `ai/ai-chat-drawer`) is a button with `aria-expanded` and `aria-controls` instead.
 
 ### D. Hints — `Tooltip` (required)
 
@@ -45,7 +45,7 @@ Names every icon-only control: the compact Create and Agent, and the bell.
 
 ### E. Icon actions — `IconButton` (required)
 
-Create and Agent while the `actions` slot's `compact` is true; the bell in Notifications.
+Create and Agent while the `actions` slot's `compact` is true (Agent keeps its `href`); the bell in Notifications.
 
 ### F. Palette groups — `Command` (required)
 
@@ -295,6 +295,7 @@ Each variant is the same screen in another state: `get_block("shell/shell-consol
             variant="outline"
             size="medium"
             aria-label="Agent"
+            href="/assistant"
           />
         </Tooltip>
       </template>
@@ -309,6 +310,7 @@ Each variant is the same screen in another state: `get_block("shell/shell-consol
           label="Agent"
           size="medium"
           icon="az az-ask-azion"
+          href="/assistant"
         />
       </template>
       <slot

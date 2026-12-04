@@ -48,6 +48,8 @@
   "parts/configure-page.vue",
   "parts/integration-drawer.vue",
   "parts/integration-tiles-loading.vue",
-  "parts/solution-page.vue"
+  "parts/solution-page.vue",
+  "parts/featured-integrations.vue",
+  "use-view-marketplace.ts"
  ]
 }

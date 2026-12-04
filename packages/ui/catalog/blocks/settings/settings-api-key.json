@@ -34,6 +34,8 @@
  "sfcFile": "blocks/settings/settings-api-key/settings-api-key.vue",
  "guidelinesFile": "blocks/settings/settings-api-key/guidelines.md",
  "fileSources": [
-  "sample.ts"
+  "sample.ts",
+  "parts/api-key-actions.vue",
+  "parts/api-key-status-row.vue"
  ]
 }

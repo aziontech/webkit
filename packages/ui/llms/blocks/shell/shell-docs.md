@@ -378,6 +378,14 @@ Each variant is the same screen in another state: `get_block("shell/shell-docs",
 </template>
 ```
 
+## `injection-key.ts`
+
+```ts
+import type { InjectionKey, Ref } from 'vue'
+
+export const ShellDocsInjectionKey: InjectionKey<Ref<string>> = Symbol('docs page')
+```
+
 ## `sample.ts`
 
 ```ts

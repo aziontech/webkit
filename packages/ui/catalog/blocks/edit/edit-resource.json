@@ -96,6 +96,7 @@
   "use-cache-settings.ts",
   "use-data-stream.ts",
   "use-deployable-settings.ts",
-  "use-protocols-settings.ts"
+  "use-protocols-settings.ts",
+  "parts/settings-leave-dialog.vue"
  ]
 }

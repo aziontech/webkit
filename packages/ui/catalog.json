@@ -1864,9 +1864,7 @@
       "ConsoleApplicationScene",
       "Conversation",
       "DatePicker",
-      "Dialog",
       "DocFrame",
-      "Drawer",
       "FileDropzone",
       "MediaScroll",
       "PricingCard",
@@ -1896,9 +1894,7 @@
       "Accordion",
       "Conversation",
       "DatePicker",
-      "Dialog",
       "DocFrame",
-      "Drawer",
       "FileDropzone",
       "MediaScroll",
       "PricingCard",
@@ -6337,6 +6333,9 @@
    "treeShakeableImport": "@aziontech/ui/trace",
    "category": "code",
    "structure": "monolithic",
+   "ariaPatterns": [
+    "treegrid"
+   ],
    "surface": "app",
    "examplesFile": "catalog/examples/trace.json",
    "docsFile": "catalog/components/trace.json"
@@ -6743,6 +6742,9 @@
    ],
    "category": "data",
    "structure": "composition",
+   "ariaPatterns": [
+    "pagination"
+   ],
    "surface": "app",
    "examplesFile": "catalog/examples/pagination.json",
    "docsFile": "catalog/components/pagination.json"
@@ -6755,6 +6757,9 @@
    "treeShakeableImport": "@aziontech/ui/pagination-root",
    "category": "data",
    "structure": "composition",
+   "ariaPatterns": [
+    "pagination"
+   ],
    "surface": "app",
    "docsFile": "catalog/components/pagination.json"
   },
@@ -8670,6 +8675,9 @@
    ],
    "category": "content",
    "structure": "composition",
+   "ariaPatterns": [
+    "carousel"
+   ],
    "surface": "site",
    "examplesFile": "catalog/examples/carousel.json",
    "docsFile": "catalog/components/carousel.json"
@@ -8682,6 +8690,9 @@
    "treeShakeableImport": "@aziontech/ui/carousel-root",
    "category": "content",
    "structure": "composition",
+   "ariaPatterns": [
+    "carousel"
+   ],
    "surface": "site",
    "docsFile": "catalog/components/carousel.json"
   },
@@ -8775,6 +8786,9 @@
    "treeShakeableImport": "@aziontech/ui/media-tabs",
    "category": "marketing",
    "structure": "monolithic",
+   "ariaPatterns": [
+    "tabs"
+   ],
    "surface": "site",
    "examplesFile": "catalog/examples/media-tabs.json",
    "docsFile": "catalog/components/media-tabs.json"
@@ -9622,6 +9636,9 @@
    ],
    "category": "overlay",
    "structure": "composition",
+   "ariaPatterns": [
+    "hover-card"
+   ],
    "surface": "app",
    "examplesFile": "catalog/examples/hover-card.json",
    "docsFile": "catalog/components/hover-card.json"
@@ -9634,6 +9651,9 @@
    "treeShakeableImport": "@aziontech/ui/hover-card-root",
    "category": "overlay",
    "structure": "composition",
+   "ariaPatterns": [
+    "hover-card"
+   ],
    "surface": "app",
    "docsFile": "catalog/components/hover-card.json"
   },
@@ -9672,6 +9692,9 @@
    ],
    "category": "overlay",
    "structure": "composition",
+   "ariaPatterns": [
+    "popover"
+   ],
    "surface": "app",
    "examplesFile": "catalog/examples/popover.json",
    "docsFile": "catalog/components/popover.json"
@@ -9684,6 +9707,9 @@
    "treeShakeableImport": "@aziontech/ui/popover-root",
    "category": "overlay",
    "structure": "composition",
+   "ariaPatterns": [
+    "popover"
+   ],
    "surface": "app",
    "docsFile": "catalog/components/popover.json"
   },
@@ -21585,6 +21611,9 @@
     },
     {
      "name": "NoMatch"
+    },
+    {
+     "name": "RowNoMatch"
     },
     {
      "name": "Query"

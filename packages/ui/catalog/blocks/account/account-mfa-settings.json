@@ -19,6 +19,7 @@
  "sfcFile": "blocks/account/account-mfa-settings/account-mfa-settings.vue",
  "guidelinesFile": "blocks/account/account-mfa-settings/guidelines.md",
  "fileSources": [
+  "parts/mfa-members-panel.vue",
   "sample.ts"
  ]
 }

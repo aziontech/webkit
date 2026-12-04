@@ -19,6 +19,8 @@
  "sfcFile": "blocks/state/state-async-submit/state-async-submit.vue",
  "guidelinesFile": "blocks/state/state-async-submit/guidelines.md",
  "fileSources": [
-  "sample.ts"
+  "sample.ts",
+  "parts/deployment-logs-card.vue",
+  "use-state-async-submit.ts"
  ]
 }

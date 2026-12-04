@@ -1,6 +1,6 @@
 # List State
 
-> The loading, empty, no-match and error rows every component showing a list shares: Select, MultiSelect, Combobox, Command, DropdownMenu, Tree, TransferList, Table and DataTable. It is the one rendering of the list state contract (`contributing/docs/CODE_QUALITY.md` § 3.7). It takes the contract's props (`loading`, `error`, `moreRows`, `loadingMore`, `emptyTitle`, `emptyDescription`, `noMatch`) plus the number of rows the list shows (`count`) and whether a search narrows it (`filtered`), decides which one state to show, renders it and announces it through the page's one live region (`useAnnouncer`, through the shared `useListState` composable in `src/composables/use-list-state`, delivered with this part: `useListState({ loading, error, count, filtered?, loadingMore?, messages })` returns a read-only `view` — `loading`, `error`, `empty`, `no-match` or `ready` — and speaks each change). It shows, in this order: the loading row, the failed row with Try again (`retry`), the no-data or no-match message, and after the rows the loading-more row or a Load more button (`load-more`). It fetches nothing: the app owns the data and answers the two events. Cloudscape gives every collection component the same `statusType` (`loading`, `error`, `finished`) with `loadingText`, `errorText`, `recoveryText` and `onLoadItems`; shadcn leaves the states to the app. ListState is the Cloudscape coverage with our prop names, in one part a component composes instead of a copy per component. What it replaces: the hand-made loading, error and empty rows of Combobox, MultiSelect, Select, Tree and TransferList, and `CommandEmpty`'s text, are rebuilt on it in the pickers lane of run R1. `DataTableStates` (failed and empty) is rebuilt on it in the table lane; `DataTableLoadMore` keeps its scroll-triggered loading and its end line, which a click-only part does not cover, and is the one load-more part a virtual table uses.
+> The loading, empty, no-match and error rows every component showing a list shares: Select, MultiSelect, Combobox, Command, DropdownMenu, Tree, TransferList, Table and DataTable. It is the one rendering of the list state contract (`contributing/docs/CODE_QUALITY.md` § 3.7). It takes the contract's props (`loading`, `error`, `moreRows`, `loadingMore`, `emptyTitle`, `emptyDescription`, `noMatch`, `noMatchDescription`) plus the number of rows the list shows (`count`) and whether a search narrows it (`filtered`), decides which one state to show, renders it and announces it through the page's one live region (`useAnnouncer`, through the shared `useListState` composable in `src/composables/use-list-state`, delivered with this part: `useListState({ loading, error, count, filtered?, loadingMore?, messages })` returns a read-only `view` — `loading`, `error`, `empty`, `no-match` or `ready` — and speaks each change). It shows, in this order: the loading row, the failed row with Try again (`retry`), the no-data or no-match message (the no-match one with the host's way out, such as Clear search or Clear filters, in the `no-match-actions` slot), and after the rows the loading-more row or a Load more button (`load-more`). It fetches nothing: the app owns the data and answers the two events. Cloudscape gives every collection component the same `statusType` (`loading`, `error`, `finished`) with `loadingText`, `errorText`, `recoveryText` and `onLoadItems`; shadcn leaves the states to the app. ListState is the Cloudscape coverage with our prop names, in one part a component composes instead of a copy per component. What it replaces: the hand-made loading, error and empty rows of Combobox, MultiSelect, Select, Tree and TransferList, and `CommandEmpty`'s text, are rebuilt on it in the pickers lane of run R1. `DataTableStates` (failed and empty) is rebuilt on it in the table lane, and `DataTableEmpty`'s no-match block with Clear filters renders through it (run R2, `no-match-actions`); `DataTableLoadMore` keeps its scroll-triggered loading and its end line, which a click-only part does not cover, and is the one load-more part a virtual table uses.
 
 - Import: `import ListState from '@aziontech/ui/list-state'`
 - Category: feedback · Surface: app · Structure: monolithic
@@ -16,6 +16,7 @@
 
 - Pass the contract props straight through from the component's own props; pass `count` as the
 - Use `size="small"` inside a picker panel (Select, Command, DropdownMenu): one line per state.
+- Give a no-match state its way out: a Clear search or Clear filters button in `no-match-actions`
 - Keep `error` short and say what failed ("Could not load the regions."); Try again is added for you.
 - Place it outside an element with `role="listbox"` or `role="menu"`: its buttons are not options.
 - Set `aria-busy` on the list element while `loading` or `loadingMore` is on.
@@ -47,6 +48,7 @@
 | `emptyTitle` | `string` | `''` | false | Title shown when the list has no rows and no search narrows it. Empty uses the locale catalog. |
 | `emptyDescription` | `string` | `''` | false | Supporting line under the empty title. |
 | `noMatch` | `string` | `''` | false | Text shown when a search or filter leaves no rows. Empty uses the locale catalog. |
+| `noMatchDescription` | `string` | `''` | false | Supporting line under the no-match text, such as how to widen the search. |
 | `count` | `number` | `0` | false | Rows the list shows now. Zero shows the empty or no-match state; a change while filtered is announced as a result count. |
 | `filtered` | `boolean` | `false` | false | A search or filter narrows the list, so zero rows reads as no match and a new count is announced. |
 | `size` | `'small' \| 'medium'` | `'medium'` | false | Size token: `small` is one line per state for a picker panel, `medium` the centred `EmptyState` block for a table or tree. |
@@ -65,6 +67,7 @@
 | `loading` | — | Replaces the loading row, for placeholder rows (`Skeleton`) that keep the list's shape. |
 | `error` | { message: string; retry: (event: MouseEvent) => void } | Replaces the failed state; `retry` emits the `retry` event, as the default Try again does. |
 | `empty` | — | Replaces the no-data state (not the no-match state); the default is `emptyTitle` and `emptyDescription`. |
+| `no-match-actions` | — | The no-match state's action, such as Clear search or Clear filters, after the text (`small`) or in the block's actions row (`medium`). Not rendered in any other state. |
 
 ## States
 
@@ -159,7 +162,11 @@
 
 ```vue
 <script setup>
+  import Button from '@aziontech/ui/button'
   import ListState from '@aziontech/ui/list-state'
+  import { ref } from 'vue'
+
+  const query = ref('sao')
 </script>
 
 <template>
@@ -174,9 +181,20 @@
       />
     </div>
     <ListState
-      filtered
-      no-match="No regions match “sao”"
-    />
+      :filtered="query !== ''"
+      :count="query ? 0 : 3"
+      :no-match="`No regions match “${query}”`"
+      no-match-description="Check the spelling or clear the search to see every region."
+    >
+      <template #no-match-actions>
+        <Button
+          label="Clear search"
+          variant="secondary"
+          size="small"
+          @click="query = ''"
+        />
+      </template>
+    </ListState>
   </div>
 </template>
 ```

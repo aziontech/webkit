@@ -90,6 +90,7 @@
 - Contrast ≥4.5:1 for card text on `--bg-surface-raised`.
 - `motion-reduce:animate-none` on `animate-popup-scale-*`.
 - Teleported card: binds `dir` and `lang` from the nearest `ConfigProvider` (`usePortalLocale`).
+- WAI-ARIA patterns: `hover-card` (content on hover or focus, WCAG 1.4.13). Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Right-to-left
 

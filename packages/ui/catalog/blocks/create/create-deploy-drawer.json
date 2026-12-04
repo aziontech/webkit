@@ -54,6 +54,8 @@
   "parts/impacted-projects.vue",
   "parts/project-card.vue",
   "parts/version-picker.vue",
-  "types.ts"
+  "types.ts",
+  "parts/deploy-drawer-frame.vue",
+  "parts/project-media.vue"
  ]
 }

@@ -3691,7 +3691,7 @@ export const ttlDuration = (
       "
     >
       <Select.Trigger aria-label="Switch environment" />
-      <Select.Content>
+      <Select.Content :no-match="`No environments match “${environmentQuery}”.`">
         <template #search>
           <Input
             v-model="environmentQuery"
@@ -3707,7 +3707,10 @@ export const ttlDuration = (
             </template>
           </Input>
         </template>
-        <Select.Group label="Environments">
+        <Select.Group
+          v-if="environmentMatches.length"
+          label="Environments"
+        >
           <Select.Item
             v-for="option in environmentMatches"
             :key="option.name"
@@ -3722,12 +3725,6 @@ export const ttlDuration = (
               />
             </template>
           </Select.Item>
-          <p
-            v-if="!environmentMatches.length"
-            class="px-(--spacing-xs) py-(--spacing-2xs) text-body-sm text-(--text-muted)"
-          >
-            No environments match "{{ environmentQuery }}".
-          </p>
         </Select.Group>
         <template #footer>
           <Select.Item
@@ -4423,7 +4420,7 @@ export const ttlDuration = (
                   aria-label="Trusted CA certificate"
                   :aria-describedby="errors.trustedCa ? 'protocols-trustedCa-message' : undefined"
                 />
-                <Select.Content>
+                <Select.Content :no-match="`No certificate matches “${caQuery}”.`">
                   <template #search>
                     <Input
                       v-model="caQuery"
@@ -4439,7 +4436,10 @@ export const ttlDuration = (
                       </template>
                     </Input>
                   </template>
-                  <Select.Group label="Trusted CA certificates">
+                  <Select.Group
+                    v-if="caMatches.length"
+                    label="Trusted CA certificates"
+                  >
                     <Select.Item
                       v-for="option in caMatches"
                       :key="option.value"
@@ -4450,12 +4450,6 @@ export const ttlDuration = (
                         <span class="text-body-xs text-(--text-muted)">{{ option.expires }}</span>
                       </template>
                     </Select.Item>
-                    <p
-                      v-if="!caMatches.length"
-                      class="px-(--spacing-xs) py-(--spacing-2xs) text-body-sm text-(--text-muted)"
-                    >
-                      No certificate matches "{{ caQuery }}".
-                    </p>
                   </Select.Group>
                   <template #footer>
                     <Select.Item
@@ -5967,4 +5961,56 @@ export function useProtocolsSettingsContext(): ProtocolsSettingsContext {
   }
   return context
 }
+```
+
+## `parts/settings-leave-dialog.vue`
+
+```ts
+<script setup lang="ts">
+  import Button from '@aziontech/ui/button'
+  import ConfirmDialog from '@aziontech/ui/confirm-dialog'
+  import type { UseUnsavedChangesReturn } from '@aziontech/ui/use-unsaved-changes'
+
+  export interface SettingsLeaveDialogProps {
+    /** The leave guard of the page's form. */
+    guard: Pick<
+      UseUnsavedChangesReturn<unknown>,
+      'dialogProps' | 'labels' | 'savable' | 'keepEditing' | 'discardAndLeave' | 'saveAndLeave'
+    >
+  }
+
+  defineProps<SettingsLeaveDialogProps>()
+</script>
+
+<template>
+  <ConfirmDialog
+    v-bind="guard.dialogProps.value"
+    data-testid="unsaved-changes-dialog"
+  >
+    <template #actions>
+      <Button
+        :label="guard.labels.value.keepEditing"
+        variant="ghost"
+        size="medium"
+        :disabled="guard.dialogProps.value.loading"
+        @click="guard.keepEditing"
+      />
+      <Button
+        :label="guard.labels.value.discard"
+        variant="outline"
+        size="medium"
+        :disabled="guard.dialogProps.value.loading"
+        @click="guard.discardAndLeave"
+      />
+      <Button
+        v-if="guard.savable.value"
+        :label="guard.labels.value.save"
+        variant="primary"
+        size="medium"
+        :loading="guard.dialogProps.value.loading"
+        @click="guard.saveAndLeave"
+      />
+    </template>
+  </ConfirmDialog>
+</template>
 ```

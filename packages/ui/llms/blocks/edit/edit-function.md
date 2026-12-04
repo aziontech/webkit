@@ -178,7 +178,7 @@ Then delete `sample.ts` and its import.
 - In TestRun the vertical split is labeled "Code and test run", its panes "Source code" and "Test run", and the handle "Resize the test run". The pane is a `section` named by its Test run heading, with Trace and Logs as `h3`s.
 - The trace is a `treegrid` with one tab stop (see `Trace`); the running state is announced by a `status` line.
 - `⌘ S` (`Ctrl S` off Apple) saves while the `SaveBar` shows unsaved changes, the same as Save, and stops the browser's own save; with no changes it does nothing. Save carries `aria-keyshortcuts` and a `Kbd` keycap.
-- In the Test run variant, `⌘ Enter` (`Ctrl Enter` off Apple) runs the test from anywhere on the Code tab, the source editor included, where a bare `Enter` stays a new line. Run test carries `aria-keyshortcuts` and a `Kbd` keycap.
+- In the Test run variant, `⌘ Enter` (`Ctrl Enter` off Apple) runs the test from anywhere on the Code tab, the source editor included, where a bare `Enter` stays a new line. Run test carries `aria-keyshortcuts` and a `Kbd` keycap. With `ConfigProvider` `keyboardShortcuts` off, the editor's binding is gated by a Monaco context key, so `⌘ Enter` there does the editor's own action (insert a line below) instead of nothing.
 
 ## States
 
@@ -999,7 +999,7 @@ export function useFunctionFields(
 ```ts
 import { useShortcuts, useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
 import type { editor as MonacoEditor } from 'monaco-editor'
-import { computed, type ComputedRef, onScopeDispose, readonly, type Ref, ref } from 'vue'
+import { computed, type ComputedRef, onScopeDispose, readonly, type Ref, ref, watch } from 'vue'
 
 import type { FunctionEditorDocument, FunctionEditorTab } from '../edit-function.vue'
 
@@ -1078,12 +1078,21 @@ export function useFunctionTestRun(): UseFunctionTestRunReturn {
     handler: () => runTest()
   })
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
+  // A context key gates the Monaco binding: while shortcuts are off the binding does not match,
+  // so ⌘ Enter falls through to Monaco's own command (insert a line below) instead of being eaten.
+  let runKey: MonacoEditor.IContextKey<boolean> | null = null
+  watch(shortcutsEnabled, (enabled) => runKey?.set(enabled))
   const onEditorReady = async (editor: unknown) => {
     const { KeyCode, KeyMod } = await import('monaco-editor')
     const sourceEditor = editor as MonacoEditor.IStandaloneCodeEditor
-    sourceEditor.addCommand(KeyMod.CtrlCmd | KeyCode.Enter, () => {
-      if (shortcutsEnabled.value && !running.value) runTest()
-    })
+    runKey = sourceEditor.createContextKey('azionRunTestShortcut', shortcutsEnabled.value)
+    sourceEditor.addCommand(
+      KeyMod.CtrlCmd | KeyCode.Enter,
+      () => {
+        if (shortcutsEnabled.value && !running.value) runTest()
+      },
+      'azionRunTestShortcut'
+    )
   }
 
   return {
@@ -2149,5 +2158,48 @@ export function useFunctionTestRun(): UseFunctionTestRunReturn {
       </div>
     </section>
   </ResizablePane>
+</template>
+```
+
+## `parts/function-leave-dialog.vue`
+
+```ts
+<script setup lang="ts">
+  import Button from '@aziontech/ui/button'
+  import ConfirmDialog from '@aziontech/ui/confirm-dialog'
+  import type { UseUnsavedChangesReturn } from '@aziontech/ui/use-unsaved-changes'
+
+  export interface FunctionLeaveDialogProps {
+    /** The guard whose leave dialog this renders. */
+    guard: Pick<
+      UseUnsavedChangesReturn<unknown>,
+      'dialogProps' | 'labels' | 'keepEditing' | 'discardAndLeave'
+    >
+  }
+
+  defineProps<FunctionLeaveDialogProps>()
+</script>
+
+<template>
+  <ConfirmDialog
+    v-bind="guard.dialogProps.value"
+    data-testid="unsaved-changes-dialog"
+  >
+    <template #actions>
+      <Button
+        :label="guard.labels.value.keepEditing"
+        variant="ghost"
+        size="medium"
+        data-autofocus
+        @click="guard.keepEditing"
+      />
+      <Button
+        :label="guard.labels.value.discard"
+        variant="danger"
+        size="medium"
+        @click="guard.discardAndLeave"
+      />
+    </template>
+  </ConfirmDialog>
 </template>
 ```

@@ -231,7 +231,6 @@ Each variant is the same screen in another state: `get_block("settings/settings-
 ```vue
 <script setup lang="ts">
   import Alert from '@aziontech/ui/alert'
-  import Button from '@aziontech/ui/button'
   import Card from '@aziontech/ui/card'
   import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import FieldError from '@aziontech/ui/field-error'
@@ -240,10 +239,11 @@ Each variant is the same screen in another state: `get_block("settings/settings-
   import PasswordInput from '@aziontech/ui/password-input'
   import Select from '@aziontech/ui/select'
   import SettingsRow from '@aziontech/ui/settings-row'
-  import StatusIndicator, { type Severity } from '@aziontech/ui/status-indicator'
   import Subheader from '@aziontech/ui/subheader'
   import { computed, nextTick, ref, useId, watch } from 'vue'
 
+  import ApiKeyActions from './parts/api-key-actions.vue'
+  import ApiKeyStatusRow from './parts/api-key-status-row.vue'
   import { sampleProviders, sampleSavedKeys } from './sample'
 
   /** An external service or integration the reader can connect with an API key. */
@@ -344,18 +344,7 @@ Each variant is the same screen in another state: `get_block("settings/settings-
   const draftEmpty = computed(() => !draft.value.trim())
   const testFailed = computed(() => props.status === 'error')
 
-  const state = computed<{ severity: Severity; label: string; loading: boolean }>(() => {
-    if (!saved.value) return { severity: 'neutral', label: 'No key saved', loading: false }
-    if (props.status === 'running') return { severity: 'info', label: 'Testing', loading: true }
-    if (props.status === 'success')
-      return { severity: 'success', label: 'Connected', loading: false }
-    if (props.status === 'error')
-      return { severity: 'danger', label: 'Connection failed', loading: false }
-    return { severity: 'info', label: 'Saved', loading: false }
-  })
-
   const keyPlaceholder = computed(() => (saved.value ? `Replace ${saved.value.masked}` : ''))
-  const replacing = computed(() => Boolean(saved.value))
 
   const focusKey = () => nextTick(() => keyInputEl.value?.focus())
 
@@ -468,59 +457,21 @@ Each variant is the same screen in another state: `get_block("settings/settings-
                   >
                 </div>
               </SettingsRow>
-              <SettingsRow
-                title="Status"
-                description="Whether a key is saved for this provider and if it works."
-              >
-                <div
-                  role="status"
-                  class="flex w-full flex-wrap items-center gap-(--spacing-xs)"
-                >
-                  <StatusIndicator
-                    :severity="state.severity"
-                    :loading="state.loading"
-                    :label="state.label"
-                  />
-                  <bdi
-                    v-if="saved"
-                    dir="ltr"
-                    class="text-label-code-sm text-(--text-muted)"
-                    >{{ saved.masked }}</bdi
-                  >
-                </div>
-              </SettingsRow>
+              <ApiKeyStatusRow
+                :saved="saved"
+                :status="status"
+              />
             </Item.List>
           </template>
           <template #footer>
-            <div class="flex w-full flex-wrap items-center justify-end gap-(--spacing-sm)">
-              <template v-if="saved">
-                <Button
-                  type="button"
-                  class="me-auto"
-                  label="Remove key"
-                  variant="outline"
-                  size="medium"
-                  :disabled="saving || testing"
-                  @click="removeOpen = true"
-                />
-                <Button
-                  type="button"
-                  label="Test connection"
-                  variant="outline"
-                  size="medium"
-                  :loading="testing"
-                  :disabled="saving"
-                  @click="onTest"
-                />
-              </template>
-              <Button
-                type="submit"
-                :label="replacing ? 'Replace key' : 'Save key'"
-                :variant="replacing && draftEmpty ? 'outline' : 'primary'"
-                size="medium"
-                :loading="saving"
-              />
-            </div>
+            <ApiKeyActions
+              :saved="Boolean(saved)"
+              :saving="saving"
+              :testing="testing"
+              :draft-empty="draftEmpty"
+              @remove="removeOpen = true"
+              @test="onTest"
+            />
           </template>
         </Card>
 
@@ -564,4 +515,117 @@ export const sampleProviders: SettingsApiKeyProvider[] = [
 export const sampleSavedKeys: SettingsApiKeySavedKey[] = [
   { provider: 'github', masked: '••••3f9a' }
 ]
+```
+
+## `parts/api-key-actions.vue`
+
+```ts
+<script setup lang="ts">
+  import Button from '@aziontech/ui/button'
+
+  export interface ApiKeyActionsProps {
+    /** A key is saved for the picked provider: Remove key and Test connection show, and submit reads Replace key. */
+    saved: boolean
+    /** The save is in flight: the submit button spins and the other actions lock. */
+    saving: boolean
+    /** The test is in flight: Test connection spins and Remove key locks. */
+    testing: boolean
+    /** Nothing is typed in the key field, so Replace key is not the main action yet. */
+    draftEmpty: boolean
+  }
+
+  defineProps<ApiKeyActionsProps>()
+
+  const emit = defineEmits<{
+    remove: [event: MouseEvent]
+    test: [event: MouseEvent]
+  }>()
+</script>
+
+<template>
+  <div class="flex w-full flex-wrap items-center justify-end gap-(--spacing-sm)">
+    <template v-if="saved">
+      <Button
+        type="button"
+        class="me-auto"
+        label="Remove key"
+        variant="outline"
+        size="medium"
+        :disabled="saving || testing"
+        @click="emit('remove', $event)"
+      />
+      <Button
+        type="button"
+        label="Test connection"
+        variant="outline"
+        size="medium"
+        :loading="testing"
+        :disabled="saving"
+        @click="emit('test', $event)"
+      />
+    </template>
+    <Button
+      type="submit"
+      :label="saved ? 'Replace key' : 'Save key'"
+      :variant="saved && draftEmpty ? 'outline' : 'primary'"
+      size="medium"
+      :loading="saving"
+    />
+  </div>
+</template>
+```
+
+## `parts/api-key-status-row.vue`
+
+```ts
+<script setup lang="ts">
+  import SettingsRow from '@aziontech/ui/settings-row'
+  import StatusIndicator, { type Severity } from '@aziontech/ui/status-indicator'
+  import { computed } from 'vue'
+
+  import type { SettingsApiKeySavedKey, SettingsApiKeyStatus } from '../settings-api-key.vue'
+
+  export interface ApiKeyStatusRowProps {
+    /** The picked provider's saved key; left out, no key is saved. */
+    saved?: SettingsApiKeySavedKey
+    /** The test of the saved key. */
+    status: SettingsApiKeyStatus
+  }
+
+  const props = defineProps<ApiKeyStatusRowProps>()
+
+  const state = computed<{ severity: Severity; label: string; loading: boolean }>(() => {
+    if (!props.saved) return { severity: 'neutral', label: 'No key saved', loading: false }
+    if (props.status === 'running') return { severity: 'info', label: 'Testing', loading: true }
+    if (props.status === 'success')
+      return { severity: 'success', label: 'Connected', loading: false }
+    if (props.status === 'error')
+      return { severity: 'danger', label: 'Connection failed', loading: false }
+    return { severity: 'info', label: 'Saved', loading: false }
+  })
+</script>
+
+<template>
+  <SettingsRow
+    title="Status"
+    description="Whether a key is saved for this provider and if it works."
+  >
+    <div
+      role="status"
+      class="flex w-full flex-wrap items-center gap-(--spacing-xs)"
+    >
+      <StatusIndicator
+        :severity="state.severity"
+        :loading="state.loading"
+        :label="state.label"
+      />
+      <bdi
+        v-if="saved"
+        dir="ltr"
+        class="text-label-code-sm text-(--text-muted)"
+        >{{ saved.masked }}</bdi
+      >
+    </div>
+  </SettingsRow>
+</template>
 ```

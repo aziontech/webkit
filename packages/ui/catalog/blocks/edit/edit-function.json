@@ -38,6 +38,7 @@
   "parts/function-field-settings.vue",
   "parts/function-save-bar.vue",
   "parts/function-settings-tab.vue",
-  "parts/function-test-run-pane.vue"
+  "parts/function-test-run-pane.vue",
+  "parts/function-leave-dialog.vue"
  ]
 }

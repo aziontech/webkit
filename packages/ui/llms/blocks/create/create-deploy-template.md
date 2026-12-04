@@ -235,7 +235,7 @@ Each variant is the same screen in another state: `get_block("create/create-depl
   const props = withDefaults(defineProps<DeployTemplateProps>(), {
     template: undefined,
     account: undefined,
-    providersHref: '#',
+    providersHref: 'https://example.com/settings/integrations',
     crumb: 'Start from a template',
     service: ''
   })

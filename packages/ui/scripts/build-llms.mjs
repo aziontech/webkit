@@ -17,7 +17,8 @@ const CATALOG_PATH = resolve(PKG_ROOT, 'catalog.json')
 const SPECS_DIR = resolve(REPO_ROOT, '.specs')
 
 export const FULL_BUDGETS = {
-  'llms-full.txt': 2_780_000,
+  // 2_780_000 -> 2_800_000 in run R2 (2026-12-04, R2-LEAD-1): the R2 behaviour fixes grew 30 specs.
+  'llms-full.txt': 2_800_000,
   'llms-full-site.txt': 775_000
 }
 

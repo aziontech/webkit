@@ -8467,7 +8467,7 @@ What each prop and event does, and the go-live code: [blocks/edit/edit-function.
 - In TestRun the vertical split is labeled "Code and test run", its panes "Source code" and "Test run", and the handle "Resize the test run". The pane is a `section` named by its Test run heading, with Trace and Logs as `h3`s.
 - The trace is a `treegrid` with one tab stop (see `Trace`); the running state is announced by a `status` line.
 - `⌘ S` (`Ctrl S` off Apple) saves while the `SaveBar` shows unsaved changes, the same as Save, and stops the browser's own save; with no changes it does nothing. Save carries `aria-keyshortcuts` and a `Kbd` keycap.
-- In the Test run variant, `⌘ Enter` (`Ctrl Enter` off Apple) runs the test from anywhere on the Code tab, the source editor included, where a bare `Enter` stays a new line. Run test carries `aria-keyshortcuts` and a `Kbd` keycap.
+- In the Test run variant, `⌘ Enter` (`Ctrl Enter` off Apple) runs the test from anywhere on the Code tab, the source editor included, where a bare `Enter` stays a new line. Run test carries `aria-keyshortcuts` and a `Kbd` keycap. With `ConfigProvider` `keyboardShortcuts` off, the editor's binding is gated by a Monaco context key, so `⌘ Enter` there does the editor's own action (insert a line below) instead of nothing.
 
 ## States
 
@@ -11317,7 +11317,7 @@ What each part takes: [blocks/view/view-query-editor.md](blocks/view/view-query-
 
 The block takes its records through props and emits every action; it fetches nothing and runs no SQL. `QueryEditorTable`, `QueryEditorHistoryEntry`, `QueryEditorResult` and `QueryEditorProps` are exported from `view-query-editor.vue`, and `sample.ts` holds the sample tables, history and statement the block renders when `tables`, `history` or `sql` is left out (the tables and history never while `loading` or `error` is set).
 
-Prop: `tables`, `history`, `result`, `loading`, `running`, `error`, `defaultTableView`, `defaultSelectedKeys`, `defaultTemplatesOpen`, `v-model:tab`, `v-model:table`, `v-model:sql`, `defaultSearch`.
+Prop: `tables`, `history`, `result`, `loading`, `running`, `error`, `defaultTableView`, `defaultSelectedKeys`, `defaultTemplatesOpen`, `v-model:tab`, `v-model:table`, `v-model:sql`, `defaultSearch`, `defaultRowFilter`.
 
 Event: `run`, `refresh-tables`, `create-table`, `delete-table`, `refresh`, `retry`, `insert-row`, `import-csv`, `add-column`, `delete-rows`, `delete-query`, `download-results`.
 
@@ -11382,6 +11382,7 @@ What each prop and event does, and the go-live code: [blocks/view/view-query-edi
 - CreateDatabase: the create database page with its Name and Active fields; try `acme-store` for the name conflict and a name starting with `offline` for the failed request.
 - Error: `error`, the selected table's rows did not load; the Data view shows a danger `Alert` that names the table and offers Retry.
 - NoMatch: `defaultSearch="kubernetes"`, a table search that matches no table; the side panel says no tables match with Clear search and the pane keeps the selected table.
+- RowNoMatch: `table="tbl-events"` and `defaultRowFilter="refund"`, a row filter that matches no event; the Data toolbar keeps the filter and the rows table says No rows match with Clear filter.
 
 ## Related
 
@@ -11395,7 +11396,7 @@ What each prop and event does, and the go-live code: [blocks/view/view-query-edi
 
 ## Variants
 
-`Tables` (primary) · `Schema` · `NoTables` · `NoMatch` · `Query` · `Templates` · `Loading` · `Error` · `TableData` · `ImportCsv` · `CreateDatabase`. Code: [blocks/view/view-query-editor.md](blocks/view/view-query-editor.md), `get_block("view/view-query-editor", { variant })`.
+`Tables` (primary) · `Schema` · `NoTables` · `NoMatch` · `RowNoMatch` · `Query` · `Templates` · `Loading` · `Error` · `TableData` · `ImportCsv` · `CreateDatabase`. Code: [blocks/view/view-query-editor.md](blocks/view/view-query-editor.md), `get_block("view/view-query-editor", { variant })`.
 
 ---
 
@@ -18656,7 +18657,7 @@ LogViewer ships its sub-components attached to the root (`LogViewer.Header`, `Lo
 
 - Views: `data-view` on the root mirrors the model. `waterfall` and `tree` render the tree grid (in `tree` the second column holds the start and duration as text, with no axis, bars, grid lines or minimap); `timeline` renders a listbox of bars in lanes, each bar a named option with its name and duration inside when the bar is wide enough (a narrower bar carries them in its `title`); the first lane of each nesting level below the root starts with a divider (`data-level-start`). While searching, the timeline marks the bars that do not match `data-dimmed` and dims them instead of hiding them; a bar outside the zoom window is `data-outside`, hidden, and left out of the keyboard order. The view switch stays enabled while `loading`.
 - Visual states: `default`, `hover` (row), `focus-visible` (row), `selected` (row and details band), `collapsed` / `expanded` (parent rows), `searching` (rows narrowed, every match's ancestors shown), `loading` (placeholder rows in a `role="status"` region, `aria-busy` on the root, search disabled, no details), `empty` (the package `EmptyState`, small: no spans, or no match with a Clear search action), `error` (failed load).
-- Load states (decision R1-L7-3, roadmap 1.11): the toolbar and the axis stay in every state, so the trace keeps its frame when the spans land or fail. `loading` draws placeholder rows. No spans is the neutral `EmptyState` (No spans in this trace.), and a search that hides every span is its own no-match state with Clear search. A failed load (`error`, `data-error` on the root) is never shown as empty: the `EmptyState` with `severity="danger"` (Couldn't load the trace, the `error` message under it, `role="alert"`) replaces the spans, the search is disabled, the minimap and the details are hidden, and a secondary small Try again button shows when the consumer listens to `retry`. Priority: loading, then error, then spans or empty. Not enough data: one span is still a trace, so there is no separate state.
+- Load states (decision R1-L7-3, roadmap 1.11): the toolbar and the axis stay in every state, so the trace keeps its frame when the spans land or fail. `loading` draws seven placeholder rows. The loading, failed and empty regions are each at least 17rem tall (`min-h-68`, the seven rows fit inside it), and the failed and empty blocks centre in it, so the spans region keeps one height across the load states (R2-E3-1). No spans is the neutral `EmptyState` (No spans in this trace.), and a search that hides every span is its own no-match state with Clear search. A failed load (`error`, `data-error` on the root) is never shown as empty: the `EmptyState` with `severity="danger"` (Couldn't load the trace, the `error` message under it, `role="alert"`) replaces the spans, the search is disabled, the minimap and the details are hidden, and a secondary small Try again button shows when the consumer listens to `retry`. Priority: loading, then error, then spans or empty. Not enough data: one span is still a trace, so there is no separate state.
 - Bar colour on `data-status` (`success`, `error`, `running`) plus `data-root` on a successful root span: root (info), `success`, `error` (danger), `running` (warning).
 - `data-selected` on the selected row; `aria-expanded` on parent rows; `data-bordered`, `data-loading` and `data-error` on the root mirror their props (`data-error` only while not loading).
 - `zoomed` (a window narrower than the run): the axis, the bars and the event markers are placed against the window; a bar outside it is hidden (`data-outside`) while its row stays; the minimap shows the window and Reset zoom.
@@ -18675,6 +18676,7 @@ LogViewer ships its sub-components attached to the root (`LogViewer.Header`, `Lo
 - Rows are 36 px high (44 px on `pointer: coarse`).
 - Colour is never the only signal: a failed span also carries an icon in the row and a Failed tag in the details.
 - Contrast ≥4.5:1 from the semantic text tokens; duration labels use the `-foreground` tokens of their status.
+- WAI-ARIA patterns: `treegrid` (the waterfall and tree views, focus on rows). Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Examples
 
@@ -22657,7 +22659,7 @@ The same change rewrites the `timeline` entry of `packages/ui/src/cli/migrations
 - `data-marker="dot" | "icon" | "custom"` on each Item says which marker renders.
 - Part markers: `data-slot="timeline"`, `timeline-item`, `timeline-marker`, `timeline-connector`, `timeline-title`, `timeline-meta`, `timeline-description`, `timeline-body`, `timeline-group`, `timeline-group-label`.
 - `data-orientation="vertical"` on the root.
-- Load states (decision R1-L7-3, roadmap 1.11): `loading` draws `loadingCount` placeholder items (three by default, `aria-busy`). Empty: the timeline draws its own small `EmptyState` (`emptyTitle`, default No activity yet, and `emptyDescription`) in an item placed before the slot, which CSS shows only while it is the list's only child (`hidden only:block`), so the component never reads its slot (`CODE_QUALITY.md` § 3.6) and the empty state disappears as soon as one item renders. A failed load (`error`, `data-error` on the root) is never shown as empty: the `EmptyState` with `severity="danger"` (Couldn't load the activity, the `error` message under it, `role="alert"`) replaces the items, with a secondary small Try again button when the consumer listens to `retry`; the component fetches nothing. Priority: loading, then error, then items or empty. Not enough data: one event is still a history, so there is no separate state. No match: the timeline has no filter or search of its own; a page that filters the events renders no items and passes a no-match `emptyTitle` (such as No events match these filters). Both titles are headings at `headingLevel` (passed to `EmptyState`, decision OD-1129-3): set it one below the heading of the section or card the timeline sits in, `3` inside a card titled with an `h2`. Groups space themselves from a previous group (`[data-slot=timeline-group] ~`), so the hidden empty item before the first group adds no space.
+- Load states (decision R1-L7-3, roadmap 1.11): `loading` draws `loadingCount` placeholder items (three by default, `aria-busy`). Empty: the timeline draws its own small `EmptyState` (`emptyTitle`, default No activity yet, and `emptyDescription`) in an item placed before the slot, which CSS shows only while it is the list's only child (`hidden only:flex`), so the component never reads its slot (`CODE_QUALITY.md` § 3.6) and the empty state disappears as soon as one item renders. A failed load (`error`, `data-error` on the root) is never shown as empty: the `EmptyState` with `severity="danger"` (Couldn't load the activity, the `error` message under it, `role="alert"`) replaces the items, with a secondary small Try again button when the consumer listens to `retry`; the component fetches nothing. Priority: loading, then error, then items or empty. Loading, empty and failed keep one box: the loading list, the failed item and the empty item are each at least 15rem tall (`min-h-60`), the placeholders sit at the top and the empty and failed blocks centre, so the history does not jump when the load ends or fails (R2-E3-1); a `loadingCount` taller than that grows the box. Not enough data: one event is still a history, so there is no separate state. No match: the timeline has no filter or search of its own; a page that filters the events renders no items and passes a no-match `emptyTitle` (such as No events match these filters). Both titles are headings at `headingLevel` (passed to `EmptyState`, decision OD-1129-3): set it one below the heading of the section or card the timeline sits in, `3` inside a card titled with an `h2`. Groups space themselves from a previous group (`[data-slot=timeline-group] ~`), so the hidden empty item before the first group adds no space.
 
 ## Accessibility
 
@@ -23298,7 +23300,7 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 ## States
 
 - Visual states: `default`, `selected`, `loading`, `empty`, `error`
-- Load states (decision R1-L7-3, roadmap 1.11): precedence is loading, then error, then the cards or empty. `loading` draws six placeholder cards and sets `aria-busy`. Empty (no data) draws the neutral `EmptyState` (`cardList.emptyTitle`), or the `empty` slot. A failed load (`error` set) is never shown as empty: the cards and the select-all give way to a small danger `EmptyState` (`severity="danger"`, `role="alert"`, `__error`) with `cardList.errorTitle`, the `error` message and a secondary Try again button (`__retry`) that emits `retry`, shown only when the app listens to it. No match: CardList has no search or filter of its own, so a filter the app applies that matches nothing is the empty state, with no-match copy passed through the `empty` slot. Not enough data: one card is still data, so there is no separate not-enough-data state.
+- Load states (decision R1-L7-3, roadmap 1.11): precedence is loading, then error, then the cards or empty. `loading` draws two rows of placeholder cards (six in the markup; the cards past the second row are hidden at one and two columns) and sets `aria-busy`. Loading, empty and failed keep one box: each state is at least 15rem tall (`min-h-60`), the two placeholder rows fit inside it, and the empty and failed blocks centre in it, so the list does not jump when the load ends or fails (R2-E3-1). Empty (no data) draws the neutral `EmptyState` (`cardList.emptyTitle`), or the `empty` slot. A failed load (`error` set) is never shown as empty: the cards and the select-all give way to a small danger `EmptyState` (`severity="danger"`, `role="alert"`, `__error`) with `cardList.errorTitle`, the `error` message and a secondary Try again button (`__retry`) that emits `retry`, shown only when the app listens to it. No match: CardList has no search or filter of its own, so a filter the app applies that matches nothing is the empty state, with no-match copy passed through the `empty` slot. Not enough data: one card is still data, so there is no separate not-enough-data state.
 - `data-state` on each card: `selected` | `unselected`; `data-selected` when selected
 - `data-selection` on the root mirrors `selectionMode`; `aria-busy` while loading
 
@@ -24476,6 +24478,7 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including the disabled state.
 - `motion-reduce:transition-none motion-reduce:transform-none` on animated states.
 - Touch target: each button is drawn 28×28 (above the 24×24 minimum of WCAG 2.5.8) so the strip stays compact in a table footer; on a coarse pointer its hit area grows to 28×44 invisibly and the page-size select's to its full width × 44. The width cannot grow because the buttons are butted with no gap; growing the drawn size instead was rejected because it turned the phone footer into an oversized strip that no longer matched the design sample.
+- WAI-ARIA patterns: `pagination` (a named navigation landmark with `aria-current="page"`). Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Examples
 
@@ -25248,7 +25251,7 @@ The three toolbar controls `TableExportButton`, `TableRefreshButton` and `TableL
 - List state contract (CODE_QUALITY § 3.7): the list states render through `ListState` (`size="medium"`, `data-testid="<testId>__state"`), placed after the `role="tree"` element, never inside it. It gets `count` = the visible nodes and `filtered` = `noMatch` is non-empty, and announces each state through the page's one live region (the tree has no `aria-live` of its own).
 - Precedence: `loading` → Skeleton rows (the `list-state` `loading` slot) and no tree; else `error` → the failed state, below the nodes when there are nodes, alone when there are none; else `items` empty → the no-match state when `noMatch` is set, otherwise the `empty` slot; else the tree, followed by the Load more button while `moreRows` or the loading-more row while `loadingMore`.
 - No match: the tree has no search of its own, so the app that filters `items` says so by setting `noMatch`; an empty `items` with `noMatch` empty is no data.
-- Load states (decisions R1-L7-3 and R1-PICKERS, roadmap 1.11): `loading` draws Skeleton rows of the row height through `ListState`. Empty (no data) draws the neutral empty state (`emptyTitle` / `emptyDescription`), or the `empty` slot. A failed load (`error` set) is never shown as empty: `ListState` shows the failed state with the `error` message and a Try again button that emits `retry`, below the nodes when there are nodes and alone when there are none. No match: `noMatch` set while `items` is empty shows the no-match state. Not enough data: one node is still data, so there is no separate not-enough-data state.
+- Load states (decisions R1-L7-3 and R1-PICKERS, roadmap 1.11): `loading` draws Skeleton rows of the row height through `ListState`. Empty (no data) draws the neutral empty state (`emptyTitle` / `emptyDescription`), or the `empty` slot. A failed load (`error` set) is never shown as empty: `ListState` shows the failed state with the `error` message and a Try again button that emits `retry`, below the nodes when there are nodes and alone when there are none. No match: `noMatch` set while `items` is empty shows the no-match state. With no nodes, loading, empty, failed and no match keep one box: the `ListState` is at least 15rem tall (`min-h-60`), the Skeleton rows sit at its top and the other states centre in it (R2-E3-1). Not enough data: one node is still data, so there is no separate not-enough-data state.
 - `data-slot="tree"` on the root.
 - `data-loading` on the root mirrors `loading`; `data-empty` on the root when `items` is empty and not loading.
 - `data-selectable` on the root while selection is on; `data-multiple` while `selectable="multiple"`; `data-size` on the root mirrors `size` and drives every density utility through the `group/tree` variant.
@@ -25793,7 +25796,7 @@ The three toolbar controls `TableExportButton`, `TableRefreshButton` and `TableL
 
 # List State
 
-> The loading, empty, no-match and error rows every component showing a list shares: Select, MultiSelect, Combobox, Command, DropdownMenu, Tree, TransferList, Table and DataTable. It is the one rendering of the list state contract (`contributing/docs/CODE_QUALITY.md` § 3.7). It takes the contract's props (`loading`, `error`, `moreRows`, `loadingMore`, `emptyTitle`, `emptyDescription`, `noMatch`) plus the number of rows the list shows (`count`) and whether a search narrows it (`filtered`), decides which one state to show, renders it and announces it through the page's one live region (`useAnnouncer`, through the shared `useListState` composable in `src/composables/use-list-state`, delivered with this part: `useListState({ loading, error, count, filtered?, loadingMore?, messages })` returns a read-only `view` — `loading`, `error`, `empty`, `no-match` or `ready` — and speaks each change). It shows, in this order: the loading row, the failed row with Try again (`retry`), the no-data or no-match message, and after the rows the loading-more row or a Load more button (`load-more`). It fetches nothing: the app owns the data and answers the two events. Cloudscape gives every collection component the same `statusType` (`loading`, `error`, `finished`) with `loadingText`, `errorText`, `recoveryText` and `onLoadItems`; shadcn leaves the states to the app. ListState is the Cloudscape coverage with our prop names, in one part a component composes instead of a copy per component. What it replaces: the hand-made loading, error and empty rows of Combobox, MultiSelect, Select, Tree and TransferList, and `CommandEmpty`'s text, are rebuilt on it in the pickers lane of run R1. `DataTableStates` (failed and empty) is rebuilt on it in the table lane; `DataTableLoadMore` keeps its scroll-triggered loading and its end line, which a click-only part does not cover, and is the one load-more part a virtual table uses.
+> The loading, empty, no-match and error rows every component showing a list shares: Select, MultiSelect, Combobox, Command, DropdownMenu, Tree, TransferList, Table and DataTable. It is the one rendering of the list state contract (`contributing/docs/CODE_QUALITY.md` § 3.7). It takes the contract's props (`loading`, `error`, `moreRows`, `loadingMore`, `emptyTitle`, `emptyDescription`, `noMatch`, `noMatchDescription`) plus the number of rows the list shows (`count`) and whether a search narrows it (`filtered`), decides which one state to show, renders it and announces it through the page's one live region (`useAnnouncer`, through the shared `useListState` composable in `src/composables/use-list-state`, delivered with this part: `useListState({ loading, error, count, filtered?, loadingMore?, messages })` returns a read-only `view` — `loading`, `error`, `empty`, `no-match` or `ready` — and speaks each change). It shows, in this order: the loading row, the failed row with Try again (`retry`), the no-data or no-match message (the no-match one with the host's way out, such as Clear search or Clear filters, in the `no-match-actions` slot), and after the rows the loading-more row or a Load more button (`load-more`). It fetches nothing: the app owns the data and answers the two events. Cloudscape gives every collection component the same `statusType` (`loading`, `error`, `finished`) with `loadingText`, `errorText`, `recoveryText` and `onLoadItems`; shadcn leaves the states to the app. ListState is the Cloudscape coverage with our prop names, in one part a component composes instead of a copy per component. What it replaces: the hand-made loading, error and empty rows of Combobox, MultiSelect, Select, Tree and TransferList, and `CommandEmpty`'s text, are rebuilt on it in the pickers lane of run R1. `DataTableStates` (failed and empty) is rebuilt on it in the table lane, and `DataTableEmpty`'s no-match block with Clear filters renders through it (run R2, `no-match-actions`); `DataTableLoadMore` keeps its scroll-triggered loading and its end line, which a click-only part does not cover, and is the one load-more part a virtual table uses.
 
 - Import: `import ListState from '@aziontech/ui/list-state'`
 - Category: feedback · Surface: app · Structure: monolithic
@@ -25808,6 +25811,7 @@ The three toolbar controls `TableExportButton`, `TableRefreshButton` and `TableL
 
 - Pass the contract props straight through from the component's own props; pass `count` as the
 - Use `size="small"` inside a picker panel (Select, Command, DropdownMenu): one line per state.
+- Give a no-match state its way out: a Clear search or Clear filters button in `no-match-actions`
 - Keep `error` short and say what failed ("Could not load the regions."); Try again is added for you.
 - Place it outside an element with `role="listbox"` or `role="menu"`: its buttons are not options.
 - Set `aria-busy` on the list element while `loading` or `loadingMore` is on.
@@ -25838,6 +25842,7 @@ The three toolbar controls `TableExportButton`, `TableRefreshButton` and `TableL
 | `emptyTitle` | `string` | `''` | false | Title shown when the list has no rows and no search narrows it. Empty uses the locale catalog. |
 | `emptyDescription` | `string` | `''` | false | Supporting line under the empty title. |
 | `noMatch` | `string` | `''` | false | Text shown when a search or filter leaves no rows. Empty uses the locale catalog. |
+| `noMatchDescription` | `string` | `''` | false | Supporting line under the no-match text, such as how to widen the search. |
 | `count` | `number` | `0` | false | Rows the list shows now. Zero shows the empty or no-match state; a change while filtered is announced as a result count. |
 | `filtered` | `boolean` | `false` | false | A search or filter narrows the list, so zero rows reads as no match and a new count is announced. |
 | `size` | `'small' \| 'medium'` | `'medium'` | false | Size token: `small` is one line per state for a picker panel, `medium` the centred `EmptyState` block for a table or tree. |
@@ -25856,6 +25861,7 @@ The three toolbar controls `TableExportButton`, `TableRefreshButton` and `TableL
 | `loading` | — | Replaces the loading row, for placeholder rows (`Skeleton`) that keep the list's shape. |
 | `error` | { message: string; retry: (event: MouseEvent) => void } | Replaces the failed state; `retry` emits the `retry` event, as the default Try again does. |
 | `empty` | — | Replaces the no-data state (not the no-match state); the default is `emptyTitle` and `emptyDescription`. |
+| `no-match-actions` | — | The no-match state's action, such as Clear search or Clear filters, after the text (`small`) or in the block's actions row (`medium`). Not rendered in any other state. |
 
 ## States
 
@@ -30640,7 +30646,7 @@ Unbound, each one keeps its own local state.
   const splitPanelOpen = ref(true)
   const notice = ref(true)
 
-  const crumbs = [{ label: 'Services', href: '#' }, { label: 'web-app-prod' }]
+  const crumbs = [{ label: 'Services', href: '/services' }, { label: 'web-app-prod' }]
   const searchOpen = ref(false)
   const searchPages = ['Applications', 'Workloads', 'Functions', 'Firewall']
 </script>
@@ -33651,7 +33657,7 @@ with `defineModel`, so their `update:*` events are not hand-declared.
 
 - Give every `DropdownMenu.Item` a unique `value` and handle the root `select` event as `(event, value)`. The panel closes and focus returns to the trigger on its own.
 - `selected` is a display flag. The dropdown never sets it, so derive it from your own state.
-- Use the `command` prop or the `trailing` slot on an option, not both. A `command` shortcut is live while its option is mounted (inside a group, only while the panel is open). Every menu on the page shares one `window` listener, so a shortcut fires one option only: the one in the open menu, else the one whose trigger has focus, else the first registered.
+- Use the `command` prop or the `trailing` slot on an option, not both. A `command` shortcut is live while its option is mounted: an option at the top level or in a `DropdownMenu.Group` is mounted while the panel is closed too (a closed group keeps its options mounted inside a `hidden` element, with no markup of their own), an option in a sub-menu only while that sub-menu is open. Every menu on the page shares one `window` listener, so a shortcut fires one option only: the one in the open menu, else the one whose trigger has focus, else the first registered.
 - Write `DropdownMenu.Item` (also exported as `DropdownMenuItem`); 6.0 removed the `DropdownMenu.Option` alias and the `left` / `right` slots. Items may sit directly in the root: an item outside a group renders inside the panel like a grouped one.
 - Add a `label` to each `DropdownMenu.Group` when there is more than one group. Put search in the root `header` slot and footer actions in `footer`; those regions stay outside the scrolling list.
 - Nest at most two levels of sub-menus; deeper menus are hard to steer with a pointer. Put the `DropdownMenu.Sub` inside a `DropdownMenu.Group`, and the sub-menu's options inside a `DropdownMenu.Group` in `DropdownMenu.SubContent`, the same way as the top level.
@@ -36354,6 +36360,7 @@ packages/ui/src/components/overlay/command/
 - Contrast ≥4.5:1 for card text on `--bg-surface-raised`.
 - `motion-reduce:animate-none` on `animate-popup-scale-*`.
 - Teleported card: binds `dir` and `lang` from the nearest `ConfigProvider` (`usePortalLocale`).
+- WAI-ARIA patterns: `hover-card` (content on hover or focus, WCAG 1.4.13). Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Examples
 
@@ -36659,6 +36666,7 @@ The root `Popover` owns open/closed state, anchoring/placement (exposing the com
 - Touch target ≥40×40 px on the trigger (consumer's element — flagged in docs); the close `IconButton` follows `IconButton`'s own target sizing.
 - Teleported content: the teleported `role="dialog"` panel binds `dir` and `lang` from the nearest `ConfigProvider` (`usePortalLocale`), so it keeps the provider's direction and language although it renders under `body`. With no provider nothing is set and the document's own `dir` and `lang` apply.
 - `PopoverHeader` keeps its `header` tag with `role="none"`, so an open popover does not expose a `banner` landmark (pinned by `src/test/screen-reader.test.ts`).
+- WAI-ARIA patterns: `popover` (a non-modal dialog). Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Examples
 

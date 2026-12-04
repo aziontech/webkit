@@ -33,7 +33,7 @@
   {
    "name": "default",
    "scope": "—",
-   "notes": "The prompt itself: one or more sentences of literal text, drawn without the whitespace that opens and closes the slot (trimmed in the DOM after mount, never by reading the slot vnodes). Also the string the copy control carries."
+   "notes": "The prompt itself: one or more sentences of literal text, drawn without the whitespace that opens and closes the slot: the wrapping prompt is `white-space: pre-line`, which drops the spaces at the start and end of each line in the server markup too, and the DOM text is trimmed after mount (never by reading the slot vnodes), so the copied and announced text matches (R2-E3-4). Also the string the copy control carries."
   }
  ],
  "purpose": "DocPrompt renders text the reader is meant to **run, not read** — the block a documentation page uses when the next step is \"say this to your agent\". It is the one component in this layer whose payload is addressed to a machine, so it is the one that ships an affordance for handing it to one: a copy control wired to the exact string on screen. It is deliberately **not** a code block — a prompt is a sentence, so it carries no language, no gutter, and no syntax highlighting, and it is set in the mono face only to say \"this is the literal text, copy it as it stands\".",

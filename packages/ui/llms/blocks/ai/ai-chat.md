@@ -3522,3 +3522,486 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
   </div>
 </template>
 ```
+
+## `parts/ai-chat-history-actions.vue`
+
+```ts
+<script setup lang="ts">
+  import DropdownMenuGroup from '@aziontech/ui/dropdown-menu-group'
+  import DropdownMenuItem from '@aziontech/ui/dropdown-menu-item'
+  import DropdownMenu from '@aziontech/ui/dropdown-menu-root'
+  import DropdownMenuTrigger from '@aziontech/ui/dropdown-menu-trigger'
+  import IconButton from '@aziontech/ui/icon-button'
+  import Tooltip from '@aziontech/ui/tooltip'
+
+  import type { AiChatThread } from '../sample'
+
+  const props = defineProps<{ thread: AiChatThread }>()
+
+  const emit = defineEmits<{
+    snooze: [event: MouseEvent | KeyboardEvent, id: string]
+    settle: [event: MouseEvent | KeyboardEvent, id: string]
+    discard: [event: MouseEvent | KeyboardEvent, id: string]
+  }>()
+
+  function onSelect(event: MouseEvent | KeyboardEvent, value: string | number) {
+    if (value === 'snooze') emit('snooze', event, props.thread.id)
+    else if (value === 'settle') emit('settle', event, props.thread.id)
+    else if (value === 'discard') emit('discard', event, props.thread.id)
+  }
+</script>
+
+<template>
+  <span class="flex items-center gap-0.5 pointer-coarse:hidden">
+    <Tooltip
+      v-if="thread.draft"
+      key="discard"
+      content="Discard draft"
+    >
+      <IconButton
+        icon="az az-x"
+        aria-label="Discard draft"
+        variant="ghost"
+        size="small"
+        @click="emit('discard', $event, thread.id)"
+      />
+    </Tooltip>
+    <Tooltip
+      key="snooze"
+      :content="thread.snoozed ? 'Unsnooze' : 'Snooze'"
+    >
+      <IconButton
+        icon="az az-clock"
+        :aria-label="thread.snoozed ? 'Unsnooze thread' : 'Snooze thread'"
+        variant="ghost"
+        size="small"
+        @click="emit('snooze', $event, thread.id)"
+      />
+    </Tooltip>
+    <Tooltip
+      key="settle"
+      :content="thread.settled ? 'Reopen' : 'Settle'"
+    >
+      <IconButton
+        icon="az az-check"
+        :aria-label="thread.settled ? 'Reopen thread' : 'Settle thread'"
+        variant="ghost"
+        size="small"
+        @click="emit('settle', $event, thread.id)"
+      />
+    </Tooltip>
+  </span>
+  <span class="hidden pointer-coarse:flex">
+    <DropdownMenu
+      side="bottom"
+      align="end"
+      data-testid="ai-chat-history-actions__menu"
+      @select="onSelect"
+    >
+      <DropdownMenuTrigger>
+        <IconButton
+          icon="az az-ellipsis"
+          aria-label="Thread actions"
+          variant="ghost"
+          size="small"
+        />
+      </DropdownMenuTrigger>
+      <DropdownMenuGroup>
+        <DropdownMenuItem
+          value="snooze"
+          :label="thread.snoozed ? 'Unsnooze' : 'Snooze'"
+        />
+        <DropdownMenuItem
+          value="settle"
+          :label="thread.settled ? 'Reopen' : 'Settle'"
+        />
+      </DropdownMenuGroup>
+      <DropdownMenuGroup v-if="thread.draft">
+        <DropdownMenuItem
+          value="discard"
+          severity="danger"
+          label="Discard draft"
+        />
+      </DropdownMenuGroup>
+    </DropdownMenu>
+  </span>
+</template>
+```
+
+## `parts/ai-chat-history-row.vue`
+
+```ts
+<script setup lang="ts">
+  import HoverCardContent from '@aziontech/ui/hover-card-content'
+  import HoverCard from '@aziontech/ui/hover-card-root'
+  import HoverCardTrigger from '@aziontech/ui/hover-card-trigger'
+  import { computed } from 'vue'
+
+  import { type AiChatProject, type AiChatThread, sampleProducts } from '../sample'
+
+  const props = defineProps<{
+    thread: AiChatThread
+    project?: AiChatProject
+    viewMode: 'detailed' | 'compact'
+  }>()
+
+  const products = computed(() =>
+    props.thread.products.map((key) => sampleProducts[key]).filter((item) => item !== undefined)
+  )
+  const lead = computed(() => products.value[0])
+  const badge = computed(
+    () => props.thread.version ?? (products.value.length > 1 ? String(products.value.length) : '')
+  )
+  const summary = computed(() =>
+    [
+      products.value.map((item) => item.label).join(', '),
+      props.thread.version ? `version ${props.thread.version}` : '',
+      props.thread.environment,
+      props.thread.modelLabel
+    ]
+      .filter(Boolean)
+      .join(' · ')
+  )
+
+  const UNDER_ACTIONS_CLASS =
+    'transition-opacity duration-fast-02 motion-reduce:transition-none pointer-coarse:invisible ' +
+    'group-hover/item:opacity-0 group-focus-within/item:opacity-0 group-data-[active]/item:opacity-0'
+
+  const BESIDE_ACTIONS_CLASS =
+    'pointer-coarse:pe-(--ai-chat-history-actions-width) pointer-fine:group-hover/item:pe-(--ai-chat-history-actions-width) ' +
+    'pointer-fine:group-focus-within/item:pe-(--ai-chat-history-actions-width) pointer-fine:group-data-[active]/item:pe-(--ai-chat-history-actions-width)'
+
+  const TITLE_CLASS = 'min-w-0 truncate text-label-md text-(--text-default)'
+</script>
+
+<template>
+  <span
+    v-if="viewMode === 'detailed'"
+    class="flex w-full min-w-0 flex-col gap-(--spacing-2xs)"
+  >
+    <span class="flex h-5 min-w-0 items-center gap-(--spacing-2xs)">
+      <i
+        v-if="thread.draft"
+        class="az az-square-pen shrink-0 text-body-xs text-(--warning-foreground)"
+        aria-hidden="true"
+      />
+      <span
+        v-if="project"
+        class="inline-flex size-5 shrink-0 items-center justify-center rounded-(--shape-control) bg-(--info) font-mono text-label-xs text-(--info-foreground)"
+        aria-hidden="true"
+      >
+        {{ project.code }}
+      </span>
+      <span
+        class="min-w-0 flex-1 truncate text-label-xs text-(--text-muted)"
+        :class="BESIDE_ACTIONS_CLASS"
+      >
+        {{ project?.title ?? 'No project' }}
+      </span>
+      <time
+        class="shrink-0 text-label-xs text-(--text-muted) tabular-nums"
+        :class="UNDER_ACTIONS_CLASS"
+        >{{ thread.age }}</time
+      >
+    </span>
+
+    <span
+      class="block"
+      :class="TITLE_CLASS"
+    >
+      {{ thread.title }}
+    </span>
+
+    <span class="flex h-5 min-w-0 items-center justify-end">
+      <HoverCard
+        side="end"
+        align="end"
+        :open-delay="300"
+        :close-delay="150"
+      >
+        <HoverCardTrigger>
+          <span
+            class="inline-flex items-center gap-(--spacing-xs) px-(--spacing-2xs) text-label-xs text-(--text-muted)"
+          >
+            <span
+              v-if="lead"
+              class="inline-flex items-center gap-(--spacing-2xs) tabular-nums"
+            >
+              <i
+                :class="[lead.icon, 'text-body-xs leading-none text-(--text-default)']"
+                aria-hidden="true"
+              />
+              <span
+                v-if="badge"
+                :data-version="thread.version ? '' : null"
+                class="data-[version]:font-mono"
+                >{{ badge }}</span
+              >
+            </span>
+            <i
+              :class="[thread.providerIcon, 'text-body-xs leading-none text-(--text-default)']"
+              aria-hidden="true"
+            />
+            <span class="sr-only">{{ summary }}</span>
+          </span>
+        </HoverCardTrigger>
+        <HoverCardContent>
+          <span class="flex max-w-80 min-w-60 flex-col gap-(--spacing-xs)">
+            <span class="text-label-md text-(--text-default)">{{ thread.title }}</span>
+            <span class="flex flex-col gap-(--spacing-2xs) text-body-xs text-(--text-muted)">
+              <span
+                v-for="item in products"
+                :key="item.label"
+                class="flex items-center gap-(--spacing-xs)"
+              >
+                <i
+                  :class="[item.icon, 'w-5 text-center leading-none text-(--text-default)']"
+                  aria-hidden="true"
+                />
+                <span>{{ item.label }}</span>
+                <span
+                  v-if="thread.version && item === lead"
+                  class="font-mono text-(--text-default)"
+                  >{{ thread.version }}</span
+                >
+              </span>
+              <span class="flex items-center gap-(--spacing-xs)">
+                <i
+                  class="az az-globe w-5 text-center leading-none"
+                  aria-hidden="true"
+                />
+                <span>{{ thread.environment }}</span>
+              </span>
+              <span class="flex items-center gap-(--spacing-xs)">
+                <i
+                  :class="[
+                    thread.providerIcon,
+                    'w-5 text-center leading-none text-(--text-default)'
+                  ]"
+                  aria-hidden="true"
+                />
+                <span>{{ thread.modelLabel }}</span>
+              </span>
+            </span>
+            <span
+              v-if="thread.changes?.length"
+              class="flex flex-col gap-(--spacing-2xs) border-t border-(--border-default) pt-(--spacing-xs)"
+            >
+              <span
+                v-for="change in thread.changes"
+                :key="change.ref"
+                class="flex items-center gap-(--spacing-xs) text-body-xs text-(--text-muted)"
+              >
+                <i
+                  class="az az-git-pull-request shrink-0 leading-none"
+                  aria-hidden="true"
+                />
+                <span class="shrink-0 font-mono text-(--text-default)">{{ change.ref }}</span>
+                <span class="min-w-0 flex-1 truncate">{{ change.title }}</span>
+              </span>
+            </span>
+          </span>
+        </HoverCardContent>
+      </HoverCard>
+    </span>
+  </span>
+
+  <span
+    v-else
+    class="flex w-full min-w-0 items-center gap-(--spacing-xs)"
+  >
+    <i
+      v-if="thread.draft"
+      class="az az-square-pen shrink-0 text-body-xs text-(--warning-foreground)"
+      aria-hidden="true"
+    />
+    <span
+      class="flex-1"
+      :class="[TITLE_CLASS, BESIDE_ACTIONS_CLASS]"
+    >
+      {{ thread.title }}
+    </span>
+    <span
+      class="flex shrink-0 items-center gap-(--spacing-xs)"
+      :class="UNDER_ACTIONS_CLASS"
+    >
+      <i
+        v-if="lead"
+        :class="[lead.icon, 'text-body-xs leading-none text-(--text-muted)']"
+        aria-hidden="true"
+      />
+      <time class="text-label-xs text-(--text-muted) tabular-nums">{{ thread.age }}</time>
+    </span>
+    <span class="sr-only">{{ summary }}</span>
+  </span>
+</template>
+```
+
+## `parts/ai-chat-project-filter.vue`
+
+```ts
+<script setup lang="ts">
+  import Button from '@aziontech/ui/button'
+  import IconButton from '@aziontech/ui/icon-button'
+  import Input from '@aziontech/ui/input'
+  import PopoverContent from '@aziontech/ui/popover-content'
+  import Popover from '@aziontech/ui/popover-root'
+  import PopoverTrigger from '@aziontech/ui/popover-trigger'
+  import { computed, ref, watch } from 'vue'
+
+  import type { AiChatProject } from '../sample'
+
+  const props = defineProps<{
+    projects: AiChatProject[]
+  }>()
+
+  const emit = defineEmits<{
+    'toggle-pin': [id: string]
+  }>()
+
+  const selected = defineModel<string>({ default: '' })
+  const open = ref(false)
+  const query = ref('')
+
+  const activeProject = computed(() => props.projects.find((item) => item.id === selected.value))
+  const filtered = computed(() => {
+    const needle = query.value.trim().toLowerCase()
+    const list = props.projects.filter(
+      (item) =>
+        !needle ||
+        item.title.toLowerCase().includes(needle) ||
+        item.code.toLowerCase().includes(needle)
+    )
+    return [...list].sort((a, b) => Number(Boolean(b.pinned)) - Number(Boolean(a.pinned)))
+  })
+
+  function choose(id: string) {
+    selected.value = id
+    open.value = false
+  }
+
+  watch(open, (isOpen) => {
+    if (!isOpen) query.value = ''
+  })
+</script>
+
+<template>
+  <Popover
+    v-model:open="open"
+    side="bottom"
+    align="start"
+    size="small"
+  >
+    <PopoverTrigger>
+      <Button
+        v-if="activeProject"
+        variant="ghost"
+        size="small"
+        :aria-label="`Filter by project: ${activeProject.title}`"
+        class="shrink-0"
+      >
+        <span
+          class="inline-flex size-5 items-center justify-center rounded-(--shape-control) bg-(--info) font-mono text-label-xs text-(--info-foreground)"
+        >
+          {{ activeProject.code }}
+        </span>
+      </Button>
+      <IconButton
+        v-else
+        icon="az az-filter"
+        aria-label="Filter by project"
+        variant="ghost"
+        size="small"
+      />
+    </PopoverTrigger>
+    <PopoverContent>
+      <div class="flex flex-col gap-(--spacing-xs) p-(--spacing-xs)">
+        <Input
+          v-model="query"
+          size="small"
+          placeholder="Search projects..."
+          aria-label="Search projects"
+          role="searchbox"
+          autocomplete="off"
+        >
+          <template #leading>
+            <i
+              class="az az-search"
+              aria-hidden="true"
+            />
+          </template>
+        </Input>
+        <div class="flex max-h-72 flex-col gap-0.5 overflow-y-auto">
+          <Button
+            variant="ghost"
+            size="small"
+            icon="az az-folder"
+            class="w-full"
+            @click="choose('')"
+          >
+            <span class="min-w-0 flex-1 truncate text-start">All projects</span>
+            <i
+              v-if="selected === ''"
+              class="az az-check shrink-0 text-body-sm text-(--primary)"
+              aria-hidden="true"
+            />
+          </Button>
+          <div
+            v-for="project in filtered"
+            :key="project.id"
+            class="group/proj flex items-center gap-(--spacing-2xs)"
+          >
+            <Button
+              variant="ghost"
+              size="small"
+              class="min-w-0 flex-1"
+              @click="choose(project.id)"
+            >
+              <span
+                class="relative inline-flex size-5 shrink-0 items-center justify-center rounded-(--shape-control) bg-(--info) font-mono text-label-xs text-(--info-foreground)"
+              >
+                {{ project.code }}
+                <i
+                  v-if="selected === project.id"
+                  class="az az-circle-check absolute -end-1 -bottom-1 rounded-full bg-(--bg-surface-raised) text-label-xs leading-none text-(--primary)"
+                  aria-hidden="true"
+                />
+              </span>
+              <span class="min-w-0 flex-1 truncate text-start">{{ project.title }}</span>
+              <i
+                :class="[
+                  project.inCloud ? 'az az-cloud' : 'az az-server',
+                  'shrink-0 text-body-xs text-(--text-muted)'
+                ]"
+                aria-hidden="true"
+              />
+            </Button>
+            <span
+              class="shrink-0 transition-opacity motion-reduce:transition-none"
+              :class="
+                project.pinned
+                  ? 'opacity-100'
+                  : 'opacity-0 group-hover/proj:opacity-100 focus-within:opacity-100'
+              "
+            >
+              <IconButton
+                icon="az az-pin"
+                :aria-label="project.pinned ? `Unpin ${project.title}` : `Pin ${project.title}`"
+                variant="ghost"
+                size="small"
+                @click.stop="emit('toggle-pin', project.id)"
+              />
+            </span>
+          </div>
+          <p
+            v-if="!filtered.length"
+            class="m-0 px-(--spacing-sm) py-(--spacing-sm) text-center text-body-xs text-(--text-muted)"
+          >
+            No matching projects.
+          </p>
+        </div>
+      </div>
+    </PopoverContent>
+  </Popover>
+</template>
+```
