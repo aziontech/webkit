@@ -3,13 +3,13 @@ name: footer
 category: layout
 structure: composition
 status: implemented
-spec_version: 9
+spec_version: 10
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=5467-1638
   node_id: 5467:1638
-checksum: 429a67af652ec3757083a940110cf5539429374aa084eed2e5d12f61e00622af
+checksum: 4e1b8886ea0ed53b27ea2b17fa8012163f03532dfd0f4696d19c5d83d6afd063
 created: 2026-08-10
-last_updated: 2026-11-27
+last_updated: 2026-12-04
 ---
 
 # Footer — Component Spec
@@ -238,7 +238,7 @@ Tree-shaking alternative — the standalone root and each sub-component from its
 - The home link (`homeHref`) is a native anchor named by `homeAriaLabel` (locale fallback `footer.home`), so the logo link always has a name; the brand mark inside it is decoration of that name.
 - Contrast ≥4.5:1 for column titles and links on `--bg-canvas`.
 - `motion-reduce:transition-none` on the link color transition.
-- Touch target: text links are drawn at their text height with `--spacing-xs` between them on a fine pointer, and a hidden `data-slot="touch-target"` span inside the anchor makes each hit area at least 24 px tall (WCAG 2.5.8) without moving the text; on a coarse pointer each link is 44 px tall (`pointer-coarse:min-h-11`) and the column drops its gap, so the links tile the column without overlapping.
+- Touch target: text links are drawn at their text height with `--spacing-xs` between them on a fine pointer, and a hidden `data-slot="touch-target"` span inside the anchor makes each hit area at least 24 px tall (WCAG 2.5.8) without moving the text; on a coarse pointer each link is at least 44 px tall and 44 px wide (`pointer-coarse:min-h-11 pointer-coarse:min-w-11`, so a short label such as `npm` still meets TT01) and the column drops its gap, so the links tile the column without overlapping.
 
 ## Examples
 
