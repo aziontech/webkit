@@ -64,6 +64,7 @@
     :autocomplete="autocomplete"
     :readonly="readonly"
     :data-testid="testId"
+    dir="auto"
     v-bind="{ ...controlState, ...autofillHints, ...$attrs }"
     :id="controlId"
     :aria-describedby="describedBy"
