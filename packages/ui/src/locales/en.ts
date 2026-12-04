@@ -108,8 +108,7 @@ export const browserFrame = {
 } as const
 
 export const buttonGroup = {
-  moreActions: 'More actions',
-  pressed: 'On'
+  moreActions: 'More actions'
 } as const
 
 export const integrationCard = {

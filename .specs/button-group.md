@@ -3,11 +3,11 @@ name: button-group
 category: action
 structure: monolithic
 status: implemented
-spec_version: 8
+spec_version: 9
 template: 2
-checksum: d782f66803046808730c3639e052298a8f86b3d75592ea32bbf187a118bdea55
+checksum: 755bc46e3d6f349d29ca4fb026a70428e35eab87115a75f0a2da5b0d1aa1d035
 created: 2026-11-11
-last_updated: 2026-11-27
+last_updated: 2026-12-04
 ---
 
 # ButtonGroup — Component Spec
@@ -124,7 +124,7 @@ Item shapes: `{ id, label, icon, disabled?, loading? }` (action, `type` omitted 
 
 - Visual states per item: `default`, `hover`, `focus-visible`, `pressed` (toggle, `data-pressed`, `--bg-selected`), `loading` (action), `disabled`.
 - Root data attributes: `data-variant`, `data-size`; each item `data-slot="button-group-item"` with `data-id="<id>"`.
-- Overflow: a pressed toggle shows a check and a hidden "On" in the More actions menu; a menu item becomes a labelled group of its options.
+- Overflow: a toggle moved into the More actions menu is a `DropdownMenuItem type="checkbox"` (`menuitemcheckbox` with `aria-checked` from `pressed`, its check drawn by the menu), so its toggle role and its off state survive; choosing it keeps the menu open. A menu item becomes a labelled group of its options.
 
 ## Motion & Animations
 
@@ -150,7 +150,7 @@ _none_ — tooltips, menus and the loading spinner bring their own motion with `
 - `role="toolbar"` with `aria-orientation="horizontal"` and a mandatory accessible name: `aria-label` (static or bound) or `aria-labelledby`. `azion-ui/require-accessible-name` flags a ButtonGroup with neither, and an empty name renders no `aria-label` attribute.
 - Keyboard map: one tab stop (the last focused item, else the first enabled); `ArrowRight` / `ArrowLeft` move and wrap (swapped under `dir="rtl"` through `logicalArrowKey`); `Home` / `End` jump to the ends; `Enter` / `Space` activate; on a menu item `Enter`, `Space` or `ArrowDown` open the menu, `Escape` closes it and returns focus to its button.
 - Each icon button's accessible name is its `label`; the tooltip shows the same text on hover and focus.
-- Toggles expose `aria-pressed`; the pressed fill is backed by an outline in forced colors.
+- Toggles expose `aria-pressed`; the pressed fill is backed by an outline in forced colors. In the overflow menu they are `menuitemcheckbox` items with `aria-checked`.
 - Disabled items leave the roving order; loading actions keep focus and announce through the button's busy state.
 - Contrast: icon buttons follow `IconButton` (≥ 3:1 for the glyph, ≥ 4.5:1 for focus ring and labels).
 - WAI-ARIA patterns: `toolbar`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.

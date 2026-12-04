@@ -328,8 +328,7 @@ export const es: Messages = {
     heightValue: '{value} píxeles de alto'
   },
   buttonGroup: {
-    moreActions: 'Más acciones',
-    pressed: 'Activado'
+    moreActions: 'Más acciones'
   },
   integrationCard: {
     byVendor: 'por {vendor}',

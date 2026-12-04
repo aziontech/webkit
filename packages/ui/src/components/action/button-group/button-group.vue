@@ -328,6 +328,8 @@
             :value="item.id"
             :label="item.label"
             :disabled="item.disabled"
+            :type="isToggle(item) ? 'checkbox' : 'default'"
+            :selected="isToggle(item) && Boolean(item.pressed)"
           >
             <template #leading>
               <i
@@ -335,16 +337,6 @@
                 class="w-4 text-center"
                 aria-hidden="true"
               />
-            </template>
-            <template
-              v-if="isToggle(item) && item.pressed"
-              #trailing
-            >
-              <i
-                class="az az-check text-(--text-default)"
-                aria-hidden="true"
-              />
-              <span class="sr-only">{{ t('buttonGroup.pressed') }}</span>
             </template>
           </DropdownMenuItem>
         </template>

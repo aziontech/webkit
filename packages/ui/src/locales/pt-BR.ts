@@ -328,8 +328,7 @@ export const ptBR: Messages = {
     heightValue: '{value} pixels de altura'
   },
   buttonGroup: {
-    moreActions: 'Mais ações',
-    pressed: 'Ativado'
+    moreActions: 'Mais ações'
   },
   integrationCard: {
     byVendor: 'por {vendor}',

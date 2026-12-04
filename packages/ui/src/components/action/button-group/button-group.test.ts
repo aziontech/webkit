@@ -27,7 +27,10 @@ const items: ButtonGroupItem[] = [
 const buttons = (root: HTMLElement) =>
   Array.from(root.querySelectorAll<HTMLButtonElement>('[data-slot="button-group-item"]'))
 
-const menuItems = () => Array.from(document.body.querySelectorAll<HTMLElement>('[role="menuitem"]'))
+const menuItems = () =>
+  Array.from(
+    document.body.querySelectorAll<HTMLElement>('[role="menuitem"], [role="menuitemcheckbox"]')
+  )
 
 describe('ButtonGroup', () => {
   it('renders a named toolbar with one icon button per item', () => {
@@ -133,11 +136,13 @@ describe('ButtonGroup', () => {
     await waitFor(() => expect(menuItems().length).toBe(4))
     expect(menuItems().map((m) => m.textContent?.trim())).toEqual([
       'Disabled',
-      'Wrap linesOn',
+      'Wrap lines',
       'As .js',
       'As .zip'
     ])
     expect(menuItems()[0]!.getAttribute('aria-disabled')).toBe('true')
+    expect(menuItems()[1]!.getAttribute('role')).toBe('menuitemcheckbox')
+    expect(menuItems()[1]!.getAttribute('aria-checked')).toBe('true')
     await fireEvent.click(menuItems()[1]!)
     const toggles = view.emitted('toggle') as [Event, { id: string; pressed: boolean }][]
     expect(toggles).toHaveLength(1)
