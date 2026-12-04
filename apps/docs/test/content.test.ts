@@ -13,9 +13,11 @@ import {
   markdownParts,
   pairWord,
   renderGuidelinesFile,
+  renderMarkdownFile,
   SPEC_SECTIONS,
   splitLead,
-  stripReviewerNotes
+  stripReviewerNotes,
+  waysIn
 } from '../plugins/content.ts'
 import { readBlocks, readCatalog } from '../plugins/paths.ts'
 import { usageKey, usageSections } from '../src/lib/token-usage.ts'
@@ -330,4 +332,42 @@ test('a link to a repository file opens a new tab and says so', async () => {
     /<a href="https:\/\/github\.com\/aziontech\/webkit\/[^"]+" target="_blank" rel="noopener noreferrer">the rules<span class="sr-only"> \(opens in a new tab\)<\/span><\/a>/
   )
   assert.match(html, /<a href="#start">the start<\/a>/)
+})
+
+test('a component page lists its ways in from the catalog channels, agents on every component', () => {
+  const catalog = readCatalog()
+  const ways = (name: string) => waysIn(catalog.imports[name] ?? { import: '', kind: 'component' })
+  assert.deepEqual(ways('stat-tile'), ['app', 'docs', 'site', 'chat', 'agent'])
+  assert.deepEqual(ways('doc-callout'), ['app', 'docs', 'agent'])
+  assert.deepEqual(ways('hero-section'), ['app', 'site', 'agent'])
+  assert.deepEqual(ways('data-table'), ['app', 'agent'])
+  assert.deepEqual(ways('button'), ['app', 'chat', 'agent'])
+  assert.deepEqual(ways('alert'), ['app', 'chat', 'agent'])
+  assert.deepEqual(ways('tabs'), ['app', 'agent'])
+  const page = readFileSync(new URL('../src/pages/component-page.vue', import.meta.url), 'utf8')
+  assert.match(page, /href="\/product-ui\/ways-to-use"/)
+  assert.match(page, /aria-labelledby="ways-in-label"/)
+})
+
+test('the Generative UI page renders its tree example, the A2UI mapping and its Do / Don’t', async () => {
+  const file = fileURLToPath(new URL('../../../packages/ui/docs/GENERATIVE_UI.md', import.meta.url))
+  const { parts, title, toc } = await renderMarkdownFile(file)
+  assert.equal(title, 'Generative UI')
+  const code = parts.flatMap((part) => ('code' in part ? [part.code] : []))
+  const tree = code.find((block) => block.lang === 'json' && block.code.includes('StatTileGroup'))
+  assert.ok(tree, 'the full tree example is a JSON code part')
+  const nodes = JSON.parse(tree.code) as { component: string }[]
+  assert.deepEqual(
+    nodes.map((node) => node.component),
+    ['StatTileGroup', 'KeyValueList', 'Button']
+  )
+  assert.match(tree.html, /StatTile/)
+  const pairs = parts.flatMap((part) => ('pair' in part ? [part.pair] : []))
+  assert.equal(pairs.length, 1)
+  assert.equal(pairs[0]?.type, 'guidance')
+  assert.match(pairs[0]?.do ?? '', /allow-list/)
+  assert.match(pairs[0]?.dont ?? '', /v-html/)
+  const html = parts.flatMap((part) => ('html' in part ? [part.html] : [])).join('')
+  assert.match(html, /a2uiComponentMap[\s\S]*<table[^>]*>[\s\S]*<code>Button<\/code>/)
+  assert.ok(toc.some((heading) => heading.id === 'a2ui'))
 })

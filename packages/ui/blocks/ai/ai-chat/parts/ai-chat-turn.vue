@@ -17,14 +17,16 @@
   import Sources from '@aziontech/ui/sources'
   import StreamingResponse from '@aziontech/ui/streaming-response'
   import { toast } from '@aziontech/ui/toast'
+  import type { UseAiChatToolsReturn } from '@aziontech/ui/use-ai-chat-tools'
   import type { UseAiChatVersionsReturn } from '@aziontech/ui/use-ai-chat-versions'
   import {
     activitiesBefore,
     type AiChatMessage,
-    type AiChatQuestion,
     type AiChatSegment,
+    type AiChatStructuredView,
     type AiChatTool,
     type AiChatToolCallPart,
+    type AiChatToolView,
     type AiChatUiResourcePart,
     segmentsOf,
     textOf
@@ -45,9 +47,7 @@
     ready: boolean
     stopped: boolean
     versions: UseAiChatVersionsReturn
-    questions?: AiChatQuestion[]
-    askOf: (call: AiChatToolCallPart) => AiChatQuestion
-    editOf: (call: AiChatToolCallPart) => string
+    chatTools: UseAiChatToolsReturn
     resolveAppUrl?: (resource: McpAppFrameResource) => string | Promise<string>
   }>()
 
@@ -58,12 +58,6 @@
     branch: [event: MouseEvent | KeyboardEvent]
     'edit-prompt': [event: MouseEvent | KeyboardEvent, text: string]
     'version-change': [messages: AiChatMessage[]]
-    'answer-tool': [event: Event, call: AiChatToolCallPart, value: string]
-    edit: [call: AiChatToolCallPart, text: string]
-    approve: [event: MouseEvent, call: AiChatToolCallPart, text: string]
-    deny: [event: MouseEvent, call: AiChatToolCallPart]
-    answer: [event: Event, question: AiChatQuestion, value: string]
-    skip: [question: AiChatQuestion]
     'app-message': [
       message: McpAppFrameMessage,
       part: AiChatUiResourcePart,
@@ -76,6 +70,10 @@
   defineSlots<{
     /** Content after an assistant response. */
     end?(): unknown
+    /** Your own view of a tool's result, under the call's row. */
+    tool?(props: AiChatToolView): unknown
+    /** Your own view of a structured answer, in place of its JSON. */
+    structured?(props: AiChatStructuredView): unknown
   }>()
 
   const reasonOpen = ref(false)
@@ -170,19 +168,34 @@
         :call="segment.call"
         :result="segment.result"
         :tool="toolOf(segment.call)"
-        :ask="askOf(segment.call)"
-        :edit="editOf(segment.call)"
+        :ask="chatTools.askOf(segment.call)"
+        :edit="chatTools.editOf(segment.call)"
         :busy="busy"
-        @answer="(event, value) => emit('answer-tool', event, segment.call, value)"
-        @edit="(text) => emit('edit', segment.call, text)"
-        @approve="(event, text) => emit('approve', event, segment.call, text)"
-        @deny="(event) => emit('deny', event, segment.call)"
-      />
+        @answer="(event, value) => chatTools.answerTool(event, segment.call, value)"
+        @edit="(text) => chatTools.setEdit(segment.call, text)"
+        @approve="(event, text) => chatTools.approve(event, segment.call, text)"
+        @deny="(event) => chatTools.deny(event, segment.call)"
+      >
+        <template #tool="view">
+          <slot
+            name="tool"
+            v-bind="view"
+            :tool="tools[view.call.name]"
+          />
+        </template>
+      </AiChatToolSegment>
       <AiChatMediaSegment
         v-else-if="isMedia(segment)"
         :segment="segment"
         :trusted="turn.role === 'user'"
-      />
+      >
+        <template #structured="view">
+          <slot
+            name="structured"
+            v-bind="view"
+          />
+        </template>
+      </AiChatMediaSegment>
       <McpAppFrame
         v-else-if="segment.type === 'app'"
         :ref="(el) => setAppFrame(segment.key, el)"
@@ -266,11 +279,11 @@
     </template>
   </ChatMessage>
   <ChatMessage
-    v-if="questions?.length"
+    v-if="chatTools.questions.value[turn.id]?.length"
     from="assistant"
   >
     <AgentQuestion
-      v-for="question in questions"
+      v-for="question in chatTools.questions.value[turn.id]"
       :key="question.id"
       v-model="answers[question.id]"
       :title="question.title"
@@ -279,8 +292,8 @@
       :status="question.status"
       :error="question.error"
       :skippable="question.bound"
-      @submit="(event, value) => emit('answer', event, question, value)"
-      @skip="emit('skip', question)"
+      @submit="(event, value) => chatTools.answer(event, question, value)"
+      @skip="chatTools.skip(question)"
     />
   </ChatMessage>
   <FeedbackReasonDialog

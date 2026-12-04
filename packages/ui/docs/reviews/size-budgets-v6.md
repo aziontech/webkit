@@ -5091,6 +5091,22 @@ Budget-raise: site-layout 92.65 KB → 92.75 KB (measured 92.65 KB, over by roun
 
 Budget-raise: site-header-section 61.35 KB → 61.45 KB (measured 61.36 KB): the same `lang` on SidebarMenu rows (R1-ILANG-1), which the section bundles for its phone menu.
 
+## Generative UI run, lane fix (2026-12-03)
+
+Budget-raise: llms-full.txt 2,750,000 → 2,765,000 bytes (measured 2,760,302): the `GenerativeView` component page (preview, GU-9; about 13 KB after its spec's Purpose and States were cut to the contract), the Generative UI and Ways to use foundation entries, and the AI chat blocks' `tool` and `structured` slots (GU-6).
+
+Budget-raise: package unpacked 36,975,000 → 37,140,000 bytes (measured 37,102,827): the generative UI run: `catalog/generative.json` (36 KB), `GenerativeView` and its catalog and llms pages, `utils/generative` and `utils/a2ui`, the Generative UI guide, the `azion-ui-generative-ready` rule and the `azion-ui-generative-ui` skill.
+
+Budget-raise: package packed 9,360,000 → 9,395,000 bytes (measured 9,385,383): the same generative UI files, packed.
+
+The `generative-view` entry is new at 15.6 KB (measured 15.59 KB), not a raise: about 9.5 KB is the view's own code, and 6 KB are the locale strings and the bundler runtime it shares with the lazy catalog components; `.specs/generative-view.md` records it.
+
+Budget-raise: config-provider 15.2 KB → 15.35 KB (measured 15.31 KB): the 11 `generativeView` strings (GU-10) the provider ships in its English catalog, the notices and placeholders of the generated view.
+
+Budget-raise: locales-pt-BR 13.5 KB → 13.65 KB (measured 13.62 KB): the same 11 `generativeView` strings in Portuguese.
+
+Budget-raise: locales-es 13.65 KB → 13.8 KB (measured 13.77 KB): the same 11 `generativeView` strings in Spanish.
+
 ## Motion review (2026-12-02)
 
 Budget-raise: app-layout 24.75 KB → 24.8 KB (measured 24.77 KB): useAppNavigation returns `currentPage`, the page key the shells use (MO-4).
@@ -5188,3 +5204,19 @@ Budget-raise: doc-layout 83.6 KB → 83.7 KB (measured 83.60 KB): the page entra
 Budget-raise: command 35.45 KB → 35.55 KB (measured 35.47 KB): the highlight moves to the first visible row when the filter hides the highlighted one, so Enter after fast typing opens the top result.
 
 Budget-raise: command-root 27.85 KB → 27.95 KB (measured 27.86 KB): the same first-visible-row highlight as command.
+
+## Generative UI media and the 6.0 branch (2026-12-03)
+
+Budget-raise: generative-view 15.6 KB → 17.4 KB (measured 17.35 KB): GenerativeView carries the shared English catalog and the scene registry, which gained the FlowDiagram layout, zoom and move strings and the architecture scenes (AM-8, AM-9: +1.53 KB), and FilePreview's Download now saves the file inside a generated view (GU-17: +0.23 KB).
+
+Budget-raise: config-provider 15.4 KB → 15.5 KB (measured 15.46 KB): the provider's English catalog holds both the 11 `generativeView` strings (GU-10) and the FlowDiagram layout, zoom and move strings (AM-8, AM-9).
+
+Budget-raise: locales-pt-BR 13.75 KB → 13.8 KB (measured 13.78 KB): the same `generativeView` and FlowDiagram strings in Portuguese.
+
+Budget-raise: locales-es 13.9 KB → 13.95 KB (measured 13.93 KB): the same `generativeView` and FlowDiagram strings in Spanish.
+
+Budget-raise: llms-full.txt 2,765,000 → 2,780,000 bytes (measured 2,776,347): the FlowDiagram architecture pages (AM-1 to AM-10) and the media components' chat channel and URL rule (GU-17) in the full text.
+
+Budget-raise: package unpacked 37,140,000 → 37,385,000 bytes (measured 37,344,296): the FlowDiagram architecture shapes, icons and pages, the motion review, and the media components in `catalog/generative.json` (GU-17).
+
+Budget-raise: package packed 9,395,000 → 9,450,000 bytes (measured 9,440,545): the same files, packed.

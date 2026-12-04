@@ -25,6 +25,7 @@ import {
 } from './lib/catalog-references.mjs'
 import { buildAliases, buildRenamed, removedNames, retiredNames } from './lib/naming.mjs'
 import { CHANNELS, channelsOf } from './lib/content-channels.mjs'
+import { buildGenerativeCatalog, GENERATIVE_FILE } from './lib/generative-catalog.mjs'
 import { SURFACES, surfaceFromTarget } from './lib/surfaces.mjs'
 import { sameVariant } from '../src/catalog/queries.js'
 import { entryKeywords } from '../../icons/scripts/lib/icon-keywords.mjs'
@@ -965,6 +966,14 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     process.exit(1)
   }
   const { catalog, files } = splitCatalog(full)
+  const generative = buildGenerativeCatalog()
+  if (generative.problems.length) {
+    process.stderr.write(
+      `✖ ${generative.problems.length} problem(s) in the chat channel (scripts/lib/content-channels.mjs CHAT_COMPONENTS):\n  ${generative.problems.join('\n  ')}\n`
+    )
+    process.exit(1)
+  }
+  files[GENERATIVE_FILE] = generative.catalog
   const view = catalogView(catalog, (file) => JSON.parse(serialize(files[file])))
   const undocumented = undocumentedExports(view, buildLlms(view))
   if (undocumented.length) {

@@ -1498,6 +1498,20 @@ export const artifactPreview = {
   copy: 'Copy {title}'
 } as const
 
+export const generativeView = {
+  label: 'Generated view',
+  invalidTitle: "{component} can't be shown",
+  invalidIssue: 'Check {path}.',
+  unknownTitle: "{component} isn't available here",
+  unknownIssue: 'This view can only show components from its catalog.',
+  loadErrorTitle: "{component} couldn't be loaded",
+  loadErrorIssue: 'Try again later.',
+  renderErrorIssue: "Its data couldn't be drawn.",
+  tooLargeTitle: 'This view is too large to show',
+  catalogErrorTitle: "This view couldn't be loaded",
+  catalogErrorIssue: 'Try again later.'
+} as const
+
 export const mcpAppFrame = {
   loading: 'Loading {title}',
   errorTitle: "{title} can't be shown",
@@ -1845,6 +1859,7 @@ export const en = {
   artifactCanvas,
   artifactPreview,
   mcpAppFrame,
+  generativeView,
   attributeEditor,
   avatar,
   avatarGroup,

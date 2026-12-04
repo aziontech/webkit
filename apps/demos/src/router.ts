@@ -116,6 +116,21 @@ const routes: RouteRecordRaw[] = [
     meta: { shell: 'copilot', title: 'Agent' }
   },
   {
+    path: '/assistant/mcp-app',
+    name: 'assistant-mcp-app',
+    component: () => import('./pages/ai-chat-mcp-app-page.vue'),
+    meta: { shell: 'copilot', title: 'Agent' }
+  },
+  {
+    path: '/workloads/storefront',
+    name: 'workload',
+    component: () => import('./pages/ai-chat-drawer-page.vue'),
+    meta: {
+      title: 'storefront - Workloads',
+      breadcrumbs: [{ label: 'Workloads' }, { label: 'storefront' }]
+    }
+  },
+  {
     path: '/settings/api-keys',
     name: 'api-keys',
     component: () => import('./pages/settings-api-key-page.vue'),

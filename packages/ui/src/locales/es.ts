@@ -45,6 +45,19 @@ export const es: Messages = {
     errorTitle: 'No se puede mostrar {title}',
     errorDescription: 'La app se bloqueó o no se pudo cargar aquí.'
   },
+  generativeView: {
+    label: 'Vista generada',
+    invalidTitle: 'No se puede mostrar {component}',
+    invalidIssue: 'Revisa {path}.',
+    unknownTitle: '{component} no está disponible aquí',
+    unknownIssue: 'Esta vista solo puede mostrar componentes de su catálogo.',
+    loadErrorTitle: 'No se pudo cargar {component}',
+    loadErrorIssue: 'Inténtalo de nuevo más tarde.',
+    renderErrorIssue: 'No se pudieron dibujar sus datos.',
+    tooLargeTitle: 'Esta vista es demasiado grande para mostrarla',
+    catalogErrorTitle: 'No se pudo cargar esta vista',
+    catalogErrorIssue: 'Inténtalo de nuevo más tarde.'
+  },
   chatMessage: {
     user: 'Tú',
     assistant: 'Asistente de IA',

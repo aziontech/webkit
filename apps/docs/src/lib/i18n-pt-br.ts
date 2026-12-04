@@ -100,6 +100,12 @@ export const ptBR: Messages = {
   install: 'Adicionar ao projeto',
   states: 'Estados',
   stabilityPreview: 'Prévia',
+  waysIn: 'Formas de usar',
+  waysInApp: 'App (Vue)',
+  waysInDocs: 'Docs (Markdown)',
+  waysInSite: 'Site (JSON da página)',
+  waysInChat: 'Chat',
+  waysInAgent: 'Agentes',
   previewNote: 'Prévia: a API ainda pode mudar em uma versão minor até ser marcada como GA.',
   previewLink: 'Como funcionam prévia e GA',
   guidelines: 'Diretrizes',
@@ -315,6 +321,16 @@ export const ptBR: Messages = {
     'As páginas de Brand e Content são só em inglês e mudam com frequência, por isso não vão no pacote npm. Os agentes as leem neste site: o /llms.txt as lista em Brand and content, cada uma em /llms/brand/<página>.md ou /llms/content/<página>.md. Uso do logo, cores, voz e nomes de produtos vêm de lá.',
   planned: {
     ...en.planned,
+    productUiWaysToUse: {
+      title: 'Formas de usar um componente',
+      summary: 'Um componente, quatro formas: app, página de docs, site e agente de IA.',
+      lead: 'Como o mesmo componente chega a um app, a uma página de docs, a uma página do site e a um agente de IA, e que tipo de componente usa cada forma.'
+    },
+    aiGenerativeUi: {
+      title: 'UI generativa',
+      summary: 'Um modelo responde com componentes do Azion UI: os níveis, a árvore, o catálogo e o A2UI.',
+      lead: 'Como um modelo responde com componentes do Azion UI em vez de só texto: os três níveis, a árvore que ele escreve, o catálogo de onde escolhe, a convenção do chat, as ferramentas MCP e o adaptador A2UI.'
+    },
     productUiDemos: {
       title: 'Demos',
       summary: 'Fluxos completos do Console com dados de exemplo.',

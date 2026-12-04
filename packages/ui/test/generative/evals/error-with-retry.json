@@ -1,0 +1,32 @@
+{
+  "id": "error-with-retry",
+  "prompt": "Show me the bandwidth for acme-store.",
+  "tree": [
+    {
+      "component": "Alert",
+      "key": "failed",
+      "props": {
+        "severity": "danger",
+        "title": "The metrics did not load",
+        "label": "The analytics service timed out after 30 seconds."
+      }
+    },
+    {
+      "component": "Button",
+      "key": "retry",
+      "props": {
+        "label": "Try again",
+        "variant": "primary",
+        "icon": "az az-refresh-cw"
+      },
+      "action": {
+        "name": "retry_query",
+        "args": {
+          "query": "bandwidth",
+          "workload": "acme-store"
+        }
+      }
+    }
+  ],
+  "expect": "valid"
+}

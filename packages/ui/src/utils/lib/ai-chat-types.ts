@@ -28,6 +28,7 @@ import type {
 } from '../../components/ai/agent-question/agent-question.vue'
 import type { SourcesItem } from '../../components/ai/sources/sources.vue'
 import type { ToolApprovalVariant } from '../../components/ai/tool-approval/tool-approval.vue'
+import type { ToolCallStatus } from '../../components/ai/tool-call/tool-call.vue'
 import type { ImageGalleryItem } from '../../components/content/image-gallery/image-gallery.vue'
 
 /** Who wrote a message; the conversation draws the reader's and the assistant's. */
@@ -126,6 +127,20 @@ export interface AiChatTool {
   answerable?: boolean
   /** The answers the reader picks from when `answerable`; left out, the reader types one. */
   options?: AgentQuestionOption[]
+}
+
+/** What the AI chat blocks hand their `tool` slot: the call, its result, its status and the app's entry for the tool. */
+export interface AiChatToolView {
+  call: AiChatToolCallPart
+  result?: AiChatToolResultPart
+  status: ToolCallStatus
+  tool?: AiChatTool
+}
+
+/** What the AI chat blocks hand their `structured` slot: the part and its data, partial while it streams. */
+export interface AiChatStructuredView {
+  part: AiChatStructuredOutputPart
+  data: unknown
 }
 
 /** A pending request from the chat, as TanStack AI's `useChat` returns it in `interrupts`. */

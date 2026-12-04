@@ -3578,6 +3578,9 @@
     ],
     "demos/settings/api-keys @phone": [
       "tap-target-touch|input[data-testid=\"password-input\"] \"API key\""
+    ],
+    "demos/workloads/storefront @phone-rtl": [
+      "unisolated-value|dd \"00%\""
     ]
   }
 }

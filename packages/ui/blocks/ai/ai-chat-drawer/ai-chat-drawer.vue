@@ -24,9 +24,11 @@
     type AiChatMessage,
     type AiChatQueuedMessage,
     type AiChatSendContent,
+    type AiChatStructuredView,
     type AiChatTool,
     type AiChatToolAnswer,
     type AiChatToolCallPart,
+    type AiChatToolView,
     type AiChatUiResourcePart,
     contentOf,
     hasAnswer,
@@ -170,6 +172,13 @@
   /** The tools turned on in the composer, in `toolOptions` order; pass them to `sendMessage` as `{ body: { tools } }`. */
   const toolKeys = defineModel<string[]>('toolKeys', { default: () => [] })
 
+  defineSlots<{
+    /** Your own view of a tool's result, shown under the call's row, such as a StatTile or a Chart; render nothing for tools you leave to the row. */
+    tool?(props: AiChatToolView): unknown
+    /** Your own view of a structured answer, in place of its JSON; `data` is the partial object while it streams. */
+    structured?(props: AiChatStructuredView): unknown
+  }>()
+
   const { formatDate } = useLocale()
   const versions = useAiChatVersions(() => props.messages)
 
@@ -179,9 +188,8 @@
     wide.value = event.matches
   }
   onMounted(() => {
-    if (!wideQuery) return
-    wide.value = wideQuery.matches
-    wideQuery.addEventListener('change', onWideChange)
+    wide.value = wideQuery?.matches ?? true
+    wideQuery?.addEventListener('change', onWideChange)
   })
   onScopeDispose(() => wideQuery?.removeEventListener('change', onWideChange))
 
@@ -355,9 +363,7 @@
                 :busy="loading && turn === last"
                 :ready="state === 'ready'"
                 :stopped="stopped(turn)"
-                :questions="chatTools.questions.value[turn.id]"
-                :ask-of="chatTools.askOf"
-                :edit-of="chatTools.editOf"
+                :chat-tools="chatTools"
                 :resolve-app-url="resolveAppUrl"
                 :versions="versions"
                 @retry="emit('retry', $event, turn)"
@@ -366,14 +372,21 @@
                 @branch="(event) => emit('branch', event, turn)"
                 @edit-prompt="(event, text) => emit('edit', event, turn, text)"
                 @version-change="(next) => emit('version-change', next)"
-                @answer-tool="chatTools.answerTool"
-                @edit="chatTools.setEdit"
-                @approve="chatTools.approve"
-                @deny="chatTools.deny"
-                @answer="chatTools.answer"
-                @skip="chatTools.skip"
                 @app-message="(message, part, reply) => emit('app-message', message, part, reply)"
-              />
+              >
+                <template #tool="scope">
+                  <slot
+                    name="tool"
+                    v-bind="scope"
+                  />
+                </template>
+                <template #structured="scope">
+                  <slot
+                    name="structured"
+                    v-bind="scope"
+                  />
+                </template>
+              </AiChatTurn>
               <ChatMessage
                 v-if="waiting && last"
                 :status="failure ? 'error' : 'pending'"

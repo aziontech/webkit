@@ -1,0 +1,107 @@
+{
+ "name": "generative-view",
+ "binding": "GenerativeView",
+ "import": "@aziontech/ui/generative-view",
+ "treeShakeableImport": "@aziontech/ui/generative-view",
+ "category": "ai",
+ "surface": "app",
+ "structure": "monolithic",
+ "compoundRoot": false,
+ "subcomponents": [],
+ "purpose": "Draws a view a model wrote as data: a `GenerativeTree` (`{ component, props, children, key, action }` nodes, the page-JSON scene shape plus `key` and `action`, GU-1 and GU-8) rendered with real Azion UI components taken only from the generative catalog. It is the declarative level of generative UI, between the controlled level (the AiChat `tool` and `structured` slots) and the open-ended level (`mcp-app-frame`). The view checks every node against the catalog's JSON Schema with the shared engine (`validateGenerativeTree`, GU-4), draws what is valid, holds a placeholder for what is still streaming and puts a notice in place of what is not. A `Button` node with an `action` emits `action`; the view never runs anything (GU-10). Unlike `site-page`, the tree is untrusted model output, holds content components rather than page sections, and carries actions; unlike `mcp-app-frame`, nothing the model sends is executed. Benchmarks: A2UI (a client-owned catalog, actions as events, incremental surfaces; it enters through `@aziontech/ui/utils/a2ui`, GU-12), json-render (a schema per component, progressive render, named actions; not its Zod dependency or expression language), the Vercel AI SDK (a tool mapped to a component, our controlled level) and CopilotKit (approval before a sensitive action; not actions that run code). Threat model: the tree is hostile, since content the model read may have steered it. - **Components**: only catalog names, each through a loader the package ships; never an `import()` built from the name, a global component or a native element. - **Props**: checked against the schema (`additionalProperties: false`). Whatever the catalog says, the view never binds `class`, `style`, `ref`, `key`, `is`, `innerHTML`, `outerHTML`, `textContent`, `srcdoc`, `formaction`, `action`, `poster`, `xlink:href` or any `on*` name in any case. - **Text**: text nodes and props only, never `v-html`; a component name in a notice is text in `<bdi>`, cut to 64 characters. - **URLs**: `href`, `url`, `*Href`, `*Url` must pass `safeHref`, `src` and `*Src` `safeWebUrl`, or the node is a notice. - **Size**: the engine's depth, node and text limits; a tree over a limit is one notice, never a partial tree. - **Actions**: only an `actionable` entry may carry one; `action.args` is untrusted input to the tool it names. - **Failure isolation**: an error boundary per node. - Out of scope: the app's allow-list, argument checks and `tool-approval` for a sensitive action, and the trust of a catalog the app passes in.",
+ "setup": null,
+ "useWhen": [
+  "A model answers with a view, not just text: the metrics it read as stat tiles, a resource's details as a key-value list, a short comparison as a chart, a next step as buttons.",
+  "Drawing the `render_ui` tool's input (`{ tree }`) in the AiChat or AiChatDrawer `tool` slot, or a structured answer whose data is `{ tree }` in the `structured` slot (decision GU-11).",
+  "Any screen that receives a component tree from an agent, an MCP server or a workflow at run time and must draw it with the app's own design system, safely."
+ ],
+ "avoidWhen": [
+  "A tool whose result the app already knows how to show → draw the app's own component in the AiChat `tool` slot (the controlled level); no tree needed.",
+  "HTML or a remote app a tool returns → `mcp-app-frame`.",
+  "A marketing page stored as page JSON → `site-page`.",
+  "Plain or Markdown text from a model → `streaming-response`.",
+  "The record of a tool call (name, input, output, status) → `tool-call`; the generated view sits after it.",
+  "A screen authored by a person or a coding agent → write the Vue with the components themselves."
+ ],
+ "related": [
+  "`tool-call` — the row that records the `render_ui` call; the generated view sits right after it.",
+  "`tool-approval` — ask the reader before the app runs a sensitive action the view emitted.",
+  "`mcp-app-frame` — the open-ended counterpart for HTML widgets.",
+  "`site-page` — the author-written page renderer; both resolve components through the scene registry.",
+  "`streaming-response` — the model's text, beside or before the view."
+ ],
+ "bestPractices": [
+  "Pass the app's allow-list to the model too: tell it which actions exist (the MCP `get_generative_catalog` tool describes the catalog and how to write a tree), and check every emitted `action.name` against the same list before running anything.",
+  "Route an action that changes something (deploy, delete, pay) through `tool-approval`; run a read-only one directly.",
+  "Set `streaming` while the tree is still arriving and clear it when the tool call or the structured part completes, so incomplete nodes hold a placeholder instead of a notice.",
+  "Give each node a `key` in the prompt's examples; a streamed node then keeps its identity, its focus and its state as it grows.",
+  "Narrow the catalog for a task (pass a subset as `catalog`) rather than widening the shipped one; never add a component to a catalog because a model asked for it.",
+  "Keep the answer's meaning in text as well: the view shows data, the message says what it means.",
+  "Set `ariaLabel` to what the view is (`Traffic for acme-store`); the default only says it was generated."
+ ],
+ "props": [
+  {
+   "name": "tree",
+   "type": "GenerativeTree",
+   "default": "—",
+   "required": "true",
+   "doc": "The view the model wrote: catalog components with their props as JSON, drawn in order."
+  },
+  {
+   "name": "catalog",
+   "type": "GenerativeCatalog",
+   "default": "undefined",
+   "required": "false",
+   "doc": "The components the model may use. Without it the view loads the shipped catalog, `@aziontech/ui/catalog/generative.json`."
+  },
+  {
+   "name": "streaming",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "The tree is still arriving: incomplete nodes hold a placeholder instead of a notice, and the view is marked busy."
+  },
+  {
+   "name": "ariaLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Accessible name of the view, such as Traffic for acme-store. Empty uses the built-in `Generated view`."
+  }
+ ],
+ "events": [
+  {
+   "name": "action",
+   "payload": "(event: MouseEvent | KeyboardEvent, action: GenerativeAction, node: GenerativeNode)",
+   "notes": "An activation event: the reader activated a node that carries an `action` (an actionable catalog component, such as `Button`). The app checks `action.name` against its allow-list; the view runs nothing. The view listens to the activation event each actionable entry declares (`Button` → `click`, a `MouseEvent` also when `Enter` or `Space` activates it); `KeyboardEvent` covers an actionable component that activates on a key. Not emitted while the node is `disabled` or `loading`, or while the node is pending."
+  }
+ ],
+ "slots": [],
+ "styleSeam": false,
+ "stability": "preview",
+ "assets": [
+  {
+   "kind": "illustrations",
+   "page": "foundations/illustrations.md"
+  },
+  {
+   "kind": "diagrams",
+   "page": "foundations/diagrams.md"
+  }
+ ],
+ "examples": [
+  {
+   "name": "Default",
+   "file": "examples/generative-view/default.vue"
+  },
+  {
+   "name": "Streaming",
+   "file": "examples/generative-view/streaming.vue"
+  },
+  {
+   "name": "Invalid",
+   "file": "examples/generative-view/invalid.vue"
+  }
+ ],
+ "docs": "components/generative-view.md"
+}

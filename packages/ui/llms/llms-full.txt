@@ -1948,6 +1948,7 @@ on the docs site:
 | Page width, inset and rhythm | `azion-ui-layout` | `/patterns/layout` |
 | Every interface string | `azion-ui-microcopy` | `/patterns/microcopy` |
 | AI chat, streamed answers and actions the reader approves | `azion-ui-ai-surfaces` | `/patterns/ai-surfaces` |
+| A model that answers with Azion UI components (generative UI) | `azion-ui-generative-ui` | `/patterns/generative-ui` |
 | Calling the Azion API: CORS, the dev and edge proxy, the token | `azion-ui-azion-api` | `/patterns/azion-api` |
 | A Metrics or Events GraphQL explorer | `azion-ui-query-explorer` | `/patterns/query-explorer` |
 
@@ -2259,6 +2260,64 @@ has to reject the wrong one.
 
 ---
 
+<!-- foundations/ways-to-use.md -->
+
+# Ways to use a component
+
+> One component, four ways in: an app in Vue, a docs page in Markdown, a site page in JSON and an AI agent, with the kinds of component each way takes.
+
+## The four ways in
+
+| Way | Who writes it | How | Which components |
+| --- | --- | --- | --- |
+| App (Vue) | a developer, in an app, a block or a page | `import StatTile from '@aziontech/ui/stat-tile'` | every component |
+| Docs (Markdown) | a docs author, in a Markdown page | a tag `DocMarkdown` renders: `<StatTile label="…" value={48210} />` | content components |
+| Site (page JSON) | the marketing site's page files | an entry `SitePage` renders: a page section by `_id`, or a scene inside a band | page sections and content components |
+| Agents | an AI coding agent, or an AI chat in your app | the MCP server, the catalog, the llms files and the skills; generative UI in a chat | every component |
+
+## Which components take which way
+
+Every component works in an app and through an agent. Markdown and page JSON are for content: the
+things a page shows, such as a chart, a diagram, a table, a card, a quote, logos or code.
+
+| Kind of component | App (Vue) | Docs (Markdown) | Site (page JSON) | Agents |
+| --- | --- | --- | --- | --- |
+| Content components (charts, diagrams, cards, lists, code) | yes | yes, as its tag | yes, as a scene or its section | yes |
+| Docs pieces (`doc-` components) | yes | yes, as its tag (`<Note>`) | no | yes |
+| Marketing pieces (`hero`, `faq`, `logo-wall`) | yes | some (`<Faq>`, `<Quote>`) | yes, through their page section | yes |
+| Page sections (`hero-section`) | yes | no | yes, by `_id` | yes |
+| Controls, forms, overlays, navigation, layout | yes | no | no | yes |
+
+A few content components are app-only, because a person works in them: `DataTable`, `CodeEditor`,
+`LogViewer` and `Trace`. On a docs or site page, show the same content as a Markdown pipe table, a
+code fence or `CodeBlock`, a `Chart` or a `FlowDiagram`.
+
+The same StatTile in each way, in full: `foundations/ways-to-use.md`.
+
+---
+
+<!-- foundations/generative-ui.md -->
+
+# Generative UI
+
+> A model answers with Azion UI components: the controlled, declarative and open-ended levels, the tree, the generative catalog, actions, the chat convention, the MCP tools and the A2UI adapter.
+
+## Three levels
+
+| Level | Who decides the view | What you use |
+| --- | --- | --- |
+| Controlled | Your app maps a tool to its own component | The AiChat `tool` and `structured` slots |
+| Declarative | The model writes a tree from a catalog | `GenerativeView` and the generative catalog |
+| Open-ended | A tool returns its own HTML app | `McpAppFrame`, a sandboxed frame for MCP Apps |
+
+Start with the controlled level: when your app already knows how to show a tool's result, draw
+your own component in the `tool` slot. Reach for the declarative level when the model should
+choose how to show an answer. Use the open-ended level only for an MCP server's own widget.
+
+The tree format, the catalog, safety, actions, the `render_ui` chat convention, the MCP tools and the A2UI mapping, in full: `foundations/generative-ui.md`.
+
+---
+
 <!-- foundations/illustrations.md -->
 
 # Illustrations
@@ -2269,7 +2328,7 @@ Pass the name to `Illustration` (`name`) or to a section that shows one (`illust
 
 60 names. These are the only values the components accept. An unknown name renders a "PLACE DESIGN ASSET" placeholder and warns in the console. The MCP tool `list_assets({ kind: "illustrations" })` returns the same list (with a `query` to filter), and `catalog.json#assets.illustrations` points at it as data.
 
-Used by: DocMarkdown, FeatureScrollSection, FeatureTabsSection, FeatureTilesSection, FeatureWidgetsSection, HeroSection, Illustration, MediaSplitSection, MediaSplitStackSection, SitePage.
+Used by: DocMarkdown, FeatureScrollSection, FeatureTabsSection, FeatureTilesSection, FeatureWidgetsSection, GenerativeView, HeroSection, Illustration, MediaSplitSection, MediaSplitStackSection, SitePage.
 
 ## Names
 
@@ -2289,7 +2348,7 @@ Pass the name to `Diagram` (`name`) or to a section that shows one; the label is
 
 28 names. These are the only values the components accept. An unknown name draws nothing. The MCP tool `list_assets({ kind: "diagrams" })` returns the same list (with a `query` to filter), and `catalog.json#assets.diagrams` points at it as data.
 
-Used by: ArchitectureTabsSection, Diagram, DocMarkdown, FeatureScrollSection, FeatureTabsSection, FeatureWidgetsSection, MediaSplitSection, MediaSplitStackSection, SitePage.
+Used by: ArchitectureTabsSection, Diagram, DocMarkdown, FeatureScrollSection, FeatureTabsSection, FeatureWidgetsSection, GenerativeView, MediaSplitSection, MediaSplitStackSection, SitePage.
 
 ## Names
 
@@ -3755,12 +3814,12 @@ What each prop and event does, and the go-live code: [blocks/ai/ai-action-approv
 - Source: `blocks/ai/ai-chat/ai-chat.vue` in `@aziontech/ui`
 - MCP: `get_block("ai/ai-chat")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
-- Components: AgentActivity, AgentQuestion, Alert, ArtifactCanvas, ArtifactPreview, `branches`, `placeholderAudio`, `usageChart`, AudioPlayer, Button, ChatMessage, ChatMessage, CodeBlock, ConfirmDialog, Conversation, ConversationHistory, `DrawerBody`, `DrawerContent`, `DrawerHeader`, Drawer, `DrawerTitle`, `DropdownMenuGroup`, `DropdownMenuItem`, DropdownMenu, `DropdownMenuTrigger`, FeedbackReasonDialog, FilePreview, `HoverCardContent`, HoverCard, `HoverCardTrigger`, IconButton, ImageGallery, Input, McpAppFrame, `PopoverContent`, Popover, `PopoverTrigger`, `PromptInputAccessPicker`, `PromptInputAttachButton`, `PromptInputContextPicker`, `PromptInputDictateButton`, `PromptInputModelPicker`, PromptInput, PromptQueue, Reasoning, `ResizableHandle`, `ResizablePane`, Resizable, ResponseBranches, Skeleton, Sources, StatusIndicator, StreamingResponse, SubagentCard, SuggestionGroup, Toast, ToggleGroup, ToolApproval, ToolCall, Tooltip, `use-ai-chat-tools`, `use-ai-chat-versions`, `use-locale`, `utils/ai-chat`, VideoPlayer
+- Components: AgentActivity, AgentQuestion, Alert, ArtifactCanvas, ArtifactPreview, `branches`, `placeholderAudio`, `usageChart`, AudioPlayer, Button, ChatMessage, ChatMessage, CodeBlock, ConfirmDialog, Conversation, ConversationHistory, `DrawerBody`, `DrawerContent`, `DrawerHeader`, Drawer, `DrawerTitle`, `DropdownMenuGroup`, `DropdownMenuItem`, DropdownMenu, `DropdownMenuTrigger`, FeedbackReasonDialog, FilePreview, GenerativeView, `HoverCardContent`, HoverCard, `HoverCardTrigger`, IconButton, ImageGallery, Input, KeyValueList, McpAppFrame, `PopoverContent`, Popover, `PopoverTrigger`, `PromptInputAccessPicker`, `PromptInputAttachButton`, `PromptInputContextPicker`, `PromptInputDictateButton`, `PromptInputModelPicker`, PromptInput, PromptQueue, Reasoning, `ResizableHandle`, `ResizablePane`, Resizable, ResponseBranches, Skeleton, Sources, StatTile, StatTileGroup, StatusIndicator, StreamingResponse, SubagentCard, SuggestionGroup, Toast, ToggleGroup, ToolApproval, ToolCall, Tooltip, `use-ai-chat-tools`, `use-ai-chat-versions`, `use-locale`, `utils/ai-chat`, VideoPlayer
 - Skills: `azion-ui-ai-surfaces`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
 
-ai chat; ai assistant; chatbot; copilot; chat with ai; generative ai chat; assistant page; ask ai; llm chat; conversational ui; prompt and response; streaming response; chat de ia; assistente de ia; assistente virtual; conversa com ia; chat con ia; asistente de ia; artifact; artifact canvas; generated file; code canvas; canvas de artefato; artefato gerado; full page chat; tanstack ai; usechat; agent activity; subagent; agent question
+ai chat; ai assistant; chatbot; copilot; chat with ai; generative ai chat; assistant page; ask ai; llm chat; conversational ui; prompt and response; streaming response; chat de ia; assistente de ia; assistente virtual; conversa com ia; chat con ia; asistente de ia; artifact; artifact canvas; generated file; code canvas; canvas de artefato; artefato gerado; full page chat; tanstack ai; usechat; agent activity; subagent; agent question; tool ui; generative ui; custom tool view; tool result component; render ui; model drawn view; generated components
 
 A full page where a person talks with the generative AI assistant about their account: they ask in their own words, watch the response arrive, check where it came from, and keep going with a follow-up or a new question. The page is the conversation: one reading column the thread scrolls in, with the header controls and the composer floating over it. Beside it, the conversation history. Use it as the assistant's home; on a resource page, open the same conversation in a drawer with `ai/ai-chat-drawer`. It is a page body for `ConsoleLayout`: its root carries `data-layout-fill`, so it fills the layout's content region (`grow basis-0 min-h-0`, never `h-dvh`), only the log scrolls, and the layout owns the rail, the header and the `main`.
 
@@ -3797,6 +3856,8 @@ A full page where a person talks with the generative AI assistant about their ac
 - N. Queue and connection — `PromptQueue`, `StatusIndicator`, `Alert`
 - O. Tool widgets — `McpAppFrame`
 - P. Structured answers — `CodeBlock`, `Alert`
+- P2. Your own view of a tool — `tool` and `structured` slots
+- P3. A view the model draws — `GenerativeView` in the slots
 - Q. Restoring — `Skeleton`
 
 What each part takes: [blocks/ai/ai-chat.md](blocks/ai/ai-chat.md).
@@ -3831,6 +3892,8 @@ What each prop and event does, and the go-live code: [blocks/ai/ai-chat.md](bloc
 - Let the reader stop a response and keep what streamed, marked as stopped.
 - Keep the composer usable while a response streams so the reader can draft the next prompt.
 - Return focus to the composer when a response finishes.
+- In the `tool` and `structured` slots, match on `call.name` and render a real component (`StatTile`, `Chart`, `KeyValueList`, `Table`) from the result the tool returned; render nothing for the other tools.
+- Keep the allow-list of generated actions in the app, map each allowed action to what the app itself runs, and route deploy, purge, delete or pay through `ToolApproval` before anything happens.
 
 ## Don't
 
@@ -3840,6 +3903,8 @@ What each prop and event does, and the go-live code: [blocks/ai/ai-chat.md](bloc
 - Don't use the feedback thumbs for anything but the AI response.
 - Don't put more than five support prompts or three follow-ups on screen.
 - Don't call the assistant by a person's name or make it apologize; state what happened.
+- Don't hide or repeat the `ToolCall` row under a tool view, draw HTML the model wrote (a server-made widget is a `ui-resource` part and draws in `McpAppFrame`), or show a figure before `status` is `success`.
+- Don't run a generated action because the model named it, build a URL or a command from `args` without checking it, or draw a `GenerativeView` tree with `v-html` or your own renderer.
 
 ## Copy
 
@@ -3880,6 +3945,8 @@ What each prop and event does, and the go-live code: [blocks/ai/ai-chat.md](bloc
 - LongThread: six earlier turns as `messages` that overflow the log, opened on the newest response with its Sources pill, with `followUps`.
 - Media: an answer with two charts in an `ImageGallery`, a CSV report in a `FilePreview` and an audio summary.
 - Agent: activity steps, a finished `SubagentCard` and a pending `AgentQuestion`; answering it resolves the interrupt and the card keeps the answer.
+- ToolViews: the `tool` slot shows a metrics tool's result as a `StatTileGroup` under its row while another tool keeps only its row, and the `structured` slot draws a diagnosis as a `KeyValueList`.
+- Generative: the model draws its own answers with `GenerativeView`: a `render_ui` call's tree (stat tiles, a requests chart, a key-value list and a Purge the cache button) under its row, and a structured answer whose data is a tree (a timeline of WAF events); the button's action passes the app's allow-list and sends Purge the cache of acme-store.
 - Restoring: `hydrating` with no messages yet shows `Skeleton` bubbles and lines and a disabled composer.
 - History: the side panel on desktop, the start drawer on a phone, with New chat and search.
 - Attachments, structured answers and rich tool results: a prompt with an image and a PDF, a `structured-output` part as JSON and a tool result with text and an image (variant Media).
@@ -3895,7 +3962,7 @@ What each prop and event does, and the go-live code: [blocks/ai/ai-chat.md](bloc
 
 ## Variants
 
-`Empty` (primary) · `Streaming` · `Error` · `LongThread` · `Artifact` · `Media` · `Agent`. Code: [blocks/ai/ai-chat.md](blocks/ai/ai-chat.md), `get_block("ai/ai-chat", { variant })`.
+`Empty` (primary) · `Streaming` · `Error` · `LongThread` · `Artifact` · `Media` · `Agent` · `ToolViews` · `Generative`. Code: [blocks/ai/ai-chat.md](blocks/ai/ai-chat.md), `get_block("ai/ai-chat", { variant })`.
 
 ---
 
@@ -3909,12 +3976,12 @@ What each prop and event does, and the go-live code: [blocks/ai/ai-chat.md](bloc
 - Source: `blocks/ai/ai-chat-drawer/ai-chat-drawer.vue` in `@aziontech/ui`
 - MCP: `get_block("ai/ai-chat-drawer")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
-- Components: AgentActivity, AgentQuestion, Alert, AudioPlayer, Button, Card, ChatMessage, ChatMessage, CodeBlock, Conversation, `DrawerContent`, Drawer, `DrawerTitle`, EmptyState, FeedbackReasonDialog, FilePreview, IconButton, ImageGallery, KeyValueList, McpAppFrame, PageHeader, `PanelHeader`, `PromptInputAccessPicker`, `PromptInputAttachButton`, `PromptInputContextPicker`, `PromptInputDictateButton`, `PromptInputModelPicker`, PromptInput, PromptQueue, Reasoning, ResponseBranches, Skeleton, Sources, StatusIndicator, StreamingResponse, SubagentCard, SuggestionGroup, Tag, Toast, ToggleGroup, ToolApproval, ToolCall, `use-ai-chat-tools`, `use-ai-chat-versions`, `use-locale`, `utils/ai-chat`, VideoPlayer
+- Components: AgentActivity, AgentQuestion, Alert, AudioPlayer, Button, Card, ChatMessage, ChatMessage, CodeBlock, Conversation, `DrawerContent`, Drawer, `DrawerTitle`, EmptyState, FeedbackReasonDialog, FilePreview, GenerativeView, IconButton, ImageGallery, KeyValueList, McpAppFrame, PageHeader, `PanelHeader`, `PromptInputAccessPicker`, `PromptInputAttachButton`, `PromptInputContextPicker`, `PromptInputDictateButton`, `PromptInputModelPicker`, PromptInput, PromptQueue, Reasoning, ResponseBranches, Skeleton, Sources, StatTile, StatTileGroup, StatusIndicator, StreamingResponse, SubagentCard, SuggestionGroup, Tag, Toast, ToggleGroup, ToolApproval, ToolCall, `use-ai-chat-tools`, `use-ai-chat-versions`, `use-locale`, `utils/ai-chat`, VideoPlayer
 - Skills: `azion-ui-ai-surfaces`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
 
-ai assistant drawer; ask ai about this page; contextual ai help; copilot panel; ai side panel; chat drawer; assistant over console page; ai help drawer; assistente de ia na gaveta; perguntar à ia; painel lateral de ia; asistente de ia en panel lateral; ask about this page; assistant side panel; tanstack ai; usechat
+ai assistant drawer; ask ai about this page; contextual ai help; copilot panel; ai side panel; chat drawer; assistant over console page; ai help drawer; assistente de ia na gaveta; perguntar à ia; painel lateral de ia; asistente de ia en panel lateral; ask about this page; assistant side panel; tanstack ai; usechat; tool ui; generative ui; custom tool view; tool result component; render ui; model drawn view; generated components
 
 The generative AI assistant beside the work: the reader is on a resource page — here a workload whose error rate is up — and opens the assistant in a drawer to ask about what they see, without losing the page. The drawer carries the same conversation as the full assistant page, laid out for a narrow column: every message at the inline start, a shorter composer, and support prompts written about this resource. It is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header and the `main`.
 
@@ -3953,6 +4020,50 @@ The generative AI assistant beside the work: the reader is on a resource page �
 
 What each part takes: [blocks/ai/ai-chat-drawer.md](blocks/ai/ai-chat-drawer.md).
 
+## Your own view of a tool
+
+The block draws every tool call as a `ToolCall` row with its input and output as JSON, and every structured answer as a JSON `CodeBlock`. Two scoped slots let the app show its own Azion UI components for them, the way TanStack AI's `toolsComponents` does, without losing the record of the call.
+
+- `#tool="{ call, result, status, tool }"` draws under the call's `ToolCall` row, once per call, while the row shows: not while the call waits for approval, after it was denied, or while the reader answers it. `status` is the row's status (`streaming`, `running`, `success`, `error`, `canceled`), and `tool` is the call's entry in `tools` (left out when it has none). Render nothing for a call you leave to the row: the block draws no wrapper for a slot that renders nothing, and the row keeps its own input and output.
+- `#structured="{ part, data }"` draws a `structured-output` part in place of its JSON. `data` is the partial object while the answer streams and the final `data` once it is complete, so the view fills in as the answer arrives. A failed answer still shows the block's danger `Alert`; the slot is not called for it.
+
+```vue
+<AiChatDrawer :messages="messages" :tools="tools">
+  <template #tool="{ call, result, status }">
+    <StatTileGroup v-if="call.name === 'get_workload_metrics' && status === 'success'" aria-label="Storefront, last hour">
+      <StatTile label="Error rate" :value="metricsOf(result).errorRate" unit="%" inverse />
+    </StatTileGroup>
+  </template>
+  <template #structured="{ data }">
+    <KeyValueList aria-label="Diagnosis">…</KeyValueList>
+  </template>
+</AiChatDrawer>
+```
+
+- **Do:** pick the view by `call.name` and draw it only once `status` is `success`; read the values from `result.content`, keep each view a real component (`StatTile`, `Chart`, `KeyValueList`) with an accessible name, and let `#structured` draw what is there while `data` is partial: a list of the fields that have arrived, not a spinner.
+- **Don't:** hide or repeat the `ToolCall` row (the row is the record of what the assistant ran, and the view sits under it), or act on a tool's result from the slot (navigate, change a setting); a view shows the result, and an action goes through approval.
+
+## A view the model draws
+
+With generative UI the model writes the view as a tree of catalog components, and `GenerativeView` (`@aziontech/ui/generative-view`) draws it in the same slots. The app gives the model a `render_ui` tool whose input is `{ tree }` and draws it in `#tool`; a structured answer whose data is `{ tree }` draws in `#structured`. `streaming` keeps half-written nodes as `Skeleton` placeholders; an unknown component or an invalid prop becomes a warning `Alert` in its place. A generated `Button` with an `action` emits `action (event, action, node)`, and only the app's allow-list decides what runs.
+
+```vue
+<AiChatDrawer :messages="messages" :tools="tools">
+  <template #tool="{ call, status }">
+    <GenerativeView
+      v-if="call.name === 'render_ui'"
+      :tree="call.input?.tree ?? []"
+      :streaming="status === 'streaming'"
+      aria-label="storefront errors"
+      @action="onAction"
+    />
+  </template>
+</AiChatDrawer>
+```
+
+- **Do:** check `action.name` against the app's allow-list and `action.args` against what the action takes; a rollback, purge or deploy goes through `ToolApproval` first.
+- **Don't:** run an action the allow-list does not name, or draw the tree's strings as HTML.
+
 ## Data
 
 The block draws a conversation in the message shape of TanStack AI: each message has an `id`, a `role` and its `parts` in order (`text`, `thinking`, `tool-call`, `tool-result`, `image`, `audio`, `video`, `document`, `activity`, `subagent`, `structured-output`, `ui-resource`), so the values `useChat` from `@tanstack/ai-vue` returns go straight into its props, with no conversion. The block calls no model and runs no AI library; `@aziontech/ui/utils/ai-chat` names TanStack AI's own message types, imported from `@tanstack/ai` as types only (an optional peer, `^1.5.0`), with the helpers that read them (`AiChatMessage`, `AiChatPart`, `AiChatTool`, `AiChatInterrupt`, `AiChatSendContent`; import the types from there), so the shape follows TanStack when you update it, and any source that produces it works. A part of another type is skipped. `sample.ts` holds the sample threads the variants pass. The draft in the composer stays local.
@@ -3966,6 +4077,8 @@ Media from the model or a tool can point anywhere, so an `image`, `audio`, `vide
 Prop: `messages`, `suggestions`, `followUps`, `loading`, `error`, `tools`, `interrupts`, `interruptErrors`, `queue`, `moreMessages`, `loadingMore`, `connection`, `resuming`, `hydrating`, `sessionGenerating`, `attachable`, `accept`, `maxFiles`, `maxFileSize`, `resolveAppUrl`, `toolOptions`, `v-model:open`.
 
 Event: `send`, `stop`, `retry`, `edit`, `version-change`, `share`, `branch`, `new-chat`, `feedback`, `approve`, `remove-queued`, `app-message`, `load-more`, `deny`, `answer-tool`, `answer-interrupt`, `retry-interrupts`.
+
+Slot: `tool`, `structured`.
 
 A tool that needs approval is declared once with `toolDefinition({ name, inputSchema, needsApproval: true })`, run on the server with `.server(...)` and passed to `useChat({ tools: [definition] })` too, so the client can match the approval request to the call. Then delete `sample.ts` and its import. `apps/demos` runs this block on `useChat` with TanStack AI's `fakeText` model (`src/lib/assistant-model.ts`), no server and no key.
 
@@ -4011,6 +4124,8 @@ What each prop and event does, and the go-live code: [blocks/ai/ai-chat-drawer.m
 - Streaming: `loading` with a response part-way written about the errors of the workload behind the drawer.
 - Error: `error` set: a failed response with its partial text and Try again.
 - Tools: a `tool-call` part draws as a `ToolCall` titled from `tools`; one with `approval` draws the `ToolApproval` card first (see `ai/ai-action-approval`).
+- ToolViews: the app's own views: a metrics tool's result as a `StatTileGroup` under its `ToolCall` row, and the structured diagnosis as a `KeyValueList` in place of its JSON (`#tool`, `#structured`).
+- Generative: a `render_ui` call drawn with `GenerativeView` (error rate and latency tiles, a 5xx chart and a Roll back to b-4790 button whose action the app checks against its allow-list) and a structured diagnosis whose data is a tree.
 - LongThread: six earlier turns as `messages` that overflow the drawer's log.
 - Media and agent parts, attachments, structured answers, rich tool results, the queue, older messages, restoring and the connection draw as in `ai/ai-chat` (its Media and Agent variants).
 
@@ -4023,7 +4138,7 @@ What each prop and event does, and the go-live code: [blocks/ai/ai-chat-drawer.m
 
 ## Variants
 
-`Empty` (primary) · `Streaming` · `Error` · `LongThread`. Code: [blocks/ai/ai-chat-drawer.md](blocks/ai/ai-chat-drawer.md), `get_block("ai/ai-chat-drawer", { variant })`.
+`Empty` (primary) · `Streaming` · `Error` · `LongThread` · `ToolViews` · `Generative`. Code: [blocks/ai/ai-chat-drawer.md](blocks/ai/ai-chat-drawer.md), `get_block("ai/ai-chat-drawer", { variant })`.
 
 ---
 
@@ -14328,6 +14443,170 @@ never read as new.
   </div>
 </template>
 ```
+
+---
+
+<!-- components/generative-view.md -->
+
+# Generative View
+
+> Draws a view a model wrote as data: a `GenerativeTree` (`{ component, props, children, key, action }` nodes, the page-JSON scene shape plus `key` and `action`, GU-1 and GU-8) rendered with real Azion UI components taken only from the generative catalog. It is the declarative level of generative UI, between the controlled level (the AiChat `tool` and `structured` slots) and the open-ended level (`mcp-app-frame`). The view checks every node against the catalog's JSON Schema with the shared engine (`validateGenerativeTree`, GU-4), draws what is valid, holds a placeholder for what is still streaming and puts a notice in place of what is not. A `Button` node with an `action` emits `action`; the view never runs anything (GU-10). Unlike `site-page`, the tree is untrusted model output, holds content components rather than page sections, and carries actions; unlike `mcp-app-frame`, nothing the model sends is executed. Benchmarks: A2UI (a client-owned catalog, actions as events, incremental surfaces; it enters through `@aziontech/ui/utils/a2ui`, GU-12), json-render (a schema per component, progressive render, named actions; not its Zod dependency or expression language), the Vercel AI SDK (a tool mapped to a component, our controlled level) and CopilotKit (approval before a sensitive action; not actions that run code). Threat model: the tree is hostile, since content the model read may have steered it. - **Components**: only catalog names, each through a loader the package ships; never an `import()` built from the name, a global component or a native element. - **Props**: checked against the schema (`additionalProperties: false`). Whatever the catalog says, the view never binds `class`, `style`, `ref`, `key`, `is`, `innerHTML`, `outerHTML`, `textContent`, `srcdoc`, `formaction`, `action`, `poster`, `xlink:href` or any `on*` name in any case. - **Text**: text nodes and props only, never `v-html`; a component name in a notice is text in `<bdi>`, cut to 64 characters. - **URLs**: `href`, `url`, `*Href`, `*Url` must pass `safeHref`, `src` and `*Src` `safeWebUrl`, or the node is a notice. - **Size**: the engine's depth, node and text limits; a tree over a limit is one notice, never a partial tree. - **Actions**: only an `actionable` entry may carry one; `action.args` is untrusted input to the tool it names. - **Failure isolation**: an error boundary per node. - Out of scope: the app's allow-list, argument checks and `tool-approval` for a sensitive action, and the trust of a catalog the app passes in.
+
+- Import: `import GenerativeView from '@aziontech/ui/generative-view'`
+- Category: ai · Surface: app · Structure: monolithic
+- Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
+
+## When to use
+
+- A model answers with a view, not just text: the metrics it read as stat tiles, a resource's details as a key-value list, a short comparison as a chart, a next step as buttons.
+- Drawing the `render_ui` tool's input (`{ tree }`) in the AiChat or AiChatDrawer `tool` slot, or a structured answer whose data is `{ tree }` in the `structured` slot (decision GU-11).
+- Any screen that receives a component tree from an agent, an MCP server or a workflow at run time and must draw it with the app's own design system, safely.
+
+## Do
+
+- Pass the app's allow-list to the model too: tell it which actions exist (the MCP `get_generative_catalog` tool describes the catalog and how to write a tree), and check every emitted `action.name` against the same list before running anything.
+- Route an action that changes something (deploy, delete, pay) through `tool-approval`; run a read-only one directly.
+- Set `streaming` while the tree is still arriving and clear it when the tool call or the structured part completes, so incomplete nodes hold a placeholder instead of a notice.
+- Give each node a `key` in the prompt's examples; a streamed node then keeps its identity, its focus and its state as it grows.
+- Narrow the catalog for a task (pass a subset as `catalog`) rather than widening the shipped one; never add a component to a catalog because a model asked for it.
+- Keep the answer's meaning in text as well: the view shows data, the message says what it means.
+- Set `ariaLabel` to what the view is (`Traffic for acme-store`); the default only says it was generated.
+
+## Don’t
+
+- A tool whose result the app already knows how to show → draw the app's own component in the AiChat `tool` slot (the controlled level); no tree needed.
+- HTML or a remote app a tool returns → `mcp-app-frame`.
+- A marketing page stored as page JSON → `site-page`.
+- Plain or Markdown text from a model → `streaming-response`.
+- The record of a tool call (name, input, output, status) → `tool-call`; the generated view sits after it.
+- A screen authored by a person or a coding agent → write the Vue with the components themselves.
+
+## Related
+
+- `tool-call` — the row that records the `render_ui` call; the generated view sits right after it.
+- `tool-approval` — ask the reader before the app runs a sensitive action the view emitted.
+- `mcp-app-frame` — the open-ended counterpart for HTML widgets.
+- `site-page` — the author-written page renderer; both resolve components through the scene registry.
+- `streaming-response` — the model's text, beside or before the view.
+
+## Props
+
+| Prop | Type | Default | Required | Description |
+| --- | --- | --- | --- | --- |
+| `tree` | `GenerativeTree` | `—` | true | The view the model wrote: catalog components with their props as JSON, drawn in order. |
+| `catalog` | `GenerativeCatalog` | `undefined` | false | The components the model may use. Without it the view loads the shipped catalog, `@aziontech/ui/catalog/generative.json`. |
+| `streaming` | `boolean` | `false` | false | The tree is still arriving: incomplete nodes hold a placeholder instead of a notice, and the view is marked busy. |
+| `ariaLabel` | `string` | `''` | false | Accessible name of the view, such as Traffic for acme-store. Empty uses the built-in `Generated view`. |
+
+## Events
+
+| Event | Payload | Notes |
+| --- | --- | --- |
+| `action` | `(event: MouseEvent \| KeyboardEvent, action: GenerativeAction, node: GenerativeNode)` | An activation event: the reader activated a node that carries an `action` (an actionable catalog component, such as `Button`). The app checks `action.name` against its allow-list; the view runs nothing. The view listens to the activation event each actionable entry declares (`Button` → `click`, a `MouseEvent` also when `Enter` or `Space` activates it); `KeyboardEvent` covers an actionable component that activates on a key. Not emitted while the node is `disabled` or `loading`, or while the node is pending. |
+
+## Assets
+
+- Illustrations: every valid name is in illustrations.md (MCP `list_assets({ kind: "illustrations" })`). An unknown name renders a "PLACE DESIGN ASSET" placeholder and warns in the console.
+- Diagrams: every valid name is in diagrams.md (MCP `list_assets({ kind: "diagrams" })`). An unknown name draws nothing.
+
+## States
+
+- **Root** — a `div` with `v-bind="$attrs"`, the consumer `class` merged with `cn`, `data-slot="generative-view"` and the `data-testid` fallback `generative-view`; notices and placeholders carry their own `data-slot` and `${testId}__<part>` ids.
+- **Valid** — a node renders as its catalog component with its props, its string children as text and its node children in its default slot, recursively and without wrappers. It keys on a unique `key`, otherwise on its index.
+- **Pending** (`streaming` true) — the engine runs with `{ partial: true }`. A node that passes the partial check but not the full one, and the last node in reading order whatever its issue, render a `Skeleton` sized per component in the view's `lib/` (2.5rem full width by default; `data-slot="generative-view-pending"`, `${testId}__pending`). The root carries `data-streaming` and `aria-busy="true"`. Any other issue shows its notice. When `streaming` turns false every node is valid or a notice.
+- **Loading the catalog** — without `catalog`, every top-level node is pending until the shipped catalog loads, once per page.
+- **Catalog load failure** — one notice for the view (`generativeView.catalogErrorTitle`, `generativeView.catalogErrorIssue`), no node drawn; not cached, so the next mount or `tree` change retries.
+- **Invalid node** — an `Alert` in its place (`severity="warning"`, `size="small"`, `role="status"`, `data-slot="generative-view-issue"`, `${testId}__issue`) titled `{component} can't be shown`, with `generativeView.invalidIssue` (`Check {path}.`, the last prop segment of the issue's path; no text when there is none). The engine's English message goes on `data-issue` and, in development, to the console. Its children are not drawn; siblings render.
+- **Unknown component** — the same notice, titled `{component} isn't available here`, text `generativeView.unknownIssue`.
+- **Load failure** — a loader that rejects: titled `{component} couldn't be loaded`, text `generativeView.loadErrorIssue`.
+- **Render failure** — a component that throws: its node's boundary shows `{component} can't be shown` with `generativeView.renderErrorIssue`; the error does not propagate.
+- **Too large** — one notice for the view, `This view is too large to show`, no node drawn.
+- **Empty** — an empty tree renders the root with `data-empty`, no content and no role (the message text carries the answer; an app that needs an `EmptyState` checks `tree.length`). While `streaming`, one pending block.
+- **Actions** — a valid node keeps its component's `disabled` and `loading`; a pending node's control is not drawn, so a half-written node fires nothing.
+- The view has no `disabled`, `readonly`, `invalid`, `loading` or open state of its own; `streaming` is its loading state.
+
+## Accessibility
+
+- Role: whenever the view has content or is streaming, the root is named. With `ariaLabel` set it is a `role="region"` landmark with that name, so a screen-reader user can find and skip the generated view; with `ariaLabel` empty it is a `role="group"` named `generativeView.label`, so a conversation holding several unnamed views never repeats one landmark name (axe `landmark-unique`). An empty, finished view has no role.
+- Keyboard map: the view intercepts no key. `Tab` moves through the generated components in reading order (a `Button` is a native button, so `Enter` and `Space` activate it and emit `action`); every other key belongs to the component that has focus.
+- Visible focus: each component draws its own ring token; the view adds no focusable element.
+- ARIA: `aria-busy="true"` while `streaming`, so screen readers wait for the finished view; the pending `Skeleton` is `aria-hidden`; a notice is an `Alert` with `role="status"` (polite), so an invalid node never interrupts. Announcing the finished answer is the `Conversation`'s job, as for `streaming-response`; the view announces nothing itself.
+- Headings: the view adds none; generated components keep their own heading levels.
+- Contrast: only the components' own token pairs; the notice keeps the `Alert` warning pair.
+- Motion: none of its own; each component and `Skeleton` pair theirs with `motion-reduce`.
+- Touch target: each component's own (TT01).
+
+## Examples
+
+### Default
+
+```vue
+<script setup lang="ts">
+  import GenerativeView from '@aziontech/ui/generative-view'
+  import type { GenerativeTree } from '@aziontech/ui/utils/generative'
+
+  const tree: GenerativeTree = [
+    {
+      component: 'StatTileGroup',
+      key: 'traffic',
+      props: { ariaLabel: 'Traffic on shop.example.com, last hour' },
+      children: [
+        {
+          component: 'StatTile',
+          key: 'requests',
+          props: { label: 'Requests', value: 182400, delta: 4.2 }
+        },
+        {
+          component: 'StatTile',
+          key: 'hit-ratio',
+          props: { label: 'Cache hit ratio', value: 94.2, unit: '%' }
+        },
+        {
+          component: 'StatTile',
+          key: 'errors',
+          props: { label: 'Error rate', value: 0.3, unit: '%', inverse: true }
+        }
+      ]
+    },
+    {
+      component: 'KeyValueList',
+      key: 'workload',
+      props: { ariaLabel: 'Workload details', variant: 'split' },
+      children: [
+        {
+          component: 'KeyValueListItem',
+          key: 'name',
+          props: { label: 'Workload' },
+          children: ['acme-store']
+        },
+        {
+          component: 'KeyValueListItem',
+          key: 'domain',
+          props: { label: 'Domain' },
+          children: ['shop.example.com']
+        },
+        {
+          component: 'KeyValueListItem',
+          key: 'status',
+          props: { label: 'Status' },
+          children: [
+            { component: 'StatusIndicator', props: { severity: 'success', label: 'Active' } }
+          ]
+        }
+      ]
+    }
+  ]
+</script>
+
+<template>
+  <GenerativeView
+    :tree="tree"
+    aria-label="Traffic for acme-store"
+  />
+</template>
+```
+
+2 more example(s) in [components/generative-view.md](components/generative-view.md).
 
 ---
 

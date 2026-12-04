@@ -9,6 +9,7 @@
     type AiChatTool,
     type AiChatToolCallPart,
     type AiChatToolResultPart,
+    type AiChatToolView,
     answerable,
     approvalOf,
     json,
@@ -35,6 +36,11 @@
   }>()
 
   const answer = defineModel<string>('answer')
+
+  defineSlots<{
+    /** Your own view of the tool's result, under its row. */
+    tool?(props: Omit<AiChatToolView, 'tool'>): unknown
+  }>()
 </script>
 
 <template>
@@ -113,5 +119,12 @@
         />
       </template>
     </ToolCall>
+    <slot
+      v-if="!needsApproval(call) || approvalOf(call) === 'approved'"
+      name="tool"
+      :call="call"
+      :result="result"
+      :status="toolStatusOf(call, result)"
+    />
   </template>
 </template>

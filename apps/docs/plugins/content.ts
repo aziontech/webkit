@@ -717,6 +717,17 @@ function specSections(name: string): Record<string, string> {
   return out
 }
 
+const WAYS_IN = ['app', 'docs', 'site', 'chat'] as const
+
+export function waysIn(entry: CatalogEntry): ((typeof WAYS_IN)[number] | 'agent')[] {
+  const listed = Array.isArray(entry.channels) ? (entry.channels as string[]) : []
+  const section = entry.category === 'section'
+  const ways = WAYS_IN.filter(
+    (way) => way === 'app' || listed.includes(way) || (way === 'site' && section)
+  )
+  return [...ways, 'agent']
+}
+
 export async function buildComponent(name: string, catalog: Catalog = readCatalog()) {
   const md = await markdown(join(SPECS, `${name.replace(/\//g, '-')}.md`))
   const inline = (text: unknown) => (typeof text === 'string' ? md.renderInline(text) : '')
@@ -747,6 +758,7 @@ export async function buildComponent(name: string, catalog: Catalog = readCatalo
     kind: entry.kind,
     surface: entry.surface ?? 'app',
     structure: entry.structure ?? null,
+    channels: waysIn(entry),
     purpose: inline(entry.purpose),
     purposeRest: inline(splitLead(String(entry.purpose ?? '')).rest),
     useWhen: ((entry.useWhen as string[]) ?? []).map(inline),

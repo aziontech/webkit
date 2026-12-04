@@ -9,6 +9,8 @@
   import SubagentCard from '@aziontech/ui/subagent-card'
   import {
     type AiChatSegment,
+    type AiChatStructuredOutputPart,
+    type AiChatStructuredView,
     documentNameOf,
     json,
     stopSubagent,
@@ -22,6 +24,11 @@
   const props = withDefaults(defineProps<{ segment: AiChatSegment; trusted?: boolean }>(), {
     trusted: false
   })
+
+  defineSlots<{
+    /** Your own view of a structured answer, in place of its JSON. */
+    structured?(props: AiChatStructuredView): unknown
+  }>()
 
   const loaded = ref(false)
 
@@ -45,6 +52,9 @@
   })
 
   const held = computed(() => !props.trusted && !loaded.value && remoteOrigin.value !== '')
+
+  const dataOf = (part: AiChatStructuredOutputPart): unknown =>
+    part.status === 'complete' ? part.data : part.partial
 
   const mediaWord = computed(() => {
     const type = props.segment.type
@@ -133,12 +143,19 @@
     >
       {{ segment.part.errorMessage || 'The answer did not match the expected format.' }}
     </Alert>
-    <CodeBlock
-      v-else-if="structuredOf(segment.part)"
-      :code="structuredOf(segment.part)"
-      language="json"
-      :show-line-numbers="false"
-      :aria-busy="segment.part.status === 'streaming' || undefined"
-    />
+    <slot
+      v-else
+      name="structured"
+      :part="segment.part"
+      :data="dataOf(segment.part)"
+    >
+      <CodeBlock
+        v-if="structuredOf(segment.part)"
+        :code="structuredOf(segment.part)"
+        language="json"
+        :show-line-numbers="false"
+        :aria-busy="segment.part.status === 'streaming' || undefined"
+      />
+    </slot>
   </template>
 </template>

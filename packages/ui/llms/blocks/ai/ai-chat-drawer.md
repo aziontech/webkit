@@ -1,17 +1,17 @@
 # AiChatDrawer (`ai/ai-chat-drawer`)
 
-> The generative AI assistant in a right-side drawer over a resource page, so the reader asks about what they are looking at without leaving it: a workload page (`PageHeader` with an Agent `Button`, the name the console header gives the assistant, a `Card` of `KeyValueList` with a `StatusIndicator`) beside a medium `Drawer` that is not modal from `lg` (no overlay), so the page stays readable, and modal below `lg`, where it covers the page, whose `PanelHeader` holds `DrawerTitle`, a Preview `Tag`, New chat and the drawer's own close button. Inside, an `EmptyState` with support prompts about this workload (`SuggestionGroup`), then a `Conversation` with the reader's prompts in bubbles at the inline end and plain-text responses that think (`Reasoning`), stream (`StreamingResponse` with site-name citation chips) and carry Copy, Read aloud, Share and More (with Good response, Bad response, Try again and Branch in new chat) and a `Sources` pill on the same line, prompts with Copy and Edit, and `ResponseBranches` over their versions, and a `PromptInput` pill floating at the foot with the disclaimer until the first message, the thread on the canvas. Built from `Drawer`, `DrawerContent`, `DrawerTitle`, `PanelHeader`, `ChatMessage`, `Conversation`, `PromptInput`, `IconButton`, `ResponseBranches` and `FeedbackReasonDialog`. Takes TanStack AI's `useChat` messages as they are. A page body for ConsoleLayout, rendered in its default slot; inside ConsoleLayout on a wide screen the same conversation can go in the layout's tools region (`v-model:tools-open`) instead.
+> The generative AI assistant in a right-side drawer over a resource page, so the reader asks about what they are looking at without leaving it: a workload page (`PageHeader` with an Agent `Button`, the name the console header gives the assistant, a `Card` of `KeyValueList` with a `StatusIndicator`) beside a medium `Drawer` that is not modal from `lg` (no overlay), so the page stays readable, and modal below `lg`, where it covers the page, whose `PanelHeader` holds `DrawerTitle`, a Preview `Tag`, New chat and the drawer's own close button. Inside, an `EmptyState` with support prompts about this workload (`SuggestionGroup`), then a `Conversation` with the reader's prompts in bubbles at the inline end and plain-text responses that think (`Reasoning`), stream (`StreamingResponse` with site-name citation chips) and carry Copy, Read aloud, Share and More (with Good response, Bad response, Try again and Branch in new chat) and a `Sources` pill on the same line, prompts with Copy and Edit, and `ResponseBranches` over their versions, and a `PromptInput` pill floating at the foot with the disclaimer until the first message, the thread on the canvas. Built from `Drawer`, `DrawerContent`, `DrawerTitle`, `PanelHeader`, `ChatMessage`, `Conversation`, `PromptInput`, `IconButton`, `ResponseBranches` and `FeedbackReasonDialog`. Takes TanStack AI's `useChat` messages as they are. Two scoped slots let the app show its own components: `#tool` draws your view of a tool's result under its `ToolCall` row (a `StatTileGroup`), and `#structured` draws a structured answer in place of its JSON (a `KeyValueList`); a model's own view, a `render_ui` tree, draws in the same slots with `GenerativeView`. A page body for ConsoleLayout, rendered in its default slot; inside ConsoleLayout on a wide screen the same conversation can go in the layout's tools region (`v-model:tools-open`) instead.
 
 - Surface: app
 - Source: `blocks/ai/ai-chat-drawer/ai-chat-drawer.vue` in `@aziontech/ui`
 - MCP: `get_block("ai/ai-chat-drawer")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
-- Components: [AgentActivity](../../components/agent-activity.md), [AgentQuestion](../../components/agent-question.md), [Alert](../../components/alert.md), [AudioPlayer](../../components/audio-player.md), [Button](../../components/button.md), [Card](../../components/card.md), [ChatMessage](../../components/chat-message.md), [ChatMessage](../../components/chat-message.md), [CodeBlock](../../components/code-block.md), [Conversation](../../components/conversation.md), `DrawerContent`, [Drawer](../../components/drawer.md), `DrawerTitle`, [EmptyState](../../components/empty-state.md), [FeedbackReasonDialog](../../components/feedback-reason-dialog.md), [FilePreview](../../components/file-preview.md), [IconButton](../../components/icon-button.md), [ImageGallery](../../components/image-gallery.md), [KeyValueList](../../components/key-value-list.md), [McpAppFrame](../../components/mcp-app-frame.md), [PageHeader](../../components/page-header.md), `PanelHeader`, `PromptInputAccessPicker`, `PromptInputAttachButton`, `PromptInputContextPicker`, `PromptInputDictateButton`, `PromptInputModelPicker`, [PromptInput](../../components/prompt-input.md), [PromptQueue](../../components/prompt-queue.md), [Reasoning](../../components/reasoning.md), [ResponseBranches](../../components/response-branches.md), [Skeleton](../../components/skeleton.md), [Sources](../../components/sources.md), [StatusIndicator](../../components/status-indicator.md), [StreamingResponse](../../components/streaming-response.md), [SubagentCard](../../components/subagent-card.md), [SuggestionGroup](../../components/suggestion-group.md), [Tag](../../components/tag.md), [Toast](../../components/toast.md), [ToggleGroup](../../components/toggle-group.md), [ToolApproval](../../components/tool-approval.md), [ToolCall](../../components/tool-call.md), `use-ai-chat-tools`, `use-ai-chat-versions`, `use-locale`, `utils/ai-chat`, [VideoPlayer](../../components/video-player.md)
+- Components: [AgentActivity](../../components/agent-activity.md), [AgentQuestion](../../components/agent-question.md), [Alert](../../components/alert.md), [AudioPlayer](../../components/audio-player.md), [Button](../../components/button.md), [Card](../../components/card.md), [ChatMessage](../../components/chat-message.md), [ChatMessage](../../components/chat-message.md), [CodeBlock](../../components/code-block.md), [Conversation](../../components/conversation.md), `DrawerContent`, [Drawer](../../components/drawer.md), `DrawerTitle`, [EmptyState](../../components/empty-state.md), [FeedbackReasonDialog](../../components/feedback-reason-dialog.md), [FilePreview](../../components/file-preview.md), [GenerativeView](../../components/generative-view.md), [IconButton](../../components/icon-button.md), [ImageGallery](../../components/image-gallery.md), [KeyValueList](../../components/key-value-list.md), [McpAppFrame](../../components/mcp-app-frame.md), [PageHeader](../../components/page-header.md), `PanelHeader`, `PromptInputAccessPicker`, `PromptInputAttachButton`, `PromptInputContextPicker`, `PromptInputDictateButton`, `PromptInputModelPicker`, [PromptInput](../../components/prompt-input.md), [PromptQueue](../../components/prompt-queue.md), [Reasoning](../../components/reasoning.md), [ResponseBranches](../../components/response-branches.md), [Skeleton](../../components/skeleton.md), [Sources](../../components/sources.md), [StatTile](../../components/stat-tile.md), [StatTileGroup](../../components/stat-tile-group.md), [StatusIndicator](../../components/status-indicator.md), [StreamingResponse](../../components/streaming-response.md), [SubagentCard](../../components/subagent-card.md), [SuggestionGroup](../../components/suggestion-group.md), [Tag](../../components/tag.md), [Toast](../../components/toast.md), [ToggleGroup](../../components/toggle-group.md), [ToolApproval](../../components/tool-approval.md), [ToolCall](../../components/tool-call.md), `use-ai-chat-tools`, `use-ai-chat-versions`, `use-locale`, `utils/ai-chat`, [VideoPlayer](../../components/video-player.md)
 - Skills: `azion-ui-ai-surfaces`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
 
-ai assistant drawer; ask ai about this page; contextual ai help; copilot panel; ai side panel; chat drawer; assistant over console page; ai help drawer; assistente de ia na gaveta; perguntar à ia; painel lateral de ia; asistente de ia en panel lateral; ask about this page; assistant side panel; tanstack ai; usechat
+ai assistant drawer; ask ai about this page; contextual ai help; copilot panel; ai side panel; chat drawer; assistant over console page; ai help drawer; assistente de ia na gaveta; perguntar à ia; painel lateral de ia; asistente de ia en panel lateral; ask about this page; assistant side panel; tanstack ai; usechat; tool ui; generative ui; custom tool view; tool result component; render ui; model drawn view; generated components
 
 The generative AI assistant beside the work: the reader is on a resource page — here a workload whose error rate is up — and opens the assistant in a drawer to ask about what they see, without losing the page. The drawer carries the same conversation as the full assistant page, laid out for a narrow column: every message at the inline start, a shorter composer, and support prompts written about this resource. It is a page body for `ConsoleLayout`: the app renders it in the layout's default slot, and the layout owns the rail, the header and the `main`.
 
@@ -95,6 +95,50 @@ A `structured-output` part (an answer against a schema) draws as a JSON `CodeBlo
 
 While `hydrating` (`isHydrating` of `useChat`) and no message is in place yet, three `Skeleton` rows stand in for the conversation in a status named Loading the conversation, instead of the empty state.
 
+## Your own view of a tool
+
+The block draws every tool call as a `ToolCall` row with its input and output as JSON, and every structured answer as a JSON `CodeBlock`. Two scoped slots let the app show its own Azion UI components for them, the way TanStack AI's `toolsComponents` does, without losing the record of the call.
+
+- `#tool="{ call, result, status, tool }"` draws under the call's `ToolCall` row, once per call, while the row shows: not while the call waits for approval, after it was denied, or while the reader answers it. `status` is the row's status (`streaming`, `running`, `success`, `error`, `canceled`), and `tool` is the call's entry in `tools` (left out when it has none). Render nothing for a call you leave to the row: the block draws no wrapper for a slot that renders nothing, and the row keeps its own input and output.
+- `#structured="{ part, data }"` draws a `structured-output` part in place of its JSON. `data` is the partial object while the answer streams and the final `data` once it is complete, so the view fills in as the answer arrives. A failed answer still shows the block's danger `Alert`; the slot is not called for it.
+
+```vue
+<AiChatDrawer :messages="messages" :tools="tools">
+  <template #tool="{ call, result, status }">
+    <StatTileGroup v-if="call.name === 'get_workload_metrics' && status === 'success'" aria-label="Storefront, last hour">
+      <StatTile label="Error rate" :value="metricsOf(result).errorRate" unit="%" inverse />
+    </StatTileGroup>
+  </template>
+  <template #structured="{ data }">
+    <KeyValueList aria-label="Diagnosis">…</KeyValueList>
+  </template>
+</AiChatDrawer>
+```
+
+- **Do:** pick the view by `call.name` and draw it only once `status` is `success`; read the values from `result.content`, keep each view a real component (`StatTile`, `Chart`, `KeyValueList`) with an accessible name, and let `#structured` draw what is there while `data` is partial: a list of the fields that have arrived, not a spinner.
+- **Don't:** hide or repeat the `ToolCall` row (the row is the record of what the assistant ran, and the view sits under it), or act on a tool's result from the slot (navigate, change a setting); a view shows the result, and an action goes through approval.
+
+## A view the model draws
+
+With generative UI the model writes the view as a tree of catalog components, and `GenerativeView` (`@aziontech/ui/generative-view`) draws it in the same slots. The app gives the model a `render_ui` tool whose input is `{ tree }` and draws it in `#tool`; a structured answer whose data is `{ tree }` draws in `#structured`. `streaming` keeps half-written nodes as `Skeleton` placeholders; an unknown component or an invalid prop becomes a warning `Alert` in its place. A generated `Button` with an `action` emits `action (event, action, node)`, and only the app's allow-list decides what runs.
+
+```vue
+<AiChatDrawer :messages="messages" :tools="tools">
+  <template #tool="{ call, status }">
+    <GenerativeView
+      v-if="call.name === 'render_ui'"
+      :tree="call.input?.tree ?? []"
+      :streaming="status === 'streaming'"
+      aria-label="storefront errors"
+      @action="onAction"
+    />
+  </template>
+</AiChatDrawer>
+```
+
+- **Do:** check `action.name` against the app's allow-list and `action.args` against what the action takes; a rollback, purge or deploy goes through `ToolApproval` first.
+- **Don't:** run an action the allow-list does not name, or draw the tree's strings as HTML.
+
 ## Data
 
 The block draws a conversation in the message shape of TanStack AI: each message has an `id`, a `role` and its `parts` in order (`text`, `thinking`, `tool-call`, `tool-result`, `image`, `audio`, `video`, `document`, `activity`, `subagent`, `structured-output`, `ui-resource`), so the values `useChat` from `@tanstack/ai-vue` returns go straight into its props, with no conversion. The block calls no model and runs no AI library; `@aziontech/ui/utils/ai-chat` names TanStack AI's own message types, imported from `@tanstack/ai` as types only (an optional peer, `^1.5.0`), with the helpers that read them (`AiChatMessage`, `AiChatPart`, `AiChatTool`, `AiChatInterrupt`, `AiChatSendContent`; import the types from there), so the shape follows TanStack when you update it, and any source that produces it works. A part of another type is skipped. `sample.ts` holds the sample threads the variants pass. The draft in the composer stays local.
@@ -149,6 +193,11 @@ Media from the model or a tool can point anywhere, so an `image`, `audio`, `vide
 | `answer-tool`      | `(event, answer)`           | The reader answered an `answerable` tool: call `addToolResult(answer)` (`{ toolCallId, tool, output }`).                                                            |
 | `answer-interrupt` | `(event, interrupt, value)` | The reader answered an unbound interrupt: send `value` to whatever owns it.                                                                                         |
 | `retry-interrupts` | `(event)`                   | Retry on the alert of `interruptErrors`: call `retryInterrupts()`.                                                                                                  |
+
+| Slot         | Props                              | What it draws                                                                                      |
+| ------------ | ---------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `tool`       | `{ call, result?, status, tool? }` | Your view of a tool's result, under its `ToolCall` row; render nothing to leave a call to the row. |
+| `structured` | `{ part, data }`                   | Your view of a structured answer, in place of its JSON; `data` is partial while it streams.        |
 
 To go live, install `@tanstack/ai`, `@tanstack/ai-vue` and the adapter of your model (`@tanstack/ai-anthropic`, `@tanstack/ai-openai`…), add a server route that streams the model, and bind `useChat` to the block:
 
@@ -270,6 +319,8 @@ A tool that needs approval is declared once with `toolDefinition({ name, inputSc
 - Streaming: `loading` with a response part-way written about the errors of the workload behind the drawer.
 - Error: `error` set: a failed response with its partial text and Try again.
 - Tools: a `tool-call` part draws as a `ToolCall` titled from `tools`; one with `approval` draws the `ToolApproval` card first (see `ai/ai-action-approval`).
+- ToolViews: the app's own views: a metrics tool's result as a `StatTileGroup` under its `ToolCall` row, and the structured diagnosis as a `KeyValueList` in place of its JSON (`#tool`, `#structured`).
+- Generative: a `render_ui` call drawn with `GenerativeView` (error rate and latency tiles, a 5xx chart and a Roll back to b-4790 button whose action the app checks against its allow-list) and a structured diagnosis whose data is a tree.
 - LongThread: six earlier turns as `messages` that overflow the drawer's log.
 - Media and agent parts, attachments, structured answers, rich tool results, the queue, older messages, restoring and the connection draw as in `ai/ai-chat` (its Media and Agent variants).
 
@@ -286,6 +337,8 @@ A tool that needs approval is declared once with `toolDefinition({ name, inputSc
 - `Streaming` — The drawer open on a response streaming in about the 502 errors of the workload behind it, with the caret, Stop in the composer and the busy region.
 - `Error` — A response that failed mid-stream inside the drawer: the partial text, the error line and Try again.
 - `LongThread` — Six earlier turns about the workload in the narrow drawer: the log opens on the newest response and Scroll to the latest message returns after scrolling up.
+- `ToolViews` — A response about the workload's 502 errors where the app draws its own views: the metrics tool's result as a `StatTileGroup` under its `ToolCall` row, and the structured diagnosis as a `KeyValueList` in place of its JSON.
+- `Generative` — The model draws its own answer with `GenerativeView`: a `render_ui` tool call's tree (error rate and latency tiles, a 5xx chart and a Roll back to b-4790 button) under its row and a structured diagnosis whose data is a tree; the button's action goes through the app's allow-list.
 
 Each variant is the same screen in another state: `get_block("ai/ai-chat-drawer", { variant })`, or the file under `blocks/ai/ai-chat-drawer/variants/`.
 
@@ -318,9 +371,11 @@ Each variant is the same screen in another state: `get_block("ai/ai-chat-drawer"
     type AiChatMessage,
     type AiChatQueuedMessage,
     type AiChatSendContent,
+    type AiChatStructuredView,
     type AiChatTool,
     type AiChatToolAnswer,
     type AiChatToolCallPart,
+    type AiChatToolView,
     type AiChatUiResourcePart,
     contentOf,
     hasAnswer,
@@ -464,6 +519,13 @@ Each variant is the same screen in another state: `get_block("ai/ai-chat-drawer"
   /** The tools turned on in the composer, in `toolOptions` order; pass them to `sendMessage` as `{ body: { tools } }`. */
   const toolKeys = defineModel<string[]>('toolKeys', { default: () => [] })
 
+  defineSlots<{
+    /** Your own view of a tool's result, shown under the call's row, such as a StatTile or a Chart; render nothing for tools you leave to the row. */
+    tool?(props: AiChatToolView): unknown
+    /** Your own view of a structured answer, in place of its JSON; `data` is the partial object while it streams. */
+    structured?(props: AiChatStructuredView): unknown
+  }>()
+
   const { formatDate } = useLocale()
   const versions = useAiChatVersions(() => props.messages)
 
@@ -473,9 +535,8 @@ Each variant is the same screen in another state: `get_block("ai/ai-chat-drawer"
     wide.value = event.matches
   }
   onMounted(() => {
-    if (!wideQuery) return
-    wide.value = wideQuery.matches
-    wideQuery.addEventListener('change', onWideChange)
+    wide.value = wideQuery?.matches ?? true
+    wideQuery?.addEventListener('change', onWideChange)
   })
   onScopeDispose(() => wideQuery?.removeEventListener('change', onWideChange))
 
@@ -649,9 +710,7 @@ Each variant is the same screen in another state: `get_block("ai/ai-chat-drawer"
                 :busy="loading && turn === last"
                 :ready="state === 'ready'"
                 :stopped="stopped(turn)"
-                :questions="chatTools.questions.value[turn.id]"
-                :ask-of="chatTools.askOf"
-                :edit-of="chatTools.editOf"
+                :chat-tools="chatTools"
                 :resolve-app-url="resolveAppUrl"
                 :versions="versions"
                 @retry="emit('retry', $event, turn)"
@@ -660,14 +719,21 @@ Each variant is the same screen in another state: `get_block("ai/ai-chat-drawer"
                 @branch="(event) => emit('branch', event, turn)"
                 @edit-prompt="(event, text) => emit('edit', event, turn, text)"
                 @version-change="(next) => emit('version-change', next)"
-                @answer-tool="chatTools.answerTool"
-                @edit="chatTools.setEdit"
-                @approve="chatTools.approve"
-                @deny="chatTools.deny"
-                @answer="chatTools.answer"
-                @skip="chatTools.skip"
                 @app-message="(message, part, reply) => emit('app-message', message, part, reply)"
-              />
+              >
+                <template #tool="scope">
+                  <slot
+                    name="tool"
+                    v-bind="scope"
+                  />
+                </template>
+                <template #structured="scope">
+                  <slot
+                    name="structured"
+                    v-bind="scope"
+                  />
+                </template>
+              </AiChatTurn>
               <ChatMessage
                 v-if="waiting && last"
                 :status="failure ? 'error' : 'pending'"
@@ -743,7 +809,8 @@ Each variant is the same screen in another state: `get_block("ai/ai-chat-drawer"
 import type { PromptInputMenuOption } from '@aziontech/ui/prompt-input'
 import type { SourcesItem } from '@aziontech/ui/sources'
 import type { SuggestionGroupItem } from '@aziontech/ui/suggestion-group'
-import type { AiChatMessage } from '@aziontech/ui/utils/ai-chat'
+import type { AiChatMessage, AiChatTool } from '@aziontech/ui/utils/ai-chat'
+import type { GenerativeTree } from '@aziontech/ui/utils/generative'
 
 const at = (time: string): Date => new Date(`2026-11-19T${time}:00`)
 
@@ -1018,6 +1085,185 @@ export const sampleSpeeds: PromptInputMenuOption[] = [
   { value: 'standard', label: 'Standard' },
   { value: 'fast', label: 'Fast', icon: 'az az-bolt' }
 ]
+
+export interface SampleWorkloadMetrics {
+  requests: number
+  errorRate: number
+  latency: number
+}
+
+export interface SampleDiagnosis {
+  cause?: string
+  origin?: string
+  firstSeen?: string
+  fix?: string
+}
+
+export const sampleMetricTools: Record<string, AiChatTool> = {
+  get_workload_metrics: { title: 'Read workload metrics' }
+}
+
+const metrics: SampleWorkloadMetrics = { requests: 1240, errorRate: 4.2, latency: 312 }
+
+const diagnosis: SampleDiagnosis = {
+  cause: 'The TLS certificate of the origin expired',
+  origin: 'api.example.com',
+  firstSeen: '14:05',
+  fix: 'Renew the certificate of api.example.com'
+}
+
+export const sampleToolViewMessages: AiChatMessage[] = [
+  user('m1', 'Why is storefront answering with 502 errors?', '14:12'),
+  {
+    id: 'm2',
+    role: 'assistant',
+    parts: [
+      {
+        type: 'tool-call',
+        id: 'call-metrics',
+        name: 'get_workload_metrics',
+        arguments: '{"workload":"storefront","window":"1h"}',
+        input: { workload: 'storefront', window: '1h' },
+        state: 'input-complete'
+      },
+      {
+        type: 'tool-result',
+        toolCallId: 'call-metrics',
+        content: JSON.stringify(metrics),
+        state: 'complete'
+      },
+      {
+        type: 'text',
+        content:
+          'The error rate rose to 4.2% in the last hour while traffic held steady, so the errors come from the origin, not from load.'
+      },
+      {
+        type: 'structured-output',
+        status: 'complete',
+        raw: JSON.stringify(diagnosis),
+        partial: diagnosis,
+        data: diagnosis
+      }
+    ],
+    createdAt: at('14:12')
+  }
+]
+
+export function sampleMetricsOf(content: unknown): SampleWorkloadMetrics | null {
+  if (typeof content !== 'string') return null
+  try {
+    const value: unknown = JSON.parse(content)
+    return value && typeof value === 'object' ? (value as SampleWorkloadMetrics) : null
+  } catch {
+    return null
+  }
+}
+
+const storefrontErrors: GenerativeTree = [
+  {
+    component: 'StatTileGroup',
+    key: 'health',
+    props: { ariaLabel: 'storefront, last hour' },
+    children: [
+      {
+        component: 'StatTile',
+        key: 'errors',
+        props: { label: 'Error rate', value: 4.2, unit: '%', inverse: true, delta: 3.9 }
+      },
+      {
+        component: 'StatTile',
+        key: 'latency',
+        props: { label: 'Latency, p95', value: 312, unit: 'ms', inverse: true }
+      }
+    ]
+  },
+  {
+    component: 'Chart',
+    key: 'errors-chart',
+    props: {
+      ariaLabel: '5xx responses of storefront, last hour',
+      labels: ['13:20', '13:30', '13:40', '13:50', '14:00', '14:10'],
+      series: [{ id: '5xx', name: '5xx responses', values: [2, 3, 2, 4, 61, 58], color: 'danger' }],
+      height: 160
+    },
+    children: [
+      { component: 'ChartAxis', key: 'x', props: { type: 'x' } },
+      { component: 'ChartAxis', key: 'y', props: { type: 'y' } },
+      { component: 'ChartLine', key: 'line' }
+    ]
+  },
+  {
+    component: 'Button',
+    key: 'rollback',
+    props: { label: 'Roll back to b-4790', variant: 'outline' },
+    action: { name: 'rollback_workload', args: { workload: 'storefront', build: 'b-4790' } }
+  }
+]
+
+const storefrontDiagnosis: GenerativeTree = [
+  {
+    component: 'KeyValueList',
+    key: 'diagnosis',
+    props: { ariaLabel: 'Diagnosis of storefront' },
+    children: [
+      {
+        component: 'KeyValueListItem',
+        key: 'cause',
+        props: { label: 'Cause' },
+        children: ['The TLS certificate of the origin expired']
+      },
+      {
+        component: 'KeyValueListItem',
+        key: 'origin',
+        props: { label: 'Origin' },
+        children: ['api.example.com']
+      },
+      {
+        component: 'KeyValueListItem',
+        key: 'status',
+        props: { label: 'Status' },
+        children: [
+          { component: 'StatusIndicator', props: { severity: 'danger', label: 'Failing' } }
+        ]
+      }
+    ]
+  }
+]
+
+export const sampleGenerativeTools: Record<string, AiChatTool> = {
+  render_ui: { title: 'Drawing the answer' }
+}
+
+export const sampleGenerativeMessages: AiChatMessage[] = [
+  user('g1', 'Why is storefront failing?', '14:12'),
+  {
+    id: 'g2',
+    role: 'assistant',
+    parts: [
+      {
+        type: 'tool-call',
+        id: 'render-errors',
+        name: 'render_ui',
+        arguments: JSON.stringify({ tree: storefrontErrors }),
+        input: { tree: storefrontErrors },
+        state: 'complete',
+        output: { drawn: true }
+      },
+      {
+        type: 'text',
+        content:
+          'The 5xx responses started at 14:00. Rolling back to build b-4790 stops them while you renew the certificate.'
+      },
+      {
+        type: 'structured-output',
+        status: 'complete',
+        raw: JSON.stringify({ tree: storefrontDiagnosis }),
+        data: { tree: storefrontDiagnosis }
+      }
+    ],
+    createdAt: at('14:12')
+  }
+]
 ````
 
 ## `parts/ai-chat-connection-status.vue`
@@ -1094,6 +1340,8 @@ export const sampleSpeeds: PromptInputMenuOption[] = [
   import SubagentCard from '@aziontech/ui/subagent-card'
   import {
     type AiChatSegment,
+    type AiChatStructuredOutputPart,
+    type AiChatStructuredView,
     documentNameOf,
     json,
     stopSubagent,
@@ -1107,6 +1355,11 @@ export const sampleSpeeds: PromptInputMenuOption[] = [
   const props = withDefaults(defineProps<{ segment: AiChatSegment; trusted?: boolean }>(), {
     trusted: false
   })
+
+  defineSlots<{
+    /** Your own view of a structured answer, in place of its JSON. */
+    structured?(props: AiChatStructuredView): unknown
+  }>()
 
   const loaded = ref(false)
 
@@ -1130,6 +1383,9 @@ export const sampleSpeeds: PromptInputMenuOption[] = [
   })
 
   const held = computed(() => !props.trusted && !loaded.value && remoteOrigin.value !== '')
+
+  const dataOf = (part: AiChatStructuredOutputPart): unknown =>
+    part.status === 'complete' ? part.data : part.partial
 
   const mediaWord = computed(() => {
     const type = props.segment.type
@@ -1218,13 +1474,20 @@ export const sampleSpeeds: PromptInputMenuOption[] = [
     >
       {{ segment.part.errorMessage || 'The answer did not match the expected format.' }}
     </Alert>
-    <CodeBlock
-      v-else-if="structuredOf(segment.part)"
-      :code="structuredOf(segment.part)"
-      language="json"
-      :show-line-numbers="false"
-      :aria-busy="segment.part.status === 'streaming' || undefined"
-    />
+    <slot
+      v-else
+      name="structured"
+      :part="segment.part"
+      :data="dataOf(segment.part)"
+    >
+      <CodeBlock
+        v-if="structuredOf(segment.part)"
+        :code="structuredOf(segment.part)"
+        language="json"
+        :show-line-numbers="false"
+        :aria-busy="segment.part.status === 'streaming' || undefined"
+      />
+    </slot>
   </template>
 </template>
 ```
@@ -1243,6 +1506,7 @@ export const sampleSpeeds: PromptInputMenuOption[] = [
     type AiChatTool,
     type AiChatToolCallPart,
     type AiChatToolResultPart,
+    type AiChatToolView,
     answerable,
     approvalOf,
     json,
@@ -1269,6 +1533,11 @@ export const sampleSpeeds: PromptInputMenuOption[] = [
   }>()
 
   const answer = defineModel<string>('answer')
+
+  defineSlots<{
+    /** Your own view of the tool's result, under its row. */
+    tool?(props: Omit<AiChatToolView, 'tool'>): unknown
+  }>()
 </script>
 
 <template>
@@ -1347,6 +1616,13 @@ export const sampleSpeeds: PromptInputMenuOption[] = [
         />
       </template>
     </ToolCall>
+    <slot
+      v-if="!needsApproval(call) || approvalOf(call) === 'approved'"
+      name="tool"
+      :call="call"
+      :result="result"
+      :status="toolStatusOf(call, result)"
+    />
   </template>
 </template>
 ```
@@ -1373,14 +1649,16 @@ export const sampleSpeeds: PromptInputMenuOption[] = [
   import Sources from '@aziontech/ui/sources'
   import StreamingResponse from '@aziontech/ui/streaming-response'
   import { toast } from '@aziontech/ui/toast'
+  import type { UseAiChatToolsReturn } from '@aziontech/ui/use-ai-chat-tools'
   import type { UseAiChatVersionsReturn } from '@aziontech/ui/use-ai-chat-versions'
   import {
     activitiesBefore,
     type AiChatMessage,
-    type AiChatQuestion,
     type AiChatSegment,
+    type AiChatStructuredView,
     type AiChatTool,
     type AiChatToolCallPart,
+    type AiChatToolView,
     type AiChatUiResourcePart,
     segmentsOf,
     textOf
@@ -1401,9 +1679,7 @@ export const sampleSpeeds: PromptInputMenuOption[] = [
     ready: boolean
     stopped: boolean
     versions: UseAiChatVersionsReturn
-    questions?: AiChatQuestion[]
-    askOf: (call: AiChatToolCallPart) => AiChatQuestion
-    editOf: (call: AiChatToolCallPart) => string
+    chatTools: UseAiChatToolsReturn
     resolveAppUrl?: (resource: McpAppFrameResource) => string | Promise<string>
   }>()
 
@@ -1414,12 +1690,6 @@ export const sampleSpeeds: PromptInputMenuOption[] = [
     branch: [event: MouseEvent | KeyboardEvent]
     'edit-prompt': [event: MouseEvent | KeyboardEvent, text: string]
     'version-change': [messages: AiChatMessage[]]
-    'answer-tool': [event: Event, call: AiChatToolCallPart, value: string]
-    edit: [call: AiChatToolCallPart, text: string]
-    approve: [event: MouseEvent, call: AiChatToolCallPart, text: string]
-    deny: [event: MouseEvent, call: AiChatToolCallPart]
-    answer: [event: Event, question: AiChatQuestion, value: string]
-    skip: [question: AiChatQuestion]
     'app-message': [
       message: McpAppFrameMessage,
       part: AiChatUiResourcePart,
@@ -1428,6 +1698,11 @@ export const sampleSpeeds: PromptInputMenuOption[] = [
   }>()
 
   const answers = defineModel<Record<string, string>>('answers', { required: true })
+
+  defineSlots<{
+    tool?(props: AiChatToolView): unknown
+    structured?(props: AiChatStructuredView): unknown
+  }>()
 
   const reasonOpen = ref(false)
   const rating = ref<ChatMessageFeedbackValue | null>(null)
@@ -1521,19 +1796,34 @@ export const sampleSpeeds: PromptInputMenuOption[] = [
         :call="segment.call"
         :result="segment.result"
         :tool="toolOf(segment.call)"
-        :ask="askOf(segment.call)"
-        :edit="editOf(segment.call)"
+        :ask="chatTools.askOf(segment.call)"
+        :edit="chatTools.editOf(segment.call)"
         :busy="busy"
-        @answer="(event, value) => emit('answer-tool', event, segment.call, value)"
-        @edit="(text) => emit('edit', segment.call, text)"
-        @approve="(event, text) => emit('approve', event, segment.call, text)"
-        @deny="(event) => emit('deny', event, segment.call)"
-      />
+        @answer="(event, value) => chatTools.answerTool(event, segment.call, value)"
+        @edit="(text) => chatTools.setEdit(segment.call, text)"
+        @approve="(event, text) => chatTools.approve(event, segment.call, text)"
+        @deny="(event) => chatTools.deny(event, segment.call)"
+      >
+        <template #tool="view">
+          <slot
+            name="tool"
+            v-bind="view"
+            :tool="tools[view.call.name]"
+          />
+        </template>
+      </AiChatToolSegment>
       <AiChatMediaSegment
         v-else-if="isMedia(segment)"
         :segment="segment"
         :trusted="turn.role === 'user'"
-      />
+      >
+        <template #structured="view">
+          <slot
+            name="structured"
+            v-bind="view"
+          />
+        </template>
+      </AiChatMediaSegment>
       <McpAppFrame
         v-else-if="segment.type === 'app'"
         :ref="(el) => setAppFrame(segment.key, el)"
@@ -1616,11 +1906,11 @@ export const sampleSpeeds: PromptInputMenuOption[] = [
     </template>
   </ChatMessage>
   <ChatMessage
-    v-if="questions?.length"
+    v-if="chatTools.questions.value[turn.id]?.length"
     from="assistant"
   >
     <AgentQuestion
-      v-for="question in questions"
+      v-for="question in chatTools.questions.value[turn.id]"
       :key="question.id"
       v-model="answers[question.id]"
       :title="question.title"
@@ -1629,8 +1919,8 @@ export const sampleSpeeds: PromptInputMenuOption[] = [
       :status="question.status"
       :error="question.error"
       :skippable="question.bound"
-      @submit="(event, value) => emit('answer', event, question, value)"
-      @skip="emit('skip', question)"
+      @submit="(event, value) => chatTools.answer(event, question, value)"
+      @skip="chatTools.skip(question)"
     />
   </ChatMessage>
   <FeedbackReasonDialog

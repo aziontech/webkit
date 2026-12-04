@@ -1167,17 +1167,17 @@
   {
     "name": "config-provider",
     "path": "src/components/layout/config-provider/config-provider.vue",
-    "limit": "15.4 KB"
+    "limit": "15.5 KB"
   },
   {
     "name": "locales-pt-BR",
     "path": "src/locales/pt-BR.ts",
-    "limit": "13.75 KB"
+    "limit": "13.8 KB"
   },
   {
     "name": "locales-es",
     "path": "src/locales/es.ts",
-    "limit": "13.9 KB"
+    "limit": "13.95 KB"
   },
   {
     "name": "phone-input",
@@ -1257,6 +1257,12 @@
     "name": "mcp-app-frame",
     "path": "src/components/ai/mcp-app-frame/mcp-app-frame.vue",
     "limit": "10.55 KB"
+  },
+  {
+    "name": "generative-view",
+    "path": "src/components/ai/generative-view/generative-view.vue",
+    "limit": "17.4 KB",
+    "entryOnly": true
   },
   {
     "name": "chat-message",

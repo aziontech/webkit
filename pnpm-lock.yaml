@@ -125,6 +125,9 @@ importers:
       '@aziontech/ui':
         specifier: workspace:*
         version: link:../../packages/ui
+      '@aziontech/ui-mcp':
+        specifier: workspace:*
+        version: link:../../packages/ui-mcp
       '@tanstack/ai':
         specifier: 1.5.0
         version: 1.5.0(zod@4.6.7)
@@ -376,6 +379,28 @@ importers:
       zod:
         specifier: ^4.6.7
         version: 4.6.7
+    devDependencies:
+      '@aziontech/icons':
+        specifier: workspace:*
+        version: link:../icons
+      '@aziontech/theme':
+        specifier: workspace:*
+        version: link:../theme
+      '@tailwindcss/vite':
+        specifier: ^4.3.3
+        version: 4.3.3(vite@8.3.4(@types/node@26.1.2)(jiti@2.7.0)(sass@1.102.0)(terser@5.51.4)(yaml@2.9.0))
+      '@vitejs/plugin-vue':
+        specifier: ^5.2.4
+        version: 5.2.4(vite@8.3.4(@types/node@26.1.2)(jiti@2.7.0)(sass@1.102.0)(terser@5.51.4)(yaml@2.9.0))(vue@3.5.43(typescript@6.0.3))
+      tailwindcss:
+        specifier: ^4.3.3
+        version: 4.3.3
+      vite:
+        specifier: ^8.3.4
+        version: 8.3.4(@types/node@26.1.2)(esbuild@0.25.12)(jiti@2.7.0)(sass@1.102.0)(terser@5.51.4)(yaml@2.9.0)
+      vue:
+        specifier: '>=3.5.42 <4'
+        version: 3.5.43(typescript@6.0.3)
 
 packages:
 

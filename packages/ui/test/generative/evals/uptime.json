@@ -1,0 +1,37 @@
+{
+  "id": "uptime",
+  "prompt": "What was the uptime of api.example.com this month?",
+  "tree": [
+    {
+      "component": "StatTile",
+      "key": "uptime",
+      "props": {
+        "label": "Uptime",
+        "value": 99.95,
+        "unit": "%"
+      }
+    },
+    {
+      "component": "Tracker",
+      "key": "days",
+      "props": {
+        "ariaLabel": "Daily uptime",
+        "items": [
+          {
+            "label": "Dec 1, no incident",
+            "severity": "success"
+          },
+          {
+            "label": "Dec 2, 4 minutes down",
+            "severity": "warning"
+          },
+          {
+            "label": "Dec 3, no incident",
+            "severity": "success"
+          }
+        ]
+      }
+    }
+  ],
+  "expect": "valid"
+}

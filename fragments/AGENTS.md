@@ -177,7 +177,7 @@ start from its block. `azion-ui-usage` lists every pattern by job.
 - **Feedback and states:** `azion-ui-states` (state surface + async behavior) · `azion-ui-errors` (where a failure goes: field, section Alert, toast, auth card) · `azion-ui-in-product-help` (a description first, a `Hint` that opens a short note on click, an Info trigger + `HelpPanel` for a page; a `Tooltip` only names a control)
 - **Navigation and layout:** `azion-ui-navigation` (shells, navigation levels, breadcrumb, and when a drawer may open: never as the way into a resource, `large` then one `medium`) · `azion-ui-layout` (the page container system: measure, boundary, rhythm — a page never writes its own `mx-auto max-w-*`)
 - **Words:** `azion-ui-microcopy` (Azion product copy: punctuation, sentence case, label vs message, one word per concept)
-- **AI:** `azion-ui-ai-surfaces` (chat, streamed responses, citations, feedback, actions the reader approves)
+- **AI:** `azion-ui-ai-surfaces` (chat, streamed responses, citations, feedback, actions the reader approves) · `azion-ui-generative-ui` (a model answers with Azion UI components: the generative catalog, the tree, validation, actions through the app's allow-list; a catalog component meets rule `azion-ui-generative-ready`)
 - **Azion API:** `azion-ui-azion-api` (CORS, the Vite dev proxy and a same-origin edge proxy, the personal token kept in memory or `sessionStorage`) · `azion-ui-query-explorer` (a Metrics or Events GraphQL explorer: `DateRangePicker` + `useTimeRange`, `PropertyFilter`, `Chart`, `DataTable`, `CodeBlock`)
 
 ### Skills — the working steps you run

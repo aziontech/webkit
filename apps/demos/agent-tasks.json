@@ -72,6 +72,49 @@
       ]
     },
     {
+      "id": "assistant-metrics",
+      "flow": "assistant → metrics tool → stat tiles",
+      "path": "/assistant",
+      "steps": [
+        "click button \"How is shop.example.com doing?\"",
+        "expect text \"Cache hit ratio\"",
+        "expect text \"is healthy\""
+      ]
+    },
+    {
+      "id": "assistant-diagnosis",
+      "flow": "assistant → structured answer → key-value list",
+      "path": "/assistant",
+      "steps": [
+        "click button \"Diagnose acme-store\"",
+        "expect text \"Keep the current cache settings\""
+      ]
+    },
+    {
+      "id": "assistant-generated-view",
+      "flow": "assistant → render_ui → generated components → purge with approval",
+      "path": "/assistant",
+      "steps": [
+        "click button \"Show me the cache overview for acme-store\"",
+        "expect text \"Cache hit ratio\"",
+        "expect text \"answers 94.2% of requests\"",
+        "click button \"Purge the cache\"",
+        "click button \"Purge\"",
+        "expect text \"Purged 18,240 cached objects\""
+      ]
+    },
+    {
+      "id": "workload-assistant",
+      "flow": "workload → Agent drawer → metrics tool → stat tiles",
+      "path": "/workloads/storefront",
+      "steps": [
+        "click button \"Agent\"",
+        "click button \"How is shop.example.com doing?\"",
+        "expect text \"Cache hit ratio\"",
+        "expect text \"is healthy\""
+      ]
+    },
+    {
       "id": "ticket-create",
       "flow": "create a ticket → ticket",
       "path": "/support/tickets/new",

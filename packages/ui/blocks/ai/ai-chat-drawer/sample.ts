@@ -1,7 +1,8 @@
 import type { PromptInputMenuOption } from '@aziontech/ui/prompt-input'
 import type { SourcesItem } from '@aziontech/ui/sources'
 import type { SuggestionGroupItem } from '@aziontech/ui/suggestion-group'
-import type { AiChatMessage } from '@aziontech/ui/utils/ai-chat'
+import type { AiChatMessage, AiChatTool } from '@aziontech/ui/utils/ai-chat'
+import type { GenerativeTree } from '@aziontech/ui/utils/generative'
 
 const at = (time: string): Date => new Date(`2026-11-19T${time}:00`)
 
@@ -275,4 +276,183 @@ export const sampleAccessModes: PromptInputMenuOption[] = [
 export const sampleSpeeds: PromptInputMenuOption[] = [
   { value: 'standard', label: 'Standard' },
   { value: 'fast', label: 'Fast', icon: 'az az-bolt' }
+]
+
+export interface SampleWorkloadMetrics {
+  requests: number
+  errorRate: number
+  latency: number
+}
+
+export interface SampleDiagnosis {
+  cause?: string
+  origin?: string
+  firstSeen?: string
+  fix?: string
+}
+
+export const sampleMetricTools: Record<string, AiChatTool> = {
+  get_workload_metrics: { title: 'Read workload metrics' }
+}
+
+const metrics: SampleWorkloadMetrics = { requests: 1240, errorRate: 4.2, latency: 312 }
+
+const diagnosis: SampleDiagnosis = {
+  cause: 'The TLS certificate of the origin expired',
+  origin: 'api.example.com',
+  firstSeen: '14:05',
+  fix: 'Renew the certificate of api.example.com'
+}
+
+export const sampleToolViewMessages: AiChatMessage[] = [
+  user('m1', 'Why is storefront answering with 502 errors?', '14:12'),
+  {
+    id: 'm2',
+    role: 'assistant',
+    parts: [
+      {
+        type: 'tool-call',
+        id: 'call-metrics',
+        name: 'get_workload_metrics',
+        arguments: '{"workload":"storefront","window":"1h"}',
+        input: { workload: 'storefront', window: '1h' },
+        state: 'input-complete'
+      },
+      {
+        type: 'tool-result',
+        toolCallId: 'call-metrics',
+        content: JSON.stringify(metrics),
+        state: 'complete'
+      },
+      {
+        type: 'text',
+        content:
+          'The error rate rose to 4.2% in the last hour while traffic held steady, so the errors come from the origin, not from load.'
+      },
+      {
+        type: 'structured-output',
+        status: 'complete',
+        raw: JSON.stringify(diagnosis),
+        partial: diagnosis,
+        data: diagnosis
+      }
+    ],
+    createdAt: at('14:12')
+  }
+]
+
+export function sampleMetricsOf(content: unknown): SampleWorkloadMetrics | null {
+  if (typeof content !== 'string') return null
+  try {
+    const value: unknown = JSON.parse(content)
+    return value && typeof value === 'object' ? (value as SampleWorkloadMetrics) : null
+  } catch {
+    return null
+  }
+}
+
+const storefrontErrors: GenerativeTree = [
+  {
+    component: 'StatTileGroup',
+    key: 'health',
+    props: { ariaLabel: 'storefront, last hour' },
+    children: [
+      {
+        component: 'StatTile',
+        key: 'errors',
+        props: { label: 'Error rate', value: 4.2, unit: '%', inverse: true, delta: 3.9 }
+      },
+      {
+        component: 'StatTile',
+        key: 'latency',
+        props: { label: 'Latency, p95', value: 312, unit: 'ms', inverse: true }
+      }
+    ]
+  },
+  {
+    component: 'Chart',
+    key: 'errors-chart',
+    props: {
+      ariaLabel: '5xx responses of storefront, last hour',
+      labels: ['13:20', '13:30', '13:40', '13:50', '14:00', '14:10'],
+      series: [{ id: '5xx', name: '5xx responses', values: [2, 3, 2, 4, 61, 58], color: 'danger' }],
+      height: 160
+    },
+    children: [
+      { component: 'ChartAxis', key: 'x', props: { type: 'x' } },
+      { component: 'ChartAxis', key: 'y', props: { type: 'y' } },
+      { component: 'ChartLine', key: 'line' }
+    ]
+  },
+  {
+    component: 'Button',
+    key: 'rollback',
+    props: { label: 'Roll back to b-4790', variant: 'outline' },
+    action: { name: 'rollback_workload', args: { workload: 'storefront', build: 'b-4790' } }
+  }
+]
+
+const storefrontDiagnosis: GenerativeTree = [
+  {
+    component: 'KeyValueList',
+    key: 'diagnosis',
+    props: { ariaLabel: 'Diagnosis of storefront' },
+    children: [
+      {
+        component: 'KeyValueListItem',
+        key: 'cause',
+        props: { label: 'Cause' },
+        children: ['The TLS certificate of the origin expired']
+      },
+      {
+        component: 'KeyValueListItem',
+        key: 'origin',
+        props: { label: 'Origin' },
+        children: ['api.example.com']
+      },
+      {
+        component: 'KeyValueListItem',
+        key: 'status',
+        props: { label: 'Status' },
+        children: [
+          { component: 'StatusIndicator', props: { severity: 'danger', label: 'Failing' } }
+        ]
+      }
+    ]
+  }
+]
+
+export const sampleGenerativeTools: Record<string, AiChatTool> = {
+  render_ui: { title: 'Drawing the answer' }
+}
+
+export const sampleGenerativeMessages: AiChatMessage[] = [
+  user('g1', 'Why is storefront failing?', '14:12'),
+  {
+    id: 'g2',
+    role: 'assistant',
+    parts: [
+      {
+        type: 'tool-call',
+        id: 'render-errors',
+        name: 'render_ui',
+        arguments: JSON.stringify({ tree: storefrontErrors }),
+        input: { tree: storefrontErrors },
+        state: 'complete',
+        output: { drawn: true }
+      },
+      {
+        type: 'text',
+        content:
+          'The 5xx responses started at 14:00. Rolling back to build b-4790 stops them while you renew the certificate.'
+      },
+      {
+        type: 'structured-output',
+        status: 'complete',
+        raw: JSON.stringify({ tree: storefrontDiagnosis }),
+        data: { tree: storefrontDiagnosis }
+      }
+    ],
+    createdAt: at('14:12')
+  }
 ]

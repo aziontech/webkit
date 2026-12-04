@@ -2,7 +2,7 @@
 name: azion-ui-ai-surfaces
 description: Generative AI surfaces on @aziontech/ui — a chat page or drawer, a streamed response, thinking and loading states, citations, feedback, follow-up questions, generated artifacts and actions the assistant may only run after the reader approves. Picks the right AI component for each moment (Conversation, ChatMessage, PromptInput, StreamingResponse, Reasoning, Sources, Citation, SuggestionGroup, ToolCall, ToolApproval, ArtifactPreview, ResponseLoading), wires the message lifecycle (pending → streaming → success or error) and holds the safety line — model output is never rendered as HTML and nothing with side effects runs without an explicit approval. Use when building or reviewing anything where a person talks with an AI assistant or reads its output.
 status: active
-last_updated: 2026-11-25
+last_updated: 2026-12-03
 scope: general
 enforced_by: [azion-ui-accessibility, azion-ui-component-states, ui-verify]
 ---
@@ -74,6 +74,72 @@ expired and irreversible for approval) as variants. Adapt the words and the data
 | Images, audio or video in a message                                     | `ImageGallery`, `AudioPlayer`, `VideoPlayer`                                    |
 | Past conversations                                                      | `ConversationHistory`                                                           |
 | The one AI entry point on a product screen                              | `HighlightButton`                                                               |
+
+## Your own view of a tool
+
+`ai/ai-chat` and `ai/ai-chat-drawer` draw every tool call as a `ToolCall` row: the record of what
+the agent ran, with its input and output. When a tool's result reads better as one of your own
+components (a metrics tool as `StatTile`s, a time series as a `Chart`, a lookup as a
+`KeyValueList`), give the block's `tool` slot. It draws under the row, once per call, with
+`{ call, result, status, tool }`, only while the row shows (never while an approval is pending or
+denied), and only for the calls you return something for. The `structured` slot does the same for
+a `structured-output` answer: it gets `{ part, data }`, `data` being the partial object while the
+answer streams, and replaces the JSON `CodeBlock`; a failed answer keeps the block's alert.
+
+| The result                                                | Use                                                                    |
+| --------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Plain text, JSON or images the reader only needs to check | nothing: the `ToolCall` row shows it                                   |
+| Figures, a series or fields your app knows how to draw    | the `tool` slot with an Azion UI component                             |
+| An answer against your schema                             | the `structured` slot                                                  |
+| A view the model writes itself, a `render_ui` tree        | `GenerativeView` in the `tool` (or `structured`) slot                  |
+| HTML a server made for the result (an MCP app)            | nothing: it arrives as a `ui-resource` part and draws in `McpAppFrame` |
+
+```vue
+<AiChat :messages="messages" :tools="tools">
+  <template #tool="{ call, status }">
+    <StatTileGroup
+      v-if="call.name === 'get_metrics' && status === 'success'"
+      aria-label="acme-store this week"
+    >
+      <StatTile label="Requests" :value="call.output.requests" />
+      <StatTile label="Cache hit ratio" :value="call.output.cacheHitRatio" unit="%" />
+    </StatTileGroup>
+  </template>
+  <template #structured="{ data }">
+    <KeyValueList aria-label="Workload diagnosis">
+      <KeyValueList.Item label="Status">{{ data?.status }}</KeyValueList.Item>
+    </KeyValueList>
+  </template>
+</AiChat>
+```
+
+- **Do:** match on `call.name`, wait for `status === 'success'`, and draw the result with a real
+  component from its own data; return nothing for every other tool, so it keeps only its row.
+- **Don't:** rebuild or hide the `ToolCall` row, render HTML or Markdown the model wrote as markup,
+  or draw a server-made widget yourself (that is `McpAppFrame`'s job, sandboxed).
+
+When the model writes the view itself (generative UI, skill `azion-ui-generative-ui`), give it a
+`render_ui` tool whose input is `{ tree }` and draw that tree with `GenerativeView` in the same
+slot. Pass `streaming` while the call streams, so half-written nodes hold placeholders, and parse
+the partial `call.arguments` (TanStack AI's `parsePartialJSON`) if the view should grow as the
+model writes it; `call.input` arrives only once the arguments are complete.
+
+```vue
+<template #tool="{ call, status }">
+  <GenerativeView
+    v-if="call.name === 'render_ui'"
+    :tree="call.input?.tree ?? parsePartialJSON(call.arguments)?.tree ?? []"
+    :streaming="status === 'streaming'"
+    @action="(event, action) => runIfAllowed(action)"
+  />
+</template>
+```
+
+- **Do:** keep the allow-list of actions in the app, send an allowed action that changes something
+  back to the model as a prompt so its tool asks through `ToolApproval`, and tell the reader when a
+  generated button asks for something the page does not allow.
+- **Don't:** run a generated action directly, or draw a tree the model wrote with your own
+  renderer or `v-html`.
 
 ## The message lifecycle
 

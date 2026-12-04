@@ -22,9 +22,11 @@
     type AiChatMessage,
     type AiChatQueuedMessage,
     type AiChatSendContent,
+    type AiChatStructuredView,
     type AiChatTool,
     type AiChatToolAnswer,
     type AiChatToolCallPart,
+    type AiChatToolView,
     type AiChatUiResourcePart,
     contentOf,
     hasAnswer,
@@ -163,6 +165,10 @@
     'turn-end'?(props: { turn: AiChatMessage }): unknown
     /** A resizable side pane beside the conversation, given as a Resizable handle and pane, such as an artifact canvas. */
     canvas?(): unknown
+    /** Your own view of a tool's result, shown under the call's row, such as a StatTile or a Chart; render nothing for tools you leave to the row. */
+    tool?(props: AiChatToolView): unknown
+    /** Your own view of a structured answer, in place of its JSON; `data` is the partial object while it streams. */
+    structured?(props: AiChatStructuredView): unknown
   }>()
 
   const slots = useSlots()
@@ -298,7 +304,7 @@
   <section
     aria-labelledby="ai-chat-title"
     data-layout-fill
-    class="flex min-h-0 w-full grow basis-0"
+    class="flex min-h-0 w-full grow basis-0 [--conversation-scroll-top:--spacing(16)]"
   >
     <AiChatSplit :split="Boolean(slots.canvas)">
       <AiChatHeader
@@ -353,9 +359,7 @@
           :busy="loading && turn === last"
           :ready="state === 'ready'"
           :stopped="stopped(turn)"
-          :questions="chatTools.questions.value[turn.id]"
-          :ask-of="chatTools.askOf"
-          :edit-of="chatTools.editOf"
+          :chat-tools="chatTools"
           :resolve-app-url="resolveAppUrl"
           :versions="versions"
           @retry="emit('retry', $event, turn)"
@@ -364,18 +368,24 @@
           @branch="(event) => emit('branch', event, turn)"
           @edit-prompt="(event, text) => emit('edit', event, turn, text)"
           @version-change="(next) => emit('version-change', next)"
-          @answer-tool="chatTools.answerTool"
-          @edit="chatTools.setEdit"
-          @approve="chatTools.approve"
-          @deny="chatTools.deny"
-          @answer="chatTools.answer"
-          @skip="chatTools.skip"
           @app-message="(message, part, reply) => emit('app-message', message, part, reply)"
         >
           <template #end>
             <slot
               name="turn-end"
               :turn="turn"
+            />
+          </template>
+          <template #tool="view">
+            <slot
+              name="tool"
+              v-bind="view"
+            />
+          </template>
+          <template #structured="view">
+            <slot
+              name="structured"
+              v-bind="view"
             />
           </template>
         </AiChatTurn>

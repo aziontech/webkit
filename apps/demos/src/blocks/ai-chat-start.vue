@@ -23,10 +23,20 @@
         <h2 class="text-center text-title-md text-(--text-default)">What can I help with?</h2>
       </div>
       <div class="flex md:order-last md:justify-center">
-        <SuggestionGroup
-          :items="starters"
-          @select="(event, item) => emit('select', event, item)"
-        />
+        <div class="max-md:hidden">
+          <SuggestionGroup
+            :items="starters"
+            @select="(event, item) => emit('select', event, item)"
+          />
+        </div>
+        <div class="w-full md:hidden">
+          <SuggestionGroup
+            :items="starters"
+            orientation="vertical"
+            variant="ghost"
+            @select="(event, item) => emit('select', event, item)"
+          />
+        </div>
       </div>
       <div class="flex flex-col gap-(--spacing-xs)">
         <slot />

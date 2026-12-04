@@ -17,7 +17,7 @@ const CATALOG_PATH = resolve(PKG_ROOT, 'catalog.json')
 const SPECS_DIR = resolve(REPO_ROOT, '.specs')
 
 export const FULL_BUDGETS = {
-  'llms-full.txt': 2_760_000,
+  'llms-full.txt': 2_780_000,
   'llms-full-site.txt': 775_000
 }
 
@@ -1094,6 +1094,29 @@ function foundations(catalog) {
       summary:
         'Start from a block, find a component, import it tree-shakeably, app-level setup and the quality checklist.',
       body: [withoutTitle(usage ?? ''), withoutTitle(section(guidelines, /^## Part B/))]
+    },
+    {
+      slug: 'ways-to-use',
+      title: 'Ways to use a component',
+      summary:
+        'One component, four ways in: an app in Vue, a docs page in Markdown, a site page in JSON and an AI agent, with the kinds of component each way takes.',
+      body: [withoutTitle(readRepo('packages/ui/docs/WAYS_TO_USE.md') ?? '')],
+      compact: [
+        section(readRepo('packages/ui/docs/WAYS_TO_USE.md'), /^## The four ways in/),
+        section(readRepo('packages/ui/docs/WAYS_TO_USE.md'), /^## Which components take/),
+        'The same StatTile in each way, in full: `foundations/ways-to-use.md`.'
+      ]
+    },
+    {
+      slug: 'generative-ui',
+      title: 'Generative UI',
+      summary:
+        'A model answers with Azion UI components: the controlled, declarative and open-ended levels, the tree, the generative catalog, actions, the chat convention, the MCP tools and the A2UI adapter.',
+      body: [withoutTitle(readRepo('packages/ui/docs/GENERATIVE_UI.md') ?? '')],
+      compact: [
+        section(readRepo('packages/ui/docs/GENERATIVE_UI.md'), /^## Three levels/),
+        'The tree format, the catalog, safety, actions, the `render_ui` chat convention, the MCP tools and the A2UI mapping, in full: `foundations/generative-ui.md`.'
+      ]
     }
   ]
   pages.push(...assetPages(catalog))

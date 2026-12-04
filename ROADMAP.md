@@ -1439,6 +1439,81 @@ merge of 6.0.
 **Done when:** the guide is on the docs site, every command and skill points to it, the stale
 documents are gone or link to it, the coverage test passes, and the fresh-agent run passes.
 
+## M2.15 — Generative UI (owner, 2026-12-02)
+
+**Why.** An AI agent or a chat should be able to show Azion UI components, not only text and JSON. Three levels exist on the market: **controlled** (the app picks a component for each tool), **declarative** (the model writes a tree of catalog components and the app draws it) and **open-ended** (a tool server sends HTML that runs in a sandbox, MCP Apps). Azion UI already covers the open-ended level (`McpAppFrame`) and the TanStack AI parts; this milestone adds the other two. Decisions GU-1 to GU-7.
+
+| Phase | What | Status |
+| ----- | ---- | ------ |
+| 1 | Controlled: `ai/ai-chat` and `ai/ai-chat-drawer` gain the `tool` and `structured` slots (an app draws its own component under a tool's row, or in place of a structured answer's JSON), a `ToolViews` variant each, the `azion-ui-ai-surfaces` skill section, the demos assistant's `get_metrics` tool drawn as stat tiles, and the "Ways to use a component" page (`/product-ui/ways-to-use`) with a "Ways in" line on every component page | Done (branch `feat/genui-integrate`, not pushed) |
+| 2 | A catalog the model can use: a curated set of components marked `generative`, a JSON Schema of each one's props generated from its types into `catalog/generative.json`, an MCP tool that returns it, a consumer skill that teaches a model to write a tree; `agent` joins the channel registry | Done (branch `feat/genui-integrate`, not pushed) |
+| 3 | The renderer: a new `ai` component that draws a validated tree (`{ component, props, children }`, the page-JSON scene shape), loads each component on demand, shows a `Skeleton` for nodes still streaming and an `Alert` for an invalid node, never runs model code, and emits a typed `action` the app checks against an allow-list (sensitive actions through `ToolApproval`). Decide the validator (GU-4) first | Done (branch `feat/genui-integrate`, not pushed) |
+| 4 | Adapters: A2UI 1.0 to Azion UI, and the same renderer ships as an MCP App (`render_ui`) for outside hosts. Left for the Console team: the Azion MCP servers return trees the Console draws natively | Done (branch `feat/genui-integrate`, not pushed) |
+| 5 | Quality: an eval set (prompt, tree, validation, render, axe) in the visual suite; a `generative-ready` rule for every component in the generative catalog (props a JSON can carry, renders with partial props, own empty and error states, model text untrusted) | Done (branch `feat/genui-integrate`, not pushed) |
+| 6 | Second wave of the catalog: the components listed below join the `chat` channel, from 23 components (46 names) to 54 (95 names); a "Show every component" prompt in the demos assistant draws all of them, on phone and desktop, with its end-to-end test; the cache-overview tree is shared between the `ai/ai-chat` sample and the demos instead of copied (GU-16) | Planned |
+
+**Done when:** a model in the demos assistant answers with a tree of catalog components that renders, validates, passes axe and acts only through the app's allow-list.
+
+### Phase 6 — which components can join the generative catalog
+
+A component joins when a model can draw it from JSON alone and the view only shows it: every prop is data JSON can carry, nothing on it collects input, and it never opens over the page. Each one still passes `check:generative` and `src/test/generative-ready.test.ts` (required props only, streaming partials, hostile strings, axe) before it lands; one that fails stays out and is named in the PR. Read from each component's props, models, slots and events on 2026-12-03.
+
+**Wave A — ready as they are (19 components, 33 names).**
+
+| Component | Names | What an answer uses it for |
+| --------- | ----- | -------------------------- |
+| `Avatar`, `AvatarGroup` | 2 | who did something, who is on a team |
+| `BentoGrid` (+ `BentoGridCell`), `CardGrid` (+ `CardGridCell`) | 4 | lay tiles and cards side by side; A2UI `Row` and `Column` map to them instead of being flattened |
+| `CopyButton`, `CopyText` | 2 | copy a value from the answer (a key, a command); the copy stays in the browser and sends no action |
+| `CurrencyAmount` | 1 | a price or a bill total |
+| `Eyebrow` | 1 | a short label above a group |
+| `Item` (+ `ItemActions`, `ItemContent`, `ItemDescription`, `ItemFooter`, `ItemGroup`, `ItemHeader`, `ItemList`, `ItemMedia`, `ItemSeparator`, `ItemTitle`) | 11 | lists of resources with a title, a description and a catalog `Button` |
+| `Kbd` | 1 | a keyboard shortcut in a how-to answer |
+| `MessageThread` (+ `MessageThreadGroup`, `MessageThreadItem`) | 3 | a support ticket or a comment thread |
+| `OutcomeIcon` | 1 | passed or failed beside a check |
+| `PaymentBrand` | 1 | the card on file |
+| `PlanFeatureList` | 1 | what a plan includes |
+| `PriorityTag` | 1 | the priority of a ticket |
+| `Separator` | 1 | divide two parts of one answer |
+| `StatusCode` | 1 | an HTTP status in a request breakdown |
+| `ThirdPartyLogo` | 1 | the vendor of an integration |
+| `Timestamp` | 1 | when something happened, in the reader's locale |
+
+**Wave B — join after a small change (12 components, 16 names).** The change keeps the component's API for apps; the chat entry leaves out the props and models it does not need.
+
+| Component | Names | Change before it joins |
+| --------- | ----- | ---------------------- |
+| `Tabs` (+ `TabsList`, `TabsTrigger`, `TabsContent`) | 4 | the model seeds the open tab; the reader switches tabs locally, like `Accordion` |
+| `Stepper` (+ `StepperStep`) | 2 | show-only: the current step comes from the tree, no stepping |
+| `Tree` | 1 | read-only: no rename, load-more or selection in the chat entry |
+| `CardList` | 1 | no selection model in the chat entry |
+| `Trace` | 1 | spans as data with a cap; selection, range and view stay local |
+| `LogViewer` | 1 | lines as data; its cap is above the 50-item default (an exception in the catalog with the reason); search and level stay local |
+| `ContributionGraph` | 1 | a year of days is above the 50-item default (cap exception); the selected day stays local |
+| `MapChart` | 1 | `formatValue` is a function: the chat entry takes a format word (`number`, `percent`, `bytes`) instead |
+| `ChartCard` | 1 | a framed chart only: no move or resize (those belong to a dashboard) |
+| `Link` | 1 | opens only through the `openUrl` action the app checks, like `Button` (an `actionableReason` in the registry) |
+| `QrCode` | 1 | the encoded value passes `safeHref` |
+| `IntegrationCard` | 1 | its `select` becomes a catalog action; the logo comes from `ThirdPartyLogo` by name |
+
+**Media, done (4, GU-17).** `FilePreview`, `ImageGallery`, `VideoPlayer` and `AudioPlayer` joined the catalog on 2026-12-03 with the market rule for model-written media: every media URL is `https://` or a path on the app (one schema pattern, checked by `check:generative`, the validator and the MCP server); which hosts may serve it is the app's Content-Security-Policy (`img-src`, `media-src`), as MCP Apps (`resourceDomains`) and the OpenAI Apps SDK do; nothing autoplays; `FilePreview`'s Download saves the file in the view. A2UI `Image`, `Video` and `AudioPlayer` now map onto them. The catalog holds 50 names.
+
+**Stays out, on purpose.**
+
+| Group | Why |
+| ----- | --- |
+| Inputs and forms (`input/*`, `DataGrid`, `PropertyFilter`, `FilterMenu`, `TransferList`, `CollectionPreferences`, `Pagination`) | a generated view takes no input, so a model cannot build a form that collects data |
+| Overlays and menus (`overlay/*`, `DropdownMenu`, `ContextMenu`, `Toast`) | they open over the page |
+| App frames and navigation (`layout/*` apart from the grids and `Separator`, `NavigationMenu`, `SidebarMenu`, `Breadcrumb`, `PageTabs`, `Wizard`, `SkipLink`) | they are the app around the chat, not part of an answer |
+| Page sections and marketing pieces (`section/*`, `marketing/*`, `Brand`, `BrowserFrame`, `ConsoleMockup`, `Embed`, `Illustration`, `NetworkMap`, `Texture`, `Carousel`, `Countdown`) | built for the site's page JSON; `Embed` loads another page |
+| Docs pieces (`docs/*`) | built for the docs' Markdown |
+| The chat's own parts (`ai/*`, including `Citation` and `Sources`) | the chat block draws them from the message itself |
+| `DataTable` | app-only (GU-13); `Table` covers tables in an answer |
+| Loading and state pieces (`Skeleton`, `Spinner`, `ListState`, `ErrorBoundary`, `UploadProgress`) | `GenerativeView` draws loading and errors itself; `EmptyState` and `Alert` are already in |
+| Interface helpers (`HelpPanel`, `TutorialPanel`, `ButtonGroup`, `SplitButton`, `ToggleGroup`, `IconButton`, `HighlightButton`, `SearchTrigger`, `CopyPromptButton`, `OverflowCount`) | they belong to a screen's controls; `Button` is the one action in an answer |
+
+**Done when:** the 31 components of waves A and B are in `catalog/generative.json` or named in the PR with the reason they failed, every gate passes, and the "Show every component" prompt draws all of them on a phone and a desktop.
+
 ## How to keep it current
 
 When an item closes, delete its row in the same PR. The maintenance rules themselves live in

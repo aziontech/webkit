@@ -2,6 +2,7 @@
   import CodeBlock from '@aziontech/ui/code-block'
   import CopyText from '@aziontech/ui/copy-text'
   import DocPageHeader from '@aziontech/ui/doc-page-header'
+  import Link from '@aziontech/ui/link'
   import Tag from '@aziontech/ui/tag'
   import { useHead } from '@unhead/vue'
   import { type Component, computed, defineAsyncComponent, hydrateOnIdle } from 'vue'
@@ -14,9 +15,9 @@
   import { afterIdle } from '../lib/after-idle'
   import { componentMarkdown, copyText } from '../lib/copy'
   import { cached, index, keys } from '../lib/data'
-  import { messages, pageTitle } from '../lib/i18n'
+  import { type Messages, messages, pageTitle } from '../lib/i18n'
   import { categoryLabel } from '../lib/nav'
-  import type { ComponentDoc } from '../lib/types'
+  import type { ComponentChannel, ComponentDoc } from '../lib/types'
   import { spacedTitle } from '../lib/words'
   import NotFound from './not-found-page.vue'
 
@@ -60,6 +61,21 @@
     title: computed(() => (item.value ? pageTitle(item.value.title) : pageTitle())),
     meta: [{ name: 'description', content: computed(() => item.value?.purpose ?? '') }]
   })
+
+  const WAY_LABEL = {
+    app: 'waysInApp',
+    docs: 'waysInDocs',
+    site: 'waysInSite',
+    chat: 'waysInChat',
+    agent: 'waysInAgent'
+  } as const satisfies Record<ComponentChannel, keyof Messages>
+
+  const ways = computed(() =>
+    (doc.value?.channels ?? ['app', 'agent']).map((way) => ({
+      way,
+      label: t.value[WAY_LABEL[way]]
+    }))
+  )
 
   const anchor = (value: string) => `example-${value.replace(/[^a-zA-Z0-9]+/g, '-').toLowerCase()}`
 
@@ -180,6 +196,32 @@
                 severity="neutral"
                 size="small"
               />
+            </div>
+            <div
+              class="flex flex-wrap items-center gap-(--spacing-xs)"
+              data-docs-ways-in
+            >
+              <Link
+                id="ways-in-label"
+                href="/product-ui/ways-to-use"
+                :label="t.waysIn"
+                inline
+              />
+              <ul
+                class="m-0 flex list-none flex-wrap items-center gap-(--spacing-xs) p-0"
+                aria-labelledby="ways-in-label"
+              >
+                <li
+                  v-for="entry in ways"
+                  :key="entry.way"
+                >
+                  <Tag
+                    :label="entry.label"
+                    severity="neutral"
+                    size="small"
+                  />
+                </li>
+              </ul>
             </div>
             <PreviewNote v-if="item.stability === 'preview'" />
           </div>

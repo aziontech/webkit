@@ -76,6 +76,7 @@
  ],
  "channels": [
   "app",
-  "site"
+  "site",
+  "chat"
  ]
 }

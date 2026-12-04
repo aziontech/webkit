@@ -207,6 +207,24 @@ export const AREA_PAGES: AreaPage[] = [
     markdown: 'packages/ui/README.md',
     llms: '/llms/foundations/usage.md'
   },
+  {
+    path: '/product-ui/ways-to-use',
+    area: 'product-ui',
+    title: 'Ways to use a component',
+    summary: 'One component, four ways in: app, docs page, site page and AI agent.',
+    markdown: 'packages/ui/docs/WAYS_TO_USE.md',
+    llms: '/llms/foundations/ways-to-use.md',
+    copy: 'productUiWaysToUse'
+  },
+  {
+    path: '/ai/generative-ui',
+    area: 'ai',
+    title: 'Generative UI',
+    summary: 'A model answers with Azion UI components: the levels, the tree, the catalog and A2UI.',
+    markdown: 'packages/ui/docs/GENERATIVE_UI.md',
+    llms: '/llms/foundations/generative-ui.md',
+    copy: 'aiGenerativeUi'
+  },
   fromPattern('site-pages', '/website', 'website'),
   {
     path: '/website/rules',
@@ -255,6 +273,8 @@ export type PlannedKey =
   | 'contentMessages'
   | 'contentMessaging'
   | 'contentStyle'
+  | 'productUiWaysToUse'
+  | 'aiGenerativeUi'
   | 'productUiDemos'
   | 'productUiReleases'
   | 'websitePageFiles'
@@ -278,7 +298,7 @@ export const PLANNED_PAGES: PlannedPage[] = [
   { path: '/templates/fonts', area: 'templates', key: 'templatesFonts' }
 ]
 
-export type MenuArea = 'brand' | 'content' | 'product-ui' | 'website' | 'templates'
+export type MenuArea = 'brand' | 'content' | 'product-ui' | 'website' | 'templates' | 'ai'
 
 const plannedIn = (area: AreaId) =>
   PLANNED_PAGES.filter((page) => page.area === area).map((page) => page.path)
@@ -301,14 +321,22 @@ export const AREA_MENUS: Record<MenuArea, string[]> = {
     '/content/sample-data',
     '/content/messages'
   ],
-  'product-ui': ['/product-ui', '/components', '/blocks', '/patterns', ...plannedIn('product-ui')],
+  'product-ui': [
+    '/product-ui',
+    '/product-ui/ways-to-use',
+    '/components',
+    '/blocks',
+    '/patterns',
+    ...plannedIn('product-ui')
+  ],
   website: [
     '/website',
     '/website/rules',
     ...WEBSITE_INDEXES.map((name) => `/website/${name}`),
     ...plannedIn('website')
   ],
-  templates: ['/templates', ...plannedIn('templates')]
+  templates: ['/templates', ...plannedIn('templates')],
+  ai: ['/ai', '/ai/generative-ui']
 }
 
 export const plannedBody = (path: string) => `${path.slice(1).replaceAll('/', '-')}.vue`

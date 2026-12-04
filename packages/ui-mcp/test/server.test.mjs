@@ -85,7 +85,10 @@ test('the server answers over stdio from the installed @aziontech/ui catalog', a
     'search_blocks',
     'search_components',
     'suggest_component',
-    'validate_usage'
+    'validate_usage',
+    'get_generative_catalog',
+    'validate_generative_tree',
+    'render_ui'
   ]) {
     assert.ok(names.includes(name), `missing tool ${name}`)
   }
@@ -169,7 +172,117 @@ test('the server answers over stdio from the installed @aziontech/ui catalog', a
   assert.ok(block.guidelines)
   assert.deepEqual(block.omitted, ['sfc'])
 
+  const generative = JSON.parse(
+    (await server.request('tools/call', { name: 'get_generative_catalog', arguments: {} })).result
+      .content[0].text
+  )
+  assert.equal(generative.ok, true)
+  assert.equal(generative.version, 1)
+  assert.equal(generative.components.Button.actionable, true)
+  assert.equal(generative.components.StatTile.props.additionalProperties, false)
+  assert.ok(generative.howTo.length > 0)
+  assert.ok(Buffer.byteLength(JSON.stringify(generative)) < 60_000)
+
+  const check = async (args) =>
+    JSON.parse(
+      (await server.request('tools/call', { name: 'validate_generative_tree', arguments: args }))
+        .result.content[0].text
+    )
+  assert.deepEqual(await check({ tree: generative.example }), { ok: true, issues: [] })
+  const bad = await check({
+    tree: [
+      { component: 'Marquee' },
+      { component: 'Tag', props: { severity: 'error' }, action: { name: 'go' } }
+    ]
+  })
+  assert.equal(bad.ok, false)
+  assert.deepEqual(
+    bad.issues.map((issue) => issue.path),
+    ['[0].component', '[1].props.severity', '[1].action']
+  )
+  assert.deepEqual(await check({ tree: [{ component: 'EmptyState' }], partial: true }), {
+    ok: true,
+    issues: []
+  })
+  assert.equal((await check({ tree: 'StatTile' })).ok, false)
+
   assert.match(server.stderr(), /@aziontech\/ui-mcp ready \(Azion UI \d+\.\d+\.\d+, \d+ exports\)/)
+})
+
+test('render_ui shows a checked tree through the generative view MCP App', async (t) => {
+  const server = startServer()
+  t.after(() => server.child.kill())
+  await server.request('initialize', {
+    protocolVersion: '2025-06-18',
+    capabilities: {},
+    clientInfo: { name: 'azion-ui-mcp-test', version: '0.0.0' }
+  })
+  server.notify('notifications/initialized')
+
+  const tools = (await server.request('tools/list')).result.tools
+  const render = tools.find((tool) => tool.name === 'render_ui')
+  assert.ok(render, 'render_ui is listed')
+  assert.equal(render._meta.ui.resourceUri, 'ui://azion-ui/generative-view')
+  assert.equal(render._meta['ui/resourceUri'], 'ui://azion-ui/generative-view')
+  assert.deepEqual(Object.keys(render.inputSchema.properties).sort(), ['title', 'tree'])
+
+  const resources = (await server.request('resources/list')).result.resources
+  const listed = resources.find((resource) => resource.uri === 'ui://azion-ui/generative-view')
+  assert.ok(listed, 'the generative view resource is listed')
+  assert.equal(listed.mimeType, 'text/html;profile=mcp-app')
+
+  const read = await server.request('resources/read', { uri: 'ui://azion-ui/generative-view' })
+  const [content] = read.result.contents
+  assert.equal(content.uri, 'ui://azion-ui/generative-view')
+  assert.equal(content.mimeType, 'text/html;profile=mcp-app')
+  assert.equal(content._meta.ui.prefersBorder, true)
+  const html = content.text
+  assert.match(html, /^<!doctype html>/i)
+  assert.match(html, /<script type="module">/)
+  assert.doesNotMatch(html, /<script[^>]+\bsrc=/i, 'no external script')
+  assert.doesNotMatch(html, /<link\b/i, 'no external stylesheet or preload')
+  assert.doesNotMatch(
+    html,
+    /url\((?!["']?data:)[^)]*\.(woff2?|ttf|otf|png|svg|jpe?g)/i,
+    'assets are inline'
+  )
+  assert.match(html, /ui\/initialize/)
+  assert.match(html, /ui\/notifications\/size-changed/)
+  assert.ok(Buffer.byteLength(html) < 1_000_000, `the app is ${Buffer.byteLength(html)} bytes`)
+
+  const call = (args) => server.request('tools/call', { name: 'render_ui', arguments: args })
+  const tree = [
+    {
+      component: 'StatTile',
+      key: 'requests',
+      props: { label: 'Requests', value: 1284000 }
+    },
+    {
+      component: 'Button',
+      key: 'purge',
+      props: { label: 'Purge cache' },
+      action: { name: 'purge_cache', args: { domain: 'app.example.com' } }
+    }
+  ]
+  const shown = (await call({ tree, title: 'Traffic for acme-store' })).result
+  assert.notEqual(shown.isError, true)
+  assert.deepEqual(shown.structuredContent, { tree, title: 'Traffic for acme-store' })
+  assert.match(shown.content[0].text, /"Traffic for acme-store" \(2 components\)/)
+
+  const refused = (
+    await call({
+      tree: [{ component: 'Marquee' }, { component: 'Tag', props: { severity: 'error' } }]
+    })
+  ).result
+  assert.equal(refused.isError, true)
+  assert.equal(refused.structuredContent, undefined)
+  const answer = JSON.parse(refused.content[0].text)
+  assert.equal(answer.ok, false)
+  assert.deepEqual(
+    answer.issues.map((issue) => issue.path),
+    ['[0].component', '[1].props.severity']
+  )
+  assert.equal((await call({ tree: 'StatTile' })).result.isError, true)
 })
 
 const UI_ROOT = fileURLToPath(new URL('../../ui/', import.meta.url))

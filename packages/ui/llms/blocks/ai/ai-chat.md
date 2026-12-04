@@ -1,17 +1,17 @@
 # AiChat (`ai/ai-chat`)
 
-> The full-page generative AI assistant in the chat-app look: a thread history grouped by date (search, a project filter, New thread; each row shows its project, the Azion product it started on with how many it touches or the version it edits, a `HoverCard` of details, and Snooze and Settle) in a side panel on desktop and a start `Drawer` behind a floating menu button on a phone; no header bar, only floating controls over the thread: on a phone the menu button and one grouped New chat and More control, on desktop the title of the open conversation with Share and More (Rename, Archive, Delete) at the end; before the first message a welcome page with "What can I help with?", the composer in the middle on desktop and at the foot on a phone, and the support prompts as `SuggestionGroup` chips; then a `Conversation` in a centered reading column where the reader's prompts sit in bubbles at the inline end and each response is plain text in a `ChatMessage` that goes pending, thinking (`Reasoning`), streaming (`StreamingResponse` with site-name citation chips) and complete (Copy, Feedback with Good and Bad response, Read aloud, Share, Try again and More, with the `Sources` pill on the same line; a `FeedbackReasonDialog` after Bad response and a `ResponseBranches` pager over regenerated answers and edited prompts, which carry Copy and Edit), followed by follow-up questions; a `PromptInput` pinned at the foot of the column while the thread scrolls behind it, with the "+" menu at the start (Camera, Photos, Files, then tools such as Web search that ride in the composer as chips, `v-model:toolKeys`), the model picker (`v-model:modelKey`, with speed, Ultracode and access in its footer) and Dictate before the button at the end (Voice while empty, Send once there is text, Stop while generating), a 4,000-character limit with a counter near it; the disclaimer only on the welcome page, at its foot. The primary state is the empty assistant; sending a support prompt runs the whole response cycle. Takes TanStack AI's `useChat` messages as they are and reports share, edit, branch, version and feedback for the app to run with `setMessages`, `sendMessage` and `reload`. A page body for ConsoleLayout that fills its content region (`data-layout-fill`).
+> The full-page generative AI assistant in the chat-app look: a thread history grouped by date (search, a project filter, New thread; each row shows its project, the Azion product it started on with how many it touches or the version it edits, a `HoverCard` of details, and Snooze and Settle) in a side panel on desktop and a start `Drawer` behind a floating menu button on a phone; no header bar, only floating controls over the thread: on a phone the menu button and one grouped New chat and More control, on desktop the title of the open conversation with Share and More (Rename, Archive, Delete) at the end; before the first message a welcome page with "What can I help with?", the composer in the middle on desktop and at the foot on a phone, and the support prompts as `SuggestionGroup` chips; then a `Conversation` in a centered reading column where the reader's prompts sit in bubbles at the inline end and each response is plain text in a `ChatMessage` that goes pending, thinking (`Reasoning`), streaming (`StreamingResponse` with site-name citation chips) and complete (Copy, Feedback with Good and Bad response, Read aloud, Share, Try again and More, with the `Sources` pill on the same line; a `FeedbackReasonDialog` after Bad response and a `ResponseBranches` pager over regenerated answers and edited prompts, which carry Copy and Edit), followed by follow-up questions; a `PromptInput` pinned at the foot of the column while the thread scrolls behind it, with the "+" menu at the start (Camera, Photos, Files, then tools such as Web search that ride in the composer as chips, `v-model:toolKeys`), the model picker (`v-model:modelKey`, with speed, Ultracode and access in its footer) and Dictate before the button at the end (Voice while empty, Send once there is text, Stop while generating), a 4,000-character limit with a counter near it; the disclaimer only on the welcome page, at its foot. The primary state is the empty assistant; sending a support prompt runs the whole response cycle. Its `tool` slot shows your own Azion UI component under a tool call's row (a `StatTileGroup` for a metrics tool) and its `structured` slot draws a structured answer as your own component (a `KeyValueList`) in place of its JSON. A model's own view, a `render_ui` tree, draws in the same slots with `GenerativeView`. Takes TanStack AI's `useChat` messages as they are and reports share, edit, branch, version and feedback for the app to run with `setMessages`, `sendMessage` and `reload`. A page body for ConsoleLayout that fills its content region (`data-layout-fill`).
 
 - Surface: app
 - Source: `blocks/ai/ai-chat/ai-chat.vue` in `@aziontech/ui`
 - MCP: `get_block("ai/ai-chat")`
 - Stability: preview. The API may still change in a minor release, named in the changelog, until the owner marks it GA.
-- Components: [AgentActivity](../../components/agent-activity.md), [AgentQuestion](../../components/agent-question.md), [Alert](../../components/alert.md), [ArtifactCanvas](../../components/artifact-canvas.md), [ArtifactPreview](../../components/artifact-preview.md), `branches`, `placeholderAudio`, `usageChart`, [AudioPlayer](../../components/audio-player.md), [Button](../../components/button.md), [ChatMessage](../../components/chat-message.md), [ChatMessage](../../components/chat-message.md), [CodeBlock](../../components/code-block.md), [ConfirmDialog](../../components/confirm-dialog.md), [Conversation](../../components/conversation.md), [ConversationHistory](../../components/conversation-history.md), `DrawerBody`, `DrawerContent`, `DrawerHeader`, [Drawer](../../components/drawer.md), `DrawerTitle`, `DropdownMenuGroup`, `DropdownMenuItem`, [DropdownMenu](../../components/dropdown-menu.md), `DropdownMenuTrigger`, [FeedbackReasonDialog](../../components/feedback-reason-dialog.md), [FilePreview](../../components/file-preview.md), `HoverCardContent`, [HoverCard](../../components/hover-card.md), `HoverCardTrigger`, [IconButton](../../components/icon-button.md), [ImageGallery](../../components/image-gallery.md), [Input](../../components/input.md), [McpAppFrame](../../components/mcp-app-frame.md), `PopoverContent`, [Popover](../../components/popover.md), `PopoverTrigger`, `PromptInputAccessPicker`, `PromptInputAttachButton`, `PromptInputContextPicker`, `PromptInputDictateButton`, `PromptInputModelPicker`, [PromptInput](../../components/prompt-input.md), [PromptQueue](../../components/prompt-queue.md), [Reasoning](../../components/reasoning.md), `ResizableHandle`, `ResizablePane`, [Resizable](../../components/resizable.md), [ResponseBranches](../../components/response-branches.md), [Skeleton](../../components/skeleton.md), [Sources](../../components/sources.md), [StatusIndicator](../../components/status-indicator.md), [StreamingResponse](../../components/streaming-response.md), [SubagentCard](../../components/subagent-card.md), [SuggestionGroup](../../components/suggestion-group.md), [Toast](../../components/toast.md), [ToggleGroup](../../components/toggle-group.md), [ToolApproval](../../components/tool-approval.md), [ToolCall](../../components/tool-call.md), [Tooltip](../../components/tooltip.md), `use-ai-chat-tools`, `use-ai-chat-versions`, `use-locale`, `utils/ai-chat`, [VideoPlayer](../../components/video-player.md)
+- Components: [AgentActivity](../../components/agent-activity.md), [AgentQuestion](../../components/agent-question.md), [Alert](../../components/alert.md), [ArtifactCanvas](../../components/artifact-canvas.md), [ArtifactPreview](../../components/artifact-preview.md), `branches`, `placeholderAudio`, `usageChart`, [AudioPlayer](../../components/audio-player.md), [Button](../../components/button.md), [ChatMessage](../../components/chat-message.md), [ChatMessage](../../components/chat-message.md), [CodeBlock](../../components/code-block.md), [ConfirmDialog](../../components/confirm-dialog.md), [Conversation](../../components/conversation.md), [ConversationHistory](../../components/conversation-history.md), `DrawerBody`, `DrawerContent`, `DrawerHeader`, [Drawer](../../components/drawer.md), `DrawerTitle`, `DropdownMenuGroup`, `DropdownMenuItem`, [DropdownMenu](../../components/dropdown-menu.md), `DropdownMenuTrigger`, [FeedbackReasonDialog](../../components/feedback-reason-dialog.md), [FilePreview](../../components/file-preview.md), [GenerativeView](../../components/generative-view.md), `HoverCardContent`, [HoverCard](../../components/hover-card.md), `HoverCardTrigger`, [IconButton](../../components/icon-button.md), [ImageGallery](../../components/image-gallery.md), [Input](../../components/input.md), [KeyValueList](../../components/key-value-list.md), [McpAppFrame](../../components/mcp-app-frame.md), `PopoverContent`, [Popover](../../components/popover.md), `PopoverTrigger`, `PromptInputAccessPicker`, `PromptInputAttachButton`, `PromptInputContextPicker`, `PromptInputDictateButton`, `PromptInputModelPicker`, [PromptInput](../../components/prompt-input.md), [PromptQueue](../../components/prompt-queue.md), [Reasoning](../../components/reasoning.md), `ResizableHandle`, `ResizablePane`, [Resizable](../../components/resizable.md), [ResponseBranches](../../components/response-branches.md), [Skeleton](../../components/skeleton.md), [Sources](../../components/sources.md), [StatTile](../../components/stat-tile.md), [StatTileGroup](../../components/stat-tile-group.md), [StatusIndicator](../../components/status-indicator.md), [StreamingResponse](../../components/streaming-response.md), [SubagentCard](../../components/subagent-card.md), [SuggestionGroup](../../components/suggestion-group.md), [Toast](../../components/toast.md), [ToggleGroup](../../components/toggle-group.md), [ToolApproval](../../components/tool-approval.md), [ToolCall](../../components/tool-call.md), [Tooltip](../../components/tooltip.md), `use-ai-chat-tools`, `use-ai-chat-versions`, `use-locale`, `utils/ai-chat`, [VideoPlayer](../../components/video-player.md)
 - Skills: `azion-ui-ai-surfaces`, `azion-ui-states`, `azion-ui-microcopy`
 
 ## Asked as
 
-ai chat; ai assistant; chatbot; copilot; chat with ai; generative ai chat; assistant page; ask ai; llm chat; conversational ui; prompt and response; streaming response; chat de ia; assistente de ia; assistente virtual; conversa com ia; chat con ia; asistente de ia; artifact; artifact canvas; generated file; code canvas; canvas de artefato; artefato gerado; full page chat; tanstack ai; usechat; agent activity; subagent; agent question
+ai chat; ai assistant; chatbot; copilot; chat with ai; generative ai chat; assistant page; ask ai; llm chat; conversational ui; prompt and response; streaming response; chat de ia; assistente de ia; assistente virtual; conversa com ia; chat con ia; asistente de ia; artifact; artifact canvas; generated file; code canvas; canvas de artefato; artefato gerado; full page chat; tanstack ai; usechat; agent activity; subagent; agent question; tool ui; generative ui; custom tool view; tool result component; render ui; model drawn view; generated components
 
 A full page where a person talks with the generative AI assistant about their account: they ask in their own words, watch the response arrive, check where it came from, and keep going with a follow-up or a new question. The page is the conversation: one reading column the thread scrolls in, with the header controls and the composer floating over it. Beside it, the conversation history. Use it as the assistant's home; on a resource page, open the same conversation in a drawer with `ai/ai-chat-drawer`. It is a page body for `ConsoleLayout`: its root carries `data-layout-fill`, so it fills the layout's content region (`grow basis-0 min-h-0`, never `h-dvh`), only the log scrolls, and the layout owns the rail, the header and the `main`.
 
@@ -99,7 +99,46 @@ A `ui-resource` part (an MCP app a tool returned) draws as a `McpAppFrame` under
 
 ### P. Structured answers — `CodeBlock`, `Alert`
 
-A `structured-output` part (an answer against a schema) draws as a JSON `CodeBlock`: the progressive `partial` (else `raw`) while it streams, `data` once complete. Its `reasoning` joins the response's `Reasoning`. On `error` a danger `Alert` says The structured answer failed with its `errorMessage`.
+A `structured-output` part (an answer against a schema) draws as a JSON `CodeBlock`: the progressive `partial` (else `raw`) while it streams, `data` once complete. Its `reasoning` joins the response's `Reasoning`. On `error` a danger `Alert` says The structured answer failed with its `errorMessage`. Give the `structured` slot to draw it as your own component instead (see Your own view of a tool).
+
+### P2. Your own view of a tool — `tool` and `structured` slots
+
+An app shows its own Azion UI component for a tool's result or a structured answer, the way TanStack AI's `toolsComponents` does, without losing the record of the call. The `tool` slot draws once per tool call, under its `ToolCall` row, with `{ call, result, status, tool }` (`status` is the row's status, `tool` the app's `tools[call.name]` entry); it draws only while the row shows, never while the reader answers the tool or an approval is pending or denied, and only for the calls you return something for, so every other tool keeps only its row. The row keeps its own input and output. The `structured` slot gets `{ part, data }` and replaces the JSON `CodeBlock` when it returns something; `data` is the partial object while the answer streams (each field may still be missing) and `data` of the part once complete. A failed structured answer keeps the block's `Alert`.
+
+```vue
+<AiChat :messages="messages" :tools="tools">
+  <template #tool="{ call, status }">
+    <StatTileGroup v-if="call.name === 'get_metrics' && status === 'success'" aria-label="This week">
+      <StatTile label="Requests" :value="call.output.requests" />
+    </StatTileGroup>
+  </template>
+  <template #structured="{ data }">
+    <KeyValueList aria-label="Diagnosis">
+      <KeyValueList.Item label="Status">{{ data?.status }}</KeyValueList.Item>
+    </KeyValueList>
+  </template>
+</AiChat>
+```
+
+### P3. A view the model draws — `GenerativeView` in the slots
+
+With generative UI the model writes the view itself: a tree of catalog components (`@aziontech/ui/catalog/generative.json`) that `GenerativeView` (`@aziontech/ui/generative-view`) draws, loading each component only when the tree names it. By convention the app gives the model a `render_ui` tool whose input is `{ tree }` and draws it in `#tool`; a structured answer whose data is `{ tree }` draws the same way in `#structured`. Pass `streaming` while the call or the answer is still arriving, so a half-written node holds a `Skeleton` and keeps its place; an unknown component or a prop outside its schema shows a warning `Alert` in its place, and the rest of the view still draws. A node with an `action` (a `Button`) emits `action (event, action, node)`: the view runs nothing, and the app looks the name up in its own allow-list, checks `args` like any input and sends a sensitive one through `ToolApproval`.
+
+```vue
+<AiChat :messages="messages" :tools="tools">
+  <template #tool="{ call, status }">
+    <GenerativeView
+      v-if="call.name === 'render_ui'"
+      :tree="call.input?.tree ?? []"
+      :streaming="status === 'streaming'"
+      aria-label="Cache of acme-store"
+      @action="(event, action) => allowed[action.name]?.(action.args ?? {})"
+    />
+  </template>
+</AiChat>
+```
+
+`call.input` is set once the arguments are complete; an app that wants the view to grow while the model writes it parses the partial `call.arguments` (TanStack AI's `parsePartialJSON`) and passes that tree with `streaming`.
 
 ### Q. Restoring — `Skeleton`
 
@@ -258,6 +297,8 @@ A tool that needs approval is declared once with `toolDefinition({ name, inputSc
 - Let the reader stop a response and keep what streamed, marked as stopped.
 - Keep the composer usable while a response streams so the reader can draft the next prompt.
 - Return focus to the composer when a response finishes.
+- In the `tool` and `structured` slots, match on `call.name` and render a real component (`StatTile`, `Chart`, `KeyValueList`, `Table`) from the result the tool returned; render nothing for the other tools.
+- Keep the allow-list of generated actions in the app, map each allowed action to what the app itself runs, and route deploy, purge, delete or pay through `ToolApproval` before anything happens.
 
 ## Don't
 
@@ -267,6 +308,8 @@ A tool that needs approval is declared once with `toolDefinition({ name, inputSc
 - Don't use the feedback thumbs for anything but the AI response.
 - Don't put more than five support prompts or three follow-ups on screen.
 - Don't call the assistant by a person's name or make it apologize; state what happened.
+- Don't hide or repeat the `ToolCall` row under a tool view, draw HTML the model wrote (a server-made widget is a `ui-resource` part and draws in `McpAppFrame`), or show a figure before `status` is `success`.
+- Don't run a generated action because the model named it, build a URL or a command from `args` without checking it, or draw a `GenerativeView` tree with `v-html` or your own renderer.
 
 ## Copy
 
@@ -307,6 +350,8 @@ A tool that needs approval is declared once with `toolDefinition({ name, inputSc
 - LongThread: six earlier turns as `messages` that overflow the log, opened on the newest response with its Sources pill, with `followUps`.
 - Media: an answer with two charts in an `ImageGallery`, a CSV report in a `FilePreview` and an audio summary.
 - Agent: activity steps, a finished `SubagentCard` and a pending `AgentQuestion`; answering it resolves the interrupt and the card keeps the answer.
+- ToolViews: the `tool` slot shows a metrics tool's result as a `StatTileGroup` under its row while another tool keeps only its row, and the `structured` slot draws a diagnosis as a `KeyValueList`.
+- Generative: the model draws its own answers with `GenerativeView`: a `render_ui` call's tree (stat tiles, a requests chart, a key-value list and a Purge the cache button) under its row, and a structured answer whose data is a tree (a timeline of WAF events); the button's action passes the app's allow-list and sends Purge the cache of acme-store.
 - Restoring: `hydrating` with no messages yet shows `Skeleton` bubbles and lines and a disabled composer.
 - History: the side panel on desktop, the start drawer on a phone, with New chat and search.
 - Attachments, structured answers and rich tool results: a prompt with an image and a PDF, a `structured-output` part as JSON and a tool result with text and an image (variant Media).
@@ -329,6 +374,8 @@ A tool that needs approval is declared once with `toolDefinition({ name, inputSc
 - `Artifact` — An answer that produced a file: the message carries an `ArtifactPreview` of top-orders.sql and the `ArtifactCanvas` sits beside the conversation in a `Resizable` pane of the same chat shell (the `turn-end` and `canvas` slots of the chat) (a `Drawer` under the md breakpoint) with its versions, Copy, Download and Close; a follow-up question is sent like in every other state. While a new version is written the canvas takes `streaming`, which locks its pager.
 - `Media` — A prompt with an attached image, then an answer with a chart tool result, two charts in an `ImageGallery`, a structured answer, a CSV in a `FilePreview` and an audio summary; the composer attaches files.
 - `Agent` — `AgentActivity` steps, a finished `SubagentCard` and a pending `AgentQuestion` that keeps its answer.
+- `ToolViews` — The app's own components inside an answer through the `tool` and `structured` slots: a `get_metrics` call keeps its `ToolCall` row and shows its result as a `StatTileGroup` under it, a `purge_cache` call keeps only its row, and a structured diagnosis draws as a `KeyValueList` in place of its JSON.
+- `Generative` — The model draws its own answer with `GenerativeView`: a `render_ui` tool call's tree (stat tiles, a requests chart, a key-value list and a Purge the cache button) under its row and a structured answer whose data is a tree (a timeline of WAF events); the button's action goes through the app's allow-list, which sends Purge the cache of acme-store.
 
 Each variant is the same screen in another state: `get_block("ai/ai-chat", { variant })`, or the file under `blocks/ai/ai-chat/variants/`.
 
@@ -359,9 +406,11 @@ Each variant is the same screen in another state: `get_block("ai/ai-chat", { var
     type AiChatMessage,
     type AiChatQueuedMessage,
     type AiChatSendContent,
+    type AiChatStructuredView,
     type AiChatTool,
     type AiChatToolAnswer,
     type AiChatToolCallPart,
+    type AiChatToolView,
     type AiChatUiResourcePart,
     contentOf,
     hasAnswer,
@@ -501,6 +550,10 @@ Each variant is the same screen in another state: `get_block("ai/ai-chat", { var
     'turn-end'?(props: { turn: AiChatMessage }): unknown
     /** A resizable side pane beside the conversation, given as a Resizable handle and pane, such as an artifact canvas. */
     canvas?(): unknown
+    /** Your own view of a tool's result, shown under the call's row, such as a StatTile or a Chart; render nothing for tools you leave to the row. */
+    tool?(props: AiChatToolView): unknown
+    /** Your own view of a structured answer, in place of its JSON; `data` is the partial object while it streams. */
+    structured?(props: AiChatStructuredView): unknown
   }>()
 
   const slots = useSlots()
@@ -697,9 +750,7 @@ Each variant is the same screen in another state: `get_block("ai/ai-chat", { var
           :busy="loading && turn === last"
           :ready="state === 'ready'"
           :stopped="stopped(turn)"
-          :questions="chatTools.questions.value[turn.id]"
-          :ask-of="chatTools.askOf"
-          :edit-of="chatTools.editOf"
+          :chat-tools="chatTools"
           :resolve-app-url="resolveAppUrl"
           :versions="versions"
           @retry="emit('retry', $event, turn)"
@@ -708,18 +759,24 @@ Each variant is the same screen in another state: `get_block("ai/ai-chat", { var
           @branch="(event) => emit('branch', event, turn)"
           @edit-prompt="(event, text) => emit('edit', event, turn, text)"
           @version-change="(next) => emit('version-change', next)"
-          @answer-tool="chatTools.answerTool"
-          @edit="chatTools.setEdit"
-          @approve="chatTools.approve"
-          @deny="chatTools.deny"
-          @answer="chatTools.answer"
-          @skip="chatTools.skip"
           @app-message="(message, part, reply) => emit('app-message', message, part, reply)"
         >
           <template #end>
             <slot
               name="turn-end"
               :turn="turn"
+            />
+          </template>
+          <template #tool="view">
+            <slot
+              name="tool"
+              v-bind="view"
+            />
+          </template>
+          <template #structured="view">
+            <slot
+              name="structured"
+              v-bind="view"
             />
           </template>
         </AiChatTurn>
@@ -783,7 +840,8 @@ Each variant is the same screen in another state: `get_block("ai/ai-chat", { var
 import type { PromptInputMenuOption } from '@aziontech/ui/prompt-input'
 import type { SourcesItem } from '@aziontech/ui/sources'
 import type { SuggestionGroupItem } from '@aziontech/ui/suggestion-group'
-import type { AiChatInterrupt, AiChatMessage } from '@aziontech/ui/utils/ai-chat'
+import type { AiChatInterrupt, AiChatMessage, AiChatTool } from '@aziontech/ui/utils/ai-chat'
+import type { GenerativeTree } from '@aziontech/ui/utils/generative'
 
 const at = (time: string): Date => new Date(`2026-11-19T${time}:00`)
 
@@ -1388,6 +1446,173 @@ export const sampleAccessModes: PromptInputMenuOption[] = [
 export const sampleSpeeds: PromptInputMenuOption[] = [
   { value: 'standard', label: 'Standard' },
   { value: 'fast', label: 'Fast', icon: 'az az-bolt' }
+]
+
+const hours = ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00']
+
+const cacheOverview: GenerativeTree = [
+  {
+    component: 'StatTileGroup',
+    key: 'cache',
+    props: { ariaLabel: 'Cache of acme-store, last 24 hours' },
+    children: [
+      {
+        component: 'StatTile',
+        key: 'hit-ratio',
+        props: { label: 'Cache hit ratio', value: 94.2, unit: '%', delta: 1.3 }
+      },
+      {
+        component: 'StatTile',
+        key: 'cached',
+        props: { label: 'Requests from cache', value: 3120000 }
+      },
+      {
+        component: 'StatTile',
+        key: 'saved',
+        props: { label: 'Bandwidth saved', value: 412, unit: 'GB' }
+      }
+    ]
+  },
+  {
+    component: 'Card',
+    key: 'requests',
+    props: { title: 'Requests, last 24 hours' },
+    children: [
+      {
+        component: 'Chart',
+        key: 'chart',
+        props: {
+          ariaLabel: 'Requests of acme-store by source, last 24 hours',
+          labels: hours,
+          series: [
+            { id: 'cache', name: 'From cache', values: [410, 380, 520, 690, 640, 480] },
+            { id: 'origin', name: 'From origin', values: [28, 24, 31, 42, 39, 30] }
+          ]
+        },
+        children: [
+          { component: 'ChartGrid', key: 'grid' },
+          { component: 'ChartAxis', key: 'x', props: { type: 'x' } },
+          { component: 'ChartAxis', key: 'y', props: { type: 'y' } },
+          { component: 'ChartArea', key: 'area', props: { stacked: true } },
+          { component: 'ChartLegend', key: 'legend' }
+        ]
+      }
+    ]
+  },
+  {
+    component: 'KeyValueList',
+    key: 'settings',
+    props: { ariaLabel: 'Cache settings of acme-store', variant: 'split' },
+    children: [
+      {
+        component: 'KeyValueListItem',
+        key: 'workload',
+        props: { label: 'Workload' },
+        children: ['acme-store']
+      },
+      {
+        component: 'KeyValueListItem',
+        key: 'ttl',
+        props: { label: 'Default TTL' },
+        children: ['1 hour']
+      },
+      {
+        component: 'KeyValueListItem',
+        key: 'purge',
+        props: { label: 'Last purge' },
+        children: ['Nov 18, 2026, 14:05 UTC']
+      }
+    ]
+  },
+  {
+    component: 'Button',
+    key: 'purge',
+    props: { label: 'Purge the cache', variant: 'outline' },
+    action: { name: 'purge_cache', args: { workload: 'acme-store' } }
+  }
+]
+
+const wafSummary: GenerativeTree = [
+  {
+    component: 'Timeline',
+    key: 'events',
+    props: { ariaLabel: 'WAF events on acme-store this week', timeFormat: 'utc', size: 'small' },
+    children: [
+      {
+        component: 'TimelineItem',
+        key: 'sqli',
+        props: {
+          title: 'SQL injection attempts blocked',
+          description: '1,204 requests from 203.0.113.24',
+          time: '2026-11-18T09:12:00Z',
+          severity: 'danger'
+        }
+      },
+      {
+        component: 'TimelineItem',
+        key: 'xss',
+        props: {
+          title: 'Cross-site scripting attempts blocked',
+          description: '311 requests on /search',
+          time: '2026-11-16T21:40:00Z',
+          severity: 'warning'
+        }
+      },
+      {
+        component: 'TimelineItem',
+        key: 'rule',
+        props: {
+          title: 'Rule set updated',
+          actor: 'Jane Doe',
+          time: '2026-11-15T10:00:00Z',
+          severity: 'info'
+        }
+      }
+    ]
+  }
+]
+
+export const sampleGenerativeTools: Record<string, AiChatTool> = {
+  render_ui: { title: 'Drawing the answer' }
+}
+
+export const sampleGenerativeMessages: AiChatMessage[] = [
+  user('g1', 'Show me the cache overview for acme-store', '11:02'),
+  {
+    id: 'g2',
+    role: 'assistant',
+    parts: [
+      {
+        type: 'tool-call',
+        id: 'render-cache',
+        name: 'render_ui',
+        arguments: JSON.stringify({ tree: cacheOverview }),
+        input: { tree: cacheOverview },
+        state: 'complete',
+        output: { drawn: true }
+      },
+      {
+        type: 'text',
+        content:
+          'The cache of acme-store answers 94.2% of requests. Purge it if new prices do not show yet.'
+      }
+    ],
+    createdAt: at('11:02')
+  },
+  user('g3', 'Summarize the WAF events this week', '11:04'),
+  {
+    id: 'g4',
+    role: 'assistant',
+    parts: [
+      {
+        type: 'structured-output',
+        status: 'complete',
+        raw: JSON.stringify({ tree: wafSummary }),
+        data: { tree: wafSummary }
+      }
+    ],
+    createdAt: at('11:04')
+  }
 ]
 ````
 
@@ -2521,6 +2746,8 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
   import SubagentCard from '@aziontech/ui/subagent-card'
   import {
     type AiChatSegment,
+    type AiChatStructuredOutputPart,
+    type AiChatStructuredView,
     documentNameOf,
     json,
     stopSubagent,
@@ -2534,6 +2761,11 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
   const props = withDefaults(defineProps<{ segment: AiChatSegment; trusted?: boolean }>(), {
     trusted: false
   })
+
+  defineSlots<{
+    /** Your own view of a structured answer, in place of its JSON. */
+    structured?(props: AiChatStructuredView): unknown
+  }>()
 
   const loaded = ref(false)
 
@@ -2557,6 +2789,9 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
   })
 
   const held = computed(() => !props.trusted && !loaded.value && remoteOrigin.value !== '')
+
+  const dataOf = (part: AiChatStructuredOutputPart): unknown =>
+    part.status === 'complete' ? part.data : part.partial
 
   const mediaWord = computed(() => {
     const type = props.segment.type
@@ -2645,13 +2880,20 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
     >
       {{ segment.part.errorMessage || 'The answer did not match the expected format.' }}
     </Alert>
-    <CodeBlock
-      v-else-if="structuredOf(segment.part)"
-      :code="structuredOf(segment.part)"
-      language="json"
-      :show-line-numbers="false"
-      :aria-busy="segment.part.status === 'streaming' || undefined"
-    />
+    <slot
+      v-else
+      name="structured"
+      :part="segment.part"
+      :data="dataOf(segment.part)"
+    >
+      <CodeBlock
+        v-if="structuredOf(segment.part)"
+        :code="structuredOf(segment.part)"
+        language="json"
+        :show-line-numbers="false"
+        :aria-busy="segment.part.status === 'streaming' || undefined"
+      />
+    </slot>
   </template>
 </template>
 ```
@@ -2793,6 +3035,7 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
     type AiChatTool,
     type AiChatToolCallPart,
     type AiChatToolResultPart,
+    type AiChatToolView,
     answerable,
     approvalOf,
     json,
@@ -2819,6 +3062,11 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
   }>()
 
   const answer = defineModel<string>('answer')
+
+  defineSlots<{
+    /** Your own view of the tool's result, under its row. */
+    tool?(props: Omit<AiChatToolView, 'tool'>): unknown
+  }>()
 </script>
 
 <template>
@@ -2897,6 +3145,13 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
         />
       </template>
     </ToolCall>
+    <slot
+      v-if="!needsApproval(call) || approvalOf(call) === 'approved'"
+      name="tool"
+      :call="call"
+      :result="result"
+      :status="toolStatusOf(call, result)"
+    />
   </template>
 </template>
 ```
@@ -2923,14 +3178,16 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
   import Sources from '@aziontech/ui/sources'
   import StreamingResponse from '@aziontech/ui/streaming-response'
   import { toast } from '@aziontech/ui/toast'
+  import type { UseAiChatToolsReturn } from '@aziontech/ui/use-ai-chat-tools'
   import type { UseAiChatVersionsReturn } from '@aziontech/ui/use-ai-chat-versions'
   import {
     activitiesBefore,
     type AiChatMessage,
-    type AiChatQuestion,
     type AiChatSegment,
+    type AiChatStructuredView,
     type AiChatTool,
     type AiChatToolCallPart,
+    type AiChatToolView,
     type AiChatUiResourcePart,
     segmentsOf,
     textOf
@@ -2951,9 +3208,7 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
     ready: boolean
     stopped: boolean
     versions: UseAiChatVersionsReturn
-    questions?: AiChatQuestion[]
-    askOf: (call: AiChatToolCallPart) => AiChatQuestion
-    editOf: (call: AiChatToolCallPart) => string
+    chatTools: UseAiChatToolsReturn
     resolveAppUrl?: (resource: McpAppFrameResource) => string | Promise<string>
   }>()
 
@@ -2964,12 +3219,6 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
     branch: [event: MouseEvent | KeyboardEvent]
     'edit-prompt': [event: MouseEvent | KeyboardEvent, text: string]
     'version-change': [messages: AiChatMessage[]]
-    'answer-tool': [event: Event, call: AiChatToolCallPart, value: string]
-    edit: [call: AiChatToolCallPart, text: string]
-    approve: [event: MouseEvent, call: AiChatToolCallPart, text: string]
-    deny: [event: MouseEvent, call: AiChatToolCallPart]
-    answer: [event: Event, question: AiChatQuestion, value: string]
-    skip: [question: AiChatQuestion]
     'app-message': [
       message: McpAppFrameMessage,
       part: AiChatUiResourcePart,
@@ -2982,6 +3231,10 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
   defineSlots<{
     /** Content after an assistant response. */
     end?(): unknown
+    /** Your own view of a tool's result, under the call's row. */
+    tool?(props: AiChatToolView): unknown
+    /** Your own view of a structured answer, in place of its JSON. */
+    structured?(props: AiChatStructuredView): unknown
   }>()
 
   const reasonOpen = ref(false)
@@ -3076,19 +3329,34 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
         :call="segment.call"
         :result="segment.result"
         :tool="toolOf(segment.call)"
-        :ask="askOf(segment.call)"
-        :edit="editOf(segment.call)"
+        :ask="chatTools.askOf(segment.call)"
+        :edit="chatTools.editOf(segment.call)"
         :busy="busy"
-        @answer="(event, value) => emit('answer-tool', event, segment.call, value)"
-        @edit="(text) => emit('edit', segment.call, text)"
-        @approve="(event, text) => emit('approve', event, segment.call, text)"
-        @deny="(event) => emit('deny', event, segment.call)"
-      />
+        @answer="(event, value) => chatTools.answerTool(event, segment.call, value)"
+        @edit="(text) => chatTools.setEdit(segment.call, text)"
+        @approve="(event, text) => chatTools.approve(event, segment.call, text)"
+        @deny="(event) => chatTools.deny(event, segment.call)"
+      >
+        <template #tool="view">
+          <slot
+            name="tool"
+            v-bind="view"
+            :tool="tools[view.call.name]"
+          />
+        </template>
+      </AiChatToolSegment>
       <AiChatMediaSegment
         v-else-if="isMedia(segment)"
         :segment="segment"
         :trusted="turn.role === 'user'"
-      />
+      >
+        <template #structured="view">
+          <slot
+            name="structured"
+            v-bind="view"
+          />
+        </template>
+      </AiChatMediaSegment>
       <McpAppFrame
         v-else-if="segment.type === 'app'"
         :ref="(el) => setAppFrame(segment.key, el)"
@@ -3172,11 +3440,11 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
     </template>
   </ChatMessage>
   <ChatMessage
-    v-if="questions?.length"
+    v-if="chatTools.questions.value[turn.id]?.length"
     from="assistant"
   >
     <AgentQuestion
-      v-for="question in questions"
+      v-for="question in chatTools.questions.value[turn.id]"
       :key="question.id"
       v-model="answers[question.id]"
       :title="question.title"
@@ -3185,8 +3453,8 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
       :status="question.status"
       :error="question.error"
       :skippable="question.bound"
-      @submit="(event, value) => emit('answer', event, question, value)"
-      @skip="emit('skip', question)"
+      @submit="(event, value) => chatTools.answer(event, question, value)"
+      @skip="chatTools.skip(question)"
     />
   </ChatMessage>
   <FeedbackReasonDialog

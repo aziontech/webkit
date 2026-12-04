@@ -84,5 +84,9 @@
   "Leave the actions at their own width, centred, on every screen size (the design sample's look). Do not add `w-full` to a button in the slot to make it span a phone screen.",
   "Use the `icon` prop for the standard featured-icon tile. Use the `icon` slot only for custom art, and omit both when the context already explains the state.",
   "Use `bordered` when the block sits directly on the page. Leave it off inside a card or panel that already has a border, and use `size=\"small\"` there."
+ ],
+ "channels": [
+  "app",
+  "chat"
  ]
 }

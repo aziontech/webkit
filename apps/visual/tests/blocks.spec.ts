@@ -18,6 +18,13 @@ const EVERY_STATE: Mode[] = [
 
 const ALL_STATES = /^ai\//
 
+const SLOT_VIEWS = new Set(['tool-views'])
+
+const SLOT_VIEW_MODES: Mode[] = [
+  { theme: 'light', width: 390 },
+  { theme: 'dark', width: 390 }
+]
+
 const DOCS_PAGES = /^shell\/docs$/
 
 const DOCS_MODES: Mode[] = [
@@ -35,7 +42,8 @@ for (const block of blocks()) {
   const states = everyState ? block.states : block.states.slice(0, 1)
   const modes = docsPages ? DOCS_MODES : everyState ? EVERY_STATE : PRIMARY
   for (const state of states) {
-    for (const mode of modes) {
+    const slotViews = everyState && SLOT_VIEWS.has(state.slug)
+    for (const mode of slotViews ? [...modes, ...SLOT_VIEW_MODES] : modes) {
       test(`block ${block.id} ${state.slug} ${label(mode)}`, async ({ page }) => {
         const timed = TIMED.has(state.slug)
         await prepare(page, mode, { freeze: timed })

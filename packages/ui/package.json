@@ -71,6 +71,8 @@
     "check:api-diff": "node scripts/check-api-diff.mjs",
     "test:hooks": "node ../../contributing/hooks/test/run.mjs",
     "check:cited-names": "node scripts/check-cited-names.mjs",
+    "check:generative": "node scripts/check-generative.mjs",
+    "test:generative-live": "node scripts/test-generative-live.mjs",
     "test:consume": "node scripts/test-consume.mjs",
     "check:consumer-types": "node scripts/check-consumer-types.mjs",
     "check:usage": "node scripts/check-usage.mjs",
@@ -179,6 +181,7 @@
   ],
   "exports": {
     "./catalog.json": "./catalog.json",
+    "./catalog/generative.json": "./catalog/generative.json",
     "./catalog-queries": {
       "types": "./types/catalog/index.d.ts",
       "default": "./src/catalog/index.js"
@@ -240,6 +243,10 @@
     "./mcp-app-frame": {
       "types": "./types/components/ai/mcp-app-frame/mcp-app-frame.vue.d.ts",
       "default": "./src/components/ai/mcp-app-frame/mcp-app-frame.vue"
+    },
+    "./generative-view": {
+      "types": "./types/components/ai/generative-view/generative-view.vue.d.ts",
+      "default": "./src/components/ai/generative-view/generative-view.vue"
     },
     "./chat-message": {
       "types": "./types/components/ai/chat-message/index.d.ts",
@@ -2584,6 +2591,10 @@
       "types": "./types/utils/clipboard.d.ts",
       "default": "./src/utils/clipboard.ts"
     },
+    "./utils/a2ui": {
+      "types": "./types/utils/a2ui.d.ts",
+      "default": "./src/utils/a2ui.ts"
+    },
     "./utils/ai-chat": {
       "types": "./types/utils/ai-chat.d.ts",
       "default": "./src/utils/ai-chat.ts"
@@ -2591,6 +2602,10 @@
     "./utils/ai-chat-questions": {
       "types": "./types/utils/ai-chat-questions.d.ts",
       "default": "./src/utils/ai-chat-questions.ts"
+    },
+    "./utils/generative": {
+      "types": "./types/utils/generative.d.ts",
+      "default": "./src/utils/generative.ts"
     },
     "./utils/csv": {
       "types": "./types/utils/csv.d.ts",
@@ -2827,6 +2842,9 @@
       ],
       "mcp-app-frame": [
         "./types/components/ai/mcp-app-frame/mcp-app-frame.vue.d.ts"
+      ],
+      "generative-view": [
+        "./types/components/ai/generative-view/generative-view.vue.d.ts"
       ],
       "chat-message": [
         "./types/components/ai/chat-message/index.d.ts"
@@ -4316,11 +4334,17 @@
       "utils/clipboard": [
         "./types/utils/clipboard.d.ts"
       ],
+      "utils/a2ui": [
+        "./types/utils/a2ui.d.ts"
+      ],
       "utils/ai-chat": [
         "./types/utils/ai-chat.d.ts"
       ],
       "utils/ai-chat-questions": [
         "./types/utils/ai-chat-questions.d.ts"
+      ],
+      "utils/generative": [
+        "./types/utils/generative.d.ts"
       ],
       "utils/csv": [
         "./types/utils/csv.d.ts"

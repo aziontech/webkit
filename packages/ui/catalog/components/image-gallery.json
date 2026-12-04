@@ -73,5 +73,9 @@
   "Set `expectedCount` to the number of images requested, so the placeholders match the result.",
   "Base64 data stays in memory as a data URL; for large images prefer a URL the app serves.",
   "Handle `download` and call `event.preventDefault()` when the image is on another origin or needs a signed URL; a same-origin, `blob:` or `data:` image downloads by itself."
+ ],
+ "channels": [
+  "app",
+  "chat"
  ]
 }

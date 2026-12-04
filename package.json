@@ -33,8 +33,8 @@
     "test:docs:shell": "pnpm --filter @aziontech/ui-docs run test:shell",
     "lint:docs": "pnpm --filter @aziontech/ui-docs run lint",
     "typecheck:docs": "pnpm --filter @aziontech/ui-docs run typecheck",
-    "dev:demos": "pnpm build:icons && pnpm --filter @aziontech/ui-demos run dev",
-    "build:demos": "pnpm build:icons && pnpm --filter @aziontech/ui-demos run build",
+    "dev:demos": "pnpm build:icons && pnpm --filter @aziontech/ui-mcp run build && pnpm --filter @aziontech/ui-demos run dev",
+    "build:demos": "pnpm build:icons && pnpm --filter @aziontech/ui-mcp run build && pnpm --filter @aziontech/ui-demos run build",
     "preview:demos": "pnpm --filter @aziontech/ui-demos run preview",
     "test:visual": "pnpm --filter @aziontech/ui-visual run test",
     "update:visual": "pnpm --filter @aziontech/ui-visual run update",
@@ -91,7 +91,7 @@
   },
   "lint-staged": {
     "packages/ui/**/*.{js,ts,vue}": [
-      "eslint --fix --max-warnings=0",
+      "eslint --fix --max-warnings=0 --no-warn-ignored",
       "prettier --write"
     ],
     "packages/ui/**/*.{css,scss}": [

@@ -421,7 +421,17 @@ const SKILL_VERBS = [
 
 const HOOK_VERBS = ['validate', 'enforce', 'check']
 
-const MCP_VERBS = ['list', 'get', 'search', 'suggest', 'check', 'validate', 'explain', 'find']
+const MCP_VERBS = [
+  'list',
+  'get',
+  'search',
+  'suggest',
+  'check',
+  'validate',
+  'explain',
+  'find',
+  'render'
+]
 
 const LEGACY_ICON_WORDS = {
   times: 'x',

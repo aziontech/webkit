@@ -27,6 +27,9 @@
     "packages/icons": {
       "entry": ["scripts/*.mjs"]
     },
+    "packages/ui-mcp": {
+      "entry": ["app/vite.config.mjs", "app/main.ts"]
+    },
     "apps/docs": {
       "entry": ["scripts/lib/*.d.mts", "src/lib/virtual/*.d.ts"]
     },

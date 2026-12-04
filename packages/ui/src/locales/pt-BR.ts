@@ -45,6 +45,19 @@ export const ptBR: Messages = {
     errorTitle: 'Não é possível exibir {title}',
     errorDescription: 'O app foi bloqueado ou não pôde ser carregado aqui.'
   },
+  generativeView: {
+    label: 'Visualização gerada',
+    invalidTitle: 'Não é possível exibir {component}',
+    invalidIssue: 'Verifique {path}.',
+    unknownTitle: '{component} não está disponível aqui',
+    unknownIssue: 'Esta visualização só pode exibir componentes do seu catálogo.',
+    loadErrorTitle: 'Não foi possível carregar {component}',
+    loadErrorIssue: 'Tente de novo mais tarde.',
+    renderErrorIssue: 'Não foi possível desenhar os dados.',
+    tooLargeTitle: 'Esta visualização é grande demais para exibir',
+    catalogErrorTitle: 'Não foi possível carregar esta visualização',
+    catalogErrorIssue: 'Tente de novo mais tarde.'
+  },
   chatMessage: {
     user: 'Você',
     assistant: 'Assistente de IA',

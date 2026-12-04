@@ -89,5 +89,9 @@
   "Give a `poster` and an `aria-label`.",
   "Mark the caption track in the page's language as `default`.",
   "Pass `progress` only when the generator reports one."
+ ],
+ "channels": [
+  "app",
+  "chat"
  ]
 }

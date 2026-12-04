@@ -1,13 +1,27 @@
 <script setup lang="ts">
+  import type { SuggestionGroupItem } from '@aziontech/ui/suggestion-group'
+  import { toast } from '@aziontech/ui/toast'
   import type { AiChatMessage } from '@aziontech/ui/utils/ai-chat'
+  import type { GenerativeAction } from '@aziontech/ui/utils/generative'
   import { useChat } from '@tanstack/ai-vue'
   import { computed, ref, watch } from 'vue'
   import { useRoute } from 'vue-router'
 
-  import { sampleLongThread } from '../blocks/ai-chat.sample'
+  import { sampleLongThread, sampleSuggestions } from '../blocks/ai-chat.sample'
   import AiChat from '../blocks/ai-chat.vue'
+  import AssistantDiagnosis from '../components/assistant-diagnosis.vue'
+  import AssistantGeneratedView from '../components/assistant-generated-view.vue'
+  import AssistantMetrics from '../components/assistant-metrics.vue'
   import { answerFor } from '../lib/assistant'
-  import { assistantConnection, assistantTools, deployWorkload } from '../lib/assistant-model'
+  import { actionOutcome } from '../lib/assistant-actions'
+  import {
+    assistantConnection,
+    assistantTools,
+    deployWorkload,
+    getMetricsClient,
+    purgeCache,
+    renderUiClient
+  } from '../lib/assistant-model'
 
   const {
     messages,
@@ -33,8 +47,19 @@
   } = useChat({
     connection: assistantConnection,
     threadId: 'demo-assistant',
-    tools: [deployWorkload]
+    tools: [deployWorkload, getMetricsClient, renderUiClient, purgeCache]
   })
+
+  const suggestions: SuggestionGroupItem[] = [
+    { id: 'metrics', label: 'How is shop.example.com doing?', icon: 'az az-chart-line' },
+    { id: 'diagnosis', label: 'Diagnose acme-store', icon: 'az az-wave-pulse' },
+    {
+      id: 'cache-overview',
+      label: 'Show me the cache overview for acme-store',
+      icon: 'az az-gauge'
+    },
+    ...sampleSuggestions
+  ]
 
   const loadingOlder = ref(false)
 
@@ -93,6 +118,15 @@
     if (isLoading.value || last?.role !== 'assistant' || !last.metadata?.sources) return []
     return answerFor(questionBefore(withSources.value.length - 1)).followUps
   })
+
+  function runAction(action: GenerativeAction) {
+    const outcome = actionOutcome(action)
+    if ('refused' in outcome) {
+      toast.warning(outcome.refused, { closable: true })
+      return
+    }
+    void sendMessage(outcome.prompt, { body: { model: modelKey.value, tools: toolKeys.value } })
+  }
 </script>
 
 <template>
@@ -100,6 +134,7 @@
     class="max-md:[&_span:has(>button[aria-label='Open_conversation_history'])]:hidden"
     :messages="withSources"
     :follow-ups="followUps"
+    :suggestions="suggestions"
     :loading="isLoading"
     :error="error"
     :tools="assistantTools"
@@ -127,5 +162,26 @@
     @edit="(_event, message, text) => edit(message, text)"
     @version-change="(next) => setMessages(toChat(next))"
     @new-chat="clear()"
-  />
+  >
+    <template #tool="{ call, result, status }">
+      <AssistantGeneratedView
+        v-if="call.name === 'render_ui'"
+        :call="call"
+        :status="status"
+        @action="(_event, action) => runAction(action)"
+      />
+      <AssistantMetrics
+        v-else
+        :call="call"
+        :result="result"
+        :status="status"
+      />
+    </template>
+    <template #structured="{ part, data }">
+      <AssistantDiagnosis
+        :data="data"
+        :streaming="part.status === 'streaming'"
+      />
+    </template>
+  </AiChat>
 </template>

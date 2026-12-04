@@ -128,5 +128,9 @@
   "Give each player a `title` when a message holds more than one, so each control group has its own name.",
   "Never start playback on mount; the reader presses Play.",
   "In a narrow column only Mute is left for the volume; the device volume covers the rest on a phone."
+ ],
+ "channels": [
+  "app",
+  "chat"
  ]
 }

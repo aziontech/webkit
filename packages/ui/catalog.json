@@ -4451,7 +4451,8 @@
  "channels": {
   "app": "Vue: the component imported from @aziontech/ui/<name> in an app, a block or a page.",
   "docs": "Markdown: a tag DocMarkdown renders, such as <FlowDiagram nodes={[…]} />.",
-  "site": "Page JSON: an entry SitePage renders, either a page section by _id or a scene a band draws by name."
+  "site": "Page JSON: an entry SitePage renders, either a page section by _id or a scene a band draws by name.",
+  "chat": "Chat: a node of a generated view a model writes at run time, drawn by GenerativeView from catalog/generative.json."
  },
  "aliases": {
   "alert-dialog": "confirm-dialog",
@@ -4740,6 +4741,12 @@
    "kind": "other",
    "treeShakeableImport": "@aziontech/ui/catalog.json"
   },
+  "catalog/generative.json": {
+   "import": "@aziontech/ui/catalog/generative.json",
+   "target": "./catalog/generative.json",
+   "kind": "other",
+   "treeShakeableImport": "@aziontech/ui/catalog/generative.json"
+  },
   "catalog-queries": {
    "import": "@aziontech/ui/catalog-queries",
    "target": "./src/catalog/index.js",
@@ -4888,6 +4895,18 @@
    "surface": "app",
    "examplesFile": "catalog/examples/mcp-app-frame.json",
    "docsFile": "catalog/components/mcp-app-frame.json"
+  },
+  "generative-view": {
+   "import": "@aziontech/ui/generative-view",
+   "target": "./src/components/ai/generative-view/generative-view.vue",
+   "kind": "component",
+   "treeShakeableImport": "@aziontech/ui/generative-view",
+   "category": "ai",
+   "structure": "monolithic",
+   "stability": "preview",
+   "surface": "app",
+   "examplesFile": "catalog/examples/generative-view.json",
+   "docsFile": "catalog/components/generative-view.json"
   },
   "chat-message": {
    "import": "@aziontech/ui/chat-message",
@@ -12841,6 +12860,12 @@
    "kind": "util",
    "treeShakeableImport": "@aziontech/ui/utils/clipboard"
   },
+  "utils/a2ui": {
+   "import": "@aziontech/ui/utils/a2ui",
+   "target": "./src/utils/a2ui.ts",
+   "kind": "util",
+   "treeShakeableImport": "@aziontech/ui/utils/a2ui"
+  },
   "utils/ai-chat": {
    "import": "@aziontech/ui/utils/ai-chat",
    "target": "./src/utils/ai-chat.ts",
@@ -12852,6 +12877,12 @@
    "target": "./src/utils/ai-chat-questions.ts",
    "kind": "util",
    "treeShakeableImport": "@aziontech/ui/utils/ai-chat-questions"
+  },
+  "utils/generative": {
+   "import": "@aziontech/ui/utils/generative",
+   "target": "./src/utils/generative.ts",
+   "kind": "util",
+   "treeShakeableImport": "@aziontech/ui/utils/generative"
   },
   "utils/csv": {
    "import": "@aziontech/ui/utils/csv",
@@ -13280,6 +13311,7 @@
     "feature-tabs-section",
     "feature-tiles-section",
     "feature-widgets-section",
+    "generative-view",
     "hero-section",
     "illustration",
     "media-split-section",
@@ -13301,6 +13333,7 @@
     "feature-scroll-section",
     "feature-tabs-section",
     "feature-widgets-section",
+    "generative-view",
     "media-split-section",
     "media-split-stack-section",
     "site-page"
@@ -14801,7 +14834,7 @@
    "source": "blocks/ai/ai-chat/ai-chat.vue",
    "surface": "app",
    "stability": "preview",
-   "summary": "The full-page generative AI assistant in the chat-app look: a thread history grouped by date (search, a project filter, New thread; each row shows its project, the Azion product it started on with how many it touches or the version it edits, a `HoverCard` of details, and Snooze and Settle) in a side panel on desktop and a start `Drawer` behind a floating menu button on a phone; no header bar, only floating controls over the thread: on a phone the menu button and one grouped New chat and More control, on desktop the title of the open conversation with Share and More (Rename, Archive, Delete) at the end; before the first message a welcome page with \"What can I help with?\", the composer in the middle on desktop and at the foot on a phone, and the support prompts as `SuggestionGroup` chips; then a `Conversation` in a centered reading column where the reader's prompts sit in bubbles at the inline end and each response is plain text in a `ChatMessage` that goes pending, thinking (`Reasoning`), streaming (`StreamingResponse` with site-name citation chips) and complete (Copy, Feedback with Good and Bad response, Read aloud, Share, Try again and More, with the `Sources` pill on the same line; a `FeedbackReasonDialog` after Bad response and a `ResponseBranches` pager over regenerated answers and edited prompts, which carry Copy and Edit), followed by follow-up questions; a `PromptInput` pinned at the foot of the column while the thread scrolls behind it, with the \"+\" menu at the start (Camera, Photos, Files, then tools such as Web search that ride in the composer as chips, `v-model:toolKeys`), the model picker (`v-model:modelKey`, with speed, Ultracode and access in its footer) and Dictate before the button at the end (Voice while empty, Send once there is text, Stop while generating), a 4,000-character limit with a counter near it; the disclaimer only on the welcome page, at its foot. The primary state is the empty assistant; sending a support prompt runs the whole response cycle. Takes TanStack AI's `useChat` messages as they are and reports share, edit, branch, version and feedback for the app to run with `setMessages`, `sendMessage` and `reload`. A page body for ConsoleLayout that fills its content region (`data-layout-fill`).",
+   "summary": "The full-page generative AI assistant in the chat-app look: a thread history grouped by date (search, a project filter, New thread; each row shows its project, the Azion product it started on with how many it touches or the version it edits, a `HoverCard` of details, and Snooze and Settle) in a side panel on desktop and a start `Drawer` behind a floating menu button on a phone; no header bar, only floating controls over the thread: on a phone the menu button and one grouped New chat and More control, on desktop the title of the open conversation with Share and More (Rename, Archive, Delete) at the end; before the first message a welcome page with \"What can I help with?\", the composer in the middle on desktop and at the foot on a phone, and the support prompts as `SuggestionGroup` chips; then a `Conversation` in a centered reading column where the reader's prompts sit in bubbles at the inline end and each response is plain text in a `ChatMessage` that goes pending, thinking (`Reasoning`), streaming (`StreamingResponse` with site-name citation chips) and complete (Copy, Feedback with Good and Bad response, Read aloud, Share, Try again and More, with the `Sources` pill on the same line; a `FeedbackReasonDialog` after Bad response and a `ResponseBranches` pager over regenerated answers and edited prompts, which carry Copy and Edit), followed by follow-up questions; a `PromptInput` pinned at the foot of the column while the thread scrolls behind it, with the \"+\" menu at the start (Camera, Photos, Files, then tools such as Web search that ride in the composer as chips, `v-model:toolKeys`), the model picker (`v-model:modelKey`, with speed, Ultracode and access in its footer) and Dictate before the button at the end (Voice while empty, Send once there is text, Stop while generating), a 4,000-character limit with a counter near it; the disclaimer only on the welcome page, at its foot. The primary state is the empty assistant; sending a support prompt runs the whole response cycle. Its `tool` slot shows your own Azion UI component under a tool call's row (a `StatTileGroup` for a metrics tool) and its `structured` slot draws a structured answer as your own component (a `KeyValueList`) in place of its JSON. A model's own view, a `render_ui` tree, draws in the same slots with `GenerativeView`. Takes TanStack AI's `useChat` messages as they are and reports share, edit, branch, version and feedback for the app to run with `setMessages`, `sendMessage` and `reload`. A page body for ConsoleLayout that fills its content region (`data-layout-fill`).",
    "intents": [
     "ai chat",
     "ai assistant",
@@ -14832,7 +14865,14 @@
     "usechat",
     "agent activity",
     "subagent",
-    "agent question"
+    "agent question",
+    "tool ui",
+    "generative ui",
+    "custom tool view",
+    "tool result component",
+    "render ui",
+    "model drawn view",
+    "generated components"
    ],
    "skills": [
     "azion-ui-ai-surfaces",
@@ -14867,12 +14907,14 @@
     "DropdownMenuTrigger",
     "FeedbackReasonDialog",
     "FilePreview",
+    "GenerativeView",
     "HoverCardContent",
     "HoverCard",
     "HoverCardTrigger",
     "IconButton",
     "ImageGallery",
     "Input",
+    "KeyValueList",
     "McpAppFrame",
     "PopoverContent",
     "Popover",
@@ -14891,6 +14933,8 @@
     "ResponseBranches",
     "Skeleton",
     "Sources",
+    "StatTile",
+    "StatTileGroup",
     "StatusIndicator",
     "StreamingResponse",
     "SubagentCard",
@@ -14934,12 +14978,14 @@
     "@aziontech/ui/dropdown-menu-trigger",
     "@aziontech/ui/feedback-reason-dialog",
     "@aziontech/ui/file-preview",
+    "@aziontech/ui/generative-view",
     "@aziontech/ui/hover-card-content",
     "@aziontech/ui/hover-card-root",
     "@aziontech/ui/hover-card-trigger",
     "@aziontech/ui/icon-button",
     "@aziontech/ui/image-gallery",
     "@aziontech/ui/input",
+    "@aziontech/ui/key-value-list",
     "@aziontech/ui/mcp-app-frame",
     "@aziontech/ui/popover-content",
     "@aziontech/ui/popover-root",
@@ -14958,6 +15004,8 @@
     "@aziontech/ui/response-branches",
     "@aziontech/ui/skeleton",
     "@aziontech/ui/sources",
+    "@aziontech/ui/stat-tile",
+    "@aziontech/ui/stat-tile-group",
     "@aziontech/ui/status-indicator",
     "@aziontech/ui/streaming-response",
     "@aziontech/ui/subagent-card",
@@ -14993,6 +15041,12 @@
     },
     {
      "name": "Agent"
+    },
+    {
+     "name": "ToolViews"
+    },
+    {
+     "name": "Generative"
     }
    ],
    "file": "catalog/blocks/ai/ai-chat.json"
@@ -15003,7 +15057,7 @@
    "source": "blocks/ai/ai-chat-drawer/ai-chat-drawer.vue",
    "surface": "app",
    "stability": "preview",
-   "summary": "The generative AI assistant in a right-side drawer over a resource page, so the reader asks about what they are looking at without leaving it: a workload page (`PageHeader` with an Agent `Button`, the name the console header gives the assistant, a `Card` of `KeyValueList` with a `StatusIndicator`) beside a medium `Drawer` that is not modal from `lg` (no overlay), so the page stays readable, and modal below `lg`, where it covers the page, whose `PanelHeader` holds `DrawerTitle`, a Preview `Tag`, New chat and the drawer's own close button. Inside, an `EmptyState` with support prompts about this workload (`SuggestionGroup`), then a `Conversation` with the reader's prompts in bubbles at the inline end and plain-text responses that think (`Reasoning`), stream (`StreamingResponse` with site-name citation chips) and carry Copy, Read aloud, Share and More (with Good response, Bad response, Try again and Branch in new chat) and a `Sources` pill on the same line, prompts with Copy and Edit, and `ResponseBranches` over their versions, and a `PromptInput` pill floating at the foot with the disclaimer until the first message, the thread on the canvas. Built from `Drawer`, `DrawerContent`, `DrawerTitle`, `PanelHeader`, `ChatMessage`, `Conversation`, `PromptInput`, `IconButton`, `ResponseBranches` and `FeedbackReasonDialog`. Takes TanStack AI's `useChat` messages as they are. A page body for ConsoleLayout, rendered in its default slot; inside ConsoleLayout on a wide screen the same conversation can go in the layout's tools region (`v-model:tools-open`) instead.",
+   "summary": "The generative AI assistant in a right-side drawer over a resource page, so the reader asks about what they are looking at without leaving it: a workload page (`PageHeader` with an Agent `Button`, the name the console header gives the assistant, a `Card` of `KeyValueList` with a `StatusIndicator`) beside a medium `Drawer` that is not modal from `lg` (no overlay), so the page stays readable, and modal below `lg`, where it covers the page, whose `PanelHeader` holds `DrawerTitle`, a Preview `Tag`, New chat and the drawer's own close button. Inside, an `EmptyState` with support prompts about this workload (`SuggestionGroup`), then a `Conversation` with the reader's prompts in bubbles at the inline end and plain-text responses that think (`Reasoning`), stream (`StreamingResponse` with site-name citation chips) and carry Copy, Read aloud, Share and More (with Good response, Bad response, Try again and Branch in new chat) and a `Sources` pill on the same line, prompts with Copy and Edit, and `ResponseBranches` over their versions, and a `PromptInput` pill floating at the foot with the disclaimer until the first message, the thread on the canvas. Built from `Drawer`, `DrawerContent`, `DrawerTitle`, `PanelHeader`, `ChatMessage`, `Conversation`, `PromptInput`, `IconButton`, `ResponseBranches` and `FeedbackReasonDialog`. Takes TanStack AI's `useChat` messages as they are. Two scoped slots let the app show its own components: `#tool` draws your view of a tool's result under its `ToolCall` row (a `StatTileGroup`), and `#structured` draws a structured answer in place of its JSON (a `KeyValueList`); a model's own view, a `render_ui` tree, draws in the same slots with `GenerativeView`. A page body for ConsoleLayout, rendered in its default slot; inside ConsoleLayout on a wide screen the same conversation can go in the layout's tools region (`v-model:tools-open`) instead.",
    "intents": [
     "ai assistant drawer",
     "ask ai about this page",
@@ -15020,7 +15074,14 @@
     "ask about this page",
     "assistant side panel",
     "tanstack ai",
-    "usechat"
+    "usechat",
+    "tool ui",
+    "generative ui",
+    "custom tool view",
+    "tool result component",
+    "render ui",
+    "model drawn view",
+    "generated components"
    ],
    "skills": [
     "azion-ui-ai-surfaces",
@@ -15044,6 +15105,7 @@
     "EmptyState",
     "FeedbackReasonDialog",
     "FilePreview",
+    "GenerativeView",
     "IconButton",
     "ImageGallery",
     "KeyValueList",
@@ -15061,6 +15123,8 @@
     "ResponseBranches",
     "Skeleton",
     "Sources",
+    "StatTile",
+    "StatTileGroup",
     "StatusIndicator",
     "StreamingResponse",
     "SubagentCard",
@@ -15093,6 +15157,7 @@
     "@aziontech/ui/empty-state",
     "@aziontech/ui/feedback-reason-dialog",
     "@aziontech/ui/file-preview",
+    "@aziontech/ui/generative-view",
     "@aziontech/ui/icon-button",
     "@aziontech/ui/image-gallery",
     "@aziontech/ui/key-value-list",
@@ -15110,6 +15175,8 @@
     "@aziontech/ui/response-branches",
     "@aziontech/ui/skeleton",
     "@aziontech/ui/sources",
+    "@aziontech/ui/stat-tile",
+    "@aziontech/ui/stat-tile-group",
     "@aziontech/ui/status-indicator",
     "@aziontech/ui/streaming-response",
     "@aziontech/ui/subagent-card",
@@ -15136,6 +15203,12 @@
     },
     {
      "name": "LongThread"
+    },
+    {
+     "name": "ToolViews"
+    },
+    {
+     "name": "Generative"
     }
    ],
    "file": "catalog/blocks/ai/ai-chat-drawer.json"

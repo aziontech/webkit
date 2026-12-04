@@ -1,0 +1,81 @@
+{
+  "id": "cache-diagnosis",
+  "prompt": "Why is the cache hit ratio low on app.example.com?",
+  "tree": [
+    {
+      "component": "Card",
+      "key": "diagnosis",
+      "props": {
+        "title": "Cache diagnosis for app.example.com"
+      },
+      "children": [
+        {
+          "component": "KeyValueList",
+          "key": "facts",
+          "props": {
+            "variant": "split"
+          },
+          "children": [
+            {
+              "component": "KeyValueListItem",
+              "key": "hit-ratio",
+              "props": {
+                "label": "Hit ratio"
+              },
+              "children": ["41%"]
+            },
+            {
+              "component": "KeyValueListItem",
+              "key": "ttl",
+              "props": {
+                "label": "Default TTL"
+              },
+              "children": ["60 seconds"]
+            },
+            {
+              "component": "KeyValueListItem",
+              "key": "query",
+              "props": {
+                "label": "Query string in cache key"
+              },
+              "children": [
+                {
+                  "component": "Tag",
+                  "key": "query-tag",
+                  "props": {
+                    "label": "All parameters",
+                    "severity": "warning"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "component": "Alert",
+          "key": "advice",
+          "props": {
+            "severity": "warning",
+            "title": "Most misses vary by query string",
+            "label": "Ignore the utm_* parameters in the cache key to raise the hit ratio."
+          }
+        },
+        {
+          "component": "Button",
+          "key": "purge",
+          "props": {
+            "label": "Purge cache",
+            "variant": "secondary"
+          },
+          "action": {
+            "name": "purge_cache",
+            "args": {
+              "domain": "app.example.com"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "expect": "valid"
+}

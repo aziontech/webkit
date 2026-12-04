@@ -119,5 +119,9 @@
   "`size=\"small\"` is for a side panel or a drawer; the page body uses `medium`.",
   "When the history is empty, keep rendering the timeline: it shows its own empty state. Set `emptyTitle` and `emptyDescription` to say what will appear (\"No activity on this ticket yet\").",
   "When the history fails to load, pass the message in `error` and listen to `retry`; never leave a failed load looking empty."
+ ],
+ "channels": [
+  "app",
+  "chat"
  ]
 }
