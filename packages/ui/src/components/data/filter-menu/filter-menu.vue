@@ -185,9 +185,13 @@
     if (next) show(next.fieldId, next.origin)
   })
 
-  const triggerEl = (): HTMLElement | null =>
-    globalThis.document?.querySelector<HTMLElement>(`[data-testid="${testId.value}__trigger"]`) ??
-    null
+  // This menu's own trigger, by template ref: a test id is not an identity, and the default one
+  // is shared by every FilterMenu on the page.
+  const triggerRef = ref<{ $el?: unknown } | null>(null)
+  const triggerEl = (): HTMLElement | null => {
+    const el = triggerRef.value?.$el
+    return el instanceof HTMLElement ? el : null
+  }
 
   watch(open, (isOpen) => {
     if (isOpen) return
@@ -230,6 +234,7 @@
     class="shrink-0"
   >
     <PopoverTrigger
+      ref="triggerRef"
       :data-testid="`${testId}__trigger`"
       class="relative"
     >

@@ -392,6 +392,42 @@ describe('FilterMenu', () => {
       await waitFor(() => expect(panel()).toBeNull(), WAIT)
     })
 
+    it('returns focus to its own trigger when two menus share the default test id', async () => {
+      const second = ref(false)
+      render(
+        defineComponent({
+          setup: () => () =>
+            h('div', null, [
+              h(FilterMenu, { fields }),
+              h(FilterMenu, {
+                fields,
+                open: second.value,
+                'onUpdate:open': (value: boolean) => (second.value = value)
+              })
+            ])
+        })
+      )
+      await settle()
+      second.value = true
+      const opened = await waitFor(() => {
+        const found = panel()
+        expect(found).not.toBeNull()
+        return found as HTMLElement
+      }, WAIT)
+      const row = await waitFor(() => {
+        const el = opened.querySelector<HTMLElement>('[data-testid^="filter-menu__field-"]')
+        expect(el).not.toBeNull()
+        return el as HTMLElement
+      }, WAIT)
+      row.focus()
+      second.value = false
+      const triggers = Array.from(
+        document.body.querySelectorAll<HTMLElement>('[data-testid="filter-menu__trigger"] button')
+      )
+      expect(triggers).toHaveLength(2)
+      await waitFor(() => expect(document.activeElement).toBe(triggers[1]), WAIT)
+    })
+
     it('does not open while disabled', async () => {
       render(FilterMenu, { props: { fields, disabled: true } })
       await settle()
