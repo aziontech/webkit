@@ -77,8 +77,6 @@
     { value: '/support/tickets/new', label: 'Ticket' }
   ]
 
-  // The header's Agent goes to the assistant page: a real link (it opens in a new tab, reads as a
-  // link), followed with the router on a plain click.
   const AGENT_PATH = '/assistant'
   const openAgent = (event: MouseEvent) => {
     if (!leavingLink(event)) return
