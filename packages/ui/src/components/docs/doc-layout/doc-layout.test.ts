@@ -180,6 +180,16 @@ describe('DocLayout', () => {
     expect(getByRole('link', { name: 'First deploy' }).getAttribute('aria-current')).toBe('page')
   })
 
+  it('plays the page entrance after a route change, never on the first load', async () => {
+    const router = fakeRouter('/docs')
+    const { getByTestId } = mount({}, {}, router)
+    expect(getByTestId('doc-layout__main').hasAttribute('data-navigated')).toBe(false)
+    router.currentRoute.value = { path: '/docs/guides' }
+    await nextTick()
+    await nextTick()
+    expect(getByTestId('doc-layout__main').hasAttribute('data-navigated')).toBe(true)
+  })
+
   it('follows a row with the router and emits navigate', async () => {
     const router = fakeRouter('/docs')
     const onNavigate = vi.fn()

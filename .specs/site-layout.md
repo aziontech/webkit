@@ -3,9 +3,9 @@ name: site-layout
 category: layout
 structure: monolithic
 status: implemented
-spec_version: 6
+spec_version: 7
 template: 2
-checksum: 933007bc0e973076bdd94001999f0586525d2bd7acdd8b88e34da237f0d6c61e
+checksum: 1837b1cb3bf8647221b2c7921dd37f05aebec0050bc23dd1f9c0b7021b9857f6
 created: 2026-11-12
 last_updated: 2026-11-19
 ---
@@ -102,7 +102,7 @@ The marketing site's chrome, composed once in the app: `SiteHeaderSection` on to
 
 | Trigger            | Animation / Transition                                  | Token (see `contributing/docs/TOKENS.md` § Animations) | Reduced-motion fallback      |
 | ------------------ | ------------------------------------------------------- | ------------------------------------------------------ | ---------------------------- |
-| route path change  | `animate-page-enter` on the `<main>`, keyed on the path | semantic (`page-enter`)                                | `motion-reduce:animate-none` |
+| route path change  | `animate-page-enter` on the `<main>`, keyed on the path; not on the first load (`data-navigated`) | semantic (`page-enter`)                                | `motion-reduce:animate-none` |
 | palette, mega-menu | `Command`, `SiteHeaderSection`                          | component                                              | handled by those components  |
 
 ## Tokens
