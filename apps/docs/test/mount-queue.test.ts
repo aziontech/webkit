@@ -55,3 +55,15 @@ test('a cancelled mount never runs', async () => {
   await new Promise<void>((resolve) => scheduleMount(() => resolve()))
   assert.equal(ran, false)
 })
+
+test('a mount that a running mount schedules waits for a slot of its own', async () => {
+  let firstDone = 0
+  const secondAt = await new Promise<number>((resolve) => {
+    scheduleMount(async () => {
+      scheduleMount(() => resolve(performance.now()))
+      await sleep(5)
+      firstDone = performance.now()
+    })
+  })
+  assert.ok(firstDone > 0 && secondAt >= firstDone, `${secondAt} < ${firstDone}`)
+})

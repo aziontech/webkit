@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import Skeleton from '@aziontech/ui/skeleton'
-  import { type Component, onMounted, onScopeDispose, ref, shallowRef } from 'vue'
+  import { type Component, nextTick, onMounted, onScopeDispose, ref, shallowRef } from 'vue'
 
   import { scheduleMount } from '../lib/mount-queue'
   import { loadExample } from '../lib/route-data'
@@ -11,9 +11,18 @@
   const live = shallowRef<Component | null>(null)
   let observer: IntersectionObserver | null = null
   let cancel: (() => void) | null = null
+  let disposed = false
 
+  // Loading the module and mounting it take separate idle slots: the import
+  // resolves outside the queue, so mounting on resolve would skip its scroll
+  // and idle checks (A6-278).
   async function load() {
-    live.value = (await loadExample(props.dir, props.file)) ?? null
+    const component = (await loadExample(props.dir, props.file)) ?? null
+    if (disposed) return
+    cancel = scheduleMount(() => {
+      live.value = component
+      return nextTick()
+    })
   }
 
   onMounted(() => {
@@ -31,6 +40,7 @@
   })
 
   onScopeDispose(() => {
+    disposed = true
     observer?.disconnect()
     cancel?.()
   })

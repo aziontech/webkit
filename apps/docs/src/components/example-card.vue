@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import DocProse from '@aziontech/ui/doc-prose'
-  import { type Component, computed, onMounted, onScopeDispose, ref } from 'vue'
+  import { type Component, computed, nextTick, onMounted, onScopeDispose, ref } from 'vue'
 
   import { scheduleMount } from '../lib/mount-queue'
   import { cached, keys } from '../lib/route-data'
@@ -44,12 +44,24 @@
     observer = new IntersectionObserver(
       (entries) => {
         if (!entries.some((entry) => entry.isIntersecting) || cancel) return
-        near.value = true
         observer?.disconnect()
         observer = null
-        cancel = scheduleMount(() => {
+        // The example and its code mount in separate idle slots, never in the
+        // scroll frame that brought them near nor in one frame together (A6-278).
+        const cancelExample = scheduleMount(() => {
           shown.value = true
+          return nextTick()
         })
+        const cancelCode = near.value
+          ? () => {}
+          : scheduleMount(() => {
+              near.value = true
+              return nextTick()
+            })
+        cancel = () => {
+          cancelExample()
+          cancelCode()
+        }
       },
       { rootMargin: '800px 0px' }
     )
