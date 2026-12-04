@@ -189,6 +189,14 @@ describe('HoverCard', () => {
     expect(link().hasAttribute('aria-describedby')).toBe(false)
   })
 
+  it('a pointer press that focuses the trigger does not open the card from focus (A7-R3-6)', async () => {
+    render(Host)
+    link().dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse' }))
+    link().focus()
+    await new Promise((resolve) => setTimeout(resolve, 100))
+    expect(card()).toBeNull()
+  })
+
   it('adds no document key listener while the card is closed', async () => {
     const spy = vi.spyOn(document, 'addEventListener')
     render(Default)

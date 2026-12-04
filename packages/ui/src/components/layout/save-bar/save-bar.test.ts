@@ -1,9 +1,9 @@
 import '../../../test/reflow.css'
 
 import { render, within } from '@testing-library/vue'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { commands, server } from 'vitest/browser'
-import { defineComponent, nextTick, ref } from 'vue'
+import { defineComponent, h, nextTick, ref } from 'vue'
 
 import Centered from '../../../../examples/save-bar/centered.vue'
 import Default from '../../../../examples/save-bar/default.vue'
@@ -130,19 +130,43 @@ describe('SaveBar', () => {
     )
   })
 
-  it.each(['floating', 'docked', 'plain', 'fade', 'centered'] as const)(
-    'announces the status sentence through a polite live region (%s)',
-    (variant) => {
-      const { getByRole } = render(SaveBar, {
-        props: { variant: variant },
-        slots: {
-          default: 'You have unsaved changes',
-          actions: '<button type="button">Save</button>'
-        }
-      })
-      expect(getByRole('status').textContent).toContain('You have unsaved changes')
-    }
-  )
+  describe('status announcement (A7-R3-11)', () => {
+    const spoken = () => document.querySelector('[data-azion-announcer]')?.textContent ?? ''
+
+    afterEach(() => {
+      document.querySelector('[data-azion-announcer]')?.remove()
+    })
+
+    it.each(['floating', 'docked', 'centered'] as const)(
+      'speaks the status sentence through the shared live region when it appears (%s)',
+      async (variant) => {
+        const { getByTestId } = render(SaveBar, {
+          props: { variant: variant },
+          slots: {
+            default: 'You have unsaved changes',
+            actions: '<button type="button">Save</button>'
+          }
+        })
+        expect(getByTestId('save-bar__message').hasAttribute('role')).toBe(false)
+        expect(document.querySelector('[data-azion-announcer]')).not.toBeNull()
+        await vi.waitFor(() => expect(spoken()).toBe('You have unsaved changes'))
+      }
+    )
+
+    it.each(['plain', 'fade'] as const)(
+      'an always-shown bar speaks only when its sentence changes (%s)',
+      async (variant) => {
+        const message = ref('All changes saved')
+        render({
+          setup: () => () => h(SaveBar, { variant }, { default: () => message.value })
+        })
+        await new Promise((resolve) => setTimeout(resolve, 150))
+        expect(spoken()).toBe('')
+        message.value = 'You have unsaved changes'
+        await vi.waitFor(() => expect(spoken()).toBe('You have unsaved changes'))
+      }
+    )
+  })
 
   it('renders the examples', () => {
     expect(
@@ -156,6 +180,18 @@ describe('SaveBar', () => {
     expect(
       within(render(Plain).container as HTMLElement).getByRole('button', { name: 'Cancel' })
     ).toBeTruthy()
+  })
+
+  it('the Default and Docked examples clear the bar on Discard and bring it back (A7-R3-19)', async () => {
+    for (const example of [Default, Docked]) {
+      const view = within(render(example).container as HTMLElement)
+      view.getByRole('button', { name: 'Discard' }).click()
+      await nextTick()
+      expect(view.queryByTestId('save-bar')).toBeNull()
+      view.getByRole('button', { name: 'Change a setting' }).click()
+      await nextTick()
+      expect(view.getByTestId('save-bar')).toBeTruthy()
+    }
   })
 
   it('has no accessibility violations as a floating bar', async () => {

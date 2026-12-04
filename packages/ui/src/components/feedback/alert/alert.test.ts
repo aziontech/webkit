@@ -394,6 +394,22 @@ describe('Alert', () => {
       })
     })
 
+    it('pauses the life timer while the window is blurred (A7-R3-7)', async () => {
+      const { emitted } = render(Alert, {
+        props: { label: 'Fleeting', life: 80 },
+        ...realTransition
+      })
+      await nextTick()
+      window.dispatchEvent(new Event('blur'))
+      await new Promise((resolve) => setTimeout(resolve, 200))
+      expect(emitted('close')).toBeUndefined()
+
+      window.dispatchEvent(new Event('focus'))
+      await waitFor(() => {
+        expect(emitted('close')).toHaveLength(1)
+      })
+    })
+
     it('sets no inline transition on the root', () => {
       const { getByTestId } = render(Alert, { props: { label: 'Fade', closable: true } })
       expect(getByTestId('alert').style.transition).toBe('')

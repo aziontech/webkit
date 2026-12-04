@@ -9,6 +9,7 @@ import {
 
 import { useShortcutsEnabled } from '../../../../composables/use-shortcuts/use-shortcuts-enabled'
 import { useTranslate } from '../../../../composables/use-translate'
+import { useWindowInactive } from '../../../../composables/use-window-inactive'
 import * as en from '../../../../locales/en'
 import { tabbableIn } from '../../../../utils/tabbable'
 import type { ToastRegion } from '../lib/toast-layout'
@@ -17,6 +18,8 @@ import type { ToastPosition, ToastStore } from './use-toast-store'
 export interface UseToastRegionsReturn {
   setRegionEl: (position: ToastPosition, el: unknown) => void
   regionLabel: ComputedRef<string>
+  /** Dismisses a toast; when focus was inside it, focus moves on as on `Escape`. */
+  dismiss: (id: string) => void
 }
 
 const listenToRegion = (
@@ -95,35 +98,18 @@ function listenToDocumentKeys(handler: (event: KeyboardEvent) => void): void {
   onBeforeUnmount(() => document.removeEventListener('keydown', handler))
 }
 
-/** Timers stop while the window is hidden or loses focus, so a toast never expires unseen (WCAG 2.2.1). */
-function pauseWhileWindowInactive(store: ToastStore): void {
-  const pause = () => store.pause('window')
-  const resume = () => {
-    if (document.visibilityState !== 'hidden') store.resume('window')
-  }
-  const onVisibility = () => {
-    if (document.visibilityState === 'hidden') pause()
-    else if (document.hasFocus()) resume()
-  }
-  onMounted(() => {
-    document.addEventListener('visibilitychange', onVisibility)
-    window.addEventListener('blur', pause)
-    window.addEventListener('focus', resume)
-  })
-  onBeforeUnmount(() => {
-    document.removeEventListener('visibilitychange', onVisibility)
-    window.removeEventListener('blur', pause)
-    window.removeEventListener('focus', resume)
-    store.resume('window')
-  })
-}
-
-/** `Tab` on the last control of the toasts goes back to where the hotkey took focus from. */
+/**
+ * `Tab` with nothing left to reach in the region (on its last control, or on a toast without
+ * controls, which `Alt+T` focuses itself) goes back to where the hotkey took focus from.
+ */
 const isTabPastLast = (event: KeyboardEvent) => {
   if (event.key !== 'Tab' || event.shiftKey || event.defaultPrevented) return false
   const region = event.currentTarget instanceof HTMLElement ? event.currentTarget : null
-  const last = region ? tabbableIn(region).pop() : undefined
-  return Boolean(last && last === document.activeElement)
+  const active = document.activeElement
+  if (!region || !active || !region.contains(active)) return false
+  return !tabbableIn(region).some(
+    (el) => el !== active && active.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING
+  )
 }
 
 /** Keeps one element per position and its listeners, swapped when the element changes. */
@@ -189,14 +175,27 @@ export function useToastRegions(
       return
     }
     const id = escapedToastId(event)
-    if (!id) return
-    const regionEl = event.currentTarget instanceof HTMLElement ? event.currentTarget : undefined
+    if (id) dismiss(id)
+  }
+
+  // Close, Escape and a custom slot's `dismiss` all move focus on from a toast that held it, so
+  // focus never stays on a control that is about to be removed (A7-R3-1).
+  const dismiss = (id: string) => {
+    const active = document.activeElement
+    const card =
+      active instanceof HTMLElement ? active.closest<HTMLElement>('[data-toast-id]') : null
+    const regionEl = card?.closest<HTMLElement>('[data-toast-region]') ?? undefined
     store.dismiss(id)
+    if (card?.dataset['toastId'] !== id) return
     void nextTick(() => focusNextToast(regionEl, id) || returnFocus.restore())
   }
 
   listenToDocumentKeys(onHotkey)
-  pauseWhileWindowInactive(store)
+  // Timers stop while the window is hidden or loses focus, so a toast never expires unseen (WCAG 2.2.1).
+  useWindowInactive(
+    () => store.pause('window'),
+    () => store.resume('window')
+  )
 
-  return { setRegionEl, regionLabel: regionLabelOf(shortcutsEnabled) }
+  return { setRegionEl, regionLabel: regionLabelOf(shortcutsEnabled), dismiss }
 }

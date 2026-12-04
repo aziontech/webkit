@@ -3,6 +3,8 @@
 
   import { useElementListener } from '../../../../composables/use-element-listener'
   import { triggerControl } from '../../../../utils/trigger-control'
+  import { setDescribedBy } from '../../tooltip/lib/described-by'
+  import { createPressGuard } from '../../tooltip/lib/focus-opens'
   import { useHoverCardContext } from '../composables/use-hover-card-context'
 
   defineOptions({
@@ -53,7 +55,12 @@
 
   useElementListener(hostEl, 'pointerenter', onPointerenter)
   useElementListener(hostEl, 'pointerleave', onPointerleave)
-  useElementListener(hostEl, 'focusin', () => ctx.scheduleOpen())
+  // Only keyboard focus opens the card, by the same rule as Tooltip (A7-R3-6).
+  const pressGuard = createPressGuard()
+  useElementListener(hostEl, 'pointerdown', () => pressGuard.press())
+  useElementListener(hostEl, 'focusin', (event: globalThis.FocusEvent) => {
+    if (pressGuard.opens(event, hostEl.value)) ctx.scheduleOpen()
+  })
   useElementListener(hostEl, 'focusout', onFocusout)
   useElementListener(hostEl, 'keydown', onKeydown)
 
@@ -62,13 +69,7 @@
     (id) => {
       const host = ctx.triggerEl.value
       if (!host) return
-      const el = triggerControl(host)
-      const ids = (el.getAttribute('aria-describedby') ?? '')
-        .split(' ')
-        .filter((token) => token && token !== ctx.contentId)
-      if (id) ids.push(id)
-      if (ids.length) el.setAttribute('aria-describedby', ids.join(' '))
-      else el.removeAttribute('aria-describedby')
+      setDescribedBy(triggerControl(host), ctx.contentId, Boolean(id))
     },
     { flush: 'post' }
   )

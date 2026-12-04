@@ -195,6 +195,25 @@ describe('AppLayout', () => {
     expect(emitted()['update:splitPanelOpen']).toEqual([[false]])
   })
 
+  it('makes the split panel body a tab stop only while it overflows with no control (A7-R3-17)', async () => {
+    const { getByRole } = render(AppLayout, {
+      props: { splitPanelOpen: true },
+      slots: { 'split-panel': '<p>split body</p>' }
+    })
+    const body = getByRole('group')
+    await waitFor(() => expect(body.hasAttribute('tabindex')).toBe(false))
+    const filler = document.createElement('div')
+    filler.style.height = '4000px'
+    body.append(filler)
+    body.style.height = '120px'
+    await waitFor(() => expect(body.getAttribute('tabindex')).toBe('0'))
+    const link = document.createElement('a')
+    link.href = '/docs'
+    link.textContent = 'Docs'
+    body.append(link)
+    await waitFor(() => expect(body.hasAttribute('tabindex')).toBe(false))
+  })
+
   it('goes compact below its own width and renders navigation in a drawer', async () => {
     const { getByTestId, getByText, queryByText, findByRole } = render(layout({}, 500))
     await waitFor(() => expect(getByTestId('compact').textContent).toBe('true'))

@@ -3,8 +3,8 @@ name: save-bar
 category: layout
 structure: monolithic
 status: implemented
-checksum: 6eb1b1fdac4beecd7268b82f3149ae01ad16e9c5f1d3c46690e29bcc17e018b1
-spec_version: 9
+checksum: 333542492bf961a4afcac4251f017537c96e40ab9051d6c28fae20db230e257b
+spec_version: 10
 template: 2
 created: 2026-11-10
 last_updated: 2026-12-04
@@ -148,7 +148,7 @@ _none_
 
 - Visible focus: owned by the action buttons.
 - Keyboard map: `Tab` reaches Discard, then Save, in reading order; on a phone the actions stack in the same order, Save last at the bottom nearest the thumb, so the screen order matches the focus order. With `shortcut="meta+s"`, `⌘ S` (`Ctrl S` off Apple) emits `save` from anywhere on the page, also while typing in a field (a shortcut with a modifier), and the browser's Save page dialog never opens; inside an open modal layer it fires only for a bar inside that layer (registered through `useShortcuts` with the bar as its element). Tests: `save-bar.test.ts` › save shortcut.
-- ARIA: the root is a `footer`; the status glyph is `aria-hidden`. The message region (`__message`, the `leading` / default slot) is a polite live region (`role="status"`), so a bar that appears when the form turns dirty announces its status sentence (WCAG 4.1.3 Status Messages) without moving focus.
+- ARIA: the root is a `footer`; the status glyph is `aria-hidden`. The status sentence (`__message`, the `leading` / default slot) is spoken through the page's one persistent polite live region (the shared `useAnnouncer`), not through a `role="status"` on the message, since a live region mounted together with its text is often not announced: a `floating`, `docked` or `centered` bar speaks its sentence shortly after it appears (shown when the form turns dirty), and every variant speaks it again whenever it changes; an always-shown `plain` or `fade` bar is silent at mount (WCAG 4.1.3 Status Messages), all without moving focus.
 - Contrast ≥4.5:1 for the status sentence.
 
 ## Internationalization

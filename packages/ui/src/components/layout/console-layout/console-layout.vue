@@ -319,6 +319,7 @@
                 :alt="account.name"
                 size="small"
                 variant="square"
+                aria-hidden="true"
               />
               <span class="min-w-0 flex-1 truncate text-label-sm text-(--text-default)"
                 ><bdi>{{ account.name }}</bdi></span

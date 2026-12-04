@@ -63,8 +63,9 @@
     return null
   })
 
-  const valueNow = computed(() => current.value?.basis() ?? 0)
-  const valueMin = computed(() => current.value?.min() ?? 0)
+  // A collapsed pane sits at 0, inside a collapsible pane's range (A7-R3-10).
+  const valueNow = computed(() => (current.value?.collapsed() ? 0 : (current.value?.basis() ?? 0)))
+  const valueMin = computed(() => (current.value?.collapsible() ? 0 : (current.value?.min() ?? 0)))
   const valueMax = computed(() => current.value?.max() ?? 0)
 
   const startResize = (event: globalThis.PointerEvent) => {
@@ -91,7 +92,11 @@
     if (props.disabled) return
     const hit = target()
     if (!hit) return
-    hit.pane.setBasis(hit.pane.basis() + NUDGE_STEP * direction * hit.sign)
+    // Start from the rendered length, as a drag does: a squeezed pane moves at the first press (A7-R3-12).
+    const from = hit.pane.collapsed()
+      ? hit.pane.basis()
+      : Math.min(hit.pane.basis(), hit.pane.measure())
+    hit.pane.setBasis(from + NUDGE_STEP * direction * hit.sign)
   }
 
   const toExtreme = (edge: 'min' | 'max') => {

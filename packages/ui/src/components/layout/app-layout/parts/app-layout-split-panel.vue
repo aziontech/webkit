@@ -1,7 +1,10 @@
 <script setup lang="ts">
+  import { ref } from 'vue'
+
   import { useTranslate } from '../../../../composables/use-translate'
   import * as en from '../../../../locales/en'
   import IconButton from '../../../action/icon-button/icon-button.vue'
+  import { useScrollRegionTabStop } from '../composables/use-scroll-region-tab-stop'
 
   defineOptions({ name: 'AppLayoutSplitPanel' })
 
@@ -47,6 +50,8 @@
   }>()
 
   const { t } = useTranslate({ appLayout: en.appLayout })
+  const bodyEl = ref<globalThis.HTMLElement | null>(null)
+  const tabStop = useScrollRegionTabStop(bodyEl)
 
   const SEPARATOR_ROW_CLASS =
     'absolute inset-x-0 top-0 z-10 h-(--spacing-2xs) touch-none cursor-row-resize bg-transparent outline-none ' +
@@ -118,7 +123,8 @@
       />
     </div>
     <div
-      tabindex="0"
+      ref="bodyEl"
+      :tabindex="tabStop"
       role="group"
       :aria-labelledby="titleId"
       class="min-h-0 flex-1 overflow-auto p-(--spacing-md) outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-(--ring-color)"

@@ -1,6 +1,8 @@
 export interface UseAnnouncerReturn {
   /** Speaks the message through the page's one polite live region. */
   announce: (message: string) => void
+  /** Puts the live region in the page ahead of a first message, since a region inserted already filled is often not spoken. */
+  prepare: () => void
 }
 
 const REGION_ATTRIBUTE = 'data-azion-announcer'
@@ -28,5 +30,8 @@ export function useAnnouncer(): UseAnnouncerReturn {
     line.textContent = message
     liveRegion().replaceChildren(line)
   }
-  return { announce }
+  const prepare = (): void => {
+    if (typeof document !== 'undefined') liveRegion()
+  }
+  return { announce, prepare }
 }

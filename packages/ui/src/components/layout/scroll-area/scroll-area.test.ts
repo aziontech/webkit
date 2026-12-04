@@ -116,6 +116,40 @@ describe('ScrollArea', () => {
       await vi.waitFor(() => expect(viewport.getAttribute('tabindex')).toBe('0'))
     })
 
+    it('draws the same 2px focus ring as its sibling regions (A7-R3-15)', () => {
+      const view = render(
+        defineComponent({
+          components: { ScrollArea },
+          template: `<ScrollArea class="scroll-fixture"><p>Text</p></ScrollArea>`
+        })
+      )
+      const classes = area(view).classList
+      expect(classes.contains('focus-visible:ring-2')).toBe(true)
+      expect(classes.contains('focus-visible:ring-offset-(--bg-canvas)')).toBe(true)
+      expect(classes.contains('data-[fade]:focus-visible:inset-ring-2')).toBe(true)
+    })
+
+    it('keeps its tab stop while its only control is hidden by CSS or out of the Tab order (A7-R3-8)', async () => {
+      const view = render(
+        defineComponent({
+          components: { ScrollArea },
+          data: () => ({ shown: false }),
+          template: `
+            <ScrollArea class="scroll-fixture">
+              <div class="scroll-content">
+                <a v-show="shown" href="#more">More</a>
+                <button type="button" tabindex="-1">Skip</button>
+              </div>
+            </ScrollArea>
+          `
+        })
+      )
+      const viewport = area(view)
+      await vi.waitFor(() => expect(viewport.getAttribute('tabindex')).toBe('0'))
+      viewport.querySelector<HTMLElement>('a')!.style.display = ''
+      await vi.waitFor(() => expect(viewport.hasAttribute('tabindex')).toBe(false))
+    })
+
     it('reads no layout while it hydrates and measures from its size observer (R1-F15-3)', async () => {
       // A layout read during hydration forces a synchronous layout inside the page's
       // hydration task (Lighthouse TBT on the docs component pages). The observer's first

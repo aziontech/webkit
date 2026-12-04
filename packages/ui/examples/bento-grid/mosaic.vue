@@ -36,7 +36,7 @@
       rows="2"
       variant="none"
       :padded="false"
-      href="#pricing"
+      href="/pricing"
     >
       <div :class="TILE_CLASS">
         <span class="text-heading-xs">Pay for what you use</span>

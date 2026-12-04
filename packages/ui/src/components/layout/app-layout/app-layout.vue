@@ -14,6 +14,7 @@
   import DrawerTitle from '../../overlay/drawer/drawer-title.vue'
   import PanelHeader from '../../overlay/panel/panel-header.vue'
   import { useAppLayoutStorage } from './composables/use-app-layout-storage'
+  import { useScrollRegionTabStop } from './composables/use-scroll-region-tab-stop'
   import AppLayoutSplitPanel from './parts/app-layout-split-panel.vue'
 
   defineOptions({
@@ -236,6 +237,8 @@
   useAppLayoutStorage(() => props.storageKey, navigationOpen, toolsOpen, splitPosition, splitSize)
 
   const toolsTitleId = `${uid}-tools-title`
+  const toolsBodyEl = ref<globalThis.HTMLElement | null>(null)
+  const toolsTabStop = useScrollRegionTabStop(toolsBodyEl)
   const splitTitleId = `${uid}-split-title`
   const splitId = `${uid}-split`
   const contentId = `${uid}-content`
@@ -375,7 +378,8 @@
             />
           </div>
           <div
-            tabindex="0"
+            ref="toolsBodyEl"
+            :tabindex="toolsTabStop"
             role="group"
             :aria-labelledby="toolsTitleId"
             class="min-h-0 flex-1 overflow-auto outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-(--ring-color)"

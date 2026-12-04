@@ -230,7 +230,8 @@ export const toastStore: ToastStore = {
     pauseAll()
   },
   resume: (reason = 'interaction') => {
-    pausedBy.delete(reason)
+    // Releasing a hold nobody took must not restart the running timers from their old remainder.
+    if (!pausedBy.delete(reason)) return
     if (pausedBy.size === 0) resumeAll()
   },
   setDefaultDuration: (ms) => {

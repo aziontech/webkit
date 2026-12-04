@@ -3,6 +3,7 @@
 
   import type { AppLinkTarget } from '../../../../composables/use-app-navigation'
   import { renderedNodes } from '../../../../utils/rendered-content'
+  import { safeHref } from '../../../../utils/safe-href'
   import IconButton from '../../../action/icon-button/icon-button.vue'
   import Brand from '../../../content/brand/brand.vue'
   import type { BreadcrumbItemData } from '../../../navigation/breadcrumb/breadcrumb.vue'
@@ -78,8 +79,11 @@
     if (crumb) props.follow(event, crumb)
   }
 
+  /** A crumb with no usable href is plain text, never a dead `#` link (A7-R3-13). */
+  const pageCrumbHref = (crumb: BreadcrumbItemData) => safeHref(props.hrefOf(crumb))
+
   const onPageCrumbClick = (event: globalThis.MouseEvent, crumb: BreadcrumbItemData) => {
-    if (props.hrefOf(crumb)) props.follow(event, crumb)
+    if (pageCrumbHref(crumb)) props.follow(event, crumb)
   }
 </script>
 
@@ -134,10 +138,16 @@
           >
             <li class="inline-flex items-center">
               <BreadcrumbItem
+                v-if="pageCrumbHref(crumb)"
                 :label="crumb.label"
-                :href="hrefOf(crumb) ?? '#'"
+                :href="pageCrumbHref(crumb) ?? undefined"
                 @click="(event) => onPageCrumbClick(event, crumb)"
               />
+              <span
+                v-else
+                class="inline-flex min-h-6 min-w-0 items-center px-(--spacing-xs) py-(--spacing-2xs) text-label-md text-(--text-muted)"
+                >{{ crumb.label }}</span
+              >
             </li>
             <BreadcrumbSeparator />
           </template>
