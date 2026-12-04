@@ -435,6 +435,14 @@ describe('LogViewer', () => {
         await fireEvent.click(getByTestId('log-viewer-header__level'))
         expect(level.value).toBe('')
       })
+
+      it('keeps the copy control in place but disabled', () => {
+        const { Host } = makeHost({ disabled: true })
+        const { getByTestId } = render(Host)
+
+        const copy = within(getByTestId('log-viewer__copy')).getByRole('button')
+        expect((copy as HTMLButtonElement).disabled).toBe(true)
+      })
     })
 
     describe('LogViewerFooter renders as a footer landmark inside the root', () => {
