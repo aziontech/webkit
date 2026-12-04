@@ -12,6 +12,7 @@
   import type { ThemeSwitcherValue } from '@aziontech/ui/theme-switcher'
   import { Toaster } from '@aziontech/ui/toast'
   import Tooltip from '@aziontech/ui/tooltip'
+  import { leavingLink } from '@aziontech/ui/utils/leave-link'
   import { computed, defineAsyncComponent, shallowRef, watch } from 'vue'
   import { useRoute, useRouter } from 'vue-router'
 
@@ -75,6 +76,15 @@
     { value: '/resources/new', label: 'Resource' },
     { value: '/support/tickets/new', label: 'Ticket' }
   ]
+
+  // The header's Agent goes to the assistant page: a real link (it opens in a new tab, reads as a
+  // link), followed with the router on a plain click.
+  const AGENT_PATH = '/assistant'
+  const openAgent = (event: MouseEvent) => {
+    if (!leavingLink(event)) return
+    event.preventDefault()
+    router.push(AGENT_PATH)
+  }
 
   const onCreateSelect = (_event: MouseEvent | KeyboardEvent, value: string | number) => {
     router.push(String(value))
@@ -145,7 +155,8 @@
               variant="outline"
               size="medium"
               aria-label="Agent"
-              @click="router.push('/assistant')"
+              :href="AGENT_PATH"
+              @click="openAgent"
             />
           </Tooltip>
         </template>
@@ -170,7 +181,8 @@
             label="Agent"
             size="medium"
             icon="az az-ask-azion"
-            @click="router.push('/assistant')"
+            :href="AGENT_PATH"
+            @click="openAgent"
           />
         </template>
       </template>

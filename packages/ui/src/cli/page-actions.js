@@ -24,7 +24,18 @@ async function waitFirst(locator, timeout) {
   return { element: first, matches: await locator.count() }
 }
 
-const target = (page, step, timeout) => waitFirst(locate(page, step.role, step.name), timeout)
+// Strict mode: a role and name that match several visible elements fail the step instead of
+// acting on the first, so a check never passes on the wrong control.
+async function waitOne(page, step, { timeout, strict }) {
+  const found = await waitFirst(locate(page, step.role, step.name), timeout)
+  if (strict && found.matches > 1) {
+    throw new Error(
+      `${found.matches} visible ${step.role} elements are named ${quote(step.name)}; ` +
+        'strict mode needs one: use the exact name the tree shows, or give the controls distinct names'
+    )
+  }
+  return found
+}
 
 const visibleOverlays = (page) => page.locator(OVERLAY_SELECTOR).filter({ visible: true }).count()
 
@@ -81,14 +92,16 @@ const ACTIONS = {
     await page.goto(url, { waitUntil: 'networkidle', timeout: timeout * 6 })
     return {}
   },
-  async click(page, step, { timeout }) {
-    const { element, matches } = await target(page, step, timeout)
+  async click(page, step, options) {
+    const { timeout } = options
+    const { element, matches } = await waitOne(page, step, options)
     await element.click({ timeout })
     return { matches }
   },
-  async open(page, step, { timeout }) {
+  async open(page, step, options) {
+    const { timeout } = options
     const before = await visibleOverlays(page)
-    const { element, matches } = await target(page, step, timeout)
+    const { element, matches } = await waitOne(page, step, options)
     await element.click({ timeout })
     const expanded = async () =>
       (await element.getAttribute('aria-expanded').catch(() => null)) === 'true'
@@ -100,13 +113,15 @@ const ACTIONS = {
     )
     return { matches }
   },
-  async type(page, step, { timeout }) {
-    const { element, matches } = await target(page, step, timeout)
+  async type(page, step, options) {
+    const { timeout } = options
+    const { element, matches } = await waitOne(page, step, options)
     await element.fill(step.text, { timeout })
     return { matches }
   },
-  async select(page, step, { timeout }) {
-    const { element, matches } = await target(page, step, timeout)
+  async select(page, step, options) {
+    const { timeout } = options
+    const { element, matches } = await waitOne(page, step, options)
     const tag = await element.evaluate((el) => el.tagName)
     if (tag === 'SELECT') {
       await selectNative(element, step.option, timeout)
@@ -120,12 +135,13 @@ const ACTIONS = {
     await pickOption(page, step.option, timeout)
     return { matches }
   },
-  async press(page, step, { timeout }) {
+  async press(page, step, options) {
+    const { timeout } = options
     if (!step.role) {
       await page.keyboard.press(step.key)
       return {}
     }
-    const { element, matches } = await target(page, step, timeout)
+    const { element, matches } = await waitOne(page, step, options)
     await element.press(step.key, { timeout })
     return { matches }
   },
@@ -141,12 +157,15 @@ const ACTIONS = {
     )
     return {}
   },
-  async expect(page, step, { timeout }) {
+  async expect(page, step, options) {
+    const { timeout } = options
     const locator = step.role
       ? locate(page, step.role, step.name)
       : page.getByText(matcher(step.text), { exact: false }).filter({ visible: true })
     if (!step.absent) {
-      const { matches } = await waitFirst(locator, timeout)
+      const { matches } = step.role
+        ? await waitOne(page, step, options)
+        : await waitFirst(locator, timeout)
       return { matches }
     }
     await until(
@@ -159,8 +178,8 @@ const ACTIONS = {
   }
 }
 
-export async function runStep(page, step, { timeout = 5000, baseUrl } = {}) {
+export async function runStep(page, step, { timeout = 5000, baseUrl, strict = false } = {}) {
   const action = ACTIONS[step.action]
   if (!action) throw new Error(`unknown action "${step.action}"`)
-  return action(page, step, { timeout, baseUrl })
+  return action(page, step, { timeout, baseUrl, strict })
 }

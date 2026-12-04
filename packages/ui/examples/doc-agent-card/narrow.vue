@@ -8,7 +8,7 @@
   <div class="w-full max-w-(--container-sm)">
     <DocAgentCard
       :prompt="prompt"
-      action-href="#"
+      action-href="/docs/agent-setup"
     />
   </div>
 </template>

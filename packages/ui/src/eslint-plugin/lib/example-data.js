@@ -108,7 +108,8 @@ const RETIRED_PRODUCT = new RegExp(
 
 export const EXAMPLE_DATA_MESSAGES = {
   'dead-link':
-    'A link that goes nowhere (href="#", an empty href or javascript:) in an example or block. ' +
+    'A link that goes nowhere (href="#", an empty href or javascript:, or "#" passed to a link ' +
+    "prop such as action-href or home, or held in link data as { href: '#' }) in an example or block. " +
     'Point it at a real route (/resources, https://example.com/docs) or use a Button for an ' +
     'action, so a copied screen has no dead control (audit classes dead-or-fake-control, ' +
     'docs/reviews/audit-in-ci.md).',
@@ -135,6 +136,10 @@ export const EXAMPLE_DATA_MESSAGES = {
     'A sandbox that allows both allow-scripts and allow-same-origin lets the framed page remove ' +
     'its own sandbox. Drop allow-same-origin, or build the token list with Embed, which adds it ' +
     'only for a foreign origin (audit A5-488).',
+  'required-suffix':
+    'A "(Required)" word after a field label in an example or block. REQ-1 marks a required ' +
+    'field with a lone * after its label: set required on Field or SettingsRow and drop the word ' +
+    '(audit A6-249).',
   'new-tab-unannounced':
     'A raw link with target="_blank" says nothing about the new tab to assistive technology. ' +
     'Use Link (it adds the common.newTab words) or add a visually hidden common.newTab span.',
@@ -176,10 +181,19 @@ const COPY_DIRS = /^packages\/ui\/(?:examples|blocks)\//
 
 const DEAD_LINK = /(?<![\w:-])href=(?:"(?:#|javascript:[^"]*)?"|'(?:#|javascript:[^']*)?')/g
 
+// The same dead target passed to a link prop (action-href="#", home="#") or held in the data a
+// component renders as links ({ href: '#' }, providersHref: '#'). An empty value stays allowed
+// there: an empty link prop is the documented "no link" default (back-href="").
+const DEAD_LINK_PROP =
+  /(?<![\w:-])(?!data-)(?:[\w-]+-href|\w+Href|home)=(?:"(?:#|javascript:[^"]*)"|'(?:#|javascript:[^']*)')|\b(?:href|\w+Href|home):\s*(["'])(?:#|javascript:(?:(?!\1).)*)\1/g
+
 const PLACEHOLDER = /\b(?:lorem|ipsum|TODO|TBD|FIXME|asdf|foo|foobar)\b/g
 
 const MISSPELLED =
   /\b(?:Javascript|Typescript|Github|Gitlab|Nodejs|Vuejs|Postgresql|Mysql|Graphql)\b/g
+
+// A label that spells out "(Required)", which REQ-1 removed: the field's own * marks it.
+const REQUIRED_SUFFIX = /\(\s*required\s*\)/gi
 
 const RAW_NEW_TAB = /<a\b(?=[^>]*\btarget=(?:"_blank"|'_blank'))[^>]*>([\s\S]*?)<\/a>/g
 
@@ -243,9 +257,11 @@ function scanCopyable(content, rel) {
     .filter((match) => !firstPartyImage(match[1].toLowerCase()))
     .map(() => 'third-party-image')
   found.push(...count(content, DEAD_LINK, 'dead-link'))
+  found.push(...count(content, DEAD_LINK_PROP, 'dead-link'))
   found.push(...count(content, PLACEHOLDER, 'placeholder-copy'))
   if (!rel.endsWith('.vue')) return found
   found.push(...count(content, RAW_SPACING, 'raw-spacing'))
+  found.push(...count(content, REQUIRED_SUFFIX, 'required-suffix'))
   for (const match of content.matchAll(RAW_NEW_TAB))
     if (!/newTab|new tab/i.test(match[1])) found.push('new-tab-unannounced')
   return found

@@ -58,17 +58,18 @@ an interactive control (a dialog, a select, a table) has no meaning outside the 
 
 #### L2 (1.12) — merged 3e9b4d475
 
-- Arm audit-probe after the full visual run: `node apps/visual/scripts/audit-probe.mjs --write-baseline --init --arm`, commit apps/visual/audit-probe-baseline.json (lead, before push).
+- Arm audit-probe: done in 952f29d46 (2026-11-28, `"armed": true`); re-record with `--write-baseline` after the next full visual run (lead).
 - Watch visual shard time (+~1,450 page loads, 30-min timeout).
-- Not built: changed-only probing, AI review on PRs (needs owner budget/scope), 105 proposed checks in packages/ui/docs/reviews/audit-in-ci.md.
-- 30 `href="#"` links to fix (baseline).
+- 105 proposed checks in packages/ui/docs/reviews/audit-in-ci.md: the cheap static ones are built (run R1 N5 and G1; run R2 `example-data:required-suffix`, R2-E1-2, 369c00886); the rest is not a static scan (probe rows need the running page, budgets a measured build) or the owner's (repository settings, host headers), listed there with the reason.
+- Not built: changed-only probing (needs the catalog's dependency graph wired into the visual shards, not a script change), AI review on PRs (owner budget/scope).
+- 30 `href="#"` links: done (cleared 2026-11-28; the 74 left in link props and link data fixed and gated in run R2, R2-E1-1, 4ad4b7072).
 
 #### L5 (1.15) — merged
 
 - One paid usage-check run (`usage-check.yml --task`) to confirm a real agent writes page-check.txt and passes (needs owner budget).
-- Hand-written types for `@aziontech/ui/page-check`.
-- Strict mode for ambiguous names in page steps.
-- Header "Agent" button navigates, no aria-expanded: fine if navigation, else needs it.
+- Hand-written types for `@aziontech/ui/page-check`: done in run R2 (R2-E1-4, 015400b06).
+- Strict mode for ambiguous names in page steps: done in run R2 (`--strict`, `strict: true`; R2-E1-3, f9a9c1f4a).
+- Header "Agent" button navigates: now a link to `/assistant` in `shell/shell-console` and the demos (R2-E1-5, 952a9a73f); the workload page's Agent, which opens the drawer, keeps `aria-expanded`.
 
 #### L3 (1.14) — merged
 

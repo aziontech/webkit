@@ -125,6 +125,12 @@ describe('shell/shell-console', () => {
     await waitFor(() => expect(document.querySelector('[role="dialog"]')).not.toBeNull())
   })
 
+  it('the header Agent goes to the assistant page as a link, not a button', () => {
+    const view = render(ConsoleShell)
+    expect(view.getByRole('link', { name: 'Agent' })).toHaveAttribute('href', '/assistant')
+    expect(view.queryByRole('button', { name: 'Agent' })).toBeNull()
+  })
+
   it('Notifications: Clear all can be undone from the toast', async () => {
     const view = render(Notifications)
     const list = () => document.querySelector('[data-slot="item-list"]')

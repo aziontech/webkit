@@ -33,6 +33,6 @@
     aria-label="Client stories"
     :items="items"
     :autoplay="false"
-    :primary-action="{ label: 'See customer stories', href: '#', trailing: true }"
+    :primary-action="{ label: 'See customer stories', href: '/customers', trailing: true }"
   />
 </template>

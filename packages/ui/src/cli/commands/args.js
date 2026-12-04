@@ -82,6 +82,7 @@ export function parseArgs(argv) {
     urls: parseUrls(values['--url']),
     width: values['--width'],
     timeout: values['--timeout'],
-    allowHost: values['--allow-host']
+    allowHost: values['--allow-host'],
+    strict: flags.has('--strict')
   }
 }

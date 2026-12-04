@@ -7,31 +7,31 @@
       links: [
         {
           label: 'Functions',
-          href: '#'
+          href: '/products/functions'
         },
         {
           label: 'Cache',
-          href: '#'
+          href: '/products/cache'
         },
         {
           label: 'Object Storage',
-          href: '#'
+          href: '/products/object-storage'
         },
         {
           label: 'SQL Database',
-          href: '#'
+          href: '/products/sql-database'
         },
         {
           label: 'WAF',
-          href: '#'
+          href: '/products/waf'
         },
         {
           label: 'Edge DNS',
-          href: '#'
+          href: '/products/dns'
         },
         {
           label: 'Data Stream',
-          href: '#'
+          href: '/products/data-stream'
         }
       ]
     },
@@ -40,27 +40,27 @@
       links: [
         {
           label: 'Web Apps',
-          href: '#'
+          href: '/solutions/web-apps'
         },
         {
           label: 'AI',
-          href: '#'
+          href: '/solutions/ai'
         },
         {
           label: 'Application Security',
-          href: '#'
+          href: '/solutions/application-security'
         },
         {
           label: 'Financial Services',
-          href: '#'
+          href: '/solutions/financial-services'
         },
         {
           label: 'Retail',
-          href: '#'
+          href: '/solutions/retail'
         },
         {
           label: 'Technology',
-          href: '#'
+          href: '/solutions/technology'
         }
       ]
     },
@@ -69,27 +69,27 @@
       links: [
         {
           label: 'Docs',
-          href: '#'
+          href: '/docs'
         },
         {
           label: 'API Reference',
-          href: '#'
+          href: '/docs/api'
         },
         {
           label: 'Dev Tools',
-          href: '#'
+          href: '/dev-tools'
         },
         {
           label: 'Release Notes',
-          href: '#'
+          href: '/release-notes'
         },
         {
           label: 'Marketplace',
-          href: '#'
+          href: '/marketplace'
         },
         {
           label: 'Status',
-          href: '#',
+          href: 'https://status.azion.com',
           target: '_blank'
         }
       ]
@@ -99,27 +99,27 @@
       links: [
         {
           label: 'About',
-          href: '#'
+          href: '/about'
         },
         {
           label: 'Customers',
-          href: '#'
+          href: '/customers'
         },
         {
           label: 'Partners',
-          href: '#'
+          href: '/partners'
         },
         {
           label: 'Careers',
-          href: '#'
+          href: '/careers'
         },
         {
           label: 'Blog',
-          href: '#'
+          href: '/blog'
         },
         {
           label: 'Contact',
-          href: '#'
+          href: '/contact'
         }
       ]
     }
@@ -170,7 +170,7 @@
   <SiteFooterSection
     variant="site"
     aria-label="Footer"
-    home="#"
+    home="/"
     home-aria-label="Azion home"
     :columns="columns"
     :socials="socials"

@@ -196,18 +196,18 @@
     }
   ]
 
-  const links = [{ label: 'Pricing', href: '#' }]
+  const links = [{ label: 'Pricing', href: '/pricing' }]
 
-  const contact = { label: 'Contact', href: '#' }
+  const contact = { label: 'Contact', href: '/contact' }
 
-  const primaryAction = { label: 'Start for free', href: '#' }
+  const primaryAction = { label: 'Start for free', href: '/signup' }
 
-  const secondaryAction = { label: 'Login', href: '#' }
+  const secondaryAction = { label: 'Login', href: '/login' }
 </script>
 
 <template>
   <SiteHeaderSection
-    home="#"
+    home="/"
     :menus="menus"
     :links="links"
     :contact="contact"

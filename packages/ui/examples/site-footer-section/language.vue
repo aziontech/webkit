@@ -6,15 +6,15 @@
     {
       title: 'Company',
       links: [
-        { label: 'About us', href: '#' },
-        { label: 'Careers', href: '#' }
+        { label: 'About us', href: '/about' },
+        { label: 'Careers', href: '/careers' }
       ]
     },
     {
       title: 'Resources',
       links: [
-        { label: 'Documentation', href: '#' },
-        { label: 'Blog', href: '#' }
+        { label: 'Documentation', href: '/docs' },
+        { label: 'Blog', href: '/blog' }
       ]
     }
   ]
@@ -27,7 +27,7 @@
     <SiteFooterSection
       v-model:language="language"
       variant="content"
-      home="#"
+      home="/"
       :columns="columns"
       :languages="['EN', 'PT-BR', 'ES']"
     />

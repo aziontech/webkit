@@ -5,7 +5,7 @@
   const source = [
     '## Set up with an agent',
     '',
-    '<AgentCard prompt="Set up the Azion CLI, connect the Azion docs over MCP and link this project to my Azion account." action-href="#" />'
+    '<AgentCard prompt="Set up the Azion CLI, connect the Azion docs over MCP and link this project to my Azion account." action-href="/docs/agent-setup" />'
   ].join('\n')
 </script>
 

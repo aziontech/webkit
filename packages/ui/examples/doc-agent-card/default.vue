@@ -8,6 +8,6 @@
 <template>
   <DocAgentCard
     :prompt="prompt"
-    action-href="#"
+    action-href="/docs/agent-setup"
   />
 </template>
