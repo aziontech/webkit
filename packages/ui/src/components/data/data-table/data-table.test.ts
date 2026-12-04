@@ -17,6 +17,8 @@ import { useCollection } from '../../../composables/use-collection'
 import { announced, clearAnnouncer } from '../../../test/announcer'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { hostable } from '../../../test/hostable'
+import { LOCALES } from '../../../test/locales'
+import ConfigProvider from '../../layout/config-provider/config-provider.vue'
 import FilterMenu from '../filter-menu/index'
 import Table from '../table/index'
 import type { TableAppliedFilter } from '../table/injection-key'
@@ -1454,6 +1456,25 @@ describe('DataTable', () => {
       revoke.mockRestore()
       click.mockRestore()
     })
+  })
+
+  it('renames the memoised row checkboxes when the locale changes at runtime', async () => {
+    const locale = ref('en')
+    const view = render(
+      defineComponent({
+        setup: () => () =>
+          h(
+            ConfigProvider,
+            { locale: locale.value, catalogs: LOCALES },
+            { default: () => h(DataTable, { data: rows, columns, selectable: true }) }
+          )
+      })
+    )
+    expect(view.getByRole('checkbox', { name: 'Select row Charlie' })).toBeTruthy()
+    locale.value = 'es'
+    await nextTick()
+    await nextTick()
+    expect(view.getByRole('checkbox', { name: 'Seleccionar la fila Charlie' })).toBeTruthy()
   })
 
   describe('export order', () => {
