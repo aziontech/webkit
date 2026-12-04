@@ -594,7 +594,7 @@ describe('Tooltip', () => {
           components: { Tooltip },
           template: `
           <div>
-            <Tooltip content="Hint"><button type="button">Trigger</button></Tooltip>
+            <Tooltip content="Hint"><button type="button" aria-haspopup="dialog" aria-expanded="false">Trigger</button></Tooltip>
             <div role="dialog" aria-label="Popup"><button type="button">Inside</button></div>
           </div>
         `
@@ -605,6 +605,25 @@ describe('Tooltip', () => {
       getByRole('button', { name: 'Trigger' }).focus()
       await settle()
       expect(panel()).toBeNull()
+    })
+    it('Tab out of an inline listbox onto a trigger opens it (A7-R3-4)', async () => {
+      const { getByRole } = render(
+        defineComponent({
+          components: { Tooltip },
+          template: `
+          <div>
+            <ul role="listbox" aria-label="Files"><li role="option" tabindex="0" aria-selected="true">a.txt</li></ul>
+            <Tooltip content="Delete file"><button type="button" aria-label="Delete">x</button></Tooltip>
+          </div>
+        `
+        })
+      )
+      await settle()
+      getByRole('option', { name: 'a.txt' }).focus()
+      await userEvent.tab()
+      await settle()
+      expect(document.activeElement).toBe(getByRole('button', { name: 'Delete' }))
+      expect(panel()).not.toBeNull()
     })
   })
 

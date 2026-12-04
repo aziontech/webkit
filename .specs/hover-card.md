@@ -3,9 +3,9 @@ name: hover-card
 category: overlay
 structure: composition
 status: implemented
-spec_version: 6
+spec_version: 7
 template: 2
-checksum: 43a90b61c13aac729be416103881c27090959e65d3f72849403a7e29e7197e43
+checksum: 280fe1e884bb8d2e5062b51d21f81b828556663b96e90eaa519754ff2cdb283f
 created: 2026-11-14
 last_updated: 2026-12-04
 ---
@@ -74,7 +74,7 @@ Tree-shaking alternative — the same sub-components as standalone imports:
 
 ## Sub-components
 
-- `hover-card-trigger/hover-card-trigger.vue` — wraps the previewed element in an `inline-flex` span that carries `data-testid` (`hover-card-trigger`) and `data-state`, and is the positioning anchor. It has no role and no tab stop of its own. It schedules the open on `pointerenter` (mouse and pen only; a touch tap follows the link) and on `focusin`, and the close on `pointerleave` and `focusout` (unless focus moves into the card). While the card is open and holds a focusable element, `Tab` on the trigger moves focus to the first one instead of leaving. While the card is open, the first focusable element in the slot gets `aria-describedby` pointing at the card, so screen readers read the card text after the link's name.
+- `hover-card-trigger/hover-card-trigger.vue` — wraps the previewed element in an `inline-flex` span that carries `data-testid` (`hover-card-trigger`) and `data-state`, and is the positioning anchor. It has no role and no tab stop of its own. It schedules the open on `pointerenter` (mouse and pen only; a touch tap follows the link) and on keyboard `focusin` (the same rule as `Tooltip`: focus that does not match `:focus-visible`, a pointer press on the trigger, or focus a popup hands back to a control that opens a popup does not open the card), and the close on `pointerleave` and `focusout` (unless focus moves into the card). While the card is open and holds a focusable element, `Tab` on the trigger moves focus to the first one instead of leaving. While the card is open, the first focusable element in the slot gets `aria-describedby` pointing at the card, so screen readers read the card text after the link's name.
   - Props: _none_.
   - Events: _none_.
   - Slots: `default` with scope `{ isOpen: boolean }` — the previewed element.
