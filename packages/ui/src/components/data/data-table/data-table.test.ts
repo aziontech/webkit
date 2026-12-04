@@ -268,6 +268,26 @@ describe('DataTable', () => {
       expect(latest).toEqual([{ id: 'name', desc: false }])
     })
 
+    it('clears the sort on the third toggle, so a sort is never one-way', async () => {
+      const { getAllByRole, emitted } = render(DataTable, {
+        props: { data: rows, columns, sortable: true }
+      })
+      const nameHead = getAllByRole('columnheader').find(
+        (h) => within(h).queryByText('Name') !== null
+      ) as HTMLElement
+      const sortBtn = within(nameHead).getByRole('button')
+      await fireEvent.click(sortBtn)
+      await fireEvent.click(sortBtn)
+      await fireEvent.click(sortBtn)
+      const events = emitted()['update:sorting'] as unknown[][]
+      expect(events.map((event) => event[0])).toEqual([
+        [{ id: 'name', desc: false }],
+        [{ id: 'name', desc: true }],
+        []
+      ])
+      expect(nameHead.getAttribute('aria-sort')).toBe('none')
+    })
+
     it('does not render a sort button on a column that opts out of sorting', () => {
       const { getAllByRole } = render(DataTable, {
         props: { data: rows, columns, sortable: true }

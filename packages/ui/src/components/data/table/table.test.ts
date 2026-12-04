@@ -253,7 +253,7 @@ describe('Table', () => {
     })
 
     describe('TableSortButton — direction glyph, aria-label & sort payload', () => {
-      it('toggles ascending<->descending and exposes the matching aria-label', async () => {
+      it('cycles ascending, descending, none and exposes the matching aria-label', async () => {
         const { getByRole, emitted, rerender } = render(TableSortButton, {
           props: { sortDirection: 'none' as const }
         })
@@ -269,6 +269,11 @@ describe('Table', () => {
         await fireEvent.click(asc)
         const sorts = emitted().sort as string[][]
         expect(sorts[sorts.length - 1]).toEqual(['descending'])
+
+        // sortDirection=descending -> click -> none, so a sort can be cleared.
+        await rerender({ sortDirection: 'descending' as const })
+        await fireEvent.click(getByRole('button', { name: 'Sorted descending' }))
+        expect(sorts[sorts.length - 1]).toEqual(['none'])
       })
     })
 

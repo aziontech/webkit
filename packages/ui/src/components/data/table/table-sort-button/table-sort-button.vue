@@ -4,7 +4,7 @@
   import { useTranslate } from '../../../../composables/use-translate'
   import * as en from '../../../../locales/en'
   import IconButton from '../../../action/icon-button/icon-button.vue'
-  import { type TableSortDirection } from '../injection-key'
+  import { nextSortDirection, type TableSortDirection } from '../injection-key'
 
   export type { TableSortDirection }
 
@@ -22,7 +22,7 @@
   })
 
   const emit = defineEmits<{
-    sort: [direction: 'ascending' | 'descending']
+    sort: [direction: TableSortDirection]
   }>()
 
   const attrs = useAttrs()
@@ -46,7 +46,7 @@
   })
 
   const onClick = () => {
-    emit('sort', props.sortDirection === 'ascending' ? 'descending' : 'ascending')
+    emit('sort', nextSortDirection(props.sortDirection))
   }
 </script>
 

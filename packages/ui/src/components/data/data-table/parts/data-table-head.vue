@@ -76,7 +76,12 @@
         :resizable="isResizable(header)"
         :resizing="resizingColumnId === header.column.id"
         :resize-handler="(event) => startResize(header, event)"
-        @sort="(direction) => header.column.toggleSorting(direction === 'descending')"
+        @sort="
+          (direction) =>
+            direction === 'none'
+              ? header.column.clearSorting()
+              : header.column.toggleSorting(direction === 'descending')
+        "
       >
         <SlotOutlet
           v-if="hasSlot('header-' + header.column.id)"

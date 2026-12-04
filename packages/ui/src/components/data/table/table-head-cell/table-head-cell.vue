@@ -4,7 +4,11 @@
   import { useElementListener } from '../../../../composables/use-element-listener'
   import { useTranslate } from '../../../../composables/use-translate'
   import * as en from '../../../../locales/en'
-  import { TableRowGroupInjectionKey, type TableSortDirection } from '../injection-key'
+  import {
+    nextSortDirection,
+    TableRowGroupInjectionKey,
+    type TableSortDirection
+  } from '../injection-key'
   import TableSortButton from '../table-sort-button/table-sort-button.vue'
 
   export type TableHeadCellType = 'default' | 'checkbox' | 'action' | 'slot'
@@ -54,7 +58,7 @@
   })
 
   const emit = defineEmits<{
-    sort: [direction: 'ascending' | 'descending']
+    sort: [direction: TableSortDirection]
   }>()
 
   defineSlots<{
@@ -95,13 +99,13 @@
     return ''
   })
 
-  const onSort = (direction: 'ascending' | 'descending') => {
+  const onSort = (direction: TableSortDirection) => {
     emit('sort', direction)
   }
 
   const toggleSort = () => {
     if (!props.sortable) return
-    onSort(props.sortDirection === 'ascending' ? 'descending' : 'ascending')
+    onSort(nextSortDirection(props.sortDirection))
   }
 
   useElementListener(rootEl, 'click', toggleSort)

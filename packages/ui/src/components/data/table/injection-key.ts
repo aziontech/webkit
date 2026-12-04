@@ -77,6 +77,10 @@ export type TableDensity = 'comfortable' | 'compact'
 /** Sort state of a column header and its sort button. */
 export type TableSortDirection = 'none' | 'ascending' | 'descending'
 
+/** The sort a header click or the sort button moves to: ascending, then descending, then none. */
+export const nextSortDirection = (current: TableSortDirection): TableSortDirection =>
+  current === 'none' ? 'ascending' : current === 'ascending' ? 'descending' : 'none'
+
 /** Imperative API a Table template ref exposes; type the ref with it, as a generic component has no InstanceType. */
 export interface TableExposed<TRecord extends object = TableRowRecord> {
   /** Emits refresh so the app refetches; no-op while loading. */
