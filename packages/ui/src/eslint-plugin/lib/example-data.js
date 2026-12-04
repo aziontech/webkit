@@ -108,7 +108,8 @@ const RETIRED_PRODUCT = new RegExp(
 
 export const EXAMPLE_DATA_MESSAGES = {
   'dead-link':
-    'A link that goes nowhere (href="#", an empty href or javascript:) in an example or block. ' +
+    'A link that goes nowhere (href="#", an empty href or javascript:, or "#" passed to a link ' +
+    "prop such as action-href or home, or held in link data as { href: '#' }) in an example or block. " +
     'Point it at a real route (/resources, https://example.com/docs) or use a Button for an ' +
     'action, so a copied screen has no dead control (audit classes dead-or-fake-control, ' +
     'docs/reviews/audit-in-ci.md).',
@@ -175,6 +176,12 @@ export function scanExampleData(content) {
 const COPY_DIRS = /^packages\/ui\/(?:examples|blocks)\//
 
 const DEAD_LINK = /(?<![\w:-])href=(?:"(?:#|javascript:[^"]*)?"|'(?:#|javascript:[^']*)?')/g
+
+// The same dead target passed to a link prop (action-href="#", home="#") or held in the data a
+// component renders as links ({ href: '#' }, providersHref: '#'). An empty value stays allowed
+// there: an empty link prop is the documented "no link" default (back-href="").
+const DEAD_LINK_PROP =
+  /(?<![\w:-])(?!data-)(?:[\w-]+-href|\w+Href|home)=(?:"(?:#|javascript:[^"]*)"|'(?:#|javascript:[^']*)')|\b(?:href|\w+Href|home):\s*(["'])(?:#|javascript:(?:(?!\1).)*)\1/g
 
 const PLACEHOLDER = /\b(?:lorem|ipsum|TODO|TBD|FIXME|asdf|foo|foobar)\b/g
 
@@ -243,6 +250,7 @@ function scanCopyable(content, rel) {
     .filter((match) => !firstPartyImage(match[1].toLowerCase()))
     .map(() => 'third-party-image')
   found.push(...count(content, DEAD_LINK, 'dead-link'))
+  found.push(...count(content, DEAD_LINK_PROP, 'dead-link'))
   found.push(...count(content, PLACEHOLDER, 'placeholder-copy'))
   if (!rel.endsWith('.vue')) return found
   found.push(...count(content, RAW_SPACING, 'raw-spacing'))

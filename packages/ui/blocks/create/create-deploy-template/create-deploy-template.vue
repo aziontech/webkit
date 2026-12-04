@@ -49,7 +49,7 @@
   const props = withDefaults(defineProps<DeployTemplateProps>(), {
     template: undefined,
     account: undefined,
-    providersHref: '#',
+    providersHref: 'https://example.com/settings/integrations',
     crumb: 'Start from a template',
     service: ''
   })

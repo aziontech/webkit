@@ -146,7 +146,11 @@ test('dead-link fires on a link that goes nowhere in an example or block', () =>
   for (const content of [
     '<Button href="#">Open</Button>',
     "<a href=''>Home</a>",
-    '<Link href="javascript:void(0)">Docs</Link>'
+    '<Link href="javascript:void(0)">Docs</Link>',
+    '<DocAgentCard action-href="#" />',
+    '<SiteHeaderSection home="#" />',
+    "const crumbs = [{ label: 'Services', href: '#' }]",
+    "providersHref: '#',"
   ]) {
     assert.deepEqual(copy(content), ['dead-link'], content)
     assert.deepEqual(copy(content, 'packages/ui/blocks/view/view-table/view-table.vue'), [
@@ -160,7 +164,11 @@ test('dead-link stays silent on real routes, anchors and outside examples and bl
     '<Button href="/resources">Open</Button>',
     '<a href="#pricing">Pricing</a>',
     ':href="link.href"',
-    'data-href="#"'
+    'data-href="#"',
+    'back-href=""',
+    "storageHref: ''",
+    "{ value: 'int2', glyph: '#' }",
+    "{ label: 'Services', href: '/services' }"
   ]) {
     assert.deepEqual(copy(content), [], content)
   }

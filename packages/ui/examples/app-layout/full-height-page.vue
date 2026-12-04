@@ -6,7 +6,7 @@
   import EmptyState from '@aziontech/ui/empty-state'
   import PageHeader from '@aziontech/ui/page-header'
 
-  const crumbs = [{ label: 'Workloads', href: '#' }, { label: 'Domains' }]
+  const crumbs = [{ label: 'Workloads', href: '/workloads' }, { label: 'Domains' }]
 </script>
 
 <template>

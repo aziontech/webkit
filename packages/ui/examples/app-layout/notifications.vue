@@ -9,7 +9,7 @@
   const maintenance = ref(true)
   const deployed = ref(true)
 
-  const crumbs = [{ label: 'Services', href: '#' }, { label: 'web-app-prod' }]
+  const crumbs = [{ label: 'Services', href: '/services' }, { label: 'web-app-prod' }]
 </script>
 
 <template>

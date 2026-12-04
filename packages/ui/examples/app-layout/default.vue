@@ -22,7 +22,7 @@
   const splitPanelOpen = ref(true)
   const notice = ref(true)
 
-  const crumbs = [{ label: 'Services', href: '#' }, { label: 'web-app-prod' }]
+  const crumbs = [{ label: 'Services', href: '/services' }, { label: 'web-app-prod' }]
   const searchOpen = ref(false)
   const searchPages = ['Applications', 'Workloads', 'Functions', 'Firewall']
 </script>

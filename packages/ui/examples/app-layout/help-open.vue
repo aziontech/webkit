@@ -14,7 +14,7 @@
     toolsOpen.value = window.matchMedia('(min-width: 48rem)').matches
   })
 
-  const crumbs = [{ label: 'Workloads', href: '#' }, { label: 'Firewall' }]
+  const crumbs = [{ label: 'Workloads', href: '/workloads' }, { label: 'Firewall' }]
 </script>
 
 <template>
