@@ -44,7 +44,7 @@ Usage:
   npx @aziontech/ui view <id> [--variant <name>] [--example <name>] [--json]
   npx @aziontech/ui check [--json] [--max-warnings <n>] [--no-lint] [--url <url,...>]
   npx @aziontech/ui doctor
-  npx @aziontech/ui page <url> [step...] [--json] [--width <px>] [--timeout <ms>] [--allow-host <host,host>]
+  npx @aziontech/ui page <url> [step...] [--json] [--width <px>] [--timeout <ms>] [--allow-host <host,host>] [--strict]
   npx @aziontech/ui css [--check]
   npx @aziontech/ui report [options] [patterns...]
   npx @aziontech/ui canary

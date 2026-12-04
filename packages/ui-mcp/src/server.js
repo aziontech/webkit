@@ -513,16 +513,23 @@ async function main() {
           .min(200)
           .max(3840)
           .optional()
-          .describe('Viewport width in CSS pixels (default 1280; 390 for a phone).')
+          .describe('Viewport width in CSS pixels (default 1280; 390 for a phone).'),
+        strict: z
+          .boolean()
+          .optional()
+          .describe(
+            'Fail a step whose role and name match several visible elements instead of using the first.'
+          )
       }
     },
-    async ({ url, steps, width }) => {
+    async ({ url, steps, width, strict }) => {
       const { operatePage } = await import('@aziontech/ui/page-check')
       const w = width ?? 1280
       return json(
         await operatePage(process.cwd(), url, steps ?? [], {
           width: w,
-          height: w < 600 ? 844 : 900
+          height: w < 600 ? 844 : 900,
+          strict: strict ?? false
         })
       )
     }

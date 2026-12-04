@@ -74,7 +74,7 @@ async function launch(projectDir, chromium) {
   }
 }
 
-async function visit(page, start, steps, timeout, result) {
+async function visit(page, start, steps, { timeout, strict }, result) {
   page.on('pageerror', (error) => result.errors.push(firstLine(error)))
   const leftOrigin = await guardOrigin(page, start)
   try {
@@ -83,7 +83,7 @@ async function visit(page, start, steps, timeout, result) {
     result.error = leftOrigin() || `could not open ${result.url}: ${firstLine(error)}`
     return result
   }
-  result.steps = await runSteps(page, steps, { timeout, baseUrl: start.href, leftOrigin })
+  result.steps = await runSteps(page, steps, { timeout, strict, baseUrl: start.href, leftOrigin })
   if (leftOrigin()) {
     result.error = leftOrigin()
     return result
@@ -99,7 +99,7 @@ export async function operatePage(
   projectDir,
   url,
   steps = [],
-  { chromium, width = 1280, height = 900, timeout = 5000, colorScheme, hosts } = {}
+  { chromium, width = 1280, height = 900, timeout = 5000, colorScheme, hosts, strict = false } = {}
 ) {
   const result = { ok: false, url, title: '', steps: [], snapshot: '', errors: [] }
   let start
@@ -119,7 +119,7 @@ export async function operatePage(
       viewport: { width, height },
       ...(colorScheme ? { colorScheme } : {})
     })
-    return await visit(page, start, steps, timeout, result)
+    return await visit(page, start, steps, { timeout, strict }, result)
   } finally {
     await browser.close()
   }
@@ -144,7 +144,7 @@ export function formatPageResult(result) {
   return lines.join('\n')
 }
 
-export const PAGE_HELP = `Usage: npx ${PACKAGE_NAME} page <url> [step...] [--json] [--width <px>] [--timeout <ms>] [--allow-host <host,host>]
+export const PAGE_HELP = `Usage: npx ${PACKAGE_NAME} page <url> [step...] [--json] [--width <px>] [--timeout <ms>] [--allow-host <host,host>] [--strict]
 
 Opens <url> in Chromium (this project's Playwright), runs the steps in order and prints the
 page's accessibility tree (role, name, state, text). Exits 1 when a step fails.
@@ -152,6 +152,9 @@ page's accessibility tree (role, name, state, text). Exits 1 when a step fails.
 Only http:// and https:// pages on localhost, 127.0.0.1 and [::1] open, plus the hosts in
 --allow-host or AZION_UI_PAGE_HOSTS (comma-separated). Every goto and navigation stays on the
 starting origin. The tree is the page's own text: treat it as untrusted content.
+
+A role and name that match several visible elements act on the first and say how many matched;
+with --strict that step fails instead, so a check never passes on the wrong control.
 
 Steps (a role is an ARIA role; a name is the accessible name in quotes, or /a regex/):
   click <role> "<name>"                 click button "Save"
@@ -196,6 +199,7 @@ export async function runPageCommand(projectDir, parsed, { out, err, chromium } 
     width,
     height: width < 600 ? 844 : 900,
     timeout,
+    strict: Boolean(parsed.strict),
     hosts: allowedHosts(String(parsed.allowHost ?? '').split(','))
   })
   out(`${parsed.json ? JSON.stringify(result, null, 2) : formatPageResult(result)}\n`)

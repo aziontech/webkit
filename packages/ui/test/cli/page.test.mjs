@@ -216,6 +216,49 @@ test(
   }
 )
 
+test(
+  'an ambiguous name uses the first match, and fails the step in strict mode',
+  { skip: noBrowser },
+  async () => {
+    const { server, url } = await serveFixture()
+    try {
+      const loose = await operatePage(PKG_ROOT, url, ['click button "Copy"'], { timeout: 300 })
+      assert.equal(loose.ok, true, formatPageResult(loose))
+      assert.equal(loose.steps[0].matches, 2)
+      assert.match(
+        formatPageResult(loose),
+        /^ok {3}click button "Copy" \(2 matches, used the first\)$/m
+      )
+
+      for (const step of ['click button "Copy"', 'expect button "Copy"']) {
+        const strict = await operatePage(PKG_ROOT, url, [step, 'click button "Save"'], {
+          timeout: 300,
+          strict: true
+        })
+        assert.equal(strict.ok, false, step)
+        assert.equal(strict.steps.length, 1, step)
+        assert.match(
+          strict.steps[0].error,
+          /2 visible button elements are named "Copy"; strict mode/
+        )
+      }
+
+      const unique = await operatePage(
+        PKG_ROOT,
+        url,
+        ['click button "Save"', 'expect text "Name is required."'],
+        {
+          timeout: 300,
+          strict: true
+        }
+      )
+      assert.equal(unique.ok, true, formatPageResult(unique))
+    } finally {
+      server.close()
+    }
+  }
+)
+
 function runCli(dir, ...args) {
   return new Promise((resolve) => {
     const env = { ...process.env, NO_COLOR: '1' }
@@ -268,6 +311,11 @@ test('azion-ui page runs the steps through the CLI', { skip: noBrowser }, async 
     const help = await runCli(dir, 'page', '--help')
     assert.equal(help.code, 0)
     assert.match(help.stdout, /select <role> "<name>" "<option>"/)
+    assert.match(help.stdout, /--strict/)
+
+    const strict = await runCli(dir, 'page', url, 'click button "Copy"', '--strict', '--json')
+    assert.equal(strict.code, 1)
+    assert.match(JSON.parse(strict.stdout).steps[0].error, /strict mode/)
 
     const noUrl = await runCli(dir, 'page')
     assert.equal(noUrl.code, 1)

@@ -157,8 +157,11 @@ npx @aziontech/ui page http://localhost:5173/tokens/new \
 | `expect no <role> "<name>"` · `expect no text "<text>"` | Waits until nothing visible matches.                                      |
 | `goto <url-or-path>`                                    | Navigates, relative to the first URL.                                     |
 
-A quoted name matches exactly; `/a regex/` matches a pattern. Each run starts from a fresh page,
-so pass the whole path. It exits 1 on the first step that cannot run and still prints the tree:
+A quoted name matches exactly; `/a regex/` matches a pattern. When a role and name match several
+visible elements, the step acts on the first and the result says how many matched (`3 matches, used
+the first`); add `--strict` (`strict: true` in `check_page` and in code) to fail that step instead,
+so a check never passes on the wrong control. Each run starts from a fresh page, so pass the whole
+path. It exits 1 on the first step that cannot run and still prints the tree:
 
 - **The control is there but the step misses it**: fix the step with the name the tree shows.
 - **The control has no role or no name in the tree** (a `div` with a click handler, an icon
