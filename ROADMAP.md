@@ -79,8 +79,8 @@ an interactive control (a dialog, a select, a table) has no meaning outside the 
 #### L1 (1.7 phases 1-2) — merged 6a99eff7d
 
 - 538 findings held in scripts/code-quality-baseline.json; wave 2 lanes empty it.
-- Five components still sort parts by document position (Tabs, Accordion, Command, TutorialPanel tasks, NavigationMenu keyboard) — no gate yet.
-- 62 long class strings repeat (focus ring, motion): shared utility = theme decision, outside 1.7.
+- Done: the five components that sorted parts by document position use `useItemRegistry` (Tabs, Accordion, TutorialPanel tasks, NavigationMenu keyboard in dc4ca14b3, Command in 34068d653) and `check:slot-reading` has the `dom-order` rule (R1-W2NL-1); its last known entry, the DocLayout outline, moved onto the registry in run R2 (cb2a5bb61, R2-E4-6).
+- 62 long class strings repeat (focus ring, motion): shared utility = theme decision, outside 1.7 (owner; counted in R2-E4-6: the focus ring string in about 70 component files, its offset form in 41, the popup motion pair in 13).
 - disabledReason helper reverted (size); controls lane builds it with its budget lines.
 
 #### L6 (1.18) — merged
@@ -158,33 +158,33 @@ an interactive control (a dialog, a select, a table) has no meaning outside the 
 #### W2 navigation-layout — merged
 
 - SaveBar `shortcut` prop replaces listener check: breaking, kept inside 6.0 clean break (MIGRATION_V6). Commit marked feat(ui)! — fine on the 6.0 branch.
-- dom-order gate known entries: Command ordering (pickers lane), DocLayout heading outline.
-- docs app lint: two pre-existing errors (import order app.vue, v-if-else-key home-page.vue).
+- Done: dom-order gate known entries: Command ordering (34068d653), DocLayout heading outline (run R2, cb2a5bb61, R2-E4-6); the baseline is empty.
+- Done: docs app lint: two pre-existing errors (import order app.vue, v-if-else-key home-page.vue), fixed in b815c19fa (checked in run R2, R2-E4-6).
 - ConsoleLayout exports useConsoleLayout as its context; ConsoleLayoutBreadcrumb renders no element (accepted).
 - Baselines: docs Keyboard page switch, demos account menu item.
 
 #### W2 pickers — finished (f25b43555), merge pending after gates
 
-- ListState (6.4 KB, pulls Button/Spinner/EmptyState) grew 59 budgets, dropdown-menu-root 8.1 → 16.9 KB: verify lane should make ListState lighter.
+- Done: ListState (6.4 KB, pulls Button/Spinner/EmptyState) grew 59 budgets, dropdown-menu-root 8.1 → 16.9 KB: DropdownMenu and Table load it on demand and Select.Content mounts it only when a state shows (3f934aedc, dropdown-menu-root 18 → 14.1 KB). Taking EmptyState (about 1.2 KB) out of the pickers is left: it needs async medium states (R2-E4-1).
 - API diff wants `!` in the PR title for MultiSelect moved props — the 6.0 PR (#1170) is titled feat(ui)! anyway.
 - 15 new examples need baselines (incl. ListState).
 - catalog.json over the 1.4 MB toolkit limit already at base (2.2 split was L9's; check after merge).
 
 #### W2 table — merged (2026-11-28)
 
-- DataTable still reads DataTablePagination props from its footer slot before first render (CQ-E11): fixing needs a pageSize root prop (DataTable at the 20-prop limit) — move a feature (e.g. row reordering) to a companion part, or accept paging after mount. Kept as CQ-E11 for now.
-- ListState has no slot for a no-match action; DataTable keeps its own no-match block until ListState gets one.
+- DataTable still reads DataTablePagination props from its footer slot before first render (CQ-E11): fixing needs a pageSize root prop (DataTable at the 20-prop limit) — move a feature (e.g. row reordering) to a companion part, or accept paging after mount. Kept as CQ-E11 for now. Still open after run R2 (owner, R2-E4-3): no way keeps the server render paged within 20 props without a breaking change; recommended: a `#pagination` slot rendered before the rows whose part hands its bar to the footer (67 files move, codemod).
+- Done in run R2 (7e69d5c11, R2-E4-1): ListState has a `no-match-actions` slot and `noMatchDescription`; DataTableEmpty renders its no-match block through it.
 - forced-colors Chip focus outline test fails on the lane base too (pre-existing; check after merge).
 - Integration fix: TableCellTags' shared ResizeObserver restored to the module script block (the lane had moved it into setup: 20 observers instead of 1).
 - Baselines: every Table/DataTable example, block and demo (native markup; check caption alignment and header weight), FlowDiagram, console rule-phases scene, both listing sections, new table/empty and table/error.
 
 #### W2 blocks — merged 4ff083761
 
-- Select.Content counts the footer "Add …" item as a row, so 6 environment/version switchers keep a hand-written "No … match" line.
-- ListState has no no-match action slot (Clear search / Clear filters) — also blocks DataTable (table lane).
-- state-async-submit and settings-api-key still over 250 lines; demos copies are page-only, splitting means re-copying.
+- Done in run R2 (db4fad2ce, R2-E4-2): Select.Content no longer counts the footer "Add …" item as a row, and the 6 environment/version/certificate switchers pass `noMatch` instead of a hand-written "No … match" line.
+- Done in run R2 (7e69d5c11, R2-E4-1): ListState has a no-match action slot (Clear search / Clear filters), used by DataTable.
+- Done in run R2 (b11b432ea, 699fa64f8, R2-E4-5): state-async-submit and settings-api-key split into parts under 250 code lines; the demos copies are copied again with their parts.
 - The rule count is now 28 (`contributing/rules/blocks.md`, fixed in the roadmap; the docs-only commit 14b2565d0 could be its own PR).
-- Many blocks have parts not in block.json "files" (only needed when a listed file is rendered by an unlisted one); integration listed the sign-in and file-browser ones. Check whether `azion-ui add` copies unlisted parts.
+- Done in run R2 (ff15304a2, R2-E4-4): the 16 parts that listed files import, in 12 blocks, are in block.json "files", and a standards test keeps it so; `azion-ui add` already copied them (it follows local imports).
 - Baselines to glance: state-page-skeleton VersionDetail, account-payment-method-card.
 
 **1.7 in detail — code quality before `main` (owner, 2026-11-20).** A comparison of Button, Select
