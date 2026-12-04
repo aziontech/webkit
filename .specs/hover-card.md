@@ -3,11 +3,11 @@ name: hover-card
 category: overlay
 structure: composition
 status: implemented
-spec_version: 5
+spec_version: 6
 template: 2
-checksum: 5567321bfaed70309f1ad6ac3848be2ba1277103d4ce0341c927cd04b2ec0c2c
+checksum: 43a90b61c13aac729be416103881c27090959e65d3f72849403a7e29e7197e43
 created: 2026-11-14
-last_updated: 2026-11-17
+last_updated: 2026-12-04
 ---
 
 # HoverCard — Component Spec
@@ -152,6 +152,7 @@ _none_ — the card uses the same surface tokens as `popover`.
 - Contrast ≥4.5:1 for card text on `--bg-surface-raised`.
 - `motion-reduce:animate-none` on `animate-popup-scale-*`.
 - Teleported card: binds `dir` and `lang` from the nearest `ConfigProvider` (`usePortalLocale`).
+- WAI-ARIA patterns: `hover-card` (content on hover or focus, WCAG 1.4.13). Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Internationalization
 

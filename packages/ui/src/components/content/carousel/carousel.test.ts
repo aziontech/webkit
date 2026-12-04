@@ -2,7 +2,9 @@ import { fireEvent, render } from '@testing-library/vue'
 import { describe, expect, it, vi } from 'vitest'
 import { defineComponent, nextTick } from 'vue'
 
+import Default from '../../../../examples/carousel/default.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
+import { describeCarouselPattern } from '../../../test/patterns'
 import CarouselItem from './carousel-item/carousel-item.vue'
 import CarouselNext from './carousel-next/carousel-next.vue'
 import CarouselPrevious from './carousel-previous/carousel-previous.vue'
@@ -428,3 +430,5 @@ describe('Carousel', () => {
     })
   })
 })
+
+describeCarouselPattern(Default)

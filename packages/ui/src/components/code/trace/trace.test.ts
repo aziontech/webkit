@@ -15,6 +15,7 @@ import Zoom from '../../../../examples/trace/zoom.vue'
 import { BUILT_IN_CATALOGS, provideLocale } from '../../../composables/use-locale'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { LOCALES } from '../../../test/locales'
+import { describeTreegridPattern } from '../../../test/patterns'
 import Trace from './trace.vue'
 
 const spans = [
@@ -577,3 +578,5 @@ describe('Trace', () => {
     })
   })
 })
+
+describeTreegridPattern(Default)

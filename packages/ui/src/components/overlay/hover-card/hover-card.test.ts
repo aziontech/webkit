@@ -7,6 +7,7 @@ import Default from '../../../../examples/hover-card/default.vue'
 import Disabled from '../../../../examples/hover-card/disabled.vue'
 import ResourcePreview from '../../../../examples/hover-card/resource-preview.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
+import { describeHoverCardPattern } from '../../../test/patterns'
 import Dialog from '../dialog'
 import HoverCard from './index'
 
@@ -319,3 +320,5 @@ describe('HoverCard', () => {
     expect(elapsed).toBeLessThan(1500)
   })
 })
+
+describeHoverCardPattern(Default)

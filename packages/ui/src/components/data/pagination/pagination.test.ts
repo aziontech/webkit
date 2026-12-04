@@ -7,6 +7,7 @@ import { defineComponent, nextTick, ref } from 'vue'
 import DataDriven from '../../../../examples/pagination/data-driven.vue'
 import Default from '../../../../examples/pagination/default.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
+import { describePaginationPattern } from '../../../test/patterns'
 import Pagination from './index'
 import PaginationButton from './pagination-button/pagination-button.vue'
 import PaginationDescription from './pagination-description/pagination-description.vue'
@@ -604,3 +605,6 @@ describe('Pagination', () => {
     })
   })
 })
+
+describePaginationPattern(Default)
+describePaginationPattern(DataDriven, { interactive: true })

@@ -3,9 +3,9 @@ name: trace
 category: code
 structure: monolithic
 status: implemented
-spec_version: 10
+spec_version: 11
 template: 2
-checksum: bdce5b7935d6cc853bc653a7ef3a9801d39a82053a6553ce9491b1573fda3013
+checksum: 5b41c2ef2f986156cb8275b35561464ba7d10c78fd6cc4c57604660778d45ac6
 created: 2026-11-11
 last_updated: 2026-12-04
 ---
@@ -172,6 +172,7 @@ _none_ — the search, the axis, the rows and the details are fixed parts.
 - Rows are 36 px high (44 px on `pointer: coarse`).
 - Colour is never the only signal: a failed span also carries an icon in the row and a Failed tag in the details.
 - Contrast ≥4.5:1 from the semantic text tokens; duration labels use the `-foreground` tokens of their status.
+- WAI-ARIA patterns: `treegrid` (the waterfall and tree views, focus on rows). Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Internationalization
 

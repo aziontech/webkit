@@ -3,9 +3,9 @@ name: carousel
 category: content
 structure: composition
 status: implemented
-spec_version: 7
+spec_version: 8
 template: 2
-checksum: 3149b263fe1351a335a77225aefc24571d354603530d67bc82fe46221952669f
+checksum: 47776d5748b8a17b8b69e92297414c1999e5848ef76b49bcc9d8c8da0bfe678b
 created: 2026-09-22
 last_updated: 2026-12-04
 ---
@@ -164,6 +164,7 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): the control glyph is `var(--text-muted)` on `var(--bg-surface)` and darkens to `var(--text-default)` on hover; slide content carries its own colours.
 - `motion-reduce:scroll-auto` on the track and `motion-reduce:transition-none` on the controls. The track never auto-advances, so WCAG 2.2.2 (pause, stop, hide) does not apply by construction.
 - Touch target ≥40×40 px — each step control is a 40×40 button.
+- WAI-ARIA patterns: `carousel`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Right-to-left
 
