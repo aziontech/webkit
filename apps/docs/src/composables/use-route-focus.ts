@@ -1,10 +1,18 @@
 import { nextTick, readonly, type Ref, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
+function decodeHash(value: string): string {
+  try {
+    return decodeURIComponent(value)
+  } catch {
+    return value
+  }
+}
+
 function focusTarget(hash: string): HTMLElement | null {
   const main = document.getElementById('main')
   if (!main) return null
-  const anchored = hash ? document.getElementById(decodeURIComponent(hash.slice(1))) : null
+  const anchored = hash ? document.getElementById(decodeHash(hash.slice(1))) : null
   return anchored ?? main.querySelector<HTMLElement>('h1') ?? main
 }
 
