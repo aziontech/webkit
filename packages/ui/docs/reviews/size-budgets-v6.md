@@ -5182,3 +5182,9 @@ Budget-raise: cli-terminal-section 43.7 KB → 44.3 KB (measured 44.21 KB): it b
 Budget-raise: flow-diagram-bind 22.15 KB → 22.35 KB (measured 22.27 KB): the bind companion bundles the `flowDiagram` English strings, which gain the map strings (connections, steps, Graph and List, zoom) of the merged diagram (AM-8).
 
 Budget-raise: doc-markdown 43.95 KB → 44.05 KB (measured 43.99 KB): DocMarkdown carries both the `<FlowDiagram>` map tag of AM-8 and the catalog Transitions of its Tabs and Accordion (MO-3), each of which grew the entry on its own.
+
+Budget-raise: doc-layout 83.6 KB → 83.7 KB (measured 83.60 KB): the page entrance plays only after a route change (`data-navigated`), so a page's first paint is not transparent (LCP back to 1.7 s on the docs home).
+
+Budget-raise: command 35.45 KB → 35.55 KB (measured 35.47 KB): the highlight moves to the first visible row when the filter hides the highlighted one, so Enter after fast typing opens the top result.
+
+Budget-raise: command-root 27.85 KB → 27.95 KB (measured 27.86 KB): the same first-visible-row highlight as command.

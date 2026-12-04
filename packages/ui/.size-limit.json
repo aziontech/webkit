@@ -29,7 +29,7 @@
   {
     "name": "doc-layout",
     "path": "src/components/docs/doc-layout/doc-layout.vue",
-    "limit": "83.6 KB",
+    "limit": "83.7 KB",
     "entryOnly": true
   },
   {
@@ -2508,12 +2508,12 @@
   {
     "name": "command",
     "path": "src/components/overlay/command/index.ts",
-    "limit": "35.45 KB"
+    "limit": "35.55 KB"
   },
   {
     "name": "command-root",
     "path": "src/components/overlay/command/command.vue",
-    "limit": "27.85 KB"
+    "limit": "27.95 KB"
   },
   {
     "name": "command-input",

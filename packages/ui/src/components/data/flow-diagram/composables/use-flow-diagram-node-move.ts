@@ -77,7 +77,7 @@ export const useFlowDiagramNodeMove = (
       if (!from.dragged && !far) return
       if (!from.dragged) {
         from.dragged = true
-        if (event.currentTarget instanceof Element)
+        if (event.isTrusted && event.currentTarget instanceof Element)
           event.currentTarget.setPointerCapture(event.pointerId)
       }
       event.preventDefault()
