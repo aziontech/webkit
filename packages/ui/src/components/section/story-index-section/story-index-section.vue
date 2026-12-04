@@ -305,7 +305,7 @@
                 <img
                   :src="item.client.logo"
                   alt=""
-                  class="brightness-0 dark:invert h-full w-auto min-w-0 max-w-36 object-contain object-left"
+                  class="brightness-0 dark:invert h-full w-auto min-w-0 max-w-36 object-contain object-left rtl:object-right"
                 />
               </span>
               <span class="text-overline-sm text-(--text-muted)">{{ item.category }}</span>

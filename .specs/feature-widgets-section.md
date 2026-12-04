@@ -3,10 +3,10 @@ name: feature-widgets-section
 category: section
 structure: monolithic
 status: implemented
-spec_version: 9
+spec_version: 10
 created: 2026-11-04
 last_updated: 2026-12-04
-checksum: 33d9e3e7756e3e8846e90c994b1970203387daeca9a3f1e98aeafeee5e171ec4
+checksum: d7d45153886b0cd4ecb727c2ad303a60ade12e2fc72cdd0c3125a1f9a060035b
 ---
 
 # FeatureWidgetsSection — Component Spec
@@ -102,6 +102,7 @@ The "three ways to start" band of a product page: a centered section title with 
 - Empty: when `items` is empty the band renders nothing — not the header, not the frame
 - The header renders only when `title` is set; the two actions ride with it
 - A cell's copy button writes `copy.text` to the clipboard on activation, then reads `copiedLabel` (or the catalog's `Copied`) with a check icon for two seconds before it returns to its label; the timer is cleared when the band unmounts. A failed write leaves the label as it was
+- The cell's copy text (`data-slot="copy-text"`) is `dir="auto"`: a prompt is natural language, so one written in Arabic or Hebrew reads right to left with its punctuation in place
 - A cell with both `action` and `copy` renders the link button first, then the copy button
 - Media per cell: `scene` wins over `illustration`; the scene receives `hover: true` while the pointer is over its cell (also on `pointermove`, so a pointer left still while the page scrolls under it counts). A scene name that is not registered draws nothing
 - A scene and an illustration share one inset: `var(--spacing-xl)` from the cell's top and side edges, so no art runs into the cell frame.

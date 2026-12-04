@@ -227,7 +227,7 @@
             class="text-(--text-default)"
             ><TransitionGroup
               tag="span"
-              enter-from-class="-translate-x-1 opacity-0"
+              enter-from-class="-translate-x-(--spacing-2xs) rtl:translate-x-(--spacing-2xs) opacity-0"
               enter-active-class="transition-[translate,opacity] duration-moderate-01 ease-productive-entrance motion-reduce:transition-none"
               ><span
                 v-for="(char, position) in Array.from(word)"

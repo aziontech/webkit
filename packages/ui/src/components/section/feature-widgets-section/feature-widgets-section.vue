@@ -198,7 +198,7 @@
               </p>
               <p
                 v-if="item.copy"
-                dir="ltr"
+                dir="auto"
                 data-slot="copy-text"
                 :class="COPY_TEXT_CLASS"
               >
