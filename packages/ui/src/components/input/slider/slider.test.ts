@@ -71,6 +71,17 @@ describe('Slider', () => {
       expect(input.getAttribute('aria-describedby')).toBe('threshold-help')
       expect(root.getAttribute('id')).toBeNull()
     })
+
+    it('routes style to the root with class, keeping the fill (A7-R1-25)', () => {
+      const { getByTestId } = render(Slider, {
+        props: LABEL,
+        attrs: { style: 'max-width: 20rem' }
+      })
+      const root = getByTestId('slider')
+      expect(root.style.maxWidth).toBe('20rem')
+      expect(root.style.getPropertyValue('--slider-fill')).not.toBe('')
+      expect(inputOf(getByTestId).getAttribute('style')).toBeNull()
+    })
   })
 
   describe('v-model via keyboard', () => {

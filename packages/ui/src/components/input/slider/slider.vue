@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, useAttrs } from 'vue'
+  import { computed, type StyleValue, useAttrs } from 'vue'
 
   import { eventDirection } from '../../../composables/use-direction'
   import { useFieldControl } from '../../../composables/use-field-control'
@@ -80,6 +80,7 @@
   const inputAttrs = computed(() => {
     const rest: Record<string, unknown> = { ...attrs }
     delete rest['class']
+    delete rest['style']
     delete rest['data-testid']
     return rest
   })
@@ -92,6 +93,10 @@
   }
 
   const fill = computed(() => `${fractionOf(model.value) * 100}%`)
+  const rootStyle = computed<StyleValue>(() => [
+    { '--slider-fill': fill.value },
+    attrs['style'] as StyleValue
+  ])
 
   const valueText = computed(() => (props.unit ? `${model.value}${props.unit}` : undefined))
 
@@ -231,13 +236,11 @@
     :data-disabled="isDisabled || null"
     :data-readonly="readonly || null"
     :data-invalid="isInvalid || null"
-    :style="{ '--slider-fill': fill }"
+    :style="rootStyle"
     :class="[ROOT_CLASS, attrs['class']]"
   >
     <input
       type="range"
-      :id="controlId"
-      :aria-describedby="describedBy"
       :value="model"
       :min="min"
       :max="max"
@@ -249,6 +252,8 @@
       :aria-invalid="isInvalid || undefined"
       :data-testid="`${testId}__input`"
       v-bind="inputAttrs"
+      :id="controlId"
+      :aria-describedby="describedBy"
       :class="INPUT_CLASS"
       @input="onInput"
       @change="onChange"

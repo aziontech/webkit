@@ -148,11 +148,9 @@
     :class="[ROOT_CLASS, attrs.class]"
   >
     <input
-      :id="controlId || ''"
       :indeterminate.prop="indeterminate"
       :name="name || ''"
       type="checkbox"
-      :aria-describedby="describedBy"
       :aria-labelledby="attrs['aria-label'] ? undefined : labelledBy"
       :aria-invalid="isInvalid || undefined"
       :required="isRequired || undefined"
@@ -163,6 +161,8 @@
       :aria-readonly="readonly || undefined"
       :data-testid="`${testId}__input`"
       v-bind="passthroughAttrs"
+      :id="controlId || ''"
+      :aria-describedby="describedBy"
       @click="onClick"
       @change="onChange"
     />

@@ -19,10 +19,12 @@ import Checkbox from '../checkbox/checkbox.vue'
 import Input from '../input/input.vue'
 import InputGroup from '../input-group/input-group.vue'
 import InputGroupInput from '../input-group/input-group-input/input-group-input.vue'
+import PasswordInput from '../password-input/password-input.vue'
 import SelectRoot from '../select/select.vue'
 import SelectContent from '../select/select-content/select-content.vue'
 import SelectItem from '../select/select-item/select-item.vue'
 import SelectTrigger from '../select/select-trigger/select-trigger.vue'
+import Slider from '../slider/slider.vue'
 import Switch from '../switch/switch.vue'
 import Textarea from '../textarea/textarea.vue'
 import Field, {
@@ -56,6 +58,8 @@ const components = {
   Switch,
   InputGroup,
   InputGroupInput,
+  PasswordInput,
+  Slider,
   Select,
   SelectTrigger,
   SelectContent,
@@ -144,6 +148,32 @@ describe('Field', () => {
       getByTestId('field-error').id
     ])
   })
+
+  it.each([
+    ['Checkbox', '<Checkbox aria-describedby="own-hint" />', 'input[type=checkbox]'],
+    ['Switch', '<Switch aria-describedby="own-hint" />', '[role=switch]'],
+    ['Slider', '<Slider aria-describedby="own-hint" />', 'input[type=range]'],
+    ['PasswordInput', '<PasswordInput aria-describedby="own-hint" />', 'input'],
+    [
+      'InputGroup.Input',
+      '<InputGroup><InputGroupInput aria-describedby="own-hint" /></InputGroup>',
+      'input'
+    ]
+  ])(
+    'keeps the field ids next to a consumer aria-describedby on %s (A7-R1-25)',
+    async (_name, control, selector) => {
+      const { container, getByTestId } = mount(
+        `<Field><FieldLabel>Option</FieldLabel>${control}<FieldDescription>Hint.</FieldDescription><FieldError>Wrong.</FieldError></Field>`
+      )
+      await nextTick()
+      const ids = container.querySelector(selector)?.getAttribute('aria-describedby')?.split(' ')
+      expect(ids).toEqual([
+        'own-hint',
+        getByTestId('field-description').id,
+        getByTestId('field-error').id
+      ])
+    }
+  )
 
   it('marks the control invalid while a Field.Error is mounted', async () => {
     const error = ref(true)

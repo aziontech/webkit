@@ -58,8 +58,6 @@
 <template>
   <input
     data-slot="input-group-input"
-    :id="controlId"
-    :aria-describedby="describedBy"
     :type="type"
     :value="model"
     :placeholder="placeholder"
@@ -67,6 +65,8 @@
     :readonly="readonly"
     :data-testid="testId"
     v-bind="{ ...controlState, ...autofillHints, ...$attrs }"
+    :id="controlId"
+    :aria-describedby="describedBy"
     :class="ROOT_CLASS"
     @input="onInput"
   />
