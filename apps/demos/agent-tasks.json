@@ -65,7 +65,7 @@
       "flow": "open the chat → ask → answer",
       "path": "/resources",
       "steps": [
-        "click button \"Agent\"",
+        "click link \"Agent\"",
         "type textbox \"Prompt\" \"How do I purge one URL?\"",
         "press Enter",
         "expect text \"from the products menu\""

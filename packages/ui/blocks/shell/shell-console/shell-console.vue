@@ -131,6 +131,7 @@
             variant="outline"
             size="medium"
             aria-label="Agent"
+            href="/assistant"
           />
         </Tooltip>
       </template>
@@ -145,6 +146,7 @@
           label="Agent"
           size="medium"
           icon="az az-ask-azion"
+          href="/assistant"
         />
       </template>
       <slot
