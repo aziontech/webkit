@@ -19,8 +19,12 @@ const BLOCKED = new Set([
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 
+const PROP_NAME = /^[A-Za-z][A-Za-z0-9]*$/
+
+const bare = (name: string): string => name.replace(/^[.^:@#]+/, '')
+
 const isBlockedProp = (name: string): boolean =>
-  BLOCKED.has(name.toLowerCase()) || /^on/i.test(name)
+  !PROP_NAME.test(name) || BLOCKED.has(bare(name).toLowerCase()) || /^on/i.test(bare(name))
 
 const isSourceProp = (name: string): boolean =>
   name === 'src' || name === 'poster' || name.endsWith('Src')
@@ -31,7 +35,8 @@ const isUrlProp = (name: string): boolean =>
   name.endsWith('Url') ||
   isSourceProp(name)
 
-function unsafeUrl(name: string, value: unknown): boolean {
+function unsafeUrl(key: string, value: unknown): boolean {
+  const name = bare(key)
   if (typeof value !== 'string' || !isUrlProp(name)) return false
   if (!isSourceProp(name)) return safeHref(value) === null
   return safeWebUrl(value) === null && !/^\/[^/\\]/.test(value)
@@ -54,7 +59,8 @@ function scan(value: unknown, path: string, issues: GenerativeIssue[], depth: nu
 export function guardGenerativeProps(props: Record<string, unknown>): GenerativeIssue[] {
   const issues: GenerativeIssue[] = []
   for (const name of Object.keys(props)) {
-    if (isBlockedProp(name)) issues.push({ path: `props.${name}`, message: 'is never bound' })
+    const path = PROP_NAME.test(name) ? `props.${name}` : `props[${JSON.stringify(name)}]`
+    if (isBlockedProp(name)) issues.push({ path, message: 'is never bound' })
   }
   scan(props, 'props', issues, 0)
   return issues

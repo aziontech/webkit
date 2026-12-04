@@ -4,9 +4,9 @@ category: ai
 structure: monolithic
 status: implemented
 stability: preview
-spec_version: 2
+spec_version: 3
 template: 2
-checksum: 808cfd17f036883fb3793d2aba5601fba4d95989e7e9916d74f6116d5d49a64d
+checksum: 9c6c2c179823984c3032265ff223eb49d971cba271415b22eafa93a6e4070375
 created: 2026-12-03
 last_updated: 2026-12-04
 ---
@@ -22,7 +22,7 @@ Benchmarks: A2UI (a client-owned catalog, actions as events, incremental surface
 Threat model: the tree is hostile, since content the model read may have steered it.
 
 - **Components**: only catalog names, each through a loader the package ships; never an `import()` built from the name, a global component or a native element.
-- **Props**: checked against the schema (`additionalProperties: false`). Whatever the catalog says, the view never binds `class`, `style`, `ref`, `key`, `is`, `innerHTML`, `outerHTML`, `textContent`, `srcdoc`, `formaction`, `action`, `poster`, `xlink:href` or any `on*` name in any case.
+- **Props**: checked against the schema (`additionalProperties: false`). Whatever the catalog says, the view binds only plain camelCase prop names (`^[A-Za-z][A-Za-z0-9]*$`), so no Vue binding prefix (`.`, `^`, `:`, `@`) and no `-` or `:` attribute name gets through, and it never binds `class`, `style`, `ref`, `key`, `is`, `innerHTML`, `outerHTML`, `textContent`, `srcdoc`, `formaction`, `action`, `poster`, `xlink:href` or any `on*` name in any case.
 - **Text**: text nodes and props only, never `v-html`; a component name in a notice is text in `<bdi>`, cut to 64 characters.
 - **URLs**: `href`, `url`, `*Href`, `*Url` must pass `safeHref`, `src` and `*Src` `safeWebUrl`, or the node is a notice.
 - **Size**: the engine's depth, node and text limits; a tree over a limit is one notice, never a partial tree.

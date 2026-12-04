@@ -349,15 +349,23 @@ describe('GenerativeView', () => {
         { component: 'Badge', props: { label: 'b', onClick: 'alert(1)' } },
         { component: 'Badge', props: { label: 'c', onclick: 'alert(1)' } },
         { component: 'Button', props: { label: 'd', href: 'javascript:alert(1)' } },
+        { component: 'Badge', props: { label: 'e', '.innerHTML': '<img src=x onerror=alert(1)>' } },
+        { component: 'Badge', props: { label: 'f', '^onclick': 'alert(1)' } },
+        { component: 'Badge', props: { label: 'g', '^href': 'javascript:alert(1)' } },
+        { component: 'Badge', props: { label: 'h', 'data-x': 'y' } },
         { component: 'Badge', props: { label: 'Safe' } }
       ]
     })
-    await waitFor(() => expect(notices(result.container)).toHaveLength(4))
+    await waitFor(() => expect(notices(result.container)).toHaveLength(8))
     expect(notices(result.container).map((notice) => notice.getAttribute('data-issue'))).toEqual([
       'props.style is never bound',
       'props.onClick is never bound',
       'props.onclick is never bound',
-      'props.href is not a safe URL'
+      'props.href is not a safe URL',
+      'props[".innerHTML"] is never bound',
+      'props["^onclick"] is never bound',
+      'props["^href"] is never bound',
+      'props["data-x"] is never bound'
     ])
     await waitFor(() => expect(result.getByText('Safe')).toBeTruthy())
   })
