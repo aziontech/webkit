@@ -3,10 +3,10 @@ name: site-header-section
 category: section
 structure: monolithic
 status: implemented
-spec_version: 7
+spec_version: 8
 created: 2026-11-05
 last_updated: 2026-12-04
-checksum: 5cef0714dad634fd6ae0e9cf570fff736843c5290d983faf2c8d508b5514901e
+checksum: f169aadd20172fe4bc2932fc7a6e847cabbde2847e052b490ab2cab7076cc4c5
 template: 2
 ---
 
@@ -36,7 +36,7 @@ The marketing site's own navigation: a sticky bar with the Azion mark, the mega-
 
 - Keep a panel to one, two or four columns; only the four-column panel is stretched to the page column.
 - Stack a short group under another in the same column (Platform under Observe) instead of adding a fifth column.
-- Give every entry an `href`; an entry without one links to `#`.
+- Give every entry an `href`; an entry without one is shown as plain, non-interactive text (a disabled row in the sheet), never a dead `#` link.
 - Listen to `search` and open the page's `Command` from it (`@search="searchOpen = true"` beside `<Command v-model:open="searchOpen">`); the trigger already carries ⌘K / Ctrl K.
 - Leave `secondaryActionOnPhones` off: on a phone the bar keeps the menu button, the mark, search and the call to action, as azion.com does, and Login stays in the sheet footer.
 - Keep search in the bar at every width, never only inside the sheet: one tap reaches it on a phone, as on Vercel, Supabase, Stripe, Tailwind and Cloudflare docs.
