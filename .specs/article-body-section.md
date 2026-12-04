@@ -7,7 +7,7 @@ spec_version: 8
 template: 2
 created: 2026-11-05
 last_updated: 2026-12-04
-checksum: ff3498af17a2fd47d0f04df0efdfdde8370063f9a71149376eb6b80bc9479f6a
+checksum: 5bc267426789523aa83779030285fe4442f63564f9185baa9a10b3747f24b2e0
 ---
 
 # ArticleBodySection — Component Spec
@@ -95,7 +95,7 @@ The reading page of an article. A brand banner sits over a three-column grid: th
 
 - Visual states: `default`, `hover` and `focus-visible` on every link and button
 - The outline lists the body's headings; it is omitted when the body has none
-- Heading ids are unique and Unicode-safe: the slug folds accents (`Configuração` → `configuracao`) and keeps letters and digits of any script, a repeated heading gains `-2`, `-3`…, and a heading with no letter or digit (an emoji) falls back to `section-<n>`
+- Heading ids are unique and Unicode-safe: the slug folds Latin accents (`Configuração` → `configuracao`) and keeps the letters, digits and combining marks of any other script, a repeated heading gains `-2`, `-3`…, and a heading with no letter or digit (an emoji) falls back to `section-<n>`
 - Scroll-spy: the first heading is active on the server and on load; after mount the active heading is the last one whose top has scrolled above the header line (120 px), updated on scroll; choosing an outline entry scrolls its heading into view (`smooth`, or instant under reduced motion), makes it active and replaces the address hash
 - The left rail renders only the groups that are set, and is omitted when none is
 - Copying: the copy-link button and the `link` menu entry copy the current page URL (`article.href` when there is none); the copy-feed button (when `share.copyFeed` and `share.feed` are set) copies `share.feed`; the split button's main action copies the page as markdown (headline, deck, body); each success raises a success toast (`share.copiedLink` / `copiedFeed` / `copiedPage`, or the locale default), and a failed clipboard write raises an error toast. Toasts render where the page mounts a `Toaster`
