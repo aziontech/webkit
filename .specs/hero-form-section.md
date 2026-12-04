@@ -3,10 +3,10 @@ name: hero-form-section
 category: section
 structure: monolithic
 status: implemented
-spec_version: 11
+spec_version: 12
 created: 2026-11-05
 last_updated: 2026-12-04
-checksum: e922fe9003aae46d439ad2fa93787e1a4f7a431ebdcece3598749315f1270e58
+checksum: 1d5b2185574cda8ac50fca6ee5a2020d659f7a0caea0191eba42942406ef21b7
 template: 2
 ---
 
@@ -134,6 +134,7 @@ The opening band of a lead-capture page, where the form is the reason for the pa
 ## States
 
 - Visual states: `default`, `invalid`, `loading`, `submitted`, `failed`
+- A field with no known `type` (missing, or written as `variant`) renders as a text field and, in development, logs a console warning naming it
 - `invalid`: on submit, an empty required field shows `messages.missing` and a malformed email `messages.invalidEmail` under the field; focus moves to the first field in error; editing the field clears it; nothing is emitted
 - `loading` (prop): the button shows its loading state, every field is disabled (the scope locks off the one flag) and a submit emits nothing; `data-loading` on the root
 - `submitted` (prop): the form is replaced by a bordered `EmptyState` (success icon, `messages.success` as its title, `messages.successDescription` under it) that keeps at least the height the form had, so the band does not collapse; it takes focus when focus was in the form; `data-submitted` on the root
