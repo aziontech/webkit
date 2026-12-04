@@ -22,6 +22,15 @@ const HERE = dirname(fileURLToPath(import.meta.url))
 const FIXTURE = join(HERE, 'fixtures/page/form.html')
 const CLI = join(PKG_ROOT, 'src/cli/cli.js')
 
+test('the hand-written page-check declarations name every runtime export', async () => {
+  const runtime = Object.keys(await import('../../src/cli/page.js'))
+  const declared = readFileSync(join(PKG_ROOT, 'src/cli/page.d.ts'), 'utf8')
+  const missing = runtime.filter(
+    (name) => !new RegExp(`^export (?:const|function) ${name}\\b`, 'm').test(declared)
+  )
+  assert.deepEqual(missing, [], 'add these to src/cli/page.d.ts')
+})
+
 test('tokenizeStep keeps quoted names and regex names whole', () => {
   assert.deepEqual(
     tokenizeStep('type textbox "Domain name" \'shop.example.com\'').map((t) => t.value),
