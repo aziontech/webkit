@@ -4,11 +4,11 @@ category: content
 structure: composition
 status: implemented
 stability: preview
-spec_version: 4
+spec_version: 5
 template: 2
-checksum: edb0f670a70218d4ed5c5655b51613a91cdf14e91279b9fee09bf3c12ed6881c
+checksum: 8993f53639f027ec357095dc8fdfc664201e21ef0ef8b6b3ca872af436f760d8
 created: 2026-11-23
-last_updated: 2026-11-30
+last_updated: 2026-12-04
 ---
 
 # Timeline — Component Spec
@@ -197,7 +197,7 @@ Otherwise read-only display; a `Timestamp` and any content in the slots emit the
 - `data-marker="dot" | "icon" | "custom"` on each Item says which marker renders.
 - Part markers: `data-slot="timeline"`, `timeline-item`, `timeline-marker`, `timeline-connector`, `timeline-title`, `timeline-meta`, `timeline-description`, `timeline-body`, `timeline-group`, `timeline-group-label`.
 - `data-orientation="vertical"` on the root.
-- Load states (decision R1-L7-3, roadmap 1.11): `loading` draws `loadingCount` placeholder items (three by default, `aria-busy`). Empty: the timeline draws its own small `EmptyState` (`emptyTitle`, default No activity yet, and `emptyDescription`) in an item placed before the slot, which CSS shows only while it is the list's only child (`hidden only:block`), so the component never reads its slot (`CODE_QUALITY.md` § 3.6) and the empty state disappears as soon as one item renders. A failed load (`error`, `data-error` on the root) is never shown as empty: the `EmptyState` with `severity="danger"` (Couldn't load the activity, the `error` message under it, `role="alert"`) replaces the items, with a secondary small Try again button when the consumer listens to `retry`; the component fetches nothing. Priority: loading, then error, then items or empty. Not enough data: one event is still a history, so there is no separate state. No match: the timeline has no filter or search of its own; a page that filters the events renders no items and passes a no-match `emptyTitle` (such as No events match these filters). Both titles are headings at `headingLevel` (passed to `EmptyState`, decision OD-1129-3): set it one below the heading of the section or card the timeline sits in, `3` inside a card titled with an `h2`. Groups space themselves from a previous group (`[data-slot=timeline-group] ~`), so the hidden empty item before the first group adds no space.
+- Load states (decision R1-L7-3, roadmap 1.11): `loading` draws `loadingCount` placeholder items (three by default, `aria-busy`). Empty: the timeline draws its own small `EmptyState` (`emptyTitle`, default No activity yet, and `emptyDescription`) in an item placed before the slot, which CSS shows only while it is the list's only child (`hidden only:flex`), so the component never reads its slot (`CODE_QUALITY.md` § 3.6) and the empty state disappears as soon as one item renders. A failed load (`error`, `data-error` on the root) is never shown as empty: the `EmptyState` with `severity="danger"` (Couldn't load the activity, the `error` message under it, `role="alert"`) replaces the items, with a secondary small Try again button when the consumer listens to `retry`; the component fetches nothing. Priority: loading, then error, then items or empty. Loading, empty and failed keep one box: the loading list, the failed item and the empty item are each at least 15rem tall (`min-h-60`), the placeholders sit at the top and the empty and failed blocks centre, so the history does not jump when the load ends or fails (R2-E3-1); a `loadingCount` taller than that grows the box. Not enough data: one event is still a history, so there is no separate state. No match: the timeline has no filter or search of its own; a page that filters the events renders no items and passes a no-match `emptyTitle` (such as No events match these filters). Both titles are headings at `headingLevel` (passed to `EmptyState`, decision OD-1129-3): set it one below the heading of the section or card the timeline sits in, `3` inside a card titled with an `h2`. Groups space themselves from a previous group (`[data-slot=timeline-group] ~`), so the hidden empty item before the first group adds no space.
 
 ## Motion & Animations
 

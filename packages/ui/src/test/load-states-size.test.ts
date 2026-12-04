@@ -11,6 +11,10 @@ import DonutChart from '../components/chart/donut-chart/donut-chart.vue'
 import GaugeChart from '../components/chart/gauge-chart/gauge-chart.vue'
 import MapChart from '../components/chart/map-chart/map-chart.vue'
 import Tracker from '../components/chart/tracker/tracker.vue'
+import Trace from '../components/code/trace/trace.vue'
+import Timeline from '../components/content/timeline/timeline.vue'
+import CardList from '../components/data/card-list/card-list.vue'
+import Tree from '../components/data/tree/tree.vue'
 
 const frame = () => new Promise((resolve) => requestAnimationFrame(() => resolve(null)))
 
@@ -80,6 +84,34 @@ const CASES: Case[] = [
     testId: 'contribution-graph',
     base: { items: [{ date: '2026-09-01', count: 2 }], ariaLabel: 'Contributions' },
     empty: { items: [] }
+  },
+  {
+    name: 'CardList',
+    component: CardList,
+    testId: 'card-list',
+    base: { items: [], ariaLabel: 'Applications' },
+    empty: {}
+  },
+  {
+    name: 'Tree',
+    component: Tree,
+    testId: 'tree',
+    base: { items: [], ariaLabel: 'Objects' },
+    empty: {}
+  },
+  {
+    name: 'Timeline',
+    component: Timeline,
+    testId: 'timeline',
+    base: { ariaLabel: 'Activity' },
+    empty: {}
+  },
+  {
+    name: 'Trace',
+    component: Trace,
+    testId: 'trace',
+    base: { spans: [], ariaLabel: 'Request trace' },
+    empty: {}
   }
 ]
 
@@ -99,7 +131,7 @@ async function heightOf(entry: Case, props: Record<string, unknown>): Promise<nu
   return height
 }
 
-describe('load states keep the box (roadmap 1.11, R1-L7-1)', () => {
+describe('load states keep the box (roadmap 1.11, R1-L7-1, R2-E3-1)', () => {
   it.each(CASES)('$name is as tall loading, empty and failed', async (entry) => {
     const loading = await heightOf(entry, { loading: true })
     const empty = await heightOf(entry, entry.empty)

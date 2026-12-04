@@ -96,7 +96,7 @@
     :aria-label="ariaLabel || t('timeline.label')"
     data-slot="timeline"
     data-orientation="vertical"
-    class="flex w-full min-w-0 flex-col"
+    class="flex w-full min-w-0 flex-col data-[loading]:min-h-60"
   >
     <template v-if="loading">
       <li class="sr-only">{{ loadingLabel || t('timeline.loading') }}</li>
@@ -131,6 +131,7 @@
       v-else-if="error"
       :data-testid="`${testId}__error`"
       data-slot="timeline-error"
+      class="flex min-h-60 flex-col justify-center"
     >
       <EmptyState
         severity="danger"
@@ -159,7 +160,7 @@
       <li
         :data-testid="`${testId}__empty`"
         data-slot="timeline-empty"
-        class="hidden only:block"
+        class="hidden min-h-60 flex-col justify-center only:flex"
       >
         <EmptyState
           icon="az az-history"
