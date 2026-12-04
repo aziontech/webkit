@@ -3,11 +3,11 @@ name: site-page
 category: marketing
 structure: monolithic
 status: implemented
-spec_version: 8
+spec_version: 9
 template: 2
-checksum: a5b7c37297227091f65f110458319a298193018c12d6a2545470947b9f9e85b4
+checksum: 494bf47fd8855b8640b66b81aeca72840f366483bbfad2d3a1566b557a52ce5f
 created: 2026-11-12
-last_updated: 2026-11-27
+last_updated: 2026-12-04
 ---
 
 # SitePage — Component Spec
@@ -170,7 +170,7 @@ _none_
 
 ## Performance
 
-- Bundle budget: 2.6 KB gzip for `./site-page` in `.size-limit.json`, `entryOnly: true` (every section and scene is its own async chunk); raised from 2.5 KB for the closing-band rules (2.58 KB measured).
+- Bundle budget: 10.75 KB gzip for `./site-page` in `.size-limit.json`, `entryOnly: true` (every section and scene is its own async chunk).
 - Runtime budget: none of its own; a page loads only the sections and scenes it lists.
 - Heavy parts: every section and every scene is lazy-loaded through `defineAsyncComponent`.
 

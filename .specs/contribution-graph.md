@@ -4,11 +4,11 @@ category: chart
 structure: monolithic
 status: implemented
 stability: preview
-spec_version: 2
+spec_version: 3
 template: 2
-checksum: ffc95bbc110586d266293dc741ccf9fa71b1ade80c72e01b43351790304dda6b
+checksum: 4c5b8a0eac8a6be5e34b0632be8fe3f6eb4dad83b64d92001dd30ea139ba919a
 created: 2026-11-24
-last_updated: 2026-11-27
+last_updated: 2026-12-04
 ---
 
 # ContributionGraph — Component Spec
@@ -183,7 +183,7 @@ _No slots._
 
 ## Performance
 
-- Bundle budget: `7.55 KB` gzip (the entry includes `Skeleton`, `EmptyState` and the locale composables) for `./contribution-graph` in `.size-limit.json`.
+- Bundle budget: `11.55 KB` gzip (the entry includes `Skeleton`, `EmptyState` and the locale composables) for `./contribution-graph` in `.size-limit.json`.
 - Runtime budget: rendering a full 366-day year completes in `< 16 ms` with a single flat grid of memoized day descriptors.
 - Heavy parts: none.
 

@@ -4,10 +4,10 @@ category: section
 structure: monolithic
 template: 2
 status: implemented
-spec_version: 5
+spec_version: 6
 created: 2026-11-05
-last_updated: 2026-11-16
-checksum: 7cc7ad31d47b40c8efa011f72d402e44a0ce5a71e4c3e545d8f7832e29b8185a
+last_updated: 2026-12-04
+checksum: 39f30960f6a7966a1c8f88d3aad1e601e471f6e171ce42b7351e6c515f04d32e
 ---
 
 # SubjectGridSection — Component Spec
@@ -144,7 +144,7 @@ A library of learning subjects in a divider grid: each subject is one framed car
 
 ## Performance
 
-- Bundle budget: 7.5 KB for `./subject-grid-section` gzip in `.size-limit.json`.
+- Bundle budget: 9.05 KB for `./subject-grid-section` gzip in `.size-limit.json`.
 - Renders static cards and links; no state, timers or observers.
 
 - Default

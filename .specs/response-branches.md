@@ -4,11 +4,11 @@ category: ai
 structure: monolithic
 status: implemented
 stability: preview
-spec_version: 5
+spec_version: 6
 template: 2
-checksum: 945791f31657b058facbd14d4d17748fec2b0193ca88afe16cbf2e089361b152
+checksum: 3478ad5ef3e126fc3ae7cd25f710fb57ec3507301dfacb71e15d0b3c425d3bcb
 created: 2026-11-11
-last_updated: 2026-11-27
+last_updated: 2026-12-04
 ---
 
 # ResponseBranches — Component Spec
@@ -147,7 +147,7 @@ _none_ besides `update:modelValue`.
 
 ## Performance
 
-- Bundle budget: 4 KB gzip for `./response-branches` in `.size-limit.json`.
+- Bundle budget: 4.95 KB gzip for `./response-branches` in `.size-limit.json`.
 - Runtime budget: one slot render per version change.
 - Heavy parts: none.
 

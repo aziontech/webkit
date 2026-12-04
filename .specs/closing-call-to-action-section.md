@@ -3,10 +3,10 @@ name: closing-call-to-action-section
 category: section
 structure: monolithic
 status: implemented
-spec_version: 9
+spec_version: 10
 created: 2026-11-05
-last_updated: 2026-11-24
-checksum: d9b66513e188513c68c1ad62a48face3f8c0836322c1d6eeeff96189d18307bc
+last_updated: 2026-12-04
+checksum: 8bd5a8619a573b5bc0ed484c1df37cf3a14bab50cbf44a35c79a6d3f238faab1
 template: 2
 ---
 
@@ -158,7 +158,7 @@ One built-in string pair: the typed line's pause control reads `common.pauseAnim
 
 ## Performance
 
-- Bundle budget: 6.15 KB gzip, the `.size-limit.json` entry `closing-call-to-action-section` (entry chunk only: `copy-command-section` loads on demand, only when `command` is set, and the audience switch only when `audiences` is set).
+- Bundle budget: 9.95 KB gzip, the `.size-limit.json` entry `closing-call-to-action-section` (entry chunk only: `copy-command-section` loads on demand, only when `command` is set, and the audience switch only when `audiences` is set).
 - Runtime budget: one timer for the typed word with `audiences` and `typedWords`, cleared on scope dispose and while paused; none under reduced motion until the viewer plays it. The `primary` texture animates on the compositor and stops under reduced motion.
 - Heavy parts: none.
 

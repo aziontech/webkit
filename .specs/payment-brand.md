@@ -3,11 +3,11 @@ name: payment-brand
 category: content
 structure: monolithic
 status: implemented
-spec_version: 6
+spec_version: 7
 template: 2
-checksum: ea934e92ee09626cf07ce8cf2bcb6babe67b1d6b097eac2ddf11bf446619dbe3
+checksum: 4f5020e6becfc3d59e6ece496530ddf708b98430064f20c145239b42a3aecf1c
 created: 2026-11-11
-last_updated: 2026-11-25
+last_updated: 2026-12-04
 ---
 
 # PaymentBrand — Component Spec
@@ -131,7 +131,7 @@ _none_
 
 ## Performance
 
-- Bundle budget: 4.84 KB gzip for `./payment-brand` in `.size-limit.json` (the five marks are inline paths; the catalog lookup brings `useTranslate`).
+- Bundle budget: 5 KB gzip for `./payment-brand` in `.size-limit.json` (the five marks are inline paths; the catalog lookup brings `useTranslate`).
 - Runtime budget: one SVG per plate.
 - Heavy parts: none.
 

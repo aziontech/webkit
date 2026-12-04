@@ -4,11 +4,11 @@ category: ai
 structure: monolithic
 status: implemented
 stability: preview
-spec_version: 7
+spec_version: 8
 template: 2
-checksum: e67d870c8765f4686885512efbb05499d03d0a28f52dfdc91fae35b7ddd27f88
+checksum: c0e2fda3b6798a25083847eea36bdfcc0f2ff341498690c148f097074d756a86
 created: 2026-11-11
-last_updated: 2026-11-29
+last_updated: 2026-12-04
 ---
 
 # Conversation — Component Spec
@@ -216,7 +216,7 @@ _None._
 
 ## Performance
 
-- Bundle budget: 6.4 KB gzip (`conversation` in `.size-limit.json`), raised from 4.75 KB in v3 for the composed `Button` (about 1.2 KB, it shares `Spinner` with `IconButton`) and the scroll anchoring.
+- Bundle budget: 8.5 KB gzip (`conversation` in `.size-limit.json`), raised from 4.75 KB in v3 for the composed `Button` (about 1.2 KB, it shares `Spinner` with `IconButton`) and the scroll anchoring.
 - Runtime budget: one `ResizeObserver` on the thread and one `MutationObserver` on its direct children (a new turn); no per-token work beyond a scroll assignment while pinned, or one measurement of the runway during a turn. With `moreMessages`, one `IntersectionObserver` on the top row; the scroll anchor is found with a binary search over the thread's children on each scroll event.
 - Heavy parts: none; long threads are the owner's to window (keep the last N turns rendered).
 

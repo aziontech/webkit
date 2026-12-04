@@ -3,10 +3,10 @@ name: hero-section
 category: section
 structure: monolithic
 status: implemented
-spec_version: 15
+spec_version: 16
 created: 2026-11-05
-last_updated: 2026-12-03
-checksum: d2c5ee5097b5502ea7f0570e9c592dfb6889bb814f1e9f4c49bcd77c98656238
+last_updated: 2026-12-04
+checksum: 55d0d7ee2cac92de7428920104dc1843e524680885dfa81c64be4c91e2649402
 template: 2
 ---
 
@@ -175,7 +175,7 @@ The opening band of a marketing page: the page `h1` with its overline, accent ph
 
 ## Performance
 
-- Bundle budget: the `.size-limit.json` entry `hero-section` (entry chunk only: each illustration, the `levels` topology and the `items` grid are their own async chunks, loaded only when drawn); 7.57 KB measured.
+- Bundle budget: the `.size-limit.json` entry `hero-section` (entry chunk only: each illustration, the `levels` topology and the `items` grid are their own async chunks, loaded only when drawn), 14.8 KB gzip.
 - Runtime budget: none: static; the art bounds are computed once per illustration name.
 - Heavy parts: the illustration loads on demand through `illustration`; the `FlowDiagram` topology and the argument grid are async internal parts (`parts/`); images decode asynchronously.
 

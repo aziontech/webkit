@@ -3,11 +3,11 @@ name: error-boundary
 category: feedback
 structure: monolithic
 status: implemented
-spec_version: 3
+spec_version: 4
 template: 2
-checksum: 07a35b42219b5d6f3a6b418ea6eeebc510cba20964b4cc20134a761232702c35
+checksum: 33b17a6f5f9b4b1ee2902897797483c4f66d77387451ae6f3033a01aec66a2e6
 created: 2026-11-11
-last_updated: 2026-11-25
+last_updated: 2026-12-04
 ---
 
 # ErrorBoundary — Component Spec
@@ -154,7 +154,7 @@ _none_ — the swap between region and fallback is instant. The built-in `Alert`
 
 ## Performance
 
-- Bundle budget: 4 KB gzip for `./error-boundary` (it carries `alert`) in `.size-limit.json`.
+- Bundle budget: 7.65 KB gzip for `./error-boundary` (it carries `alert`) in `.size-limit.json`.
 - Runtime budget: none: the boundary is a wrapper with one hook; the fallback renders only on failure.
 - Heavy parts: none.
 

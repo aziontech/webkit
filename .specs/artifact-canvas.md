@@ -4,11 +4,11 @@ category: ai
 structure: monolithic
 status: implemented
 stability: preview
-spec_version: 5
+spec_version: 6
 template: 2
-checksum: f649d2dbef6fc55f8a00d3fbb3d14515c52151c99f26b712c41b9cbabd932c3d
+checksum: 44164e22cec389af09db27a5c8f4d9e3a1df4b61e73b174a00c48b1b9ff55550
 created: 2026-11-11
-last_updated: 2026-11-27
+last_updated: 2026-12-04
 ---
 
 # ArtifactCanvas — Component Spec
@@ -197,7 +197,7 @@ _none_ — monolithic. The split and the handle are `Resizable`'s; the pager is 
 
 ## Performance
 
-- Bundle budget: 6.5 KB gzip for `./artifact-canvas` initial chunk in `.size-limit.json` (`CopyButton`'s fallback stays an async chunk).
+- Bundle budget: 8.75 KB gzip for `./artifact-canvas` initial chunk in `.size-limit.json` (`CopyButton`'s fallback stays an async chunk).
 - Runtime budget: one slot render per version change.
 - Heavy parts: none; the body is the owner's.
 

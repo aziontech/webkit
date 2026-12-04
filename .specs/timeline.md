@@ -4,11 +4,11 @@ category: content
 structure: composition
 status: implemented
 stability: preview
-spec_version: 4
+spec_version: 5
 template: 2
-checksum: edb0f670a70218d4ed5c5655b51613a91cdf14e91279b9fee09bf3c12ed6881c
+checksum: 74743cac380cafbb31d5c974a29ced50e7863b276289f3a7ddfa2d83efab0873
 created: 2026-11-23
-last_updated: 2026-11-30
+last_updated: 2026-12-04
 ---
 
 # Timeline — Component Spec
@@ -275,7 +275,7 @@ The marker box is 1.5rem square at `medium` and 1.25rem at `small`, the height o
 
 ## Performance
 
-- Bundle budget: `timeline-root` 2.5 KB gzip (the list, the context and the translation of its strings; `Skeleton` included; the empty and failed states' `EmptyState` and Try again `Button` load as lazy chunks); `timeline-item` 21.5 KB gzip, almost all of it `Timestamp`, which a page with a timeline shows anyway; `timeline-group` 1 KB; the compound `timeline` 23.5 KB. Measured at build and set to the measure plus a small headroom in `.size-limit.json`.
+- Bundle budget: `timeline-root` 2.9 KB gzip (the list, the context and the translation of its strings; `Skeleton` included; the empty and failed states' `EmptyState` and Try again `Button` load as lazy chunks); `timeline-item` 18 KB gzip, almost all of it `Timestamp`, which a page with a timeline shows anyway; `timeline-group` 0.8 KB; the compound `timeline` 20.1 KB. Measured at build and set to the measure plus a small headroom in `.size-limit.json`.
 - Runtime budget: 200 items render in under 50 ms; every item is static markup plus one `Timestamp`, and every `Timestamp` shares the one page-wide minute clock (`useMinuteClock`).
 - Heavy parts: none lazy-loaded; a history of hundreds of events is paged by the app ("Show older activity"), not virtualised.
 

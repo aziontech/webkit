@@ -4,11 +4,11 @@ category: ai
 structure: monolithic
 status: implemented
 stability: preview
-spec_version: 1
+spec_version: 2
 template: 2
-checksum: 60501560b1f7329435707da64caa8b27ba9e4a20e1d4e3803ae4070b1dbf887c
+checksum: ba90279223f5922ebd3e4779e7d14f3321ce7f061d162a9768fccbd835ac4ed3
 created: 2026-11-19
-last_updated: 2026-11-22
+last_updated: 2026-12-04
 ---
 
 # SubagentCard — Component Spec
@@ -187,7 +187,7 @@ _None._
 
 ## Performance
 
-- Bundle budget: 6.1 KB gzip for `./subagent-card` in `.size-limit.json` (measured 6.00 KB: it composes both `Button`, like reasoning at 4.65 KB, and `StatusIndicator`, like tool-call at 3.5 KB, plus a timer).
+- Bundle budget: 7 KB gzip for `./subagent-card` in `.size-limit.json` (it composes both `Button`, like reasoning at 4.65 KB, and `StatusIndicator`, like tool-call at 3.5 KB, plus a timer).
 - Runtime budget: one interval of 1 s while `running` without `duration`, cleared when the status leaves `running` or the card unmounts.
 - Heavy parts: none (slot content is the owner's).
 

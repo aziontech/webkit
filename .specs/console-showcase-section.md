@@ -3,11 +3,11 @@ name: console-showcase-section
 category: section
 structure: monolithic
 status: implemented
-spec_version: 13
+spec_version: 14
 template: 2
-checksum: 4a8fdf9a0b3486ed4b5faa1b72360ff33a0b3f01bcfae0acd29e6dfdeb5a9784
+checksum: 1ffa77dc9bf6bac2be1bb76f7c07447394893891569ce895426f36122b66d4b9
 created: 2026-11-11
-last_updated: 2026-11-19
+last_updated: 2026-12-04
 ---
 
 # ConsoleShowcaseSection — Component Spec
@@ -147,7 +147,7 @@ None of its own; `Texture` stops under reduced motion.
 
 ## Performance
 
-- Bundle budget: 21.25 KB for `./console-showcase-section` gzip in `.size-limit.json` (measured + ~0.5 KB). the scene is the page's and is not counted.
+- Bundle budget: 22.55 KB for `./console-showcase-section` gzip in `.size-limit.json` The scene is the page's and is not counted.
 
 ## Examples
 

@@ -3,11 +3,11 @@ name: language-select
 category: input
 structure: monolithic
 status: implemented
-spec_version: 2
+spec_version: 3
 template: 2
 created: 2026-11-19
-last_updated: 2026-11-27
-checksum: 6da039988459899126d95cf9d1c03c5010881a2362efb07ec009986ef4a6e327
+last_updated: 2026-12-04
+checksum: b9b1a2cb4ba992d717dd494d9cf77c1d095fa645f9b091f686fcd3dd33e5b407
 ---
 
 # LanguageSelect — Component Spec
@@ -174,7 +174,7 @@ _none_ — motion is owned by `Select` (trigger colour transitions and the dropd
 
 ## Performance
 
-- Bundle budget: measured with `check-size.mjs` plus about 5 % headroom, on the order of 30 KB gzip like `phone-input` (it carries `Select` with its trigger, content and item, `Input` and the search composable); the `.size-limit.json` entry is `entryOnly: true`, so the lazily imported flag sprite chunk is left out of the count.
+- Bundle budget: measured with `check-size.mjs` plus about 5 % headroom, on the order of 36.2 KB gzip like `phone-input` (it carries `Select` with its trigger, content and item, `Input` and the search composable); the `.size-limit.json` entry is `entryOnly: true`, so the lazily imported flag sprite chunk is left out of the count.
 - Runtime budget: 300 options open and filter in under 50 ms per keystroke.
 - Heavy parts: the flag sprite (72 KB WebP), loaded once per page with a dynamic `import()` and shared with `phone-input`.
 

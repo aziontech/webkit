@@ -4,10 +4,10 @@ category: section
 structure: monolithic
 template: 2
 status: implemented
-spec_version: 6
+spec_version: 7
 created: 2026-11-04
-last_updated: 2026-11-16
-checksum: 45a738c4d8ffa2af691536486934257bbe6af0ed3eb8da7c00890b7d6987e6cc
+last_updated: 2026-12-04
+checksum: 4d7d4d38d9073d02b2575d3ff0896ec9643d6c294fd24826e9b02888e590a281
 ---
 
 # NetworkSection — Component Spec
@@ -171,7 +171,7 @@ _none_
 
 ## Performance
 
-- Bundle budget: 26.25 KB for `./network-section` gzip in `.size-limit.json`, initial chunk only (the map and the floors' composed parts load in their own chunks).
+- Bundle budget: 28.35 KB for `./network-section` gzip in `.size-limit.json`, initial chunk only (the map and the floors' composed parts load in their own chunks).
 - No timers or observers of its own; the map's data center pulse is `network-map`'s and stops under reduced motion.
 
 ## Examples

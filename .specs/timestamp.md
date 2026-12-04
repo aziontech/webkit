@@ -3,11 +3,11 @@ name: timestamp
 category: content
 structure: monolithic
 status: implemented
-spec_version: 4
+spec_version: 5
 template: 2
-checksum: b4aae73e64c34b87487d6ef3d51f9a26cdd861636819519b04daacf7acb0515e
+checksum: 8de2f84a9cb368ad8ceff34f02b4655b82a46853884971950903e9398d457c83
 created: 2026-11-14
-last_updated: 2026-11-25
+last_updated: 2026-12-04
 ---
 
 # Timestamp — Component Spec
@@ -160,7 +160,7 @@ _none_
 
 ## Performance
 
-- Bundle budget: 17.5 KB gzip for `./timestamp` in `.size-limit.json` (Popover, CopyButton and the locale formatters; `Intl` formatters are cached per locale and options).
+- Bundle budget: 17.05 KB gzip for `./timestamp` in `.size-limit.json` (Popover, CopyButton and the locale formatters; `Intl` formatters are cached per locale and options).
 - Runtime budget: until first activated a timestamp is a plain button with the same look and ARIA, and the Popover with its panel mounts on the first click, then stays; every instance shares one minute clock; 1,000 timestamps mount and change time zone within the `timestamp-1k` scenario of `perf-budgets.json` (520 ms / 100 ms; about 130 ms / 25 ms measured).
 - Heavy parts: none; no dependency beyond Vue.
 

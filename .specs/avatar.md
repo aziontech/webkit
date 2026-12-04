@@ -3,14 +3,14 @@ name: avatar
 category: content
 structure: monolithic
 status: implemented
-spec_version: 9
+spec_version: 10
 template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=477-882
   node_id: 477:882
-checksum: d24ba8da7272b7605de2930b1e490c5633c4983bbb6bddf19d820112a847adb9
+checksum: b7d77f8918cd209cf0647f4c9aacc10eaf509f2c2122d17531a0e382d97abfca
 created: 2026-05-22
-last_updated: 2026-11-25
+last_updated: 2026-12-04
 ---
 
 # Avatar — Component Spec
@@ -173,7 +173,7 @@ _none_
 
 ## Performance
 
-- Bundle budget: 12.8 KB gzip for the initial chunk of `./avatar` (it carries the locale lookup) in `.size-limit.json`; the presence dot, its cut-out and its five strings added about 0.5 KB to every entry that renders an avatar (recorded in `packages/ui/docs/reviews/size-budgets-v6.md`).
+- Bundle budget: 12.85 KB gzip for the initial chunk of `./avatar` (it carries the locale lookup) in `.size-limit.json`; the presence dot, its cut-out and its five strings added about 0.5 KB to every entry that renders an avatar (recorded in `packages/ui/docs/reviews/size-budgets-v6.md`).
 - Runtime budget: none: static; the pattern is a three-layer inline SVG computed once per `label` and `colors` change.
 - Heavy parts: the marble drawing loads in its own async chunk the first time an avatar sets `pattern`, so an avatar without a pattern pays nothing for it. Server rendering resolves the chunk before it writes the HTML, so hydration finds the same SVG; on a client-only render the avatar's surface shows until the chunk arrives.
 

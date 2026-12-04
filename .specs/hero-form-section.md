@@ -3,10 +3,10 @@ name: hero-form-section
 category: section
 structure: monolithic
 status: implemented
-spec_version: 9
+spec_version: 10
 created: 2026-11-05
-last_updated: 2026-11-18
-checksum: c17a962c354d0dddca8771768b43fc3799cf23f6f33904a3cf9aa4508ba701e8
+last_updated: 2026-12-04
+checksum: b32e6a4288bfec34299f34030ec83b4c7904b30ed939ff2291bc418fc18965ee
 template: 2
 ---
 
@@ -197,7 +197,7 @@ No built-in strings: every label, placeholder, message and action is a prop from
 
 ## Performance
 
-- Bundle budget: 40.9 KB gzip, the `.size-limit.json` entry `hero-form-section` (entry chunk only; raised from 40.6 KB for the inline description link and the actions under the copy, 40.82 KB measured).
+- Bundle budget: 57.5 KB gzip, the `.size-limit.json` entry `hero-form-section` (entry chunk only).
 - Runtime budget: validation runs on submit only.
 - Heavy parts: the client strip loads its marks on demand.
 

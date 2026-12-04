@@ -4,11 +4,11 @@ category: feedback
 structure: monolithic
 status: implemented
 stability: preview
-spec_version: 1
+spec_version: 2
 template: 2
-checksum: b8994dc0d1e9c31f616513d2ba0e969a4f156a048033d2d6813b58e4d76297b5
+checksum: e83730a78018932cd8faa19f4d2780514b22a4eff5456aefc6137aabc78f3b9b
 created: 2026-11-27
-last_updated: 2026-11-28
+last_updated: 2026-12-04
 ---
 
 # ListState — Component Spec
@@ -229,7 +229,7 @@ _None._
 
 ## Performance
 
-- Bundle budget: `list-state` 6.7 KB gzip (measured 6.36 KB on 2026-11-27 with `Button`,
+- Bundle budget: `list-state` 6.66 KB gzip (with `Button`,
   `Spinner`, `EmptyState`, the announcer and the locale runtime). A host that already holds
   `Button` and the locale runtime (every picker) pays about 2 KB more: `EmptyState` (1.2 KB) and
   the part itself; the raise lines are written with the hosts.

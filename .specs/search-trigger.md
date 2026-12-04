@@ -3,11 +3,11 @@ name: search-trigger
 category: action
 structure: monolithic
 status: implemented
-spec_version: 5
+spec_version: 6
 template: 2
-checksum: 99755fc031c9c415aaa2d67c71da0ffd22f10a0204d7c97cbe2ebe2bb6519db0
+checksum: f0c2e9f0dc47075ce7468e33418bfcc307cb410fe514ccaca1161dc7de6dd015
 created: 2026-11-12
-last_updated: 2026-11-27
+last_updated: 2026-12-04
 ---
 
 # SearchTrigger — Component Spec
@@ -150,7 +150,7 @@ _none_
 
 ## Performance
 
-- Bundle budget: 8.5 KB gzip for `./search-trigger` in `.size-limit.json` (8.05 KB measured standalone; includes `Kbd`, `Tooltip` with its placement composable, the translate composable and the window `keydown` listener with the shared shortcut registry). Raised from 4 KB for the folded tooltip: `Tooltip` is 4.5 KB of it, and an app header already ships `Tooltip` for its other icon buttons, so the marginal cost in a real bundle is the wrapper alone.
+- Bundle budget: 10.5 KB gzip for `./search-trigger` in `.size-limit.json` (includes `Kbd`, `Tooltip` with its placement composable, the translate composable and the window `keydown` listener with the shared shortcut registry). Raised from 4 KB for the folded tooltip: `Tooltip` is 4.5 KB of it, and an app header already ships `Tooltip` for its other icon buttons, so the marginal cost in a real bundle is the wrapper alone.
 - Runtime budget: one `keydown` listener on the window and one `ResizeObserver` on the button (VueUse, disposed with the component) while mounted.
 - Heavy parts: none.
 

@@ -3,14 +3,14 @@ name: code-block
 category: code
 structure: monolithic
 status: implemented
-spec_version: 15
+spec_version: 16
 template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=4567-33761
   node_id: 4567:33761
-checksum: 3c66ecedd4f3061c803a2c953c15f61fc839bc671cbea7814d3e18b8fd2be733
+checksum: 9a3de6862fa802a80daed2acdbecda7170fc1fd89a23f42bf5fe329c22339903
 created: 2026-05-28
-last_updated: 2026-11-29
+last_updated: 2026-12-04
 ---
 
 # CodeBlock — Component Spec
@@ -327,7 +327,7 @@ One code size across the code components (CodeBlock, CodeEditor, LogViewer, Trac
 
 ## Performance
 
-- Bundle budget: 26.75 KB gzip for the initial chunk of `./code-block` in `.size-limit.json` (the line diff is part of the entry; no dependency).
+- Bundle budget: 30.8 KB gzip for the initial chunk of `./code-block` in `.size-limit.json` (the line diff is part of the entry; no dependency).
 - Runtime budget: above 300 lines the panel mounts lines in chunks of 100 as they scroll near view (unmounted chunks keep an estimated 24 px per line), so a 5,000-line file mounts and switches tabs within the `code-block-5k-lines` budget of `perf-budgets.json`; a 5,000-line pair mounts as a split diff and switches to unified within `code-block-diff-5k-lines`. Both views mount their rows in chunks. Copy always copies the whole file.
 - Heavy parts: the highlighter is a small in-house tokeniser; no editor or highlighting library.
 

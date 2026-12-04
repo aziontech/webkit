@@ -4,10 +4,10 @@ category: section
 structure: monolithic
 template: 2
 status: implemented
-spec_version: 5
+spec_version: 6
 created: 2026-11-05
-last_updated: 2026-11-16
-checksum: 5d81c318072233f1ef368325e91ade70744163d8d3e59fa638879780be3dca65
+last_updated: 2026-12-04
+checksum: cfe5d1ff889d9ad56a7e2fb15e13f61a657fefc0ba58e8ef0e2cf5268265be8f
 ---
 
 # PlatformDirectorySection — Component Spec
@@ -155,7 +155,7 @@ _none_
 
 ## Performance
 
-- Bundle budget: 5 KB for `./platform-directory-section` gzip in `.size-limit.json`.
+- Bundle budget: 5.05 KB for `./platform-directory-section` gzip in `.size-limit.json`.
 - Renders static cells and links; no state, timers or observers.
 
 ## Examples

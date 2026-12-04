@@ -3,11 +3,11 @@ name: plan-feature-list
 category: content
 structure: monolithic
 status: implemented
-spec_version: 5
+spec_version: 6
 template: 2
-checksum: 9b6bb454988fe0dae8d4c3d2c751c3c9b08a7a1149b727a81977ce57d5bc4787
+checksum: 1fa23dbb4b3c0d6270f344ca8c139c9d1760077838b3073d9c1f2b7d645024c6
 created: 2026-11-12
-last_updated: 2026-11-18
+last_updated: 2026-12-04
 ---
 
 # PlanFeatureList — Component Spec
@@ -143,7 +143,7 @@ No built-in strings: every visible text comes from `items`, and the accessible n
 
 ## Performance
 
-- Bundle budget: 1.5 kB gzip for `./plan-feature-list`.
+- Bundle budget: 0.92 kB gzip for `./plan-feature-list`.
 - Runtime budget: none: static list.
 - Heavy parts: none.
 

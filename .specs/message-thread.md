@@ -4,11 +4,11 @@ category: content
 structure: composition
 status: implemented
 stability: preview
-spec_version: 3
+spec_version: 4
 template: 2
-checksum: 3094cf6774b6bd0c4127fcf3e33bcd3731c269388531f70452ef993efa30b51a
+checksum: b3654895bea9d6a2e00f267042c878c6141c8dde7e49b16e7bf60e56f3e72482
 created: 2026-11-23
-last_updated: 2026-11-25
+last_updated: 2026-12-04
 ---
 
 # MessageThread — Component Spec
@@ -311,7 +311,7 @@ _None._
 
 ## Performance
 
-- Bundle budget: `message-thread-root` 3.5 KB gzip (list, context, placeholders, announcer, locale); `message-thread-item` 35.5 KB (it composes `Timestamp`, 20.35 KB alone with its `Popover`, `Avatar`, 12.25 KB, and `IconButton`, 2.7 KB, which share Vue helpers and the locale runtime); `message-thread-group` 6 KB; the compound `message-thread` 38 KB (measured 2026-11-23: 3.12, 34.68, 5.50 and 37.13 KB). The `.size-limit.json` entries are the measured gzip plus a small headroom, never above these numbers.
+- Bundle budget: `message-thread-root` 3.25 KB gzip (list, context, placeholders, announcer, locale); `message-thread-item` 31.1 KB (it composes `Timestamp` with its `Popover`, `Avatar` and `IconButton`, which share Vue helpers and the locale runtime); `message-thread-group` 5.6 KB; the compound `message-thread` 33.6 KB. These are the `.size-limit.json` entries.
 - Runtime budget: a thread of 200 items renders in under 100 ms; each item renders one `Timestamp` and no watchers of its own besides the quoted model.
 - Heavy parts: none; long threads collapse their middle with `MessageThread.Group` instead of virtualizing.
 

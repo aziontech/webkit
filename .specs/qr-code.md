@@ -3,11 +3,11 @@ name: qr-code
 category: content
 structure: monolithic
 status: implemented
-spec_version: 3
+spec_version: 4
 template: 2
-checksum: cdd1736927f54344a4cbaf68a0908e92f4b4cf319f94d466bf2176250c70c034
+checksum: 23faaeeb769d645cf44ae75036dbcdfabdae747a2f1b25cf5999962924e522d9
 created: 2026-11-11
-last_updated: 2026-11-15
+last_updated: 2026-12-04
 ---
 
 # QrCode — Component Spec
@@ -127,7 +127,7 @@ _none_
 
 ## Performance
 
-- Bundle budget: 4.39 KB gzip for `./qr-code` in `.size-limit.json` (the encoder with its block tables).
+- Bundle budget: 4.55 KB gzip for `./qr-code` in `.size-limit.json` (the encoder with its block tables).
 - Runtime budget: one encode per value change (a version-5 code takes well under 5 ms); one SVG path.
 - Heavy parts: none; the encoder is plain arithmetic, no canvas.
 

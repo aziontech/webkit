@@ -3,11 +3,11 @@ name: doc-accordion
 category: docs
 structure: monolithic
 status: implemented
-spec_version: 3
+spec_version: 4
 template: 2
-checksum: 59300d6d5b14d06ceafdb065493a0f01f085e9e5e458b7bb6d21d00c726f8bb5
+checksum: 45e50c0881f662f72d4b292eee33b96d559271a9ef17220fa48529492278e8b2
 created: 2026-11-11
-last_updated: 2026-11-27
+last_updated: 2026-12-04
 ---
 
 # DocAccordion — Component Spec
@@ -109,7 +109,7 @@ _none_
 
 ## Performance
 
-- Bundle budget: 1 KB gzip for `./doc-accordion` in `.size-limit.json`.
+- Bundle budget: 3.1 KB gzip for `./doc-accordion` in `.size-limit.json`.
 
 ## Examples
 

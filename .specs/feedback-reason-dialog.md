@@ -4,11 +4,11 @@ category: ai
 structure: monolithic
 status: implemented
 stability: preview
-spec_version: 5
+spec_version: 6
 template: 2
-checksum: e0b9d6f5d0c943f6f512d60ecb6c4df2e24a138452a5c13da5d81c3b05cbb597
+checksum: 4e9de6731927fc2fefcfd3b4585625df3b5d42d1a02b3c467f7b36f3b2e01de2
 created: 2026-11-11
-last_updated: 2026-11-23
+last_updated: 2026-12-04
 ---
 
 # FeedbackReasonDialog — Component Spec
@@ -148,7 +148,7 @@ _none_
 
 ## Performance
 
-- Bundle budget: 31.64 KB gzip for `./feedback-reason-dialog` in `.size-limit.json` (most of it is `Dialog`, `Field`, `RadioGroup`, `Textarea` and `Button`, shared with the page).
+- Bundle budget: 34.2 KB gzip for `./feedback-reason-dialog` in `.size-limit.json` (most of it is `Dialog`, `Field`, `RadioGroup`, `Textarea` and `Button`, shared with the page).
 - Runtime budget: renders only while open (the dialog content is portalled on open).
 - Heavy parts: none.
 

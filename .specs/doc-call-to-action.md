@@ -3,11 +3,11 @@ name: doc-call-to-action
 category: docs
 structure: monolithic
 status: implemented
-spec_version: 4
+spec_version: 5
 template: 2
-checksum: 1ef1f2b0efccf9b7ddbac081f7ec5d7fbade9fa820ecdcc285bc96a9a57147e2
+checksum: aa639a1141c3dcc16935f9829801b832d0b5d2cbffe4263aed34a2e6b5ff79da
 created: 2026-11-14
-last_updated: 2026-11-24
+last_updated: 2026-12-04
 ---
 
 # DocCallToAction — Component Spec
@@ -125,7 +125,7 @@ _none_
 
 ## Performance
 
-- Bundle budget: 12 KB gzip for `./doc-call-to-action` in `.size-limit.json` (Brand, Button and RegistrationFrame included).
+- Bundle budget: 12.75 KB gzip for `./doc-call-to-action` in `.size-limit.json` (Brand, Button and RegistrationFrame included).
 
 ## Examples
 

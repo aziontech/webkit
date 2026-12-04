@@ -3,11 +3,11 @@ name: outcome-icon
 category: feedback
 structure: monolithic
 status: implemented
-spec_version: 4
+spec_version: 5
 template: 2
-checksum: 7be96406c2071e22bc5a6289acef1050ab59f1ad75bc6eccf4c6f7b05f70b8f3
+checksum: 66bc6c7b14827739f23249a28a21bfe34a3349f40b674b5238cce1da797dcd7c
 created: 2026-11-11
-last_updated: 2026-11-23
+last_updated: 2026-12-04
 ---
 
 # OutcomeIcon — Component Spec
@@ -139,7 +139,7 @@ _none_
 
 ## Performance
 
-- Bundle budget: 3 KB gzip for `./outcome-icon` in `.size-limit.json`.
+- Bundle budget: 2.31 KB gzip for `./outcome-icon` in `.size-limit.json`.
 - Runtime budget: none: two `requestAnimationFrame` ticks per replay.
 - Heavy parts: none.
 

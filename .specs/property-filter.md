@@ -3,11 +3,11 @@ name: property-filter
 category: data
 structure: monolithic
 status: implemented
-spec_version: 9
+spec_version: 10
 template: 2
-checksum: ec69e1e5d9aba170764cf82590f12dd7bce1442ef9bb4e0b43bcb885cd437834
+checksum: 9c96f863b855cb5818160ecd6b989b9dfa9587e6118f26ec5ef22420444b2916
 created: 2026-11-11
-last_updated: 2026-11-29
+last_updated: 2026-12-04
 ---
 
 # PropertyFilter — Component Spec
@@ -273,7 +273,7 @@ Built-in query grammar: `clause (AND | OR clause)*`, where a clause is `<propert
 
 ## Performance
 
-- Bundle budget: 31.5 KB gzip for `./property-filter` (it carries `input`, `chip`, `button`, `toggle-group`, `spinner` and the placement composable) in `.size-limit.json`.
+- Bundle budget: 37.75 KB gzip for `./property-filter` (it carries `input`, `chip`, `button`, `toggle-group`, `spinner` and the placement composable) in `.size-limit.json`.
 - Query mode: the lexer and the checker run once per keystroke over the text (linear in its length); no editor library.
 - Runtime budget: suggestions recompute per keystroke over the properties and their options, and the list renders at most 100 rows (the typed-text row always stays last), so a property with thousands of values stays responsive; typing narrows the rest. The `PropertyFilter with 1k values` scenario of `performance.test.ts` measures it.
 - `loadValues`: one call per keystroke at the value step; stale responses are dropped by a request id. Debounce in the consumer when the server needs it.

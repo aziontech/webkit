@@ -3,11 +3,11 @@ name: trace
 category: code
 structure: monolithic
 status: implemented
-spec_version: 9
+spec_version: 10
 template: 2
-checksum: c9b3557688c4e7994999af7961816dd8a385f26add3cde96e478299f1de836f5
+checksum: bdce5b7935d6cc853bc653a7ef3a9801d39a82053a6553ce9491b1573fda3013
 created: 2026-11-11
-last_updated: 2026-11-27
+last_updated: 2026-12-04
 ---
 
 # Trace — Component Spec
@@ -228,7 +228,7 @@ _none_ — the search, the axis, the rows and the details are fixed parts.
 
 ## Performance
 
-- Bundle budget: 36.3 KB gzip for the initial chunk of `./trace` (it carries `input`, `button`, `copy-button`, `tag`, `toggle-group`, `empty-state` and `skeleton`) in `.size-limit.json`; the minimap, events, slowest flag and critical path add no dependency; the view switch adds `toggle-group`, whose `cn` (tailwind-merge) most apps already load through other components.
+- Bundle budget: 36.4 KB gzip for the initial chunk of `./trace` (it carries `input`, `button`, `copy-button`, `tag`, `toggle-group`, `empty-state` and `skeleton`) in `.size-limit.json`; the minimap, events, slowest flag and critical path add no dependency; the view switch adds `toggle-group`, whose `cn` (tailwind-merge) most apps already load through other components.
 - Runtime budget: the tree and the visible rows recompute per search keystroke, toggle or zoom step; the minimap draws one line per span with no per-frame work while idle. The `Trace with 1k spans: mount and search` scenario of `performance.test.ts` holds it to its budget in `perf-budgets.json`; the critical path is one walk over the tree per change of `spans` (each span visited once, its children sorted once) and self time one sweep over a span's sorted children; the trace length is a reduce, never a spread, so very long traces do not hit the argument limit.
 - Heavy parts: none; no virtualisation (a trace with thousands of spans should be paged by the product).
 

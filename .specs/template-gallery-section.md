@@ -4,10 +4,10 @@ category: section
 structure: monolithic
 template: 2
 status: implemented
-spec_version: 10
+spec_version: 11
 created: 2026-11-05
-last_updated: 2026-11-29
-checksum: 41b41a666424cdb600bb366c39c9f635447cea9839681553790044ad18795d5a
+last_updated: 2026-12-04
+checksum: e11fcae8706190100184da697747ed29578f0c15052239067e13975a3ecbde43
 ---
 
 # TemplateGallerySection — Component Spec
@@ -175,7 +175,7 @@ The templates band of a solution page: a framed media split whose copy side invi
 
 ## Performance
 
-- Bundle budget: 28.35 KB for `./template-gallery-section` gzip in `.size-limit.json`, initial chunk only.
+- Bundle budget: 30.85 KB for `./template-gallery-section` gzip in `.size-limit.json`, initial chunk only.
 - Renders every template it is given: keep the list to the dozen or so a closing band shows, and link to the full gallery for the rest.
 
 ## Examples

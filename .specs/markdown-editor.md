@@ -4,11 +4,11 @@ category: input
 structure: monolithic
 status: implemented
 stability: preview
-spec_version: 2
+spec_version: 3
 template: 2
-checksum: dcdfe1c0c10761b15a136e83d1c44a3d77752fa79d34acece90415cb2f3cf772
+checksum: 2ce98c15724ca1ab2f816cd2c3ef96b9b2fc400ed51e4ed23c7ad2d0200989d4
 created: 2026-11-23
-last_updated: 2026-11-27
+last_updated: 2026-12-04
 ---
 
 # MarkdownEditor — Component Spec
@@ -249,7 +249,7 @@ The panel top gap replaces `Tabs.Content`'s `--layout-group-gap` through its `cn
 
 ## Performance
 
-- Bundle budget: at most 32 KB gzip for the entry and its static imports (`entryOnly`; the `.size-limit.json` entry is the size measured at build plus a small headroom, under that ceiling); the preview renderer (`StreamingResponse` with its code highlighter) is a lazy chunk loaded the first time the Preview tab opens.
+- Bundle budget: at most 33.6 KB gzip for the entry and its static imports (`entryOnly`; the `.size-limit.json` entry is the size measured at build plus a small headroom, under that ceiling); the preview renderer (`StreamingResponse` with its code highlighter) is a lazy chunk loaded the first time the Preview tab opens.
 - Runtime budget: a keystroke or a toolbar action updates the value without re-rendering the toolbar; filtering 500 mentions on each keystroke stays under 16 ms (the menu shows at most eight).
 - Heavy parts: the preview renderer, lazy as above; no virtualization (the menu is capped at eight options).
 

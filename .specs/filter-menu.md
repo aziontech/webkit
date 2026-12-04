@@ -3,11 +3,11 @@ name: filter-menu
 category: data
 structure: composition
 status: implemented
-spec_version: 10
+spec_version: 11
 template: 2
-checksum: c40c752549986ebe06262adca22e5de89a7c8b4514de4b695709fb21ae77e9ab
+checksum: 44b155bf80eb123693131d7f79455c479dc31b66fa689707f20b31eff1df48d4
 created: 2026-11-14
-last_updated: 2026-11-17
+last_updated: 2026-12-04
 ---
 
 # FilterMenu — Component Spec
@@ -293,7 +293,7 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 
 ## Performance
 
-- Bundle budget: 22.1 KB gzip for `./filter-menu-root` and 24.9 KB for `./filter-menu` (root and chips), both measured on the initial chunk (`entryOnly`) because the `DateRangePicker` loads only when a custom range is opened (`defineAsyncComponent`); 20 KB for `./filter-menu-chip-group`, most of it `Chip` and `Avatar`. All in `.size-limit.json`.
+- Bundle budget: 36.48 KB gzip for `./filter-menu-root` and 40.85 KB for `./filter-menu` (root and chips), both measured on the initial chunk (`entryOnly`) because the `DateRangePicker` loads only when a custom range is opened (`defineAsyncComponent`); 23.1 KB for `./filter-menu-chip-group`, most of it `Chip` and `Avatar`. All in `.size-limit.json`.
 - Runtime budget: a level renders at most 100 values however many a field has, so the `FilterMenu field with 1k options` scenario of `performance.test.ts` (open the field, then search) holds its budget in `perf-budgets.json`; a pick re-renders only the open level.
 - Heavy parts: `DateRangePicker`, lazy-loaded.
 

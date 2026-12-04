@@ -3,11 +3,11 @@ name: app-layout
 category: layout
 structure: monolithic
 status: implemented
-spec_version: 9
+spec_version: 10
 template: 2
-checksum: cb1dc1c658e17c4bf89fb50ee9a4ec2aed665e589d4a1ee211f9a70711d27ecb
+checksum: 2dd530ed98d207731cb82985cbde20901f73a005718efff6b962d8f6af711ca3
 created: 2026-11-11
-last_updated: 2026-11-23
+last_updated: 2026-12-04
 ---
 
 # AppLayout — Component Spec
@@ -240,7 +240,7 @@ The only events are the `update:*` of the models above.
 
 ## Performance
 
-- Bundle budget: 30 KB gzip for `./app-layout` (it carries `drawer` and `icon-button`) in `.size-limit.json`.
+- Bundle budget: 24.8 KB gzip for `./app-layout` (it carries `drawer` and `icon-button`) in `.size-limit.json`.
 - Runtime budget: one `ResizeObserver`; resizing the split panel writes one inline size per pointer move.
 - Heavy parts: none.
 

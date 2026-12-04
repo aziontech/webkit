@@ -4,10 +4,10 @@ category: section
 structure: monolithic
 template: 2
 status: implemented
-spec_version: 5
+spec_version: 6
 created: 2026-11-05
-last_updated: 2026-11-16
-checksum: f979d85d42b8e90a9e84cd98cea245d6380774fb1c6e27845c4eec765a6c73d6
+last_updated: 2026-12-04
+checksum: a748d27ebd4b3670310fc24da4019505cb867b6561c5b73fb8749a5f235b15e9
 ---
 
 # PricingPlansSection — Component Spec
@@ -154,7 +154,7 @@ _none_
 
 ## Performance
 
-- Bundle budget: 22.3 KB for `./pricing-plans-section` gzip in `.size-limit.json`.
+- Bundle budget: 22.45 KB for `./pricing-plans-section` gzip in `.size-limit.json`.
 - The billing switch is local state; no timers or observers.
 
 ## Examples

@@ -3,11 +3,11 @@ name: status-code
 category: content
 structure: monolithic
 status: implemented
-spec_version: 3
+spec_version: 4
 template: 2
-checksum: afb8368a2a79133bfb37387408663e20ee229ce4812a3b4a634dbaff92709148
+checksum: aeae9d15b315c1aabc379a55fe406b158aff683114bbe0e21ef2fc115d8d0c9a
 created: 2026-11-14
-last_updated: 2026-11-16
+last_updated: 2026-12-04
 ---
 
 # StatusCode — Component Spec
@@ -131,7 +131,7 @@ _none_ — the method and the code are data and are never translated; the compon
 
 ## Performance
 
-- Bundle budget: 1.7 KB gzip for `./status-code` in `.size-limit.json` (the class mapping plus `Tag`).
+- Bundle budget: 1.62 KB gzip for `./status-code` in `.size-limit.json` (the class mapping plus `Tag`).
 - Runtime budget: one computed per instance, no watchers or listeners; a request log of 1,000 rows renders 1,000 tags (covered by the 1k-row test in `status-code.test.ts`).
 - Heavy parts: none.
 

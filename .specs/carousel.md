@@ -3,9 +3,9 @@ name: carousel
 category: content
 structure: composition
 status: implemented
-spec_version: 6
+spec_version: 7
 template: 2
-checksum: 11d3e1b339d5cccac8f9ed41fd6b037fa96582511861a3d32b8acaab4cd30e33
+checksum: 3149b263fe1351a335a77225aefc24571d354603530d67bc82fe46221952669f
 created: 2026-09-22
 last_updated: 2026-12-04
 ---
@@ -185,7 +185,7 @@ The compound `./carousel` also exports `useCarouselContext` and the `CarouselCon
 ## Performance
 
 - Native scrolling and CSS scroll snap; one scroll listener (passive), one `ResizeObserver` and three window pointer listeners, all released on scope dispose.
-- Bundle budget: `carousel-root` 3.85 KB gzip in `.size-limit.json`.
+- Bundle budget: `carousel-root` 4.1 KB, `carousel` 6.95 KB (the compound), `carousel-item` 0.7 KB, `carousel-previous` and `carousel-next` 3.9 KB each, gzip in `.size-limit.json`.
 
 ## Examples
 

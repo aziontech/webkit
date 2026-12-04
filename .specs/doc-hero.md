@@ -3,11 +3,11 @@ name: doc-hero
 category: docs
 structure: monolithic
 status: implemented
-spec_version: 3
+spec_version: 4
 template: 2
-checksum: 4165cd5f623e01cdf12d3307ba31c29ba6071b652173b0ce03fd47b2c296886d
+checksum: 32073f7268f911256a4df4dfa076e372f43736277861e14bdd1bff95528bcb14
 created: 2026-11-12
-last_updated: 2026-11-15
+last_updated: 2026-12-04
 ---
 
 # DocHero — Component Spec
@@ -137,7 +137,7 @@ _none_
 
 ## Performance
 
-- Bundle budget: 1 KB gzip for `./doc-hero` in `.size-limit.json`.
+- Bundle budget: 0.75 KB gzip for `./doc-hero` in `.size-limit.json`.
 - Runtime budget: none; static.
 
 ## Examples

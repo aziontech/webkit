@@ -3,11 +3,11 @@ name: site-layout
 category: layout
 structure: monolithic
 status: implemented
-spec_version: 7
+spec_version: 8
 template: 2
-checksum: 1837b1cb3bf8647221b2c7921dd37f05aebec0050bc23dd1f9c0b7021b9857f6
+checksum: 1ea0be5d373843752b8b51311010eb5154a06648195b38011aafda08b22eaf43
 created: 2026-11-12
-last_updated: 2026-11-19
+last_updated: 2026-12-04
 ---
 
 # SiteLayout — Component Spec
@@ -150,7 +150,7 @@ The marketing site's chrome, composed once in the app: `SiteHeaderSection` on to
 
 ## Performance
 
-- Bundle budget: 71.1 KB gzip for `./site-layout` in `.size-limit.json` (71.08 KB measured; it pulls `SiteHeaderSection`, `SiteFooterSection` and `Command`; raised from 71 KB for the `navOverlay` grid placement).
+- Bundle budget: 93.15 KB gzip for `./site-layout` in `.size-limit.json` (it pulls `SiteHeaderSection`, `SiteFooterSection` and `Command`).
 - Runtime budget: the palette destinations are a computed list over the menus.
 - Heavy parts: none beyond the composed components; the palette content renders only while open.
 

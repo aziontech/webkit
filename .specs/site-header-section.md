@@ -3,10 +3,10 @@ name: site-header-section
 category: section
 structure: monolithic
 status: implemented
-spec_version: 6
+spec_version: 7
 created: 2026-11-05
-last_updated: 2026-11-24
-checksum: 4a17d8c20c1cb3a3ea12e0a9f62bf791c628a22463d1ce86bfa94e066d43c91a
+last_updated: 2026-12-04
+checksum: 5cef0714dad634fd6ae0e9cf570fff736843c5290d983faf2c8d508b5514901e
 template: 2
 ---
 
@@ -179,7 +179,7 @@ The marketing site's own navigation: a sticky bar with the Azion mark, the mega-
 
 ## Performance
 
-- Bundle budget: 55.95 KB gzip, the `.size-limit.json` entry `site-header-section` (it carries `navigation-menu`, `sidebar-menu`, `drawer` and `app-header`).
+- Bundle budget: 61.45 KB gzip, the `.size-limit.json` entry `site-header-section` (it carries `navigation-menu`, `sidebar-menu`, `drawer` and `app-header`).
 - Runtime budget: one resize listener and one media query, both removed on dispose.
 - Heavy parts: none; the panels render on open.
 

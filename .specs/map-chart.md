@@ -3,11 +3,11 @@ name: map-chart
 category: chart
 structure: monolithic
 status: implemented
-spec_version: 4
+spec_version: 5
 template: 2
-checksum: 6137dafe0e2b8964997baaa78f6d485a0f7bbf2f77c74a5227ebc3ea64b2b829
+checksum: f20f0c3290ec25044070bf952d8cca5d37628dca08df27d7e11a85c1d5bb0ea6
 created: 2026-11-11
-last_updated: 2026-11-27
+last_updated: 2026-12-04
 ---
 
 # MapChart — Component Spec
@@ -191,7 +191,7 @@ The function props (`formatValue`) and the events stay Vue. `DocMarkdown` and th
 
 ## Performance
 
-- Bundle budget: `map-chart` 17.5 KB gzip for the initial chunk (the land grid is ~5 KB of it); the country shapes are a separate async chunk of ~4.7 KB gzip, loaded only when `regions` is set.
+- Bundle budget: `map-chart` 18 KB gzip for the initial chunk (the land grid is ~5 KB of it); the country shapes are a separate async chunk of ~4.7 KB gzip, loaded only when `regions` is set.
 - Runtime budget: every country plus 1,000 bubbles mount and walk within the `map-chart-1k-points` scenario of `perf-budgets.json`; no per-frame work, and the colour domain is a loop, never an argument spread.
 - Heavy parts: country shapes, lazy (`import('./map-chart-countries')`). They are derived from Natural Earth country polygons (public domain) through the Console Kit map data, sampled onto the `NetworkMap` dot grid.
 

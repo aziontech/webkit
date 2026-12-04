@@ -3,11 +3,11 @@ name: gauge-chart
 category: chart
 structure: monolithic
 status: implemented
-spec_version: 7
+spec_version: 8
 template: 2
-checksum: a0c1d65a130af03a722e5398cb61efb16bfb139d57b3793955729fd458fe229e
+checksum: 9d920e333b3ade6c0f9a550c5e4318bbc833adef194d255ae0de00b4d96bc67c
 created: 2026-11-11
-last_updated: 2026-11-27
+last_updated: 2026-12-04
 ---
 
 # GaugeChart — Component Spec
@@ -202,7 +202,7 @@ The function props (`formatValue`) and the events stay Vue. `DocMarkdown` and th
 
 ## Performance
 
-- Bundle budget: `gauge-chart` 11 KB gzip (`.size-limit.json`; most of it is the shared Alert, EmptyState and Skeleton).
+- Bundle budget: `gauge-chart` 10.48 KB gzip (`.size-limit.json`; most of it is the shared Alert, EmptyState and Skeleton).
 - Runtime budget: none: static.
 - Heavy parts: none.
 

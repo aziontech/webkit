@@ -3,11 +3,11 @@ name: stat-tile-group
 category: chart
 structure: monolithic
 status: implemented
-spec_version: 6
+spec_version: 7
 template: 2
-checksum: 85233e113e21d02e48211a3d3f97d27ad17ee6a7d919cca8eadd96d027d3d098
+checksum: b7a770f43644bfa3c8014d0be7c236168bd00ef2e8b12f4821899979b3e3fbe8
 created: 2026-11-12
-last_updated: 2026-11-27
+last_updated: 2026-12-04
 ---
 
 # StatTileGroup — Component Spec
@@ -170,7 +170,7 @@ _No events — the group is layout; each tile is content._
 
 ## Performance
 
-- Bundle budget: 0.75 KB gzip for `./stat-tile-group` in `.size-limit.json` (a provide and one grid; `StatTile` is the consumer's own import).
+- Bundle budget: 0.73 KB gzip for `./stat-tile-group` in `.size-limit.json` (a provide and one grid; `StatTile` is the consumer's own import).
 - Runtime budget: none.
 - Heavy parts: none.
 

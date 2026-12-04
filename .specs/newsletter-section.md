@@ -3,10 +3,10 @@ name: newsletter-section
 category: section
 structure: monolithic
 status: implemented
-spec_version: 9
+spec_version: 10
 created: 2026-11-05
-last_updated: 2026-11-17
-checksum: 503fc8ec03755602a5f1867c326be14615fab0e8f34f049c3065149087491072
+last_updated: 2026-12-04
+checksum: 29763d75a586fd136b1a2cc744d75ad67fcb7b0c1411d256eabd02870dec2b88
 template: 2
 ---
 
@@ -175,7 +175,7 @@ The ask, the button label and every message are props from the page JSON (`title
 
 ## Performance
 
-- Bundle budget: 15 KB gzip, the `.size-limit.json` entry `newsletter-section`.
+- Bundle budget: 14.7 KB gzip, the `.size-limit.json` entry `newsletter-section`.
 - Runtime budget: validation runs on submit only.
 - Heavy parts: none.
 

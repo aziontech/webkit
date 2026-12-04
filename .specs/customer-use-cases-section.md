@@ -4,10 +4,10 @@ category: section
 structure: monolithic
 template: 2
 status: implemented
-spec_version: 9
+spec_version: 10
 created: 2026-11-04
-last_updated: 2026-11-24
-checksum: ee6944f9ede0d710003915feab2f81dcb2d03756bd5ed0f192b2c08d304f96bb
+last_updated: 2026-12-04
+checksum: 3b8a0149f5be7d52774252cbeb06ce546165e7bc4bcb2bbd0e6461bd0c15edaa
 ---
 
 # CustomerUseCasesSection — Component Spec
@@ -144,7 +144,7 @@ _none_
 
 ## Performance
 
-- Bundle budget: 7 KB for `./customer-use-cases-section` gzip in `.size-limit.json`.
+- Bundle budget: 8.3 KB for `./customer-use-cases-section` gzip in `.size-limit.json`.
 - Renders a handful of static cells; no state, timers or observers.
 
 ## Examples

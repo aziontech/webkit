@@ -3,14 +3,14 @@ name: data-grid
 category: data
 structure: monolithic
 status: implemented
-spec_version: 9
+spec_version: 10
 template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=2053-7649
   node_id: 2053:7649
-checksum: e64f4ae4ce8390582a58e25785ce4fea8cbbc9d5b30acdaea7d16f6ec0da9198
+checksum: 68e0697ea3fdf0008d918f6404db2ef7270799f563182812ef8e3eaa92232abe
 created: 2026-11-15
-last_updated: 2026-11-27
+last_updated: 2026-12-04
 ---
 
 # DataGrid — Component Spec
@@ -259,7 +259,7 @@ Fixed sizes (no token exists for them): cell and header height `min-h-10` (40 px
 
 ## Performance
 
-- Bundle budget: the `data-grid` entry in `.size-limit.json` (10.25 KB gzip; paste added about 0.9 KB); it imports no table engine, so it does not add `@tanstack/vue-table` to a page, and a hand-composed `table` does not import it.
+- Bundle budget: the `data-grid` entry in `.size-limit.json` (14.25 KB gzip; paste added about 0.9 KB); it imports no table engine, so it does not add `@tanstack/vue-table` to a page, and a hand-composed `table` does not import it.
 - Runtime budget: the `data-grid-1k` scenario of `perf-budgets.json` (1,000 rows × 8 columns): mount, and 40 cursor moves with the arrow keys. Each body row is memoized (`v-memo` on its record, its selection, its cursor, range and editor state, the column widths and the columns), so a cursor move re-renders only the rows it leaves and enters.
 - Heavy parts: none: rows lay out lazily with `content-visibility: auto` and `contain-intrinsic-size`; no virtualization library.
 

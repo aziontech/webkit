@@ -3,11 +3,11 @@ name: copy-text
 category: content
 structure: monolithic
 status: implemented
-spec_version: 3
+spec_version: 4
 template: 2
-checksum: dcad239f75641bc8522c3a4a3e4d1ee92b3b308356804bbb7e1abbca7006cde3
+checksum: 144e47a89e76b21035597ebf7b714c640e1b83a435e8a1d2218f992f13232c33
 created: 2026-11-16
-last_updated: 2026-11-25
+last_updated: 2026-12-04
 ---
 
 # Copy Text — Component Spec
@@ -150,7 +150,7 @@ CopyText shows one code value (a CSS custom property, a utility class, a CNAME, 
 
 ## Performance
 
-- Bundle budget: `.size-limit.json` entry `copy-text`, 10 KB gzip (CopyButton's 9.5 KB plus the wrapper; the manual-copy popover stays an async chunk).
+- Bundle budget: `.size-limit.json` entry `copy-text`, 6.15 KB gzip (CopyButton plus the wrapper; the manual-copy popover stays an async chunk).
 - Runtime budget: none: static; one timer owned by `CopyButton`.
 - Heavy parts: none beyond CopyButton's lazy fallback popover.
 

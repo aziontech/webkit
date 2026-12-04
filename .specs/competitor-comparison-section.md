@@ -3,11 +3,11 @@ name: competitor-comparison-section
 category: section
 structure: monolithic
 status: implemented
-spec_version: 6
+spec_version: 7
 template: 2
 created: 2026-11-05
-last_updated: 2026-11-24
-checksum: bf816e2a49519481567d024940703c792981b7dfddd06a8ea9883f8f9bc969c1
+last_updated: 2026-12-04
+checksum: f71905e22e7af5b8b9e2da81de2141c0301b81d6052fca3214e4b07debf9bd2b
 ---
 
 # CompetitorComparisonSection — Component Spec
@@ -174,7 +174,7 @@ _none_
 
 ## Performance
 
-- Bundle budget: 23.1 KB gzip for the initial chunk of `./competitor-comparison-section` in `.size-limit.json` (`entryOnly`); the competitor registry and its logo files are a separate chunk, fetched only when a competitor comes with a name and no logo.
+- Bundle budget: 21.35 KB gzip for the initial chunk of `./competitor-comparison-section` in `.size-limit.json` (`entryOnly`); the competitor registry and its logo files are a separate chunk, fetched only when a competitor comes with a name and no logo.
 - Runtime budget: one table; a few dozen rows.
 - Heavy parts: the competitor registry, loaded on demand after mount.
 

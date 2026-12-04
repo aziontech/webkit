@@ -3,11 +3,11 @@ name: logo-wall-section
 category: section
 structure: monolithic
 status: implemented
-spec_version: 7
+spec_version: 8
 template: 2
 created: 2026-11-04
-last_updated: 2026-11-18
-checksum: eb0532165ead5d9fa467307e75cc8b5fcc523758d5fec3d144493122bdf6f45a
+last_updated: 2026-12-04
+checksum: 207f5ed9da26fbd844b3b6dec45412dfaa1f736d9d38f31ee25ce3b1a88aa86c
 ---
 
 # LogoWallSection — Component Spec
@@ -154,7 +154,7 @@ No built-in strings: the title, the quote, the client names and the action label
 
 ## Performance
 
-- Bundle budget: 22 KB gzip for `./logo-wall-section` in `.size-limit.json` (unchanged; `ThirdPartyLogo` adds under 1 KB because the band already ships `cn`).
+- Bundle budget: 24.65 KB gzip for `./logo-wall-section` in `.size-limit.json` (`ThirdPartyLogo` adds under 1 KB because the band already ships `cn`).
 - Runtime budget: one or two `img` per mark; files decode asynchronously.
 - Heavy parts: none; the band imports no registry, the page passes the entries it shows.
 

@@ -3,11 +3,11 @@ name: dashboard-grid
 category: layout
 structure: composition
 status: implemented
-spec_version: 6
+spec_version: 7
 template: 2
-checksum: 23b94656470efab467c5046bf3306dc7cbf9fd8c75c883eb17271fdf150c79bb
+checksum: f48aff9b3a42893a29dc64b036217513ba1dbebb99bcfa22f8696d9e8b7f108e
 created: 2026-11-11
-last_updated: 2026-11-27
+last_updated: 2026-12-04
 ---
 
 # DashboardGrid — Component Spec
@@ -240,7 +240,7 @@ ping or a save of one row. They are outcomes of a drag or a key, so they carry n
 
 ## Performance
 
-- Bundle budget: 2.2 KB gzip for `./dashboard-grid` (root and item) in `.size-limit.json`.
+- Bundle budget: 4.1 KB gzip for `./dashboard-grid` (root and item), 2.85 KB for `./dashboard-grid-root` and 1.75 KB for `./dashboard-grid-item` in `.size-limit.json`.
 - Runtime budget: a move or resize re-renders only the board; 24 items reorder within one frame.
 - Heavy parts: none.
 

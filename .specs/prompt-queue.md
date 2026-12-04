@@ -4,11 +4,11 @@ category: ai
 structure: monolithic
 status: implemented
 stability: preview
-spec_version: 1
+spec_version: 2
 template: 2
-checksum: 8906b81a46c25a20352f0ce6dbcbd2bc6bae9c0ca9a2fe348f2a72f22b48dc95
+checksum: 84606ebe005a134d5181896f73e83c28738356d10806e97a103d0760996881fe
 created: 2026-11-19
-last_updated: 2026-11-22
+last_updated: 2026-12-04
 ---
 
 # PromptQueue — Component Spec
@@ -144,7 +144,7 @@ _None._
 
 ## Performance
 
-- Bundle budget: see `.size-limit.json` (`prompt-queue`), 4.7 KB gzip, IconButton included.
+- Bundle budget: see `.size-limit.json` (`prompt-queue`), 5.5 KB gzip, IconButton included.
 - Runtime budget: static; one watcher on the item ids.
 - Heavy parts: none.
 

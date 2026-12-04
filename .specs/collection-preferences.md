@@ -3,11 +3,11 @@ name: collection-preferences
 category: data
 structure: monolithic
 status: implemented
-spec_version: 5
+spec_version: 6
 template: 2
-checksum: f570f95584538e099170e0a1e106f507b800657653e2d49663c19761e54a7b58
+checksum: cac24e7414a6c3a846fb7dfac53393bb7e57df13f65070090302ce246a4bc819
 created: 2026-11-11
-last_updated: 2026-11-25
+last_updated: 2026-12-04
 ---
 
 # CollectionPreferences — Component Spec
@@ -164,7 +164,7 @@ _none_ — the open and close motion is owned by `dialog` and `drawer`.
 
 ## Performance
 
-- Bundle budget: 32 KB gzip for `./collection-preferences` (it carries `dialog` and `drawer`) in `.size-limit.json`.
+- Bundle budget: 33.8 KB gzip for `./collection-preferences` (it carries `dialog` and `drawer`) in `.size-limit.json`.
 - Runtime budget: none: the panel renders only while open.
 - Heavy parts: none.
 

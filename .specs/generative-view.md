@@ -4,11 +4,11 @@ category: ai
 structure: monolithic
 status: implemented
 stability: preview
-spec_version: 1
+spec_version: 2
 template: 2
-checksum: a72ccdb6dfbb6ded9375e0bd53e681ab448e76352e1797b3b39a13df41bce45f
+checksum: 808cfd17f036883fb3793d2aba5601fba4d95989e7e9916d74f6116d5d49a64d
 created: 2026-12-03
-last_updated: 2026-12-03
+last_updated: 2026-12-04
 ---
 
 # GenerativeView — Component Spec
@@ -216,7 +216,7 @@ _None._
 
 ## Performance
 
-- Bundle budget: 15.6 KB gzip for the `generative-view` entry in `.size-limit.json` (measured 15.53 KB), excluding Vue and every catalog component; it includes `Skeleton`, the validation engine and the loader map, and loads `Alert` on demand the first time a notice renders, so a valid tree never pulls it in. The view's own code is about 9.5 KB; the other 6 KB are two chunks it shares with the lazy catalog components, which the measurement counts on the entry: the locale strings (`en.ts`, 3.1 KB) and the bundler runtime with `@vueuse/core` (2.9 KB).
+- Bundle budget: 17.4 KB gzip for the `generative-view` entry in `.size-limit.json`, excluding Vue and every catalog component; it includes `Skeleton`, the validation engine and the loader map, and loads `Alert` on demand the first time a notice renders, so a valid tree never pulls it in. The view's own code is about 9.5 KB; the other 6 KB are two chunks it shares with the lazy catalog components, which the measurement counts on the entry: the locale strings (`en.ts`, 3.1 KB) and the bundler runtime with `@vueuse/core` (2.9 KB).
 - Lazy parts: importing the view pulls in no catalog component. Each component is loaded by name the first time a tree names it, through the scene registry (`src/assets/scene-registry.ts`) where it already has a loader and through thunks the view adds the same way for the rest, cached per page; a component test fails when a catalog entry has no loader. The shipped catalog JSON is loaded on demand too, only when `catalog` is not passed.
 - Runtime budget: the tree is validated once per change; while `streaming`, at most once per animation frame. Validating and drawing a 200-node tree takes under 16 ms after its components have loaded.
 

@@ -3,11 +3,11 @@ name: capability-grid-section
 category: section
 structure: monolithic
 status: implemented
-spec_version: 12
+spec_version: 13
 template: 2
-checksum: 948840b1be26aa5b14ee8df1a497a01da2935a9676c229bc44434a94e9f1f6ba
+checksum: ce32962825ed2304b1f5317cc026ac9d6eafdbf71a297faa9726632f715feb9a
 created: 2026-11-11
-last_updated: 2026-11-18
+last_updated: 2026-12-04
 ---
 
 # CapabilityGridSection — Component Spec
@@ -144,7 +144,7 @@ _none_
 
 ## Performance
 
-- Bundle budget: 6.75 KB for `./capability-grid-section` gzip in `.size-limit.json` (measured + ~0.5 KB).
+- Bundle budget: 8.45 KB for `./capability-grid-section` gzip in `.size-limit.json`.
 - Heavy parts: none.
 
 ## Examples

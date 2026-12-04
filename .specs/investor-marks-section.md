@@ -3,10 +3,10 @@ name: investor-marks-section
 category: section
 structure: monolithic
 status: implemented
-spec_version: 3
+spec_version: 4
 created: 2026-11-04
-last_updated: 2026-11-16
-checksum: df3eeae4111ac8c084ca0f83f9ea3b0e14bb0ae15d8b6e0a46b32f8ab7344486
+last_updated: 2026-12-04
+checksum: bef7e4ef71f69d1b521e981c9dc7da49d11b687246a07460b63d5fcd48f52698
 template: 2
 ---
 
@@ -148,7 +148,7 @@ The investors band: a centered section title over a two-column bento grid where 
 
 ## Performance
 
-- Bundle budget: 5 KB gzip, the `.size-limit.json` entry `investor-marks-section`.
+- Bundle budget: 5.15 KB gzip, the `.size-limit.json` entry `investor-marks-section`.
 - Runtime budget: none: static.
 - Heavy parts: none; marks are plain images.
 

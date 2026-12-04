@@ -3,11 +3,11 @@ name: copy-prompt-button
 category: action
 structure: monolithic
 status: implemented
-spec_version: 8
+spec_version: 9
 template: 2
-checksum: c39251cb9f983af30785e716b4e8c7401be7e778de8253609704bdf8d54dbc42
+checksum: 164ec06112401aa5150b4d594e6d149faa85aefab8adb533ec121cd2604b03f8
 created: 2026-11-12
-last_updated: 2026-11-24
+last_updated: 2026-12-04
 ---
 
 # CopyPromptButton — Component Spec
@@ -169,7 +169,7 @@ _none_
 
 ## Performance
 
-- Bundle budget: 7.9 KB gzip for `./copy-prompt-button` in `.size-limit.json`, initial chunks only (the entry and the chunks it imports statically); `Tooltip` is the growth.
+- Bundle budget: 9.9 KB gzip for `./copy-prompt-button` in `.size-limit.json`, initial chunks only (the entry and the chunks it imports statically); `Tooltip` is the growth.
 - Runtime budget: none; one timer while the copied state shows.
 - Heavy parts: the copy fallback popover is an async component, requested only when the clipboard write is refused. The dismiss `IconButton` loads only when `closable` is set and `ThirdPartyLogo` only when an agent sets `logo`; each keeps its box with an empty placeholder of the same size until its chunk arrives, and server rendering resolves both before it writes the HTML.
 

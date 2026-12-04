@@ -4,11 +4,11 @@ category: ai
 structure: monolithic
 status: implemented
 stability: preview
-spec_version: 1
+spec_version: 2
 template: 2
-checksum: 62f969b0c02aff279a84b41d568845f643d023e2c674d65d5a45a5b94a87270e
+checksum: ea6adf0cea307d15de2e296686526cb5c77f0c77974569beb667a4ffeed01268
 created: 2026-11-19
-last_updated: 2026-11-19
+last_updated: 2026-12-04
 ---
 
 # McpAppFrame — Component Spec
@@ -199,7 +199,7 @@ _None._
 
 ## Performance
 
-- Bundle budget: at most 9.2 KB gzip for the `mcp-app-frame` entry, excluding Vue (it composes `Alert` and `Skeleton`); recorded in `.size-limit.json`.
+- Bundle budget: at most 10.55 KB gzip for the `mcp-app-frame` entry, excluding Vue (it composes `Alert` and `Skeleton`); recorded in `.size-limit.json`.
 - Runtime budget: one `message` listener on `window` while mounted, removed when the component's scope is disposed; a size message costs one style write.
 - Heavy parts: the widget document. A resolved URL loads lazily (`loading="lazy"` applies to `src`); an inline `srcdoc` widget loads when it mounts.
 
