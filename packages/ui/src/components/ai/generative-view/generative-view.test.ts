@@ -530,6 +530,34 @@ describe('GenerativeView', () => {
     expect(link.rel).toBe('noopener noreferrer')
   })
 
+  it('saves generated text as a blob in the same tab and revokes it only after a delay', async () => {
+    const clicked = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+    const revoked = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {})
+    const result = view({
+      tree: [
+        {
+          component: 'FilePreview',
+          props: { fileName: 'notes.txt', mimeType: 'text/plain', content: 'Hello' }
+        }
+      ]
+    })
+    const button = await waitFor(() => result.getByTestId('file-preview__download'))
+    vi.useFakeTimers()
+    try {
+      button.click()
+      expect(clicked).toHaveBeenCalledTimes(1)
+      const link = clicked.mock.contexts[0] as HTMLAnchorElement
+      expect(link.href.startsWith('blob:')).toBe(true)
+      expect(link.target).toBe('')
+      vi.advanceTimersByTime(1000)
+      expect(revoked).not.toHaveBeenCalled()
+      vi.advanceTimersByTime(10000)
+      expect(revoked).toHaveBeenCalledWith(link.href)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('has a loader for every entry of the shipped catalog', async () => {
     const names = Object.keys(catalog.components)
     expect(names.filter((name) => !generativeViewLoader(name))).toEqual([])
