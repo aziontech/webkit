@@ -461,7 +461,7 @@ one that is.
 | `--layout-measure-site-header` | `var(--container-7xl)` |  | The column of the marketing site top bar. |
 | `--layout-measure-control` | `var(--container-3xs)` |  | The width of a form control in a form column; a create page widens it. |
 | `--layout-header-height` | `calc(var(--spacing) * 14)` |  | The height of the top header, which a full-height hero subtracts. |
-| `--layout-sticky-top` | `var(--layout-header-height)` |  | Where a sticky part inside the page stops: under the sticky header; 0 inside a scroller with no header above it. |
+| `--layout-sticky-top` | `var(--layout-header-height)` |  | Where a sticky part inside the page stops: under the sticky header; `0px` inside a scroller with no header above it (a length, never a bare 0: parts read it inside calc()). |
 | `--z-control` | `1` |  | Lifts a control above its neighbours, such as a focused input in a group. |
 | `--z-control-overlay` | `1100` |  | The layer of overlays: menus, popovers, dialogs, toasts. |
 | `--code-editor-line-height` | `1rem` |  | The line step of code in the code editor. |
@@ -25004,7 +25004,7 @@ The three toolbar controls `TableExportButton`, `TableRefreshButton` and `TableL
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including muted header text.
 - `motion-reduce:transition-none motion-reduce:transform-none` on animated states.
 - Pause, Stop, Hide (WCAG 2.2.2): the `TableLiveButton` dot pulses for as long as the live tail runs. The pulse is an essential status signal (it shows the stream is running, and stops when the stream stops), so it takes `animate-status-pulse` (the catalog's status pulse; `animate-pulse` is the Skeleton loading placeholder's); the user stops it with the same button, and `motion-reduce:animate-none` keeps it still.
-- Touch target ≥40×40 px on the sort button and row action controls.
+- Touch target ≥40×40 px on the sort button and row action controls. A `TableCellLink` link keeps its text height; on a coarse pointer a hidden `data-slot="touch-target"` span inside the anchor makes its hit area 44 px tall without moving the text (TT01). A blocked or plain label has no hit area.
 - Filter names: `TableFilter` hosts `FilterMenu` (its trigger counts the applied fields in its name) or `PropertyFilter` (a combobox named by `title`); see their specs.
 
 ## Examples
@@ -31744,7 +31744,7 @@ Exported types: `DashboardGridLayoutItem = { id: string; span: number; height?: 
 - The home link (`homeHref`) is a native anchor named by `homeAriaLabel` (locale fallback `footer.home`), so the logo link always has a name; the brand mark inside it is decoration of that name.
 - Contrast ≥4.5:1 for column titles and links on `--bg-canvas`.
 - `motion-reduce:transition-none` on the link color transition.
-- Touch target: text links are drawn at their text height with `--spacing-xs` between them on a fine pointer, and a hidden `data-slot="touch-target"` span inside the anchor makes each hit area at least 24 px tall (WCAG 2.5.8) without moving the text; on a coarse pointer each link is 44 px tall (`pointer-coarse:min-h-11`) and the column drops its gap, so the links tile the column without overlapping.
+- Touch target: text links are drawn at their text height with `--spacing-xs` between them on a fine pointer, and a hidden `data-slot="touch-target"` span inside the anchor makes each hit area at least 24 px tall (WCAG 2.5.8) without moving the text; on a coarse pointer each link is at least 44 px tall and 44 px wide (`pointer-coarse:min-h-11 pointer-coarse:min-w-11`, so a short label such as `npm` still meets TT01) and the column drops its gap, so the links tile the column without overlapping.
 
 ## Examples
 

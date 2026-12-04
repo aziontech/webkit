@@ -3,11 +3,11 @@ name: table
 category: data
 structure: composition
 status: implemented
-spec_version: 29
+spec_version: 30
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=2053-7649
   node_id: 2053:7649
-checksum: 8b68189c154134530281c684ec219cea3c62aa04146dcdefd374a806ad3c4afb
+checksum: 9a64a4014f8cdc3853740137583b2251ece778ffe1ee7755ac4bd1360dd933af
 created: 2026-06-16
 last_updated: 2026-12-04
 ---
@@ -286,7 +286,7 @@ The root itself is static. `TableFilter` animates through the `FilterMenu` or `P
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including muted header text.
 - `motion-reduce:transition-none motion-reduce:transform-none` on animated states.
 - Pause, Stop, Hide (WCAG 2.2.2): the `TableLiveButton` dot pulses for as long as the live tail runs. The pulse is an essential status signal (it shows the stream is running, and stops when the stream stops), so it takes `animate-status-pulse` (the catalog's status pulse; `animate-pulse` is the Skeleton loading placeholder's); the user stops it with the same button, and `motion-reduce:animate-none` keeps it still.
-- Touch target ≥40×40 px on the sort button and row action controls.
+- Touch target ≥40×40 px on the sort button and row action controls. A `TableCellLink` link keeps its text height; on a coarse pointer a hidden `data-slot="touch-target"` span inside the anchor makes its hit area 44 px tall without moving the text (TT01). A blocked or plain label has no hit area.
 - Filter names: `TableFilter` hosts `FilterMenu` (its trigger counts the applied fields in its name) or `PropertyFilter` (a combobox named by `title`); see their specs.
 
 ## Examples

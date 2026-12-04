@@ -222,7 +222,8 @@ test.describe('demo flows', () => {
   test('on a phone the list shows each row status', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto(`${DEMOS}/resources`)
-    await expect(page.locator('[data-stacked]').getByText('Inactive').first()).toBeVisible()
+    await expect(page.getByRole('columnheader', { name: 'Status' })).toBeVisible()
+    await expect(page.getByRole('cell', { name: 'Inactive', exact: true }).first()).toBeVisible()
   })
 
   for (const width of [390, 1280]) {

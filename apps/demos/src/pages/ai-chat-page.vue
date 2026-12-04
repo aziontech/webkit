@@ -13,7 +13,7 @@
   import AssistantGeneratedView from '../components/assistant-generated-view.vue'
   import AssistantMetrics from '../components/assistant-metrics.vue'
   import { answerFor } from '../lib/assistant'
-  import { actionOutcome } from '../lib/assistant-actions'
+  import { actionOutcome, whenSettled } from '../lib/assistant-actions'
   import {
     assistantConnection,
     assistantTools,
@@ -125,7 +125,9 @@
       toast.warning(outcome.refused, { closable: true })
       return
     }
-    void sendMessage(outcome.prompt, { body: { model: modelKey.value, tools: toolKeys.value } })
+    void whenSettled(isLoading).then(() =>
+      sendMessage(outcome.prompt, { body: { model: modelKey.value, tools: toolKeys.value } })
+    )
   }
 </script>
 

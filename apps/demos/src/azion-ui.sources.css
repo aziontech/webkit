@@ -99,6 +99,7 @@
 @source "../node_modules/@aziontech/ui/src/components/ai/conversation/lib/conversation-dom.ts";
 @source "../node_modules/@aziontech/ui/src/components/ai/conversation/lib/conversation-scroll.ts";
 @source "../node_modules/@aziontech/ui/src/components/ai/feedback-reason-dialog/feedback-reason-dialog.vue";
+@source "../node_modules/@aziontech/ui/src/components/ai/generative-view/composables/use-generative-view-hold.ts";
 @source "../node_modules/@aziontech/ui/src/components/ai/generative-view/composables/use-generative-view-plan.ts";
 @source "../node_modules/@aziontech/ui/src/components/ai/generative-view/generative-view.vue";
 @source "../node_modules/@aziontech/ui/src/components/ai/generative-view/lib/components.ts";
@@ -108,6 +109,7 @@
 @source "../node_modules/@aziontech/ui/src/components/ai/generative-view/lib/loaders.ts";
 @source "../node_modules/@aziontech/ui/src/components/ai/generative-view/lib/placeholders.ts";
 @source "../node_modules/@aziontech/ui/src/components/ai/generative-view/lib/plan.ts";
+@source "../node_modules/@aziontech/ui/src/components/ai/generative-view/parts/generative-view-held.vue";
 @source "../node_modules/@aziontech/ui/src/components/ai/generative-view/parts/generative-view-node.vue";
 @source "../node_modules/@aziontech/ui/src/components/ai/generative-view/parts/generative-view-notice.vue";
 @source "../node_modules/@aziontech/ui/src/components/ai/lib/katex-renderer.ts";
@@ -470,6 +472,7 @@
 @source "../node_modules/@aziontech/ui/src/components/data/data-table/composables/use-data-table-resize.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/data-table/composables/use-data-table-row-focus.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/data-table/composables/use-data-table-row-heights.ts";
+@source "../node_modules/@aziontech/ui/src/components/data/data-table/composables/use-data-table-row-refocus.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/data-table/composables/use-data-table-row-tab-order.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/data-table/composables/use-data-table-rows.ts";
 @source "../node_modules/@aziontech/ui/src/components/data/data-table/composables/use-data-table-state.ts";
@@ -584,6 +587,7 @@
 @source "../node_modules/@aziontech/ui/src/components/feedback/spinner/spinner.vue";
 @source "../node_modules/@aziontech/ui/src/components/feedback/status-indicator/status-indicator.vue";
 @source "../node_modules/@aziontech/ui/src/components/feedback/toast/composables/use-toast-context.ts";
+@source "../node_modules/@aziontech/ui/src/components/feedback/toast/composables/use-toast-holds.ts";
 @source "../node_modules/@aziontech/ui/src/components/feedback/toast/composables/use-toast-regions.ts";
 @source "../node_modules/@aziontech/ui/src/components/feedback/toast/composables/use-toast-store.ts";
 @source "../node_modules/@aziontech/ui/src/components/feedback/toast/index.ts";
@@ -674,6 +678,7 @@
 @source "../node_modules/@aziontech/ui/src/components/input/markdown-editor/parts/markdown-editor-toolbar.vue";
 @source "../node_modules/@aziontech/ui/src/components/input/multi-select/index.ts";
 @source "../node_modules/@aziontech/ui/src/components/input/multi-select/injection-key.ts";
+@source "../node_modules/@aziontech/ui/src/components/input/multi-select/lib/value-key.ts";
 @source "../node_modules/@aziontech/ui/src/components/input/multi-select/multi-select-content/multi-select-content.vue";
 @source "../node_modules/@aziontech/ui/src/components/input/multi-select/multi-select-group/multi-select-group.vue";
 @source "../node_modules/@aziontech/ui/src/components/input/multi-select/multi-select-item/multi-select-item.vue";
@@ -698,6 +703,7 @@
 @source "../node_modules/@aziontech/ui/src/components/input/select/index.ts";
 @source "../node_modules/@aziontech/ui/src/components/input/select/injection-key.ts";
 @source "../node_modules/@aziontech/ui/src/components/input/select/lib/group-options.ts";
+@source "../node_modules/@aziontech/ui/src/components/input/select/parts/footer-scope.ts";
 @source "../node_modules/@aziontech/ui/src/components/input/select/parts/select-item-row.vue";
 @source "../node_modules/@aziontech/ui/src/components/input/select/parts/select-panel.vue";
 @source "../node_modules/@aziontech/ui/src/components/input/select/parts/select-trigger-button.vue";
@@ -724,6 +730,8 @@
 @source "../node_modules/@aziontech/ui/src/components/layout/app-header/injection-key.ts";
 @source "../node_modules/@aziontech/ui/src/components/layout/app-layout/app-layout.vue";
 @source "../node_modules/@aziontech/ui/src/components/layout/app-layout/composables/use-app-layout-storage.ts";
+@source "../node_modules/@aziontech/ui/src/components/layout/app-layout/composables/use-scroll-region-tab-stop.ts";
+@source "../node_modules/@aziontech/ui/src/components/layout/app-layout/lib/split-nudge.ts";
 @source "../node_modules/@aziontech/ui/src/components/layout/app-layout/parts/app-layout-split-panel.vue";
 @source "../node_modules/@aziontech/ui/src/components/layout/card-grid/card-grid.vue";
 @source "../node_modules/@aziontech/ui/src/components/layout/config-provider/config-provider.vue";
@@ -743,6 +751,7 @@
 @source "../node_modules/@aziontech/ui/src/components/layout/resizable/injection-key.ts";
 @source "../node_modules/@aziontech/ui/src/components/layout/resizable/resizable-pane/resizable-pane.vue";
 @source "../node_modules/@aziontech/ui/src/components/layout/resizable/resizable.vue";
+@source "../node_modules/@aziontech/ui/src/components/layout/save-bar/composables/use-status-announcement.ts";
 @source "../node_modules/@aziontech/ui/src/components/layout/save-bar/save-bar.vue";
 @source "../node_modules/@aziontech/ui/src/components/layout/scroll-area/composables/use-scroll-fade.ts";
 @source "../node_modules/@aziontech/ui/src/components/layout/scroll-area/composables/use-scroll-overflow.ts";
@@ -870,8 +879,10 @@
 @source "../node_modules/@aziontech/ui/src/components/overlay/panel/panel-footer.vue";
 @source "../node_modules/@aziontech/ui/src/components/overlay/panel/panel-header.vue";
 @source "../node_modules/@aziontech/ui/src/components/overlay/panel/panel.vue";
+@source "../node_modules/@aziontech/ui/src/components/overlay/parts/overlay-backdrop.vue";
 @source "../node_modules/@aziontech/ui/src/components/overlay/parts/overlay-trigger.vue";
 @source "../node_modules/@aziontech/ui/src/components/overlay/parts/trigger-host.ts";
+@source "../node_modules/@aziontech/ui/src/components/overlay/parts/use-modal-content.ts";
 @source "../node_modules/@aziontech/ui/src/components/overlay/popover/composables/use-popover-context.ts";
 @source "../node_modules/@aziontech/ui/src/components/overlay/popover/injection-key.ts";
 @source "../node_modules/@aziontech/ui/src/components/overlay/popover/popover-content/popover-content.vue";
@@ -880,6 +891,8 @@
 @source "../node_modules/@aziontech/ui/src/components/overlay/popover/popover-trigger/popover-trigger.vue";
 @source "../node_modules/@aziontech/ui/src/components/overlay/popover/popover.vue";
 @source "../node_modules/@aziontech/ui/src/components/overlay/shortcuts-dialog/shortcuts-dialog.vue";
+@source "../node_modules/@aziontech/ui/src/components/overlay/tooltip/lib/described-by.ts";
+@source "../node_modules/@aziontech/ui/src/components/overlay/tooltip/lib/focus-opens.ts";
 @source "../node_modules/@aziontech/ui/src/components/overlay/tooltip/lib/lazy-tooltip.ts";
 @source "../node_modules/@aziontech/ui/src/components/overlay/tooltip/lib/open-tooltip.ts";
 @source "../node_modules/@aziontech/ui/src/components/overlay/tooltip/lib/trigger-class.ts";
@@ -942,6 +955,10 @@
 @source "../node_modules/@aziontech/ui/src/composables/use-focus-trap/use-focus-trap.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-has-listener/index.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-has-listener/use-has-listener.ts";
+@source "../node_modules/@aziontech/ui/src/composables/use-holds-tabbable/index.ts";
+@source "../node_modules/@aziontech/ui/src/composables/use-holds-tabbable/use-holds-tabbable.ts";
+@source "../node_modules/@aziontech/ui/src/composables/use-inert-outside/index.ts";
+@source "../node_modules/@aziontech/ui/src/composables/use-inert-outside/use-inert-outside.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-item-registry/index.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-item-registry/use-item-registry.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-lazy-chunks/index.ts";
@@ -969,6 +986,7 @@
 @source "../node_modules/@aziontech/ui/src/composables/use-minute-clock/use-minute-clock.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-modal-overlay/index.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-modal-overlay/use-modal-overlay.ts";
+@source "../node_modules/@aziontech/ui/src/composables/use-modal-overlay/use-modal-return-focus.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-modal-root/index.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-modal-root/use-modal-root.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-open-state/index.ts";
@@ -1005,6 +1023,8 @@
 @source "../node_modules/@aziontech/ui/src/composables/use-unsaved-changes/composables/use-leave-dialog.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-unsaved-changes/index.ts";
 @source "../node_modules/@aziontech/ui/src/composables/use-unsaved-changes/use-unsaved-changes.ts";
+@source "../node_modules/@aziontech/ui/src/composables/use-window-inactive/index.ts";
+@source "../node_modules/@aziontech/ui/src/composables/use-window-inactive/use-window-inactive.ts";
 @source "../node_modules/@aziontech/ui/src/svg/azion/default/default.vue";
 @source "../node_modules/@aziontech/ui/src/svg/azion/min/min.vue";
 @source "../node_modules/@aziontech/ui/src/svg/azion/tagline/tagline.vue";
@@ -1024,6 +1044,7 @@
 @source "../node_modules/@aziontech/ui/src/utils/focus-invalid.ts";
 @source "../node_modules/@aziontech/ui/src/utils/generative.ts";
 @source "../node_modules/@aziontech/ui/src/utils/initials.ts";
+@source "../node_modules/@aziontech/ui/src/utils/leave-link.ts";
 @source "../node_modules/@aziontech/ui/src/utils/lib/ai-chat-attachments.ts";
 @source "../node_modules/@aziontech/ui/src/utils/lib/ai-chat-interrupts.ts";
 @source "../node_modules/@aziontech/ui/src/utils/lib/ai-chat-parts.ts";
@@ -1038,6 +1059,7 @@
 @source "../node_modules/@aziontech/ui/src/utils/safe-href.ts";
 @source "../node_modules/@aziontech/ui/src/utils/severity.ts";
 @source "../node_modules/@aziontech/ui/src/utils/slot-items.ts";
+@source "../node_modules/@aziontech/ui/src/utils/step-math.ts";
 @source "../node_modules/@aziontech/ui/src/utils/tabbable.ts";
 @source "../node_modules/@aziontech/ui/src/utils/text-direction.ts";
 @source "../node_modules/@aziontech/ui/src/utils/trigger-control.ts";
