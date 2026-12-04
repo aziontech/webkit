@@ -29,7 +29,7 @@
     },
     {
       "name": "WithSearchAndFooter",
-      "summary": "The `#search` and `#footer` slots on `<Select.Content>` host a filter input and a \"Create new\" action; the option list scrolls between them.",
+      "summary": "The `#search` and `#footer` slots on `<Select.Content>` host a filter input and an Add region action that adds the searched name, selects it and closes the list (unavailable, with its reason, while the search is empty); the option list scrolls between them.",
       "file": "with-search-and-footer.vue"
     },
     {
