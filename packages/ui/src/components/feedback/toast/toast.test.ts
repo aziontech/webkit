@@ -7,6 +7,7 @@ import Default from '../../../../examples/toast/default.vue'
 import ProgressExample from '../../../../examples/toast/progress.vue'
 import Severities from '../../../../examples/toast/severities.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
+import { tabbableIn } from '../../../utils/tabbable'
 import ConfigProvider from '../../layout/config-provider/config-provider.vue'
 import Toast, { toast, Toaster, ToastPlugin, useToast, useToastStore } from './index'
 import { edgeInset } from './lib/toast-layout'
@@ -690,6 +691,20 @@ describe('Toast', () => {
       })
     })
 
+    it('auto-dismiss pauses while the window is blurred and resumes when it is back (R2-A-7)', async () => {
+      await mountToaster({ position: 'bottom-end', duration: 300 })
+      toast('Saved', { duration: 300 })
+      await regionFor('bottom-end')
+      window.dispatchEvent(new Event('blur'))
+      await wait(600)
+      expect(useToastStore().toasts).toHaveLength(1)
+      window.dispatchEvent(new Event('focus'))
+      await vi.waitFor(() => expect(useToastStore().toasts).toHaveLength(0), {
+        timeout: 3000,
+        interval: 50
+      })
+    })
+
     it('Alt+T moves focus to the front toast action', async () => {
       const view = render({
         components: { Toaster },
@@ -758,6 +773,22 @@ describe('Toast', () => {
       await keyboardUser.keyboard('{Alt>}t{/Alt}')
       expect(document.activeElement).toBe(view.getByTestId('work'))
       expect(useToastStore().toasts).toHaveLength(1)
+    })
+    it('Tab past the last toast returns focus to where the hotkey came from (R2-A-7)', async () => {
+      const view = render({
+        components: { Toaster },
+        template: `<div><button type="button" data-testid="work">Work</button><button type="button">Next</button><Toaster :duration="0" /></div>`
+      })
+      await nextTick()
+      await nextTick()
+      toast('Saved', { action: { label: 'Undo', onClick: () => {} } })
+      const region = await regionFor('bottom-end')
+      view.getByTestId('work').focus()
+      await keyboardUser.keyboard('{Alt>}t{/Alt}')
+      const controls = tabbableIn(region!)
+      controls.at(-1)!.focus()
+      await keyboardUser.keyboard('{Tab}')
+      expect(document.activeElement).toBe(view.getByTestId('work'))
     })
   })
 

@@ -280,12 +280,12 @@ Same: hotkey to the newest toast (ours is `Alt+T`, Sonner's key, **Kept** UI-16)
 the focused toast; timers pause on hover and focus; polite region, assertive for `danger`; the
 region is a landmark only while it holds toasts.
 
-| UI SDK                                                   | Ours                                            | Gap                            | Result                                                                                         |
-| -------------------------------------------------------- | ----------------------------------------------- | ------------------------------ | ---------------------------------------------------------------------------------------------- |
-| After `Escape`, focus moves to the next toast, then back | always back, or to `body` when reached by `Tab` | focus lost with several toasts | **Fixed** (`use-toast-regions.ts`); `toast.test.ts` › moves focus to the next toast, then back |
-| The hotkey again returns focus to where it came from     | refocused the toast                             | missing                        | **Fixed**; `toast.test.ts` › Alt+T from inside the toasts returns focus                        |
-| `Tab` past the last toast goes back where it came from   | continues into the page                         | minor                          | **Left** (R1-L4-L7)                                                                            |
-| Timers pause while the window is hidden or blurred       | not done                                        | minor (WCAG 2.2.1)             | **Left** (R1-L4-L7)                                                                            |
+| UI SDK                                                   | Ours                                            | Gap                            | Result                                                                                                                             |
+| -------------------------------------------------------- | ----------------------------------------------- | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| After `Escape`, focus moves to the next toast, then back | always back, or to `body` when reached by `Tab` | focus lost with several toasts | **Fixed** (`use-toast-regions.ts`); `toast.test.ts` › moves focus to the next toast, then back                                     |
+| The hotkey again returns focus to where it came from     | refocused the toast                             | missing                        | **Fixed**; `toast.test.ts` › Alt+T from inside the toasts returns focus                                                            |
+| `Tab` past the last toast goes back where it came from   | continues into the page                         | minor                          | **Fixed** in R2 (R2-A-7, `use-toast-regions.ts`); `toast.test.ts` › Tab past the last toast returns focus                          |
+| Timers pause while the window is hidden or blurred       | not done                                        | minor (WCAG 2.2.1)             | **Fixed** in R2 (R2-A-7, pause reasons in `use-toast-store.ts`); `toast.test.ts` › auto-dismiss pauses while the window is blurred |
 
 ### Carousel (`carousel`)
 

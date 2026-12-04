@@ -95,13 +95,16 @@ export interface ToastStore {
   update: (id: string, patch: ToastEntryPatch) => void
   /** Remove one entry by id, or clear the whole stack when no id is given. */
   dismiss: (id?: string) => void
-  /** Pause every running auto-dismiss timer (e.g. while the stack is hovered). */
-  pause: () => void
-  /** Resume the paused timers, each with its remaining time. */
-  resume: () => void
+  /** Pause every running auto-dismiss timer (e.g. while the stack is hovered); `reason` names who holds the pause. */
+  pause: (reason?: ToastPauseReason) => void
+  /** Release one pause; the timers resume, each with its remaining time, once no reason holds them. */
+  resume: (reason?: ToastPauseReason) => void
   /** Set the default auto-dismiss time (ms) new toasts inherit (driven by the active Toaster's `duration`). */
   setDefaultDuration: (ms: number) => void
 }
+
+/** Who holds the timers: a pointer or focus in the stack, or the window being hidden or blurred. */
+export type ToastPauseReason = 'interaction' | 'window'
 
 const DEFAULT_DURATION = 4000
 const ACTION_MIN_DURATION = 10000
@@ -114,6 +117,8 @@ const defaultDuration = ref(DEFAULT_DURATION)
 const entries = reactive<ToastEntry[]>([])
 const timers = new Map<string, ReturnType<typeof setTimeout>>()
 const expiry = new Map<string, { remaining: number; startedAt: number }>()
+
+const pausedBy = new Set<ToastPauseReason>()
 
 let counter = 0
 const nextId = () => `toast-${++counter}`
@@ -148,6 +153,7 @@ const scheduleDismiss = (id: string, duration: number) => {
   clearTimer(id)
   if (duration > 0) {
     expiry.set(id, { remaining: duration, startedAt: Date.now() })
+    if (pausedBy.size > 0) return
     timers.set(
       id,
       setTimeout(() => remove(id), duration)
@@ -219,8 +225,14 @@ export const toastStore: ToastStore = {
   add,
   update,
   dismiss: remove,
-  pause: pauseAll,
-  resume: resumeAll,
+  pause: (reason = 'interaction') => {
+    pausedBy.add(reason)
+    pauseAll()
+  },
+  resume: (reason = 'interaction') => {
+    pausedBy.delete(reason)
+    if (pausedBy.size === 0) resumeAll()
+  },
   setDefaultDuration: (ms) => {
     defaultDuration.value = ms
   }

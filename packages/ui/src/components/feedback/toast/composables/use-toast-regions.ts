@@ -10,6 +10,7 @@ import {
 import { useShortcutsEnabled } from '../../../../composables/use-shortcuts/use-shortcuts-enabled'
 import { useTranslate } from '../../../../composables/use-translate'
 import * as en from '../../../../locales/en'
+import { tabbableIn } from '../../../../utils/tabbable'
 import type { ToastRegion } from '../lib/toast-layout'
 import type { ToastPosition, ToastStore } from './use-toast-store'
 
@@ -94,6 +95,37 @@ function listenToDocumentKeys(handler: (event: KeyboardEvent) => void): void {
   onBeforeUnmount(() => document.removeEventListener('keydown', handler))
 }
 
+/** Timers stop while the window is hidden or loses focus, so a toast never expires unseen (WCAG 2.2.1). */
+function pauseWhileWindowInactive(store: ToastStore): void {
+  const pause = () => store.pause('window')
+  const resume = () => {
+    if (document.visibilityState !== 'hidden') store.resume('window')
+  }
+  const onVisibility = () => {
+    if (document.visibilityState === 'hidden') pause()
+    else if (document.hasFocus()) resume()
+  }
+  onMounted(() => {
+    document.addEventListener('visibilitychange', onVisibility)
+    window.addEventListener('blur', pause)
+    window.addEventListener('focus', resume)
+  })
+  onBeforeUnmount(() => {
+    document.removeEventListener('visibilitychange', onVisibility)
+    window.removeEventListener('blur', pause)
+    window.removeEventListener('focus', resume)
+    store.resume('window')
+  })
+}
+
+/** `Tab` on the last control of the toasts goes back to where the hotkey took focus from. */
+const isTabPastLast = (event: KeyboardEvent) => {
+  if (event.key !== 'Tab' || event.shiftKey || event.defaultPrevented) return false
+  const region = event.currentTarget instanceof HTMLElement ? event.currentTarget : null
+  const last = region ? tabbableIn(region).pop() : undefined
+  return Boolean(last && last === document.activeElement)
+}
+
 export function useToastRegions(
   store: ToastStore,
   regions: ComputedRef<ToastRegion[]>,
@@ -149,6 +181,10 @@ export function useToastRegions(
   }
 
   const onRegionKeydown = (event: KeyboardEvent) => {
+    if (isTabPastLast(event)) {
+      if (returnFocus.restore()) event.preventDefault()
+      return
+    }
     const id = escapedToastId(event)
     if (!id) return
     const regionEl = event.currentTarget instanceof HTMLElement ? event.currentTarget : undefined
@@ -157,6 +193,7 @@ export function useToastRegions(
   }
 
   listenToDocumentKeys(onHotkey)
+  pauseWhileWindowInactive(store)
 
   return { setRegionEl, regionLabel: regionLabelOf(shortcutsEnabled) }
 }
