@@ -255,7 +255,7 @@ export type WebsiteIndex = (typeof WEBSITE_INDEXES)[number]
 export const websiteIndexPath = (view: WebsiteIndex) =>
   view === 'docs' ? '/marketing/docs' : `/marketing/website/${view}`
 
-export const WEBSITE_INDEX_PATHS = WEBSITE_INDEXES.map(websiteIndexPath)
+const WEBSITE_INDEX_PATHS = WEBSITE_INDEXES.map(websiteIndexPath)
 
 export const WEBSITE_INDEX_LABEL = {
   sections: 'pageSections',
