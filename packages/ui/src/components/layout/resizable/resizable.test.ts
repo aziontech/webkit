@@ -4,6 +4,8 @@ import { h, nextTick, ref } from 'vue'
 
 import Collapsed from '../../../../examples/resizable/collapsed.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
+import { LOCALES } from '../../../test/locales'
+import ConfigProvider from '../config-provider/config-provider.vue'
 import Resizable, { ResizableHandle, ResizablePane } from './index'
 
 // A composition root renders nothing on its own, so every case here composes a realistic
@@ -133,6 +135,38 @@ describe('Resizable', () => {
     expect(handle.getAttribute('aria-valuenow')).toBe('0')
     expect(handle.getAttribute('aria-valuemin')).toBe('0')
     expect(handle.getAttribute('aria-valuemax')).toBe('600')
+  })
+
+  it('says the value with its unit in aria-valuetext (A7-R3-10)', async () => {
+    const open = render(group())
+    await nextTick()
+    expect(open.getByRole('separator').getAttribute('aria-valuetext')).toBe('300 pixels')
+    open.unmount()
+
+    const closed = render(group({ open: false, collapsible: true }))
+    await nextTick()
+    expect(closed.getByRole('separator').getAttribute('aria-valuetext')).toBe('Collapsed')
+    closed.unmount()
+
+    for (const [locale, text, collapsed] of [
+      ['es', '300 píxeles', 'Contraído'],
+      ['pt-BR', '300 pixels', 'Recolhido']
+    ]) {
+      const sized = render(ConfigProvider, {
+        props: { locale, catalogs: LOCALES },
+        slots: { default: () => group() }
+      })
+      await nextTick()
+      expect(sized.getByRole('separator').getAttribute('aria-valuetext')).toBe(text)
+      sized.unmount()
+      const shut = render(ConfigProvider, {
+        props: { locale, catalogs: LOCALES },
+        slots: { default: () => group({ open: false, collapsible: true }) }
+      })
+      await nextTick()
+      expect(shut.getByRole('separator').getAttribute('aria-valuetext')).toBe(collapsed)
+      shut.unmount()
+    }
   })
 
   it('marks the separator disabled without removing it', () => {

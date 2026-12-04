@@ -1190,7 +1190,9 @@ export const ptBR: Messages = {
     clear: 'Limpar avaliação'
   },
   resizable: {
-    handle: 'Redimensionar painel'
+    handle: 'Redimensionar painel',
+    pixels: '{value} pixels',
+    collapsed: 'Recolhido'
   },
   schemaForm: {
     required: 'Este campo é obrigatório.',

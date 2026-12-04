@@ -1191,7 +1191,9 @@ export const es: Messages = {
     clear: 'Borrar valoración'
   },
   resizable: {
-    handle: 'Redimensionar panel'
+    handle: 'Redimensionar panel',
+    pixels: '{value} píxeles',
+    collapsed: 'Contraído'
   },
   schemaForm: {
     required: 'Este campo es obligatorio.',

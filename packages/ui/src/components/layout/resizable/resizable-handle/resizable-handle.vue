@@ -67,6 +67,12 @@
   const valueNow = computed(() => (current.value?.collapsed() ? 0 : (current.value?.basis() ?? 0)))
   const valueMin = computed(() => (current.value?.collapsible() ? 0 : (current.value?.min() ?? 0)))
   const valueMax = computed(() => current.value?.max() ?? 0)
+  // The value with its unit, so a screen reader says "320 pixels", not a bare number (A7-R3-10).
+  const valueText = computed(() => {
+    if (!current.value) return undefined
+    if (current.value.collapsed()) return t('resizable.collapsed')
+    return t('resizable.pixels', { value: Math.round(valueNow.value) })
+  })
 
   const startResize = (event: globalThis.PointerEvent) => {
     if (props.disabled) return
@@ -164,6 +170,7 @@
     :aria-valuenow="valueNow"
     :aria-valuemin="valueMin"
     :aria-valuemax="valueMax"
+    :aria-valuetext="valueText"
     :aria-disabled="disabled || undefined"
     :data-testid="testId"
     :data-orientation="orientation"
