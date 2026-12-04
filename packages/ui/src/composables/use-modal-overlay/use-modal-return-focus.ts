@@ -1,8 +1,9 @@
-import { defaultDocument } from '@vueuse/core'
 import { type MaybeRefOrGetter, nextTick, onScopeDispose, type Ref, toValue, watch } from 'vue'
 
 import { placeOf, tabbableNearPlace } from '../../utils/tabbable'
 import type { ModalOverlayContext } from './use-modal-overlay'
+
+const defaultDocument = typeof window !== 'undefined' ? window.document : undefined
 
 export function useModalReturnFocus(
   overlay: Pick<ModalOverlayContext, 'triggerEl' | 'returnFocusEl'> | undefined,

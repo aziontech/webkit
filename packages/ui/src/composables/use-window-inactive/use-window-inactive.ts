@@ -1,5 +1,10 @@
-import { defaultDocument, defaultWindow, useEventListener } from '@vueuse/core'
 import { onMounted, onScopeDispose } from 'vue'
+
+const listen = (target: globalThis.EventTarget | undefined, type: string, handler: () => void) => {
+  if (!target) return
+  target.addEventListener(type, handler)
+  onScopeDispose(() => target.removeEventListener(type, handler))
+}
 
 export function useWindowInactive(pause: () => void, resume: () => void): void {
   let paused = false
@@ -16,12 +21,13 @@ export function useWindowInactive(pause: () => void, resume: () => void): void {
     resume()
   }
 
-  useEventListener(defaultDocument, 'visibilitychange', () => {
+  const client = typeof window !== 'undefined'
+  listen(client ? document : undefined, 'visibilitychange', () => {
     if (document.visibilityState === 'hidden') hold()
     else if (document.hasFocus()) release()
   })
-  useEventListener(defaultWindow, 'blur', hold)
-  useEventListener(defaultWindow, 'focus', () => {
+  listen(client ? window : undefined, 'blur', hold)
+  listen(client ? window : undefined, 'focus', () => {
     if (document.visibilityState !== 'hidden') release()
   })
 

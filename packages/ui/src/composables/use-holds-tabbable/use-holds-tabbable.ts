@@ -1,5 +1,13 @@
-import { useMutationObserver, useResizeObserver } from '@vueuse/core'
-import { type MaybeRefOrGetter, onMounted, readonly, type Ref, ref, toValue, watch } from 'vue'
+import {
+  type MaybeRefOrGetter,
+  onMounted,
+  onScopeDispose,
+  readonly,
+  type Ref,
+  ref,
+  toValue,
+  watch
+} from 'vue'
 
 /** Whether the element holds a control that `Tab` reaches; false on the server and until mounted. */
 export type UseHoldsTabbableReturn = Readonly<Ref<boolean>>
@@ -40,6 +48,38 @@ export function holdsTabbable(root: globalThis.Element, { visible = false } = {}
   )
 }
 
+function observeTarget(target: () => globalThis.Element | null | undefined, measure: () => void) {
+  let mutations: globalThis.MutationObserver | undefined
+  let sizes: globalThis.ResizeObserver | undefined
+  const stop = () => {
+    mutations?.disconnect()
+    sizes?.disconnect()
+    mutations = sizes = undefined
+  }
+  watch(
+    target,
+    (el) => {
+      stop()
+      if (!el || typeof window === 'undefined') return
+      if ('MutationObserver' in window) {
+        mutations = new MutationObserver(measure)
+        mutations.observe(el, {
+          childList: true,
+          subtree: true,
+          attributes: true,
+          attributeFilter: OBSERVED_ATTRIBUTES
+        })
+      }
+      if ('ResizeObserver' in window) {
+        sizes = new ResizeObserver(measure)
+        sizes.observe(el)
+      }
+    },
+    { immediate: true, flush: 'post' }
+  )
+  onScopeDispose(stop)
+}
+
 export function useHoldsTabbable(
   element: MaybeRefOrGetter<globalThis.HTMLElement | null | undefined>,
   active: MaybeRefOrGetter<boolean> = true
@@ -52,13 +92,7 @@ export function useHoldsTabbable(
   }
 
   const target = () => (toValue(active) ? toValue(element) : null)
-  useMutationObserver(target, () => measure(), {
-    childList: true,
-    subtree: true,
-    attributes: true,
-    attributeFilter: OBSERVED_ATTRIBUTES
-  })
-  useResizeObserver(target, () => measure())
+  observeTarget(target, () => measure())
   onMounted(() => measure(false))
   watch(
     () => [toValue(element), toValue(active)],

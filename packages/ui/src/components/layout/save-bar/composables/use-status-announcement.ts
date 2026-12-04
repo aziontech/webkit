@@ -1,5 +1,4 @@
-import { useMutationObserver } from '@vueuse/core'
-import { onMounted, onScopeDispose, type Ref } from 'vue'
+import { onMounted, onScopeDispose, type Ref, watch } from 'vue'
 
 import { useAnnouncer } from '../../../../composables/use-announcer'
 
@@ -8,6 +7,25 @@ const ANNOUNCE_DELAY_MS = 100
 export interface StatusAnnouncementOptions {
   /** Whether the sentence is spoken when the bar mounts (a bar shown on dirty), not only when it changes. */
   speakOnMount: () => boolean
+}
+
+function observeText(rootEl: Ref<HTMLElement | null>, onChange: () => void): void {
+  let observer: globalThis.MutationObserver | undefined
+  const stop = () => {
+    observer?.disconnect()
+    observer = undefined
+  }
+  watch(
+    rootEl,
+    (el) => {
+      stop()
+      if (!el || typeof window === 'undefined' || !('MutationObserver' in window)) return
+      observer = new MutationObserver(() => onChange())
+      observer.observe(el, { childList: true, subtree: true, characterData: true })
+    },
+    { immediate: true, flush: 'post' }
+  )
+  onScopeDispose(stop)
 }
 
 export function useStatusAnnouncement(
@@ -35,5 +53,5 @@ export function useStatusAnnouncement(
     else spoken = read()
   })
   onScopeDispose(() => clearTimeout(timer))
-  useMutationObserver(rootEl, speak, { childList: true, subtree: true, characterData: true })
+  observeText(rootEl, speak)
 }

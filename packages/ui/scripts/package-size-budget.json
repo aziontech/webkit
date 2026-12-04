@@ -1,6 +1,6 @@
 {
-  "unpackedBytes": 37385000,
-  "packedBytes": 9450000,
+  "unpackedBytes": 37765000,
+  "packedBytes": 9520000,
   "generated": ["skills/", "rules/", "agents/", "fragments/", "types/"],
   "files": {
     "src/assets/illustrations/": 4490000,
