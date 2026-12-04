@@ -43,7 +43,7 @@
       "
     >
       <Select.Trigger aria-label="Switch environment" />
-      <Select.Content>
+      <Select.Content :no-match="`No environments match “${environmentQuery}”.`">
         <template #search>
           <Input
             v-model="environmentQuery"
@@ -59,7 +59,10 @@
             </template>
           </Input>
         </template>
-        <Select.Group label="Environments">
+        <Select.Group
+          v-if="environmentMatches.length"
+          label="Environments"
+        >
           <Select.Item
             v-for="option in environmentMatches"
             :key="option.name"
@@ -74,12 +77,6 @@
               />
             </template>
           </Select.Item>
-          <p
-            v-if="!environmentMatches.length"
-            class="px-(--spacing-xs) py-(--spacing-2xs) text-body-sm text-(--text-muted)"
-          >
-            No environments match "{{ environmentQuery }}".
-          </p>
         </Select.Group>
         <template #footer>
           <Select.Item

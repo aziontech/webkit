@@ -99,7 +99,7 @@
       : { minWidth: 'var(--container-3xs)', width: `${ctx.triggerEl.value?.offsetWidth ?? 0}px` }
 
   const rowCount = (): number => {
-    const rows = ctx.rows.items.value.length
+    const rows = ctx.rows.items.value.filter((row) => !row.data?.footer).length
     if (rows || !slots.default) return rows || ctx.options.value.length
     return hasRenderedContent([slots.default()] as VNodeArrayChildren) ? 1 : 0
   }

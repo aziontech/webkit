@@ -21,6 +21,8 @@ export interface SelectRowEntry {
   value: unknown
   /** Visible label text of the option, updated when it changes. */
   label: Readonly<Ref<string>>
+  /** The option sits in the panel's pinned footer (an action such as Add …), so the list state does not count it as a row. */
+  footer?: boolean
 }
 
 /** One entry of a select root's options data, as far as the root reads it. */

@@ -1,7 +1,17 @@
 <script setup lang="ts">
-  import { computed, onBeforeUnmount, onMounted, onUpdated, ref, shallowRef, useAttrs } from 'vue'
+  import {
+    computed,
+    inject,
+    onBeforeUnmount,
+    onMounted,
+    onUpdated,
+    ref,
+    shallowRef,
+    useAttrs
+  } from 'vue'
 
   import type { SelectRootContext } from '../../../../composables/use-select-root'
+  import { SelectFooterKey } from './footer-scope'
 
   defineOptions({
     name: 'SelectItemRow',
@@ -40,7 +50,11 @@
   const labelEl = ref<globalThis.HTMLElement | null>(null)
   const label = shallowRef('')
   const id = Symbol('SelectItemRow')
-  props.ctx.rows.register(id, { value: props.value, label })
+  props.ctx.rows.register(id, {
+    value: props.value,
+    label,
+    footer: inject(SelectFooterKey, false)
+  })
   const recordLabel = () => {
     const text = labelEl.value?.textContent?.trim() ?? ''
     if (label.value !== text) label.value = text

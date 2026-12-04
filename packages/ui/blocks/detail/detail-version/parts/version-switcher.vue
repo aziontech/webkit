@@ -46,7 +46,7 @@
     "
   >
     <Select.Trigger aria-label="Switch version" />
-    <Select.Content>
+    <Select.Content :no-match="`No versions match “${query}”.`">
       <template #search>
         <Input
           v-model="query"
@@ -64,7 +64,10 @@
           </template>
         </Input>
       </template>
-      <Select.Group label="Versions">
+      <Select.Group
+        v-if="matches.length"
+        label="Versions"
+      >
         <Select.Item
           v-for="entry in matches"
           :key="entry.id"
@@ -86,12 +89,6 @@
             />
           </template>
         </Select.Item>
-        <p
-          v-if="!matches.length"
-          class="px-(--spacing-xs) py-(--spacing-2xs) text-body-sm text-(--text-muted)"
-        >
-          No versions match "{{ query }}".
-        </p>
       </Select.Group>
       <template #footer>
         <Select.Item
