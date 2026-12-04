@@ -160,7 +160,6 @@
     'min-h-[clamp(180px,18vw,240px)] max-md:data-[span=2]:col-span-full max-md:data-[lone]:col-span-full max-lg:data-[cell=story]:col-span-2 ' +
     'md:max-lg:data-[tablet-span=2]:col-span-2 md:max-lg:data-[tablet-span=3]:col-span-3 md:max-lg:data-[tablet-span=4]:col-span-4'
 
-  // A story cell is not a link (only its Link is), so it carries no hover or focus treatment.
   const STORY_CELL_CLASS =
     'relative flex h-full min-w-0 flex-col justify-between gap-(--spacing-xl) overflow-hidden p-(--spacing-xl) ' +
     'data-[fill=canvas]:bg-(--bg-canvas) data-[fill=primary]:bg-(--primary) ' +

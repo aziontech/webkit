@@ -12,7 +12,7 @@
   import RegistrationFrame from '../../layout/registration-frame/registration-frame.vue'
   import MediaScroll from '../../marketing/media-scroll/media-scroll.vue'
   import MediaTile from '../../marketing/media-tile/media-tile.vue'
-  import { useNewTabName } from '../lib/new-tab-name'
+  import { useNewTabName } from '../lib/use-new-tab-name'
   import SectionBand from '../parts/section-band.vue'
 
   defineOptions({

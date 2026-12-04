@@ -12,9 +12,6 @@ export interface CsvSerializeOptions {
   delimiter?: string
 }
 
-// A text field a spreadsheet would read as a formula (OWASP "CSV injection"): it starts with
-// `=`, `+`, `-`, `@`, a tab or a carriage return. A number, and text that is just a number
-// (`-12.5`), is not a formula and stays as it is.
 const FORMULA_START = /^[=+\-@\t\r]/
 const NUMBER_TEXT = /^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i
 
@@ -44,7 +41,6 @@ export function toCsv(options: CsvSerializeOptions): string {
 
 export function downloadCsv(filename: string, csv: string): void {
   if (typeof globalThis.document === 'undefined') return
-  // The byte order mark tells Excel the file is UTF-8, so accents and CJK names read right.
   const blob = new globalThis.Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8;' })
   const url = globalThis.URL.createObjectURL(blob)
   const link = globalThis.document.createElement('a')

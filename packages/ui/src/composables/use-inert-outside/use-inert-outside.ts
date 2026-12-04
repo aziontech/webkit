@@ -1,9 +1,7 @@
 import { getCurrentScope, type MaybeRefOrGetter, onScopeDispose, toValue, watch } from 'vue'
 
-/** Body children a modal never makes inert: live regions and the toast regions must keep talking. */
 const EXEMPT_SELECTOR = '[aria-live], [data-toast-region], script, style, link, template'
 
-/** How many open modals hold each element inert; the attribute goes when the last one lets go. */
 const holds = new Map<globalThis.HTMLElement, number>()
 
 function hold(el: globalThis.HTMLElement): boolean {
@@ -36,15 +34,6 @@ const bodyChildren = (): globalThis.HTMLElement[] =>
         (el): el is globalThis.HTMLElement => el instanceof globalThis.HTMLElement
       )
 
-/**
- * Makes the page behind a modal `inert` while `active` is true, so neither the pointer, `Tab` nor
- * a screen reader's browse mode reaches it (`aria-modal` alone is not honoured everywhere).
- *
- * Only the children of `body` that were there when the modal opened are made inert: the modal's
- * own portal, and anything teleported from inside it or later (a select list, a popover, a nested
- * dialog), stays live. Live regions and toast regions are left alone. Nested modals share the
- * elements they hold, so closing the inner one leaves the outer page inert.
- */
 export function useInertOutside(
   element: MaybeRefOrGetter<globalThis.HTMLElement | null | undefined>,
   active: MaybeRefOrGetter<boolean>

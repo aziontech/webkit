@@ -94,10 +94,7 @@
   }
 
   const fill = computed(() => `${fractionOf(model.value) * 100}%`)
-  const rootStyle = computed<StyleValue>(() => [
-    { '--slider-fill': fill.value },
-    attrs['style'] as StyleValue
-  ])
+  const rootStyle = computed<StyleValue>(() => [{ '--slider-fill': fill.value }, attrs['style']])
 
   const valueText = computed(() => (props.unit ? `${model.value}${props.unit}` : undefined))
 
@@ -155,7 +152,6 @@
 
   const LARGE_STEP = 10
 
-  /** Puts a value on the step grid from min, rounded to the step's decimals, inside [min, max], as the native arrows do. */
   function snap(value: number): number {
     const steps = Math.round((value - props.min) / props.step)
     const onGrid = roundToDecimals(props.min + steps * props.step, props.min, props.step)

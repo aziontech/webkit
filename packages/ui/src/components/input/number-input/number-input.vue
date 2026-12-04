@@ -110,7 +110,8 @@
   }
 
   const onInput = (event: Event) => {
-    const target = event.target as HTMLInputElement
+    const target = event.target
+    if (!(target instanceof HTMLInputElement)) return
     const raw = target.valueAsNumber
     if (Number.isNaN(raw)) {
       if (isNullable.value && !target.validity.badInput) model.value = toModel(null)
@@ -121,9 +122,10 @@
 
   const onChange = (event: Event) => {
     const value = readValue(event)
-    const target = event.target as HTMLInputElement
+    const target = event.target
     const text = value === null ? '' : String(value)
-    if (target.value !== text || target.validity.badInput) target.value = text
+    if (target instanceof HTMLInputElement && (target.value !== text || target.validity.badInput))
+      target.value = text
     model.value = value
     emit('change', value)
   }

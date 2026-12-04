@@ -4,7 +4,8 @@
   import { useModalOverlay } from '../../../composables/use-modal-overlay'
   import { cn } from '../../../utils/cn'
   import Panel from '../panel/panel.vue'
-  import { MODAL_BACKDROP_CLASS, useModalContent } from '../parts/modal-content'
+  import OverlayBackdrop from '../parts/overlay-backdrop.vue'
+  import { useModalContent } from '../parts/use-modal-content'
   import DialogClose from './dialog-close.vue'
   import { DialogInjectionKey } from './injection-key'
   import { DIALOG_EXIT_MS } from './presets/transitions'
@@ -58,11 +59,9 @@
       :dir="portalLocale.dir"
       :lang="portalLocale.lang"
     >
-      <div
-        :class="MODAL_BACKDROP_CLASS"
+      <OverlayBackdrop
         :data-state="presenceState"
         :data-testid="`${testId}__backdrop`"
-        aria-hidden="true"
         @click="onBackdropPress"
       />
       <div

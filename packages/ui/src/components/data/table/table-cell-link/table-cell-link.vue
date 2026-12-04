@@ -19,7 +19,11 @@
   export interface TableCellLinkProps {
     /** The resource name shown in the cell. */
     label?: string
-    /** An absolute address outside the app (`https:`, `http:`, `mailto:`, `tel:`); opens in a new tab with the external mark. A relative address is treated as an in-app link. Any other scheme (`javascript:`, `data:`) or a protocol-relative `//host` renders the label as plain text. */
+    /**
+     * An absolute address outside the app (`https:`, `http:`, `mailto:`, `tel:`); opens in a new tab
+     * with the external mark. A relative address is treated as an in-app link. Any other scheme
+     * (`javascript:`, `data:`) or a protocol-relative `//host` renders the label as plain text.
+     */
     href?: string
     /** An in-app route; rendered with the app's `RouterLink` when one is registered, otherwise as a plain link. A string route with an unsafe scheme renders the label as plain text. */
     to?: string | Record<string, unknown>

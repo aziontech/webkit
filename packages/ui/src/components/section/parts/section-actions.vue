@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import Button from '../../action/button/button.vue'
-  import { useNewTabName } from '../lib/new-tab-name'
   import type { SectionAction } from '../lib/section-actions'
+  import { useNewTabName } from '../lib/use-new-tab-name'
 
   defineOptions({ name: 'SectionActions' })
 

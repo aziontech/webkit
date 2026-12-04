@@ -6,12 +6,19 @@ export interface UseConversationHistoryRemovalFocusReturn {
 }
 
 const ROW = '[data-slot="conversation-history-item"]'
+const MODAL = '[aria-modal="true"]'
+
+const isLost = (active: Element | null): boolean =>
+  !active || active === document.body || !active.isConnected
+
+const modalHandedFocusOn = (active: Element | null, modalHeldFocus: boolean): boolean =>
+  modalHeldFocus && !active?.closest(MODAL)
 
 export function useConversationHistoryRemovalFocus(
   container: Ref<HTMLElement | null>,
   ids: MaybeRefOrGetter<readonly string[]>
 ): UseConversationHistoryRemovalFocusReturn {
-  let pending: { id: string; index: number; keep: boolean } | null = null
+  let pending: { id: string; index: number; keep: boolean; modal: boolean } | null = null
   let frame = 0
   let deadline = 0
 
@@ -22,7 +29,7 @@ export function useConversationHistoryRemovalFocus(
     const source = origin instanceof Element ? origin : (origin?.target ?? null)
     const target = source instanceof Element ? source : null
     const row = target?.closest('li')?.querySelector<HTMLElement>(ROW) ?? null
-    pending = { id, index: row ? rows().indexOf(row) : -1, keep: false }
+    pending = { id, index: row ? rows().indexOf(row) : -1, keep: false, modal: false }
   }
 
   const follow = (origin: Event | Element | null, id: string) => {
@@ -38,7 +45,7 @@ export function useConversationHistoryRemovalFocus(
     frame = 0
     if (!pending || !container.value) return
     const active = document.activeElement
-    const lost = !active || active === document.body || !active.isConnected
+    const lost = isLost(active) || modalHandedFocusOn(active, pending.modal)
     if (!lost) {
       if (performance.now() < deadline) frame = requestAnimationFrame(refocus)
       else pending = null
@@ -60,6 +67,8 @@ export function useConversationHistoryRemovalFocus(
         pending = null
         return
       }
+      const active = document.activeElement
+      pending.modal = isLost(active) || Boolean(active?.closest(MODAL))
       cancelAnimationFrame(frame)
       deadline = performance.now() + 1000
       frame = requestAnimationFrame(refocus)

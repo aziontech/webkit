@@ -130,7 +130,8 @@
     let raw = target.value
     let caret = target.selectionStart ?? raw.length
     const literalOnly = stripToDigits(raw) === model.value
-    if ((event as InputEvent).inputType === 'deleteContentBackward' && literalOnly) {
+    const deleting = event instanceof InputEvent && event.inputType === 'deleteContentBackward'
+    if (deleting && literalOnly) {
       const at = lastDigitBefore(raw, caret)
       if (at >= 0) [raw, caret] = [raw.slice(0, at) + raw.slice(at + 1), at]
     }
@@ -138,7 +139,7 @@
     const formatted = typeDigits(raw)
     if (target.value === formatted) return
     target.value = formatted
-    const position = caretAfterDigits(formatted, Math.min(before, model.value.length))
+    const position = caretAfterDigits(formatted, Math.min(before, stripToDigits(formatted).length))
     target.setSelectionRange(position, position)
   }
 

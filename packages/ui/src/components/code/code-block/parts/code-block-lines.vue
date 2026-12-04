@@ -54,8 +54,6 @@
   const { split: splitChunksOf, observe } = useLazyChunks({ rowHeight: 24 })
   const chunks = computed(() => splitChunksOf(props.split ? [] : props.lines))
   const splitChunks = computed(() => splitChunksOf(props.rows))
-  // Every line is its own flex row, so the gutter takes the width of the widest number (at least
-  // the two padded digits) and the code column stays aligned at 100, 1000 lines and any size.
   const gutterStyle = computed(() => {
     let widest = 0
     for (const line of props.lines) widest = Math.max(widest, line.number)

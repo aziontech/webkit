@@ -29,8 +29,11 @@
 
   const { t } = useTranslate({ articleBodySection: en.articleBodySection, common: en.common })
 
-  const RAIL_CLASS =
-    'flex flex-col gap-(--spacing-xl) lg:sticky lg:top-[calc(var(--layout-sticky-top)+var(--spacing-xl))] lg:max-h-[calc(100dvh-var(--layout-sticky-top)-var(--spacing-xl))] lg:overflow-y-auto lg:pb-(--spacing-lg)'
+  const RAIL_CLASS = [
+    'flex flex-col gap-(--spacing-xl) lg:sticky lg:overflow-y-auto lg:pb-(--spacing-lg)',
+    'lg:top-[calc(var(--layout-sticky-top)+var(--spacing-xl))]',
+    'lg:max-h-[calc(100dvh-var(--layout-sticky-top)-var(--spacing-xl))]'
+  ].join(' ')
 
   const shareX = computed(
     () => `https://x.com/intent/tweet?url=${encodeURIComponent(props.article.href)}&via=aziontech`

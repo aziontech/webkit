@@ -91,7 +91,6 @@ const isWholeMonth = (start: Date, end: Date): boolean =>
   isDefaultStartTime(start) &&
   isDefaultEndTime(end)
 
-/** Two days of one month in the locale's own order (`Oct 3 – 9`, `3 – 9 de out.`), with the dash spaced as in the other labels. */
 const sameMonthRange = (start: Date, end: Date, timezone: string, locale: string): string =>
   new Intl.DateTimeFormat(intlLocale(locale), {
     month: 'short',
@@ -181,7 +180,6 @@ export const cityName = (timezone: string): string =>
 
 const zoneFormatters = new Map<string, Intl.DateTimeFormat>()
 
-/** One formatter per zone and name style for the whole page: the zone list labels about 420 zones. */
 const zoneName = (timezone: string, style: 'longOffset' | 'short', reference: Date): string => {
   const key = `${timezone}|${style}`
   let formatter = zoneFormatters.get(key)

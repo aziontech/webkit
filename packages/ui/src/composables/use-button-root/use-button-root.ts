@@ -51,20 +51,34 @@ export function useButtonRoot(
       ? { disabled: false, tabindex: attrs['tabindex'], title: props.disabledReason }
       : {}
 
+  const anchorAttrs = (href: string, inert: boolean) => ({
+    tag: 'a',
+    href: inert ? undefined : href,
+    role: inert ? 'link' : attrs['role'],
+    target: props.target,
+    rel: props.target === '_blank' ? 'noopener noreferrer' : attrs['rel'],
+    type: undefined,
+    disabled: false,
+    tabindex: inert ? -1 : attrs['tabindex']
+  })
+
+  const buttonAttrs = () => ({
+    tag: 'button',
+    href: null,
+    role: attrs['role'],
+    target: undefined,
+    rel: attrs['rel'],
+    type: props.type ?? 'button',
+    disabled: props.disabled,
+    tabindex: attrs['tabindex']
+  })
+
   const rootAttrs = computed(() => {
     const href = safeHref(props.href, isDownload(attrs['download']))
-    const anchor = href !== null
     const inert = blocked()
     return {
       ...attrs,
-      tag: anchor ? 'a' : 'button',
-      href: anchor && inert ? undefined : href,
-      role: anchor && inert ? 'link' : attrs['role'],
-      target: anchor ? props.target : undefined,
-      rel: anchor && props.target === '_blank' ? 'noopener noreferrer' : attrs['rel'],
-      type: anchor ? undefined : (props.type ?? 'button'),
-      disabled: !anchor && props.disabled,
-      tabindex: anchor && inert ? -1 : attrs['tabindex'],
+      ...(href === null ? buttonAttrs() : anchorAttrs(href, inert)),
       'aria-disabled': aria(inert),
       'aria-busy': aria(props.loading),
       'data-disabled': flag(off()),

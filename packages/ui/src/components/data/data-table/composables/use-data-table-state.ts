@@ -94,7 +94,6 @@ const createSnapshot = (
     if (next.columnOrder !== undefined) s.columnOrder.set(next.columnOrder)
     if (next.globalFilter !== undefined) s.globalFilter.set(next.globalFilter)
     if (next.filters !== undefined) s.filters.set(next.filters)
-    // Last: a new sort or filter resets the page, and the snapshot's own page must win.
     writePage(s, next)
   }
 })

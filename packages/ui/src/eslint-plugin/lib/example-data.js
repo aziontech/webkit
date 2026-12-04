@@ -181,9 +181,6 @@ const COPY_DIRS = /^packages\/ui\/(?:examples|blocks)\//
 
 const DEAD_LINK = /(?<![\w:-])href=(?:"(?:#|javascript:[^"]*)?"|'(?:#|javascript:[^']*)?')/g
 
-// The same dead target passed to a link prop (action-href="#", home="#") or held in the data a
-// component renders as links ({ href: '#' }, providersHref: '#'). An empty value stays allowed
-// there: an empty link prop is the documented "no link" default (back-href="").
 const DEAD_LINK_PROP =
   /(?<![\w:-])(?!data-)(?:[\w-]+-href|\w+Href|home)=(?:"(?:#|javascript:[^"]*)"|'(?:#|javascript:[^']*)')|\b(?:href|\w+Href|home):\s*(["'])(?:#|javascript:(?:(?!\1).)*)\1/g
 
@@ -192,7 +189,6 @@ const PLACEHOLDER = /\b(?:lorem|ipsum|TODO|TBD|FIXME|asdf|foo|foobar)\b/g
 const MISSPELLED =
   /\b(?:Javascript|Typescript|Github|Gitlab|Nodejs|Vuejs|Postgresql|Mysql|Graphql)\b/g
 
-// A label that spells out "(Required)", which REQ-1 removed: the field's own * marks it.
 const REQUIRED_SUFFIX = /\(\s*required\s*\)/gi
 
 const RAW_NEW_TAB = /<a\b(?=[^>]*\btarget=(?:"_blank"|'_blank'))[^>]*>([\s\S]*?)<\/a>/g

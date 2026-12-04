@@ -135,7 +135,6 @@
 
   function onRenameKeydown(event: KeyboardEvent) {
     event.stopPropagation()
-    // An IME is composing: its Enter picks a candidate and its Escape closes the candidate list.
     if (event.isComposing || event.keyCode === 229) return
     if (event.key === 'Enter') {
       event.preventDefault()

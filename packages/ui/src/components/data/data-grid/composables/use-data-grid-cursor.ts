@@ -34,8 +34,6 @@ export function useDataGridCursor(
     () => anchor.value.row !== active.value.row || anchor.value.col !== active.value.col
   )
 
-  // Rows removed (or none yet): keep the cursor on a cell that exists, so the grid keeps
-  // exactly one tab stop; with no rows that is the header (row -1 = HEADER).
   watch(
     () => toValue(rowCount),
     (count) => {

@@ -98,10 +98,6 @@ function listenToDocumentKeys(handler: (event: KeyboardEvent) => void): void {
   onBeforeUnmount(() => document.removeEventListener('keydown', handler))
 }
 
-/**
- * `Tab` with nothing left to reach in the region (on its last control, or on a toast without
- * controls, which `Alt+T` focuses itself) goes back to where the hotkey took focus from.
- */
 const isTabPastLast = (event: KeyboardEvent) => {
   if (event.key !== 'Tab' || event.shiftKey || event.defaultPrevented) return false
   const region = event.currentTarget instanceof HTMLElement ? event.currentTarget : null
@@ -112,7 +108,6 @@ const isTabPastLast = (event: KeyboardEvent) => {
   )
 }
 
-/** Keeps one element per position and its listeners, swapped when the element changes. */
 function trackRegionEls(listen: (position: ToastPosition, el: HTMLElement) => () => void) {
   const regionEls = new Map<ToastPosition, HTMLElement>()
   const cleanups = new Map<ToastPosition, () => void>()
@@ -178,8 +173,6 @@ export function useToastRegions(
     if (id) dismiss(id)
   }
 
-  // Close, Escape and a custom slot's `dismiss` all move focus on from a toast that held it, so
-  // focus never stays on a control that is about to be removed (A7-R3-1).
   const dismiss = (id: string) => {
     const active = document.activeElement
     const card =
@@ -191,7 +184,6 @@ export function useToastRegions(
   }
 
   listenToDocumentKeys(onHotkey)
-  // Timers stop while the window is hidden or loses focus, so a toast never expires unseen (WCAG 2.2.1).
   useWindowInactive(
     () => store.pause('window'),
     () => store.resume('window')

@@ -113,18 +113,16 @@
     pending = null
   })
 
-  // The actions slot is probed once per item per render (the template asks twice), and the cache
-  // is cleared before every re-render.
-  const actionsSeen = new Map<number, boolean>()
-  onBeforeUpdate(() => actionsSeen.clear())
+  const actionsSeenThisRender = new Map<number, boolean>()
+  onBeforeUpdate(() => actionsSeenThisRender.clear())
 
   function hasActions(item: MediaScrollItem, index: number): boolean {
-    const seen = actionsSeen.get(index)
+    const seen = actionsSeenThisRender.get(index)
     if (seen !== undefined) return seen
     const shown = hasRenderedContent(
       slots.actions?.({ item, index, active: isActive(index) }) ?? []
     )
-    actionsSeen.set(index, shown)
+    actionsSeenThisRender.set(index, shown)
     return shown
   }
 

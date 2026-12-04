@@ -97,8 +97,6 @@
 
   const hasItems = computed(() => tabs.value.length > 0)
 
-  // Starts false like the server render and reads the query once mounted, so hydration never keeps
-  // the stacked rows' attributes on what the client draws as tabs.
   const sideBySide = useMediaQuery('(min-width: 64rem)')
   const hydrated = ref(false)
   const rootEl = ref<globalThis.HTMLElement | null>(null)

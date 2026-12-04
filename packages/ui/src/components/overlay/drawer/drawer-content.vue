@@ -4,7 +4,8 @@
   import { useModalOverlay } from '../../../composables/use-modal-overlay'
   import { cn } from '../../../utils/cn'
   import Panel from '../panel/panel.vue'
-  import { MODAL_BACKDROP_CLASS, useModalContent } from '../parts/modal-content'
+  import OverlayBackdrop from '../parts/overlay-backdrop.vue'
+  import { useModalContent } from '../parts/use-modal-content'
   import DrawerClose from './drawer-close.vue'
   import { DrawerInjectionKey, DrawerPanelScrollInjectionKey } from './injection-key'
   import { DRAWER_EXIT_MS } from './presets/transitions'
@@ -68,12 +69,10 @@
       :dir="portalLocale.dir"
       :lang="portalLocale.lang"
     >
-      <div
+      <OverlayBackdrop
         v-if="isModal"
-        :class="MODAL_BACKDROP_CLASS"
         :data-state="presenceState"
         :data-testid="`${testId}__backdrop`"
-        aria-hidden="true"
         @click="onBackdropClick"
       />
       <div

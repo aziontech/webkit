@@ -52,10 +52,6 @@ export function useDataTablePaging(host: DataTablePagingHost): UseDataTablePagin
     return host.lean() ? host.records().length : table.getFilteredRowModel().rows.length
   })
   const clientPaged = (): boolean => active.value && !manual.value
-  // TanStack's own page reset runs on every row-model recompute (a new `data` array after an
-  // edit, a delete, a reorder or a live append), so it is off in the engine and done here:
-  // a new sort, search text or filter set goes back to page 1 (synchronously, so a snapshot
-  // that sets both keeps its page); fewer rows clamp the page to the last one.
   watch(
     [
       () => state.sorting.value.value,

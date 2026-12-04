@@ -1,41 +1,32 @@
-import { onBeforeUnmount, onMounted } from 'vue'
+import { defaultDocument, defaultWindow, useEventListener } from '@vueuse/core'
+import { onMounted, onScopeDispose } from 'vue'
 
-/**
- * Calls `pause` once when the window is hidden or loses focus and `resume` once when it is back,
- * so a timed message never expires unseen (WCAG 2.2.1). A component mounted in a hidden tab starts
- * paused; unmounting releases a pause it still holds. The window's focus is read only from its
- * `blur`/`focus` events, never from `document.hasFocus()` at mount, which is false in a frame the
- * reader has not clicked into.
- */
 export function useWindowInactive(pause: () => void, resume: () => void): void {
   let paused = false
+
   const hold = () => {
     if (paused) return
     paused = true
     pause()
   }
+
   const release = () => {
     if (!paused) return
     paused = false
     resume()
   }
-  const onFocus = () => {
-    if (document.visibilityState !== 'hidden') release()
-  }
-  const onVisibility = () => {
+
+  useEventListener(defaultDocument, 'visibilitychange', () => {
     if (document.visibilityState === 'hidden') hold()
     else if (document.hasFocus()) release()
-  }
+  })
+  useEventListener(defaultWindow, 'blur', hold)
+  useEventListener(defaultWindow, 'focus', () => {
+    if (document.visibilityState !== 'hidden') release()
+  })
+
   onMounted(() => {
-    document.addEventListener('visibilitychange', onVisibility)
-    window.addEventListener('blur', hold)
-    window.addEventListener('focus', onFocus)
     if (document.visibilityState === 'hidden') hold()
   })
-  onBeforeUnmount(() => {
-    document.removeEventListener('visibilitychange', onVisibility)
-    window.removeEventListener('blur', hold)
-    window.removeEventListener('focus', onFocus)
-    release()
-  })
+  onScopeDispose(release)
 }

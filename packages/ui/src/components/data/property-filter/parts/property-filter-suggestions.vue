@@ -85,8 +85,6 @@
     'data-[active]:bg-(--bg-hover) ' +
     'motion-reduce:transition-none pointer-coarse:min-h-11'
 
-  // Focus stays in the field (aria-activedescendant), so the list scrolls the highlighted row
-  // into view itself.
   watch(
     () => [props.active, props.open] as const,
     ([active, open]) => {

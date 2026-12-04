@@ -43,8 +43,10 @@ function panelFocusables(panel: HTMLElement | null): HTMLElement[] {
 
 type Scope = { alive: boolean }
 
-/** An arrow, `Home` or `End` pressed with `Alt`, `Ctrl` or `Meta` belongs to the browser (`Alt+ArrowLeft` is Back). */
 const isModified = (event: KeyboardEvent) => event.altKey || event.ctrlKey || event.metaKey
+
+const typesIn = (event: KeyboardEvent) =>
+  event.target instanceof Element && isTypingTarget(event.target)
 
 const PANEL_MOVE_KEYS = new Set(['ArrowDown', 'ArrowUp', 'Home', 'End'])
 
@@ -61,11 +63,7 @@ async function focusPanel(popupEl: Readonly<Ref<HTMLElement | null>>, scope: Sco
 }
 
 function movePanelFocus(event: KeyboardEvent, items: HTMLElement[], index: number): boolean {
-  if (
-    PANEL_MOVE_KEYS.has(event.key) &&
-    (isModified(event) || isTypingTarget(event.target as Element))
-  )
-    return true
+  if (PANEL_MOVE_KEYS.has(event.key) && (isModified(event) || typesIn(event))) return true
   if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
     if (!items.length) return true
     event.preventDefault()
@@ -112,7 +110,6 @@ function panelEnterKey({ orientation, isRtl }: NavigationMenuKeyboardRoot): stri
   return isRtl() ? 'ArrowLeft' : 'ArrowRight'
 }
 
-/** `Tab` enters an open panel that has something to focus; the enter arrow enters any panel. */
 function wantsPanel(
   root: NavigationMenuKeyboardRoot,
   event: KeyboardEvent,
@@ -177,7 +174,6 @@ function moveBetweenTriggers(root: NavigationMenuKeyboardRoot, event: KeyboardEv
   if (!sequence.length) return
   const entry = barTarget(root, event.key, sequence)
   entry.el.focus()
-  // On a closed bar the arrows only move focus; an open panel follows to the trigger (A7-R3-5).
   if (value.value != null)
     setValue(entry.value, createChangeEventDetails('list-navigation', event, entry.el))
 }

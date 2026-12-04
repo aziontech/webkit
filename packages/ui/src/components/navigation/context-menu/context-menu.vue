@@ -113,7 +113,6 @@
     target?.focus({ preventScroll: true })
   }
 
-  /** The nearest focusable ancestor of `from` inside the area, else the area's first focusable. */
   function focusableInArea(from: globalThis.Element | null): globalThis.HTMLElement | null {
     const area = areaEl.value
     if (!area) return null
@@ -127,7 +126,6 @@
     )
   }
 
-  /** Where focus was before a pointer opened the menu on an area with nothing focusable, unless that was `body`. */
   function usableFocusBefore(): globalThis.HTMLElement | null {
     const el = focusBefore
     focusBefore = null

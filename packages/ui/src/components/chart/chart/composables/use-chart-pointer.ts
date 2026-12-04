@@ -49,9 +49,6 @@ function startBrush(options: UseChartPointerOptions, event: PointerEvent): void 
 export function useChartPointer(options: UseChartPointerOptions): void {
   const { stageEl, draft, setActiveIndex } = options
   const touchActive = ref(false)
-  // A finger starts a span only once it crosses into another category, so a tap reads a point
-  // and never selects; a mouse press starts one at once (a click selects its bucket, as Enter
-  // does). A span that moved swallows the click that follows it: a drag is not a point-click.
   let touchFrom: number | null = null
   let swallowClick = false
 

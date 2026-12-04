@@ -59,7 +59,6 @@ export function usePropertyFilterKeyboard(
   options: UsePropertyFilterKeyboardOptions
 ): UsePropertyFilterKeyboardReturn {
   const onKeydown = (event: KeyboardEvent): void => {
-    // An IME is composing: its Enter picks a candidate and its Escape closes the candidate list.
     if (event.isComposing || event.keyCode === 229) return
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') moveActive(options, event)
     else if (event.key === 'Enter') pick(options, event)

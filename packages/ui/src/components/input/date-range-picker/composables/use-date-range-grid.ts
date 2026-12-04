@@ -17,7 +17,6 @@ import {
   setZone
 } from '../lib/range-panel'
 
-/** Remembers the range before the first click of a pick so `Escape` can put it back. */
 function createPickUndo(panel: Ref<DateRangePanel>, pickingEnd: () => boolean) {
   let beforePick: DatePickerRange | null = null
   return {

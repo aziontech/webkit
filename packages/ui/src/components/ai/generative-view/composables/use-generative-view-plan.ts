@@ -23,8 +23,6 @@ export interface UseGenerativeViewPlanReturn {
   catalogLoad: Readonly<Ref<GenerativeViewCatalogLoad>>
 }
 
-// A node sits two levels below its parent (node, children array); props and action args hold JSON
-// the engine reads to 32 levels. Watching deeper would only walk a hostile tree the engine rejects.
 const WATCH_DEPTH = GENERATIVE_LIMITS.depth * 2 + 36
 
 export function useGenerativeViewPlan(

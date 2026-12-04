@@ -216,8 +216,6 @@
     'data-[severity=success]:bg-(--success-mark) data-[severity=info]:bg-(--info-mark) ' +
     'data-[active]:not-data-[severity]:bg-(--accent) data-[faded]:opacity-25'
 
-  // A label is text on the canvas: faded by colour, never by opacity (AM-3), and its severity
-  // text is the on-surface text token, not the `-foreground` made for the status fill.
   const LABEL_CLASS =
     'group/edge-label pointer-events-none absolute z-2 flex -translate-1/2 items-center overflow-hidden rounded-(--shape-control) border border-solid border-(--border-default) ' +
     'bg-(--bg-canvas) text-body-xs whitespace-nowrap text-(--text-muted) tabular-nums data-[faded]:border-(--border-muted) ' +

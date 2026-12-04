@@ -135,8 +135,6 @@
     if (next !== null) shownIndex.value = next
   })
 
-  // New data (a poll returning the same days) keeps the active block: it clears only when its
-  // index no longer exists or the item there is a different one (another id).
   watch(
     () => props.items,
     (next, previous) => {

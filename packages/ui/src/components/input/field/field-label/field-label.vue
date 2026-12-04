@@ -41,7 +41,6 @@
     delay: 0
   })
 
-  /** Holds the label and its Hint side by side; the Hint stays outside the `<label>` so its name never joins the control's. */
   const LabelRow: FunctionalComponent<{ wrap: boolean }> = (rowProps, { slots }) =>
     rowProps.wrap
       ? h(

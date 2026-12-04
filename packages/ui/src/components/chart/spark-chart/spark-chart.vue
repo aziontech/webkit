@@ -52,7 +52,6 @@
   const attrs = useAttrs()
   const gradientId = `spark-chart-${useId()}`
   const { entered, scheduleEnter } = useChartEntrance()
-  // The oldest value sits at the inline start, as in Chart and Tracker: right-to-left mirrors x.
   const direction = useDirection()
   const inline = (start: number, length: number, banded: boolean) => {
     const layout = categoryLayout(props.values.length, start, length, banded)

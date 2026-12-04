@@ -22,8 +22,6 @@ export type DataTableExportCsv = (
 
 const rowsOf = (o: DataTableExportOptions, scope: TableExportButtonScope): DataTableRecord[] => {
   if (o.lean()) return o.records()
-  // `flatRows` lists a tree's child rows after their parent (depth first); the sorted model is
-  // the filtered rows in the order the table shows them.
   if (scope === 'all') return o.table.getCoreRowModel().flatRows.map((row) => row.original)
   if (scope === 'page') return o.table.getRowModel().rows.map((row) => row.original)
   return o.table.getSortedRowModel().flatRows.map((row) => row.original)

@@ -3,7 +3,6 @@ import { onMounted, onScopeDispose, type Ref } from 'vue'
 
 import { useAnnouncer } from '../../../../composables/use-announcer'
 
-/** Wait after mount before the first sentence, so a freshly made live region is in the accessibility tree. */
 const ANNOUNCE_DELAY_MS = 100
 
 export interface StatusAnnouncementOptions {
@@ -11,12 +10,6 @@ export interface StatusAnnouncementOptions {
   speakOnMount: () => boolean
 }
 
-/**
- * Speaks the bar's status sentence through the page's one persistent live region (`useAnnouncer`).
- * A `role="status"` mounted together with its text, as a bar shown when the form turns dirty is, is
- * often not announced (A7-R3-11). The sentence is spoken on mount when `speakOnMount` holds, and
- * whenever its text changes.
- */
 export function useStatusAnnouncement(
   rootEl: Ref<HTMLElement | null>,
   selector: () => string,

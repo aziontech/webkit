@@ -335,7 +335,7 @@
       :data-state="option.value === selectedValue ? 'active' : 'inactive'"
       :title="!showLabels && option.icon ? option.label : undefined"
       :data-disabled="option.disabled ? '' : undefined"
-      :data-locked="option.locked || null"
+      :data-locked="option.locked ? '' : undefined"
       :class="OPTION_CLASS"
       @click="selectOption(option.value, option.disabled)"
       @keydown="onOptionKeydown($event, option.value, option.disabled)"

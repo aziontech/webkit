@@ -24,9 +24,8 @@
       .join(' ') || undefined
 
   const labelledBy = computed(() => idsOf('legend'))
-  /** Names the fieldset by the legend text only, so a legend Hint glyph never joins the group's name. */
-  const ariaLabelledBy = computed(
-    () => (attrs['aria-labelledby'] as string | undefined) ?? labelledBy.value
+  const ariaLabelledBy = computed(() =>
+    typeof attrs['aria-labelledby'] === 'string' ? attrs['aria-labelledby'] : labelledBy.value
   )
 
   provide(FieldSetInjectionKey, {

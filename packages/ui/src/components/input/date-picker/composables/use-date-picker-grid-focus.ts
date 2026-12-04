@@ -1,4 +1,4 @@
-import { computed, type ComputedRef, nextTick, type Ref, ref } from 'vue'
+import { computed, type ComputedRef, nextTick, readonly, type Ref, ref } from 'vue'
 
 import { eventDirection, logicalArrowKey } from '../../../../composables/use-direction'
 import { startOfDay } from '../format'
@@ -114,5 +114,5 @@ export function useDatePickerGridFocus(
     }
   }
 
-  return { activeTime, previewTime, selectDay, onDayKeydown }
+  return { activeTime, previewTime: readonly(previewTime), selectDay, onDayKeydown }
 }

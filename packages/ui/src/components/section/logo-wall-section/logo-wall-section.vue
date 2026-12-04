@@ -10,7 +10,7 @@
   import type { ModuleHeaderAction } from '../../layout/module-header/module-header.vue'
   import LogoWall from '../../marketing/logo-wall/logo-wall.vue'
   import Quote from '../../marketing/quote/quote.vue'
-  import { useNewTabName } from '../lib/new-tab-name'
+  import { useNewTabName } from '../lib/use-new-tab-name'
   import SectionBand from '../parts/section-band.vue'
 
   defineOptions({

@@ -6,7 +6,7 @@
   import type { ConsoleMockupName } from '../../content/console-mockup/console-mockup.vue'
   import type { TextureVariant } from '../../content/texture/texture.vue'
   import MediaSplit from '../../marketing/media-split/media-split.vue'
-  import { useNewTabName } from '../lib/new-tab-name'
+  import { useNewTabName } from '../lib/use-new-tab-name'
   import SectionBand from '../parts/section-band.vue'
   import { resolveMedia } from './lib/media-split-media'
   import MediaSplitSectionMedia from './parts/media-split-section-media.vue'

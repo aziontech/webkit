@@ -57,10 +57,6 @@ const SHELL_LANGUAGES: readonly string[] = ['bash', 'sh', 'shell', 'zsh', 'conso
 const isShellLanguage = (language?: string): boolean =>
   SHELL_LANGUAGES.includes((language ?? '').trim().toLowerCase())
 
-/**
- * The readable name of a language. No language, or a plain-text one, takes `plainText`, which
- * CodeBlock reads from the locale catalog (`codeBlock.plainText`).
- */
 export const languageName = (language?: string, plainText = 'Text'): string => {
   const key = (language ?? '').trim().toLowerCase()
   if (!key || PLAIN_LANGUAGES.includes(key)) return plainText

@@ -63,11 +63,9 @@
     return null
   })
 
-  // A collapsed pane sits at 0, inside a collapsible pane's range (A7-R3-10).
   const valueNow = computed(() => (current.value?.collapsed() ? 0 : (current.value?.basis() ?? 0)))
   const valueMin = computed(() => (current.value?.collapsible() ? 0 : (current.value?.min() ?? 0)))
   const valueMax = computed(() => current.value?.max() ?? 0)
-  // The value with its unit, so a screen reader says "320 pixels", not a bare number (A7-R3-10).
   const valueText = computed(() => {
     if (!current.value) return undefined
     if (current.value.collapsed()) return t('resizable.collapsed')
@@ -98,7 +96,6 @@
     if (props.disabled) return
     const hit = target()
     if (!hit) return
-    // Start from the rendered length, as a drag does: a squeezed pane moves at the first press (A7-R3-12).
     const from = hit.pane.collapsed()
       ? hit.pane.basis()
       : Math.min(hit.pane.basis(), hit.pane.measure())

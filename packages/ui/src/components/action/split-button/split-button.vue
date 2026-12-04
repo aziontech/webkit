@@ -73,8 +73,9 @@
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'split-button')
 
-  /** `aria-describedby` describes the two focusable segments; every other attribute stays on the wrapper. */
-  const describedBy = computed(() => attrs['aria-describedby'] as string | undefined)
+  const describedBy = computed(() =>
+    typeof attrs['aria-describedby'] === 'string' ? attrs['aria-describedby'] : undefined
+  )
   const wrapperAttrs = computed(() => {
     const { 'aria-describedby': _describedBy, ...rest } = attrs
     return rest

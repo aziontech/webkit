@@ -53,6 +53,27 @@ const copyLocale = (
   }
 }
 
+const cloneHostStyles = (
+  frameDocument: globalThis.Document | null,
+  clones: Map<globalThis.Element, globalThis.Element>
+): Map<globalThis.Element, globalThis.Element> => {
+  const head = frameDocument?.head
+  const hostHead = globalThis.document?.head
+  if (!frameDocument || !head || !hostHead) return clones
+  const next = new Map<globalThis.Element, globalThis.Element>()
+  for (const source of Array.from(hostHead.querySelectorAll(STYLE_SOURCES))) {
+    const existing = clones.get(source)
+    const clone = existing ?? frameDocument.importNode(source, true)
+    if (existing) refresh(existing, source)
+    if (!clone.isConnected) head.appendChild(clone)
+    next.set(source, clone)
+  }
+  clones.forEach((clone, source) => {
+    if (!next.has(source)) clone.remove()
+  })
+  return next
+}
+
 export function useFrameDocument(
   iframe: MaybeRefOrGetter<globalThis.HTMLIFrameElement | null>
 ): UseFrameDocumentReturn {
@@ -62,21 +83,7 @@ export function useFrameDocument(
   let clones = new Map<globalThis.Element, globalThis.Element>()
 
   const syncStyles = () => {
-    const head = frameDocument?.head
-    const hostHead = globalThis.document?.head
-    if (!frameDocument || !head || !hostHead) return
-    const next = new Map<globalThis.Element, globalThis.Element>()
-    for (const source of Array.from(hostHead.querySelectorAll(STYLE_SOURCES))) {
-      const existing = clones.get(source)
-      const clone = existing ?? frameDocument.importNode(source, true)
-      if (existing) refresh(existing, source)
-      if (!clone.isConnected) head.appendChild(clone)
-      next.set(source, clone)
-    }
-    clones.forEach((clone, source) => {
-      if (!next.has(source)) clone.remove()
-    })
-    clones = next
+    clones = cloneHostStyles(frameDocument, clones)
   }
 
   const syncTheme = () => copyTheme(frameDocument)

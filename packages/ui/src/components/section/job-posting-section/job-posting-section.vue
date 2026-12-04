@@ -25,6 +25,7 @@
   import PanelHeader from '../../overlay/panel/panel-header.vue'
   import SectionBand from '../parts/section-band.vue'
   import { useJobPostingForm } from './composables/use-job-posting-form'
+  import JobPostingSectionDescription from './parts/job-posting-section-description.vue'
   import JobPostingSectionRail from './parts/job-posting-section-rail.vue'
 
   defineOptions({
@@ -194,9 +195,10 @@
     )
   )
 
-  const testId = computed(
-    () => (attrs['data-testid'] as string | undefined) ?? 'job-posting-section'
-  )
+  const testId = computed(() => {
+    const id = attrs['data-testid']
+    return typeof id === 'string' ? id : 'job-posting-section'
+  })
 
   const applyId = computed(() => props.form.anchor || `${baseId}-apply`)
 
@@ -216,7 +218,6 @@
   const focusField = (field: JobPostingSectionField) =>
     nextTick(() => document.getElementById(application.focusTarget(field))?.focus())
 
-  /** Removing the picked file unmounts its token, so focus returns to the browse button. */
   const removeFile = (field: JobPostingSectionField) => {
     application.setFile(field, null)
     focusField(field)
@@ -258,50 +259,10 @@
         :apply-href="`#${applyId}`"
       />
 
-      <div class="min-w-0 lg:col-start-1 lg:row-start-1">
-        <div
-          v-for="(section, index) in sections"
-          :key="`${section.title}-${index}`"
-          :data-ruled="index > 0 || null"
-          :data-testid="`${testId}__section`"
-          class="border-(--border-default) data-[ruled]:border-t"
-        >
-          <div
-            class="flex max-w-(--layout-measure-content) flex-col gap-(--spacing-lg) px-(--spacing-xl) py-(--spacing-2xl)"
-          >
-            <ModuleHeader
-              :framed="false"
-              align="start"
-              size="small"
-              :title="section.title"
-            />
-
-            <template
-              v-for="(block, blockIndex) in section.blocks"
-              :key="blockIndex"
-            >
-              <p
-                v-if="block.type === 'text'"
-                class="m-0 text-pretty text-body-md text-(--text-muted)"
-              >
-                {{ block.text }}
-              </p>
-              <ul
-                v-else
-                class="m-0 flex list-disc flex-col gap-(--spacing-sm) ps-(--spacing-lg)"
-              >
-                <li
-                  v-for="(item, itemIndex) in block.items"
-                  :key="itemIndex"
-                  class="text-pretty text-body-md text-(--text-muted)"
-                >
-                  {{ item }}
-                </li>
-              </ul>
-            </template>
-          </div>
-        </div>
-      </div>
+      <JobPostingSectionDescription
+        :test-id="testId"
+        :sections="sections"
+      />
     </div>
 
     <template

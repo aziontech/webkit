@@ -11,7 +11,7 @@
   import ScrollArea from '../../layout/scroll-area/scroll-area.vue'
   import Marquee from '../../marketing/marquee/marquee.vue'
   import MediaSplit from '../../marketing/media-split/media-split.vue'
-  import { useNewTabName } from '../lib/new-tab-name'
+  import { useNewTabName } from '../lib/use-new-tab-name'
   import SectionBand from '../parts/section-band.vue'
   import SectionHatch from '../parts/section-hatch.vue'
 

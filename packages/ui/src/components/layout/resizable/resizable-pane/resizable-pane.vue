@@ -48,7 +48,9 @@
   const orientation = computed(() => ctx?.orientation.value ?? 'horizontal')
 
   const paneEl = ref<globalThis.HTMLElement | null>(null)
-  const paneId = computed(() => (attrs['id'] as string | undefined) || `${uid}-pane`)
+  const paneId = computed(() =>
+    typeof attrs['id'] === 'string' && attrs['id'] ? attrs['id'] : `${uid}-pane`
+  )
 
   const clamp = (value: number) => Math.min(Math.max(value, props.min), props.max)
 

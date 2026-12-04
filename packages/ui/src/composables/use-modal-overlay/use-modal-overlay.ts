@@ -1,19 +1,11 @@
 import { defaultDocument, useEventListener, useScrollLock } from '@vueuse/core'
-import {
-  computed,
-  type ComputedRef,
-  type MaybeRefOrGetter,
-  nextTick,
-  type Ref,
-  toValue,
-  watch
-} from 'vue'
+import { computed, type ComputedRef, type MaybeRefOrGetter, type Ref, toValue, watch } from 'vue'
 
-import { placeOf, tabbableNearPlace } from '../../utils/tabbable'
 import { useFocusTrap } from '../use-focus-trap'
 import { useInertOutside } from '../use-inert-outside'
 import { useOverlayLayer } from '../use-overlay-layer'
 import { type OverlayMotionState, useOverlayPresence } from '../use-overlay-presence'
+import { useModalReturnFocus } from './use-modal-return-focus'
 
 /** The part of a modal overlay's context that `useModalOverlay` reads. */
 export interface ModalOverlayContext {
@@ -88,24 +80,7 @@ export function useModalOverlay(
     overlay.dismiss()
   })
 
-  const returnTarget = () => overlay?.triggerEl.value ?? overlay?.returnFocusEl.value ?? null
-  let returnPlace: globalThis.Range | null = null
-  watch(
-    () => (isOpen.value ? returnTarget() : null),
-    (target) => {
-      if (target) returnPlace = placeOf(target)
-    },
-    { immediate: true, flush: 'sync' }
-  )
-
-  watch(isOpen, async (open, wasOpen) => {
-    if (open || !wasOpen || !overlay) return
-    await nextTick()
-    const target = returnTarget()
-    if (target?.isConnected) target.focus()
-    else tabbableNearPlace(returnPlace, toValue(contentEl) ?? null)?.focus()
-    returnPlace = null
-  })
+  useModalReturnFocus(overlay, contentEl, isOpen)
 
   const onBackdropClick = () => {
     if (!overlay?.dismissible) return

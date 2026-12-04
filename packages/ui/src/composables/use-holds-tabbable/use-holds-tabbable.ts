@@ -1,5 +1,8 @@
 import { useMutationObserver, useResizeObserver } from '@vueuse/core'
-import { type MaybeRefOrGetter, onMounted, type Ref, ref, toValue, watch } from 'vue'
+import { type MaybeRefOrGetter, onMounted, readonly, type Ref, ref, toValue, watch } from 'vue'
+
+/** Whether the element holds a control that `Tab` reaches; false on the server and until mounted. */
+export type UseHoldsTabbableReturn = Readonly<Ref<boolean>>
 
 const TABBABLE_SELECTOR =
   'a[href], area[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), ' +
@@ -18,7 +21,6 @@ const OBSERVED_ATTRIBUTES = [
   'class'
 ]
 
-/** Inside a closed `<details>`, only its own `<summary>` is reachable. */
 const inClosedDetails = (el: globalThis.Element) => {
   const details = el.parentElement?.closest('details:not([open])')
   return Boolean(details) && !(el.localName === 'summary' && el.parentElement === details)
@@ -29,33 +31,19 @@ const reachable = (el: globalThis.Element) =>
   !el.getAttribute('tabindex')?.trim().startsWith('-') &&
   !inClosedDetails(el)
 
-/** Rendered, by the browser's own check where it has one (`display`, `content-visibility`, `visibility`). */
 const rendered = (el: globalThis.Element) =>
   typeof el.checkVisibility !== 'function' || el.checkVisibility({ visibilityProperty: true })
 
-/**
- * Whether `root` holds a control that `Tab` reaches. The attribute pass (`visible: false`) reads no
- * layout or style, for the first answer during hydration; `visible: true` also drops a control CSS
- * hides (`v-show`, a responsive `hidden` class, `visibility: hidden`).
- */
 export function holdsTabbable(root: globalThis.Element, { visible = false } = {}): boolean {
   return Array.from(root.querySelectorAll(TABBABLE_SELECTOR)).some(
     (el) => reachable(el) && (!visible || rendered(el))
   )
 }
 
-/**
- * Whether an element holds a tabbable descendant, kept current as its content changes. A region
- * that is its own tab stop only so the keyboard can reach it (a tab panel, a scroll viewport) drops
- * that stop while something inside can take focus. The first answer, at mount, reads attributes
- * only, so it costs nothing during hydration; from the first resize tick on, and on every change
- * to the content, it also checks that the control is rendered. False on the server and until
- * mounted.
- */
 export function useHoldsTabbable(
   element: MaybeRefOrGetter<globalThis.HTMLElement | null | undefined>,
   active: MaybeRefOrGetter<boolean> = true
-): Readonly<Ref<boolean>> {
+): UseHoldsTabbableReturn {
   const holds = ref(false)
 
   const measure = (visible = true) => {
@@ -78,5 +66,5 @@ export function useHoldsTabbable(
     { flush: 'post' }
   )
 
-  return holds
+  return readonly(holds)
 }

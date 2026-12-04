@@ -45,10 +45,12 @@
 
   const attrs = useAttrs()
 
-  const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'marquee')
+  const testId = computed(() => {
+    const id = attrs['data-testid']
+    return typeof id === 'string' ? id : 'marquee'
+  })
   const labelId = `${useId()}-label`
 
-  /** The first copy is named by `ariaLabel`, or else by the eyebrow; the duplicate stays hidden. */
   const listName = (duplicate: boolean) => {
     if (duplicate) return {}
     if (props.ariaLabel) return { 'aria-label': props.ariaLabel }

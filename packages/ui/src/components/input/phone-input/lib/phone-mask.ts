@@ -4,14 +4,8 @@ export function stripToDigits(input: string): string {
   return input.replace(/\D/g, '')
 }
 
-/** Countries whose national significant number may itself start with 0, so a leading 0 there is not a trunk prefix. */
 const ZERO_LEADING = new Set(['CG', 'CI', 'GA', 'IT', 'SM', 'VA'])
 
-/**
- * The digits of `raw` as a national significant number: a leading `+` or `00` followed by the
- * country's dial code, then one trunk `0`, are dropped (`+44 7911 123456`, `0044…` and
- * `07911 123456` all give `7911123456` for the United Kingdom).
- */
 export function nationalDigits(country: PhoneInputCountry, raw: string): string {
   const all = stripToDigits(raw)
   const dial = stripToDigits(country.dialCode)
@@ -22,7 +16,6 @@ export function nationalDigits(country: PhoneInputCountry, raw: string): string 
   return all.slice(start)
 }
 
-/** The index in `text` just after its `count`-th digit (0 when `count` is 0). */
 export function caretAfterDigits(text: string, count: number): number {
   if (count <= 0) return 0
   let seen = 0
@@ -33,7 +26,6 @@ export function caretAfterDigits(text: string, count: number): number {
   return text.length
 }
 
-/** The index of the last digit of `text` before `caret`, or -1. */
 export function lastDigitBefore(text: string, caret: number): number {
   for (let index = caret - 1; index >= 0; index -= 1) if (/\d/.test(text[index] ?? '')) return index
   return -1

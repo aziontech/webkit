@@ -10,7 +10,6 @@ export interface UseTransferListSideReturn {
   onKeydown: (index: number, event: globalThis.KeyboardEvent) => void
 }
 
-/** The option index a navigation key moves to, or undefined when the key does not navigate. */
 function stepTo(key: string, index: number, last: number): number | undefined {
   if (key === 'ArrowDown') return Math.min(last, index + 1)
   if (key === 'ArrowUp') return Math.max(0, index - 1)

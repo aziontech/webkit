@@ -1,10 +1,10 @@
-import { type Ref, ref } from 'vue'
+import { readonly, type Ref, ref } from 'vue'
 
 import type { ToastRegion } from '../lib/toast-layout'
 import type { ToastPosition, ToastStore } from './use-toast-store'
 
 export interface UseToastHoldsReturn {
-  hoveredPosition: Ref<ToastPosition | null>
+  hoveredPosition: Readonly<Ref<ToastPosition | null>>
   onEnter: (position: ToastPosition) => void
   onLeave: () => void
   onFocusin: (position: ToastPosition) => void
@@ -12,11 +12,6 @@ export interface UseToastHoldsReturn {
   releaseStale: (regions: ToastRegion[]) => void
 }
 
-/**
- * The `interaction` pause: held while the pointer is over a region or focus is inside one.
- * Firefox and Safari fire no `focusout` when the focused control is removed with its toast, so
- * `releaseStale` runs after each unmount and drops a hold nothing backs any more (A7-R3-1).
- */
 export function useToastHolds(store: ToastStore): UseToastHoldsReturn {
   const hoveredPosition = ref<ToastPosition | null>(null)
   const focusedPosition = ref<ToastPosition | null>(null)
@@ -41,8 +36,9 @@ export function useToastHolds(store: ToastStore): UseToastHoldsReturn {
   }
 
   const onFocusout = (event: FocusEvent) => {
-    const region = event.currentTarget as HTMLElement
-    if (event.relatedTarget instanceof Node && region.contains(event.relatedTarget)) return
+    const region = event.currentTarget
+    const related = event.relatedTarget
+    if (region instanceof Node && related instanceof Node && region.contains(related)) return
     focusedPosition.value = null
     resumeWhenFree()
   }
@@ -62,5 +58,12 @@ export function useToastHolds(store: ToastStore): UseToastHoldsReturn {
     if (released) resumeWhenFree()
   }
 
-  return { hoveredPosition, onEnter, onLeave, onFocusin, onFocusout, releaseStale }
+  return {
+    hoveredPosition: readonly(hoveredPosition),
+    onEnter,
+    onLeave,
+    onFocusin,
+    onFocusout,
+    releaseStale
+  }
 }

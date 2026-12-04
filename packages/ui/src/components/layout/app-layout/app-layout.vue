@@ -15,6 +15,7 @@
   import PanelHeader from '../../overlay/panel/panel-header.vue'
   import { useAppLayoutStorage } from './composables/use-app-layout-storage'
   import { useScrollRegionTabStop } from './composables/use-scroll-region-tab-stop'
+  import { splitNudgeDelta } from './lib/split-nudge'
   import AppLayoutSplitPanel from './parts/app-layout-split-panel.vue'
 
   defineOptions({
@@ -181,21 +182,8 @@
     splitPosition.value = splitPosition.value === 'side' ? 'bottom' : 'side'
   }
 
-  const STEP = 16
-  const BIG_STEP = 64
-
   const nudge = (event: globalThis.KeyboardEvent) => {
-    const step = event.shiftKey ? BIG_STEP : STEP
-    let delta = 0
-    if (position.value === 'bottom') {
-      if (event.key === 'ArrowUp') delta = step
-      else if (event.key === 'ArrowDown') delta = -step
-    } else {
-      const grow = dir.value === 'rtl' ? 'ArrowRight' : 'ArrowLeft'
-      const shrink = dir.value === 'rtl' ? 'ArrowLeft' : 'ArrowRight'
-      if (event.key === grow) delta = step
-      else if (event.key === shrink) delta = -step
-    }
+    const delta = splitNudgeDelta(event, position.value, dir.value)
     if (event.key === 'Home') {
       event.preventDefault()
       splitSize.value = minSize.value

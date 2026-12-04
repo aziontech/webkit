@@ -39,6 +39,7 @@ function unsafeUrl(key: string, value: unknown): boolean {
   const name = bare(key)
   if (typeof value !== 'string' || !isUrlProp(name)) return false
   if (!isSourceProp(name)) return safeHref(value) === null
+  if (value === '') return false
   return safeWebUrl(value) === null && !/^\/[^/\\]/.test(value)
 }
 
@@ -91,7 +92,6 @@ function collect(value: unknown, sources: Set<string>, depth: number): void {
   }
 }
 
-/** Every media source a node's props would fetch on render (`src`, `poster`, `*Src`), at any depth. */
 export function generativeViewSources(props: Record<string, unknown>): string[] {
   const sources = new Set<string>()
   collect(props, sources, 0)

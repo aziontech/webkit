@@ -41,7 +41,6 @@
   const keys = computed<string>(() =>
     /Mac|iPhone|iPad/.test(globalThis.navigator?.platform ?? '') ? '⌘C' : 'Ctrl+C'
   )
-  /** A phone or tablet has no ⌘C or Ctrl+C: it gets the touch-and-hold hint instead. */
   const touch = useMediaQuery('(pointer: coarse)')
   const hint = computed(() =>
     touch.value

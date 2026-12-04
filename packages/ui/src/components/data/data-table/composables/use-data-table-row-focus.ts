@@ -1,18 +1,9 @@
 import type { Row } from '@tanstack/vue-table'
-import {
-  computed,
-  type ComputedRef,
-  type MaybeRefOrGetter,
-  nextTick,
-  onScopeDispose,
-  type Ref,
-  ref,
-  toValue,
-  watch
-} from 'vue'
+import { computed, type ComputedRef, type MaybeRefOrGetter, nextTick, ref, toValue } from 'vue'
 
 import { eventDirection, logicalArrowKey } from '../../../../composables/use-direction'
 import { rowControls } from '../lib/row-tab-order'
+import { useDataTableRowRefocus } from './use-data-table-row-refocus'
 import { useDataTableRowTabOrder } from './use-data-table-row-tab-order'
 
 type RowRecord = Record<string, unknown>
@@ -58,11 +49,6 @@ const rowIn = (root: HTMLElement | null, id: string): HTMLElement | undefined =>
   Array.from(root?.querySelectorAll<HTMLElement>('[data-focus-row]') ?? []).find(
     (el) => el.getAttribute('data-focus-row') === id
   )
-
-const focusLost = (): boolean => {
-  const active = globalThis.document?.activeElement
-  return !active || active === globalThis.document.body
-}
 
 const treeKey = (
   key: string,
@@ -212,31 +198,6 @@ const rowKeydown = (
   else actionKey(host, event, key, row, toggle)
 }
 
-const waitForFocusLoss = (attempt: number): boolean =>
-  attempt < 60 &&
-  (Boolean(globalThis.document?.querySelector('[aria-modal="true"]')) || !focusLost())
-
-const refocus = (
-  host: DataTableRowFocusHost,
-  focusId: Ref<string | null>,
-  focusedIndex: number,
-  focus: (id: string) => void,
-  attempt: number
-): boolean => {
-  const list = toValue(host.rows)
-  const id = focusId.value
-  if (!id || host.index.value.has(id) || focusedIndex < 0) return false
-  if (waitForFocusLoss(attempt)) return true
-  if (!focusLost()) return false
-  const target = list[focusedIndex] ?? list[focusedIndex - 1]
-  if (target) focus(target.id)
-  else {
-    focusId.value = null
-    host.root()?.querySelector<HTMLElement>('[data-focus-table]')?.focus()
-  }
-  return false
-}
-
 const actionKey = (
   host: DataTableRowFocusHost,
   event: KeyboardEvent,
@@ -257,7 +218,7 @@ const actionKey = (
 
 export function useDataTableRowFocus(host: DataTableRowFocusHost): UseDataTableRowFocusReturn {
   const focusId = ref<string | null>(null)
-  let focusedIndex = -1
+  const focusedAt = ref(-1)
   const rowEl = (id: string): HTMLElement | undefined => rowIn(host.root(), id)
   const focusRow = async (id: string): Promise<void> => {
     focusId.value = id
@@ -283,25 +244,13 @@ export function useDataTableRowFocus(host: DataTableRowFocusHost): UseDataTableR
     row.toggleExpanded(open)
     if (inside) focus(row.id)
   }
-  let frame = 0
-  const focusAfterRemoval = (attempt = 0): void => {
-    if (refocus(host, focusId, focusedIndex, focus, attempt))
-      frame = globalThis.requestAnimationFrame(() => focusAfterRemoval(attempt + 1))
-  }
-  onScopeDispose(() => globalThis.cancelAnimationFrame?.(frame))
-  watch(
-    () => host.index.value,
-    () => {
-      if (!toValue(host.active) || !focusId.value || host.index.value.has(focusId.value)) return
-      if (typeof globalThis.requestAnimationFrame !== 'function') return
-      void nextTick(() => focusAfterRemoval())
-    },
-    { flush: 'post' }
-  )
+  useDataTableRowRefocus(host, focusId, focusedAt, focus)
   const tabStop = computed(() => {
     if (!toValue(host.active)) return undefined
     const id = focusId.value
-    return id && host.index.value.has(id) ? id : toValue(host.rows)[0]?.id
+    if (id && host.index.value.has(id)) return id
+    const list = toValue(host.rows)
+    return id ? (list[focusedAt.value] ?? list.at(-1))?.id : list[0]?.id
   })
   useDataTableRowTabOrder({ active: host.active, rows: host.rows, tabStop, root: host.root })
   return {
@@ -310,7 +259,7 @@ export function useDataTableRowFocus(host: DataTableRowFocusHost): UseDataTableR
     toggle,
     onFocusin: (row) => {
       focusId.value = row.id
-      focusedIndex = host.index.value.get(row.id) ?? -1
+      focusedAt.value = host.index.value.get(row.id) ?? -1
     },
     onKeydown: (event, row) => rowKeydown(host, event, row, toggle, focus)
   }

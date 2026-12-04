@@ -2,10 +2,6 @@ import { safeHref } from '../../../../utils/safe-href'
 import { readMath } from '../../../ai/lib/parse-markdown'
 import type { ArticleBodySectionBlock, ArticleBodySectionRun } from '../article-body-section.vue'
 
-/**
- * Unicode-safe slug: Latin accents fold to their base letter (`ção` → `cao`) and every other script
- * keeps its letters, digits and combining marks.
- */
 const slug = (text: string): string =>
   text
     .normalize('NFKD')
@@ -15,7 +11,6 @@ const slug = (text: string): string =>
     .replace(/[^\p{L}\p{N}\p{M}]+/gu, '-')
     .replace(/^-+|-+$/g, '')
 
-/** Gives every heading an id of its own: a repeat gains `-2`, `-3`…, an empty slug `section-<n>`. */
 const uniqueIds = (blocks: ArticleBodySectionBlock[]): ArticleBodySectionBlock[] => {
   const seen = new Set<string>()
   let headings = 0

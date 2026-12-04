@@ -3,12 +3,6 @@ import { type Component, computed, type ComputedRef, h, provide, type Ref } from
 import { usePortalLocale } from '../../../composables/use-translate'
 import { PanelHeaderEndInjectionKey } from '../panel/injection-key'
 
-/** Backdrop of a modal `Dialog` or `Drawer`: the same tint and fade for both. */
-export const MODAL_BACKDROP_CLASS =
-  'fixed inset-0 z-1000 bg-(--bg-backdrop) ' +
-  'data-[state=open]:animate-fade-in data-[state=closed]:animate-fade-out data-[state=closed]:opacity-0 ' +
-  'motion-reduce:animate-none'
-
 /** The part of a Dialog or Drawer context the content shell reads. */
 interface ModalContentContext {
   testId: string
@@ -35,10 +29,6 @@ interface UseModalContentReturn {
   portalLocale: ReturnType<typeof usePortalLocale>
 }
 
-/**
- * The shell DialogContent and DrawerContent share around their own positioning and motion:
- * test id, forwarded attributes, presence state, portal locale and the header close button.
- */
 export function useModalContent(
   attrs: Record<string, unknown>,
   ctx: ModalContentContext | undefined,

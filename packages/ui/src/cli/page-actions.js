@@ -24,8 +24,6 @@ async function waitFirst(locator, timeout) {
   return { element: first, matches: await locator.count() }
 }
 
-// Strict mode: a role and name that match several visible elements fail the step instead of
-// acting on the first, so a check never passes on the wrong control.
 async function waitOne(page, step, { timeout, strict }) {
   const found = await waitFirst(locate(page, step.role, step.name), timeout)
   if (strict && found.matches > 1) {

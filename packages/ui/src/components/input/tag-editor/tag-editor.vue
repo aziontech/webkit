@@ -136,14 +136,18 @@
 
   const { announce } = useAnnouncer()
 
-  /** Marks or unmarks a saved tag; the pressed button unmounts, so focus moves to its counterpart in the same row. */
   const setRemoval = async (index: number, markedForRemoval: boolean, event: Event) => {
-    const row = (event.currentTarget as HTMLElement | null)?.closest('li')
+    const row = event.currentTarget instanceof Element ? event.currentTarget.closest('li') : null
+    const list = row?.parentElement
     tags.value = tags.value.map((tag, i) => (i === index ? { ...tag, markedForRemoval } : tag))
     if (markedForRemoval) announce(t('tagEditor.markedForRemoval'))
     await nextTick()
     const part = markedForRemoval ? 'undo' : 'remove'
-    row?.querySelector<HTMLElement>(`[data-testid="${testId.value}__${part}"]`)?.focus()
+    list
+      ?.querySelector<HTMLElement>(
+        `:scope > [data-row="${index}"] [data-testid="${testId.value}__${part}"]`
+      )
+      ?.focus()
   }
 
   const newTag = (): TagEditorTag => ({ key: '', value: '' })

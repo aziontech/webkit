@@ -6,9 +6,7 @@ import type {
 
 const ATTRIBUTE_NAME = /[A-Za-z][A-Za-z0-9-]*/y
 
-// A tag's attributes are spread onto the component, and an undeclared one falls through to its
-// root element, where Vue sets a DOM property by that name: these would let a page run code.
-const UNSAFE_NAME = /^(on|innerhtml$|outerhtml$|innertext$|textcontent$|srcdoc$)/i
+const CODE_RUNNING_DOM_PROPERTY = /^(on|innerhtml$|outerhtml$|innertext$|textcontent$|srcdoc$)/i
 
 const parseList = (raw: string): string[] =>
   raw
@@ -102,5 +100,5 @@ const readAttributes = (raw: string): DocMarkdownAttributes => {
 
 export const parseAttributes = (raw: string): DocMarkdownAttributes =>
   Object.fromEntries(
-    Object.entries(readAttributes(raw)).filter(([name]) => !UNSAFE_NAME.test(name))
+    Object.entries(readAttributes(raw)).filter(([name]) => !CODE_RUNNING_DOM_PROPERTY.test(name))
   )

@@ -24,7 +24,6 @@
   const STRIPE_CLASS = '[--table-row-bg:var(--bg-surface-raised)]'
 
   const { view } = useDataTableContext()
-  // The memoised rows translate their checkbox and grip names: a locale switch must re-render them.
   const { locale } = useTranslate()
   const {
     testId,

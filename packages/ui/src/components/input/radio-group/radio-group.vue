@@ -73,7 +73,6 @@
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'radio-group')
 
-  /** Inside a Field.Set with no Field around it, the legend names the group and the set's description and error describe it. */
   const fieldSet = field.field ? null : inject(FieldSetInjectionKey, null)
   const labelledBy = computed(() => field.labelledBy.value ?? fieldSet?.labelledBy.value)
   const describedBy = computed(() => field.describedBy.value ?? fieldSet?.describedBy.value)

@@ -28,7 +28,6 @@ export function nextTabbableAfter(
   )
 }
 
-/** A collapsed live range just before `el`: it stays where `el` was after `el` is removed. */
 export function placeOf(el: globalThis.Node | null | undefined): globalThis.Range | null {
   if (!el?.parentNode || !el.ownerDocument) return null
   const range = el.ownerDocument.createRange()
@@ -37,11 +36,6 @@ export function placeOf(el: globalThis.Node | null | undefined): globalThis.Rang
   return range
 }
 
-/**
- * The next tabbable element after a remembered place (else the last one before it), for focus to go
- * to once the element that held focus has been removed. Nothing when the place fell back to `body`:
- * the whole layer around it went, so no stop in the page is "next" to it.
- */
 export function tabbableNearPlace(
   place: globalThis.Range | null,
   exclude: globalThis.HTMLElement | null = null

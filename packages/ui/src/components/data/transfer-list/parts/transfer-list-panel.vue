@@ -74,9 +74,6 @@
     listEl.value = node instanceof HTMLElement ? node : null
   }
 
-  // The row index comes from the row's own data-index, never from its DOM position: a moved row
-  // stays in the list while it fades out (marked data-leaving and inert), and would shift every
-  // row below it by one.
   const optionIndex = (event: Event): number => {
     const option =
       event.target instanceof Element
@@ -89,7 +86,7 @@
 
   const onBeforeLeave = (el: Element): void => {
     el.setAttribute('data-leaving', '')
-    ;(el as HTMLElement).inert = true
+    if (el instanceof HTMLElement) el.inert = true
   }
 
   const onOptionClick = (event: MouseEvent): void => {

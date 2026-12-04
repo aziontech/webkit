@@ -16,7 +16,7 @@
   import FeatureItem from '../../marketing/feature-item/feature-item.vue'
   import Hero from '../../marketing/hero/hero.vue'
   import HeroTitle from '../../marketing/hero/hero-title/hero-title.vue'
-  import { useNewTabName } from '../lib/new-tab-name'
+  import { useNewTabName } from '../lib/use-new-tab-name'
   import HeroFormSectionSelect from './parts/hero-form-section-select.vue'
 
   defineOptions({
@@ -190,7 +190,10 @@
     )
   )
 
-  const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'hero-form-section')
+  const testId = computed(() => {
+    const id = attrs['data-testid']
+    return typeof id === 'string' ? id : 'hero-form-section'
+  })
 
   const fieldId = (field: HeroFormSectionField) => `${baseId}-${field.name}`
 

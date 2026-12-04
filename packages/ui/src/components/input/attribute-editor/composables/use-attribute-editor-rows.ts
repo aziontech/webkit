@@ -104,6 +104,42 @@ function moveGroupIn<TItem>(
   restoreFocus(w.rootEl.value, active, `[data-group-index="${to}"] [data-reorder=group-grip]`)
 }
 
+function removeRowIn<TItem>(
+  w: AttributeEditorRowsWiring<TItem>,
+  event: RowEvent,
+  index: number,
+  groupIndex?: number
+) {
+  const target = groupIndex ?? 0
+  const item = w.groupList.value[target]?.[index]
+  if (!item || !w.removable(item)) return
+  const spoken = w.position(index, groupIndex)
+  const left = (w.groupList.value[target]?.length ?? 1) - 1
+  const { next, focus } = removeFrom(w.cloneGroups(), target, index, w.grouped.value)
+  w.commit(next, () =>
+    [w.say('removed', { index: spoken }), w.limitNote(left)].filter(Boolean).join(' ')
+  )
+  w.onRemove(event, groupIndex === undefined ? { index, item } : { index, item, groupIndex })
+  focusRow(w.rootEl, w.addEl, focus)
+}
+
+function updateRowIn<TItem extends object>(
+  w: AttributeEditorRowsWiring<TItem>,
+  index: number,
+  groupIndex: number | undefined,
+  key: string,
+  value: unknown
+) {
+  const target = groupIndex ?? 0
+  const current = w.groupList.value[target]?.[index]
+  if (!current) return
+  const changed = { ...current, [key]: value } as TItem
+  w.keys.keep(changed, current)
+  const next = w.cloneGroups()
+  next[target][index] = changed
+  w.commit(next)
+}
+
 const onArrow = (event: KeyboardEvent, move: (offset: number) => void, stop = true) => {
   const offset = offsetOf(event)
   if (!offset) return
@@ -152,36 +188,11 @@ export function useAttributeEditorRows<TItem extends object>(
     focusRow(w.rootEl, w.addEl, rowSelector(0, groupIndex))
   }
 
-  const remove = (event: RowEvent, index: number, groupIndex?: number) => {
-    const target = groupIndex ?? 0
-    const item = w.groupList.value[target]?.[index]
-    if (!item || !w.removable(item)) return
-    const spoken = w.position(index, groupIndex)
-    const left = (w.groupList.value[target]?.length ?? 1) - 1
-    const { next, focus } = removeFrom(w.cloneGroups(), target, index, w.grouped.value)
-    w.commit(next, () =>
-      [w.say('removed', { index: spoken }), w.limitNote(left)].filter(Boolean).join(' ')
-    )
-    w.onRemove(event, groupIndex === undefined ? { index, item } : { index, item, groupIndex })
-    focusRow(w.rootEl, w.addEl, focus)
-  }
-
-  const update = (index: number, groupIndex: number | undefined, key: string, value: unknown) => {
-    const target = groupIndex ?? 0
-    const current = w.groupList.value[target]?.[index]
-    if (!current) return
-    const changed = { ...current, [key]: value } as TItem
-    w.keys.keep(changed, current)
-    const next = w.cloneGroups()
-    next[target][index] = changed
-    w.commit(next)
-  }
-
   return {
     add,
     addGroup,
-    remove,
-    update,
+    remove: (event, index, groupIndex) => removeRowIn(w, event, index, groupIndex),
+    update: (index, groupIndex, key, value) => updateRowIn(w, index, groupIndex, key, value),
     moveRow: (index, groupIndex, to) => moveRowIn(w, props, index, groupIndex, to),
     moveGroup: (groupIndex, to) => moveGroupIn(w, props, groupIndex, to),
     onGripKeydown: (event, index, groupIndex) =>

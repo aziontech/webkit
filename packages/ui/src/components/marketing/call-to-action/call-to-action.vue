@@ -16,7 +16,10 @@
   export interface CallToActionProps {
     /** Headline of the band, rendered as its `h2`. */
     title: string
-    /** Second line of the headline, set in muted ink; rendered as a second span of the same `h2` in `split` and `lead` only; `panel`, `announcement` and `primary` draw a one-line headline and ignore it. */
+    /**
+     * Second line of the headline, set in muted ink; rendered as a second span of the same `h2` in
+     * `split` and `lead` only; `panel`, `announcement` and `primary` draw a one-line headline and ignore it.
+     */
     titleMuted?: string
     /** Supporting sentence — under the headline in `panel` and `lead`, in the aside cell in `split`, on the raised trailing column in `announcement`; overridden by the default slot. */
     description?: string
@@ -70,7 +73,10 @@
 
   const EYEBROW_PREFIX = '//' as const
 
-  const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'call-to-action')
+  const testId = computed(() => {
+    const id = attrs['data-testid']
+    return typeof id === 'string' ? id : 'call-to-action'
+  })
 
   const hasDescription = () => Boolean(slots.default) || props.description.length > 0
 

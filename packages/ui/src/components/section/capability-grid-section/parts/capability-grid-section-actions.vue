@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import Button from '../../../action/button/button.vue'
-  import { useNewTabName } from '../../lib/new-tab-name'
+  import { useNewTabName } from '../../lib/use-new-tab-name'
   import type { CapabilityGridSectionAction } from '../capability-grid-section.vue'
 
   defineOptions({ name: 'CapabilityGridSectionActions' })

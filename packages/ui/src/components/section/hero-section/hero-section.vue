@@ -11,7 +11,7 @@
   import HeroTitle, {
     type HeroTitleEyebrowPrefix
   } from '../../marketing/hero/hero-title/hero-title.vue'
-  import { useNewTabName } from '../lib/new-tab-name'
+  import { useNewTabName } from '../lib/use-new-tab-name'
   import { ART_BOUNDS, DEFAULT_BOUNDS } from './lib/art-bounds'
 
   defineOptions({

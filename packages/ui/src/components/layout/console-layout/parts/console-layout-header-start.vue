@@ -79,7 +79,6 @@
     if (crumb) props.follow(event, crumb)
   }
 
-  /** A crumb with no usable href is plain text, never a dead `#` link (A7-R3-13). */
   const pageCrumbHref = (crumb: BreadcrumbItemData) => safeHref(props.hrefOf(crumb))
 
   const onPageCrumbClick = (event: globalThis.MouseEvent, crumb: BreadcrumbItemData) => {

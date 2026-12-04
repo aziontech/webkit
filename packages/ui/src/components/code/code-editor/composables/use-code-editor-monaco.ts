@@ -143,9 +143,6 @@ interface MonacoLive {
   stopTheme: () => void
 }
 
-// `diff` and `path` pick the editor kind and the model URI at mount: a change remounts Monaco on
-// the same module, keeping the caret, the scroll and the focus. The Field wiring follows the
-// field: a new error, description or disabled state.
 function useMonacoFollow(
   options: UseCodeEditorMonacoOptions,
   live: MonacoLive,
@@ -167,6 +164,12 @@ function useMonacoFollow(
     (a11y) => applyMonacoA11y(live.session?.editor ?? null, a11y),
     { deep: true }
   )
+}
+
+function refreshSession(options: UseCodeEditorMonacoOptions, session: MonacoSession | null): void {
+  if (!session) return
+  ;(session.diffEditor ?? session.editor)?.updateOptions(options.options())
+  labelSides(session, options.labels())
 }
 
 export function useCodeEditorMonaco(
@@ -214,7 +217,6 @@ export function useCodeEditorMonaco(
     await highlightCalls(api)
     if (unmounted) return
     live.session = createSession(api)
-    // Someone typing in the plain editor keeps focus and caret when Monaco takes over.
     const place = plainPlace(options.rootEl.value, options.a11y.id.value)
     mode.value = 'monaco'
     await nextTick()
@@ -233,11 +235,7 @@ export function useCodeEditorMonaco(
 
   return {
     editor: readonly(editor),
-    refresh: () => {
-      if (!live.session) return
-      ;(live.session.diffEditor ?? live.session.editor)?.updateOptions(options.options())
-      labelSides(live.session, options.labels())
-    }
+    refresh: () => refreshSession(options, live.session)
   }
 }
 

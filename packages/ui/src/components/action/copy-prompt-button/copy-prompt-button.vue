@@ -120,7 +120,6 @@
 
   const frameEl = ref<HTMLElement | null>(null)
 
-  /** Dismissing unmounts the focused button: focus moves to the next stop after the frame (else the one before), else to its container. */
   async function onClose(event: MouseEvent) {
     const frame = frameEl.value
     const place = frame?.contains(document.activeElement) ? placeOf(frame) : null
@@ -128,11 +127,15 @@
     emit('close', event)
     if (!place) return
     await nextTick()
-    const container = place.startContainer as HTMLElement
-    const target = tabbableNearPlace(place) ?? container
-    if (target === container && !container.hasAttribute('tabindex'))
-      container.setAttribute('tabindex', '-1')
-    target.focus()
+    const nearest = tabbableNearPlace(place)
+    if (nearest) {
+      nearest.focus()
+      return
+    }
+    const container = place.startContainer
+    if (!(container instanceof HTMLElement)) return
+    if (!container.hasAttribute('tabindex')) container.setAttribute('tabindex', '-1')
+    container.focus()
   }
 
   onBeforeUnmount(() => {

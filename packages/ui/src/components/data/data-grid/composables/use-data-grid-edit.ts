@@ -60,6 +60,32 @@ const editorKeydown = (
   else if (step) commit(event, step(event))
 }
 
+const editTarget = (
+  cells: UseDataGridCellsReturn,
+  host: DataGridEditHost,
+  row: number,
+  col: number
+): { column: DataGridColumn; entry: Record<string, unknown> } | null => {
+  const column = cells.columnAt(col)
+  const entry = host.record(row)
+  if (!column || !entry) {
+    if (col < cells.offset.value) host.toggleRow(row)
+    return null
+  }
+  return cells.editable(column) ? { column, entry } : null
+}
+
+const stepAfterCommit = (
+  cells: UseDataGridCellsReturn,
+  host: DataGridEditHost,
+  cell: DataGridCell,
+  step?: DataGridCell
+): void => {
+  if (!step) return host.focusActive()
+  const next = nextCell(cell, step, cells.colCount.value)
+  host.move(next.row, next.col)
+}
+
 export function useDataGridEdit(
   cells: UseDataGridCellsReturn,
   host: DataGridEditHost
@@ -74,22 +100,15 @@ export function useDataGridEdit(
     if (refocus) host.focusActive()
   }
   const cancel = (): void => close(true)
-  // The row being edited was removed: close its editor rather than leave it on the row that
-  // now sits at that index.
   watch(
     () => editing.value !== null && host.record(editing.value.row) === undefined,
     (gone) => gone && close()
   )
 
   const startEdit = (event: Event, row: number, col: number, initial?: string): void => {
-    if (row === HEADER) return
-    const column = cells.columnAt(col)
-    const entry = host.record(row)
-    if (!column || !entry) {
-      if (col < cells.offset.value) host.toggleRow(row)
-      return
-    }
-    if (!cells.editable(column)) return
+    const target = row === HEADER ? null : editTarget(cells, host, row, col)
+    if (!target) return
+    const { column, entry } = target
     if (column.type === 'boolean') return host.write(event, row, column, !entry[column.id])
     editing.value = { row, col }
     invalid.value = false
@@ -110,9 +129,7 @@ export function useDataGridEdit(
     }
     close()
     host.write(event, cell.row, column, result.value)
-    if (!step) return host.focusActive()
-    const next = nextCell(cell, step, cells.colCount.value)
-    host.move(next.row, next.col)
+    stepAfterCommit(cells, host, cell, step)
   }
 
   return {

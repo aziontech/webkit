@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import { useMediaQuery, useMounted } from '@vueuse/core'
-  import { computed, onMounted, ref, useAttrs, watch } from 'vue'
+  import { computed, onMounted, ref, useAttrs } from 'vue'
 
   import { useLazyChunks } from '../../../composables/use-lazy-chunks'
   import { useTranslate } from '../../../composables/use-translate'
@@ -26,6 +26,7 @@
   import SectionBand from '../parts/section-band.vue'
   import StoryIndexSectionFacetSelect from '../story-index-section/parts/story-index-section-facet-select.vue'
   import StoryIndexSectionToolbar from '../story-index-section/parts/story-index-section-toolbar.vue'
+  import { useListingIndexFilters } from './composables/use-listing-index-filters'
   import * as listing from './lib/listing-index-rows'
   import { edgeOf, facetDisplay, sortDisplay } from './lib/listing-index-rows'
 
@@ -150,9 +151,10 @@
 
   const { t } = useTranslate({ listingIndexSection: en.listingIndexSection })
 
-  const testId = computed(
-    () => (attrs['data-testid'] as string | undefined) ?? 'listing-index-section'
-  )
+  const testId = computed(() => {
+    const id = attrs['data-testid']
+    return typeof id === 'string' ? id : 'listing-index-section'
+  })
 
   const query = ref('')
   const sort = ref(props.sorts[0]?.value ?? '')
@@ -182,20 +184,17 @@
     wide.value ? props.searchPlaceholder : props.searchShortPlaceholder || props.searchPlaceholder
   )
 
-  const matches = computed(() =>
-    listing.filterRows(props.data, selected.value, query.value, props.sorts, sort.value)
-  )
+  const {
+    matches,
+    applied,
+    filterButtonLabel,
+    announcement,
+    updateFacet,
+    updateSort,
+    clearFilters
+  } = useListingIndexFilters(props, { query, sort, selected })
 
   const listed = computed(() => listing.groupRows(props.groups, matches.value))
-
-  const announcement = ref('')
-  watch(
-    [query, selected, sort],
-    () => {
-      announcement.value = t('listingIndexSection.results', { count: matches.value.length })
-    },
-    { deep: true }
-  )
 
   const phoneChunks = useLazyChunks({ rowHeight: 1, chunkSize: 1, threshold: 0 })
   const tableChunks = useLazyChunks({ rowHeight: 1, chunkSize: 1, threshold: 0 })
@@ -207,31 +206,7 @@
   const phoneBlocks = blocksOf(phoneChunks, 76)
   const tableBlocks = blocksOf(tableChunks, 56)
 
-  const applied = computed(() => listing.appliedFacets(props.facets, selected.value))
-
-  const filterButtonLabel = computed(() => {
-    const label = props.filterLabel || t('listingIndexSection.filters')
-    return applied.value.length > 0
-      ? t('listingIndexSection.filtersApplied', { label, count: applied.value.length })
-      : label
-  })
-
-  const updateFacet = (key: string, value: unknown) => {
-    selected.value[key] = typeof value === 'string' ? value : ''
-  }
-
-  const updateSort = (value: unknown) => {
-    sort.value = typeof value === 'string' ? value : ''
-  }
-
   const PHONE_LINK_CLASS = `text-pretty text-label-lg text-(--text-default) ${STRETCHED_LINK_CLASS}`
-
-  const clearFilters = () => {
-    query.value = ''
-    props.facets.forEach((facet) => {
-      selected.value[facet.id] = ''
-    })
-  }
 </script>
 
 <template>

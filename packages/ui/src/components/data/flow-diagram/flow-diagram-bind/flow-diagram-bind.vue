@@ -96,8 +96,6 @@
     void focusPart('trigger')
   }
 
-  // Remove unmounts itself once the app clears `value`: focus goes to the trigger in its place,
-  // also when a confirm dialog in between returned focus to the gone button.
   let removing = false
   const onRemove = (event: globalThis.MouseEvent): void => {
     removing = true

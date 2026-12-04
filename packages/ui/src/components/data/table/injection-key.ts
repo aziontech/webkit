@@ -77,7 +77,6 @@ export type TableDensity = 'comfortable' | 'compact'
 /** Sort state of a column header and its sort button. */
 export type TableSortDirection = 'none' | 'ascending' | 'descending'
 
-/** The sort a header click or the sort button moves to: ascending, then descending, then none. */
 export const nextSortDirection = (current: TableSortDirection): TableSortDirection =>
   current === 'none' ? 'ascending' : current === 'ascending' ? 'descending' : 'none'
 

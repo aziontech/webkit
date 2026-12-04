@@ -50,8 +50,6 @@
     () => shown.value && props.moreRows && !props.loadingMore && !lazy.value
   )
   const rootEl = ref<HTMLElement | null>(null)
-  // Rows rendered when the focused button asked for more: once they load, focus moves to the
-  // first new row (or its first control), else back to the button.
   let focusFrom: number | null = null
   const requestMore = (event: Event = new Event('load-more')): void => {
     if (!props.moreRows || props.loadingMore || ctx.loading.value) return

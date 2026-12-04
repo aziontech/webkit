@@ -11,7 +11,7 @@
   } from 'vue'
 
   import type { SelectRootContext } from '../../../../composables/use-select-root'
-  import { SelectFooterKey } from './footer-scope'
+  import { SelectFooterInjectionKey } from './footer-scope'
 
   defineOptions({
     name: 'SelectItemRow',
@@ -53,7 +53,7 @@
   props.ctx.rows.register(id, {
     value: props.value,
     label,
-    footer: inject(SelectFooterKey, false)
+    footer: inject(SelectFooterInjectionKey, false)
   })
   const recordLabel = () => {
     const text = labelEl.value?.textContent?.trim() ?? ''

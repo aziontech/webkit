@@ -65,8 +65,6 @@
     Math.min(Math.max(1, page.value), pageCount.value || 1)
   )
 
-  // An out-of-range page (a narrower search, a URL naming page 9 of 4) is clamped and emitted, so
-  // the bound page matches the strip. A total of 0 (still loading) leaves the page alone.
   watch(
     currentPage,
     (clamped) => {

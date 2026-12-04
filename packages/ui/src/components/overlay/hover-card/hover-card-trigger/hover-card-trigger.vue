@@ -55,7 +55,6 @@
 
   useElementListener(hostEl, 'pointerenter', onPointerenter)
   useElementListener(hostEl, 'pointerleave', onPointerleave)
-  // Only keyboard focus opens the card, by the same rule as Tooltip (A7-R3-6).
   const pressGuard = createPressGuard()
   useElementListener(hostEl, 'pointerdown', () => pressGuard.press())
   useElementListener(hostEl, 'focusin', (event: globalThis.FocusEvent) => {

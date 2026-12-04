@@ -185,8 +185,6 @@
     if (next) show(next.fieldId, next.origin)
   })
 
-  // This menu's own trigger, by template ref: a test id is not an identity, and the default one
-  // is shared by every FilterMenu on the page.
   const triggerRef = ref<{ $el?: unknown } | null>(null)
   const triggerEl = (): HTMLElement | null => {
     const el = triggerRef.value?.$el

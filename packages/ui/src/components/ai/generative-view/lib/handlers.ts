@@ -2,8 +2,7 @@ export type GenerativeViewHandler = (event: Event) => void
 
 const text = (value: unknown): string => (typeof value === 'string' ? value : '')
 
-// Firefox and Safari start a blob download asynchronously; revoking at once can cancel it.
-const REVOKE_DELAY = 10000
+const BLOB_REVOKE_AFTER_ASYNC_DOWNLOAD_MS = 10000
 
 function save(href: string, fileName: string, newTab: boolean): void {
   const link = document.createElement('a')
@@ -26,7 +25,7 @@ function downloadFile(props: Readonly<Record<string, unknown>>): void {
   const blob = new Blob([content], { type: text(props['mimeType']) || 'text/plain' })
   const url = URL.createObjectURL(blob)
   save(url, fileName, false)
-  setTimeout(() => URL.revokeObjectURL(url), REVOKE_DELAY)
+  setTimeout(() => URL.revokeObjectURL(url), BLOB_REVOKE_AFTER_ASYNC_DOWNLOAD_MS)
 }
 
 export function generativeViewHandlers(
