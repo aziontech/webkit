@@ -12,6 +12,7 @@
   import { copyValue } from '../lib/tokens'
   import type { IconAsset } from '../lib/types'
   import CategoryJump from './category-jump.vue'
+  import DeferredRender from './deferred-render.vue'
 
   const t = messages
   const query = ref('')
@@ -71,6 +72,9 @@
   )
 
   const shortName = (icon: IconAsset) => icon.name.replace(/^az-/, '')
+
+  const GRID_CLASS =
+    '-me-px -mb-px grid grid-cols-[repeat(auto-fill,minmax(6rem,1fr))] sm:grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))]'
 </script>
 
 <template>
@@ -137,48 +141,59 @@
           <p class="text-body-sm text-(--text-muted)">{{ group.lead }}</p>
         </div>
         <div
-          v-for="category in group.categories"
+          v-for="(category, index) in group.categories"
           :id="`category-${categoryId(group.id, category.id)}`"
           :key="category.id"
           class="flex scroll-mt-20 flex-col gap-(--spacing-xs) md:scroll-mt-40"
         >
           <h3 class="text-label-md text-(--text-muted)">{{ category.title }}</h3>
           <div class="overflow-hidden rounded-(--shape-card) border border-(--border-default)">
-            <ul
-              class="-me-px -mb-px grid grid-cols-[repeat(auto-fill,minmax(6rem,1fr))] sm:grid-cols-[repeat(auto-fill,minmax(7.5rem,1fr))]"
-            >
-              <li
-                v-for="icon in category.icons"
-                :key="icon.class"
-                class="flex border-e border-b border-(--border-default)"
-              >
-                <Item
-                  clickable
-                  size="small"
-                  :title="`${icon.label} · ${format('{label}: {value}', { label: t.iconsCopy, value: icon.class })}`"
-                  class="min-h-20 flex-col sm:min-h-24 justify-center gap-(--spacing-xs) rounded-none bg-(--bg-canvas) focus-visible:z-1 focus-visible:ring-inset focus-visible:ring-offset-0"
-                  @click="copyValue(icon.class)"
+            <DeferredRender :eager="group.id === groups[0]?.id && index === 0">
+              <template #placeholder>
+                <ul
+                  :class="GRID_CLASS"
+                  class="[&>li]:min-h-20 sm:[&>li]:min-h-24 [&>li]:border-e [&>li]:border-b [&>li]:border-(--border-default)"
                 >
-                  <i
-                    :class="icon.class"
-                    class="text-(--text-default)"
-                    :style="{ fontSize: `${size}px` }"
-                    aria-hidden="true"
+                  <li
+                    v-for="icon in category.icons"
+                    :key="icon.class"
                   />
-                  <span
-                    data-docs-icon-name
-                    class="w-full text-center wrap-normal [hyphens:none] text-label-code-sm text-(--text-muted)"
-                    >{{ shortName(icon)
-                    }}<template v-if="icon.set === 'color'"> · {{ t.iconsColor }}</template></span
+                </ul>
+              </template>
+              <ul :class="GRID_CLASS">
+                <li
+                  v-for="icon in category.icons"
+                  :key="icon.class"
+                  class="flex border-e border-b border-(--border-default)"
+                >
+                  <Item
+                    clickable
+                    size="small"
+                    :title="`${icon.label} · ${format('{label}: {value}', { label: t.iconsCopy, value: icon.class })}`"
+                    class="min-h-20 flex-col sm:min-h-24 justify-center gap-(--spacing-xs) rounded-none bg-(--bg-canvas) focus-visible:z-1 focus-visible:ring-inset focus-visible:ring-offset-0"
+                    @click="copyValue(icon.class)"
                   >
-                  <span class="sr-only">{{ icon.class }}, {{ icon.label }}</span>
-                  <i
-                    class="az az-copy absolute end-(--spacing-xs) top-(--spacing-xs) text-(--text-muted) opacity-0 transition-opacity duration-fast-02 group-hover/item:opacity-100 group-focus-visible/item:opacity-100 motion-reduce:transition-none"
-                    aria-hidden="true"
-                  />
-                </Item>
-              </li>
-            </ul>
+                    <i
+                      :class="icon.class"
+                      class="text-(--text-default)"
+                      :style="{ fontSize: `${size}px` }"
+                      aria-hidden="true"
+                    />
+                    <span
+                      data-docs-icon-name
+                      class="w-full text-center wrap-normal [hyphens:none] text-label-code-sm text-(--text-muted)"
+                      >{{ shortName(icon)
+                      }}<template v-if="icon.set === 'color'"> · {{ t.iconsColor }}</template></span
+                    >
+                    <span class="sr-only">{{ icon.class }}, {{ icon.label }}</span>
+                    <i
+                      class="az az-copy absolute end-(--spacing-xs) top-(--spacing-xs) text-(--text-muted) opacity-0 transition-opacity duration-fast-02 group-hover/item:opacity-100 group-focus-visible/item:opacity-100 motion-reduce:transition-none"
+                      aria-hidden="true"
+                    />
+                  </Item>
+                </li>
+              </ul>
+            </DeferredRender>
           </div>
         </div>
       </section>

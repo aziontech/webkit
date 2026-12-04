@@ -55,5 +55,7 @@
     v-bind="$attrs"
     data-deferred
     aria-hidden="true"
-  />
+  >
+    <slot name="placeholder" />
+  </div>
 </template>
