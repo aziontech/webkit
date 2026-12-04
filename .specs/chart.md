@@ -3,8 +3,8 @@ name: chart
 category: chart
 structure: composition
 status: implemented
-checksum: 5f4f9ca92246988ffa59d1e9f1e938a9de4c4509fee005d17d681420b2d3ef99
-spec_version: 16
+checksum: 769b389a975e26bcd86267453ecb9c61ded4e89cf8ea39bfd1fbda5b6564abe2
+spec_version: 17
 template: 2
 created: 2026-10-20
 last_updated: 2026-12-04
@@ -157,7 +157,7 @@ The root `chart.vue` renders a `<figure>` with a CSS grid: the plot cell (every 
   - Props: `ids?: string[]` (default `[]`).
   - Events: _none_.
   - Slots: _none_.
-- `chart-brush/chart-brush.vue` — turns on range selection and paints the selected span as a band in `var(--bg-selected)` edged with `var(--border-selected)`. Drag across the plot, or Shift + arrows then Enter; the root reports the span through `v-model:range`.
+- `chart-brush/chart-brush.vue` — turns on range selection and paints the selected span as a band in `var(--bg-selected)` edged with `var(--border-selected)`. Drag across the plot, or Shift + arrows then Enter; the root reports the span through `v-model:range`. A mouse click (no drag) selects its one bucket, as Enter does; a touch drag starts only once the finger crosses into another category, so a tap selects nothing; the click that ends a drag across buckets fires no `point-click`.
   - Props: _none_.
   - Events: _none_ (the span flows through the root's `v-model:range`).
   - Slots: _none_.
@@ -236,7 +236,7 @@ The root `chart.vue` renders a `<figure>` with a CSS grid: the plot cell (every 
 
 | Event           | Payload                                                   | Notes                                                                                                                                                                                                                   |
 | --------------- | --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `point-click`   | `(event: MouseEvent \| KeyboardEvent, point: ChartPoint)` | Click or tap on the plot, or Enter / Space on the focused chart, at the active index (a tap with no active index uses the point under the finger). `point` carries the index, the label and every visible series value. |
+| `point-click`   | `(event: MouseEvent \| KeyboardEvent, point: ChartPoint)` | Click or tap on the plot, or Enter / Space on the focused chart, at the active index (a tap with no active index uses the point under the finger). A drag that selected a span with a `Chart.Brush` does not fire it, as Enter on a drafted span does not. `point` carries the index, the label and every visible series value. |
 | `legend-toggle` | `(event: MouseEvent, series: ChartSeries)`                | A legend entry toggled; `series` is the consumer's own series object.                                                                                                                                                   |
 | `retry`         | `(event: MouseEvent)`                                     | The Try again button of the failed placeholder was pressed. The button shows only while `error` is set and the consumer listens to this event; refetch here.                                                            |
 
@@ -351,7 +351,7 @@ The entrance is a composition assembling on first paint with a per-series stagge
 
 - Container queries: none; the plot measures its own box and fills its container (`height` is a minimum).
 - Narrow (≤ 640 px or a narrow container): category labels thin to the width they have; the legend wraps.
-- Touch: legend buttons 44 px tall on a coarse pointer; with a brush the plot sets `touch-action: pan-y`, so a horizontal drag selects and a vertical drag scrolls the page. A tap (touch or pen) sets the active index under the finger, so the tooltip and crosshair show and stay after the finger lifts; a tap outside the plot clears it, and the tap's click fires `point-click` for that point. Hover-only readings are also reachable from the keyboard and in the table twin.
+- Touch: legend buttons 44 px tall on a coarse pointer; with a brush the plot sets `touch-action: pan-y`, so a horizontal drag selects and a vertical drag scrolls the page. A tap (touch or pen) sets the active index under the finger, so the tooltip and crosshair show and stay after the finger lifts; a tap outside the plot clears it, and the tap's click fires `point-click` for that point. With a `Chart.Brush`, a tap does not select: a finger starts a span only once it crosses into another category, so reading one bucket's tooltip never filters to it. Hover-only readings are also reachable from the keyboard and in the table twin.
 - Reflow: no horizontal scroll at 320 px; the hidden twin sits in an `sr-only` box.
 
 ## Performance
