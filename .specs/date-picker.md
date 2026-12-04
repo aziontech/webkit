@@ -3,14 +3,14 @@ name: date-picker
 category: input
 structure: composition
 status: implemented
-spec_version: 17
+spec_version: 18
 template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=5087-17336
   node_id: 5087:17336
-checksum: e7b008d88c8bee080c346cf0d0b215507d137bdb41c71289d15a8ab5587cc035
+checksum: 06cff799ce56de5abca590c7b9afb8040d3c2699426c425fc99e0a3de33e29c0
 created: 2026-06-25
-last_updated: 2026-11-27
+last_updated: 2026-12-04
 ---
 
 # DatePicker — Component Spec
@@ -213,7 +213,7 @@ Internal parts, not exported, shared with `date-range-picker`, in `parts/`: `par
 
 - Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)` on the trigger and `focus-visible:ring-offset-(--bg-surface-raised)` inside the popover. The date and time fields reuse `input`, whose ring offset resolves `var(--input-ring-offset, var(--bg-canvas))`; the fields container declares `--input-ring-offset: var(--bg-surface-raised)` once and it inherits to every field.
 - Field labels: the visible Date label is a `<label for>` bound to its date field through `useId()`; the time field beside it carries its own `aria-label` (`Time`), so every field has a programmatic accessible name.
-- Keyboard map: the trigger toggles the popover with `Enter`/`Space` and exposes `aria-haspopup`/`aria-expanded`; `Escape` and click-outside close it and return focus to the trigger; focus is trapped in the open popover. Opening focuses the selected day (else today, else the first enabled day); `Shift+Tab` reaches the month controls. In the grid, `Tab` enters at the focused day, `Arrow` keys move focus (paging the visible month when crossing its first/last day), `Enter`/`Space` selects, `Home`/`End` move to the first/last day of the week (the grid starts on Sunday; logical, so the same under `dir="rtl"`), `PageUp`/`PageDown` change month, `Shift+PageUp`/`Shift+PageDown` change year, keeping the day of the month (clamped to the last day of a shorter month); a move that would land before `min` or after `max` leaves focus where it is. Picking a day that closes the calendar, and `Apply`, return focus to the trigger. The caption's Month and Year selects keep the `select` keyboard map (`Enter`/`Space`/`ArrowDown` open the list, the arrows move, typing jumps to an option, `Escape` closes only the list and leaves the popover open). Tests: `date-picker.test.ts` › Home and End, Shift+PageDown and Shift+PageUp; jumps to the month and year picked in the caption selects; bounds the year list by min and max. Cancel, Apply, Clear and the fields are all reachable by `Tab`.
+- Keyboard map: the trigger toggles the popover with `Enter`/`Space` and exposes `aria-haspopup`/`aria-expanded`; `Escape` and click-outside close it and return focus to the trigger; focus is trapped in the open popover. Opening focuses the selected day (else today, else the first enabled day); `Shift+Tab` reaches the month controls. In the grid, `Tab` enters at the focused day, `Arrow` keys move focus (paging the visible month when crossing its first/last day), `Enter`/`Space` selects, `Home`/`End` move to the first/last day of the week (the grid starts on Sunday; logical, so the same under `dir="rtl"`), `PageUp`/`PageDown` change month, `Shift+PageUp`/`Shift+PageDown` change year, keeping the day of the month (clamped to the last day of a shorter month); a move that would land before `min` or after `max` leaves focus where it is. A day outside `min`/`max` is unavailable but stays a focusable button marked `aria-disabled="true"` (never native `disabled`, which would drop focus to `body` if a bound moved under it); pressing it does nothing. In range mode (`date-range-picker`), once a start is picked the arrow keys preview the range: the band runs from the start to the focused day until `Enter`/`Space` sets the end, and `Escape` first drops that unfinished range and restores the one it replaced, closing the popover only on the next press. Tests: `date-picker.test.ts` › disables days out of the [min, max] bounds; `date-range-picker.test.ts` › R2-A-6. Picking a day that closes the calendar, and `Apply`, return focus to the trigger. The caption's Month and Year selects keep the `select` keyboard map (`Enter`/`Space`/`ArrowDown` open the list, the arrows move, typing jumps to an option, `Escape` closes only the list and leaves the popover open). Tests: `date-picker.test.ts` › Home and End, Shift+PageDown and Shift+PageUp; jumps to the month and year picked in the caption selects; bounds the year list by min and max. Cancel, Apply, Clear and the fields are all reachable by `Tab`.
 - ARIA: the month grid uses `role="grid"` with `role="row"` and `role="gridcell"` descendants; the selected cell sets `aria-selected="true"`; the current date sets `aria-current="date"`; navigation buttons carry `aria-label`; the caption's Month and Year selects are `combobox` buttons named `Month` and `Year` from the catalog, showing the visible month and year; the popover is a `dialog` named by the catalog (`Choose date`); decorative icons are `aria-hidden="true"`.
 - In a required `Field`, the trigger's `aria-describedby` adds the Field's `requiredId`.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including the disabled state.

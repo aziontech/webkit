@@ -55,6 +55,23 @@ export const dayBand = (
   return rangeBand(date, draft)
 }
 
+/**
+ * The draft the grid paints while a range end is being picked from the keyboard: the picked start
+ * to the focused day, so the band previews the range before `Enter` sets its end.
+ */
+export const previewDraft = (
+  mode: DatePickerMode,
+  draft: DatePickerDraft,
+  focusedTime: number | null
+): DatePickerDraft => {
+  if (mode !== 'range' || focusedTime === null) return draft
+  const range = asRange(draft)
+  return range.start && !range.end ? { start: range.start, end: new Date(focusedTime) } : draft
+}
+
+export const isPicked = (band: DatePickerDayBand): boolean =>
+  band === 'single' || band === 'start' || band === 'end'
+
 type DayTest<T> = (date: Date) => T
 
 export const buildWeeks = (
@@ -63,7 +80,8 @@ export const buildWeeks = (
   trim: boolean,
   today: Date,
   disabled: DayTest<boolean>,
-  band: DayTest<DatePickerDayBand>
+  band: DayTest<DatePickerDayBand>,
+  selected: DayTest<boolean> = (date) => isPicked(band(date))
 ): DatePickerDay[][] => {
   const firstOfMonth = new Date(year, month, 1)
   const gridStart = new Date(year, month, 1 - firstOfMonth.getDay())
@@ -87,7 +105,7 @@ export const buildWeeks = (
         outside: date.getMonth() !== month,
         disabled: disabled(date),
         today: sameDay(date, today),
-        selected: cellBand === 'single' || cellBand === 'start' || cellBand === 'end',
+        selected: selected(date),
         band: cellBand
       })
     }

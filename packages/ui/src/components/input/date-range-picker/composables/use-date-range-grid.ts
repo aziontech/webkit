@@ -4,6 +4,7 @@ import { startOfDay } from '../../date-picker/format'
 import {
   type DatePickerDraft,
   DatePickerInjectionKey,
+  type DatePickerRange,
   type DatePickerSize
 } from '../../date-picker/injection-key'
 import { type DateRangeDuration, shiftWallClock, toWallClock } from '../date-range'
@@ -36,6 +37,13 @@ export function provideDateRangeGrid(
     if (panel.value.untilNow) return toWallClock(bounds.now(), panel.value.zone)
     return pickingEnd() && start ? shiftWallClock(startOfDay(start), 1, 'day') : null
   }
+  let beforePick: DatePickerRange | null = null
+  const cancelPick = (): boolean => {
+    if (!pickingEnd() || !beforePick) return false
+    panel.value.range = beforePick
+    beforePick = null
+    return true
+  }
   const minWall = computed<Date>(() => {
     const floor = toWallClock(bounds.min(), panel.value.zone)
     return open.value ? earliestWall(floor, props.maxDuration, anchor()) : floor
@@ -63,7 +71,11 @@ export function provideDateRangeGrid(
     hasSelection: computed(() => Boolean(panel.value.range.start || panel.value.range.end)),
     timezone: computed(() => panel.value.zone),
     timezones: computed(() => props.timeZones),
-    selectDay: (date) => selectDay(panel.value, date),
+    selectDay: (date) => {
+      beforePick = pickingEnd() ? beforePick : { ...panel.value.range }
+      selectDay(panel.value, date)
+    },
+    cancelPick,
     selectValue: (_event, value) => selectValue(panel.value, value),
     setEndpoint: (which, date) => setEndpoint(panel.value, which, date),
     clear: () => {

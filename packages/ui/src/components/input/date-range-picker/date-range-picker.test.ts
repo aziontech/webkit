@@ -914,8 +914,8 @@ describe('DateRangePicker', () => {
       [...popover.querySelectorAll<HTMLButtonElement>('[data-testid="date-picker__day"]')].find(
         (button) => !button.hasAttribute('data-outside') && button.textContent?.trim() === label
       ) as HTMLButtonElement
-    expect(day('10').disabled).toBe(false)
-    expect(day('11').disabled).toBe(true)
+    expect(day('10').getAttribute('aria-disabled') === 'true').toBe(false)
+    expect(day('11').getAttribute('aria-disabled') === 'true').toBe(true)
     await userEvent.click(within(popover).getByLabelText('Year'))
     const years = await listbox('date-picker__year-list')
     const labels = within(years)
@@ -939,8 +939,14 @@ describe('DateRangePicker', () => {
     const days = [
       ...popover.querySelectorAll<HTMLButtonElement>('[data-testid="date-picker__day"]')
     ].filter((button) => !button.hasAttribute('data-outside'))
-    expect(days.find((button) => button.textContent?.trim() === '20')?.disabled).toBe(false)
-    expect(days.find((button) => button.textContent?.trim() === '9')?.disabled).toBe(true)
+    expect(
+      days.find((button) => button.textContent?.trim() === '20')?.getAttribute('aria-disabled') ===
+        'true'
+    ).toBe(false)
+    expect(
+      days.find((button) => button.textContent?.trim() === '9')?.getAttribute('aria-disabled') ===
+        'true'
+    ).toBe(true)
   })
 
   it('applies maxDuration to the quick ranges, the custom duration and the calendar', async () => {
@@ -968,10 +974,10 @@ describe('DateRangePicker', () => {
         (button) => !button.hasAttribute('data-outside') && button.textContent?.trim() === label
       ) as HTMLButtonElement
     await fireEvent.click(day('1'))
-    await waitFor(() => expect(day('8').disabled).toBe(true))
-    expect(day('7').disabled).toBe(false)
+    await waitFor(() => expect(day('8').getAttribute('aria-disabled') === 'true').toBe(true))
+    expect(day('7').getAttribute('aria-disabled') === 'true').toBe(false)
     await fireEvent.click(day('7'))
-    await waitFor(() => expect(day('9').disabled).toBe(false))
+    await waitFor(() => expect(day('9').getAttribute('aria-disabled') === 'true').toBe(false))
     await fireEvent.click(within(popover).getByRole('button', { name: 'Apply' }))
     expect(lastValue(view.emitted())).toEqual({
       type: 'absolute',
@@ -1210,6 +1216,34 @@ describe('DateRangePicker', () => {
       )
       expect(day('9').getAttribute('data-band')).toBe('end')
       expect(within(popover).queryByTestId(`${TEST_ID}__bounds`)).toBeNull()
+    })
+
+    it('R2-A-6: the keys preview the range end, and Escape first drops an unfinished range', async () => {
+      const view = render(DateRangePicker, {
+        props: { now: NOW, timeZone: 'UTC', modelValue: NOVEMBER }
+      })
+      const popover = await open(view.getByTestId)
+      const day = (label: string): HTMLButtonElement =>
+        [...popover.querySelectorAll<HTMLButtonElement>('[data-testid="date-picker__day"]')].find(
+          (button) => !button.hasAttribute('data-outside') && button.textContent?.trim() === label
+        ) as HTMLButtonElement
+      await fireEvent.click(day('10'))
+      day('10').focus()
+      await userEvent.keyboard('{ArrowLeft}{ArrowLeft}')
+      await waitFor(() => expect(document.activeElement).toBe(day('8')))
+      expect(day('8').getAttribute('data-band')).toBe('start')
+      expect(day('9').getAttribute('data-band')).toBe('middle')
+      expect(day('10').getAttribute('data-band')).toBe('end')
+      expect(day('8').closest('[role="gridcell"]')?.hasAttribute('aria-selected')).toBe(false)
+
+      await userEvent.keyboard('{Escape}')
+      expect(panel()).not.toBeNull()
+      await waitFor(() => expect(day('3').getAttribute('data-band')).toBe('start'))
+      expect(day('5').getAttribute('data-band')).toBe('end')
+      expect(day('10').getAttribute('data-band')).toBe('none')
+
+      await userEvent.keyboard('{Escape}')
+      await waitFor(() => expect(panel()).toBeNull())
     })
 
     it('ends at now from the calendar view, picking only the start day', async () => {

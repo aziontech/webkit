@@ -696,10 +696,12 @@ describe('DatePicker', () => {
       const inBounds = findDayButton(popover, 10)
       const aboveMax = findDayButton(popover, 25)
 
-      expect(belowMin.disabled).toBe(true)
+      // R2-A-6: unavailable days stay focusable and say so with aria-disabled, never native disabled.
+      expect(belowMin.disabled).toBe(false)
+      expect(belowMin.getAttribute('aria-disabled')).toBe('true')
       expect(belowMin.getAttribute('data-disabled')).toBe('true')
-      expect(inBounds.disabled).toBe(false)
-      expect(aboveMax.disabled).toBe(true)
+      expect(inBounds.hasAttribute('aria-disabled')).toBe(false)
+      expect(aboveMax.getAttribute('aria-disabled')).toBe('true')
 
       await fireEvent.click(belowMin)
       expect(emitted()['update:modelValue']).toBeUndefined()

@@ -16,7 +16,13 @@
   import { asRange, asSingle, startOfDay } from '../format'
   import { DatePickerInjectionKey } from '../injection-key'
   import { clampMonth, dayOutOfBounds, monthOutOfBounds, yearRange } from '../lib/calendar-bounds'
-  import { buildWeeks, type DatePickerDay, dayBand } from '../lib/calendar-weeks'
+  import {
+    buildWeeks,
+    type DatePickerDay,
+    dayBand,
+    isPicked,
+    previewDraft
+  } from '../lib/calendar-weeks'
 
   defineOptions({
     name: 'DatePickerGrid',
@@ -137,6 +143,10 @@
 
   const today = startOfDay(now())
 
+  const mode = () => ctx?.mode.value ?? 'single'
+  const draft = () => ctx?.draft.value ?? null
+  const paintedDraft = () => previewDraft(mode(), draft(), previewTime.value)
+
   const monthGrid = computed(() => {
     const date = new Date(viewYear.value, viewMonth.value, 1)
     const year = date.getFullYear()
@@ -152,7 +162,8 @@
         Boolean(ctx?.trimWeeks?.value),
         today,
         (day) => disabledAll.value || dayOutOfBounds(day, min(), max()),
-        (day) => dayBand(day, ctx?.mode.value ?? 'single', ctx?.draft.value ?? null)
+        (day) => dayBand(day, mode(), paintedDraft()),
+        (day) => isPicked(dayBand(day, mode(), draft()))
       )
     }
   })
@@ -163,7 +174,7 @@
 
   const gridEl = ref<globalThis.HTMLElement | null>(null)
 
-  const { activeTime, selectDay, onDayKeydown } = useDatePickerGridFocus(
+  const { activeTime, previewTime, selectDay, onDayKeydown } = useDatePickerGridFocus(
     ctx,
     inMonthDays,
     gridEl,
@@ -309,7 +320,7 @@
                 >
                   <button
                     type="button"
-                    :disabled="day.disabled"
+                    :aria-disabled="day.disabled || undefined"
                     :data-size="size"
                     :data-band="day.band"
                     :data-selected="day.selected || null"

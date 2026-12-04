@@ -23,6 +23,8 @@ const PAGE_STEPS = new Map<string, number>([
 
 export interface UseDatePickerGridFocusReturn {
   activeTime: ComputedRef<number | null>
+  /** The day keyboard focus moved to since the last pick, for the range end preview; null after a pick or a pointer press. */
+  previewTime: Readonly<Ref<number | null>>
   selectDay: (day: DatePickerDay) => void
   onDayKeydown: (event: globalThis.KeyboardEvent, day: DatePickerDay) => void
 }
@@ -59,6 +61,7 @@ export function useDatePickerGridFocus(
   turnPage: (step: number, byYear: boolean) => void
 ): UseDatePickerGridFocusReturn {
   const focusedTime = ref<number | null>(null)
+  const previewTime = ref<number | null>(null)
 
   const activeTime = computed<number | null>(() => pickActive(inMonthDays.value, focusedTime.value))
 
@@ -77,6 +80,7 @@ export function useDatePickerGridFocus(
       return
     }
     focusedTime.value = day.time
+    previewTime.value = null
     showMonthOf(day.date)
     ctx?.selectDay(day.date)
   }
@@ -85,6 +89,7 @@ export function useDatePickerGridFocus(
     const normalized = startOfDay(new Date(fromTime + deltaDays * MS_PER_DAY))
     if (outOfBounds(ctx, normalized)) return
     focusedTime.value = normalized.getTime()
+    previewTime.value = focusedTime.value
     showMonthOf(normalized)
     focusActiveCell()
   }
@@ -105,8 +110,11 @@ export function useDatePickerGridFocus(
     } else if (key === 'Enter' || key === ' ') {
       event.preventDefault()
       selectDay(day)
+    } else if (key === 'Escape' && !event.isComposing && ctx?.cancelPick?.()) {
+      event.preventDefault()
+      previewTime.value = null
     }
   }
 
-  return { activeTime, selectDay, onDayKeydown }
+  return { activeTime, previewTime, selectDay, onDayKeydown }
 }

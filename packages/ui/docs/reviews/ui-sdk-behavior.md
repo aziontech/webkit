@@ -209,23 +209,23 @@ right-to-left swap; `Space` checks.
 Same: arrows by day and week (right-to-left aware); `Enter`/`Space` select; one tab stop on the
 selected day, else today; opening focuses it; `Escape` closes and returns focus.
 
-| UI SDK                                                             | Ours                                                | Gap         | Result                                                                                                         |
-| ------------------------------------------------------------------ | --------------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------- |
-| `PageUp`/`PageDown` (and with `Shift`) keep the day of the month   | focus fell back to the selected day or today        | real defect | **Fixed** (`use-date-picker-grid-focus.ts`); `date-picker.test.ts` › PageDown keeps the day of the month       |
-| Moves stop at `min`/`max`                                          | an arrow onto an out-of-range day jumped focus back | real defect | **Fixed**; `date-picker.test.ts` › arrow keys stop at the min bound                                            |
-| Picking (or Apply) returns focus to the trigger                    | focus fell to `body`                                | real defect | **Fixed** (`date-picker.vue`); `date-picker.test.ts` › returns focus to the trigger after Apply / after a pick |
-| Unavailable dates inside the range are focusable (`aria-disabled`) | native `disabled`: an arrow onto one jumps          | minor       | **Left** (R1-L4-L6)                                                                                            |
-| `Home`/`End` follow the locale's week start                        | Sunday (spec)                                       | deliberate  | **Kept** (UI-14)                                                                                               |
-| `Alt+ArrowDown` on the input opens the calendar                    | the trigger is a button, not a text input           | deliberate  | **Kept** (UI-14)                                                                                               |
+| UI SDK                                                             | Ours                                                | Gap         | Result                                                                                                                                                                                                                                             |
+| ------------------------------------------------------------------ | --------------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PageUp`/`PageDown` (and with `Shift`) keep the day of the month   | focus fell back to the selected day or today        | real defect | **Fixed** (`use-date-picker-grid-focus.ts`); `date-picker.test.ts` › PageDown keeps the day of the month                                                                                                                                           |
+| Moves stop at `min`/`max`                                          | an arrow onto an out-of-range day jumped focus back | real defect | **Fixed**; `date-picker.test.ts` › arrow keys stop at the min bound                                                                                                                                                                                |
+| Picking (or Apply) returns focus to the trigger                    | focus fell to `body`                                | real defect | **Fixed** (`date-picker.vue`); `date-picker.test.ts` › returns focus to the trigger after Apply / after a pick                                                                                                                                     |
+| Unavailable dates inside the range are focusable (`aria-disabled`) | native `disabled`: an arrow onto one jumps          | minor       | **Fixed** in R2 (R2-A-6): unavailable days are `aria-disabled`, never native `disabled` (our only unavailable days are the ones outside `min`/`max`, where moves already stop); `date-picker.test.ts` › disables days out of the [min, max] bounds |
+| `Home`/`End` follow the locale's week start                        | Sunday (spec)                                       | deliberate  | **Kept** (UI-14)                                                                                                                                                                                                                                   |
+| `Alt+ArrowDown` on the input opens the calendar                    | the trigger is a button, not a text input           | deliberate  | **Kept** (UI-14)                                                                                                                                                                                                                                   |
 
 ### Date range picker (`date-picker`, range)
 
 Uses the same grid, so the date picker fixes apply.
 
-| UI SDK                                     | Ours                       | Gap   | Result              |
-| ------------------------------------------ | -------------------------- | ----- | ------------------- |
-| `Escape` first cancels an unfinished range | closes and drops the draft | minor | **Left** (R1-L4-L6) |
-| Keys preview the range end                 | no keyboard preview        | minor | **Left** (R1-L4-L6) |
+| UI SDK                                     | Ours                       | Gap   | Result                                                         |
+| ------------------------------------------ | -------------------------- | ----- | -------------------------------------------------------------- |
+| `Escape` first cancels an unfinished range | closes and drops the draft | minor | **Fixed** in R2 (R2-A-6); `date-range-picker.test.ts` › R2-A-6 |
+| Keys preview the range end                 | no keyboard preview        | minor | **Fixed** in R2 (R2-A-6); `date-range-picker.test.ts` › R2-A-6 |
 
 ### Slider (`slider`)
 

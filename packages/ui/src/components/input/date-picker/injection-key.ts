@@ -69,6 +69,8 @@ export interface DatePickerContext {
   setEndpoint: (which: 'start' | 'end', date: Date | null) => void
   /** Clear the draft selection. */
   clear: () => void
+  /** Drops an unfinished range (a start picked, no end yet) and restores the range it replaced; false when there is none. */
+  cancelPick?: () => boolean
   /** Update the selected timezone. */
   setTimezone: (timezone: string) => void
   /** Notify the root that the first visible month changed. */
