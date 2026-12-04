@@ -262,6 +262,31 @@ test('sandbox-escape stays silent on one of the two, or the two in separate stri
     assert.deepEqual(copy(content, COMPONENT), [], content)
 })
 
+test('required-suffix fires on a "(Required)" word in an example or block template', () => {
+  for (const content of [
+    '<Field.Label>Name (Required)</Field.Label>',
+    '<SettingsRow title="Domain * (required)" />'
+  ]) {
+    assert.deepEqual(copy(content), ['required-suffix'], content)
+    assert.deepEqual(copy(content, 'packages/ui/blocks/view/view-table/view-table.vue'), [
+      'required-suffix'
+    ])
+  }
+})
+
+test('required-suffix stays silent on the * marker, guidelines and outside examples and blocks', () => {
+  assert.deepEqual(copy('<SettingsRow title="Domain" required />'), [])
+  assert.deepEqual(copy('<p>Every field is required.</p>'), [])
+  assert.deepEqual(
+    copy(
+      '### A. Page heading — `PageHeader` (required)',
+      'packages/ui/blocks/view/view-table/guidelines.md'
+    ),
+    []
+  )
+  assert.deepEqual(copy('<Field.Label>Name (Required)</Field.Label>', COMPONENT), [])
+})
+
 test('raw-spacing fires on a raw Tailwind spacing step in an example or block', () => {
   for (const content of [
     '<div class="flex gap-4">',

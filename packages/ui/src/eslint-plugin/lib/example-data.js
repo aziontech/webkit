@@ -136,6 +136,10 @@ export const EXAMPLE_DATA_MESSAGES = {
     'A sandbox that allows both allow-scripts and allow-same-origin lets the framed page remove ' +
     'its own sandbox. Drop allow-same-origin, or build the token list with Embed, which adds it ' +
     'only for a foreign origin (audit A5-488).',
+  'required-suffix':
+    'A "(Required)" word after a field label in an example or block. REQ-1 marks a required ' +
+    'field with a lone * after its label: set required on Field or SettingsRow and drop the word ' +
+    '(audit A6-249).',
   'new-tab-unannounced':
     'A raw link with target="_blank" says nothing about the new tab to assistive technology. ' +
     'Use Link (it adds the common.newTab words) or add a visually hidden common.newTab span.',
@@ -187,6 +191,9 @@ const PLACEHOLDER = /\b(?:lorem|ipsum|TODO|TBD|FIXME|asdf|foo|foobar)\b/g
 
 const MISSPELLED =
   /\b(?:Javascript|Typescript|Github|Gitlab|Nodejs|Vuejs|Postgresql|Mysql|Graphql)\b/g
+
+// A label that spells out "(Required)", which REQ-1 removed: the field's own * marks it.
+const REQUIRED_SUFFIX = /\(\s*required\s*\)/gi
 
 const RAW_NEW_TAB = /<a\b(?=[^>]*\btarget=(?:"_blank"|'_blank'))[^>]*>([\s\S]*?)<\/a>/g
 
@@ -254,6 +261,7 @@ function scanCopyable(content, rel) {
   found.push(...count(content, PLACEHOLDER, 'placeholder-copy'))
   if (!rel.endsWith('.vue')) return found
   found.push(...count(content, RAW_SPACING, 'raw-spacing'))
+  found.push(...count(content, REQUIRED_SUFFIX, 'required-suffix'))
   for (const match of content.matchAll(RAW_NEW_TAB))
     if (!/newTab|new tab/i.test(match[1])) found.push('new-tab-unannounced')
   return found

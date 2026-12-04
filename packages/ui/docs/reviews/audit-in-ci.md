@@ -52,7 +52,7 @@ with false positives (a measured size, a forbidden string, a missing attribute).
 | overflow-clipped      |       21 |        0 |   8 |       13 |        0 | **new** `audit-probe` `page-overflow`, `offscreen-control`; content clipped inside its own box (a cut scene, a column cut mid-word): **new** `clipped-text` (lane G1)                                |
 | small-text            |        2 |        0 |   2 |        0 |        0 | **new** `audit-probe` `small-text` (under 11.5px), `zoom-input` (a field under 16px on a phone)                                                                                                      |
 | example-content       |       30 |        3 |  10 |        1 |       16 | existing `example-data` (domains, brands, retired names), `example-copy` test; **new** `example-data:placeholder-copy`, `misspelled-name`                                                            |
-| dead-or-fake-control  |       12 |        0 |   0 |        0 |       12 | judgment (a fake save needs to know what the screen means); **new** `example-data:dead-link` stops the one mechanical form, `href="#"`, with 30 known in the baseline                                |
+| dead-or-fake-control  |       12 |        0 |   0 |        0 |       12 | judgment (a fake save needs to know what the screen means); **new** `example-data:dead-link` stops the one mechanical form, `href="#"` (also in link props and link data since run R2); 0 left       |
 | performance           |       48 |       19 |   3 |       20 |        6 | existing `size`, Lighthouse, `table-scroll-performance`, `editor-chunks`; **new** token check `layout-property-transition`                                                                           |
 | responsive-layout     |      105 |        0 |   4 |        9 |       92 | **new** `audit-probe` `control-covers-text` (a floating copy button or grip over text); the rest is a layout choice → judgment                                                                       |
 | other                 |       34 |        0 |   5 |       12 |       17 | **new** `audit-probe` `broken-image`, `control-covers-text`                                                                                                                                          |
@@ -89,9 +89,9 @@ and pass, a new hit fails, a fixed one is reported so the baseline can shrink. A
 rule and element (tag, test id, role, text), never by pixel size, so a one-pixel change does not
 churn the baseline.
 
-**Arming.** The baseline ships with `"armed": false`: the check runs and lists its hits as test
-annotations, but does not fail, because recording today's hits takes the whole visual sweep
-(which this lane may not run). To arm it, with the built docs site and demos served:
+**Arming.** The baseline shipped with `"armed": false` (the check listed its hits as test
+annotations without failing) until the lead's full visual run recorded today's hits and armed it
+(952f29d46, 2026-11-28). To re-record from scratch, with the built docs site and demos served:
 
 ```sh
 node apps/visual/scripts/audit-probe.mjs --write-baseline --init --arm
@@ -119,7 +119,8 @@ with the existing ratchet baseline (`packages/ui/scripts/authoring-baseline.json
 
 | Check                              | Scope                            | Fires on                                                                           | Known today |
 | ---------------------------------- | -------------------------------- | ---------------------------------------------------------------------------------- | ----------: |
-| `example-data:dead-link`           | examples, blocks                 | `href="#"`, an empty `href`, `javascript:`                                         |          30 |
+| `example-data:dead-link`           | examples, blocks                 | `href="#"`, an empty `href`, `javascript:`; `"#"` in a link prop or link data      |           0 |
+| `example-data:required-suffix`     | examples, blocks (`.vue`)        | a "(Required)" word after a label (REQ-1 marks a required field with a lone `*`)   |           0 |
 | `example-data:placeholder-copy`    | examples, blocks                 | lorem ipsum, TODO, TBD, FIXME, foo, asdf                                           |           0 |
 | `example-data:new-tab-unannounced` | examples, blocks (`.vue`)        | a raw `<a target="_blank">` with no `common.newTab` words inside                   |           0 |
 | `example-data:misspelled-name`     | every example-data folder        | Javascript, Typescript, Github, Gitlab, Nodejs, Vuejs, Postgresql, Mysql, Graphql  |           0 |
@@ -193,6 +194,32 @@ and left the rest with the reason.
   only a link that passes `safeWebUrl`, and `MediaSplit` follows `safeHref(mediaHref)`; a static
   check on `location.assign` could not see that and would only flag safe code.
 
+**Built (run R2, lane E1, 2026-12-04):**
+
+- **Dead links beyond the `href` attribute**: `example-data:dead-link` now also fails `"#"` (or
+  `javascript:`) passed to a link prop (`action-href="#"`, `home="#"`) or held in the data a
+  component renders as links (`{ href: '#' }`, `providersHref: '#'`). It found 74 in examples
+  and one block default (`create-deploy-template` `providersHref`); all point at real routes now,
+  so it starts at 0. An empty link prop stays allowed (`back-href=""` is the documented no-link
+  default). The 30 `href="#"` keys of the original baseline were cleared on 2026-11-28
+  (a84f32553, af42ffa5d, 3be229efe, e77f1bbee).
+- **"(Required)" after a label** (A6-249): `example-data:required-suffix` fails the word REQ-1
+  removed, in an example or block template; 0 today (`guidelines.md` section markers are not
+  templates and stay out).
+- **Already covered, found while checking the list**: a LICENSE in every published package
+  (A5-162) is pinned by `test/standards/package-license.test.mjs`; `init` pins the MCP server to
+  the installed major (A5-492, `test/cli/plan.test.mjs`); personal emails and host paths in the
+  public review docs (A5-496) fail `test/standards/review-docs-privacy.test.mjs`; block titles keep
+  their acronyms (A5-423, `apps/docs/test/search.test.ts`).
+- **Not static, so not built here**: an endless blurred animation (A5-450), a fixed edge with no
+  safe-area inset (A6-008), a prop name quoted wrong in an example summary (A5-147) and an event
+  with no test (A5-480) have no signature a scan can tell from correct code without flooding; the
+  probe-based rows (focus, line length, hydration, layout shift, axis labels, reduced-motion
+  duplicates, min field width) need the running page and per-page intent; the budgets (docs
+  stylesheet, shared chunk, demos CSS, DOM nodes, SVG paths) need a measured baseline from a
+  build; the unit-test rows (avatar initials, markdown links, theme menu, Vitest console noise)
+  are tests, not scans.
+
 **Left, with the reason:**
 
 - **DOM budgets** (nodes per example, SVG paths per logo): a budget per example needs a measured
@@ -213,7 +240,8 @@ and left the rest with the reason.
 
 ## Not done in this lane (left for the roadmap)
 
-- **Arm the probe baseline** (one command above) after the lead's full visual run.
+- **Arm the probe baseline**: done in 952f29d46 (2026-11-28); re-record after the next full
+  visual run with `--write-baseline` (lead).
 - **Changed pieces only**: the probe runs on the first example of every component and every
   block's primary state on every pull request (about 1,450 page passes across the four shards);
   limiting it to what a diff changes through the catalog's dependency graph is not built.
