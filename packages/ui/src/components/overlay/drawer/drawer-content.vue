@@ -1,11 +1,10 @@
 <script setup lang="ts">
-  import { computed, h, inject, provide, ref, unref, useAttrs } from 'vue'
+  import { computed, inject, provide, ref, unref, useAttrs } from 'vue'
 
   import { useModalOverlay } from '../../../composables/use-modal-overlay'
-  import { usePortalLocale } from '../../../composables/use-translate'
   import { cn } from '../../../utils/cn'
-  import { PanelHeaderEndInjectionKey } from '../panel/injection-key'
   import Panel from '../panel/panel.vue'
+  import { MODAL_BACKDROP_CLASS, useModalContent } from '../parts/modal-content'
   import DrawerClose from './drawer-close.vue'
   import { DrawerInjectionKey, DrawerPanelScrollInjectionKey } from './injection-key'
   import { DRAWER_EXIT_MS } from './presets/transitions'
@@ -28,30 +27,15 @@
     openFrames: 2,
     modal: isModal
   })
-  const portalLocale = usePortalLocale()
-  const testId = computed(() => String(attrs['data-testid'] ?? 'drawer-content'))
-
-  const forwardedAttrs = computed(() =>
-    Object.fromEntries(Object.entries(attrs).filter(([key]) => key !== 'class'))
-  )
-
-  const AutoClose = () => h(DrawerClose, { 'data-testid': `${ctx?.testId}__close` })
-
-  provide(PanelHeaderEndInjectionKey, {
-    panelTestId: `${testId.value}__panel-shell`,
-    component: computed(() => (ctx?.closable ? AutoClose : null))
+  const { testId, forwardedAttrs, presenceState, portalLocale } = useModalContent(attrs, ctx, {
+    defaultTestId: 'drawer-content',
+    close: DrawerClose,
+    isOpen
   })
   provide(DrawerPanelScrollInjectionKey, true)
 
   const side = computed(() => (ctx?.side === 'start' ? 'start' : 'end'))
   const drawerSize = computed(() => unref(ctx?.size) ?? 'large')
-
-  const presenceState = computed(() => (isOpen.value ? 'open' : 'closed'))
-
-  const BACKDROP_CLASS =
-    'fixed inset-0 z-1000 bg-(--bg-backdrop) ' +
-    'data-[state=open]:animate-fade-in data-[state=closed]:animate-fade-out data-[state=closed]:opacity-0 ' +
-    'motion-reduce:animate-none'
 
   const PANEL_SHELL_CLASS =
     'pointer-events-auto flex h-full min-h-0 flex-col max-md:h-fit max-md:max-h-[80dvh] max-md:w-full max-md:max-w-none max-md:rounded-t-(--shape-card) max-md:rounded-b-(--shape-flat) ' +
@@ -86,7 +70,7 @@
     >
       <div
         v-if="isModal"
-        :class="BACKDROP_CLASS"
+        :class="MODAL_BACKDROP_CLASS"
         :data-state="presenceState"
         :data-testid="`${testId}__backdrop`"
         aria-hidden="true"
