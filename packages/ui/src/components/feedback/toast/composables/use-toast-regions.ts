@@ -9,6 +9,7 @@ import {
 
 import { useShortcutsEnabled } from '../../../../composables/use-shortcuts/use-shortcuts-enabled'
 import { useTranslate } from '../../../../composables/use-translate'
+import { useWindowInactive } from '../../../../composables/use-window-inactive'
 import * as en from '../../../../locales/en'
 import { tabbableIn } from '../../../../utils/tabbable'
 import type { ToastRegion } from '../lib/toast-layout'
@@ -95,31 +96,6 @@ function regionLabelOf(shortcutsEnabled: ComputedRef<boolean>): ComputedRef<stri
 function listenToDocumentKeys(handler: (event: KeyboardEvent) => void): void {
   onMounted(() => document.addEventListener('keydown', handler))
   onBeforeUnmount(() => document.removeEventListener('keydown', handler))
-}
-
-/** Timers stop while the window is hidden or loses focus, so a toast never expires unseen (WCAG 2.2.1). */
-function pauseWhileWindowInactive(store: ToastStore): void {
-  const pause = () => store.pause('window')
-  const resume = () => {
-    if (document.visibilityState !== 'hidden') store.resume('window')
-  }
-  const onVisibility = () => {
-    if (document.visibilityState === 'hidden') pause()
-    else if (document.hasFocus()) resume()
-  }
-  onMounted(() => {
-    document.addEventListener('visibilitychange', onVisibility)
-    window.addEventListener('blur', pause)
-    window.addEventListener('focus', resume)
-    // A Toaster mounted in a background tab starts paused (A7-R3-2).
-    if (document.visibilityState === 'hidden') pause()
-  })
-  onBeforeUnmount(() => {
-    document.removeEventListener('visibilitychange', onVisibility)
-    window.removeEventListener('blur', pause)
-    window.removeEventListener('focus', resume)
-    store.resume('window')
-  })
 }
 
 /**
@@ -215,7 +191,11 @@ export function useToastRegions(
   }
 
   listenToDocumentKeys(onHotkey)
-  pauseWhileWindowInactive(store)
+  // Timers stop while the window is hidden or loses focus, so a toast never expires unseen (WCAG 2.2.1).
+  useWindowInactive(
+    () => store.pause('window'),
+    () => store.resume('window')
+  )
 
   return { setRegionEl, regionLabel: regionLabelOf(shortcutsEnabled), dismiss }
 }

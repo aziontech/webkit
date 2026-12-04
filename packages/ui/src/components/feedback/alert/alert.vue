@@ -3,6 +3,7 @@
 
   import { useElementListener } from '../../../composables/use-element-listener'
   import { useTranslate } from '../../../composables/use-translate'
+  import { useWindowInactive } from '../../../composables/use-window-inactive'
   import * as en from '../../../locales/en'
   import type { Severity } from '../../../utils/severity'
   import Button from '../../action/button/button.vue'
@@ -190,6 +191,7 @@
   useElementListener(rootEl, 'pointerleave', resumeDismissTimer)
   useElementListener(rootEl, 'focusin', pauseDismissTimer)
   useElementListener(rootEl, 'focusout', resumeDismissTimer)
+  useWindowInactive(pauseDismissTimer, resumeDismissTimer)
 
   onMounted(() => {
     remainingLife = props.life
