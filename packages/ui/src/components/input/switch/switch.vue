@@ -130,7 +130,7 @@
           v-if="isChecked"
           aria-hidden="true"
           :data-testid="`${testId}__lock-open`"
-          class="az az-lock-open text-body-2xs leading-none text-(--accent)"
+          class="az az-lock-open text-body-2xs leading-none text-(--accent) group-disabled:text-(--bg-surface)"
         />
         <i
           v-else

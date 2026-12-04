@@ -5,8 +5,8 @@
 
   const deployAlerts = ref(false)
   const billingAlerts = ref(true)
-  const privateProfile = ref(false)
-  const privateRepository = ref(true)
+  const publicProfile = ref(false)
+  const publicRepository = ref(true)
 </script>
 
 <template>
@@ -27,17 +27,17 @@
     </Field>
     <Field orientation="horizontal">
       <Switch
-        v-model="privateProfile"
+        v-model="publicProfile"
         variant="privacy"
       />
-      <Field.Label>Private profile</Field.Label>
+      <Field.Label>Public profile</Field.Label>
     </Field>
     <Field orientation="horizontal">
       <Switch
-        v-model="privateRepository"
+        v-model="publicRepository"
         variant="privacy"
       />
-      <Field.Label>Private repository</Field.Label>
+      <Field.Label>Public repository</Field.Label>
     </Field>
   </Field.Group>
 </template>
