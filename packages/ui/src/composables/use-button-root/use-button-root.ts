@@ -58,7 +58,8 @@ export function useButtonRoot(
     return {
       ...attrs,
       tag: anchor ? 'a' : 'button',
-      href,
+      href: anchor && inert ? undefined : href,
+      role: anchor && inert ? 'link' : attrs['role'],
       target: anchor ? props.target : undefined,
       rel: anchor && props.target === '_blank' ? 'noopener noreferrer' : attrs['rel'],
       type: anchor ? undefined : (props.type ?? 'button'),

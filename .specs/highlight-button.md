@@ -3,14 +3,14 @@ name: highlight-button
 category: action
 structure: monolithic
 status: implemented
-spec_version: 8
+spec_version: 9
 template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=4313-20621
   node_id: 4313:20500
-checksum: 3c8f9dacb121869415f26c281ddf35fb1de777c158f402eb63d5bed8b674787b
+checksum: 4908f5908d70d1e67b87394219b3b5ae891732d419bb9588ecb64e62a0581079
 created: 2026-06-01
-last_updated: 2026-11-27
+last_updated: 2026-12-04
 ---
 
 # Button Highlight — Component Spec
@@ -134,7 +134,8 @@ Visually emphasized action trigger built on a brand-accent gradient with a conti
 
 - Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)`
 - Keyboard map: `Tab` focuses; `Enter` / `Space` activates.
-- ARIA: `<button>` role by default; renders `<a>` when `href` is set with `aria-disabled` / `aria-busy` mirroring `disabled` / `loading`.
+- ARIA: `<button>` role by default; renders `<a>` when `href` is set with `aria-disabled` / `aria-busy` mirroring `disabled` / `loading`. An inert link (disabled or loading) drops its `href` and takes `role="link"` and `tabindex="-1"`, so a middle click, the context menu or a drag never follow it.
+- While disabled or loading the label leaves `data-theme="dark"` (the surface already takes the page theme's `--bg-disabled`), so `--text-disabled` resolves in the page theme too, as in `CopyPromptButton`.
 - Contrast: gradient passes ≥4.5:1 for the `--color-base-white` foreground due to the `--bg-backdrop` overlay; disabled state pairs `--bg-disabled` with `--text-disabled`.
 - `motion-reduce:transition-none` on every transition class.
 - Pause, Stop, Hide (WCAG 2.2.2): the glow turns once and stops by itself after 4.2 seconds, resting on the static glow; `motion-reduce:animate-none` keeps it still from the start.
