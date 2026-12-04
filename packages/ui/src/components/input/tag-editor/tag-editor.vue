@@ -1,6 +1,7 @@
 <script setup lang="ts">
-  import { computed, defineAsyncComponent, ref, useAttrs } from 'vue'
+  import { computed, defineAsyncComponent, nextTick, ref, useAttrs } from 'vue'
 
+  import { useAnnouncer } from '../../../composables/use-announcer'
   import { useFieldControl } from '../../../composables/use-field-control'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
@@ -133,9 +134,16 @@
     tags.value = items
   }
 
-  const setRemoval = (index: number, markedForRemoval: boolean) => {
-    const next = tags.value.map((tag, i) => (i === index ? { ...tag, markedForRemoval } : tag))
-    tags.value = next
+  const { announce } = useAnnouncer()
+
+  /** Marks or unmarks a saved tag; the pressed button unmounts, so focus moves to its counterpart in the same row. */
+  const setRemoval = async (index: number, markedForRemoval: boolean, event: Event) => {
+    const row = (event.currentTarget as HTMLElement | null)?.closest('li')
+    tags.value = tags.value.map((tag, i) => (i === index ? { ...tag, markedForRemoval } : tag))
+    if (markedForRemoval) announce(t('tagEditor.markedForRemoval'))
+    await nextTick()
+    const part = markedForRemoval ? 'undo' : 'remove'
+    row?.querySelector<HTMLElement>(`[data-testid="${testId.value}__${part}"]`)?.focus()
   }
 
   const newTag = (): TagEditorTag => ({ key: '', value: '' })
@@ -254,7 +262,7 @@
           size="medium"
           :disabled="isDisabled || left === 0"
           :data-testid="`${testId}__undo`"
-          @click="setRemoval(index, false)"
+          @click="setRemoval(index, false, $event)"
         />
         <LazyTooltip
           v-else-if="removable"
@@ -266,7 +274,7 @@
             size="medium"
             :ariaLabel="removeLabel"
             :data-testid="`${testId}__remove`"
-            @click="(event) => (item.existing ? setRemoval(index, true) : remove(event))"
+            @click="(event) => (item.existing ? setRemoval(index, true, event) : remove(event))"
           />
         </LazyTooltip>
       </template>
