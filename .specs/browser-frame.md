@@ -3,10 +3,10 @@ name: browser-frame
 category: content
 structure: monolithic
 status: implemented
-spec_version: 3
+spec_version: 4
 created: 2026-10-20
-last_updated: 2026-11-25
-checksum: 66ed6a1b04fc0a5b48f7daba7d11764b81cdba3de50f6ad0c24b8d30bc411b22
+last_updated: 2026-12-04
+checksum: bcabc0d24cfc72f7eb929a922582c64b92d0d0b635ddbe4995272d4799a8674c
 ---
 
 # BrowserFrame — Component Spec
@@ -187,6 +187,7 @@ Resizing itself is not animated — the size follows the pointer or key press im
 - Keyboard: the width handle grows with `ArrowRight` and shrinks with `ArrowLeft` in reading order, swapped under `dir="rtl"` (`logicalArrowKey`).
 - Pointer: the width drag delta is inverted under `rtl`.
 - User data: the address bar renders `dir="ltr"`: a URL always reads left to right.
+- Viewport: the frame's document takes the `dir` and `lang` of the nearest ancestors that set them (a `ConfigProvider`, the page's `<html>`) and follows their changes, so the previewed screen mirrors and is read in the page's language.
 
 ## Examples
 

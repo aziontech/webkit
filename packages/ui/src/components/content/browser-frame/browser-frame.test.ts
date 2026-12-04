@@ -245,6 +245,29 @@ describe('BrowserFrame', () => {
     expect(queryByTestId('slot-content')).toBeNull()
   })
 
+  it('gives the viewport document the direction and language around the frame (A7-R7-3)', async () => {
+    const host = document.createElement('div')
+    host.setAttribute('dir', 'rtl')
+    host.setAttribute('lang', 'ar')
+    document.body.appendChild(host)
+    const { getByTestId } = render(BrowserFrame, {
+      container: host,
+      slots: { default: () => h('p', { 'data-testid': 'slot-content' }, 'Hello frame') }
+    })
+    const iframe = getByTestId('browser-frame__viewport') as globalThis.HTMLIFrameElement
+    await waitFor(() =>
+      expect(
+        iframe.contentDocument?.body.querySelector('[data-testid="slot-content"]')
+      ).toBeTruthy()
+    )
+    const root = iframe.contentDocument?.documentElement
+    expect(root?.getAttribute('dir')).toBe('rtl')
+    expect(root?.getAttribute('lang')).toBe('ar')
+    host.setAttribute('dir', 'ltr')
+    await waitFor(() => expect(root?.getAttribute('dir')).toBe('ltr'))
+    host.remove()
+  })
+
   it('has no axe violations on the default render', async () => {
     const { container } = render(BrowserFrame, {
       props: { address: 'https://www.azion.com/en/pricing' }

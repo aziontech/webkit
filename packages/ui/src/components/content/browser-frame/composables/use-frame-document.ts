@@ -17,6 +17,8 @@ const STYLE_SOURCES = 'style, link[rel="stylesheet"]'
 
 const THEME_ATTRIBUTES = ['data-theme', 'class']
 
+const LOCALE_ATTRIBUTES = ['dir', 'lang']
+
 const refresh = (existing: globalThis.Element, source: globalThis.Element) => {
   if (source.tagName === 'STYLE' && existing.textContent !== source.textContent) {
     existing.textContent = source.textContent
@@ -33,6 +35,19 @@ const copyTheme = (frameDocument: globalThis.Document | null) => {
   if (!root || !hostRoot) return
   for (const name of THEME_ATTRIBUTES) {
     const value = hostRoot.getAttribute(name)
+    if (value === null) root.removeAttribute(name)
+    else root.setAttribute(name, value)
+  }
+}
+
+const copyLocale = (
+  frameDocument: globalThis.Document | null,
+  host: globalThis.HTMLIFrameElement | null
+) => {
+  const root = frameDocument?.documentElement
+  if (!root || !host) return
+  for (const name of LOCALE_ATTRIBUTES) {
+    const value = host.closest(`[${name}]`)?.getAttribute(name) ?? null
     if (value === null) root.removeAttribute(name)
     else root.setAttribute(name, value)
   }
@@ -66,6 +81,8 @@ export function useFrameDocument(
 
   const syncTheme = () => copyTheme(frameDocument)
 
+  const syncLocale = () => copyLocale(frameDocument, toValue(iframe))
+
   const detach = () => {
     clones.forEach((clone) => clone.remove())
     clones = new Map()
@@ -81,6 +98,7 @@ export function useFrameDocument(
     doc.body.style.margin = '0'
     syncStyles()
     syncTheme()
+    syncLocale()
     bodyEl.value = doc.body
   }
 
@@ -95,6 +113,12 @@ export function useFrameDocument(
   useMutationObserver(() => globalThis.document?.documentElement, syncTheme, {
     attributes: true,
     attributeFilter: THEME_ATTRIBUTES
+  })
+
+  useMutationObserver(() => globalThis.document?.documentElement, syncLocale, {
+    attributes: true,
+    attributeFilter: LOCALE_ATTRIBUTES,
+    subtree: true
   })
 
   onMounted(attach)
