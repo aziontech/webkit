@@ -1,7 +1,8 @@
-import { fireEvent, render } from '@testing-library/vue'
+import { fireEvent, render, type RenderOptions } from '@testing-library/vue'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
-import { nextTick } from 'vue'
+import { createSSRApp, nextTick } from 'vue'
+import { renderToString } from 'vue/server-renderer'
 
 import Default from '../../../../examples/media-tabs/default.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
@@ -46,6 +47,13 @@ function activeTitles(container: HTMLElement): string[] {
     .map((row) => row.querySelector('button')?.textContent?.trim() ?? '')
 }
 
+// Renders the band and waits for the mounted media query, which starts false like a server render.
+async function mount(options: RenderOptions<typeof MediaTabs>) {
+  const view = render(MediaTabs, options)
+  await nextTick()
+  return view
+}
+
 afterEach(() => {
   vi.useRealTimers()
 })
@@ -59,20 +67,20 @@ describe('MediaTabs', () => {
   it('does not autoplay while the media stacks under the rows (below lg)', async () => {
     await page.viewport(390, 844)
     await vi.waitFor(() => expect(window.matchMedia('(min-width: 64rem)').matches).toBe(false))
-    const { getByTestId, queryByRole } = render(MediaTabs, { props: { items: ITEMS } })
+    const { getByTestId, queryByRole } = await mount({ props: { items: ITEMS } })
     await nextTick()
     expect(getByTestId(TESTID).getAttribute('data-autoplay')).toBeNull()
     expect(queryByRole('button', { name: 'Pause rotation' })).toBeNull()
   })
 
-  it('renders the band under the default testid', () => {
-    const { getByTestId } = render(MediaTabs, { props: { items: ITEMS } })
+  it('renders the band under the default testid', async () => {
+    const { getByTestId } = await mount({ props: { items: ITEMS } })
 
     expect(getByTestId(TESTID)).toBeInTheDocument()
   })
 
-  it('lets a consumer data-testid win over the fallback', () => {
-    const { getByTestId, queryByTestId } = render(MediaTabs, {
+  it('lets a consumer data-testid win over the fallback', async () => {
+    const { getByTestId, queryByTestId } = await mount({
       props: { items: ITEMS },
       attrs: { 'data-testid': 'platform-claims' }
     })
@@ -81,8 +89,8 @@ describe('MediaTabs', () => {
     expect(queryByTestId(TESTID)).toBeNull()
   })
 
-  it('renders one row tab per item, carrying its title', () => {
-    const { getAllByRole } = render(MediaTabs, {
+  it('renders one row tab per item, carrying its title', async () => {
+    const { getAllByRole } = await mount({
       props: { items: ITEMS, autoplay: false }
     })
     const buttons = getAllByRole('tab').filter((button) => button.closest('ul'))
@@ -93,8 +101,8 @@ describe('MediaTabs', () => {
     )
   })
 
-  it('renders every description as text', () => {
-    const { getByText } = render(MediaTabs, {
+  it('renders every description as text', async () => {
+    const { getByText } = await mount({
       props: { items: ITEMS, autoplay: false }
     })
 
@@ -103,8 +111,8 @@ describe('MediaTabs', () => {
     }
   })
 
-  it('opens on the first tab', () => {
-    const { container, getAllByRole } = render(MediaTabs, {
+  it('opens on the first tab', async () => {
+    const { container, getAllByRole } = await mount({
       props: { items: ITEMS, autoplay: false }
     })
 
@@ -113,8 +121,8 @@ describe('MediaTabs', () => {
     expect(getAllByRole('tab')[1].getAttribute('aria-selected')).toBe('false')
   })
 
-  it('ties each tab to the medium it shows, as a tablist of tabs over labelled tabpanels', () => {
-    const { getByRole, getAllByRole, container } = render(MediaTabs, {
+  it('ties each tab to the medium it shows, as a tablist of tabs over labelled tabpanels', async () => {
+    const { getByRole, getAllByRole, container } = await mount({
       props: { items: ITEMS, autoplay: false }
     })
     const tabs = getAllByRole('tab')
@@ -130,7 +138,7 @@ describe('MediaTabs', () => {
   })
 
   it('moves between tabs with the arrow keys, Home and End', async () => {
-    const { getAllByRole } = render(MediaTabs, {
+    const { getAllByRole } = await mount({
       props: { items: ITEMS, autoplay: false, selectOn: 'click' }
     })
     const tabs = () => getAllByRole('tab')
@@ -148,7 +156,7 @@ describe('MediaTabs', () => {
   it('makes each stacked row a disclosure of its inline medium below lg', async () => {
     await page.viewport(390, 844)
     await vi.waitFor(() => expect(window.matchMedia('(min-width: 64rem)').matches).toBe(false))
-    const { getAllByRole, queryByRole, container } = render(MediaTabs, {
+    const { getAllByRole, queryByRole, container } = await mount({
       props: { items: ITEMS, autoplay: false }
     })
     await nextTick()
@@ -162,7 +170,7 @@ describe('MediaTabs', () => {
   })
 
   it('keeps one copy of the media once mounted: the inline medium below lg, the side panels from lg', async () => {
-    const narrow = render(MediaTabs, { props: { items: ITEMS, autoplay: false } })
+    const narrow = await mount({ props: { items: ITEMS, autoplay: false } })
     await nextTick()
     expect(narrow.container.querySelectorAll('[role="tabpanel"]')).toHaveLength(ITEMS.length)
     expect(narrow.container.querySelector('[id*="-row-media-"]')).toBeNull()
@@ -170,15 +178,15 @@ describe('MediaTabs', () => {
 
     await page.viewport(390, 844)
     await vi.waitFor(() => expect(window.matchMedia('(min-width: 64rem)').matches).toBe(false))
-    const { container } = render(MediaTabs, { props: { items: ITEMS, autoplay: false } })
+    const { container } = await mount({ props: { items: ITEMS, autoplay: false } })
     await nextTick()
 
     expect(container.querySelectorAll('[role="tabpanel"]')).toHaveLength(0)
     expect(container.querySelectorAll('img')).toHaveLength(1)
   })
 
-  it('carries the size and selectOn tokens as data attributes', () => {
-    const { getByTestId } = render(MediaTabs, {
+  it('carries the size and selectOn tokens as data attributes', async () => {
+    const { getByTestId } = await mount({
       props: { items: ITEMS, autoplay: false, size: 'large', selectOn: 'click' }
     })
     const root = getByTestId(TESTID)
@@ -187,14 +195,14 @@ describe('MediaTabs', () => {
     expect(root.getAttribute('data-select-on')).toBe('click')
   })
 
-  it('defaults the size to medium', () => {
-    const { getByTestId } = render(MediaTabs, { props: { items: ITEMS, autoplay: false } })
+  it('defaults the size to medium', async () => {
+    const { getByTestId } = await mount({ props: { items: ITEMS, autoplay: false } })
 
     expect(getByTestId(TESTID).getAttribute('data-size')).toBe('medium')
   })
 
   it('moves the active tab to the one a reader clicks', async () => {
-    const { container, getAllByRole } = render(MediaTabs, {
+    const { container, getAllByRole } = await mount({
       props: { items: ITEMS, autoplay: false }
     })
 
@@ -206,7 +214,7 @@ describe('MediaTabs', () => {
   })
 
   it('emits update:modelValue with the index and no removed tab-change', async () => {
-    const { getAllByRole, emitted } = render(MediaTabs, {
+    const { getAllByRole, emitted } = await mount({
       props: { items: ITEMS, autoplay: false }
     })
 
@@ -219,7 +227,7 @@ describe('MediaTabs', () => {
   })
 
   it('does not emit update:modelValue when the clicked tab is already the active one', async () => {
-    const { getAllByRole, emitted } = render(MediaTabs, {
+    const { getAllByRole, emitted } = await mount({
       props: { items: ITEMS, autoplay: false }
     })
 
@@ -229,7 +237,7 @@ describe('MediaTabs', () => {
   })
 
   it('moves the selection on hover when selectOn is hover', async () => {
-    const { container, emitted } = render(MediaTabs, {
+    const { container, emitted } = await mount({
       props: { items: ITEMS, autoplay: false, selectOn: 'hover' }
     })
 
@@ -240,7 +248,7 @@ describe('MediaTabs', () => {
   })
 
   it('leaves the selection alone on hover when selectOn is click', async () => {
-    const { container, emitted } = render(MediaTabs, {
+    const { container, emitted } = await mount({
       props: { items: ITEMS, autoplay: false, selectOn: 'click' }
     })
 
@@ -251,7 +259,7 @@ describe('MediaTabs', () => {
   })
 
   it('still selects on click when selectOn is click', async () => {
-    const { container, getAllByRole } = render(MediaTabs, {
+    const { container, getAllByRole } = await mount({
       props: { items: ITEMS, autoplay: false, selectOn: 'click' }
     })
 
@@ -262,7 +270,7 @@ describe('MediaTabs', () => {
 
   it('offers a pause control while autoplay runs that stops and resumes the rotation', async () => {
     vi.useFakeTimers()
-    const { container, getByRole, getByTestId } = render(MediaTabs, {
+    const { container, getByRole, getByTestId } = await mount({
       props: { items: ITEMS, autoplayInterval: INTERVAL }
     })
 
@@ -281,14 +289,14 @@ describe('MediaTabs', () => {
     expect(activeTitles(container as HTMLElement)).toEqual([ITEMS[1].title])
   })
 
-  it('renders no pause control when autoplay is off', () => {
-    const { queryByRole } = render(MediaTabs, { props: { items: ITEMS, autoplay: false } })
+  it('renders no pause control when autoplay is off', async () => {
+    const { queryByRole } = await mount({ props: { items: ITEMS, autoplay: false } })
     expect(queryByRole('button', { name: 'Pause rotation' })).toBeNull()
   })
 
   it('writes the shown tab back through v-model on a click and on an autoplay tick', async () => {
     vi.useFakeTimers()
-    const { emitted, getAllByRole } = render(MediaTabs, {
+    const { emitted, getAllByRole } = await mount({
       props: { items: ITEMS, autoplayInterval: INTERVAL }
     })
 
@@ -300,22 +308,22 @@ describe('MediaTabs', () => {
     expect(emitted()['update:modelValue']).toEqual([[1], [2]])
   })
 
-  it('opens on the tab a bound modelValue names', () => {
-    const { container } = render(MediaTabs, {
+  it('opens on the tab a bound modelValue names', async () => {
+    const { container } = await mount({
       props: { items: ITEMS, modelValue: 2, autoplay: false }
     })
     expect(activeTitles(container as HTMLElement)).toEqual([ITEMS[2].title])
   })
 
-  it('marks a running band with data-autoplay', () => {
-    const { getByTestId } = render(MediaTabs, { props: { items: ITEMS } })
+  it('marks a running band with data-autoplay', async () => {
+    const { getByTestId } = await mount({ props: { items: ITEMS } })
 
     expect(getByTestId(TESTID).getAttribute('data-autoplay')).not.toBeNull()
   })
 
   it('advances to the next tab once the interval elapses', async () => {
     vi.useFakeTimers()
-    const { container } = render(MediaTabs, {
+    const { container } = await mount({
       props: { items: ITEMS, autoplayInterval: INTERVAL }
     })
 
@@ -329,7 +337,7 @@ describe('MediaTabs', () => {
 
   it('wraps from the last tab back to the first', async () => {
     vi.useFakeTimers()
-    const { container } = render(MediaTabs, {
+    const { container } = await mount({
       props: { items: ITEMS, autoplayInterval: INTERVAL }
     })
 
@@ -341,7 +349,7 @@ describe('MediaTabs', () => {
 
   it('never moves on its own when autoplay is off', async () => {
     vi.useFakeTimers()
-    const { container, getByTestId } = render(MediaTabs, {
+    const { container, getByTestId } = await mount({
       props: { items: ITEMS, autoplay: false, autoplayInterval: INTERVAL }
     })
 
@@ -355,7 +363,7 @@ describe('MediaTabs', () => {
 
   it('keeps autoplay running after a click and restarts the count from the clicked tab', async () => {
     vi.useFakeTimers()
-    const { container, getAllByRole, getByTestId } = render(MediaTabs, {
+    const { container, getAllByRole, getByTestId } = await mount({
       props: { items: ITEMS, autoplayInterval: INTERVAL }
     })
 
@@ -371,7 +379,7 @@ describe('MediaTabs', () => {
 
   it('keeps the progress moving after a click while the pointer stays on the band', async () => {
     vi.useFakeTimers()
-    const { container, getAllByRole, getByTestId } = render(MediaTabs, {
+    const { container, getAllByRole, getByTestId } = await mount({
       props: { items: ITEMS, autoplayInterval: INTERVAL }
     })
     const root = getByTestId(TESTID)
@@ -390,7 +398,7 @@ describe('MediaTabs', () => {
 
   it('pauses autoplay while the pointer rests on the band, and resumes on leave', async () => {
     vi.useFakeTimers()
-    const { getByTestId } = render(MediaTabs, {
+    const { getByTestId } = await mount({
       props: { items: ITEMS, autoplayInterval: INTERVAL }
     })
     const root = getByTestId(TESTID)
@@ -402,23 +410,23 @@ describe('MediaTabs', () => {
     expect(root.getAttribute('data-autoplay')).not.toBeNull()
   })
 
-  it('draws the autoplay hairline over the active row only', () => {
-    const { container } = render(MediaTabs, { props: { items: ITEMS } })
+  it('draws the autoplay hairline over the active row only', async () => {
+    const { container } = await mount({ props: { items: ITEMS } })
     const hairlines = container.querySelectorAll('[data-progress]')
 
     expect(hairlines).toHaveLength(1)
   })
 
-  it('draws no hairline when showProgress is off', () => {
-    const { container } = render(MediaTabs, {
+  it('draws no hairline when showProgress is off', async () => {
+    const { container } = await mount({
       props: { items: ITEMS, showProgress: false }
     })
 
     expect(container.querySelector('[data-progress]')).toBeNull()
   })
 
-  it('renders nothing when there are no items', () => {
-    const { container, getByTestId } = render(MediaTabs, { props: { items: [] } })
+  it('renders nothing when there are no items', async () => {
+    const { container, getByTestId } = await mount({ props: { items: [] } })
 
     expect(getByTestId(TESTID)).toBeInTheDocument()
     expect(container.querySelector('button')).toBeNull()
@@ -426,8 +434,8 @@ describe('MediaTabs', () => {
     expect(container.querySelector('ul')).toBeNull()
   })
 
-  it('names every medium after its tab and hides the inactive ones', () => {
-    const { container } = render(MediaTabs, {
+  it('names every medium after its tab and hides the inactive ones', async () => {
+    const { container } = await mount({
       props: { items: ITEMS, autoplay: false }
     })
     const images = [...container.querySelectorAll('img')]
@@ -441,7 +449,7 @@ describe('MediaTabs', () => {
   })
 
   it('takes the inactive media out of the tab order with inert', async () => {
-    const { container } = render(MediaTabs, {
+    const { container } = await mount({
       props: { items: ITEMS, autoplay: false },
       slots: { media: `<button type="button">Play {{ params.index }}</button>` }
     })
@@ -464,8 +472,8 @@ describe('MediaTabs', () => {
     expect(inertButtons()).not.toContain('Play 1')
   })
 
-  it('hands the media slot its item, index and active flag', () => {
-    const { container } = render(MediaTabs, {
+  it('hands the media slot its item, index and active flag', async () => {
+    const { container } = await mount({
       props: { items: ITEMS, autoplay: false },
       slots: {
         media: `<p data-testid="scene" :data-active="params.active">{{ params.index }}:{{ params.item.title }}</p>`
@@ -479,7 +487,7 @@ describe('MediaTabs', () => {
   })
 
   it('has no a11y violations with a full band', async () => {
-    const { container } = render(MediaTabs, {
+    const { container } = await mount({
       props: { items: ITEMS, autoplay: false }
     })
 
@@ -487,20 +495,20 @@ describe('MediaTabs', () => {
   })
 
   it('has no a11y violations while autoplay is running', async () => {
-    const { container } = render(MediaTabs, { props: { items: ITEMS } })
+    const { container } = await mount({ props: { items: ITEMS } })
 
     await expectNoA11yViolations(container)
   })
 
-  it('renders no more than three tabs', () => {
+  it('renders no more than three tabs', async () => {
     const items = [...ITEMS, { ...ITEMS[0], title: 'A fourth claim' }]
-    const { container } = render(MediaTabs, { props: { items, autoplay: false } })
+    const { container } = await mount({ props: { items, autoplay: false } })
     expect(rowsOf(container as HTMLElement)).toHaveLength(3)
     expect(container.textContent).not.toContain('A fourth claim')
   })
 
-  it('defaults the tabs to the start of the media', () => {
-    const { getByTestId } = render(MediaTabs, { props: { items: ITEMS, autoplay: false } })
+  it('defaults the tabs to the start of the media', async () => {
+    const { getByTestId } = await mount({ props: { items: ITEMS, autoplay: false } })
 
     expect(getByTestId(TESTID)).toHaveAttribute('data-tabs-side', 'start')
     expect(getByTestId(TESTID)).toHaveAttribute('data-orientation', 'vertical')
@@ -511,8 +519,8 @@ describe('MediaTabs', () => {
     ['end', 'vertical'],
     ['top', 'horizontal'],
     ['bottom', 'horizontal']
-  ] as const)('maps tabsSide %s to the root and the %s axis', (tabsSide, orientation) => {
-    const { getByTestId } = render(MediaTabs, {
+  ] as const)('maps tabsSide %s to the root and the %s axis', async (tabsSide, orientation) => {
+    const { getByTestId } = await mount({
       props: { items: ITEMS, tabsSide, autoplay: false }
     })
 
@@ -525,12 +533,12 @@ describe('MediaTabs', () => {
     ['end', 3],
     ['top', 5],
     ['bottom', 5]
-  ] as const)('renders at most %s-side limit of %s tabs', (tabsSide, limit) => {
+  ] as const)('renders at most %s-side limit of %s tabs', async (tabsSide, limit) => {
     const items = Array.from({ length: 6 }, (_, index) => ({
       ...ITEMS[0],
       title: `Use case ${index + 1}`
     }))
-    const { container } = render(MediaTabs, { props: { items, tabsSide, autoplay: false } })
+    const { container } = await mount({ props: { items, tabsSide, autoplay: false } })
 
     expect(rowsOf(container as HTMLElement)).toHaveLength(limit)
     expect(container.textContent).not.toContain(`Use case ${limit + 1}`)
@@ -543,7 +551,7 @@ describe('MediaTabs', () => {
         ...ITEMS[0],
         title: `Use case ${index + 1}`
       }))
-      const { container, emitted } = render(MediaTabs, {
+      const { container, emitted } = await mount({
         props: { items, tabsSide, autoplay: false }
       })
 
@@ -560,7 +568,7 @@ describe('MediaTabs', () => {
   it.each(['start', 'end', 'top', 'bottom'] as const)(
     'has no a11y violations with the tabs on the %s',
     async (tabsSide) => {
-      const { container } = render(MediaTabs, {
+      const { container } = await mount({
         props: { items: ITEMS, tabsSide, autoplay: false }
       })
 
@@ -568,8 +576,8 @@ describe('MediaTabs', () => {
     }
   )
 
-  it('grounds the media column on the texture it is given', () => {
-    const { container } = render(MediaTabs, {
+  it('grounds the media column on the texture it is given', async () => {
+    const { container } = await mount({
       props: { items: ITEMS, autoplay: false, texture: 'grid', textureSize: 'small' }
     })
     const ground = container.querySelector('[data-testid="texture"]')
@@ -577,8 +585,8 @@ describe('MediaTabs', () => {
     expect(ground?.getAttribute('data-size')).toBe('small')
   })
 
-  it('leaves the media column bare by default', () => {
-    const { container } = render(MediaTabs, { props: { items: ITEMS, autoplay: false } })
+  it('leaves the media column bare by default', async () => {
+    const { container } = await mount({ props: { items: ITEMS, autoplay: false } })
     const ground = container.querySelector('[data-testid="texture"]')
     expect(ground?.getAttribute('data-variant')).toBe('none')
   })
@@ -591,4 +599,37 @@ describe('MediaTabs side by side (lg and up)', () => {
   })
 
   describeTabsPattern(Default, { activation: 'automatic' })
+
+  it('hydrates a real server render (no matchMedia) into tabs that keep focus on the arrow keys', async () => {
+    vi.stubGlobal('matchMedia', undefined)
+    const html = await renderToString(createSSRApp(MediaTabs, { items: ITEMS, autoplay: false }))
+    vi.unstubAllGlobals()
+    expect(html).not.toContain('role="tab"')
+
+    const host = document.createElement('div')
+    host.innerHTML = html
+    document.body.appendChild(host)
+    const app = createSSRApp(MediaTabs, { items: ITEMS, autoplay: false, selectOn: 'click' })
+    app.config.warnHandler = () => {}
+    app.mount(host)
+    try {
+      await vi.waitFor(() =>
+        expect(host.querySelectorAll('[role="tab"]')).toHaveLength(ITEMS.length)
+      )
+      const tabs = () => [...host.querySelectorAll<HTMLElement>('[role="tab"]')]
+      expect(tabs().map((tab) => tab.getAttribute('aria-selected'))).toEqual([
+        'true',
+        'false',
+        'false'
+      ])
+      expect(tabs()[0].hasAttribute('aria-expanded')).toBe(false)
+
+      tabs()[0].focus()
+      await userEvent.keyboard('{ArrowDown}')
+      await vi.waitFor(() => expect(document.activeElement).toBe(tabs()[1]))
+    } finally {
+      app.unmount()
+      host.remove()
+    }
+  })
 })
