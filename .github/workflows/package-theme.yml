@@ -47,7 +47,7 @@ jobs:
       - name: Verify the tag points to a commit on v3
         run: |
           COMMIT="$(git rev-parse HEAD)"
-          if ! git rev-list --first-parent refs/remotes/origin/v3 | grep -Fqx -- "$COMMIT"; then
+          if ! git rev-list --first-parent refs/remotes/origin/v3 | grep -Fx -- "$COMMIT" >/dev/null; then
             echo "Release tag does not point to a commit on the first-parent history of v3." >&2
             exit 1
           fi
