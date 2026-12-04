@@ -79,12 +79,12 @@ Same: keyboard focus opens after the delay; `Tab` moves into the card; `Shift+Ta
 Same: focus opens at once; focus leaving closes; `Escape` closes, keeps focus, and never closes the
 dialog around it; disabled never opens.
 
-| UI SDK                                                                                                                | Ours                        | Gap                              | Result                                                                     |
-| --------------------------------------------------------------------------------------------------------------------- | --------------------------- | -------------------------------- | -------------------------------------------------------------------------- |
-| Pressing the trigger closes the tooltip                                                                               | stayed open over the result | covered a menu the button opened | **Fixed**; `tooltip.test.ts` › pressing the trigger closes an open tooltip |
-| A mouse click that focuses the trigger does not open it from focus; focus returning from a popover does not reopen it | opens on any `focusin`      | minor                            | **Left** (R1-L4-L3)                                                        |
-| Only one tooltip open at a time                                                                                       | no coordination             | minor                            | **Left** (R1-L4-L3)                                                        |
-| `toggleable` (`Enter` toggles)                                                                                        | not offered                 | feature                          | **Kept** (UI-09)                                                           |
+| UI SDK                                                                                                                | Ours                        | Gap                              | Result                                                                                            |
+| --------------------------------------------------------------------------------------------------------------------- | --------------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Pressing the trigger closes the tooltip                                                                               | stayed open over the result | covered a menu the button opened | **Fixed**; `tooltip.test.ts` › pressing the trigger closes an open tooltip                        |
+| A mouse click that focuses the trigger does not open it from focus; focus returning from a popover does not reopen it | opens on any `focusin`      | minor                            | **Fixed** in R2 (R2-A-3); `tooltip.test.ts` › focus that is not keyboard focus                    |
+| Only one tooltip open at a time                                                                                       | no coordination             | minor                            | **Fixed** before R2 (b158e2ea2, `lib/open-tooltip.ts`); `tooltip.test.ts` › one tooltip at a time |
+| `toggleable` (`Enter` toggles)                                                                                        | not offered                 | feature                          | **Kept** (UI-09)                                                                                  |
 
 ## Menus and lists
 

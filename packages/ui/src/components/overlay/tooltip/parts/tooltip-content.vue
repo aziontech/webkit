@@ -8,6 +8,8 @@
   import { useTeleportReady } from '../../../../composables/use-teleport-ready'
   import { usePortalLocale } from '../../../../composables/use-translate'
   import { triggerControl } from '../../../../utils/trigger-control'
+  import { setDescribedBy } from '../lib/described-by'
+  import { createPressGuard } from '../lib/focus-opens'
   import { claimOpenTooltip, releaseOpenTooltip } from '../lib/open-tooltip'
   import type { TooltipAlign, TooltipSide } from '../tooltip.vue'
 
@@ -74,6 +76,7 @@
   const closeTimer = ref<ReturnType<typeof setTimeout> | null>(null)
   const pressTimer = ref<ReturnType<typeof setTimeout> | null>(null)
   let escaped = false
+  const pressGuard = createPressGuard()
 
   const tooltipId = computed(() => `${uid}-tooltip`)
 
@@ -144,6 +147,7 @@
   }
 
   function onPointerdown(event: globalThis.PointerEvent) {
+    pressGuard.press()
     if (event.pointerType !== 'touch' || props.disabled || !props.content) return
     clearPressTimer()
     clearCloseTimer()
@@ -183,14 +187,7 @@
     () => (isOpen.value && props.content ? tooltipId.value : ''),
     (id) => {
       const host = triggerEl.value
-      if (!host) return
-      const el = triggerControl(host)
-      const ids = (el.getAttribute('aria-describedby') ?? '')
-        .split(' ')
-        .filter((token) => token && token !== tooltipId.value)
-      if (id) ids.push(id)
-      if (ids.length) el.setAttribute('aria-describedby', ids.join(' '))
-      else el.removeAttribute('aria-describedby')
+      if (host) setDescribedBy(triggerControl(host), tooltipId.value, Boolean(id))
     },
     { flush: 'post' }
   )
@@ -217,7 +214,9 @@
   useElementListener(triggerEl, 'pointerup', onPointerup)
   useElementListener(triggerEl, 'pointercancel', onPointerup)
   useElementListener(triggerEl, 'click', onTriggerClick)
-  useElementListener(triggerEl, 'focusin', () => setOpen(true))
+  useElementListener(triggerEl, 'focusin', (event: globalThis.FocusEvent) => {
+    if (pressGuard.opens(event, triggerEl.value)) setOpen(true)
+  })
   useElementListener(triggerEl, 'focusout', onFocusout)
 
   onBeforeUnmount(() => {

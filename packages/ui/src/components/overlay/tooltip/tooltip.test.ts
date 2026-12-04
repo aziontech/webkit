@@ -572,6 +572,42 @@ describe('Tooltip', () => {
     })
   })
 
+  describe('focus that is not keyboard focus (R2-A-3)', () => {
+    it('a pointer press that focuses the trigger does not open it from focus', async () => {
+      const { getByRole } = render(
+        defineComponent({
+          components: { Tooltip },
+          template: `<Tooltip content="Hint" :delay="60000"><button type="button">Trigger</button></Tooltip>`
+        })
+      )
+      await settle()
+      const trigger = getByRole('button', { name: 'Trigger' })
+      await userEvent.click(trigger)
+      await settle()
+      expect(document.activeElement).toBe(trigger)
+      expect(panel()).toBeNull()
+    })
+
+    it('focus coming back from a popup that does not hold the trigger does not reopen it', async () => {
+      const { getByRole } = render(
+        defineComponent({
+          components: { Tooltip },
+          template: `
+          <div>
+            <Tooltip content="Hint"><button type="button">Trigger</button></Tooltip>
+            <div role="dialog" aria-label="Popup"><button type="button">Inside</button></div>
+          </div>
+        `
+        })
+      )
+      await settle()
+      getByRole('button', { name: 'Inside' }).focus()
+      getByRole('button', { name: 'Trigger' }).focus()
+      await settle()
+      expect(panel()).toBeNull()
+    })
+  })
+
   describe('one tooltip at a time', () => {
     const pair = defineComponent({
       components: { Tooltip },
