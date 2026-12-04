@@ -7,7 +7,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "node --max-old-space-size=8192 node_modules/vite-ssg/bin/vite-ssg.js build",
+    "build": "node --max-old-space-size=4096 --import ./scripts/heap-budget.mjs node_modules/vite-ssg/bin/vite-ssg.js build",
     "preview": "node scripts/serve.mjs",
     "build:logo-files": "node scripts/build-logo-files.mjs",
     "check:links": "node scripts/check-links.mjs",
