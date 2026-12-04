@@ -3,9 +3,9 @@ name: app-layout
 category: layout
 structure: monolithic
 status: implemented
-spec_version: 10
+spec_version: 11
 template: 2
-checksum: 2dd530ed98d207731cb82985cbde20901f73a005718efff6b962d8f6af711ca3
+checksum: 756802908d77ecfbd573b0a4ecdb8a3f8d2175314edf2e106fe34b9877cd9d58
 created: 2026-11-11
 last_updated: 2026-12-04
 ---
@@ -202,7 +202,7 @@ The only events are the `update:*` of the models above.
 
 - Skip link: the first focusable element is a `SkipLink` (`Skip to content`, from its locale catalog), visually hidden until focused; activating it moves focus to the content region (`app-layout__content`, which takes `tabindex="-1"` for the jump), past the navigation and the header. Every layout built on `AppLayout` (`ConsoleLayout`) gets it by construction.
 - Visible focus: the separator shows `var(--accent)` and the focus ring (`focus-visible:ring-2 focus-visible:ring-(--ring-color)`, no offset: the separator sits on the panel edge) on `focus-visible`; the region buttons are `IconButton` with their own ring.
-- Keyboard map: `Tab` reaches the region controls in DOM order (navigation, header, content, split panel, tools). On the split separator: `ArrowUp` / `ArrowDown` grow and shrink a bottom panel; `ArrowLeft` / `ArrowRight` grow and shrink a side panel (mirrored under RTL); `Shift` makes the step 64 px instead of 16 px; `Home` / `End` go to the minimum / maximum. `Escape` closes a compact drawer (from `Drawer`) and returns focus to the control that opened it. The split panel and tools bodies are focusable scroll regions (`tabindex="0"`, `role="group"` named by their heading), so a keyboard reader can scroll them when they hold no control.
+- Keyboard map: `Tab` reaches the region controls in DOM order (navigation, header, content, split panel, tools). On the split separator: `ArrowUp` / `ArrowDown` grow and shrink a bottom panel; `ArrowLeft` / `ArrowRight` grow and shrink a side panel (mirrored under RTL); `Shift` makes the step 64 px instead of 16 px; `Home` / `End` go to the minimum / maximum. `Escape` closes a compact drawer (from `Drawer`) and returns focus to the control that opened it. The split panel and tools bodies are `role="group"` named by their heading, and each is a tab stop (`tabindex="0"`) only while it overflows and holds no control `Tab` reaches, the scroll-region rule of `ScrollArea` (the shared `use-holds-tabbable`), so a keyboard reader can scroll a body with no control and a body that fits or holds links and fields adds no empty stop.
 - ARIA: the tools region and the split panel are `<section aria-labelledby>` their header title (`<h2>`); the separator is `role="separator"` with `aria-orientation`, `aria-valuenow` / `aria-valuemin` / `aria-valuemax` in pixels, `aria-controls` the split panel and an accessible name from the catalog. The compact drawers are named by `navigationAriaLabel` and `toolsLabel`. The layout adds no landmark of its own around the content; the consumer's `<main>` and `Sidebar` `<nav>` are the landmarks.
 - Contrast ≥4.5:1 for the region titles; ≥3:1 for the separator against the surfaces.
 - `motion-reduce:transition-none` on the separator transition.
