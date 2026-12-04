@@ -5,6 +5,13 @@
 - **theme:** restore theme to @aziontech/theme@2.6.0 ([#1022](https://github.com/aziontech/webkit/issues/1022)) ([3882556](https://github.com/aziontech/webkit/commit/3882556539000cd660ad891700cf4fa5746141ae))
 - **webkit:** link field-multi-select option labels to their checkbox input ([#1041](https://github.com/aziontech/webkit/issues/1041)) ([194bf55](https://github.com/aziontech/webkit/commit/194bf559b7484730a25773a26a6ab3379971d267))
 
+## [3.9.6](https://github.com/aziontech/webkit/compare/@aziontech/webkit@3.9.5...@aziontech/webkit@3.9.6) (2026-12-04)
+
+
+### Bug Fixes
+
+* **webkit:** forward attributes to the actions/button root on v3 ([#1228](https://github.com/aziontech/webkit/issues/1228)) ([a988195](https://github.com/aziontech/webkit/commit/a988195a87d516df30f08130a618dfbfae282cdc))
+
 ## [3.9.5](https://github.com/aziontech/webkit/compare/@aziontech/webkit@3.9.4...@aziontech/webkit@3.9.5) (2026-12-04)
 
 
