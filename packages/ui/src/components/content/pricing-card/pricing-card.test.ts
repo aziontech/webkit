@@ -1,8 +1,11 @@
 import { render, waitFor } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
+import { h } from 'vue'
 
 import Default from '../../../../examples/pricing-card/default.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
+import { LOCALES } from '../../../test/locales'
+import ConfigProvider from '../../layout/config-provider/config-provider.vue'
 import PricingCard from './pricing-card.vue'
 
 const ACTIONS_POSITIONS = ['bottom', 'middle'] as const
@@ -297,5 +300,40 @@ describe('PricingCard', () => {
   it('has no accessibility violations when animated', async () => {
     const { container } = render(PricingCard, { props: { title: 'Pro', animated: true } })
     await expectNoA11yViolations(container)
+  })
+
+  it('reads its default tag, period and action from the locale catalog (A7-R7-10)', () => {
+    const en = render(PricingCard, { props: { showTag: true } })
+    expect(en.getByTestId(`${ROOT}__tag`)).toHaveTextContent('Popular')
+    expect(en.getByTestId(`${ROOT}__currency__suffix`)).toHaveTextContent('/ month')
+    expect(en.getByRole('button', { name: 'Label' })).toBeTruthy()
+    en.unmount()
+
+    for (const [locale, suffix, action] of [
+      ['es', '/ mes', 'Etiqueta'],
+      ['pt-BR', '/ mês', 'Rótulo']
+    ]) {
+      const view = render(ConfigProvider, {
+        props: { locale, catalogs: LOCALES },
+        slots: { default: () => h(PricingCard, { showTag: true }) }
+      })
+      expect(view.getByTestId(`${ROOT}__tag`)).toHaveTextContent('Popular')
+      expect(view.getByTestId(`${ROOT}__currency__suffix`)).toHaveTextContent(suffix)
+      expect(view.getByRole('button', { name: action })).toBeTruthy()
+      view.unmount()
+    }
+  })
+
+  it('keeps an explicit empty action label as no button, and explicit text over the catalog', () => {
+    const view = render(ConfigProvider, {
+      props: { locale: 'es', catalogs: LOCALES },
+      slots: {
+        default: () =>
+          h(PricingCard, { actionLabel: '', suffix: '/ year', tagLabel: 'New', showTag: true })
+      }
+    })
+    expect(view.queryByTestId(`${ROOT}__action`)).toBeNull()
+    expect(view.getByTestId(`${ROOT}__currency__suffix`)).toHaveTextContent('/ year')
+    expect(view.getByTestId(`${ROOT}__tag`)).toHaveTextContent('New')
   })
 })

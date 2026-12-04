@@ -911,6 +911,11 @@ export const es: Messages = {
   hint: {
     label: 'Más información'
   },
+  pricingCard: {
+    tag: 'Popular',
+    perMonth: '/ mes',
+    action: 'Etiqueta'
+  },
   heroSection: {
     carouselLabel: 'Probada en cargas de trabajo críticas'
   },

@@ -3,10 +3,10 @@ name: pricing-card
 category: content
 structure: monolithic
 status: implemented
-spec_version: 8
-checksum: faa2565d3a20d93eab1f6fec71054bd095f9ce84770e7db0e560be95f4a1042f
+spec_version: 9
+checksum: 5ceb23c584ceddb9ca77b4629aaef1d00b34fcbad8c0046b75a5d42e99bca3a2
 created: 2026-05-22
-last_updated: 2026-11-25
+last_updated: 2026-12-04
 ---
 
 # Card Pricing — Component Spec
@@ -17,7 +17,7 @@ One tier of a pricing table: what it is called, what it costs, what that price i
 
 `actionsPosition` is the axis that decides which of the two compositions the card is. **`bottom`** is the compact tier: the name, a `medium` amount and the caveat stack at the top, the action follows, and the slot sits under it — a card sized by its own content, for a row of tiers a reader scans. With nothing in the default slot the `bottom` card renders no slot region at all, so it ends at its action instead of under an empty band. **`middle`** is the full tier: the amount becomes the `large` headline figure, the caveat moves up to `body-md`, the slot grows to fill the card, and the action is pinned to the bottom edge so a row of `middle` cards has its buttons on one line whatever each tier's feature list holds. The `middle` slot reserves a 160px band (`min-h-40`) only with `equalHeight`; a lone card is sized by what it holds.
 
-The built-in action is `outline` (`bottom`) or `secondary` (`middle`); on the card that shows its tag (`showTag`, the tier the row singles out, such as Popular) it is `primary`, so the recommended plan carries the one filled button in the row. The default period is `/ month`: `/ mon` read as Monday.
+The built-in action is `outline` (`bottom`) or `secondary` (`middle`); on the card that shows its tag (`showTag`, the tier the row singles out, such as Popular) it is `primary`, so the recommended plan carries the one filled button in the row. The default period is `/ month`: `/ mon` read as Monday. The three built-in strings (tag `Popular`, period `/ month`, action `Label`) come from the shared locale catalog (`pricingCard.tag`, `pricingCard.perMonth`, `pricingCard.action` in `en`, `es` and `pt-BR`), so a Spanish or Portuguese app shows its own words; a prop that is set always wins.
 
 `variant` decides only whether the card draws its own surface (`contained`) or sits on the one behind it (`ghost`); it never changes the composition.
 
@@ -106,16 +106,16 @@ The plan title is an **overline** (`.text-overline-md` on an `<h3>`): the token 
 | `pricingDetails`     | `string`                 | `''`          | false    | Caveat under the price, such as the billing terms.                                                                                                         |
 | `showPricingDetails` | `boolean`                | `true`        | false    | Shows the pricing details line.                                                                                                                            |
 | `showTag`            | `boolean`                | `false`       | false    | Shows the tag beside the plan name.                                                                                                                        |
-| `tagLabel`           | `string`                 | `'Popular'`   | false    | Text of the tag beside the plan name.                                                                                                                      |
+| `tagLabel`           | `string`                 | `undefined`   | false    | Text of the tag beside the plan name. Absent uses the locale catalog (`pricingCard.tag`, `Popular`).                                                       |
 | `equalHeight`        | `boolean`                | `false`       | false    | Reserves the caveat's band so a row of cards aligns row-for-row from the medium breakpoint, where cards sit side by side. Set it on every card in the row. |
 | `actionsPosition`    | `'bottom' \| 'middle'`   | `'bottom'`    | false    | Composition of the card: `bottom` stacks the actions under the price, `middle` puts the price and actions between the header and the default slot.         |
 | `variant`            | `'contained' \| 'ghost'` | `'contained'` | false    | Whether the card draws its own surface: `contained` has a border and a surface, `ghost` sits on the page.                                                  |
 | `value`              | `string`                 | `'20'`        | false    | Price amount, already formatted, without the currency symbol.                                                                                              |
 | `prefix`             | `string`                 | `'$'`         | false    | Text before the amount, usually the currency symbol.                                                                                                       |
-| `suffix`             | `string`                 | `'/ month'`   | false    | Text after the amount, usually the billing period.                                                                                                         |
+| `suffix`             | `string`                 | `undefined`   | false    | Text after the amount, usually the billing period. Absent uses the locale catalog (`pricingCard.perMonth`, `/ month`).                                     |
 | `showPrefix`         | `boolean`                | `true`        | false    | Shows the prefix.                                                                                                                                          |
 | `showSuffix`         | `boolean`                | `true`        | false    | Shows the suffix.                                                                                                                                          |
-| `actionLabel`        | `string`                 | `'Label'`     | false    | Label of the default action button.                                                                                                                        |
+| `actionLabel`        | `string`                 | `undefined`   | false    | Label of the default action button. Absent uses the locale catalog (`pricingCard.action`, `Label`); an empty string renders no button.                     |
 | `animated`           | `boolean`                | `false`       | false    | Fades the old price out and the new one in when the price changes, such as on a billing-period switch.                                                     |
 
 ## Events

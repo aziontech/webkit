@@ -1,6 +1,8 @@
 <script setup lang="ts">
   import { computed, useAttrs } from 'vue'
 
+  import { useTranslate } from '../../../composables/use-translate'
+  import * as en from '../../../locales/en'
   import Button from '../../action/button/button.vue'
   import CurrencyAmount from '../currency-amount/currency-amount.vue'
   import Tag from '../tag/tag.vue'
@@ -24,7 +26,7 @@
     showPricingDetails?: boolean
     /** Shows the tag beside the plan name. */
     showTag?: boolean
-    /** Text of the tag beside the plan name. */
+    /** Text of the tag beside the plan name. Absent uses the locale catalog (`Popular`). */
     tagLabel?: string
     /** Reserves the caveat's band so a row of cards aligns row-for-row from the medium breakpoint, where cards sit side by side. Set it on every card in the row. */
     equalHeight?: boolean
@@ -36,13 +38,13 @@
     value?: string
     /** Text before the amount, usually the currency symbol. */
     prefix?: string
-    /** Text after the amount, usually the billing period. */
+    /** Text after the amount, usually the billing period. Absent uses the locale catalog (`/ month`). */
     suffix?: string
     /** Shows the prefix. */
     showPrefix?: boolean
     /** Shows the suffix. */
     showSuffix?: boolean
-    /** Label of the default action button. */
+    /** Label of the default action button. Absent uses the locale catalog (`Label`); an empty string renders no button. */
     actionLabel?: string
     /** Fades the old price out and the new one in when the price changes, such as on a billing-period switch. */
     animated?: boolean
@@ -53,16 +55,16 @@
     pricingDetails: '',
     showPricingDetails: true,
     showTag: false,
-    tagLabel: 'Popular',
+    tagLabel: undefined,
     equalHeight: false,
     actionsPosition: 'bottom',
     variant: 'contained',
     value: '20',
     prefix: '$',
-    suffix: '/ month',
+    suffix: undefined,
     showPrefix: true,
     showSuffix: true,
-    actionLabel: 'Label',
+    actionLabel: undefined,
     animated: false
   })
 
@@ -72,6 +74,9 @@
   }>()
 
   const attrs = useAttrs()
+  const { t } = useTranslate({ pricingCard: en.pricingCard })
+  const tag = computed(() => props.tagLabel ?? t('pricingCard.tag'))
+  const action = computed(() => props.actionLabel ?? t('pricingCard.action'))
 
   const testId = computed(() => attrs['data-testid'] ?? 'pricing-card')
 
@@ -91,7 +96,9 @@
   const currencySize = computed(() => (isMiddle.value ? 'large' : 'medium'))
 
   const currencyPrefix = computed(() => (props.showPrefix ? props.prefix : ''))
-  const currencySuffix = computed(() => (props.showSuffix ? props.suffix : ''))
+  const currencySuffix = computed(() =>
+    props.showSuffix ? (props.suffix ?? t('pricingCard.perMonth')) : ''
+  )
 
   const priceKey = computed(() => `${currencyPrefix.value}|${props.value}|${currencySuffix.value}`)
 
@@ -143,7 +150,7 @@
           <Tag
             v-if="showTag"
             variant="primary"
-            :label="tagLabel"
+            :label="tag"
             :data-testid="`${testId}__tag`"
           />
         </div>
@@ -200,10 +207,10 @@
     >
       <slot name="actions">
         <Button
-          v-if="actionLabel"
+          v-if="action"
           :variant="actionVariant"
           size="large"
-          :label="actionLabel"
+          :label="action"
           class="w-full"
           :data-testid="`${testId}__action`"
         />

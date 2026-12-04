@@ -707,6 +707,12 @@ export const hint = {
   label: 'More information'
 } as const
 
+export const pricingCard = {
+  tag: 'Popular',
+  perMonth: '/ month',
+  action: 'Label'
+} as const
+
 export const heroSection = {
   carouselLabel: 'Proven on mission-critical workloads'
 } as const
@@ -1942,6 +1948,7 @@ export const en = {
   appHeader,
   helpPanel,
   hint,
+  pricingCard,
   heroSection,
   heroFormSection,
   keyValueList,

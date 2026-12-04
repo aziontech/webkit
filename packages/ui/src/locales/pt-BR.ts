@@ -910,6 +910,11 @@ export const ptBR: Messages = {
   hint: {
     label: 'Mais informações'
   },
+  pricingCard: {
+    tag: 'Popular',
+    perMonth: '/ mês',
+    action: 'Rótulo'
+  },
   heroSection: {
     carouselLabel: 'Comprovada em cargas de trabalho críticas'
   },
