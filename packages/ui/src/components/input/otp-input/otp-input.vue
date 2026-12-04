@@ -208,7 +208,6 @@
       :aria-describedby="describedBy"
       :aria-label="fallbackName"
       :value="value"
-      :maxlength="size"
       :inputmode="mode === 'numeric' ? 'numeric' : 'text'"
       :pattern="mode === 'numeric' ? '[0-9]*' : undefined"
       :autocapitalize="mode === 'numeric' ? 'off' : 'characters'"
