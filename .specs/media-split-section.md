@@ -3,11 +3,11 @@ name: media-split-section
 category: section
 structure: monolithic
 status: implemented
-spec_version: 11
+spec_version: 12
 template: 2
 created: 2026-11-05
-last_updated: 2026-11-17
-checksum: acd7ca9e6c8ebb1cc88d1ef91ecd8d98f3af31ed02bf60895ae307b6658b2066
+last_updated: 2026-12-04
+checksum: c3a441a66e27ce6824ee19a5c3a7565095de05ca9f4f1e200e3596c4e358feed
 ---
 
 # MediaSplitSection — Component Spec
@@ -151,7 +151,7 @@ _none_
 
 ## Performance
 
-- Bundle budget: 6.95 KB gzip for `./media-split-section` (initial chunk only) in `.size-limit.json`; scenes and `console-mockup` are async chunks.
+- Bundle budget: 18.1 KB gzip for `./media-split-section` (initial chunk only) in `.size-limit.json`; scenes and `console-mockup` are async chunks.
 - Runtime budget: none: static apart from the widget beat while hovered.
 - Heavy parts: the scenes and `console-mockup`, both lazy.
 

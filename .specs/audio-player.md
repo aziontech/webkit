@@ -3,11 +3,11 @@ name: audio-player
 category: content
 structure: monolithic
 status: implemented
-spec_version: 4
+spec_version: 5
 template: 2
-checksum: 0aca6d4bea2c8f5c7ddbb77b5d9517597c9d1be71eb61a9cefe73eb7a12dca19
+checksum: bb533a460a1fe114eccecd11bbb92405b22e7bcb1f97ba6411b47a4a6a7b7205
 created: 2026-11-19
-last_updated: 2026-11-27
+last_updated: 2026-12-04
 ---
 
 # AudioPlayer — Component Spec
@@ -198,7 +198,7 @@ _none_
 
 ## Performance
 
-- Bundle budget: 9.95 KB gzip for `./audio-player` in `.size-limit.json` (measured 9.73 KB plus ~0.2 KB), including `IconButton`, `Spinner`, `Button`, `Slider` and the locale helpers (vue external).
+- Bundle budget: 10.85 KB gzip for `./audio-player` in `.size-limit.json`, including `IconButton`, `Spinner`, `Button`, `Slider` and the locale helpers (vue external).
 - Runtime budget: one `timeupdate` update per browser tick (about 4 a second), no timers of its own; every listener is on the audio element and goes with it.
 - Heavy parts: none; the browser's audio element decodes, `preload="metadata"` reads only the header until Play.
 

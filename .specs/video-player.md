@@ -3,11 +3,11 @@ name: video-player
 category: content
 structure: monolithic
 status: implemented
-spec_version: 4
+spec_version: 5
 template: 2
-checksum: 7ed78dc42bc5708d5696c4a818ed6b55e826b5771547563ff03b9ae9d8542a83
+checksum: e71a561645dea8bfab35d58cef6c9d7036605f71b01e32646ae9562cfa9dd556
 created: 2026-11-19
-last_updated: 2026-11-27
+last_updated: 2026-12-04
 ---
 
 # VideoPlayer — Component Spec
@@ -164,7 +164,7 @@ The video never plays on its own: there is no autoplay, so nothing moves until t
 
 ## Performance
 
-- Bundle budget: 12.05 KB gzip for `./video-player` in `.size-limit.json` (measured 11.85 KB + 0.2 KB), including `Slider`, `IconButton`, `Button`, `Progress`, `Skeleton` and `EmptyState`, whose own budgets add up to 14.5 KB; no `cn` (tailwind-merge), the root merges the consumer class through `$attrs`.
+- Bundle budget: 13.2 KB gzip for `./video-player` in `.size-limit.json` including `Slider`, `IconButton`, `Button`, `Progress`, `Skeleton` and `EmptyState`, whose own budgets add up to 14.5 KB; no `cn` (tailwind-merge), the root merges the consumer class through `$attrs`.
 - Runtime budget: time updates follow the media element's `timeupdate` event (about 4 per second); no animation frame loop.
 - Heavy parts: none; `preload="metadata"` loads only the header until Play.
 

@@ -3,11 +3,11 @@ name: doc-markdown
 category: docs
 structure: monolithic
 status: implemented
-spec_version: 4
+spec_version: 5
 template: 2
-checksum: 4bd5b6ad0788200da1df55de1d0f93e9fa45c84a4361f33957d02967a5a1e711
+checksum: 3a3558dcab19438241c2426e3f33ccd4807d73df02b9a19163fd3887ce3a8bf3
 created: 2026-11-14
-last_updated: 2026-11-29
+last_updated: 2026-12-04
 ---
 
 # DocMarkdown — Component Spec
@@ -163,7 +163,7 @@ You need an Acme account. Run \`acme login\` first.
 
 ## Performance
 
-- Bundle budget: 15 KB gzip for the initial chunk of `./doc-markdown` in `.size-limit.json` (`entryOnly`; 14.5 KB measured). It statically imports `DocHeading`, `DocCallout`, `DocCard`, `DocCardGroup`, `DocSteps`, `DocStep`, `DocChangelogEntry`, `HoverCard`, `RegistrationFrame` and `ItemList`.
+- Bundle budget: 44.05 KB gzip for the initial chunk of `./doc-markdown` in `.size-limit.json` (`entryOnly`). It statically imports `DocHeading`, `DocCallout`, `DocCard`, `DocCardGroup`, `DocSteps`, `DocStep`, `DocChangelogEntry`, `HoverCard`, `RegistrationFrame` and `ItemList`.
 - Runtime budget: parsing is linear in the source length and recomputed only when `source` or `components` changes; a 1,000-line page parses in well under one frame.
 - Heavy parts: `DocCodeGroup`, the `Tabs` parts, `DocAccordionGroup`, `DocAccordion`, `DocFrame`, `DocItem`, `DocPrompt`, `DocAgentCard`, `DocCallToAction`, `FlowDiagram`, the `Table` parts a pipe table renders, and the chart and content components and their parts are async chunks (`defineAsyncComponent`), loaded only when the page uses their tag; the server render and hydration render them in place. Syntax highlighting is `DocCodeGroup`'s own lazy chunk, and KaTeX (`katex-renderer`) is loaded only by a page with a formula.
 

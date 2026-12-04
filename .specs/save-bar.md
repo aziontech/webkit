@@ -3,11 +3,11 @@ name: save-bar
 category: layout
 structure: monolithic
 status: implemented
-checksum: 072dc5d8a7e5770b1bd3509f93a5d69f4b2e1c0617e3a17bc4a99155eeccd55f
-spec_version: 8
+checksum: 6eb1b1fdac4beecd7268b82f3149ae01ad16e9c5f1d3c46690e29bcc17e018b1
+spec_version: 9
 template: 2
 created: 2026-11-10
-last_updated: 2026-11-30
+last_updated: 2026-12-04
 ---
 
 # SaveBar — Component Spec
@@ -177,7 +177,7 @@ The status sentence and the action labels come from the consumer's slots. One bu
 
 ## Performance
 
-- Bundle budget: 4.5 KB gzip for `./save-bar` in `.size-limit.json` (4.49 KB measured; up from 2.1 KB for the `useShortcuts` registry behind the `save` shortcut, which an app loads once and shares with every other shortcut).
+- Bundle budget: 4.85 KB gzip for `./save-bar` in `.size-limit.json` (raised from 2.1 KB for the `useShortcuts` registry behind the `save` shortcut, which an app loads once and shares with every other shortcut).
 - Runtime budget: one shortcut registration in the shared `useShortcuts` registry while `shortcut` is set; one `ResizeObserver` on the floating bar while it is mounted; a resize writes two custom properties on the document root and measures the nearest scroll container (the page when nothing around the bar scrolls) once.
 - Heavy parts: none.
 

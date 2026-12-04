@@ -3,11 +3,11 @@ name: copy-command-section
 category: section
 structure: monolithic
 status: implemented
-spec_version: 5
+spec_version: 6
 template: 2
-checksum: d23b2f898732d9a72b37bdf6b69dc16f1f650f09eab1b150441d4dd60f5a52e4
+checksum: 8e71c8d9c6d6ee4e3db9e0fc0aa3b2f552d7e7dcd4d897dafa700a926d0e3b40
 created: 2026-11-11
-last_updated: 2026-11-25
+last_updated: 2026-12-04
 ---
 
 # CopyCommandSection — Component Spec
@@ -116,7 +116,7 @@ _none_
 
 ## Performance
 
-- Bundle budget: 9 KB for `./copy-command-section` gzip in `.size-limit.json` (measured + ~0.5 KB).
+- Bundle budget: 6.15 KB for `./copy-command-section` gzip in `.size-limit.json`.
 
 ## Examples
 

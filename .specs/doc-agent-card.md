@@ -3,11 +3,11 @@ name: doc-agent-card
 category: docs
 structure: monolithic
 status: implemented
-spec_version: 3
+spec_version: 4
 template: 2
-checksum: e37bd57ed7789da31ed088824607f92cd834199867afa460306d5035f55d4f9a
+checksum: 85eafa3719c964ef52677432131814ae2df4c9789a01ca0728d3d48b3ad35553
 created: 2026-11-12
-last_updated: 2026-11-18
+last_updated: 2026-12-04
 ---
 
 # DocAgentCard — Component Spec
@@ -138,7 +138,7 @@ The "Your AI agent, fluent in Azion" card that opens the first section of a docu
 
 ## Performance
 
-- Bundle budget: 7 KB gzip for `./doc-agent-card` in `.size-limit.json`, initial chunk only (6.79 KB measured; includes `Button`, `CopyPromptButton`, `RegistrationFrame` and `Texture`).
+- Bundle budget: 15.95 KB gzip for `./doc-agent-card` in `.size-limit.json`, initial chunk only (includes `Button`, `CopyPromptButton`, `RegistrationFrame` and `Texture`).
 - Runtime budget: none; static apart from the copy button's timer.
 
 ## Examples

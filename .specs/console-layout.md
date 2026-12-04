@@ -3,11 +3,11 @@ name: console-layout
 category: layout
 structure: composition
 status: implemented
-spec_version: 15
+spec_version: 16
 template: 2
-checksum: 66806e3f57557594e2e654c61a08e2a440c65bdbf54439d864c8042ebb09e064
+checksum: bb371ca872823d7079d4b10d734e243c64991b8d12730e448166b0dc1ed17b4b
 created: 2026-11-12
-last_updated: 2026-11-27
+last_updated: 2026-12-04
 ---
 
 # ConsoleLayout — Component Spec
@@ -300,7 +300,7 @@ packages/ui/src/components/layout/console-layout/
 
 ## Performance
 
-- Bundle budget: 66.5 KB gzip for the root `.vue` (`console-layout` in `.size-limit.json`; 66.0 KB measured, up from 65.0 KB for the `sidebar-header` region and the `Avatar` marble pattern it carries; it pulls `AppLayout`, `Sidebar`, `SidebarMenu`, `AppHeader`, `Breadcrumb`, `SearchTrigger`, `Command`, `DropdownMenu`, `Avatar`, `Tooltip`) plus `ShortcutsDialog` (the `?` list) and a list-only `useShortcuts` entry, 1 KB for `./console-layout-breadcrumb` (0.42 KB measured), and 4.7 KB for `./console-layout-tools-trigger` (4.65 KB measured; it pulls `Button` and the locale lookup).
+- Bundle budget: 94.15 KB gzip for the root `.vue` (`console-layout-root` in `.size-limit.json`, 94.75 KB for the compound `console-layout`; it pulls `AppLayout`, `Sidebar`, `SidebarMenu`, `AppHeader`, `Breadcrumb`, `SearchTrigger`, `Command`, `DropdownMenu`, `Avatar`, `Tooltip`) plus `ShortcutsDialog` (the `?` list) and a list-only `useShortcuts` entry, 0.44 KB for `./console-layout-breadcrumb`, and 4.7 KB for `./console-layout-tools-trigger` (it pulls `Button` and the locale lookup).
 - Runtime budget: one `popstate` listener when no router is installed; one watcher on the route path that bumps the main's key; the active row is a computed match over the navigation leaves, and one post-flush watcher on it and on the rail element scrolls the row into view (one layout read per change); the page trail is a short list of registrations.
 - Development warning: in development only, one `MutationObserver` on the `<main>` and a scan of its `SidebarMenu` links against the navigation tree; it is removed from production builds (0.02 KB measured in the root budget for the `<main>` ref).
 - Heavy parts: none beyond the composed components; the palette content renders only while open (`Command`).

@@ -3,13 +3,13 @@ name: toast
 category: feedback
 structure: composition
 status: implemented
-spec_version: 16
+spec_version: 17
 template: 2
 setup: "One-time app-level wiring before the first toast() call — service (recommended): import { ToastPlugin } from '@aziontech/ui/toast' and chain .use(ToastPlugin) onto createApp() in the app entry; the plugin mounts the toast region automatically. Alternative: mount a Toaster component once near the app root. `azion-ui doctor` flags toast usage with no wired region."
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=478-938
   node_id: 478:938
-checksum: b6ec4b9bc63d431cbc85113b782253c0dbcc8ec2f8830814f27eef6b862b5924
+checksum: 5893760fcb83383e9eb3fbcbd83df728d58906fc2b2b5791520715d0378058a8
 created: 2026-06-23
 last_updated: 2026-12-04
 ---
@@ -322,7 +322,7 @@ Toast motion reads its **speeds and curves only from the foundation** (`duration
 
 ## Performance
 
-- Bundle budget: 9.95 KB gzip for `toast` (the compound `index.ts`) in `.size-limit.json`, `Progress` included.
+- Bundle budget: 12.5 KB gzip for `toast` (the compound `index.ts`) and 12.15 KB for `toast-root` in `.size-limit.json`, `Progress` included.
 - Runtime budget: an in-place `toast.progress` update re-renders one card; the stack never re-measures more than the cards whose height changed.
 - Heavy parts: none.
 

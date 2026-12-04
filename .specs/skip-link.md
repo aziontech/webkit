@@ -3,11 +3,11 @@ name: skip-link
 category: navigation
 structure: monolithic
 status: implemented
-spec_version: 1
+spec_version: 2
 template: 2
-checksum: c628252e6278b8e6f729d3a47d14f1560d558b74222df8bbd18f782dc83b2d31
+checksum: f4cc6a15119a6e40313a59de43de898a700bae6f73c32b08ce8dc5d091b659e8
 created: 2026-11-16
-last_updated: 2026-11-16
+last_updated: 2026-12-04
 ---
 
 # SkipLink — Component Spec
@@ -138,7 +138,7 @@ The link appears and disappears instantly on focus and blur; no transition or an
 
 ## Performance
 
-- Bundle budget: 1.9 KB gzip (measured 1.78 KB, most of it the shared `useTranslate` runtime) for `src/components/navigation/skip-link/skip-link.vue`.
+- Bundle budget: 2.01 KB gzip (most of it the shared `useTranslate` runtime) for `src/components/navigation/skip-link/skip-link.vue`.
 - Runtime budget: none: static; one `getElementById` and one `focus()` per activation.
 - Heavy parts: none.
 

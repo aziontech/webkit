@@ -4,11 +4,11 @@ category: ai
 structure: monolithic
 status: implemented
 stability: preview
-spec_version: 1
+spec_version: 2
 template: 2
-checksum: 76dcec0363f938c0f601ba051250e0d42111228e22fe2a483fdb713f4b4e0751
+checksum: ffadc78892d74c0f770bdbf3ebfb32f1ec6d0fd6fe3ceaf7a92efc52216b11b2
 created: 2026-11-19
-last_updated: 2026-11-27
+last_updated: 2026-12-04
 ---
 
 # AgentActivity — Component Spec
@@ -175,7 +175,7 @@ _None._
 
 ## Performance
 
-- Bundle budget: `4 KB` gzip for `./agent-activity` (Spinner included) in `.size-limit.json`, ratcheted to measured plus headroom at build.
+- Bundle budget: `3.75 KB` gzip for `./agent-activity` (Spinner included) in `.size-limit.json`, ratcheted to measured plus headroom at build.
 - Runtime budget: one render per step update; a single one-second timer for the announcement.
 - Heavy parts: none.
 

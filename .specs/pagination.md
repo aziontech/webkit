@@ -3,13 +3,13 @@ name: pagination
 category: data
 structure: composition
 status: implemented
-spec_version: 9
+spec_version: 10
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=483-929
   node_id: 483:929
-checksum: 3f518f6fdd04d8dcb40cb5d66c0f1d593c50715af4e1764a68a9bc340709d2c1
+checksum: 7475b0f8ec49a43b632752b1898421bee59c524b8a0eb49e3173facdb3e4e469
 created: 2026-06-16
-last_updated: 2026-11-27
+last_updated: 2026-12-04
 ---
 
 # Pagination — Component Spec
@@ -221,6 +221,7 @@ _None of its own._ The two-way values above are the root's only emits.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including the disabled state.
 - `motion-reduce:transition-none motion-reduce:transform-none` on animated states.
 - Touch target: each button is drawn 28×28 (above the 24×24 minimum of WCAG 2.5.8) so the strip stays compact in a table footer; on a coarse pointer its hit area grows to 28×44 invisibly and the page-size select's to its full width × 44. The width cannot grow because the buttons are butted with no gap; growing the drawn size instead was rejected because it turned the phone footer into an oversized strip that no longer matched the design sample.
+- WAI-ARIA patterns: `pagination` (a named navigation landmark with `aria-current="page"`). Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Right-to-left
 

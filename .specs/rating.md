@@ -4,11 +4,11 @@ category: input
 structure: monolithic
 status: implemented
 stability: preview
-spec_version: 2
+spec_version: 3
 template: 2
-checksum: 9ef6f9154389f48d4f50e8f935d5515bd7723eb86bd5056cf129971375f2671a
+checksum: fa298594196b6241169f4363f8e7fb7e623a6e6dded4a0b89a6b44904a9f6bc9
 created: 2026-11-23
-last_updated: 2026-11-27
+last_updated: 2026-12-04
 ---
 
 # Rating — Component Spec
@@ -189,7 +189,7 @@ The clear button is an `IconButton` (`variant="ghost"`, `size="small"` at every 
 
 ## Performance
 
-- Bundle budget: `rating` within 5.8 KB gzip (measured 5.55 KB plus headroom) (it bundles `IconButton`, about 2.7 KB, plus `useFieldControl` and `useTranslate`).
+- Bundle budget: `rating` within 6.15 KB gzip (it bundles `IconButton`, about 2.7 KB, plus `useFieldControl` and `useTranslate`).
 - Runtime budget: none: at most 10 native inputs.
 - Heavy parts: none.
 

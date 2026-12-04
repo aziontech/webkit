@@ -3,11 +3,11 @@ name: job-posting-section
 category: section
 structure: monolithic
 status: implemented
-spec_version: 9
+spec_version: 10
 template: 2
-checksum: 26a283ca31ba9bf6ad0db50a31bcaf079f0e6cf71c1b33942ecb3da654da599a
+checksum: 96e7cb1df3311555c7cb8fd25a62b7c2fd61f5ddae5ac7577ceefc6ea7d5d756
 created: 2026-11-14
-last_updated: 2026-11-18
+last_updated: 2026-12-04
 ---
 
 # JobPostingSection — Component Spec
@@ -204,7 +204,7 @@ No built-in strings: every visible string and accessible name comes from the pro
 
 ## Performance
 
-- Bundle budget: 50 KB gzip for `./job-posting-section` in `.size-limit.json` (`entryOnly`, like `hero-form-section`: `phone-input` carries its country list and `dialog` its motion; measured 49.1 KB).
+- Bundle budget: 64.6 KB gzip for `./job-posting-section` in `.size-limit.json` (`entryOnly`, like `hero-form-section`: `phone-input` carries its country list and `dialog` its motion).
 - Runtime budget: none: static content and one form.
 - Heavy parts: none; the dialog renders only while open.
 

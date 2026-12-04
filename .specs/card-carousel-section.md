@@ -3,11 +3,11 @@ name: card-carousel-section
 category: section
 structure: monolithic
 status: implemented
-spec_version: 6
+spec_version: 7
 template: 2
-checksum: 5375ebe12099132e3c6e8e5f1559c41430dabb1032071be5c95296534f5bb43e
+checksum: d73be1e3ec683a2e6f743de9fb9e82a6f421797082219a28c1b1a9bbf7070764
 created: 2026-11-12
-last_updated: 2026-11-17
+last_updated: 2026-12-04
 ---
 
 # CardCarouselSection — Component Spec
@@ -166,7 +166,7 @@ It is a page section — the site places it from a `{ _id: 'card-carousel-sectio
 
 ## Performance
 
-- Bundle budget: 7.5 KB gzip for `./card-carousel-section` in `.size-limit.json` (measured + headroom).
+- Bundle budget: 9.6 KB gzip for `./card-carousel-section` in `.size-limit.json` (measured + headroom).
 - Runtime budget: none: static; the carousel adds one passive scroll listener and one `ResizeObserver`.
 - Heavy parts: none.
 

@@ -3,11 +3,11 @@ name: card-list
 category: data
 structure: monolithic
 status: implemented
-spec_version: 7
+spec_version: 8
 template: 2
-checksum: 2597fa9dd5dedc66b25182dbe2a84cde759509c8e9c0b1450a0e1c2b77d81ae6
+checksum: 3e83a333044468b04eceab3e01914439c5841dae31a18e1f15dcd59a0d4eb1e3
 created: 2026-11-11
-last_updated: 2026-11-27
+last_updated: 2026-12-04
 ---
 
 # CardList — Component Spec
@@ -164,7 +164,7 @@ The component is generic over the item: `TItem extends object`, inferred from `i
 
 ## Performance
 
-- Bundle budget: 19 KB gzip for `./card-list` (it carries `checkbox`, `radio-group`, `skeleton` and `empty-state`) in `.size-limit.json`.
+- Bundle budget: 11.7 KB gzip for `./card-list` (it carries `checkbox`, `radio-group`, `skeleton` and `empty-state`) in `.size-limit.json`.
 - Runtime budget: a page of cards (≤ 100) renders in one frame; paging is the answer to more. Above 120 items the cards mount in chunks of 60 as the list scrolls near them (`useLazyChunks`; a full-row placeholder holds the place of each chunk not yet mounted). Selection is looked up in a `Set` built once per change, so select-all and each card's selected state cost O(1) per card. The `CardList with 1k items: mount and select all` scenario of `performance.test.ts` holds an unpaged list to its budget in `perf-budgets.json`.
 - Heavy parts: none.
 

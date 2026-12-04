@@ -3,14 +3,14 @@ name: textarea
 category: input
 structure: monolithic
 status: implemented
-spec_version: 12
+spec_version: 13
 template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=4722-6730
   node_id: 4722:6730
-checksum: da9a2f36ad878766aa40b963b4039819e0d21f686f887ed0cfa9663224edb246
+checksum: 56e60b2b7708b4aa86934ef56d2fe62825c53eeee3de57071c486afcf97058c3
 created: 2026-06-23
-last_updated: 2026-11-22
+last_updated: 2026-12-04
 ---
 
 # Textarea — Component Spec
@@ -195,7 +195,7 @@ No built-in strings: the placeholder comes from the `placeholder` prop.
 
 ## Performance
 
-- Bundle budget: 1.85 KB gzip for `textarea` in `.size-limit.json`.
+- Bundle budget: 2.05 KB gzip for `textarea` in `.size-limit.json`.
 - Runtime budget: with `autoResize`, the height costs no script where `field-sizing` is supported; the fallback reads `scrollHeight` once per value change, on the next frame after the update.
 - Heavy parts: none.
 

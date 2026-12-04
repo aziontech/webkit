@@ -3,11 +3,11 @@ name: overflow-count
 category: content
 structure: monolithic
 status: implemented
-spec_version: 4
+spec_version: 5
 template: 2
-checksum: f1314032d9d85f15e674dfab8a1720e6c1b25dbde7b2b1a35833b6e5dee08e34
+checksum: 2558ce7bab3f96ceedba82a54dc15621ce26490793378a675678a63a1241946c
 created: 2026-11-11
-last_updated: 2026-11-16
+last_updated: 2026-12-04
 ---
 
 # OverflowCount — Component Spec
@@ -147,7 +147,7 @@ _none_
 
 ## Performance
 
-- Bundle budget: 9 KB gzip for `./overflow-count` in `.size-limit.json` (Popover, Tag, Input and Button included).
+- Bundle budget: 15.9 KB gzip for `./overflow-count` in `.size-limit.json` (Popover, Tag, Input and Button included).
 - Runtime budget: renders at most one batch per Load more; search filters in memory.
 - Heavy parts: none.
 

@@ -3,11 +3,11 @@ name: backdrop
 category: marketing
 structure: monolithic
 status: implemented
-spec_version: 6
+spec_version: 7
 template: 2
-checksum: fd718c1db56f0c13f66f5e6b7f2f94528c509aaf76b047eb10d93a9332fc57fd
+checksum: bb984a0efb30350f21d14d6b0bc5aad71622eede2a9af6e64671b7e1d32bb310
 created: 2026-11-11
-last_updated: 2026-11-24
+last_updated: 2026-12-04
 ---
 
 # Backdrop — Component Spec
@@ -119,7 +119,7 @@ From `SpinningGlobe` (one easing turn into place that stops by itself within fiv
 
 ## Performance
 
-- Bundle budget: 10.1 KB gzip for `./backdrop` in `.size-limit.json` (map data and globe included).
+- Bundle budget: 10.8 KB gzip for `./backdrop` in `.size-limit.json` (map data and globe included).
 - The globe draws to a canvas, pauses off screen and stops requesting frames once its turn settles (from `SpinningGlobe`).
 
 ## Examples

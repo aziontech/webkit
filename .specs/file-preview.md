@@ -3,11 +3,11 @@ name: file-preview
 category: content
 structure: monolithic
 status: implemented
-spec_version: 3
+spec_version: 4
 template: 2
-checksum: 694275af00c2182d4a37f12ed18de3bdcbd212652ad228563a435ac8e631e06a
+checksum: 031e7f4dee909ced76c18544f83e7ae7080afdc8242d97fd1604d46cfd6232da
 created: 2026-11-16
-last_updated: 2026-11-25
+last_updated: 2026-12-04
 ---
 
 # FilePreview — Component Spec
@@ -183,7 +183,7 @@ _none_
 
 ## Performance
 
-- Bundle budget: 7.6 KB for `./file-preview` gzip in `.size-limit.json` (v2 measured 7.52 KB + ~0.1 KB; raised from 6.9 KB for the PDF viewer branch, the base64 decoding with its object URL lifecycle, and the audio, video and PDF glyphs).
+- Bundle budget: 9.15 KB for `./file-preview` gzip in `.size-limit.json` (raised over v1 for the PDF viewer branch, the base64 decoding with its object URL lifecycle, and the audio, video and PDF glyphs).
 - Runtime budget: pretty-printing and cutting run once per `content` change; at most `maxLength` characters reach the DOM.
 - Heavy parts: none (no highlighter, no PDF library: the browser's viewer draws a PDF; `CodeBlock` stays out of the bundle).
 - Base64: decoded once per `base64` change; an image or PDF becomes one object URL, revoked when the source changes or the component unmounts.

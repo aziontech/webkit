@@ -3,14 +3,14 @@ name: log-viewer
 category: code
 structure: composition
 status: implemented
-spec_version: 16
+spec_version: 17
 template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3950-34695
   node_id: 3950:34695
-checksum: 0cb6e5a4afb16b46b840726ce18ce9a37e90586e1102120e0e794fd5a4a43dd6
+checksum: 3d7559740d82359e93e2075d37173189bc1858f7c255106d440c0df0a6fd9582
 created: 2026-05-26
-last_updated: 2026-11-27
+last_updated: 2026-12-04
 ---
 
 # Log View — Component Spec
@@ -311,7 +311,7 @@ the height of a single row the moment the root stopped stretching.
 
 ## Performance
 
-- Bundle budget: `log-viewer` (the compound `index.ts`, every part attached, including `LogViewer.Steps` with `Accordion`, `ToggleGroup` and `Progress`) in `.size-limit.json`, `log-viewer-steps` on its own, `log-viewer-root` 12.75 KB, `log-viewer-header` 4.8 KB, `log-viewer-content` 23.25 KB (initial chunk, with `EmptyState` and `Button`), `log-viewer-footer` 0.65 KB gzip in `.size-limit.json`.
+- Bundle budget: `log-viewer` (the compound `index.ts`, every part attached, including `LogViewer.Steps` with `Accordion`, `ToggleGroup` and `Progress`) in `.size-limit.json`, `log-viewer-steps` on its own, `log-viewer-root` 12.95 KB, `log-viewer-header` 10.1 KB, `log-viewer-content` 24.86 KB (initial chunk, with `EmptyState` and `Button`), `log-viewer-footer` 0.56 KB gzip in `.size-limit.json`.
 - Runtime budget: a 10,000-line log mounts within budget through chunked mounting (above 300 visible lines, chunks of 100); a chunk that scrolls far out of view is unmounted again and keeps its measured height, so scrolling through a long log never keeps every line mounted. The level counts and filters are one pass over `lines`; each line's lowercased search text and its copy text are built once and reused until its `message` changes, so a live tail costs one new line, not the whole log. The `LogViewer with 10k lines and a search: tail 20 appended lines` scenario holds the tail to its budget in `perf-budgets.json`.
 - Heavy parts: none lazy-loaded; off-screen chunks stay unmounted.
 

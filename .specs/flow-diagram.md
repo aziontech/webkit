@@ -3,11 +3,11 @@ name: flow-diagram
 category: data
 structure: composition
 status: implemented
-spec_version: 13
+spec_version: 14
 template: 2
-checksum: ab6b341410235ee1fe6f4f6998f437477392830286142a96ce2bca084923b480
+checksum: 76331f316934b6c64f43d41f7cfffe121df0b726219d08544f70af2964cc263b
 created: 2026-06-25
-last_updated: 2026-12-03
+last_updated: 2026-12-04
 ---
 
 # FlowDiagram — Component Spec
@@ -240,7 +240,7 @@ The bind events live on the `flow-diagram-bind` companion.
 
 ## Performance
 
-- Budgets (`.size-limit.json`): `flow-diagram-root` and `flow-diagram` are `entryOnly` — about 20 KB and 22 KB gzip, with the data-mode card as a lazy chunk (~9–11 KB, it carries `copy-button`), and `EmptyState`, `Skeleton` and the Try again `Button` as lazy chunks; `flow-diagram-bind` ~15 KB (dropdown-menu, tooltip); the card parts under 2.5 KB each.
+- Budgets (`.size-limit.json`): `flow-diagram-root` and `flow-diagram` are `entryOnly` — 20.8 KB and 23.55 KB gzip, with the data-mode card as a lazy chunk (~9–11 KB, it carries `copy-button`), and `EmptyState`, `Skeleton` and the Try again `Button` as lazy chunks; `flow-diagram-bind` 22.35 KB (dropdown-menu, tooltip); `flow-diagram-node` 11.25 KB; the other card parts under 2.6 KB each.
 - Connectors re-measure on resize, DOM mutations and edge changes, in one animation frame.
 - The row-or-rail check runs once per animation frame on resize, and at once when the steps change (a lazily loaded data card arriving): it sets the row on the list, reads the scroll width, and settles the layout before paint, so a row that does not fit is never painted or seen by assistive technology (no flicker, no second render pass). Data mode does the same on the map part (`data-row`), then measures the cards once and routes every connector in the same frame.
 - Data mode (the map layout, its card and its connector routing) is a lazy chunk, so a composed diagram never downloads it. Layout is pure CSS columns ranked from the edges; no layout library.

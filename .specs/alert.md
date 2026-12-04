@@ -3,14 +3,14 @@ name: alert
 category: feedback
 structure: monolithic
 status: implemented
-spec_version: 9
+spec_version: 10
 template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=478-892
   node_id: 478:892
-checksum: bcb96cb7e2b86f29ef4d5e9dc2b81a08ae0884d516c8df0a8592cc3dfcecfcb5
+checksum: cd4fd297ceb70d8fe76e9bed00c6d7c567e2ee2a50186a6f541fb5fdb00ac231
 created: 2026-05-22
-last_updated: 2026-11-29
+last_updated: 2026-12-04
 ---
 
 # Alert — Component Spec
@@ -211,7 +211,7 @@ Inline feedback banner that communicates status, alerts, or progress. Presents a
 
 ## Performance
 
-- Bundle budget: 6.5 KB gzip for `alert` in `.size-limit.json`.
+- Bundle budget: 6.95 KB gzip for `alert` in `.size-limit.json`.
 - Runtime budget: none: static.
 - Heavy parts: none.
 

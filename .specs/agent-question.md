@@ -4,11 +4,11 @@ category: ai
 structure: monolithic
 status: implemented
 stability: preview
-spec_version: 1
+spec_version: 2
 template: 2
-checksum: a5d0aca4aac72b46d6e976efe81dced0407b9393f2fdd3f6a1e54555bf34aef8
+checksum: 335863f777074d9ee0324219a1b941b40ef4626bc2ba40ddf566435546267d1e
 created: 2026-11-19
-last_updated: 2026-11-27
+last_updated: 2026-12-04
 ---
 
 # AgentQuestion — Component Spec
@@ -206,7 +206,7 @@ _None._
 
 ## Performance
 
-- Bundle budget: at most 16 KB gzip for the `agent-question` entry in `.size-limit.json` (tool-approval is 11.65 KB; this card also bundles `RadioGroup` and `Input`); no new runtime dependency.
+- Bundle budget: at most 16 KB gzip for the `agent-question` entry in `.size-limit.json` (tool-approval is 12.55 KB; this card also bundles `RadioGroup` and `Input`); no new runtime dependency.
 - Runtime budget: none: static.
 - Heavy parts: none (the body slot is the owner's).
 

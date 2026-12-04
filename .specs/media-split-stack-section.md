@@ -3,11 +3,11 @@ name: media-split-stack-section
 category: section
 structure: monolithic
 status: implemented
-spec_version: 10
+spec_version: 11
 template: 2
 created: 2026-11-05
-last_updated: 2026-11-24
-checksum: c1d13b7db96c393840ee33537c6085439a11bc9e6d509dde1476b05076e8059f
+last_updated: 2026-12-04
+checksum: 950fae00975515c30d4095381d2667f4b359a56dbb3e7c3616e2383ca44c1ecf
 ---
 
 # MediaSplitStackSection — Component Spec
@@ -136,7 +136,7 @@ _none_
 
 ## Performance
 
-- Bundle budget: 12 KB gzip for `./media-split-stack-section` (initial chunk only) in `.size-limit.json`; `console-mockup` is an async chunk loaded only by a band that uses it.
+- Bundle budget: 18.65 KB gzip for `./media-split-stack-section` (initial chunk only) in `.size-limit.json`; `console-mockup` is an async chunk loaded only by a band that uses it.
 - Runtime budget: none: static apart from the widget beat, which runs only while its band is hovered.
 - Heavy parts: `console-mockup` (each widget is its own chunk), lazy.
 

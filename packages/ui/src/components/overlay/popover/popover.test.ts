@@ -6,6 +6,7 @@ import { defineComponent, nextTick, ref } from 'vue'
 import Default from '../../../../examples/popover/default.vue'
 import FilterBuilder from '../../../../examples/popover/filter-builder.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
+import { describePopoverPattern } from '../../../test/patterns'
 import Popover, {
   PopoverClose,
   PopoverContent,
@@ -1085,3 +1086,5 @@ describe('Popover', () => {
     })
   })
 })
+
+describePopoverPattern(Default)

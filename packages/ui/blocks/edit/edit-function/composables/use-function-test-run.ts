@@ -1,6 +1,6 @@
 import { useShortcuts, useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
 import type { editor as MonacoEditor } from 'monaco-editor'
-import { computed, type ComputedRef, onScopeDispose, readonly, type Ref, ref } from 'vue'
+import { computed, type ComputedRef, onScopeDispose, readonly, type Ref, ref, watch } from 'vue'
 
 import type { FunctionEditorDocument, FunctionEditorTab } from '../edit-function.vue'
 
@@ -79,12 +79,21 @@ export function useFunctionTestRun(): UseFunctionTestRunReturn {
     handler: () => runTest()
   })
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
+  // A context key gates the Monaco binding: while shortcuts are off the binding does not match,
+  // so ⌘ Enter falls through to Monaco's own command (insert a line below) instead of being eaten.
+  let runKey: MonacoEditor.IContextKey<boolean> | null = null
+  watch(shortcutsEnabled, (enabled) => runKey?.set(enabled))
   const onEditorReady = async (editor: unknown) => {
     const { KeyCode, KeyMod } = await import('monaco-editor')
     const sourceEditor = editor as MonacoEditor.IStandaloneCodeEditor
-    sourceEditor.addCommand(KeyMod.CtrlCmd | KeyCode.Enter, () => {
-      if (shortcutsEnabled.value && !running.value) runTest()
-    })
+    runKey = sourceEditor.createContextKey('azionRunTestShortcut', shortcutsEnabled.value)
+    sourceEditor.addCommand(
+      KeyMod.CtrlCmd | KeyCode.Enter,
+      () => {
+        if (shortcutsEnabled.value && !running.value) runTest()
+      },
+      'azionRunTestShortcut'
+    )
   }
 
   return {

@@ -3,11 +3,11 @@ name: otp-input
 category: input
 structure: monolithic
 status: implemented
-spec_version: 3
+spec_version: 4
 template: 2
-checksum: 0d2d14a0be8df35fd3a615698e682bd038e6815c12aff33ac0a2518b2061be76
+checksum: 7311182ebf9a90c68b98d240aeb11f54580c0455ef5b47da5d2a3493b6886561
 created: 2026-11-11
-last_updated: 2026-11-19
+last_updated: 2026-12-04
 ---
 
 # OtpInput — Component Spec
@@ -155,7 +155,7 @@ _none_
 
 ## Performance
 
-- Bundle budget: 3.2 KB gzip for `./otp-input` in `.size-limit.json`.
+- Bundle budget: 3.45 KB gzip for `./otp-input` in `.size-limit.json`.
 - Runtime budget: one input, `length` boxes.
 - Heavy parts: none.
 

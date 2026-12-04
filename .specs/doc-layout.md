@@ -3,11 +3,11 @@ name: doc-layout
 category: docs
 structure: monolithic
 status: implemented
-spec_version: 10
+spec_version: 11
 template: 2
-checksum: 4c9dc5ea678d0a1b521db6b18c346e4fb7073bfcbe1c5800848364d60ea43d6a
+checksum: 2d8da0af60a50c7b6855fd66a6c5cb0453aba7ee4d7ea2dd51ea704c51c2fdcf
 created: 2026-11-12
-last_updated: 2026-11-22
+last_updated: 2026-12-04
 ---
 
 # DocLayout — Component Spec
@@ -208,7 +208,7 @@ A page (the route's component) is only its article; its anchored headings fill t
 
 ## Performance
 
-- Bundle budget: 69.1 KB gzip for `./doc-layout` in `.size-limit.json` (69.03 KB measured; it pulls `AppHeader`, `NavigationMenu`, `Sidebar`, `SidebarMenu`, `Drawer`, `DocTableOfContents` and `Command`).
+- Bundle budget: 83.7 KB gzip for `./doc-layout` in `.size-limit.json` (it pulls `AppHeader`, `NavigationMenu`, `Sidebar`, `SidebarMenu`, `Drawer`, `DocTableOfContents` and `Command`).
 - Runtime budget: the rail's pointer listeners exist only while dragging (owned by `Sidebar`); one passive `scroll` listener (throttled to one read per animation frame); heading registration is one entry per anchored heading, ordered by document position when the outline is read; one `popstate` listener without a router.
 - Heavy parts: none beyond the composed components.
 

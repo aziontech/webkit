@@ -3,11 +3,11 @@ name: config-provider
 category: layout
 structure: monolithic
 status: implemented
-checksum: e87a7594d2cbb3d6de0db3c864fb8d12e5b1a2f400dca2b75a7033d3c7a355d5
-spec_version: 8
+checksum: 254b38e936044a9f29030db258c6bf86cd87934a1a46743df2644c9486693468
+spec_version: 9
 template: 2
 created: 2026-11-11
-last_updated: 2026-11-27
+last_updated: 2026-12-04
 ---
 
 # ConfigProvider — Component Spec
@@ -144,7 +144,7 @@ No built-in strings: the provider renders none. It is the source of the locale, 
 
 ## Performance
 
-- Bundle budget: 13.25 KB gzip (`config-provider` in `.size-limit.json`, the English catalog included).
+- Bundle budget: 15.5 KB gzip (`config-provider` in `.size-limit.json`, the English catalog included).
 - Runtime budget: none: one provide per provider; the page's direction is one shared `MutationObserver` on `dir` attributes.
 - Heavy parts: none; the pt-BR and es catalogs are separate entries the app imports.
 

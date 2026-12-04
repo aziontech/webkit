@@ -3,11 +3,11 @@ name: shortcuts-dialog
 category: overlay
 structure: monolithic
 status: implemented
-spec_version: 1
+spec_version: 2
 template: 2
 created: 2026-11-20
-last_updated: 2026-11-27
-checksum: 5c796b237802e51f1e842fa4f2af964303c60c5d1501b7cb82bb2d256ff5e17d
+last_updated: 2026-12-04
+checksum: 19d1d3732b7652422915c372048c72df042b8a64175e894515ca6d16cb7e9ebd
 ---
 
 # ShortcutsDialog — Component Spec
@@ -152,7 +152,7 @@ _none_
 
 ## Performance
 
-- Bundle budget: at most 27 KB gzip for the `shortcuts-dialog` entry in `.size-limit.json` (measured 26.77 KB: `DialogContent` with its focus trap and motion is about 22 KB of it; `confirm-dialog` is 27.3 KB). This change adds the export `"./use-shortcuts": "./src/composables/use-shortcuts/index.ts"` and its `.size-limit.json` entry `use-shortcuts` (at most 2.5 KB, measured 2.34 KB), the same shape as `use-collection`.
+- Bundle budget: at most 28 KB gzip for the `shortcuts-dialog` entry in `.size-limit.json` (`DialogContent` with its focus trap and motion is about 22 KB of it; `confirm-dialog` is 27.3 KB). This change adds the export `"./use-shortcuts": "./src/composables/use-shortcuts/index.ts"` and its `.size-limit.json` entry `use-shortcuts` (at most 2.5 KB, measured 2.34 KB), the same shape as `use-collection`.
 - Runtime budget: one `keydown` listener per shortcut registry (the page-wide default, or one per `provideShortcuts` call), added with its first registration and removed with its last.
 - Heavy parts: none.
 

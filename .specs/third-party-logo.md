@@ -3,11 +3,11 @@ name: third-party-logo
 category: content
 structure: monolithic
 status: implemented
-spec_version: 4
+spec_version: 5
 template: 2
-checksum: e761d51411a1d07bea98ec9a476faeb4586d63ef48f5f27ff88e2993ccae1b17
+checksum: 402f124ca821d40b7de22993f711694330c82763970c654000f80df1b0c256b4
 created: 2026-11-14
-last_updated: 2026-11-18
+last_updated: 2026-12-04
 ---
 
 # Third Party Logo — Component Spec
@@ -151,7 +151,7 @@ No built-in strings: the accessible name and the wordmark are the `name` the con
 
 ## Performance
 
-- Bundle budget: 1.5 KB gzip for `./logo` in `.size-limit.json`.
+- Bundle budget: 1.41 KB gzip for `./logo` in `.size-limit.json`.
 - Runtime budget: one or two `img` elements per mark; files decode asynchronously (`decoding="async"`).
 - Heavy parts: none. The component imports no registry and no asset; the caller imports only the files it shows.
 

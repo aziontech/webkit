@@ -3,11 +3,11 @@ name: doc-accordion-group
 category: docs
 structure: monolithic
 status: implemented
-spec_version: 4
+spec_version: 5
 template: 2
-checksum: 248a4c4b3a6013bcbe9f35869c1bd726a816a2db8836a89b1d96a86f27371f3d
+checksum: c335a86e2b2739a36295cd9b8455bbd3354fc1f814ef38ff84920f11ab398e9c
 created: 2026-11-11
-last_updated: 2026-11-27
+last_updated: 2026-12-04
 ---
 
 # DocAccordionGroup — Component Spec
@@ -123,7 +123,7 @@ The panel height transition comes from `Accordion` and is off under reduced moti
 
 ## Performance
 
-- Bundle budget: 14.2 KB gzip for `./doc-accordion-group` in `.size-limit.json` (Accordion included).
+- Bundle budget: 1.79 KB gzip for `./doc-accordion-group` in `.size-limit.json`.
 - Heavy parts: none.
 
 ## Examples

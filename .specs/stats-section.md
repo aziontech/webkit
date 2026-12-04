@@ -3,10 +3,10 @@ name: stats-section
 category: section
 structure: monolithic
 status: implemented
-spec_version: 4
+spec_version: 5
 created: 2026-11-04
-last_updated: 2026-11-18
-checksum: 7bc0ffd5f3297fd053608aa1c8bad35506a9a496189d02c9b3e4620aeb609fc8
+last_updated: 2026-12-04
+checksum: 11e3170ae2b56e8dfc8ee48524df6c8854026f0efa007e0b9a72ca45ffb8d8d4
 template: 2
 ---
 
@@ -123,7 +123,7 @@ No built-in strings: every visible and announced text is a prop from the page JS
 
 ## Performance
 
-- Bundle budget: 5 KB gzip, the `.size-limit.json` entry `stats-section`.
+- Bundle budget: 5.15 KB gzip, the `.size-limit.json` entry `stats-section`.
 - Runtime budget: none: static.
 - Heavy parts: none.
 

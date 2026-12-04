@@ -3,10 +3,10 @@ name: photo-marquee-section
 category: section
 structure: monolithic
 status: implemented
-spec_version: 5
+spec_version: 6
 created: 2026-11-04
-last_updated: 2026-11-16
-checksum: e98fc8754a440a6db8cf22f268912f9965ae06fe6c32941067fb1c6820043048
+last_updated: 2026-12-04
+checksum: e3f41e480fe15dc6da332fac24d310cd233e821a29951bd3ac7c8693684919b7
 template: 2
 ---
 
@@ -133,7 +133,7 @@ No built-in strings: every visible and announced text is a prop from the page JS
 
 ## Performance
 
-- Bundle budget: 7.25 KB gzip, the `.size-limit.json` entry `photo-marquee-section` (the shared marquee loop with its pause control and its locale strings).
+- Bundle budget: 7.95 KB gzip, the `.size-limit.json` entry `photo-marquee-section` (the shared marquee loop with its pause control and its locale strings).
 - Runtime budget: one CSS animation on the compositor; no script runs per frame.
 - Heavy parts: none; images decode asynchronously.
 

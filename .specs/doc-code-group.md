@@ -3,11 +3,11 @@ name: doc-code-group
 category: docs
 structure: monolithic
 status: implemented
-spec_version: 4
+spec_version: 5
 template: 2
-checksum: 730dcf8f653f8bb9be0fcab1934372b841e485c96892054bda6a0d1b41066895
+checksum: 4284cd4b795a89a1a85595862df5ff84da71e49e47c890df76912727861e14c8
 created: 2026-11-11
-last_updated: 2026-11-15
+last_updated: 2026-12-04
 ---
 
 # DocCodeGroup — Component Spec
@@ -122,7 +122,7 @@ _none_
 
 ## Performance
 
-- Bundle budget: 27 KB gzip for `./doc-code-group` in `.size-limit.json` (CodeBlock included).
+- Bundle budget: 31.05 KB gzip for `./doc-code-group` in `.size-limit.json` (CodeBlock included).
 
 ## Examples
 

@@ -69,7 +69,13 @@ export interface DropdownMenuSubContext {
   parent: MenuContext
 }
 
-export const DropdownMenuGroupInjectionKey: InjectionKey<true> = Symbol('DropdownMenuGroup')
+/**
+ * Provided by a group (and a sub-menu panel) to the parts inside it: returns whether the group's
+ * element is rendered, so its items render in place. While the panel is closed a group keeps its
+ * items mounted without markup, so their `command` shortcuts stay live like ungrouped ones.
+ */
+export const DropdownMenuGroupInjectionKey: InjectionKey<() => boolean> =
+  Symbol('DropdownMenuGroup')
 
 export const DropdownMenuItemsInjectionKey: InjectionKey<UseItemRegistryReturn | null> =
   Symbol('DropdownMenuItems')

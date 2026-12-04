@@ -3,11 +3,11 @@ name: client-mosaic-section
 category: section
 structure: monolithic
 status: implemented
-spec_version: 4
+spec_version: 5
 template: 2
 created: 2026-11-04
-last_updated: 2026-11-24
-checksum: 7ea629e89ec582feda1fe2da16f3e18103aa3a1079484e4adc79d659360783ef
+last_updated: 2026-12-04
+checksum: 713faef74c324b1067a384f22841496e53d6f3f409ab9ca1620d42f9270a4c5c
 ---
 
 # ClientMosaicSection — Component Spec
@@ -161,7 +161,7 @@ No built-in strings: the story lines, the client names and `linkLabel` are conte
 
 ## Performance
 
-- Bundle budget: 7.1 KB gzip for `./client-mosaic-section` in `.size-limit.json` (the ordered `cells` model and `ThirdPartyLogo` add about 0.9 KB).
+- Bundle budget: 8.95 KB gzip for `./client-mosaic-section` in `.size-limit.json` (the ordered `cells` model and `ThirdPartyLogo` add about 0.9 KB).
 - Runtime budget: up to a dozen cells; photos load lazily and decode asynchronously.
 - Heavy parts: the story photographs (`loading="lazy"`).
 

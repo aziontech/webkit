@@ -3,11 +3,11 @@ name: settings-group
 category: layout
 structure: monolithic
 status: implemented
-checksum: 71966ae7abc418c4f990f2a9be2524ecc1db4c4178ab667eea49aa85803e94a8
-spec_version: 10
+checksum: 3bbe6335f41804b9a318b3201d0fec654a8fca8bd47adba893828953bf3898e7
+spec_version: 11
 template: 2
 created: 2026-11-10
-last_updated: 2026-11-25
+last_updated: 2026-12-04
 ---
 
 # SettingsGroup — Component Spec
@@ -179,7 +179,7 @@ _none_
 
 ## Performance
 
-- Bundle budget: 8.05 KB gzip for `settings-group` in `.size-limit.json` (it carries `Hint` and its `Tooltip`).
+- Bundle budget: 3.75 KB gzip for `settings-group` in `.size-limit.json` (it carries `Hint` and its `Tooltip`).
 - Runtime budget: none: static.
 - Heavy parts: none.
 

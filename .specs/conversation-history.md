@@ -3,11 +3,11 @@ name: conversation-history
 category: ai
 structure: monolithic
 status: implemented
-spec_version: 14
+spec_version: 15
 template: 2
-checksum: 195d88b86bc7644f2c6fefe92f5b9405ee0fbe5aedebb0dc301239cb0f6cba8e
+checksum: 3ef2ca2b771ccc54f78cbc3dc09349bbf7e91a5c65ffab124aadea5daca935cd
 created: 2026-11-11
-last_updated: 2026-11-29
+last_updated: 2026-12-04
 ---
 
 # ConversationHistory — Component Spec
@@ -255,7 +255,7 @@ Item fields (`ConversationHistoryItem`): `id`, `title`, `updatedAt` (sets the gr
 
 ## Performance
 
-- Bundle budget: 17.25 KB gzip for `./conversation-history` in `.size-limit.json`, entry only (with `useLazyChunks`, `Input`, `Tag` and `Spinner`). The Organize, row and project menus (`DropdownMenu`) and the toolbar (`SearchTrigger`) are lazy chunks that load when a list needs them; until then a disabled button (or an empty 32 px row) holds their place. A row's menu items mount only while it is open.
+- Bundle budget: 21.3 KB gzip for `./conversation-history` in `.size-limit.json`, entry only (with `useLazyChunks`, `Input`, `Tag` and `Spinner`). The Organize, row and project menus (`DropdownMenu`) and the toolbar (`SearchTrigger`) are lazy chunks that load when a list needs them; until then a disabled button (or an empty 32 px row) holds their place. A row's menu items mount only while it is open.
 - Runtime budget: one linear partition and grouping pass per `items` change, plus one sort of the projects. A group longer than 300 rows mounts in chunks of 100 (`useLazyChunks`, 32 px placeholder rows). `conversation-history-5k` in `perf-budgets.json` holds mounting 5k conversations and selecting one.
 - Heavy parts: none.
 

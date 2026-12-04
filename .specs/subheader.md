@@ -3,11 +3,11 @@ name: subheader
 category: layout
 structure: monolithic
 status: implemented
-checksum: a7faf8d9aa0af4589ff58a4533e06c409908856a286dffd89d91b8c958f3d38c
-spec_version: 7
+checksum: c9c8ec60417d82627eb28088a9b8b72c28c6a2d4157e66b91681889272aed069
+spec_version: 8
 template: 2
 created: 2026-11-10
-last_updated: 2026-11-25
+last_updated: 2026-12-04
 ---
 
 # Subheader — Component Spec
@@ -150,7 +150,7 @@ _none_
 
 ## Performance
 
-- Bundle budget: 10.6 KB gzip for `subheader` in `.size-limit.json` (it carries `CopyButton`).
+- Bundle budget: 6.4 KB gzip for `subheader` in `.size-limit.json` (it carries `CopyButton`).
 - Runtime budget: none: static.
 - Heavy parts: none.
 

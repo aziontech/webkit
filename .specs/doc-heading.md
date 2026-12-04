@@ -3,11 +3,11 @@ name: doc-heading
 category: docs
 structure: monolithic
 status: implemented
-spec_version: 6
+spec_version: 7
 template: 2
-checksum: fe641a9251b1af4ddc675175390a869945209267ab0485eda96f3576a4707925
+checksum: 3336b3ba6f884d2a8f258ebf8d5415da2d0f3d579deb5f5c19191546a1c0134b
 created: 2026-11-11
-last_updated: 2026-11-22
+last_updated: 2026-12-04
 ---
 
 # DocHeading — Component Spec
@@ -118,7 +118,7 @@ The glyph fades in with `transition-opacity duration-moderate-01`; `motion-reduc
 
 ## Performance
 
-- Bundle budget: 1.5 KB gzip for `./doc-heading` in `.size-limit.json`.
+- Bundle budget: 1.24 KB gzip for `./doc-heading` in `.size-limit.json`.
 
 ## Examples
 

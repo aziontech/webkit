@@ -3,10 +3,10 @@ name: recognition-marquee-section
 category: section
 structure: monolithic
 status: implemented
-spec_version: 6
+spec_version: 7
 created: 2026-11-04
-last_updated: 2026-11-16
-checksum: aec20fb4c06d259bf01b31713c93d8fd3e7e55e8941efa3c5c7fa184b92dc9df
+last_updated: 2026-12-04
+checksum: 45fdb802c05cc2bc6c8bd1f6de6ee5423d088b40c2659eb4c8a9385ac19231fb
 template: 2
 ---
 
@@ -148,7 +148,7 @@ No built-in strings: every visible and announced text is a prop from the page JS
 
 ## Performance
 
-- Bundle budget: 20.9 KB gzip, the `.size-limit.json` entry `recognition-marquee-section` (the shared marquee loop with its pause control and its locale strings).
+- Bundle budget: 21.5 KB gzip, the `.size-limit.json` entry `recognition-marquee-section` (the shared marquee loop with its pause control and its locale strings).
 - Runtime budget: one CSS animation on the compositor; no script runs per frame.
 - Heavy parts: none; images decode asynchronously.
 

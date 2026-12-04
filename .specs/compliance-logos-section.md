@@ -3,10 +3,10 @@ name: compliance-logos-section
 category: section
 structure: monolithic
 status: implemented
-spec_version: 5
+spec_version: 6
 created: 2026-11-04
-last_updated: 2026-11-18
-checksum: af89cc1c723d4c88d5cab733ba1244f7cc77d8c811cc137d000f2506f5529802
+last_updated: 2026-12-04
+checksum: 6cf89edd6eba6c93d19c66f439d24d4f2efa7b86d01305de958788db1e779d30
 template: 2
 ---
 
@@ -142,7 +142,7 @@ No built-in strings: every visible and announced text is a prop from the page JS
 
 ## Performance
 
-- Bundle budget: 9 KB gzip, the `.size-limit.json` entry `compliance-logos-section`.
+- Bundle budget: 8.8 KB gzip, the `.size-limit.json` entry `compliance-logos-section`.
 - Runtime budget: none: static.
 - Heavy parts: none.
 

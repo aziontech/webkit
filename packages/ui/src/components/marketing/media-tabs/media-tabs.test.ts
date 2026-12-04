@@ -3,7 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 import { nextTick } from 'vue'
 
+import Default from '../../../../examples/media-tabs/default.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
+import { describeTabsPattern } from '../../../test/patterns'
 import MediaTabs, { type MediaTabsItem } from './media-tabs.vue'
 
 const TESTID = 'media-tabs'
@@ -580,4 +582,13 @@ describe('MediaTabs', () => {
     const ground = container.querySelector('[data-testid="texture"]')
     expect(ground?.getAttribute('data-variant')).toBe('none')
   })
+})
+
+describe('MediaTabs side by side (lg and up)', () => {
+  beforeEach(async () => {
+    await page.viewport(1280, 800)
+    await vi.waitFor(() => expect(window.matchMedia('(min-width: 64rem)').matches).toBe(true))
+  })
+
+  describeTabsPattern(Default, { activation: 'automatic' })
 })

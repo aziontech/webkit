@@ -3,12 +3,17 @@ import { type Component, defineComponent, h, ref } from 'vue'
 
 import {
   describeAccordionPattern,
+  describeCarouselPattern,
   describeCheckboxPattern,
   describeComboboxPattern,
   describeDialogPattern,
   describeGridPattern,
+  describeHoverCardPattern,
   describeListboxPattern,
+  describeMenubarPattern,
   describeMenuPattern,
+  describePaginationPattern,
+  describePopoverPattern,
   describeRadioGroupPattern,
   describeSliderPattern,
   describeSpinbuttonPattern,
@@ -16,6 +21,7 @@ import {
   describeTabsPattern,
   describeToolbarPattern,
   describeTooltipPattern,
+  describeTreegridPattern,
   describeTreePattern
 } from './index'
 
@@ -245,5 +251,70 @@ describe('the pattern checks fail a component that breaks the pattern', () => {
   it('tooltip: a trigger whose tip never shows', async () => {
     const broken = fixture(() => h('button', { 'aria-label': 'Copy' }))
     expect(rules(await describeTooltipPattern.run(broken, 'ltr'))).toContain('tooltip-focus')
+  })
+
+  it('carousel: an unnamed carousel of unnamed slides with no slide controls', async () => {
+    const broken = fixture(() =>
+      h('div', { 'aria-roledescription': 'carousel' }, [
+        h(
+          'ul',
+          [0, 1].map((i) => h('li', { 'aria-roledescription': 'slide' }, `Slide ${i}`))
+        )
+      ])
+    )
+    expect(rules(await describeCarouselPattern.run(broken, 'ltr'))).toEqual(
+      expect.arrayContaining(['carousel-role', 'carousel-name', 'slide-name', 'carousel-next'])
+    )
+  })
+
+  it('menubar: every item a tab stop and no arrow keys', async () => {
+    const broken = fixture(() =>
+      h(
+        'div',
+        { role: 'menubar' },
+        ['File', 'Edit'].map((label) => h('div', { role: 'menuitem', tabindex: 0 }, label))
+      )
+    )
+    expect(rules(await describeMenubarPattern.run(broken, 'ltr'))).toEqual(
+      expect.arrayContaining(['menubar-name', 'menubar-roving', 'menubar-next'])
+    )
+  })
+
+  it('treegrid: every row a tab stop and no arrow keys', async () => {
+    const broken = fixture(() =>
+      h(
+        'div',
+        { role: 'treegrid', 'aria-label': 'Spans' },
+        ['root', 'child'].map((label, i) =>
+          h('div', { role: 'row', tabindex: 0, 'aria-level': i + 1 }, [
+            h('span', { role: 'gridcell' }, label)
+          ])
+        )
+      )
+    )
+    expect(rules(await describeTreegridPattern.run(broken, 'ltr'))).toEqual(
+      expect.arrayContaining(['treegrid-roving', 'treegrid-down'])
+    )
+  })
+
+  it('popover: a trigger without the popup attributes that opens nothing', async () => {
+    const broken = fixture(() => h('button', { 'aria-haspopup': 'true' }, 'Filters'))
+    expect(rules(await describePopoverPattern.run(broken, 'ltr'))).toEqual(
+      expect.arrayContaining(['popover-haspopup', 'popover-expanded', 'popover-open'])
+    )
+  })
+
+  it('hover card: a trigger whose card never shows', async () => {
+    const broken = fixture(() => h('a', { href: '#jane' }, 'Jane Doe'))
+    expect(rules(await describeHoverCardPattern.run(broken, 'ltr'))).toContain('hovercard-focus')
+  })
+
+  it('pagination: an unnamed navigation with no current page', async () => {
+    const broken = fixture(() =>
+      h('nav', [h('button', '1'), h('button', '2'), h('button', { 'aria-label': '' })])
+    )
+    expect(rules(await describePaginationPattern.run(broken, 'ltr'))).toEqual(
+      expect.arrayContaining(['pagination-name', 'pagination-control-name', 'pagination-current'])
+    )
   })
 })

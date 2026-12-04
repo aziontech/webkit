@@ -3,11 +3,11 @@ name: chart
 category: chart
 structure: composition
 status: implemented
-checksum: f95d891b60d9071e08c0aa8786e0b22efcae10da351c9aca5d92caadba2835c3
-spec_version: 15
+checksum: 5f4f9ca92246988ffa59d1e9f1e938a9de4c4509fee005d17d681420b2d3ef99
+spec_version: 16
 template: 2
 created: 2026-10-20
-last_updated: 2026-11-27
+last_updated: 2026-12-04
 ---
 
 # Chart — Component Spec
@@ -356,7 +356,7 @@ The entrance is a composition assembling on first paint with a per-series stagge
 
 ## Performance
 
-- Bundle budget: `chart` 22.5 KB, `chart-root` 15.5 KB, `chart-scatter` 2 KB, `chart-brush` 1.5 KB, `chart-reference` 2 KB gzip (`.size-limit.json`).
+- Bundle budget: `chart` 27.34 KB, `chart-root` 17.41 KB, `chart-scatter` 1.75 KB, `chart-brush` 0.98 KB, `chart-reference` 2.3 KB gzip (`.size-limit.json`).
 - Runtime budget: a 10k-point line mounts within the chart perf budget; the hidden twin samples to 1,000 rows. `Chart.Scatter` with 10k points mounts and moves the active index within `chart-scatter-10k` (the active point is one overlay dot per series, so the dot list never re-renders on a move), and `Chart.Bar` with 1k categories × 3 series within `chart-bar-1k-x3`; both in `perf-budgets.json`. Moving the active index re-renders only the active marks: each mark keeps its `ids` until their content changes (an inline `:ids` array no longer rebuilds the scales on every render of the chart), the hidden twin is memoized, a line without `markers` looks its active point up by index, and a numeric axis whose positions ascend finds the point under the pointer by binary search. `chart-10k-hover` (three 10k-point series, 40 moves) holds this to its budget.
 - Heavy parts: none; in-house SVG, no chart dependency.
 

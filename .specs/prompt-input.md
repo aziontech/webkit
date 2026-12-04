@@ -3,11 +3,11 @@ name: prompt-input
 category: ai
 structure: composition
 status: implemented
-spec_version: 12
+spec_version: 13
 template: 2
-checksum: 9d5debd9829c2389d3f42659afeccf93d847381c515e71e1fcb58284d76cde4f
+checksum: 62a69f38f0a4f9014cd087fe5bdbf70dbfdc9a1b924599903b05b126846275e3
 created: 2026-11-11
-last_updated: 2026-11-27
+last_updated: 2026-12-04
 ---
 
 # PromptInput — Component Spec
@@ -478,11 +478,11 @@ Types: `PromptInputMenu = { trigger: string; label: string; options: PromptInput
 
 ## Performance
 
-- Bundle budget (gzip, entry and its static imports, `.size-limit.json`): `prompt-input` 15.1 KB
-  (the compound; pickers and the "+" menu lazy), `prompt-input-root` 9.25 KB (was 7.15 KB as `prompt-input`; the
-  raise carries files, drop and paste wiring, voice, the end and footer rows), `prompt-input-attach-button`
-  6.7 KB (the "+" menu part loads after mount), `prompt-input-dictate-button` 5.55 KB, `prompt-input-model-picker` 14.05 KB,
-  `prompt-input-context-picker` 13.95 KB, `prompt-input-tools` 16.25 KB (each picker includes
+- Bundle budget (gzip, entry and its static imports, `.size-limit.json`): `prompt-input` 16.95 KB
+  (the compound; pickers and the "+" menu lazy), `prompt-input-root` 12.7 KB (files, drop and paste wiring, voice,
+  the end and footer rows), `prompt-input-attach-button` 7.45 KB (the "+" menu part loads after mount),
+  `prompt-input-dictate-button` 6.05 KB, `prompt-input-model-picker` 20.35 KB, `prompt-input-context-picker` 21.15 KB,
+  `prompt-input-access-picker` 26.15 KB, `prompt-input-tools` 24.2 KB (each picker includes
   `DropdownMenu` and `Button`, shared when several are used).
 - Runtime budget: one layout read per input event (auto-size); a drag over the box reads `dataTransfer.types` only.
 - Heavy parts: `FileTokenGroup` and the references list load on first use (`defineAsyncComponent`); the pickers pull `DropdownMenu` only when the app imports them; dictation uses the browser's speech recognition, no library.

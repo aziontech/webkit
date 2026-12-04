@@ -3,11 +3,11 @@ name: radio-group
 category: input
 structure: composition
 status: implemented
-spec_version: 6
+spec_version: 7
 template: 2
-checksum: 61541f9e6421f31628b5961469dd697bc12dc8b6a3c5a3c0dd4da6a9beb18514
+checksum: f5fadcbb3cce207434bf48fbdf5a0ff22891a4dad6342bbc5ebcdbc0dbcd3fbb
 created: 2026-11-14
-last_updated: 2026-11-27
+last_updated: 2026-12-04
 ---
 
 # Radio Group — Component Spec
@@ -233,7 +233,7 @@ No built-in strings: every visible text comes from the item slots, the `options`
 
 ## Performance
 
-- Bundle budget: `radio-group-root` within 2.5 KB gzip (it renders the item for `options`); the item ships with the compound and its own entry.
+- Bundle budget: `radio-group-root` 3.6 KB gzip (it renders the item for `options`); the item ships with the compound (`radio-group`, 3.7 KB) and its own entry (`radio-group-item`, 2.8 KB).
 - Runtime budget: none: a handful of native inputs.
 - Heavy parts: none.
 

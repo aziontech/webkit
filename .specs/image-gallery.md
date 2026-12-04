@@ -3,11 +3,11 @@ name: image-gallery
 category: content
 structure: monolithic
 status: implemented
-spec_version: 3
+spec_version: 4
 template: 2
 created: 2026-11-19
-last_updated: 2026-11-27
-checksum: 9d9589bede7720f0f0497d50efc22d209d0b3e6c10983954f7b76e23c3edb950
+last_updated: 2026-12-04
+checksum: ced83b35a336956d67fe8f1c28bbd422c25ac2414b9eae0e216542681a51996a
 ---
 
 # ImageGallery — Component Spec
@@ -188,7 +188,7 @@ _No slots: the images come from `items`._
 
 ## Performance
 
-- Bundle budget: ≤ 30 KB gzip for `./image-gallery` in `.size-limit.json` (set to the measured size plus ~0.2 KB). `Dialog` (22.55 KB alone) is the bulk.
+- Bundle budget: 28.15 KB gzip for `./image-gallery` in `.size-limit.json`. `Dialog` is the bulk.
 - Runtime budget: images load lazily (`loading="lazy"`, `decoding="async"`); a data URL is built once per item change.
 - Heavy parts: the viewer (`Dialog`) is bundled up front, not loaded on first open: the server render and the hydration stay identical, a chat already ships `Dialog` for its other overlays, and an async boundary would delay the first open by a network round trip. The viewer renders only the open image.
 

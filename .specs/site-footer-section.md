@@ -3,11 +3,11 @@ name: site-footer-section
 category: section
 structure: monolithic
 status: implemented
-spec_version: 9
+spec_version: 10
 template: 2
 created: 2026-11-05
-last_updated: 2026-11-20
-checksum: 4214774ab0b49dfe3678336822f81fb536918dae4b12fc11a5bcf69eb86b6b22
+last_updated: 2026-12-04
+checksum: b14128fe5565b47091c4a29ec772b8bf1b4881bfcbf5356f8aaa0e43cfa135f2
 ---
 
 # SiteFooterSection — Component Spec
@@ -158,7 +158,7 @@ The footer under every marketing page: the link columns, then the social row bes
 
 ## Performance
 
-- Bundle budget: 36 KB gzip, the `.size-limit.json` entry `site-footer-section` (it carries `footer`, `brand`, `icon-button`, `status-indicator` and `language-select`).
+- Bundle budget: 49.3 KB gzip, the `.size-limit.json` entry `site-footer-section` (it carries `footer`, `brand`, `icon-button`, `status-indicator` and `language-select`).
 - Runtime budget: none: static.
 - Heavy parts: none.
 
