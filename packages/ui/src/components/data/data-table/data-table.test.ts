@@ -1482,6 +1482,13 @@ describe('DataTable', () => {
     await fireEvent.click(view.getByText('Workload Bravo').closest('tr') as HTMLElement)
     expect(view.getByTestId('data-table-default-route').textContent).toContain('/workloads/1002')
     expect(view.getAllByRole('row')).toHaveLength(4)
+    await userEvent.click(view.getByRole('button', { name: 'Actions for Workload Bravo' }))
+    await userEvent.click(await within(document.body).findByRole('menuitem', { name: /Delete/ }))
+    const dialog = await within(document.body).findByRole('alertdialog')
+    expect(view.getAllByRole('row')).toHaveLength(4)
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Delete workload' }))
+    await waitFor(() => expect(view.getAllByRole('row')).toHaveLength(3))
+    expect(view.queryByText('Workload Bravo')).toBeNull()
   })
 
   describe('export order', () => {

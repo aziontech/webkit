@@ -119,7 +119,7 @@
         <span class="sr-only">Actions</span>
       </template>
       <template #cell-actions="{ row }">
-        <DropdownMenuRoot @select="({ value }) => onRowAction({ row, value })">
+        <DropdownMenuRoot @select="(event, value) => onRowAction({ row, value })">
           <DropdownMenuTrigger>
             <IconButton
               icon="az az-ellipsis-vertical"
