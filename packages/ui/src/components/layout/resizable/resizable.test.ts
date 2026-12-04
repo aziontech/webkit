@@ -121,6 +121,18 @@ describe('Resizable', () => {
     expect(sized.style.width).toBe('0px')
     // Still in the DOM — the whole point of collapsing rather than v-if.
     expect(getByText('preview')).toBeTruthy()
+    // Out of the Tab order and the accessibility tree while collapsed (A7-R3-9).
+    expect(sized.inert).toBe(true)
+    expect(getAllByTestId('resizable-pane')[0].inert).toBe(false)
+  })
+
+  it('reports 0 inside the range for a collapsed pane (A7-R3-10)', async () => {
+    const { getByRole } = render(group({ open: false, collapsible: true }))
+    await nextTick()
+    const handle = getByRole('separator')
+    expect(handle.getAttribute('aria-valuenow')).toBe('0')
+    expect(handle.getAttribute('aria-valuemin')).toBe('0')
+    expect(handle.getAttribute('aria-valuemax')).toBe('600')
   })
 
   it('marks the separator disabled without removing it', () => {
@@ -172,6 +184,37 @@ describe('Resizable', () => {
       expect(handle.getAttribute('aria-valuenow')).toBe('324')
       await fireEvent.keyDown(handle, { key: 'ArrowRight' })
       expect(basis.at(-1)).toBe(300)
+    })
+
+    it('a pane squeezed below its basis moves at the first press (A7-R3-12)', async () => {
+      const basis: number[] = []
+      const { getByRole, getAllByTestId } = render(
+        h(
+          Resizable,
+          { style: 'display: flex; width: 240px' },
+          {
+            default: () => [
+              h(ResizablePane, { min: 120 }, { default: () => 'source' }),
+              h(ResizableHandle, { 'aria-label': 'Resize the preview' }),
+              h(
+                ResizablePane,
+                {
+                  basis: 480,
+                  min: 40,
+                  max: 600,
+                  'onUpdate:basis': (value: number) => basis.push(value)
+                },
+                { default: () => 'preview' }
+              )
+            ]
+          }
+        )
+      )
+      await nextTick()
+      const rendered = getAllByTestId('resizable-pane')[1].offsetWidth
+      expect(rendered).toBeLessThan(480)
+      await fireEvent.keyDown(getByRole('separator'), { key: 'ArrowRight' })
+      expect(basis.at(-1)).toBe(rendered - 24)
     })
 
     it('Shift with an arrow moves the handle ten steps', async () => {

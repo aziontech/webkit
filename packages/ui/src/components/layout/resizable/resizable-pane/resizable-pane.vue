@@ -117,6 +117,7 @@
     :data-testid="testId"
     :data-orientation="orientation"
     :data-state="isCollapsed ? 'closed' : 'open'"
+    :inert="isCollapsed || undefined"
     :data-flexible="(flexible && !isCollapsed) || null"
     :style="paneStyle"
     class="flex min-h-0 min-w-0 flex-col overflow-hidden"
