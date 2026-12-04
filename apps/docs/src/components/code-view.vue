@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import CopyButton from '@aziontech/ui/copy-button'
 
+  import { messages } from '../lib/i18n'
   import type { Highlighted } from '../lib/types'
   import RawHtml from './raw-html.vue'
 
@@ -8,6 +9,8 @@
     label: '',
     tall: false
   })
+
+  const t = messages
 </script>
 
 <template>
@@ -27,7 +30,7 @@
       :class="['overflow-auto', tall ? 'max-h-[40rem]' : 'max-h-[24rem]']"
       tabindex="0"
       role="region"
-      :aria-label="label || 'Source'"
+      :aria-label="label || t.code"
     >
       <RawHtml :html="source.html" />
     </div>
