@@ -70,3 +70,35 @@ for (const mode of DOCS_MODES) {
     )
   })
 }
+
+// Overlay blocks whose primary state is their closed trigger: the docs thumbnail is cut from the
+// overlay open (R2-B-3, `generate-block-thumbnails.mjs` prefers an `-open` shot).
+const OPEN_OVERLAY: Record<string, string> = {
+  'account/account-change-plan-drawer': 'Change plan',
+  'create/create-deploy-drawer': 'Deploy',
+  'create/create-drawer': 'Add domain',
+  'edit/edit-delete-dialog': 'Delete resource',
+  'edit/edit-rule-builder': 'Add Rule'
+}
+
+const THUMBNAIL_MODES: Mode[] = [
+  { theme: 'light', width: 1280 },
+  { theme: 'dark', width: 1280 }
+]
+
+for (const block of blocks().filter((item) => item.id in OPEN_OVERLAY)) {
+  const state = block.states[0]
+  for (const mode of THUMBNAIL_MODES) {
+    test(`block ${block.id} ${state.slug} open ${label(mode)}`, async ({ page }) => {
+      await prepare(page, mode)
+      await page.goto(`${DOCS}/frame/block/${block.id}/${state.slug}${query(mode)}`)
+      await settle(page)
+      await page.getByRole('button', { name: OPEN_OVERLAY[block.id], exact: true }).click()
+      await expect(page.getByRole('dialog').first()).toBeVisible()
+      await settle(page)
+      await expect(page).toHaveScreenshot(
+        shot(`blocks/${block.id}/${state.slug}-open--${label(mode)}.png`)
+      )
+    })
+  }
+}

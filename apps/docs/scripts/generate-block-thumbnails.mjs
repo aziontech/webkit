@@ -20,7 +20,10 @@ function primaryShot(id, theme) {
   if (!existsSync(dir)) return null
   const pattern = new RegExp(`^([a-z0-9-]+)--${theme}-1280\\.png$`)
   const shots = readdirSync(dir).filter((name) => pattern.test(name))
-  const pick = shots.find((name) => name.startsWith('default--')) ?? shots.sort()[0]
+  const pick =
+    shots.find((name) => /-open--/.test(name)) ??
+    shots.find((name) => name.startsWith('default--')) ??
+    shots.sort()[0]
   return pick ? join(dir, pick) : null
 }
 

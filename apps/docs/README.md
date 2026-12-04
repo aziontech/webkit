@@ -96,7 +96,9 @@ renders, so server rendering and hydration see the same data.
 Examples and blocks import every image they show from `@aziontech/ui/assets/<file>`. The one
 folder of media the docs site serves itself is `public/thumbnails/blocks/`: the `/blocks` cards show a
 384×240 WebP of each block's primary state in light and dark, cut from its visual baseline
-(`apps/visual/baselines/blocks/<id>/*--<theme>-1280.png`). After a block is added or its baselines are
+(`apps/visual/baselines/blocks/<id>/*--<theme>-1280.png`); a drawer or dialog block whose primary
+state is its closed trigger has a `<state>-open--<theme>-1280.png` shot with the overlay open
+(`OPEN_OVERLAY` in `apps/visual/tests/blocks.spec.ts`), and the thumbnail is cut from that. After a block is added or its baselines are
 regenerated, run `pnpm --filter @aziontech/ui-docs generate:block-thumbnails` and commit the files;
 `test/block-thumbnails.test.ts` fails when a block has none. `packages/ui/llms/` is served at `/llms/` and its `llms.txt` at
 `/llms.txt`; component, block and foundation pages link their `.md` as "View as Markdown".
