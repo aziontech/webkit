@@ -156,7 +156,7 @@
   <button
     v-else
     v-bind="$attrs"
-    :type="resolveButtonType($attrs.type)"
+    :type="resolveButtonType($attrs['type'])"
     :disabled="disabled"
     :aria-disabled="isInactive || undefined"
     :aria-busy="loading || undefined"
