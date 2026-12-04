@@ -1,5 +1,5 @@
 import userEvent from '@testing-library/user-event'
-import { render } from '@testing-library/vue'
+import { fireEvent, render } from '@testing-library/vue'
 import axe from 'axe-core'
 import { describe, expect, it } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
@@ -216,9 +216,14 @@ describe('SearchTrigger', () => {
       expect(document.body.querySelector('[role="dialog"]')).not.toBeNull()
     })
 
-    it('renders the Collapsible and Disabled examples', () => {
+    it('renders the Collapsible and Disabled examples', async () => {
       const collapsible = render(CollapsibleExample)
-      expect(collapsible.getByRole('button', { name: 'Search docs' })).toBeTruthy()
+      const wide = collapsible.getByRole('button', { name: 'Search docs' })
+      expect(wide.hasAttribute('aria-keyshortcuts')).toBe(false)
+      await fireEvent.click(wide)
+      expect(collapsible.getByTestId('search-trigger-collapsible__opened').textContent).toContain(
+        'Opened: Wide trigger'
+      )
       collapsible.unmount()
       const disabled = render(DisabledExample)
       expect(disabled.getByRole('button', { name: 'Search' })).toBeDisabled()
