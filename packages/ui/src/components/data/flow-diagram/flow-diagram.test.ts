@@ -500,6 +500,9 @@ describe('FlowDiagram', () => {
       await view.findByRole('button', { name: /^WAF/ })
       expect(card(view, 'WAF').querySelector('[data-slot=flow-diagram-azion-tile]')).toBeTruthy()
       expect(card(view, 'Store').querySelector('[data-slot=flow-diagram-azion-tile]')).toBeNull()
+      expect(view.getByRole('group', { name: 'Azion' }).querySelector('i[data-azion]')).toBeTruthy()
+      expect(view.getByRole('group', { name: 'Cloud' }).querySelector('i[data-azion]')).toBeNull()
+      expect(card(view, 'Customers').querySelector('i[data-azion]')).toBeNull()
       expect(card(view, 'Customers').textContent).toContain('WAF (step 1)')
       await vi.waitFor(() =>
         expect(view.getByTestId('flow-diagram__edge-label').textContent).toBe('1')
@@ -617,5 +620,21 @@ describe('FlowDiagram', () => {
       await view.findByRole('button', { name: /^Store/ })
       await expectNoA11yViolations(view.container)
     })
+  })
+})
+
+describe('FlowDiagram Azion mark', () => {
+  it('paints the Azion logo of a node orange and leaves other icons muted', async () => {
+    const view = mountMap({
+      groups: [],
+      nodes: [
+        { id: 'users', title: 'Customers', type: 'user' },
+        { id: 'edge', title: 'Ashburn', type: 'azion' }
+      ],
+      edges: [{ from: 'users', to: 'edge' }]
+    })
+    await view.findByRole('button', { name: /^Ashburn/ })
+    expect(card(view, 'Ashburn').querySelector('i[data-azion]')).toBeTruthy()
+    expect(card(view, 'Customers').querySelector('i[data-azion]')).toBeNull()
   })
 })

@@ -184,7 +184,8 @@
         <i
           v-else-if="icon"
           :class="icon"
-          class="shrink-0 text-label-md leading-none text-(--text-muted)"
+          :data-azion="icon === TYPE_ICONS.azion || null"
+          class="shrink-0 text-label-md leading-none text-(--text-muted) data-[azion]:text-(--primary)"
           aria-hidden="true"
         />
         <span

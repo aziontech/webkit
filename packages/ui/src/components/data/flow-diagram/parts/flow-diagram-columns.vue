@@ -107,7 +107,8 @@
               <i
                 v-if="iconOf(item)"
                 :class="iconOf(item)"
-                class="shrink-0 text-label-md leading-none text-(--text-muted)"
+                :data-azion="iconOf(item) === TYPE_ICONS.azion || null"
+                class="shrink-0 text-label-md leading-none text-(--text-muted) data-[azion]:text-(--primary)"
                 aria-hidden="true"
               />
               <bdi class="min-w-0 flex-1 text-label-sm wrap-break-word text-(--text-muted)">{{
