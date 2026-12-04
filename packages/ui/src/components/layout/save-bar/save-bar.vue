@@ -4,6 +4,7 @@
   import { useShortcuts } from '../../../composables/use-shortcuts'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
+  import { useStatusAnnouncement } from './composables/use-status-announcement'
 
   /**
    * `floating` overlays the bottom of the scroll region without moving the content, `docked` takes
@@ -149,6 +150,10 @@
 
   onScopeDispose(release)
 
+  useStatusAnnouncement(rootEl, () => `[data-testid="${testId.value}__message"]`, {
+    speakOnMount: () => props.variant !== 'plain' && props.variant !== 'fade'
+  })
+
   const ROOT_CLASS =
     'group/save-bar @container/save-bar sticky bottom-0 z-10 shrink-0 ' +
     'data-[variant=floating]:h-0 data-[variant=plain]:border-t-(length:--border-width-default) data-[variant=plain]:border-(--border-muted) data-[variant=plain]:bg-(--bg-surface) ' +
@@ -201,7 +206,6 @@
         <div
           v-if="$slots['leading'] || $slots['default']"
           :data-testid="`${testId}__message`"
-          role="status"
           class="me-auto flex min-w-0 items-start gap-(--spacing-xs) @max-md/save-bar:me-0"
         >
           <slot name="leading">
@@ -232,7 +236,6 @@
           <div
             v-if="$slots['leading'] || $slots['default']"
             :data-testid="`${testId}__message`"
-            role="status"
             class="flex min-w-0 items-center gap-(--spacing-xs) ps-(--spacing-xs) text-body-sm text-(--text-default)"
           >
             <slot name="leading"><slot /></slot>
@@ -253,7 +256,6 @@
         <div
           v-if="$slots['leading'] || $slots['default']"
           :data-testid="`${testId}__message`"
-          role="status"
           class="me-auto flex min-w-0 items-center gap-(--spacing-xs)"
         >
           <slot name="leading">
@@ -281,7 +283,6 @@
         <div
           v-if="$slots['leading'] || $slots['default']"
           :data-testid="`${testId}__message`"
-          role="status"
           class="flex min-w-0 items-start gap-(--spacing-xs)"
         >
           <slot name="leading">

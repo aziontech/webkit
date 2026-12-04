@@ -53,4 +53,12 @@ describe('useAnnouncer', () => {
     expect(style.display).not.toBe('none')
     expect(style.visibility).toBe('visible')
   })
+
+  it('prepare puts the empty region in the page ahead of a first message (A7-R3-11)', () => {
+    const { prepare } = useAnnouncer()
+    prepare()
+    const region = document.querySelector('[data-azion-announcer]')
+    expect(region).not.toBeNull()
+    expect(region?.textContent).toBe('')
+  })
 })
