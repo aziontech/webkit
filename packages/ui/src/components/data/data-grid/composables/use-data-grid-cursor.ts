@@ -6,7 +6,8 @@ import {
   readonly,
   type Ref,
   ref,
-  toValue
+  toValue,
+  watch
 } from 'vue'
 
 import { boundsOf, type DataGridBounds, type DataGridCell, HEADER } from '../lib/grid-values'
@@ -31,6 +32,18 @@ export function useDataGridCursor(
   const bounds = computed(() => boundsOf(anchor.value, active.value))
   const spans = computed<boolean>(
     () => anchor.value.row !== active.value.row || anchor.value.col !== active.value.col
+  )
+
+  // Rows removed (or none yet): keep the cursor on a cell that exists, so the grid keeps
+  // exactly one tab stop; with no rows that is the header (row -1 = HEADER).
+  watch(
+    () => toValue(rowCount),
+    (count) => {
+      const last = count - 1
+      if (active.value.row > last) active.value = { ...active.value, row: last }
+      if (anchor.value.row > last) anchor.value = { ...anchor.value, row: last }
+    },
+    { immediate: true }
   )
 
   const focusActive = (): void => {

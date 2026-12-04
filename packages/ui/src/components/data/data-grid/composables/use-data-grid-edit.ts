@@ -1,4 +1,4 @@
-import { nextTick, readonly, type Ref, ref } from 'vue'
+import { nextTick, readonly, type Ref, ref, watch } from 'vue'
 
 import {
   type DataGridBooleanLabels,
@@ -74,6 +74,12 @@ export function useDataGridEdit(
     if (refocus) host.focusActive()
   }
   const cancel = (): void => close(true)
+  // The row being edited was removed: close its editor rather than leave it on the row that
+  // now sits at that index.
+  watch(
+    () => editing.value !== null && host.record(editing.value.row) === undefined,
+    (gone) => gone && close()
+  )
 
   const startEdit = (event: Event, row: number, col: number, initial?: string): void => {
     if (row === HEADER) return
