@@ -222,7 +222,8 @@
       :id="mainId"
       :key="pageKey"
       :data-testid="`${testId}__main`"
-      class="animate-page-enter motion-reduce:animate-none flex min-w-0 flex-1 flex-col"
+      :data-navigated="pageKey > 0 || null"
+      class="data-[navigated]:animate-page-enter motion-reduce:animate-none flex min-w-0 flex-1 flex-col"
     >
       <slot />
     </main>
