@@ -44,8 +44,8 @@
   const FRAME_CLASS =
     'flex flex-col gap-(--spacing-sm) rounded-(--shape-flat) border border-solid border-(--border-default) p-(--spacing-sm) ' +
     'group-data-[row]/flow-diagram:data-[root]:p-(--spacing-md) ' +
-    'group-data-[row]/flow-diagram:not-data-[state=open]:w-(--size-48) data-[type=azion]:bg-(--secondary-mask) ' +
-    'data-[dashed]:border-dashed'
+    'group-data-[row]/flow-diagram:not-data-[state=open]:w-(--size-48) data-[dashed]:border-dashed ' +
+    'data-[type=azion]:border-dotted data-[type=azion]:border-(--primary)/80'
 
   const LANE_CLASS = 'hidden h-(--size-2) w-full group-data-[row]/flow-diagram:block'
 

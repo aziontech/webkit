@@ -502,6 +502,10 @@ describe('FlowDiagram', () => {
       expect(card(view, 'Store').querySelector('[data-slot=flow-diagram-azion-tile]')).toBeNull()
       expect(view.getByRole('group', { name: 'Azion' }).querySelector('i[data-azion]')).toBeTruthy()
       expect(view.getByRole('group', { name: 'Cloud' }).querySelector('i[data-azion]')).toBeNull()
+      expect(view.getByRole('group', { name: 'Azion' }).getAttribute('data-type')).toBe('azion')
+      expect(view.getByRole('group', { name: 'Azion' }).className).toContain(
+        'data-[type=azion]:border-dotted'
+      )
       expect(card(view, 'Customers').querySelector('i[data-azion]')).toBeNull()
       expect(card(view, 'Customers').textContent).toContain('WAF (step 1)')
       await vi.waitFor(() =>
