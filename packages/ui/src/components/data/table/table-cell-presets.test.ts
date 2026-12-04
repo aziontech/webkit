@@ -125,7 +125,6 @@ describe('Table', () => {
         target: '_blank',
         newTab: true
       })
-      expect(mark({ href: '//cdn.example.com/site-assets' }).mark).toBe(true)
       expect(mark({ to: '/storage/site-assets' })).toEqual({
         mark: false,
         target: null,
@@ -137,6 +136,28 @@ describe('Table', () => {
         target: null,
         newTab: false
       })
+    })
+
+    it('CellLink: an unsafe scheme or protocol-relative address renders the label as plain text', () => {
+      const unsafe = [
+        { href: 'javascript:alert(1)' },
+        { href: ' JavaScript:alert(1)' },
+        { href: 'data:text/html,<script>alert(1)</script>' },
+        { href: '//evil.example.com' },
+        { to: 'javascript:alert(1)' },
+        { to: 'data:text/html,<b>x</b>' }
+      ]
+      for (const props of unsafe) {
+        const view = render(TableCellLink, { props: { label: 'site-assets', ...props } })
+        expect(view.queryByRole('link')).toBeNull()
+        const name = view.getByTestId('table-cell-link__link')
+        expect(name.tagName).toBe('SPAN')
+        expect(name.hasAttribute('href')).toBe(false)
+        expect(name.hasAttribute('data-link')).toBe(false)
+        expect(view.container.querySelector('.az-external-link')).toBeNull()
+        expect(name.textContent).toContain('site-assets')
+        cleanup()
+      }
     })
 
     it('CellLink: an in-app route uses a registered RouterLink, else a plain href', () => {

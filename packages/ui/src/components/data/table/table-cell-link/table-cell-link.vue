@@ -3,6 +3,7 @@
 
   import { useTranslate } from '../../../../composables/use-translate'
   import * as en from '../../../../locales/en'
+  import { safeHref } from '../../../../utils/safe-href'
   import CopyButton from '../../../action/copy-button/copy-button.vue'
   import OverflowCount, {
     type OverflowCountItem,
@@ -18,9 +19,9 @@
   export interface TableCellLinkProps {
     /** The resource name shown in the cell. */
     label?: string
-    /** An absolute address outside the app (a scheme such as `https:` or a leading `//`); opens in a new tab with the external mark. A relative address is treated as an in-app link. */
+    /** An absolute address outside the app (`https:`, `http:`, `mailto:`, `tel:`); opens in a new tab with the external mark. A relative address is treated as an in-app link. Any other scheme (`javascript:`, `data:`) or a protocol-relative `//host` renders the label as plain text. */
     href?: string
-    /** An in-app route; rendered with the app's `RouterLink` when one is registered, otherwise as a plain link. */
+    /** An in-app route; rendered with the app's `RouterLink` when one is registered, otherwise as a plain link. A string route with an unsafe scheme renders the label as plain text. */
     to?: string | Record<string, unknown>
     /** Where an in-app link leads (`Workloads`), for the tooltip `Open <label> in <destination>`. */
     destination?: string
@@ -64,19 +65,26 @@
   const routerLink = (): Component | undefined =>
     instance?.appContext.components['RouterLink'] as Component | undefined
 
-  const isLink = computed<boolean>(() => Boolean(props.href || props.to))
-  const external = computed<boolean>(() => /^([a-z][a-z\d+.-]*:|\/\/)/i.test(props.href))
+  const safeTo = computed<string | Record<string, unknown> | undefined>(() =>
+    typeof props.to === 'string' ? (safeHref(props.to) ?? undefined) : props.to
+  )
+  const href = computed<string>(() => (props.href ? (safeHref(props.href) ?? '') : ''))
+  const blocked = computed<boolean>(
+    () => Boolean(props.href && !href.value) || Boolean(props.to && !safeTo.value)
+  )
+  const isLink = computed<boolean>(() => !blocked.value && Boolean(href.value || safeTo.value))
+  const external = computed<boolean>(() => isLink.value && /^[a-z][a-z\d+.-]*:/i.test(href.value))
   const tag = computed<string | Component>(() => {
-    if (props.href) return 'a'
-    if (!props.to) return 'span'
+    if (!isLink.value) return 'span'
+    if (href.value) return 'a'
     return routerLink() ?? 'a'
   })
   const linkAttrs = computed<Record<string, unknown>>(() => {
-    if (external.value) return { href: props.href, target: '_blank', rel: 'noopener noreferrer' }
-    if (props.href) return { href: props.href }
-    if (!props.to) return {}
-    if (typeof tag.value !== 'string') return { to: props.to }
-    return { href: typeof props.to === 'string' ? props.to : undefined }
+    if (!isLink.value) return {}
+    if (external.value) return { href: href.value, target: '_blank', rel: 'noopener noreferrer' }
+    if (href.value) return { href: href.value }
+    if (typeof tag.value !== 'string') return { to: safeTo.value }
+    return { href: typeof safeTo.value === 'string' ? safeTo.value : undefined }
   })
   const tooltip = computed<string>(() => {
     if (!isLink.value) return ''
