@@ -93,6 +93,7 @@
           :title="group.title"
           :usage="group.usage"
           :caption="group.title"
+          lazy
         />
       </section>
       <section

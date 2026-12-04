@@ -1,0 +1,59 @@
+<script setup lang="ts">
+  import { nextTick, onMounted, onScopeDispose, ref } from 'vue'
+
+  import { scheduleMount } from '../lib/mount-queue'
+
+  defineOptions({ inheritAttrs: false })
+
+  const props = withDefaults(
+    defineProps<{
+      /** Renders the content at once, on the server too, with no placeholder. */
+      eager?: boolean
+      /** How near the viewport the placeholder gets before the content renders. */
+      rootMargin?: string
+    }>(),
+    { eager: false, rootMargin: '600px 0px' }
+  )
+
+  const placeholderEl = ref<HTMLElement | null>(null)
+  const shown = ref(props.eager)
+  let observer: IntersectionObserver | null = null
+  let cancel: (() => void) | null = null
+
+  onMounted(() => {
+    if (shown.value) return
+    if (!placeholderEl.value || typeof IntersectionObserver !== 'function') {
+      shown.value = true
+      return
+    }
+    observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting) || cancel) return
+        observer?.disconnect()
+        observer = null
+        cancel = scheduleMount(() => {
+          shown.value = true
+          return nextTick()
+        })
+      },
+      { rootMargin: props.rootMargin }
+    )
+    observer.observe(placeholderEl.value)
+  })
+
+  onScopeDispose(() => {
+    observer?.disconnect()
+    cancel?.()
+  })
+</script>
+
+<template>
+  <slot v-if="shown" />
+  <div
+    v-else
+    ref="placeholderEl"
+    v-bind="$attrs"
+    data-deferred
+    aria-hidden="true"
+  />
+</template>

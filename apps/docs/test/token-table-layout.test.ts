@@ -19,3 +19,25 @@ test('token tables and palette strips skip layout while off screen, with a sized
     )
   }
 })
+
+test('the Color page ships its token rows and palette strips as sized placeholders, rendered near the viewport', () => {
+  const view = readFileSync(resolve(HERE, '../src/components/tokens-view.vue'), 'utf8')
+  const color = /<template v-if="kind === 'color'">([\s\S]*?)<\/template>/.exec(view)?.[1] ?? ''
+  assert.match(
+    color,
+    /<TokenTable[^>]*\blazy\b/,
+    'the semantic tables render every row on the server'
+  )
+  const table = source('token-table.vue')
+  assert.match(
+    table,
+    /<DeferredRender\s+:eager="!lazy"/,
+    'a lazy token table still renders its rows'
+  )
+  assert.match(table, /var\(--token-table-row-count\)\*8\.5rem/, 'the placeholder has no height')
+  assert.match(source('palette-strips.vue'), /<DeferredRender class="h-24">/)
+  const deferred = readFileSync(resolve(HERE, '../src/components/deferred-render.vue'), 'utf8')
+  assert.match(deferred, /const shown = ref\(props\.eager\)/, 'the server renders the content')
+  assert.match(deferred, /scheduleMount\(/, 'every table renders in the same task')
+  assert.match(deferred, /new IntersectionObserver\(/)
+})

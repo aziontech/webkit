@@ -257,8 +257,9 @@ files or routes fails the build there first. On 2026-12-03 the live heap peaked 
 
 `pnpm --filter @aziontech/ui-docs run check:lighthouse` (after `pnpm build:docs` and
 `pnpm build:demos`) serves both sites compressed over HTTP/2 and runs Lighthouse 12.8.2 three
-times on the docs home, `/components/button` (mobile profile) and the demos `/resources`
-(desktop profile). The median must have LCP at most 2.5 s, CLS at most 0.1 and TBT at most
+times on the docs home, `/components/button`, `/foundations/color` (mobile profile), the demos
+`/resources`, `/components/data-table` and the dashboard-analytics block frame (desktop profile),
+and one example frame (mobile profile). The median must have LCP at most 2.5 s, CLS at most 0.1 and TBT at most
 200 ms, and the accessibility score must be 100; a failing node counts only when no entry of
 `packages/ui/src/test/a11y-accepted.json` covers its rule, theme and selector.
 The mobile profile's CPU slowdown is calibrated to the machine: 4x on a machine whose Lighthouse

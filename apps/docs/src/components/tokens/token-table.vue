@@ -14,6 +14,7 @@
     usageGroups
   } from '../../lib/tokens'
   import type { Token, TokenUsage } from '../../lib/types'
+  import DeferredRender from '../deferred-render.vue'
   import InlineCode from './inline-code.vue'
   import MotionSample from './motion-sample.vue'
   import TokenSample from './token-sample.vue'
@@ -29,6 +30,8 @@
       description?: string
       usage?: TokenUsage
       headingLevel?: 2 | 3
+      /** Renders the rows on the client once the table nears the viewport; the page ships a sized placeholder. */
+      lazy?: boolean
     }>(),
     {
       sample: 'none',
@@ -36,7 +39,8 @@
       title: '',
       description: '',
       usage: undefined,
-      headingLevel: 3
+      headingLevel: 3,
+      lazy: false
     }
   )
 
@@ -151,195 +155,200 @@
         /></span>
       </p>
     </div>
-    <Table
-      bordered
-      wrap-lines
-      :aria-label="caption"
-      class="@max-xl/table:[&_div:has(>table)]:w-full"
+    <DeferredRender
+      :eager="!lazy"
+      class="h-[calc(var(--token-table-row-count)*8.5rem)] md:h-[calc(var(--token-table-row-count)*5.25rem)]"
     >
-      <Table.Header class="@max-xl/table:sr-only">
-        <Table.Row>
-          <Table.HeadCell
-            v-for="column in columns"
-            :key="column.id"
-            :principal="column.id === 'name'"
-            :grow="column.grow"
-            :class="column.width"
-            >{{ column.header }}</Table.HeadCell
-          >
-        </Table.Row>
-      </Table.Header>
-      <Table.Body>
-        <template
-          v-for="(group, at) in groups"
-          :key="at"
-        >
-          <Table.Row
-            v-if="group.usage"
-            data-group
-          >
-            <Table.Cell
-              :grow="3"
-              :aria-colspan="columns.length"
-              class="bg-(--bg-canvas) @max-xl/table:basis-full!"
+      <Table
+        bordered
+        wrap-lines
+        :aria-label="caption"
+        class="@max-xl/table:[&_div:has(>table)]:w-full"
+      >
+        <Table.Header class="@max-xl/table:sr-only">
+          <Table.Row>
+            <Table.HeadCell
+              v-for="column in columns"
+              :key="column.id"
+              :principal="column.id === 'name'"
+              :grow="column.grow"
+              :class="column.width"
+              >{{ column.header }}</Table.HeadCell
             >
-              <span class="flex min-w-0 flex-col gap-(--spacing-2xs)">
-                <span class="text-label-md text-(--text-default)">{{ group.usage.job }}</span>
-                <span
-                  v-if="group.usage.usedBy"
-                  class="text-body-xs text-(--text-muted)"
-                >
-                  {{ t.usedBy }}: <InlineCode :text="group.usage.usedBy" />
-                </span>
-              </span>
-            </Table.Cell>
           </Table.Row>
-          <Table.Row
-            v-for="row in group.tokens"
-            :key="row.name"
-            class="@max-xl/table:flex-wrap"
+        </Table.Header>
+        <Table.Body>
+          <template
+            v-for="(group, at) in groups"
+            :key="at"
           >
-            <Table.Cell
-              v-if="sample !== 'none'"
-              :grow="sampleColumn.grow"
-              :class="sampleColumn.width"
+            <Table.Row
+              v-if="group.usage"
+              data-group
             >
-              <span
-                :data-fill="wide || null"
-                class="flex min-w-0 items-center gap-(--spacing-xs) data-[fill]:w-0 data-[fill]:grow"
+              <Table.Cell
+                :grow="3"
+                :aria-colspan="columns.length"
+                class="bg-(--bg-canvas) @max-xl/table:basis-full!"
               >
-                <TokenSample
-                  :name="row.name"
-                  :value="row.value"
-                  :sample="sample"
-                  :text="sampleText"
-                  :paired="paired"
-                />
-                <MotionSample
-                  v-if="sample === 'ease' || sample === 'animation'"
-                  :name="row.name"
-                  :value="row.value"
-                  :sample="sample"
-                />
-              </span>
-            </Table.Cell>
-            <Table.Cell
-              principal
-              class="min-w-52!"
+                <span class="flex min-w-0 flex-col gap-(--spacing-2xs)">
+                  <span class="text-label-md text-(--text-default)">{{ group.usage.job }}</span>
+                  <span
+                    v-if="group.usage.usedBy"
+                    class="text-body-xs text-(--text-muted)"
+                  >
+                    {{ t.usedBy }}: <InlineCode :text="group.usage.usedBy" />
+                  </span>
+                </span>
+              </Table.Cell>
+            </Table.Row>
+            <Table.Row
+              v-for="row in group.tokens"
+              :key="row.name"
+              class="@max-xl/table:flex-wrap"
             >
-              <span class="flex min-w-0 flex-col items-start gap-(--spacing-2xs)">
-                <CopyText
-                  :value="row.name"
-                  size="small"
-                  wrap-lines
-                />
-                <CopyText
-                  v-if="tailwindClass(row.name, kind)"
-                  :value="tailwindClass(row.name, kind)"
-                  size="small"
-                  wrap-lines
-                />
-              </span>
-            </Table.Cell>
-            <Table.Cell
-              :grow="valueColumn.grow"
-              :class="valueColumn.width"
-            >
-              <span class="flex w-0 min-w-0 grow">
+              <Table.Cell
+                v-if="sample !== 'none'"
+                :grow="sampleColumn.grow"
+                :class="sampleColumn.width"
+              >
                 <span
-                  v-if="row.dark"
-                  class="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-(--spacing-xs) gap-y-(--spacing-2xs)"
+                  :data-fill="wide || null"
+                  class="flex min-w-0 items-center gap-(--spacing-xs) data-[fill]:w-0 data-[fill]:grow"
                 >
-                  <span class="text-body-xs text-(--text-muted)">{{ t.light }}</span>
-                  <span class="flex min-w-0 flex-col">
+                  <TokenSample
+                    :name="row.name"
+                    :value="row.value"
+                    :sample="sample"
+                    :text="sampleText"
+                    :paired="paired"
+                  />
+                  <MotionSample
+                    v-if="sample === 'ease' || sample === 'animation'"
+                    :name="row.name"
+                    :value="row.value"
+                    :sample="sample"
+                  />
+                </span>
+              </Table.Cell>
+              <Table.Cell
+                principal
+                class="min-w-52!"
+              >
+                <span class="flex min-w-0 flex-col items-start gap-(--spacing-2xs)">
+                  <CopyText
+                    :value="row.name"
+                    size="small"
+                    wrap-lines
+                  />
+                  <CopyText
+                    v-if="tailwindClass(row.name, kind)"
+                    :value="tailwindClass(row.name, kind)"
+                    size="small"
+                    wrap-lines
+                  />
+                </span>
+              </Table.Cell>
+              <Table.Cell
+                :grow="valueColumn.grow"
+                :class="valueColumn.width"
+              >
+                <span class="flex w-0 min-w-0 grow">
+                  <span
+                    v-if="row.dark"
+                    class="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-(--spacing-xs) gap-y-(--spacing-2xs)"
+                  >
+                    <span class="text-body-xs text-(--text-muted)">{{ t.light }}</span>
+                    <span class="flex min-w-0 flex-col">
+                      <code
+                        v-for="layer in layers(row.value)"
+                        :key="layer"
+                        :title="row.value"
+                        :data-layer="sample === 'shadow' || null"
+                        class="min-w-0 truncate py-px text-label-code-sm text-(--text-default) data-[layer]:whitespace-normal data-[layer]:wrap-anywhere"
+                        >{{ layer }}</code
+                      >
+                    </span>
+                    <span class="text-body-xs text-(--text-muted)">{{ t.dark }}</span>
+                    <span class="flex min-w-0 flex-col">
+                      <code
+                        v-for="layer in layers(row.dark)"
+                        :key="layer"
+                        :title="row.dark"
+                        :data-layer="sample === 'shadow' || null"
+                        class="min-w-0 truncate py-px text-label-code-sm text-(--text-default) data-[layer]:whitespace-normal data-[layer]:wrap-anywhere"
+                        >{{ layer }}</code
+                      >
+                    </span>
+                  </span>
+                  <span
+                    v-else-if="row.responsive"
+                    class="flex min-w-0 flex-wrap items-center gap-x-(--spacing-sm) gap-y-(--spacing-2xs)"
+                  >
+                    <code
+                      v-if="kind === 'type'"
+                      class="basis-full text-label-code-sm text-(--text-default)"
+                      >{{ row.value }}</code
+                    >
+                    <span
+                      v-for="step in steps(row)"
+                      :key="step"
+                      class="flex items-center gap-(--spacing-2xs)"
+                    >
+                      <span class="text-body-xs text-(--text-muted)">{{
+                        step === '_' ? t.base : step
+                      }}</span>
+                      <code
+                        :data-live="isLive(row, step) || null"
+                        class="text-label-code-sm text-(--text-muted) data-[live]:text-(--text-default)"
+                        >{{ row.responsive?.[step] }}</code
+                      >
+                      <Tag
+                        v-if="isLive(row, step)"
+                        :label="t.live"
+                        variant="primary"
+                        size="small"
+                      />
+                    </span>
+                  </span>
+                  <span
+                    v-else
+                    class="flex min-w-0 flex-col"
+                  >
                     <code
                       v-for="layer in layers(row.value)"
                       :key="layer"
                       :title="row.value"
-                      :data-layer="sample === 'shadow' || null"
                       class="min-w-0 truncate py-px text-label-code-sm text-(--text-default) data-[layer]:whitespace-normal data-[layer]:wrap-anywhere"
-                      >{{ layer }}</code
-                    >
-                  </span>
-                  <span class="text-body-xs text-(--text-muted)">{{ t.dark }}</span>
-                  <span class="flex min-w-0 flex-col">
-                    <code
-                      v-for="layer in layers(row.dark)"
-                      :key="layer"
-                      :title="row.dark"
                       :data-layer="sample === 'shadow' || null"
-                      class="min-w-0 truncate py-px text-label-code-sm text-(--text-default) data-[layer]:whitespace-normal data-[layer]:wrap-anywhere"
                       >{{ layer }}</code
                     >
                   </span>
                 </span>
-                <span
-                  v-else-if="row.responsive"
-                  class="flex min-w-0 flex-wrap items-center gap-x-(--spacing-sm) gap-y-(--spacing-2xs)"
-                >
-                  <code
-                    v-if="kind === 'type'"
-                    class="basis-full text-label-code-sm text-(--text-default)"
-                    >{{ row.value }}</code
-                  >
-                  <span
-                    v-for="step in steps(row)"
-                    :key="step"
-                    class="flex items-center gap-(--spacing-2xs)"
-                  >
-                    <span class="text-body-xs text-(--text-muted)">{{
-                      step === '_' ? t.base : step
-                    }}</span>
-                    <code
-                      :data-live="isLive(row, step) || null"
-                      class="text-label-code-sm text-(--text-muted) data-[live]:text-(--text-default)"
-                      >{{ row.responsive?.[step] }}</code
-                    >
-                    <Tag
-                      v-if="isLive(row, step)"
-                      :label="t.live"
-                      variant="primary"
-                      size="small"
-                    />
-                  </span>
-                </span>
-                <span
-                  v-else
-                  class="flex min-w-0 flex-col"
-                >
-                  <code
-                    v-for="layer in layers(row.value)"
-                    :key="layer"
-                    :title="row.value"
-                    class="min-w-0 truncate py-px text-label-code-sm text-(--text-default) data-[layer]:whitespace-normal data-[layer]:wrap-anywhere"
-                    :data-layer="sample === 'shadow' || null"
-                    >{{ layer }}</code
-                  >
-                </span>
-              </span>
-            </Table.Cell>
-            <Table.Cell
-              key="usage"
-              v-if="withUsage"
-              :grow="3"
-              class="@max-xl/table:basis-full!"
-            >
-              <span
-                v-if="row.usage"
-                class="flex w-0 min-w-0 grow flex-col gap-(--spacing-2xs)"
+              </Table.Cell>
+              <Table.Cell
+                key="usage"
+                v-if="withUsage"
+                :grow="3"
+                class="@max-xl/table:basis-full!"
               >
-                <span class="text-body-sm text-(--text-default)">{{ row.usage.job }}</span>
                 <span
-                  v-if="row.usage.usedBy"
-                  class="text-body-xs text-(--text-muted)"
+                  v-if="row.usage"
+                  class="flex w-0 min-w-0 grow flex-col gap-(--spacing-2xs)"
                 >
-                  {{ t.usedBy }}: <InlineCode :text="row.usage.usedBy" />
+                  <span class="text-body-sm text-(--text-default)">{{ row.usage.job }}</span>
+                  <span
+                    v-if="row.usage.usedBy"
+                    class="text-body-xs text-(--text-muted)"
+                  >
+                    {{ t.usedBy }}: <InlineCode :text="row.usage.usedBy" />
+                  </span>
                 </span>
-              </span>
-            </Table.Cell>
-          </Table.Row>
-        </template>
-      </Table.Body>
-    </Table>
+              </Table.Cell>
+            </Table.Row>
+          </template>
+        </Table.Body>
+      </Table>
+    </DeferredRender>
   </section>
 </template>

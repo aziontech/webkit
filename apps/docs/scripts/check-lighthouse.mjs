@@ -29,6 +29,7 @@ const PAGES = [
   { name: 'docs-button', site: 'docs', path: '/components/button', preset: 'mobile' },
   { name: 'demos-resources', site: 'demos', path: '/resources', preset: 'desktop' },
   { name: 'docs-data-table', site: 'docs', path: '/components/data-table', preset: 'desktop' },
+  { name: 'docs-color', site: 'docs', path: '/foundations/color', preset: 'mobile' },
   {
     name: 'frame-dashboard-analytics',
     site: 'docs',
