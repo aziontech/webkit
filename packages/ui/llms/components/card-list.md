@@ -60,7 +60,7 @@
 
 ## v-model
 
-- **`v-model:selected-keys`** — `string[]`, default `[]`. Keys (`item[itemKey]`) of the selected cards; keys of items not on the current page are kept.
+- **`v-model:selected-keys`** — `string[]`, default `[]`. Keys (`item[itemKey]`) of the selected cards; keys of items not on the current page are kept. The select-all is scoped to the page: it checks and toggles the cards rendered (`items`), and its label says so (`Select all on this page`), so a paged list never claims more than it selects.
 
 ## States
 
@@ -89,7 +89,7 @@
 | Key                         | English source              | Override prop |
 | --------------------------- | --------------------------- | ------------- |
 | `cardList.label`            | Items                       | `ariaLabel`   |
-| `cardList.selectAll`        | Select all items            | —             |
+| `cardList.selectAll`        | Select all on this page     | —             |
 | `cardList.emptyTitle`       | No items yet                | `empty` slot  |
 | `cardList.emptyDescription` | Items you create show here. | `empty` slot  |
 | `cardList.errorTitle`       | Could not load the items    | —             |

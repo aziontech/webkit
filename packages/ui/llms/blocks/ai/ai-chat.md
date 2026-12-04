@@ -179,6 +179,7 @@ Media from the model or a tool can point anywhere, so an `image`, `audio`, `vide
 | `resolveAppUrl`     | `(resource) => string \| Promise<string>` | Gives a widget that has no inline HTML a trusted `https` address; left out, only inline widgets show.                                                                                                                         |
 | `models`            | `PromptInputMenuOption[]`                 | The models the composer's model picker offers; left out, the sample models. The choice is `v-model:modelKey`.                                                                                                                 |
 | `toolOptions`       | `PromptInputMenuOption[]`                 | The tools the composer's "+" menu turns on; left out, the sample tools. The turned-on ones are `v-model:toolKeys`.                                                                                                            |
+| `history`           | `boolean`                                 | Shows the history panel and its header toggles (the phone menu and Show conversation history). `false` leaves them out, for an app that keeps the history elsewhere (a shell side menu). Default `true`.                      |
 
 The open conversation of the history is `v-model:activeKey` (`string | null`): picking a row sets it, New chat clears it; load that conversation's messages when it changes. The model of the composer is `v-model:modelKey` and the tools turned on in the "+" menu are `v-model:toolKeys`: pass both with each message, `sendMessage(content, { body: { model: modelKey, tools: toolKeys } })`, and read them from `forwardedProps` on the server.
 
@@ -478,6 +479,8 @@ Each variant is the same screen in another state: `get_block("ai/ai-chat", { var
     models?: PromptInputMenuOption[]
     /** The tools the composer turns on (web search, deep research); left out, the sample tools show. Read the turned-on ones from `v-model:toolKeys`. */
     toolOptions?: PromptInputMenuOption[]
+    /** Shows the conversation history panel and its header toggles; false leaves them out, for an app that keeps the history elsewhere. */
+    history?: boolean
   }
 
   const props = withDefaults(defineProps<AiChatProps>(), {
@@ -503,7 +506,8 @@ Each variant is the same screen in another state: `get_block("ai/ai-chat", { var
     maxFileSize: 10485760,
     resolveAppUrl: undefined,
     models: undefined,
-    toolOptions: undefined
+    toolOptions: undefined,
+    history: true
   })
 
   const emit = defineEmits<{
@@ -624,18 +628,15 @@ Each variant is the same screen in another state: `get_block("ai/ai-chat", { var
     return last.value?.role === 'assistant' && hasAnswer(last.value) ? 'streaming' : 'pending'
   })
 
-  function stopped(turn: AiChatMessage): boolean {
-    return Boolean(turn.metadata?.stopped) || stoppedIds.value.has(turn.id)
-  }
+  const stopped = (turn: AiChatMessage) =>
+    Boolean(turn.metadata?.stopped) || stoppedIds.value.has(turn.id)
 
-  const lastAnswer = computed(() => {
-    const turn = last.value
-    return turn?.role === 'assistant' && statusOf(turn) === 'success' && !stopped(turn)
-      ? turn
+  const lastAnswer = computed(() =>
+    last.value?.role === 'assistant' && statusOf(last.value) === 'success' && !stopped(last.value)
+      ? last.value
       : null
-  })
+  )
 
-  const timeOf = (turn: AiChatMessage) => turnTime(turn, formatDate)
   const { refocusAfterWelcome } = useComposerFocus(composerEl, () => props.loading, welcome)
 
   async function send(event: MouseEvent | KeyboardEvent, text: string, typed = false) {
@@ -692,6 +693,7 @@ Each variant is the same screen in another state: `get_block("ai/ai-chat", { var
     class="flex min-h-0 w-full grow basis-0 [--conversation-scroll-top:--spacing(16)]"
   >
     <AiChatHistory
+      v-if="history"
       v-model="activeKey"
       v-model:drawer-open="historyDrawer"
       :panel-open="historyPanel"
@@ -700,7 +702,7 @@ Each variant is the same screen in another state: `get_block("ai/ai-chat", { var
     <AiChatSplit :split="Boolean(slots.canvas)">
       <AiChatHeader
         :empty="!turns.length"
-        :history-open="historyPanel"
+        :history-open="history ? historyPanel : null"
         :conversation-key="activeKey"
         @new-chat="newChat"
         @open-history="historyDrawer = true"
@@ -744,7 +746,7 @@ Each variant is the same screen in another state: `get_block("ai/ai-chat", { var
           :turn="turn"
           :messages="messages"
           :status="statusOf(turn)"
-          :time="timeOf(turn)"
+          :time="turnTime(turn, formatDate)"
           :failure="failure"
           :tools="tools"
           :busy="loading && turn === last"
@@ -2098,7 +2100,8 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
 
   const props = defineProps<{
     empty: boolean
-    historyOpen: boolean
+    /** Whether the history panel is open; null when the chat has no history, which drops both toggles. */
+    historyOpen: boolean | null
     conversationKey: string | null
   }>()
 
@@ -2140,7 +2143,10 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
 <template>
   <header :class="HEADER_CLASS">
     <div class="flex min-w-0 items-center gap-(--spacing-xs)">
-      <span :class="FLOATING_CLASS">
+      <span
+        v-if="historyOpen !== null"
+        :class="FLOATING_CLASS"
+      >
         <IconButton
           icon="az az-menu"
           aria-label="Open conversation history"
@@ -2148,11 +2154,14 @@ export function useWideScreen(query = '(min-width: 48rem)'): Readonly<Ref<boolea
           @click="emit('open-history', $event)"
         />
       </span>
-      <span class="pointer-events-auto inline-flex max-md:hidden">
+      <span
+        v-if="historyOpen !== null"
+        class="pointer-events-auto inline-flex max-md:hidden"
+      >
         <IconButton
           icon="az az-history"
           :aria-label="historyOpen ? 'Hide conversation history' : 'Show conversation history'"
-          :aria-expanded="historyOpen"
+          :aria-expanded="Boolean(historyOpen)"
           aria-controls="ai-chat-history"
           variant="ghost"
           size="medium"

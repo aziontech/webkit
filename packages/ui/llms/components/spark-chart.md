@@ -58,6 +58,10 @@
 - Not focusable; no keyboard map.
 - The mark clears 3:1 against the chart surfaces in both themes (the `--chart-*` role guarantees it).
 
+## Right-to-left
+
+- The series runs from the inline start: the oldest value sits at the start edge, so under `dir="rtl"` the line, area and bars are mirrored (the first value on the right), as in `chart` and `tracker`. A rising metric reads as rising next to its own chart in both directions. The direction is read from the nearest `dir` (`useDirection`).
+
 ## Examples
 
 ### Default

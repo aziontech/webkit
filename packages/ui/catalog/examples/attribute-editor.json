@@ -2,7 +2,7 @@
  "examples": [
   {
    "name": "Default",
-   "summary": "Key and value rows with a per-cell error, a limit of ten rows and at least one row kept: Add focuses the new row's key, Remove moves focus to the next row and each change is announced.",
+   "summary": "Key and value rows with a Save that shows the per-cell errors (live after the first Save), a limit of ten rows and at least one row kept: Add focuses the new row's key, Remove moves focus to the next row and each change is announced.",
    "file": "examples/attribute-editor/default.vue"
   },
   {

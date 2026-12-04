@@ -47,7 +47,7 @@
 | `items` | `MarqueeItem[]` | `[]` | false | Short claims printed in the row instead of marks, each with its label and an optional leading icon class; when set, `marks` is not rendered. |
 | `label` | `string` | `''` | false | Eyebrow above the row, stating the claim the marks make. |
 | `duration` | `number` | `0` | false | Seconds for one full pass; left at `0` it is derived from the number of marks, or of items, so every strip moves at one speed. |
-| `ariaLabel` | `string` | `''` | false | Accessible name for the row of marks, announced instead of an unnamed list. |
+| `ariaLabel` | `string` | `''` | false | Accessible name for the row of marks, announced instead of an unnamed list; left empty, the eyebrow names the row. |
 
 ## Assets
 
@@ -68,7 +68,7 @@
 
 - Visible focus: no mark is a focusable target; the one tab stop is the pause control (an `IconButton`, which owns its ring). When `MarqueeLoop` runs with `reduced="scroll"` (the photo and recognition bands), its strip is a focusable region whose ring is drawn on a layer above the strip, so the edge fade and the cards never hide it. The loop still pauses on `:focus-within`, so anything a consumer places over it stays still while it is reached.
 - Keyboard map: no arrow-key model — this is a list, not a composite widget; `Tab` reaches the pause control and `Enter` / `Space` toggles it.
-- ARIA: the row is a `<ul>` of `<li>` named by `ariaLabel` when set; every copy after the first carries `aria-hidden="true"` so a screen reader hears each mark once, and each mark is titled with its own name. In `items` mode the labels are the row's text and each icon is `aria-hidden`.
+- ARIA: the row is a `<ul>` of `<li>` named by `ariaLabel` when set, or else by the eyebrow (`label`) through `aria-labelledby`; every copy after the first carries `aria-hidden="true"` so a screen reader hears each mark once. Each drawn mark carries its name as visually hidden text next to its `aria-hidden` artwork (a `title` alone is not read in browse mode), and keeps the `title` as its tooltip. In `items` mode the labels are the row's text and each icon is `aria-hidden`.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): marks are drawn in `var(--text-default)` at 70%, which WCAG 1.4.11 exempts as a logotype; the typographic fallback is real text and clears the minimum in both themes at that strength. Item labels are real text drawn at full `var(--text-default)`, so their contrast is the ground's to meet, and a strip placed on anything but the canvas or a surface must keep the labels at body size or larger.
 - `motion-reduce:animate-none` on the track and `motion-reduce:transition-none` on the mark hover. WCAG 2.2.2 applies — the loop is longer than five seconds, so a visible outlined `IconButton` at the strip's end pauses it ("Pause scrolling") and resumes it ("Resume scrolling") for touch and screen-reader users (`data-paused` on the track holds `animation-play-state`); it also pauses on hover and on focus-within, and stops outright under `prefers-reduced-motion`, where the control is hidden.
 - Touch target ≥40×40 px: marks are not interactive targets; the pause control is the composed `IconButton`.

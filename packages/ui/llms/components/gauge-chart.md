@@ -80,7 +80,7 @@
 
 ## Accessibility
 
-- The dial is `role="meter"` with `aria-valuemin`, `aria-valuemax`, `aria-valuenow` and `aria-valuetext` (the formatted value, then the band name: `93%, Critical`).
+- The dial is `role="meter"` with `aria-valuemin`, `aria-valuemax`, `aria-valuenow` and `aria-valuetext` (the formatted value, then the band name: `93%, Critical`). `aria-valuenow` is clamped to `min`…`max`, as ARIA range roles require, while `aria-valuetext` and the visible figure carry the real reading (an over-quota `130%`).
 - Named by `ariaLabel`, else by `label`, else by the enclosing ChartCard title (`aria-labelledby`); described by the range (`Range 0 to 100`).
 - The SVG is `aria-hidden`; the meaning never rests on color alone — the band name is read and shown with the value.
 - The meter is not focusable: it has no interaction (the value is reachable as text).

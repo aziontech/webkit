@@ -68,7 +68,7 @@
 
 - Visible focus: every card shows an inset `focus-visible` ring; the field, selects and buttons own theirs.
 - Keyboard map: `Tab` moves through the filter button (below `lg`), the search field, each select, the applied-filter chips, the cards and the load-more button; the selects own their keyboard map.
-- ARIA: the band is a `<section>` named by its title (`aria-label`) when one is set; the toolbar is a `search` landmark; the field is named by `searchAriaLabel` and each select trigger by its facet `label`; the list is named by `ariaLabel`; the filter button reports `aria-expanded` and controls the selects; each applied chip's remove button is named by the chip; each card link is named `linkLabel: client name`, followed by `(opens in a new tab)` when its `target` is `_blank`, its mark decorative (`alt=""`) and its read cue `aria-hidden`; an option search with no match announces itself as a `status`.
+- ARIA: the band is a `<section>` named by its title (`aria-label`) when one is set; the toolbar is a `search` landmark; the field is named by `searchAriaLabel` and each select trigger by its facet `label`; the list is named by `ariaLabel`; the filter button reports `aria-expanded` and controls the selects; each applied chip's remove button is named by the chip; each card link is named `linkLabel: client name`, followed by `(opens in a new tab)` when its `target` is `_blank`, its mark decorative (`alt=""`) and its read cue `aria-hidden`; an option search with no match announces itself as a `status`; after a filter or a search a visually hidden polite `status` announces the match count, `No results` at zero.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): text uses `--text-default` / `--text-muted`.
 - `motion-reduce:transition-none` on every transition.
 - Touch target ≥40×40 px — every card is a full-cell link.
@@ -82,14 +82,15 @@
 
 ## Internationalization
 
-| Key                                | English source         | Override prop |
-| ---------------------------------- | ---------------------- | ------------- |
-| `storyIndexSection.search`         | `Search`               | —             |
-| `storyIndexSection.searchFacet`    | `Search {facet}`       | —             |
-| `storyIndexSection.noMatch`        | `No results found.`    | —             |
-| `storyIndexSection.filters`        | `Filters`              | `filterLabel` |
-| `storyIndexSection.filtersApplied` | `{label} ({count})`    | —             |
-| `common.newTab`                    | `(opens in a new tab)` | —             |
+| Key                                | English source                                      | Override prop |
+| ---------------------------------- | --------------------------------------------------- | ------------- |
+| `storyIndexSection.search`         | `Search`                                            | —             |
+| `storyIndexSection.searchFacet`    | `Search {facet}`                                    | —             |
+| `storyIndexSection.noMatch`        | `No results found.`                                 | —             |
+| `storyIndexSection.results`        | `No results` / `{count} result` / `{count} results` | —             |
+| `storyIndexSection.filters`        | `Filters`                                           | `filterLabel` |
+| `storyIndexSection.filtersApplied` | `{label} ({count})`                                 | —             |
+| `common.newTab`                    | `(opens in a new tab)`                              | —             |
 
 - Every other string arrives through props.
 - Formatting: none.

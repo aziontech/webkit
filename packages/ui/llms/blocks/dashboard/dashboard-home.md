@@ -1168,7 +1168,7 @@ export const homeMetricDefinitions: HomeMetricDefinition[] = [
 
               <Item.Actions>
                 <i
-                  class="az az-chevron-right shrink-0 text-body-xs text-(--text-muted)"
+                  class="az az-chevron-right shrink-0 text-body-xs text-(--text-muted) rtl:-scale-x-100"
                   aria-hidden="true"
                 />
               </Item.Actions>

@@ -16,7 +16,7 @@
 ## Do
 
 - Put the source on each tab's `code`. There is no top-level `code` prop, and a tab without a `value` or a `code` is dropped.
-- Set `language` on every tab. Only JavaScript/TypeScript, shell, HCL, GraphQL and Markdown are tokenised; anything else renders as flat text.
+- Set `language` on every tab. JavaScript/TypeScript, shell, HCL, GraphQL, JSON/JSONC, SQL, Python and Markdown are tokenised; anything else, and a block with no `language`, renders as flat text (a `#` or `//` line comment still takes the comment colour) and its label header reads `codeBlock.plainText` ("Text").
 - Use `default-value` for the initial tab, and `v-model` only when something outside the block must follow the selected tab.
 - Prefer `original` to a hand-written `lineChanges` list whenever both versions are at hand: the diff stays right when either version changes. Keep `unified` in narrow columns and use `split` where the block has room for two columns of code.
 - Set `:copyable="false"` on decorative blocks, and `:bordered="false"` when the block sits inside a surface that already frames it.
@@ -50,7 +50,7 @@
 | `defaultValue` | `string` | `undefined` | false | Initial active tab when uncontrolled. |
 | `code` | `string` | `''` | false | Code of a single snippet, used when `tabs` is empty. |
 | `language` | `string` | `''` | false | Language of the single `code` snippet (highlighting and the label header). |
-| `showLineNumbers` | `boolean` | `true` | false | Shows a fixed-width gutter with zero-padded line numbers before each code line (the same name as `code-editor`). |
+| `showLineNumbers` | `boolean` | `true` | false | Shows a gutter with zero-padded line numbers, as wide as the widest number (at least two digits, right-aligned, tabular figures), before each code line (the same name as `code-editor`). |
 | `copyAriaLabel` | `string` | `''` | false | Accessible name for the copy control (forwarded to CopyButton's aria-label). Empty uses the locale catalog (`Copy code`). |
 | `copyable` | `boolean` | `undefined` | false | Shows the copy control. Unset, a `code` block shows it and an `output` block does not; turn it off for a decorative block nobody copies from. |
 | `type` | `'code' \| 'output'` | `'code'` | false | What the block holds: `code` the reader runs or reads, or `output` — what a command prints — drawn flat and muted under an "Output" label, without a copy control. |
@@ -134,14 +134,15 @@ Code content scrolls inside `@aziontech/ui/scroll-area` (`orientation="both"`, c
 
 ## Internationalization
 
-| Key                  | English source | Override prop   |
-| -------------------- | -------------- | --------------- |
-| `codeBlock.copy`     | Copy code      | `copyAriaLabel` |
-| `codeBlock.output`   | Output         | `title`         |
-| `codeBlock.added`    | Added          | —               |
-| `codeBlock.removed`  | Removed        | —               |
-| `codeBlock.original` | Original       | —               |
-| `codeBlock.modified` | Modified       | —               |
+| Key                   | English source | Override prop   |
+| --------------------- | -------------- | --------------- |
+| `codeBlock.copy`      | Copy code      | `copyAriaLabel` |
+| `codeBlock.output`    | Output         | `title`         |
+| `codeBlock.added`     | Added          | —               |
+| `codeBlock.removed`   | Removed        | —               |
+| `codeBlock.original`  | Original       | —               |
+| `codeBlock.modified`  | Modified       | —               |
+| `codeBlock.plainText` | Text           | —               |
 
 - Formatting: line numbers are zero-padded digits; code is user data and is never translated.
 

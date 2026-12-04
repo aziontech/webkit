@@ -61,7 +61,7 @@
 - `data-indeterminate` mirrors the `indeterminate` prop
 - `data-disabled` mirrors the `disabled` prop
 - `data-invalid` mirrors `invalid` (own prop or the enclosing `Field`); with `aria-invalid` on the control, it paints the danger border while unchecked
-- `data-readonly` mirrors the `readonly` prop
+- `data-readonly` mirrors the `readonly` prop. Read-only looks like Switch and RadioGroup read-only: the box keeps its colours and stays focusable and hoverable (a tooltip or `title` on it is reachable), the cursor is `cursor-default` (never `cursor-not-allowed`, which is the disabled cue) and the hover and press washes are dropped; the click is cancelled in code, not with `pointer-events-none`.
 - Touch: the native input that receives the click extends past the 18 px box to 24 × 24 px, and to 44 × 44 px on a coarse pointer; the drawn box does not change.
 
 ## Accessibility

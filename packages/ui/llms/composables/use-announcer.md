@@ -18,3 +18,4 @@ function useAnnouncer(): UseAnnouncerReturn
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `announce` | `(message: string) => void` | yes | Speaks the message through the page's one polite live region. |
+| `prepare` | `() => void` | yes | Puts the live region in the page ahead of a first message, since a region inserted already filled is often not spoken. |

@@ -18,7 +18,7 @@
 
 - Give exactly ONE pane in a group no `basis`. That pane absorbs the remaining space, so the group always fills its container and the reader never sees a gap or a scrollbar they did not cause.
 - Put the `basis` on the pane whose size the reader cares about (the terminal's height, the preview's width) and let the document be the flexible one.
-- Keep the pane's own state alive when it is collapsed — collapse renders it at zero length, it does not unmount it. A code editor that loses its undo history when the reader drags an edge shut has lost the reader's work.
+- Keep the pane's own state alive when it is collapsed — collapse renders it at zero length and makes it `inert`, it does not unmount it. A code editor that loses its undo history when the reader drags an edge shut has lost the reader's work.
 - Give every handle an `ariaLabel` naming the edge it moves ("Resize the terminal"), never the generic default: a screen with three handles otherwise reads as three identical controls.
 - A control that reopens a collapsed pane belongs OUTSIDE that pane, in the surrounding chrome. A control that only exists inside the thing it hides cannot bring it back.
 
@@ -59,7 +59,7 @@
 - `resizable-pane/resizable-pane.vue` — one region of the group. Sized along the axis by `basis`, or flexible when `basis` is absent.
 - `resizable-handle/resizable-handle.vue` — the movable edge between two panes. A focusable `separator` that publishes its value, so the split is settable without a pointer.
 
-Neither part is an overlay, so neither is named `Trigger` or `Content` and neither carries `data-state="open|closed"`: the names come from this component's own anatomy — a group of PANES divided by HANDLES.
+Neither part is an overlay, so neither is named `Trigger` or `Content` (the pane's `data-state` only mirrors its `open` model): the names come from this component's own anatomy — a group of PANES divided by HANDLES.
 
 `resizable-pane` props:
 
@@ -94,11 +94,11 @@ context, so a consumer never wires one part to the other.
 ## Accessibility
 
 - Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)`
-- Keyboard map: `Tab` focuses each handle; `ArrowLeft`/`ArrowRight` move a handle in a horizontal group and `ArrowUp`/`ArrowDown` in a vertical one, one 24px step per press, ten steps with `Shift`; `Home` sets the pane to its minimum, `End` to its maximum; `Enter` toggles a collapsible pane.
-- ARIA: the handle is `role="separator"` with `aria-orientation` (the PERPENDICULAR of the group's axis — a separator between two side-by-side panes is itself vertical), `aria-valuenow` / `aria-valuemin` / `aria-valuemax` published from the pane it moves, `aria-controls` pointing at that pane's `id` (the consumer's `id`, else a generated one; set after mount, once the pane registers), `aria-label` from `ariaLabel`, and `aria-disabled` when disabled. Each pane is `role="group"` with its `ariaLabel`. Tests: `resizable.test.ts` › points aria-controls at the pane it moves.
+- Keyboard map: `Tab` focuses each handle; `ArrowLeft`/`ArrowRight` move a handle in a horizontal group and `ArrowUp`/`ArrowDown` in a vertical one, one 24px step per press from the pane's rendered length (a sized pane the group squeezes below its `basis` moves at the first press), ten steps with `Shift`; `Home` sets the pane to its minimum, `End` to its maximum; `Enter` toggles a collapsible pane.
+- ARIA: the handle is `role="separator"` with `aria-orientation` (the PERPENDICULAR of the group's axis — a separator between two side-by-side panes is itself vertical), `aria-valuenow` / `aria-valuemin` / `aria-valuemax` published from the pane it moves (a collapsible pane's range starts at `0`, and a collapsed pane reports `0`, so the collapsed position is inside the range), `aria-valuetext` saying the value with its unit from the locale catalog (`resizable.pixels`, `{value} pixels`, the only sizing mode a pane has, since `basis`, `min` and `max` are pixels; `resizable.collapsed`, `Collapsed`, for a collapsed pane; in `en`, `es` and `pt-BR`), `aria-controls` pointing at that pane's `id` (the consumer's `id`, else a generated one; set after mount, once the pane registers), `aria-label` from `ariaLabel`, and `aria-disabled` when disabled. Each pane is `role="group"` with its `ariaLabel`; a collapsed pane is `inert`, so its content leaves the Tab order and the accessibility tree while it stays mounted. Tests: `resizable.test.ts` › points aria-controls at the pane it moves; says the value with its unit in aria-valuetext (A7-R3-10).
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including the disabled state
 - `motion-reduce:transition-none` on the handle's colour transition
-- Touch target: the handle draws a `--spacing-2xs` rail and extends its hit area to 16px across the axis with a pseudo-element, so the edge is grabbable without drawing a thick bar.
+- Touch target: the handle draws a `--spacing-2xs` rail and extends its hit area to 20px across the axis with a pseudo-element (40px under a coarse pointer), so the edge is grabbable without drawing a thick bar.
 
 ## Right-to-left
 
@@ -112,7 +112,7 @@ context, so a consumer never wires one part to the other.
 
 - Narrow group: the flexible pane keeps `min(min, 50%)` of the group's axis, and a sized pane shrinks below its `basis` when the group is too small to hold both, so a fixed-pixel pane never crushes its neighbour to a sliver. The `basis` value itself is unchanged; the pane returns to it when the group grows again.
 - Phones: below the `md` width a horizontal group shows two panes at under half a phone each; set `orientation="vertical"` there so the panes stack (the console-layout `FillPage` example switches on a `(max-width: 767px)` media query).
-- Touch: the handle's hit area is 16px across the axis; dragging works with any pointer.
+- Touch: the handle's hit area is 20px across the axis, 40px under a coarse pointer; dragging works with any pointer.
 - Container queries: none; the orientation is a prop, decided by the consumer.
 
 ## Examples

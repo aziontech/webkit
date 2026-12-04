@@ -7,7 +7,7 @@
   },
   {
    "name": "Variants",
-   "summary": "Both variant variants in off and on states. Privacy adds a lock (off) / lock-open (on) icon inside the handle.",
+   "summary": "Both variants in off and on states. Privacy adds a lock (off) / lock-open (on) icon inside the handle, so it labels an access toggle (Public profile), never a Private one.",
    "file": "examples/switch/variants.vue"
   },
   {

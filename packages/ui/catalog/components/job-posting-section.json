@@ -12,7 +12,7 @@
    "type": "JobPostingSectionMessages",
    "default": "—",
    "required": "true",
-   "doc": "Copy of the form and its outcomes: `{ missing, invalidEmail, invalidUrl, error, successTitle, successDescription, done, browse }`."
+   "doc": "Copy of the form and its outcomes: `{ missing, invalidEmail, invalidUrl, error, successTitle, successDescription, done, browse, rejected? }`; `rejected` falls back to the locale catalog."
   },
   {
    "name": "anchor",

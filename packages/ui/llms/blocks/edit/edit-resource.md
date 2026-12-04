@@ -45,7 +45,7 @@ One `form` with a `fieldset` and a visually hidden legend; while saving, every f
 
 ### D. Locked settings — `Tooltip`, `Switch`, `Link` (optional)
 
-A setting the user cannot change here (a paid module, a module that is always on) keeps its row with a disabled `Switch` inside a `Tooltip` that says why, and a small `Link` beside the switch, in the control cell, to where it can be changed, e.g. Contact sales, opening in a new tab and named for the module ("Contact sales about WebSocket Proxy"). Keep the way out out of the description: `SettingsRow` clamps its description to two lines, so on a phone a link at the end of the sentence is cut off and the disabled switch is left with no way to turn it on.
+A setting the user cannot change here (a paid module, a module that is always on) keeps its row with a `readonly` `Switch` (never `disabled`, which leaves the tab order and hides the reason from keyboard, touch and screen-reader users) inside a `Tooltip` that says why, which opens on focus and long-press too, and a small `Link` beside the switch, in the control cell, to where it can be changed, e.g. Contact sales, opening in a new tab and named for the module ("Contact sales about WebSocket Proxy"). Keep the way out out of the description: `SettingsRow` clamps its description to two lines, so on a phone a link at the end of the sentence is cut off and the locked switch is left with no way to turn it on.
 
 ### E. Save bar — `SaveBar`, `Button` (required)
 
@@ -633,7 +633,7 @@ Each variant is the same screen in another state: `get_block("edit/edit-resource
                             <Tooltip content="Contact sales to activate this module.">
                               <Switch
                                 v-model="form.modules[mod.key]"
-                                disabled
+                                readonly
                                 :aria-label="mod.title"
                               />
                             </Tooltip>

@@ -38,7 +38,7 @@
 - [toggle-group](toggle-group.md) — a segmented button group for switching views or filters.
 - [theme-switcher](theme-switcher.md) — the system / light / dark choice in app chrome.
 - [select](select.md) — one value from a longer list.
-- [field](field.md) — wraps the group with its title, description and error; `Field.Set` with `Field.Legend` names it natively.
+- [field](field.md) — wraps the group with its title, description and error; in a `Field.Set` with no `Field` around it, the `radiogroup` takes `aria-labelledby` from the `Field.Legend` and `aria-describedby` from the set's `Field.Description` and `Field.Error`.
 
 ## Props
 

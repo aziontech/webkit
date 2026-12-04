@@ -113,6 +113,7 @@ The frame is static apart from its resize handles.
 - Keyboard: the width handle grows with `ArrowRight` and shrinks with `ArrowLeft` in reading order, swapped under `dir="rtl"` (`logicalArrowKey`).
 - Pointer: the width drag delta is inverted under `rtl`.
 - User data: the address bar renders `dir="ltr"`: a URL always reads left to right.
+- Viewport: the frame's document takes the `dir` and `lang` of the nearest ancestors that set them (a `ConfigProvider`, the page's `<html>`) and follows their changes, so the previewed screen mirrors and is read in the page's language.
 
 ## Examples
 

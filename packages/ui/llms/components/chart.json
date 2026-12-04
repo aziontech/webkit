@@ -221,7 +221,7 @@
   {
    "name": "point-click",
    "payload": "(event: MouseEvent | KeyboardEvent, point: ChartPoint)",
-   "notes": "Click or tap on the plot, or Enter / Space on the focused chart, at the active index (a tap with no active index uses the point under the finger). `point` carries the index, the label and every visible series value."
+   "notes": "Click or tap on the plot, or Enter / Space on the focused chart, at the active index (a tap with no active index uses the point under the finger). A drag that selected a span with a `Chart.Brush` does not fire it, as Enter on a drafted span does not. `point` carries the index, the label and every visible series value."
   },
   {
    "name": "legend-toggle",

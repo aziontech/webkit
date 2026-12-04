@@ -58,6 +58,7 @@
 ## Accessibility
 
 - A `section` named by its title; headings nest under it.
+- A button whose `target` is `_blank` is named by its label followed by the locale's `common.newTab` words, so it says it opens a new tab.
 - Points are a real list.
 - Glyphs are decorative (from `FeatureItem`).
 - A linked cell is one link named by its heading (from `FeatureItem`), with a visible focus ring.

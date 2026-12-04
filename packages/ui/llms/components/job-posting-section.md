@@ -36,7 +36,7 @@
 | Prop | Type | Default | Required | Description |
 | --- | --- | --- | --- | --- |
 | `form` | `JobPostingSectionForm` | `—` | true | The application form: `{ title, description?, submitLabel, anchor?, ariaLabel?, fields }`, where `anchor` is the id of the apply section the rail button links to and a field is `{ name, type, label, required?, helper?, placeholder?, accept?, autocomplete?, country? }`. |
-| `messages` | `JobPostingSectionMessages` | `—` | true | Copy of the form and its outcomes: `{ missing, invalidEmail, invalidUrl, error, successTitle, successDescription, done, browse }`. |
+| `messages` | `JobPostingSectionMessages` | `—` | true | Copy of the form and its outcomes: `{ missing, invalidEmail, invalidUrl, error, successTitle, successDescription, done, browse, rejected? }`; `rejected` falls back to the locale catalog. |
 | `anchor` | `string` | `''` | false | In-page id set on the band so a `#hash` link can scroll to it. |
 | `area` | `string` | `''` | false | Area the posting is filed under, the overline of the rail. |
 | `title` | `string` | `''` | false | Title of the posting, restated at the top of the rail; the band renders nothing when empty. |
@@ -61,7 +61,7 @@
 - `loading` (prop): the submit button shows its loading state, the `fieldset` and every control are disabled and a submit emits nothing; `data-loading` on the root
 - `submitted` (prop): when it turns on, the confirmation dialog opens with `messages.successTitle`, `messages.successDescription`, the `secondaryAction` link and a `messages.done` button; closing the dialog (Done, the close button, `Escape` or the overlay) clears the form; `data-submitted` on the root
 - `failed` (prop): a danger `Alert` with `messages.error` shows under the submit button; the form stays editable; `data-failed` on the root
-- File field: an inline `file-dropzone` with a browse button takes one file; once picked, the file shows in a `file-token-group` whose remove button clears it and brings the dropzone back
+- File field: an inline `file-dropzone` with a browse button takes one file; once picked, the file shows in a `file-token-group` whose remove button clears it and brings the dropzone back, and removing the file returns focus to the browse button. A dropped file that does not match `accept` is rejected: the field turns invalid with `messages.rejected` (or the catalog's `jobPostingSection.rejected`) under it, cleared by the next pick
 - Description: each section row after the first draws a rule above it (`data-ruled`); a `list` block is a bulleted list
 - Rail: beside the description and sticky under the site header from the large breakpoint up, a block above the description below it; the apply button renders only when `applyLabel` is set
 - Disabled, readonly: not states of the band; `loading` is the only lock
@@ -85,7 +85,13 @@
 
 ## Internationalization
 
-No built-in strings: every visible string and accessible name comes from the props (`title`, `area`, `facets`, `applyLabel`, `sections`, `form`, `messages`, `secondaryAction`). The composed `dialog` close button and `file-dropzone` title keep their own locale catalogs.
+One built-in string, the rejected-file message, used when `messages.rejected` is omitted:
+
+| Key                          | English source                    | Override prop       |
+| ---------------------------- | --------------------------------- | ------------------- |
+| `jobPostingSection.rejected` | `This file type is not accepted.` | `messages.rejected` |
+
+Every other visible string and accessible name comes from the props (`title`, `area`, `facets`, `applyLabel`, `sections`, `form`, `messages`, `secondaryAction`). The composed `dialog` close button and `file-dropzone` title keep their own locale catalogs.
 
 | Key | English source | Override prop |
 | --- | -------------- | ------------- |

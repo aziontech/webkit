@@ -15,7 +15,7 @@
    "type": "() => Promise<CodeEditorMonaco>",
    "default": "undefined",
    "required": "false",
-   "doc": "Loads Monaco lazily; without it the plain editor is the editor."
+   "doc": "Loads Monaco lazily; without it the plain editor is the editor. Read once, at mount."
   },
   {
    "name": "readonly",
@@ -43,7 +43,7 @@
    "type": "boolean",
    "default": "false",
    "required": "false",
-   "doc": "Shows `original` beside the value as a side-by-side diff."
+   "doc": "Shows `original` beside the value as a side-by-side diff. A change remounts Monaco."
   },
   {
    "name": "original",
@@ -99,7 +99,7 @@
    "type": "string",
    "default": "''",
    "required": "false",
-   "doc": "Model path for Monaco language services (`index.ts`, `args.json`)."
+   "doc": "Model path for Monaco language services (`index.ts`, `args.json`). A change remounts Monaco."
   },
   {
    "name": "schema",

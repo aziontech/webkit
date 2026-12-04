@@ -42,7 +42,7 @@
   "For a run log, give each line a `level` and put the run offset (`120 ms`, `1.24 s`) in `time`; pass the levels the run can print as `levels` so every level is offered even when it has no line yet. Bind `v-model:level` when the app needs the chosen level.",
   "Bind `v-model:search` and `v-model:level` when the app needs the filter state; otherwise leave them unbound and the header manages them.",
   "Set `:bordered=\"false\"` when the log sits inside a surface that already frames it (an accordion panel, a drawer).",
-  "The copy control hides while `disabled` or `loading`, or when there is nothing to copy; listen to `@copy` for the copied text instead of reading the clipboard.",
+  "The copy control hides while `loading` or in error, and stays in place but disabled while `disabled` or when there is nothing to copy; listen to `@copy` for the copied text instead of reading the clipboard.",
   "Use the header's `start` / `end` / `search` slots and the footer's default slot to add actions, rather than rebuilding the toolbar."
  ],
  "props": [

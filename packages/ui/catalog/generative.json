@@ -367,7 +367,8 @@
      },
      "icon": {
       "type": "string",
-      "maxLength": 300
+      "maxLength": 100,
+      "pattern": "^$|^az az-[a-z0-9-]+$"
      },
      "iconPosition": {
       "type": "string",
@@ -981,7 +982,8 @@
      },
      "icon": {
       "type": "string",
-      "maxLength": 300
+      "maxLength": 100,
+      "pattern": "^$|^az az-[a-z0-9-]+$"
      },
      "size": {
       "type": "string",
@@ -1173,7 +1175,8 @@
         },
         "icon": {
          "type": "string",
-         "maxLength": 300
+         "maxLength": 100,
+         "pattern": "^$|^az az-[a-z0-9-]+$"
         },
         "description": {
          "type": "string",
@@ -1349,7 +1352,8 @@
         },
         "icon": {
          "type": "string",
-         "maxLength": 300
+         "maxLength": 100,
+         "pattern": "^$|^az az-[a-z0-9-]+$"
         },
         "group": {
          "type": "string",
@@ -2121,7 +2125,8 @@
      },
      "icon": {
       "type": "string",
-      "maxLength": 300
+      "maxLength": 100,
+      "pattern": "^$|^az az-[a-z0-9-]+$"
      }
     },
     "additionalProperties": false
@@ -2242,7 +2247,8 @@
      },
      "icon": {
       "type": "string",
-      "maxLength": 300
+      "maxLength": 100,
+      "pattern": "^$|^az az-[a-z0-9-]+$"
      }
     },
     "additionalProperties": false

@@ -3394,7 +3394,10 @@ What each part takes: [blocks/account/account-team-permissions.md](blocks/accoun
 
 ## Data
 
-The list takes its teams through props and emits every action; it fetches nothing. `TeamPermissionsTeam` and `TeamPermissionsProps` are exported from `account-team-permissions.vue`, and `sample.ts` holds the sample teams the block renders when `teams` is left out (and never while `loading` or `error` is set). CreateTeam and EditTeam are separate pages with their own form state.
+The list takes its teams through props and emits every action; it fetches nothing. `TeamPermissionsTeam` and `TeamPermissionsProps` are exported from `account-team-permissions.vue`, and `sample.ts` holds the sample teams the block renders when `teams` is left out (and never while `loading` or `error` is set). CreateTeam and EditTeam are separate pages (`parts/create-team-page.vue`, `parts/edit-team-page.vue`) with their own form state, props in and events out:
+
+- CreateTeam takes `saving` (the request is in flight) and `error` (set when it failed, so the unsaved-changes guard stays) and emits `submit` with `CreateTeamValues` (name, description, active, permissions); on success the app opens the new team.
+- EditTeam takes `team` (`EditTeamRecord`, the saved team; left out, `sampleEditedTeam`), `users` (`EditTeamUser[]`, the account users Add member lists; left out, `sampleAccountUsers`), `saving` and `deleting`. It emits `submit` with the edited `EditTeamRecord`: run the request, then pass the saved team back as `team`, which resets what Discard returns to. It emits `delete` once Delete team is confirmed: run the request and navigate back to the teams list; the dialog closes when `deleting` ends.
 
 Prop: `teams`, `loading`, `error`.
 
@@ -3872,7 +3875,7 @@ What TanStack AI does not carry, the app adds in `metadata`: `sources` (the docu
 
 Media from the model or a tool can point anywhere, so an `image`, `audio`, `video` or `document` part of an assistant message whose source is an `http` or `https` URL draws as a placeholder that names its host, and loads only when the reader picks Load. Parts the reader attached, base64 data and same-origin paths load on render. Give the page a Content-Security-Policy whose `img-src` and `media-src` list only the hosts you serve media from, so a part that is loaded still cannot reach another host.
 
-Prop: `messages`, `suggestions`, `followUps`, `loading`, `error`, `tools`, `interrupts`, `interruptErrors`, `queue`, `moreMessages`, `loadingMore`, `connection`, `resuming`, `hydrating`, `sessionGenerating`, `attachable`, `voice`, `accept`, `maxFiles`, `maxFileSize`, `resolveAppUrl`, `models`, `toolOptions`.
+Prop: `messages`, `suggestions`, `followUps`, `loading`, `error`, `tools`, `interrupts`, `interruptErrors`, `queue`, `moreMessages`, `loadingMore`, `connection`, `resuming`, `hydrating`, `sessionGenerating`, `attachable`, `voice`, `accept`, `maxFiles`, `maxFileSize`, `resolveAppUrl`, `models`, `toolOptions`, `history`.
 
 The open conversation of the history is `v-model:activeKey` (`string | null`): picking a row sets it, New chat clears it; load that conversation's messages when it changes. The model of the composer is `v-model:modelKey` and the tools turned on in the "+" menu are `v-model:toolKeys`: pass both with each message, `sendMessage(content, { body: { model: modelKey, tools: toolKeys } })`, and read them from `forwardedProps` on the server.
 
@@ -4837,7 +4840,7 @@ What each prop and event does, and the go-live code: [blocks/create/create-deplo
 - Surface: app
 - Source: `blocks/create/create-drawer/create-drawer.vue` in `@aziontech/ui`
 - MCP: `get_block("create/create-drawer")`
-- Components: Alert, Button, Card, CodeEditor, ConfirmDialog, `DrawerContent`, Drawer, `DrawerTitle`, `DrawerTrigger`, `DropdownMenuGroup`, `DropdownMenuItem`, `DropdownMenuRoot`, `DropdownMenuTrigger`, Field, `FieldDescription`, `FieldError`, Hint, IconButton, Input, InputGroup, Item, Kbd, KeyValueList, Link, NumberInput, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, RadioGroup, SchemaForm, Select, SettingsGroup, SettingsRow, StatusIndicator, Switch, Textarea, Toast, ToggleGroup, Tooltip, `use-file-picker`, `use-locale`, `use-shortcuts`, `use-unsaved-changes`, `utils/focus-invalid`
+- Components: Alert, Button, Card, CodeEditor, ConfirmDialog, `DrawerContent`, Drawer, `DrawerTitle`, `DrawerTrigger`, `DropdownMenuGroup`, `DropdownMenuItem`, `DropdownMenuRoot`, `DropdownMenuTrigger`, Field, `FieldDescription`, `FieldError`, IconButton, Input, InputGroup, Item, Kbd, KeyValueList, Link, NumberInput, PageHeader, `PanelBody`, `PanelFooter`, `PanelHeader`, RadioGroup, SchemaForm, Select, SettingsGroup, SettingsRow, StatusIndicator, Switch, Textarea, Toast, ToggleGroup, Tooltip, `use-file-picker`, `use-locale`, `use-shortcuts`, `use-unsaved-changes`, `utils/focus-invalid`
 - Skills: `azion-ui-create-surface`, `azion-ui-navigation`, `azion-ui-form`, `azion-ui-errors`
 
 ## Asked as
@@ -4884,6 +4887,8 @@ What each part takes: [blocks/create/create-drawer.md](blocks/create/create-draw
 ## Data
 
 The block takes its option lists, its starting values and the save state through props and emits the values; it fetches and saves nothing. `CreateDrawerProps`, `CreateDrawerValues`, `CreateDrawerEnvironment` and `CreateDrawerCertificate` are exported from `create-drawer.vue`, and `sample.ts` holds the environments and certificates the block renders when those props are left out.
+
+The variant drawers in `parts/` (AddRecord, Certificate, CreateEnvironment, DeploymentSettings, FunctionInstance) hold to the same contract: `v-model:open`, a `loading` prop for the save in flight (CreateEnvironment adds `environment-loading` and `v-model:environment-open` for its nested drawer, and takes `environments`; FunctionInstance takes `instances`), and a `submit` event with the values (`AddRecordValues`, `DeploymentSettingsValues`, a `FunctionInstanceRecord` whose `id` is empty for a new one; CreateEnvironment also emits `create-environment`). They never close themselves after a save or announce it: the app runs the request, closes the drawer, updates its records and shows the success toast; a failure leaves the drawer open with the values kept. The variant files simulate that request for the preview.
 
 Prop: `environments`, `connectedEnvironments`, `certificates`, `defaultValues`, `title`, `description`, `submitLabel`, `open` (`v-model:open`), `defaultOpen`, `environmentOpen` (`v-model:environment-open`), `loading`, `error`.
 
@@ -5561,7 +5566,7 @@ What each prop and event does, and the go-live code: [blocks/create/create-ticke
 - Surface: app
 - Source: `blocks/create/create-wizard/create-wizard.vue` in `@aziontech/ui`
 - MCP: `get_block("create/create-wizard")`
-- Components: Alert, AppHeader, `AppHeaderAccount`, Brand, Breadcrumb, Button, Card, ConfirmDialog, Field, `FieldDescription`, `FieldError`, Hint, IconButton, Input, Item, PageHeader, RadioGroup, RadioGroup, Select, SettingsGroup, SettingsRow, Skeleton, Subheader, Switch, Tag, Textarea, Toast, ToggleGroup, `use-escape-to-cancel`, `use-shortcuts`, `use-unsaved-changes`, `utils/radio-list`, Wizard, Wizard
+- Components: Alert, AppHeader, `AppHeaderAccount`, Brand, Breadcrumb, Button, Card, ConfirmDialog, Field, `FieldDescription`, `FieldError`, IconButton, Input, Item, PageHeader, RadioGroup, RadioGroup, Select, SettingsGroup, SettingsRow, Skeleton, Subheader, Switch, Tag, Textarea, Toast, ToggleGroup, `use-escape-to-cancel`, `use-shortcuts`, `use-unsaved-changes`, `utils/radio-list`, Wizard, Wizard
 - Skills: `azion-ui-create-surface`, `azion-ui-form`, `azion-ui-errors`
 
 ## Asked as
@@ -7256,6 +7261,7 @@ What each prop and event does, and the go-live code: [blocks/detail/detail-deplo
 - Each step is an accordion trigger, a button that announces expanded or collapsed and is reachable by keyboard in run order; opening a step does not move focus.
 - Status glyphs are `aria-hidden`; `LogViewer.Steps` gives each step trigger its status as screen-reader text, and the outcome tag carries the run's, so it never depends on color.
 - While the run goes, the step count and step in flight sit in one `role="status"` region, so a screen reader hears each step as it starts; new log lines do not announce one by one.
+- When the run settles, the same region announces Completed or Failed: <step> (with the run time) as it replaces the count; the region stays in place, only its content changes.
 - The progress bar and the view switch carry the accessible names `LogViewer.Steps` gives them; copy buttons announce what they copy.
 - The splash tiles and connector are one `aria-hidden` group; its meaning is the visually hidden live line.
 - Shimmer, spinner and connector animations stop under `prefers-reduced-motion`.
@@ -9569,7 +9575,7 @@ The shell's data comes in through props (`ShellDocsProps`, `ShellDocsFooterColum
 - Give every section `DocHeading` an `anchor`; the layout lists those headings as the outline.
 - Put everything under `DocPageHeader` in one `DocProse`.
 - Give every navigation row an `id` and an `href` (an in-app path is followed with the router); keep the rail scoped to the current product; the header section links switch products.
-- Build a docs home from the Landing variant: `DocHero` with `CopyPromptButton`, then `DocAgentCard` above the Console / CLI / API cards; its headings carry no `anchor`, so the page shows no outline rail.
+- Build a docs home from the Landing variant: `DocHero` with `CopyPromptButton`, then `DocAgentCard` above the Console / CLI / API cards; its headings carry no `anchor`, so the page shows no outline rail. A section named by its heading points `aria-labelledby` at an `id` on a span inside the `DocHeading`, never at the unanchored heading, which renders no `id`.
 - Build an index of peers (agents, SDKs, integrations) from AgentSetup: pick (a `Tabs` filter over a `DocCardGroup`, with `data-doc-block` on `Tabs` inside `DocProse`), compare (a `Table`), understand (glossary `DocCard`s). Give each peer its own page from AgentGuide.
 - Render copy authored as Markdown with MDX tags (a content file, a CMS field, a sentence in data) with `DocMarkdown` inside `DocProse`; the headings it renders are `DocHeading`s with slug ids and join the outline on their own. AgentGuide uses it for its step bodies and accordion answers.
 - Show a comparison of peers or a list of tools as a `DataTable` (`bordered`, imported from `data-table`) inside an element with `data-doc-block data-doc-chrome`, so the prose rules stay off it; a yes/no cell is a check or minus glyph with a visually hidden `Yes` / `No`, a category cell a `Tag` with `severity="neutral"`.
@@ -11576,9 +11582,9 @@ What each part takes: [blocks/view/view-table.md](blocks/view/view-table.md).
 
 ## Data
 
-The block takes its records through props and emits every action; it fetches nothing. `TableViewResource` and `TableViewProps` are exported from `view-table.vue`, and `sample.ts` holds the sample rows the block renders when `resources` is left out (and never while `loading` or `error` is set). The filter row (the `PropertyFilter`, Refresh, Download CSV and preferences) is the private part `parts/collection-controls.vue`; the Deployments state is `parts/deployments-page.vue`, which renders `parts/deployments-table.vue` with the columns, properties and statuses of `lib/deployments.ts` and the sample runs `sampleDeployments` of `sample.ts`.
+The block takes its records through props and emits every action; it fetches nothing. `TableViewResource` and `TableViewProps` are exported from `view-table.vue`, and `sample.ts` holds the sample rows the block renders when `resources` is left out (and never while `loading` or `error` is set). With the sample (no `resources`), a confirmed delete drops the sample row itself so the preview works; with `resources`, the row stays until the app passes the list without it. The filter row (the `PropertyFilter`, Refresh, Download CSV and preferences) is the private part `parts/collection-controls.vue`; the Deployments state is `parts/deployments-page.vue`, which renders `parts/deployments-table.vue` with the columns, properties and statuses of `lib/deployments.ts` and the sample runs `sampleDeployments` of `sample.ts`.
 
-Prop: `resources`, `loading`, `error`, `defaultText`.
+Prop: `resources`, `loading`, `error`, `defaultText`, `deleting`, `deleteError`.
 
 Event: `create`, `refresh`, `retry`, `row-action`, `delete`.
 
@@ -12075,6 +12081,7 @@ What each prop and event does, and the go-live code: [blocks/view/view-waf-tunin
 
 - Visual states: `default`, `hover`, `focus-visible`, `active`, `disabled`
 - `data-disabled` mirrors the `disabled` prop; `data-loading` the `loading` prop; `data-inert` is set while disabled or loading
+- An inert link (an `href` while disabled or loading) renders `<a>` without its `href`, with `role="link"`, `aria-disabled="true"` and `tabindex="-1"`, so a middle click, the context menu, Copy link or a drag never follow it; the `href` comes back when it is active again.
 - Focusable disabled: an `aria-disabled="true"` attribute (with `disabled` false) keeps the button in the tab order but makes it inert (`data-disabled`, `data-inert`, the disabled look, no `click`), for a control whose availability changes while focus moves past it
 - While inert, the label takes `--text-disabled` and the shape stays: an `outline` button keeps its frame in `--border-muted` on `--bg-surface`, a `ghost` button stays transparent, and `primary`, `secondary` and `danger` take `--bg-disabled` (the same treatment as `IconButton`, so a toolbar shows one disabled look)
 - `data-size` mirrors `size`; every variant, size and inert utility switches on these `data-*` attributes in one flat class (no class presets in script)
@@ -12188,14 +12195,14 @@ _none_ — items are data (`items`), because every item has the same anatomy (ic
 
 - Visual states per item: `default`, `hover`, `focus-visible`, `pressed` (toggle, `data-pressed`, `--bg-selected`), `loading` (action), `disabled`.
 - Root data attributes: `data-variant`, `data-size`; each item `data-slot="button-group-item"` with `data-id="<id>"`.
-- Overflow: a pressed toggle shows a check and a hidden "On" in the More actions menu; a menu item becomes a labelled group of its options.
+- Overflow: a toggle moved into the More actions menu is a `DropdownMenuItem type="checkbox"` (`menuitemcheckbox` with `aria-checked` from `pressed`, its check drawn by the menu), so its toggle role and its off state survive; choosing it keeps the menu open. A menu item becomes a labelled group of its options.
 
 ## Accessibility
 
 - `role="toolbar"` with `aria-orientation="horizontal"` and a mandatory accessible name: `aria-label` (static or bound) or `aria-labelledby`. `azion-ui/require-accessible-name` flags a ButtonGroup with neither, and an empty name renders no `aria-label` attribute.
 - Keyboard map: one tab stop (the last focused item, else the first enabled); `ArrowRight` / `ArrowLeft` move and wrap (swapped under `dir="rtl"` through `logicalArrowKey`); `Home` / `End` jump to the ends; `Enter` / `Space` activate; on a menu item `Enter`, `Space` or `ArrowDown` open the menu, `Escape` closes it and returns focus to its button.
 - Each icon button's accessible name is its `label`; the tooltip shows the same text on hover and focus.
-- Toggles expose `aria-pressed`; the pressed fill is backed by an outline in forced colors.
+- Toggles expose `aria-pressed`; the pressed fill is backed by an outline in forced colors. In the overflow menu they are `menuitemcheckbox` items with `aria-checked`.
 - Disabled items leave the roving order; loading actions keep focus and announce through the button's busy state.
 - Contrast: icon buttons follow `IconButton` (≥ 3:1 for the glyph, ≥ 4.5:1 for focus ring and labels).
 - WAI-ARIA patterns: `toolbar`. Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
@@ -12323,7 +12330,7 @@ _none_ — items are data (`items`), because every item has the same anatomy (ic
 - `data-state` mirrors `idle` or `copied`
 - `data-disabled` mirrors the `disabled` prop
 - The composed `Tooltip` carries its own `data-state` (`open` | `closed`) and is disabled with the button
-- Fallback: the button first writes with `navigator.clipboard.writeText`; when that API is missing (a page served over plain `http`) or rejects, it copies silently through a hidden selected field, the browser's older copy path, and confirms as usual. Only when both fail (permission denied, unfocused document) does the button load a small `Popover` anchored to itself (lazily, through `defineAsyncComponent`, so entries that copy do not grow): the title `Copy manually`, the value in a read-only small `Input` labelled `Value to copy`, focused and selected, and `Press Ctrl+C to copy.` (`⌘C` on macOS). `copy` is not emitted and the state stays `default`. `Esc` or a click outside closes it and returns focus to the button. Strings come from `copyButton.fallbackTitle`, `fallbackField` and `fallbackHint`.
+- Fallback: the button first writes with `navigator.clipboard.writeText`; when that API is missing (a page served over plain `http`) or rejects, it copies silently through a hidden selected field, the browser's older copy path, and confirms as usual. Only when both fail (permission denied, unfocused document) does the button load a small `Popover` anchored to itself (lazily, through `defineAsyncComponent`, so entries that copy do not grow): the title `Copy manually`, the value in a read-only small `Input` labelled `Value to copy`, focused and selected, and `Press Ctrl+C to copy.` (`⌘C` on macOS); on a coarse pointer (a phone or tablet, which has neither key) the hint is `Touch and hold the text, then choose Copy.` instead. The field is focused through its own component ref, never a document query, so two buttons that share a `data-testid` focus their own field. `copy` is not emitted and the state stays `default`. `Esc` or a click outside closes it and returns focus to the button. Strings come from `copyButton.fallbackTitle`, `fallbackField`, `fallbackHint` and `fallbackHintTouch`.
 
 ## Accessibility
 
@@ -12430,7 +12437,7 @@ _none_ — items are data (`items`), because every item has the same anatomy (ic
 ## Accessibility
 
 - Pattern: a WAI-ARIA APG **button** (`<button type="button">`); its accessible name is the label (`Copy prompt`, then `Copied` while the copied state shows). A `Tooltip` on hover and focus says what it does (`Copies a setup prompt for your AI coding tool`).
-- With `closable`, the dismiss control is a separate `IconButton` beside the chip (never inside it), named `Dismiss`; dismissing unmounts both, so neither stays in the tab order.
+- With `closable`, the dismiss control is a separate `IconButton` beside the chip (never inside it), named `Dismiss`; dismissing unmounts both, so neither stays in the tab order. When focus was inside (the dismiss was pressed from the keyboard), it moves to the next tabbable element after the chip, else the last one before it, else the chip's container (given `tabindex="-1"`), never to `body`.
 - The agent marks are `aria-hidden`; their names form the description through `aria-describedby` ("Works with Claude, ChatGPT, Gemini, Cursor").
 - A polite `role="status"` region next to the button announces `Copied` after a successful copy.
 - Keyboard map: `Tab` focuses the chip, then the dismiss button when `closable`; `Enter` and `Space` copy on the chip and dismiss on the dismiss button; `Esc` closes an open tooltip (owned by `Tooltip`).
@@ -12538,7 +12545,8 @@ _none_ — items are data (`items`), because every item has the same anatomy (ic
 
 - Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)`
 - Keyboard map: `Tab` focuses; `Enter` / `Space` activates.
-- ARIA: `<button>` role by default; renders `<a>` when `href` is set with `aria-disabled` / `aria-busy` mirroring `disabled` / `loading`.
+- ARIA: `<button>` role by default; renders `<a>` when `href` is set with `aria-disabled` / `aria-busy` mirroring `disabled` / `loading`. An inert link (disabled or loading) drops its `href` and takes `role="link"` and `tabindex="-1"`, so a middle click, the context menu or a drag never follow it.
+- While disabled or loading the label leaves `data-theme="dark"` (the surface already takes the page theme's `--bg-disabled`), so `--text-disabled` resolves in the page theme too, as in `CopyPromptButton`.
 - Contrast: gradient passes ≥4.5:1 for the `--color-base-white` foreground due to the `--bg-backdrop` overlay; disabled state pairs `--bg-disabled` with `--text-disabled`.
 - `motion-reduce:transition-none` on every transition class.
 - Pause, Stop, Hide (WCAG 2.2.2): the glow turns once and stops by itself after 4.2 seconds, resting on the static glow; `motion-reduce:animate-none` keeps it still from the start.
@@ -12635,6 +12643,7 @@ _none_ — items are data (`items`), because every item has the same anatomy (ic
 
 - Visual states: `default`, `hover`, `focus-visible`, `active`, `disabled`
 - `data-disabled` mirrors the `disabled` prop (or a focusable-disabled `aria-disabled`); `data-loading` the `loading` prop; `data-inert` is set while disabled or loading
+- An inert link (an `href` while disabled or loading) renders `<a>` without its `href`, with `role="link"`, `aria-disabled="true"` and `tabindex="-1"`, so a middle click, the context menu, Copy link or a drag never follow it; the `href` comes back when it is active again.
 - While inert, the glyph takes `--text-disabled` and the shape stays: an `outline` button keeps its frame in `--border-muted` on `--bg-surface`, a `ghost` button stays transparent, and `primary`, `secondary` and `danger` take `--bg-disabled`. `Button` uses the same treatment, so a toolbar shows one disabled look and an unavailable control is never louder than the enabled controls beside it
 - Focusable disabled: an `aria-disabled="true"` attribute (with `disabled` false) keeps the control in the tab order but makes it inert: `data-disabled` and `data-inert` are set, it takes the disabled look and a click emits nothing. Use it for a control whose availability changes while focus moves past it (the carousel step controls), so the tab order stays fixed
 - With `disabledReason` set on a `disabled` button, the root carries `aria-disabled` instead of the native `disabled` attribute, so it keeps its place in the tab order; `click` is still suppressed and the look is the disabled one. The reason is the root's `title`: the browser shows it on hover and assistive technology reads it as the button's description. It imports no overlay for this (`CODE_QUALITY.md` 3.9); a styled `Tooltip` around it is the consumer's choice.
@@ -12873,7 +12882,7 @@ _none_ — items are data (`items`), because every item has the same anatomy (ic
 
 - Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)` on both segments; the focused segment raises its z-index so the ring is not clipped by its neighbor.
 - Keyboard map: `Tab` focuses each segment; `Enter`/`Space` activates the primary button; on the toggle `Enter`/`Space`/`Down` open the menu, arrows navigate items, `Esc` closes and returns focus to the toggle (behavior owned by `DropdownMenu`).
-- ARIA: the primary button is a native `button`; the toggle exposes `aria-haspopup="menu"`, `aria-expanded`, and `aria-controls` via `DropdownMenu.Trigger` and carries an `aria-label`; the chevron icon is `aria-hidden`; `aria-busy` reflects the loading state. While `loading`, the toggle is a natively disabled button, so the menu cannot be opened by pointer or keyboard and assistive tech perceives the whole control as non-interactive.
+- ARIA: the primary button is a native `button`; the toggle exposes `aria-haspopup="menu"`, `aria-expanded`, and `aria-controls` via `DropdownMenu.Trigger` and carries an `aria-label`; the chevron icon is `aria-hidden`; `aria-busy` reflects the loading state. An `aria-describedby` passed to `SplitButton` lands on both segments (the primary button and the toggle), the elements that take focus; every other attribute stays on the wrapper. While `loading`, the toggle is a natively disabled button, so the menu cannot be opened by pointer or keyboard and assistive tech perceives the whole control as non-interactive.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including the disabled state.
 - `motion-reduce:transition-none` on animated states.
 - Touch target ≥40×40 px at the large size.
@@ -12979,6 +12988,7 @@ _none_ — items are data (`items`), because every item has the same anatomy (ic
 - Segment: `role="radio"` with `aria-checked`; `data-state="active"` on the selected segment and `"inactive"` on the others; `data-disabled` and the native `disabled` attribute on a disabled option (or every option when the root is `disabled`); a trailing lock icon (`az az-lock`) and `data-locked` on a locked option (see Locked options). Each segment carries a touch-target span that grows its hit area to 44px tall under `pointer-coarse`, never sideways into a neighbour.
 - Indicator: an `aria-hidden` span positioned under the selected segment from its measured size and offset; hidden when nothing is selected or the selected segment is not rendered. It re-measures on option, selection and size changes (`ResizeObserver`).
 - Option normalization: a missing `label` falls back to `value`, then to `Option <n>`; a missing `value` falls back to `label`, then to the index.
+- Before the indicator has measured (server markup, before mount, or while the group is hidden) the active segment carries the same `var(--bg-selected)` fill itself; the root sets `data-measured` once the indicator is placed, and the segment's own fill drops (`group-not-data-[measured]/toggle-group:data-[state=active]:bg-(--bg-selected)`), so prerendered pages never show a group with no selected pill.
 - Test ids: root `toggle-group` (consumer `data-testid` wins), `<testId>__indicator`, `<testId>__option`, `<testId>__option-lock`.
 - Reflow: the root is capped at the width of its container (`max-w-full`, `min-w-0`) and wraps (`flex-wrap`): options that do not fit move to another row, the selected-option indicator follows them, and a label wraps inside its option only when that option alone is wider than the group. Heights are minimums (28 / 32 / 40 px for one row), so a wrapped group grows instead of clipping.
 
@@ -12986,7 +12996,7 @@ _none_ — items are data (`items`), because every item has the same anatomy (ic
 
 - Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color)` with `focus-visible:outline-none` on each segment.
 - Keyboard map: the group is one tab stop (roving `tabindex`): `Tab` lands on the selected segment, or on the first enabled one when nothing is selected, and the next `Tab` leaves the group; `Enter` / `Space` select the focused segment; `ArrowRight` / `ArrowDown` and `ArrowLeft` / `ArrowUp` move the selection to the next / previous enabled segment, wrapping at the ends, and `Home` / `End` to the first / last enabled one (the APG radio group map), and focus moves with it so the newly checked radio is announced. An arrow pressed with `Alt`, `Ctrl` or `Meta` is left to the browser.
-- ARIA: root `role="radiogroup"` named by `ariaLabel` (`aria-label` is omitted when it is empty) or by a consumer `aria-labelledby` pointing at a visible label; each segment `role="radio"` with `aria-checked`; the indicator and the lock icon are `aria-hidden="true"`.
+- ARIA: root `role="radiogroup"` named by `ariaLabel` (`aria-label` is omitted when it is empty) or by a consumer `aria-labelledby` pointing at a visible label; each segment `role="radio"` with `aria-checked`; the indicator and the lock icon are `aria-hidden="true"`; a locked option adds a visually hidden `Locked` (`toggleGroup.locked`) after its label, so its name says why it is unavailable (`Enterprise Locked`), not only the glyph.
 - Icon-only segments (`showLabels` false): the icon is `aria-hidden="true"` and the option label stays in the segment as visually hidden text, so the radio keeps its accessible name; the same label is the segment's `title`.
 - Disabled options use the native `disabled` attribute, so they are skipped by arrow navigation, never take the tab stop and cannot be clicked.
 - Contrast ≥4.5:1 (text) / ≥3:1 (icons): selected text uses `var(--text-default)` on `var(--bg-selected)`, unselected text `var(--text-muted)` on `var(--bg-surface)`.
@@ -14451,7 +14461,7 @@ never read as new.
 
 # Generative View
 
-> Draws a view a model wrote as data: a `GenerativeTree` (`{ component, props, children, key, action }` nodes, the page-JSON scene shape plus `key` and `action`, GU-1 and GU-8) rendered with real Azion UI components taken only from the generative catalog. It is the declarative level of generative UI, between the controlled level (the AiChat `tool` and `structured` slots) and the open-ended level (`mcp-app-frame`). The view checks every node against the catalog's JSON Schema with the shared engine (`validateGenerativeTree`, GU-4), draws what is valid, holds a placeholder for what is still streaming and puts a notice in place of what is not. A `Button` node with an `action` emits `action`; the view never runs anything (GU-10). Unlike `site-page`, the tree is untrusted model output, holds content components rather than page sections, and carries actions; unlike `mcp-app-frame`, nothing the model sends is executed. Benchmarks: A2UI (a client-owned catalog, actions as events, incremental surfaces; it enters through `@aziontech/ui/utils/a2ui`, GU-12), json-render (a schema per component, progressive render, named actions; not its Zod dependency or expression language), the Vercel AI SDK (a tool mapped to a component, our controlled level) and CopilotKit (approval before a sensitive action; not actions that run code). Threat model: the tree is hostile, since content the model read may have steered it. - **Components**: only catalog names, each through a loader the package ships; never an `import()` built from the name, a global component or a native element. - **Props**: checked against the schema (`additionalProperties: false`). Whatever the catalog says, the view never binds `class`, `style`, `ref`, `key`, `is`, `innerHTML`, `outerHTML`, `textContent`, `srcdoc`, `formaction`, `action`, `poster`, `xlink:href` or any `on*` name in any case. - **Text**: text nodes and props only, never `v-html`; a component name in a notice is text in `<bdi>`, cut to 64 characters. - **URLs**: `href`, `url`, `*Href`, `*Url` must pass `safeHref`, `src` and `*Src` `safeWebUrl`, or the node is a notice. - **Size**: the engine's depth, node and text limits; a tree over a limit is one notice, never a partial tree. - **Actions**: only an `actionable` entry may carry one; `action.args` is untrusted input to the tool it names. - **Failure isolation**: an error boundary per node. - Out of scope: the app's allow-list, argument checks and `tool-approval` for a sensitive action, and the trust of a catalog the app passes in.
+> Draws a view a model wrote as data: a `GenerativeTree` (`{ component, props, children, key, action }` nodes, the page-JSON scene shape plus `key` and `action`, GU-1 and GU-8) rendered with real Azion UI components taken only from the generative catalog. It is the declarative level of generative UI, between the controlled level (the AiChat `tool` and `structured` slots) and the open-ended level (`mcp-app-frame`). The view checks every node against the catalog's JSON Schema with the shared engine (`validateGenerativeTree`, GU-4), draws what is valid, holds a placeholder for what is still streaming and puts a notice in place of what is not. A `Button` node with an `action` emits `action`; the view never runs anything (GU-10). Unlike `site-page`, the tree is untrusted model output, holds content components rather than page sections, and carries actions; unlike `mcp-app-frame`, nothing the model sends is executed. Benchmarks: A2UI (a client-owned catalog, actions as events, incremental surfaces; it enters through `@aziontech/ui/utils/a2ui`, GU-12), json-render (a schema per component, progressive render, named actions; not its Zod dependency or expression language), the Vercel AI SDK (a tool mapped to a component, our controlled level) and CopilotKit (approval before a sensitive action; not actions that run code). Threat model: the tree is hostile, since content the model read may have steered it. - **Components**: only catalog names, each through a loader the package ships; never an `import()` built from the name, a global component or a native element. - **Props**: checked against the schema (`additionalProperties: false`). Whatever the catalog says, the view binds only plain camelCase prop names (`^[A-Za-z][A-Za-z0-9]*$`), so no Vue binding prefix (`.`, `^`, `:`, `@`) and no `-` or `:` attribute name gets through, and it never binds `class`, `style`, `ref`, `key`, `is`, `innerHTML`, `outerHTML`, `textContent`, `srcdoc`, `formaction`, `action`, `xlink:href` or any `on*` name in any case. - **Icons**: an `icon` or `*Icon` prop, at any depth, is bound as a class, so it must be an Azion icon name (`^$|^az az-[a-z0-9-]+$`) or the node is a notice; free text there could lay a transparent layer over the page. - **Text**: text nodes and props only, never `v-html`; a component name in a notice is text in `<bdi>`, cut to 64 characters. - **URLs**: `href`, `url`, `*Href`, `*Url` must pass `safeHref`; a media source (`src`, `poster`, `*Src`, at any depth, such as a caption's `src` or a gallery item's `src`) must be an `http(s)` URL that passes `safeWebUrl` or a path on the app (`/media/a.png`), as the catalog pattern allows (decision GU-17); anything else makes the node a notice. - **Remote media**: a source is fetched as soon as it renders (`poster`, `preload="metadata"`, a `<track>`, an `<img>`), so a model could leak what it read in a URL, or send a GET with the reader's cookies to a path on the app. A node whose props hold any media source is therefore held: in its place an info `Alert` (`data-slot="generative-view-held"`, `${testId}__held`, `data-hosts`) names the component and every host it loads from (a path on the app reads as `this site`), and its `Load media` action draws the component. The choice holds for those hosts while the node lives; a source from a new host holds the node again. Which hosts may serve media at all is still the app's Content-Security-Policy (`img-src`, `media-src`). - **Size**: the engine's depth, node and text limits; a tree over a limit is one notice, never a partial tree. The view watches `tree` only as deep as the engine reads it, so a tree nested thousands of levels deep is a notice, not a stack overflow. - **Actions**: only an `actionable` entry may carry one; `action.args` is untrusted input to the tool it names. - **Failure isolation**: an error boundary per node. - Out of scope: the app's allow-list, argument checks and `tool-approval` for a sensitive action, and the trust of a catalog the app passes in.
 
 - Import: `import GenerativeView from '@aziontech/ui/generative-view'`
 - Category: ai · Surface: app · Structure: monolithic
@@ -14521,6 +14531,7 @@ never read as new.
 - **Unknown component** — the same notice, titled `{component} isn't available here`, text `generativeView.unknownIssue`.
 - **Load failure** — a loader that rejects: titled `{component} couldn't be loaded`, text `generativeView.loadErrorIssue`.
 - **Render failure** — a component that throws: its node's boundary shows `{component} can't be shown` with `generativeView.renderErrorIssue`; the error does not propagate.
+- **Held media** — a valid node with a media source shows the held `Alert` (`severity="info"`, `size="small"`, `role="status"`) titled `generativeView.remoteTitle` with `generativeView.remoteIssue` and the `generativeView.remoteLoad` action, until the reader loads it (see Remote media). Nothing is fetched while it is held.
 - **Too large** — one notice for the view, `This view is too large to show`, no node drawn.
 - **Empty** — an empty tree renders the root with `data-empty`, no content and no role (the message text carries the answer; an app that needs an `EmptyState` checks `tree.length`). While `streaming`, one pending block.
 - **Actions** — a valid node keeps its component's `disabled` and `loading`; a pending node's control is not drawn, so a half-written node fires nothing.
@@ -15880,7 +15891,7 @@ Composed DS components: `dropdown-menu` (`Trigger`, `Group`, `Item`)._
 
 # Streaming Response
 
-> Renders a model's Markdown as it streams in (AI Elements Response / Streamdown), safely. The content is parsed by a small Markdown parser into a tree and rendered with Vue elements — never `v-html` — so raw HTML in model output shows as text, `javascript:`, `data:` and protocol-relative links are dropped (only `http(s)`, `mailto`, `tel`, relative and `#` links survive, checked by the shared `safeHref`), and images render as their alt text. It covers what responses use: paragraphs, headings, bold, italic, inline code, links, lists (nested by indenting an item's lines under it, to any depth), block quotes, GFM tables, rules, fenced code (rendered with `CodeBlock`, copyable) and maths (OD-1129-16): `$…$` and `\(…\)` inline, `$$…$$` and `\[…\]` as a centred display block, drawn by KaTeX (`htmlAndMathml` output: the visual HTML is `aria-hidden` and the MathML beside it is what a screen reader reads; `trust: false`, so a formula can never add links, classes or styles). KaTeX and its stylesheet are one lazy chunk (`katex-renderer`) that loads the first time a formula mounts, never with the component; until it lands, and in the server render, the formula shows its TeX source in `var(--text-muted)`. A formula KaTeX cannot parse shows its source in `var(--text-danger)` and never throws. A `$` before a digit or a space never opens maths, so prices stay text (`$5 and $10`); `\$` is a literal dollar. Incomplete Markdown is tolerated while streaming: an unclosed `**` renders bold to the end, an unclosed code fence stays a plain `<pre>` until it closes (no highlighting churn), and a half-written link shows its text only. Text renders at the prose reading size (`.text-body-prose-md`, 16 px on 26 px lines, ChatGPT's answer size) with a full step (`--spacing-md`) between blocks, the plain answer column of a chat. Headings are bold, one step larger than the text, 24 px below the block above and 8 px above their first line: `#` at `.text-heading-md`, every deeper level at `.text-body-lg`. Lists indent 32 px from `sm` (24 px on a phone) with no extra gap between items. Inline code is `.text-label-code-md` (14 px) in medium weight. A fenced code block is a filled `CodeBlock` card at `size="medium"` (14 px code on 22 px rows, OD-1129-14) with the language and copy in a sticky header, the same while the fence is still open. Numbered citations become `Citation` chips resolved against `sources`: `[1]` one chip with the site's mark and name, and a run of markers (`[1][2]`, `[1] [2]`, `[1, 2]`) one chip with `+1` whose card pages through both sources. A blinking caret marks the end while `streaming`; the region is `aria-busy` until the stream ends.
+> Renders a model's Markdown as it streams in (AI Elements Response / Streamdown), safely. The content is parsed by a small Markdown parser into a tree and rendered with Vue elements — never `v-html` — so raw HTML in model output shows as text, `javascript:`, `data:` and protocol-relative links are dropped (only `http(s)`, `mailto`, `tel`, relative and `#` links survive, checked by the shared `safeHref`), and images render as their alt text. It covers what responses use: paragraphs, headings, bold, italic, inline code, links, lists (nested by indenting an item's lines under it, to any depth), block quotes, GFM tables, rules, fenced code (rendered with `CodeBlock`, copyable) and maths (OD-1129-16): `$…$` and `\(…\)` inline, `$$…$$` and `\[…\]` as a centred display block, drawn by KaTeX (`htmlAndMathml` output: the visual HTML is `aria-hidden` and the MathML beside it is what a screen reader reads; `trust: false`, so a formula can never add links, classes or styles). A formula draws inside its own box: an inline formula has paint containment and a display formula clips in its scroller, so a kern, `\raisebox` or `\rule` cannot paint over the text or controls around it. KaTeX and its stylesheet are one lazy chunk (`katex-renderer`) that loads the first time a formula mounts, never with the component; until it lands, and in the server render, the formula shows its TeX source in `var(--text-muted)`. A formula KaTeX cannot parse shows its source in `var(--text-danger)` and never throws. A `$` before a digit or a space never opens maths, so prices stay text (`$5 and $10`); `\$` is a literal dollar. Incomplete Markdown is tolerated while streaming: an unclosed `**` renders bold to the end, an unclosed code fence stays a plain `<pre>` until it closes (no highlighting churn), and a half-written link shows its text only. Text renders at the prose reading size (`.text-body-prose-md`, 16 px on 26 px lines, ChatGPT's answer size) with a full step (`--spacing-md`) between blocks, the plain answer column of a chat. Headings are bold, one step larger than the text, 24 px below the block above and 8 px above their first line: `#` at `.text-heading-md`, every deeper level at `.text-body-lg`. Lists indent 32 px from `sm` (24 px on a phone) with no extra gap between items. Inline code is `.text-label-code-md` (14 px) in medium weight. A fenced code block is a filled `CodeBlock` card at `size="medium"` (14 px code on 22 px rows, OD-1129-14) with the language and copy in a sticky header, the same while the fence is still open. Numbered citations become `Citation` chips resolved against `sources`: `[1]` one chip with the site's mark and name, and a run of markers (`[1][2]`, `[1] [2]`, `[1, 2]`) one chip with `+1` whose card pages through both sources. A blinking caret marks the end while `streaming`; the region is `aria-busy` until the stream ends.
 
 - Import: `import StreamingResponse from '@aziontech/ui/streaming-response'`
 - Category: ai · Surface: app · Structure: monolithic
@@ -16714,7 +16725,7 @@ _None. Exports: `"./tool-call"`; type `ToolCallStatus`. Composed DS components: 
 
 | Event | Payload | Notes |
 | --- | --- | --- |
-| `point-click` | `(event: MouseEvent \| KeyboardEvent, point: ChartPoint)` | Click or tap on the plot, or Enter / Space on the focused chart, at the active index (a tap with no active index uses the point under the finger). `point` carries the index, the label and every visible series value. |
+| `point-click` | `(event: MouseEvent \| KeyboardEvent, point: ChartPoint)` | Click or tap on the plot, or Enter / Space on the focused chart, at the active index (a tap with no active index uses the point under the finger). A drag that selected a span with a `Chart.Brush` does not fire it, as Enter on a drafted span does not. `point` carries the index, the label and every visible series value. |
 | `legend-toggle` | `(event: MouseEvent, series: ChartSeries)` | A legend entry toggled; `series` is the consumer's own series object. |
 | `retry` | `(event: MouseEvent)` | The Try again button of the failed placeholder was pressed. The button shows only while `error` is set and the consumer listens to this event; refetch here. |
 
@@ -17458,7 +17469,7 @@ The root `chart-card.vue` renders a `div` with `role="group"` and the card surfa
 
 ## Accessibility
 
-- The dial is `role="meter"` with `aria-valuemin`, `aria-valuemax`, `aria-valuenow` and `aria-valuetext` (the formatted value, then the band name: `93%, Critical`).
+- The dial is `role="meter"` with `aria-valuemin`, `aria-valuemax`, `aria-valuenow` and `aria-valuetext` (the formatted value, then the band name: `93%, Critical`). `aria-valuenow` is clamped to `min`…`max`, as ARIA range roles require, while `aria-valuetext` and the visible figure carry the real reading (an over-quota `130%`).
 - Named by `ariaLabel`, else by `label`, else by the enclosing ChartCard title (`aria-labelledby`); described by the range (`Range 0 to 100`).
 - The SVG is `aria-hidden`; the meaning never rests on color alone — the band name is read and shown with the value.
 - The meter is not focusable: it has no interaction (the value is reachable as text).
@@ -17769,7 +17780,7 @@ The root `chart-card.vue` renders a `div` with `role="group"` and the card surfa
 - `data-loading` mirrors `loading`; `data-variant` mirrors `variant` (`mono` | `sans`)
 - `data-grouped` is set when the tile sits in a `StatTileGroup` (injected, no prop): the tile drops its own border, radius and surface, draws its end and bottom edges as the cell dividers, and aligns the delta to the end of the figure row
 - The figure row is laid out from the tile's width alone, never from the figure's: from `var(--container-3xs)` (256px) of tile width the delta stays on the figure line (its label truncates), and below it the delta sits under the figure. A web font arriving after first paint therefore never re-wraps the row and shifts the page
-- `data-carded` is set when the tile sits in a `ChartCard` and not in a group (injected, no prop): the card owns the only frame, so the tile drops its border, radius and surface; use an unpadded `ChartCard.Content`
+- `data-carded` is a fallback, not a placement to build: a tile never sits in a `ChartCard` (decision A5-F05-4; it is its own small surface). If one is placed there anyway, outside a group, the tile sets `data-carded` (injected, no prop) and drops its border, radius and surface, so the frame never doubles
 - `data-trend` on the delta: `good` | `bad` | `flat` — `flat` when the change rounds to zero
 - Responsive: the root is the `@container/stat-tile`; below `@3xs` of the tile the padding tightens to `--spacing-sm`.
 - Server render and hydration: the first render shows the final figure on the server and in the browser, so the two match and the HTML carries the value. The count-up from 0 starts on mount (skipped under `prefers-reduced-motion`); later changes count up from the previous value. The figure box keeps the final figure's width (an invisible copy of it sizes the box), so the count-up never rewraps the row or moves the sparkline.
@@ -17985,6 +17996,7 @@ The root `chart-card.vue` renders a `div` with `role="group"` and the card surfa
 - `data-loading` mirrors `loading`
 - `data-severity` on each block: `success` | `warning` | `danger` | `info` | `none`
 - `data-active` on the active block; `data-dimmed` on every other block while one is active
+- New `items` keep the active block (a poll that returns the same periods leaves the readout and `v-model:active-index` alone); it clears to `null` only when its index no longer exists or the item at that index has a different `id`
 - `data-state="open|closed"` on the readout: `open` while a block is active; `data-moving` while it follows from one block to the next
 
 - Its root carries `data-plain-ground`: it is content that must sit on a plain ground, so a `Texture` beside it hides itself, and the texture-backdrop check blocks placing it on a textured band (a texture is a backdrop for text only, RV-T2-1).
@@ -18073,7 +18085,7 @@ The root `chart-card.vue` renders a `div` with `role="group"` and the card surfa
 ## Do
 
 - Put the source on each tab's `code`. There is no top-level `code` prop, and a tab without a `value` or a `code` is dropped.
-- Set `language` on every tab. Only JavaScript/TypeScript, shell, HCL, GraphQL and Markdown are tokenised; anything else renders as flat text.
+- Set `language` on every tab. JavaScript/TypeScript, shell, HCL, GraphQL, JSON/JSONC, SQL, Python and Markdown are tokenised; anything else, and a block with no `language`, renders as flat text (a `#` or `//` line comment still takes the comment colour) and its label header reads `codeBlock.plainText` ("Text").
 - Use `default-value` for the initial tab, and `v-model` only when something outside the block must follow the selected tab.
 - Prefer `original` to a hand-written `lineChanges` list whenever both versions are at hand: the diff stays right when either version changes. Keep `unified` in narrow columns and use `split` where the block has room for two columns of code.
 - Set `:copyable="false"` on decorative blocks, and `:bordered="false"` when the block sits inside a surface that already frames it.
@@ -18106,7 +18118,7 @@ The root `chart-card.vue` renders a `div` with `role="group"` and the card surfa
 | `defaultValue` | `string` | `undefined` | false | Initial active tab when uncontrolled. |
 | `code` | `string` | `''` | false | Code of a single snippet, used when `tabs` is empty. |
 | `language` | `string` | `''` | false | Language of the single `code` snippet (highlighting and the label header). |
-| `showLineNumbers` | `boolean` | `true` | false | Shows a fixed-width gutter with zero-padded line numbers before each code line (the same name as `code-editor`). |
+| `showLineNumbers` | `boolean` | `true` | false | Shows a gutter with zero-padded line numbers, as wide as the widest number (at least two digits, right-aligned, tabular figures), before each code line (the same name as `code-editor`). |
 | `copyAriaLabel` | `string` | `''` | false | Accessible name for the copy control (forwarded to CopyButton's aria-label). Empty uses the locale catalog (`Copy code`). |
 | `copyable` | `boolean` | `undefined` | false | Shows the copy control. Unset, a `code` block shows it and an `output` block does not; turn it off for a decorative block nobody copies from. |
 | `type` | `'code' \| 'output'` | `'code'` | false | What the block holds: `code` the reader runs or reads, or `output` — what a command prints — drawn flat and muted under an "Output" label, without a copy control. |
@@ -18304,11 +18316,11 @@ Code content scrolls inside `@aziontech/ui/scroll-area` (`orientation="both"`, c
 | Prop | Type | Default | Required | Description |
 | --- | --- | --- | --- | --- |
 | `language` | `string` | `'plaintext'` | false | Monaco language id (`javascript`, `typescript`, `json`, `sql`, `lua`, `yaml`…). The fallback ignores it. |
-| `loader` | `() => Promise<CodeEditorMonaco>` | `undefined` | false | Loads Monaco lazily; without it the plain editor is the editor. |
+| `loader` | `() => Promise<CodeEditorMonaco>` | `undefined` | false | Loads Monaco lazily; without it the plain editor is the editor. Read once, at mount. |
 | `readonly` | `boolean` | `false` | false | The code can be read, selected and copied but not changed. |
 | `disabled` | `boolean` | `false` | false | Locks the editor; it leaves the tab order. |
 | `invalid` | `boolean` | `false` | false | Paints the danger border; also set by a surrounding `Field`. |
-| `diff` | `boolean` | `false` | false | Shows `original` beside the value as a side-by-side diff. |
+| `diff` | `boolean` | `false` | false | Shows `original` beside the value as a side-by-side diff. A change remounts Monaco. |
 | `original` | `string` | `''` | false | The left side of the diff. |
 | `markers` | `CodeEditorMarker[]` | `[]` | false | Diagnostics shown on their lines and in the problems list. |
 | `height` | `string` | `'16rem'` | false | CSS height of the editing area. |
@@ -18316,7 +18328,7 @@ Code content scrolls inside `@aziontech/ui/scroll-area` (`orientation="both"`, c
 | `bordered` | `boolean` | `true` | false | Draws the frame: border, corner radius and an offset focus ring. Off, the editor sits flush in its pane. |
 | `showLineNumbers` | `boolean` | `true` | false | Shows the line-number gutter. |
 | `padLineNumbers` | `boolean` | `false` | false | Zero-pads line numbers to two digits (01, 02…), as the console's full-page function and arguments editors do. |
-| `path` | `string` | `''` | false | Model path for Monaco language services (`index.ts`, `args.json`). |
+| `path` | `string` | `''` | false | Model path for Monaco language services (`index.ts`, `args.json`). A change remounts Monaco. |
 | `schema` | `Record<string, unknown>` | `undefined` | false | JSON Schema the value is checked against when `language` is `json` and Monaco is loaded. |
 | `ariaLabel` | `string` | `''` | false | Accessible name when no `Field` label names it. Empty uses the locale catalog. |
 | `modelValue` | `string` | `''` | false | Two-way value (`v-model`). |
@@ -18359,7 +18371,8 @@ _none_ — monolithic. The gutter, the fallback textarea, the Monaco host, the t
 
 - Visible focus: the frame shows `focus-within:ring-2 ring-(--ring-color)` for both editors; a borderless editor draws the same ring inset.
 - Keyboard map (plain editor): typing edits; `Tab` inserts two spaces and `Shift+Tab` removes them at the line start; `Escape` releases the trap so the next `Tab` / `Shift+Tab` leaves the editor (WCAG 2.1.2); the problems list buttons move the caret to the marker's line. Monaco runs in tab-focus mode by default, so `Tab` moves focus out unless the user toggles it with `Ctrl+M`.
-- ARIA: the textarea is a native multi-line text box named by the `Field` label or `ariaLabel`; `aria-invalid`, `aria-readonly` and `aria-describedby` (the field's description plus the problems summary); the gutter is `aria-hidden`; the problems list is a named list; the problem count is a polite `status`.
+- ARIA: the textarea is a native multi-line text box named by the `Field` label or `ariaLabel`; `aria-invalid`, `aria-readonly` and `aria-describedby` (the field's description plus the problems summary); the gutter is `aria-hidden`; the problems list is a named list; the problem count is a polite `status`. Monaco's input carries the same wiring once it loads: the `Field` id (so the label still names it), `aria-describedby` and `aria-invalid`, updated when the field changes; disabled, it gets `tabindex="-1"` and leaves the tab order as the textarea does.
+- Focus and caret survive a remount: when Monaco takes over from a focused plain editor, and when a change to `diff` or `path` remounts Monaco (the editor kind and the model URI are fixed at creation), the new editor gets the caret, the scroll position and the focus back. `loader` is read once, at mount: an inline arrow in a parent template is a new function on every render and would otherwise remount Monaco on each one.
 - Diagnostics are never colour only: each one is a list item with its line and severity in text. A problem message wraps onto as many lines as it needs (never truncated), so the full fix text reads on a phone. Schema problems reach the user through Monaco's own hover and, when the app shows them, through `markers-change` in a `Field.Error`.
 - Contrast ≥4.5:1: code and line numbers use the code syntax tokens tuned for both themes.
 - Forced colors: the frame keeps a system border and the gutter marker becomes a system glyph colour.
@@ -18429,7 +18442,7 @@ _none_ — monolithic. The gutter, the fallback textarea, the Monaco host, the t
 - For a run log, give each line a `level` and put the run offset (`120 ms`, `1.24 s`) in `time`; pass the levels the run can print as `levels` so every level is offered even when it has no line yet. Bind `v-model:level` when the app needs the chosen level.
 - Bind `v-model:search` and `v-model:level` when the app needs the filter state; otherwise leave them unbound and the header manages them.
 - Set `:bordered="false"` when the log sits inside a surface that already frames it (an accordion panel, a drawer).
-- The copy control hides while `disabled` or `loading`, or when there is nothing to copy; listen to `@copy` for the copied text instead of reading the clipboard.
+- The copy control hides while `loading` or in error, and stays in place but disabled while `disabled` or when there is nothing to copy; listen to `@copy` for the copied text instead of reading the clipboard.
 - Use the header's `start` / `end` / `search` slots and the footer's default slot to add actions, rather than rebuilding the toolbar.
 
 ## Don’t
@@ -18524,7 +18537,7 @@ LogViewer ships its sub-components attached to the root (`LogViewer.Header`, `Lo
 - The loading state uses `role="status"` with `aria-live="polite"`; the spinner is `aria-hidden` (from the Spinner component) and the `loadingLabel` text conveys status.
 - `motion-reduce:transition-none` on every motion-bearing class.
 - LogViewer.Steps: each step is an `Accordion` item (a button with `aria-expanded`); the status glyph is `aria-hidden` and the status is in the trigger's text (`sr-only`), so it is never colour or shape only; the view switch is a named `ToggleGroup`; the progress bar is a `progressbar` named `Run progress`.
-- Touch target: level toggles (the `warn` shortcut included) stay 32 px high at every width, so the toolbar keeps its size on a phone; on `pointer: coarse` an invisible layer extends each one's hit area to 44 px tall; the copy control uses CopyButton `size="small"` (28×28 px) to match CodeBlock — a justified deviation for the compact overlay.
+- Touch target: level toggles (the `warn` shortcut included) stay 28 px high at every width, so the toolbar keeps its size on a phone; on `pointer: coarse` an invisible layer extends each one's hit area to 44 px tall; the copy control uses CopyButton `size="small"` (28×28 px) to match CodeBlock — a justified deviation for the compact overlay.
 
 ## Examples
 
@@ -18675,7 +18688,7 @@ LogViewer ships its sub-components attached to the root (`LogViewer.Header`, `Lo
 - Event markers are decorative; a row with events is named with their count, and the details list each event with its time. The slowest flag is named in the row (`Slowest`) and shown as a Tag in the details. The critical path lines are decorative; a span on the path is named in its row (`Critical path`), shown as a Tag in the details with its time on the path, so the path never depends on the line alone.
 - Rows are 36 px high (44 px on `pointer: coarse`).
 - Colour is never the only signal: a failed span also carries an icon in the row and a Failed tag in the details.
-- Contrast ≥4.5:1 from the semantic text tokens; duration labels use the `-foreground` tokens of their status.
+- Contrast ≥4.5:1 from the semantic text tokens; a duration inside its bar uses the `-foreground` token of its status (text on its own fill); beside the bar, on the surface, it is `--text-default` or `--text-danger`, as is the failure message in the details, never a `-foreground`.
 - WAI-ARIA patterns: `treegrid` (the waterfall and tree views, focus on rows). Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Examples
@@ -21849,7 +21862,7 @@ Exports: `./message-thread` → `index.ts`, `./message-thread-root` → `message
 
 # Pricing Card
 
-> One tier of a pricing table: what it is called, what it costs, what that price includes, and the one action that moves the account onto it. The card owns the typographic hierarchy of a price — an overline plan name, the amount as the headline figure, and the billing caveat under it in muted body copy — so a row of tiers reads as a comparison rather than as three differently-typeset cards. `actionsPosition` is the axis that decides which of the two compositions the card is. **`bottom`** is the compact tier: the name, a `medium` amount and the caveat stack at the top, the action follows, and the slot sits under it — a card sized by its own content, for a row of tiers a reader scans. With nothing in the default slot the `bottom` card renders no slot region at all, so it ends at its action instead of under an empty band. **`middle`** is the full tier: the amount becomes the `large` headline figure, the caveat moves up to `body-md`, the slot grows to fill the card, and the action is pinned to the bottom edge so a row of `middle` cards has its buttons on one line whatever each tier's feature list holds. The `middle` slot reserves a 160px band (`min-h-40`) only with `equalHeight`; a lone card is sized by what it holds. The built-in action is `outline` (`bottom`) or `secondary` (`middle`); on the card that shows its tag (`showTag`, the tier the row singles out, such as Popular) it is `primary`, so the recommended plan carries the one filled button in the row. The default period is `/ month`: `/ mon` read as Monday. `variant` decides only whether the card draws its own surface (`contained`) or sits on the one behind it (`ghost`); it never changes the composition. The name, the amount and the caveat are **one column**, capped at `--container-xs` (348px) rather than at the card's full width: the caveat is a sentence about the price directly above it, so it wraps on the price's measure. The cap shipped as `--container-3xs` (256px) — two rungs down the ladder, and too narrow for the copy it holds. 256px sets `body-md` at roughly 33 characters, under the 45–75 a prose measure wants, and all three billing caveats on the sample pricing page (66, 69 and 84 characters) ran to three lines there. At 348px the measure is ~46 characters and the same three set in two, while the card's own content box at 1440 is 413px — so the caveat is still held to the price's column instead of the card's. The card carries **one** prose region — the pricing caveat, below the amount. It used to carry a second paragraph above the amount as well, and with `equalHeight` reserving a band for each, a row of tiers showed two two-line muted blocks around every price doing the same visual job. The Figma component (`3605:2260`) has a single prose region, `Pricing Details`, positioned below the amount, so that is the one the card keeps; a tier's positioning sentence belongs to whatever the consumer puts in the slot. `equalHeight` makes a ROW of cards read as one comparison. Every region is content-sized by default, which is right for a single card and wrong for three side by side — a tier with a two-line caveat and a tier with none put their feature lists on different lines, and the reader has to re-find the row in every column. It reserves **three** lines for the caveat, in `lh` so the reservation follows the type token rather than a hard-coded height. Three is the design's 64px band expressed in whole lines of the region's own token (`body-md` is a 22px line box, so `3lh` is 66px; `2lh` is 44px and twenty short) — it shipped as `2lh`, and the shortfall stayed invisible until a tier's caveat ran to three lines at the region's then-256px measure, overflowed the band, and pushed that column's feature list 22px below the other two. Opt-in, because reserving empty lines is wrong for a lone card; set it on every card in the row. The reservation (the caveat's three lines and the `middle` slot's 160px band) holds from the `md` breakpoint up, where the cards sit side by side; below it the cards stack in one column and nothing is reserved. A caveat past three lines still pushes the row down, like any overflow. The plan title is an **overline** (`.text-overline-md` on an `<h3>`): the token carries the display face, the uppercase transform and the widest tracking step, so the tier reads as a label on the card rather than as a title competing with the price beneath it. It stays an `<h3>` for the document outline — the tier is the section heading — while looking like an overline. There is no built-in plan name: set `title` on every card. When the price already names the plan (`value` equals `title`, ignoring case and spaces, as `Free` over `Free`), the overline is visually hidden (`data-in-price`, `sr-only`): the heading stays in the outline for a screen reader, and the card stops printing the plan name twice.
+> One tier of a pricing table: what it is called, what it costs, what that price includes, and the one action that moves the account onto it. The card owns the typographic hierarchy of a price — an overline plan name, the amount as the headline figure, and the billing caveat under it in muted body copy — so a row of tiers reads as a comparison rather than as three differently-typeset cards. `actionsPosition` is the axis that decides which of the two compositions the card is. **`bottom`** is the compact tier: the name, a `medium` amount and the caveat stack at the top, the action follows, and the slot sits under it — a card sized by its own content, for a row of tiers a reader scans. With nothing in the default slot the `bottom` card renders no slot region at all, so it ends at its action instead of under an empty band. **`middle`** is the full tier: the amount becomes the `large` headline figure, the caveat moves up to `body-md`, the slot grows to fill the card, and the action is pinned to the bottom edge so a row of `middle` cards has its buttons on one line whatever each tier's feature list holds. The `middle` slot reserves a 160px band (`min-h-40`) only with `equalHeight`; a lone card is sized by what it holds. The built-in action is `outline` (`bottom`) or `secondary` (`middle`); on the card that shows its tag (`showTag`, the tier the row singles out, such as Popular) it is `primary`, so the recommended plan carries the one filled button in the row. The default period is `/ month`: `/ mon` read as Monday. The three built-in strings (tag `Popular`, period `/ month`, action `Label`) come from the shared locale catalog (`pricingCard.tag`, `pricingCard.perMonth`, `pricingCard.action` in `en`, `es` and `pt-BR`), so a Spanish or Portuguese app shows its own words; a prop that is set always wins. `variant` decides only whether the card draws its own surface (`contained`) or sits on the one behind it (`ghost`); it never changes the composition. The name, the amount and the caveat are **one column**, capped at `--container-xs` (348px) rather than at the card's full width: the caveat is a sentence about the price directly above it, so it wraps on the price's measure. The cap shipped as `--container-3xs` (256px) — two rungs down the ladder, and too narrow for the copy it holds. 256px sets `body-md` at roughly 33 characters, under the 45–75 a prose measure wants, and all three billing caveats on the sample pricing page (66, 69 and 84 characters) ran to three lines there. At 348px the measure is ~46 characters and the same three set in two, while the card's own content box at 1440 is 413px — so the caveat is still held to the price's column instead of the card's. The card carries **one** prose region — the pricing caveat, below the amount. It used to carry a second paragraph above the amount as well, and with `equalHeight` reserving a band for each, a row of tiers showed two two-line muted blocks around every price doing the same visual job. The Figma component (`3605:2260`) has a single prose region, `Pricing Details`, positioned below the amount, so that is the one the card keeps; a tier's positioning sentence belongs to whatever the consumer puts in the slot. `equalHeight` makes a ROW of cards read as one comparison. Every region is content-sized by default, which is right for a single card and wrong for three side by side — a tier with a two-line caveat and a tier with none put their feature lists on different lines, and the reader has to re-find the row in every column. It reserves **three** lines for the caveat, in `lh` so the reservation follows the type token rather than a hard-coded height. Three is the design's 64px band expressed in whole lines of the region's own token (`body-md` is a 22px line box, so `3lh` is 66px; `2lh` is 44px and twenty short) — it shipped as `2lh`, and the shortfall stayed invisible until a tier's caveat ran to three lines at the region's then-256px measure, overflowed the band, and pushed that column's feature list 22px below the other two. Opt-in, because reserving empty lines is wrong for a lone card; set it on every card in the row. The reservation (the caveat's three lines and the `middle` slot's 160px band) holds from the `md` breakpoint up, where the cards sit side by side; below it the cards stack in one column and nothing is reserved. A caveat past three lines still pushes the row down, like any overflow. The plan title is an **overline** (`.text-overline-md` on an `<h3>`): the token carries the display face, the uppercase transform and the widest tracking step, so the tier reads as a label on the card rather than as a title competing with the price beneath it. It stays an `<h3>` for the document outline — the tier is the section heading — while looking like an overline. There is no built-in plan name: set `title` on every card. When the price already names the plan (`value` equals `title`, ignoring case and spaces, as `Free` over `Free`), the overline is visually hidden (`data-in-price`, `sr-only`): the heading stays in the outline for a screen reader, and the card stops printing the plan name twice.
 
 - Import: `import PricingCard from '@aziontech/ui/pricing-card'`
 - Category: content · Surface: app · Structure: monolithic
@@ -21890,16 +21903,16 @@ Exports: `./message-thread` → `index.ts`, `./message-thread-root` → `message
 | `pricingDetails` | `string` | `''` | false | Caveat under the price, such as the billing terms. |
 | `showPricingDetails` | `boolean` | `true` | false | Shows the pricing details line. |
 | `showTag` | `boolean` | `false` | false | Shows the tag beside the plan name. |
-| `tagLabel` | `string` | `'Popular'` | false | Text of the tag beside the plan name. |
+| `tagLabel` | `string` | `undefined` | false | Text of the tag beside the plan name. Absent uses the locale catalog (`pricingCard.tag`, `Popular`). |
 | `equalHeight` | `boolean` | `false` | false | Reserves the caveat's band so a row of cards aligns row-for-row from the medium breakpoint, where cards sit side by side. Set it on every card in the row. |
 | `actionsPosition` | `'bottom' \| 'middle'` | `'bottom'` | false | Composition of the card: `bottom` stacks the actions under the price, `middle` puts the price and actions between the header and the default slot. |
 | `variant` | `'contained' \| 'ghost'` | `'contained'` | false | Whether the card draws its own surface: `contained` has a border and a surface, `ghost` sits on the page. |
 | `value` | `string` | `'20'` | false | Price amount, already formatted, without the currency symbol. |
 | `prefix` | `string` | `'$'` | false | Text before the amount, usually the currency symbol. |
-| `suffix` | `string` | `'/ month'` | false | Text after the amount, usually the billing period. |
+| `suffix` | `string` | `undefined` | false | Text after the amount, usually the billing period. Absent uses the locale catalog (`pricingCard.perMonth`, `/ month`). |
 | `showPrefix` | `boolean` | `true` | false | Shows the prefix. |
 | `showSuffix` | `boolean` | `true` | false | Shows the suffix. |
-| `actionLabel` | `string` | `'Label'` | false | Label of the default action button. |
+| `actionLabel` | `string` | `undefined` | false | Label of the default action button. Absent uses the locale catalog (`pricingCard.action`, `Label`); an empty string renders no button. |
 | `animated` | `boolean` | `false` | false | Fades the old price out and the new one in when the price changes, such as on a billing-period switch. |
 
 ## Slots
@@ -23295,7 +23308,7 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 
 ## v-model
 
-- **`v-model:selected-keys`** — `string[]`, default `[]`. Keys (`item[itemKey]`) of the selected cards; keys of items not on the current page are kept.
+- **`v-model:selected-keys`** — `string[]`, default `[]`. Keys (`item[itemKey]`) of the selected cards; keys of items not on the current page are kept. The select-all is scoped to the page: it checks and toggles the cards rendered (`items`), and its label says so (`Select all on this page`), so a paged list never claims more than it selects.
 
 ## States
 
@@ -23645,7 +23658,7 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 
 # Data Table
 
-> The data-driven table: pass `data` + `columns` and it renders the header, rows, selection, sorting, empty / loading / error states itself, through the same `Table` parts (`Table.Header`, `Table.Row`, `Table.HeadCell`, `Table.Cell`), so its markup, tokens and accessibility are those of `table`. The headless **`@tanstack/vue-table`** engine lives here and only here: a hand-composed `Table` never loads it. A top **toolbar band** (`title` / `toolbar` / `filters` slots) sits above the scroll viewport for a title, the context-aware `Table.*` toolbar parts (search, filter, export, refresh, live) and removable filter chips; the `toolbar` and `filters` slots are scoped with the TanStack `table` instance so the consumer can drive filtering, global search and column visibility through the table's own methods. Optional features are **companion parts** that read the table's context (`compound-api.md`, CODE_QUALITY 3.4): `DataTablePagination` in the `footer` slot pages the rows with `Pagination`, `DataTableLoadMore` in the `load-more` slot asks for the next rows, and the toolbar parts own the search text, the structured filters, the live tail and the export rows. A root-only table loads none of them. **Engine.** DataTable is driven by **`@tanstack/vue-table`** (`useVueTable` + `getCoreRowModel` / `getSortedRowModel` / `getFilteredRowModel` / `getPaginationRowModel`), covering sorting, pagination, row selection, column visibility, and global filtering — client- and server-side (`manualSorting` / `manualFiltering` on the root, `manual` on `DataTablePagination`). It is a pure-logic library (no markup/styles/positioning/animation), granted narrowly to the table family (this component and the editable `data-grid` that builds on it) per [`contributing/rules/dependencies.md`](https://github.com/aziontech/webkit/blob/main/contributing/rules/dependencies.md) § Exceptions; rendering stays 100% in our primitives. State is exposed via v-model in Azion UI shapes: `sorting`, `selectedKeys`, `columnVisibility` and `openKeys` on the root, `page` + `pageSize` on `DataTablePagination`, the search text on `TableSearch`, the structured filters on `TableFilter` and the live tail on `TableLiveButton`; the component adapts them to the engine internally, and `getSnapshot()` / `setSnapshot()` read and write all of them at once. `@tanstack/virtual` remains forbidden: the opt-in `virtual` mode windows the rows itself (spacer padding above and below the rendered slice, sized from a height index: each rendered row is measured with a `ResizeObserver`, rows not yet rendered take the average of the first rows measured (48 px before the first row is measured), and when a row above the rows in view changes height the scroll position moves by the same amount so the rows in view stay still). Without `virtual`, a list of more than 200 rows renders its first 50 rows and mounts the rest as a spacer below them nears the viewport (an `IntersectionObserver`), so a long page costs what is on screen. **Toolbar & imperative API.** The toolbar band composes context-aware controls that drive the table through the injected context with no wiring: `TableFilter` (the slot that hosts `FilterMenu` with `type="menu"`, or `PropertyFilter` with `type="property"`, over its `fields`), `FilterMenu.ChipGroup` with no `fields` in the `filters` slot (the applied fields of the menu type, labelled by the fields the mounted `TableFilter` registers), `CollectionPreferences` with no `columns` (visible columns and their order, written back on Confirm), `TableSearch` (the global text filter, `v-model`), `TableExportButton` (CSV download, `rows` for every match), `TableRefreshButton` and `TableLiveButton` (the live tail, `v-model`). Structured filters are a first-class model (`TableFilter` `v-model`, a `TableAppliedFilter[]` distinct from the free-text search) mapped to the TanStack column filters client-side, or emitted for a server refetch under `manualFiltering`. A `loading` prop renders skeleton rows for dynamic (server-side) data. The root exposes a **curated imperative API** via `defineExpose` (`reload`, `clearFilters`, `exportCsv`, `getSnapshot`, `setSnapshot`) so controls or logic outside the table can drive it through a template ref, and a serializable `TableStateSnapshot` (`sorting` / `page` / `pageSize` / `columnVisibility` / `columnOrder` / `globalFilter` / `filters`) is read with `getSnapshot()` and written back with `setSnapshot()` — the component stays router-agnostic, so the consuming app owns any URL / localStorage persistence. CSV serialization lives in a pure util at [`@aziontech/ui/utils/csv`](https://github.com/aziontech/webkit/blob/main/packages/ui/src/utils/csv.ts) (`toCsv` + `downloadCsv`). **Types** (declared in `injection-key.ts`, re-exported for consumers): `TableFilterOperator` = `'eq' | 'neq' | 'contains' | 'not-contains' | 'starts-with' | 'ends-with' | 'gt' | 'gte' | 'lt' | 'lte' | 'in' | 'not-in' | 'is-empty' | 'is-not-empty' | 'within' | 'between'` (`within` holds a period id — `24h`, `7d`, `30d`, `3m` — and matches dates inside that window ending now; `between` holds `[start, end]` epoch milliseconds, either one `''` for an open bound; both read the cell as a `Date`, a timestamp or a parseable date string); `TableFilterType` = `'menu' | 'property'`; `TableFilterField` = `{ id: string; label: string; type: 'text' | 'number' | 'select' | 'multi-select' | 'boolean' | 'date'; operators?: TableFilterOperator[]; options?: { label: string; value: string | number | boolean }[] }`; `TableAppliedFilter` = `{ field: string; operator: TableFilterOperator; value: string | number | boolean | Array<string | number>; label?: string }`; `TableStateSnapshot` = `{ sorting?: SortingState; page?: number; pageSize?: number; columnVisibility?: VisibilityState; columnOrder?: string[]; globalFilter?: string; filters?: TableAppliedFilter[] }` (every field optional so `setSnapshot` accepts a partial; JSON-serializable). **Collections.** `useCollection` (`@aziontech/ui/use-collection`) drives DataTable in both client and server modes: `tableProps` binds `data` (one page), `columns` (ordered by the saved preferences), `rowKey`, `loading`, `sorting`, `manualSorting` / `manualFiltering`, `selectable`, `selectedKeys`, `columnVisibility` and the three display preferences (`density`, `wrapLines`, `striped`) together with their update handlers, in one `v-bind`; `paginationProps` binds `DataTablePagination` (`v-bind="paginationProps" manual`: `page`, `total`, `pageSize`, `pageSizeOptions` and their handlers). The table keeps rendering one page; the composable owns filtering, sorting, paging and selection across pages, so `exportItems` given to `TableExportButton` `rows` hands the export every match rather than the page: in client mode the matching items (or every item for the `all` scope), in server mode what the collection's `exportAll` callback loads (the loaded page when there is none). **Cell presets and reordering.** The six `TableCell*` presets (each its own import, `@aziontech/ui/table-cell-<name>`) render the cells every list repeats, each inside a `#cell-<id>` slot: `TableCellLink` (a name that leaves the screen: an optional muted leading glyph (`icon`) for the provider or resource type, a 12 px external mark, a tooltip naming the destination, underline on hover, no mark without a destination; optional `+N` overflow through `OverflowCount` and a copy button pinned to the end edge), `TableCellId` (an identifier with its copy button), `TableCellStatus` (one semantic `Tag`), `TableCellTags` (as many tags as fit, the rest behind `+N`), `TableCellTime` (avatar of the author plus a relative time that updates every minute, or counts from the nearest `ConfigProvider`'s `now`, the absolute time on the tooltip and for screen readers; with no provider `now`, a server render prints the UTC date and the cell switches to the relative time once mounted, so hydration never mismatches) and `TableCellActions` (the row menu named after the row). `reorderable` adds a leading grip column: drag a grip with the pointer, or focus it and press Arrow Up, Arrow Down, Home or End; the table emits `update:data` with the reordered records and `reorder` with `{ from, to, row }`, announces every move in a polite status region and locks while a sort is applied; `rowReorderable` keeps chosen rows (a pinned default) in place.
+> The data-driven table: pass `data` + `columns` and it renders the header, rows, selection, sorting, empty / loading / error states itself, through the same `Table` parts (`Table.Header`, `Table.Row`, `Table.HeadCell`, `Table.Cell`), so its markup, tokens and accessibility are those of `table`. The headless **`@tanstack/vue-table`** engine lives here and only here: a hand-composed `Table` never loads it. A top **toolbar band** (`title` / `toolbar` / `filters` slots) sits above the scroll viewport for a title, the context-aware `Table.*` toolbar parts (search, filter, export, refresh, live) and removable filter chips; the `toolbar` and `filters` slots are scoped with the TanStack `table` instance so the consumer can drive filtering, global search and column visibility through the table's own methods. Optional features are **companion parts** that read the table's context (`compound-api.md`, CODE_QUALITY 3.4): `DataTablePagination` in the `footer` slot pages the rows with `Pagination`, `DataTableLoadMore` in the `load-more` slot asks for the next rows, and the toolbar parts own the search text, the structured filters, the live tail and the export rows. A root-only table loads none of them. **Engine.** DataTable is driven by **`@tanstack/vue-table`** (`useVueTable` + `getCoreRowModel` / `getSortedRowModel` / `getFilteredRowModel` / `getPaginationRowModel`), covering sorting, pagination, row selection, column visibility, and global filtering — client- and server-side (`manualSorting` / `manualFiltering` on the root, `manual` on `DataTablePagination`). It is a pure-logic library (no markup/styles/positioning/animation), granted narrowly to the table family (this component and the editable `data-grid` that builds on it) per [`contributing/rules/dependencies.md`](https://github.com/aziontech/webkit/blob/main/contributing/rules/dependencies.md) § Exceptions; rendering stays 100% in our primitives. State is exposed via v-model in Azion UI shapes: `sorting`, `selectedKeys`, `columnVisibility` and `openKeys` on the root, `page` + `pageSize` on `DataTablePagination`, the search text on `TableSearch`, the structured filters on `TableFilter` and the live tail on `TableLiveButton`; the component adapts them to the engine internally, and `getSnapshot()` / `setSnapshot()` read and write all of them at once. `@tanstack/virtual` remains forbidden: the opt-in `virtual` mode windows the rows itself (spacer padding above and below the rendered slice, sized from a height index: each rendered row is measured with a `ResizeObserver`, rows not yet rendered take the average of the first rows measured (48 px before the first row is measured), and when a row above the rows in view changes height the scroll position moves by the same amount so the rows in view stay still). Without `virtual`, a list of more than 200 rows renders its first 50 rows and mounts the rest as a spacer below them nears the viewport (an `IntersectionObserver`), so a long page costs what is on screen. **Toolbar & imperative API.** The toolbar band composes context-aware controls that drive the table through the injected context with no wiring: `TableFilter` (the slot that hosts `FilterMenu` with `type="menu"`, or `PropertyFilter` with `type="property"`, over its `fields`), `FilterMenu.ChipGroup` with no `fields` in the `filters` slot (the applied fields of the menu type, labelled by the fields the mounted `TableFilter` registers), `CollectionPreferences` with no `columns` (visible columns and their order, written back on Confirm), `TableSearch` (the global text filter, `v-model`), `TableExportButton` (CSV download, `rows` for every match), `TableRefreshButton` and `TableLiveButton` (the live tail, `v-model`). Structured filters are a first-class model (`TableFilter` `v-model`, a `TableAppliedFilter[]` distinct from the free-text search) mapped to the TanStack column filters client-side, or emitted for a server refetch under `manualFiltering`. A `loading` prop renders skeleton rows for dynamic (server-side) data. The root exposes a **curated imperative API** via `defineExpose` (`reload`, `clearFilters`, `exportCsv`, `getSnapshot`, `setSnapshot`) so controls or logic outside the table can drive it through a template ref, and a serializable `TableStateSnapshot` (`sorting` / `page` / `pageSize` / `columnVisibility` / `columnOrder` / `globalFilter` / `filters`) is read with `getSnapshot()` and written back with `setSnapshot()` — the component stays router-agnostic, so the consuming app owns any URL / localStorage persistence. CSV serialization lives in a pure util at [`@aziontech/ui/utils/csv`](https://github.com/aziontech/webkit/blob/main/packages/ui/src/utils/csv.ts) (`toCsv` + `downloadCsv`). **Types** (declared in `injection-key.ts`, re-exported for consumers): `TableFilterOperator` = `'eq' | 'neq' | 'contains' | 'not-contains' | 'starts-with' | 'ends-with' | 'gt' | 'gte' | 'lt' | 'lte' | 'in' | 'not-in' | 'is-empty' | 'is-not-empty' | 'within' | 'between'` (`within` holds a period id — `24h`, `7d`, `30d`, `3m` — and matches dates inside that window ending now; `between` holds `[start, end]` epoch milliseconds, either one `''` for an open bound; both read the cell as a `Date`, a timestamp or a parseable date string); `TableFilterType` = `'menu' | 'property'`; `TableFilterField` = `{ id: string; label: string; type: 'text' | 'number' | 'select' | 'multi-select' | 'boolean' | 'date'; operators?: TableFilterOperator[]; options?: { label: string; value: string | number | boolean }[] }`; `TableAppliedFilter` = `{ field: string; operator: TableFilterOperator; value: string | number | boolean | Array<string | number>; label?: string }`; `TableStateSnapshot` = `{ sorting?: SortingState; page?: number; pageSize?: number; columnVisibility?: VisibilityState; columnOrder?: string[]; globalFilter?: string; filters?: TableAppliedFilter[] }` (every field optional so `setSnapshot` accepts a partial; JSON-serializable). **Collections.** `useCollection` (`@aziontech/ui/use-collection`) drives DataTable in both client and server modes: `tableProps` binds `data` (one page), `columns` (ordered by the saved preferences), `rowKey`, `loading`, `sorting`, `manualSorting` / `manualFiltering`, `selectable`, `selectedKeys`, `columnVisibility` and the three display preferences (`density`, `wrapLines`, `striped`) together with their update handlers, in one `v-bind`; `paginationProps` binds `DataTablePagination` (`v-bind="paginationProps" manual`: `page`, `total`, `pageSize`, `pageSizeOptions` and their handlers). The table keeps rendering one page; the composable owns filtering, sorting, paging and selection across pages, so `exportItems` given to `TableExportButton` `rows` hands the export every match rather than the page: in client mode the matching items (or every item for the `all` scope), in server mode what the collection's `exportAll` callback loads (the loaded page when there is none). **Cell presets and reordering.** The six `TableCell*` presets (each its own import, `@aziontech/ui/table-cell-<name>`) render the cells every list repeats, each inside a `#cell-<id>` slot: `TableCellLink` (a name that leaves the screen: an optional muted leading glyph (`icon`) for the provider or resource type, a 12 px external mark, a tooltip naming the destination, underline on hover, no mark without a destination; optional `+N` overflow through `OverflowCount` and a copy button pinned to the end edge), `TableCellId` (an identifier with its copy button), `TableCellStatus` (one semantic `Tag`), `TableCellTags` (as many tags as fit, the rest behind `+N`), `TableCellTime` (avatar of the author plus a relative time that updates every minute, or counts from the nearest `ConfigProvider`'s `now`, the absolute time on the tooltip and for screen readers; with no provider `now`, a server render prints the UTC date and the cell switches to the relative time once mounted, so hydration never mismatches) and `TableCellActions` (the row menu named after the row). `reorderable` adds a leading grip column: drag a grip with the pointer, or focus it and press Arrow Up, Arrow Down, Home or End; the table emits `update:data` with the reordered records and `reorder` with `{ from, to, row }`, announces every move in a polite status region and locks while a sort is applied (the grip names the way out, and a third click on the sorted header, or its sort button, clears the sort: ascending → descending → unsorted); `rowReorderable` keeps chosen rows (a pinned default) in place.
 
 - Import: `import DataTable from '@aziontech/ui/data-table'`
 - Category: data · Surface: app · Structure: monolithic
@@ -23804,7 +23817,7 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 ## Accessibility
 
 - Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)` on the sort button and any interactive cell content.
-- Keyboard map: `Tab` focuses the sort button of each sortable column (one tab stop per column, as in the APG sortable table: the header cell itself is not focusable and carries `aria-sort`) and interactive cell content; `Enter`/`Space` on the sort button toggles the sort; row click is mouse/touch (no keyboard trap). The principal column still carries a real link or button (`TableCellLink`, or the `cell-<id>` slot with an anchor, as the Default example does), which keyboard and screen-reader users reach with `Tab` (WCAG 2.1.1).
+- Keyboard map: `Tab` focuses the sort button of each sortable column (one tab stop per column, as in the APG sortable table: the header cell itself is not focusable and carries `aria-sort`) and interactive cell content; `Enter`/`Space` on the sort button moves the sort one step (ascending, descending, then unsorted); row click is mouse/touch (no keyboard trap). The principal column still carries a real link or button (`TableCellLink`, or the `cell-<id>` slot with an anchor, as the Default example does), which keyboard and screen-reader users reach with `Tab` (WCAG 2.1.1).
 - Keyboard rows (the console keyboard standard, `rules/azion-ui-keyboard.md`): when the table has a `row-click` or a `row-remove` listener (or tree rows), body rows become one roving tab stop (one row `tabindex="0"`, the rest `-1`, the last focused row kept as the stop) with the same inset ring as tree rows. `Arrow Down` / `Arrow Up` move between rows, `Home` / `End` go to the first / last row, `Enter` emits `row-click` with the key press, `Space` toggles the row's selection when `selectable` allows it, and `Delete` / `Backspace` emits `row-remove` (never with `⌘`, `Ctrl`, `Alt` or `Shift` held). The links and buttons inside the rows leave the `Tab` order once focus enters the table (the WAI-ARIA grid model, A7-074), so the table is one stop however many controls a row holds: `Arrow Right` or `F2` on a row (or `Enter` when the row has no `row-click`) moves focus to its first visible control, `Arrow Right` / `Arrow Left` move between the row's controls (`Arrow Left` from the first returns to the row), `Arrow Down` / `Arrow Up` move to the control at the same place in the next / previous row (or that row), and `Esc` returns focus to the row. Tree rows keep `Arrow Right` / `Arrow Left` for expanding and use `F2`. A key a control handles itself (it calls `preventDefault`: the reorder grip, a menu trigger) and every key in a text field but `Esc` belong to that control. When the row that held focus leaves `data` and focus fell to the page (the delete was confirmed in a dialog that closed, or the row itself was focused), focus moves to the row now at its index, else the previous row, else the table element (`tabindex="-1"`, ring on `focus-visible`); it waits while a modal layer is open, and leaves focus alone when the person moved it elsewhere. Without those listeners body rows are not focusable. Tests: `data-table.test.ts` › keyboard rows.
 - ARIA and markup (`CODE_QUALITY.md` § 3.10, decision R1-TABLE-1): DataTable renders through the native `Table` parts. The grid element inside the scroll viewport (testid `<testid>__table`) is a `table` (with `role="treegrid"` for tree rows), not the root: the root also holds the toolbar, applied filters, the focusable scroll viewport, the stacked select-all, the empty state and the pagination, none of which may sit inside a `table`. Every `aria-*` attribute passed to `DataTable` (`aria-label`, `aria-labelledby`, `aria-describedby`…) is forwarded to that element, as are `aria-busy` (loading) and `aria-rowcount` (windowed); every other attribute stays on the root. The pagination is a plain region under the viewport (`DataTablePagination`, a `TableFooter`), and the `caption` slot renders as the table's `caption`. The header is a `thead`, the rows a `tbody` of `tr`, header cells `th` with `aria-sort` when sortable, body cells `td`; selected rows set `aria-selected`. Virtual rows put an `inert` spacer row before and after the rendered window (decision R1-TABLE-2), and the long-list placeholder is an `inert` row too, so neither reaches assistive technology.
 - Virtual rows keep their position for assistive technology: `aria-rowcount` on the `table` element (rows + header) and `aria-rowindex` on each rendered row.
@@ -23822,6 +23835,7 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
 
 ```vue
 <script setup>
+  import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import DataTable from '@aziontech/ui/data-table'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
   import DropdownMenuGroup from '@aziontech/ui/dropdown-menu-group'
@@ -23833,7 +23847,7 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
   import Tag from '@aziontech/ui/tag'
   import { ref } from 'vue'
 
-  const rows = [
+  const rows = ref([
     {
       id: '1001',
       name: 'Workload Alpha',
@@ -23867,7 +23881,7 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
       origins: 1,
       created: 'Dec 3, 2025, 10:00 AM'
     }
-  ]
+  ])
 
   const columns = [
     { accessorKey: 'name', header: 'Name' },
@@ -23892,67 +23906,104 @@ Composed DS components (relative imports): `help-panel` (root, `Header`), `butto
   const statusSeverity = (status) =>
     status === 'Active' ? 'success' : status === 'Degraded' ? 'warning' : 'danger'
 
-  const onRowClick = (_row) => {}
-  const onRowAction = (_payload) => {}
+  // The app's router: here a route line under the table, in the console `router.push`.
+  const route = ref('')
+  const pending = ref(null)
+  const confirming = ref(false)
+
+  const open = (row) => (route.value = `/workloads/${row.id}`)
+  const onRowClick = (row) => open(row)
+  const onRowAction = ({ row, value }) => {
+    if (value === 'view') open(row)
+    else if (value === 'edit') route.value = `/workloads/${row.id}/edit`
+    else if (value === 'duplicate') {
+      const id = String(Math.max(...rows.value.map((entry) => Number(entry.id))) + 1)
+      rows.value = [...rows.value, { ...row, id, name: `${row.name} (copy)` }]
+    } else if (value === 'delete') {
+      pending.value = row
+      confirming.value = true
+    }
+  }
+  const remove = () => {
+    rows.value = rows.value.filter((entry) => entry.id !== pending.value?.id)
+    confirming.value = false
+  }
 </script>
 
 <template>
-  <DataTable
-    :data="rows"
-    :columns="columns"
-    row-key="id"
-    sortable
-    bordered
-    v-model:sorting="sorting"
-    @row-click="onRowClick"
-  >
-    <template #cell-name="{ row, value }">
-      <TableCellLink
-        :label="value"
-        :to="`/workloads/${row.id}`"
-        destination="Workloads"
-      />
-    </template>
-    <template #cell-status="{ value }">
-      <Tag :severity="statusSeverity(value)">{{ value }}</Tag>
-    </template>
-    <template #header-actions>
-      <span class="sr-only">Actions</span>
-    </template>
-    <template #cell-actions="{ row }">
-      <DropdownMenuRoot @select="({ value }) => onRowAction({ id: row.id, action: { value } })">
-        <DropdownMenuTrigger>
-          <IconButton
-            icon="az az-ellipsis-vertical"
-            :aria-label="`Actions for ${row.name}`"
-            variant="ghost"
-            size="small"
-          />
-        </DropdownMenuTrigger>
-        <DropdownMenuGroup
-          v-for="(group, gi) in rowActionGroups"
-          :key="gi"
-        >
-          <DropdownMenuItem
-            v-for="option in group"
-            :key="option.value"
-            :value="option.value"
-            :label="option.label"
-            :severity="option.severity"
+  <div class="flex flex-col gap-(--spacing-sm)">
+    <DataTable
+      :data="rows"
+      :columns="columns"
+      row-key="id"
+      sortable
+      bordered
+      v-model:sorting="sorting"
+      @row-click="onRowClick"
+    >
+      <template #cell-name="{ row, value }">
+        <TableCellLink
+          :label="value"
+          :to="`/workloads/${row.id}`"
+          destination="Workloads"
+        />
+      </template>
+      <template #cell-status="{ value }">
+        <Tag :severity="statusSeverity(value)">{{ value }}</Tag>
+      </template>
+      <template #header-actions>
+        <span class="sr-only">Actions</span>
+      </template>
+      <template #cell-actions="{ row }">
+        <DropdownMenuRoot @select="(event, value) => onRowAction({ row, value })">
+          <DropdownMenuTrigger>
+            <IconButton
+              icon="az az-ellipsis-vertical"
+              :aria-label="`Actions for ${row.name}`"
+              variant="ghost"
+              size="small"
+            />
+          </DropdownMenuTrigger>
+          <DropdownMenuGroup
+            v-for="(group, gi) in rowActionGroups"
+            :key="gi"
           >
-            <template #leading
-              ><i
-                :class="option.icon"
-                aria-hidden="true"
-            /></template>
-          </DropdownMenuItem>
-        </DropdownMenuGroup>
-      </DropdownMenuRoot>
-    </template>
-    <template #footer>
-      <DataTablePagination :page-size="5" />
-    </template>
-  </DataTable>
+            <DropdownMenuItem
+              v-for="option in group"
+              :key="option.value"
+              :value="option.value"
+              :label="option.label"
+              :severity="option.severity"
+            >
+              <template #leading
+                ><i
+                  :class="option.icon"
+                  aria-hidden="true"
+              /></template>
+            </DropdownMenuItem>
+          </DropdownMenuGroup>
+        </DropdownMenuRoot>
+      </template>
+      <template #footer>
+        <DataTablePagination :page-size="5" />
+      </template>
+    </DataTable>
+    <p
+      v-if="route"
+      class="text-body-sm text-(--text-muted)"
+      data-testid="data-table-default-route"
+    >
+      Route: {{ route }}
+    </p>
+    <ConfirmDialog
+      v-model:open="confirming"
+      :title="`Delete ${pending?.name ?? 'workload'}`"
+      description="The workload stops serving traffic as soon as it is deleted. This cannot be undone."
+      confirm-label="Delete workload"
+      variant="danger"
+      @confirm="remove"
+    />
+  </div>
 </template>
 ```
 
@@ -24281,7 +24332,7 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 - A node title is a toggle button (`aria-pressed`) that selects it and lights its path, or a link when the node has `href`. A group toggle is an `IconButton` with `aria-expanded` and the name Show or Hide plus the group title.
 - `Tab` reaches the title, the actions, the Details toggle (`aria-expanded`, closed details `inert`), copy and bind controls, the group toggles and the controls row; `Enter` and `Space` select. The scroll area is a focusable named region only when it overflows, and in the server markup until it is measured.
 - Moving: the mouse drags a node from anywhere but its controls; touch and pen drag from the move handle only, so a swipe still scrolls. The handle is a button named Move plus the node name (`aria-keyshortcuts`): arrow keys move 8 px, Shift + arrow 40 px, Escape cancels a drag (WCAG 2.5.7, a pointer drag has a keyboard and single-pointer alternative). Its touch target is 44 px on a coarse pointer.
-- A faded node is faded by colour, never by opacity: its border goes to `--border-muted`, its title to `--text-muted` and its icon to half strength, so every text keeps WCAG AA and APCA contrast (AM-3); faded connectors are `aria-hidden` and drop to 25%. Status is a dot plus text; focus ring `--ring-color`; every transition has `motion-reduce:transition-none`.
+- A faded node is faded by colour, never by opacity: its border goes to `--border-muted`, its title to `--text-muted` and its icon to half strength, so every text keeps WCAG AA and APCA contrast (AM-3); faded connectors and ports are `aria-hidden` and drop to 25%; a faded edge label (text, figures, the step badge) changes colour, not opacity: its border goes to `--border-muted`, its text to `--text-muted` with no severity colour, and the step badge to `--bg-surface-raised` behind `--text-muted`. Status is a dot plus text; focus ring `--ring-color`; every transition has `motion-reduce:transition-none`.
 
 ## Examples
 
@@ -24455,7 +24506,7 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 
 | Model | Type | Default | Emits | Notes |
 | --- | --- | --- | --- | --- |
-| `v-model:page` | `number` | `1` | `update:page` | Current page, 1-based (data-driven mode), via `defineModel('page')`. Previous / Next / a page number / Arrow keys change it. Unbound, the Pagination keeps the page itself (uncontrolled), so it still moves. |
+| `v-model:page` | `number` | `1` | `update:page` | Current page, 1-based (data-driven mode), via `defineModel('page')`. Previous / Next / a page number / Arrow keys change it. Unbound, the Pagination keeps the page itself (uncontrolled), so it still moves. An out-of-range page (a URL naming page 9 of 4, a `total` that shrinks under the page) is clamped and emitted, so the bound page always matches the strip; while `total` is `0` the page is left alone. |
 | `v-model:page-size` | `number` | `10` | `update:pageSize` | Rows per page (data-driven mode), via `defineModel('pageSize')`. Changing it through the selector also resets the page to `1`. Unbound, the Pagination keeps the size itself. |
 
 ## States
@@ -24746,7 +24797,7 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 
 - Visible focus: the field's own `focus-within` ring (from `input`); tokens and buttons keep theirs.
 - Page search key: while mounted and not `disabled`, the filter registers `/` with `useShortcuts` (listed in `ShortcutsDialog` as `propertyFilter.focusShortcut`, Focus search), so `/` focuses the field from anywhere on the page, never while typing in another field, with `⌘`, `Ctrl` or `Alt` held, or from inside a modal layer that does not hold the filter (the console keyboard standard, `rules/azion-ui-keyboard.md`). Tests: `property-filter.test.ts` › page search key.
-- Keyboard map (query mode): typing opens the suggestions for the word at the caret; `ArrowDown`/`ArrowUp` move the active option (wrapping); `Enter` applies the active option (it replaces the word and moves the caret after it) or submits the query; `Escape` closes the suggestions, then clears the text; `ArrowLeft`/`ArrowRight`, `Home`/`End` and clicks move the caret and the suggestions follow it; `Backspace` only edits text.
+- Keyboard map (query mode): typing opens the suggestions for the word at the caret; `ArrowDown`/`ArrowUp` move the active option (wrapping); `Enter` applies the active option (it replaces the word and moves the caret after it) or submits the query; `Escape` closes the suggestions, then clears the text; `ArrowLeft`/`ArrowRight`, `Home`/`End` and clicks move the caret and the suggestions follow it; `Backspace` only edits text. In both modes the active option is scrolled into view as it moves (`block: 'nearest'`), and keys are IME-safe: `Enter` and `Escape` are ignored while an input method is composing (they pick or dismiss its candidate).
 - In query mode an invalid query sets `aria-invalid` on the field and `aria-describedby` to the message under the field, and the message is spoken through the page's one live region (`useAnnouncer`, `CODE_QUALITY.md` § 3.8) when it appears or changes; the token group is not rendered.
 - Keyboard map (tokens mode): typing opens the suggestions; `ArrowDown`/`ArrowUp` move the active option (wrapping); `Enter` applies the active option or commits the typed text; `Escape` closes the suggestions, then clears the text; `Backspace` in an empty field removes the last token (with `grouped`: cancels a pending new group first, then removes the last token of the last group).
 - Operator suggestions sit in named `group`s (Equality, Comparison, Text match) inside the listbox; the arrows move across groups as one list.
@@ -24804,7 +24855,7 @@ Imperative API (root, `defineExpose`): `open(fieldId?: string, returnFocus?: HTM
 
 # Table
 
-> The table's parts and its markup-only root. Compose the anatomy by hand (`Table.Header` / `Table.Body` / `Table.Row` / `Table.HeadCell` / `Table.Cell`): the component owns markup, tokens, accessibility, column sizing (an emphasized principal column), sortable headers, selectable rows and a **freeze system** for sticky columns (an actions column) and a sticky header. The root is light: it frames the scroll viewport, the toolbar band (`title` / `toolbar` slots) and the `footer`, and loads no table engine. For repeated records pass `data` + `columns` to `data-table` instead: DataTable renders through these same parts, and the context-aware toolbar parts (`TableSearch`, `TableFilter`, `TableExportButton`, `TableRefreshButton`, `TableLiveButton`) and the cell presets (`TableCellLink`, `TableCellId`, `TableCellStatus`, `TableCellTags`, `TableCellTime`, `TableCellActions`) go in its slots. Inside a hand-composed `Table` the toolbar parts have no rows to act on. **What the compound carries.** `@aziontech/ui/table` attaches only the structural parts (`Header`, `Body`, `Footer`, `Caption`, `Row`, `HeadCell`, `Cell`, `SortButton`, `Toolbar`), so a hand-composed table costs what its parts cost. The toolbar controls and the cell presets compose `Tooltip`, `DropdownMenu`, `Popover`, `Input` and `CopyButton`; each is imported from its own entry (`@aziontech/ui/table-search`, `@aziontech/ui/table-cell-status`, …) and is not attached to the compound, so a screen pays only for the ones it renders. **Cell presets.** Six presets render the cells every list repeats, each inside a cell (or a DataTable `#cell-<id>` slot): `TableCellLink` (a name that leaves the screen: an optional muted leading glyph (`icon`) for the provider or resource type, a 12 px external mark on an address outside the app only (never on an in-app route), a tooltip naming the destination, underline on hover; optional `+N` overflow through `OverflowCount` and a copy button pinned to the end edge), `TableCellId` (an identifier with its copy button), `TableCellStatus` (one semantic `Tag`), `TableCellTags` (as many tags as fit, the rest behind `+N`), `TableCellTime` (avatar of the author plus a relative time that updates every minute, or counts from the nearest `ConfigProvider`'s `now`, the absolute time on the tooltip and for screen readers; with no provider `now`, a server render prints the UTC date and the cell switches to the relative time once mounted, so hydration never mismatches) and `TableCellActions` (the row menu named after the row). **Types** (declared in `injection-key.ts`, re-exported by `./table`): the column and slot types DataTable takes (`TableColumn`, `TableCellSlotProps`, `TableHeaderSlotProps`, `TableToolbarSlotProps`, `TableStateSnapshot`, `TableExposed`, `TableAppliedFilter`, `TableFilterField`, `TableDensity`), so a page can type its columns from the compound it already imports. Their shapes are documented in `data-table`.
+> The table's parts and its markup-only root. Compose the anatomy by hand (`Table.Header` / `Table.Body` / `Table.Row` / `Table.HeadCell` / `Table.Cell`): the component owns markup, tokens, accessibility, column sizing (an emphasized principal column), sortable headers, selectable rows and a **freeze system** for sticky columns (an actions column) and a sticky header. The root is light: it frames the scroll viewport, the toolbar band (`title` / `toolbar` slots) and the `footer`, and loads no table engine. For repeated records pass `data` + `columns` to `data-table` instead: DataTable renders through these same parts, and the context-aware toolbar parts (`TableSearch`, `TableFilter`, `TableExportButton`, `TableRefreshButton`, `TableLiveButton`) and the cell presets (`TableCellLink`, `TableCellId`, `TableCellStatus`, `TableCellTags`, `TableCellTime`, `TableCellActions`) go in its slots. Inside a hand-composed `Table` the toolbar parts have no rows to act on. **What the compound carries.** `@aziontech/ui/table` attaches only the structural parts (`Header`, `Body`, `Footer`, `Caption`, `Row`, `HeadCell`, `Cell`, `SortButton`, `Toolbar`), so a hand-composed table costs what its parts cost. The toolbar controls and the cell presets compose `Tooltip`, `DropdownMenu`, `Popover`, `Input` and `CopyButton`; each is imported from its own entry (`@aziontech/ui/table-search`, `@aziontech/ui/table-cell-status`, …) and is not attached to the compound, so a screen pays only for the ones it renders. **Cell presets.** Six presets render the cells every list repeats, each inside a cell (or a DataTable `#cell-<id>` slot): `TableCellLink` (a name that leaves the screen: an optional muted leading glyph (`icon`) for the provider or resource type, a 12 px external mark on an address outside the app only (never on an in-app route), a tooltip naming the destination, underline on hover; optional `+N` overflow through `OverflowCount` and a copy button pinned to the end edge; `href` and a string `to` pass the shared `safeHref` check, so an unsafe scheme (`javascript:`, `data:`, any scheme but `http`, `https`, `mailto`, `tel`) or a protocol-relative `//host` renders the label as plain text with no link, tooltip or external mark), `TableCellId` (an identifier with its copy button), `TableCellStatus` (one semantic `Tag`), `TableCellTags` (as many tags as fit, the rest behind `+N`), `TableCellTime` (avatar of the author plus a relative time that updates every minute, or counts from the nearest `ConfigProvider`'s `now`, the absolute time on the tooltip and for screen readers; with no provider `now`, a server render prints the UTC date and the cell switches to the relative time once mounted, so hydration never mismatches) and `TableCellActions` (the row menu named after the row). **Types** (declared in `injection-key.ts`, re-exported by `./table`): the column and slot types DataTable takes (`TableColumn`, `TableCellSlotProps`, `TableHeaderSlotProps`, `TableToolbarSlotProps`, `TableStateSnapshot`, `TableExposed`, `TableAppliedFilter`, `TableFilterField`, `TableDensity`), so a page can type its columns from the compound it already imports. Their shapes are documented in `data-table`.
 
 - Import: `import TableRoot from '@aziontech/ui/table-root'`
 - Compound import (dot notation, not tree-shakeable): `import Table from '@aziontech/ui/table'`
@@ -24949,7 +25000,7 @@ The three toolbar controls `TableExportButton`, `TableRefreshButton` and `TableL
 ## Accessibility
 
 - Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)` on the sort button and any interactive cell content.
-- Keyboard map: `Tab` focuses the sort button of each sortable column (one tab stop per column, as in the APG sortable table: the header cell itself is not focusable and carries `aria-sort`) and interactive cell content; `Enter`/`Space` on the sort button toggles the sort; row click is mouse/touch (no keyboard trap). Body rows are not focusable, so `row-click` is never the only way to open a record: the principal column carries a real link or button (`TableCellLink`, or the `cell-<id>` slot with an anchor, as the Default example does), which keyboard and screen-reader users reach instead (WCAG 2.1.1).
+- Keyboard map: `Tab` focuses the sort button of each sortable column (one tab stop per column, as in the APG sortable table: the header cell itself is not focusable and carries `aria-sort`) and interactive cell content; `Enter`/`Space` on the sort button moves the sort one step (ascending, descending, then unsorted); row click is mouse/touch (no keyboard trap). Body rows are not focusable, so `row-click` is never the only way to open a record: the principal column carries a real link or button (`TableCellLink`, or the `cell-<id>` slot with an anchor, as the Default example does), which keyboard and screen-reader users reach instead (WCAG 2.1.1).
 - ARIA and markup (`CODE_QUALITY.md` § 3.10, decision R1-TABLE-1): the parts are native table elements. The grid element inside the scroll viewport (testid `<testid>__table`) is a `table`, not the root: the root also holds the toolbar band, the focusable scroll viewport and the footer, none of which may sit inside a `table`. Every `aria-*` attribute passed to `Table` (`aria-label`, `aria-labelledby`, `aria-describedby`…) is forwarded to that element; every other attribute stays on the root. `table-caption` is a `caption` that names the table, and the `table` also takes `aria-labelledby` to it unless the consumer names it with `aria-label`/`aria-labelledby`. The default slot is the table's content, so it holds `TableCaption`, `TableHeader` and `TableBody` only; anything else goes in `footer` or around the `Table`. `table-header` is a `thead`, `table-body` a `tbody`, `table-row` a `tr`, `table-head-cell` a `th` with `aria-sort` when sortable, `table-cell` a `td`; `table-footer` stays a `div` (it hosts pagination or an action, not rows); selected rows set `aria-selected`. Every part keeps its flex layout (`display: flex` on the native element), so column sizing, sticky header, frozen columns and stacked rows render as before.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including muted header text.
 - `motion-reduce:transition-none motion-reduce:transform-none` on animated states.
@@ -25279,7 +25330,7 @@ The three toolbar controls `TableExportButton`, `TableRefreshButton` and `TableL
   - `Enter` / `Space` — activate the node: select it when `selectable`, then emit `item-click`; nothing on a disabled node. `Space` does not scroll the page. With `selectable="multiple"`, `Enter` selects only the node and `Space` toggles it in the selection (no `item-click`).
   - `Shift+ArrowDown` / `Shift+ArrowUp` (multiple only) — move focus and add the node reached to the selection.
   - `Ctrl+A` / `Cmd+A` (multiple only) — select every visible, enabled node.
-  - `F2` (`editable` only) — open the rename field on the focused node. In the field `Enter` submits, `Escape` cancels and both return focus to the node; leaving the field submits. Tree keys are not handled inside the field.
+  - `F2` (`editable` only) — open the rename field on the focused node. In the field `Enter` submits, `Escape` cancels and both return focus to the node; IME-safe: `Enter` and `Escape` are ignored while an input method is composing (they pick or dismiss its candidate); leaving the field submits. Tree keys are not handled inside the field.
   - Pointer, multiple only: click selects only the node, `Ctrl`/`Cmd`+click toggles it, `Shift`+click selects the visible range from the last clicked node (adding to the selection with `Ctrl`/`Cmd`).
   - `Tab` / `Shift+Tab` — leave the tree from the tab stop; the tree is one tab stop.
   - Type-ahead — a printable character focuses the next visible node whose label starts with it; characters typed within 500 ms add up to a prefix. Tests: `tree.test.ts` › moves focus to the next visible node whose label starts with the typed text.
@@ -25428,7 +25479,7 @@ The three toolbar controls `TableExportButton`, `TableRefreshButton` and `TableL
 - Use `label` for plain copy and the default slot when the copy needs inline links; each link is a `Link` with `inline`.
 - Set `title` when the alert says two things: what happened (the title, a few words, no end period) and what it means or what to do (the copy). A one-sentence alert needs no title. A title alone, with no copy, is allowed for a short notice that still wants the heading weight.
 - Use either the built-in action (`actionLabel` with `@action`) or the `actions` slot, not both. The slot replaces the button.
-- The `life` timer pauses while the pointer is over the alert or focus is inside it, and resumes with the time left when both leave, so the alert never disappears while it is being read or used. Keep `life` for `info` and `success` status messages.
+- The `life` timer pauses while the pointer is over the alert, while focus is inside it, and while the window is hidden or has lost focus (an alert mounted in a hidden tab starts paused; the shared `use-window-inactive`, as for toasts), and resumes with the time left when none of these holds, so the alert never disappears while it is being read or used. Keep `life` for `info` and `success` status messages.
 - Once `closable` or `life` dismisses the message, it stays hidden until it is remounted. Listen to `close` to keep your own state in sync.
 - Use `size="small"` inside dense surfaces such as cards and drawers.
 
@@ -26424,8 +26475,8 @@ The imperative API is backed by a small reactive store composable, declared here
 ## Accessibility
 
 - Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-1` on the action and close controls (inherited from `Button` / `IconButton`).
-- Keyboard map: `Alt+T` (the Sonner hotkey, matched on `event.code` so it works on every layout) moves focus to the front toast's first control (its action, else its close control, else the card itself); `Alt+T` again, from inside the toasts, returns focus to where it came from; `Escape` while focus is inside a toast dismisses that toast and moves focus to the next toast, or, after the last one, back to the control that had it before `Alt+T`; `Tab` reaches the action then the close control of each visible toast, and `Tab` on the last control of a region returns focus to where `Alt+T` took it from (when focus came by `Tab`, it moves on as usual); `Enter`/`Space` activates them. The region itself is not a focus trap and is not focused on mount, so toasts never steal focus from the current task.
-- Timing (WCAG 2.2.1): auto-dismiss pauses while the pointer is over a region, while focus is inside it, and while the window is hidden or has lost focus, and resumes when none of these holds (a toast raised during a pause starts its time when the pause ends); `useToastStore().pause` and `resume` take an optional reason (`'interaction'`, the default, or `'window'`) so the holds do not release each other. Tests: `toast.test.ts` › R2-A-7; a toast with an action stays at least 10 s unless it sets its own `duration`.
+- Keyboard map: `Alt+T` (the Sonner hotkey, matched on `event.code` so it works on every layout) moves focus to the front toast's first control (its action, else its close control, else the card itself); `Alt+T` again, from inside the toasts, returns focus to where it came from; `Escape` while focus is inside a toast dismisses that toast and moves focus to the next toast, or, after the last one, back to the control that had it before `Alt+T` (the close control, or a custom slot's `dismiss`, does the same when focus is inside the toast it closes); `Tab` reaches the action then the close control of each visible toast, and `Tab` on the last control of a region, or on a toast without controls (which `Alt+T` focuses itself), returns focus to where `Alt+T` took it from (when focus came by `Tab`, it moves on as usual); `Enter`/`Space` activates them. The region itself is not a focus trap and is not focused on mount, so toasts never steal focus from the current task.
+- Timing (WCAG 2.2.1): auto-dismiss pauses while the pointer is over a region, while focus is inside it, and while the window is hidden or has lost focus (a Toaster mounted in a hidden tab starts paused), and resumes when none of these holds (a toast raised during a pause starts its time when the pause ends; a hold whose focused control or hovered toast was removed with its toast is released once the toast unmounts, since Firefox and Safari fire no `focusout` for a removed element); `useToastStore().pause` and `resume` take an optional reason (`'interaction'`, the default, or `'window'`) so the holds do not release each other. Tests: `toast.test.ts` › R2-A-7; a toast with an action stays at least 10 s unless it sets its own `duration`.
 - ARIA: `danger` toasts are announced assertively (`__live-assertive`, `role="alert"`), every other severity politely (`__live-polite`, `role="status"`); items inside a Toaster have no role (a standalone `ToastItem` is `role="status"`, or `role="alert"` for `danger`); the close control has an `aria-label`; the severity icon is `aria-hidden="true"`.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including the muted description text and severity icons.
 - `motion-reduce:animate-none` on the enter/leave fades and `motion-reduce:transition-none` on the move transition.
@@ -26736,7 +26787,8 @@ The imperative API is backed by a small reactive store composable, declared here
 ```vue
 <script setup>
   import AttributeEditor from '@aziontech/ui/attribute-editor'
-  import { computed, ref } from 'vue'
+  import Button from '@aziontech/ui/button'
+  import { computed, nextTick, ref } from 'vue'
 
   const definition = [
     { key: 'key', label: 'Key', placeholder: 'MY_VARIABLE', required: true },
@@ -26747,28 +26799,51 @@ The imperative API is backed by a small reactive store composable, declared here
     { key: 'API_BASE_URL', value: 'https://api.example.com' },
     { key: 'max uploads', value: '25' }
   ])
+  const submitted = ref(false)
+  const formEl = ref(null)
 
   const errors = computed(() =>
-    items.value.map((item) => {
-      if (!item.key.trim()) return { key: 'Key is required.' }
-      if (!/^[A-Z0-9_]+$/.test(item.key))
-        return { key: 'Use only uppercase letters, numbers, and underscores.' }
-      return undefined
-    })
+    submitted.value
+      ? items.value.map((item) => {
+          if (!item.key.trim()) return { key: 'Key is required.' }
+          if (!/^[A-Z0-9_]+$/.test(item.key))
+            return { key: 'Use only uppercase letters, numbers, and underscores.' }
+          return undefined
+        })
+      : []
   )
+
+  const onSave = async () => {
+    submitted.value = true
+    await nextTick()
+    formEl.value?.querySelector('[aria-invalid="true"]')?.focus()
+  }
 </script>
 
 <template>
-  <AttributeEditor
-    v-model:items="items"
-    :definition="definition"
-    :errors="errors"
-    :limit="10"
-    :min-items="1"
-    add-button-label="Add variable"
-    remove-button-label="Remove variable"
-    aria-label="Environment variables"
-  />
+  <form
+    ref="formEl"
+    class="flex flex-col items-start gap-(--spacing-md)"
+    novalidate
+    @submit.prevent="onSave"
+  >
+    <AttributeEditor
+      v-model:items="items"
+      :definition="definition"
+      :errors="errors"
+      :limit="10"
+      :min-items="1"
+      add-button-label="Add variable"
+      remove-button-label="Remove variable"
+      aria-label="Environment variables"
+    />
+    <Button
+      type="submit"
+      label="Save"
+      variant="primary"
+      size="medium"
+    />
+  </form>
 </template>
 ```
 
@@ -26839,7 +26914,7 @@ The imperative API is backed by a small reactive store composable, declared here
 - `data-indeterminate` mirrors the `indeterminate` prop
 - `data-disabled` mirrors the `disabled` prop
 - `data-invalid` mirrors `invalid` (own prop or the enclosing `Field`); with `aria-invalid` on the control, it paints the danger border while unchecked
-- `data-readonly` mirrors the `readonly` prop
+- `data-readonly` mirrors the `readonly` prop. Read-only looks like Switch and RadioGroup read-only: the box keeps its colours and stays focusable and hoverable (a tooltip or `title` on it is reachable), the cursor is `cursor-default` (never `cursor-not-allowed`, which is the disabled cue) and the hover and press washes are dropped; the click is cancelled in code, not with `pointer-events-none`.
 - Touch: the native input that receives the click extends past the 18 px box to 24 × 24 px, and to 44 × 44 px on a coarse pointer; the drawn box does not change.
 
 ## Accessibility
@@ -27282,7 +27357,7 @@ Internal parts, not exported, shared with `date-range-picker`, in `parts/`: `par
 
 - Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)` on the trigger and `focus-visible:ring-offset-(--bg-surface-raised)` inside the popover. The date and time fields reuse `input`, whose ring offset resolves `var(--input-ring-offset, var(--bg-canvas))`; the fields container declares `--input-ring-offset: var(--bg-surface-raised)` once and it inherits to every field.
 - Field labels: the visible Date label is a `<label for>` bound to its date field through `useId()`; the time field beside it carries its own `aria-label` (`Time`), so every field has a programmatic accessible name.
-- Keyboard map: the trigger toggles the popover with `Enter`/`Space` and exposes `aria-haspopup`/`aria-expanded`; `Escape` and click-outside close it and return focus to the trigger; focus is trapped in the open popover. Opening focuses the selected day (else today, else the first enabled day); `Shift+Tab` reaches the month controls. In the grid, `Tab` enters at the focused day, `Arrow` keys move focus (paging the visible month when crossing its first/last day), `Enter`/`Space` selects, `Home`/`End` move to the first/last day of the week (the grid starts on Sunday; logical, so the same under `dir="rtl"`), `PageUp`/`PageDown` change month, `Shift+PageUp`/`Shift+PageDown` change year, keeping the day of the month (clamped to the last day of a shorter month); a move that would land before `min` or after `max` leaves focus where it is. A day outside `min`/`max` is unavailable but stays a focusable button marked `aria-disabled="true"` (never native `disabled`, which would drop focus to `body` if a bound moved under it); pressing it does nothing. In range mode (`date-range-picker`), once a start is picked the arrow keys preview the range: the band runs from the start to the focused day until `Enter`/`Space` sets the end, and `Escape` first drops that unfinished range and restores the one it replaced, closing the popover only on the next press. Tests: `date-picker.test.ts` › disables days out of the [min, max] bounds; `date-range-picker.test.ts` › R2-A-6. Picking a day that closes the calendar, and `Apply`, return focus to the trigger. The caption's Month and Year selects keep the `select` keyboard map (`Enter`/`Space`/`ArrowDown` open the list, the arrows move, typing jumps to an option, `Escape` closes only the list and leaves the popover open). Tests: `date-picker.test.ts` › Home and End, Shift+PageDown and Shift+PageUp; jumps to the month and year picked in the caption selects; bounds the year list by min and max. Cancel, Apply, Clear and the fields are all reachable by `Tab`.
+- Keyboard map: the trigger toggles the popover with `Enter`/`Space` and exposes `aria-haspopup`/`aria-expanded`; `Escape` and click-outside close it and return focus to the trigger; focus is trapped in the open popover. Opening focuses the selected day (else today, else the first enabled day); `Shift+Tab` reaches the month controls. In the grid, `Tab` enters at the focused day, `Arrow` keys move focus (paging the visible month when crossing its first/last day), `Enter`/`Space` selects, `Home`/`End` move to the first/last day of the week (the grid starts on Sunday; logical, so the same under `dir="rtl"`), `PageUp`/`PageDown` change month, `Shift+PageUp`/`Shift+PageDown` change year, keeping the day of the month (clamped to the last day of a shorter month); a move that would land before `min` or after `max` leaves focus where it is. A day outside `min`/`max` is unavailable but stays a focusable button marked `aria-disabled="true"` (never native `disabled`, which would drop focus to `body` if a bound moved under it); pressing it does nothing. In range mode (`date-range-picker`), once a start is picked the arrow keys preview the range: the band runs from the start to the focused day until `Enter`/`Space` sets the end, and `Escape` first drops that unfinished range and restores the one it replaced, closing the popover only on the next press. Tests: `date-picker.test.ts` › disables days out of the [min, max] bounds; `date-range-picker.test.ts` › R2-A-6. Picking a day that closes the calendar, and `Apply`, return focus to the trigger; so does the trigger's clear control (`clearable`), which unmounts once the value is empty. The caption's Month and Year selects keep the `select` keyboard map (`Enter`/`Space`/`ArrowDown` open the list, the arrows move, typing jumps to an option, `Escape` closes only the list and leaves the popover open). Tests: `date-picker.test.ts` › Home and End, Shift+PageDown and Shift+PageUp; jumps to the month and year picked in the caption selects; bounds the year list by min and max. Cancel, Apply, Clear and the fields are all reachable by `Tab`.
 - ARIA: the month grid uses `role="grid"` with `role="row"` and `role="gridcell"` descendants; the selected cell sets `aria-selected="true"`; the current date sets `aria-current="date"`; navigation buttons carry `aria-label`; the caption's Month and Year selects are `combobox` buttons named `Month` and `Year` from the catalog, showing the visible month and year; the popover is a `dialog` named by the catalog (`Choose date`); decorative icons are `aria-hidden="true"`.
 - In a required `Field`, the trigger's `aria-describedby` adds the Field's `requiredId`.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including the disabled state.
@@ -27537,8 +27612,8 @@ The root `Field` provides `FieldInjectionKey` (`injection-key.ts`): a generated 
   - Props: _none_. Events: _none_. Slots: `default`.
 - `field-set/field-set.vue` — native `<fieldset>` without browser chrome, for a group of related fields or choices.
   - Props: _none_. Events: _none_. Slots: `default`.
-- `field-legend/field-legend.vue` — native `<legend>` captioning a `Field.Set`.
-  - Props: `type` (`'legend' \| 'label'`, default `'legend'`) — `legend` titles a section, `label` matches a `Field.Label` for a group of choices.
+- `field-legend/field-legend.vue` — native `<legend>` captioning a `Field.Set`; it carries an `id` (its own, else a generated one) and registers it with the set.
+  - Props: `type` (`'legend' \| 'label'`, default `'legend'`) — `legend` titles a section, `label` matches a `Field.Label` for a group of choices; `hint` (`string`, default `''`) — short explanation, one to three sentences, in a `Hint` glyph that opens it on click. Empty renders no glyph and no row.
   - Events: _none_. Slots: `default`.
 - `field-content/field-content.vue` — column that holds the label/title and descriptions beside a control in a horizontal Field.
   - Props: _none_. Events: _none_. Slots: `default`.
@@ -27708,20 +27783,33 @@ The root `Field` provides `FieldInjectionKey` (`injection-key.ts`): a generated 
   import Button from '@aziontech/ui/button'
   import FileDropzone from '@aziontech/ui/file-dropzone'
   import { useFilePicker } from '@aziontech/ui/use-file-picker'
+  import { ref } from 'vue'
 
   const picker = useFilePicker({ multiple: true })
+  const picked = ref([])
+
+  const add = (files) => {
+    picked.value = [...picked.value, ...files.map((file) => file.name)]
+  }
+  const browse = async () => add(await picker.open())
 </script>
 
 <template>
-  <div class="w-full max-w-(--container-md)">
-    <FileDropzone description="Up to 300 MB per file.">
+  <div class="flex w-full max-w-(--container-md) flex-col gap-(--spacing-md)">
+    <FileDropzone
+      description="Up to 300 MB per file."
+      @drop="(event, files) => add(files)"
+    >
       <Button
         label="Browse files"
         variant="secondary"
         size="medium"
-        @click="picker.open()"
+        @click="browse"
       />
     </FileDropzone>
+    <p class="text-body-sm text-(--text-muted)">
+      Files: {{ picked.length ? picked.join(', ') : 'none yet' }}
+    </p>
   </div>
 </template>
 ```
@@ -27880,6 +27968,7 @@ The root `Field` provides `FieldInjectionKey` (`injection-key.ts`): a generated 
 
 - One to three plain sentences, each ending in a period.
 - Place the glyph 4px after the label text, on the same line. Never at the end of the row, never on its own line.
+- Put the glyph beside a `<label>` or `<legend>`, never inside it: a control named by its label would add the glyph's `More information` to its own name. `Field.Label`'s `hint` prop already does this; a Hint with a link sits next to `Field.Label` in an inline row.
 - One Hint per label. Never stack two glyphs, and never put a Hint inside a Tooltip or another Hint.
 - Never draw a typed "?" or a boxed icon button as a help trigger; Hint is the only help glyph.
 - Add `href` when a docs page explains more; leave `linkLabel` empty for the localized "Learn more".
@@ -27931,7 +28020,7 @@ The root `Field` provides `FieldInjectionKey` (`injection-key.ts`): a generated 
 - The note is also in an always-rendered `hidden` element the button points at with `aria-describedby`, so a screen reader reads the note on focus without opening the panel.
 - The panel is `role="dialog"` (non-modal), named by the trigger. It opens on activation only, never on hover.
 - Keyboard map: `Tab` focuses the glyph; `Enter` or `Space` opens and closes the note; opening moves focus to the docs link when there is one; `Esc` closes and returns focus to the glyph. A second click or an outside click also closes it.
-- The click default is prevented, so a Hint inside a `<label>` never toggles or focuses the labelled control.
+- The click default is prevented, so a Hint that ends up inside a `<label>` never toggles or focuses the labelled control. It still belongs beside the label: inside it, the glyph's name joins the labelled control's accessible name.
 - The glyph is decorative (`aria-hidden="true"`); the focus ring uses `var(--ring-color)`.
 - Touch target: a `[data-slot=touch-target]` span extends the 20 px glyph's hit area to 24 px, and to 44 px on a coarse pointer.
 
@@ -28183,6 +28272,7 @@ The root reads `invalid`, `disabled` and `required` from an enclosing `Field` to
 
 - Visible focus: the root shows a `focus-within` ring (`ring-2 ring-(--ring-color) ring-offset-2 ring-offset-(--bg-canvas)`) whenever any descendant (any child control or the middle input) has focus. The middle input renders `focus:ring-0 outline-none` so the group's ring is the only visible focus indicator. Suppressed when `data-disabled` is present. Child components (`Button`, `Select`) retain their own focus behavior internally but the group's ring is visually authoritative.
 - Keyboard map: `Tab` moves through the children in DOM order. No custom keybindings on the group.
+- Direction: `<InputGroup.Input>` sets `dir="auto"`, as `Input`, `PasswordInput` and `Textarea` do, so a Latin domain, URL or e-mail typed on a right-to-left page keeps its own order (a consumer `dir` wins).
 - ARIA: root uses `role="group"` with `aria-disabled`; `aria-invalid` is set on the controls inside (ARIA 1.2 does not allow it on `group`); `required` is styling only on the root. Each child keeps its own `aria-*` — the group does not duplicate.
 - `<InputGroup.Addon>` is decorative-by-default; when its content is not conveyed elsewhere the consumer should annotate it (`aria-hidden="true"` for pure decoration, or a visible-only label the middle input references via `aria-describedby`).
 - Contrast ≥4.5:1 for addon text against `var(--bg-canvas)`; ≥3:1 for the border in every state.
@@ -28635,7 +28725,7 @@ The root reads `invalid`, `disabled` and `required` from an enclosing `Field` to
 - Keyboard map (open panel): opening focuses the search field when there is one, else the first selected option, else the first enabled option; `ArrowDown`/`ArrowUp` move between enabled options and wrap; `Home`/`End` jump to first/last enabled; `Enter`/`Space` toggles the focused option and keeps the panel open; typing a printable character moves focus to the next enabled option whose label starts with the typed text (characters typed within 500 ms add up, and a repeated character cycles through the options that start with it; ignored while the search field has focus); `Escape` closes and returns focus to the trigger; `Tab` closes and moves focus to the control after the trigger; `Shift+Tab` closes and returns focus to the trigger. Tests: `multi-select.test.ts` › keyboard map (spec).
 - ARIA: trigger uses `role="combobox"` with `aria-haspopup="listbox"`, `aria-expanded` bound to open state, `aria-controls` pointing to the list. The teleported content is a plain panel holding the optional search field, the list and the optional footer; the list (not the panel) carries `role="listbox"`, so the search field sits outside it, and is named by the root's `aria-label`, else by the root's `aria-labelledby`, else by the enclosing `Field` label, else by the trigger (which always has an `id`). The list uses `role="listbox"` with `aria-multiselectable="true"`. Each option uses `role="option"` with `aria-selected` mirroring its selection. Decorative icons (`az az-chevron-down`, `az-heart`, etc.) are `aria-hidden="true"`. The checkbox indicator is decorative for screen readers (the `role="option"` + `aria-selected` carries the semantic); the inner `Checkbox` sits in an `inert`, `aria-hidden="true"` wrapper, so the option has no focusable descendant.
 - Nested overlays: the open list joins the shared overlay layer stack (`useOverlayLayer`), so inside a `Popover`, `Dialog` or `Drawer` an option click or `Escape` in the list closes only the list; the host overlay stays open.
-- `aria-invalid` and `aria-required` on the trigger mirror the matching props.
+- `aria-invalid` and `aria-required` on the trigger mirror the matching props; `readonly` sets `aria-readonly="true"` on the focusable combobox, so a screen reader says why it does not open.
 - With `variant="chips"` or `searchable`, the `combobox` role, `id`, name and `aria-*` move from the field to its control (the `input` gets `aria-autocomplete="list"`); the field itself is a plain container.
 - List states: the `ListState` part sits in the panel after the listbox, never inside it (its Try again and Load more buttons are not options). It announces `Loading options`, the error message, the empty or no-match text, and the result count after typing, through the page's one polite announcer (`useAnnouncer`); the content has no `aria-live` node of its own.
 - Contrast ≥4.5:1 (text) / ≥3:1 (icons + borders), including disabled state.
@@ -28740,7 +28830,7 @@ The root reads `invalid`, `disabled` and `required` from an enclosing `Field` to
 
 | Event | Payload | Notes |
 | --- | --- | --- |
-| `change` | `number` | Emitted when the user commits the value (blur or Enter). With `nullable` the payload is `null` when the field is committed empty. |
+| `change` | `number` | Emitted when the user commits the value: on blur or Enter after typing, and after each spinner press, `PageUp`/`PageDown`, `Shift`+arrow, `Home` or `End` that changes the value (native `ArrowUp`/`ArrowDown` fire their own change). With `nullable` the payload is `null` when the field is committed empty. |
 
 ## Slots
 
@@ -28753,7 +28843,7 @@ The root reads `invalid`, `disabled` and `required` from an enclosing `Field` to
 
 | Model | Type | Default | Emits | Notes |
 | --- | --- | --- | --- | --- |
-| `v-model` | `number` (`number \| null` with `nullable`) | `0` | `update:modelValue` | The value via `defineModel`, clamped to `min`/`max`; updates on typing and on the spinner. A cleared field falls back to `min ?? 0`; with `nullable` it emits `null` and shows the placeholder, and the spinner on a `null` value starts at `min ?? 0` (clamped). The component is generic over `nullable`, so the model and `change` are typed `number` unless `nullable` is set. A comma typed or pasted as the decimal separator is read as a decimal point (`12,5` is `12.5`): the native number field would drop it and read `125`. A second separator is ignored. |
+| `v-model` | `number` (`number \| null` with `nullable`) | `0` | `update:modelValue` | The value via `defineModel`. While the person types, the model takes each valid number that is inside `min`/`max` and is left alone otherwise (an out-of-range or unfinished value such as `-` or `2` under `min=10` stays in the box, so a whole number can be typed); on commit (blur or Enter) the value is clamped to `min`/`max`, a cleared field falls back to `min ?? 0`, and the box is rewritten to the committed value. With `nullable` a cleared field emits `null` as it is typed and shows the placeholder, and the spinner on a `null` value starts at `min ?? 0` (clamped). The spinner and the stepping keys round the sum to the decimals of `step` and of the current value, so `0.2` plus a `0.1` step is `0.3`, never `0.30000000000000004`. The component is generic over `nullable`, so the model and `change` are typed `number` unless `nullable` is set. A comma typed or pasted as the decimal separator is read as a decimal point (`12,5` is `12.5`): the native number field would drop it and read `125`. A second separator is ignored. |
 
 ## States
 
@@ -28873,7 +28963,7 @@ The root reads `invalid`, `disabled` and `required` from an enclosing `Field` to
 
 ## Accessibility
 
-- One `input` carries the value, the name (from the `Field` label, an `aria-label`, or the catalog's `One-time code` when nothing else names it), `aria-describedby` from the `Field`, `aria-invalid`, `aria-required`, `maxlength`, `autocomplete="one-time-code"`, `inputmode` (`numeric` or `text`) and `enterkeyhint="done"`. The boxes and separators are `aria-hidden`; a screen reader reads the input's value as typed.
+- One `input` carries the value, the name (from the `Field` label, an `aria-label`, or the catalog's `One-time code` when nothing else names it), `aria-describedby` from the `Field`, `aria-invalid`, `aria-required`, `autocomplete="one-time-code"`, `inputmode` (`numeric` or `text`) and `enterkeyhint="done"`. The boxes and separators are `aria-hidden`; a screen reader reads the input's value as typed. The input has no `maxlength`: a code that arrives as an `input` event rather than a paste (drag and drop, an Android keyboard's clipboard suggestion, a password manager) would be cut before its separators are removed, so the component keeps the first `length` valid characters itself.
 - Keyboard: type to fill, Backspace to clear the last character, Tab leaves the field in one stop; the caret stays at the end, so Arrow and Home keys do not move it into the middle of the code.
 - Focus: the active box takes the focus ring; the whole field takes one focus stop.
 - Contrast: characters `--text-default` on `--bg-surface`, borders `--border-default` (3:1 non-text) in both themes.
@@ -29200,7 +29290,7 @@ The root reads `invalid`, `disabled` and `required` from an enclosing `Field` to
 ## Accessibility
 
 - Visible focus: the `InputGroup` focus-within ring.
-- Keyboard map: `Tab` moves from the dial-code `Select` to the tel input; inside the `Select`, arrows navigate, typing filters, `Enter` picks and returns focus to the input, `Esc` closes.
+- Keyboard map: `Tab` moves from the dial-code `Select` to the tel input; inside the `Select`, arrows navigate, typing filters, `Enter` picks and returns focus to the input, `Esc` closes. In the tel input the caret keeps its place among the digits while the mask reformats (an edit in the middle does not jump to the end), and `Backspace` just after a mask literal (`-`, `)`, a space) deletes the digit before it.
 - ARIA: the tel input has `type="tel"`, `inputmode="tel"`, `autocomplete="tel-national"`, `aria-invalid`, `aria-required`, the `id` / `aria-describedby` of the enclosing `Field`, and the consumer's `aria-label` / `aria-labelledby` when it sits outside a `Field` (they name the number field, never the wrapper); the dial-code trigger has `aria-label="PhoneInputCountry dial code"`. The control provides an empty Field context below it so the inner search input never takes the field id.
 - Contrast ≥4.5:1 for input and dial-code text.
 - Touch target: the field is drawn 28 / 32 / 40 px tall by `size`; on a coarse pointer the number field carries an invisible `aria-hidden` layer (`data-slot="touch-target"`, shown only under `pointer-coarse:`) that extends its hit area to at least 44 px tall past the `InputGroup` frame, and a press on it focuses the field (not when disabled). The dial-code trigger carries the `Select` trigger's own touch target.
@@ -29282,7 +29372,7 @@ The root reads `invalid`, `disabled` and `required` from an enclosing `Field` to
 - `toggle-group` — a segmented button group for switching views or filters.
 - `theme-switcher` — the system / light / dark choice in app chrome.
 - `select` — one value from a longer list.
-- `field` — wraps the group with its title, description and error; `Field.Set` with `Field.Legend` names it natively.
+- `field` — wraps the group with its title, description and error; in a `Field.Set` with no `Field` around it, the `radiogroup` takes `aria-labelledby` from the `Field.Legend` and `aria-describedby` from the set's `Field.Description` and `Field.Error`.
 
 ## Props
 
@@ -29599,7 +29689,7 @@ packages/ui/src/components/input/radio-group/
 
 ## Accessibility
 
-- Every control is wrapped in a `Field` (`role="group"`): `Field.Label` targets the control by id, the description and the message join `aria-describedby`, `required` and `invalid` set `aria-required` and `aria-invalid`.
+- Every control is wrapped in a `Field` (`role="group"`): `Field.Label` targets the control by id, the description and the message join `aria-describedby`, `required` and `invalid` set `aria-required` and `aria-invalid`. A repeat, a map, a nested object and a section render a `Field.Set` instead; its `<fieldset>` takes `aria-describedby` pointing at its description and its message (the `minItems` / `maxItems` text), so both are announced when focus enters the group.
 - A nested object is a real `<fieldset>` with a `<legend>`, so its fields are announced with the group name.
 - Messages are text under the control, never colour alone; the message replaces the description while it shows, as the design sample does.
 - `validate()` moves focus to the first invalid control, in reading order, so keyboard and screen-reader users land on the problem.
@@ -29800,7 +29890,7 @@ packages/ui/src/components/input/radio-group/
 - Keyboard map (open panel): opening focuses the search field when there is one, else the selected option, else the first enabled option; `ArrowDown`/`ArrowUp` move the active option and wrap; `Home`/`End` jump to first/last; `Enter`/`Space` select, close and return focus to the trigger; typing a printable character moves focus to the next enabled option whose label starts with the typed text (characters typed within 500 ms add up, and a repeated character cycles through the options that start with it; ignored while the search field has focus); `Escape` closes and returns focus to the trigger; `Tab` closes and moves focus to the control after the trigger; `Shift+Tab` closes and returns focus to the trigger. Tests: `select.test.ts` › keyboard map (spec).
 - ARIA: trigger uses `role="combobox"` with `aria-haspopup="listbox"`, `aria-expanded` bound to open state, `aria-controls` pointing to the list. The teleported content is a plain panel holding the optional search field, the list and the optional footer; the list (not the panel) carries `role="listbox"`, so the search field sits outside it, and is named by the root's `aria-label`, else by the root's `aria-labelledby`, else by the enclosing `Field` label, else by the trigger (which always has an `id`). The list uses `role="listbox"` (single-select, no `aria-multiselectable`). Each option uses `role="option"` with `aria-selected` mirroring its selection. Decorative icons (`az az-chevron-down`, `az-heart`, etc.) are `aria-hidden="true"`.
 - Nested overlays: the open list joins the shared overlay layer stack (`useOverlayLayer`), so inside a `Popover`, `Dialog` or `Drawer` an option click or `Escape` in the list closes only the list; the host overlay stays open.
-- `aria-invalid` and `aria-required` on the trigger mirror the matching props.
+- `aria-invalid` and `aria-required` on the trigger mirror the matching props; `readonly` sets `aria-readonly="true"` on the focusable combobox, so a screen reader says why it does not open.
 - Contrast ≥4.5:1 (text) / ≥3:1 (icons + borders), including disabled state.
 - `motion-reduce:transition-none motion-reduce:animate-none` on every transition/animation-bearing class.
 - Touch target: the trigger is drawn 28 / 32 / 40 px tall by `size`; on a coarse pointer an invisible `aria-hidden` child (`data-slot="touch-target"`) shown only under `pointer-coarse:` extends its hit area to at least 44 px tall. Option rows are 32 px on a fine pointer and 44 px (`pointer-coarse:min-h-11`) on a coarse pointer, their fills still inset 1 px so two filled rows never touch.
@@ -29928,7 +30018,7 @@ packages/ui/src/components/input/radio-group/
 - `data-disabled` mirrors the `disabled` prop; the native input is also `disabled`, so it leaves the tab order and ignores pointer and keys.
 - `data-readonly` mirrors the `readonly` prop. A native range input ignores the HTML `readonly` attribute, so the component owns the behaviour: the input stays focusable, `aria-readonly="true"` is set, the navigation keys (arrows, `PageUp`/`PageDown`, `Home`/`End`) are prevented, pointer dragging is prevented, and any native `input` that still slips through writes the current model back to the element without emitting. Visual: fill and thumb border switch to the muted token and the cursor is `default`.
 - `data-invalid` mirrors the `invalid` prop: the fill and the thumb border switch to the danger tokens; `aria-invalid="true"` is set on the input.
-- Fill: the root sets the custom property `--slider-fill` (the clamped value as a percentage of `max - min`; `0%` when `max <= min`) through an inline `style` binding, the same way `tracker` and `chart` set their custom properties. The Azion UI/Blink track paints the fill with a bracketed gradient (`[&::-webkit-slider-runnable-track]:bg-[linear-gradient(to_right,var(--accent)_var(--slider-fill),var(--bg-surface)_var(--slider-fill))]`); Firefox paints it natively with `[&::-moz-range-progress]:bg-(--accent)`. Expression values and custom-property declarations stay in brackets per `contributing/rules/styling.md`.
+- Fill: the root sets the custom property `--slider-fill` (the clamped value as a percentage of `max - min`; `0%` when `max <= min`) through an inline `style` binding, the same way `tracker` and `chart` set their custom properties; a consumer `style` lands on the root with `class` and is merged with it, never on the native input. The Azion UI/Blink track paints the fill with a bracketed gradient (`[&::-webkit-slider-runnable-track]:bg-[linear-gradient(to_right,var(--accent)_var(--slider-fill),var(--bg-surface)_var(--slider-fill))]`); Firefox paints it natively with `[&::-moz-range-progress]:bg-(--accent)`. Expression values and custom-property declarations stay in brackets per `contributing/rules/styling.md`.
 - Track and thumb are styled only through arbitrary pseudo-element variants on the native input (`appearance-none`, `[&::-webkit-slider-runnable-track]:…`, `[&::-webkit-slider-thumb]:appearance-none …`, `[&::-moz-range-track]:…`, `[&::-moz-range-thumb]:…`) — no extra track/thumb elements, no `<style>` block.
 - Geometry: the native input is 40 px tall (`h-10`, the hit area) and full width; the track is 4 px tall and centred; the thumb is 16×16 px.
 - Ticks (`ticks`) and reference marks (`referenceValues`) render in an `aria-hidden` row under the track. Each mark is positioned at the thumb-centre position for its value — `thumb/2 + (100% - thumb) × fraction` — so marks line up with the thumb at both ends; the fraction is passed per mark through an inline custom property. Every reference value also draws a tick. Reference labels read `{value}{unit}`; the first label is start-aligned, the last end-aligned, the rest centred on their mark.
@@ -30152,7 +30242,7 @@ packages/ui/src/components/input/radio-group/
 ## Accessibility
 
 - Visible focus: every control keeps its own ring.
-- Keyboard map: as `attribute-editor`; a field with suggestions is a `combobox` and opens its list on focus and ArrowDown, Enter picks the highlighted suggestion, Escape closes the list (as `combobox`).
+- Keyboard map: as `attribute-editor`; Remove on a saved tag (which marks it) moves focus to that row's Undo and announces `This tag will be removed when you save.`, and Undo moves focus back to the row's Remove, since the pressed button is replaced; a field with suggestions is a `combobox` and opens its list on focus and ArrowDown, Enter picks the highlighted suggestion, Escape closes the list (as `combobox`).
 - ARIA: rows, labels, errors and announcements come from `attribute-editor`; Remove and Undo are named by the tag key ("Remove tag env", "Undo removal of tag env"), by position only while the key is empty; a marked tag keeps a visible note ("This tag will be removed when you save.").
 - Contrast ≥4.5:1 from the semantic text tokens.
 - Touch target: Remove and Undo are 32 px buttons (`medium`).
@@ -30611,7 +30701,7 @@ Unbound, each one keeps its own local state.
 
 - Skip link: the first focusable element is a `SkipLink` (`Skip to content`, from its locale catalog), visually hidden until focused; activating it moves focus to the content region (`app-layout__content`, which takes `tabindex="-1"` for the jump), past the navigation and the header. Every layout built on `AppLayout` (`ConsoleLayout`) gets it by construction.
 - Visible focus: the separator shows `var(--accent)` and the focus ring (`focus-visible:ring-2 focus-visible:ring-(--ring-color)`, no offset: the separator sits on the panel edge) on `focus-visible`; the region buttons are `IconButton` with their own ring.
-- Keyboard map: `Tab` reaches the region controls in DOM order (navigation, header, content, split panel, tools). On the split separator: `ArrowUp` / `ArrowDown` grow and shrink a bottom panel; `ArrowLeft` / `ArrowRight` grow and shrink a side panel (mirrored under RTL); `Shift` makes the step 64 px instead of 16 px; `Home` / `End` go to the minimum / maximum. `Escape` closes a compact drawer (from `Drawer`) and returns focus to the control that opened it. The split panel and tools bodies are focusable scroll regions (`tabindex="0"`, `role="group"` named by their heading), so a keyboard reader can scroll them when they hold no control.
+- Keyboard map: `Tab` reaches the region controls in DOM order (navigation, header, content, split panel, tools). On the split separator: `ArrowUp` / `ArrowDown` grow and shrink a bottom panel; `ArrowLeft` / `ArrowRight` grow and shrink a side panel (mirrored under RTL); `Shift` makes the step 64 px instead of 16 px; `Home` / `End` go to the minimum / maximum. `Escape` closes a compact drawer (from `Drawer`) and returns focus to the control that opened it. The split panel and tools bodies are `role="group"` named by their heading, and each is a tab stop (`tabindex="0"`) only while it overflows and holds no control `Tab` reaches, the scroll-region rule of `ScrollArea` (the shared `use-holds-tabbable`), so a keyboard reader can scroll a body with no control and a body that fits or holds links and fields adds no empty stop.
 - ARIA: the tools region and the split panel are `<section aria-labelledby>` their header title (`<h2>`); the separator is `role="separator"` with `aria-orientation`, `aria-valuenow` / `aria-valuemin` / `aria-valuemax` in pixels, `aria-controls` the split panel and an accessible name from the catalog. The compact drawers are named by `navigationAriaLabel` and `toolsLabel`. The layout adds no landmark of its own around the content; the consumer's `<main>` and `Sidebar` `<nav>` are the landmarks.
 - Contrast ≥4.5:1 for the region titles; ≥3:1 for the separator against the surfaces.
 - `motion-reduce:transition-none` on the separator transition.
@@ -31943,7 +32033,7 @@ Exported types: `DashboardGridLayoutItem = { id: string; span: number; height?: 
 
 - Give exactly ONE pane in a group no `basis`. That pane absorbs the remaining space, so the group always fills its container and the reader never sees a gap or a scrollbar they did not cause.
 - Put the `basis` on the pane whose size the reader cares about (the terminal's height, the preview's width) and let the document be the flexible one.
-- Keep the pane's own state alive when it is collapsed — collapse renders it at zero length, it does not unmount it. A code editor that loses its undo history when the reader drags an edge shut has lost the reader's work.
+- Keep the pane's own state alive when it is collapsed — collapse renders it at zero length and makes it `inert`, it does not unmount it. A code editor that loses its undo history when the reader drags an edge shut has lost the reader's work.
 - Give every handle an `ariaLabel` naming the edge it moves ("Resize the terminal"), never the generic default: a screen with three handles otherwise reads as three identical controls.
 - A control that reopens a collapsed pane belongs OUTSIDE that pane, in the surrounding chrome. A control that only exists inside the thing it hides cannot bring it back.
 
@@ -31983,7 +32073,7 @@ Exported types: `DashboardGridLayoutItem = { id: string; span: number; height?: 
 - `resizable-pane/resizable-pane.vue` — one region of the group.
 - `resizable-handle/resizable-handle.vue` — the movable edge between two panes.
 
-Neither part is an overlay, so neither is named `Trigger` or `Content` and neither carries `data-state="open|closed"`: the names come from this component's own anatomy — a group of PANES divided by HANDLES.
+Neither part is an overlay, so neither is named `Trigger` or `Content` (the pane's `data-state` only mirrors its `open` model): the names come from this component's own anatomy — a group of PANES divided by HANDLES.
 
 `resizable-pane` props:
 
@@ -32018,11 +32108,11 @@ context, so a consumer never wires one part to the other.
 ## Accessibility
 
 - Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)`
-- Keyboard map: `Tab` focuses each handle; `ArrowLeft`/`ArrowRight` move a handle in a horizontal group and `ArrowUp`/`ArrowDown` in a vertical one, one 24px step per press, ten steps with `Shift`; `Home` sets the pane to its minimum, `End` to its maximum; `Enter` toggles a collapsible pane.
-- ARIA: the handle is `role="separator"` with `aria-orientation` (the PERPENDICULAR of the group's axis — a separator between two side-by-side panes is itself vertical), `aria-valuenow` / `aria-valuemin` / `aria-valuemax` published from the pane it moves, `aria-controls` pointing at that pane's `id` (the consumer's `id`, else a generated one; set after mount, once the pane registers), `aria-label` from `ariaLabel`, and `aria-disabled` when disabled. Each pane is `role="group"` with its `ariaLabel`. Tests: `resizable.test.ts` › points aria-controls at the pane it moves.
+- Keyboard map: `Tab` focuses each handle; `ArrowLeft`/`ArrowRight` move a handle in a horizontal group and `ArrowUp`/`ArrowDown` in a vertical one, one 24px step per press from the pane's rendered length (a sized pane the group squeezes below its `basis` moves at the first press), ten steps with `Shift`; `Home` sets the pane to its minimum, `End` to its maximum; `Enter` toggles a collapsible pane.
+- ARIA: the handle is `role="separator"` with `aria-orientation` (the PERPENDICULAR of the group's axis — a separator between two side-by-side panes is itself vertical), `aria-valuenow` / `aria-valuemin` / `aria-valuemax` published from the pane it moves (a collapsible pane's range starts at `0`, and a collapsed pane reports `0`, so the collapsed position is inside the range), `aria-valuetext` saying the value with its unit from the locale catalog (`resizable.pixels`, `{value} pixels`, the only sizing mode a pane has, since `basis`, `min` and `max` are pixels; `resizable.collapsed`, `Collapsed`, for a collapsed pane; in `en`, `es` and `pt-BR`), `aria-controls` pointing at that pane's `id` (the consumer's `id`, else a generated one; set after mount, once the pane registers), `aria-label` from `ariaLabel`, and `aria-disabled` when disabled. Each pane is `role="group"` with its `ariaLabel`; a collapsed pane is `inert`, so its content leaves the Tab order and the accessibility tree while it stays mounted. Tests: `resizable.test.ts` › points aria-controls at the pane it moves; says the value with its unit in aria-valuetext (A7-R3-10).
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including the disabled state
 - `motion-reduce:transition-none` on the handle's colour transition
-- Touch target: the handle draws a `--spacing-2xs` rail and extends its hit area to 16px across the axis with a pseudo-element, so the edge is grabbable without drawing a thick bar.
+- Touch target: the handle draws a `--spacing-2xs` rail and extends its hit area to 20px across the axis with a pseudo-element (40px under a coarse pointer), so the edge is grabbable without drawing a thick bar.
 
 ## Examples
 
@@ -32149,7 +32239,7 @@ context, so a consumer never wires one part to the other.
 
 - Visible focus: owned by the action buttons.
 - Keyboard map: `Tab` reaches Discard, then Save, in reading order; on a phone the actions stack in the same order, Save last at the bottom nearest the thumb, so the screen order matches the focus order. With `shortcut="meta+s"`, `⌘ S` (`Ctrl S` off Apple) emits `save` from anywhere on the page, also while typing in a field (a shortcut with a modifier), and the browser's Save page dialog never opens; inside an open modal layer it fires only for a bar inside that layer (registered through `useShortcuts` with the bar as its element). Tests: `save-bar.test.ts` › save shortcut.
-- ARIA: the root is a `footer`; the status glyph is `aria-hidden`. The message region (`__message`, the `leading` / default slot) is a polite live region (`role="status"`), so a bar that appears when the form turns dirty announces its status sentence (WCAG 4.1.3 Status Messages) without moving focus.
+- ARIA: the root is a `footer`; the status glyph is `aria-hidden`. The status sentence (`__message`, the `leading` / default slot) is spoken through the page's one persistent polite live region (the shared `useAnnouncer`), not through a `role="status"` on the message, since a live region mounted together with its text is often not announced: a `floating`, `docked` or `centered` bar speaks its sentence shortly after it appears (shown when the form turns dirty), and every variant speaks it again whenever it changes; an always-shown `plain` or `fade` bar is silent at mount (WCAG 4.1.3 Status Messages), all without moving focus.
 - Contrast ≥4.5:1 for the status sentence.
 
 ## Examples
@@ -32165,6 +32255,7 @@ context, so a consumer never wires one part to the other.
   import { ref } from 'vue'
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
+  const dirty = ref(true)
   const saving = ref(false)
 
   const save = () => {
@@ -32172,6 +32263,7 @@ context, so a consumer never wires one part to the other.
     saving.value = true
     setTimeout(() => {
       saving.value = false
+      dirty.value = false
     }, 1200)
   }
 </script>
@@ -32180,8 +32272,18 @@ context, so a consumer never wires one part to the other.
   <div class="relative flex h-64 flex-col overflow-auto">
     <div class="layout-boundary-inline flex-1 py-(--spacing-lg) text-body-sm text-(--text-muted)">
       The settings form scrolls under the bar.
+      <Button
+        v-if="!dirty"
+        type="button"
+        label="Change a setting"
+        variant="outline"
+        size="small"
+        class="mt-(--spacing-sm)"
+        @click="dirty = true"
+      />
     </div>
     <SaveBar
+      v-if="dirty"
       shortcut="meta+s"
       @save="save"
     >
@@ -32193,6 +32295,7 @@ context, so a consumer never wires one part to the other.
           variant="outline"
           size="medium"
           :disabled="saving"
+          @click="dirty = false"
         />
         <Button
           variant="primary"
@@ -32241,7 +32344,7 @@ context, so a consumer never wires one part to the other.
 ## Do
 
 - Give it a bounded height, or a flex parent that constrains it. Without a limit the content never overflows and nothing scrolls.
-- While its content overflows, the root is focusable (`tabindex` 0) and scrolls with the arrow keys, Page Up/Down and Home/End. When the content fits, or while it holds a control `Tab` reaches (a link, an enabled button or field, an element with `tabindex` 0; read from attributes, no layout, through the shared `use-holds-tabbable`), the root drops its tab stop, so Tab goes straight to the first control inside and the browser scrolls it into view. Tests: `scroll-area.test.ts` › is no tab stop while it holds a focusable control. Until the root has measured its content (the server markup, before hydration), it keeps the tab stop, so a prerendered region that overflows is never unreachable by keyboard. Set `aria-label` when no visible heading names the region.
+- While its content overflows, the root is focusable (`tabindex` 0) and scrolls with the arrow keys, Page Up/Down and Home/End. When the content fits, or while it holds a control `Tab` reaches (a link, an enabled button or field, an element with `tabindex` 0, none of them with a negative `tabindex`, inside a closed `<details>` other than its `<summary>`, or hidden by CSS; through the shared `use-holds-tabbable`, whose first answer at mount reads attributes only and which checks rendering from the first resize tick on and whenever the content, a `style` or a `class` changes), the root drops its tab stop, so Tab goes straight to the first control inside and the browser scrolls it into view. Tests: `scroll-area.test.ts` › is no tab stop while it holds a focusable control. Until the root has measured its content (the server markup, before hydration), it keeps the tab stop, so a prerendered region that overflows is never unreachable by keyboard. Set `aria-label` when no visible heading names the region.
 - Pass `tabindex="-1"` only when the content is itself focusable and keyboard users can already reach all of it.
 - Match `orientation` to the overflow axis: `vertical` clips horizontal overflow, and `horizontal` clips vertical overflow.
 
@@ -32278,8 +32381,8 @@ context, so a consumer never wires one part to the other.
 
 ## Accessibility
 
-- Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)`
-- Keyboard map: `Tab` focuses; `Enter`/`Space` activates; `Escape` closes overlays where applicable.
+- Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)`; with `fade`, whose mask would hide an outer ring, a 2px `inset-ring-2` in `--ring-color` instead.
+- Keyboard map: `Tab` reaches the viewport while it is a tab stop (see Best practices); on the focused viewport `ArrowUp`/`ArrowDown` scroll 40px and `PageUp`/`PageDown` one viewport height vertically, `Home`/`End` jump to the top/bottom, and `ArrowLeft`/`ArrowRight` scroll 40px horizontally, each only along an axis the `orientation` scrolls; keys pressed on a control inside are left to that control.
 - ARIA: the viewport sets only `aria-label` (from the prop), `tabindex`, and `role="region"` when `ariaLabel` is set (a name on a role-less `div` is not exposed; a named, focusable scroll region is the APG pattern). Every other consumer attribute — `role`, `aria-*`, `id`, listeners — is forwarded to it, so a log body can be `role="log"` with `aria-live`.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including disabled state.
 - `motion-reduce:transition-none motion-reduce:transform-none` on animated states.
@@ -34081,7 +34184,7 @@ Every part is attached to the compound (`NavigationMenu.List`, …) and importab
 ## Accessibility
 
 - Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)`
-- Keyboard map: `Tab` moves between triggers and links of the bar. On a trigger, `Enter`/`Space` toggle its panel; `ArrowRight`/`ArrowLeft` move to the next/previous trigger and wrap (swapped under RTL), and `Home`/`End` move to the first/last item of the bar; `ArrowDown` opens the panel and focuses its first entry; `Escape` closes an open panel. Inside a panel, `ArrowDown`/`ArrowUp` move between entries and wrap and `Home`/`End` jump to the first/last entry, except in a field (a text input, textarea, select, combobox or spinbutton), which keeps its own keys; `Tab` on the trigger of an open panel moves into it, `Shift+Tab` on the first entry returns to the trigger, `Tab` on the last entry closes the panel and moves on to the next trigger, and `Escape` closes the panel and returns focus to its trigger. Focus moving to anything outside the menu and its panel closes the open panel. An arrow, `Home` or `End` pressed with `Alt`, `Ctrl` or `Meta` is left to the browser (`Alt+ArrowLeft` is Back). Tests: `navigation-menu.test.ts` › keyboard map (spec); `use-navigation-menu-keyboard.test.ts` › R2-A-5.
+- Keyboard map: `Tab` moves between triggers and links of the bar. On a trigger, `Enter`/`Space` toggle its panel; `ArrowRight`/`ArrowLeft` move to the next/previous trigger and wrap (swapped under RTL), and `Home`/`End` move to the first/last item of the bar; on a closed bar they only move focus, and while a panel is open it moves with them to the trigger they land on (a plain link closes it); `ArrowDown` opens the panel and focuses its first entry; `Escape` closes an open panel. Inside a panel, `ArrowDown`/`ArrowUp` move between entries and wrap and `Home`/`End` jump to the first/last entry, except in a field (a text input, textarea, select, combobox or spinbutton), which keeps its own keys; `Tab` on the trigger of an open panel moves into it, `Shift+Tab` on the first entry returns to the trigger, `Tab` on the last entry closes the panel and moves on to the next trigger, and `Escape` closes the panel and returns focus to its trigger. Focus moving to anything outside the menu and its panel closes the open panel. An arrow, `Home` or `End` pressed with `Alt`, `Ctrl` or `Meta` is left to the browser (`Alt+ArrowLeft` is Back). Tests: `navigation-menu.test.ts` › keyboard map (spec); `use-navigation-menu-keyboard.test.ts` › R2-A-5.
 - ARIA: the root is a `nav` landmark. A panel trigger is a disclosure button: `aria-expanded` reflects its panel and, while open, `aria-controls` names the panel (`role="region"`, labelled by its trigger through `aria-labelledby`); it carries no `aria-haspopup`, since the panel is navigation, not a menu. A link trigger carries `aria-current="page"` when `active`. Tests: `navigation-menu.test.ts` › axe on the closed bar, the open panel and the vertical menu.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including disabled state.
 - `motion-reduce:transition-none motion-reduce:transform-none` on animated states.
@@ -35063,7 +35166,7 @@ even when the row carries nothing but its title.
 ## Accessibility
 
 - Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-inset`. The ring is drawn inside the trigger because `Tabs.List` scrolls (`overflow-x: auto` clips the block axis too), so an outset ring would be cut to two side arcs.
-- Keyboard map (inside `Tabs.List`): `Tab` moves into the list onto the selected tab and out of it to the panel (roving `tabindex`: only the selected tab is `0`; when the selected tab is disabled, the first enabled tab is `0`, so the list never loses its tab stop). The active panel is a tab stop itself (`tabindex="0"`) only while it holds nothing focusable; a panel with a field, a link or a button drops it, so `Tab` goes from the tab straight to that control (in the server HTML every panel starts at `tabindex="0"`). Tests: `tabs.test.ts` › tab stops (R2-A-5); `ArrowRight`/`ArrowLeft` select and focus the next/previous enabled tab in DOM order (a tab inserted later with `v-if`, or moved by a keyed list, takes its rendered place) and wrap, swapped under `dir="rtl"` (`useDirection`); `Home`/`End` select the first/last enabled tab; `Enter`/`Space` activate the focused tab; with `activationMode="manual"` the arrow keys and `Home`/`End` move focus only, from the focused tab (also with automatic activation when focus sits on the fallback tab stop), and the selection changes on `Enter`/`Space` or a click; `Delete` on a `closable` tab emits `close` (the tab carries `aria-keyshortcuts="Delete"`). Focus after a close is the consumer's call (the neighbouring tab, as `split-view#Sessions` does). An arrow pressed with `Alt`, `Ctrl` or `Meta` is left to the browser.
+- Keyboard map (inside `Tabs.List`): `Tab` moves into the list onto the selected tab and out of it to the panel (roving `tabindex`: only the selected tab is `0`; when the selected tab is disabled, the first enabled tab is `0`, so the list never loses its tab stop). The active panel is a tab stop itself (`tabindex="0"`) only while it holds nothing focusable; a panel with a field, a link or a button `Tab` reaches (not one with a negative `tabindex`, inside a closed `<details>`, or hidden by CSS, through the shared `use-holds-tabbable`) drops it, so `Tab` goes from the tab straight to that control (in the server HTML every panel starts at `tabindex="0"`). Tests: `tabs.test.ts` › tab stops (R2-A-5); `ArrowRight`/`ArrowLeft` select and focus the next/previous enabled tab in DOM order (a tab inserted later with `v-if`, or moved by a keyed list, takes its rendered place) and wrap, swapped under `dir="rtl"` (`useDirection`); `Home`/`End` select the first/last enabled tab; `Enter`/`Space` activate the focused tab; with `activationMode="manual"` the arrow keys and `Home`/`End` move focus only, from the focused tab (also with automatic activation when focus sits on the fallback tab stop), and the selection changes on `Enter`/`Space` or a click; `Delete` on a `closable` tab emits `close` (the tab carries `aria-keyshortcuts="Delete"`). Focus after a close is the consumer's call (the neighbouring tab, as `split-view#Sessions` does). An arrow pressed with `Alt`, `Ctrl` or `Meta` is left to the browser.
 - Close control: the `closable` glyph is a pointer target only (`aria-hidden="true"`, no role, no `tabindex`, a `title` with "Close tab"); keyboard and screen-reader users close with `Delete`, the WAI-ARIA tabs pattern. A focusable close button cannot sit next to the tab: anything focusable inside `role="tablist"` that is not a `tab` fails axe `aria-required-children` (unallowed child), and inside the tab it is `nested-interactive`.
 - ARIA: inside `Tabs.List` each item is `role="tab"` with `aria-selected` and `aria-controls` (when its panel exists); a `Tabs.Trigger` rendered on its own, outside any `Tabs`, is a toggle `<button>` with `aria-pressed` and no `tab` role, because a `tab` outside a `tablist` fails `aria-required-parent`. `Tabs.Content` is `role="tabpanel"` labelled by its tab.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including disabled state. The dirty dot is `var(--warning-foreground)` (≥3:1 on the canvas in both themes) and the tab's accessible name carries "Unsaved changes", so colour is never the only cue.
@@ -36938,7 +37041,7 @@ The root `Popover` owns open/closed state, anchoring/placement (exposing the com
 - Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)` on the trigger wrapper.
 - Hoverable (WCAG 1.4.13): the panel takes the pointer. Leaving the trigger closes the tooltip after a 100 ms grace, and entering the panel within the grace keeps it open (so text can be read under magnification); leaving the panel closes it after the same grace. Tests: `tooltip.test.ts` › hoverable content.
 - Touch: a long-press (500 ms `pointerdown` with `pointerType` `touch`) opens the tooltip; it hides 1.5 s after the finger lifts. A mouse press never opens it.
-- Keyboard map: `Tab` onto the trigger opens the tooltip at once (no hover delay); `Escape` closes it and focus stays on the trigger; pressing the trigger (a click, or `Enter`/`Space` on a button) closes it, and it stays closed until the pointer leaves; `Tab` away closes it; the tooltip never takes or traps focus. Only keyboard focus opens it: focus a pointer press puts on the trigger does not (the hover delay still applies), nor focus coming back to the trigger from a popup that does not hold it (a `Popover`, `Dialog`, menu or list closing with `Escape`). `Escape` is taken only while the tooltip is open: closing removes the trigger's `aria-describedby` at once, and a page that reads open overlays (`useEscapeToCancel`) counts a tooltip only while a control still points to it, so the next `Escape` reaches the page even while the leave animation runs. A tooltip closed by `Escape` stays closed while the pointer rests on the trigger (a browser fires `mouseenter` when the panel disappears under a still pointer); it opens on hover again only after the pointer leaves the trigger and comes back, and on the next focus as usual. Tests: `tooltip.test.ts` › keyboard map (spec), focus that is not keyboard focus.
+- Keyboard map: `Tab` onto the trigger opens the tooltip at once (no hover delay); `Escape` closes it and focus stays on the trigger; pressing the trigger (a click, or `Enter`/`Space` on a button) closes it, and it stays closed until the pointer leaves; `Tab` away closes it; the tooltip never takes or traps focus. Only keyboard focus opens it, decided by the browser's own modality: focus that does not match `:focus-visible` (a pointer press, or a script after one) does not open it, and a pointer press on the trigger is the fallback where `:focus-visible` is unsupported (the hover delay still applies); nor does focus a popup that does not hold the trigger (a `Popover`, `Dialog`, menu or list) hands back to a control that opens a popup (`aria-haspopup`, or `aria-expanded`), as when the popup closes with `Escape`. A `Tab` out of an inline listbox, a menu or a non-modal panel onto any other trigger opens it as usual. `Escape` is taken only while the tooltip is open: closing removes the trigger's `aria-describedby` at once, and a page that reads open overlays (`useEscapeToCancel`) counts a tooltip only while a control still points to it, so the next `Escape` reaches the page even while the leave animation runs. A tooltip closed by `Escape` stays closed while the pointer rests on the trigger (a browser fires `mouseenter` when the panel disappears under a still pointer); it opens on hover again only after the pointer leaves the trigger and comes back, and on the next focus as usual. Tests: `tooltip.test.ts` › keyboard map (spec), focus that is not keyboard focus.
 - One at a time: a tooltip that opens on hover, focus or long-press closes the one that was open, so tabbing or moving the pointer along a row of triggers never leaves two panels over the content. A tooltip the parent holds open through `v-model:open` or `defaultOpen` is not counted, so it stays open. Tests: `tooltip.test.ts` › one tooltip at a time.
 - Nested overlays: while open, the tooltip joins the shared overlay layer stack (`useOverlayLayer`) as a transient layer (it never takes focus, so it does not pause a dialog's focus trap). Inside a `Dialog`, `Drawer` or `Popover`, the first `Escape` closes only the tooltip; the next one reaches the host. Tests: `tooltip.test.ts` › inside an open Dialog, Escape closes only the tooltip.
 - ARIA: `role="tooltip"` on the panel; the slotted control references the panel via `aria-describedby` (merged into an Azion UI `Button` / `IconButton` or native control at render, otherwise forwarded onto the first focusable element in the slot after mount; on the wrapper only when the slot has none). The wrapper itself has no `role` and no tab stop. `aria-hidden="true"` when `data-state="closed"`.
@@ -37083,6 +37186,7 @@ function useAnnouncer(): UseAnnouncerReturn
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `announce` | `(message: string) => void` | yes | Speaks the message through the page's one polite live region. |
+| `prepare` | `() => void` | yes | Puts the live region in the page ahead of a first message, since a region inserted already filled is often not spoken. |
 
 ---
 

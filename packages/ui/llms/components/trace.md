@@ -95,7 +95,7 @@
 - Event markers are decorative; a row with events is named with their count, and the details list each event with its time. The slowest flag is named in the row (`Slowest`) and shown as a Tag in the details. The critical path lines are decorative; a span on the path is named in its row (`Critical path`), shown as a Tag in the details with its time on the path, so the path never depends on the line alone.
 - Rows are 36 px high (44 px on `pointer: coarse`).
 - Colour is never the only signal: a failed span also carries an icon in the row and a Failed tag in the details.
-- Contrast ≥4.5:1 from the semantic text tokens; duration labels use the `-foreground` tokens of their status.
+- Contrast ≥4.5:1 from the semantic text tokens; a duration inside its bar uses the `-foreground` token of its status (text on its own fill); beside the bar, on the surface, it is `--text-default` or `--text-danger`, as is the failure message in the details, never a `-foreground`.
 - WAI-ARIA patterns: `treegrid` (the waterfall and tree views, focus on rows). Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Right-to-left

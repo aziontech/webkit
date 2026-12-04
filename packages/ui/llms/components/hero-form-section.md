@@ -68,6 +68,7 @@
 ## States
 
 - Visual states: `default`, `invalid`, `loading`, `submitted`, `failed`
+- A field with no known `type` (missing, or written as `variant`) renders as a text field and, in development, logs a console warning naming it
 - `invalid`: on submit, an empty required field shows `messages.missing` and a malformed email `messages.invalidEmail` under the field; focus moves to the first field in error; editing the field clears it; nothing is emitted
 - `loading` (prop): the button shows its loading state, every field is disabled (the scope locks off the one flag) and a submit emits nothing; `data-loading` on the root
 - `submitted` (prop): the form is replaced by a bordered `EmptyState` (success icon, `messages.success` as its title, `messages.successDescription` under it) that keeps at least the height the form had, so the band does not collapse; it takes focus when focus was in the form; `data-submitted` on the root
@@ -83,7 +84,7 @@
 
 - Visible focus: owned by the field controls and `button`.
 - Keyboard map: `Tab` reaches the inline description link and the actions under the copy, then walks the fields in order and the button; `Enter` in a text field or on the button submits.
-- ARIA: the band is the `hero` `<section>` named by the title (`aria-label`); the root is a plain `div`. The fields sit in a `fieldset` whose visually hidden `legend` is `formAriaLabel`; each control is labelled through its own `Field.Label` with an id from `useId`; each label is a `Field.Label` rendered by the band, carrying the persistent Required tag of a `required` field from first render. An `email` field is an `<input type="email">` with `autocomplete="email"` and `spellcheck="false"`; a text field takes its `autocomplete` hint (`given-name`, `family-name`, `organization`, `url`) so phone autofill fills the form. Validation runs on submit only: a required field carries `required` and `aria-required` from the first render, and a submit that finds it empty or malformed sets the red `invalid` state (`aria-invalid`); the message is the field's helper text, and editing the field clears it. The success message is a `status` region and the failure message an `alert`.
+- ARIA: the band is the `hero` `<section>` named by the title (`aria-label`); the root is a plain `div`. The fields sit in a `fieldset` whose visually hidden `legend` is `formAriaLabel`; each control is labelled through its own `Field.Label` with an id from `useId`; each label is a `Field.Label` rendered by the band, carrying the persistent Required tag of a `required` field from first render. An `email` field is an `<input type="email">` with `autocomplete="email"` and `spellcheck="false"`; a text field takes its `autocomplete` hint (`given-name`, `family-name`, `organization`, `url`) so phone autofill fills the form. Validation runs on submit only: a required field carries `required` and `aria-required` from the first render, and a submit that finds it empty or malformed sets the red `invalid` state (`aria-invalid`); the message is the field's helper text, and editing the field clears it. The success message is a `status` region and the failure message an `alert`. A button whose `target` is `_blank` is named by its label followed by the locale's `common.newTab` words, so it says it opens a new tab.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons): owned by the composed components.
 - `motion-reduce:transition-none` on the inline description link's colour transition; the composed components carry their own fallback.
 - Touch target ≥40×40 px — the text fields and the button are large.
@@ -115,6 +116,7 @@ No built-in strings: every label, placeholder, message and action is a prop from
 ```vue
 <script setup>
   import HeroFormSection from '@aziontech/ui/hero-form-section'
+  import { nextTick, ref } from 'vue'
 
   const items = [
     {
@@ -260,7 +262,13 @@ No built-in strings: every label, placeholder, message and action is a prop from
     'fourbank'
   ]
 
-  const onSubmit = (_event, _values) => {}
+  const submitted = ref(false)
+
+  const onSubmit = async () => {
+    submitted.value = false
+    await nextTick()
+    submitted.value = true
+  }
 </script>
 
 <template>
@@ -276,6 +284,7 @@ No built-in strings: every label, placeholder, message and action is a prop from
     :messages="messages"
     marquee-label="Trusted by teams running critical workloads"
     :marquee-marks="marqueeMarks"
+    :submitted="submitted"
     @submit="onSubmit"
   />
 </template>

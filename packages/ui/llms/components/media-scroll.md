@@ -73,6 +73,7 @@
 - `data-size` carries the size token, which is what sets the open claim's height and so the stack's height
 - `data-progress` is present on the root while `showProgress` is on
 - The media frame shows exactly one medium: the outgoing one leaves as the incoming one mounts
+- Below `lg` each claim carries its own medium inside its row; the server renders those in-row copies too (CSS hides them from `lg`), and once mounted from `lg` up they leave the document, so only the pinned frame's one medium stays mounted
 - The backdrop is not part of the medium: it stays mounted across every change, under the medium that is leaving and the one arriving
 - A claim's description is held to `var(--container-sm)` so the measure stays short however wide the column is
 - Below `lg` the band does not pin: every claim is open, each with its own medium under it, and nothing moves

@@ -45,7 +45,7 @@ A horizontal `Resizable` named "Version workspace": the version settings pane, a
 
 ### D. Settings panel — `ScrollArea`, `PageHeader`, `SettingsGroup`, `Card`, `Item`, `SettingsRow`, `Input`, `Switch`, `Tooltip`, `Skeleton`, `Link` (required)
 
-The open tab scrolls in a fading `ScrollArea`. A small `PageHeader` names the tab, then `SettingsGroup`s (General, Modules, Subscription modules) each hold a `Card :padded="false"` with an `Item.List` of `SettingsRow`s: a title, a one-sentence description and its control, an `Input` or a `Switch`. A module that needs a sales contact keeps its `Switch` disabled, explained by a `Tooltip`. On a built version the whole fieldset is disabled. While `creating`, `Skeleton` wires take the sections' place.
+The open tab scrolls in a fading `ScrollArea`. A small `PageHeader` names the tab, then `SettingsGroup`s (General, Modules, Subscription modules) each hold a `Card :padded="false"` with an `Item.List` of `SettingsRow`s: a title, a one-sentence description and its control, an `Input` or a `Switch`. A module that needs a sales contact keeps its `Switch` `readonly` (focusable, so the reason is reachable), explained by a `Tooltip` that opens on hover, focus and long-press. On a built version the whole fieldset is disabled. While `creating`, `Skeleton` wires take the sections' place.
 
 ### E. Version bar — `Tag`, `SplitButton`, `Button`, `Spinner` (required)
 
@@ -1398,7 +1398,7 @@ export const ADD_ENVIRONMENT = '__create-environment__'
             aria-hidden="true"
           >
             <span class="text-(--text-muted) line-through">{{ change.from }}</span>
-            <i class="az az-arrow-right text-body-xs text-(--text-muted)" />
+            <i class="az az-arrow-right text-body-xs text-(--text-muted) rtl:-scale-x-100" />
             <span class="text-(--text-default)">{{ change.to }}</span>
           </span>
         </li>
@@ -1591,7 +1591,7 @@ export const ADD_ENVIRONMENT = '__create-environment__'
                           <Tooltip content="Contact sales to activate this module.">
                             <Switch
                               v-model="form.modules.web_socket_proxy"
-                              disabled
+                              readonly
                               aria-label="WebSocket Proxy"
                             />
                           </Tooltip>

@@ -101,7 +101,7 @@
   "`toggle-group` — a segmented button group for switching views or filters.",
   "`theme-switcher` — the system / light / dark choice in app chrome.",
   "`select` — one value from a longer list.",
-  "`field` — wraps the group with its title, description and error; `Field.Set` with `Field.Legend` names it natively."
+  "`field` — wraps the group with its title, description and error; in a `Field.Set` with no `Field` around it, the `radiogroup` takes `aria-labelledby` from the `Field.Legend` and `aria-describedby` from the set's `Field.Description` and `Field.Error`."
  ],
  "bestPractices": [
   "Name the group: put it in a `Field.Set` with a `Field.Legend`, give the `Field` a `Field.Title`, or set `aria-label` on the root.",

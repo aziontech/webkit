@@ -70,7 +70,7 @@
 
 - Visible focus: owned by the action buttons.
 - Keyboard map: `Tab` reaches Discard, then Save, in reading order; on a phone the actions stack in the same order, Save last at the bottom nearest the thumb, so the screen order matches the focus order. With `shortcut="meta+s"`, `⌘ S` (`Ctrl S` off Apple) emits `save` from anywhere on the page, also while typing in a field (a shortcut with a modifier), and the browser's Save page dialog never opens; inside an open modal layer it fires only for a bar inside that layer (registered through `useShortcuts` with the bar as its element). Tests: `save-bar.test.ts` › save shortcut.
-- ARIA: the root is a `footer`; the status glyph is `aria-hidden`. The message region (`__message`, the `leading` / default slot) is a polite live region (`role="status"`), so a bar that appears when the form turns dirty announces its status sentence (WCAG 4.1.3 Status Messages) without moving focus.
+- ARIA: the root is a `footer`; the status glyph is `aria-hidden`. The status sentence (`__message`, the `leading` / default slot) is spoken through the page's one persistent polite live region (the shared `useAnnouncer`), not through a `role="status"` on the message, since a live region mounted together with its text is often not announced: a `floating`, `docked` or `centered` bar speaks its sentence shortly after it appears (shown when the form turns dirty), and every variant speaks it again whenever it changes; an always-shown `plain` or `fade` bar is silent at mount (WCAG 4.1.3 Status Messages), all without moving focus.
 - Contrast ≥4.5:1 for the status sentence.
 
 ## Right-to-left
@@ -110,6 +110,7 @@ The status sentence and the action labels come from the consumer's slots. One bu
   import { ref } from 'vue'
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
+  const dirty = ref(true)
   const saving = ref(false)
 
   const save = () => {
@@ -117,6 +118,7 @@ The status sentence and the action labels come from the consumer's slots. One bu
     saving.value = true
     setTimeout(() => {
       saving.value = false
+      dirty.value = false
     }, 1200)
   }
 </script>
@@ -125,8 +127,18 @@ The status sentence and the action labels come from the consumer's slots. One bu
   <div class="relative flex h-64 flex-col overflow-auto">
     <div class="layout-boundary-inline flex-1 py-(--spacing-lg) text-body-sm text-(--text-muted)">
       The settings form scrolls under the bar.
+      <Button
+        v-if="!dirty"
+        type="button"
+        label="Change a setting"
+        variant="outline"
+        size="small"
+        class="mt-(--spacing-sm)"
+        @click="dirty = true"
+      />
     </div>
     <SaveBar
+      v-if="dirty"
       shortcut="meta+s"
       @save="save"
     >
@@ -138,6 +150,7 @@ The status sentence and the action labels come from the consumer's slots. One bu
           variant="outline"
           size="medium"
           :disabled="saving"
+          @click="dirty = false"
         />
         <Button
           variant="primary"
@@ -171,10 +184,16 @@ The status sentence and the action labels come from the consumer's slots. One bu
 <script setup>
   import Button from '@aziontech/ui/button'
   import SaveBar from '@aziontech/ui/save-bar'
+  import { ref } from 'vue'
+
+  const dirty = ref(true)
 </script>
 
 <template>
-  <SaveBar variant="docked">
+  <SaveBar
+    v-if="dirty"
+    variant="docked"
+  >
     Project settings changed.
     <span class="text-(--text-muted)">Saving publishes them on the next deployment.</span>
     <template #actions>
@@ -183,14 +202,24 @@ The status sentence and the action labels come from the consumer's slots. One bu
         label="Discard"
         variant="outline"
         size="medium"
+        @click="dirty = false"
       />
       <Button
         label="Save"
         variant="primary"
         size="medium"
+        @click="dirty = false"
       />
     </template>
   </SaveBar>
+  <Button
+    v-else
+    type="button"
+    label="Change a setting"
+    variant="outline"
+    size="small"
+    @click="dirty = true"
+  />
 </template>
 ```
 

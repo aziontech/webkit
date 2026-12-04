@@ -78,7 +78,7 @@
 
 ## Accessibility
 
-- Every control is wrapped in a `Field` (`role="group"`): `Field.Label` targets the control by id, the description and the message join `aria-describedby`, `required` and `invalid` set `aria-required` and `aria-invalid`.
+- Every control is wrapped in a `Field` (`role="group"`): `Field.Label` targets the control by id, the description and the message join `aria-describedby`, `required` and `invalid` set `aria-required` and `aria-invalid`. A repeat, a map, a nested object and a section render a `Field.Set` instead; its `<fieldset>` takes `aria-describedby` pointing at its description and its message (the `minItems` / `maxItems` text), so both are announced when focus enters the group.
 - A nested object is a real `<fieldset>` with a `<legend>`, so its fields are announced with the group name.
 - Messages are text under the control, never colour alone; the message replaces the description while it shows, as the design sample does.
 - `validate()` moves focus to the first invalid control, in reading order, so keyboard and screen-reader users land on the problem.
@@ -240,9 +240,10 @@
   const saving = ref(false)
   const serverErrors = ref({})
 
-  const save = async () => {
+  const save = async (event) => {
     const { valid } = await formEl.value.validate()
     if (!valid) return
+    event.submitter?.focus()
     saving.value = true
     setTimeout(() => {
       saving.value = false
@@ -263,7 +264,7 @@
       v-model="value"
       :schema="schema"
       :errors="serverErrors"
-      :readonly="saving"
+      :disabled="saving"
       validate-on="submit"
     />
     <div class="flex justify-end">

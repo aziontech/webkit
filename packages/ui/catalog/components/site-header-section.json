@@ -74,7 +74,7 @@
  "bestPractices": [
   "Keep a panel to one, two or four columns; only the four-column panel is stretched to the page column.",
   "Stack a short group under another in the same column (Platform under Observe) instead of adding a fifth column.",
-  "Give every entry an `href`; an entry without one links to `#`.",
+  "Give every entry an `href`; an entry without one is shown as plain, non-interactive text (a disabled row in the sheet), never a dead `#` link.",
   "Listen to `search` and open the page's `Command` from it (`@search=\"searchOpen = true\"` beside `<Command v-model:open=\"searchOpen\">`); the trigger already carries ⌘K / Ctrl K.",
   "Leave `secondaryActionOnPhones` off: on a phone the bar keeps the menu button, the mark, search and the call to action, as azion.com does, and Login stays in the sheet footer.",
   "Keep search in the bar at every width, never only inside the sheet: one tap reaches it on a phone, as on Vercel, Supabase, Stripe, Tailwind and Cloudflare docs.",

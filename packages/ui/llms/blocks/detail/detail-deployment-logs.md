@@ -34,11 +34,11 @@ The user started a deployment and wants to know where it is, whether it went liv
 
 ### A. Steps — `LogViewer.Steps` (required)
 
-`LogViewer.Steps` (`@aziontech/ui/log-viewer`, or `@aziontech/ui/log-viewer-steps` on its own) takes the steps in run order, each with its key, title, one sentence of outcome, status (`done`, `running`, `failed`, `skipped`, `pending`), time and its own log lines. It draws a single collapsible `Accordion` with the status glyph, a visually hidden status word, the title, the sentence and the time per step, and a borderless `LogViewer` per open step. Only one step is open at a time: unbound, the running step opens, else the failed one; bind `v-model:open-step` to open the last step after a success. A failed step's sentence wraps in full in danger color; pending and skipped titles go muted; the running step's sentence shimmers only when motion is allowed. Put a step's outcome `Tag` (Failed, Skipped) in the `step-meta` slot and the skipped step's sentence in `step-empty`. Never rebuild this list by hand from `Accordion` and `LogViewer`.
+`LogViewer.Steps` (`@aziontech/ui/log-viewer`, or `@aziontech/ui/log-viewer-steps` on its own) takes the steps in run order, each with its key, title, one sentence of outcome, status (`success`, `running`, `error`, `skipped`, `pending`), time and its own log lines. It draws a single collapsible `Accordion` with the status glyph, a visually hidden status word, the title, the sentence and the time per step, and a borderless `LogViewer` per open step. Only one step is open at a time: unbound, the running step opens, else the failed one; bind `v-model:open-step` to open the last step after a success. A failed step's sentence wraps in full in danger color; pending and skipped titles go muted; the running step's sentence shimmers only when motion is allowed. Put a step's outcome `Tag` (Failed, Skipped) in the `step-meta` slot and the skipped step's sentence in `step-empty`. Never rebuild this list by hand from `Accordion` and `LogViewer`.
 
 ### B. Toolbar row — `LogViewer.Steps` header slot, `Tag` (required)
 
-The `header` slot starts the toolbar row with a level-2 "Deployment logs" heading (or "Logs" inside a card). While the run goes it holds the step count and the step in flight, computed from the steps, in a `role="status"` region, with `:view-switch="false"`, `:copyable="false"` and `progress` for the flush progress bar on the bottom edge. Once settled it holds the outcome `Tag` (Completed, or "Failed:" and the failed step's title) and the total time, and the built-in Phased or Complete switch (`v-model:view`) ends the row; the Complete view shows every line printed as one `LogViewer`, nothing from steps that never ran.
+The `header` slot starts the toolbar row with a level-2 "Deployment logs" heading (or "Logs" inside a card). While the run goes it holds the step count and the step in flight, computed from the steps, in a `role="status"` region that stays in place once the run settles, with `:view-switch="false"`, `:copyable="false"` and `progress` for the flush progress bar on the bottom edge. Once settled it holds the outcome `Tag` (Completed, or "Failed:" and the failed step's title) and the total time, and the built-in Phased or Complete switch (`v-model:view`) ends the row; the Complete view shows every line printed as one `LogViewer`, nothing from steps that never ran.
 
 ## Create-flow card (InCreateFlow, InCreateFlowError)
 
@@ -111,6 +111,7 @@ Then delete `sample.ts` and its import.
 - Each step is an accordion trigger, a button that announces expanded or collapsed and is reachable by keyboard in run order; opening a step does not move focus.
 - Status glyphs are `aria-hidden`; `LogViewer.Steps` gives each step trigger its status as screen-reader text, and the outcome tag carries the run's, so it never depends on color.
 - While the run goes, the step count and step in flight sit in one `role="status"` region, so a screen reader hears each step as it starts; new log lines do not announce one by one.
+- When the run settles, the same region announces Completed or Failed: <step> (with the run time) as it replaces the count; the region stays in place, only its content changes.
 - The progress bar and the view switch carry the accessible names `LogViewer.Steps` gives them; copy buttons announce what they copy.
 - The splash tiles and connector are one `aria-hidden` group; its meaning is the visually hidden live line.
 - Shimmer, spinner and connector animations stop under `prefers-reduced-motion`.
@@ -230,30 +231,34 @@ Each variant is the same screen in another state: `get_block("detail/detail-depl
     <template #header>
       <h2 class="m-0 shrink-0 text-title-sm text-(--text-default)">Deployment logs</h2>
       <div
-        v-if="!settled"
         role="status"
-        class="ms-auto flex min-w-0 items-center gap-(--spacing-sm)"
+        class="ms-auto flex min-w-0 items-center"
       >
-        <span class="shrink-0 text-label-sm text-(--text-default)"
-          >{{ doneCount }}/{{ steps.length }} steps</span
+        <div
+          v-if="!settled"
+          class="flex min-w-0 items-center gap-(--spacing-sm)"
         >
-        <span class="truncate text-label-sm text-(--text-muted)">{{ currentStep }}</span>
-      </div>
-      <div
-        v-else
-        class="ms-auto flex flex-wrap items-center gap-(--spacing-sm)"
-      >
-        <span class="flex shrink-0 whitespace-nowrap">
-          <Tag
-            :label="failedStep ? `Failed: ${failedStep.title}` : 'Completed'"
-            :severity="failedStep ? 'danger' : 'success'"
-          />
-        </span>
-        <span
-          v-if="duration"
-          class="whitespace-nowrap text-label-sm text-(--text-muted)"
-          >{{ failedStep ? `Failed after ${duration}` : `Deployed in ${duration}` }}</span
+          <span class="shrink-0 text-label-sm text-(--text-default)"
+            >{{ doneCount }}/{{ steps.length }} steps</span
+          >
+          <span class="truncate text-label-sm text-(--text-muted)">{{ currentStep }}</span>
+        </div>
+        <div
+          v-else
+          class="flex flex-wrap items-center gap-(--spacing-sm)"
         >
+          <span class="flex shrink-0 whitespace-nowrap">
+            <Tag
+              :label="failedStep ? `Failed: ${failedStep.title}` : 'Completed'"
+              :severity="failedStep ? 'danger' : 'success'"
+            />
+          </span>
+          <span
+            v-if="duration"
+            class="whitespace-nowrap text-label-sm text-(--text-muted)"
+            >{{ failedStep ? `Failed after ${duration}` : `Deployed in ${duration}` }}</span
+          >
+        </div>
       </div>
     </template>
     <template #step-meta="{ step }">

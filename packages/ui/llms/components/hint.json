@@ -32,6 +32,7 @@
  "bestPractices": [
   "One to three plain sentences, each ending in a period.",
   "Place the glyph 4px after the label text, on the same line. Never at the end of the row, never on its own line.",
+  "Put the glyph beside a `<label>` or `<legend>`, never inside it: a control named by its label would add the glyph's `More information` to its own name. `Field.Label`'s `hint` prop already does this; a Hint with a link sits next to `Field.Label` in an inline row.",
   "One Hint per label. Never stack two glyphs, and never put a Hint inside a Tooltip or another Hint.",
   "Never draw a typed \"?\" or a boxed icon button as a help trigger; Hint is the only help glyph.",
   "Add `href` when a docs page explains more; leave `linkLabel` empty for the localized \"Learn more\".",

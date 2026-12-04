@@ -217,7 +217,7 @@ The compound `index.ts` annotates the `Object.assign` result with an explicit `t
       rows="2"
       variant="none"
       :padded="false"
-      href="#pricing"
+      href="/pricing"
     >
       <div :class="TILE_CLASS">
         <span class="text-heading-xs">Pay for what you use</span>

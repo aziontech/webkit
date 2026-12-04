@@ -1,6 +1,6 @@
 # Data Table
 
-> The data-driven table: pass `data` + `columns` and it renders the header, rows, selection, sorting, empty / loading / error states itself, through the same `Table` parts (`Table.Header`, `Table.Row`, `Table.HeadCell`, `Table.Cell`), so its markup, tokens and accessibility are those of [`table`](table.md). The headless **`@tanstack/vue-table`** engine lives here and only here: a hand-composed `Table` never loads it. A top **toolbar band** (`title` / `toolbar` / `filters` slots) sits above the scroll viewport for a title, the context-aware `Table.*` toolbar parts (search, filter, export, refresh, live) and removable filter chips; the `toolbar` and `filters` slots are scoped with the TanStack `table` instance so the consumer can drive filtering, global search and column visibility through the table's own methods. Optional features are **companion parts** that read the table's context (`compound-api.md`, CODE_QUALITY 3.4): `DataTablePagination` in the `footer` slot pages the rows with [`Pagination`](pagination.md), `DataTableLoadMore` in the `load-more` slot asks for the next rows, and the toolbar parts own the search text, the structured filters, the live tail and the export rows. A root-only table loads none of them. **Engine.** DataTable is driven by **`@tanstack/vue-table`** (`useVueTable` + `getCoreRowModel` / `getSortedRowModel` / `getFilteredRowModel` / `getPaginationRowModel`), covering sorting, pagination, row selection, column visibility, and global filtering — client- and server-side (`manualSorting` / `manualFiltering` on the root, `manual` on `DataTablePagination`). It is a pure-logic library (no markup/styles/positioning/animation), granted narrowly to the table family (this component and the editable `data-grid` that builds on it) per [`contributing/rules/dependencies.md`](https://github.com/aziontech/webkit/blob/main/contributing/rules/dependencies.md) § Exceptions; rendering stays 100% in our primitives. State is exposed via v-model in Azion UI shapes: `sorting`, `selectedKeys`, `columnVisibility` and `openKeys` on the root, `page` + `pageSize` on `DataTablePagination`, the search text on `TableSearch`, the structured filters on `TableFilter` and the live tail on `TableLiveButton`; the component adapts them to the engine internally, and `getSnapshot()` / `setSnapshot()` read and write all of them at once. `@tanstack/virtual` remains forbidden: the opt-in `virtual` mode windows the rows itself (spacer padding above and below the rendered slice, sized from a height index: each rendered row is measured with a `ResizeObserver`, rows not yet rendered take the average of the first rows measured (48 px before the first row is measured), and when a row above the rows in view changes height the scroll position moves by the same amount so the rows in view stay still). Without `virtual`, a list of more than 200 rows renders its first 50 rows and mounts the rest as a spacer below them nears the viewport (an `IntersectionObserver`), so a long page costs what is on screen. **Toolbar & imperative API.** The toolbar band composes context-aware controls that drive the table through the injected context with no wiring: `TableFilter` (the slot that hosts `FilterMenu` with `type="menu"`, or `PropertyFilter` with `type="property"`, over its `fields`), `FilterMenu.ChipGroup` with no `fields` in the `filters` slot (the applied fields of the menu type, labelled by the fields the mounted `TableFilter` registers), `CollectionPreferences` with no `columns` (visible columns and their order, written back on Confirm), `TableSearch` (the global text filter, `v-model`), `TableExportButton` (CSV download, `rows` for every match), `TableRefreshButton` and `TableLiveButton` (the live tail, `v-model`). Structured filters are a first-class model (`TableFilter` `v-model`, a `TableAppliedFilter[]` distinct from the free-text search) mapped to the TanStack column filters client-side, or emitted for a server refetch under `manualFiltering`. A `loading` prop renders skeleton rows for dynamic (server-side) data. The root exposes a **curated imperative API** via `defineExpose` (`reload`, `clearFilters`, `exportCsv`, `getSnapshot`, `setSnapshot`) so controls or logic outside the table can drive it through a template ref, and a serializable `TableStateSnapshot` (`sorting` / `page` / `pageSize` / `columnVisibility` / `columnOrder` / `globalFilter` / `filters`) is read with `getSnapshot()` and written back with `setSnapshot()` — the component stays router-agnostic, so the consuming app owns any URL / localStorage persistence. CSV serialization lives in a pure util at [`@aziontech/ui/utils/csv`](https://github.com/aziontech/webkit/blob/main/packages/ui/src/utils/csv.ts) (`toCsv` + `downloadCsv`). **Types** (declared in `injection-key.ts`, re-exported for consumers): `TableFilterOperator` = `'eq' | 'neq' | 'contains' | 'not-contains' | 'starts-with' | 'ends-with' | 'gt' | 'gte' | 'lt' | 'lte' | 'in' | 'not-in' | 'is-empty' | 'is-not-empty' | 'within' | 'between'` (`within` holds a period id — `24h`, `7d`, `30d`, `3m` — and matches dates inside that window ending now; `between` holds `[start, end]` epoch milliseconds, either one `''` for an open bound; both read the cell as a `Date`, a timestamp or a parseable date string); `TableFilterType` = `'menu' | 'property'`; `TableFilterField` = `{ id: string; label: string; type: 'text' | 'number' | 'select' | 'multi-select' | 'boolean' | 'date'; operators?: TableFilterOperator[]; options?: { label: string; value: string | number | boolean }[] }`; `TableAppliedFilter` = `{ field: string; operator: TableFilterOperator; value: string | number | boolean | Array<string | number>; label?: string }`; `TableStateSnapshot` = `{ sorting?: SortingState; page?: number; pageSize?: number; columnVisibility?: VisibilityState; columnOrder?: string[]; globalFilter?: string; filters?: TableAppliedFilter[] }` (every field optional so `setSnapshot` accepts a partial; JSON-serializable). **Collections.** `useCollection` (`@aziontech/ui/use-collection`) drives DataTable in both client and server modes: `tableProps` binds `data` (one page), `columns` (ordered by the saved preferences), `rowKey`, `loading`, `sorting`, `manualSorting` / `manualFiltering`, `selectable`, `selectedKeys`, `columnVisibility` and the three display preferences (`density`, `wrapLines`, `striped`) together with their update handlers, in one `v-bind`; `paginationProps` binds `DataTablePagination` (`v-bind="paginationProps" manual`: `page`, `total`, `pageSize`, `pageSizeOptions` and their handlers). The table keeps rendering one page; the composable owns filtering, sorting, paging and selection across pages, so `exportItems` given to `TableExportButton` `rows` hands the export every match rather than the page: in client mode the matching items (or every item for the `all` scope), in server mode what the collection's `exportAll` callback loads (the loaded page when there is none). **Cell presets and reordering.** The six `TableCell*` presets (each its own import, `@aziontech/ui/table-cell-<name>`) render the cells every list repeats, each inside a `#cell-<id>` slot: `TableCellLink` (a name that leaves the screen: an optional muted leading glyph (`icon`) for the provider or resource type, a 12 px external mark, a tooltip naming the destination, underline on hover, no mark without a destination; optional `+N` overflow through `OverflowCount` and a copy button pinned to the end edge), `TableCellId` (an identifier with its copy button), `TableCellStatus` (one semantic `Tag`), `TableCellTags` (as many tags as fit, the rest behind `+N`), `TableCellTime` (avatar of the author plus a relative time that updates every minute, or counts from the nearest `ConfigProvider`'s `now`, the absolute time on the tooltip and for screen readers; with no provider `now`, a server render prints the UTC date and the cell switches to the relative time once mounted, so hydration never mismatches) and `TableCellActions` (the row menu named after the row). `reorderable` adds a leading grip column: drag a grip with the pointer, or focus it and press Arrow Up, Arrow Down, Home or End; the table emits `update:data` with the reordered records and `reorder` with `{ from, to, row }`, announces every move in a polite status region and locks while a sort is applied; `rowReorderable` keeps chosen rows (a pinned default) in place.
+> The data-driven table: pass `data` + `columns` and it renders the header, rows, selection, sorting, empty / loading / error states itself, through the same `Table` parts (`Table.Header`, `Table.Row`, `Table.HeadCell`, `Table.Cell`), so its markup, tokens and accessibility are those of [`table`](table.md). The headless **`@tanstack/vue-table`** engine lives here and only here: a hand-composed `Table` never loads it. A top **toolbar band** (`title` / `toolbar` / `filters` slots) sits above the scroll viewport for a title, the context-aware `Table.*` toolbar parts (search, filter, export, refresh, live) and removable filter chips; the `toolbar` and `filters` slots are scoped with the TanStack `table` instance so the consumer can drive filtering, global search and column visibility through the table's own methods. Optional features are **companion parts** that read the table's context (`compound-api.md`, CODE_QUALITY 3.4): `DataTablePagination` in the `footer` slot pages the rows with [`Pagination`](pagination.md), `DataTableLoadMore` in the `load-more` slot asks for the next rows, and the toolbar parts own the search text, the structured filters, the live tail and the export rows. A root-only table loads none of them. **Engine.** DataTable is driven by **`@tanstack/vue-table`** (`useVueTable` + `getCoreRowModel` / `getSortedRowModel` / `getFilteredRowModel` / `getPaginationRowModel`), covering sorting, pagination, row selection, column visibility, and global filtering — client- and server-side (`manualSorting` / `manualFiltering` on the root, `manual` on `DataTablePagination`). It is a pure-logic library (no markup/styles/positioning/animation), granted narrowly to the table family (this component and the editable `data-grid` that builds on it) per [`contributing/rules/dependencies.md`](https://github.com/aziontech/webkit/blob/main/contributing/rules/dependencies.md) § Exceptions; rendering stays 100% in our primitives. State is exposed via v-model in Azion UI shapes: `sorting`, `selectedKeys`, `columnVisibility` and `openKeys` on the root, `page` + `pageSize` on `DataTablePagination`, the search text on `TableSearch`, the structured filters on `TableFilter` and the live tail on `TableLiveButton`; the component adapts them to the engine internally, and `getSnapshot()` / `setSnapshot()` read and write all of them at once. `@tanstack/virtual` remains forbidden: the opt-in `virtual` mode windows the rows itself (spacer padding above and below the rendered slice, sized from a height index: each rendered row is measured with a `ResizeObserver`, rows not yet rendered take the average of the first rows measured (48 px before the first row is measured), and when a row above the rows in view changes height the scroll position moves by the same amount so the rows in view stay still). Without `virtual`, a list of more than 200 rows renders its first 50 rows and mounts the rest as a spacer below them nears the viewport (an `IntersectionObserver`), so a long page costs what is on screen. **Toolbar & imperative API.** The toolbar band composes context-aware controls that drive the table through the injected context with no wiring: `TableFilter` (the slot that hosts `FilterMenu` with `type="menu"`, or `PropertyFilter` with `type="property"`, over its `fields`), `FilterMenu.ChipGroup` with no `fields` in the `filters` slot (the applied fields of the menu type, labelled by the fields the mounted `TableFilter` registers), `CollectionPreferences` with no `columns` (visible columns and their order, written back on Confirm), `TableSearch` (the global text filter, `v-model`), `TableExportButton` (CSV download, `rows` for every match), `TableRefreshButton` and `TableLiveButton` (the live tail, `v-model`). Structured filters are a first-class model (`TableFilter` `v-model`, a `TableAppliedFilter[]` distinct from the free-text search) mapped to the TanStack column filters client-side, or emitted for a server refetch under `manualFiltering`. A `loading` prop renders skeleton rows for dynamic (server-side) data. The root exposes a **curated imperative API** via `defineExpose` (`reload`, `clearFilters`, `exportCsv`, `getSnapshot`, `setSnapshot`) so controls or logic outside the table can drive it through a template ref, and a serializable `TableStateSnapshot` (`sorting` / `page` / `pageSize` / `columnVisibility` / `columnOrder` / `globalFilter` / `filters`) is read with `getSnapshot()` and written back with `setSnapshot()` — the component stays router-agnostic, so the consuming app owns any URL / localStorage persistence. CSV serialization lives in a pure util at [`@aziontech/ui/utils/csv`](https://github.com/aziontech/webkit/blob/main/packages/ui/src/utils/csv.ts) (`toCsv` + `downloadCsv`). **Types** (declared in `injection-key.ts`, re-exported for consumers): `TableFilterOperator` = `'eq' | 'neq' | 'contains' | 'not-contains' | 'starts-with' | 'ends-with' | 'gt' | 'gte' | 'lt' | 'lte' | 'in' | 'not-in' | 'is-empty' | 'is-not-empty' | 'within' | 'between'` (`within` holds a period id — `24h`, `7d`, `30d`, `3m` — and matches dates inside that window ending now; `between` holds `[start, end]` epoch milliseconds, either one `''` for an open bound; both read the cell as a `Date`, a timestamp or a parseable date string); `TableFilterType` = `'menu' | 'property'`; `TableFilterField` = `{ id: string; label: string; type: 'text' | 'number' | 'select' | 'multi-select' | 'boolean' | 'date'; operators?: TableFilterOperator[]; options?: { label: string; value: string | number | boolean }[] }`; `TableAppliedFilter` = `{ field: string; operator: TableFilterOperator; value: string | number | boolean | Array<string | number>; label?: string }`; `TableStateSnapshot` = `{ sorting?: SortingState; page?: number; pageSize?: number; columnVisibility?: VisibilityState; columnOrder?: string[]; globalFilter?: string; filters?: TableAppliedFilter[] }` (every field optional so `setSnapshot` accepts a partial; JSON-serializable). **Collections.** `useCollection` (`@aziontech/ui/use-collection`) drives DataTable in both client and server modes: `tableProps` binds `data` (one page), `columns` (ordered by the saved preferences), `rowKey`, `loading`, `sorting`, `manualSorting` / `manualFiltering`, `selectable`, `selectedKeys`, `columnVisibility` and the three display preferences (`density`, `wrapLines`, `striped`) together with their update handlers, in one `v-bind`; `paginationProps` binds `DataTablePagination` (`v-bind="paginationProps" manual`: `page`, `total`, `pageSize`, `pageSizeOptions` and their handlers). The table keeps rendering one page; the composable owns filtering, sorting, paging and selection across pages, so `exportItems` given to `TableExportButton` `rows` hands the export every match rather than the page: in client mode the matching items (or every item for the `all` scope), in server mode what the collection's `exportAll` callback loads (the loaded page when there is none). **Cell presets and reordering.** The six `TableCell*` presets (each its own import, `@aziontech/ui/table-cell-<name>`) render the cells every list repeats, each inside a `#cell-<id>` slot: `TableCellLink` (a name that leaves the screen: an optional muted leading glyph (`icon`) for the provider or resource type, a 12 px external mark, a tooltip naming the destination, underline on hover, no mark without a destination; optional `+N` overflow through `OverflowCount` and a copy button pinned to the end edge), `TableCellId` (an identifier with its copy button), `TableCellStatus` (one semantic `Tag`), `TableCellTags` (as many tags as fit, the rest behind `+N`), `TableCellTime` (avatar of the author plus a relative time that updates every minute, or counts from the nearest `ConfigProvider`'s `now`, the absolute time on the tooltip and for screen readers; with no provider `now`, a server render prints the UTC date and the cell switches to the relative time once mounted, so hydration never mismatches) and `TableCellActions` (the row menu named after the row). `reorderable` adds a leading grip column: drag a grip with the pointer, or focus it and press Arrow Up, Arrow Down, Home or End; the table emits `update:data` with the reordered records and `reorder` with `{ from, to, row }`, announces every move in a polite status region and locks while a sort is applied (the grip names the way out, and a third click on the sorted header, or its sort button, clears the sort: ascending → descending → unsorted); `rowReorderable` keeps chosen rows (a pinned default) in place.
 
 - Import: `import DataTable from '@aziontech/ui/data-table'`
 - Category: data · Surface: app · Structure: monolithic
@@ -115,8 +115,8 @@
 
 ## Sub-components
 
-- `data-table-pagination/data-table-pagination.vue` — **companion part** (`@aziontech/ui/data-table-pagination`), placed in the `footer` slot. Pages the rows and renders `Pagination` in a `TableFooter` band under the viewport; while it is mounted the table renders one page, without it every row. Props `pageSizeOptions?: number[]` (default `[10, 25, 50, 100]`, the same name as `Pagination`), `total?: number` (default `undefined`; the rows across every page of a `manual` table, else the table counts its own rows) and `manual?: boolean` (default `false`; the app pages the rows itself, as a server does: the table renders `data` as one page and only reports the page). Models `v-model:page` (`number`, 1-based, default `1`, emits `update:page`) and `v-model:page-size` (`number`, default `10`, emits `update:pageSize`; a new size returns to the first page). The page and size it names apply from the first render, the server render included. Loading: with no rows yet it shows one `Skeleton` line (`__loading`) in place of the `Pagination`; with a known total it keeps the page controls and shows the `Skeleton` in place of the `Showing … of …` text. `useCollection().paginationProps` binds it (`v-bind="paginationProps" manual`). Test id `data-table-pagination`.
-- `data-table-load-more/data-table-load-more.vue` — **companion part** (`@aziontech/ui/data-table-load-more`), placed in the `load-more` slot. Infinite loading: props `moreRows?: boolean` (default `false`; more rows exist after the last one) and `loadingMore?: boolean` (default `false`; the next rows are loading; the contract's name, decision R1-TABLE-5). Emits `load-more: [event: Event]` as the end of the rows nears the viewport (`new Event('load-more')`, also in `virtual` mode) or when its Load more button is pressed (the click); the app appends the next rows and sets `loadingMore` meanwhile, and no request repeats while `loadingMore` is true. An `aria-hidden` sentinel (`__sentinel`) is observed with an `IntersectionObserver` 600 px ahead of the scroll container and re-arms when the row count changes; a `role="status"` line shows a Load more button (`__load`) while `moreRows`, a spinner with `Loading more rows` (`__loading`) while `loadingMore` (the table sets `aria-busy`), and `No more rows` (`__end`) once more rows were requested and `moreRows` turns false. Hidden while the table is `loading` or has no rows, and while the first rows of a long list are still mounting. Test id `data-table-load-more`.
+- `data-table-pagination/data-table-pagination.vue` — **companion part** (`@aziontech/ui/data-table-pagination`), placed in the `footer` slot. Pages the rows and renders `Pagination` in a `TableFooter` band under the viewport; while it is mounted the table renders one page, without it every row. Props `pageSizeOptions?: number[]` (default `[10, 25, 50, 100]`, the same name as `Pagination`), `total?: number` (default `undefined`; the rows across every page of a `manual` table, else the table counts its own rows) and `manual?: boolean` (default `false`; the app pages the rows itself, as a server does: the table renders `data` as one page and only reports the page). Models `v-model:page` (`number`, 1-based, default `1`, emits `update:page`) and `v-model:page-size` (`number`, default `10`, emits `update:pageSize`; a new size returns to the first page). On a client-paged table the page also returns to the first one on a new sort, search text or filter set, and nowhere else: a new `data` array (an edit, a removed row, a reorder, a live append) keeps the page, and when the rows shrink below it the page is clamped to the last one (emitting `update:page`). A `manual` table leaves every reset to the app. The page and size it names apply from the first render, the server render included. Loading: with no rows yet it shows one `Skeleton` line (`__loading`) in place of the `Pagination`; with a known total it keeps the page controls and shows the `Skeleton` in place of the `Showing … of …` text. `useCollection().paginationProps` binds it (`v-bind="paginationProps" manual`). Test id `data-table-pagination`.
+- `data-table-load-more/data-table-load-more.vue` — **companion part** (`@aziontech/ui/data-table-load-more`), placed in the `load-more` slot. Infinite loading: props `moreRows?: boolean` (default `false`; more rows exist after the last one) and `loadingMore?: boolean` (default `false`; the next rows are loading; the contract's name, decision R1-TABLE-5). Emits `load-more: [event: Event]` as the end of the rows nears the viewport (`new Event('load-more')`, also in `virtual` mode) or when its Load more button is pressed (the click); the app appends the next rows and sets `loadingMore` meanwhile, and no request repeats while `loadingMore` is true. An `aria-hidden` sentinel (`__sentinel`) is observed with an `IntersectionObserver` 600 px ahead of the scroll container and re-arms when the row count changes; a `role="status"` line shows a Load more button (`__load`) while `moreRows`; while `loadingMore` the same button stays mounted, busy (`aria-busy`, `aria-disabled`, a spinner and `Loading more rows`, `__loading`; the table sets `aria-busy`), so a keyboard user who pressed it keeps focus; and `No more rows` (`__end`) once more rows were requested and `moreRows` turns false. **Focus after Load more**: when the button held focus as it asked for rows, focus moves to the first new row once `loadingMore` turns false (the row itself when rows are focusable, else its first control, decision A5-F09-3), or back to the button when no row was added or the new row is not rendered. Hidden while the table is `loading` or has no rows, and while the first rows of a long list are still mounting. Test id `data-table-load-more`.
 - `data-table-empty/data-table-empty.vue` — **companion part** (`@aziontech/ui/data-table-empty`, not attached), placed in the `empty` slot (decision R1-TABLE-6, `CODE_QUALITY.md` § 3.4 and § 3.7: the root sits at 20 props). Props `emptyTitle?: string`, `emptyDescription?: string` and `noMatch?: string` (all default `''`). Renders the no-data block (`EmptyState`, table glyph, `emptyTitle` or `table.emptyTitle`, `emptyDescription`, or `table.emptyDescription` while the title is the catalog's) or, while a search or filter narrows the rows, the no-match block, rendered by the shared `ListState` (`filtered`, `medium`: search glyph, `noMatch` or `table.noMatch`, `table.noMatchDescription` as `noMatchDescription`, and a Clear filters button, `__clear-filters`, in its `no-match-actions` slot, that clears the search and the filters; its root then carries `data-slot="list-state"`). `data-type` is `empty` or `no-match`. It is also the default of the `empty` slot. Test id `data-table-empty`.
 
 ## v-model
@@ -161,7 +161,7 @@
 ## Accessibility
 
 - Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)` on the sort button and any interactive cell content.
-- Keyboard map: `Tab` focuses the sort button of each sortable column (one tab stop per column, as in the APG sortable table: the header cell itself is not focusable and carries `aria-sort`) and interactive cell content; `Enter`/`Space` on the sort button toggles the sort; row click is mouse/touch (no keyboard trap). The principal column still carries a real link or button (`TableCellLink`, or the `cell-<id>` slot with an anchor, as the Default example does), which keyboard and screen-reader users reach with `Tab` (WCAG 2.1.1).
+- Keyboard map: `Tab` focuses the sort button of each sortable column (one tab stop per column, as in the APG sortable table: the header cell itself is not focusable and carries `aria-sort`) and interactive cell content; `Enter`/`Space` on the sort button moves the sort one step (ascending, descending, then unsorted); row click is mouse/touch (no keyboard trap). The principal column still carries a real link or button (`TableCellLink`, or the `cell-<id>` slot with an anchor, as the Default example does), which keyboard and screen-reader users reach with `Tab` (WCAG 2.1.1).
 - Keyboard rows (the console keyboard standard, `rules/azion-ui-keyboard.md`): when the table has a `row-click` or a `row-remove` listener (or tree rows), body rows become one roving tab stop (one row `tabindex="0"`, the rest `-1`, the last focused row kept as the stop) with the same inset ring as tree rows. `Arrow Down` / `Arrow Up` move between rows, `Home` / `End` go to the first / last row, `Enter` emits `row-click` with the key press, `Space` toggles the row's selection when `selectable` allows it, and `Delete` / `Backspace` emits `row-remove` (never with `⌘`, `Ctrl`, `Alt` or `Shift` held). The links and buttons inside the rows leave the `Tab` order once focus enters the table (the WAI-ARIA grid model, A7-074), so the table is one stop however many controls a row holds: `Arrow Right` or `F2` on a row (or `Enter` when the row has no `row-click`) moves focus to its first visible control, `Arrow Right` / `Arrow Left` move between the row's controls (`Arrow Left` from the first returns to the row), `Arrow Down` / `Arrow Up` move to the control at the same place in the next / previous row (or that row), and `Esc` returns focus to the row. Tree rows keep `Arrow Right` / `Arrow Left` for expanding and use `F2`. A key a control handles itself (it calls `preventDefault`: the reorder grip, a menu trigger) and every key in a text field but `Esc` belong to that control. When the row that held focus leaves `data` and focus fell to the page (the delete was confirmed in a dialog that closed, or the row itself was focused), focus moves to the row now at its index, else the previous row, else the table element (`tabindex="-1"`, ring on `focus-visible`); it waits while a modal layer is open, and leaves focus alone when the person moved it elsewhere. Without those listeners body rows are not focusable. Tests: `data-table.test.ts` › keyboard rows.
 - ARIA and markup (`CODE_QUALITY.md` § 3.10, decision R1-TABLE-1): DataTable renders through the native `Table` parts. The grid element inside the scroll viewport (testid `<testid>__table`) is a `table` (with `role="treegrid"` for tree rows), not the root: the root also holds the toolbar, applied filters, the focusable scroll viewport, the stacked select-all, the empty state and the pagination, none of which may sit inside a `table`. Every `aria-*` attribute passed to `DataTable` (`aria-label`, `aria-labelledby`, `aria-describedby`…) is forwarded to that element, as are `aria-busy` (loading) and `aria-rowcount` (windowed); every other attribute stays on the root. The pagination is a plain region under the viewport (`DataTablePagination`, a `TableFooter`), and the `caption` slot renders as the table's `caption`. The header is a `thead`, the rows a `tbody` of `tr`, header cells `th` with `aria-sort` when sortable, body cells `td`; selected rows set `aria-selected`. Virtual rows put an `inert` spacer row before and after the rendered window (decision R1-TABLE-2), and the long-list placeholder is an `inert` row too, so neither reaches assistive technology.
 - Virtual rows keep their position for assistive technology: `aria-rowcount` on the `table` element (rows + header) and `aria-rowindex` on each rendered row.
@@ -212,6 +212,7 @@
 
 ```vue
 <script setup>
+  import ConfirmDialog from '@aziontech/ui/confirm-dialog'
   import DataTable from '@aziontech/ui/data-table'
   import DataTablePagination from '@aziontech/ui/data-table-pagination'
   import DropdownMenuGroup from '@aziontech/ui/dropdown-menu-group'
@@ -223,7 +224,7 @@
   import Tag from '@aziontech/ui/tag'
   import { ref } from 'vue'
 
-  const rows = [
+  const rows = ref([
     {
       id: '1001',
       name: 'Workload Alpha',
@@ -257,7 +258,7 @@
       origins: 1,
       created: 'Dec 3, 2025, 10:00 AM'
     }
-  ]
+  ])
 
   const columns = [
     { accessorKey: 'name', header: 'Name' },
@@ -282,67 +283,104 @@
   const statusSeverity = (status) =>
     status === 'Active' ? 'success' : status === 'Degraded' ? 'warning' : 'danger'
 
-  const onRowClick = (_row) => {}
-  const onRowAction = (_payload) => {}
+  // The app's router: here a route line under the table, in the console `router.push`.
+  const route = ref('')
+  const pending = ref(null)
+  const confirming = ref(false)
+
+  const open = (row) => (route.value = `/workloads/${row.id}`)
+  const onRowClick = (row) => open(row)
+  const onRowAction = ({ row, value }) => {
+    if (value === 'view') open(row)
+    else if (value === 'edit') route.value = `/workloads/${row.id}/edit`
+    else if (value === 'duplicate') {
+      const id = String(Math.max(...rows.value.map((entry) => Number(entry.id))) + 1)
+      rows.value = [...rows.value, { ...row, id, name: `${row.name} (copy)` }]
+    } else if (value === 'delete') {
+      pending.value = row
+      confirming.value = true
+    }
+  }
+  const remove = () => {
+    rows.value = rows.value.filter((entry) => entry.id !== pending.value?.id)
+    confirming.value = false
+  }
 </script>
 
 <template>
-  <DataTable
-    :data="rows"
-    :columns="columns"
-    row-key="id"
-    sortable
-    bordered
-    v-model:sorting="sorting"
-    @row-click="onRowClick"
-  >
-    <template #cell-name="{ row, value }">
-      <TableCellLink
-        :label="value"
-        :to="`/workloads/${row.id}`"
-        destination="Workloads"
-      />
-    </template>
-    <template #cell-status="{ value }">
-      <Tag :severity="statusSeverity(value)">{{ value }}</Tag>
-    </template>
-    <template #header-actions>
-      <span class="sr-only">Actions</span>
-    </template>
-    <template #cell-actions="{ row }">
-      <DropdownMenuRoot @select="({ value }) => onRowAction({ id: row.id, action: { value } })">
-        <DropdownMenuTrigger>
-          <IconButton
-            icon="az az-ellipsis-vertical"
-            :aria-label="`Actions for ${row.name}`"
-            variant="ghost"
-            size="small"
-          />
-        </DropdownMenuTrigger>
-        <DropdownMenuGroup
-          v-for="(group, gi) in rowActionGroups"
-          :key="gi"
-        >
-          <DropdownMenuItem
-            v-for="option in group"
-            :key="option.value"
-            :value="option.value"
-            :label="option.label"
-            :severity="option.severity"
+  <div class="flex flex-col gap-(--spacing-sm)">
+    <DataTable
+      :data="rows"
+      :columns="columns"
+      row-key="id"
+      sortable
+      bordered
+      v-model:sorting="sorting"
+      @row-click="onRowClick"
+    >
+      <template #cell-name="{ row, value }">
+        <TableCellLink
+          :label="value"
+          :to="`/workloads/${row.id}`"
+          destination="Workloads"
+        />
+      </template>
+      <template #cell-status="{ value }">
+        <Tag :severity="statusSeverity(value)">{{ value }}</Tag>
+      </template>
+      <template #header-actions>
+        <span class="sr-only">Actions</span>
+      </template>
+      <template #cell-actions="{ row }">
+        <DropdownMenuRoot @select="(event, value) => onRowAction({ row, value })">
+          <DropdownMenuTrigger>
+            <IconButton
+              icon="az az-ellipsis-vertical"
+              :aria-label="`Actions for ${row.name}`"
+              variant="ghost"
+              size="small"
+            />
+          </DropdownMenuTrigger>
+          <DropdownMenuGroup
+            v-for="(group, gi) in rowActionGroups"
+            :key="gi"
           >
-            <template #leading
-              ><i
-                :class="option.icon"
-                aria-hidden="true"
-            /></template>
-          </DropdownMenuItem>
-        </DropdownMenuGroup>
-      </DropdownMenuRoot>
-    </template>
-    <template #footer>
-      <DataTablePagination :page-size="5" />
-    </template>
-  </DataTable>
+            <DropdownMenuItem
+              v-for="option in group"
+              :key="option.value"
+              :value="option.value"
+              :label="option.label"
+              :severity="option.severity"
+            >
+              <template #leading
+                ><i
+                  :class="option.icon"
+                  aria-hidden="true"
+              /></template>
+            </DropdownMenuItem>
+          </DropdownMenuGroup>
+        </DropdownMenuRoot>
+      </template>
+      <template #footer>
+        <DataTablePagination :page-size="5" />
+      </template>
+    </DataTable>
+    <p
+      v-if="route"
+      class="text-body-sm text-(--text-muted)"
+      data-testid="data-table-default-route"
+    >
+      Route: {{ route }}
+    </p>
+    <ConfirmDialog
+      v-model:open="confirming"
+      :title="`Delete ${pending?.name ?? 'workload'}`"
+      description="The workload stops serving traffic as soon as it is deleted. This cannot be undone."
+      confirm-label="Delete workload"
+      variant="danger"
+      @confirm="remove"
+    />
+  </div>
 </template>
 ```
 

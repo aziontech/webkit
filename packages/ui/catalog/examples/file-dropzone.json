@@ -2,7 +2,7 @@
  "examples": [
   {
    "name": "Default",
-   "summary": "An inline drop region with a \"Browse files\" button wired to a hidden file input, the keyboard path to the same outcome.",
+   "summary": "An inline drop region with a \"Browse files\" button wired to a hidden file input, the keyboard path to the same outcome; dropped and browsed files are listed under it.",
    "file": "examples/file-dropzone/default.vue"
   },
   {

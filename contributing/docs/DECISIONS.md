@@ -2375,7 +2375,7 @@ The leftovers of those six lanes listed under "Run R1 leftovers" in `ROADMAP.md`
 
 | ID        | Decision                                                                                                                                                                                                        |
 | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| R2-LEAD-1 | 2026-12-04: the `llms-full.txt` budget goes from 2,780,000 to 2,800,000 bytes. Run R2's spec changes (behaviour fixes for 1.13, the synced Performance budgets, ListState and Select no-match) add about 8 KB. |
+| R2-LEAD-1 | 2026-12-04: the `llms-full.txt` budget goes from 2,780,000 to 2,830,000 bytes. Run R2 spec changes (the 1.13 behaviour fixes, the synced Performance budgets, ListState and Select no-match, and the audit round 7 fixes) add about 28 KB. |
 
 ## 2026-12-04 — Run R2, audit round 7, group R4
 

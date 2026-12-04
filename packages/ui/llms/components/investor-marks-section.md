@@ -57,9 +57,9 @@
 
 ## Internationalization
 
-| Key                           | English source       | Override prop |
-| ----------------------------- | -------------------- | ------------- |
-| `investorMarksSection.newTab` | (opens in a new tab) | —             |
+| Key             | English source         | Override prop |
+| --------------- | ---------------------- | ------------- |
+| `common.newTab` | `(opens in a new tab)` | —             |
 
 - Formatting: none; the revealed link line is the `linkLabel` prop.
 

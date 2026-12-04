@@ -115,7 +115,7 @@
   {
    "name": "change",
    "payload": "number",
-   "notes": "Emitted when the user commits the value (blur or Enter). With `nullable` the payload is `null` when the field is committed empty."
+   "notes": "Emitted when the user commits the value: on blur or Enter after typing, and after each spinner press, `PageUp`/`PageDown`, `Shift`+arrow, `Home` or `End` that changes the value (native `ArrowUp`/`ArrowDown` fire their own change). With `nullable` the payload is `null` when the field is committed empty."
   }
  ],
  "slots": [

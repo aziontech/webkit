@@ -12,7 +12,7 @@
    "type": "string",
    "default": "''",
    "required": "false",
-   "doc": "Second line of the headline, set in muted ink; rendered as a second span of the same `h2`."
+   "doc": "Second line of the headline, set in muted ink; rendered as a second span of the same `h2` in `split` and `lead` only; `panel`, `announcement` and `primary` draw a one-line headline and ignore it."
   },
   {
    "name": "description",
@@ -109,6 +109,7 @@
   "In `lead`, every control goes in `actions` — they lay out as one row from `md` up and stack full-width below it. The copy column is capped at `--container-2xl` so the headline keeps a readable measure however wide the band runs.",
   "`lead` sets the copy-to-actions gap at `--spacing-xl`, not the `--spacing-2xl` the other two use. In `split` that larger number is the _floor_ of a stretched cell — what pushes the control onto the band's bottom edge — and in `panel` the controls sit beside the copy from `md` up. In `lead` nothing stretches and nothing sits beside, so `--spacing-2xl` stops reading as a floor and starts reading as a hole.",
   "In `primary`, the band is centred and carries `title` and `description` only; `eyebrow` and `titleMuted` are not drawn, so the headline stands alone over the texture.",
+  "`titleMuted` is drawn only in `split` and `lead`; `panel` and `announcement` set their headline through `module-header`, which takes one line, so they ignore it too. In development a `titleMuted` set on one of those three registers logs a console warning.",
   "In `primary`, compose one `texture` into `background` — `pixelate` at `small` with `fade=\"bottom\"` — and a `marquee` into `bottom`. The band moves the pixelate's resting pools out of frame and runs its two waves at triple gain and double pace, so the travelling bands carry the light instead of a still glow; keep the headline clear of the densest cells by leaving the band's own padding alone.",
   "In `primary`, give the marquee enough claims that the loop never repeats inside one screen, and let the pass derive itself: an item pass runs three times slower per claim than a mark pass, because a claim is read.",
   "Leave `framed` on when the band stands in a section column of its own, and off when the page already wraps it in a `registration-frame` — two frames draw two hairlines on the same edge."

@@ -48,7 +48,7 @@
 ## Right-to-left
 
 - Layout: logical utilities.
-- The command and the prompt are `dir="ltr"` so a shell line keeps its order inside right-to-left pages.
+- A shell command (`shell`) is `dir="ltr"` so it keeps its order inside right-to-left pages; a natural-language prompt (`shell` off) is `dir="auto"`, so an Arabic or Hebrew prompt reads right to left with its punctuation in place.
 - Keyboard: unchanged.
 
 ## Internationalization

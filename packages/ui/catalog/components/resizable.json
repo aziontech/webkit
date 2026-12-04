@@ -43,7 +43,7 @@
  "bestPractices": [
   "Give exactly ONE pane in a group no `basis`. That pane absorbs the remaining space, so the group always fills its container and the reader never sees a gap or a scrollbar they did not cause.",
   "Put the `basis` on the pane whose size the reader cares about (the terminal's height, the preview's width) and let the document be the flexible one.",
-  "Keep the pane's own state alive when it is collapsed — collapse renders it at zero length, it does not unmount it. A code editor that loses its undo history when the reader drags an edge shut has lost the reader's work.",
+  "Keep the pane's own state alive when it is collapsed — collapse renders it at zero length and makes it `inert`, it does not unmount it. A code editor that loses its undo history when the reader drags an edge shut has lost the reader's work.",
   "Give every handle an `ariaLabel` naming the edge it moves (\"Resize the terminal\"), never the generic default: a screen with three handles otherwise reads as three identical controls.",
   "A control that reopens a collapsed pane belongs OUTSIDE that pane, in the surrounding chrome. A control that only exists inside the thing it hides cannot bring it back."
  ]

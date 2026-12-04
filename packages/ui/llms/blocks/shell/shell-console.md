@@ -453,7 +453,7 @@ Each variant is the same screen in another state: `get_block("shell/shell-consol
         >
           <template #trailing>
             <i
-              class="az az-log-out"
+              class="az az-log-out rtl:-scale-x-100"
               aria-hidden="true"
             />
           </template>

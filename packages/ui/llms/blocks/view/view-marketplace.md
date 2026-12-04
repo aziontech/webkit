@@ -71,11 +71,13 @@ An "Install" `h3` ("Install on another application" once installed somewhere) ov
 
 ### J. Solution page — `Card`, `Select`, `Field`, `KeyValueList` (optional)
 
-The drawer's content as a page, for the integration's own URL (the variant renders `parts/solution-page.vue`, which adds `Tabs`, `Link`, `Table` and `Tag`). A `Link` back to Marketplace, the `PageHeader`, then `Tabs` for Overview (what it does and what it needs, under section headings smaller than the page title), Usage (how to set it up, with the setting names in code), Changelog (an ordered version history, newest first, `Latest` as an info `Tag`) and Applications (a `Table` of the applications running it with their version, `TableCellStatus` Up to date or Update available, and an `Update to <version>` button). Beside it, an install card: a required Application `Select` whose options carry an `Installed` or `Update available` `Tag` (installed and current ones are disabled) and a submit that reads Install or Update; under it the facts in `KeyValueList`. Install and Update are async runs with the same toast as the drawer (Configure, Open application).
+The drawer's content as a page, for the integration's own URL (the variant renders `parts/solution-page.vue`, which adds `Tabs`, `Link`, `Table` and `Tag`). A `Link` back to Marketplace, the `PageHeader`, then `Tabs` for Overview (what it does and what it needs, under section headings smaller than the page title), Usage (how to set it up, with the setting names in code), Changelog (an ordered version history, newest first, `Latest` as an info `Tag`) and Applications (a `Table` of the applications running it with their version, `TableCellStatus` Up to date or Update available, and an `Update to <version>` button). Beside it, an install card: a required Application `Select` whose options carry an `Installed` or `Update available` `Tag` (installed and current ones are disabled) and a submit that reads Install or Update; under it the facts in `KeyValueList`. Install and Update are async runs with the same toast as the drawer (Configure, Open application). The page takes `installs` (`SolutionInstall[]`) and `running` (the application a run is on) and emits `install` (application, updating); the app runs it, raises the toasts and passes the new `installs`. The variant simulates the run.
 
 ### K. Configure screen — `Field`, `Select`, `Alert`, `Button` (optional)
 
 The settings of one installed integration on one application (the variant renders `parts/configure-page.vue`, which adds `SettingsGroup`, `Item`, `SettingsRow`, `Switch`, `Input` and `SaveBar`). `SettingsGroup`s group them; an on/off setting is a compact `SettingsRow` in an `Item.List`, the rest are `Field`s. Errors follow `state/state-form-validation` (SectionRejected): nothing is red before Save; after it a danger `Alert` above and a `Field.Error` per field, focus on the first. Changes raise a `SaveBar` with Discard and Save. Saving settings is not a deploy, so the toast has no Edit or Redeploy.
+
+`parts/configure-page.vue` takes `settings` (`WaitingRoomSettings`, the saved values; a new value after a save resets what Discard returns to) and `loading`, and emits `submit` with the values; the app saves, confirms with the success toast and passes the saved `settings` back. The variant simulates the save.
 
 ### L. Loading catalog — `Card`, `Skeleton` (required)
 
@@ -735,6 +737,13 @@ export const sampleSolutionInstalls = [
 ]
 
 export const sampleSolutionApplications = ['storefront', 'checkout', 'docs', 'api']
+
+export const sampleWaitingRoomSettings = {
+  enabled: true,
+  capacity: '400',
+  title: 'You are in line',
+  session: '15'
+}
 ```
 
 ## `parts/configure-page.vue`
@@ -754,9 +763,35 @@ export const sampleSolutionApplications = ['storefront', 'checkout', 'docs', 'ap
   import SettingsGroup from '@aziontech/ui/settings-group'
   import SettingsRow from '@aziontech/ui/settings-row'
   import Switch from '@aziontech/ui/switch'
-  import { toast } from '@aziontech/ui/toast'
   import { useShortcutsEnabled } from '@aziontech/ui/use-shortcuts'
-  import { computed, nextTick, reactive, ref } from 'vue'
+  import { computed, nextTick, reactive, ref, watch } from 'vue'
+
+  import { sampleWaitingRoomSettings } from '../sample'
+
+  /** The Waiting Room settings the form edits, and the values Save sends. */
+  export interface WaitingRoomSettings {
+    enabled: boolean
+    /** Requests per second let in, as typed. */
+    capacity: string
+    title: string
+    /** Session length in minutes. */
+    session: string
+  }
+
+  const props = withDefaults(
+    defineProps<{
+      /** The saved settings; a new value after a save resets what Discard returns to. Left out, the sample renders. */
+      settings?: WaitingRoomSettings
+      /** The save is in flight: Discard locks and Save spins. */
+      loading?: boolean
+    }>(),
+    { settings: undefined, loading: false }
+  )
+
+  const emit = defineEmits<{
+    /** A valid Save: run the request, then pass the saved settings back as `settings`. */
+    submit: [values: WaitingRoomSettings]
+  }>()
 
   interface FormErrors {
     capacity?: string
@@ -771,11 +806,11 @@ export const sampleSolutionApplications = ['storefront', 'checkout', 'docs', 'ap
     { value: '60', label: '1 hour' }
   ]
 
-  const saved = ref({ enabled: true, capacity: '400', title: 'You are in line', session: '15' })
+  const saved = computed(() => props.settings ?? sampleWaitingRoomSettings)
   const form = reactive({ ...saved.value })
   const dirty = computed(() => JSON.stringify(form) !== JSON.stringify(saved.value))
   const submitted = ref(false)
-  const saving = ref(false)
+  const saving = computed(() => props.loading)
   const formEl = ref<HTMLElement | null>(null)
 
   const errors = computed((): FormErrors => {
@@ -801,18 +836,13 @@ export const sampleSolutionApplications = ['storefront', 'checkout', 'docs', 'ap
       nextTick(() => formEl.value?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus())
       return
     }
-    saving.value = true
-    setTimeout(() => {
-      saved.value = { ...form }
-      saving.value = false
-      submitted.value = false
-      toast.success('Waiting Room settings saved.', {
-        description: form.enabled
-          ? `storefront queues visitors above ${form.capacity} requests per second.`
-          : 'The queue is off; every visitor goes straight in.'
-      })
-    }, 800)
+    emit('submit', { ...form })
   }
+
+  watch(saved, (next) => {
+    Object.assign(form, next)
+    submitted.value = false
+  })
 
   const onSaveShortcut = () => {
     if (!dirty.value || saving.value) return
@@ -1331,8 +1361,7 @@ export const sampleSolutionApplications = ['storefront', 'checkout', 'docs', 'ap
   import TableCellStatus from '@aziontech/ui/table-cell-status'
   import Tabs from '@aziontech/ui/tabs'
   import Tag from '@aziontech/ui/tag'
-  import { toast } from '@aziontech/ui/toast'
-  import { computed, onBeforeUnmount, reactive, ref } from 'vue'
+  import { computed, reactive, ref, watch } from 'vue'
 
   import {
     sampleSolution,
@@ -1341,10 +1370,31 @@ export const sampleSolutionApplications = ['storefront', 'checkout', 'docs', 'ap
     sampleSolutionInstalls
   } from '../sample'
 
+  /** An application that runs the integration, at the version it has. */
+  export interface SolutionInstall {
+    application: string
+    version: string
+  }
+
+  const props = withDefaults(
+    defineProps<{
+      /** The applications that run the integration. Left out, the sample renders. */
+      installs?: SolutionInstall[]
+      /** The application an install or update is running on; empty when none runs. */
+      running?: string
+    }>(),
+    { installs: undefined, running: '' }
+  )
+
+  const emit = defineEmits<{
+    /** Install, or Update on an outdated row: run it, set `running`, then pass the new `installs`. */
+    install: [application: string, updating: boolean]
+  }>()
+
   const integration = sampleSolution
   const changelog = sampleSolutionChangelog
 
-  const installs = ref(sampleSolutionInstalls.map((item) => ({ ...item })))
+  const installs = computed(() => props.installs ?? sampleSolutionInstalls)
   const APPLICATIONS = sampleSolutionApplications
   const installedVersion = (app: string) =>
     installs.value.find((item) => item.application === app)?.version
@@ -1364,43 +1414,15 @@ export const sampleSolutionApplications = ['storefront', 'checkout', 'docs', 'ap
   const form = reactive({ application: '' })
   const showErrors = ref(false)
   const applicationInvalid = computed(() => showErrors.value && !form.application)
-  const running = ref('')
-  const RUN_TOAST = 'marketplace-solution-run'
-  let timer: ReturnType<typeof setTimeout> | undefined
+  const running = computed(() => props.running)
 
-  const runOn = (app: string) => {
-    const updating = outdated(app)
-    running.value = app
-    toast.loading(
-      updating
-        ? `Updating ${integration.name} on ${app} to ${integration.version}…`
-        : `Installing ${integration.name} on ${app}…`,
-      { id: RUN_TOAST, description: 'It keeps running if you leave this page.' }
-    )
-    clearTimeout(timer)
-    timer = setTimeout(() => {
-      const existing = installs.value.find((item) => item.application === app)
-      if (existing) existing.version = integration.version
-      else installs.value = [...installs.value, { application: app, version: integration.version }]
-      running.value = ''
-      form.application = ''
-      showErrors.value = false
-      toast.success(
-        updating
-          ? `${app} runs ${integration.name} ${integration.version}.`
-          : `${integration.name} is installed on ${app}.`,
-        {
-          id: RUN_TOAST,
-          description: 'It runs from the next request to the application.',
-          closable: true,
-          actions: [
-            { label: 'Configure', onClick: () => toast.dismiss(RUN_TOAST) },
-            { label: 'Open application', onClick: () => toast.dismiss(RUN_TOAST) }
-          ]
-        }
-      )
-    }, 2000)
-  }
+  const runOn = (app: string) => emit('install', app, outdated(app))
+
+  watch(running, (now, before) => {
+    if (!before || now) return
+    form.application = ''
+    showErrors.value = false
+  })
 
   const submit = () => {
     showErrors.value = true
@@ -1418,11 +1440,6 @@ export const sampleSolutionApplications = ['storefront', 'checkout', 'docs', 'ap
   const HEADING_CLASS = 'm-0 text-title-sm text-(--text-default)'
   const TEXT_CLASS = 'm-0 text-body-sm text-(--text-default)'
   const CODE_CLASS = 'text-label-code-sm text-(--text-default)'
-
-  onBeforeUnmount(() => {
-    clearTimeout(timer)
-    toast.dismiss(RUN_TOAST)
-  })
 </script>
 
 <template>

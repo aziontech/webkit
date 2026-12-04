@@ -78,7 +78,7 @@
    "type": "string",
    "default": "''",
    "required": "false",
-   "doc": "Accessible name for the row of marks, announced instead of an unnamed list."
+   "doc": "Accessible name for the row of marks, announced instead of an unnamed list; left empty, the eyebrow names the row."
   }
  ],
  "events": [],
