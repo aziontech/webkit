@@ -150,8 +150,8 @@
 
   <button
     v-else
-    v-bind="$attrs"
     type="button"
+    v-bind="$attrs"
     :disabled="disabled"
     :aria-disabled="isInactive || undefined"
     :aria-busy="loading || undefined"
