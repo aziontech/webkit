@@ -170,6 +170,8 @@ export const tokenPurpose = {
   '--shape-card': 'The corner radius of cards, panels and dialogs.',
   '--shape-button': 'The corner radius of buttons.',
   '--shape-control': 'The corner radius of inputs, chips and small surfaces.',
+  '--shape-cell':
+    'The corner radius of tiny grid cells, such as contribution-graph squares, which a control radius turns round.',
   '--border-width-default': 'The hairline width of every border and divider.',
   'text-big-number-lg': 'The largest numeric figure on one line, shrunk to fit its container.',
   'text-big-number-md': 'A numeric figure in a stat card, on one line, shrunk to fit.',

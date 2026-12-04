@@ -4,9 +4,9 @@ category: chart
 structure: monolithic
 status: implemented
 stability: preview
-spec_version: 3
+spec_version: 4
 template: 2
-checksum: 4c5b8a0eac8a6be5e34b0632be8fe3f6eb4dad83b64d92001dd30ea139ba919a
+checksum: 5479a4e9067b68b011cf7e9ac6283745b330c2b5c457f08f8c05dfe42885b082
 created: 2026-11-24
 last_updated: 2026-12-04
 ---
@@ -130,7 +130,7 @@ _No slots._
 | text default (readout)             | `var(--text-default)`                                          |
 | empty and error states             | `EmptyState` (`size="small"`, `bordered`)                      |
 | spacing                            | `var(--spacing-2xs)`, `var(--spacing-xs)`, `var(--spacing-sm)` |
-| shape                              | `var(--shape-control)`                                         |
+| shape (day and legend cells)       | `var(--shape-cell)`                                            |
 | focus ring                         | `var(--ring-color)`, `var(--bg-surface)`                       |
 | selected day (inset outline)       | `var(--text-default)`                                          |
 

@@ -54,6 +54,8 @@ design or an outside party (2.5–2.10, the owner parts of 2.19 and 2.21) stay o
 (CH-1): Markdown and JSON stay for content components, where a page is written as text or data;
 an interactive control (a dialog, a select, a table) has no meaning outside the app, so it stays Vue.
 
+**Run R3, lane SHP (2026-12-04, owner: "auditoria 7 ok").** The round-7 finding A7-R2-25 is closed: the theme has a `--shape-cell` radius (2px) for tiny grid cells, and ContributionGraph's day and legend cells use it instead of the primitive `rounded-xs` (R3-SHP-1; no visual change).
+
 **Run R1 leftovers (2026-11-28).** What each lane of run R1 left, by lane; the round-7 audit (1.4, 1.5) checks them again. Owner items are marked owner.
 
 #### L2 (1.12) — merged 3e9b4d475

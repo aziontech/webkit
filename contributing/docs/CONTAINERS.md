@@ -283,7 +283,7 @@ Tailwind's **1px**.
 
 ### Radii
 
-`--shape-flat` `0` (grid cells, bands) · `--shape-control` `6px` (inputs, chips) ·
+`--shape-flat` `0` (grid cells, bands) · `--shape-cell` `2px` (tiny chart cells) · `--shape-control` `6px` (inputs, chips) ·
 `--shape-button` `6px` · `--shape-card` `8px` — **the ceiling**. Nothing structural is pill-shaped.
 
 ### Column widths

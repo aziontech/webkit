@@ -504,6 +504,7 @@
    "--shadow-xs",
    "--shape-button",
    "--shape-card",
+   "--shape-cell",
    "--shape-control",
    "--shape-flat",
    "--size-10",
@@ -1403,6 +1404,7 @@
    "shape": [
     "--shape-button",
     "--shape-card",
+    "--shape-cell",
     "--shape-control",
     "--shape-flat"
    ],
@@ -3366,6 +3368,12 @@
     "type": "length",
     "value": "6px",
     "purpose": "The corner radius of inputs, chips and small surfaces."
+   },
+   "--shape-cell": {
+    "group": "shape",
+    "type": "length",
+    "value": "2px",
+    "purpose": "The corner radius of tiny grid cells, such as contribution-graph squares, which a control radius turns round."
    },
    "--border-width-default": {
     "group": "shape",

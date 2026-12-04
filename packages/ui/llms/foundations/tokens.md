@@ -73,7 +73,8 @@ The rules behind the groups, which no single token's purpose states:
   `--layout-group-gap` between the parts of one section; tighter `--spacing-*` steps only inside one
   unit. The `--spacing-*` scale grows by breakpoint on its own, so never restate it per breakpoint.
 - **Radius by role.** `--shape-card` for cards, panels and dialogs, `--shape-button` for buttons,
-  `--shape-control` for fields and chips, `--shape-flat` for a surface that meets an edge.
+  `--shape-control` for fields and chips, `--shape-cell` for tiny grid cells (a contribution-graph
+  square), `--shape-flat` for a surface that meets an edge.
 - **Type by role.** A text class carries family, size, line height and tracking, and steps up by
   breakpoint (the headings and big numbers): choose the class for the job and never add a size,
   `leading-*` or `tracking-*` beside it.
@@ -232,7 +233,7 @@ one that is.
 
 ## Token groups
 
-792 CSS custom properties from `@aziontech/theme`, grouped by their first segment. The MCP tool `list_tokens` returns the same list.
+793 CSS custom properties from `@aziontech/theme`, grouped by their first segment. The MCP tool `list_tokens` returns the same list.
 
 | Group | Count | Tokens |
 | --- | --- | --- |
@@ -266,7 +267,7 @@ one that is.
 | secondary | 4 | `--secondary` · `--secondary-foreground` · `--secondary-mask` · `--secondary-selected` |
 | severity | 5 | `--severity-critical` · `--severity-high` · `--severity-info` · `--severity-low` · `--severity-medium` |
 | shadow | 7 | `--shadow-2xl` · `--shadow-2xs` · `--shadow-lg` · `--shadow-md` · `--shadow-sm` · `--shadow-xl` · `--shadow-xs` |
-| shape | 4 | `--shape-button` · `--shape-card` · `--shape-control` · `--shape-flat` |
+| shape | 5 | `--shape-button` · `--shape-card` · `--shape-cell` · `--shape-control` · `--shape-flat` |
 | size | 28 | `--size-10` · `--size-11` · `--size-12` · `--size-14` · `--size-16` · `--size-2` · `--size-20` · `--size-24` · `--size-28` · `--size-3` · `--size-32` · `--size-36` · `--size-4` · `--size-40` · `--size-44` · `--size-48` · `--size-5` · `--size-52` · `--size-56` · `--size-6` · `--size-60` · `--size-64` · `--size-7` · `--size-72` · `--size-8` · `--size-80` · `--size-9` · `--size-96` |
 | spacing | 36 | `--spacing-1` · `--spacing-10` · `--spacing-11` · `--spacing-12` · `--spacing-14` · `--spacing-16` · `--spacing-2` · `--spacing-20` · `--spacing-24` · `--spacing-28` · `--spacing-2xl` · `--spacing-2xs` · `--spacing-3` · `--spacing-32` · `--spacing-36` · `--spacing-4` · `--spacing-40` · `--spacing-44` · `--spacing-48` · `--spacing-5` · `--spacing-52` · `--spacing-56` · `--spacing-6` · `--spacing-60` · `--spacing-64` · `--spacing-7` · `--spacing-72` · `--spacing-8` · `--spacing-80` · `--spacing-9` · `--spacing-96` · `--spacing-lg` · `--spacing-md` · `--spacing-sm` · `--spacing-xl` · `--spacing-xs` |
 | success | 5 | `--success` · `--success-border` · `--success-foreground` · `--success-mark` · `--success-mask` |
@@ -278,7 +279,7 @@ one that is.
 
 ## Semantic tokens
 
-202 semantic tokens with their value and a one-line purpose: pick a token by its purpose, never by its value. `catalog.json` holds the same export under `tokens.values`, and the MCP tool `list_tokens` returns it per group or per token.
+203 semantic tokens with their value and a one-line purpose: pick a token by its purpose, never by its value. `catalog.json` holds the same export under `tokens.values`, and the MCP tool `list_tokens` returns it per group or per token.
 
 ### Colours (light and dark)
 
@@ -448,4 +449,5 @@ one that is.
 | `--shape-card` | `8px` |  | The corner radius of cards, panels and dialogs. |
 | `--shape-button` | `6px` |  | The corner radius of buttons. |
 | `--shape-control` | `6px` |  | The corner radius of inputs, chips and small surfaces. |
+| `--shape-cell` | `2px` |  | The corner radius of tiny grid cells, such as contribution-graph squares, which a control radius turns round. |
 | `--border-width-default` | `0.8px` |  | The hairline width of every border and divider. |

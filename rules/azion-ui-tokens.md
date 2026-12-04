@@ -47,7 +47,8 @@ The rules behind the groups, which no single token's purpose states:
   `--layout-group-gap` between the parts of one section; tighter `--spacing-*` steps only inside one
   unit. The `--spacing-*` scale grows by breakpoint on its own, so never restate it per breakpoint.
 - **Radius by role.** `--shape-card` for cards, panels and dialogs, `--shape-button` for buttons,
-  `--shape-control` for fields and chips, `--shape-flat` for a surface that meets an edge.
+  `--shape-control` for fields and chips, `--shape-cell` for tiny grid cells (a contribution-graph
+  square), `--shape-flat` for a surface that meets an edge.
 - **Type by role.** A text class carries family, size, line height and tracking, and steps up by
   breakpoint (the headings and big numbers): choose the class for the job and never add a size,
   `leading-*` or `tracking-*` beside it.
