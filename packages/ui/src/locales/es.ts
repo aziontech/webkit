@@ -56,7 +56,11 @@ export const es: Messages = {
     renderErrorIssue: 'No se pudieron dibujar sus datos.',
     tooLargeTitle: 'Esta vista es demasiado grande para mostrarla',
     catalogErrorTitle: 'No se pudo cargar esta vista',
-    catalogErrorIssue: 'Inténtalo de nuevo más tarde.'
+    catalogErrorIssue: 'Inténtalo de nuevo más tarde.',
+    remoteTitle: '{component} se carga desde {hosts}',
+    remoteIssue: 'Cargarlo envía una solicitud allí. Cárgalo solo si confías en el origen.',
+    remoteLoad: 'Cargar contenido',
+    remoteThisSite: 'este sitio'
   },
   chatMessage: {
     user: 'Tú',

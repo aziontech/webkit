@@ -3,11 +3,13 @@
 
   import type { GenerativeAction, GenerativeNode } from '../../../../utils/generative'
   import Skeleton from '../../../feedback/skeleton/skeleton.vue'
+  import { useGenerativeViewHold } from '../composables/use-generative-view-hold'
   import { loadGenerativeComponent, resolvedGenerativeComponent } from '../lib/components'
   import { dev } from '../lib/dev'
   import { generativeViewHandlers } from '../lib/handlers'
   import { generativeViewPlaceholder } from '../lib/placeholders'
   import type { GenerativeViewItem } from '../lib/plan'
+  import GenerativeViewHeld from './generative-view-held.vue'
   import GenerativeViewNode from './generative-view-node.vue'
   import GenerativeViewNotice from './generative-view-notice.vue'
 
@@ -34,6 +36,10 @@
   const name = computed(() => (props.item.kind === 'text' ? '' : props.item.name))
 
   const placeholder = computed(() => generativeViewPlaceholder(name.value))
+
+  const hold = useGenerativeViewHold(() =>
+    props.item.kind === 'component' ? props.item.sources : []
+  )
 
   const bound = computed<Record<string, unknown>>(() => {
     const item = props.item
@@ -110,6 +116,14 @@
     :type="loadFailed ? 'load' : 'render'"
     :name="item.name.slice(0, 64)"
     :test-id="testId"
+  />
+  <GenerativeViewHeld
+    v-else-if="item.kind === 'component' && component && hold.held.value"
+    key="held"
+    :name="item.name.slice(0, 64)"
+    :hosts="hold.hosts.value"
+    :test-id="testId"
+    @load="hold.load"
   />
   <component
     :is="component"

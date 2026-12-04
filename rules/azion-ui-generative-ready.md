@@ -31,7 +31,9 @@ to that contract.
   `https://` URL or a path on the app (`/media/clip.mp4`), held by one schema pattern; `http:`,
   `data:`, `blob:`, `javascript:` and `//host` fail. Which hosts may serve media is the app's
   Content-Security-Policy (`img-src`, `media-src`), the way MCP Apps and the OpenAI Apps SDK
-  declare resource domains. Media never autoplays.
+  declare resource domains. Media never autoplays, and `GenerativeView` holds every node with a
+  media source behind a block that names its hosts until the reader loads it, since a source is
+  fetched on render and could carry what the model read to another site.
 - **Icons by name only.** An `icon` (or `*Icon`) prop is bound as a class, so its schema takes only
   an Azion icon name (`az az-check`, pattern `^$|^az az-[a-z0-9-]+$`) and never free text a model
   could fill with layout utilities. `check:generative` fails an icon field without that pattern,

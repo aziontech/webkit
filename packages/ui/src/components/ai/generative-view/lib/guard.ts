@@ -77,3 +77,25 @@ export function guardGenerativeProps(props: Record<string, unknown>): Generative
   scan(props, 'props', issues, 0)
   return issues
 }
+
+const SOURCE_LIMIT = 50
+
+function collect(value: unknown, sources: Set<string>, depth: number): void {
+  if (depth > 32 || sources.size >= SOURCE_LIMIT) return
+  if (Array.isArray(value)) {
+    for (const item of value) collect(item, sources, depth + 1)
+    return
+  }
+  if (!isObject(value)) return
+  for (const [name, item] of Object.entries(value)) {
+    if (isSourceProp(bare(name)) && typeof item === 'string' && item.trim()) sources.add(item)
+    else collect(item, sources, depth + 1)
+  }
+}
+
+/** Every media source a node's props would fetch on render (`src`, `poster`, `*Src`), at any depth. */
+export function generativeViewSources(props: Record<string, unknown>): string[] {
+  const sources = new Set<string>()
+  collect(props, sources, 0)
+  return [...sources]
+}

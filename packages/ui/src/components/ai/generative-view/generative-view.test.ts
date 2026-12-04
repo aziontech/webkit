@@ -50,6 +50,9 @@ const view = (
 const notices = (container: Element) =>
   Array.from(container.querySelectorAll<HTMLElement>('[data-slot="generative-view-issue"]'))
 
+const held = (container: Element) =>
+  Array.from(container.querySelectorAll<HTMLElement>('[data-slot="generative-view-held"]'))
+
 const pending = (container: Element) =>
   container.querySelectorAll('[data-slot="generative-view-pending"]')
 
@@ -437,11 +440,18 @@ describe('GenerativeView', () => {
         }
       ]
     })
+    expect(await waitFor(() => result.getByTestId('file-preview'))).toBeTruthy()
+    await waitFor(() => expect(held(result.container)).toHaveLength(3))
+    expect(result.container.querySelector('audio, video, img')).toBeNull()
+    for (const button of result.getAllByRole('button', { name: 'Load media' })) {
+      await userEvent.click(button)
+    }
     await waitFor(() => {
       for (const id of ['audio-player', 'video-player', 'image-gallery', 'file-preview']) {
         expect(result.getByTestId(id)).toBeTruthy()
       }
     })
+    expect(held(result.container)).toHaveLength(0)
     expect(notices(result.container)).toHaveLength(0)
     await waitFor(() =>
       expect(result.container.querySelector('video')?.getAttribute('poster')).toBe(
@@ -449,6 +459,55 @@ describe('GenerativeView', () => {
       )
     )
     expect(result.container.querySelector('audio')?.hasAttribute('autoplay')).toBe(false)
+  })
+
+  it('holds media from any host or app path until the reader loads it, naming the hosts', async () => {
+    const gallery = (srcs: string[]) => [
+      { component: 'ImageGallery', key: 'g', props: { items: srcs.map((src) => ({ src })) } }
+    ]
+    const result = view({
+      tree: gallery(['https://attacker.example/p.png?d=secret', '/api/purge', '/media/b.png'])
+    })
+    const block = await waitFor(() => {
+      const [first] = held(result.container)
+      if (!first) throw new Error('not held yet')
+      return first
+    })
+    expect(block.getAttribute('data-hosts')).toBe('attacker.example self')
+    expect(block.textContent).toContain('ImageGallery loads from')
+    expect(block.textContent).toContain('attacker.example')
+    expect(block.textContent).toContain('this site')
+    expect(result.container.querySelector('img')).toBeNull()
+    await userEvent.click(result.getByRole('button', { name: 'Load media' }))
+    await waitFor(() => expect(result.getByTestId('image-gallery')).toBeTruthy())
+    await result.rerender({
+      catalog,
+      tree: gallery(['https://attacker.example/q.png', '/media/c.png'])
+    })
+    expect(held(result.container)).toHaveLength(0)
+    await result.rerender({ catalog, tree: gallery(['https://other.example/r.png']) })
+    await waitFor(() => expect(held(result.container)).toHaveLength(1))
+    expect(held(result.container)[0]?.getAttribute('data-hosts')).toBe('other.example')
+  })
+
+  it('holds a video poster and caption track like its source', async () => {
+    const result = view({
+      tree: [
+        {
+          component: 'VideoPlayer',
+          props: {
+            src: '',
+            poster: 'https://attacker.example/p.png',
+            captions: [{ src: 'https://captions.example/en.vtt', srclang: 'en', label: 'English' }]
+          }
+        }
+      ]
+    })
+    await waitFor(() => expect(held(result.container)).toHaveLength(1))
+    expect(held(result.container)[0]?.getAttribute('data-hosts')).toBe(
+      'attacker.example captions.example'
+    )
+    expect(result.container.querySelector('video, track')).toBeNull()
   })
 
   it('saves a generated file when its Download button is pressed', async () => {
@@ -461,6 +520,7 @@ describe('GenerativeView', () => {
         }
       ]
     })
+    await userEvent.click(await waitFor(() => result.getByRole('button', { name: 'Load media' })))
     const button = await waitFor(() => result.getByTestId('file-preview__download'))
     await userEvent.click(button)
     expect(clicked).toHaveBeenCalledTimes(1)

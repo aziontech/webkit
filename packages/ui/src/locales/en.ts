@@ -1511,7 +1511,11 @@ export const generativeView = {
   renderErrorIssue: "Its data couldn't be drawn.",
   tooLargeTitle: 'This view is too large to show',
   catalogErrorTitle: "This view couldn't be loaded",
-  catalogErrorIssue: 'Try again later.'
+  catalogErrorIssue: 'Try again later.',
+  remoteTitle: '{component} loads from {hosts}',
+  remoteIssue: 'Loading it sends a request there. Load it only if you trust the source.',
+  remoteLoad: 'Load media',
+  remoteThisSite: 'this site'
 } as const
 
 export const mcpAppFrame = {

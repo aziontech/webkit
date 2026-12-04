@@ -56,7 +56,11 @@ export const ptBR: Messages = {
     renderErrorIssue: 'Não foi possível desenhar os dados.',
     tooLargeTitle: 'Esta visualização é grande demais para exibir',
     catalogErrorTitle: 'Não foi possível carregar esta visualização',
-    catalogErrorIssue: 'Tente de novo mais tarde.'
+    catalogErrorIssue: 'Tente de novo mais tarde.',
+    remoteTitle: '{component} é carregado de {hosts}',
+    remoteIssue: 'Carregá-lo envia uma solicitação para lá. Carregue só se confiar na origem.',
+    remoteLoad: 'Carregar mídia',
+    remoteThisSite: 'este site'
   },
   chatMessage: {
     user: 'Você',

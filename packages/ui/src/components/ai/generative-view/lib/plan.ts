@@ -5,7 +5,7 @@ import {
   type GenerativeNode,
   generativeNodeState
 } from '../../../../utils/generative'
-import { guardGenerativeProps } from './guard'
+import { generativeViewSources, guardGenerativeProps } from './guard'
 import { generativeViewActivation } from './loaders'
 
 export type GenerativeViewNoticeReason = 'invalid' | 'unknown'
@@ -24,6 +24,8 @@ export interface GenerativeViewComponentItem {
   children: GenerativeViewItem[]
   node: GenerativeNode
   listener: string
+  /** Media URLs the props would fetch on render; the node is held until the reader loads them. */
+  sources: string[]
 }
 
 export interface GenerativeViewPendingItem {
@@ -173,6 +175,7 @@ function componentItem(node: GenerativeNode, id: string, context: PlanContext): 
     props,
     node,
     listener: actionable ? (generativeViewActivation[node.component] ?? '') : '',
+    sources: generativeViewSources(props),
     children: children.map((child, index) => {
       const childId = ids[index] ?? `i:${index}`
       return typeof child === 'string'
