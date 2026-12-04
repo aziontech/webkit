@@ -30,18 +30,27 @@ jobs:
         env:
           TAG: ${{ inputs.tag }}
         run: |
-          case "$TAG" in
-            "@aziontech/webkit@3."*) ;;
-            *) echo "Not a @aziontech/webkit 3.x release tag: $TAG" >&2; exit 1 ;;
-          esac
+          if [[ ! "$TAG" =~ ^@aziontech/webkit@3\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "Not a stable @aziontech/webkit 3.x release tag: $TAG" >&2
+            exit 1
+          fi
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           echo "version=${TAG##*@}" >> "$GITHUB_OUTPUT"
 
       - name: Checkout release tag
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
-          ref: ${{ steps.tag.outputs.tag }}
+          ref: refs/tags/${{ steps.tag.outputs.tag }}
+          fetch-depth: 0
           persist-credentials: false
+
+      - name: Verify the tag points to a commit on v3
+        run: |
+          COMMIT="$(git rev-parse HEAD)"
+          if ! git rev-list --first-parent refs/remotes/origin/v3 | grep -Fqx -- "$COMMIT"; then
+            echo "Release tag does not point to a commit on the first-parent history of v3." >&2
+            exit 1
+          fi
 
       - name: Setup Node.js
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
