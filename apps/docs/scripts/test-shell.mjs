@@ -261,13 +261,13 @@ await check(
 
 for (const width of [1280, 1440]) {
   await check(
-    `the seven areas fit the header at ${width}px`,
+    `the five areas fit the header at ${width}px`,
     { width, height: 800 },
     async (page, open) => {
       await open('/foundations')
       const links = page.locator('header nav a')
       const count = await links.count()
-      if (count !== 7) return `${count} header links`
+      if (count !== 5) return `${count} header links`
       const last = await links.last().boundingBox()
       const search = await page
         .locator('header [data-testid="search-trigger"]')
@@ -286,7 +286,7 @@ for (const width of [1280, 1440]) {
   )
 }
 
-await check('the phone drawer lists the seven areas', PHONE, async (page, open) => {
+await check('the phone drawer lists the five areas', PHONE, async (page, open) => {
   await open('/')
   await page.getByRole('button', { name: 'Open navigation' }).click()
   await page.waitForTimeout(400)
@@ -294,25 +294,28 @@ await check('the phone drawer lists the seven areas', PHONE, async (page, open) 
     .getByRole('dialog')
     .locator('a[href^="/"]')
     .evaluateAll((list) => list.map((el) => el.getAttribute('href')))
-  for (const to of [
-    '/brand',
-    '/content',
-    '/foundations',
-    '/product-ui',
-    '/website',
-    '/templates',
-    '/ai'
-  ])
+  for (const to of ['/brand', '/foundations', '/product-ui', '/marketing', '/ai'])
     if (!labels.includes(to)) return `no ${to} in the drawer`
+  for (const to of ['/content', '/website', '/templates'])
+    if (labels.includes(to)) return `the retired ${to} is still in the drawer`
 })
 
 await check('an old address forwards to its new area', DESKTOP, async (page, open) => {
   for (const [from, to] of [
     ['/assets/icons', '/foundations/icons'],
     ['/foundations/getting-started', '/product-ui'],
-    ['/patterns/microcopy', '/content/interface-text'],
+    ['/patterns/microcopy', '/brand/interface-text'],
     ['/assets#illustrations', '/brand/illustration'],
-    ['/brand/colour', '/brand/color']
+    ['/brand/colour', '/brand/color'],
+    ['/content', '/brand/voice-and-tone'],
+    ['/content/messaging', '/brand/messaging'],
+    ['/content/sample-data', '/foundations/sample-data'],
+    ['/website', '/marketing/website'],
+    ['/website/sections', '/marketing/website/sections'],
+    ['/website/docs', '/marketing/docs'],
+    ['/templates', '/marketing'],
+    ['/templates/slides', '/marketing/slides'],
+    ['/templates/fonts', '/brand/typography']
   ]) {
     await open(from)
     if (new URL(page.url()).pathname.replace(/\/$/, '') !== to)
@@ -325,10 +328,11 @@ await check(
   DESKTOP,
   async (page, open) => {
     for (const [path, title, team] of [
-      ['/content/messages', 'Messages and errors', false],
+      ['/foundations/messages', 'Messages and errors', false],
       ['/product-ui/releases', 'Releases', false],
-      ['/website/page-files', 'Writing a page file', false],
-      ['/templates/spreadsheets', 'Spreadsheets', true]
+      ['/marketing/website/page-files', 'Writing a page file', false],
+      ['/marketing/spreadsheets', 'Spreadsheets', true],
+      ['/marketing/events', 'Events', true]
     ]) {
       await open(path)
       if ((await page.locator('#main h1').innerText()).trim() !== title)
@@ -350,7 +354,7 @@ await check(
 )
 
 await check(
-  'a Brand or Content page with content renders its source, not Coming soon',
+  'a Brand page with content renders its source, not Coming soon',
   DESKTOP,
   async (page, open) => {
     for (const [path, title, heading] of [
@@ -358,7 +362,7 @@ await check(
       ['/brand/typography', 'Typography', 'Building a hierarchy'],
       ['/brand/logo', 'Logo', 'Clear space'],
       ['/brand', 'Brand', 'What Azion is'],
-      ['/content', 'Voice and tone', 'Four traits']
+      ['/brand/voice-and-tone', 'Voice and tone', 'Four traits']
     ]) {
       await open(path)
       if ((await page.locator('#main h1').innerText()).trim() !== title)
@@ -401,13 +405,14 @@ await check('Brand › Downloads offers every served logo file', DESKTOP, async 
 })
 
 await check(
-  'Brand, Content and Templates stay in English under another language, with a photography placeholder',
+  'Brand and the English-only pages stay in English under another language, with a photography placeholder',
   DESKTOP,
   async (page, open) => {
     for (const [path, title] of [
       ['/pt-BR/brand/logo', 'Logo'],
-      ['/es/content', 'Voice and tone'],
-      ['/pt-BR/templates/slides', 'Slide decks'],
+      ['/es/brand/voice-and-tone', 'Voice and tone'],
+      ['/pt-BR/marketing/slides', 'Slide decks'],
+      ['/es/foundations/sample-data', 'Sample data'],
       ['/es/brand/color', 'Color']
     ]) {
       await open(path)
@@ -425,7 +430,7 @@ await check(
 )
 
 await check(
-  'a translated start page marks Brand, Content and Templates lang="en" in the menus and cards',
+  'a translated start page marks Brand lang="en" in the menus and cards',
   DESKTOP,
   async (page, open) => {
     for (const locale of ['pt-BR', 'es']) {
@@ -437,7 +442,7 @@ await check(
           .evaluateAll((items) =>
             items.map((item) => item.closest('[lang]')?.getAttribute('lang') ?? '')
           )
-      for (const to of ['/brand', '/content']) {
+      for (const to of ['/brand']) {
         const rows = await marked(
           `[data-testid="sidebar-menu-item"] a[href="${to}"] [data-testid$="__label"]`
         )
@@ -448,7 +453,9 @@ await check(
         '[data-testid="sidebar-menu-item"] a[href="/foundations"] [data-testid$="__label"]'
       )
       if (foundations.some((lang) => lang === 'en')) return `${locale}: Foundations marked lang=en`
-      for (const to of ['/brand', '/content', '/templates']) {
+      const marketing = await marked('[data-testid="navigation-menu-link"][href="/marketing"]')
+      if (marketing.some((lang) => lang === 'en')) return `${locale}: Marketing marked lang=en`
+      for (const to of ['/brand']) {
         const links = await marked(`[data-testid="navigation-menu-link"][href="${to}"]`)
         if (!links.length) return `${locale}: no header link for ${to}`
         if (links.some((lang) => lang !== 'en')) return `${locale}: header ${to} is not lang=en`
@@ -473,11 +480,11 @@ await check(
             : -1
         )
     await open('/pt-BR/patterns')
-    if (await unmarked('#main a[data-slot="doc-card"][href$="/content/interface-text"]'))
+    if (await unmarked('#main a[data-slot="doc-card"][href$="/brand/interface-text"]'))
       return 'the Interface text card is missing or not lang=en'
     await page.getByRole('button', { name: 'Abrir navegação' }).click()
     await page.getByRole('dialog').waitFor()
-    for (const to of ['/brand', '/content', '/templates'])
+    for (const to of ['/brand'])
       if (await unmarked(`[role="dialog"] a[href$="${to}"]`))
         return `drawer ${to} is missing or not lang=en`
   }

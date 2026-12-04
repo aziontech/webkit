@@ -2,8 +2,10 @@ import {
   AREA_LABEL,
   AREA_MENUS,
   AREA_PAGES,
+  AREA_SECTIONS,
   type AreaId,
   AREAS,
+  FOUNDATIONS_CONTENT,
   isWebsiteCategory,
   type MenuArea,
   PAGE_FRAME_COMPONENTS,
@@ -11,8 +13,10 @@ import {
   WEBSITE_BLOCKS,
   WEBSITE_INDEX_CATEGORIES,
   WEBSITE_INDEX_LABEL,
+  WEBSITE_INDEX_LEAD,
   WEBSITE_INDEXES,
-  type WebsiteIndex
+  type WebsiteIndex,
+  websiteIndexPath
 } from './areas.ts'
 import { FOUNDATIONS } from './foundations.ts'
 import type { Messages } from './i18n.ts'
@@ -143,7 +147,7 @@ const FIXED_CARDS: Record<string, (t: AreaLabels) => Omit<AreaCard, 'to'>> = {
   '/brand/logo': (t) => ({ title: t.logo, text: t.brandLead }),
   '/brand/illustration': (t) => ({ title: t.illustration, text: t.illustrationsLead }),
   '/brand/downloads': (t) => ({ title: t.brandDownloads, text: t.brandDownloadsLead }),
-  '/content': (t) => ({
+  '/brand/voice-and-tone': (t) => ({
     title: t.planned.contentVoice.title,
     text: t.planned.contentVoice.summary
   }),
@@ -151,12 +155,12 @@ const FIXED_CARDS: Record<string, (t: AreaLabels) => Omit<AreaCard, 'to'>> = {
   '/components': (t) => ({ title: t.components, text: '' }),
   '/blocks': (t) => ({ title: t.blocks, text: '' }),
   '/patterns': (t) => ({ title: t.patterns, text: t.patternsLead }),
-  '/website': (t) => ({ title: t.overview, text: t.websiteIntro }),
-  '/templates': (t) => ({ title: t.templatesOverview, text: t.templatesIntro }),
+  '/marketing': (t) => ({ title: t.overview, text: t.marketingIntro }),
+  '/marketing/website': (t) => ({ title: t.areaWebsite, text: t.websiteIntro }),
   '/ai': (t) => ({ title: t.overview, text: t.aiPageSummary })
 }
 
-function areaCard(t: AreaLabels, to: string): AreaCard {
+export function areaCard(t: AreaLabels, to: string): AreaCard {
   const fixed = FIXED_CARDS[to]
   if (fixed) {
     const { title, text } = fixed(t)
@@ -165,8 +169,8 @@ function areaCard(t: AreaLabels, to: string): AreaCard {
   const planned = PLANNED_PAGES.find((page) => page.path === to)
   if (planned)
     return { title: t.planned[planned.key].title, to, text: t.planned[planned.key].summary }
-  const view = WEBSITE_INDEXES.find((name) => `/website/${name}` === to)
-  if (view) return { title: t[WEBSITE_INDEX_LABEL[view]], to, text: '' }
+  const view = WEBSITE_INDEXES.find((name) => websiteIndexPath(name) === to)
+  if (view) return { title: t[WEBSITE_INDEX_LABEL[view]], to, text: t[WEBSITE_INDEX_LEAD[view]] }
   const page = AREA_PAGES.find((item) => item.path === to)
   if (page?.copy)
     return { title: t.planned[page.copy].title, to, text: t.planned[page.copy].summary }
@@ -179,24 +183,21 @@ export const areaCards = (t: AreaLabels, area: MenuArea): AreaCard[] =>
 export const searchableCards = (t: AreaLabels, area: MenuArea): AreaCard[] =>
   areaCards(t, area).filter((card) => !PLANNED_PAGES.some((page) => page.path === card.to))
 
-const menu = (t: AreaLabels, area: MenuArea): NavItem[] =>
-  areaCards(t, area).map((card) => ({ label: card.title, to: card.to }))
-
-export function areaGroup(t: AreaLabels, area: MenuArea): NavGroup {
-  return { label: t[AREA_LABEL[area]], items: menu(t, area) }
+export function areaGroups(t: AreaLabels, area: MenuArea): NavGroup[] {
+  return AREA_SECTIONS[area].map((section) => ({
+    label: t[section.label ?? AREA_LABEL[area]],
+    items: section.paths.map((to) => ({ label: areaCard(t, to).title, to }))
+  }))
 }
 
-const AREA_NAV_LABEL: Partial<
-  Record<
-    AreaId,
-    'areaBrand' | 'areaContent' | 'foundations' | 'areaProductUi' | 'areaWebsite' | 'forAi'
-  >
+const AREA_NAV_LABEL: Record<
+  AreaId,
+  'areaBrand' | 'foundations' | 'areaProductUi' | 'areaMarketing' | 'forAi'
 > = {
   brand: 'areaBrand',
-  content: 'areaContent',
   foundations: 'foundations',
   'product-ui': 'areaProductUi',
-  website: 'areaWebsite',
+  marketing: 'areaMarketing',
   ai: 'forAi'
 }
 
@@ -206,10 +207,7 @@ export function startGroups(t: AreaLabels): NavGroup[] {
       label: t.start,
       items: [
         { label: t.homeNav, to: '/' },
-        ...AREAS.flatMap((area) => {
-          const key = AREA_NAV_LABEL[area.id]
-          return key ? [{ label: t[key], to: area.to }] : []
-        })
+        ...AREAS.map((area) => ({ label: t[AREA_NAV_LABEL[area.id]], to: area.to }))
       ]
     }
   ]
@@ -244,7 +242,8 @@ export function foundationGroups(t: AreaLabels): NavGroup[] {
       items: [
         ...pages.slice(0, at),
         { label: t.icons, to: '/foundations/icons' },
-        ...pages.slice(at)
+        ...pages.slice(at),
+        ...FOUNDATIONS_CONTENT.map((to) => ({ label: areaCard(t, to).title, to }))
       ]
     }
   ]

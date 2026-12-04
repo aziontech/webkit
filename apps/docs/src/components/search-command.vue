@@ -14,7 +14,8 @@
     englishOnlyLang,
     isWebsiteCategory,
     WEBSITE_INDEX_LABEL,
-    WEBSITE_INDEXES
+    WEBSITE_INDEXES,
+    websiteIndexPath
   } from '../lib/areas'
   import { FOUNDATIONS } from '../lib/foundations'
   import { messages } from '../lib/i18n'
@@ -45,10 +46,10 @@
     '/brand': ['brand'],
     '/brand/logo': ['brand', 'lockup', 'tagline'],
     '/brand/color': ['palette', 'pantone', 'cmyk'],
-    '/content': ['voice']
+    '/brand/voice-and-tone': ['voice', 'tone', 'writing']
   }
 
-  const writtenPages = (area: 'brand' | 'content') =>
+  const writtenPages = (area: 'brand') =>
     searchableCards(t.value, area).map((card) =>
       page(card.to, card.title, card.text, ALIASES[card.to])
     )
@@ -72,15 +73,11 @@
         items: writtenPages('brand')
       },
       {
-        heading: m.areaContent,
-        lang: englishOnlyLang('content', settings.locale),
-        items: writtenPages('content')
-      },
-      {
         heading: m.foundations,
         items: [
           ...FOUNDATIONS.map((item) => page(`/foundations/${item.slug}`, item.title, item.summary)),
-          page('/foundations/icons', m.icons, m.iconsLead)
+          page('/foundations/icons', m.icons, m.iconsLead),
+          ...areaPages('foundations')
         ]
       },
       {
@@ -97,11 +94,12 @@
         ]
       },
       {
-        heading: m.areaWebsite,
+        heading: m.areaMarketing,
         items: [
-          ...areaPages('website'),
+          page('/marketing', m.areaMarketing, m.marketingIntro),
+          ...areaPages('marketing'),
           ...WEBSITE_INDEXES.map((view) =>
-            page(`/website/${view}`, m[WEBSITE_INDEX_LABEL[view]], '')
+            page(websiteIndexPath(view), m[WEBSITE_INDEX_LABEL[view]], '')
           ),
           ...components(true)
         ]

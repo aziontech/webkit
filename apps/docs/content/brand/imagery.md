@@ -16,7 +16,7 @@ Show product screens in minimal frames: a browser window, a terminal, or a plain
 - On a web page, use the library's frames, not screenshots: `ConsoleMockup` draws one of the official console widgets from real components, `BrowserFrame` holds a live screen at a device size, and the site's terminal band shows a command line. They follow the theme, stay sharp at any size and never go out of date.
 - On a slide or in print, export the same frames at one of three sizes (small, medium, large) so a deck keeps one rhythm.
 - Show one idea per frame. Crop to the part of the screen the sentence talks about.
-- Every value in a screen is sample data: `example.com` addresses, the company Acme, fictional people (Content › Sample data).
+- Every value in a screen is sample data: `example.com` addresses, the company Acme, fictional people (Foundations › Sample data).
 
 ## Background patterns
 

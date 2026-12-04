@@ -1,13 +1,13 @@
 ---
 title: Writing style
 description: Spelling, punctuation, numbers and capitals for everything Azion writes outside the product interface.
-page: /content/style
+page: /brand/writing-style
 source: Azion Brand Book v3 (2026-03-17), pages 30 to 34; Azion UI 6.0 interface text rules
 ---
 
 # Writing style
 
-These rules cover long-form writing: web pages, blog posts, emails, press releases, decks and documents. Text inside the product follows Content › Interface text, which is stricter (no em dash, no exclamation point, no ampersand). Where the two differ, the interface rules win inside the product.
+These rules cover long-form writing: web pages, blog posts, emails, press releases, decks and documents. Text inside the product follows Brand › Interface text, which is stricter (no em dash, no exclamation point, no ampersand). Where the two differ, the interface rules win inside the product.
 
 ## Words
 

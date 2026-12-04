@@ -4,9 +4,10 @@
 
   import AreaIndex from '../components/area-index.vue'
   import EnglishOnly from '../components/english-only.vue'
+  import { BRAND_CONTENT } from '../lib/areas'
   import { pageMessages, pageTitle } from '../lib/i18n'
   import { areaCards } from '../lib/nav'
-  import VoiceAndTone from './planned/content.vue'
+  import VoiceAndTone from './planned/brand-voice.vue'
 
   const t = pageMessages(() => true)
   const voice = computed(() => t.value.planned.contentVoice)
@@ -16,7 +17,9 @@
   })
 
   const items = computed(() =>
-    areaCards(t.value, 'content').filter((item) => item.to !== '/content')
+    areaCards(t.value, 'brand').filter(
+      (item) => BRAND_CONTENT.includes(item.to) && item.to !== '/brand/voice-and-tone'
+    )
   )
 </script>
 
@@ -25,7 +28,7 @@
     <AreaIndex
       :title="voice.title"
       :description="t.contentIntro"
-      :breadcrumbs="[{ label: t.areaContent }, { label: voice.title }]"
+      :breadcrumbs="[{ label: t.areaBrand, href: '/brand' }, { label: voice.title }]"
       :items="items"
     >
       <VoiceAndTone />

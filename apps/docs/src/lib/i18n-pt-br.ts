@@ -311,14 +311,18 @@ export const ptBR: Messages = {
   copyBlockTip: 'Copie este bloco em Markdown, pronto para colar em um assistente.',
   areaProductUi: 'UI de produto',
   areaWebsite: 'Site',
+  areaMarketing: 'Marketing',
+  marketingTemplates: 'Modelos',
   foundationsIntro: 'A base visual e de comportamento que toda superfície compartilha.',
   productUiIntro: 'Azion UI, a biblioteca com que o Azion Console é construído.',
   websiteIntro: 'Como construir o azion.com e o site da documentação.',
+  marketingIntro:
+    'O site, o site da documentação e os slides, documentos e posts que o time da Azion faz.',
   comingSoon: 'Em breve',
   plannedNote: 'Esta página está sendo escrita. O endereço e o lugar dela no menu não vão mudar.',
   aiBrandContentTitle: 'Marca e conteúdo para agentes',
   aiBrandContentLead:
-    'As páginas de Brand e Content são só em inglês e mudam com frequência, por isso não vão no pacote npm. Os agentes as leem neste site: o /llms.txt as lista em Brand and content, cada uma em /llms/brand/<página>.md ou /llms/content/<página>.md. Uso do logo, cores, voz e nomes de produtos vêm de lá.',
+    'As páginas de Brand, voz e escrita incluídas, são só em inglês e mudam com frequência, por isso não vão no pacote npm. Os agentes as leem neste site: o /llms.txt as lista em Brand and content, cada uma em /llms/brand/<página>.md ou /llms/content/<página>.md. Uso do logo, cores, voz e nomes de produtos vêm de lá.',
   planned: {
     ...en.planned,
     productUiWaysToUse: {

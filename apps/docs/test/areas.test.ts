@@ -3,24 +3,28 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { test } from 'node:test'
 
 import { buildIndex } from '../plugins/content.ts'
-import { brandContentLlms } from '../plugins/docs-plugin.ts'
+import { brandContentLlms, redirectPage, redirectPages } from '../plugins/docs-plugin.ts'
 import {
   AREA_MENUS,
   AREA_PAGES,
   AREA_ROUTES,
+  AREA_SECTIONS,
   areaOf,
   AREAS,
   assetsTarget,
+  BRAND_CONTENT,
   CONTENT_ROOT,
   ENGLISH_ONLY_AREAS,
   ENGLISH_ONLY_KEYS,
   englishOnlyLang,
-  isEnglishOnly,
+  isEnglishOnlyPage,
+  isEnglishOnlyPath,
   isEnglishOnlyPlanned,
   isWebsiteCategory,
   MOVED,
   PAGE_FRAME_COMPONENTS,
   PAGE_SOURCES,
+  pathLang,
   PLANNED_PAGES,
   plannedBody
 } from '../src/lib/areas.ts'
@@ -48,14 +52,10 @@ const prerendered = new Set([
   ...PATTERN_SLUGS.map((slug) => `/patterns/${slug}`)
 ])
 
-test('the header carries the seven areas in order, Templates locked', () => {
+test('the header carries the five areas in order', () => {
   assert.deepEqual(
     AREAS.map((item) => item.id),
-    ['brand', 'content', 'foundations', 'product-ui', 'website', 'templates', 'ai']
-  )
-  assert.deepEqual(
-    AREAS.filter((item) => item.locked).map((item) => item.id),
-    ['templates']
+    ['brand', 'foundations', 'product-ui', 'marketing', 'ai']
   )
   for (const item of AREAS) assert.ok(prerendered.has(item.to), item.to)
 })
@@ -78,19 +78,69 @@ test('every moved address forwards to a page that is built, and is no longer bui
   )
 })
 
+const RETIRED = {
+  '/content': '/brand/voice-and-tone',
+  '/content/messaging': '/brand/messaging',
+  '/content/style': '/brand/writing-style',
+  '/content/interface-text': '/brand/interface-text',
+  '/content/sample-data': '/foundations/sample-data',
+  '/content/messages': '/foundations/messages',
+  '/website': '/marketing/website',
+  '/website/rules': '/marketing/website/rules',
+  '/website/sections': '/marketing/website/sections',
+  '/website/elements': '/marketing/website/elements',
+  '/website/frame': '/marketing/website/frame',
+  '/website/docs': '/marketing/docs',
+  '/website/page-files': '/marketing/website/page-files',
+  '/templates': '/marketing',
+  '/templates/slides': '/marketing/slides',
+  '/templates/documents': '/marketing/documents',
+  '/templates/spreadsheets': '/marketing/spreadsheets',
+  '/templates/social': '/marketing/social',
+  '/templates/fonts': '/brand/typography'
+}
+
+test('every page of the retired Content, Website and Templates areas forwards to its new address', () => {
+  for (const [from, to] of Object.entries(RETIRED)) assert.equal(MOVED[from], to, from)
+  for (const [from, to] of Object.entries(MOVED)) {
+    assert.ok(!(to in MOVED), `${from} -> ${to} forwards again`)
+    assert.ok(!/^\/(content|website|templates)(\/|$)/.test(to), `${from} -> ${to}`)
+  }
+  assert.ok(!AREA_ROUTES.some((path) => /^\/(content|website|templates)(\/|$)/.test(path)))
+})
+
+test('the build writes a static forward for every old address, in every language', () => {
+  const pages = new Map(redirectPages())
+  for (const [from, to] of Object.entries(MOVED)) {
+    assert.equal(pages.get(from), to, from)
+    assert.equal(pages.get(`/pt-BR${from}`), `/pt-BR${to}`, from)
+    assert.equal(pages.get(`/es${from}`), `/es${to}`, from)
+  }
+  const html = redirectPage('/brand/voice-and-tone')
+  assert.match(html, /<meta http-equiv="refresh" content="0; url=\/brand\/voice-and-tone">/)
+  assert.match(html, /<link rel="canonical" href="\/brand\/voice-and-tone">/)
+  assert.match(
+    html,
+    /location\.replace\("\/brand\/voice-and-tone" \+ location\.search \+ location\.hash\)/
+  )
+  assert.match(html, /<meta name="robots" content="noindex">/)
+  assert.match(read('plugins/docs-plugin.ts'), /for \(const \[from, to\] of redirectPages\(\)\)/)
+})
+
 test('each address belongs to the area its content is about', () => {
   assert.equal(area('/brand/logo'), 'brand')
-  assert.equal(area('/content/sample-data'), 'content')
+  assert.equal(area('/brand/messaging'), 'brand')
+  assert.equal(area('/foundations/sample-data'), 'foundations')
   assert.equal(area('/foundations/icons'), 'foundations')
   assert.equal(area('/product-ui'), 'product-ui')
   assert.equal(area('/components'), 'product-ui')
   assert.equal(area('/components/button'), 'product-ui')
   assert.equal(area('/blocks/view/view-table'), 'product-ui')
   assert.equal(area('/patterns/forms'), 'product-ui')
-  assert.equal(area('/components/hero-section'), 'website')
-  assert.equal(area('/components/doc-callout'), 'website')
-  assert.equal(area('/website/sections'), 'website')
-  assert.equal(area('/templates'), 'templates')
+  assert.equal(area('/components/hero-section'), 'marketing')
+  assert.equal(area('/components/doc-callout'), 'marketing')
+  assert.equal(area('/marketing/website/sections'), 'marketing')
+  assert.equal(area('/marketing/slides'), 'marketing')
   assert.equal(area('/ai'), 'ai')
   assert.equal(area('/'), '')
   for (const name of PAGE_FRAME_COMPONENTS) {
@@ -102,10 +152,10 @@ test('each address belongs to the area its content is about', () => {
   }
 })
 
-test('the 21 docs-site pieces sit under Website', () => {
+test('the 21 docs-site pieces sit under Marketing', () => {
   const docs = components.filter((item) => item.category === 'docs')
   assert.equal(docs.length, 21)
-  for (const item of docs) assert.equal(area(`/components/${item.name}`), 'website', item.name)
+  for (const item of docs) assert.equal(area(`/components/${item.name}`), 'marketing', item.name)
 })
 
 test('every area page renders a file that exists', () => {
@@ -120,15 +170,11 @@ const PROPOSAL = {
     '/brand/typography',
     '/brand/illustration',
     '/brand/partners',
-    '/brand/downloads'
-  ],
-  content: [
-    '/content',
-    '/content/messaging',
-    '/content/style',
-    '/content/interface-text',
-    '/content/sample-data',
-    '/content/messages'
+    '/brand/downloads',
+    '/brand/voice-and-tone',
+    '/brand/messaging',
+    '/brand/writing-style',
+    '/brand/interface-text'
   ],
   'product-ui': [
     '/product-ui',
@@ -139,22 +185,20 @@ const PROPOSAL = {
     '/product-ui/demos',
     '/product-ui/releases'
   ],
-  website: [
-    '/website',
-    '/website/rules',
-    '/website/sections',
-    '/website/elements',
-    '/website/frame',
-    '/website/docs',
-    '/website/page-files'
-  ],
-  templates: [
-    '/templates',
-    '/templates/slides',
-    '/templates/documents',
-    '/templates/spreadsheets',
-    '/templates/social',
-    '/templates/fonts'
+  marketing: [
+    '/marketing',
+    '/marketing/website',
+    '/marketing/website/rules',
+    '/marketing/website/sections',
+    '/marketing/website/elements',
+    '/marketing/website/frame',
+    '/marketing/website/page-files',
+    '/marketing/docs',
+    '/marketing/slides',
+    '/marketing/documents',
+    '/marketing/spreadsheets',
+    '/marketing/social',
+    '/marketing/events'
   ],
   ai: ['/ai', '/ai/generative-ui']
 } as const
@@ -168,8 +212,17 @@ test('every page the areas proposal lists is built, in its area and in its sideb
     }
   }
   assert.ok(prerendered.has('/foundations/icons'))
+  for (const path of ['/foundations/messages', '/foundations/sample-data']) {
+    assert.ok(prerendered.has(path), `${path} is built`)
+    assert.equal(area(path), 'foundations', path)
+  }
+  assert.deepEqual(AREA_SECTIONS.brand[1], { label: 'areaContent', paths: BRAND_CONTENT })
+  assert.deepEqual(
+    AREA_SECTIONS.marketing.map((section) => section.label),
+    [undefined, 'marketingTemplates']
+  )
   const tree = read('src/lib/sidebar-tree.ts')
-  assert.match(tree, /return areaGroup\(t, area\)/)
+  assert.match(tree, /return areaGroups\(t, area\)/)
   for (const id of Object.keys(PROPOSAL)) assert.match(tree, new RegExp(`area === '${id}'`), id)
 })
 
@@ -180,7 +233,7 @@ test('a page still being written has its own body file with a Coming soon state'
     assert.match(read(file), /<PlannedNotice/, file)
   }
   assert.match(read('src/pages/brand-page.vue'), /from '\.\/planned\/brand\.vue'/)
-  assert.match(read('src/pages/content-page.vue'), /from '\.\/planned\/content\.vue'/)
+  assert.match(read('src/pages/brand-voice-page.vue'), /from '\.\/planned\/brand-voice\.vue'/)
   const notice = read('src/components/planned-notice.vue')
   assert.match(notice, /<EmptyState/)
   assert.match(notice, /t\.comingSoon/)
@@ -214,16 +267,19 @@ test('a page still being written stays out of site search, llms, the catalog and
   assert.ok(PLANNED_PAGES.every((page) => !AREA_PAGES.some((item) => item.path === page.path)))
 })
 
-test('Templates is a locked notice only: no files, no downloads, no index, not in search', () => {
-  const page = read('src/pages/templates-page.vue')
-  assert.match(page, /noindex/)
-  assert.match(page, /az az-lock/)
+test('a Marketing template is a team-only notice: no files, no downloads, no index, not in search', () => {
   const files = /download|\.(pptx?|potx|docx?|dotx|xlsx?|key|pdf|zip|ttf|otf|woff2?)\b|<Button/i
-  assert.doesNotMatch(page, files)
   const planned = read('src/pages/planned-page.vue')
-  assert.match(planned, /area === 'templates'/)
+  assert.match(planned, /\.\.\.\(page\.value\?\.team/)
   assert.match(planned, /'noindex, nofollow'/)
-  for (const item of PLANNED_PAGES.filter((entry) => entry.area === 'templates')) {
+  const team = PLANNED_PAGES.filter((entry) => entry.team)
+  assert.deepEqual(
+    team.map((entry) => entry.path),
+    AREA_SECTIONS.marketing[1]?.paths
+  )
+  for (const item of team) {
+    assert.equal(item.area, 'marketing', item.path)
+    assert.ok(isEnglishOnlyPage(item), item.path)
     const body = read(`src/pages/planned/${plannedBody(item.path)}`)
     assert.match(body, /\bteam\b/, item.path)
     assert.doesNotMatch(body, files, item.path)
@@ -258,7 +314,7 @@ test('every Brand Book source is wired into the page its front matter names', ()
   const loaders = read('src/lib/markdown-loaders.ts')
   assert.match(loaders, /'\.\.\/\.\.\/content\/brand\/\*\.md'/)
   assert.match(loaders, /'\.\.\/\.\.\/content\/content\/\*\.md'/)
-  for (const page of ['brand', 'content'])
+  for (const page of ['brand', 'brand-voice'])
     assert.match(read(`src/pages/planned/${page}.vue`), new RegExp(`<SourceDoc route="${page}"`))
   assert.match(read('src/pages/brand-logo-page.vue'), /<SourceDoc route="brand-logo"/)
   assert.match(
@@ -269,10 +325,9 @@ test('every Brand Book source is wired into the page its front matter names', ()
   assert.match(read('src/lib/route-data.ts'), /pageSource\(route\.name\)/)
 })
 
-test('a written Brand or Content page joins site search and llms', () => {
+test('a written Brand page joins site search and llms', () => {
   const search = read('src/components/search-command.vue')
   assert.match(search, /writtenPages\('brand'\)/)
-  assert.match(search, /writtenPages\('content'\)/)
   assert.match(read('src/lib/nav-build.ts'), /export const searchableCards/)
   const plugin = read('plugins/docs-plugin.ts')
   assert.match(plugin, /prefix: `\/llms\/\$\{group\}\/`/)
@@ -309,11 +364,30 @@ test('the color page shows the brand palette as swatches with its checked pairin
   assert.match(read('src/pages/brand-logo-page.vue'), /variant: 'tagline'/)
 })
 
-test('Brand, Content and Templates are English only: no translated strings, pages render in English', () => {
-  assert.deepEqual([...ENGLISH_ONLY_AREAS], ['brand', 'content', 'templates'])
+test('Brand and the English-only pages elsewhere: no translated strings, pages render in English', () => {
+  assert.deepEqual([...ENGLISH_ONLY_AREAS], ['brand'])
+  assert.deepEqual(
+    [...AREA_PAGES, ...PLANNED_PAGES]
+      .filter((page) => page.area !== 'brand' && isEnglishOnlyPage(page))
+      .map((page) => page.path)
+      .sort(),
+    [
+      '/foundations/messages',
+      '/foundations/sample-data',
+      '/marketing/documents',
+      '/marketing/events',
+      '/marketing/slides',
+      '/marketing/social',
+      '/marketing/spreadsheets'
+    ]
+  )
+  for (const path of ['/marketing', '/marketing/website', '/marketing/website/page-files'])
+    assert.ok(!isEnglishOnlyPath(path), `${path} follows the language`)
+  for (const path of [...BRAND_CONTENT, '/brand', '/foundations/sample-data', '/marketing/events'])
+    assert.equal(pathLang(path, 'pt-BR'), 'en', path)
   const ownKeys = [
-    ...PLANNED_PAGES.filter((page) => isEnglishOnly(page.area)).map((page) => page.key),
-    ...AREA_PAGES.filter((page) => isEnglishOnly(page.area)).flatMap((page) => page.copy ?? []),
+    ...PLANNED_PAGES.filter((page) => isEnglishOnlyPage(page)).map((page) => page.key),
+    ...AREA_PAGES.filter((page) => isEnglishOnlyPage(page)).flatMap((page) => page.copy ?? []),
     'brandOverview',
     'contentVoice'
   ]
@@ -332,8 +406,7 @@ test('Brand, Content and Templates are English only: no translated strings, page
     'src/pages/brand-page.vue',
     'src/pages/brand-logo-page.vue',
     'src/pages/brand-illustration-page.vue',
-    'src/pages/content-page.vue',
-    'src/pages/templates-page.vue'
+    'src/pages/brand-voice-page.vue'
   ]
   for (const file of whole) {
     const text = read(file)
@@ -343,7 +416,7 @@ test('Brand, Content and Templates are English only: no translated strings, page
   }
   for (const file of ['src/pages/planned-page.vue', 'src/pages/area-doc-page.vue']) {
     const text = read(file)
-    assert.match(text, /isEnglishOnly\(page\.value\?\.area\)/, file)
+    assert.match(text, /isEnglishOnlyPage\(page\.value\)/, file)
     assert.match(text, /<EnglishOnly :active="english">/, file)
   }
   const wrapper = read('src/components/english-only.vue')
@@ -390,7 +463,7 @@ test('owner answers of 2026-12-01 hold: no uptime figure, no founder bio, a phot
   assert.match(read('content/brand/logo.md'), /Roboto Mono/)
 })
 
-test('every sidebar row of Brand, Content and Templates reads English in every locale', () => {
+test('every sidebar row of Brand reads English in every locale', () => {
   const readKeys: string[] = []
   const planned = new Proxy(
     {},
@@ -411,7 +484,7 @@ test('every sidebar row of Brand, Content and Templates reads English in every l
   const english = new Set<string>(ENGLISH_ONLY_KEYS)
   for (const id of ENGLISH_ONLY_AREAS) {
     readKeys.length = 0
-    const cards = areaCards(t, id as 'brand' | 'content' | 'templates')
+    const cards = areaCards(t, id as 'brand')
     assert.ok(cards.length > 0, id)
     for (const key of readKeys) {
       const own = key.startsWith('planned.') ? key.slice('planned.'.length) : null
@@ -421,7 +494,7 @@ test('every sidebar row of Brand, Content and Templates reads English in every l
       )
     }
   }
-  assert.equal(areaCards(t, 'templates')[0]?.title, 'templatesOverview')
+  assert.equal(areaCards(t, 'marketing')[0]?.title, 'overview')
   const sideNav = read('src/components/side-nav.vue')
   assert.match(sideNav, /pageMessages\(\(\) => isEnglishOnly\(area\.value\)\)/)
   assert.match(sideNav, /englishOnlyLang\(area\.value, settings\.locale\)/)
@@ -434,19 +507,18 @@ test('englishOnlyLang marks an English-only area on a translated page only', () 
     assert.equal(englishOnlyLang(id, 'es'), 'en')
     assert.equal(englishOnlyLang(id, 'en'), undefined)
   }
-  for (const id of ['foundations', 'product-ui', 'website', 'ai', undefined])
+  for (const id of ['foundations', 'product-ui', 'marketing', 'ai', undefined])
     assert.equal(englishOnlyLang(id, 'pt-BR'), undefined)
 })
 
-test('every translated place that names Brand, Content or Templates marks it lang="en"', () => {
+test('every translated place that names Brand marks it lang="en"', () => {
   const files = (dir: string): string[] =>
     readdirSync(new URL(`../${dir}`, import.meta.url)).flatMap((name) => {
       const path = `${dir}/${name}`
       if (statSync(new URL(`../${path}`, import.meta.url)).isDirectory()) return files(path)
       return /\.(vue|ts)$/.test(name) ? [path] : []
     })
-  const named =
-    /\b(?:t\.value|t|m)\.(?:areaBrand|areaContent|areaTemplates|brandIntro|contentIntro|templatesIntro)\b/
+  const named = /\b(?:t\.value|t|m)\.(?:areaBrand|areaContent|brandIntro|contentIntro)\b/
   const skip = new Set(['src/lib/i18n.ts', 'src/lib/areas.ts', 'src/lib/nav-build.ts'])
   const unmarked = files('src').filter((path) => {
     if (skip.has(path) || /\/i18n-/.test(path)) return false

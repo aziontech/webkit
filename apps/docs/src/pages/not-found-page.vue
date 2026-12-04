@@ -15,14 +15,9 @@
 
   const sections = computed(() => [
     { to: '/brand', label: t.value.areaBrand, lang: englishOnlyLang('brand', settings.locale) },
-    {
-      to: '/content',
-      label: t.value.areaContent,
-      lang: englishOnlyLang('content', settings.locale)
-    },
     { to: '/foundations', label: t.value.foundations },
     { to: '/product-ui', label: t.value.areaProductUi },
-    { to: '/website', label: t.value.areaWebsite }
+    { to: '/marketing', label: t.value.areaMarketing }
   ])
 </script>
 

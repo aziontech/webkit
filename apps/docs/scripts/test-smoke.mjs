@@ -39,11 +39,14 @@ const COMPONENT_KNOWN = [
 const CONCURRENCY = Number(process.env.SMOKE_CONCURRENCY ?? 6)
 const AXE_EVERY = Number(process.env.SMOKE_AXE_EVERY ?? 8)
 
+const isRedirect = (file) => readFileSync(file, 'utf8').includes('http-equiv="refresh"')
+
 function routes(dir = DIST, out = []) {
   for (const name of readdirSync(dir)) {
     const path = join(dir, name)
     if (statSync(path).isDirectory()) routes(path, out)
-    else if (name === 'index.html') out.push(`/${relative(DIST, dir)}`.replace(/\/$/, '') || '/')
+    else if (name === 'index.html' && !isRedirect(join(dir, name)))
+      out.push(`/${relative(DIST, dir)}`.replace(/\/$/, '') || '/')
   }
   return out.sort()
 }

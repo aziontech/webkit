@@ -27,15 +27,15 @@ Every Azion piece should leave people with one feeling: there is no ceiling on w
 
 ## The pieces of the identity
 
-| Piece      | In one line                                                                                  | Page                     |
-| ---------- | -------------------------------------------------------------------------------------------- | ------------------------ |
-| Logo       | The AZION wordmark in the logo orange, with three other lockups and three inks.              | Brand › Logo             |
-| Color      | Black first, light gray for text, one orange accent, lavender as a quiet second accent.      | Brand › Color            |
-| Typography | Rubik for words; a mono face for claims, labels, big numbers and code.                       | Brand › Typography       |
-| Imagery    | Real product screens in plain frames, textures behind text, the library's own illustrations. | Brand › Imagery          |
-| Icons      | One icon set for the product and the site, product icons named after the product.            | Brand › Iconography      |
-| Partners   | Who leads when the Azion logo sits next to another one.                                      | Brand › Partners         |
-| Voice      | Innovative, relatable, clever and driven, with the tone set by the audience.                 | Content › Voice and tone |
+| Piece      | In one line                                                                                  | Page                   |
+| ---------- | -------------------------------------------------------------------------------------------- | ---------------------- |
+| Logo       | The AZION wordmark in the logo orange, with three other lockups and three inks.              | Brand › Logo           |
+| Color      | Black first, light gray for text, one orange accent, lavender as a quiet second accent.      | Brand › Color          |
+| Typography | Rubik for words; a mono face for claims, labels, big numbers and code.                       | Brand › Typography     |
+| Imagery    | Real product screens in plain frames, textures behind text, the library's own illustrations. | Brand › Imagery        |
+| Icons      | One icon set for the product and the site, product icons named after the product.            | Brand › Iconography    |
+| Partners   | Who leads when the Azion logo sits next to another one.                                      | Brand › Partners       |
+| Voice      | Innovative, relatable, clever and driven, with the tone set by the audience.                 | Brand › Voice and tone |
 
 ## Do
 

@@ -1,7 +1,7 @@
 ---
 title: Voice and tone
 description: How Azion sounds, and how the tone shifts between a launch page, an email and an error message.
-page: /content
+page: /brand/voice-and-tone
 source: Azion Brand Book v3 (2026-03-17), pages 16 to 27
 ---
 
@@ -34,13 +34,13 @@ Where you write sets how far along each range you go. A launch page is bold and 
 
 ## Where the tone shifts
 
-| Place                       | Tone                                       | Example                                                                       |
-| --------------------------- | ------------------------------------------ | ----------------------------------------------------------------------------- |
-| Launch page, keynote        | Bold, aspirational                         | "Run your applications everywhere your users are."                            |
-| Product page, documentation | Clear, collaborative                       | "Deploy a function in one command, then watch its logs in real time."         |
-| Sales or support email      | Warm, personal, to the point               | "Hi Jane, how's 10am on Friday for a 30-minute walkthrough?"                  |
-| Product interface           | Plain and exact (Content › Interface text) | "Function deployed."                                                          |
-| Error or outage             | Calm, factual, what to do next             | "We couldn't reach the origin. Check that example.com is online, then retry." |
+| Place                       | Tone                                     | Example                                                                       |
+| --------------------------- | ---------------------------------------- | ----------------------------------------------------------------------------- |
+| Launch page, keynote        | Bold, aspirational                       | "Run your applications everywhere your users are."                            |
+| Product page, documentation | Clear, collaborative                     | "Deploy a function in one command, then watch its logs in real time."         |
+| Sales or support email      | Warm, personal, to the point             | "Hi Jane, how's 10am on Friday for a 30-minute walkthrough?"                  |
+| Product interface           | Plain and exact (Brand › Interface text) | "Function deployed."                                                          |
+| Error or outage             | Calm, factual, what to do next           | "We couldn't reach the origin. Check that example.com is online, then retry." |
 
 ## Emails and messages
 

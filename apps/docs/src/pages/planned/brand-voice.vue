@@ -3,5 +3,5 @@
 </script>
 
 <template>
-  <SourceDoc route="content" />
+  <SourceDoc route="brand-voice" />
 </template>

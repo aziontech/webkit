@@ -1,7 +1,7 @@
 ---
 title: Messaging
 description: The headline, the tagline, and the four themes Azion talks about.
-page: /content/messaging
+page: /brand/messaging
 source: Azion Brand Book v3 (2026-03-17), pages 28 and 35 to 39
 ---
 

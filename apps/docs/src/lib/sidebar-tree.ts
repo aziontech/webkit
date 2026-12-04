@@ -1,9 +1,9 @@
 import type { SidebarMenuGroupNode, SidebarMenuNode } from '@aziontech/ui/sidebar-menu'
 
-import { type AreaId, pathLang, WEBSITE_INDEXES } from './areas.ts'
+import { type AreaId, pathLang, WEBSITE_INDEXES, websiteIndexPath } from './areas.ts'
 import type { Messages } from './i18n.ts'
 import {
-  areaGroup,
+  areaGroups,
   categoryLabel,
   foundationGroups,
   type Nav,
@@ -81,25 +81,17 @@ function levelsOf(t: Messages, nav: Nav, area: AreaId | ''): Map<string, Sidebar
       ['/blocks', toGroups(t, nav.blockGroups())],
       ['/patterns', toGroups(t, patternGroups(t.patternGroups))]
     ])
-  if (area === 'website')
+  if (area === 'marketing')
     return new Map(
-      WEBSITE_INDEXES.map((view) => [`/website/${view}`, websiteLevel(t, nav, view)] as const)
+      WEBSITE_INDEXES.map((view) => [websiteIndexPath(view), websiteLevel(t, nav, view)] as const)
     )
   return new Map()
 }
 
-function areaRoot(t: Messages, area: AreaId | ''): NavGroup {
-  if (
-    area === 'brand' ||
-    area === 'content' ||
-    area === 'product-ui' ||
-    area === 'website' ||
-    area === 'templates' ||
-    area === 'ai'
-  )
-    return areaGroup(t, area)
-  const [group] = area === 'foundations' ? foundationGroups(t) : startGroups(t)
-  return group ?? { label: t.start, items: [] }
+function areaRoots(t: Messages, area: AreaId | ''): NavGroup[] {
+  if (area === 'brand' || area === 'product-ui' || area === 'marketing' || area === 'ai')
+    return areaGroups(t, area)
+  return area === 'foundations' ? foundationGroups(t) : startGroups(t)
 }
 
 function trail(groups: SidebarMenuGroupNode[], id: string): string[] | null {
@@ -133,21 +125,19 @@ export function sidebarTree(
   route: string,
   locale = 'en'
 ): SidebarTree {
-  const root = areaRoot(t, area)
+  const roots = areaRoots(t, area)
   const levels = levelsOf(t, nav, area)
-  const groups: SidebarMenuGroupNode[] = [
-    {
-      label: root.label,
-      items: root.items.map((row) => {
-        const level = levels.get(row.to)
-        return level ? drill(t, row, level) : leaf(t, row)
-      })
-    }
-  ]
+  const groups: SidebarMenuGroupNode[] = roots.map((root) => ({
+    label: root.label,
+    items: root.items.map((row) => {
+      const level = levels.get(row.to)
+      return level ? drill(t, row, level) : leaf(t, row)
+    })
+  }))
   const current = route.replace(/\/+$/, '') || '/'
   const path = trail(groups, current)
   return {
-    label: root.label,
+    label: roots[0]?.label ?? t.start,
     groups: withLang(groups, locale),
     activeId: path ? current : '',
     path: path ?? []

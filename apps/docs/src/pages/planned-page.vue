@@ -5,7 +5,7 @@
   import { useRoute } from 'vue-router'
 
   import EnglishOnly from '../components/english-only.vue'
-  import { AREA_LABEL, AREAS, isEnglishOnly, PLANNED_PAGES, plannedBody } from '../lib/areas'
+  import { AREA_LABEL, AREAS, isEnglishOnlyPage, PLANNED_PAGES, plannedBody } from '../lib/areas'
   import { pageMessages, pageTitle } from '../lib/i18n'
   import NotFound from './not-found-page.vue'
 
@@ -17,7 +17,7 @@
   const route = useRoute()
 
   const page = computed(() => PLANNED_PAGES.find((item) => item.path === route.meta.plannedPage))
-  const english = computed(() => isEnglishOnly(page.value?.area))
+  const english = computed(() => isEnglishOnlyPage(page.value))
   const t = pageMessages(() => english.value)
   const copy = computed(() => (page.value ? t.value.planned[page.value.key] : undefined))
   const body = computed(() =>
@@ -35,9 +35,7 @@
     title: computed(() => pageTitle(copy.value?.title)),
     meta: computed(() => [
       { name: 'description', content: copy.value?.summary ?? '' },
-      ...(page.value?.area === 'templates'
-        ? [{ name: 'robots', content: 'noindex, nofollow' }]
-        : [])
+      ...(page.value?.team ? [{ name: 'robots', content: 'noindex, nofollow' }] : [])
     ])
   })
 </script>

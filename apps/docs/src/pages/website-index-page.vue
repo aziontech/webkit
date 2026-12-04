@@ -4,22 +4,26 @@
   import { useRoute } from 'vue-router'
 
   import ComponentGrid from '../components/component-grid.vue'
-  import { WEBSITE_INDEX_CATEGORIES, WEBSITE_INDEX_LABEL, type WebsiteIndex } from '../lib/areas'
+  import {
+    WEBSITE_INDEX_CATEGORIES,
+    WEBSITE_INDEX_LABEL,
+    WEBSITE_INDEX_LEAD,
+    type WebsiteIndex
+  } from '../lib/areas'
   import { messages, pageTitle } from '../lib/i18n'
   import { componentGroups, websiteBlocks, websiteComponents } from '../lib/nav'
 
   const route = useRoute()
   const t = messages
 
-  const LEAD = {
-    sections: 'pageSectionsLead',
-    elements: 'pageElementsLead',
-    frame: 'pageFrameLead',
-    docs: 'docsPiecesLead'
-  } as const
-
   const view = computed(() => route.meta.websiteIndex as WebsiteIndex)
   const title = computed(() => t.value[WEBSITE_INDEX_LABEL[view.value]])
+
+  const breadcrumbs = computed(() => [
+    { label: t.value.areaMarketing, href: '/marketing' },
+    ...(view.value === 'docs' ? [] : [{ label: t.value.areaWebsite, href: '/marketing/website' }]),
+    { label: title.value }
+  ])
 
   const groups = computed(() =>
     view.value === 'frame'
@@ -31,7 +35,9 @@
 
   useHead({
     title: computed(() => pageTitle(title.value)),
-    meta: [{ name: 'description', content: computed(() => t.value[LEAD[view.value]]) }]
+    meta: [
+      { name: 'description', content: computed(() => t.value[WEBSITE_INDEX_LEAD[view.value]]) }
+    ]
   })
 </script>
 
@@ -39,8 +45,8 @@
   <ComponentGrid
     :key="view"
     :title="title"
-    :description="t[LEAD[view]]"
-    :breadcrumbs="[{ label: t.areaWebsite, href: '/website' }, { label: title }]"
+    :description="t[WEBSITE_INDEX_LEAD[view]]"
+    :breadcrumbs="breadcrumbs"
     :groups="groups"
     :blocks="websiteBlocks(view)"
   />

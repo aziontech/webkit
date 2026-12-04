@@ -6,11 +6,11 @@
   defineProps<{
     title: string
     description: string
-    items: { title: string; to: string; text: string }[]
+    items: { title: string; to: string; text: string; lang?: string }[]
     breadcrumbs?: { label: string; href?: string }[]
   }>()
 
-  defineSlots<{ default(): unknown }>()
+  defineSlots<{ default?(): unknown }>()
 </script>
 
 <template>
@@ -29,6 +29,7 @@
         :key="item.to"
         :title="item.title"
         :href="item.to"
+        :lang="item.lang"
       >
         {{ item.text }}
       </DocCard>

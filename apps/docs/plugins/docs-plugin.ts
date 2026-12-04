@@ -12,8 +12,9 @@ import { dirname, extname, join, normalize, relative } from 'node:path'
 
 import type { Plugin, ResolvedConfig } from 'vite'
 
-import { WEBSITE_CATEGORIES } from '../src/lib/areas.ts'
+import { MOVED, WEBSITE_CATEGORIES } from '../src/lib/areas.ts'
 import { FOUNDATION_SLUGS } from '../src/lib/foundations.ts'
+import { LOCALE_PREFIXES, localePath } from '../src/lib/locale-path.ts'
 import type { DocsLogoFile } from '../src/lib/types.ts'
 import {
   buildAssets,
@@ -116,6 +117,38 @@ const frontMatter = (text: string, key: string) =>
     .find((line) => line.startsWith(`${key}: `))
     ?.slice(key.length + 2)
     .trim() ?? ''
+
+const escapeHtml = (text: string) => text.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`)
+
+/** The static page an old address serves: it forwards to `to`, keeping the query and the hash. */
+export function redirectPage(to: string): string {
+  const href = escapeHtml(to)
+  return [
+    '<!doctype html>',
+    '<html lang="en">',
+    '<head>',
+    '<meta charset="utf-8">',
+    '<meta name="robots" content="noindex">',
+    `<title>Moved to ${href}</title>`,
+    `<link rel="canonical" href="${href}">`,
+    `<meta http-equiv="refresh" content="0; url=${href}">`,
+    `<script>location.replace(${JSON.stringify(to)} + location.search + location.hash)</script>`,
+    '</head>',
+    `<body><p>This page moved to <a href="${href}">${href}</a>.</p></body>`,
+    '</html>',
+    ''
+  ].join('\n')
+}
+
+/** Every old address with the address it forwards to, in English and under each language prefix. */
+export function redirectPages(moved: Record<string, string> = MOVED): [string, string][] {
+  return Object.entries(moved).flatMap(([from, to]) => [
+    [from, to] as [string, string],
+    ...LOCALE_PREFIXES.map(
+      (locale) => [localePath(from, locale), localePath(to, locale)] as [string, string]
+    )
+  ])
+}
 
 export function brandContentLlms(): string {
   const lines = [
@@ -349,6 +382,10 @@ export function docsPlugin(): Plugin {
           cpSync(join(dir, name), join(out, 'llms', group, name))
       }
       if (existsSync(SKILLS)) cpSync(SKILLS, join(out, 'skills'), { recursive: true })
+      for (const [from, to] of redirectPages()) {
+        mkdirSync(join(out, from), { recursive: true })
+        writeFileSync(join(out, from, 'index.html'), redirectPage(to))
+      }
       if (process.env.DOCS_PROPOSALS !== '1') return
       for (const { route, file } of PROPOSALS) {
         if (existsSync(file)) cpSync(file, join(out, route))

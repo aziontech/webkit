@@ -11,9 +11,11 @@ import {
 import { buildIndex, navIndex } from '../plugins/content.ts'
 import {
   AREA_MENUS,
+  AREA_SECTIONS,
   type AreaId,
   areaOf,
   isEnglishOnly,
+  isEnglishOnlyPath,
   isWebsiteCategory,
   type MenuArea
 } from '../src/lib/areas.ts'
@@ -48,17 +50,23 @@ const ROUTES = [
   '/ai',
   '/brand',
   '/brand/logo',
-  '/content/messaging',
-  '/templates',
+  '/brand/messaging',
+  '/brand/interface-text',
+  '/marketing',
+  '/marketing/slides',
+  '/marketing/events',
+  '/foundations/messages',
+  '/foundations/sample-data',
   '/product-ui',
   '/product-ui/releases',
   '/components',
   '/blocks',
   '/patterns',
-  '/website',
-  '/website/rules',
-  '/website/sections',
-  '/website/frame',
+  '/marketing/website',
+  '/marketing/website/rules',
+  '/marketing/website/sections',
+  '/marketing/website/frame',
+  '/marketing/docs',
   ...FOUNDATION_SLUGS.map((slug) => `/foundations/${slug}`),
   ...index.components.map((item) => `/components/${item.name}`),
   ...index.blocks.map((item) => `/blocks/${item.id}`),
@@ -89,16 +97,35 @@ test('the check catches the old shape: component groups listed after the area me
   assert.ok(problems.every((problem) => problem.kind === 'misplaced-children'))
 })
 
-test('the first sidebar level holds only the area’s own pages, in their order', () => {
+test('the first sidebar level holds only the area’s own pages, in their order and sections', () => {
   for (const id of Object.keys(AREA_MENUS) as MenuArea[]) {
-    const { groups } = sidebarTree(nav, t, id, AREA_MENUS[id][0]!)
-    assert.equal(groups.length, 1, id)
+    const { groups, label } = sidebarTree(nav, t, id, AREA_MENUS[id][0]!)
     assert.deepEqual(
-      rows(groups).map((node) => node.href),
-      AREA_MENUS[id],
+      groups.map((group) => group.items.map((node) => node.href)),
+      AREA_SECTIONS[id].map((section) => section.paths),
+      id
+    )
+    assert.deepEqual(
+      groups.map((group) => group.label),
+      AREA_SECTIONS[id].map((section, at) => (at ? section.label : label)),
       id
     )
   }
+  const brand = sidebarTree(nav, t, 'brand', '/brand/messaging')
+  assert.deepEqual(
+    brand.groups.map((group) => group.label),
+    ['areaBrand', 'areaContent']
+  )
+  const marketing = sidebarTree(nav, t, 'marketing', '/marketing')
+  assert.deepEqual(
+    marketing.groups.map((group) => group.label),
+    ['areaMarketing', 'marketingTemplates']
+  )
+  const foundations = rows(sidebarTree(nav, t, 'foundations', '/foundations').groups)
+  assert.deepEqual(
+    foundations.slice(-2).map((node) => node.href),
+    ['/foundations/messages', '/foundations/sample-data']
+  )
 })
 
 test('a page with children is a drill row whose level opens with that page', () => {
@@ -106,10 +133,10 @@ test('a page with children is a drill row whose level opens with that page', () 
     '/components': 'product-ui',
     '/blocks': 'product-ui',
     '/patterns': 'product-ui',
-    '/website/sections': 'website',
-    '/website/elements': 'website',
-    '/website/frame': 'website',
-    '/website/docs': 'website'
+    '/marketing/website/sections': 'marketing',
+    '/marketing/website/elements': 'marketing',
+    '/marketing/website/frame': 'marketing',
+    '/marketing/docs': 'marketing'
   }
   for (const [to, id] of Object.entries(drills)) {
     const { groups } = sidebarTree(nav, t, id, to)
@@ -205,19 +232,19 @@ const allRows = (groups: SidebarMenuGroupNode[]): SidebarMenuNode[] =>
   rows(groups).flatMap((node) => [node, ...allRows(node.groups ?? [])])
 
 test('a translated sidebar marks every English-only row lang="en", and an English one none', () => {
-  const starts = ['/', '/foundations', '/product-ui', '/website', '/ai', '/components/button']
+  const starts = ['/', '/foundations', '/product-ui', '/marketing', '/ai', '/components/button']
   for (const locale of ['en', 'pt-BR', 'es']) {
     let english = 0
     for (const route of starts) {
       const here = area(route)
       if (isEnglishOnly(here)) continue
       for (const node of allRows(sidebarTree(nav, t, here, route, locale).groups)) {
-        const target = node.href ? area(node.href) : undefined
-        const want = locale !== 'en' && isEnglishOnly(target) ? 'en' : undefined
+        const want = locale !== 'en' && node.href && isEnglishOnlyPath(node.href) ? 'en' : undefined
         assert.equal(node.lang, want, `${locale} ${route}: ${node.href} lang`)
         if (want) english += 1
       }
     }
-    if (locale !== 'en') assert.ok(english >= 2, `${locale} start sidebar lists Brand and Content`)
+    if (locale !== 'en')
+      assert.ok(english >= 8, `${locale}: Brand, the Foundations content pages and the templates`)
   }
 })

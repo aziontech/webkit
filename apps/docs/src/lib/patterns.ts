@@ -22,8 +22,8 @@ export const PATTERNS: PatternPage[] = data.patterns.map((page) => ({
 }))
 
 export const PATTERN_HOMES: Record<string, string> = {
-  'site-pages': '/website',
-  microcopy: '/content/interface-text'
+  'site-pages': '/marketing/website',
+  microcopy: '/brand/interface-text'
 }
 
 export const patternHref = (slug: string) => PATTERN_HOMES[slug] ?? `/patterns/${slug}`

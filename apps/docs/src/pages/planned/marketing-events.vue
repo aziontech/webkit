@@ -4,7 +4,7 @@
 
 <template>
   <PlannedNotice
-    page="templatesFonts"
+    page="templatesEvents"
     team
   />
 </template>

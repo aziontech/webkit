@@ -18,10 +18,16 @@ pnpm lint:docs
 
 Nothing is copied into this app. Add a file in the package and its page appears on the next build.
 
-The header has seven areas, defined in `src/lib/areas.ts`: Brand, Content, Foundations, Product
-UI, Website, Templates (locked) and For AI. Each area has its own sidebar (`src/lib/nav.ts`).
-Component, block and pattern addresses never move; an address that moved into an area forwards
-from its old one (`MOVED` in `src/lib/areas.ts`).
+The header has five areas, defined in `src/lib/areas.ts`: Brand, Foundations, Product UI,
+Marketing and For AI. Each area has its own sidebar (`src/lib/nav.ts`), in sections
+(`AREA_SECTIONS`): Brand lists the visual brand, then a Content section (voice and tone,
+messaging, writing style, interface text); Marketing lists the website pages and the docs-site
+pieces, then a Templates section (slide decks, documents, spreadsheets, social, events).
+Component, block and pattern addresses never move; an address that moved forwards from its old
+one (`MOVED` in `src/lib/areas.ts`): the client router redirects it, and the build writes a static
+page at the old address, and at its `/pt-BR` and `/es` forms, that forwards with
+`location.replace` and a meta refresh (`redirectPages()` in `plugins/docs-plugin.ts`). The retired
+`/content/*`, `/website/*` and `/templates/*` addresses all forward this way.
 
 Every page the areas plan lists already has its final address, title and sidebar place
 (`AREA_MENUS` in `src/lib/areas.ts`, the order of each area's sidebar). A page whose writing is
@@ -30,8 +36,9 @@ summary and breadcrumb from the `planned` strings of the three catalogs) around 
 own, `src/pages/planned/<area>-<page>.vue`, which today holds one paragraph on what the page will
 hold and a Coming soon state (`planned-notice.vue`, an `EmptyState`). To write the page, replace
 that body file; the route, sidebar and strings stay. A page still being written is not in site
-search, llms, the catalog or the MCP until it has content. The pages under `/templates/*` say
-"Coming soon, for the Azion team", carry `noindex, nofollow` and hold no files. Templates will be
+search, llms, the catalog or the MCP until it has content. The Marketing templates
+(`team: true` in `PLANNED_PAGES`: `/marketing/slides`, `/documents`, `/spreadsheets`, `/social`,
+`/events`) say "Coming soon, for the Azion team", carry `noindex, nofollow` and hold no files. They will be
 protected by Azion SSO only, for the Azion team (owner decision OD-1201-3): no other sign-in and no
 guest or agency access.
 
@@ -46,16 +53,20 @@ catalog, is in site search, and its Markdown is served at `/llms/<brand|content>
 OD-1201-7): the site's own `/llms.txt` lists them in a "Brand and content" section
 (`brandContentLlms()` in `docs-plugin.ts`), and the package's `llms.txt`, the MCP server and the
 For AI page send agents to that live address. A page with its own drawings (`/brand`,
-`/content`, `/brand/logo`, `/brand/illustration`, `/foundations/icons`) renders its file below them
+`/brand/voice-and-tone`, `/brand/logo`, `/brand/illustration`, `/foundations/icons`) renders its file below them
 with `source-doc.vue` (`PAGE_SOURCES`). `/brand/color` also draws the brand palette from
 `@aziontech/theme/brand-palette` as swatches, with the contrast ratio of each checked pairing
 (`brand-palette.vue`). The logo files in `content/brand/logo-files/` are public, served at
 `/logos/<file>.svg`; the brand fonts are public only where their license allows (Rubik and Roboto
-Mono ship with the theme), and the Proto Mono files go to Templates (OD-1201-5).
+Mono ship with the theme); the Proto Mono files are licensed and not public, so the Azion team
+gets them from the brand team (OD-1201-5, R3-NAV-4).
 
-Brand, Content and Templates are English only and are never translated (OD-1201-6). Their strings
-live only in `src/lib/i18n.ts` (`ENGLISH_ONLY_KEYS` and the `brand*`, `content*` and `templates*`
-planned strings in `src/lib/areas.ts`), never in `i18n-pt-br.ts` or `i18n-es.ts`, and their pages
+Brand (with its Content section), the two content pages of Foundations (`/foundations/messages`,
+`/foundations/sample-data`) and the Marketing templates are English only and are never translated
+(OD-1201-6, R3-NAV-3): the whole Brand area, and every other page marked `english: true` in
+`src/lib/areas.ts`. Their strings live only in `src/lib/i18n.ts` (`ENGLISH_ONLY_KEYS` and the
+`brand*`, `content*` and `templates*` planned strings in `src/lib/areas.ts`), never in
+`i18n-pt-br.ts` or `i18n-es.ts`, and their pages
 wrap their content in `english-only.vue`, which gives it English strings, the English Azion UI
 catalog and `lang="en"` under any site language. The owner of Azion Design writes and approves the
 Brand and Content text himself (OD-1201-4); a change to it goes to him for review.
@@ -68,11 +79,12 @@ Brand and Content text himself (OD-1201-4); a change to it goes to him for revie
 | `/blocks/<id>`                       | `packages/ui/blocks/**/block.json` (primary and variants), each state's `.vue` (live, in an iframe at `/frame/block/<id>/<state>/` with 375 / 768 / 1280 / full widths and a drag handle), its source, `guidelines.md` and `npx @aziontech/ui add <id>`.                                                                                                                                                           |
 | `/foundations/*`                     | Token pages read `packages/theme/dist/globals.css` (the `@theme` block and the light and dark theme blocks), `catalog.json` `tokens`, the responsive steps of `packages/theme/src/tokens/semantic/spacings.data.js` and the job table of `rules/azion-ui-tokens.md` (the Usage column); the prose comes from `packages/ui/README.md` and `rules/azion-ui-*.md`. Every table follows the token table pattern below. |
 | `/foundations/icons`                 | `packages/ui/catalog/assets/icons.json`: every Azion and colored class, searchable, copied on select.                                                                                                                                                                                                                                                                                                              |
-| `/components`                        | Every Product UI component (website pieces are under `/website/*`) grouped by category, each card rendering its first example live (loaded when it scrolls into view) with its name linking to its page.                                                                                                                                                                                                           |
+| `/components`                        | Every Product UI component (website pieces are under `/marketing/*`) grouped by category, each card rendering its first example live (loaded when it scrolls into view) with its name linking to its page.                                                                                                                                                                                                         |
 | `/brand/logo`, `/brand/illustration` | The `Brand` lockups, and every name in `packages/ui/catalog/assets/illustrations.json` drawn with `Illustration`.                                                                                                                                                                                                                                                                                                  |
-| `/content/*`                         | Interface text (`skills/azion-ui-microcopy`) and sample data (`rules/azion-ui-example-data.md`).                                                                                                                                                                                                                                                                                                                   |
-| `/product-ui`, `/website/*`          | Get started (`packages/ui/README.md`); the website overview (`skills/azion-ui-site-pages`), page rules (`rules/azion-ui-site-pages.md`) and the page sections, page elements, page frame and docs-site pieces, listed from the catalog.                                                                                                                                                                            |
-| `/templates`, `/templates/*`         | Locked notices only (no files, `noindex`), kept out of search, Markdown views and llms.                                                                                                                                                                                                                                                                                                                            |
+| `/brand/interface-text`              | Interface text (`skills/azion-ui-microcopy`).                                                                                                                                                                                                                                                                                                                                                                      |
+| `/foundations/sample-data`           | Sample data (`rules/azion-ui-example-data.md`).                                                                                                                                                                                                                                                                                                                                                                    |
+| `/product-ui`, `/marketing/*`        | Get started (`packages/ui/README.md`); the website overview (`skills/azion-ui-site-pages`), page rules (`rules/azion-ui-site-pages.md`) and the page sections, page elements, page frame and docs-site pieces, listed from the catalog.                                                                                                                                                                            |
+| Marketing templates                  | Team-only notices (no files, `noindex`), kept out of search, Markdown views and llms.                                                                                                                                                                                                                                                                                                                              |
 | Search (⌘K / Ctrl+K)                 | A client-side index of every page (title and summary), grouped by area, served by Azion UI's `Command`.                                                                                                                                                                                                                                                                                                            |
 | Copy for AI                          | Builds Markdown from the page data (summary, import, API tables, every example's source). When `packages/ui/llms/` exists at build time, the matching `.md` there is copied instead and linked as "View as Markdown".                                                                                                                                                                                              |
 

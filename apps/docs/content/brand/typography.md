@@ -9,11 +9,11 @@ source: Azion Brand Book v3 (2026-03-17), pages 52 and 53; Azion UI 6.0 theme
 
 Azion sets words in two families: a clean sans for everything you read, and a monospaced face for the technical voice of claims, labels and numbers. These are the 6.0 typefaces; they replace Sora, the sans of the Brand Book.
 
-| Family      | Role                                                            | Where it comes from                                                                                                                     |
-| ----------- | --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| Rubik       | Headlines, body text, labels: everything you read               | `@aziontech/theme/fonts.css` (open license, ships with the theme)                                                                       |
-| Proto Mono  | Eyebrows, claims, big numbers: the technical accent             | The first face of the theme's display stack; a commercial font each app or designer licenses, its files in Templates for the Azion team |
-| Roboto Mono | Code, and the display stack wherever Proto Mono is not licensed | `@aziontech/theme/fonts.css` (open license, ships with the theme)                                                                       |
+| Family      | Role                                                            | Where it comes from                                                                                                                             |
+| ----------- | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Rubik       | Headlines, body text, labels: everything you read               | `@aziontech/theme/fonts.css` (open license, ships with the theme)                                                                               |
+| Proto Mono  | Eyebrows, claims, big numbers: the technical accent             | The first face of the theme's display stack; a commercial font each app or designer licenses; the Azion team gets its files from the brand team |
+| Roboto Mono | Code, and the display stack wherever Proto Mono is not licensed | `@aziontech/theme/fonts.css` (open license, ships with the theme)                                                                               |
 
 In a slide or a document without Proto Mono, use Roboto Mono: it is the face every product screen falls back to, so the piece still matches the product.
 

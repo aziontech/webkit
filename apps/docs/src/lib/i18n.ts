@@ -342,19 +342,19 @@ export const en = {
   areaContent: 'Content',
   areaProductUi: 'Product UI',
   areaWebsite: 'Website',
-  areaTemplates: 'Templates',
-  areaTeamOnly: 'Azion team only',
+  areaMarketing: 'Marketing',
+  marketingTemplates: 'Templates',
   brandIntro: 'Who Azion is, visually.',
   contentIntro: 'How Azion writes.',
   foundationsIntro: 'The visual and behavior base every surface shares.',
   productUiIntro: 'Azion UI, the library the Azion Console is built from.',
   websiteIntro: 'Building azion.com and the docs site.',
-  templatesIntro: 'Slides and documents, Azion team only.',
-  templatesOverview: 'Overview',
+  marketingIntro:
+    'The website, the docs site, and the slides, documents and posts the Azion team makes.',
   brandDownloads: 'Downloads',
   brandDownloadsLead: 'Every logo file in SVG, public for anyone to download.',
   brandDownloadsFonts:
-    'Rubik and Roboto Mono are open fonts that ship with the theme. Proto Mono is licensed, so its files are in Templates, for the Azion team.',
+    'Rubik and Roboto Mono are open fonts that ship with the theme. Proto Mono is licensed, so its files are not public: the Azion team gets them from the brand team. Brand › Typography says where each face goes.',
   brandDownloadsAction: 'Download',
   brandDownloadsFile: 'Download {name}',
   templatesComingSoon: 'Coming soon, for the Azion team',
@@ -362,7 +362,7 @@ export const en = {
   plannedNote: 'This page is being written. Its address and its place in the menu will not change.',
   aiBrandContentTitle: 'Brand and content for agents',
   aiBrandContentLead:
-    'The Brand and Content pages are English only and change often, so they are not in the npm package. Agents read them from this site: /llms.txt lists them under Brand and content, each at /llms/brand/<page>.md or /llms/content/<page>.md. Logo use, colors, voice and product names come from there.',
+    'The Brand pages, voice and writing included, are English only and change often, so they are not in the npm package. Agents read them from this site: /llms.txt lists them under Brand and content, each at /llms/brand/<page>.md or /llms/content/<page>.md. Logo use, colors, voice and product names come from there.',
   planned: {
     brandOverview: {
       title: 'Overview',
@@ -445,14 +445,14 @@ export const en = {
       lead: 'Spreadsheet templates with the Azion brand, in Excel and Google Sheets.'
     },
     templatesSocial: {
-      title: 'Social and events',
-      summary: 'Posts, banners, badges and the email signature.',
-      lead: 'Post and banner sizes for social networks, event badges and the email signature.'
+      title: 'Social',
+      summary: 'Posts, banners and the email signature.',
+      lead: 'Post and banner sizes for social networks, and the email signature.'
     },
-    templatesFonts: {
-      title: 'Brand fonts',
-      summary: 'The licensed brand font files.',
-      lead: 'The Proto Mono font files, for the Azion team only: its license does not allow a public download.'
+    templatesEvents: {
+      title: 'Events',
+      summary: 'Badges, booth banners and stage screens.',
+      lead: 'Event badges, booth banners, stage backdrops and the screens shown between talks, with the Azion brand.'
     }
   },
   logo: 'Logo',

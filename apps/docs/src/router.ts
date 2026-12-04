@@ -1,6 +1,13 @@
 import type { RouteRecordRaw } from 'vue-router'
 
-import { AREA_PAGES, assetsTarget, MOVED, PLANNED_PAGES, WEBSITE_INDEXES } from './lib/areas'
+import {
+  AREA_PAGES,
+  assetsTarget,
+  MOVED,
+  PLANNED_PAGES,
+  WEBSITE_INDEXES,
+  websiteIndexPath
+} from './lib/areas'
 import { MOVED_FROM_FOUNDATIONS } from './lib/patterns'
 
 export const routes: RouteRecordRaw[] = [
@@ -61,7 +68,11 @@ export const routes: RouteRecordRaw[] = [
     name: 'brand-downloads',
     component: () => import('./pages/brand-downloads-page.vue')
   },
-  { path: '/content', name: 'content', component: () => import('./pages/content-page.vue') },
+  {
+    path: '/brand/voice-and-tone',
+    name: 'brand-voice',
+    component: () => import('./pages/brand-voice-page.vue')
+  },
   ...AREA_PAGES.map((page) => ({
     path: page.path,
     name: `area:${page.path}`,
@@ -69,15 +80,15 @@ export const routes: RouteRecordRaw[] = [
     meta: { areaPage: page.path }
   })),
   ...WEBSITE_INDEXES.map((name) => ({
-    path: `/website/${name}`,
+    path: websiteIndexPath(name),
     name: `website:${name}`,
     component: () => import('./pages/website-index-page.vue'),
     meta: { websiteIndex: name }
   })),
   {
-    path: '/templates',
-    name: 'templates',
-    component: () => import('./pages/templates-page.vue')
+    path: '/marketing',
+    name: 'marketing',
+    component: () => import('./pages/marketing-page.vue')
   },
   ...PLANNED_PAGES.map((page) => ({
     path: page.path,

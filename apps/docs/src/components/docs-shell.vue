@@ -92,8 +92,7 @@
     AREAS.map((area) => ({
       to: area.to,
       label: t.value[AREA_LABEL[area.id]],
-      lang: englishOnlyLang(area.id, settings.locale),
-      ...(area.locked ? { locked: t.value.areaTeamOnly } : {})
+      lang: englishOnlyLang(area.id, settings.locale)
     }))
   )
 
@@ -238,11 +237,8 @@
                 :href="section.to"
                 :lang="section.lang"
                 :label="section.label"
-                :aria-label="section.locked ? `${section.label}, ${section.locked}` : undefined"
                 :aria-current="activeSection === section.to ? 'page' : undefined"
                 :variant="activeSection === section.to ? 'secondary' : 'outline'"
-                :icon="section.locked ? 'az az-lock' : undefined"
-                icon-position="trailing"
                 size="medium"
               />
             </div>

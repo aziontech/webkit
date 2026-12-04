@@ -7,7 +7,7 @@
   import EnglishOnly from '../components/english-only.vue'
   import MarkdownParts from '../components/markdown-parts.vue'
   import TableOfContents from '../components/table-of-contents.vue'
-  import { AREA_LABEL, AREA_PAGES, AREAS, isEnglishOnly } from '../lib/areas'
+  import { AREA_LABEL, AREA_PAGES, AREAS, isEnglishOnlyPage } from '../lib/areas'
   import { cached, keys } from '../lib/data'
   import { pageMessages, pageTitle } from '../lib/i18n'
   import type { MarkdownDoc } from '../lib/types'
@@ -18,7 +18,7 @@
   const route = useRoute()
 
   const page = computed(() => AREA_PAGES.find((item) => item.path === route.meta.areaPage))
-  const english = computed(() => isEnglishOnly(page.value?.area))
+  const english = computed(() => isEnglishOnlyPage(page.value))
   const t = pageMessages(() => english.value)
   const doc = computed(() =>
     page.value ? cached<MarkdownDoc>(keys.markdown(page.value.markdown)) : undefined
