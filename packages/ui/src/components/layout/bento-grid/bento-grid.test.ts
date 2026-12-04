@@ -220,7 +220,7 @@ describe('BentoGrid', () => {
     it('renders the cell surface as an anchor, keeping the plain cells as boxes', async () => {
       const { container, getByRole, getAllByRole } = render(Mosaic)
       const link = getByRole('link', { name: /^Pay for what you use/ })
-      expect(link.getAttribute('href')).toBe('#pricing')
+      expect(link.getAttribute('href')).toBe('/pricing')
       expect(link.getAttribute('data-testid')).toBe('bento-grid-cell__link')
       expect(link.hasAttribute('data-link')).toBe(true)
       expect(getAllByRole('link')).toHaveLength(1)
