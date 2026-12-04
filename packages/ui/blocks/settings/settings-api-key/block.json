@@ -31,7 +31,7 @@
     "name": "Saved",
     "file": "settings-api-key.vue"
   },
-  "files": ["sample.ts"],
+  "files": ["sample.ts", "parts/api-key-actions.vue", "parts/api-key-status-row.vue"],
   "variants": [
     {
       "name": "Empty",

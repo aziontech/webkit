@@ -919,9 +919,26 @@
           "source": "blocks/settings/settings-api-key/settings-api-key.vue",
           "variant": "Saved",
           "imports": {
+            "./parts/api-key-actions.vue": "./settings-api-key-api-key-actions.vue",
+            "./parts/api-key-status-row.vue": "./settings-api-key-api-key-status-row.vue",
             "./sample": "./settings-api-key.sample"
           },
-          "checksum": "sha256:bf45e4c26dfed747dbcb8773e70ebae8aa2320b7e2b5cc68f78ba5299d439d80"
+          "checksum": "sha256:40532fa8f4fd41e90c73f15c2b4f143629214aa8c31744e70d7201df40159177"
+        },
+        {
+          "path": "src/blocks/settings-api-key-api-key-actions.vue",
+          "source": "blocks/settings/settings-api-key/parts/api-key-actions.vue",
+          "variant": "Data",
+          "checksum": "sha256:6d356d7003f1944b7b3989aa941bd1891dedff5ac3f5bdeaf4e6f7e4e7e54172"
+        },
+        {
+          "path": "src/blocks/settings-api-key-api-key-status-row.vue",
+          "source": "blocks/settings/settings-api-key/parts/api-key-status-row.vue",
+          "variant": "Data",
+          "imports": {
+            "../settings-api-key.vue": "./settings-api-key.vue"
+          },
+          "checksum": "sha256:85d63bc8110f572e89096ce444a217b3dfe69b3680fe838e7f76fdfb4064ab50"
         }
       ]
     },
