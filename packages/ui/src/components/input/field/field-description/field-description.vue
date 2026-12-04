@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import { computed, inject, onBeforeUnmount, useAttrs, useId } from 'vue'
 
-  import { FieldInjectionKey } from '../injection-key'
+  import { FieldInjectionKey, FieldSetInjectionKey } from '../injection-key'
 
   defineOptions({
     name: 'FieldDescription',
@@ -29,7 +29,9 @@
     return 'helper'
   })
 
+  const fieldSet = field ? null : inject(FieldSetInjectionKey, null)
   if (field) onBeforeUnmount(field.register('description', id.value))
+  else if (fieldSet) onBeforeUnmount(fieldSet.register('description', id.value))
 
   const ROOT_CLASS =
     'inline-flex items-center text-label-sm ' +

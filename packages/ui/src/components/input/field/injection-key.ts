@@ -30,3 +30,16 @@ export interface FieldContext {
 }
 
 export const FieldInjectionKey: InjectionKey<FieldContext | null> = Symbol('Field')
+
+export type FieldSetPartType = 'legend' | 'description' | 'error'
+
+export interface FieldSetContext {
+  /** Id of the mounted FieldLegend; a radio group in the set with no other name is labelled by it. */
+  labelledBy: ComputedRef<string | undefined>
+  /** Ids of the FieldDescription and FieldError parts mounted in the set outside any Field. */
+  describedBy: ComputedRef<string | undefined>
+  /** Registers a legend, description or error id; returns the function that unregisters it. */
+  register: (kind: FieldSetPartType, id: string) => () => void
+}
+
+export const FieldSetInjectionKey: InjectionKey<FieldSetContext | null> = Symbol('FieldSet')

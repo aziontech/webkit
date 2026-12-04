@@ -1,7 +1,7 @@
 import { fireEvent, render, within } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 import { userEvent } from 'vitest/browser'
-import { defineComponent, ref } from 'vue'
+import { defineComponent, nextTick, ref } from 'vue'
 
 import Card from '../../../../examples/radio-group/card.vue'
 import Default from '../../../../examples/radio-group/default.vue'
@@ -137,6 +137,13 @@ describe('RadioGroup', () => {
     await fireEvent.click(view.getByText('EU West'))
     expect(new FormData(form).get('region')).toBe('eu-west')
     expect(form.checkValidity()).toBe(true)
+  })
+
+  it('is named by the Field.Legend and described by the set description (A7-R1-29)', async () => {
+    const view = render(InField)
+    await nextTick()
+    const group = view.getByRole('radiogroup', { name: 'Region' })
+    expect(group).toHaveAccessibleDescription('Where the first copy of your data is stored.')
   })
 
   it('takes its name, description, invalid and required from an enclosing Field', async () => {

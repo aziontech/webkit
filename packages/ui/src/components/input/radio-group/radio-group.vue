@@ -1,8 +1,8 @@
 <script setup lang="ts" generic="TOption extends RadioGroupOption = RadioGroupOption">
-  import { computed, provide, useAttrs, useId } from 'vue'
+  import { computed, inject, provide, useAttrs, useId } from 'vue'
 
   import { useFieldControl } from '../../../composables/use-field-control'
-  import { FieldInjectionKey } from '../field/injection-key'
+  import { FieldInjectionKey, FieldSetInjectionKey } from '../field/injection-key'
   import {
     RadioGroupInjectionKey,
     type RadioGroupOption,
@@ -73,6 +73,11 @@
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'radio-group')
 
+  /** Inside a Field.Set with no Field around it, the legend names the group and the set's description and error describe it. */
+  const fieldSet = field.field ? null : inject(FieldSetInjectionKey, null)
+  const labelledBy = computed(() => field.labelledBy.value ?? fieldSet?.labelledBy.value)
+  const describedBy = computed(() => field.describedBy.value ?? fieldSet?.describedBy.value)
+
   provide(FieldInjectionKey, {
     controlId: '',
     describedBy: computed(() => undefined),
@@ -120,8 +125,8 @@
     v-bind="$attrs"
     role="radiogroup"
     :id="field.controlId.value"
-    :aria-labelledby="attrs['aria-label'] ? undefined : field.labelledBy.value"
-    :aria-describedby="field.describedBy.value"
+    :aria-labelledby="attrs['aria-label'] ? undefined : labelledBy"
+    :aria-describedby="describedBy"
     :aria-required="field.required.value || undefined"
     :aria-invalid="field.invalid.value || undefined"
     :aria-readonly="readonly || undefined"

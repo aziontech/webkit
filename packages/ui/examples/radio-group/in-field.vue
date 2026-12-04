@@ -9,7 +9,14 @@
 <template>
   <form class="max-w-(--container-sm)">
     <Field.Set>
-      <Field.Legend>Region</Field.Legend>
+      <Field.Legend>
+        Region
+        <span
+          aria-hidden="true"
+          class="text-(--text-default)"
+          >*</span
+        >
+      </Field.Legend>
       <Field.Description>Where the first copy of your data is stored.</Field.Description>
       <RadioGroup
         v-model="region"

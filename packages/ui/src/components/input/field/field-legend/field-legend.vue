@@ -1,5 +1,7 @@
 <script setup lang="ts">
-  import { computed, useAttrs } from 'vue'
+  import { computed, inject, onBeforeUnmount, useAttrs, useId } from 'vue'
+
+  import { FieldSetInjectionKey } from '../injection-key'
 
   defineOptions({
     name: 'FieldLegend',
@@ -23,11 +25,15 @@
   const attrs = useAttrs()
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'field-legend')
+  const id = (attrs['id'] as string | undefined) ?? `field-legend-${useId()}`
+  const fieldSet = inject(FieldSetInjectionKey, null)
+  if (fieldSet) onBeforeUnmount(fieldSet.register('legend', id))
 </script>
 
 <template>
   <legend
     v-bind="$attrs"
+    :id="id"
     data-slot="field-legend"
     :data-type="type"
     :data-testid="testId"
