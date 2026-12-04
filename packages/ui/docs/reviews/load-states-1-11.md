@@ -61,19 +61,18 @@ Decisions R1-L7-1 to R1-L7-6 in `contributing/docs/DECISIONS.md`.
 
 - `packages/ui/test/standards/load-states.test.mjs` (toolkit tests): every data component's spec
   has one `- Load states` bullet naming loading, empty, not enough data, a failed load and no match.
-- `packages/ui/src/test/load-states-size.test.ts` (styled): the chart family is as tall loading,
-  empty and failed.
+- `packages/ui/src/test/load-states-size.test.ts` (styled): the chart family, `CardList`, `Tree`,
+  `Timeline` and `Trace` are as tall loading, empty and failed.
 - Each component's own test covers its failed, retry and no-match states.
 
 ## Left
 
-- `CardList` and `Tree` failed states do not match the loading height (CardList's loading grid
-  changes with its columns).
-- `Timeline` loading and empty heights are not matched; `Trace`'s failed state keeps the frame but
-  not the exact loading height.
-- `view-query-editor`'s row-filter no-match has no variant; `account-users` has no plain Empty
-  variant (`only-owner` plays it).
-- Dashboard regions still show the Not available. line under the page Alert; drawing each region's
-  gray placeholder instead is an owner call on A5-F12-2.
-- The styled size suite covers the chart family; extending it to the tables, lists and code views
-  follows once their heights are matched.
+- Fixed in R2 (R2-E3-1): `CardList`, `Tree`, `Timeline` and `Trace` keep one box across loading,
+  empty and failed (a 15rem state region, 17rem for Trace's padded one; CardList loading shows two
+  rows at every column count).
+- Fixed in R2 (R2-E3-2): `view-query-editor` has a `RowNoMatch` variant; `account-users` keeps
+  `OnlyOwner` as its empty state, since an account always has its owner.
+- Fixed in R2 (R2-E3-1): the styled size suite measures `CardList`, `Tree`, `Timeline` and
+  `Trace` beside the chart family.
+- Left (owner): dashboard regions still show the Not available. line under the page Alert;
+  drawing each region's gray placeholder instead is an owner call on A5-F12-2.

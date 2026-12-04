@@ -112,48 +112,48 @@ an interactive control (a dialog, a select, a table) has no meaning outside the 
 
 #### L7 (1.11) — merged 57d041c61
 
-- Heights still differ: CardList and Tree failed vs loading; Timeline loading vs empty; Trace failed vs loading. Height test covers charts only.
-- Dashboard regions show "Not available." under the page alert: gray placeholders need owner call on A5-F12-2 (one red alert per dashboard). StatTile failure tag kept neutral (R1-L7-4).
-- Missing variants: view-query-editor row-filter no-match; plain empty for account-users.
-- Data-component list for the spec check is hand-kept.
-- Check is a test, not a gate (governance.yml untouched) — R1-L7-6.
+- Done in run R2 (R2-E3-1, a3e9b8d37): CardList, Tree, Timeline and Trace keep one box across loading, empty and failed; the styled height test measures them beside the charts.
+- Owner: dashboard regions show "Not available." under the page alert: gray placeholders need owner call on A5-F12-2 (one red alert per dashboard). StatTile failure tag kept neutral (R1-L7-4).
+- Done in run R2 (R2-E3-2, 34903862e): view-query-editor RowNoMatch variant (`defaultRowFilter`); account-users keeps OnlyOwner as its empty state (an account always has its owner).
+- Data-component list for the spec check stays hand-kept on purpose (R2-E3-8: the only code signal, `error` + `retry`, needs an exception list as long as the list).
+- Already a gate (R2-E3-8): `test:toolkit` runs `test/standards/load-states.test.mjs` in the required `toolkit` job of governance.yml.
 
 #### W2 site — merged 480504c0c
 
-- Look-alike pairs not shared: feature-scroll/tabs/widgets, capability-grid/customer-use-cases, marquee sections (needs visual-checked pass).
-- article-index-section and hero-section at the 20-prop limit.
-- MediaScroll actions slot typed unknown.
+- Look-alike pairs not shared: feature-scroll/tabs/widgets, capability-grid/customer-use-cases, marquee sections: past the shared SectionBand, CardGrid and Marquee their markup differs, so sharing changes markup and needs a visual-checked pass (R2-E3-7).
+- article-index-section and hero-section at the 20-prop limit, not over it: left as is (R2-E3-7).
+- Done in run R2 (R2-E3-7, d014be636): MediaScroll actions slot returns `VNode[]`.
 - Check ClientStoryColumnsSection default layout baseline (ul/li).
 
 #### W2 content-docs — merged
 
-- LazyNodes past 300 rows inserts div placeholders inside the new ul (listing-table-section on phones): needs an li placeholder option.
-- DocFrame/DocPrompt fixes run after mount: server markup keeps autoplay and edge whitespace (clip could autoplay before hydration, even under reduced motion).
-- data-slot must sit before v-bind="$attrs" in every lane (RegistrationFrame, Popover, Alert, IconButton wrappers).
+- Done in run R2 (R2-E3-3, 9d5d0db96): listing-table-section's phone list passes `tag="li"` to LazyNodes, so its ul holds only li placeholders.
+- Done in run R2 (R2-E3-4, 66a9527e8): under reduced motion DocFrame hides a hand-written autoplay clip until mount adopts and pauses it; DocPrompt's block prompt is `pre-line`, so the server markup draws no edge whitespace.
+- Done in run R2 (R2-E3-5, 94143ce6b): the RegistrationFrame, Popover and Alert wrappers already had it; the three PromptInput IconButton wrappers now write data-slot before `v-bind="$attrs"`.
 - Accepted: TutorialPanel.Provider (no element), DocItem keeps data-slot="item", DocMarkdownProps not exportable.
 - Breaking (6.0 clean break, in MIGRATION_V6): AudioPlayer/VideoPlayer/ImageGallery need `retryable` to show Try again.
 - Screenshots to check: item lists (ul/li), edit-function args, doc-accordion(-group), doc-frame, doc-prompt, media players.
 
 #### L9 finish — merged 3937c3cee
 
-- 2.1: LazyNodes re-patches shown options on next chunk (select-1k-move skipped); DataTable and FlowDiagram render-update scenarios/fixes missing.
-- ROADMAP 2.1 names the old lint rule (now azion-ui/require-stable-slot-forwarding).
+- 2.1: already done (R2-E3-9): LazyNodes no longer re-patches shown options on the next chunk (49af022b7); select-1k-move runs again with the DataTable and FlowDiagram scenarios and fixes (ce222841f).
+- ROADMAP 2.1 already names azion-ui/require-stable-slot-forwarding (152858d3f; R2-E3-9).
 - SitePage at exactly its 10.6 KB budget.
 - A6-278 can be profiled now (A6-279 frame patch landed).
 - Integration fix: menu command keys now win over menu typeahead (L9 registry + L4 typeahead broke ConversationHistory pin).
 
 #### W2 controls — merged 788d6ec1c
 
-- No unit tests for the eight new context composables.
-- toast.vue and tooltip-content.vue at 200 script lines; Toast no size headroom.
-- disabledReason on menu, table and PromptInput controls (other lanes/spec).
+- Done in run R2 (R2-E3-6, d0c13ad45): `src/test/context-composables.test.ts` covers the eight context composables.
+- toast.vue (197) and tooltip-content.vue (199) within the 200-line script limit, nothing to trim (R2-E3-9); Toast no size headroom.
+- Already done (R2-E3-9): disabledReason on DropdownMenu.Item and Command.Item (1b9273282), the table export/refresh/live buttons (e6c493d50) and PromptInput.DictateButton (588fe1675); AttachButton none by design (R1-W2-AI-3).
 - IconButton reason in title, not Tooltip (R1-W2C-1, CODE_QUALITY 3.9 updated). Toast keeps own live regions (CQ-09).
 - Baselines: new disabled-reason examples (IconButton, SplitButton, HighlightButton); every Chip example (now native button).
 
 #### W2 ai-chart-code — merged 4e50cc13f
 
-- PromptInput-level disabledReason while the whole composer is disabled needs a spec decision.
-- conversation-history.vue at 200 script lines and 5 models.
+- Owner/spec: PromptInput-level disabledReason while the whole composer is disabled needs a spec decision.
+- conversation-history.vue at 199 script lines (within the limit, R2-E3-9) and 5 models.
 
 #### W2 navigation-layout — merged
 
