@@ -3,6 +3,7 @@
   import codexSymbol from '@aziontech/ui/assets/codex-symbol-mono.svg'
   import cursorSymbol from '@aziontech/ui/assets/cursor-symbol-mono.svg'
   import geminiSymbol from '@aziontech/ui/assets/gemini-symbol-color.svg'
+  import Button from '@aziontech/ui/button'
   import CopyPromptButton from '@aziontech/ui/copy-prompt-button'
   import { ref } from 'vue'
 
@@ -13,23 +14,24 @@
     { name: 'Gemini', logo: geminiSymbol },
     { name: 'Cursor', logo: cursorSymbol }
   ]
-  const dismissed = ref(false)
+  const open = ref(true)
 </script>
 
 <template>
   <div class="flex flex-col items-start gap-(--spacing-sm)">
     <CopyPromptButton
+      v-model:open="open"
       :value="prompt"
       label="Onboard your agent"
       :agents="agents"
       closable
-      @close="dismissed = true"
     />
-    <p
-      v-if="dismissed"
-      class="m-0 text-body-sm text-(--text-muted)"
-    >
-      Dismissed. Reload the example to bring it back.
-    </p>
+    <Button
+      v-if="!open"
+      label="Show the prompt again"
+      variant="secondary"
+      size="small"
+      @click="open = true"
+    />
   </div>
 </template>
