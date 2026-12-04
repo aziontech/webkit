@@ -8,6 +8,7 @@
   import Hint from '@aziontech/ui/hint'
   import IconButton from '@aziontech/ui/icon-button'
   import Tag from '@aziontech/ui/tag'
+  import { computed, ref } from 'vue'
 
   const labels = [
     '13:05',
@@ -30,6 +31,32 @@
       values: [42, 38, 51, 47, 63, 58, 72, 69, 81, 77, 90, 86]
     }
   ]
+
+  const QUERY = 'sum(waf_requests{attack="xss"}) by (5m)'
+  const showMean = ref(false)
+  const status = ref('')
+  const mean = computed(() => {
+    const values = series[0].values
+    return Math.round(values.reduce((total, value) => total + value, 0) / values.length)
+  })
+
+  const exportCsv = () => {
+    const rows = labels.map((label, index) => `${label},${series[0].values[index]}`)
+    const blob = new Blob([['Time,XSS attacks', ...rows].join('\r\n')], { type: 'text/csv' })
+    const url = URL.createObjectURL(blob)
+    const link = Object.assign(document.createElement('a'), { href: url, download: 'xss.csv' })
+    link.click()
+    URL.revokeObjectURL(url)
+    status.value = 'Exported xss.csv'
+  }
+
+  const onSelect = async (event, value) => {
+    if (value === 'copy-query') {
+      await navigator.clipboard?.writeText(QUERY).catch(() => {})
+      status.value = 'Query copied'
+    } else if (value === 'export-csv') exportCsv()
+    else if (value === 'mean-line') showMean.value = !showMean.value
+  }
 </script>
 
 <template>
@@ -49,7 +76,7 @@
           label="+12.40%"
           severity="danger"
         />
-        <DropdownMenuRoot>
+        <DropdownMenuRoot @select="onSelect">
           <DropdownMenuTrigger>
             <IconButton
               variant="ghost"
@@ -70,6 +97,8 @@
             <DropdownMenuItem
               value="mean-line"
               label="Show mean line"
+              type="checkbox"
+              :selected="showMean"
             />
           </DropdownMenuGroup>
         </DropdownMenuRoot>
@@ -84,9 +113,22 @@
         <Chart.Axis type="y" />
         <Chart.Axis type="x" />
         <Chart.Line />
+        <Chart.Reference
+          v-if="showMean"
+          :value="mean"
+          :label="`Mean ${mean}`"
+        />
         <Chart.Crosshair />
         <Chart.Tooltip />
       </Chart>
     </ChartCard.Content>
+    <ChartCard.Footer v-if="status">
+      <span data-testid="with-controls-status">{{ status }}</span>
+    </ChartCard.Footer>
+    <span
+      role="status"
+      class="sr-only"
+      >{{ status }}</span
+    >
   </ChartCard>
 </template>

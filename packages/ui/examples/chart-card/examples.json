@@ -14,7 +14,7 @@
     },
     {
       "name": "WithControls",
-      "summary": "The aggregation and variation tags sit before the options menu. The menu carries Copy query and Export CSV, the two paths a person takes to move this data into another tool.",
+      "summary": "The aggregation and variation tags sit before the options menu. The menu carries Copy query and Export CSV, the two paths a person takes to move this data into another tool, and a Show mean line checkbox item that draws the mean as a `Chart.Reference`; each action confirms itself in the card footer.",
       "file": "with-controls.vue"
     },
     {
