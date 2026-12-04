@@ -3,7 +3,7 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { getSection, parseSpecFile, parseTable2 } from '../../../../contributing/hooks/lib/spec.mjs'
-import { CHAT_COMPONENTS, MEDIA_URL } from './content-channels.mjs'
+import { CHAT_COMPONENTS, ICON_NAME, isIconField, MEDIA_URL } from './content-channels.mjs'
 
 const PKG_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const REPO_ROOT = resolve(PKG_ROOT, '../..')
@@ -20,10 +20,13 @@ const NESTED_DROP = ['href', 'target', 'copyable', 'copyValue']
 
 export const MEDIA_URL_FIELDS = ['src', 'poster']
 
-const stringSchema = (path, cap) =>
-  MEDIA_URL_FIELDS.includes(leaf(path))
-    ? { type: 'string', ...MEDIA_URL }
-    : { type: 'string', maxLength: cap(path, LONG_TEXT[leaf(path)] ?? DEFAULT_CAPS.maxLength) }
+const stringRule = (path, cap) => {
+  if (MEDIA_URL_FIELDS.includes(leaf(path))) return MEDIA_URL
+  if (isIconField(leaf(path))) return ICON_NAME
+  return { maxLength: cap(path, LONG_TEXT[leaf(path)] ?? DEFAULT_CAPS.maxLength) }
+}
+
+const stringSchema = (path, cap) => ({ type: 'string', ...stringRule(path, cap) })
 
 const unquote = (text) =>
   String(text ?? '')
@@ -219,9 +222,7 @@ function toSchema(type, { path, caps, drop }) {
     ) {
       const types = [...new Set([...rest.map((member) => member.kind), ...nulls.map(() => 'null')])]
       const schema = { type: types.length === 1 ? types[0] : types }
-      if (types.includes('string'))
-        schema.maxLength = cap(path, LONG_TEXT[leaf(path)] ?? DEFAULT_CAPS.maxLength)
-      return schema
+      return types.includes('string') ? { ...schema, ...stringRule(path, cap) } : schema
     }
     const anyOf = []
     if (literals.length) {

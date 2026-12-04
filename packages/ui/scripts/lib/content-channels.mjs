@@ -1,5 +1,9 @@
 export const MEDIA_URL = { maxLength: 2048, pattern: '^$|^(https://|/[^/])\\S*$' }
 
+export const ICON_NAME = { maxLength: 100, pattern: '^$|^az az-[a-z0-9-]+$' }
+
+export const isIconField = (name) => name === 'icon' || /[a-z0-9]Icon$/.test(name)
+
 export const CHANNELS = {
   app: 'Vue: the component imported from @aziontech/ui/<name> in an app, a block or a page.',
   docs: 'Markdown: a tag DocMarkdown renders, such as <FlowDiagram nodes={[…]} />.',

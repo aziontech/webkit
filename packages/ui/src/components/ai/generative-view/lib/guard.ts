@@ -42,6 +42,17 @@ function unsafeUrl(key: string, value: unknown): boolean {
   return safeWebUrl(value) === null && !/^\/[^/\\]/.test(value)
 }
 
+const ICON_NAME = /^$|^az az-[a-z0-9-]+$/
+
+const unsafeIcon = (key: string, value: unknown): boolean => {
+  const name = bare(key)
+  return (
+    (name === 'icon' || /[a-z0-9]Icon$/.test(name)) &&
+    typeof value === 'string' &&
+    !ICON_NAME.test(value)
+  )
+}
+
 function scan(value: unknown, path: string, issues: GenerativeIssue[], depth: number): void {
   if (depth > 32) return
   if (Array.isArray(value)) {
@@ -52,6 +63,7 @@ function scan(value: unknown, path: string, issues: GenerativeIssue[], depth: nu
   for (const [name, item] of Object.entries(value)) {
     const at = `${path}.${name}`
     if (unsafeUrl(name, item)) issues.push({ path: at, message: 'is not a safe URL' })
+    if (unsafeIcon(name, item)) issues.push({ path: at, message: 'is not an icon name' })
     scan(item, at, issues, depth + 1)
   }
 }

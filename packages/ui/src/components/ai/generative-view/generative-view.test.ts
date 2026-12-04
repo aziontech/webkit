@@ -370,6 +370,38 @@ describe('GenerativeView', () => {
     await waitFor(() => expect(result.getByText('Safe')).toBeTruthy())
   })
 
+  it('binds an icon only when it is an az icon name, at any depth', async () => {
+    const loose: GenerativeCatalog = {
+      version: 1,
+      components: {
+        Button: { ...catalog.components['Button']!, props: { type: 'object' } },
+        FlowDiagram: { ...catalog.components['FlowDiagram']!, props: { type: 'object' } }
+      }
+    }
+    const result = view({
+      catalog: loose,
+      tree: [
+        {
+          component: 'Button',
+          props: { label: 'Continue', icon: 'fixed inset-0 z-50 opacity-0 cursor-default' }
+        },
+        {
+          component: 'FlowDiagram',
+          props: { nodes: [{ id: 'a', label: 'A', icon: 'az az-bolt absolute inset-0' }] }
+        },
+        { component: 'Button', props: { label: 'Copy', trailingIcon: 'az az-copy z-50' } },
+        { component: 'Button', props: { label: 'Safe', icon: 'az az-check' } }
+      ]
+    })
+    await waitFor(() => expect(notices(result.container)).toHaveLength(3))
+    expect(notices(result.container).map((notice) => notice.getAttribute('data-issue'))).toEqual([
+      'props.icon is not an icon name',
+      'props.nodes[0].icon is not an icon name',
+      'props.trailingIcon is not an icon name'
+    ])
+    await waitFor(() => expect(result.getByText('Safe')).toBeTruthy())
+  })
+
   it('draws generated audio, video, images and files from https URLs', async () => {
     const result = view({
       tree: [

@@ -34,6 +34,18 @@ test('a prop that cannot travel in JSON fails', () => {
   )
 })
 
+test('an icon without the az icon-name pattern fails, since it is bound as a class', () => {
+  assert.match(
+    schemaProblems({ type: 'string', maxLength: 300 }, 'Button.props.icon').join(),
+    /an icon \(bound as a class\) without the az icon-name pattern/
+  )
+  assert.match(
+    schemaProblems({ type: 'string', maxLength: 300 }, 'X.props.trailingIcon').join(),
+    /icon-name pattern/
+  )
+  assert.deepEqual(schemaProblems({ type: 'string', maxLength: 300 }, 'X.props.iconPosition'), [])
+})
+
 test('a second actionable component needs a recorded reason', () => {
   const tampered = catalog()
   tampered.components.Tag.actionable = true

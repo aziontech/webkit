@@ -4,7 +4,13 @@ import { dirname, join } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-import { CHAT_COMPONENTS, channelsOf, MEDIA_URL } from '../../scripts/lib/content-channels.mjs'
+import {
+  CHAT_COMPONENTS,
+  channelsOf,
+  ICON_NAME,
+  isIconField,
+  MEDIA_URL
+} from '../../scripts/lib/content-channels.mjs'
 import {
   buildGenerativeCatalog,
   GENERATIVE_FILE,
@@ -158,6 +164,28 @@ test('every media URL in the catalog is an https URL or a path on the app', () =
   assert.ok(pattern.test('https://cdn.example.com/a.mp4'))
   assert.ok(pattern.test('/media/a.mp4'))
   for (const bad of ['http://a.example.com/x', '//a.example.com/x', 'data:x', 'javascript:x']) {
+    assert.ok(!pattern.test(bad), bad)
+  }
+})
+
+test('every icon in the catalog is an az icon name, since it is bound as a class', () => {
+  const pattern = new RegExp(ICON_NAME.pattern)
+  let fields = 0
+  for (const [name, entry] of Object.entries(generative.components)) {
+    walkSchemas(entry.props, name, (schema, path) => {
+      const field = path
+        .split(/[.[\]]/)
+        .filter(Boolean)
+        .at(-1)
+      if (!isIconField(field) || schema.type !== 'string') return
+      fields++
+      assert.equal(schema.pattern, ICON_NAME.pattern, path)
+    })
+  }
+  assert.ok(fields >= 6)
+  for (const good of ['', 'az az-check', 'az az-triangle-alert'])
+    assert.ok(pattern.test(good), good)
+  for (const bad of ['fixed inset-0 z-50', 'az az-check fixed', 'az  az-x', 'pi pi-check']) {
     assert.ok(!pattern.test(bad), bad)
   }
 })

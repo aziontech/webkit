@@ -116,6 +116,15 @@ describe('validateGenerativeTree', () => {
     expect(paths([{ component: 'ChartAxis', props: {} }])).toEqual(['[0].props.type'])
   })
 
+  it('takes an icon only as an az icon name, since it is bound as a class', () => {
+    const button = (icon: string) => [{ component: 'Button', props: { label: 'Go', icon } }]
+    expect(paths(button('az az-check'))).toEqual([])
+    expect(paths(button(''))).toEqual([])
+    for (const icon of ['fixed inset-0 z-50 opacity-0', 'az az-check absolute', 'az az-X']) {
+      expect(paths(button(icon))).toEqual(['[0].props.icon'])
+    }
+  })
+
   it('caps lists, text and numbers', () => {
     const many = Array.from({ length: 400 }, (_, index) => index)
     expect(paths([tile({ trend: many })])).toEqual(['[0].props.trend'])

@@ -5,7 +5,7 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 import { getSection, parseSpecFile, parseTable } from '../../../contributing/hooks/lib/spec.mjs'
-import { CHAT_COMPONENTS, MEDIA_URL } from './lib/content-channels.mjs'
+import { CHAT_COMPONENTS, ICON_NAME, isIconField, MEDIA_URL } from './lib/content-channels.mjs'
 import { GENERATIVE_FILE, MEDIA_URL_FIELDS, specProps } from './lib/generative-catalog.mjs'
 
 const PKG = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -52,6 +52,9 @@ export function schemaProblems(schema, path) {
     if (schema.pattern !== MEDIA_URL.pattern) {
       problems.push(`${path}: a media URL without the https-or-app-path pattern`)
     }
+  }
+  if (types.includes('string') && isIconField(field) && schema.pattern !== ICON_NAME.pattern) {
+    problems.push(`${path}: an icon (bound as a class) without the az icon-name pattern`)
   }
   if (types.includes('array')) {
     if (typeof schema.maxItems !== 'number') problems.push(`${path}: an array without maxItems`)

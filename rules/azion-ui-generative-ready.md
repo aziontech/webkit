@@ -32,6 +32,10 @@ to that contract.
   `data:`, `blob:`, `javascript:` and `//host` fail. Which hosts may serve media is the app's
   Content-Security-Policy (`img-src`, `media-src`), the way MCP Apps and the OpenAI Apps SDK
   declare resource domains. Media never autoplays.
+- **Icons by name only.** An `icon` (or `*Icon`) prop is bound as a class, so its schema takes only
+  an Azion icon name (`az az-check`, pattern `^$|^az az-[a-z0-9-]+$`) and never free text a model
+  could fill with layout utilities. `check:generative` fails an icon field without that pattern,
+  and `GenerativeView` refuses one at any depth whatever the catalog says.
 - **One control.** `Button` is the only actionable entry. It never runs anything itself: it asks
   the app, and the app checks the action against its allow-list.
 

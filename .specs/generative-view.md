@@ -6,7 +6,7 @@ status: implemented
 stability: preview
 spec_version: 3
 template: 2
-checksum: 9c6c2c179823984c3032265ff223eb49d971cba271415b22eafa93a6e4070375
+checksum: 05ee5e8ac4b128e9a3a9f1b6cf62414e9f230db8851c026fd98a4622d858366f
 created: 2026-12-03
 last_updated: 2026-12-04
 ---
@@ -23,6 +23,7 @@ Threat model: the tree is hostile, since content the model read may have steered
 
 - **Components**: only catalog names, each through a loader the package ships; never an `import()` built from the name, a global component or a native element.
 - **Props**: checked against the schema (`additionalProperties: false`). Whatever the catalog says, the view binds only plain camelCase prop names (`^[A-Za-z][A-Za-z0-9]*$`), so no Vue binding prefix (`.`, `^`, `:`, `@`) and no `-` or `:` attribute name gets through, and it never binds `class`, `style`, `ref`, `key`, `is`, `innerHTML`, `outerHTML`, `textContent`, `srcdoc`, `formaction`, `action`, `poster`, `xlink:href` or any `on*` name in any case.
+- **Icons**: an `icon` or `*Icon` prop, at any depth, is bound as a class, so it must be an Azion icon name (`^$|^az az-[a-z0-9-]+$`) or the node is a notice; free text there could lay a transparent layer over the page.
 - **Text**: text nodes and props only, never `v-html`; a component name in a notice is text in `<bdi>`, cut to 64 characters.
 - **URLs**: `href`, `url`, `*Href`, `*Url` must pass `safeHref`, `src` and `*Src` `safeWebUrl`, or the node is a notice.
 - **Size**: the engine's depth, node and text limits; a tree over a limit is one notice, never a partial tree.
