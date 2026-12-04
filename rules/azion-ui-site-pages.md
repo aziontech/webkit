@@ -43,7 +43,7 @@ its documentation wins.
 | SD-04 | Action labels come from the Azion UI list                   |
 | SD-05 | A band hero is followed by no gap                           |
 | SD-06 | The client marquee belongs to the screen hero               |
-| SD-07 | A short headline breaks in two lines, a long one in three   |
+| SD-07 | A hero headline holds two lines, never three                |
 | SD-08 | Retired; the ID is not reused                               |
 | SD-09 | Every hero has an eyebrow with the `//` prefix              |
 | SD-10 | Section eyebrows are optional and plain                     |
@@ -200,19 +200,35 @@ decoration.
 
 **Exceptions:** none.
 
-### SD-07 · A short headline breaks in two lines, a long one in three
+### SD-07 · A hero headline holds two lines, never three
 
-`titleLength` matches the copy: `short` for a headline of up to about 50 characters, set on the
-narrow headline measure so it breaks over two lines; `long` for about 51 to 90 characters, set on
-the full column so it breaks over three at most. A headline over about 90 characters is
-rewritten. Count the string as it renders, in each locale.
+At 1280 and 1440 px every hero headline renders in one or two lines, never three. A headline of a
+few words (up to about 20 characters) may sit on one line; any longer one breaks into two balanced
+lines. `titleLength` matches the copy: `short` (the default) for up to 45 characters, set on a
+measure derived from the headline's length so it breaks into two even lines; `long` for 46 to 55
+characters, set on the whole copy column. A headline that does not fit its layout's budget is
+rewritten, never left to wrap. Count the string as it renders (the highlight, a space and the
+title), in each locale.
 
-- **Don't:** a 30-character headline set `long`, so it runs on one line; an 80-character
-  headline left `short`, so it runs to four lines.
-- **Do:** the length setting matches the copy, and the rendered headline holds two lines when
-  short and three when long.
+| Layout                                  | Copy column       | `short` | `long`   |
+| --------------------------------------- | ----------------- | ------- | -------- |
+| `center`, `center-band`, `compact-band` | 752 px (876 long) | ≤ 45    | 46 to 55 |
+| `title-band`                            | 1024 px           | ≤ 65    | ≤ 65     |
+| `copy-on-top-art` (ignores the length)  | 752 px            | ≤ 45    | ≤ 45     |
+| `copy-beside-art` (ignores the length)  | 524 px            | ≤ 28    | ≤ 28     |
 
-**Why:** a fixed line count gives every opening the same rhythm, whatever the page.
+The budgets are measured, not estimated: `text-heading-3xl` (56 px Rubik) in Chromium, about
+13,000 headlines of random product vocabulary, half of them opening on a `titleHighlight`, rendered
+at both widths. None ran to three lines within its budget; the first three-line render came at 49
+characters on the 752 px column, 58 on 876 px, 70 on 1024 px and 30 beside the art.
+
+- **Don't:** a 65-character headline left `short` in a `center` hero, past both budgets, so it
+  runs to three lines; a 30-character headline set `long`, so it runs on one line.
+- **Do:** the headline is cut to its layout's budget and `titleLength` matches it; the rendered
+  headline holds two lines (one for a few words), and its description holds two lines (SD-24).
+
+**Why:** a two-line headline keeps every opening on the same rhythm and leaves the first screen for
+the sentence and the actions; a third line pushes them below the fold on a laptop.
 
 **Exceptions:** the count is measured at desktop widths (1280 and 1440 px). At phone widths most
 headlines wrap further; the count is reported there, never failed.
@@ -382,22 +398,30 @@ Copy is measured in rendered lines at 1280 × 800 on the English page, next to S
 
 | Page     | Field                               | Lines     |
 | -------- | ----------------------------------- | --------- |
-| Product  | headline / subheadline              | 1–2 / 1–3 |
+| Every    | hero headline / subheadline         | 1–2 / 1–2 |
+| Product  | headline / subheadline              | 1–2 / 1–2 |
 | Product  | highlight title / description       | 1–2 / 2–4 |
 | Product  | feature and integration description | 1–4       |
-| Solution | headline / subheadline              | ≤ 2 / ≤ 3 |
+| Solution | headline / subheadline              | ≤ 2 / ≤ 2 |
 | Solution | capability title / description      | ≤ 2 / 2–5 |
 | Solution | band title / description            | ≤ 2 / 2–3 |
 | Solution | template description (at 1024)      | ≤ 2       |
 
+The hero subheadline (the `description` under the headline) holds at most two lines on every page
+type, never three, at 1280 and 1440 px: up to 160 characters on the 752 px copy column (`center`,
+`center-band`, `compact-band`, `copy-on-top-art`), 190 on 876 px (`titleLength: 'long'`), 220 in
+`title-band` and 110 in `copy-beside-art` (`text-body-lg`, about 3,800 descriptions measured the
+same way as SD-07).
+
 - **Don't:** a highlight description that runs to six lines, or one line that leaves the card
-  half empty.
+  half empty; a hero subheadline of 200 characters that wraps to a third line.
 - **Do:** the copy is cut or extended within the budget, and the report lists any field the
   person keeps outside it.
 
 **Why:** equal line counts keep cards in a row the same height and the page's rhythm even.
 
-**Exceptions:** pt-BR and es may run one line longer; phone widths are reported, never failed.
+**Exceptions:** pt-BR and es may run one line longer, except the hero headline and subheadline,
+which hold two lines in every language; phone widths are reported, never failed.
 
 ### SD-25 · A section prop holds plain text, never markdown
 

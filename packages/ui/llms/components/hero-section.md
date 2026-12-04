@@ -22,7 +22,8 @@
 
 - Use `title-band` with `size="large"` for a product page and `size="medium"` for a page whose bands start right under the headline.
 - Give `illustration` and `illustrationAriaLabel` only to the `copy-beside-art` layout; the other layouts ignore them.
-- Leave `titleLength` at `short` for a headline of up to about 50 characters (about seven words): like azion.com, the `center`, `title-band` and `center-band` layouts set it on a narrower measure than the sentence under it, so "Certifications and Compliance" breaks over two lines. Use `long` for a headline of about 51 to 90 characters, which would run to three lines on the short measure. Rewrite a headline longer than about 90 characters; count the string as rendered, in each locale.
+- A headline holds one or two lines at 1280 and 1440 px, never three (Web Design Guide SD-07). Leave `titleLength` at `short` for a headline of up to 45 characters: the `center`, `title-band` and `center-band` layouts set it on a measure derived from its length, so "Contact us" stays on one line while "Certifications and Compliance" and "Close the gap between unknown, found and fixed" both break over two balanced lines. Use `long` for 46 to 55 characters, set on the whole column in two lines. `title-band` holds up to 65 characters in two lines with either length, `copy-on-top-art` up to 45 and `copy-beside-art`, whose column shares the row with the art, up to 28. Rewrite a longer headline; count the string as rendered (the highlight, a space and the title), in each locale.
+- Keep the description to two lines (SD-24): up to 160 characters on a `--container-2xl` copy column, 190 on `--container-3xl` (`titleLength: 'long'`), 220 in `title-band` and 110 in `copy-beside-art`.
 - Leave `headerOffset` at its default under `SiteHeaderSection`: it takes the bar's `--layout-header-height` out of a band that fills a screen, so the band fills exactly the first screen with it. Set it empty only on a page with no header above the band; never a literal length.
 
 ## Don’t
@@ -61,7 +62,7 @@
 | `eyebrowPrefix` | `HeroTitleEyebrowPrefix` | `'//'` | false | Mark set before the eyebrow (`//`, `<>`, `</>`, or empty for none); drawn only with an eyebrow. |
 | `anchor` | `string` | `''` | false | In-page id set on the band so a `#hash` link can scroll to it. |
 | `headerOffset` | `string` | `'var(--layout-header-height)'` | false | Height of the site header above the band, taken out of a band that fills a screen; defaults to the `SiteHeaderSection` bar's token, any CSS length, empty for a page with no header above it. |
-| `titleLength` | `HeroSectionTitleLength` | `'short'` | false | Length of the headline: `short` sets it on the site's narrow headline measure in the centered layouts, so a four-to-seven-word headline breaks over two balanced lines while the sentence under it keeps the full column; `long` lets the headline take the whole column. |
+| `titleLength` | `HeroSectionTitleLength` | `'short'` | false | Length of the headline: `short` (up to 45 characters) sets it on a measure derived from its length in the centered layouts, so it breaks over two balanced lines while the sentence under it keeps the full column; `long` (46 to 55 characters) lets the headline take the whole column, still in two lines. |
 | `plain` | `boolean` | `false` | false | Drops the dot texture of the `center` layout. |
 | `levels` | `HeroSectionLevel[]` | `[]` | false | Columns of the topology the `copy-on-top-art` layout draws under the copy when neither scene slot is given, left to right; each is `{ nodes }`, the cards top to bottom, each `{ eyebrow, icon, title, label, severity, lit? }`. A card without `title` is skipped. |
 | `items` | `HeroSectionItem[]` | `[]` | false | Arguments in a framed grid under the band, three to a row; each is `{ icon, title, description }`. The grid renders only when there are items. |
@@ -82,7 +83,8 @@
 
 - Visual states: `default`
 - `data-variant` mirrors the `variant` prop and drives the hero's height, width, backdrop and the copy alignment
-- `data-title-measure="narrow"` on the root when the headline is set on the narrow measure (`titleLength: 'short'` in the `center`, `title-band` and `center-band` layouts); the headline then caps at `--container-lg` while the description keeps the column
+- `data-title-measure="narrow"` on the root when the headline is set on the derived measure (`titleLength: 'short'` in the `center`, `title-band` and `center-band` layouts); the root then carries `--hero-section-title-chars`, the length of the rendered headline (highlight, a space and the title), and the headline caps at `min(100%, max(--container-lg, chars × 0.4ch + 3ch))`: a little over half its own length, never under the site's 552 px headline measure, so `text-wrap: balance` sets a headline of a few words (up to about 20 characters) on one line and any longer one in two even lines, capped at the copy column, while the description keeps the column
+- Copy column: `--container-2xl` in `center`, `center-band`, `compact-band` and `copy-on-top-art` (`--container-3xl` with `titleLength: 'long'`, which `copy-on-top-art` ignores), `--container-4xl` in `title-band`, `--container-xl` in `copy-beside-art`. At 1280 and 1440 px the headline (`text-heading-3xl`, 56 px) holds two lines up to 45 characters on `--container-2xl`, 55 on `--container-3xl`, 65 on `--container-4xl` and 28 beside the art; the description (`text-body-lg`) holds two lines up to 160, 190, 220 and 110 characters
 - Empty: when `title` is empty the band renders nothing but its root
 - The client strip renders only when `marqueeMarks` has marks; each action renders only with a label and a link; the art renders only in the `copy-beside-art` layout with `illustration` or `image` set (`illustration` wins when both are given)
 - `copy-beside-art` art bounds: a registered illustration whose drawn area is known (the `azion-to-*` comparisons and the solution illustrations) takes a width, a bleed past the column's end edge and a top and bottom trim computed from where it is drawn on its canvas, set as `--hero-section-art-width`, `--hero-section-art-bleed`, `--hero-section-art-trim-top` and `--hero-section-art-trim-bottom` on the art box from `md` up; any other illustration keeps the default bounds (161.45 % wide, 35.73 % bleed, no trim); an `image` fills the media column. Below `md` the art takes the column width
@@ -121,6 +123,7 @@
 - Topology: in a scene window narrower than 42rem the `levels` topology draws as a vertical rail (columns top to bottom), so no card is cut by the screen edge; from 42rem it is the row, 40rem wide, and `var(--container-3xl)` from 56rem. Both layouts are in the server HTML and a container query shows one, so nothing shifts on load.
 - Narrow (below `md`): in `copy-beside-art` the copy centres and stacks over the art, which takes the column width with no bleed or trim; a portrait image takes half the width, centered.
 - Touch: the large buttons meet 40 px; nothing depends on hover.
+- Headline measure: set in `ch` of the headline's own type, so it scales with `text-heading-3xl` at every breakpoint; the two-line budget is checked at 1280 and 1440 px (`hero-headline-lines` suite) and only reported at phone widths, where most headlines wrap further.
 - Reflow: no horizontal scroll at 320 px and 200 % zoom; the art bleed applies from `md` only and is clipped by the hero.
 
 ## Examples
@@ -181,7 +184,7 @@
     <HeroSection
       variant="copy-beside-art"
       eyebrow="AWS Alternative Comparison"
-      title="AWS sells services. Your team becomes the integrator."
+      title="Stop being the integrator"
       description="Azion delivers one platform, distributed by default."
       :primary-action="{ label: 'Talk to sales', href: '/contact', trailing: true }"
       illustration="global-network"
