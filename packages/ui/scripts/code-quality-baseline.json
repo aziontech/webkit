@@ -3,7 +3,7 @@
     "context-export": [],
     "data-slot": [],
     "disabled-reason": [],
-    "dom-order": ["dom-order:src/components/docs/doc-layout/composables/use-doc-layout-outline.ts"],
+    "dom-order": [],
     "list-options": [],
     "list-state": [],
     "live-region": [],
