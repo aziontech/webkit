@@ -1,13 +1,16 @@
 import { fireEvent, render, waitFor } from '@testing-library/vue'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
+import { defineComponent, h, nextTick, ref } from 'vue'
 
+import { useFunctionTestRun } from '../../../../blocks/edit/edit-function/composables/use-function-test-run'
 import EditFunction, {
   type FunctionEditorValues
 } from '../../../../blocks/edit/edit-function/edit-function.vue'
 import FunctionEditorArguments from '../../../../blocks/edit/edit-function/variants/arguments.vue'
 import FunctionEditorSaving from '../../../../blocks/edit/edit-function/variants/saving.vue'
 import FunctionEditorTestRun from '../../../../blocks/edit/edit-function/variants/test-run.vue'
+import ConfigProvider from '../../../components/layout/config-provider/config-provider.vue'
 import { useToastRegion } from '../../toast-region'
 
 useToastRegion()
@@ -240,6 +243,35 @@ describe('edit-function#TestRun', () => {
       () => expect(document.body.textContent).toContain('image-optimizer-v2 saved.'),
       wait
     )
+  })
+
+  it('gates the source editor Command Enter binding on the keyboard-shortcuts switch', async () => {
+    const shortcuts = ref(true)
+    const runKey = { set: vi.fn() }
+    const editor = {
+      createContextKey: vi.fn(() => runKey),
+      addCommand: vi.fn(() => 'run-test')
+    }
+    let ready: ((editor: unknown) => Promise<void>) | undefined
+    const Probe = defineComponent({
+      setup() {
+        ready = useFunctionTestRun().onEditorReady
+        return () => null
+      }
+    })
+    render(
+      defineComponent({
+        setup: () => () => h(ConfigProvider, { keyboardShortcuts: shortcuts.value }, () => h(Probe))
+      })
+    )
+    await ready!(editor)
+    expect(editor.createContextKey).toHaveBeenCalledWith('azionRunTestShortcut', true)
+    const [, , context] = editor.addCommand.mock.calls[0] as unknown as [number, unknown, string]
+    expect(context).toBe('azionRunTestShortcut')
+    shortcuts.value = false
+    await nextTick()
+    await nextTick()
+    expect(runKey.set).toHaveBeenLastCalledWith(false)
   })
 
   it('leaves the plain block without the split', () => {
