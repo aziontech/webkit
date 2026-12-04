@@ -189,6 +189,7 @@
                     <Item.List>
                       <SettingsRow
                         title="Name"
+                        required
                         description="Identifies the database wherever it is queried from. It cannot be changed later. Between 6 and 50 characters: letters, numbers and hyphens."
                       >
                         <Input

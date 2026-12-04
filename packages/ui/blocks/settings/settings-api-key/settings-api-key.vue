@@ -210,7 +210,10 @@
                   </Select>
                 </div>
               </SettingsRow>
-              <SettingsRow title="API key">
+              <SettingsRow
+                title="API key"
+                required
+              >
                 <template #description>
                   <span :id="noteId">{{ storageNote }}</span>
                 </template>

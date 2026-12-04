@@ -95,6 +95,7 @@
               v-if="armed"
               key="trustedCa"
               title="Trusted CA certificate"
+              required
               description="The authority client certificates are verified against."
               :depth="1"
             >

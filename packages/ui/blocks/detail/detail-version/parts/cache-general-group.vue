@@ -28,6 +28,7 @@
         <Item.List>
           <SettingsRow
             title="Name"
+            required
             description="What the Set cache policy behavior of a rule picks from its list."
           >
             <Input

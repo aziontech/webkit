@@ -157,6 +157,7 @@
                   <Item.List>
                     <SettingsRow
                       title="Name"
+                      required
                       description="Give a unique and descriptive name to identify the service."
                     >
                       <div class="flex w-full items-center justify-end gap-(--spacing-xs)">

@@ -74,6 +74,7 @@
               v-if="form.scope === 'filtered'"
               key="workloads"
               title="Selected workloads"
+              required
               description="One workload per line. Only their records are sent to the destination."
               variant="stacked"
             >

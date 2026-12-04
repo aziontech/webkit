@@ -50,6 +50,7 @@
           </SettingsRow>
           <SettingsRow
             title="Billing emails"
+            required
             description="Invoices go to every address listed here. Separate addresses with a semicolon."
             variant="stacked"
           >

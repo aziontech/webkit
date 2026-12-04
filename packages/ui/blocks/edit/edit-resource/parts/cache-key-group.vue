@@ -70,6 +70,7 @@
               v-if="['allowlist', 'denylist'].includes(form.queryStringBehavior)"
               key="queryStringFields"
               title="Query string fields"
+              required
               description="Comma separated and case sensitive: utm_source and UTM_SOURCE are two fields."
               :depth="1"
             >
@@ -115,6 +116,7 @@
               v-if="['allowlist', 'denylist'].includes(form.cookieBehavior)"
               key="cookieNames"
               title="Cookie names"
+              required
               description="Comma separated. A name ending in * matches every cookie that starts with it."
               :depth="1"
             >

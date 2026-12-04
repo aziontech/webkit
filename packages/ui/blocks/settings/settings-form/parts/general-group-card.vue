@@ -84,6 +84,7 @@
           <Item.List>
             <SettingsRow
               title="Full name"
+              required
               description="The name shown across your account."
             >
               <div class="flex w-full items-center justify-end gap-(--spacing-xs)">

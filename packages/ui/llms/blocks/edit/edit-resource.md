@@ -528,6 +528,7 @@ Each variant is the same screen in another state: `get_block("edit/edit-resource
                       <Item.List>
                         <SettingsRow
                           title="Name"
+                          required
                           description="A unique and descriptive name to identify the project."
                         >
                           <div class="flex w-full flex-col gap-(--spacing-xs)">
@@ -1721,6 +1722,7 @@ export function useDeployOnSave<T extends object>(
         <Item.List>
           <SettingsRow
             title="Name"
+            required
             description="Give a unique and descriptive name to identify this policy."
           >
             <div class="flex w-full flex-col gap-(--spacing-xs)">
@@ -2163,6 +2165,7 @@ export const ttlDuration = (
               v-if="['allowlist', 'denylist'].includes(form.queryStringBehavior)"
               key="queryStringFields"
               title="Query string fields"
+              required
               description="Comma separated and case sensitive: utm_source and UTM_SOURCE are two fields."
               :depth="1"
             >
@@ -2208,6 +2211,7 @@ export const ttlDuration = (
               v-if="['allowlist', 'denylist'].includes(form.cookieBehavior)"
               key="cookieNames"
               title="Cookie names"
+              required
               description="Comma separated. A name ending in * matches every cookie that starts with it."
               :depth="1"
             >
@@ -2306,6 +2310,7 @@ export const ttlDuration = (
                     <SettingsRow
                       key="name"
                       title="Name"
+                      required
                       description="What the Set cache policy behavior of a rule picks from its list."
                     >
                       <Input
@@ -2728,6 +2733,7 @@ export const ttlDuration = (
               v-if="form.connector === 'kafka'"
               key="bootstrapServers"
               title="Bootstrap servers"
+              required
               description="The hosts and ports of the Kafka cluster, separated by a comma and no space."
               variant="stacked"
             >
@@ -2885,6 +2891,7 @@ export const ttlDuration = (
 <template>
   <SettingsRow
     :title="title"
+    required
     :description="description"
     :stackable="stackable"
   >
@@ -3213,6 +3220,7 @@ export const ttlDuration = (
               v-if="form.scope === 'filtered'"
               key="workloads"
               title="Selected workloads"
+              required
               description="One workload per line. Only their records are sent to the destination."
               variant="stacked"
             >
@@ -4175,6 +4183,7 @@ export const ttlDuration = (
                     <Item.List>
                       <SettingsRow
                         title="Name"
+                        required
                         description="A unique and descriptive name to identify the resource."
                       >
                         <div class="flex w-full flex-col gap-(--spacing-xs)">
@@ -4393,6 +4402,7 @@ export const ttlDuration = (
               v-if="armed"
               key="trustedCa"
               title="Trusted CA certificate"
+              required
               description="The authority client certificates are verified against."
               :depth="1"
             >
@@ -4571,6 +4581,7 @@ export const ttlDuration = (
                     <SettingsRow
                       key="httpPorts"
                       title="HTTP ports"
+                      required
                       description="The ports this workload answers plain HTTP on."
                     >
                       <MultiSelect
@@ -4617,6 +4628,7 @@ export const ttlDuration = (
                       v-if="form.useHttps"
                       key="httpsPorts"
                       title="HTTPS ports"
+                      required
                       description="The ports this workload answers TLS traffic on."
                       :depth="1"
                     >
@@ -4664,6 +4676,7 @@ export const ttlDuration = (
                       v-if="form.useHttp3"
                       key="http3Ports"
                       title="HTTP/3 ports"
+                      required
                       description="The ports QUIC is answered on."
                       :depth="1"
                     >
@@ -5034,6 +5047,7 @@ export const ttlDuration = (
                   <SettingsRow
                     key="name"
                     title="Name"
+                    required
                     description="Give a unique and descriptive name to identify the access list."
                   >
                     <Input
@@ -5097,6 +5111,7 @@ export const ttlDuration = (
                     v-if="form.type === 'asn'"
                     key="items-asn"
                     title="List"
+                    required
                     description="One ASN per line, such as 13335. Public ASNs run from 1 to 64511, private ones from 64512 to 65535. Duplicate entries are removed."
                     variant="stacked"
                   >
@@ -5123,6 +5138,7 @@ export const ttlDuration = (
                     v-else-if="form.type === 'ip_cidr'"
                     key="items-ip-cidr"
                     title="List"
+                    required
                     variant="stacked"
                   >
                     <template #description>
@@ -5155,6 +5171,7 @@ export const ttlDuration = (
                     v-else
                     key="items-countries"
                     title="Countries"
+                    required
                     description="One or more countries, one two-letter ISO 3166-1 code per line, such as BR."
                     variant="stacked"
                   >
@@ -5368,6 +5385,7 @@ export const ttlDuration = (
           <Item.List>
             <SettingsRow
               title="Name"
+              required
               description="A unique and descriptive name to identify the rule set."
             >
               <div class="flex w-full flex-col gap-(--spacing-xs)">

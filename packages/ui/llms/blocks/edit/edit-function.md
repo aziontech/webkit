@@ -1903,6 +1903,7 @@ export function useFunctionTestRun(): UseFunctionTestRunReturn {
               <SettingsRow
                 stackable
                 title="Name"
+                required
                 description="Give a unique and descriptive name to identify your service."
               >
                 <Input

@@ -66,6 +66,7 @@
                     <SettingsRow
                       key="httpPorts"
                       title="HTTP ports"
+                      required
                       description="The ports this workload answers plain HTTP on."
                     >
                       <MultiSelect
@@ -112,6 +113,7 @@
                       v-if="form.useHttps"
                       key="httpsPorts"
                       title="HTTPS ports"
+                      required
                       description="The ports this workload answers TLS traffic on."
                       :depth="1"
                     >
@@ -159,6 +161,7 @@
                       v-if="form.useHttp3"
                       key="http3Ports"
                       title="HTTP/3 ports"
+                      required
                       description="The ports QUIC is answered on."
                       :depth="1"
                     >

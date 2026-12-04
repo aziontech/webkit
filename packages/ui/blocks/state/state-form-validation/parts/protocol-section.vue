@@ -83,6 +83,7 @@
           </SettingsRow>
           <SettingsRow
             title="HTTP ports"
+            required
             description="The ports the service listens on for HTTP traffic."
           >
             <div class="flex w-full items-center justify-end gap-(--spacing-xs)">

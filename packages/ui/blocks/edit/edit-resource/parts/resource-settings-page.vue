@@ -104,6 +104,7 @@
                   <SettingsRow
                     key="name"
                     title="Name"
+                    required
                     description="Give a unique and descriptive name to identify the access list."
                   >
                     <Input
@@ -167,6 +168,7 @@
                     v-if="form.type === 'asn'"
                     key="items-asn"
                     title="List"
+                    required
                     description="One ASN per line, such as 13335. Public ASNs run from 1 to 64511, private ones from 64512 to 65535. Duplicate entries are removed."
                     variant="stacked"
                   >
@@ -193,6 +195,7 @@
                     v-else-if="form.type === 'ip_cidr'"
                     key="items-ip-cidr"
                     title="List"
+                    required
                     variant="stacked"
                   >
                     <template #description>
@@ -225,6 +228,7 @@
                     v-else
                     key="items-countries"
                     title="Countries"
+                    required
                     description="One or more countries, one two-letter ISO 3166-1 code per line, such as BR."
                     variant="stacked"
                   >

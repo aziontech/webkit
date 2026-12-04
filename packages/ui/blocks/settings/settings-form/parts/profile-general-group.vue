@@ -25,6 +25,7 @@
         <Item.List>
           <SettingsRow
             title="Account name"
+            required
             description="What this account is called across the console."
           >
             <div class="flex w-full flex-col gap-(--spacing-xs)">

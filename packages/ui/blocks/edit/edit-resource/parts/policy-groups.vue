@@ -65,6 +65,7 @@
         <Item.List>
           <SettingsRow
             title="Name"
+            required
             description="Give a unique and descriptive name to identify this policy."
           >
             <div class="flex w-full flex-col gap-(--spacing-xs)">

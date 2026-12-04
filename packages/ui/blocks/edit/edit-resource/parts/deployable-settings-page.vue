@@ -121,6 +121,7 @@
                     <Item.List>
                       <SettingsRow
                         title="Name"
+                        required
                         description="A unique and descriptive name to identify the resource."
                       >
                         <div class="flex w-full flex-col gap-(--spacing-xs)">

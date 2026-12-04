@@ -45,6 +45,7 @@
 <template>
   <SettingsRow
     :title="title"
+    required
     :description="description"
     :stackable="stackable"
   >

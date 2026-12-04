@@ -96,6 +96,7 @@
         <Item.List>
           <SettingsRow
             title="Origin"
+            required
             description="The origin that serves this service’s content. Origins are shared across the account, so anyone on it can change one."
           >
             <div class="flex w-full items-center justify-end gap-(--spacing-xs)">
@@ -138,6 +139,7 @@
           </SettingsRow>
           <SettingsRow
             title="Host header"
+            required
             description="Identify a virtualhost sent in the Host header to the origin."
           >
             <div class="flex w-full items-center justify-end gap-(--spacing-xs)">

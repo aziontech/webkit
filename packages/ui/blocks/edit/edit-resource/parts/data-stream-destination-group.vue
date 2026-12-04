@@ -170,6 +170,7 @@
               v-if="form.connector === 'kafka'"
               key="bootstrapServers"
               title="Bootstrap servers"
+              required
               description="The hosts and ports of the Kafka cluster, separated by a comma and no space."
               variant="stacked"
             >

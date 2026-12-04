@@ -100,6 +100,7 @@
                   <ItemList>
                     <SettingsRow
                       title="Name"
+                      required
                       description="Give a unique and descriptive name to identify your zone."
                     >
                       <Input
@@ -123,6 +124,7 @@
 
                     <SettingsRow
                       title="Domain name"
+                      required
                       description="Provide the domain name you want to host. Example: example.com."
                     >
                       <Input
