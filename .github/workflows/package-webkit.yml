@@ -11,7 +11,7 @@ on:
 permissions: {}
 
 concurrency:
-  group: publish-webkit-v3
+  group: publish-webkit-v3-${{ inputs.tag }}
   cancel-in-progress: false
 
 jobs:

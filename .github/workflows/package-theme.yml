@@ -11,7 +11,7 @@ on:
 permissions: {}
 
 concurrency:
-  group: publish-theme-v3
+  group: publish-theme-v3-${{ inputs.tag }}
   cancel-in-progress: false
 
 jobs:
