@@ -1425,7 +1425,8 @@ export const es: Messages = {
     regionName: 'Notificaciones'
   },
   toggleGroup: {
-    option: 'Opción {index}'
+    option: 'Opción {index}',
+    locked: 'Bloqueada'
   },
   trace: {
     label: 'Traza',

@@ -281,7 +281,7 @@
     'group-data-[size=small]/toggle-group:px-(--spacing-xs) group-data-[size=medium]/toggle-group:px-(--spacing-sm) group-data-[size=large]/toggle-group:px-(--spacing-md) ' +
     'group-data-[size=small]/toggle-group:text-label-sm group-data-[size=medium]/toggle-group:text-label-sm group-data-[size=large]/toggle-group:text-label-md ' +
     'enabled:data-[state=active]:text-(--text-default) enabled:data-[state=inactive]:text-(--text-muted) ' +
-    'data-[locked]:pe-(--spacing-xs) ' +
+    'data-[locked]:pe-(--spacing-xs) group-not-data-[measured]/toggle-group:data-[state=active]:bg-(--bg-selected) ' +
     'transition-colors duration-fast-02 ease-productive-entrance motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ring-color) ' +
     'disabled:pointer-events-none disabled:cursor-not-allowed disabled:text-(--text-disabled)'
 
@@ -311,6 +311,7 @@
     :data-size="size"
     :data-fluid="fluid || null"
     :data-disabled="disabled || null"
+    :data-measured="indicatorVisible || null"
     :data-testid="testId"
     :aria-label="ariaLabel || undefined"
   >
@@ -365,6 +366,11 @@
         aria-hidden="true"
         :data-testid="`${testId}__option-lock`"
       />
+      <span
+        v-if="option.locked"
+        class="sr-only"
+        >{{ ` ${t('toggleGroup.locked')}` }}</span
+      >
     </button>
     <FormValue
       :name="name"

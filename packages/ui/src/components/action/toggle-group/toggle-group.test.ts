@@ -1,6 +1,6 @@
 import '../../../test/reflow.css'
 
-import { fireEvent, render } from '@testing-library/vue'
+import { fireEvent, render, waitFor } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
 
 import Default from '../../../../examples/toggle-group/default.vue'
@@ -390,10 +390,37 @@ describe('ToggleGroup', () => {
       }
     })
     const locks = queryAllByTestId('toggle-group__option-lock')
-    expect(locks.map((lock) => lock.closest('button')?.textContent?.trim())).toEqual(['Pro'])
+    expect(locks.map((lock) => lock.closest('button')?.getAttribute('data-locked'))).toEqual([''])
+    expect(locks[0]?.closest('button')?.textContent?.trim()).toBe('Pro Locked')
     expect(
       queryAllByTestId('toggle-group__option').map((option) => option.hasAttribute('data-locked'))
     ).toEqual([false, true, false, false])
+  })
+
+  it('says a locked option is locked, not only with the glyph (A7-R1-38)', () => {
+    const { getByRole } = render(ToggleGroup, {
+      props: {
+        ariaLabel: 'Plan',
+        options: [
+          { label: 'Free', value: 'free' },
+          { label: 'Enterprise', value: 'enterprise', locked: true, disabled: true }
+        ]
+      }
+    })
+    expect(getByRole('radio', { name: 'Enterprise Locked' })).toBeTruthy()
+  })
+
+  it('fills the active segment until the indicator has measured (A7-R1-39)', async () => {
+    const { getByTestId, getAllByTestId } = render(ToggleGroup, {
+      props: { options: OPTIONS, ariaLabel: 'Count', modelValue: OPTIONS[0]!.value }
+    })
+    const active = getAllByTestId('toggle-group__option')[0]!
+    expect(active.className).toContain(
+      'group-not-data-[measured]/toggle-group:data-[state=active]:bg-(--bg-selected)'
+    )
+    await waitFor(() =>
+      expect(getByTestId('toggle-group').hasAttribute('data-measured')).toBe(true)
+    )
   })
 
   it('leaves the indicator transition to classes so reduced motion can turn it off', () => {

@@ -1424,7 +1424,8 @@ export const ptBR: Messages = {
     regionName: 'Notificações'
   },
   toggleGroup: {
-    option: 'Opção {index}'
+    option: 'Opção {index}',
+    locked: 'Bloqueada'
   },
   trace: {
     label: 'Rastreamento',

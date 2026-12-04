@@ -1275,7 +1275,8 @@ export const toast = {
 } as const
 
 export const toggleGroup = {
-  option: 'Option {index}'
+  option: 'Option {index}',
+  locked: 'Locked'
 } as const
 
 export const trace = {
