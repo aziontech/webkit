@@ -9,7 +9,7 @@
     },
     {
       "name": "Sizes",
-      "summary": "The no-match state at both sizes: one line for a picker panel (small) and the centred block for a table or tree (medium).",
+      "summary": "The no-match state at both sizes: one line for a picker panel (small) and the centred block for a table or tree (medium), with a description and Clear search in `no-match-actions`.",
       "file": "sizes.vue"
     },
     {

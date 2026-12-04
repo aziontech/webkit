@@ -70,6 +70,32 @@ describe('ListState', () => {
     expect(getByTestId('list-state__loading').textContent).toContain('Loading regions')
   })
 
+  it('renders the no-match description and the no-match-actions slot at both sizes, only while no match', async () => {
+    const slots = {
+      'no-match-actions': '<button type="button">Clear search</button>'
+    }
+    const medium = render(ListState, {
+      props: { count: 0, filtered: true, noMatchDescription: 'Check the spelling.' },
+      slots
+    })
+    const block = medium.getByTestId('list-state__no-match')
+    expect(block.textContent).toContain('Check the spelling.')
+    expect(block.querySelector('[data-testid="empty-state__actions"] button')?.textContent).toBe(
+      'Clear search'
+    )
+    await medium.rerender({ count: 0, filtered: false, noMatchDescription: 'Check the spelling.' })
+    expect(medium.queryByText('Clear search')).toBeNull()
+    medium.unmount()
+    const small = render(ListState, {
+      props: { size: 'small', count: 0, filtered: true, noMatchDescription: 'Check the spelling.' },
+      slots
+    })
+    const row = small.getByTestId('list-state__no-match')
+    expect(row.textContent).toContain('Check the spelling.')
+    expect(row.querySelector('button')?.textContent).toBe('Clear search')
+    expect(small.container.querySelector('[data-testid="empty-state"]')).toBeNull()
+  })
+
   it('renders one line per state at the small size, with no EmptyState block', async () => {
     const { container, getByTestId } = render(ListState, {
       props: { size: 'small', error: 'Could not load.' }
