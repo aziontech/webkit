@@ -210,6 +210,20 @@ describe('Tracker', () => {
     expect(view.emitted()['update:activeIndex']?.at(-1)).toEqual([3])
   })
 
+  it('keeps the active block when new items keep it, and clears it when it is gone', async () => {
+    const view = mount()
+    const strip = view.getByTestId('tracker')
+    await fireEvent.keyDown(strip, { key: 'Home' })
+    await fireEvent.keyDown(strip, { key: 'ArrowRight' })
+    expect(activeIndexOf(view)).toBe(1)
+    await view.rerender({ items: week.map((item) => ({ ...item })) })
+    expect(activeIndexOf(view)).toBe(1)
+    expect(view.emitted()['update:activeIndex']?.at(-1)).toEqual([1])
+    await view.rerender({ items: week.slice(0, 1) })
+    expect(activeIndexOf(view)).toBe(-1)
+    expect(view.emitted()['update:activeIndex']?.at(-1)).toEqual([null])
+  })
+
   it('shows the error inline in place of the blocks', () => {
     const view = mount({ error: 'Uptime could not be loaded.' })
     expect(view.getByRole('alert').textContent).toContain('Uptime could not be loaded.')
