@@ -791,4 +791,15 @@ describe('Chart', () => {
       Node.DOCUMENT_POSITION_FOLLOWING
     )
   })
+
+  it('mirrors the empty-state ghost under rtl, so it looks like the chart it stands in for', () => {
+    const view = render({
+      render: () =>
+        h('div', { dir: 'rtl', style: 'width: 640px' }, [
+          h(Chart, { series: [], labels: [], ariaLabel: 'Requests' }, { default: parts })
+        ])
+    })
+    const ghost = view.getByTestId('chart__placeholder').querySelector('svg') as SVGElement
+    expect(getComputedStyle(ghost).scale).toMatch(/^-1/)
+  })
 })
