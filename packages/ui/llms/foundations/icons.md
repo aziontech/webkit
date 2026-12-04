@@ -4,7 +4,7 @@
 
 yout, objects, git) and External (frameworks, AI models, developer tools, languages, online services). A monochrome icon is `az az-<name>`, coloured by the text colour; a colour logo is `az-color az-<name>`. Pick an icon by what it stands for: a product icon names only that product. Import `@aziontech/icons` once at the app entry (the font); the colour logos come with the Azion UI stylesheet, compiled only for the classes written whole in your sources. An `icon` prop takes the class string.
 
-751 names. These are the only values the components accept. An unknown class renders nothing. The MCP tool `list_assets({ kind: "icons" })` returns the same list (with a `query` to filter), and `catalog.json#assets.icons` points at it as data.
+756 names. These are the only values the components accept. An unknown class renders nothing. The MCP tool `list_assets({ kind: "icons" })` returns the same list (with a `query` to filter), and `catalog.json#assets.icons` points at it as data.
 
 Used by: [Alert](../components/alert.md), [ArtifactPreview](../components/artifact-preview.md), [Avatar](../components/avatar.md), [Button](../components/button.md), [Combobox](../components/combobox.md), [CopyButton](../components/copy-button.md), [DocCard](../components/doc-card.md), [DocItem](../components/doc-item.md), [DocPrompt](../components/doc-prompt.md), [EmptyState](../components/empty-state.md), [FeatureItem](../components/feature-item.md), [FileDropzone](../components/file-dropzone.md), [HighlightButton](../components/highlight-button.md), [IconButton](../components/icon-button.md), [Link](../components/link.md), [SettingsGroup](../components/settings-group.md), [SplitButton](../components/split-button.md), [Tag](../components/tag.md).
 
@@ -758,6 +758,7 @@ Logos of other companies and projects. Azion does not own them; each is used to 
 | `az-color az-wordpress` | WordPress (CMS) | cms |
 | `az-color az-sanity` | Sanity (content management) | cms |
 | `az-color az-cosmic` | Cosmic (content management) | cms |
+| `az-color az-buttercms` | ButterCMS (content management) | cms |
 | `az-color az-drupal` | Drupal (content management) | cms |
 | `az-color az-strapi` | Strapi (content management) | cms |
 | `az-color az-contentful` | Contentful (content management) | cms |
@@ -837,6 +838,10 @@ Logos of other companies and projects. Azion does not own them; each is used to 
 | `az-color az-hcaptcha` | hCaptcha (bot protection) | security |
 | `az-color az-recaptcha` | reCAPTCHA by Google (bot protection) | security |
 | `az-color az-fingerprint-brand` | Fingerprint, the device identification service (security) | security |
+| `az-color az-datadome` | DataDome (bot protection) | security |
+| `az-color az-radware` | Radware (bot manager) | security |
+| `az-color az-ipqualityscore` | IPQualityScore, IPQS (IP, phone and URL validation) | security |
+| `az-color az-axur` | Axur (Cardstream and Leakstream, leak and fraud detection) | security |
 | `az-color az-hashicorp-vault` | HashiCorp Vault (secrets) | security |
 
 #### External · Online services

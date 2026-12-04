@@ -2,7 +2,7 @@
 
 > Generated from `src/icons.json` by `scripts/build-docs.mjs`. Edit the JSON, then run `npm run build`; do not edit this page by hand.
 
-751 icons in three groups. A monochrome icon is `az az-<name>` and takes the text colour; a colour logo is `az-color az-<name>` and keeps its own colours. Browse the drawings in the icons gallery (`apps/icons-gallery`).
+756 icons in three groups. A monochrome icon is `az az-<name>` and takes the text colour; a colour logo is `az-color az-<name>` and keeps its own colours. Browse the drawings in the icons gallery (`apps/icons-gallery`).
 
 ## How the icons are organised
 
@@ -26,17 +26,17 @@
   - Layout (24) — Alignment, grids, columns, windows, menus and controls.
   - Objects (72) — Everyday objects and symbols: calendar, clock, lock, key, globe, star, flag, tools.
   - Git (15) — Branches, commits, merges and pull requests.
-- **External** (344) — Logos of other companies and projects. Azion does not own them; each is used to name that third party.
+- **External** (349) — Logos of other companies and projects. Azion does not own them; each is used to name that third party.
   - Frameworks (51) — Web frameworks and site generators an app can be built with.
   - Languages (17) — Programming and markup languages.
   - AI models (38) — AI models and the labs that make them: language, vision, embedding, speech and audio models, open and closed.
   - AI tools (19) — AI agents, coding assistants, agent frameworks and the Model Context Protocol that connects them to Azion.
   - Developer tools (22) — Code hosts, CI/CD, editors, build tools and infrastructure as code.
   - Databases (38) — Databases, data platforms and the ORMs an app connects to them with.
-  - Content management (7) — Headless CMSs and site builders an app reads its content from.
+  - Content management (8) — Headless CMSs and site builders an app reads its content from.
   - Observability and data (45) — Log, metrics, streaming, storage and analytics platforms that Data Stream sends data to.
   - Identity and sign-in (10) — Identity providers for single sign-on, commercial and open source.
-  - Security services (7) — Bot protection, captcha and device identification services that Marketplace integrations call.
+  - Security services (11) — Bot protection, captcha, device identification, validation and leak detection services that Marketplace integrations call.
   - Online services (29) — Social networks, video and community sites, and online APIs such as payments and email.
   - Clouds and runtimes (61) — Cloud providers and the platforms that run an app in them: containers, clusters and virtual machines.
 
@@ -824,6 +824,7 @@ Headless CMSs and site builders an app reads its content from.
 | `az-color az-wordpress` | WordPress (CMS) | The WordPress logo in blue |  |
 | `az-color az-sanity` | Sanity (content management) | The Sanity logo |  |
 | `az-color az-cosmic` | Cosmic (content management) | The Cosmic logo |  |
+| `az-color az-buttercms` | ButterCMS (content management) | The ButterCMS logo: a blue butter block on a yellow tile |  |
 | `az-color az-drupal` | Drupal (content management) | The Drupal logo |  |
 | `az-color az-strapi` | Strapi (content management) | The Strapi logo |  |
 | `az-color az-contentful` | Contentful (content management) | The Contentful logo |  |
@@ -899,7 +900,7 @@ Identity providers for single sign-on, commercial and open source.
 
 ### External · Security services
 
-Bot protection, captcha and device identification services that Marketplace integrations call.
+Bot protection, captcha, device identification, validation and leak detection services that Marketplace integrations call.
 
 | Class | Stands for | Shows | Notes |
 | --- | --- | --- | --- |
@@ -909,6 +910,10 @@ Bot protection, captcha and device identification services that Marketplace inte
 | `az-color az-hcaptcha` | hCaptcha (bot protection) | The hCaptcha logo |  |
 | `az-color az-recaptcha` | reCAPTCHA by Google (bot protection) | The reCAPTCHA logo |  |
 | `az-color az-fingerprint-brand` | Fingerprint, the device identification service (security) | The Fingerprint logo |  |
+| `az-color az-datadome` | DataDome (bot protection) | The DataDome logo: a lime double D on a navy tile |  |
+| `az-color az-radware` | Radware (bot manager) | The Radware logo: eight coloured dots on a three-by-three grid |  |
+| `az-color az-ipqualityscore` | IPQualityScore, IPQS (IP, phone and URL validation) | The IPQualityScore flame |  |
+| `az-color az-axur` | Axur (Cardstream and Leakstream, leak and fraud detection) | The Axur logo: three orange slashes |  |
 | `az-color az-hashicorp-vault` | HashiCorp Vault (secrets) | The HashiCorp Vault logo |  |
 
 ### External · Online services

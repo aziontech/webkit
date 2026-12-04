@@ -126,7 +126,7 @@
         },
         "security": {
           "title": "Security services",
-          "summary": "Bot protection, captcha and device identification services that Marketplace integrations call."
+          "summary": "Bot protection, captcha, device identification, validation and leak detection services that Marketplace integrations call."
         },
         "online-service": {
           "title": "Online services",
@@ -6907,6 +6907,16 @@
       "legacy": []
     },
     {
+      "name": "buttercms",
+      "set": "color",
+      "group": "external",
+      "category": "cms",
+      "shows": "The ButterCMS logo: a blue butter block on a yellow tile",
+      "means": "ButterCMS (content management)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
       "name": "okta",
       "set": "color",
       "group": "external",
@@ -7013,6 +7023,46 @@
       "category": "security",
       "shows": "The Fingerprint logo",
       "means": "Fingerprint, the device identification service (security)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "datadome",
+      "set": "color",
+      "group": "external",
+      "category": "security",
+      "shows": "The DataDome logo: a lime double D on a navy tile",
+      "means": "DataDome (bot protection)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "radware",
+      "set": "color",
+      "group": "external",
+      "category": "security",
+      "shows": "The Radware logo: eight coloured dots on a three-by-three grid",
+      "means": "Radware (bot manager)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "ipqualityscore",
+      "set": "color",
+      "group": "external",
+      "category": "security",
+      "shows": "The IPQualityScore flame",
+      "means": "IPQualityScore, IPQS (IP, phone and URL validation)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "axur",
+      "set": "color",
+      "group": "external",
+      "category": "security",
+      "shows": "The Axur logo: three orange slashes",
+      "means": "Axur (Cardstream and Leakstream, leak and fraud detection)",
       "status": "stable",
       "legacy": []
     },
