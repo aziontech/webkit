@@ -380,6 +380,7 @@
   --shape-card: 8px;
   --shape-button: 6px;
   --shape-control: 6px;
+  --shape-cell: 2px;
   --border-width-default: 0.8px;
   --font-sans: Rubik, 'Rubik Fallback', 'Noto Sans Arabic', ui-sans-serif, system-ui, sans-serif;
   --font-code: 'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;

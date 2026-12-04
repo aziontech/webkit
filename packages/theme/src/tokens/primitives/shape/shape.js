@@ -6,5 +6,6 @@ export const shape = {
   'shape-card': radius['lg'],
   'shape-button': radius['md'],
   'shape-control': radius['md'],
+  'shape-cell': radius['sm'],
   'border-width-default': borderWidth[1]
 }

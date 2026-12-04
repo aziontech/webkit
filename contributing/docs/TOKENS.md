@@ -263,11 +263,15 @@ rounded-(--shape-control)
 <!-- inputs, chips, small surfaces -->
 rounded-(--shape-card)
 <!-- cards -->
+rounded-(--shape-cell)
+<!-- tiny grid cells (contribution-graph squares), 2px -->
 rounded-(--shape-flat)
 <!-- no radius -->
 ```
 
 Source: `packages/theme/src/tokens/primitives/shape/shape.js`.
+
+`--shape-cell` (2px) exists because `--shape-control` (6px) turns a cell of about 11px into a circle; use it only for marks that small, laid out in a grid.
 
 When a pseudo-element mirrors the parent radius, use `rounded-[inherit]` on the child (see Button `before:rounded-[inherit]`).
 
