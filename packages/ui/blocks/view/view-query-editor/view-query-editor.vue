@@ -58,6 +58,8 @@
     defaultTemplatesOpen?: boolean
     /** The table search the side panel opens with. */
     defaultSearch?: string
+    /** The row filter the Data view opens with. */
+    defaultRowFilter?: string
   }
 
   const props = withDefaults(defineProps<QueryEditorProps>(), {
@@ -70,7 +72,8 @@
     defaultTableView: 'data',
     defaultSelectedKeys: () => [],
     defaultTemplatesOpen: false,
-    defaultSearch: ''
+    defaultSearch: '',
+    defaultRowFilter: ''
   })
 
   const emit = defineEmits<{
@@ -326,6 +329,7 @@
               :table="selectedTable"
               :loading="loading"
               :error="error"
+              :default-filter="defaultRowFilter"
               @refresh="(event: MouseEvent) => emit('refresh', event)"
               @retry="(event: MouseEvent) => emit('retry', event)"
               @insert-row="

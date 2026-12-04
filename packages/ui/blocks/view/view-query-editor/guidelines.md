@@ -97,6 +97,7 @@ The block takes its records through props and emits every action; it fetches not
 | `v-model:table`        | `string \| null`            | The id of the open table; the first table when `null`.                                                              |
 | `v-model:sql`          | `string`                    | The statement in the editor.                                                                                        |
 | `defaultSearch`        | `string`                    | The table search the side panel opens with.                                                                         |
+| `defaultRowFilter`     | `string`                    | The row filter the Data view opens with.                                                                            |
 
 | Event              | Payload                    | When                                                                                 |
 | ------------------ | -------------------------- | ------------------------------------------------------------------------------------ |
@@ -200,6 +201,7 @@ Then delete `sample.ts` and its import.
 - CreateDatabase: the create database page with its Name and Active fields; try `acme-store` for the name conflict and a name starting with `offline` for the failed request.
 - Error: `error`, the selected table's rows did not load; the Data view shows a danger `Alert` that names the table and offers Retry.
 - NoMatch: `defaultSearch="kubernetes"`, a table search that matches no table; the side panel says no tables match with Clear search and the pane keeps the selected table.
+- RowNoMatch: `table="tbl-events"` and `defaultRowFilter="refund"`, a row filter that matches no event; the Data toolbar keeps the filter and the rows table says No rows match with Clear filter.
 
 ## Related
 

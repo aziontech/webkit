@@ -73,6 +73,11 @@
       "file": "variants/no-match.vue"
     },
     {
+      "name": "RowNoMatch",
+      "summary": "A row filter that matches no row of the events table: the Data toolbar keeps the filter, and the rows table says No rows match with Clear filter, which brings the 137 rows back.",
+      "file": "variants/row-no-match.vue"
+    },
+    {
       "name": "Query",
       "summary": "The Editor tab after the Select all query ran: the query history in the side panel, the statement in the editor, and its three rows in the Results band, switchable to JSON.",
       "file": "variants/query.vue"
