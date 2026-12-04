@@ -121,6 +121,7 @@ export function useDataTableEngine(o: DataTableEngineOptions): TanstackTable<Dat
     get manualPagination() {
       return o.manualPagination()
     },
+    autoResetPageIndex: false,
     get manualFiltering() {
       return o.manualFiltering()
     },

@@ -90,11 +90,12 @@ const createSnapshot = (
     ) as TableStateSnapshot,
   setSnapshot: (next) => {
     if (next.sorting !== undefined) s.sorting.set(next.sorting)
-    writePage(s, next)
     if (next.columnVisibility !== undefined) s.columnVisibility.set(next.columnVisibility)
     if (next.columnOrder !== undefined) s.columnOrder.set(next.columnOrder)
     if (next.globalFilter !== undefined) s.globalFilter.set(next.globalFilter)
     if (next.filters !== undefined) s.filters.set(next.filters)
+    // Last: a new sort or filter resets the page, and the snapshot's own page must win.
+    writePage(s, next)
   }
 })
 

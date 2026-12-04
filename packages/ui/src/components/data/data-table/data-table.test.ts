@@ -1846,6 +1846,45 @@ describe('DataTable', () => {
       expect(view.getByText('Row 0')).toBeTruthy()
     })
 
+    it('keeps the page when data changes: a removed row or a reorder on page 2 stays on page 2', async () => {
+      const { view, events, tableProps } = paged({ pageSize: 5 }, { data: numbered(12) })
+      await fireEvent.click(view.getByRole('button', { name: 'Next page' }))
+      expect(events.page.at(-1)).toBe(2)
+      tableProps.value = { columns, data: numbered(12).filter((row) => row.id !== '6') }
+      await nextTick()
+      await nextTick()
+      expect(events.page.at(-1)).toBe(2)
+      expect(view.getByText('Row 7')).toBeTruthy()
+      expect(view.queryByText('Row 0')).toBeNull()
+      tableProps.value = { columns, data: [...numbered(12)].reverse() }
+      await nextTick()
+      await nextTick()
+      expect(events.page.at(-1)).toBe(2)
+      expect(view.getByText('Row 6')).toBeTruthy()
+    })
+
+    it('clamps the page to the last one when the rows shrink below it', async () => {
+      const { view, events, tableProps } = paged({ pageSize: 5, page: 3 }, { data: numbered(12) })
+      expect(view.getByText('Row 10')).toBeTruthy()
+      tableProps.value = { columns, data: numbered(7) }
+      await nextTick()
+      await nextTick()
+      expect(events.page.at(-1)).toBe(2)
+      expect(view.getByText('Row 5')).toBeTruthy()
+    })
+
+    it('returns to page 1 on a new sort', async () => {
+      const { view, events } = paged({ pageSize: 5 }, { data: numbered(12), sortable: true })
+      await fireEvent.click(view.getByRole('button', { name: 'Next page' }))
+      expect(events.page.at(-1)).toBe(2)
+      const nameHead = view
+        .getAllByRole('columnheader')
+        .find((head) => within(head).queryByText('Name') !== null) as HTMLElement
+      await fireEvent.click(within(nameHead).getByRole('button'))
+      await nextTick()
+      expect(events.page.at(-1)).toBe(1)
+    })
+
     it('renders skeleton rows with aria-busy and ignores row clicks while loading', async () => {
       const view = render(DataTable, { props: { columns, data: rows, loading: true } })
       expect(view.container.querySelector('[aria-busy="true"]')).toBeTruthy()

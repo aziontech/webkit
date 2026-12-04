@@ -1,5 +1,5 @@
 import type { Table as TanstackTable } from '@tanstack/vue-table'
-import { computed, shallowRef, type Slot } from 'vue'
+import { computed, shallowRef, type Slot, watch } from 'vue'
 
 import type {
   DataTablePagingContext,
@@ -50,6 +50,27 @@ export function useDataTablePaging(host: DataTablePagingHost): UseDataTablePagin
     const given = options.value?.total
     if (manual.value && given !== undefined) return given
     return host.lean() ? host.records().length : table.getFilteredRowModel().rows.length
+  })
+  const clientPaged = (): boolean => active.value && !manual.value
+  // TanStack's own page reset runs on every row-model recompute (a new `data` array after an
+  // edit, a delete, a reorder or a live append), so it is off in the engine and done here:
+  // a new sort, search text or filter set goes back to page 1 (synchronously, so a snapshot
+  // that sets both keeps its page); fewer rows clamp the page to the last one.
+  watch(
+    [
+      () => state.sorting.value.value,
+      () => state.globalFilter.value.value,
+      () => state.filters.value.value
+    ],
+    () => {
+      if (clientPaged() && state.pagination.value.value.pageIndex !== 0) table.setPageIndex(0)
+    },
+    { flush: 'sync' }
+  )
+  watch([total, () => state.pagination.value.value.pageSize], ([count, size]) => {
+    if (!clientPaged()) return
+    const last = Math.max(0, Math.ceil(count / size) - 1)
+    if (state.pagination.value.value.pageIndex > last) table.setPageIndex(last)
   })
   return {
     active,
