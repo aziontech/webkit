@@ -102,10 +102,15 @@
     const kind = props.disabled ? disabledClasses : kindClasses[props.kind]
     const loadingClasses = props.loading && !props.disabled ? 'cursor-loading' : ''
 
-    return [sharedClasses, kind, sizeClasses[props.size], loadingClasses, attrs['class']]
+    return [sharedClasses, kind, sizeClasses[props.size], loadingClasses]
   })
 
   const loadingTestId = computed(() => `${testId.value}-loading`)
+
+  const resolveButtonType = (type: unknown): 'button' | 'submit' | 'reset' => {
+    const normalizedType = typeof type === 'string' ? type.toLowerCase() : ''
+    return normalizedType === 'submit' || normalizedType === 'reset' ? normalizedType : 'button'
+  }
 
   const handleClick = (event: MouseEvent) => {
     if (isInactive.value) {
@@ -120,6 +125,7 @@
 <template>
   <a
     v-if="isAnchor"
+    v-bind="$attrs"
     :href="href"
     :target="target"
     :rel="target === '_blank' ? 'noopener noreferrer' : undefined"
@@ -149,7 +155,8 @@
 
   <button
     v-else
-    type="button"
+    v-bind="$attrs"
+    :type="resolveButtonType($attrs.type)"
     :disabled="disabled"
     :aria-disabled="isInactive || undefined"
     :aria-busy="loading || undefined"
