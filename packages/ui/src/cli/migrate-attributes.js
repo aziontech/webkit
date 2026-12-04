@@ -151,10 +151,26 @@ function nextTag(source, from) {
   return { lt, closing, name: m[0] }
 }
 
-function slotEdit(source, nameEnd, end, slots) {
+function heldPart(source, end, part) {
+  const close = source.indexOf('</template', end + 1)
+  const body = source
+    .slice(end + 1, close < 0 ? source.length : close)
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .trim()
+  const tag = `(${escapeRe(part)}|${escapeRe(kebab(part))})`
+  if (!new RegExp(`<${tag}(?=[\\s/>])`).test(body)) return 'none'
+  const alone = new RegExp(`^<${tag}(?=[\\s/>])[^<]*?(?:\\/>|>\\s*<\\/\\1\\s*>)$`)
+  return alone.test(body) ? 'alone' : 'mixed'
+}
+
+function slotEdit(source, { nameEnd, end }, slots, onMixed) {
   const before = source.slice(nameEnd, end)
   let attrs = before
-  for (const [oldSlot, newSlot] of slots) {
+  for (const [oldSlot, newSlot, part] of slots) {
+    if (!SLOT_NAME(oldSlot).test(attrs)) continue
+    const held = part ? heldPart(source, end, part) : 'alone'
+    if (held === 'mixed') onMixed(oldSlot, newSlot, part)
+    if (held !== 'alone') continue
     attrs = attrs.replace(SLOT_NAME(oldSlot), (all, sp, sigil) => `${sp}${sigil}${newSlot}`)
   }
   return attrs === before ? null : [nameEnd, end, attrs]
@@ -163,7 +179,7 @@ function slotEdit(source, nameEnd, end, slots) {
 const opensElement = (source, end, name) =>
   source[end - 1] !== '/' && !VOID_ELEMENTS.has(name.toLowerCase())
 
-export function renameChildSlots(source, from, slots) {
+export function renameChildSlots(source, from, slots, onMixed = () => {}) {
   const edits = []
   let depth = 0
   let i = from
@@ -184,7 +200,9 @@ export function renameChildSlots(source, from, slots) {
     const end = scanTag(source, nameEnd)
     if (end < 0) break
     const edit =
-      depth === 0 && tag.name === 'template' ? slotEdit(source, nameEnd, end, slots) : null
+      depth === 0 && tag.name === 'template'
+        ? slotEdit(source, { nameEnd, end }, slots, onMixed)
+        : null
     if (edit) edits.push(edit)
     if (opensElement(source, end, tag.name)) depth += 1
     i = end + 1

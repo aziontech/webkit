@@ -889,6 +889,47 @@ test('a Table preset or toolbar control moves to its own import, and an unused c
   assert.match(source, /<TableSearch \/>/)
 })
 
+test('migrateSource moves DataTablePagination from the footer slot to the pagination slot', () => {
+  const v6 = loadMigration(6)
+  const sfc = (footer) =>
+    [
+      '<script setup>',
+      "import DataTable from '@aziontech/ui/data-table'",
+      "import DataTablePagination from '@aziontech/ui/data-table-pagination'",
+      '</script>',
+      '<template>',
+      '  <DataTable :data="rows">',
+      footer,
+      '  </DataTable>',
+      '</template>'
+    ].join('\n')
+  const alone = sfc(
+    '    <template v-if="rows.length" #footer>\n      <!-- pager -->\n      <DataTablePagination :page-size="10" />\n    </template>'
+  )
+  const { source } = migrateSource(alone, v6)
+  assert.match(source, /<template v-if="rows\.length" #pagination>\n {6}<!-- pager -->/)
+  assert.equal(migrateSource(source, v6).source, source)
+
+  const kebab = sfc(
+    '    <template v-slot:footer><data-table-pagination manual></data-table-pagination></template>'
+  )
+  assert.match(
+    migrateSource(kebab, v6).source,
+    /<template v-slot:pagination><data-table-pagination manual>/
+  )
+
+  const other = sfc('    <template #footer><p>Totals</p></template>')
+  assert.equal(migrateSource(other, v6).source, other)
+
+  const mixed = sfc('    <template #footer><p>Totals</p><DataTablePagination /></template>')
+  const moved = migrateSource(mixed, v6)
+  assert.equal(moved.source, mixed)
+  assert.ok(
+    moved.warnings.some((w) => /#footer holds <DataTablePagination> and other content/.test(w)),
+    moved.warnings.join('\n')
+  )
+})
+
 test('migrateSource renames a static value and a bound single literal, never other bound expressions', () => {
   const sfc = [
     '<script setup>',

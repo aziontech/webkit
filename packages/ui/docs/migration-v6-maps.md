@@ -976,7 +976,7 @@ Generated from `src/cli/migrations/*.json` by `scripts/build-migration-maps.mjs`
 
 ## Props, values, slots and events
 
-`v6-props.json`, 659 entries.
+`v6-props.json`, 660 entries.
 
 | Where | Old | New |
 | --- | --- | --- |
@@ -1459,6 +1459,7 @@ Generated from `src/cli/migrations/*.json` by `scripts/build-migration-maps.mjs`
 | data-table | `snapshot` | (removed) |
 | data-table | `defaultSnapshot` | (removed) |
 | data-table | `estimateRowHeight` | (removed) |
+| data-table | `#footer` | `pagination` |
 | data-grid | `enableRowSelection` | `selectable` |
 | data-grid | `@row-delete` | `row-remove` |
 | data-grid | `rowSelection` | `selectedKeys` |
