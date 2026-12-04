@@ -1,0 +1,6 @@
+{
+  "known": [],
+  "accepted": {
+    "input::input-group-input": "Run R2 (A7-R1-31, R2-LEAD-6): InputGroup.Input is the bare inner field of a group (no frame, size, slots or adornments; the group draws them) and Input is the framed standalone field. They share only native input attributes and dir=\"auto\"; building one on the other would put Input's frame inside the group's."
+  }
+}

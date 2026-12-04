@@ -1,0 +1,180 @@
+{
+  "description": "One task per demo flow, written the way an agent uses a page: steps by ARIA role and accessible name (the same steps as `npx @aziontech/ui page` and the check_page MCP tool). apps/visual/tests/agent-tasks.spec.ts runs each one against the built demos in CI; a flow an agent cannot finish fails like a broken test.",
+  "tasks": [
+    {
+      "id": "resource-create",
+      "flow": "list → create → detail",
+      "path": "/resources",
+      "steps": [
+        "click button \"Create resource\"",
+        "type textbox \"Name\" \"shop-api\"",
+        "type textbox \"Domain name\" \"shop.example.com\"",
+        "click button \"Save\"",
+        "expect text \"shop-api was created.\"",
+        "expect heading \"shop-api\""
+      ]
+    },
+    {
+      "id": "resource-filter",
+      "flow": "filter the list",
+      "path": "/resources",
+      "steps": [
+        "type combobox \"Filter resources\" \"resource-02\"",
+        "press Enter",
+        "expect link \"resource-02\"",
+        "expect no link \"resource-01\""
+      ]
+    },
+    {
+      "id": "resource-edit",
+      "flow": "detail → edit → save",
+      "path": "/resources/1020655/edit",
+      "steps": [
+        "type textbox \"Name\" \"resource-01-renamed\"",
+        "click button \"Save\"",
+        "expect text \"resource-01-renamed was saved.\"",
+        "expect heading \"resource-01-renamed\""
+      ]
+    },
+    {
+      "id": "resource-delete",
+      "flow": "row menu → delete with confirmation",
+      "path": "/resources",
+      "steps": [
+        "open button \"Actions for resource-01\"",
+        "click menuitem \"Delete\"",
+        "expect alertdialog \"Delete resource\"",
+        "type textbox \"Type resource-01 to confirm.\" \"resource-01\"",
+        "click button \"Delete resource\"",
+        "expect text \"resource-01 was deleted.\"",
+        "expect no link \"resource-01\""
+      ]
+    },
+    {
+      "id": "resource-deploy",
+      "flow": "deploy → progress → live",
+      "path": "/resources/1020655/deploy",
+      "steps": [
+        "click button \"Deploy\"",
+        "expect text \"Deploying resource-01\"",
+        "expect text \"resource-01 is live.\""
+      ]
+    },
+    {
+      "id": "assistant-chat",
+      "flow": "open the chat → ask → answer",
+      "path": "/resources",
+      "steps": [
+        "click link \"Agent\"",
+        "type textbox \"Prompt\" \"How do I purge one URL?\"",
+        "press Enter",
+        "expect text \"from the products menu\""
+      ]
+    },
+    {
+      "id": "assistant-metrics",
+      "flow": "assistant → metrics tool → stat tiles",
+      "path": "/assistant",
+      "steps": [
+        "click button \"How is shop.example.com doing?\"",
+        "expect text \"Cache hit ratio\"",
+        "expect text \"is healthy\""
+      ]
+    },
+    {
+      "id": "assistant-diagnosis",
+      "flow": "assistant → structured answer → key-value list",
+      "path": "/assistant",
+      "steps": [
+        "click button \"Diagnose acme-store\"",
+        "expect text \"Keep the current cache settings\""
+      ]
+    },
+    {
+      "id": "assistant-generated-view",
+      "flow": "assistant → render_ui → generated components → purge with approval",
+      "path": "/assistant",
+      "steps": [
+        "click button \"Show me the cache overview for acme-store\"",
+        "expect text \"Cache hit ratio\"",
+        "expect text \"answers 94.2% of requests\"",
+        "click button \"Purge the cache\"",
+        "click button \"Purge\"",
+        "expect text \"Purged 18,240 cached objects\""
+      ]
+    },
+    {
+      "id": "workload-assistant",
+      "flow": "workload → Agent drawer → metrics tool → stat tiles",
+      "path": "/workloads/storefront",
+      "steps": [
+        "click button \"Agent\"",
+        "click button \"How is shop.example.com doing?\"",
+        "expect text \"Cache hit ratio\"",
+        "expect text \"is healthy\""
+      ]
+    },
+    {
+      "id": "ticket-create",
+      "flow": "create a ticket → ticket",
+      "path": "/support/tickets/new",
+      "steps": [
+        "select combobox \"Requester\" \"Alex Morgan\"",
+        "type textbox \"Subject\" \"Purge does not clear one URL\"",
+        "type textbox \"Description\" \"The old page still shows after a purge.\"",
+        "select combobox \"Priority\" \"High\"",
+        "click button \"Save\"",
+        "expect heading \"Purge does not clear one URL\""
+      ]
+    },
+    {
+      "id": "ticket-reply",
+      "flow": "inbox → ticket → send reply",
+      "path": "/support",
+      "steps": [
+        "click link \"Custom domain returns a certificate error\"",
+        "type textbox \"Reply to the customer\" \"A hard refresh picks up the new certificate.\"",
+        "click button \"Send\"",
+        "expect text \"Reply sent.\"",
+        "expect text \"A hard refresh picks up the new certificate.\""
+      ]
+    },
+    {
+      "id": "canned-response-create",
+      "flow": "canned responses → new response",
+      "path": "/support/settings/canned-responses",
+      "steps": [
+        "open button \"New response\"",
+        "type textbox \"Title\" \"Purge one URL\"",
+        "type textbox \"Reply\" \"Purge the URL from Real-Time Purge, then reload.\"",
+        "click button \"Save response\"",
+        "expect no dialog \"New response\"",
+        "expect cell \"Purge one URL\""
+      ]
+    },
+    {
+      "id": "api-key-save",
+      "flow": "integration keys → save a key",
+      "path": "/settings/api-keys",
+      "steps": [
+        "select combobox \"Provider\" \"OpenAI\"",
+        "type textbox \"API key\" \"sk-example-0000000000000000\"",
+        "click button \"Save key\"",
+        "expect text \"Saved\"",
+        "expect button \"Test connection\""
+      ]
+    },
+    {
+      "id": "onboarding",
+      "flow": "onboarding → plan",
+      "path": "/onboarding",
+      "steps": [
+        "type textbox \"Your full name\" \"Alex Doe\"",
+        "type textbox \"Organization name\" \"Acme\"",
+        "click radio \"Blue mark\"",
+        "click button \"Next\"",
+        "expect heading \"Select your plan\""
+      ]
+    }
+  ]
+}

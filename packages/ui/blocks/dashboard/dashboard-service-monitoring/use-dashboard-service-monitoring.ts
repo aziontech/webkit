@@ -1,0 +1,64 @@
+import { useLocale } from '@aziontech/ui/use-locale'
+import { computed, type ComputedRef, type Ref } from 'vue'
+
+import type {
+  ServiceMonitoringAlert,
+  ServiceMonitoringDashboardProps,
+  ServiceMonitoringSeriesData,
+  ServiceMonitoringService,
+  ServiceMonitoringWindow
+} from './dashboard-service-monitoring.vue'
+import { sampleAlerts, sampleErrorRate, sampleLatency, sampleServices } from './sample'
+
+const noSeries: ServiceMonitoringSeriesData = { labels: [], series: [] }
+
+const windowNames: Record<ServiceMonitoringWindow, string> = {
+  '1h': 'hour',
+  '6h': '6 hours',
+  '24h': '24 hours'
+}
+
+export interface UseDashboardServiceMonitoringReturn {
+  /** One tile per service. */
+  services: ComputedRef<ServiceMonitoringService[]>
+  /** Latency percentiles over the window. */
+  latency: ComputedRef<ServiceMonitoringSeriesData>
+  /** Error rates over the window. */
+  errorRate: ComputedRef<ServiceMonitoringSeriesData>
+  /** The alerts still open. */
+  alerts: ComputedRef<ServiceMonitoringAlert[]>
+  /** What a tile's delta compares against. */
+  deltaLabel: ComputedRef<string>
+  /** Formats a latency in milliseconds. */
+  formatLatency: (value: number) => string
+  /** Formats an error rate in percent. */
+  formatRate: (value: number) => string
+}
+
+export function useDashboardServiceMonitoring(
+  source: () => ServiceMonitoringDashboardProps,
+  timeWindow: Ref<ServiceMonitoringWindow>
+): UseDashboardServiceMonitoringReturn {
+  const blocked = computed(() => !!source().loading || !!source().error)
+  const services = computed(() => source().services ?? (blocked.value ? [] : sampleServices))
+  const latency = computed(
+    () => source().latency ?? (blocked.value ? noSeries : sampleLatency[timeWindow.value])
+  )
+  const errorRate = computed(
+    () => source().errorRate ?? (blocked.value ? noSeries : sampleErrorRate[timeWindow.value])
+  )
+  const alerts = computed(() => source().alerts ?? (blocked.value ? [] : sampleAlerts))
+
+  const deltaLabel = computed(() => `p95 latency vs previous ${windowNames[timeWindow.value]}`)
+
+  const formatLatency = (value: number) => `${Math.round(value)} ms`
+  const { formatNumber } = useLocale()
+  const fixed = (value: number, digits: number) =>
+    formatNumber(value, { minimumFractionDigits: digits, maximumFractionDigits: digits })
+  const formatRate = (value: number) => {
+    const digits = value === 0 || value >= 10 ? 0 : value >= 1 ? 1 : 2
+    return `${fixed(value, digits)}%`
+  }
+
+  return { services, latency, errorRate, alerts, deltaLabel, formatLatency, formatRate }
+}

@@ -1,0 +1,76 @@
+name: Audit sweep
+
+# The machine part of the design audit (ROADMAP 1.12, packages/ui/docs/reviews/audit-in-ci.md),
+# run over the whole catalog: every example, every block state, every docs page and the demos,
+# at phone (light, touch), phone right-to-left (dark) and desktop. The pull request job runs the
+# same probe on the first example of each component and the primary block state; this sweep
+# covers the rest every night and on the release pull request, and uploads the report so the
+# trend is visible between audit rounds.
+
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: audit-sweep-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  sweep:
+    name: Audit sweep, whole catalog
+    if: ${{ github.event_name != 'pull_request' || startsWith(github.head_ref, 'release-please--') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.2-noble@sha256:d25b33f3d4d72b7cdc149823ebe8ced8df5d9cd2ceb543cfc92e1bfac071d2e5
+      options: --ipc=host
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build the docs site
+        run: pnpm build:docs
+
+      - name: Build the demos
+        run: pnpm build:demos
+
+      - name: Sweep every example, block state, docs page and demo route
+        shell: bash
+        run: |
+          node ../docs/scripts/serve.mjs &
+          (cd ../demos && node node_modules/vite/bin/vite.js preview --port 4174 --strictPort) &
+          node --input-type=module -e "const up = async (u) => { for (let i = 0; i < 120; i++) { try { if ((await fetch(u)).ok) return } catch {} await new Promise((r) => setTimeout(r, 500)) } throw new Error(u) }; await Promise.all(['http://localhost:4173/', 'http://localhost:4174/'].map(up))"
+          set -o pipefail
+          node scripts/audit-probe.mjs --all --workers 4 --json "$RUNNER_TEMP/audit-sweep.json" | tee "$RUNNER_TEMP/audit-sweep.txt"
+        working-directory: apps/visual
+        env:
+          PORT: '4173'
+
+      - name: Upload the sweep report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: audit-sweep
+          path: |
+            ${{ runner.temp }}/audit-sweep.json
+            ${{ runner.temp }}/audit-sweep.txt
+          retention-days: 30

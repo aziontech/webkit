@@ -1,0 +1,147 @@
+{
+ "props": [
+  {
+   "name": "loading",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "The list is loading: the loading row (or the `loading` slot) stands in for every other state."
+  },
+  {
+   "name": "loadingLabel",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Text of the loading row and of its announcement. Empty uses the locale catalog."
+  },
+  {
+   "name": "error",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Message of a failed load. Non-empty shows the failed state with a Try again button that emits `retry`."
+  },
+  {
+   "name": "moreRows",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "More rows exist after the last one: a Load more button emits `load-more`."
+  },
+  {
+   "name": "loadingMore",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "The next rows are loading: a loading-more row replaces the Load more button."
+  },
+  {
+   "name": "emptyTitle",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Title shown when the list has no rows and no search narrows it. Empty uses the locale catalog."
+  },
+  {
+   "name": "emptyDescription",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Supporting line under the empty title."
+  },
+  {
+   "name": "noMatch",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Text shown when a search or filter leaves no rows. Empty uses the locale catalog."
+  },
+  {
+   "name": "noMatchDescription",
+   "type": "string",
+   "default": "''",
+   "required": "false",
+   "doc": "Supporting line under the no-match text, such as how to widen the search."
+  },
+  {
+   "name": "count",
+   "type": "number",
+   "default": "0",
+   "required": "false",
+   "doc": "Rows the list shows now. Zero shows the empty or no-match state; a change while filtered is announced as a result count."
+  },
+  {
+   "name": "filtered",
+   "type": "boolean",
+   "default": "false",
+   "required": "false",
+   "doc": "A search or filter narrows the list, so zero rows reads as no match and a new count is announced."
+  },
+  {
+   "name": "size",
+   "type": "'small' | 'medium'",
+   "default": "'medium'",
+   "required": "false",
+   "doc": "Size token: `small` is one line per state for a picker panel, `medium` the centred `EmptyState` block for a table or tree."
+  }
+ ],
+ "events": [
+  {
+   "name": "retry",
+   "payload": "(event: MouseEvent)",
+   "notes": "Fired by Try again in the failed state."
+  },
+  {
+   "name": "load-more",
+   "payload": "(event: MouseEvent)",
+   "notes": "Fired by Load more while `moreRows` and not `loadingMore`."
+  }
+ ],
+ "slots": [
+  {
+   "name": "loading",
+   "scope": "—",
+   "notes": "Replaces the loading row, for placeholder rows (`Skeleton`) that keep the list's shape."
+  },
+  {
+   "name": "error",
+   "scope": "{ message: string; retry: (event: MouseEvent) => void }",
+   "notes": "Replaces the failed state; `retry` emits the `retry` event, as the default Try again does."
+  },
+  {
+   "name": "empty",
+   "scope": "—",
+   "notes": "Replaces the no-data state (not the no-match state); the default is `emptyTitle` and `emptyDescription`."
+  },
+  {
+   "name": "no-match-actions",
+   "scope": "—",
+   "notes": "The no-match state's action, such as Clear search or Clear filters, after the text (`small`) or in the block's actions row (`medium`). Not rendered in any other state."
+  }
+ ],
+ "purpose": "The loading, empty, no-match and error rows every component showing a list shares: Select, MultiSelect, Combobox, Command, DropdownMenu, Tree, TransferList, Table and DataTable. It is the one rendering of the list state contract (`contributing/docs/CODE_QUALITY.md` § 3.7). It takes the contract's props (`loading`, `error`, `moreRows`, `loadingMore`, `emptyTitle`, `emptyDescription`, `noMatch`, `noMatchDescription`) plus the number of rows the list shows (`count`) and whether a search narrows it (`filtered`), decides which one state to show, renders it and announces it through the page's one live region (`useAnnouncer`, through the shared `useListState` composable in `src/composables/use-list-state`, delivered with this part: `useListState({ loading, error, count, filtered?, loadingMore?, messages })` returns a read-only `view` — `loading`, `error`, `empty`, `no-match` or `ready` — and speaks each change). It shows, in this order: the loading row, the failed row with Try again (`retry`), the no-data or no-match message (the no-match one with the host's way out, such as Clear search or Clear filters, in the `no-match-actions` slot), and after the rows the loading-more row or a Load more button (`load-more`). It fetches nothing: the app owns the data and answers the two events. Cloudscape gives every collection component the same `statusType` (`loading`, `error`, `finished`) with `loadingText`, `errorText`, `recoveryText` and `onLoadItems`; shadcn leaves the states to the app. ListState is the Cloudscape coverage with our prop names, in one part a component composes instead of a copy per component. What it replaces: the hand-made loading, error and empty rows of Combobox, MultiSelect, Select, Tree and TransferList, and `CommandEmpty`'s text, are rebuilt on it in the pickers lane of run R1. `DataTableStates` (failed and empty) is rebuilt on it in the table lane, and `DataTableEmpty`'s no-match block with Clear filters renders through it (run R2, `no-match-actions`); `DataTableLoadMore` keeps its scroll-triggered loading and its end line, which a click-only part does not cover, and is the one load-more part a virtual table uses.",
+ "useWhen": [
+  "Inside a component that shows a list, below or in place of its rows, to render the list's",
+  "In an app's own list (a custom picker, a feed of cards) that wants the same states, words and"
+ ],
+ "avoidWhen": [
+  "A whole page or section with nothing in it yet and a first action → use `empty-state`.",
+  "An inline warning about content that is present → use `alert`.",
+  "Placeholder rows that keep the list's shape while it loads → use `skeleton` (a table puts them in"
+ ],
+ "related": [
+  "`empty-state` — the block the `medium` size renders for no data, no match and failed loads.",
+  "`spinner` — the loading and loading-more indicator.",
+  "`button` — Try again and Load more.",
+  "`skeleton` — placeholder rows a table passes in the `loading` slot."
+ ],
+ "bestPractices": [
+  "Pass the contract props straight through from the component's own props; pass `count` as the",
+  "Use `size=\"small\"` inside a picker panel (Select, Command, DropdownMenu): one line per state.",
+  "Give a no-match state its way out: a Clear search or Clear filters button in `no-match-actions`",
+  "Keep `error` short and say what failed (\"Could not load the regions.\"); Try again is added for you.",
+  "Place it outside an element with `role=\"listbox\"` or `role=\"menu\"`: its buttons are not options.",
+  "Set `aria-busy` on the list element while `loading` or `loadingMore` is on.",
+  "A failed Load more is answered like a failed first load: `retry` repeats the request that failed"
+ ]
+}

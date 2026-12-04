@@ -1,0 +1,153 @@
+<script setup lang="ts">
+  import { computed, ref, watch } from 'vue'
+
+  import Checkbox from '../../../input/checkbox/checkbox.vue'
+  import ScrollArea from '../../../layout/scroll-area/scroll-area.vue'
+  import SlotOutlet from '../../table/parts/slot-outlet'
+  import TableCaption from '../../table/table-caption/table-caption.vue'
+  import { useDataTableContext } from '../composables/use-data-table-context'
+  import { FADE_END_CLASS, FADE_END_HEAD_CLASS, FADE_START_CLASS } from '../lib/data-table-classes'
+  import DataTableHead from './data-table-head.vue'
+  import DataTableRows from './data-table-rows.vue'
+  import DataTableSkeleton from './data-table-skeleton.vue'
+  import DataTableStates from './data-table-states.vue'
+
+  defineOptions({ name: 'DataTableViewport' })
+
+  const { view, loadMore } = useDataTableContext()
+  const {
+    testId,
+    slots,
+    hasSlot,
+    t,
+    props,
+    stacked,
+    rowTotal,
+    tableAttrs,
+    selectAllId,
+    pageSelection,
+    toggleAllPageRows,
+    setViewportEl,
+    viewportHeight,
+    overflowStart,
+    overflowEnd,
+    overflowEndInset,
+    onViewportScroll,
+    treeActive,
+    rowFocusActive,
+    windowed
+  } = view
+  const { loading: loadingMore } = loadMore
+  const stateShown = computed<boolean>(
+    () => !props.loading && (Boolean(props.error) || rowTotal.value === 0)
+  )
+
+  const frameEl = ref<HTMLElement | null>(null)
+  const headBox = ref<{ top: number; height: number }>({ top: 0, height: 0 })
+  watch(
+    [overflowEnd, overflowEndInset, stacked],
+    () => {
+      const frame = frameEl.value
+      const head = frame?.querySelector('thead')
+      if (!frame || !head || overflowEnd.value === 0 || stacked.value) return
+      const outer = frame.getBoundingClientRect()
+      const box = head.getBoundingClientRect()
+      headBox.value = { top: Math.round(box.top - outer.top), height: Math.round(box.height) }
+    },
+    { flush: 'post' }
+  )
+</script>
+
+<template>
+  <div
+    ref="frameEl"
+    :data-testid="`${testId}__scroll`"
+    :data-overflow-start="overflowStart > 0 && !stateShown ? '' : undefined"
+    :data-overflow-end="overflowEnd > 0 && !stateShown ? '' : undefined"
+    class="group/scroll relative flex min-h-0 min-w-0 flex-col"
+  >
+    <ScrollArea
+      :ref="setViewportEl"
+      :orientation="viewportHeight ? 'both' : 'horizontal'"
+      :data-testid="`${testId}__viewport`"
+      class="min-w-0 max-h-(--table-viewport-height)"
+      @scroll.passive="onViewportScroll"
+    >
+      <div
+        class="flex w-max min-w-full flex-col"
+        :class="stacked ? 'w-full!' : undefined"
+      >
+        <div
+          v-if="stacked && props.selectable && !props.loading && rowTotal > 0"
+          :data-testid="`${testId}__stacked-select-all`"
+          class="flex min-h-10 items-center gap-(--spacing-xs) px-(--spacing-sm) pt-(--spacing-xs)"
+        >
+          <Checkbox
+            :id="selectAllId"
+            :model-value="pageSelection === 'all'"
+            :indeterminate="pageSelection === 'some'"
+            @update:model-value="(v) => toggleAllPageRows(!!v)"
+          />
+          <label
+            :for="selectAllId"
+            class="cursor-pointer text-label-sm text-(--text-default)"
+            >{{ t('table.selectAll') }}</label
+          >
+        </div>
+        <table
+          v-bind="tableAttrs()"
+          :role="treeActive ? 'treegrid' : undefined"
+          :data-tree="treeActive || undefined"
+          :tabindex="rowFocusActive ? -1 : undefined"
+          :data-focus-table="rowFocusActive || undefined"
+          :data-testid="`${testId}__table`"
+          :aria-busy="props.loading || loadingMore || undefined"
+          :aria-rowcount="windowed ? rowTotal + 1 : undefined"
+          class="flex w-full flex-col outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--ring-color)"
+        >
+          <TableCaption v-if="hasSlot('caption')">
+            <SlotOutlet
+              :slots="slots"
+              name="caption"
+            />
+          </TableCaption>
+          <template v-if="props.columns.length > 0">
+            <DataTableHead />
+            <DataTableSkeleton v-if="props.loading" />
+            <DataTableRows />
+          </template>
+        </table>
+      </div>
+      <SlotOutlet
+        v-if="hasSlot('load-more')"
+        :slots="slots"
+        name="load-more"
+      />
+      <DataTableStates />
+    </ScrollArea>
+    <span
+      aria-hidden="true"
+      :data-testid="`${testId}__fade-start`"
+      :style="{ width: `${overflowStart}px` }"
+      :class="FADE_START_CLASS"
+    />
+    <span
+      aria-hidden="true"
+      :data-testid="`${testId}__fade-end`"
+      :style="{ insetInlineEnd: `${overflowEndInset}px`, width: `${overflowEnd}px` }"
+      :class="FADE_END_CLASS"
+    />
+    <span
+      v-if="headBox.height > 0 && !stacked"
+      aria-hidden="true"
+      :data-testid="`${testId}__fade-end-head`"
+      :style="{
+        insetInlineEnd: `${overflowEndInset}px`,
+        top: `${headBox.top}px`,
+        width: `${overflowEnd}px`,
+        height: `${headBox.height}px`
+      }"
+      :class="FADE_END_HEAD_CLASS"
+    />
+  </div>
+</template>

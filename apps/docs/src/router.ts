@@ -1,0 +1,113 @@
+import type { RouteRecordRaw } from 'vue-router'
+
+import {
+  AREA_PAGES,
+  assetsTarget,
+  MOVED,
+  PLANNED_PAGES,
+  WEBSITE_INDEXES,
+  websiteIndexPath
+} from './lib/areas'
+import { MOVED_FROM_FOUNDATIONS } from './lib/patterns'
+
+export const routes: RouteRecordRaw[] = [
+  { path: '/', name: 'home', component: () => import('./pages/home-page.vue') },
+  {
+    path: '/components',
+    name: 'components',
+    component: () => import('./pages/components-page.vue')
+  },
+  {
+    path: '/components/:name(.*)',
+    name: 'component',
+    component: () => import('./pages/component-page.vue')
+  },
+  { path: '/blocks', name: 'blocks', component: () => import('./pages/blocks-page.vue') },
+  { path: '/blocks/:id(.*)', name: 'block', component: () => import('./pages/block-page.vue') },
+  ...Object.entries(MOVED).map(([path, redirect]) => ({ path, redirect })),
+  { path: '/assets', redirect: (to) => assetsTarget(to.hash) },
+  {
+    path: '/foundations',
+    name: 'foundations',
+    component: () => import('./pages/foundations-page.vue')
+  },
+  {
+    path: '/foundations/icons',
+    name: 'icons',
+    component: () => import('./pages/icons-page.vue')
+  },
+  ...MOVED_FROM_FOUNDATIONS.map((slug) => ({
+    path: `/foundations/${slug}`,
+    redirect: `/patterns/${slug}`
+  })),
+  {
+    path: '/foundations/:slug',
+    name: 'foundation',
+    component: () => import('./pages/foundation-page.vue')
+  },
+  { path: '/ai', name: 'ai', component: () => import('./pages/ai-page.vue') },
+  { path: '/patterns', name: 'patterns', component: () => import('./pages/patterns-page.vue') },
+  {
+    path: '/patterns/:slug',
+    name: 'pattern',
+    component: () => import('./pages/pattern-page.vue')
+  },
+  { path: '/brand', name: 'brand', component: () => import('./pages/brand-page.vue') },
+  {
+    path: '/brand/logo',
+    name: 'brand-logo',
+    component: () => import('./pages/brand-logo-page.vue')
+  },
+  {
+    path: '/brand/illustration',
+    name: 'brand-illustration',
+    component: () => import('./pages/brand-illustration-page.vue')
+  },
+  {
+    path: '/brand/downloads',
+    name: 'brand-downloads',
+    component: () => import('./pages/brand-downloads-page.vue')
+  },
+  {
+    path: '/brand/voice-and-tone',
+    name: 'brand-voice',
+    component: () => import('./pages/brand-voice-page.vue')
+  },
+  ...AREA_PAGES.map((page) => ({
+    path: page.path,
+    name: `area:${page.path}`,
+    component: () => import('./pages/area-doc-page.vue'),
+    meta: { areaPage: page.path }
+  })),
+  ...WEBSITE_INDEXES.map((name) => ({
+    path: websiteIndexPath(name),
+    name: `website:${name}`,
+    component: () => import('./pages/website-index-page.vue'),
+    meta: { websiteIndex: name }
+  })),
+  {
+    path: '/marketing',
+    name: 'marketing',
+    component: () => import('./pages/marketing-page.vue')
+  },
+  ...PLANNED_PAGES.map((page) => ({
+    path: page.path,
+    name: `planned:${page.path}`,
+    component: () => import('./pages/planned-page.vue'),
+    meta: { plannedPage: page.path }
+  })),
+  {
+    path: '/frame/block/:id(.*)/:state',
+    name: 'block-frame',
+    component: () => import('./pages/block-frame-page.vue'),
+    meta: { bare: true }
+  },
+  {
+    path: '/frame/example/:path(.*)*',
+    name: 'example-frame',
+    component: () => import('./pages/example-frame-page.vue'),
+    meta: { bare: true }
+  },
+  { path: '/404', name: 'not-found', component: () => import('./pages/not-found-page.vue') },
+  { path: '/:path(.*)*', component: () => import('./pages/not-found-page.vue') }
+]

@@ -1,0 +1,9 @@
+{
+ "examples": [
+  {
+   "name": "Default",
+   "summary": "A full navigation header composed from the menu primitives. Hover, tap or focus the \"Solutions\" and \"Products\" triggers to open their panels in the shared portal viewport; \"Pricing\" and \"Contact\" are plain link triggers, and below the sm breakpoint (40rem) \"Contact\" moves from the bar into the \"Products\" panel, so the row never wraps and the link stays one tap away.",
+   "file": "examples/navigation-menu/default.vue"
+  }
+ ]
+}

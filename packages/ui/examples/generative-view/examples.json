@@ -1,0 +1,26 @@
+{
+  "component": "generative-view",
+  "title": "Components/AI/GenerativeView",
+  "examples": [
+    {
+      "name": "Default",
+      "summary": "A tree a model wrote for acme-store: a StatTileGroup with three StatTiles and a KeyValueList of a workload's details, drawn with the real components and named with ariaLabel.",
+      "file": "default.vue"
+    },
+    {
+      "name": "Streaming",
+      "summary": "A tree that is still arriving, with streaming set: the first tiles are drawn, while a list item missing its required label and a cut-off last node hold placeholders.",
+      "file": "streaming.vue"
+    },
+    {
+      "name": "Invalid",
+      "summary": "A valid tile beside a tile whose value has the wrong type and a component the catalog does not list; each bad node becomes a small notice and the rest of the view still draws.",
+      "file": "invalid.vue"
+    },
+    {
+      "name": "Actions",
+      "summary": "Button nodes that carry actions. The page checks each action name against its allow-list, runs the known one, ignores the unknown one and shows what ran.",
+      "file": "actions.vue"
+    }
+  ]
+}

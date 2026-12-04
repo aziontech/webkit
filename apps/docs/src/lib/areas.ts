@@ -1,0 +1,461 @@
+import type { Messages } from './i18n'
+import { PATTERNS } from './patterns.ts'
+
+export type AreaId = 'brand' | 'foundations' | 'product-ui' | 'marketing' | 'ai'
+
+type Area = { id: AreaId; to: string }
+
+export const AREA_LABEL = {
+  brand: 'areaBrand',
+  foundations: 'foundations',
+  'product-ui': 'areaProductUi',
+  marketing: 'areaMarketing',
+  ai: 'aiNav'
+} as const satisfies Record<AreaId, string>
+
+export const AREAS: Area[] = [
+  { id: 'brand', to: '/brand' },
+  { id: 'foundations', to: '/foundations' },
+  { id: 'product-ui', to: '/product-ui' },
+  { id: 'marketing', to: '/marketing' },
+  { id: 'ai', to: '/ai' }
+]
+
+export const ENGLISH_ONLY_AREAS: readonly AreaId[] = ['brand']
+
+export const isEnglishOnly = (area: string | undefined) =>
+  area !== undefined && (ENGLISH_ONLY_AREAS as readonly string[]).includes(area)
+
+export const englishOnlyLang = (area: string | undefined, locale: string) =>
+  isEnglishOnly(area) && locale !== 'en' ? 'en' : undefined
+
+type PageLanguage = { area: AreaId; english?: true }
+
+export const isEnglishOnlyPage = (page: PageLanguage | undefined) =>
+  page !== undefined && (page.english === true || isEnglishOnly(page.area))
+
+export const isEnglishOnlyPath = (path: string) =>
+  isEnglishOnly(path.split('/')[1]) ||
+  [...AREA_PAGES, ...PLANNED_PAGES].some((page) => page.english && startsWith(path, page.path))
+
+export const pathLang = (path: string, locale: string) =>
+  isEnglishOnlyPath(path) && locale !== 'en' ? 'en' : undefined
+
+export const ENGLISH_ONLY_KEYS = [
+  'brand',
+  'brandLead',
+  'brandDefault',
+  'brandReduced',
+  'brandExtended',
+  'brandTagline',
+  'brandPaletteSwatches',
+  'brandPalettePairings',
+  'brandPalettePairingsLead',
+  'brandPaletteOn',
+  'brandPaletteMarks',
+  'brandPaletteBody',
+  'brandPaletteLarge',
+  'brandOnDark',
+  'brandOnLight',
+  'brandTreatments',
+  'brandTreatmentsLead',
+  'brandMonochrome',
+  'brandKnockout',
+  'illustrations',
+  'illustrationsLead',
+  'brandPhotography',
+  'brandPhotographyLead',
+  'brandPhotographyNote',
+  'areaBrand',
+  'areaContent',
+  'brandIntro',
+  'contentIntro',
+  'brandDownloads',
+  'brandDownloadsLead',
+  'brandDownloadsFonts',
+  'brandDownloadsAction',
+  'brandDownloadsFile',
+  'templatesComingSoon',
+  'logo',
+  'illustration'
+] as const satisfies readonly (keyof Messages)[]
+
+export const isEnglishOnlyPlanned = (key: string) => /^(brand|content|templates)[A-Z]/.test(key)
+
+export const WEBSITE_CATEGORIES = ['section', 'marketing', 'scenes', 'docs']
+
+export const isWebsiteCategory = (category: string) => WEBSITE_CATEGORIES.includes(category)
+
+export const PAGE_FRAME_COMPONENTS = [
+  'container',
+  'module',
+  'module-header',
+  'spacer',
+  'split-stack',
+  'registration-frame'
+]
+
+export const WEBSITE_BLOCKS = { frame: 'shell/shell-site', docs: 'shell/shell-docs' }
+
+export type AreaPage = {
+  path: string
+  area: AreaId
+  title: string
+  summary: string
+  markdown: string
+  llms?: string
+  copy?: PlannedKey
+  extra?: 'brand-palette'
+  english?: true
+}
+
+export const CONTENT_ROOT = 'apps/docs/content'
+
+type SourcePage = {
+  path: string
+  area: AreaId
+  source: string
+  copy: PlannedKey
+  title: string
+  summary: string
+  extra?: AreaPage['extra']
+}
+
+const SOURCE_PAGES: SourcePage[] = [
+  {
+    path: '/brand/color',
+    area: 'brand',
+    source: 'brand/color',
+    copy: 'brandColor',
+    title: 'Color',
+    summary:
+      'The brand palette for slides, documents and print, the pairings that keep contrast, and how it maps to the product colors.',
+    extra: 'brand-palette'
+  },
+  {
+    path: '/brand/typography',
+    area: 'brand',
+    source: 'brand/typography',
+    copy: 'brandTypography',
+    title: 'Typography',
+    summary:
+      'The brand typefaces, how a page or a slide sets its type, and how that maps to the product type roles.'
+  },
+  {
+    path: '/brand/partners',
+    area: 'brand',
+    source: 'brand/partners',
+    copy: 'brandPartners',
+    title: 'Partners and co-branding',
+    summary:
+      "How the Azion logo sits next to a partner's or a customer's logo, and which lockup to use."
+  },
+  {
+    path: '/brand/messaging',
+    area: 'brand',
+    source: 'content/messaging',
+    copy: 'contentMessaging',
+    title: 'Messaging',
+    summary: 'The headline, the tagline, and the four themes Azion talks about.'
+  },
+  {
+    path: '/brand/writing-style',
+    area: 'brand',
+    source: 'content/style',
+    copy: 'contentStyle',
+    title: 'Writing style',
+    summary:
+      'Spelling, punctuation, numbers and capitals for everything Azion writes outside the product interface.'
+  }
+]
+
+function sourcePage({ source, ...page }: SourcePage): AreaPage {
+  return { ...page, markdown: `${CONTENT_ROOT}/${source}.md`, llms: `/llms/${source}.md` }
+}
+
+export type PageSource = { route: string; path: string; markdown: string }
+
+export const PAGE_SOURCES: PageSource[] = [
+  { route: 'brand', path: '/brand', source: 'brand/overview' },
+  { route: 'brand-logo', path: '/brand/logo', source: 'brand/logo' },
+  { route: 'brand-illustration', path: '/brand/illustration', source: 'brand/imagery' },
+  { route: 'icons', path: '/foundations/icons', source: 'brand/iconography' },
+  { route: 'brand-voice', path: '/brand/voice-and-tone', source: 'content/voice-and-tone' }
+].map(({ source, ...page }) => ({ ...page, markdown: `${CONTENT_ROOT}/${source}.md` }))
+
+export const pageSource = (route: unknown) =>
+  PAGE_SOURCES.find((page) => page.route === route)?.markdown
+
+function fromPattern(slug: string, path: string, area: AreaId): AreaPage {
+  const page = PATTERNS.find((item) => item.slug === slug)
+  if (!page) throw new Error(`No pattern ${slug} in skills/patterns.json`)
+  return {
+    path,
+    area,
+    title: page.title,
+    summary: page.summary,
+    markdown: page.markdown,
+    llms: `/${page.markdown}`
+  }
+}
+
+export const AREA_PAGES: AreaPage[] = [
+  {
+    path: '/product-ui',
+    area: 'product-ui',
+    title: 'Get started',
+    summary: 'Install Azion UI, add the theme and render the first component.',
+    markdown: 'packages/ui/README.md',
+    llms: '/llms/foundations/usage.md'
+  },
+  {
+    path: '/product-ui/ways-to-use',
+    area: 'product-ui',
+    title: 'Ways to use a component',
+    summary: 'One component, four ways in: app, docs page, site page and AI agent.',
+    markdown: 'packages/ui/docs/WAYS_TO_USE.md',
+    llms: '/llms/foundations/ways-to-use.md',
+    copy: 'productUiWaysToUse'
+  },
+  {
+    path: '/ai/generative-ui',
+    area: 'ai',
+    title: 'Generative UI',
+    summary: 'A model answers with Azion UI components: the levels, the tree, the catalog and A2UI.',
+    markdown: 'packages/ui/docs/GENERATIVE_UI.md',
+    llms: '/llms/foundations/generative-ui.md',
+    copy: 'aiGenerativeUi'
+  },
+  fromPattern('site-pages', '/marketing/website', 'marketing'),
+  {
+    path: '/marketing/website/rules',
+    area: 'marketing',
+    title: 'Page rules',
+    summary:
+      'What an Azion web page may put on its column: sections, hero, frame, assets and copy.',
+    markdown: 'rules/azion-ui-site-pages.md',
+    llms: '/llms/foundations/site-pages.md'
+  },
+  fromPattern('microcopy', '/brand/interface-text', 'brand'),
+  {
+    path: '/foundations/sample-data',
+    area: 'foundations',
+    title: 'Sample data',
+    summary:
+      'What fake data looks like in examples and screenshots: example.com, Acme, fictional US people, empty forms.',
+    markdown: 'rules/azion-ui-example-data.md',
+    english: true
+  },
+  ...SOURCE_PAGES.map((page) => sourcePage(page))
+]
+
+export const WEBSITE_INDEXES = ['sections', 'elements', 'frame', 'docs'] as const
+export type WebsiteIndex = (typeof WEBSITE_INDEXES)[number]
+
+export const websiteIndexPath = (view: WebsiteIndex) =>
+  view === 'docs' ? '/marketing/docs' : `/marketing/website/${view}`
+
+const WEBSITE_INDEX_PATHS = WEBSITE_INDEXES.map(websiteIndexPath)
+
+export const WEBSITE_INDEX_LABEL = {
+  sections: 'pageSections',
+  elements: 'pageElements',
+  frame: 'pageFrame',
+  docs: 'docsPieces'
+} as const satisfies Record<WebsiteIndex, string>
+
+export const WEBSITE_INDEX_LEAD = {
+  sections: 'pageSectionsLead',
+  elements: 'pageElementsLead',
+  frame: 'pageFrameLead',
+  docs: 'docsPiecesLead'
+} as const satisfies Record<WebsiteIndex, string>
+
+export const WEBSITE_INDEX_CATEGORIES: Record<WebsiteIndex, string[]> = {
+  sections: ['section'],
+  elements: ['marketing', 'scenes'],
+  frame: [],
+  docs: ['docs']
+}
+
+export type PlannedKey =
+  | 'brandOverview'
+  | 'brandColor'
+  | 'brandTypography'
+  | 'brandPartners'
+  | 'contentVoice'
+  | 'contentMessages'
+  | 'contentMessaging'
+  | 'contentStyle'
+  | 'productUiWaysToUse'
+  | 'aiGenerativeUi'
+  | 'productUiDemos'
+  | 'productUiReleases'
+  | 'websitePageFiles'
+  | 'templatesSlides'
+  | 'templatesDocuments'
+  | 'templatesSpreadsheets'
+  | 'templatesSocial'
+  | 'templatesEvents'
+
+export type PlannedPage = {
+  path: string
+  area: AreaId
+  key: PlannedKey
+  english?: true
+  team?: true
+}
+
+const template = (slug: string, key: PlannedKey): PlannedPage => ({
+  path: `/marketing/${slug}`,
+  area: 'marketing',
+  key,
+  english: true,
+  team: true
+})
+
+export const PLANNED_PAGES: PlannedPage[] = [
+  { path: '/foundations/messages', area: 'foundations', key: 'contentMessages', english: true },
+  { path: '/product-ui/demos', area: 'product-ui', key: 'productUiDemos' },
+  { path: '/product-ui/releases', area: 'product-ui', key: 'productUiReleases' },
+  { path: '/marketing/website/page-files', area: 'marketing', key: 'websitePageFiles' },
+  template('slides', 'templatesSlides'),
+  template('documents', 'templatesDocuments'),
+  template('spreadsheets', 'templatesSpreadsheets'),
+  template('social', 'templatesSocial'),
+  template('events', 'templatesEvents')
+]
+
+export type MenuArea = 'brand' | 'product-ui' | 'marketing' | 'ai'
+
+export type MenuSection = { label?: 'areaContent' | 'marketingTemplates'; paths: string[] }
+
+const plannedIn = (area: AreaId) =>
+  PLANNED_PAGES.filter((page) => page.area === area).map((page) => page.path)
+
+export const BRAND_CONTENT = [
+  '/brand/voice-and-tone',
+  '/brand/messaging',
+  '/brand/writing-style',
+  '/brand/interface-text'
+]
+
+export const FOUNDATIONS_CONTENT = ['/foundations/messages', '/foundations/sample-data']
+
+export const AREA_SECTIONS: Record<MenuArea, MenuSection[]> = {
+  brand: [
+    {
+      paths: [
+        '/brand',
+        '/brand/logo',
+        '/brand/color',
+        '/brand/typography',
+        '/brand/illustration',
+        '/brand/partners',
+        '/brand/downloads'
+      ]
+    },
+    { label: 'areaContent', paths: BRAND_CONTENT }
+  ],
+  'product-ui': [
+    {
+      paths: [
+        '/product-ui',
+        '/product-ui/ways-to-use',
+        '/components',
+        '/blocks',
+        '/patterns',
+        ...plannedIn('product-ui')
+      ]
+    }
+  ],
+  marketing: [
+    {
+      paths: [
+        '/marketing',
+        '/marketing/website',
+        '/marketing/website/rules',
+        ...WEBSITE_INDEX_PATHS.filter((path) => path.startsWith('/marketing/website/')),
+        '/marketing/website/page-files',
+        websiteIndexPath('docs')
+      ]
+    },
+    {
+      label: 'marketingTemplates',
+      paths: PLANNED_PAGES.filter((page) => page.team).map((page) => page.path)
+    }
+  ],
+  ai: [{ paths: ['/ai', '/ai/generative-ui'] }]
+}
+
+export const AREA_MENUS = Object.fromEntries(
+  Object.entries(AREA_SECTIONS).map(([area, sections]) => [
+    area,
+    sections.flatMap((section) => section.paths)
+  ])
+) as Record<MenuArea, string[]>
+
+export const plannedBody = (path: string) => `${path.slice(1).replaceAll('/', '-')}.vue`
+
+export const AREA_ROUTES = [
+  '/brand',
+  '/brand/logo',
+  '/brand/illustration',
+  '/brand/downloads',
+  '/brand/voice-and-tone',
+  '/foundations/icons',
+  '/marketing',
+  ...AREA_PAGES.map((page) => page.path),
+  ...PLANNED_PAGES.map((page) => page.path),
+  ...WEBSITE_INDEX_PATHS
+]
+
+export const MOVED: Record<string, string> = {
+  '/foundations/getting-started': '/product-ui',
+  '/foundations/site-pages': '/marketing/website/rules',
+  '/foundations/icon': '/foundations/icons',
+  '/brand/colour': '/brand/color',
+  '/patterns/site-pages': '/marketing/website',
+  '/patterns/microcopy': '/brand/interface-text',
+  '/assets/icons': '/foundations/icons',
+  '/content': '/brand/voice-and-tone',
+  '/content/messaging': '/brand/messaging',
+  '/content/style': '/brand/writing-style',
+  '/content/interface-text': '/brand/interface-text',
+  '/content/sample-data': '/foundations/sample-data',
+  '/content/messages': '/foundations/messages',
+  '/website': '/marketing/website',
+  '/website/rules': '/marketing/website/rules',
+  '/website/sections': '/marketing/website/sections',
+  '/website/elements': '/marketing/website/elements',
+  '/website/frame': '/marketing/website/frame',
+  '/website/docs': '/marketing/docs',
+  '/website/page-files': '/marketing/website/page-files',
+  '/templates': '/marketing',
+  '/templates/slides': '/marketing/slides',
+  '/templates/documents': '/marketing/documents',
+  '/templates/spreadsheets': '/marketing/spreadsheets',
+  '/templates/social': '/marketing/social',
+  '/templates/fonts': '/brand/typography'
+}
+
+export function assetsTarget(hash: string): string {
+  if (hash === '#brand') return '/brand/logo'
+  if (hash === '#illustrations') return '/brand/illustration'
+  if (hash === '#icons') return '/foundations/icons'
+  return '/brand'
+}
+
+function startsWith(path: string, prefix: string) {
+  return path === prefix || path.startsWith(`${prefix}/`)
+}
+
+export function areaOf(path: string, isWebsiteComponent: (name: string) => boolean): AreaId | '' {
+  const clean = path.replace(/\/+$/, '') || '/'
+  if (startsWith(clean, '/components')) {
+    const name = clean.slice('/components/'.length)
+    return name && isWebsiteComponent(name) ? 'marketing' : 'product-ui'
+  }
+  if (startsWith(clean, '/blocks') || startsWith(clean, '/patterns')) return 'product-ui'
+  return AREAS.find((area) => startsWith(clean, area.to))?.id ?? ''
+}

@@ -1,0 +1,46 @@
+{
+  "name": "@aziontech/ui-mcp",
+  "version": "5.12.0",
+  "description": "MCP server that guides AI assistants to the right @aziontech/ui blocks, components, imports and tokens.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/aziontech/webkit.git",
+    "directory": "packages/ui-mcp"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "azion-ui-mcp": "./src/server.js"
+  },
+  "files": [
+    "src",
+    "dist/generative-view.html",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "node app/build.mjs",
+    "prepack": "pnpm run build",
+    "pretest": "pnpm run build",
+    "test": "node --test \"test/**/*.test.mjs\""
+  },
+  "dependencies": {
+    "@aziontech/ui": "workspace:^",
+    "@modelcontextprotocol/sdk": "^1.31.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@aziontech/icons": "workspace:*",
+    "@aziontech/theme": "workspace:*",
+    "@tailwindcss/vite": "^4.3.3",
+    "@vitejs/plugin-vue": "^5.2.4",
+    "tailwindcss": "^4.3.3",
+    "vite": "^8.3.4",
+    "vue": "^3.5.29"
+  }
+}

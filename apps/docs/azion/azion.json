@@ -1,0 +1,52 @@
+{
+  "name": "azion-design-docs",
+  "bucket": "design-docs",
+  "preset": "html",
+  "env": "production",
+  "prefix": "20261204144812",
+  "rotate-prefix": true,
+  "not-first-run": true,
+  "environments": [
+    {
+      "id": 24,
+      "name": "Production",
+      "policy": "single_version"
+    }
+  ],
+  "deployments": [
+    {
+      "id": 41,
+      "name": "azion-design-docs",
+      "policy": "single_version",
+      "release": {
+        "id": "ATF36Z54",
+        "state": "ready",
+        "activated": true
+      }
+    }
+  ],
+  "workloads": [
+    {
+      "id": 1796399792,
+      "name": "azion-design-docs",
+      "url": "https://design.azion.run",
+      "workload_domain_url": "https://ccbzmaat2z4.zone.azionedge.net"
+    }
+  ],
+  "applications": [
+    {
+      "id": 1796397631,
+      "name": "azion-design-docs",
+      "version-id": "ASYNGH7T",
+      "version-state": "ready"
+    }
+  ],
+  "connectors": [
+    {
+      "id": 240229,
+      "name": "azion-design-docs",
+      "version-id": "A5TNNFTN",
+      "version-state": "ready"
+    }
+  ]
+}
