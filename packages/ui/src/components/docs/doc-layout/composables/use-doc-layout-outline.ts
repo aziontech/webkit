@@ -35,6 +35,12 @@ function collectOutline(): ComputedRef<DocTableOfContentsItem[]> {
   )
 }
 
+/** Space a jump leaves between the header and the heading. */
+const JUMP_GAP = 16
+
+/** A heading counts as current once its top is this far under the header or higher, below the jump gap so a jump lands on it. */
+const ACTIVE_LINE = JUMP_GAP + 8
+
 export function useDocLayoutOutline(
   headerEl: Ref<globalThis.HTMLElement | null>
 ): UseDocLayoutOutlineReturn {
@@ -45,7 +51,7 @@ export function useDocLayoutOutline(
 
   const readHeading = () => {
     frame = 0
-    const line = headerOffset() + 8
+    const line = headerOffset() + ACTIVE_LINE
     let current = ''
     for (const item of outline.value) {
       const el = globalThis.document?.getElementById(item.id)
@@ -80,7 +86,7 @@ export function useDocLayoutOutline(
     if (!el) return
     event.preventDefault()
     const reduce = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-    const top = el.getBoundingClientRect().top + globalThis.scrollY - headerOffset() - 16
+    const top = el.getBoundingClientRect().top + globalThis.scrollY - headerOffset() - JUMP_GAP
     globalThis.scrollTo({ top, behavior: reduce ? 'auto' : 'smooth' })
     globalThis.history?.replaceState(globalThis.history.state, '', `#${item.id}`)
     if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1')

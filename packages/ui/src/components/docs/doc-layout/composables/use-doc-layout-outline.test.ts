@@ -1,5 +1,5 @@
 import { render } from '@testing-library/vue'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
 
 import {
@@ -60,5 +60,27 @@ describe('useDocLayoutOutline', () => {
     expect(document.activeElement).toBe(target)
     expect(target?.getAttribute('tabindex')).toBe('-1')
     expect(state().activeHeading.value).toBe('usage')
+  })
+
+  it('keeps a heading that a jump parks under the header as the active one (A7-R7-2)', async () => {
+    const { state } = mount(['install', 'usage'])
+    await nextTick()
+    const place = (id: string, top: number) =>
+      vi
+        .spyOn(document.getElementById(id) as HTMLElement, 'getBoundingClientRect')
+        .mockReturnValue({
+          top,
+          bottom: top + 24,
+          left: 0,
+          right: 0,
+          width: 0,
+          height: 24
+        } as DOMRect)
+    place('install', -400)
+    place('usage', 16)
+    globalThis.dispatchEvent(new Event('scroll'))
+    await new Promise((resolve) => globalThis.requestAnimationFrame(() => resolve(undefined)))
+    expect(state().activeHeading.value).toBe('usage')
+    vi.restoreAllMocks()
   })
 })
