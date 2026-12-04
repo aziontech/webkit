@@ -164,6 +164,7 @@ export function useSelectRoot(
       'aria-controls': contentId,
       'aria-invalid': control.invalid.value || undefined,
       'aria-required': control.required.value || undefined,
+      'aria-readonly': props.readonly || undefined,
       disabled: control.disabled.value
     }),
     registerLabel,

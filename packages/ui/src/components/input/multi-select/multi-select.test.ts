@@ -523,6 +523,12 @@ describe('MultiSelect', () => {
       cleanupTeleported()
     })
 
+    it('marks a readonly control aria-readonly (A7-R1-20)', () => {
+      const { getByRole } = render(Harness, { props: { open: false, readonly: true } })
+      expect(getByRole('combobox').getAttribute('aria-readonly')).toBe('true')
+      cleanupTeleported()
+    })
+
     it('does not open the dropdown when readonly', async () => {
       const { getByTestId } = render(Harness, { props: { open: false, readonly: true } })
       cleanupTeleported()
