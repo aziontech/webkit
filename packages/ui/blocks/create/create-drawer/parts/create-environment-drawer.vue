@@ -7,8 +7,7 @@
   import SettingsGroup from '@aziontech/ui/settings-group'
   import Switch from '@aziontech/ui/switch'
   import Textarea from '@aziontech/ui/textarea'
-  import { toast } from '@aziontech/ui/toast'
-  import { computed, nextTick, reactive, ref, watch } from 'vue'
+  import { computed, nextTick, reactive, watch } from 'vue'
 
   import { useDrawerGuard } from '../composables/use-drawer-guard'
   import CreateDrawer, {
@@ -28,22 +27,47 @@
   import FormDrawer from './form-drawer.vue'
   import UnsavedChangesDialog from './unsaved-changes-dialog.vue'
 
-  const open = ref(false)
-  const submitting = ref(false)
-  const environmentOptions = ref<CreateDrawerEnvironment[]>([...sampleEnvironments])
-
-  const onSubmit = (_event: Event, values: CreateDrawerSubmission) => {
-    submitting.value = true
-    setTimeout(() => {
-      submitting.value = false
-      open.value = false
-      toast.success(`${values.host} added.`)
-    }, 600)
+  /** The values Create environment sends. */
+  export interface CreateEnvironmentValues {
+    name: string
+    description: string
+    deploymentPolicy: CreateDrawerDeploymentPolicy
+    robotsPolicy: RobotsPolicy
+    allowlist: boolean
+    cidrs: string
+    branchTracking: boolean
+    branchMode: BranchMode
+    branchMatch: string
   }
 
-  const environmentOpen = ref(false)
-  const environmentSubmitting = ref(false)
-  const blankEnvironment = () => ({
+  const props = withDefaults(
+    defineProps<{
+      /** Every environment of the account. Left out, the sample renders. */
+      environments?: CreateDrawerEnvironment[]
+      /** The Add domain save is in flight. The app closes the drawer through `v-model:open` once it succeeds. */
+      loading?: boolean
+      /** The Create environment save is in flight. The app adds the environment to `environments` and closes it through `v-model:environment-open`. */
+      environmentLoading?: boolean
+    }>(),
+    { environments: undefined, loading: false, environmentLoading: false }
+  )
+
+  const emit = defineEmits<{
+    /** A valid Add domain: run the request, then close the drawer and confirm it. */
+    submit: [event: Event, values: CreateDrawerSubmission]
+    /** A valid Create environment: run the request, then add it to `environments`. */
+    'create-environment': [values: CreateEnvironmentValues]
+  }>()
+
+  const open = defineModel<boolean>('open', { default: false })
+  const submitting = computed(() => props.loading)
+  const environmentOptions = computed(() => props.environments ?? sampleEnvironments)
+
+  const onSubmit = (event: Event, values: CreateDrawerSubmission) => emit('submit', event, values)
+
+  const environmentOpen = defineModel<boolean>('environmentOpen', { default: false })
+  const environmentSubmitting = computed(() => props.environmentLoading)
+  const blankEnvironment = (): CreateEnvironmentValues => ({
     name: '',
     description: '',
     deploymentPolicy: 'single_version' as CreateDrawerDeploymentPolicy,
@@ -61,7 +85,6 @@
     if (!isOpen) return
     Object.assign(environment, blankEnvironment())
     Object.assign(environmentErrors, { name: '', cidrs: '', branchMatch: '' })
-    environmentSubmitting.value = false
     nextTick(() => environmentGuard.commit())
   })
 
@@ -110,16 +133,7 @@
 
   const submitEnvironment = () => {
     if (environmentSubmitting.value || !validateEnvironment()) return
-    environmentSubmitting.value = true
-    setTimeout(() => {
-      const name = environment.name.trim()
-      environmentOptions.value = [
-        ...environmentOptions.value,
-        { value: name, label: name, deploymentPolicy: environment.deploymentPolicy }
-      ]
-      environmentSubmitting.value = false
-      environmentOpen.value = false
-    }, 500)
+    emit('create-environment', { ...environment, name: environment.name.trim() })
   }
 
   const { guard: environmentGuard, onOpenChange: onEnvironmentOpenChange } = useDrawerGuard({

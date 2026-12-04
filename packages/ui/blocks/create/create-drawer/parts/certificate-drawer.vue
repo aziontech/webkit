@@ -7,7 +7,6 @@
   import SettingsGroup from '@aziontech/ui/settings-group'
   import StatusIndicator, { type StatusIndicatorSeverity } from '@aziontech/ui/status-indicator'
   import Textarea from '@aziontech/ui/textarea'
-  import { toast } from '@aziontech/ui/toast'
   import ToggleGroup, { type ToggleGroupOption } from '@aziontech/ui/toggle-group'
   import { useFilePicker } from '@aziontech/ui/use-file-picker'
   import { useLocale } from '@aziontech/ui/use-locale'
@@ -43,6 +42,19 @@
       'The certificate your domains present, with the private key that signed it. Intermediate certificates go after it in the same field.',
     ca: 'A certificate authority whose client certificates your services accept for mutual TLS.'
   }
+  const props = withDefaults(
+    defineProps<{
+      /** The save is in flight: the fieldset locks and the button spins. The app closes the drawer through `v-model:open` once it succeeds. */
+      loading?: boolean
+    }>(),
+    { loading: false }
+  )
+
+  const emit = defineEmits<{
+    /** A valid Create certificate, with the parsed expiry: run the request, then close the drawer and confirm it. */
+    submit: [values: CertificateForm & { name: string; notAfter: Date }]
+  }>()
+
   const DAY = 86_400_000
   const RENEW_WITHIN_DAYS = 30
 
@@ -57,10 +69,10 @@
     certificate: '',
     privateKey: ''
   })
-  const open = ref(false)
+  const open = defineModel<boolean>('open', { default: false })
   const form = reactive(blankForm())
   const submitted = ref(false)
-  const submitting = ref(false)
+  const submitting = computed(() => props.loading)
   const certificatePicker = useFilePicker({ accept: '.pem,.crt,.cer,application/x-pem-file' })
   const uploadStatus = ref('')
   const NOW = Date.UTC(2026, 10, 10, 12)
@@ -142,13 +154,7 @@
       formEl?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
       return
     }
-    submitting.value = true
-    await new Promise<void>((resolve) => setTimeout(resolve, 900))
-    submitting.value = false
-    open.value = false
-    toast.success(`${form.name.trim()} created.`, {
-      description: `Valid until ${formatDate(certificate.notAfter)}. Bind it to a workload to serve it.`
-    })
+    emit('submit', { ...form, name: form.name.trim(), notAfter: certificate.notAfter })
   }
 
   const { guard, onOpenChange } = useDrawerGuard({

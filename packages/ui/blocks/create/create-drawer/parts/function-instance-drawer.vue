@@ -14,7 +14,6 @@
   import SchemaForm from '@aziontech/ui/schema-form'
   import Select from '@aziontech/ui/select'
   import SettingsGroup from '@aziontech/ui/settings-group'
-  import { toast } from '@aziontech/ui/toast'
   import ToggleGroup from '@aziontech/ui/toggle-group'
   import { computed, nextTick, reactive, ref, watch } from 'vue'
 
@@ -40,11 +39,26 @@
     { label: 'JSON', value: 'json' }
   ]
 
-  const instances = ref<FunctionInstanceRecord[]>([...sampleFunctionInstances])
+  const props = withDefaults(
+    defineProps<{
+      /** The function instances of the resource. Left out, the sample renders. */
+      instances?: FunctionInstanceRecord[]
+      /** The save is in flight: the fieldset locks and the button spins. The app closes the drawer through `v-model:open` once it succeeds. */
+      loading?: boolean
+    }>(),
+    { instances: undefined, loading: false }
+  )
 
-  const open = ref(false)
+  const emit = defineEmits<{
+    /** A valid Add or Save; `id` is empty for a new instance. Run the request, update `instances`, then close the drawer. */
+    submit: [record: FunctionInstanceRecord]
+  }>()
+
+  const instances = computed(() => props.instances ?? sampleFunctionInstances)
+
+  const open = defineModel<boolean>('open', { default: false })
   const editingId = ref('')
-  const submitting = ref(false)
+  const submitting = computed(() => props.loading)
   const view = ref('fields')
   const schemaFormEl = ref<InstanceType<typeof SchemaForm> | null>(null)
 
@@ -74,7 +88,6 @@
     errors.name = ''
     errors.functionId = ''
     view.value = 'fields'
-    submitting.value = false
     open.value = true
     nextTick(() => {
       schemaFormEl.value?.clearValidation()
@@ -129,21 +142,12 @@
     errors.functionId = form.functionId ? '' : 'Select a function.'
     const argsValid = await validateArgs()
     if (errors.name || errors.functionId || !argsValid) return
-    submitting.value = true
-    setTimeout(() => {
-      const record: FunctionInstanceRecord = {
-        id: editingId.value || `instance-${instances.value.length + 1}`,
-        name: form.name.trim(),
-        functionId: form.functionId,
-        args: { ...form.args }
-      }
-      instances.value = editingId.value
-        ? instances.value.map((item) => (item.id === record.id ? record : item))
-        : [...instances.value, record]
-      submitting.value = false
-      open.value = false
-      toast.success(`${record.name} ${editingId.value ? 'saved' : 'added'}.`)
-    }, 600)
+    emit('submit', {
+      id: editingId.value,
+      name: form.name.trim(),
+      functionId: form.functionId,
+      args: { ...form.args }
+    })
   }
 
   const { guard, onOpenChange } = useDrawerGuard({

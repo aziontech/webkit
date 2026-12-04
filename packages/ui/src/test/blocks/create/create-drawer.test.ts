@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
 import CreateInDrawer from '../../../../blocks/create/create-drawer/create-drawer.vue'
+import AddRecordDrawer from '../../../../blocks/create/create-drawer/parts/add-record-drawer.vue'
 import Certificate from '../../../../blocks/create/create-drawer/variants/certificate.vue'
 import CreateEnvironment from '../../../../blocks/create/create-drawer/variants/create-environment.vue'
 import FunctionInstance from '../../../../blocks/create/create-drawer/variants/function-instance.vue'
@@ -441,5 +442,26 @@ describe('create-drawer keyboard', () => {
       'Canary'
     )
     expect(domain.textContent).not.toContain('This field is required.')
+  })
+})
+
+describe('create-drawer variant parts are props in, events out (A7-R6-3)', () => {
+  it('AddRecord emits the record and leaves closing and the toast to the app', async () => {
+    const view = render(AddRecordDrawer, { props: { open: true } })
+    const drawer = await waitFor(() => {
+      expect(dialog()).not.toBeNull()
+      return dialog() as HTMLElement
+    })
+    await userEvent.type(within(drawer).getByRole('textbox', { name: /^Name/ }), 'www')
+    await userEvent.type(within(drawer).getByRole('textbox', { name: /^Value/ }), '192.0.2.10')
+    await userEvent.click(buttonIn(drawer, 'Add record'))
+    await waitFor(() => expect(view.emitted('submit')).toHaveLength(1))
+    expect(view.emitted<[{ name: string; type: string }]>('submit')[0]![0]).toMatchObject({
+      name: 'www',
+      type: 'A'
+    })
+    await new Promise((resolve) => setTimeout(resolve, 1000))
+    expect(dialog()).not.toBeNull()
+    expect(document.body.textContent).not.toContain('record www added')
   })
 })

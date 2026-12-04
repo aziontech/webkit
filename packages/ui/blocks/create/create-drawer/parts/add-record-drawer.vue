@@ -10,12 +10,35 @@
   import Select from '@aziontech/ui/select'
   import SettingsGroup from '@aziontech/ui/settings-group'
   import Textarea from '@aziontech/ui/textarea'
-  import { toast } from '@aziontech/ui/toast'
-  import { computed, nextTick, reactive, ref, watch } from 'vue'
+  import { computed, nextTick, reactive, watch } from 'vue'
 
   import { useDrawerGuard } from '../composables/use-drawer-guard'
   import FormDrawer from './form-drawer.vue'
   import UnsavedChangesDialog from './unsaved-changes-dialog.vue'
+
+  /** The values Add record sends. */
+  export interface AddRecordValues {
+    name: string
+    type: string
+    ttl: number
+    value: string
+    description: string
+    policy: string
+    weight: number
+  }
+
+  const props = withDefaults(
+    defineProps<{
+      /** The save is in flight: the fieldset locks and the button spins. The app closes the drawer through `v-model:open` once it succeeds. */
+      loading?: boolean
+    }>(),
+    { loading: false }
+  )
+
+  const emit = defineEmits<{
+    /** A valid Add record: run the request, then close the drawer and confirm it. */
+    submit: [values: AddRecordValues]
+  }>()
 
   const recordTypes = [
     {
@@ -71,10 +94,10 @@
     weight: 100
   })
 
-  const open = ref(false)
+  const open = defineModel<boolean>('open', { default: false })
   const form = reactive(blankForm())
   const errors = reactive({ name: '', value: '' })
-  const submitting = ref(false)
+  const submitting = computed(() => props.loading)
 
   const selectedType = computed(
     () => recordTypes.find((type) => type.value === form.type) ?? recordTypes[0]
@@ -102,12 +125,7 @@
   const submit = () => {
     if (submitting.value) return
     if (!validate()) return
-    submitting.value = true
-    setTimeout(() => {
-      submitting.value = false
-      open.value = false
-      toast.success(`${selectedType.value.value} record ${form.name.trim()} added.`)
-    }, 800)
+    emit('submit', { ...form, name: form.name.trim() })
   }
 
   const { guard, onOpenChange } = useDrawerGuard({
