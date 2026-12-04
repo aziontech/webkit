@@ -32,9 +32,13 @@
 
   function onSelect(event: MouseEvent, item: { id: string }) {
     event.preventDefault()
-    document.getElementById(item.id)?.scrollIntoView({ block: 'start' })
+    const heading = document.getElementById(item.id)
+    heading?.scrollIntoView({ block: 'start' })
     history.replaceState(history.state, '', `#${item.id}`)
     active.value = item.id
+    if (!heading) return
+    if (!heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1')
+    heading.focus({ preventScroll: true })
   }
 
   onMounted(observe)
