@@ -7,7 +7,7 @@
   import { useTranslate } from '../../../../composables/use-translate'
   import * as en from '../../../../locales/en'
   import IconButton from '../../../action/icon-button/icon-button.vue'
-  import Tooltip from '../../../overlay/tooltip/tooltip.vue'
+  import { LazyTooltip } from '../../../overlay/tooltip/lib/lazy-tooltip'
   import type { MarkdownFormat } from '../lib/markdown-format'
 
   defineOptions({ name: 'MarkdownEditorToolbar', inheritAttrs: false })
@@ -99,7 +99,7 @@
     data-slot="toolbar"
     class="flex flex-wrap items-center gap-(--spacing-2xs)"
   >
-    <Tooltip
+    <LazyTooltip
       v-for="(tool, index) in tools"
       :key="tool.format"
       :content="tool.tooltip"
@@ -119,6 +119,6 @@
         @focus="current = index"
         @click="(event: MouseEvent) => emit('format', event, tool.format)"
       />
-    </Tooltip>
+    </LazyTooltip>
   </div>
 </template>

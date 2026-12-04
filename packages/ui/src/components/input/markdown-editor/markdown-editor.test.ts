@@ -151,6 +151,15 @@ describe('MarkdownEditor', () => {
       expect(value.value).toBe('one\ntwo')
     })
 
+    it('keeps the same button node while its lazy tooltip loads and opens', async () => {
+      const { getByRole, findByRole } = mountEditor()
+      const button = getByRole('button', { name: 'Bulleted list' })
+      await userEvent.hover(button)
+      await findByRole('tooltip', {}, { timeout: 3000 })
+      expect(getByRole('button', { name: 'Bulleted list' })).toBe(button)
+      await userEvent.unhover(button)
+    })
+
     it('moves focus with the arrow keys, Home and End', async () => {
       const { getByRole } = mountEditor()
       const bold = getByRole('button', { name: 'Bold' })
