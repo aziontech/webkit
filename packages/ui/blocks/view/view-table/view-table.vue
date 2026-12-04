@@ -172,7 +172,6 @@
     askDelete(row)
   }
 
-  // The row leaves when the app passes `resources` without it; only the sample drops its own row.
   const confirmDelete = (event: Event) => {
     const resource = pending.value
     if (!resource || props.deleting) return
