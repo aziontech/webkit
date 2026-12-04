@@ -3,9 +3,9 @@ name: code-editor
 category: code
 structure: monolithic
 status: implemented
-spec_version: 13
+spec_version: 14
 template: 2
-checksum: 96f51cb88323999235da387ad5f99b70d97d446b5aac2329b7719fa30ce0064d
+checksum: 1062da25f9aa9c7823df31415b0abb9f5b0860aed1cc75dc167995ba7b33fae6
 created: 2026-11-11
 last_updated: 2026-12-04
 ---
@@ -113,11 +113,11 @@ _none_ — monolithic. The gutter, the fallback textarea, the Monaco host, the t
 | Prop              | Type                              | Default       | Required | JSDoc                                                                                                         |
 | ----------------- | --------------------------------- | ------------- | -------- | ------------------------------------------------------------------------------------------------------------- |
 | `language`        | `string`                          | `'plaintext'` | false    | Monaco language id (`javascript`, `typescript`, `json`, `sql`, `lua`, `yaml`…). The fallback ignores it.      |
-| `loader`          | `() => Promise<CodeEditorMonaco>` | `undefined`   | false    | Loads Monaco lazily; without it the plain editor is the editor.                                               |
+| `loader`          | `() => Promise<CodeEditorMonaco>` | `undefined`   | false    | Loads Monaco lazily; without it the plain editor is the editor. Read once, at mount.                          |
 | `readonly`        | `boolean`                         | `false`       | false    | The code can be read, selected and copied but not changed.                                                    |
 | `disabled`        | `boolean`                         | `false`       | false    | Locks the editor; it leaves the tab order.                                                                    |
 | `invalid`         | `boolean`                         | `false`       | false    | Paints the danger border; also set by a surrounding `Field`.                                                  |
-| `diff`            | `boolean`                         | `false`       | false    | Shows `original` beside the value as a side-by-side diff.                                                     |
+| `diff`            | `boolean`                         | `false`       | false    | Shows `original` beside the value as a side-by-side diff. A change remounts Monaco.                           |
 | `original`        | `string`                          | `''`          | false    | The left side of the diff.                                                                                    |
 | `markers`         | `CodeEditorMarker[]`              | `[]`          | false    | Diagnostics shown on their lines and in the problems list.                                                    |
 | `height`          | `string`                          | `'16rem'`     | false    | CSS height of the editing area.                                                                               |
@@ -125,7 +125,7 @@ _none_ — monolithic. The gutter, the fallback textarea, the Monaco host, the t
 | `bordered`        | `boolean`                         | `true`        | false    | Draws the frame: border, corner radius and an offset focus ring. Off, the editor sits flush in its pane.      |
 | `showLineNumbers` | `boolean`                         | `true`        | false    | Shows the line-number gutter.                                                                                 |
 | `padLineNumbers`  | `boolean`                         | `false`       | false    | Zero-pads line numbers to two digits (01, 02…), as the console's full-page function and arguments editors do. |
-| `path`            | `string`                          | `''`          | false    | Model path for Monaco language services (`index.ts`, `args.json`).                                            |
+| `path`            | `string`                          | `''`          | false    | Model path for Monaco language services (`index.ts`, `args.json`). A change remounts Monaco.                  |
 | `schema`          | `Record<string, unknown>`         | `undefined`   | false    | JSON Schema the value is checked against when `language` is `json` and Monaco is loaded.                      |
 | `ariaLabel`       | `string`                          | `''`          | false    | Accessible name when no `Field` label names it. Empty uses the locale catalog.                                |
 
@@ -169,19 +169,19 @@ Types: `CodeEditorMarker = { line: number; column?: number; endLine?: number; en
 
 ## Tokens
 
-| Region                   | Token (TOKENS.md)                                                                                                                            |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| frame surface / border   | `var(--bg-surface)` / `var(--border-default)`                                                                                                |
-| invalid border           | `var(--danger-border)`                                                                                                                       |
-| gutter                   | `var(--bg-canvas)`, `var(--code-syntax-line-number)`                                                                                         |
-| code typography          | `.text-body-code-sm`                                                                                                                         |
-| Monaco line height       | `var(--code-editor-line-height)` (16 px, `1rem`); font family and size from `.text-body-code-sm`                                             |
-| code text                | `var(--code-syntax-identifier)`                                                                                                              |
-| Monaco syntax            | `--code-syntax-keyword`, `-string`, `-type`, `-function` (function and method calls), `-punctuation`, `-identifier`, `--code-syntax-comment` |
-| Monaco chrome            | `--bg-surface`, `--bg-surface-raised`, `--bg-hover`, `--bg-selected`, `--border-default`, `--text-default`, `--ring-color`                   |
+| Region                   | Token (TOKENS.md)                                                                                                                                                                                                                                                                                                                                                                          |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| frame surface / border   | `var(--bg-surface)` / `var(--border-default)`                                                                                                                                                                                                                                                                                                                                              |
+| invalid border           | `var(--danger-border)`                                                                                                                                                                                                                                                                                                                                                                     |
+| gutter                   | `var(--bg-canvas)`, `var(--code-syntax-line-number)`                                                                                                                                                                                                                                                                                                                                       |
+| code typography          | `.text-body-code-sm`                                                                                                                                                                                                                                                                                                                                                                       |
+| Monaco line height       | `var(--code-editor-line-height)` (16 px, `1rem`); font family and size from `.text-body-code-sm`                                                                                                                                                                                                                                                                                           |
+| code text                | `var(--code-syntax-identifier)`                                                                                                                                                                                                                                                                                                                                                            |
+| Monaco syntax            | `--code-syntax-keyword`, `-string`, `-type`, `-function` (function and method calls), `-punctuation`, `-identifier`, `--code-syntax-comment`                                                                                                                                                                                                                                               |
+| Monaco chrome            | `--bg-surface`, `--bg-surface-raised`, `--bg-hover`, `--bg-selected`, `--border-default`, `--text-default`, `--ring-color`                                                                                                                                                                                                                                                                 |
 | marker colours           | marks on the page (Monaco squiggles and overview ruler, problem icons): `var(--danger-mark)`, `var(--warning-mark)`, `var(--info-mark)`; text: a gutter number with a diagnostic `var(--text-danger)` (error) or `var(--text-default)` (warning, info) at medium weight, an `invalid` token `var(--text-danger)`; `-foreground` only on the diff fills (`var(--success)`, `var(--danger)`) |
-| toolbar / problems bands | `var(--bg-surface-raised)`, `var(--border-default)`, `.text-body-xs`, `.text-label-sm`                                                       |
-| shape / ring             | `var(--shape-control)`, `var(--ring-color)`                                                                                                  |
+| toolbar / problems bands | `var(--bg-surface-raised)`, `var(--border-default)`, `.text-body-xs`, `.text-label-sm`                                                                                                                                                                                                                                                                                                     |
+| shape / ring             | `var(--shape-control)`, `var(--ring-color)`                                                                                                                                                                                                                                                                                                                                                |
 
 One code size across the code components (CodeBlock, CodeEditor, LogViewer, Trace and the docs source viewer): code text and line numbers are 12 px Roboto Mono (`--text-body-code-sm-font-size`, set by `.text-body-code-sm` or `.text-label-code-sm`), never a raw size and never a second code size. A file name in a header or tab is code too (`.text-label-code-sm`, `var(--text-muted)` or `var(--text-default)`); a tab that names a choice (npm, pnpm) is a label (`.text-label-sm`).
 
@@ -195,7 +195,8 @@ One code size across the code components (CodeBlock, CodeEditor, LogViewer, Trac
 
 - Visible focus: the frame shows `focus-within:ring-2 ring-(--ring-color)` for both editors; a borderless editor draws the same ring inset.
 - Keyboard map (plain editor): typing edits; `Tab` inserts two spaces and `Shift+Tab` removes them at the line start; `Escape` releases the trap so the next `Tab` / `Shift+Tab` leaves the editor (WCAG 2.1.2); the problems list buttons move the caret to the marker's line. Monaco runs in tab-focus mode by default, so `Tab` moves focus out unless the user toggles it with `Ctrl+M`.
-- ARIA: the textarea is a native multi-line text box named by the `Field` label or `ariaLabel`; `aria-invalid`, `aria-readonly` and `aria-describedby` (the field's description plus the problems summary); the gutter is `aria-hidden`; the problems list is a named list; the problem count is a polite `status`.
+- ARIA: the textarea is a native multi-line text box named by the `Field` label or `ariaLabel`; `aria-invalid`, `aria-readonly` and `aria-describedby` (the field's description plus the problems summary); the gutter is `aria-hidden`; the problems list is a named list; the problem count is a polite `status`. Monaco's input carries the same wiring once it loads: the `Field` id (so the label still names it), `aria-describedby` and `aria-invalid`, updated when the field changes; disabled, it gets `tabindex="-1"` and leaves the tab order as the textarea does.
+- Focus and caret survive a remount: when Monaco takes over from a focused plain editor, and when a change to `diff` or `path` remounts Monaco (the editor kind and the model URI are fixed at creation), the new editor gets the caret, the scroll position and the focus back. `loader` is read once, at mount: an inline arrow in a parent template is a new function on every render and would otherwise remount Monaco on each one.
 - Diagnostics are never colour only: each one is a list item with its line and severity in text. A problem message wraps onto as many lines as it needs (never truncated), so the full fix text reads on a phone. Schema problems reach the user through Monaco's own hover and, when the app shows them, through `markers-change` in a `Field.Error`.
 - Contrast ≥4.5:1: code and line numbers use the code syntax tokens tuned for both themes.
 - Forced colors: the frame keeps a system border and the gutter marker becomes a system glyph colour.
