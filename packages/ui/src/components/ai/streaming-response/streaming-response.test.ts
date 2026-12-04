@@ -431,6 +431,19 @@ describe('StreamingResponse', () => {
       await expectNoA11yViolations(container)
     })
 
+    it('clips an inline formula to its own box, so it cannot draw over the UI around it', async () => {
+      const { container } = render(StreamingResponse, {
+        props: { content: 'Ok $x\\kern{-20em}\\text{Approved}$ end.' }
+      })
+      await expect
+        .poll(() => container.querySelector('[data-slot="math"][data-drawn] .katex'), {
+          timeout: 5000
+        })
+        .toBeTruthy()
+      const inline = container.querySelector<HTMLElement>('[data-slot="math"]')
+      expect(inline && getComputedStyle(inline).contain).toContain('paint')
+    })
+
     it('shows an open $$ block as its source while streaming, then draws it once it closes', async () => {
       const { getByTestId, queryByTestId, container, rerender } = render(StreamingResponse, {
         props: { content: 'Here:\n\n$$\n\\sqrt{2', streaming: true }
