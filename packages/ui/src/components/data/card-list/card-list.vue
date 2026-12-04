@@ -109,6 +109,9 @@
 
   const headerId = (index: number): string => `${uid}-card-${index}`
   const SKELETONS = 6
+  const SKELETON_CARD_CLASS =
+    'flex flex-col gap-(--spacing-sm) rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface) p-(--spacing-md) ' +
+    '@max-xl/card-list:nth-[n+3]:hidden @max-4xl/card-list:nth-[n+5]:hidden'
 
   const CARD_CLASS =
     'flex min-w-0 flex-col gap-(--spacing-sm) rounded-(--shape-card) border ' +
@@ -158,7 +161,7 @@
         v-for="n in SKELETONS"
         :key="n"
         :data-testid="`${testId}__loading`"
-        class="flex flex-col gap-(--spacing-sm) rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface) p-(--spacing-md) @max-xl/card-list:nth-[n+3]:hidden @max-4xl/card-list:nth-[n+5]:hidden"
+        :class="SKELETON_CARD_CLASS"
       >
         <Skeleton
           height="1rem"

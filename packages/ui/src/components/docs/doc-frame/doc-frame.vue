@@ -220,6 +220,10 @@
     'data-[flip=armed]:transition-[transform] data-[flip=armed]:duration-moderate-02 data-[flip=armed]:ease-expressive-entrance ' +
     'motion-reduce:transition-none!'
 
+  const SURFACE_CLASS =
+    'relative flex flex-col items-center justify-center overflow-hidden rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface-raised) p-(--spacing-sm) ' +
+    'motion-reduce:[&_video[autoplay]]:invisible'
+
   const CAPTION_CLASS =
     'pt-(--spacing-xs) text-center text-body-xs text-(--text-muted) [&_a]:text-link [&_a]:motion-reduce:transition-none [&_a]:forced-colors:text-[LinkText]'
 
@@ -243,7 +247,7 @@
     </div>
     <div
       ref="surfaceEl"
-      class="relative flex flex-col items-center justify-center overflow-hidden rounded-(--shape-card) border border-(--border-default) bg-(--bg-surface-raised) p-(--spacing-sm) motion-reduce:[&_video[autoplay]]:invisible"
+      :class="SURFACE_CLASS"
     >
       <video
         v-if="isClip"
