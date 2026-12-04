@@ -23,6 +23,8 @@ const NODE_KEYS = new Set(['component', 'props', 'children', 'key', 'action'])
 
 const isObject = (value) => typeof value === 'object' && value !== null && !Array.isArray(value)
 
+const own = (object, key) => Object.prototype.hasOwnProperty.call(object, key)
+
 const typeOf = (value) => {
   if (value === null) return 'null'
   if (Array.isArray(value)) return 'array'
@@ -135,11 +137,11 @@ function checkObject(value, schema, path, partial, issues) {
   const properties = isObject(schema.properties) ? schema.properties : {}
   if (!partial && Array.isArray(schema.required)) {
     for (const key of schema.required) {
-      if (!(key in value)) issues.push({ path: prop(path, key), message: 'is required' })
+      if (!own(value, key)) issues.push({ path: prop(path, key), message: 'is required' })
     }
   }
   for (const [key, item] of Object.entries(value)) {
-    if (key in properties) checkValue(item, properties[key], prop(path, key), partial, issues)
+    if (own(properties, key)) checkValue(item, properties[key], prop(path, key), partial, issues)
     else if (schema.additionalProperties === false) {
       issues.push({ path: prop(path, key), message: 'is not a prop of this component' })
     }

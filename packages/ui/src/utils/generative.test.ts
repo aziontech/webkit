@@ -91,6 +91,20 @@ describe('validateGenerativeTree', () => {
     )
   })
 
+  it('reports a prop named after an Object.prototype member as not in the schema', () => {
+    const props = JSON.parse('{"label":"Ok","constructor":"x","toString":"y","__proto__":{"a":1}}')
+    expect(paths([{ component: 'Badge', props }]).sort()).toEqual([
+      '[0].props.__proto__',
+      '[0].props.constructor',
+      '[0].props.toString'
+    ])
+  })
+
+  it('reports a required prop the value only inherits', () => {
+    const props = Object.create({ title: 'Inherited' }) as Record<string, unknown>
+    expect(paths([{ component: 'EmptyState', props }])).toEqual(['[0].props.title'])
+  })
+
   it('reports nested shapes in arrays of objects', () => {
     expect(
       paths([{ component: 'BarList', props: { items: [{ name: 'a', value: 'x' }, { value: 2 }] } }])
