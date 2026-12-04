@@ -3,9 +3,9 @@ name: code-editor
 category: code
 structure: monolithic
 status: implemented
-spec_version: 12
+spec_version: 13
 template: 2
-checksum: 397d1849993f60416080d0890c47cbecb950428dd6ca518b05b2702a6f506ce0
+checksum: 96f51cb88323999235da387ad5f99b70d97d446b5aac2329b7719fa30ce0064d
 created: 2026-11-11
 last_updated: 2026-12-04
 ---
@@ -179,7 +179,7 @@ Types: `CodeEditorMarker = { line: number; column?: number; endLine?: number; en
 | code text                | `var(--code-syntax-identifier)`                                                                                                              |
 | Monaco syntax            | `--code-syntax-keyword`, `-string`, `-type`, `-function` (function and method calls), `-punctuation`, `-identifier`, `--code-syntax-comment` |
 | Monaco chrome            | `--bg-surface`, `--bg-surface-raised`, `--bg-hover`, `--bg-selected`, `--border-default`, `--text-default`, `--ring-color`                   |
-| marker colours           | `var(--danger-foreground)`, `var(--warning-foreground)`, `var(--info-foreground)`                                                            |
+| marker colours           | marks on the page (Monaco squiggles and overview ruler, problem icons): `var(--danger-mark)`, `var(--warning-mark)`, `var(--info-mark)`; text: a gutter number with a diagnostic `var(--text-danger)` (error) or `var(--text-default)` (warning, info) at medium weight, an `invalid` token `var(--text-danger)`; `-foreground` only on the diff fills (`var(--success)`, `var(--danger)`) |
 | toolbar / problems bands | `var(--bg-surface-raised)`, `var(--border-default)`, `.text-body-xs`, `.text-label-sm`                                                       |
 | shape / ring             | `var(--shape-control)`, `var(--ring-color)`                                                                                                  |
 

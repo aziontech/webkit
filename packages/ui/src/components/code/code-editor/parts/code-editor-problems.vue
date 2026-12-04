@@ -82,7 +82,7 @@
                   ? 'az az-triangle-alert'
                   : 'az az-circle-info'
             "
-            class="shrink-0 text-body-xs data-[severity=danger]:text-(--danger-foreground) data-[severity=info]:text-(--info-foreground) data-[severity=warning]:text-(--warning-foreground)"
+            class="shrink-0 text-body-xs data-[severity=danger]:text-(--danger-mark) data-[severity=info]:text-(--info-mark) data-[severity=warning]:text-(--warning-mark)"
             aria-hidden="true"
           />
           <span class="sr-only">{{ `${severityLabel(marker.severity)}: ` }}</span>

@@ -37,7 +37,7 @@ const RULES: { scopes: string[]; token: string; fontStyle?: string }[] = [
     token: '--code-syntax-punctuation'
   },
   { scopes: ['comment', 'comment.doc'], token: '--code-syntax-comment', fontStyle: 'italic' },
-  { scopes: ['invalid'], token: '--danger-foreground' }
+  { scopes: ['invalid'], token: '--text-danger' }
 ]
 
 const COLORS: Record<string, string> = {
@@ -77,11 +77,11 @@ const COLORS: Record<string, string> = {
   'diffEditor.removedTextBackground': '--danger',
   'diffEditor.insertedLineBackground': '--success',
   'diffEditor.removedLineBackground': '--danger',
-  'editorError.foreground': '--danger-foreground',
-  'editorWarning.foreground': '--warning-foreground',
-  'editorInfo.foreground': '--info-foreground',
-  'editorOverviewRuler.errorForeground': '--danger-foreground',
-  'editorOverviewRuler.warningForeground': '--warning-foreground',
+  'editorError.foreground': '--danger-mark',
+  'editorWarning.foreground': '--warning-mark',
+  'editorInfo.foreground': '--info-mark',
+  'editorOverviewRuler.errorForeground': '--danger-mark',
+  'editorOverviewRuler.warningForeground': '--warning-mark',
   'scrollbarSlider.background': '--bg-selected',
   'scrollbarSlider.hoverBackground': '--bg-hover',
   'scrollbarSlider.activeBackground': '--bg-selected'

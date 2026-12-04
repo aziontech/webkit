@@ -110,7 +110,7 @@
 
   const LINE_LEVEL_CLASS =
     'relative z-1 w-(--log-viewer-level-width) shrink-0 uppercase text-(--text-muted) ' +
-    'data-[level=error]:text-(--danger-foreground) data-[level=info]:text-(--info-foreground) data-[level=warn]:text-(--warning-foreground)'
+    'data-[level=error]:text-(--danger-foreground) data-[level=info]:text-(--text-default) data-[level=warn]:text-(--warning-foreground)'
 
   const LINE_MESSAGE_CLASS =
     'relative z-1 flex min-w-0 flex-1 items-center gap-(--spacing-xs) text-(--text-default) ' +
@@ -280,7 +280,7 @@
                     </span>
                     <span
                       v-if="line.suffix"
-                      class="shrink-0 whitespace-nowrap text-(--warning-foreground)"
+                      class="shrink-0 whitespace-nowrap text-(--text-muted)"
                     >
                       <Highlight :text="line.suffix" />
                     </span>
@@ -289,13 +289,13 @@
                   <template v-else-if="line.type === 'success'">
                     <span
                       v-if="!line.message.includes('✔') && !line.message.includes('✓')"
-                      class="shrink-0 whitespace-nowrap"
+                      class="shrink-0 whitespace-nowrap text-(--success-mark)"
                       aria-hidden="true"
                     >
                       ✓
                     </span>
                     <span
-                      class="min-w-0 max-sm:whitespace-nowrap break-words whitespace-pre-wrap text-(--success-foreground)"
+                      class="min-w-0 max-sm:whitespace-nowrap break-words whitespace-pre-wrap text-(--text-default)"
                     >
                       <Highlight :text="line.message" />
                     </span>
@@ -319,7 +319,7 @@
                     </span>
                     <span
                       v-if="line.folderType"
-                      class="shrink-0 whitespace-nowrap text-(--warning-foreground)"
+                      class="shrink-0 whitespace-nowrap text-(--text-muted)"
                     >
                       <Highlight :text="line.folderType" />
                     </span>

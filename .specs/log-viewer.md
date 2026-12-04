@@ -3,12 +3,12 @@ name: log-viewer
 category: code
 structure: composition
 status: implemented
-spec_version: 17
+spec_version: 18
 template: 2
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=3950-34695
   node_id: 3950:34695
-checksum: 3d7559740d82359e93e2075d37173189bc1858f7c255106d440c0df0a6fd9582
+checksum: 1f99cc461753df14b7149a54e50e5ab06ffee66d5ab85cbe89d5aebc19c5a10d
 created: 2026-05-26
 last_updated: 2026-12-04
 ---
@@ -222,12 +222,13 @@ LogViewer ships its sub-components attached to the root (`LogViewer.Header`, `Lo
 | text (default line)                                  | `var(--text-default)`                                                                                                          |
 | text (timestamp)                                     | `var(--text-muted)`                                                                                                            |
 | text (`warn` line message)                           | `var(--warning-foreground)`                                                                                                    |
-| text (success line)                                  | `var(--success-foreground)`                                                                                                    |
+| text (success line)                                  | `var(--text-default)`, its ✓ mark `var(--success-mark)` (no fill, so no `-foreground`)                                         |
+| text (framework suffix, folder type)                 | `var(--text-muted)`                                                                                                            |
 | surface (`error` level row)                          | `var(--danger)`                                                                                                                |
 | text (timestamp on an `error` level row)             | `var(--text-default)` (muted fails contrast on the danger tint)                                                                |
 | text (`error` level line, error level label and dot) | `var(--danger-foreground)`                                                                                                     |
 | text (`warn` level label and dot)                    | `var(--warning-foreground)`                                                                                                    |
-| text (`info` level label and dot)                    | `var(--info-foreground)`                                                                                                       |
+| text (`info` level label and dot)                    | `var(--text-default)` (an `info` line has no fill; `-foreground` stays on the `warn` and `error` fills)                        |
 | level toggle (rest / active)                         | `var(--border-default)`, `var(--bg-surface)` / `var(--border-selected)`, `var(--bg-selected)`, `var(--border-strong)` on hover |
 | border (outer card, `bordered` prop)                 | `var(--border-muted)`                                                                                                          |
 | shape (outer card, `bordered` prop)                  | `var(--shape-control)`                                                                                                         |
