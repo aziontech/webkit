@@ -3,10 +3,10 @@ name: transfer-list
 category: data
 structure: composition
 status: implemented
-spec_version: 7
-checksum: e9aea3f09c9047eb80af7fc6ab8032f3dc1e8f6a90750961cfbb8685bd3fe0a9
+spec_version: 8
+checksum: a91f06329cae7fad931bd963ff5cd4b0b5d6b3f9945b5ca06da4fbb288c03009
 created: 2026-06-25
-last_updated: 2026-11-27
+last_updated: 2026-12-04
 ---
 
 # Transfer List — Component Spec
@@ -229,7 +229,7 @@ The root also **exposes** `move`, `moveAll`, `hasSelection`, and `count` on its 
 ## Accessibility (WCAG 2.1 AA)
 
 - Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)` on each option and on every move control.
-- Keyboard map: `Tab` moves between the two listboxes and the control column, one tab stop per listbox (roving `tabindex`: the last focused option, the first by default); within a listbox `ArrowDown`/`ArrowUp` move focus, `Home`/`End` go to the first and last option, `Space`/`Enter` toggle the focused option's selection, and `Shift`+`ArrowDown`/`ArrowUp` extend the selection to the next option; the move controls are activated with `Enter`/`Space`. Double-click on an option is a pointer affordance for moving it to the opposite list; the same move is reachable via select + the move controls (no keyboard-only feature is double-click-only).
+- Keyboard map: `Tab` moves between the two listboxes and the control column, one tab stop per listbox (roving `tabindex`: the last focused option, the first by default); within a listbox `ArrowDown`/`ArrowUp` move focus, `Home`/`End` go to the first and last option, `Space`/`Enter` toggle the focused option's selection, `Shift`+`ArrowDown`/`ArrowUp` extend the selection to the next option, and typing a printable character moves focus to the next option whose label starts with what was typed in the last half second (a repeated letter cycles through the options with that letter; the shared listbox typeahead, R2-A-10); the move controls are activated with `Enter`/`Space`. Double-click on an option is a pointer affordance for moving it to the opposite list; the same move is reachable via select + the move controls (no keyboard-only feature is double-click-only).
 - ARIA: each list is `role="listbox"` with `aria-label` from its title text; options are `role="option"` with `aria-selected`; the source/target listboxes set `aria-multiselectable="true"`; every move control is an icon-only button with an explicit `aria-label`; `aria-disabled` mirrors `disabled` on both listboxes, and a disabled root becomes `role="group"` with `aria-disabled="true"`, so the titles dimmed by the root's `opacity-60` belong to a disabled control (WCAG 1.4.3 inactive-component exemption) instead of reading as low-contrast live text.
 - Contrast ≥4.5:1 (text) / ≥3:1 (borders + icons), including the disabled state.
 - A loading list (`loading` or `loadingMore`) sets `aria-busy="true"`; the state part sits outside the listbox, its Try again and Load more are buttons reached by `Tab` after the list, and each state change is spoken once through the shared announcer (no `aria-live` in the component). Control hover transitions pair with `motion-reduce:transition-none`.

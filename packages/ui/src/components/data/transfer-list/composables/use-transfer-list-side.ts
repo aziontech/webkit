@@ -1,5 +1,6 @@
 import { computed, nextTick, readonly, type Ref, ref, watch } from 'vue'
 
+import { createTypeahead } from '../../../../composables/use-listbox-content/lib/option-focus'
 import type { TransferListContext, TransferListSide } from '../injection-key'
 
 export interface UseTransferListSideReturn {
@@ -7,6 +8,15 @@ export interface UseTransferListSideReturn {
   tabindexFor: (index: number) => number
   onFocus: (index: number) => void
   onKeydown: (index: number, event: globalThis.KeyboardEvent) => void
+}
+
+/** The option index a navigation key moves to, or undefined when the key does not navigate. */
+function stepTo(key: string, index: number, last: number): number | undefined {
+  if (key === 'ArrowDown') return Math.min(last, index + 1)
+  if (key === 'ArrowUp') return Math.max(0, index - 1)
+  if (key === 'Home') return 0
+  if (key === 'End') return last
+  return undefined
 }
 
 export function useTransferListSide(
@@ -27,6 +37,10 @@ export function useTransferListSide(
     list.value?.querySelectorAll<HTMLElement>('[role="option"]')[index]?.focus()
   }
 
+  const typeahead = createTypeahead(list, ref(null), 'input, textarea')
+  const isPrintable = (event: globalThis.KeyboardEvent): boolean =>
+    event.key.length === 1 && event.key !== ' ' && !event.ctrlKey && !event.metaKey && !event.altKey
+
   const tabindexFor = (index: number): number =>
     !ctx.disabled.value && index === activeIndex.value ? 0 : -1
 
@@ -35,17 +49,16 @@ export function useTransferListSide(
   }
 
   const onKeydown = (index: number, event: globalThis.KeyboardEvent): void => {
-    const last = total.value - 1
-    let next = -1
-    if (event.key === 'ArrowDown') next = Math.min(last, index + 1)
-    else if (event.key === 'ArrowUp') next = Math.max(0, index - 1)
-    else if (event.key === 'Home') next = 0
-    else if (event.key === 'End') next = last
-    else if (event.key === 'Enter' || event.key === ' ' || event.key === 'Spacebar') {
+    if (event.key === 'Enter' || event.key === ' ' || event.key === 'Spacebar') {
       event.preventDefault()
       ctx.toggleSelection(side, index)
       return
-    } else return
+    }
+    const next = stepTo(event.key, index, total.value - 1)
+    if (next === undefined) {
+      if (isPrintable(event) && typeahead(event.key)) event.preventDefault()
+      return
+    }
     event.preventDefault()
     if (next < 0) return
     if (event.shiftKey && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {

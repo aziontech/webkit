@@ -658,6 +658,18 @@ describe('TransferList', () => {
       expect(document.activeElement).toBe(sourceOptions(view.container as HTMLElement)[0])
     })
 
+    it('moves focus to the option a typed letter starts (R2-A-10)', async () => {
+      const view = render(Harness())
+      const options = sourceOptions(view.container as HTMLElement)
+      const target = options[2]!
+      options[0]!.focus()
+      await fireEvent.keyDown(options[0]!, {
+        key: (target.textContent ?? '').trim().charAt(0).toLowerCase()
+      })
+      expect(document.activeElement).toBe(target)
+      expect(target.tabIndex).toBe(0)
+    })
+
     it('extends the selection with Shift and the arrows', async () => {
       const view = render(Harness())
       const options = sourceOptions(view.container as HTMLElement)
@@ -890,10 +902,4 @@ describe('TransferList', () => {
   })
 })
 
-describeListboxPattern(Default, {
-  inline: true,
-  known: {
-    'listbox-typeahead':
-      'TransferList has no typeahead; its spec keyboard map does not list one (KNOWN_FAILURES.md)'
-  }
-})
+describeListboxPattern(Default, { inline: true })
