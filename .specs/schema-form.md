@@ -5,7 +5,7 @@ structure: monolithic
 status: implemented
 spec_version: 9
 template: 2
-checksum: f1262b65d91a373a3e389485c78df293e611d57f3dd3dba3ca3b80cce903955b
+checksum: bceeba0011804b0fa387553d31541203a403765c4d772cd43c9d8665f5d4b233
 created: 2026-11-11
 last_updated: 2026-12-04
 ---
@@ -204,7 +204,7 @@ The form has no motion of its own; the composed controls bring theirs (the `Sele
 
 ## Accessibility (WCAG 2.1 AA)
 
-- Every control is wrapped in a `Field` (`role="group"`): `Field.Label` targets the control by id, the description and the message join `aria-describedby`, `required` and `invalid` set `aria-required` and `aria-invalid`.
+- Every control is wrapped in a `Field` (`role="group"`): `Field.Label` targets the control by id, the description and the message join `aria-describedby`, `required` and `invalid` set `aria-required` and `aria-invalid`. A repeat, a map, a nested object and a section render a `Field.Set` instead; its `<fieldset>` takes `aria-describedby` pointing at its description and its message (the `minItems` / `maxItems` text), so both are announced when focus enters the group.
 - A nested object is a real `<fieldset>` with a `<legend>`, so its fields are announced with the group name.
 - Messages are text under the control, never colour alone; the message replaces the description while it shows, as the design sample does.
 - `validate()` moves focus to the first invalid control, in reading order, so keyboard and screen-reader users land on the problem.

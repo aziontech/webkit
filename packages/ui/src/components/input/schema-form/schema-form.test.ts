@@ -285,6 +285,15 @@ describe('SchemaForm', () => {
     await expectNoA11yViolations(container)
   })
 
+  it('describes a repeat and a nested object by their descriptions (A7-R1-13)', () => {
+    const view = render(DynamicFields)
+    const sets = view.getAllByRole('group').filter((set) => set.tagName === 'FIELDSET')
+    const rules = sets.find((set) => set.getAttribute('data-path') === 'rules')!
+    expect(rules).toHaveAccessibleDescription(
+      'Checked in order; the first rule that matches the path wins.'
+    )
+  })
+
   it('has no axe violations with messages showing', async () => {
     const form = ref<InstanceType<typeof SchemaForm> | null>(null)
     const { container } = render(

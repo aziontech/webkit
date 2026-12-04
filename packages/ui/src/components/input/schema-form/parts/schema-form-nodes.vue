@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { inject } from 'vue'
+  import { inject, useId } from 'vue'
 
   import { useTranslate } from '../../../../composables/use-translate'
   import * as en from '../../../../locales/en'
@@ -26,6 +26,10 @@
   const { testId, openSections } = ctx
   const { t } = useTranslate({ schemaForm: en.schemaForm })
 
+  const baseId = `schema-form-nodes-${useId()}`
+  const descriptionId = (node: SchemaFormNode) =>
+    node.description ? `${baseId}-${node.path}-description` : undefined
+
   const toggleSection = (node: SchemaFormNode, next: unknown) => {
     if (next === node.path) openSections.add(node.path)
     else openSections.delete(node.path)
@@ -42,9 +46,14 @@
       v-if="node.widget === 'fieldset'"
       :data-path="node.path"
       :data-testid="`${testId}__set`"
+      :aria-describedby="descriptionId(node)"
     >
       <FieldLegend>{{ node.label }}</FieldLegend>
-      <FieldDescription v-if="node.description">{{ node.description }}</FieldDescription>
+      <FieldDescription
+        v-if="node.description"
+        :id="descriptionId(node)"
+        >{{ node.description }}</FieldDescription
+      >
       <FieldGroup>
         <SchemaFormNodes :nodes="node.children" />
       </FieldGroup>
@@ -55,9 +64,14 @@
       :data-path="node.path"
       data-widget="section"
       :data-testid="`${testId}__section`"
+      :aria-describedby="descriptionId(node)"
     >
       <FieldLegend>{{ node.label || t('schemaForm.advanced') }}</FieldLegend>
-      <FieldDescription v-if="node.description">{{ node.description }}</FieldDescription>
+      <FieldDescription
+        v-if="node.description"
+        :id="descriptionId(node)"
+        >{{ node.description }}</FieldDescription
+      >
       <FieldGroup>
         <SchemaFormNodes :nodes="node.children" />
       </FieldGroup>

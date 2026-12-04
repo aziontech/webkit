@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, inject, markRaw } from 'vue'
+  import { computed, inject, markRaw, useId } from 'vue'
 
   import { useTranslate } from '../../../../composables/use-translate'
   import * as en from '../../../../locales/en'
@@ -16,7 +16,7 @@
 
   defineOptions({ name: 'SchemaFormCollection', inheritAttrs: false })
 
-  defineProps<{ node: SchemaFormNode }>()
+  const props = defineProps<{ node: SchemaFormNode }>()
 
   const ctx = inject(SchemaFormInjectionKey)
   if (!ctx) throw new Error('SchemaFormCollection must be used inside SchemaForm.')
@@ -34,6 +34,16 @@
   const { t } = useTranslate({ schemaForm: en.schemaForm })
 
   const newToken = () => markRaw({})
+
+  const baseId = `schema-form-set-${useId()}`
+  const describedBy = computed(() => {
+    const error = errorOf(props.node)
+    const ids = [
+      props.node.description && !error && `${baseId}-description`,
+      error && `${baseId}-error`
+    ]
+    return ids.filter(Boolean).join(' ') || undefined
+  })
 
   const mapErrorsOf = (node: SchemaFormNode) =>
     ctx
@@ -68,12 +78,15 @@
     :data-path="node.path"
     :data-widget="node.widget"
     :data-testid="`${testId}__set`"
+    :aria-describedby="describedBy"
     @focusout="onFocusout(node, $event)"
   >
     <FieldLegend>{{ node.label }}</FieldLegend>
-    <FieldDescription v-if="node.description && !errorOf(node)">{{
-      node.description
-    }}</FieldDescription>
+    <FieldDescription
+      v-if="node.description && !errorOf(node)"
+      :id="`${baseId}-description`"
+      >{{ node.description }}</FieldDescription
+    >
     <AttributeEditor
       key="repeat"
       v-if="node.widget === 'repeat'"
@@ -126,6 +139,7 @@
     />
     <FieldError
       v-if="errorOf(node)"
+      :id="`${baseId}-error`"
       :data-testid="`${testId}__error`"
       >{{ errorOf(node) }}</FieldError
     >
