@@ -150,7 +150,9 @@
   const items = computed<TicketInboxTicket[]>(
     () => props.tickets ?? fallback(sampleTicketsOf(viewKey.value))
   )
-  const viewList = computed<TicketInboxView[]>(() => props.views ?? fallback(sampleViews))
+  const viewList = computed<TicketInboxView[]>(
+    () => props.views ?? (props.loading ? [] : sampleViews)
+  )
   const clock = computed(
     () => props.now ?? (props.tickets || props.loading || props.error ? undefined : sampleNow)
   )

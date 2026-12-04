@@ -33,8 +33,8 @@
       />
       <StatusIndicator
         severity="info"
-        label="Listening…"
-        loading
+        label="Listening"
+        live
       />
       <span
         v-if="spoken"

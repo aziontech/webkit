@@ -37,7 +37,6 @@
   }>()
 
   const { enabled: shortcutsEnabled } = useShortcutsEnabled()
-
   const onShortcut = (event: KeyboardEvent) => {
     if (!props.saving) emit('save', event)
   }

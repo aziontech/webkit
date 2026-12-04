@@ -103,6 +103,7 @@
     </template>
     <template #empty>
       <EmptyState
+        :heading-level="3"
         size="small"
         icon="az az-ticket"
         title="No tickets yet"
