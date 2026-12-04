@@ -1016,6 +1016,15 @@
           "source": "blocks/state/state-async-submit/state-async-submit.vue",
           "variant": "Idle",
           "checksum": "sha256:59d2badd2bce729d65cd997f7c2f1836988d6d27abd0369c40f09431e26b5bd7"
+        },
+        {
+          "path": "src/blocks/async-submit-deployment-logs-card.vue",
+          "source": "blocks/state/state-async-submit/parts/deployment-logs-card.vue",
+          "variant": "Data",
+          "imports": {
+            "../state-async-submit.vue": "./async-submit.vue"
+          },
+          "checksum": "sha256:8370f27422d00e62ac2a65a64254ab211fbc69697c73b4c286e6b89dab0b7206"
         }
       ]
     },
