@@ -10,6 +10,13 @@
 
 * bump fast-uri version from 4.1.0 to 4.1.1 ([#773](https://github.com/aziontech/webkit/issues/773)) ([2f43cbb](https://github.com/aziontech/webkit/commit/2f43cbb0e128fdc8fbea16b6ed04bcf63356b08f))
 
+## [4.6.0](https://github.com/aziontech/webkit/compare/@aziontech/icons@4.5.0...@aziontech/icons@4.6.0) (2026-12-04)
+
+
+### Features
+
+* **icons:** add 20 Marketplace vendor marks and ai-markdown, normalize the ai-cor scale ([#1219](https://github.com/aziontech/webkit/issues/1219)) ([4d1af31](https://github.com/aziontech/webkit/commit/4d1af315a5377b8aa308cdb32e95fe17b017b00c))
+
 ## [4.5.0](https://github.com/aziontech/webkit/compare/@aziontech/icons@4.4.0...@aziontech/icons@4.5.0) (2026-11-17)
 
 
