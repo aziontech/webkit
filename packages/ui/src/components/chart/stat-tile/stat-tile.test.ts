@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
 
 import { expectNoA11yViolations } from '../../../test/axe'
+import ChartCard from '../chart-card/index'
 import StatTile from './stat-tile.vue'
 
 const mount = (props: Record<string, unknown> = {}) =>
@@ -244,10 +245,19 @@ describe('StatTile', () => {
     expect(signed?.textContent).toMatch(/^\+10\.5/)
   })
 
-  describe('StatTile inside a ChartCard', () => {
-    it('lets the card own the only frame', async () => {
-      const MetricPanel = (await import('../../../../examples/chart-card/metric-panel.vue')).default
-      const view = render(MetricPanel)
+  describe('StatTile misplaced inside a ChartCard', () => {
+    it('still draws one frame: the card owns it (A5-F05-4 keeps tiles out of cards)', () => {
+      const view = render({
+        render: () =>
+          h(ChartCard, null, {
+            default: () =>
+              h(
+                ChartCard.Content,
+                { padded: false },
+                { default: () => h(StatTile, { label: 'Requests', value: 1 }) }
+              )
+          })
+      })
       const tiles = view.getAllByTestId('stat-tile')
       expect(tiles.length).toBeGreaterThan(0)
       for (const tile of tiles) expect(tile.hasAttribute('data-carded')).toBe(true)

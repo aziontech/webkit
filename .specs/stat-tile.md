@@ -3,8 +3,8 @@ name: stat-tile
 category: chart
 structure: monolithic
 status: implemented
-checksum: 3014f6576e2b3b997cd86cdbd9a48a0f06047c729942e0e618446f70a43f7d48
-spec_version: 12
+checksum: 91ffd8471bc3f6057b81998e9e19572b432d594f963c9fdbd0b6998c4dd20b80
+spec_version: 13
 created: 2026-10-20
 last_updated: 2026-12-04
 ---
@@ -117,7 +117,7 @@ _No events — a tile is content; wrap it in a link or button to make it interac
 - `data-loading` mirrors `loading`; `data-variant` mirrors `variant` (`mono` | `sans`)
 - `data-grouped` is set when the tile sits in a `StatTileGroup` (injected, no prop): the tile drops its own border, radius and surface, draws its end and bottom edges as the cell dividers, and aligns the delta to the end of the figure row
 - The figure row is laid out from the tile's width alone, never from the figure's: from `var(--container-3xs)` (256px) of tile width the delta stays on the figure line (its label truncates), and below it the delta sits under the figure. A web font arriving after first paint therefore never re-wraps the row and shifts the page
-- `data-carded` is set when the tile sits in a `ChartCard` and not in a group (injected, no prop): the card owns the only frame, so the tile drops its border, radius and surface; use an unpadded `ChartCard.Content`
+- `data-carded` is a fallback, not a placement to build: a tile never sits in a `ChartCard` (decision A5-F05-4; it is its own small surface). If one is placed there anyway, outside a group, the tile sets `data-carded` (injected, no prop) and drops its border, radius and surface, so the frame never doubles
 - `data-trend` on the delta: `good` | `bad` | `flat` — `flat` when the change rounds to zero
 - Responsive: the root is the `@container/stat-tile`; below `@3xs` of the tile the padding tightens to `--spacing-sm`.
 - Server render and hydration: the first render shows the final figure on the server and in the browser, so the two match and the HTML carries the value. The count-up from 0 starts on mount (skipped under `prefers-reduced-motion`); later changes count up from the previous value. The figure box keeps the final figure's width (an invisible copy of it sizes the box), so the count-up never rewraps the row or moves the sparkline.
@@ -135,7 +135,7 @@ _No events — a tile is content; wrap it in a link or button to make it interac
 
 | Region           | Token (TOKENS.md)                                                                                                                                                                     |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| surface          | `var(--bg-surface)`, `var(--border-default)`, `var(--shape-card)`; grouped: no surface, `var(--border-default)` end and bottom dividers; in a ChartCard: no border, radius or surface |
+| surface          | `var(--bg-surface)`, `var(--border-default)`, `var(--shape-card)`; grouped: no surface, `var(--border-default)` end and bottom dividers; misplaced in a ChartCard: no border, radius or surface |
 | label            | `.text-label-sm`, `var(--text-muted)`                                                                                                                                                 |
 | figure           | `mono`: `.text-big-number-sm`; `sans`: `.text-heading-lg`; `var(--text-default)`                                                                                                      |
 | unit             | `mono`: `.text-body-xs`; `sans`: `.text-body-md`; `var(--text-muted)`                                                                                                                 |
