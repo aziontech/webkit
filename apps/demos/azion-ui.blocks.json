@@ -1078,7 +1078,7 @@
             "./parts/collection-controls.vue": "./table-view-collection-controls.vue",
             "./sample": "./table-view.sample"
           },
-          "checksum": "sha256:83f26589e6e21c8d7f8e3ff215cb776678ae3ac21c16de4edb2eeaf63c05dd26"
+          "checksum": "sha256:4f500d73dde563cdf11673a9d28e58e0905c53dc0513e1f9201b61160031f6dd"
         }
       ]
     },

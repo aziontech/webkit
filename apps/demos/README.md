@@ -92,8 +92,10 @@ content changes, which `npx @aziontech/ui diff <file>` lists:
   stops above the demo bar, like `create-ticket` and `onboarding-form` (`h-(--demo-viewport-height)`).
 - `settings-form` is the Preferences page: the General band (full name and email) is dropped, since
   `/profile` owns them, the page is titled Preferences and its first band Time and language.
-- `table-view` stacks its rows on a phone and hands Delete to the page, which opens the shared
-  delete dialog route.
+- `table-view` hands Delete to the page, which opens the shared delete dialog route, so the copy
+  drops the block's own delete dialog (and its `deleting`, `deleteError` and `delete`). It keeps the
+  block's columns: no `stackable` on a resource index, and ID, Domains and Last modified hide on a
+  narrow table (`narrow: false`).
 - `resource-detail` and `edit-resource` share one header and one tab set: the resource name, then
   Overview, Versions, Build, Deployments and Settings. Settings on the detail opens the edit page;
   the edit page asks before a route change drops unsaved edits, as `settings-form` does.
