@@ -331,7 +331,7 @@
                       :src="row.mark.logo"
                       :alt="row.mark.name"
                       loading="lazy"
-                      class="h-full w-auto max-w-28 object-contain brightness-0 [[data-theme=dark]_&]:invert"
+                      class="h-full w-auto max-w-28 object-contain brightness-0 dark:invert"
                     />
                   </span>
                   <ItemTitle>
@@ -426,7 +426,7 @@
                       :src="row.mark.logo"
                       :alt="row.mark.name"
                       loading="lazy"
-                      class="h-full w-auto max-w-full object-contain brightness-0 [[data-theme=dark]_&]:invert"
+                      class="h-full w-auto max-w-full object-contain brightness-0 dark:invert"
                     />
                   </span>
                   <a

@@ -164,7 +164,7 @@
                       aria-hidden="true"
                       :data-invert="template.invertInDark || null"
                       :class="template.icon"
-                      class="text-[1.25rem] leading-none text-(--text-default) data-[invert]:[[data-theme=dark]_&]:invert"
+                      class="text-[1.25rem] leading-none text-(--text-default) data-[invert]:dark:invert"
                     />
                   </span>
                   <div class="flex min-w-0 flex-col gap-(--spacing-2xs)">

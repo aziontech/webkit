@@ -106,13 +106,13 @@
                     :src="item.logo"
                     :alt="item.firmName"
                     decoding="async"
-                    class="h-8 w-auto max-w-40 object-contain hidden [[data-theme=dark]_&]:block"
+                    class="h-8 w-auto max-w-40 object-contain hidden dark:block"
                   />
                   <img
                     :src="item.logoLight"
                     :alt="item.firmName"
                     decoding="async"
-                    class="h-8 w-auto max-w-40 object-contain block [[data-theme=dark]_&]:hidden"
+                    class="h-8 w-auto max-w-40 object-contain block dark:hidden"
                   />
                 </template>
                 <img

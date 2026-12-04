@@ -390,7 +390,7 @@
                   :src="item.mark.logo"
                   :alt="item.mark.name"
                   loading="lazy"
-                  class="h-8 w-auto max-w-40 object-contain brightness-0 [[data-theme=dark]_&]:invert"
+                  class="h-8 w-auto max-w-40 object-contain brightness-0 dark:invert"
                 />
               </div>
               <div class="flex min-w-0 gap-(--spacing-lg) px-(--spacing-xl) py-(--spacing-lg)">

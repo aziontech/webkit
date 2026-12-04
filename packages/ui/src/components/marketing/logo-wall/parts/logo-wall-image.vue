@@ -22,7 +22,7 @@
     loading="lazy"
     decoding="async"
     :class="IMAGE_CLASS"
-    class="data-[theme-file=light]:[[data-theme=dark]_&]:hidden"
+    class="data-[theme-file=light]:dark:hidden"
   />
   <img
     v-if="item.srcDark"
@@ -33,6 +33,6 @@
     loading="lazy"
     decoding="async"
     :class="IMAGE_CLASS"
-    class="hidden [[data-theme=dark]_&]:block"
+    class="hidden dark:block"
   />
 </template>

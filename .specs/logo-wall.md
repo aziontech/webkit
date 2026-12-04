@@ -3,10 +3,10 @@ name: logo-wall
 category: marketing
 structure: monolithic
 status: implemented
-spec_version: 6
-checksum: 80179e257b845b2ce21bf79e00770adb11f8ffd37f4ac546be1fbcd4b4d2015e
+spec_version: 7
+checksum: 1a5bedc44e22156f0b911ee17d3b3b293073ce505f900c685cf2fabc1cda45a2
 created: 2026-09-22
-last_updated: 2026-11-24
+last_updated: 2026-12-04
 ---
 
 # Logo Wall — Component Spec
@@ -95,7 +95,7 @@ The cells are `card-grid` frame cells, so the wall draws the same hairlines and 
 | `ariaLabel` | `string`          | `''`       | false    | Accessible name for the group of marks, announced instead of an unnamed region.                                                                                                                                                                                                                   |
 | `linkLabel` | `string`          | `''`       | false    | Words revealed under a linked mark on hover and focus, and the lead of that link's accessible name. Empty uses the locale catalog (`Read story`).                                                                                                                                                 |
 
-`LogoWallItem` is `{ src: string; srcDark?: string; alt: string; href?: string; shape?: LogoWallShape }`; with `srcDark` set the cell renders both files and the theme (`data-theme="dark"`) reveals one, so a full-colour mark whose ink fades on a dark cell (a deep purple wordmark) ships its reversed file instead, `LogoWallShape` is `'wide' | 'compact'` (`wide` when omitted), and `LogoWallVariant` is `'square' | 'rectangle'`. All three types are exported.
+`LogoWallItem` is `{ src: string; srcDark?: string; alt: string; href?: string; shape?: LogoWallShape }`; with `srcDark` set the cell renders both files and the dark theme, pinned (`data-theme="dark"`) or followed from the system (Tailwind's `dark:` variant from `@aziontech/theme`), reveals one, so a full-colour mark whose ink fades on a dark cell (a deep purple wordmark) ships its reversed file instead, `LogoWallShape` is `'wide' | 'compact'` (`wide` when omitted), and `LogoWallVariant` is `'square' | 'rectangle'`. All three types are exported.
 
 ## Events
 

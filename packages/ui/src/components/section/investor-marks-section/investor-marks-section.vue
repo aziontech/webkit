@@ -96,13 +96,13 @@
                 :src="item.logo"
                 :alt="item.name"
                 decoding="async"
-                class="h-8 w-auto max-w-48 object-contain hidden [[data-theme=dark]_&]:block"
+                class="h-8 w-auto max-w-48 object-contain hidden dark:block"
               />
               <img
                 :src="item.logoLight"
                 :alt="item.name"
                 decoding="async"
-                class="h-8 w-auto max-w-48 object-contain block [[data-theme=dark]_&]:hidden"
+                class="h-8 w-auto max-w-48 object-contain block dark:hidden"
               />
             </template>
             <img
