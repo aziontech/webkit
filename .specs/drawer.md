@@ -3,10 +3,10 @@ name: drawer
 category: overlay
 structure: composition
 status: implemented
-spec_version: 11
-checksum: cac6df865d5a1be976942e8b9ea084dfe3836527f4a43cbd094f3fb96c7563fa
+spec_version: 12
+checksum: a2270921d69696e0010f8ed18c546dcb4611f18c09f444bd6dc8deb618c84684
 created: 2026-05-22
-last_updated: 2026-11-29
+last_updated: 2026-12-04
 ---
 
 # Drawer — Component Spec
@@ -110,14 +110,14 @@ Tree-shaking: `@aziontech/ui/drawer-root` is the root alone (nothing attached), 
 
 ## Props
 
-| Prop          | Type         | Default   | Required | JSDoc                                                                                                                                                                                                                         |
-| ------------- | ------------ | --------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `defaultOpen` | `boolean`    | `false`   | false    | Initial open state when uncontrolled.                                                                                                                                                                                         |
-| `closable`    | `boolean`    | `true`    | false    | Shows the close (X) button at the end of the drawer header. False removes it; Escape and overlay click still follow `dismissible`.                                                                                            |
-| `dismissible` | `boolean`    | `true`    | false    | Light-dismiss: when true, overlay click and Escape close the drawer. It does not govern the close button; see `closable`.                                                                                                     |
-| `modal`       | `boolean`    | `true`    | false    | Renders the overlay, traps focus and locks page scroll. False leaves the page beside the drawer usable: no overlay, no focus trap, no scroll lock, `aria-modal` false; Escape, the close button and focus restore still work. |
-| `side`        | `DrawerSide` | `'end'`   | false    | Edge the drawer panel slides from, in reading direction (`start` or `end`).                                                                                                                                                   |
-| `size`        | `DrawerSize` | `'large'` | false    | Panel width preset: `small` `--container-sm`, `medium` 30% of the screen (at least `--container-md`), `large` 40% of the screen (at least `--container-lg`), the widest and the default. Height is always 100% viewport.      |
+| Prop          | Type         | Default   | Required | JSDoc                                                                                                                                                                                                                                                                                 |
+| ------------- | ------------ | --------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `defaultOpen` | `boolean`    | `false`   | false    | Initial open state when uncontrolled.                                                                                                                                                                                                                                                 |
+| `closable`    | `boolean`    | `true`    | false    | Shows the close (X) button at the end of the drawer header. False removes it; Escape and overlay click still follow `dismissible`.                                                                                                                                                    |
+| `dismissible` | `boolean`    | `true`    | false    | Light-dismiss: when true, overlay click and Escape close the drawer. It does not govern the close button; see `closable`.                                                                                                                                                             |
+| `modal`       | `boolean`    | `true`    | false    | Renders the overlay, traps focus and locks page scroll. False leaves the page beside the drawer usable: no overlay, no focus trap, no scroll lock, `aria-modal` false, the page stays live; Escape (while focus is inside the drawer), the close button and focus restore still work. |
+| `side`        | `DrawerSide` | `'end'`   | false    | Edge the drawer panel slides from, in reading direction (`start` or `end`).                                                                                                                                                                                                           |
+| `size`        | `DrawerSize` | `'large'` | false    | Panel width preset: `small` `--container-sm`, `medium` 30% of the screen (at least `--container-md`), `large` 40% of the screen (at least `--container-lg`), the widest and the default. Height is always 100% viewport.                                                              |
 
 - Two close paths: `dismissible` gates the light-dismiss paths (`Esc`, overlay click); `closable` shows or removes the close (X) button, as Radix and the prop vocabulary separate them. `Drawer.Close` and the context `close()` always close. Tests: `drawer.test.ts` › closable.
 - `modal` (default `true`) is the only way to drop the overlay. Tests: `drawer.test.ts` › modal.
@@ -179,8 +179,8 @@ No element sets an inline `transition` or `animation`, so the `motion-reduce:` c
 ## Accessibility (WCAG 2.1 AA)
 
 - Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)`
-- Keyboard map: `Enter`/`Space` on the trigger opens the drawer and moves focus into it: to the control marked `data-autofocus`, else the first form field (a text input, textarea, select, combobox or spinbutton), else the first focusable control, so a drawer that opens with a form starts in its first field rather than on the close button. Focus is trapped: `Tab` on the last control wraps to the first and `Shift+Tab` on the first wraps to the last. `Escape` closes it and focus returns to the trigger, or, when opened without a `Drawer.Trigger`, to the element that held focus when it opened. An `Escape` pressed while an input method is still composing text belongs to the input method and closes nothing. Tests: `drawer.test.ts` › keyboard map (spec).
-- ARIA: the panel is `role="dialog"` with `aria-modal="true"` (`false` with `:modal="false"`, where focus moves in on open but `Tab` is not trapped), `aria-labelledby` on the `DrawerTitle` id, and `aria-describedby` on the `DrawerDescription` id only while a `DrawerDescription` is mounted.
+- Keyboard map: `Enter`/`Space` on the trigger opens the drawer and moves focus into it: to the control marked `data-autofocus`, else the first form field (a text input, textarea, select, combobox or spinbutton), else the first focusable control, so a drawer that opens with a form starts in its first field rather than on the close button. Focus is trapped: `Tab` on the last control wraps to the first and `Shift+Tab` on the first wraps to the last. `Escape` closes it and focus returns to the trigger, or, when opened without a `Drawer.Trigger`, to the element that held focus when it opened; when that element was removed while the drawer was open, focus goes to the next focusable element after the place it held, else the last one before it. With `:modal="false"`, `Escape` closes the drawer only while focus is inside it, so the key keeps working on the page beside it. An `Escape` pressed while an input method is still composing text belongs to the input method and closes nothing. Tests: `drawer.test.ts` › keyboard map (spec).
+- ARIA: the panel is `role="dialog"` with `aria-modal="true"` (`false` with `:modal="false"`, where focus moves in on open but `Tab` is not trapped); while a modal drawer is open the page behind it is `inert` (every child of `body` that was there when it opened, except live regions and the toast regions), as in `Dialog`, and a non-modal drawer leaves it live. Tests: `drawer.test.ts` › modal. The panel has `aria-labelledby` on the `DrawerTitle` id, and `aria-describedby` on the `DrawerDescription` id only while a `DrawerDescription` is mounted.
 - Nested overlays: every open `DrawerContent` joins the shared overlay layer stack, so only the top layer handles `Escape` and `Tab` trapping: `Escape` in a `ConfirmDialog` opened from the drawer closes the confirm and leaves the drawer open. Tests: `drawer.test.ts` › nested overlays.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including disabled state.
 - `motion-reduce:transition-none` on every animated element.

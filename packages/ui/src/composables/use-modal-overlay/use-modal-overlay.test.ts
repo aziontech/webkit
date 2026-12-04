@@ -72,6 +72,30 @@ describe('useModalOverlay', () => {
     fixed.scope.stop()
   })
 
+  it('leaves Escape alone while not modal and focus is outside the overlay', () => {
+    const modeless = setup(true, false)
+    expect(pressEscape().defaultPrevented).toBe(false)
+    expect(modeless.overlay.dismiss).not.toHaveBeenCalled()
+    modeless.scope.stop()
+  })
+
+  it('moves focus to the next stop when the trigger was removed while open', async () => {
+    const shown = setup()
+    const list = document.createElement('div')
+    document.body.append(list)
+    const trigger = document.createElement('button')
+    const next = document.createElement('button')
+    list.append(trigger, next)
+    shown.overlay.triggerEl.value = trigger
+    trigger.remove()
+    shown.open.value = false
+    await nextTick()
+    await nextTick()
+    expect(document.activeElement).toBe(next)
+    shown.scope.stop()
+    list.remove()
+  })
+
   it('stops listening when its scope is disposed', () => {
     const { overlay, scope } = setup()
     scope.stop()

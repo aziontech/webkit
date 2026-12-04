@@ -665,6 +665,51 @@ describe('Dialog', () => {
     })
   })
 
+  describe('page behind the modal (UI SDK, R2-A-1)', () => {
+    it('makes the page behind inert while open and live again on close', async () => {
+      const { container } = render(composed({ defaultOpen: true }))
+      await settle()
+      const page = container.closest('body > *') as HTMLElement
+      expect(page.hasAttribute('inert')).toBe(true)
+      expect(byTestId('dialog-content__portal')!.closest('[inert]')).toBeNull()
+      await fireEvent.keyDown(document, { key: 'Escape' })
+      await settle()
+      expect(page.hasAttribute('inert')).toBe(false)
+    })
+
+    it('moves focus to the next stop when the trigger was removed while open', async () => {
+      const rows = defineComponent({
+        components: { Dialog, DialogTrigger, DialogContent, DialogTitle, DialogClose },
+        setup() {
+          const names = ref(['alpha', 'beta'])
+          return { names }
+        },
+        template: `
+        <ul>
+          <li v-for="name in names" :key="name">
+            <Dialog>
+              <DialogTrigger><button type="button" :data-testid="'delete-' + name">Delete {{ name }}</button></DialogTrigger>
+              <DialogContent>
+                <DialogTitle>Delete {{ name }}</DialogTitle>
+                <button type="button" :data-testid="'confirm-' + name" @click="names = names.filter((n) => n !== name)">Confirm</button>
+              </DialogContent>
+            </Dialog>
+          </li>
+        </ul>
+      `
+      })
+      render(rows)
+      await settle()
+      await fireEvent.click(byTestId('delete-alpha')!)
+      await settle()
+      await fireEvent.click(byTestId('confirm-alpha')!)
+      await settle()
+      await vi.waitFor(() => {
+        expect(document.activeElement).toBe(byTestId('delete-beta'))
+      })
+    })
+  })
+
   describe('closable (the close button, separate from light-dismiss)', () => {
     it('renders the close button at the end of the header by default', async () => {
       render(composed({ defaultOpen: true }))

@@ -26,11 +26,11 @@ Same: `Enter`/`Space` on the trigger opens; focus moves in (marked control, then
 first focusable); `Tab` wraps inside; `Escape` closes only the topmost and returns focus to the
 trigger; a backdrop press closes and returns focus; nested dialogs.
 
-| UI SDK                                                         | Ours                              | Gap                                                  | Result                                                                                      |
-| -------------------------------------------------------------- | --------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `Escape` while an input method is composing keeps it open      | closed the dialog mid-composition | CJK input lost the dialog                            | **Fixed** in `use-modal-overlay`; `confirm-dialog.test.ts` › ignores Escape while composing |
-| The page outside a modal is `inert`                            | `aria-modal` only                 | some screen readers can still browse the page behind | **Left** (R1-L4-L1)                                                                         |
-| Closing after the trigger is gone moves focus to the next stop | focus falls to `body`             | rare (a row deleted from its own dialog)             | **Left** (R1-L4-L1)                                                                         |
+| UI SDK                                                         | Ours                              | Gap                                                  | Result                                                                                                            |
+| -------------------------------------------------------------- | --------------------------------- | ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `Escape` while an input method is composing keeps it open      | closed the dialog mid-composition | CJK input lost the dialog                            | **Fixed** in `use-modal-overlay`; `confirm-dialog.test.ts` › ignores Escape while composing                       |
+| The page outside a modal is `inert`                            | `aria-modal` only                 | some screen readers can still browse the page behind | **Fixed** in R2 (R2-A-1, `use-inert-outside`); `dialog.test.ts` › makes the page behind inert while open          |
+| Closing after the trigger is gone moves focus to the next stop | focus falls to `body`             | rare (a row deleted from its own dialog)             | **Fixed** in R2 (R2-A-1); `dialog.test.ts` › moves focus to the next stop when the trigger was removed while open |
 
 ### Alert dialog (`confirm-dialog`)
 
@@ -46,11 +46,11 @@ Same: `alertdialog` role; opens on the least destructive action (Cancel); `Tab` 
 
 Same as Dialog, including the IME fix (shared `use-modal-overlay`).
 
-| UI SDK                                                  | Ours                      | Gap                 | Result              |
-| ------------------------------------------------------- | ------------------------- | ------------------- | ------------------- |
-| Handle with snap points (`Enter`, arrows, `Home`/`End`) | no handle, no snap points | feature not offered | **Kept** (UI-07)    |
-| Non-modal: `Escape` closes only while focus is inside   | closes from anywhere      | minor               | **Left** (R1-L4-L1) |
-| Page behind a modal drawer is `inert`                   | `aria-modal` only         | as Dialog           | **Left** (R1-L4-L1) |
+| UI SDK                                                  | Ours                      | Gap                 | Result                                                                                                  |
+| ------------------------------------------------------- | ------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------- |
+| Handle with snap points (`Enter`, arrows, `Home`/`End`) | no handle, no snap points | feature not offered | **Kept** (UI-07)                                                                                        |
+| Non-modal: `Escape` closes only while focus is inside   | closes from anywhere      | minor               | **Fixed** in R2 (R2-A-1); `drawer.test.ts` › false: Escape closes only while focus is inside the drawer |
+| Page behind a modal drawer is `inert`                   | `aria-modal` only         | as Dialog           | **Fixed** in R2 (R2-A-1); `drawer.test.ts` › true makes the page behind inert while open                |
 
 ### Popover (`popover`)
 

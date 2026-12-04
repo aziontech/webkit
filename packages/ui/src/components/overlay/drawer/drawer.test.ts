@@ -570,6 +570,35 @@ describe('Drawer', () => {
         expect(document.activeElement).toBe(opener)
       })
     })
+
+    it('false: Escape closes only while focus is inside the drawer, and the page stays live', async () => {
+      const view = render(nonModal())
+      await settle()
+      await fireEvent.click(view.getByRole('button', { name: 'Open assistant' }))
+      await settle()
+      const pageAction = view.getByRole('button', { name: 'Page action' })
+      expect(pageAction.closest('[inert]')).toBeNull()
+      pageAction.focus()
+      await fireEvent.keyDown(document, { key: 'Escape' })
+      await settle()
+      expect(view.getByTestId('drawer').getAttribute('data-state')).toBe('open')
+
+      panel()!.querySelector<HTMLElement>('button')!.focus()
+      await fireEvent.keyDown(document, { key: 'Escape' })
+      await settle()
+      expect(view.getByTestId('drawer').getAttribute('data-state')).toBe('closed')
+    })
+
+    it('true makes the page behind inert while open', async () => {
+      const view = render(composed({ defaultOpen: true }))
+      await settle()
+      const page = view.container.closest('body > *') as HTMLElement
+      expect(page.hasAttribute('inert')).toBe(true)
+      expect(panel()!.closest('[inert]')).toBeNull()
+      await fireEvent.keyDown(document, { key: 'Escape' })
+      await settle()
+      expect(page.hasAttribute('inert')).toBe(false)
+    })
   })
 
   describe('unmounted while open', () => {

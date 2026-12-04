@@ -3,13 +3,13 @@ name: dialog
 category: overlay
 structure: composition
 status: implemented
-spec_version: 10
+spec_version: 11
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=482-935
   node_id: 482:935
-checksum: ebabc130b3b09d9aa97b86f6ea1154475e175d0e0d3b03b35c89dbc6e623e37f
+checksum: 8f578a2c83ffa263eab5c9e547e54c31cbdaddd86ae93a6b0d8c42287a1cc23b
 created: 2026-05-22
-last_updated: 2026-11-27
+last_updated: 2026-12-04
 ---
 
 # Dialog — Component Spec
@@ -176,8 +176,8 @@ No element sets an inline `transition` or `animation` (an inline style beats the
 ## Accessibility (WCAG 2.1 AA)
 
 - Visible focus: `focus-visible:ring-2 focus-visible:ring-(--ring-color) focus-visible:ring-offset-2 focus-visible:ring-offset-(--bg-canvas)`
-- Keyboard map: `Enter`/`Space` on the trigger opens the dialog and moves focus into it: to the control marked `data-autofocus`, else the first form field (a text input, textarea, select, combobox or spinbutton), else the first focusable control, so a dialog that opens with a form starts in its first field rather than on the close button. Focus is trapped: `Tab` on the last control wraps to the first and `Shift+Tab` on the first wraps to the last. `Escape` closes it (unless the consumer blocks dismissal) and focus returns to the trigger; when the dialog was opened without a `Dialog.Trigger` (controlled `v-model:open`), focus returns to whatever element held it when the dialog opened. An `Escape` pressed while an input method is still composing text belongs to the input method and closes nothing. A `DialogContent` with `role="alertdialog"` ignores presses on the backdrop (the alert dialog pattern); `Escape` still closes it. Tests: `dialog.test.ts` › keyboard map (spec).
-- ARIA: the panel is `role="dialog"` with `aria-modal="true"`, `aria-labelledby` on the `DialogTitle` id, and `aria-describedby` on the `DialogDescription` id **only while a `DialogDescription` is mounted** (it registers itself, as in `Popover`), so the dialog never references a missing id. A consumer `role` passed to `DialogContent` (for example `role="alertdialog"` from `ConfirmDialog`) replaces `dialog`.
+- Keyboard map: `Enter`/`Space` on the trigger opens the dialog and moves focus into it: to the control marked `data-autofocus`, else the first form field (a text input, textarea, select, combobox or spinbutton), else the first focusable control, so a dialog that opens with a form starts in its first field rather than on the close button. Focus is trapped: `Tab` on the last control wraps to the first and `Shift+Tab` on the first wraps to the last. `Escape` closes it (unless the consumer blocks dismissal) and focus returns to the trigger; when the dialog was opened without a `Dialog.Trigger` (controlled `v-model:open`), focus returns to whatever element held it when the dialog opened. When that element was removed while the dialog was open (a row deleted from its own dialog), focus goes to the next focusable element after the place it held, else the last one before it. An `Escape` pressed while an input method is still composing text belongs to the input method and closes nothing. A `DialogContent` with `role="alertdialog"` ignores presses on the backdrop (the alert dialog pattern); `Escape` still closes it. Tests: `dialog.test.ts` › keyboard map (spec).
+- ARIA: the panel is `role="dialog"` with `aria-modal="true"`, and while it is open the page behind it is `inert` (every child of `body` that was there when it opened, except live regions and the toast regions; layers teleported from inside the dialog stay live), so a screen reader's browse mode cannot reach it either. Tests: `dialog.test.ts` › page behind the modal. The panel has `aria-labelledby` on the `DialogTitle` id, and `aria-describedby` on the `DialogDescription` id **only while a `DialogDescription` is mounted** (it registers itself, as in `Popover`), so the dialog never references a missing id. A consumer `role` passed to `DialogContent` (for example `role="alertdialog"` from `ConfirmDialog`) replaces `dialog`.
 - Nested overlays: every open `DialogContent` joins the shared overlay layer stack (`composables/use-overlay-layer`). Only the top layer handles `Escape` and `Tab` trapping, so `Escape` in a dialog opened from a `Drawer` closes the dialog only, and a `Popover` teleported out of a dialog keeps its own `Tab` containment. Tests: `dialog.test.ts` › nested overlays.
 - Contrast ≥4.5:1 (text) / ≥3:1 (large + icons), including disabled state.
 - `motion-reduce:transition-none` on every animated element; nothing sets the transition inline. Tests: `dialog-motion.test.ts`.

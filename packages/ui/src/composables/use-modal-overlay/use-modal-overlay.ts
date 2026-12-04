@@ -9,7 +9,9 @@ import {
   watch
 } from 'vue'
 
+import { placeOf, tabbableNearPlace } from '../../utils/tabbable'
 import { useFocusTrap } from '../use-focus-trap'
+import { useInertOutside } from '../use-inert-outside'
 import { useOverlayLayer } from '../use-overlay-layer'
 import { type OverlayMotionState, useOverlayPresence } from '../use-overlay-presence'
 
@@ -70,19 +72,39 @@ export function useModalOverlay(
     initialFocus: 'field'
   })
 
+  useInertOutside(contentEl, () => isOpen.value && isModal.value)
+
+  const focusOutside = () => {
+    const el = toValue(contentEl)
+    return !el?.contains(defaultDocument?.activeElement ?? null)
+  }
+
   useEventListener(defaultDocument, 'keydown', (event: globalThis.KeyboardEvent) => {
     if (!isOpen.value || event.key !== 'Escape' || event.defaultPrevented) return
     if (!isTop.value || event.isComposing) return
     if (!overlay?.dismissible) return
+    if (!isModal.value && focusOutside()) return
     event.preventDefault()
     overlay.dismiss()
   })
 
+  const returnTarget = () => overlay?.triggerEl.value ?? overlay?.returnFocusEl.value ?? null
+  let returnPlace: globalThis.Range | null = null
+  watch(
+    () => (isOpen.value ? returnTarget() : null),
+    (target) => {
+      if (target) returnPlace = placeOf(target)
+    },
+    { immediate: true, flush: 'sync' }
+  )
+
   watch(isOpen, async (open, wasOpen) => {
     if (open || !wasOpen || !overlay) return
     await nextTick()
-    const target = overlay.triggerEl.value ?? overlay.returnFocusEl.value
+    const target = returnTarget()
     if (target?.isConnected) target.focus()
+    else tabbableNearPlace(returnPlace, toValue(contentEl) ?? null)?.focus()
+    returnPlace = null
   })
 
   const onBackdropClick = () => {
