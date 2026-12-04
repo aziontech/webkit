@@ -160,6 +160,17 @@ describe('CompetitorComparisonSection', () => {
     expect(getByText('Security').classList.contains('border-(--primary)')).toBe(true)
   })
 
+  it('sticks the category heads under the column heads from the layout sticky offset', () => {
+    const { getByRole, getByText } = band()
+
+    const head = getByRole('columnheader', { name: 'Capability' })
+    const group = getByText('Security').closest('th') as HTMLElement
+    expect(head.classList.contains('top-(--layout-sticky-top)')).toBe(true)
+    expect(group.className).toContain(
+      'top-[calc(var(--layout-sticky-top)+var(--competitor-comparison-section-head))]'
+    )
+  })
+
   it('renders a Hint only for a capability with a definition', async () => {
     const { getByRole } = band()
 

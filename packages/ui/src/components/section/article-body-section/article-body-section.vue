@@ -443,7 +443,7 @@
               class="hidden lg:col-start-3 lg:row-span-3 lg:row-start-1 lg:block"
             >
               <div
-                class="sticky top-[calc(3.5rem+var(--spacing-xl))] max-h-[calc(100dvh-3.5rem-var(--spacing-xl))] overflow-y-auto pb-(--spacing-lg)"
+                class="sticky top-[calc(var(--layout-sticky-top)+var(--spacing-xl))] max-h-[calc(100dvh-var(--layout-sticky-top)-var(--spacing-xl))] overflow-y-auto pb-(--spacing-lg)"
               >
                 <DocTableOfContents
                   :items="headings"

@@ -233,7 +233,7 @@
       flush
       borders="y"
       marks="bottom"
-      class="hidden lg:block [--media-scroll-top:3.5rem] [--media-scroll-align:stretch]"
+      class="hidden lg:block [--media-scroll-top:var(--layout-sticky-top)] [--media-scroll-align:stretch]"
     >
       <MediaScroll :items="items">
         <template #media="{ index, active }">
