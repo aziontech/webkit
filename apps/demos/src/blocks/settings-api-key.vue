@@ -11,9 +11,9 @@
   import Subheader from '@aziontech/ui/subheader'
   import { computed, nextTick, ref, useId, watch } from 'vue'
 
+  import { sampleProviders, sampleSavedKeys } from './settings-api-key.sample'
   import ApiKeyActions from './settings-api-key-api-key-actions.vue'
   import ApiKeyStatusRow from './settings-api-key-api-key-status-row.vue'
-  import { sampleProviders, sampleSavedKeys } from './settings-api-key.sample'
 
   /** An external service or integration the reader can connect with an API key. */
   export interface SettingsApiKeyProvider {
