@@ -3,10 +3,10 @@ name: tracker
 category: chart
 structure: monolithic
 status: implemented
-spec_version: 9
+spec_version: 10
 created: 2026-11-10
-last_updated: 2026-11-27
-checksum: 167fc3831bac11fd1cfdac8e5405fea929bae9d714eaed07b0e2ff3f31b13923
+last_updated: 2026-12-04
+checksum: 36ec3bc61edcc95496f8d0a22fedd7f3eedbf3edaeae546eda82351107d7f444
 ---
 
 # Tracker — Component Spec
@@ -111,6 +111,7 @@ The function props (`formatValue`) and the events stay Vue. `DocMarkdown` and th
 - `data-loading` mirrors `loading`
 - `data-severity` on each block: `success` | `warning` | `danger` | `info` | `none`
 - `data-active` on the active block; `data-dimmed` on every other block while one is active
+- New `items` keep the active block (a poll that returns the same periods leaves the readout and `v-model:active-index` alone); it clears to `null` only when its index no longer exists or the item at that index has a different `id`
 - `data-state="open|closed"` on the readout: `open` while a block is active; `data-moving` while it follows from one block to the next
 
 - Its root carries `data-plain-ground`: it is content that must sit on a plain ground, so a `Texture` beside it hides itself, and the texture-backdrop check blocks placing it on a textured band (a texture is a backdrop for text only, RV-T2-1).

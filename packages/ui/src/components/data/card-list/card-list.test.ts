@@ -29,7 +29,7 @@ describe('CardList', () => {
     const view = render(CardList, { props: { items, selectionMode: 'multiple' }, slots })
     await fireEvent.click(view.getByRole('checkbox', { name: 'Bravo' }))
     expect(view.emitted()['update:selectedKeys']?.at(-1)).toEqual([['b']])
-    await fireEvent.click(view.getByLabelText('Select all items'))
+    await fireEvent.click(view.getByLabelText('Select all on this page'))
     expect(view.emitted()['update:selectedKeys']?.at(-1)).toEqual([['a', 'b', 'c']])
     expect(
       view.getAllByTestId('card-list__card').every((c) => c.hasAttribute('data-selected'))
@@ -42,7 +42,7 @@ describe('CardList', () => {
     const cards = view.getAllByTestId('card-list__card')
     expect(cards.length).toBeGreaterThan(0)
     expect(cards.length).toBeLessThan(many.length)
-    await fireEvent.click(view.getByLabelText('Select all items'))
+    await fireEvent.click(view.getByLabelText('Select all on this page'))
     expect(view.emitted()['update:selectedKeys']?.at(-1)).toEqual([many.map((item) => item.id)])
   })
 
@@ -135,7 +135,7 @@ describe('CardList', () => {
 
   it('keeps the selection across pages with useCollection', async () => {
     const view = render(Selectable)
-    await fireEvent.click(view.getByLabelText('Select all items'))
+    await fireEvent.click(view.getByLabelText('Select all on this page'))
     expect(view.getByRole('status').textContent).toContain('6 selected')
     await fireEvent.click(view.getByRole('button', { name: 'Next page' }))
     await fireEvent.click(view.getByRole('checkbox', { name: 'Edge node 7' }))

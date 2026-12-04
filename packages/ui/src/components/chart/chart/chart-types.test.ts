@@ -1,6 +1,6 @@
 import { fireEvent, render } from '@testing-library/vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { h } from 'vue'
+import { h, nextTick } from 'vue'
 
 import { announced } from '../../../test/announcer'
 import { expectNoA11yViolations } from '../../../test/axe'
@@ -175,6 +175,73 @@ describe('Chart', () => {
         clientY: y,
         pointerId: 1
       })
+      expect(onRange).toHaveBeenLastCalledWith([1, 3])
+    })
+
+    it('fires no point-click after a drag that selected a span', async () => {
+      const onRange = vi.fn()
+      const onPointClick = vi.fn()
+      const view = mount({ 'onUpdate:range': onRange, onPointClick }, () => [
+        h(ChartBrush),
+        h(ChartBar)
+      ])
+      await measured(view)
+      const plot = plotOf(view)
+      const rect = plot.getBoundingClientRect()
+      const y = rect.top + 20
+      const end = { clientX: rect.left + rect.width / 2 - 4, clientY: y, pointerId: 1 }
+      await fireEvent.pointerDown(plot, {
+        clientX: rect.right - 4,
+        clientY: y,
+        button: 0,
+        pointerId: 1
+      })
+      await fireEvent.pointerMove(plot, end)
+      await fireEvent.pointerUp(plot, end)
+      await fireEvent.click(plot, end)
+      expect(onRange).toHaveBeenLastCalledWith([1, 3])
+      expect(onPointClick).not.toHaveBeenCalled()
+      await fireEvent.pointerDown(plot, { ...end, button: 0 })
+      await fireEvent.pointerUp(plot, end)
+      await fireEvent.click(plot, end)
+      expect(onPointClick).toHaveBeenCalledTimes(1)
+    })
+
+    it('a touch tap with a brush reads the point and selects nothing; a touch drag selects', async () => {
+      const onRange = vi.fn()
+      const indexes: Array<number | null> = []
+      const view = mount(
+        {
+          'onUpdate:range': onRange,
+          'onUpdate:activeIndex': (i: number | null) => indexes.push(i)
+        },
+        () => [h(ChartBrush), h(ChartBar)]
+      )
+      await measured(view)
+      const plot = plotOf(view)
+      const rect = plot.getBoundingClientRect()
+      const y = rect.top + 20
+      const touch = (type: string, clientX: number) =>
+        plot.dispatchEvent(
+          new PointerEvent(type, {
+            clientX,
+            clientY: y,
+            pointerType: 'touch',
+            pointerId: 2,
+            button: 0,
+            bubbles: true
+          })
+        )
+      touch('pointerdown', rect.right - 4)
+      touch('pointerup', rect.right - 4)
+      await nextTick()
+      expect(indexes.at(-1)).toBe(3)
+      expect(onRange).not.toHaveBeenCalled()
+
+      touch('pointerdown', rect.right - 4)
+      touch('pointermove', rect.left + rect.width / 2 - 4)
+      touch('pointerup', rect.left + rect.width / 2 - 4)
+      await nextTick()
       expect(onRange).toHaveBeenLastCalledWith([1, 3])
     })
 

@@ -56,7 +56,7 @@
   export interface CodeEditorProps {
     /** Monaco language id (`javascript`, `typescript`, `json`, `sql`, `lua`, `yaml`…). The plain editor ignores it. */
     language?: string
-    /** Loads Monaco lazily, e.g. `() => import('monaco-editor')`; without it the plain editor is the editor. */
+    /** Loads Monaco lazily, e.g. `() => import('monaco-editor')`; without it the plain editor is the editor. Read once, at mount. */
     loader?: () => Promise<CodeEditorMonacoModule>
     /** The code can be read, selected and copied but not changed. */
     readonly?: boolean
@@ -64,7 +64,7 @@
     disabled?: boolean
     /** Paints the danger border; also set by a surrounding `Field`. */
     invalid?: boolean
-    /** Shows `original` beside the value as a side-by-side diff. */
+    /** Shows `original` beside the value as a side-by-side diff. A change remounts Monaco. */
     diff?: boolean
     /** The left side of the diff. */
     original?: string
@@ -80,7 +80,7 @@
     showLineNumbers?: boolean
     /** Zero-pads line numbers to two digits (01, 02…), as the console's full-page function and arguments editors do. */
     padLineNumbers?: boolean
-    /** Model path for Monaco language services (`index.ts`, `args.json`). */
+    /** Model path for Monaco language services (`index.ts`, `args.json`). A change remounts Monaco. */
     path?: string
     /** JSON Schema the value is checked against when `language` is `json` and Monaco is loaded. */
     schema?: Record<string, unknown>
@@ -205,6 +205,7 @@
         modified: `${name}, ${t('codeEditor.modified')}`
       }
     },
+    a11y: { id: controlId, describedBy, invalid: isInvalid, disabled: isDisabled },
     ready: (instance) => emit('ready', instance),
     failed: (error) => emit('load-error', error),
     changed: (markers) => emit('markers-change', markers)

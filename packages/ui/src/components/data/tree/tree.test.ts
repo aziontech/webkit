@@ -1,7 +1,7 @@
 import '../../../test/reflow.css'
 
 import userEvent from '@testing-library/user-event'
-import { render } from '@testing-library/vue'
+import { fireEvent, render } from '@testing-library/vue'
 import { describe, expect, it, vi } from 'vitest'
 import { userEvent as browserUser } from 'vitest/browser'
 import { defineComponent, h, nextTick, ref } from 'vue'
@@ -657,6 +657,19 @@ describe('Tree', () => {
       await userEvent.type(view.getByRole('textbox'), 'other{Escape}')
       expect(onRename).toHaveBeenCalledTimes(1)
       expect(view.queryByRole('textbox')).toBeNull()
+    })
+
+    it('keeps the rename open on Enter and Escape while an IME is composing', async () => {
+      const onRename = vi.fn()
+      const view = mount({ editable: true, onRename })
+      node(view.container, 'azion.config.js').focus()
+      await userEvent.keyboard('{F2}')
+      const field = view.getByRole('textbox')
+      await fireEvent.keyDown(field, { key: 'Enter', isComposing: true })
+      await fireEvent.keyDown(field, { key: 'Escape', isComposing: true })
+      await fireEvent.keyDown(field, { key: 'Enter', keyCode: 229 })
+      expect(onRename).not.toHaveBeenCalled()
+      expect(view.getByRole('textbox')).toBe(field)
     })
 
     it('submits a rename on blur, ignores an unchanged label, and needs editable', async () => {

@@ -3,9 +3,9 @@ name: trace
 category: code
 structure: monolithic
 status: implemented
-spec_version: 12
+spec_version: 13
 template: 2
-checksum: 3aae65cc097ad6f8738adf5536782cd2da78c70aab9c102eedeb7546d4c82112
+checksum: a3b887013d3a050a95cd2322bcf71a3d5bd6f30f16ee0ee4ceac5f55b90f4f35
 created: 2026-11-11
 last_updated: 2026-12-04
 ---
@@ -146,7 +146,7 @@ _none_ — the search, the axis, the rows and the details are fixed parts.
 | row dividers, grid    | `var(--border-muted)`                                                                                     |
 | hovered row           | `var(--bg-hover)`                                                                                         |
 | selected row          | `var(--bg-selected)`                                                                                      |
-| bars                  | `var(--info)`, `var(--success)`, `var(--danger)`, `var(--warning)` with their `-border` and `-foreground` |
+| bars                  | `var(--info)`, `var(--success)`, `var(--danger)`, `var(--warning)` with their `-border` and `-foreground` (the label inside a bar); a duration beside a bar `var(--text-default)`, `var(--text-danger)` when failed; the failure message in the details `var(--text-danger)` |
 | details band          | `var(--bg-canvas)`                                                                                        |
 | minimap track, window | `var(--bg-canvas)`; window `var(--bg-selected)` at 40% with a `var(--border-selected)` edge               |
 | event marker          | `var(--text-default)` with a `var(--bg-surface)` ring                                                     |
@@ -171,7 +171,7 @@ _none_ — the search, the axis, the rows and the details are fixed parts.
 - Event markers are decorative; a row with events is named with their count, and the details list each event with its time. The slowest flag is named in the row (`Slowest`) and shown as a Tag in the details. The critical path lines are decorative; a span on the path is named in its row (`Critical path`), shown as a Tag in the details with its time on the path, so the path never depends on the line alone.
 - Rows are 36 px high (44 px on `pointer: coarse`).
 - Colour is never the only signal: a failed span also carries an icon in the row and a Failed tag in the details.
-- Contrast ≥4.5:1 from the semantic text tokens; duration labels use the `-foreground` tokens of their status.
+- Contrast ≥4.5:1 from the semantic text tokens; a duration inside its bar uses the `-foreground` token of its status (text on its own fill); beside the bar, on the surface, it is `--text-default` or `--text-danger`, as is the failure message in the details, never a `-foreground`.
 - WAI-ARIA patterns: `treegrid` (the waterfall and tree views, focus on rows). Each is checked by its shared pattern check (`src/test/patterns`) from the component test, by keyboard in left-to-right, right-to-left and on markup hydrated from a server render.
 
 ## Internationalization

@@ -1,7 +1,9 @@
-import { fireEvent, render } from '@testing-library/vue'
+import userEvent from '@testing-library/user-event'
+import { fireEvent, render, waitFor, within } from '@testing-library/vue'
 import { describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
 
+import WithControls from '../../../../examples/chart-card/with-controls.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import Chart, { ChartLine } from '../chart/index'
 import ChartCard, {
@@ -115,6 +117,18 @@ describe('ChartCard', () => {
     expect(view.getByTestId('chart-card-resize-handle').classList).toContain(
       'pointer-coarse:before:-inset-2.5'
     )
+  })
+
+  it('shows the resize cursor that matches its corner in both directions', async () => {
+    const cursor = async (dir: 'ltr' | 'rtl'): Promise<string> => {
+      const view = render({ render: () => h('div', { dir }, [card({ resizable: true })]) })
+      await nextTick()
+      const value = getComputedStyle(view.getByTestId('chart-card-resize-handle')).cursor
+      view.unmount()
+      return value
+    }
+    expect(await cursor('ltr')).toBe('nwse-resize')
+    expect(await cursor('rtl')).toBe('nesw-resize')
   })
 
   it('emits move with the event first and the direction second from the drag handle', async () => {
@@ -314,5 +328,23 @@ describe('ChartCard', () => {
       expect(view.queryByRole('region')).toBeNull()
       expect(view.queryByRole('heading')).toBeNull()
     })
+  })
+
+  it('wires every item of the With controls example menu', async () => {
+    const view = render(WithControls)
+    const menu = async (role: 'menuitem' | 'menuitemcheckbox', name: RegExp) => {
+      await userEvent.click(view.getByRole('button', { name: 'More options' }))
+      return within(document.body).findByRole(role, { name })
+    }
+    await userEvent.click(await menu('menuitemcheckbox', /Show mean line/))
+    await waitFor(() => expect(view.container.textContent).toContain('Mean 65'))
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+    await userEvent.keyboard('{Escape}')
+    await userEvent.click(await menu('menuitem', /Export CSV/))
+    await waitFor(() =>
+      expect(view.getByTestId('with-controls-status').textContent).toBe('Exported xss.csv')
+    )
+    expect(click).toHaveBeenCalled()
+    click.mockRestore()
   })
 })

@@ -341,7 +341,7 @@ export const ptBR: Messages = {
   },
   cardList: {
     label: 'Itens',
-    selectAll: 'Selecionar todos os itens',
+    selectAll: 'Selecionar tudo nesta página',
     emptyTitle: 'Nenhum item ainda',
     emptyDescription: 'Os itens que você criar aparecem aqui.',
     errorTitle: 'Não foi possível carregar os itens',
@@ -391,7 +391,8 @@ export const ptBR: Messages = {
     added: 'Adicionada',
     removed: 'Removida',
     original: 'Original',
-    modified: 'Modificado'
+    modified: 'Modificado',
+    plainText: 'Texto'
   },
   codeEditor: {
     label: 'Editor de código',

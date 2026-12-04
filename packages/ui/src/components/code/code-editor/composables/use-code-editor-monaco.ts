@@ -2,6 +2,14 @@ import { nextTick, onMounted, onScopeDispose, readonly, type Ref, shallowRef, wa
 
 import type { CodeEditorMarker, CodeEditorMode } from '../code-editor.vue'
 import {
+  applyMonacoA11y,
+  type EditorPlace,
+  type MonacoA11y,
+  monacoPlace,
+  plainPlace,
+  restorePlace
+} from '../lib/monaco-a11y'
+import {
   applyMarkers,
   applySchema,
   createSession,
@@ -21,6 +29,8 @@ import {
   themeFromTokens
 } from '../monaco'
 
+type Reading<T> = Readonly<Ref<T>>
+
 export interface UseCodeEditorMonacoOptions {
   rootEl: Readonly<Ref<HTMLElement | null>>
   hostEl: Readonly<Ref<HTMLElement | null>>
@@ -38,10 +48,23 @@ export interface UseCodeEditorMonacoOptions {
   schema: () => Record<string, unknown> | undefined
   options: () => Record<string, unknown>
   labels: () => { original: string; modified: string }
+  a11y: {
+    id: Reading<string | undefined>
+    describedBy: Reading<string>
+    invalid: Reading<boolean>
+    disabled: Reading<boolean>
+  }
   ready: (editor: unknown) => void
   failed: (error: unknown) => void
   changed: (markers: CodeEditorMarker[]) => void
 }
+
+const a11yOf = (options: UseCodeEditorMonacoOptions): MonacoA11y => ({
+  id: options.a11y.id.value,
+  describedBy: options.a11y.describedBy.value,
+  invalid: options.a11y.invalid.value,
+  disabled: options.a11y.disabled.value
+})
 
 async function load(loader: () => Promise<CodeEditorMonacoModule>): Promise<CodeEditorMonaco> {
   const module = await loader()
@@ -95,6 +118,7 @@ function startSession(
     options: { ...options.options(), ...fontFromTokens(root), theme: CODE_EDITOR_THEME }
   })
   labelSides(current, options.labels())
+  applyMonacoA11y(current.editor, a11yOf(options))
   const subscription = current.mainModel?.onDidChangeContent(() => {
     const value = current.mainModel?.getValue() ?? ''
     current.editorValue = value
@@ -114,26 +138,65 @@ export interface UseCodeEditorMonacoReturn {
   refresh: () => void
 }
 
+interface MonacoLive {
+  session: MonacoSession | null
+  stopTheme: () => void
+}
+
+// `diff` and `path` pick the editor kind and the model URI at mount: a change remounts Monaco on
+// the same module, keeping the caret, the scroll and the focus. The Field wiring follows the
+// field: a new error, description or disabled state.
+function useMonacoFollow(
+  options: UseCodeEditorMonacoOptions,
+  live: MonacoLive,
+  editor: Readonly<Ref<CodeEditorMonacoEditor | null>>,
+  start: (session: MonacoSession, place: EditorPlace) => void
+): void {
+  watch([options.diff, options.path], async () => {
+    const current = live.session
+    if (!current || options.mode.value !== 'monaco') return
+    const place = monacoPlace(options.rootEl.value, editor.value)
+    live.stopTheme()
+    disposeSession(current, options.schemaUri)
+    live.session = createSession(current.api)
+    await nextTick()
+    start(live.session, place)
+  })
+  watch(
+    () => a11yOf(options),
+    (a11y) => applyMonacoA11y(live.session?.editor ?? null, a11y),
+    { deep: true }
+  )
+}
+
 export function useCodeEditorMonaco(
   options: UseCodeEditorMonacoOptions
 ): UseCodeEditorMonacoReturn {
   const { mode } = options
   const editor = shallowRef<CodeEditorMonacoEditor | null>(null)
-  let session: MonacoSession | null = null
-  let stopTheme = (): void => {}
+  const live: MonacoLive = { session: null, stopTheme: () => {} }
   let unmounted = false
 
   const applyTheme = () => {
-    if (session && options.rootEl.value)
-      applyThemeOnce(session.api, CODE_EDITOR_THEME, themeFromTokens(options.rootEl.value))
+    if (live.session && options.rootEl.value)
+      applyThemeOnce(live.session.api, CODE_EDITOR_THEME, themeFromTokens(options.rootEl.value))
   }
 
   const fail = (error: unknown) => {
-    if (session) disposeSession(session, options.schemaUri)
+    if (live.session) disposeSession(live.session, options.schemaUri)
     editor.value = null
     mode.value = 'plain'
     options.loadFailed.value = true
     options.failed(error)
+  }
+
+  const start = (current: MonacoSession, place: EditorPlace): void => {
+    try {
+      live.stopTheme = startSession(options, current, editor, applyTheme)
+      restorePlace(editor.value, place)
+    } catch (error) {
+      fail(error)
+    }
   }
 
   async function mount(): Promise<void> {
@@ -150,31 +213,30 @@ export function useCodeEditorMonaco(
     if (unmounted) return
     await highlightCalls(api)
     if (unmounted) return
-    session = createSession(api)
+    live.session = createSession(api)
+    // Someone typing in the plain editor keeps focus and caret when Monaco takes over.
+    const place = plainPlace(options.rootEl.value, options.a11y.id.value)
     mode.value = 'monaco'
     await nextTick()
-    try {
-      stopTheme = startSession(options, session, editor, applyTheme)
-    } catch (error) {
-      fail(error)
-    }
+    start(live.session, place)
   }
 
-  useMonacoSync(options, () => session)
+  useMonacoFollow(options, live, editor, start)
+  useMonacoSync(options, () => live.session)
   onMounted(() => void mount())
   onScopeDispose(() => {
     unmounted = true
-    stopTheme()
-    if (session) disposeSession(session, options.schemaUri)
+    live.stopTheme()
+    if (live.session) disposeSession(live.session, options.schemaUri)
     editor.value = null
   })
 
   return {
     editor: readonly(editor),
     refresh: () => {
-      if (!session) return
-      ;(session.diffEditor ?? session.editor)?.updateOptions(options.options())
-      labelSides(session, options.labels())
+      if (!live.session) return
+      ;(live.session.diffEditor ?? live.session.editor)?.updateOptions(options.options())
+      labelSides(live.session, options.labels())
     }
   }
 }

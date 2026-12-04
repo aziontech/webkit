@@ -112,7 +112,7 @@
   const LINE_NUMBER_CLASS =
     'relative min-w-[2ch] tabular-nums ' +
     'data-[change=added]:bg-(--success) data-[change=added]:text-(--success-foreground) data-[change=removed]:bg-(--danger) data-[change=removed]:text-(--danger-foreground) ' +
-    'data-[severity]:font-medium data-[severity=danger]:text-(--danger-foreground) data-[severity=info]:text-(--info-foreground) data-[severity=warning]:text-(--warning-foreground) ' +
+    'data-[severity]:font-medium data-[severity=danger]:text-(--text-danger) data-[severity=info]:text-(--text-default) data-[severity=warning]:text-(--text-default) ' +
     'forced-colors:data-[severity]:text-[Highlight]'
 
   const INPUT_CLASS =

@@ -229,6 +229,45 @@ describe('PropertyFilter', () => {
     expect(rows.at(-1)?.getAttribute('data-group')).toBe('text')
   })
 
+  it('scrolls the highlighted row into view, including the last row after ArrowUp wraps', async () => {
+    const many = [
+      {
+        key: 'host',
+        label: 'Host',
+        options: Array.from({ length: 60 }, (_, i) => ({ value: `host-${i}.example.com` }))
+      }
+    ]
+    const view = render(PropertyFilter, { props: { properties: many } })
+    const input = view.getByRole('combobox')
+    await fireEvent.focus(input)
+    await fireEvent.update(input, 'example')
+    await fireEvent.keyDown(input, { key: 'ArrowUp' })
+    await nextTick()
+    const last = options().at(-1) as HTMLElement
+    expect(last.hasAttribute('data-active')).toBe(true)
+    const list = last.closest('[role="listbox"]') as HTMLElement
+    await waitFor(() => {
+      const box = list.getBoundingClientRect()
+      const row = last.getBoundingClientRect()
+      expect(row.bottom).toBeLessThanOrEqual(box.bottom + 1)
+      expect(row.top).toBeGreaterThanOrEqual(box.top - 1)
+    })
+  })
+
+  it('ignores Enter and Escape while an IME is composing', async () => {
+    const view = render(PropertyFilter, { props: { properties } })
+    const input = view.getByRole('combobox') as HTMLInputElement
+    await fireEvent.update(input, 'とうきょう')
+    await fireEvent.keyDown(input, { key: 'Enter', isComposing: true })
+    expect(view.emitted()['update:query']).toBeUndefined()
+    await fireEvent.keyDown(input, { key: 'Escape', isComposing: true })
+    expect(input.value).toBe('とうきょう')
+    await fireEvent.keyDown(input, { key: 'Enter', keyCode: 229 })
+    expect(view.emitted()['update:query']).toBeUndefined()
+    await fireEvent.keyDown(input, { key: 'Enter' })
+    expect(lastQuery(view.emitted())?.tokens).toEqual([{ operator: ':', value: 'とうきょう' }])
+  })
+
   it('reads its strings from the active locale', async () => {
     const view = render({
       components: { PropertyFilter },

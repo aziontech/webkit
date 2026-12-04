@@ -116,7 +116,7 @@
 
     <p
       v-if="detail.message"
-      class="text-body-sm text-(--danger-foreground)"
+      class="text-body-sm text-(--text-danger)"
     >
       {{ detail.message }}
     </p>

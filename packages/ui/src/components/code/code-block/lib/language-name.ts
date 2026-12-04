@@ -47,21 +47,23 @@ const LANGUAGE_NAMES: Record<string, string> = {
   http: 'HTTP',
   diff: 'Diff',
   dockerfile: 'Dockerfile',
-  docker: 'Dockerfile',
-  text: 'Text',
-  txt: 'Text',
-  plaintext: 'Text',
-  plain: 'Text'
+  docker: 'Dockerfile'
 }
+
+const PLAIN_LANGUAGES: readonly string[] = ['text', 'txt', 'plaintext', 'plain']
 
 const SHELL_LANGUAGES: readonly string[] = ['bash', 'sh', 'shell', 'zsh', 'console']
 
 const isShellLanguage = (language?: string): boolean =>
   SHELL_LANGUAGES.includes((language ?? '').trim().toLowerCase())
 
-export const languageName = (language?: string): string => {
+/**
+ * The readable name of a language. No language, or a plain-text one, takes `plainText`, which
+ * CodeBlock reads from the locale catalog (`codeBlock.plainText`).
+ */
+export const languageName = (language?: string, plainText = 'Text'): string => {
   const key = (language ?? '').trim().toLowerCase()
-  if (!key) return 'Text'
+  if (!key || PLAIN_LANGUAGES.includes(key)) return plainText
   return (
     LANGUAGE_NAMES[key] ??
     (key.length <= 4 ? key.toUpperCase() : key[0].toUpperCase() + key.slice(1))

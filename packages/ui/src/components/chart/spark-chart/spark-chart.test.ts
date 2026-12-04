@@ -1,5 +1,6 @@
 import { render } from '@testing-library/vue'
 import { describe, expect, it } from 'vitest'
+import { h } from 'vue'
 
 import { expectNoA11yViolations } from '../../../test/axe'
 import SparkChart from './spark-chart.vue'
@@ -82,6 +83,22 @@ describe('SparkChart', () => {
     empty.unmount()
     const nulls = mount({ type, values: [null, null] })
     expect(paths(nulls.getByTestId('spark-chart'))).toHaveLength(0)
+  })
+
+  it('puts the oldest value at the inline start, mirrored under rtl', () => {
+    const firstX = (dir: 'ltr' | 'rtl', type: 'line' | 'bar'): number => {
+      const view = render({
+        render: () =>
+          h('div', { dir, style: 'width: 200px' }, [h(SparkChart, { values: [1, 5, 9], type })])
+      })
+      const d = view.container.querySelector('path')?.getAttribute('d') ?? ''
+      view.unmount()
+      return Number(/M\s*([\d.-]+)/.exec(d)?.[1])
+    }
+    expect(firstX('ltr', 'line')).toBeLessThan(50)
+    expect(firstX('rtl', 'line')).toBeGreaterThan(50)
+    expect(firstX('ltr', 'bar')).toBeLessThan(50)
+    expect(firstX('rtl', 'bar')).toBeGreaterThan(50)
   })
 
   it('is decorative without an ariaLabel', () => {

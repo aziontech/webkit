@@ -1,13 +1,13 @@
 <script setup lang="ts">
-  import { computed, onScopeDispose, ref, useAttrs, watch } from 'vue'
+  import { computed, nextTick, onScopeDispose, ref, useAttrs, watch } from 'vue'
 
   import { scrollParent } from '../../../../composables/use-lazy-chunks'
   import { useTranslate } from '../../../../composables/use-translate'
   import * as en from '../../../../locales/en'
   import Button from '../../../action/button/button.vue'
-  import Spinner from '../../../feedback/spinner/spinner.vue'
   import { useDataTableContext } from '../composables/use-data-table-context'
   import { LAZY_MARGIN } from '../composables/use-data-table-lazy-rows'
+  import { focusRowAt } from '../lib/focus-row-at'
 
   defineOptions({
     name: 'DataTableLoadMore',
@@ -17,7 +17,7 @@
   export interface DataTableLoadMoreProps {
     /** More rows exist after the last one: `load-more` fires as the end of the rows nears the viewport, and a Load more button is offered. False shows the end line once more rows were requested. */
     moreRows?: boolean
-    /** The next rows are loading: a loading line replaces the button and further requests wait. */
+    /** The next rows are loading: the button shows a spinner and `Loading more rows` (it stays mounted, so focus stays on it) and further requests wait. */
     loadingMore?: boolean
   }
 
@@ -49,10 +49,25 @@
   const armed = computed<boolean>(
     () => shown.value && props.moreRows && !props.loadingMore && !lazy.value
   )
+  const rootEl = ref<HTMLElement | null>(null)
+  // Rows rendered when the focused button asked for more: once they load, focus moves to the
+  // first new row (or its first control), else back to the button.
+  let focusFrom: number | null = null
   const requestMore = (event: Event = new Event('load-more')): void => {
     if (!props.moreRows || props.loadingMore || ctx.loading.value) return
     requested.value = true
+    const active = globalThis.document?.activeElement
+    focusFrom = active && rootEl.value?.contains(active) ? rowTotal.value : null
     emit('load-more', event)
+  }
+  const restoreFocus = async (): Promise<void> => {
+    const from = focusFrom
+    focusFrom = null
+    await nextTick()
+    const root = rootEl.value
+    if (from === null || !root) return
+    if (rowTotal.value > from && focusRowAt(root, from)) return
+    root.querySelector<HTMLElement>('button')?.focus()
   }
 
   const sentinelEl = ref<HTMLElement | null>(null)
@@ -76,6 +91,11 @@
     (value) => ctx.loadMore.setLoading(value),
     { immediate: true }
   )
+  watch(
+    () => props.loadingMore,
+    (value, was) => was && !value && void restoreFocus(),
+    { flush: 'post' }
+  )
   onScopeDispose(() => {
     observer?.disconnect()
     ctx.loadMore.setLoading(false)
@@ -85,6 +105,7 @@
 <template>
   <div
     v-if="shown"
+    ref="rootEl"
     data-slot="data-table-load-more"
     v-bind="$attrs"
     :data-testid="testId"
@@ -101,19 +122,13 @@
       role="status"
       class="flex min-h-10 items-center justify-center gap-(--spacing-xs) px-(--spacing-sm) py-(--spacing-xs) text-body-sm text-(--text-muted)"
     >
-      <template v-if="loadingMore">
-        <Spinner
-          aria-hidden="true"
-          class="size-4"
-        />
-        <span :data-testid="`${testId}__loading`">{{ t('dataTable.loadingMore') }}</span>
-      </template>
       <Button
-        v-else-if="moreRows"
+        v-if="moreRows || loadingMore"
         variant="ghost"
         size="small"
-        :label="t('dataTable.loadMore')"
-        :data-testid="`${testId}__load`"
+        :loading="loadingMore"
+        :label="loadingMore ? t('dataTable.loadingMore') : t('dataTable.loadMore')"
+        :data-testid="loadingMore ? `${testId}__loading` : `${testId}__load`"
         @click="requestMore"
       />
       <span

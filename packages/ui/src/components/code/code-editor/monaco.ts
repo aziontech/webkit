@@ -8,6 +8,7 @@ export interface CodeEditorMonacoModel extends CodeEditorDisposable {
   setValue(value: string): void
   onDidChangeContent(listener: (event: unknown) => void): CodeEditorDisposable
   getLineMaxColumn?(line: number): number
+  getPositionAt?(offset: number): { lineNumber: number; column: number }
   readonly uri?: { toString(): string }
 }
 
@@ -19,6 +20,10 @@ export interface CodeEditorMonacoEditor extends CodeEditorDisposable {
   focus(): void
   setPosition(position: { lineNumber: number; column: number }): void
   revealLineInCenter(line: number): void
+  getPosition?(): { lineNumber: number; column: number } | null
+  getScrollTop?(): number
+  setScrollTop?(top: number): void
+  getDomNode?(): HTMLElement | null
 }
 
 /** The part of a Monaco diff editor CodeEditor uses. */

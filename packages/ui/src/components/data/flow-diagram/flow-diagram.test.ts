@@ -11,10 +11,12 @@ import Composed from '../../../../examples/flow-diagram/composed.vue'
 import Default from '../../../../examples/flow-diagram/default.vue'
 import EditArchitecture from '../../../../examples/flow-diagram/edit-architecture.vue'
 import ErrorExample from '../../../../examples/flow-diagram/error.vue'
+import HighlightExample from '../../../../examples/flow-diagram/highlight.vue'
 import RequestPath from '../../../../examples/flow-diagram/request-path.vue'
 import Topology from '../../../../examples/flow-diagram/topology.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import FlowDiagramRoot from './flow-diagram.vue'
+import FlowDiagramBind from './flow-diagram-bind/flow-diagram-bind.vue'
 import FlowDiagram, { FlowDiagramNode } from './index'
 import { buildMapTree } from './lib/map-tree'
 import { rankColumns } from './lib/rank'
@@ -212,6 +214,25 @@ describe('FlowDiagram', () => {
       expect(container.querySelector('p[role="status"]')?.textContent).toContain(
         'maintenance bound'
       )
+    )
+  })
+
+  it('moves focus to the trigger when Remove unmounts itself', async () => {
+    const view = render(FlowDiagramBind, {
+      props: {
+        label: 'Policy',
+        options: [{ value: 'edge-guard', label: 'edge-guard' }],
+        value: 'edge-guard',
+        removable: true
+      }
+    })
+    const remove = view.getByTestId('flow-diagram-bind__remove')
+    remove.focus()
+    await fireEvent.click(remove)
+    expect(view.emitted('remove')).toHaveLength(1)
+    await view.rerender({ value: '' })
+    await waitFor(() =>
+      expect(document.activeElement).toBe(view.getByTestId('flow-diagram-bind__trigger'))
     )
   })
 
@@ -432,6 +453,19 @@ describe('FlowDiagram', () => {
         .getAllByTestId('flow-diagram__frame')
         .find((el) => el.getAttribute('data-map-id') === 'aws')
       expect(group?.querySelector('[data-faded]')).toBeNull()
+    })
+
+    it('fades an edge label by colour, never by opacity, so its text keeps its contrast', async () => {
+      const view = render(HighlightExample)
+      await view.findAllByTestId('flow-diagram__node')
+      await waitFor(() => expect(view.getAllByTestId('flow-diagram__edge-label').length).toBe(4))
+      const labels = view.getAllByTestId('flow-diagram__edge-label')
+      const faded = labels.filter((el) => el.hasAttribute('data-faded'))
+      expect(faded.length).toBeGreaterThan(0)
+      for (const label of faded) {
+        expect(label.className).not.toMatch(/opacity/)
+        expect(getComputedStyle(label).opacity).toBe('1')
+      }
     })
 
     it('closes a group to one card with its total and worst status', async () => {

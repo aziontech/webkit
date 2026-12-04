@@ -54,6 +54,15 @@
   const { split: splitChunksOf, observe } = useLazyChunks({ rowHeight: 24 })
   const chunks = computed(() => splitChunksOf(props.split ? [] : props.lines))
   const splitChunks = computed(() => splitChunksOf(props.rows))
+  // Every line is its own flex row, so the gutter takes the width of the widest number (at least
+  // the two padded digits) and the code column stays aligned at 100, 1000 lines and any size.
+  const gutterStyle = computed(() => {
+    let widest = 0
+    for (const line of props.lines) widest = Math.max(widest, line.number)
+    for (const row of props.rows)
+      widest = Math.max(widest, row.start?.number ?? 0, row.end?.number ?? 0)
+    return { width: `${Math.max(2, String(widest).length)}ch` }
+  })
   const changeLabel = (state: string) =>
     state === 'added' ? props.addedLabel : state === 'removed' ? props.removedLabel : ''
 
@@ -143,7 +152,8 @@
           </span>
           <span
             v-if="showLineNumbers"
-            class="relative z-1 w-4 shrink-0 text-center text-(--code-syntax-line-number)"
+            class="relative z-1 shrink-0 text-end tabular-nums text-(--code-syntax-line-number)"
+            :style="gutterStyle"
             :data-testid="`${testId}__line-number`"
           >
             {{ formatLineNumber(line.number) }}
@@ -225,7 +235,8 @@
               >
               <span
                 v-if="showLineNumbers"
-                class="w-4 shrink-0 text-center text-(--code-syntax-line-number)"
+                class="shrink-0 text-end tabular-nums text-(--code-syntax-line-number)"
+                :style="gutterStyle"
                 >{{ pair[side] ? formatLineNumber(pair[side].number) : '' }}</span
               >
               <span

@@ -17,6 +17,8 @@ import { useCollection } from '../../../composables/use-collection'
 import { announced, clearAnnouncer } from '../../../test/announcer'
 import { expectNoA11yViolations } from '../../../test/axe'
 import { hostable } from '../../../test/hostable'
+import { LOCALES } from '../../../test/locales'
+import ConfigProvider from '../../layout/config-provider/config-provider.vue'
 import FilterMenu from '../filter-menu/index'
 import Table from '../table/index'
 import type { TableAppliedFilter } from '../table/injection-key'
@@ -266,6 +268,26 @@ describe('DataTable', () => {
       // First toggle -> ascending sort on the `name` column.
       const latest = events[events.length - 1][0] as Array<{ id: string; desc: boolean }>
       expect(latest).toEqual([{ id: 'name', desc: false }])
+    })
+
+    it('clears the sort on the third toggle, so a sort is never one-way', async () => {
+      const { getAllByRole, emitted } = render(DataTable, {
+        props: { data: rows, columns, sortable: true }
+      })
+      const nameHead = getAllByRole('columnheader').find(
+        (h) => within(h).queryByText('Name') !== null
+      ) as HTMLElement
+      const sortBtn = within(nameHead).getByRole('button')
+      await fireEvent.click(sortBtn)
+      await fireEvent.click(sortBtn)
+      await fireEvent.click(sortBtn)
+      const events = emitted()['update:sorting'] as unknown[][]
+      expect(events.map((event) => event[0])).toEqual([
+        [{ id: 'name', desc: false }],
+        [{ id: 'name', desc: true }],
+        []
+      ])
+      expect(nameHead.getAttribute('aria-sort')).toBe('none')
     })
 
     it('does not render a sort button on a column that opts out of sorting', () => {
@@ -1436,6 +1458,88 @@ describe('DataTable', () => {
     })
   })
 
+  it('renames the memoised row checkboxes when the locale changes at runtime', async () => {
+    const locale = ref('en')
+    const view = render(
+      defineComponent({
+        setup: () => () =>
+          h(
+            ConfigProvider,
+            { locale: locale.value, catalogs: LOCALES },
+            { default: () => h(DataTable, { data: rows, columns, selectable: true }) }
+          )
+      })
+    )
+    expect(view.getByRole('checkbox', { name: 'Select row Charlie' })).toBeTruthy()
+    locale.value = 'es'
+    await nextTick()
+    await nextTick()
+    expect(view.getByRole('checkbox', { name: 'Seleccionar la fila Charlie' })).toBeTruthy()
+  })
+
+  it('wires the Default example: a row click opens the workload route and Delete asks first', async () => {
+    const view = render(Default)
+    await fireEvent.click(view.getByText('Workload Bravo').closest('tr') as HTMLElement)
+    expect(view.getByTestId('data-table-default-route').textContent).toContain('/workloads/1002')
+    expect(view.getAllByRole('row')).toHaveLength(4)
+    await userEvent.click(view.getByRole('button', { name: 'Actions for Workload Bravo' }))
+    await userEvent.click(await within(document.body).findByRole('menuitem', { name: /Delete/ }))
+    const dialog = await within(document.body).findByRole('alertdialog')
+    expect(view.getAllByRole('row')).toHaveLength(4)
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Delete workload' }))
+    await waitFor(() => expect(view.getAllByRole('row')).toHaveLength(3))
+    expect(view.queryByText('Workload Bravo')).toBeNull()
+  })
+
+  describe('export order', () => {
+    const exported = async (props: Record<string, unknown>): Promise<string> => {
+      const created: string[] = []
+      const createObjectURL = vi
+        .spyOn(URL, 'createObjectURL')
+        .mockImplementation((blob: Blob | MediaSource) => {
+          void (blob as Blob).text().then((text) => created.push(text))
+          return 'blob:test'
+        })
+      const revoke = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {})
+      const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+      const tableEl = ref<{ exportCsv: (o?: object) => Promise<void> } | null>(null)
+      const view = render(
+        defineComponent({
+          setup: () => () =>
+            h(DataTable, {
+              ref: tableEl,
+              columns: [{ accessorKey: 'name', header: 'Name' }],
+              ...props
+            })
+        })
+      )
+      await tableEl.value?.exportCsv()
+      await waitFor(() => expect(created).toHaveLength(1))
+      createObjectURL.mockRestore()
+      revoke.mockRestore()
+      click.mockRestore()
+      view.unmount()
+      return created[0] ?? ''
+    }
+
+    it('exports the filtered scope in the sort order the table shows', async () => {
+      const csv = await exported({ data: rows, sorting: [{ id: 'name', desc: false }] })
+      expect(csv).toBe('Name\r\nAlpha\r\nBravo\r\nCharlie')
+    })
+
+    it('exports a tree with its child rows after their parent', async () => {
+      const tree = [
+        { id: 'p', name: 'Parent', children: [{ id: 'c', name: 'Child' }] },
+        { id: 'q', name: 'Other' }
+      ]
+      const csv = await exported({
+        data: tree,
+        getSubRows: (row: { children?: unknown[] }) => row.children
+      })
+      expect(csv).toBe('Name\r\nParent\r\nChild\r\nOther')
+    })
+  })
+
   describe('slot presence', () => {
     it('names the table by a v-if caption slot that appears and disappears after mount', async () => {
       const shown = ref(false)
@@ -1844,6 +1948,45 @@ describe('DataTable', () => {
       await fireEvent.click(view.getByRole('button', { name: 'Next page' }))
       expect(events.page.at(-1)).toBe(2)
       expect(view.getByText('Row 0')).toBeTruthy()
+    })
+
+    it('keeps the page when data changes: a removed row or a reorder on page 2 stays on page 2', async () => {
+      const { view, events, tableProps } = paged({ pageSize: 5 }, { data: numbered(12) })
+      await fireEvent.click(view.getByRole('button', { name: 'Next page' }))
+      expect(events.page.at(-1)).toBe(2)
+      tableProps.value = { columns, data: numbered(12).filter((row) => row.id !== '6') }
+      await nextTick()
+      await nextTick()
+      expect(events.page.at(-1)).toBe(2)
+      expect(view.getByText('Row 7')).toBeTruthy()
+      expect(view.queryByText('Row 0')).toBeNull()
+      tableProps.value = { columns, data: [...numbered(12)].reverse() }
+      await nextTick()
+      await nextTick()
+      expect(events.page.at(-1)).toBe(2)
+      expect(view.getByText('Row 6')).toBeTruthy()
+    })
+
+    it('clamps the page to the last one when the rows shrink below it', async () => {
+      const { view, events, tableProps } = paged({ pageSize: 5, page: 3 }, { data: numbered(12) })
+      expect(view.getByText('Row 10')).toBeTruthy()
+      tableProps.value = { columns, data: numbered(7) }
+      await nextTick()
+      await nextTick()
+      expect(events.page.at(-1)).toBe(2)
+      expect(view.getByText('Row 5')).toBeTruthy()
+    })
+
+    it('returns to page 1 on a new sort', async () => {
+      const { view, events } = paged({ pageSize: 5 }, { data: numbered(12), sortable: true })
+      await fireEvent.click(view.getByRole('button', { name: 'Next page' }))
+      expect(events.page.at(-1)).toBe(2)
+      const nameHead = view
+        .getAllByRole('columnheader')
+        .find((head) => within(head).queryByText('Name') !== null) as HTMLElement
+      await fireEvent.click(within(nameHead).getByRole('button'))
+      await nextTick()
+      expect(events.page.at(-1)).toBe(1)
     })
 
     it('renders skeleton rows with aria-busy and ignores row clicks while loading', async () => {

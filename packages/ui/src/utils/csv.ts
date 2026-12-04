@@ -12,10 +12,22 @@ export interface CsvSerializeOptions {
   delimiter?: string
 }
 
+// A text field a spreadsheet would read as a formula (OWASP "CSV injection"): it starts with
+// `=`, `+`, `-`, `@`, a tab or a carriage return. A number, and text that is just a number
+// (`-12.5`), is not a formula and stays as it is.
+const FORMULA_START = /^[=+\-@\t\r]/
+const NUMBER_TEXT = /^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i
+
 function escapeField(value: unknown, delimiter: string): string {
-  const raw = value === null || value === undefined ? '' : String(value)
+  const text = value === null || value === undefined ? '' : String(value)
+  const formula = typeof value !== 'number' && FORMULA_START.test(text) && !NUMBER_TEXT.test(text)
+  const raw = formula ? `'${text}` : text
   const mustQuote =
-    raw.includes(delimiter) || raw.includes('"') || raw.includes('\n') || raw.includes('\r')
+    formula ||
+    raw.includes(delimiter) ||
+    raw.includes('"') ||
+    raw.includes('\n') ||
+    raw.includes('\r')
   return mustQuote ? `"${raw.replace(/"/g, '""')}"` : raw
 }
 
@@ -32,7 +44,8 @@ export function toCsv(options: CsvSerializeOptions): string {
 
 export function downloadCsv(filename: string, csv: string): void {
   if (typeof globalThis.document === 'undefined') return
-  const blob = new globalThis.Blob([csv], { type: 'text/csv;charset=utf-8;' })
+  // The byte order mark tells Excel the file is UTF-8, so accents and CJK names read right.
+  const blob = new globalThis.Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8;' })
   const url = globalThis.URL.createObjectURL(blob)
   const link = globalThis.document.createElement('a')
   link.href = url

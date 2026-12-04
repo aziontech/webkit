@@ -419,6 +419,19 @@ describe('TransferList', () => {
         expect(targetLabels).toContain('WAF')
       })
 
+      it('maps a click to its own item while a moved row is still fading out', async () => {
+        const { getByTestId } = render(Harness())
+        const list = getByTestId('transfer-list-source__list')
+        await fireEvent.dblClick(within(list).getByText('Functions'))
+        const image = within(list).getByText('Image Processor').closest('[role="option"]')!
+        await fireEvent.click(image)
+        const leaving = list.querySelector('[data-leaving]')
+        if (leaving) expect((leaving as HTMLElement).inert).toBe(true)
+        expect(image.getAttribute('aria-selected')).toBe('true')
+        const waf = within(list).getByText('WAF').closest('[role="option"]')!
+        expect(waf.getAttribute('aria-selected')).toBe('false')
+      })
+
       it('fires item-double-click but does NOT move when moveOnDoubleClick is false', async () => {
         let dbl: { list: string; item: unknown; index: number } | undefined
         const Tree = defineComponent({

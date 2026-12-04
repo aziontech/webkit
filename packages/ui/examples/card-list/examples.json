@@ -9,7 +9,7 @@
     },
     {
       "name": "Selectable",
-      "summary": "Bound to `useCollection` with multi selection: each card gets a checkbox named by its header, a visible Select all items sits above the cards, and the selection survives paging.",
+      "summary": "Bound to `useCollection` with multi selection: each card gets a checkbox named by its header, a visible Select all on this page sits above the cards (it selects the cards of the page shown), and the selection survives paging.",
       "file": "selectable.vue"
     },
     {

@@ -506,6 +506,36 @@ describe('DataGrid', () => {
     await expectNoA11yViolations(empty.container)
   })
 
+  it('keeps exactly one tab stop when the active row is removed, and on a grid that starts empty', async () => {
+    const stops = (root: HTMLElement): number =>
+      root.querySelectorAll('[role=gridcell][tabindex="0"], [role=columnheader][tabindex="0"]')
+        .length
+    const { view, rows, cell } = mount()
+    cell(0, 'name').focus()
+    await userEvent.keyboard('{ArrowDown}{ArrowDown}')
+    expect(cell(2, 'name').getAttribute('tabindex')).toBe('0')
+    await userEvent.keyboard('{Enter}')
+    expect(view.getByTestId('data-grid__editor')).toBeTruthy()
+    rows.value = seed().slice(0, 2)
+    await waitFor(() => expect(stops(view.container as HTMLElement)).toBe(1))
+    expect(cell(1, 'name').getAttribute('tabindex')).toBe('0')
+    expect(view.queryByTestId('data-grid__editor')).toBeNull()
+    rows.value = []
+    await waitFor(() => expect(stops(view.container as HTMLElement)).toBe(1))
+    view.unmount()
+
+    const late = ref<Row[]>([])
+    const empty = render(
+      defineComponent({
+        setup: () => () => h(DataGrid, { columns, modelValue: late.value, ariaLabel: 'Late' })
+      })
+    )
+    expect(stops(empty.container as HTMLElement)).toBe(1)
+    late.value = seed()
+    await waitFor(() => expect(empty.getAllByRole('row')).toHaveLength(4))
+    expect(stops(empty.container as HTMLElement)).toBe(1)
+  })
+
   it('renders the documented examples', async () => {
     for (const Example of [Default, RowSelection, Readonly]) {
       const view = render(Example)

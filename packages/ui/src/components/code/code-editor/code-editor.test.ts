@@ -31,7 +31,8 @@ const fakeMonaco = () => {
     themes: [] as { name: string; theme: { base: string; colors: Record<string, string> } }[],
     markers: [] as object[][],
     options: [] as Record<string, unknown>[],
-    disposed: 0
+    disposed: 0,
+    created: [] as ('editor' | 'diff')[]
   }
   const makeModel = (initial: string): CodeEditorMonacoModel & { emit: () => void } => {
     let value = initial
@@ -47,6 +48,7 @@ const fakeMonaco = () => {
         return { dispose: () => listeners.splice(listeners.indexOf(listener), 1) }
       },
       getLineMaxColumn: () => 10,
+      getPositionAt: (offset: number) => ({ lineNumber: 1, column: offset + 1 }),
       dispose: () => {
         calls.disposed += 1
       },
@@ -54,16 +56,25 @@ const fakeMonaco = () => {
     }
   }
   const models: ReturnType<typeof makeModel>[] = []
-  const makeEditor = (options: Record<string, unknown>) => {
+  const makeEditor = (options: Record<string, unknown>, host?: HTMLElement) => {
     calls.options.push(options)
+    // Monaco renders its own textarea inside the host; the fake does the same.
+    const dom = document.createElement('div')
+    dom.appendChild(document.createElement('textarea'))
+    host?.appendChild(dom)
     return {
       getModel: () => (options['model'] as CodeEditorMonacoModel) ?? null,
+      getDomNode: () => dom,
+      getPosition: () => ({ lineNumber: 1, column: 3 }),
+      getScrollTop: () => 0,
+      setScrollTop: vi.fn(),
       setModel: vi.fn(),
       updateOptions: (next: Record<string, unknown>) => calls.options.push(next),
       focus: vi.fn(),
       setPosition: vi.fn(),
       revealLineInCenter: vi.fn(),
       dispose: () => {
+        dom.remove()
         calls.disposed += 1
       }
     }
@@ -71,13 +82,15 @@ const fakeMonaco = () => {
   const editors: ReturnType<typeof makeEditor>[] = []
   const api: CodeEditorMonaco = {
     editor: {
-      create: (_el, options = {}) => {
-        const editor = makeEditor(options)
+      create: (el, options = {}) => {
+        calls.created.push('editor')
+        const editor = makeEditor(options, el)
         editors.push(editor)
         return editor
       },
-      createDiffEditor: (_el, options = {}) => {
-        const modified = makeEditor(options)
+      createDiffEditor: (el, options = {}) => {
+        calls.created.push('diff')
+        const modified = makeEditor(options, el)
         editors.push(modified)
         return {
           setModel: vi.fn(),
@@ -630,6 +643,91 @@ describe('CodeEditor', () => {
     expect(ids.map((id) => document.getElementById(id)?.textContent?.trim())).toContain(
       'Runs on request.'
     )
+  })
+
+  it('remounts Monaco when diff or path change, keeping the caret and the focus', async () => {
+    const fake = fakeMonaco()
+    const diff = ref(false)
+    const path = ref('a.js')
+    const view = render(
+      defineComponent({
+        setup: () => () =>
+          h(CodeEditor, {
+            modelValue: 'let a = 1',
+            loader: () => Promise.resolve(fake.api),
+            diff: diff.value,
+            original: 'let a = 0',
+            path: path.value,
+            ariaLabel: 'Script'
+          })
+      })
+    )
+    const root = view.getByTestId('code-editor')
+    await waitFor(() => expect(root.getAttribute('data-mode')).toBe('monaco'))
+    expect(fake.calls.created).toEqual(['editor'])
+    root.querySelector('textarea')!.focus()
+
+    diff.value = true
+    await waitFor(() => expect(fake.calls.created).toEqual(['editor', 'diff']))
+    const modified = fake.editors.at(-1)!
+    expect(modified.setPosition).toHaveBeenCalledWith({ lineNumber: 1, column: 3 })
+    expect(modified.focus).toHaveBeenCalled()
+
+    path.value = 'b.js'
+    await waitFor(() => expect(fake.calls.created).toEqual(['editor', 'diff', 'diff']))
+    view.unmount()
+  })
+
+  it('carries the caret and the focus from the plain editor into Monaco', async () => {
+    let resolve: (api: CodeEditorMonaco) => void = () => {}
+    const fake = fakeMonaco()
+    const view = render(CodeEditor, {
+      props: {
+        modelValue: 'let a = 1',
+        ariaLabel: 'Script',
+        loader: () => new Promise<CodeEditorMonaco>((done) => (resolve = done))
+      }
+    })
+    await waitFor(() => expect(textarea(view.container)).not.toBeNull())
+    const input = textarea(view.container)
+    input.focus()
+    input.setSelectionRange(4, 4)
+    resolve(fake.api)
+    const root = view.getByTestId('code-editor')
+    await waitFor(() => expect(root.getAttribute('data-mode')).toBe('monaco'))
+    const editor = fake.editors[0]!
+    expect(editor.setPosition).toHaveBeenCalledWith({ lineNumber: 1, column: 5 })
+    expect(editor.focus).toHaveBeenCalled()
+  })
+
+  it('gives Monaco the Field wiring and drops it from the tab order when disabled', async () => {
+    const fake = fakeMonaco()
+    const disabled = ref(false)
+    const view = render(
+      defineComponent({
+        components: { CodeEditor, Field, FieldLabel, FieldDescription },
+        setup: () => ({ disabled, loader: () => Promise.resolve(fake.api) }),
+        template: `<Field invalid :disabled="disabled"><FieldLabel>Function code</FieldLabel><CodeEditor model-value="x" :loader="loader" /><FieldDescription>Runs on request.</FieldDescription></Field>`
+      })
+    )
+    const root = view.getByTestId('code-editor')
+    await waitFor(() => expect(root.getAttribute('data-mode')).toBe('monaco'))
+    const input = view.getByRole('textbox', { name: 'Function code' })
+    expect(root.contains(input)).toBe(true)
+    expect(input.getAttribute('aria-invalid')).toBe('true')
+    const ids = input.getAttribute('aria-describedby')?.split(' ') ?? []
+    expect(ids.map((id) => document.getElementById(id)?.textContent?.trim())).toContain(
+      'Runs on request.'
+    )
+    expect(input.tabIndex).toBe(0)
+    disabled.value = true
+    await waitFor(() => expect(input.tabIndex).toBe(-1))
+  })
+
+  it('runs the With toolbar example and shows the response', async () => {
+    const view = render(WithToolbar)
+    await fireEvent.click(view.getByRole('button', { name: 'Run' }))
+    expect(view.getByText('Response: Hello').getAttribute('role')).toBe('status')
   })
 
   it.each([

@@ -34,7 +34,9 @@ export function useTransferListSide(
   const focusOption = async (index: number): Promise<void> => {
     activeIndex.value = index
     await nextTick()
-    list.value?.querySelectorAll<HTMLElement>('[role="option"]')[index]?.focus()
+    list.value
+      ?.querySelector<HTMLElement>(`[role="option"][data-index="${index}"]:not([data-leaving])`)
+      ?.focus()
   }
 
   const typeahead = createTypeahead(list, ref(null), 'input, textarea')

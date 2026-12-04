@@ -3,9 +3,9 @@ name: card-list
 category: data
 structure: monolithic
 status: implemented
-spec_version: 8
+spec_version: 9
 template: 2
-checksum: e87250e6248b5d345509c69d016fc4870cc3f31fb5814963b52e640420b0fd1c
+checksum: 0ca808a112458e0b0adf5fc1d5c5a18803c5ae1b957a7f15e992c04afc128826
 created: 2026-11-11
 last_updated: 2026-12-04
 ---
@@ -78,7 +78,7 @@ The component is generic over the item: `TItem extends object`, inferred from `i
 
 ## v-model
 
-- **`v-model:selected-keys`** — `string[]`, default `[]`. Keys (`item[itemKey]`) of the selected cards; keys of items not on the current page are kept.
+- **`v-model:selected-keys`** — `string[]`, default `[]`. Keys (`item[itemKey]`) of the selected cards; keys of items not on the current page are kept. The select-all is scoped to the page: it checks and toggles the cards rendered (`items`), and its label says so (`Select all on this page`), so a paged list never claims more than it selects.
 
 ## Events
 
@@ -140,7 +140,7 @@ The component is generic over the item: `TItem extends object`, inferred from `i
 | Key                         | English source              | Override prop |
 | --------------------------- | --------------------------- | ------------- |
 | `cardList.label`            | Items                       | `ariaLabel`   |
-| `cardList.selectAll`        | Select all items            | —             |
+| `cardList.selectAll`        | Select all on this page     | —             |
 | `cardList.emptyTitle`       | No items yet                | `empty` slot  |
 | `cardList.emptyDescription` | Items you create show here. | `empty` slot  |
 | `cardList.errorTitle`       | Could not load the items    | —             |

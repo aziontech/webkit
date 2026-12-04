@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, nextTick, provide, useAttrs } from 'vue'
+  import { computed, nextTick, provide, useAttrs, watch } from 'vue'
 
   import { logicalArrowKey, useDirection } from '../../../composables/use-direction'
   import { useTranslate } from '../../../composables/use-translate'
@@ -63,6 +63,16 @@
 
   const currentPage = computed<number>(() =>
     Math.min(Math.max(1, page.value), pageCount.value || 1)
+  )
+
+  // An out-of-range page (a narrower search, a URL naming page 9 of 4) is clamped and emitted, so
+  // the bound page matches the strip. A total of 0 (still loading) leaves the page alone.
+  watch(
+    currentPage,
+    (clamped) => {
+      if (dataDriven.value && (props.total ?? 0) > 0 && page.value !== clamped) page.value = clamped
+    },
+    { immediate: true }
   )
 
   const rangeStart = computed<number>(() =>

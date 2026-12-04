@@ -3,8 +3,8 @@ name: tree
 category: data
 structure: monolithic
 status: implemented
-checksum: 0c6c7837e9d04543bb69716127a1ccf2e234be8edbd8441ec46f5a9c3397fedd
-spec_version: 16
+checksum: 7dbbd23d1a14ef7e33fab0ae90d203d4a47db87fd07694550943281f23a319b1
+spec_version: 17
 template: 2
 created: 2026-11-10
 last_updated: 2026-12-04
@@ -223,7 +223,7 @@ Layout: each row is the height of its `size` (24 / 32 / 40px), full width of its
   - `Enter` / `Space` — activate the node: select it when `selectable`, then emit `item-click`; nothing on a disabled node. `Space` does not scroll the page. With `selectable="multiple"`, `Enter` selects only the node and `Space` toggles it in the selection (no `item-click`).
   - `Shift+ArrowDown` / `Shift+ArrowUp` (multiple only) — move focus and add the node reached to the selection.
   - `Ctrl+A` / `Cmd+A` (multiple only) — select every visible, enabled node.
-  - `F2` (`editable` only) — open the rename field on the focused node. In the field `Enter` submits, `Escape` cancels and both return focus to the node; leaving the field submits. Tree keys are not handled inside the field.
+  - `F2` (`editable` only) — open the rename field on the focused node. In the field `Enter` submits, `Escape` cancels and both return focus to the node; IME-safe: `Enter` and `Escape` are ignored while an input method is composing (they pick or dismiss its candidate); leaving the field submits. Tree keys are not handled inside the field.
   - Pointer, multiple only: click selects only the node, `Ctrl`/`Cmd`+click toggles it, `Shift`+click selects the visible range from the last clicked node (adding to the selection with `Ctrl`/`Cmd`).
   - `Tab` / `Shift+Tab` — leave the tree from the tab stop; the tree is one tab stop.
   - Type-ahead — a printable character focuses the next visible node whose label starts with it; characters typed within 500 ms add up to a prefix. Tests: `tree.test.ts` › moves focus to the next visible node whose label starts with the typed text.

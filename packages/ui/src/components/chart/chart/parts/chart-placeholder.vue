@@ -71,7 +71,7 @@
       aria-hidden="true"
       viewBox="0 0 100 100"
       preserveAspectRatio="none"
-      class="absolute inset-0 size-full fill-(--chart-series-other) opacity-40"
+      class="absolute inset-0 size-full fill-(--chart-series-other) opacity-40 rtl:-scale-x-100"
     >
       <path :d="WAVE" />
     </svg>
@@ -80,7 +80,7 @@
       aria-hidden="true"
       viewBox="0 0 100 100"
       preserveAspectRatio="none"
-      class="absolute inset-0 size-full fill-(--chart-series-other) opacity-40"
+      class="absolute inset-0 size-full fill-(--chart-series-other) opacity-40 rtl:-scale-x-100"
     >
       <rect
         v-for="(height, index) in BARS"
@@ -96,7 +96,7 @@
       aria-hidden="true"
       viewBox="0 0 100 100"
       preserveAspectRatio="none"
-      class="absolute inset-0 size-full fill-(--chart-series-other) opacity-40"
+      class="absolute inset-0 size-full fill-(--chart-series-other) opacity-40 rtl:-scale-x-100"
     >
       <rect
         v-for="(width, index) in LIST"

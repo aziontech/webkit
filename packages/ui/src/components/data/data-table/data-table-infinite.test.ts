@@ -1,6 +1,6 @@
 import userEvent from '@testing-library/user-event'
 import { fireEvent, render, waitFor } from '@testing-library/vue'
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
 
 import InfiniteLoading from '../../../../examples/data-table/infinite-loading.vue'
@@ -86,6 +86,42 @@ describe('DataTable', () => {
       await fireEvent.click(getByTestId('data-table-load-more__load'))
       expect(host.calls.value).toBeGreaterThanOrEqual(2)
       expect(host.events.some((event) => event instanceof MouseEvent)).toBe(true)
+    })
+
+    describe('focus after Load more (no IntersectionObserver, so only the button asks)', () => {
+      beforeEach(() => vi.stubGlobal('IntersectionObserver', undefined))
+      afterEach(() => vi.unstubAllGlobals())
+
+      it('keeps focus on the button while loading, then moves it to the first new row', async () => {
+        const host = infiniteHost(make(0, 3), { onRowClick: () => {} })
+        const view = render(host.Host)
+        view.getByTestId('data-table-load-more__load').focus()
+        await userEvent.keyboard('{Enter}')
+        await nextTick()
+        expect(host.calls.value).toBe(1)
+        const busy = view.getByTestId('data-table-load-more__loading')
+        expect(document.activeElement).toBe(busy)
+        expect(busy.getAttribute('aria-busy')).toBe('true')
+        expect(busy).toHaveTextContent('Loading more rows')
+
+        host.data.value = [...host.data.value, { id: 'x', name: 'new-row' }, ...make(100, 2)]
+        host.loadingMore.value = false
+        await waitFor(() => expect(document.activeElement?.textContent).toContain('new-row'))
+        expect(document.activeElement?.tagName).toBe('TR')
+      })
+
+      it('returns focus to the button when the request added no rows', async () => {
+        const host = infiniteHost(make(0, 3))
+        const view = render(host.Host)
+        view.getByTestId('data-table-load-more__load').focus()
+        await userEvent.keyboard('{Enter}')
+        await nextTick()
+        expect(host.calls.value).toBe(1)
+        host.loadingMore.value = false
+        await waitFor(() =>
+          expect(document.activeElement).toBe(view.getByTestId('data-table-load-more__load'))
+        )
+      })
     })
 
     it('renders no load-more band without more rows and none while the table is loading', async () => {

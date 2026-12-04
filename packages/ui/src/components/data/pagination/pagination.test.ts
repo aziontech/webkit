@@ -222,6 +222,25 @@ describe('Pagination', () => {
         expect(emitted()['update:page']).toBeUndefined()
       })
 
+      it('clamps an out-of-range page and emits it, on mount and when the total shrinks', async () => {
+        const { emitted, rerender } = render(Pagination, {
+          props: { total: 40, pageSize: 10, page: 9 }
+        })
+        await nextTick()
+        expect(emitted()['update:page']?.at(-1)).toEqual([4])
+
+        await rerender({ total: 40, pageSize: 10, page: 4 })
+        await rerender({ total: 15, pageSize: 10, page: 4 })
+        await nextTick()
+        expect(emitted()['update:page']?.at(-1)).toEqual([2])
+      })
+
+      it('leaves the page alone while the total is still 0', async () => {
+        const { emitted } = render(Pagination, { props: { total: 0, pageSize: 10, page: 3 } })
+        await nextTick()
+        expect(emitted()['update:page']).toBeUndefined()
+      })
+
       it('disabled Previous on the first page does not emit on click', async () => {
         const { getByRole, emitted } = render(Pagination, {
           props: { total: 30, pageSize: 10, page: 1 }

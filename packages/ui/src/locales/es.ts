@@ -341,7 +341,7 @@ export const es: Messages = {
   },
   cardList: {
     label: 'Elementos',
-    selectAll: 'Seleccionar todos los elementos',
+    selectAll: 'Seleccionar todo en esta página',
     emptyTitle: 'Aún no hay elementos',
     emptyDescription: 'Los elementos que crees aparecen aquí.',
     errorTitle: 'No se pudieron cargar los elementos',
@@ -391,7 +391,8 @@ export const es: Messages = {
     added: 'Añadida',
     removed: 'Eliminada',
     original: 'Original',
-    modified: 'Modificado'
+    modified: 'Modificado',
+    plainText: 'Texto'
   },
   codeEditor: {
     label: 'Editor de código',

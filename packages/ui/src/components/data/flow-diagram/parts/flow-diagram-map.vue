@@ -216,14 +216,17 @@
     'data-[severity=success]:bg-(--success-mark) data-[severity=info]:bg-(--info-mark) ' +
     'data-[active]:not-data-[severity]:bg-(--accent) data-[faded]:opacity-25'
 
+  // A label is text on the canvas: faded by colour, never by opacity (AM-3), and its severity
+  // text is the on-surface text token, not the `-foreground` made for the status fill.
   const LABEL_CLASS =
-    'pointer-events-none absolute z-2 flex -translate-1/2 items-center overflow-hidden rounded-(--shape-control) border border-solid border-(--border-default) ' +
-    'bg-(--bg-canvas) text-body-xs whitespace-nowrap text-(--text-muted) tabular-nums data-[faded]:opacity-25 ' +
-    'data-[severity=danger]:border-(--danger-border) data-[severity=danger]:text-(--danger-foreground) ' +
-    'data-[severity=warning]:border-(--warning-border) data-[severity=warning]:text-(--warning-foreground)'
+    'group/edge-label pointer-events-none absolute z-2 flex -translate-1/2 items-center overflow-hidden rounded-(--shape-control) border border-solid border-(--border-default) ' +
+    'bg-(--bg-canvas) text-body-xs whitespace-nowrap text-(--text-muted) tabular-nums data-[faded]:border-(--border-muted) ' +
+    'not-data-[faded]:data-[severity=danger]:border-(--danger-border) not-data-[faded]:data-[severity=danger]:text-(--text-danger) ' +
+    'not-data-[faded]:data-[severity=warning]:border-(--warning-border) not-data-[faded]:data-[severity=warning]:text-(--text-default)'
 
   const STEP_CLASS =
-    'flex size-(--size-5) items-center justify-center bg-(--primary) text-label-sm text-(--primary-foreground) tabular-nums'
+    'flex size-(--size-5) items-center justify-center bg-(--primary) text-label-sm text-(--primary-foreground) tabular-nums ' +
+    'group-data-[faded]/edge-label:bg-(--bg-surface-raised) group-data-[faded]/edge-label:text-(--text-muted)'
 
   const FRAME_CLASS =
     'm-auto w-full max-w-(--container-xl) shrink-0 group-data-[row]/flow-diagram:w-max group-data-[row]/flow-diagram:max-w-none'
