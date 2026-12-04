@@ -32,7 +32,14 @@
       description: 'API protection and quotas',
       group: 'azion'
     },
-    { id: 'gateway', title: 'API gateway', type: 'api-gateway', group: 'us-east' },
+    {
+      id: 'gateway',
+      title: 'API gateway',
+      type: 'api-gateway',
+      icon: 'az-color az-amazon-api-gateway',
+      description: 'Amazon API Gateway',
+      group: 'us-east'
+    },
     {
       id: 'microservices',
       title: 'Services',

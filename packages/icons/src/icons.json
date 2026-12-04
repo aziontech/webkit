@@ -5887,6 +5887,936 @@
       "legacy": []
     },
     {
+      "name": "amazon-ec2",
+      "set": "color",
+      "group": "external",
+      "category": "cloud",
+      "shows": "The AWS architecture icon for Amazon EC2",
+      "means": "Amazon EC2 (virtual machines)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "aws-lambda",
+      "set": "color",
+      "group": "external",
+      "category": "cloud",
+      "shows": "The AWS architecture icon for AWS Lambda",
+      "means": "AWS Lambda (serverless functions)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "amazon-ecs",
+      "set": "color",
+      "group": "external",
+      "category": "cloud",
+      "shows": "The AWS architecture icon for Amazon Elastic Container Service",
+      "means": "Amazon Elastic Container Service (containers)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "amazon-eks",
+      "set": "color",
+      "group": "external",
+      "category": "cloud",
+      "shows": "The AWS architecture icon for Amazon Elastic Kubernetes Service",
+      "means": "Amazon Elastic Kubernetes Service (Kubernetes)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "aws-fargate",
+      "set": "color",
+      "group": "external",
+      "category": "cloud",
+      "shows": "The AWS architecture icon for AWS Fargate",
+      "means": "AWS Fargate (serverless containers)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "amazon-ecr",
+      "set": "color",
+      "group": "external",
+      "category": "developer-tool",
+      "shows": "The AWS architecture icon for Amazon Elastic Container Registry",
+      "means": "Amazon Elastic Container Registry (container images)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "aws-elastic-beanstalk",
+      "set": "color",
+      "group": "external",
+      "category": "cloud",
+      "shows": "The AWS architecture icon for AWS Elastic Beanstalk",
+      "means": "AWS Elastic Beanstalk (app hosting)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "amazon-lightsail",
+      "set": "color",
+      "group": "external",
+      "category": "cloud",
+      "shows": "The AWS architecture icon for Amazon Lightsail",
+      "means": "Amazon Lightsail (virtual private servers)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "amazon-rds",
+      "set": "color",
+      "group": "external",
+      "category": "database",
+      "shows": "The AWS architecture icon for Amazon RDS",
+      "means": "Amazon RDS (relational databases)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "amazon-aurora",
+      "set": "color",
+      "group": "external",
+      "category": "database",
+      "shows": "The AWS architecture icon for Amazon Aurora",
+      "means": "Amazon Aurora (relational database)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "amazon-dynamodb",
+      "set": "color",
+      "group": "external",
+      "category": "database",
+      "shows": "The AWS architecture icon for Amazon DynamoDB",
+      "means": "Amazon DynamoDB (key-value database)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "amazon-elasticache",
+      "set": "color",
+      "group": "external",
+      "category": "database",
+      "shows": "The AWS architecture icon for Amazon ElastiCache",
+      "means": "Amazon ElastiCache (in-memory cache)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "amazon-redshift",
+      "set": "color",
+      "group": "external",
+      "category": "database",
+      "shows": "The AWS architecture icon for Amazon Redshift",
+      "means": "Amazon Redshift (data warehouse)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "amazon-opensearch-service",
+      "set": "color",
+      "group": "external",
+      "category": "observability",
+      "shows": "The AWS architecture icon for Amazon OpenSearch Service",
+      "means": "Amazon OpenSearch Service (search and log analytics)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "amazon-athena",
+      "set": "color",
+      "group": "external",
+      "category": "observability",
+      "shows": "The AWS architecture icon for Amazon Athena",
+      "means": "Amazon Athena (SQL queries on S3)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "aws-glue",
+      "set": "color",
+      "group": "external",
+      "category": "observability",
+      "shows": "The AWS architecture icon for AWS Glue",
+      "means": "AWS Glue (data integration)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "amazon-msk",
+      "set": "color",
+      "group": "external",
+      "category": "observability",
+      "shows": "The AWS architecture icon for Amazon Managed Streaming for Apache Kafka",
+      "means": "Amazon Managed Streaming for Apache Kafka (event streaming)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "amazon-s3-glacier",
+      "set": "color",
+      "group": "external",
+      "category": "observability",
+      "shows": "The AWS architecture icon for Amazon S3 Glacier",
+      "means": "Amazon S3 Glacier (archive storage)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "amazon-efs",
+      "set": "color",
+      "group": "external",
+      "category": "observability",
+      "shows": "The AWS architecture icon for Amazon EFS",
+      "means": "Amazon EFS (file storage)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "amazon-sqs",
+      "set": "color",
+      "group": "external",
+      "category": "observability",
+      "shows": "The AWS architecture icon for Amazon Simple Queue Service",
+      "means": "Amazon Simple Queue Service (message queue)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "amazon-sns",
+      "set": "color",
+      "group": "external",
+      "category": "observability",
+      "shows": "The AWS architecture icon for Amazon Simple Notification Service",
+      "means": "Amazon Simple Notification Service (pub/sub messages)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "amazon-eventbridge",
+      "set": "color",
+      "group": "external",
+      "category": "observability",
+      "shows": "The AWS architecture icon for Amazon EventBridge",
+      "means": "Amazon EventBridge (event bus)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "aws-step-functions",
+      "set": "color",
+      "group": "external",
+      "category": "cloud",
+      "shows": "The AWS architecture icon for AWS Step Functions",
+      "means": "AWS Step Functions (workflows)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "amazon-api-gateway",
+      "set": "color",
+      "group": "external",
+      "category": "cloud",
+      "shows": "The AWS architecture icon for Amazon API Gateway",
+      "means": "Amazon API Gateway (APIs)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "amazon-vpc",
+      "set": "color",
+      "group": "external",
+      "category": "cloud",
+      "shows": "The AWS architecture icon for Amazon Virtual Private Cloud",
+      "means": "Amazon Virtual Private Cloud (private network)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "elastic-load-balancing",
+      "set": "color",
+      "group": "external",
+      "category": "cloud",
+      "shows": "The AWS architecture icon for AWS Elastic Load Balancing",
+      "means": "AWS Elastic Load Balancing (load balancer)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "amazon-route-53",
+      "set": "color",
+      "group": "external",
+      "category": "cloud",
+      "shows": "The AWS architecture icon for Amazon Route 53",
+      "means": "Amazon Route 53 (DNS)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "aws-direct-connect",
+      "set": "color",
+      "group": "external",
+      "category": "cloud",
+      "shows": "The AWS architecture icon for AWS Direct Connect",
+      "means": "AWS Direct Connect (private link to AWS)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "aws-transit-gateway",
+      "set": "color",
+      "group": "external",
+      "category": "cloud",
+      "shows": "The AWS architecture icon for AWS Transit Gateway",
+      "means": "AWS Transit Gateway (network hub)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "amazon-cloudwatch",
+      "set": "color",
+      "group": "external",
+      "category": "observability",
+      "shows": "The AWS architecture icon for Amazon CloudWatch",
+      "means": "Amazon CloudWatch (metrics and logs)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "aws-cloudtrail",
+      "set": "color",
+      "group": "external",
+      "category": "observability",
+      "shows": "The AWS architecture icon for AWS CloudTrail",
+      "means": "AWS CloudTrail (audit log)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "aws-iam",
+      "set": "color",
+      "group": "external",
+      "category": "identity",
+      "shows": "The AWS architecture icon for AWS Identity and Access Management",
+      "means": "AWS Identity and Access Management (permissions)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "amazon-cognito",
+      "set": "color",
+      "group": "external",
+      "category": "identity",
+      "shows": "The AWS architecture icon for Amazon Cognito",
+      "means": "Amazon Cognito (sign-in)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "aws-secrets-manager",
+      "set": "color",
+      "group": "external",
+      "category": "security",
+      "shows": "The AWS architecture icon for AWS Secrets Manager",
+      "means": "AWS Secrets Manager (secrets)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "aws-kms",
+      "set": "color",
+      "group": "external",
+      "category": "security",
+      "shows": "The AWS architecture icon for AWS Key Management Service",
+      "means": "AWS Key Management Service (encryption keys)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "amazon-bedrock",
+      "set": "color",
+      "group": "external",
+      "category": "ai-tool",
+      "shows": "The AWS architecture icon for Amazon Bedrock",
+      "means": "Amazon Bedrock (AI models)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "amazon-sagemaker",
+      "set": "color",
+      "group": "external",
+      "category": "ai-tool",
+      "shows": "The AWS architecture icon for Amazon SageMaker",
+      "means": "Amazon SageMaker (machine learning)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "azure-virtual-machines",
+      "set": "color",
+      "group": "external",
+      "category": "cloud",
+      "shows": "The Azure architecture icon for Azure Virtual Machines",
+      "means": "Azure Virtual Machines",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "azure-functions",
+      "set": "color",
+      "group": "external",
+      "category": "cloud",
+      "shows": "The Azure architecture icon for Azure Functions",
+      "means": "Azure Functions (serverless functions)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "azure-app-service",
+      "set": "color",
+      "group": "external",
+      "category": "cloud",
+      "shows": "The Azure architecture icon for Azure App Service",
+      "means": "Azure App Service (app hosting)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "azure-static-web-apps",
+      "set": "color",
+      "group": "external",
+      "category": "cloud",
+      "shows": "The Azure architecture icon for Azure Static Web Apps",
+      "means": "Azure Static Web Apps (static sites)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "azure-kubernetes-service",
+      "set": "color",
+      "group": "external",
+      "category": "cloud",
+      "shows": "The Azure architecture icon for Azure Kubernetes Service",
+      "means": "Azure Kubernetes Service (Kubernetes)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "azure-container-instances",
+      "set": "color",
+      "group": "external",
+      "category": "cloud",
+      "shows": "The Azure architecture icon for Azure Container Instances",
+      "means": "Azure Container Instances (containers)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "azure-container-apps",
+      "set": "color",
+      "group": "external",
+      "category": "cloud",
+      "shows": "The Azure architecture icon for Azure Container Apps",
+      "means": "Azure Container Apps (serverless containers)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "azure-container-registry",
+      "set": "color",
+      "group": "external",
+      "category": "developer-tool",
+      "shows": "The Azure architecture icon for Azure Container Registry",
+      "means": "Azure Container Registry (container images)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "azure-sql-database",
+      "set": "color",
+      "group": "external",
+      "category": "database",
+      "shows": "The Azure architecture icon for Azure SQL Database",
+      "means": "Azure SQL Database (relational database)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "azure-cosmos-db",
+      "set": "color",
+      "group": "external",
+      "category": "database",
+      "shows": "The Azure architecture icon for Azure Cosmos DB",
+      "means": "Azure Cosmos DB (document database)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "azure-database-for-postgresql",
+      "set": "color",
+      "group": "external",
+      "category": "database",
+      "shows": "The Azure architecture icon for Azure Database for PostgreSQL",
+      "means": "Azure Database for PostgreSQL",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "azure-database-for-mysql",
+      "set": "color",
+      "group": "external",
+      "category": "database",
+      "shows": "The Azure architecture icon for Azure Database for MySQL",
+      "means": "Azure Database for MySQL",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "azure-cache-for-redis",
+      "set": "color",
+      "group": "external",
+      "category": "database",
+      "shows": "The Azure architecture icon for Azure Cache for Redis",
+      "means": "Azure Cache for Redis (in-memory cache)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "azure-storage",
+      "set": "color",
+      "group": "external",
+      "category": "observability",
+      "shows": "The Azure architecture icon for Azure Storage",
+      "means": "Azure Storage (blobs, files and queues)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "azure-synapse-analytics",
+      "set": "color",
+      "group": "external",
+      "category": "observability",
+      "shows": "The Azure architecture icon for Azure Synapse Analytics",
+      "means": "Azure Synapse Analytics (data warehouse)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "azure-data-factory",
+      "set": "color",
+      "group": "external",
+      "category": "observability",
+      "shows": "The Azure architecture icon for Azure Data Factory",
+      "means": "Azure Data Factory (data integration)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "azure-service-bus",
+      "set": "color",
+      "group": "external",
+      "category": "observability",
+      "shows": "The Azure architecture icon for Azure Service Bus",
+      "means": "Azure Service Bus (message queue)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "azure-event-hubs",
+      "set": "color",
+      "group": "external",
+      "category": "observability",
+      "shows": "The Azure architecture icon for Azure Event Hubs",
+      "means": "Azure Event Hubs (event streaming)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "azure-event-grid",
+      "set": "color",
+      "group": "external",
+      "category": "observability",
+      "shows": "The Azure architecture icon for Azure Event Grid",
+      "means": "Azure Event Grid (event routing)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "azure-logic-apps",
+      "set": "color",
+      "group": "external",
+      "category": "cloud",
+      "shows": "The Azure architecture icon for Azure Logic Apps",
+      "means": "Azure Logic Apps (workflows)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "azure-api-management",
+      "set": "color",
+      "group": "external",
+      "category": "cloud",
+      "shows": "The Azure architecture icon for Azure API Management",
+      "means": "Azure API Management (APIs)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "azure-virtual-network",
+      "set": "color",
+      "group": "external",
+      "category": "cloud",
+      "shows": "The Azure architecture icon for Azure Virtual Network",
+      "means": "Azure Virtual Network (private network)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "azure-load-balancer",
+      "set": "color",
+      "group": "external",
+      "category": "cloud",
+      "shows": "The Azure architecture icon for Azure Load Balancer",
+      "means": "Azure Load Balancer (load balancer)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "azure-application-gateway",
+      "set": "color",
+      "group": "external",
+      "category": "cloud",
+      "shows": "The Azure architecture icon for Azure Application Gateway",
+      "means": "Azure Application Gateway (load balancer)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "azure-dns",
+      "set": "color",
+      "group": "external",
+      "category": "cloud",
+      "shows": "The Azure architecture icon for Azure DNS",
+      "means": "Azure DNS (DNS)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "azure-expressroute",
+      "set": "color",
+      "group": "external",
+      "category": "cloud",
+      "shows": "The Azure architecture icon for Azure ExpressRoute",
+      "means": "Azure ExpressRoute (private link to Azure)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "azure-vpn-gateway",
+      "set": "color",
+      "group": "external",
+      "category": "cloud",
+      "shows": "The Azure architecture icon for Azure VPN Gateway",
+      "means": "Azure VPN Gateway (network gateway)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "azure-monitor",
+      "set": "color",
+      "group": "external",
+      "category": "observability",
+      "shows": "The Azure architecture icon for Azure Monitor",
+      "means": "Azure Monitor (metrics and logs)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "azure-application-insights",
+      "set": "color",
+      "group": "external",
+      "category": "observability",
+      "shows": "The Azure architecture icon for Azure Application Insights",
+      "means": "Azure Application Insights (app monitoring)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "azure-key-vault",
+      "set": "color",
+      "group": "external",
+      "category": "security",
+      "shows": "The Azure architecture icon for Azure Key Vault",
+      "means": "Azure Key Vault (secrets and keys)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "azure-openai",
+      "set": "color",
+      "group": "external",
+      "category": "ai-tool",
+      "shows": "The Azure architecture icon for Azure OpenAI",
+      "means": "Azure OpenAI (AI models)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "google-compute-engine",
+      "set": "color",
+      "group": "external",
+      "category": "cloud",
+      "shows": "The Google Cloud product icon for Google Compute Engine",
+      "means": "Google Compute Engine (virtual machines)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "google-cloud-run",
+      "set": "color",
+      "group": "external",
+      "category": "cloud",
+      "shows": "The Google Cloud product icon for Google Cloud Run",
+      "means": "Google Cloud Run (serverless containers)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "google-kubernetes-engine",
+      "set": "color",
+      "group": "external",
+      "category": "cloud",
+      "shows": "The Google Cloud product icon for Google Kubernetes Engine",
+      "means": "Google Kubernetes Engine (Kubernetes)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "google-cloud-sql",
+      "set": "color",
+      "group": "external",
+      "category": "database",
+      "shows": "The Google Cloud product icon for Google Cloud SQL",
+      "means": "Google Cloud SQL (relational database)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "google-cloud-spanner",
+      "set": "color",
+      "group": "external",
+      "category": "database",
+      "shows": "The Google Cloud product icon for Google Cloud Spanner",
+      "means": "Google Cloud Spanner (distributed database)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "google-alloydb",
+      "set": "color",
+      "group": "external",
+      "category": "database",
+      "shows": "The Google Cloud product icon for Google AlloyDB",
+      "means": "Google AlloyDB (PostgreSQL-compatible database)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "google-cloud-storage",
+      "set": "color",
+      "group": "external",
+      "category": "observability",
+      "shows": "The Google Cloud product icon for Google Cloud Storage",
+      "means": "Google Cloud Storage (object storage)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "google-looker",
+      "set": "color",
+      "group": "external",
+      "category": "observability",
+      "shows": "The Google Cloud product icon for Google Looker",
+      "means": "Google Looker (business intelligence)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "google-vertex-ai",
+      "set": "color",
+      "group": "external",
+      "category": "ai-tool",
+      "shows": "The Google Cloud product icon for Google Vertex AI",
+      "means": "Google Vertex AI (AI models)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "google-apigee",
+      "set": "color",
+      "group": "external",
+      "category": "cloud",
+      "shows": "The Google Cloud product icon for Google Apigee",
+      "means": "Google Apigee (API management)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "google-anthos",
+      "set": "color",
+      "group": "external",
+      "category": "cloud",
+      "shows": "The Google Cloud product icon for Google Anthos",
+      "means": "Google Anthos (hybrid Kubernetes)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "google-distributed-cloud",
+      "set": "color",
+      "group": "external",
+      "category": "cloud",
+      "shows": "The Google Cloud product icon for Google Distributed Cloud",
+      "means": "Google Distributed Cloud (on-premises cloud)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "google-hyperdisk",
+      "set": "color",
+      "group": "external",
+      "category": "cloud",
+      "shows": "The Google Cloud product icon for Google Hyperdisk",
+      "means": "Google Hyperdisk (block storage)",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "google-cloud-category-compute",
+      "set": "color",
+      "group": "external",
+      "category": "cloud",
+      "shows": "The Google Cloud category icon for compute",
+      "means": "Google Cloud compute: a Google Cloud product without its own icon",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "google-cloud-category-serverless",
+      "set": "color",
+      "group": "external",
+      "category": "cloud",
+      "shows": "The Google Cloud category icon for serverless computing",
+      "means": "Google Cloud serverless computing: a Google Cloud product without its own icon",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "google-cloud-category-containers",
+      "set": "color",
+      "group": "external",
+      "category": "cloud",
+      "shows": "The Google Cloud category icon for containers",
+      "means": "Google Cloud containers: a Google Cloud product without its own icon",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "google-cloud-category-databases",
+      "set": "color",
+      "group": "external",
+      "category": "cloud",
+      "shows": "The Google Cloud category icon for databases",
+      "means": "Google Cloud databases: a Google Cloud product without its own icon",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "google-cloud-category-storage",
+      "set": "color",
+      "group": "external",
+      "category": "cloud",
+      "shows": "The Google Cloud category icon for storage",
+      "means": "Google Cloud storage: a Google Cloud product without its own icon",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "google-cloud-category-networking",
+      "set": "color",
+      "group": "external",
+      "category": "cloud",
+      "shows": "The Google Cloud category icon for networking",
+      "means": "Google Cloud networking: a Google Cloud product without its own icon",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "google-cloud-category-data-analytics",
+      "set": "color",
+      "group": "external",
+      "category": "cloud",
+      "shows": "The Google Cloud category icon for data analytics",
+      "means": "Google Cloud data analytics: a Google Cloud product without its own icon",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "google-cloud-category-ai-machine-learning",
+      "set": "color",
+      "group": "external",
+      "category": "cloud",
+      "shows": "The Google Cloud category icon for AI and machine learning",
+      "means": "Google Cloud AI and machine learning: a Google Cloud product without its own icon",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "google-cloud-category-integration-services",
+      "set": "color",
+      "group": "external",
+      "category": "cloud",
+      "shows": "The Google Cloud category icon for integration services, such as Pub/Sub",
+      "means": "Google Cloud integration services, such as Pub/Sub: a Google Cloud product without its own icon",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "google-cloud-category-observability",
+      "set": "color",
+      "group": "external",
+      "category": "cloud",
+      "shows": "The Google Cloud category icon for observability",
+      "means": "Google Cloud observability: a Google Cloud product without its own icon",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "google-cloud-category-security-identity",
+      "set": "color",
+      "group": "external",
+      "category": "cloud",
+      "shows": "The Google Cloud category icon for security and identity",
+      "means": "Google Cloud security and identity: a Google Cloud product without its own icon",
+      "status": "stable",
+      "legacy": []
+    },
+    {
+      "name": "google-cloud-category-developer-tools",
+      "set": "color",
+      "group": "external",
+      "category": "cloud",
+      "shows": "The Google Cloud category icon for developer tools",
+      "means": "Google Cloud developer tools: a Google Cloud product without its own icon",
+      "status": "stable",
+      "legacy": []
+    },
+    {
       "name": "ibm",
       "set": "color",
       "group": "external",

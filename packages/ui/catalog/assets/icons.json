@@ -7003,6 +7003,1229 @@
    ]
   },
   {
+   "name": "az-amazon-ec2",
+   "class": "az-color az-amazon-ec2",
+   "set": "color",
+   "group": "external",
+   "category": "cloud",
+   "label": "Amazon EC2 (virtual machines)",
+   "keywords": [
+    "aws",
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-aws-lambda",
+   "class": "az-color az-aws-lambda",
+   "set": "color",
+   "group": "external",
+   "category": "cloud",
+   "label": "AWS Lambda (serverless functions)",
+   "keywords": [
+    "cloud"
+   ]
+  },
+  {
+   "name": "az-amazon-ecs",
+   "class": "az-color az-amazon-ecs",
+   "set": "color",
+   "group": "external",
+   "category": "cloud",
+   "label": "Amazon Elastic Container Service (containers)",
+   "keywords": [
+    "aws",
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-amazon-eks",
+   "class": "az-color az-amazon-eks",
+   "set": "color",
+   "group": "external",
+   "category": "cloud",
+   "label": "Amazon Elastic Kubernetes Service (Kubernetes)",
+   "keywords": [
+    "aws",
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-aws-fargate",
+   "class": "az-color az-aws-fargate",
+   "set": "color",
+   "group": "external",
+   "category": "cloud",
+   "label": "AWS Fargate (serverless containers)",
+   "keywords": [
+    "cloud"
+   ]
+  },
+  {
+   "name": "az-amazon-ecr",
+   "class": "az-color az-amazon-ecr",
+   "set": "color",
+   "group": "external",
+   "category": "developer-tool",
+   "label": "Amazon Elastic Container Registry (container images)",
+   "keywords": [
+    "aws",
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-aws-elastic-beanstalk",
+   "class": "az-color az-aws-elastic-beanstalk",
+   "set": "color",
+   "group": "external",
+   "category": "cloud",
+   "label": "AWS Elastic Beanstalk (app hosting)",
+   "keywords": [
+    "cloud"
+   ]
+  },
+  {
+   "name": "az-amazon-lightsail",
+   "class": "az-color az-amazon-lightsail",
+   "set": "color",
+   "group": "external",
+   "category": "cloud",
+   "label": "Amazon Lightsail (virtual private servers)",
+   "keywords": [
+    "aws",
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-amazon-rds",
+   "class": "az-color az-amazon-rds",
+   "set": "color",
+   "group": "external",
+   "category": "database",
+   "label": "Amazon RDS (relational databases)",
+   "keywords": [
+    "aws",
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-amazon-aurora",
+   "class": "az-color az-amazon-aurora",
+   "set": "color",
+   "group": "external",
+   "category": "database",
+   "label": "Amazon Aurora (relational database)",
+   "keywords": [
+    "aws",
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-amazon-dynamodb",
+   "class": "az-color az-amazon-dynamodb",
+   "set": "color",
+   "group": "external",
+   "category": "database",
+   "label": "Amazon DynamoDB (key-value database)",
+   "keywords": [
+    "aws",
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-amazon-elasticache",
+   "class": "az-color az-amazon-elasticache",
+   "set": "color",
+   "group": "external",
+   "category": "database",
+   "label": "Amazon ElastiCache (in-memory cache)",
+   "keywords": [
+    "aws",
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-amazon-redshift",
+   "class": "az-color az-amazon-redshift",
+   "set": "color",
+   "group": "external",
+   "category": "database",
+   "label": "Amazon Redshift (data warehouse)",
+   "keywords": [
+    "aws",
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-amazon-opensearch-service",
+   "class": "az-color az-amazon-opensearch-service",
+   "set": "color",
+   "group": "external",
+   "category": "observability",
+   "label": "Amazon OpenSearch Service (search and log analytics)",
+   "keywords": [
+    "aws",
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-amazon-athena",
+   "class": "az-color az-amazon-athena",
+   "set": "color",
+   "group": "external",
+   "category": "observability",
+   "label": "Amazon Athena (SQL queries on S3)",
+   "keywords": [
+    "aws",
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-aws-glue",
+   "class": "az-color az-aws-glue",
+   "set": "color",
+   "group": "external",
+   "category": "observability",
+   "label": "AWS Glue (data integration)",
+   "keywords": [
+    "observability"
+   ]
+  },
+  {
+   "name": "az-amazon-msk",
+   "class": "az-color az-amazon-msk",
+   "set": "color",
+   "group": "external",
+   "category": "observability",
+   "label": "Amazon Managed Streaming for Apache Kafka (event streaming)",
+   "keywords": [
+    "aws",
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-amazon-s3-glacier",
+   "class": "az-color az-amazon-s3-glacier",
+   "set": "color",
+   "group": "external",
+   "category": "observability",
+   "label": "Amazon S3 Glacier (archive storage)",
+   "keywords": [
+    "aws",
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-amazon-efs",
+   "class": "az-color az-amazon-efs",
+   "set": "color",
+   "group": "external",
+   "category": "observability",
+   "label": "Amazon EFS (file storage)",
+   "keywords": [
+    "aws",
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-amazon-sqs",
+   "class": "az-color az-amazon-sqs",
+   "set": "color",
+   "group": "external",
+   "category": "observability",
+   "label": "Amazon Simple Queue Service (message queue)",
+   "keywords": [
+    "aws",
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-amazon-sns",
+   "class": "az-color az-amazon-sns",
+   "set": "color",
+   "group": "external",
+   "category": "observability",
+   "label": "Amazon Simple Notification Service (pub/sub messages)",
+   "keywords": [
+    "aws",
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-amazon-eventbridge",
+   "class": "az-color az-amazon-eventbridge",
+   "set": "color",
+   "group": "external",
+   "category": "observability",
+   "label": "Amazon EventBridge (event bus)",
+   "keywords": [
+    "aws",
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-aws-step-functions",
+   "class": "az-color az-aws-step-functions",
+   "set": "color",
+   "group": "external",
+   "category": "cloud",
+   "label": "AWS Step Functions (workflows)",
+   "keywords": [
+    "serverless",
+    "compute",
+    "code"
+   ]
+  },
+  {
+   "name": "az-amazon-api-gateway",
+   "class": "az-color az-amazon-api-gateway",
+   "set": "color",
+   "group": "external",
+   "category": "cloud",
+   "label": "Amazon API Gateway (APIs)",
+   "keywords": [
+    "aws",
+    "brand",
+    "endpoint",
+    "integration",
+    "developer",
+    "proxy",
+    "routing",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-amazon-vpc",
+   "class": "az-color az-amazon-vpc",
+   "set": "color",
+   "group": "external",
+   "category": "cloud",
+   "label": "Amazon Virtual Private Cloud (private network)",
+   "keywords": [
+    "aws",
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-elastic-load-balancing",
+   "class": "az-color az-elastic-load-balancing",
+   "set": "color",
+   "group": "external",
+   "category": "cloud",
+   "label": "AWS Elastic Load Balancing (load balancer)",
+   "keywords": [
+    "cloud"
+   ]
+  },
+  {
+   "name": "az-amazon-route-53",
+   "class": "az-color az-amazon-route-53",
+   "set": "color",
+   "group": "external",
+   "category": "cloud",
+   "label": "Amazon Route 53 (DNS)",
+   "keywords": [
+    "aws",
+    "brand",
+    "path",
+    "routing",
+    "directions",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-aws-direct-connect",
+   "class": "az-color az-aws-direct-connect",
+   "set": "color",
+   "group": "external",
+   "category": "cloud",
+   "label": "AWS Direct Connect (private link to AWS)",
+   "keywords": [
+    "cloud"
+   ]
+  },
+  {
+   "name": "az-aws-transit-gateway",
+   "class": "az-color az-aws-transit-gateway",
+   "set": "color",
+   "group": "external",
+   "category": "cloud",
+   "label": "AWS Transit Gateway (network hub)",
+   "keywords": [
+    "proxy",
+    "api",
+    "routing"
+   ]
+  },
+  {
+   "name": "az-amazon-cloudwatch",
+   "class": "az-color az-amazon-cloudwatch",
+   "set": "color",
+   "group": "external",
+   "category": "observability",
+   "label": "Amazon CloudWatch (metrics and logs)",
+   "keywords": [
+    "aws",
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-aws-cloudtrail",
+   "class": "az-color az-aws-cloudtrail",
+   "set": "color",
+   "group": "external",
+   "category": "observability",
+   "label": "AWS CloudTrail (audit log)",
+   "keywords": [
+    "observability"
+   ]
+  },
+  {
+   "name": "az-aws-iam",
+   "class": "az-color az-aws-iam",
+   "set": "color",
+   "group": "external",
+   "category": "identity",
+   "label": "AWS Identity and Access Management (permissions)",
+   "keywords": [
+    "identity"
+   ]
+  },
+  {
+   "name": "az-amazon-cognito",
+   "class": "az-color az-amazon-cognito",
+   "set": "color",
+   "group": "external",
+   "category": "identity",
+   "label": "Amazon Cognito (sign-in)",
+   "keywords": [
+    "aws",
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-aws-secrets-manager",
+   "class": "az-color az-aws-secrets-manager",
+   "set": "color",
+   "group": "external",
+   "category": "security",
+   "label": "AWS Secrets Manager (secrets)",
+   "keywords": [
+    "security"
+   ]
+  },
+  {
+   "name": "az-aws-kms",
+   "class": "az-color az-aws-kms",
+   "set": "color",
+   "group": "external",
+   "category": "security",
+   "label": "AWS Key Management Service (encryption keys)",
+   "keywords": [
+    "security"
+   ]
+  },
+  {
+   "name": "az-amazon-bedrock",
+   "class": "az-color az-amazon-bedrock",
+   "set": "color",
+   "group": "external",
+   "category": "ai-tool",
+   "label": "Amazon Bedrock (AI models)",
+   "keywords": [
+    "aws",
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-amazon-sagemaker",
+   "class": "az-color az-amazon-sagemaker",
+   "set": "color",
+   "group": "external",
+   "category": "ai-tool",
+   "label": "Amazon SageMaker (machine learning)",
+   "keywords": [
+    "aws",
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-azure-virtual-machines",
+   "class": "az-color az-azure-virtual-machines",
+   "set": "color",
+   "group": "external",
+   "category": "cloud",
+   "label": "Azure Virtual Machines",
+   "keywords": [
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-azure-functions",
+   "class": "az-color az-azure-functions",
+   "set": "color",
+   "group": "external",
+   "category": "cloud",
+   "label": "Azure Functions (serverless functions)",
+   "keywords": [
+    "compute",
+    "code",
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-azure-app-service",
+   "class": "az-color az-azure-app-service",
+   "set": "color",
+   "group": "external",
+   "category": "cloud",
+   "label": "Azure App Service (app hosting)",
+   "keywords": [
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-azure-static-web-apps",
+   "class": "az-color az-azure-static-web-apps",
+   "set": "color",
+   "group": "external",
+   "category": "cloud",
+   "label": "Azure Static Web Apps (static sites)",
+   "keywords": [
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-azure-kubernetes-service",
+   "class": "az-color az-azure-kubernetes-service",
+   "set": "color",
+   "group": "external",
+   "category": "cloud",
+   "label": "Azure Kubernetes Service (Kubernetes)",
+   "keywords": [
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-azure-container-instances",
+   "class": "az-color az-azure-container-instances",
+   "set": "color",
+   "group": "external",
+   "category": "cloud",
+   "label": "Azure Container Instances (containers)",
+   "keywords": [
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-azure-container-apps",
+   "class": "az-color az-azure-container-apps",
+   "set": "color",
+   "group": "external",
+   "category": "cloud",
+   "label": "Azure Container Apps (serverless containers)",
+   "keywords": [
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-azure-container-registry",
+   "class": "az-color az-azure-container-registry",
+   "set": "color",
+   "group": "external",
+   "category": "developer-tool",
+   "label": "Azure Container Registry (container images)",
+   "keywords": [
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-azure-sql-database",
+   "class": "az-color az-azure-sql-database",
+   "set": "color",
+   "group": "external",
+   "category": "database",
+   "label": "Azure SQL Database (relational database)",
+   "keywords": [
+    "query",
+    "data",
+    "storage",
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-azure-cosmos-db",
+   "class": "az-color az-azure-cosmos-db",
+   "set": "color",
+   "group": "external",
+   "category": "database",
+   "label": "Azure Cosmos DB (document database)",
+   "keywords": [
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-azure-database-for-postgresql",
+   "class": "az-color az-azure-database-for-postgresql",
+   "set": "color",
+   "group": "external",
+   "category": "database",
+   "label": "Azure Database for PostgreSQL",
+   "keywords": [
+    "data",
+    "storage",
+    "sql",
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-azure-database-for-mysql",
+   "class": "az-color az-azure-database-for-mysql",
+   "set": "color",
+   "group": "external",
+   "category": "database",
+   "label": "Azure Database for MySQL",
+   "keywords": [
+    "data",
+    "storage",
+    "sql",
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-azure-cache-for-redis",
+   "class": "az-color az-azure-cache-for-redis",
+   "set": "color",
+   "group": "external",
+   "category": "database",
+   "label": "Azure Cache for Redis (in-memory cache)",
+   "keywords": [
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-azure-storage",
+   "class": "az-color az-azure-storage",
+   "set": "color",
+   "group": "external",
+   "category": "observability",
+   "label": "Azure Storage (blobs, files and queues)",
+   "keywords": [
+    "bucket",
+    "object storage",
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-azure-synapse-analytics",
+   "class": "az-color az-azure-synapse-analytics",
+   "set": "color",
+   "group": "external",
+   "category": "observability",
+   "label": "Azure Synapse Analytics (data warehouse)",
+   "keywords": [
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-azure-data-factory",
+   "class": "az-color az-azure-data-factory",
+   "set": "color",
+   "group": "external",
+   "category": "observability",
+   "label": "Azure Data Factory (data integration)",
+   "keywords": [
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-azure-service-bus",
+   "class": "az-color az-azure-service-bus",
+   "set": "color",
+   "group": "external",
+   "category": "observability",
+   "label": "Azure Service Bus (message queue)",
+   "keywords": [
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-azure-event-hubs",
+   "class": "az-color az-azure-event-hubs",
+   "set": "color",
+   "group": "external",
+   "category": "observability",
+   "label": "Azure Event Hubs (event streaming)",
+   "keywords": [
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-azure-event-grid",
+   "class": "az-color az-azure-event-grid",
+   "set": "color",
+   "group": "external",
+   "category": "observability",
+   "label": "Azure Event Grid (event routing)",
+   "keywords": [
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-azure-logic-apps",
+   "class": "az-color az-azure-logic-apps",
+   "set": "color",
+   "group": "external",
+   "category": "cloud",
+   "label": "Azure Logic Apps (workflows)",
+   "keywords": [
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-azure-api-management",
+   "class": "az-color az-azure-api-management",
+   "set": "color",
+   "group": "external",
+   "category": "cloud",
+   "label": "Azure API Management (APIs)",
+   "keywords": [
+    "endpoint",
+    "integration",
+    "developer",
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-azure-virtual-network",
+   "class": "az-color az-azure-virtual-network",
+   "set": "color",
+   "group": "external",
+   "category": "cloud",
+   "label": "Azure Virtual Network (private network)",
+   "keywords": [
+    "connectivity",
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-azure-load-balancer",
+   "class": "az-color az-azure-load-balancer",
+   "set": "color",
+   "group": "external",
+   "category": "cloud",
+   "label": "Azure Load Balancer (load balancer)",
+   "keywords": [
+    "traffic",
+    "distribution",
+    "origin",
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-azure-application-gateway",
+   "class": "az-color az-azure-application-gateway",
+   "set": "color",
+   "group": "external",
+   "category": "cloud",
+   "label": "Azure Application Gateway (load balancer)",
+   "keywords": [
+    "proxy",
+    "api",
+    "routing",
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-azure-dns",
+   "class": "az-color az-azure-dns",
+   "set": "color",
+   "group": "external",
+   "category": "cloud",
+   "label": "Azure DNS (DNS)",
+   "keywords": [
+    "domain",
+    "name server",
+    "zone",
+    "records",
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-azure-expressroute",
+   "class": "az-color az-azure-expressroute",
+   "set": "color",
+   "group": "external",
+   "category": "cloud",
+   "label": "Azure ExpressRoute (private link to Azure)",
+   "keywords": [
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-azure-vpn-gateway",
+   "class": "az-color az-azure-vpn-gateway",
+   "set": "color",
+   "group": "external",
+   "category": "cloud",
+   "label": "Azure VPN Gateway (network gateway)",
+   "keywords": [
+    "proxy",
+    "api",
+    "routing",
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-azure-monitor",
+   "class": "az-color az-azure-monitor",
+   "set": "color",
+   "group": "external",
+   "category": "observability",
+   "label": "Azure Monitor (metrics and logs)",
+   "keywords": [
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-azure-application-insights",
+   "class": "az-color az-azure-application-insights",
+   "set": "color",
+   "group": "external",
+   "category": "observability",
+   "label": "Azure Application Insights (app monitoring)",
+   "keywords": [
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-azure-key-vault",
+   "class": "az-color az-azure-key-vault",
+   "set": "color",
+   "group": "external",
+   "category": "security",
+   "label": "Azure Key Vault (secrets and keys)",
+   "keywords": [
+    "password",
+    "token",
+    "secret",
+    "credential",
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-azure-openai",
+   "class": "az-color az-azure-openai",
+   "set": "color",
+   "group": "external",
+   "category": "ai-tool",
+   "label": "Azure OpenAI (AI models)",
+   "keywords": [
+    "chatgpt",
+    "gpt",
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-google-compute-engine",
+   "class": "az-color az-google-compute-engine",
+   "set": "color",
+   "group": "external",
+   "category": "cloud",
+   "label": "Google Compute Engine (virtual machines)",
+   "keywords": [
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-google-cloud-run",
+   "class": "az-color az-google-cloud-run",
+   "set": "color",
+   "group": "external",
+   "category": "cloud",
+   "label": "Google Cloud Run (serverless containers)",
+   "keywords": [
+    "hosting",
+    "storage",
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-google-kubernetes-engine",
+   "class": "az-color az-google-kubernetes-engine",
+   "set": "color",
+   "group": "external",
+   "category": "cloud",
+   "label": "Google Kubernetes Engine (Kubernetes)",
+   "keywords": [
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-google-cloud-sql",
+   "class": "az-color az-google-cloud-sql",
+   "set": "color",
+   "group": "external",
+   "category": "database",
+   "label": "Google Cloud SQL (relational database)",
+   "keywords": [
+    "hosting",
+    "storage",
+    "query",
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-google-cloud-spanner",
+   "class": "az-color az-google-cloud-spanner",
+   "set": "color",
+   "group": "external",
+   "category": "database",
+   "label": "Google Cloud Spanner (distributed database)",
+   "keywords": [
+    "hosting",
+    "storage",
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-google-alloydb",
+   "class": "az-color az-google-alloydb",
+   "set": "color",
+   "group": "external",
+   "category": "database",
+   "label": "Google AlloyDB (PostgreSQL-compatible database)",
+   "keywords": [
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-google-cloud-storage",
+   "class": "az-color az-google-cloud-storage",
+   "set": "color",
+   "group": "external",
+   "category": "observability",
+   "label": "Google Cloud Storage (object storage)",
+   "keywords": [
+    "hosting",
+    "bucket",
+    "files",
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-google-looker",
+   "class": "az-color az-google-looker",
+   "set": "color",
+   "group": "external",
+   "category": "observability",
+   "label": "Google Looker (business intelligence)",
+   "keywords": [
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-google-vertex-ai",
+   "class": "az-color az-google-vertex-ai",
+   "set": "color",
+   "group": "external",
+   "category": "ai-tool",
+   "label": "Google Vertex AI (AI models)",
+   "keywords": [
+    "artificial intelligence",
+    "llm",
+    "model",
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-google-apigee",
+   "class": "az-color az-google-apigee",
+   "set": "color",
+   "group": "external",
+   "category": "cloud",
+   "label": "Google Apigee (API management)",
+   "keywords": [
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-google-anthos",
+   "class": "az-color az-google-anthos",
+   "set": "color",
+   "group": "external",
+   "category": "cloud",
+   "label": "Google Anthos (hybrid Kubernetes)",
+   "keywords": [
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-google-distributed-cloud",
+   "class": "az-color az-google-distributed-cloud",
+   "set": "color",
+   "group": "external",
+   "category": "cloud",
+   "label": "Google Distributed Cloud (on-premises cloud)",
+   "keywords": [
+    "hosting",
+    "storage",
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-google-hyperdisk",
+   "class": "az-color az-google-hyperdisk",
+   "set": "color",
+   "group": "external",
+   "category": "cloud",
+   "label": "Google Hyperdisk (block storage)",
+   "keywords": [
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-google-cloud-category-compute",
+   "class": "az-color az-google-cloud-category-compute",
+   "set": "color",
+   "group": "external",
+   "category": "cloud",
+   "label": "Google Cloud compute: a Google Cloud product without its own icon",
+   "keywords": [
+    "hosting",
+    "storage",
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-google-cloud-category-serverless",
+   "class": "az-color az-google-cloud-category-serverless",
+   "set": "color",
+   "group": "external",
+   "category": "cloud",
+   "label": "Google Cloud serverless computing: a Google Cloud product without its own icon",
+   "keywords": [
+    "hosting",
+    "storage",
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-google-cloud-category-containers",
+   "class": "az-color az-google-cloud-category-containers",
+   "set": "color",
+   "group": "external",
+   "category": "cloud",
+   "label": "Google Cloud containers: a Google Cloud product without its own icon",
+   "keywords": [
+    "hosting",
+    "storage",
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-google-cloud-category-databases",
+   "class": "az-color az-google-cloud-category-databases",
+   "set": "color",
+   "group": "external",
+   "category": "cloud",
+   "label": "Google Cloud databases: a Google Cloud product without its own icon",
+   "keywords": [
+    "hosting",
+    "storage",
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-google-cloud-category-storage",
+   "class": "az-color az-google-cloud-category-storage",
+   "set": "color",
+   "group": "external",
+   "category": "cloud",
+   "label": "Google Cloud storage: a Google Cloud product without its own icon",
+   "keywords": [
+    "hosting",
+    "bucket",
+    "files",
+    "object storage",
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-google-cloud-category-networking",
+   "class": "az-color az-google-cloud-category-networking",
+   "set": "color",
+   "group": "external",
+   "category": "cloud",
+   "label": "Google Cloud networking: a Google Cloud product without its own icon",
+   "keywords": [
+    "hosting",
+    "storage",
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-google-cloud-category-data-analytics",
+   "class": "az-color az-google-cloud-category-data-analytics",
+   "set": "color",
+   "group": "external",
+   "category": "cloud",
+   "label": "Google Cloud data analytics: a Google Cloud product without its own icon",
+   "keywords": [
+    "hosting",
+    "storage",
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-google-cloud-category-ai-machine-learning",
+   "class": "az-color az-google-cloud-category-ai-machine-learning",
+   "set": "color",
+   "group": "external",
+   "category": "cloud",
+   "label": "Google Cloud AI and machine learning: a Google Cloud product without its own icon",
+   "keywords": [
+    "hosting",
+    "storage",
+    "artificial intelligence",
+    "llm",
+    "model",
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-google-cloud-category-integration-services",
+   "class": "az-color az-google-cloud-category-integration-services",
+   "set": "color",
+   "group": "external",
+   "category": "cloud",
+   "label": "Google Cloud integration services, such as Pub/Sub: a Google Cloud product without its own icon",
+   "keywords": [
+    "hosting",
+    "storage",
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-google-cloud-category-observability",
+   "class": "az-color az-google-cloud-category-observability",
+   "set": "color",
+   "group": "external",
+   "category": "cloud",
+   "label": "Google Cloud observability: a Google Cloud product without its own icon",
+   "keywords": [
+    "hosting",
+    "storage",
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-google-cloud-category-security-identity",
+   "class": "az-color az-google-cloud-category-security-identity",
+   "set": "color",
+   "group": "external",
+   "category": "cloud",
+   "label": "Google Cloud security and identity: a Google Cloud product without its own icon",
+   "keywords": [
+    "hosting",
+    "storage",
+    "protection",
+    "shield",
+    "brand",
+    "logo"
+   ]
+  },
+  {
+   "name": "az-google-cloud-category-developer-tools",
+   "class": "az-color az-google-cloud-category-developer-tools",
+   "set": "color",
+   "group": "external",
+   "category": "cloud",
+   "label": "Google Cloud developer tools: a Google Cloud product without its own icon",
+   "keywords": [
+    "hosting",
+    "storage",
+    "brand",
+    "logo"
+   ]
+  },
+  {
    "name": "az-ibm",
    "class": "az-color az-ibm",
    "set": "color",

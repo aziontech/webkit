@@ -11,21 +11,36 @@
     { id: 'attackers', title: 'Attackers', type: 'attacker', group: 'internet' },
     { id: 'waf', title: 'WAF', icon: 'az az-waf', group: 'azion' },
     { id: 'functions', title: 'Functions', icon: 'az az-functions', group: 'azion' },
-    { id: 'store', title: 'Store', icon: 'az-color az-kubernetes', group: 'aws' },
+    {
+      id: 'store',
+      title: 'Store',
+      icon: 'az-color az-amazon-eks',
+      description: 'Amazon EKS',
+      group: 'aws'
+    },
     {
       id: 'test',
       title: 'Test server',
       type: 'server',
+      icon: 'az-color az-amazon-ec2',
       description: 'Log4j flaw',
       status: 'Critical',
       severity: 'danger',
       group: 'aws'
     },
-    { id: 'role', title: 'Admin role', type: 'identity', group: 'aws' },
+    {
+      id: 'role',
+      title: 'Admin role',
+      type: 'identity',
+      icon: 'az-color az-aws-iam',
+      description: 'AWS IAM',
+      group: 'aws'
+    },
     {
       id: 'records',
       title: 'Customer records',
-      icon: 'az-color az-postgresql',
+      icon: 'az-color az-amazon-rds',
+      description: 'Amazon RDS',
       status: 'Sensitive data',
       severity: 'warning',
       group: 'aws'

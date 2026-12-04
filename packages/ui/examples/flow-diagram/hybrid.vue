@@ -22,15 +22,16 @@
       id: 'web',
       title: 'Store app',
       type: 'container',
-      description: 'Containers',
+      icon: 'az-color az-azure-container-apps',
+      description: 'Azure Container Apps',
       count: 8,
       group: 'azure'
     },
     {
       id: 'catalog',
       title: 'Catalog',
-      icon: 'az-color az-mysql',
-      description: 'MySQL',
+      icon: 'az-color az-azure-database-for-mysql',
+      description: 'Azure Database for MySQL',
       group: 'azure'
     },
     { id: 'tunnel', title: 'VPN endpoint', type: 'vpn', group: 'office' },

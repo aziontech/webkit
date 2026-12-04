@@ -2,7 +2,7 @@
 
 > Generated from `src/icons.json` by `scripts/build-docs.mjs`. Edit the JSON, then run `npm run build`; do not edit this page by hand.
 
-658 icons in three groups. A monochrome icon is `az az-<name>` and takes the text colour; a colour logo is `az-color az-<name>` and keeps its own colours. Browse the drawings in the icons gallery (`apps/icons-gallery`).
+751 icons in three groups. A monochrome icon is `az az-<name>` and takes the text colour; a colour logo is `az-color az-<name>` and keeps its own colours. Browse the drawings in the icons gallery (`apps/icons-gallery`).
 
 ## How the icons are organised
 
@@ -26,19 +26,19 @@
   - Layout (24) — Alignment, grids, columns, windows, menus and controls.
   - Objects (72) — Everyday objects and symbols: calendar, clock, lock, key, globe, star, flag, tools.
   - Git (15) — Branches, commits, merges and pull requests.
-- **External** (251) — Logos of other companies and projects. Azion does not own them; each is used to name that third party.
+- **External** (344) — Logos of other companies and projects. Azion does not own them; each is used to name that third party.
   - Frameworks (51) — Web frameworks and site generators an app can be built with.
   - Languages (17) — Programming and markup languages.
   - AI models (38) — AI models and the labs that make them: language, vision, embedding, speech and audio models, open and closed.
-  - AI tools (15) — AI agents, coding assistants, agent frameworks and the Model Context Protocol that connects them to Azion.
-  - Developer tools (20) — Code hosts, CI/CD, editors, build tools and infrastructure as code.
-  - Databases (25) — Databases, data platforms and the ORMs an app connects to them with.
+  - AI tools (19) — AI agents, coding assistants, agent frameworks and the Model Context Protocol that connects them to Azion.
+  - Developer tools (22) — Code hosts, CI/CD, editors, build tools and infrastructure as code.
+  - Databases (38) — Databases, data platforms and the ORMs an app connects to them with.
   - Content management (7) — Headless CMSs and site builders an app reads its content from.
-  - Observability and data (24) — Log, metrics, streaming, storage and analytics platforms that Data Stream sends data to.
-  - Identity and sign-in (8) — Identity providers for single sign-on, commercial and open source.
-  - Security services (4) — Bot protection, captcha and device identification services that Marketplace integrations call.
+  - Observability and data (45) — Log, metrics, streaming, storage and analytics platforms that Data Stream sends data to.
+  - Identity and sign-in (10) — Identity providers for single sign-on, commercial and open source.
+  - Security services (7) — Bot protection, captcha and device identification services that Marketplace integrations call.
   - Online services (29) — Social networks, video and community sites, and online APIs such as payments and email.
-  - Clouds and runtimes (13) — Cloud providers and the platforms that run an app in them: containers, clusters and virtual machines.
+  - Clouds and runtimes (61) — Cloud providers and the platforms that run an app in them: containers, clusters and virtual machines.
 
 Pick an icon by what it stands for, not by how it looks. A product icon names only that product; for a generic idea (a database, a table, a route) use an Interface icon. Never use an External logo to stand for an Azion product.
 
@@ -735,6 +735,10 @@ AI agents, coding assistants, agent frameworks and the Model Context Protocol th
 | `az-color az-opencode` | OpenCode (AI tool) | The OpenCode logo |  |
 | `az-color az-warp` | Warp (AI tool) | The Warp logo |  |
 | `az-color az-kiro` | Kiro (AI tool) | The Kiro logo |  |
+| `az-color az-amazon-bedrock` | Amazon Bedrock (AI models) | The AWS architecture icon for Amazon Bedrock |  |
+| `az-color az-amazon-sagemaker` | Amazon SageMaker (machine learning) | The AWS architecture icon for Amazon SageMaker |  |
+| `az-color az-azure-openai` | Azure OpenAI (AI models) | The Azure architecture icon for Azure OpenAI |  |
+| `az-color az-google-vertex-ai` | Google Vertex AI (AI models) | The Google Cloud product icon for Google Vertex AI |  |
 
 ### External · Developer tools
 
@@ -749,6 +753,8 @@ Code hosts, CI/CD, editors, build tools and infrastructure as code.
 | `az-color az-bitbucket` | Bitbucket | The Bitbucket logo |  |
 | `az-color az-gitlab` | GitLab | The GitLab logo |  |
 | `az-color az-terraform` | Terraform | The Terraform logo in purple |  |
+| `az-color az-amazon-ecr` | Amazon Elastic Container Registry (container images) | The AWS architecture icon for Amazon Elastic Container Registry |  |
+| `az-color az-azure-container-registry` | Azure Container Registry (container images) | The Azure architecture icon for Azure Container Registry |  |
 | `az-color az-github` | GitHub (developer tool) | The GitHub Octocat |  |
 | `az-color az-github-actions` | GitHub Actions (developer tool) | The GitHub Actions logo |  |
 | `az-color az-visual-studio-code` | Visual Studio Code (developer tool) | The Visual Studio Code logo |  |
@@ -776,6 +782,19 @@ Databases, data platforms and the ORMs an app connects to them with.
 | `az-color az-neon` | Neon (serverless Postgres) | The Neon logo in green |  |
 | `az-color az-turso` | Turso (edge database) | The Turso logo in teal |  |
 | `az-color az-upstash` | Upstash (serverless data) | The Upstash logo in green |  |
+| `az-color az-amazon-rds` | Amazon RDS (relational databases) | The AWS architecture icon for Amazon RDS |  |
+| `az-color az-amazon-aurora` | Amazon Aurora (relational database) | The AWS architecture icon for Amazon Aurora |  |
+| `az-color az-amazon-dynamodb` | Amazon DynamoDB (key-value database) | The AWS architecture icon for Amazon DynamoDB |  |
+| `az-color az-amazon-elasticache` | Amazon ElastiCache (in-memory cache) | The AWS architecture icon for Amazon ElastiCache |  |
+| `az-color az-amazon-redshift` | Amazon Redshift (data warehouse) | The AWS architecture icon for Amazon Redshift |  |
+| `az-color az-azure-sql-database` | Azure SQL Database (relational database) | The Azure architecture icon for Azure SQL Database |  |
+| `az-color az-azure-cosmos-db` | Azure Cosmos DB (document database) | The Azure architecture icon for Azure Cosmos DB |  |
+| `az-color az-azure-database-for-postgresql` | Azure Database for PostgreSQL | The Azure architecture icon for Azure Database for PostgreSQL |  |
+| `az-color az-azure-database-for-mysql` | Azure Database for MySQL | The Azure architecture icon for Azure Database for MySQL |  |
+| `az-color az-azure-cache-for-redis` | Azure Cache for Redis (in-memory cache) | The Azure architecture icon for Azure Cache for Redis |  |
+| `az-color az-google-cloud-sql` | Google Cloud SQL (relational database) | The Google Cloud product icon for Google Cloud SQL |  |
+| `az-color az-google-cloud-spanner` | Google Cloud Spanner (distributed database) | The Google Cloud product icon for Google Cloud Spanner |  |
+| `az-color az-google-alloydb` | Google AlloyDB (PostgreSQL-compatible database) | The Google Cloud product icon for Google AlloyDB |  |
 | `az-color az-supabase` | Supabase (database) | The Supabase logo |  |
 | `az-color az-postgresql` | PostgreSQL (database) | The PostgreSQL elephant |  |
 | `az-color az-mysql` | MySQL (database) | The MySQL dolphin |  |
@@ -824,6 +843,27 @@ Log, metrics, streaming, storage and analytics platforms that Data Stream sends 
 | `az-color az-amazon-s3` | Amazon S3 (storage) | The Amazon S3 logo |  |
 | `az-color az-microsoft-azure` | Microsoft Azure: Azure Monitor and Azure Blob Storage | The Microsoft Azure logo |  |
 | `az-color az-google-bigquery` | Google BigQuery (analytics) | The Google BigQuery logo |  |
+| `az-color az-amazon-opensearch-service` | Amazon OpenSearch Service (search and log analytics) | The AWS architecture icon for Amazon OpenSearch Service |  |
+| `az-color az-amazon-athena` | Amazon Athena (SQL queries on S3) | The AWS architecture icon for Amazon Athena |  |
+| `az-color az-aws-glue` | AWS Glue (data integration) | The AWS architecture icon for AWS Glue |  |
+| `az-color az-amazon-msk` | Amazon Managed Streaming for Apache Kafka (event streaming) | The AWS architecture icon for Amazon Managed Streaming for Apache Kafka |  |
+| `az-color az-amazon-s3-glacier` | Amazon S3 Glacier (archive storage) | The AWS architecture icon for Amazon S3 Glacier |  |
+| `az-color az-amazon-efs` | Amazon EFS (file storage) | The AWS architecture icon for Amazon EFS |  |
+| `az-color az-amazon-sqs` | Amazon Simple Queue Service (message queue) | The AWS architecture icon for Amazon Simple Queue Service |  |
+| `az-color az-amazon-sns` | Amazon Simple Notification Service (pub/sub messages) | The AWS architecture icon for Amazon Simple Notification Service |  |
+| `az-color az-amazon-eventbridge` | Amazon EventBridge (event bus) | The AWS architecture icon for Amazon EventBridge |  |
+| `az-color az-amazon-cloudwatch` | Amazon CloudWatch (metrics and logs) | The AWS architecture icon for Amazon CloudWatch |  |
+| `az-color az-aws-cloudtrail` | AWS CloudTrail (audit log) | The AWS architecture icon for AWS CloudTrail |  |
+| `az-color az-azure-storage` | Azure Storage (blobs, files and queues) | The Azure architecture icon for Azure Storage |  |
+| `az-color az-azure-synapse-analytics` | Azure Synapse Analytics (data warehouse) | The Azure architecture icon for Azure Synapse Analytics |  |
+| `az-color az-azure-data-factory` | Azure Data Factory (data integration) | The Azure architecture icon for Azure Data Factory |  |
+| `az-color az-azure-service-bus` | Azure Service Bus (message queue) | The Azure architecture icon for Azure Service Bus |  |
+| `az-color az-azure-event-hubs` | Azure Event Hubs (event streaming) | The Azure architecture icon for Azure Event Hubs |  |
+| `az-color az-azure-event-grid` | Azure Event Grid (event routing) | The Azure architecture icon for Azure Event Grid |  |
+| `az-color az-azure-monitor` | Azure Monitor (metrics and logs) | The Azure architecture icon for Azure Monitor |  |
+| `az-color az-azure-application-insights` | Azure Application Insights (app monitoring) | The Azure architecture icon for Azure Application Insights |  |
+| `az-color az-google-cloud-storage` | Google Cloud Storage (object storage) | The Google Cloud product icon for Google Cloud Storage |  |
+| `az-color az-google-looker` | Google Looker (business intelligence) | The Google Cloud product icon for Google Looker |  |
 | `az-color az-ibm` | IBM, maker of IBM QRadar (security analytics) | The IBM striped logo |  |
 | `az-color az-rabbitmq` | RabbitMQ (message queue) | The RabbitMQ logo |  |
 | `az-color az-elastic` | Elastic (search and logs) | The Elastic logo |  |
@@ -846,6 +886,8 @@ Identity providers for single sign-on, commercial and open source.
 
 | Class | Stands for | Shows | Notes |
 | --- | --- | --- | --- |
+| `az-color az-aws-iam` | AWS Identity and Access Management (permissions) | The AWS architecture icon for AWS Identity and Access Management |  |
+| `az-color az-amazon-cognito` | Amazon Cognito (sign-in) | The AWS architecture icon for Amazon Cognito |  |
 | `az-color az-okta` | Okta (identity provider) | The Okta logo |  |
 | `az-color az-microsoft-entra` | Microsoft Entra ID (identity provider) | The Microsoft Entra ID logo |  |
 | `az-color az-auth0` | Auth0 by Okta (identity provider) | The Auth0 logo |  |
@@ -861,6 +903,9 @@ Bot protection, captcha and device identification services that Marketplace inte
 
 | Class | Stands for | Shows | Notes |
 | --- | --- | --- | --- |
+| `az-color az-aws-secrets-manager` | AWS Secrets Manager (secrets) | The AWS architecture icon for AWS Secrets Manager |  |
+| `az-color az-aws-kms` | AWS Key Management Service (encryption keys) | The AWS architecture icon for AWS Key Management Service |  |
+| `az-color az-azure-key-vault` | Azure Key Vault (secrets and keys) | The Azure architecture icon for Azure Key Vault |  |
 | `az-color az-hcaptcha` | hCaptcha (bot protection) | The hCaptcha logo |  |
 | `az-color az-recaptcha` | reCAPTCHA by Google (bot protection) | The reCAPTCHA logo |  |
 | `az-color az-fingerprint-brand` | Fingerprint, the device identification service (security) | The Fingerprint logo |  |
@@ -908,6 +953,54 @@ Cloud providers and the platforms that run an app in them: containers, clusters 
 
 | Class | Stands for | Shows | Notes |
 | --- | --- | --- | --- |
+| `az-color az-amazon-ec2` | Amazon EC2 (virtual machines) | The AWS architecture icon for Amazon EC2 |  |
+| `az-color az-aws-lambda` | AWS Lambda (serverless functions) | The AWS architecture icon for AWS Lambda |  |
+| `az-color az-amazon-ecs` | Amazon Elastic Container Service (containers) | The AWS architecture icon for Amazon Elastic Container Service |  |
+| `az-color az-amazon-eks` | Amazon Elastic Kubernetes Service (Kubernetes) | The AWS architecture icon for Amazon Elastic Kubernetes Service |  |
+| `az-color az-aws-fargate` | AWS Fargate (serverless containers) | The AWS architecture icon for AWS Fargate |  |
+| `az-color az-aws-elastic-beanstalk` | AWS Elastic Beanstalk (app hosting) | The AWS architecture icon for AWS Elastic Beanstalk |  |
+| `az-color az-amazon-lightsail` | Amazon Lightsail (virtual private servers) | The AWS architecture icon for Amazon Lightsail |  |
+| `az-color az-aws-step-functions` | AWS Step Functions (workflows) | The AWS architecture icon for AWS Step Functions |  |
+| `az-color az-amazon-api-gateway` | Amazon API Gateway (APIs) | The AWS architecture icon for Amazon API Gateway |  |
+| `az-color az-amazon-vpc` | Amazon Virtual Private Cloud (private network) | The AWS architecture icon for Amazon Virtual Private Cloud |  |
+| `az-color az-elastic-load-balancing` | AWS Elastic Load Balancing (load balancer) | The AWS architecture icon for AWS Elastic Load Balancing |  |
+| `az-color az-amazon-route-53` | Amazon Route 53 (DNS) | The AWS architecture icon for Amazon Route 53 |  |
+| `az-color az-aws-direct-connect` | AWS Direct Connect (private link to AWS) | The AWS architecture icon for AWS Direct Connect |  |
+| `az-color az-aws-transit-gateway` | AWS Transit Gateway (network hub) | The AWS architecture icon for AWS Transit Gateway |  |
+| `az-color az-azure-virtual-machines` | Azure Virtual Machines | The Azure architecture icon for Azure Virtual Machines |  |
+| `az-color az-azure-functions` | Azure Functions (serverless functions) | The Azure architecture icon for Azure Functions |  |
+| `az-color az-azure-app-service` | Azure App Service (app hosting) | The Azure architecture icon for Azure App Service |  |
+| `az-color az-azure-static-web-apps` | Azure Static Web Apps (static sites) | The Azure architecture icon for Azure Static Web Apps |  |
+| `az-color az-azure-kubernetes-service` | Azure Kubernetes Service (Kubernetes) | The Azure architecture icon for Azure Kubernetes Service |  |
+| `az-color az-azure-container-instances` | Azure Container Instances (containers) | The Azure architecture icon for Azure Container Instances |  |
+| `az-color az-azure-container-apps` | Azure Container Apps (serverless containers) | The Azure architecture icon for Azure Container Apps |  |
+| `az-color az-azure-logic-apps` | Azure Logic Apps (workflows) | The Azure architecture icon for Azure Logic Apps |  |
+| `az-color az-azure-api-management` | Azure API Management (APIs) | The Azure architecture icon for Azure API Management |  |
+| `az-color az-azure-virtual-network` | Azure Virtual Network (private network) | The Azure architecture icon for Azure Virtual Network |  |
+| `az-color az-azure-load-balancer` | Azure Load Balancer (load balancer) | The Azure architecture icon for Azure Load Balancer |  |
+| `az-color az-azure-application-gateway` | Azure Application Gateway (load balancer) | The Azure architecture icon for Azure Application Gateway |  |
+| `az-color az-azure-dns` | Azure DNS (DNS) | The Azure architecture icon for Azure DNS |  |
+| `az-color az-azure-expressroute` | Azure ExpressRoute (private link to Azure) | The Azure architecture icon for Azure ExpressRoute |  |
+| `az-color az-azure-vpn-gateway` | Azure VPN Gateway (network gateway) | The Azure architecture icon for Azure VPN Gateway |  |
+| `az-color az-google-compute-engine` | Google Compute Engine (virtual machines) | The Google Cloud product icon for Google Compute Engine |  |
+| `az-color az-google-cloud-run` | Google Cloud Run (serverless containers) | The Google Cloud product icon for Google Cloud Run |  |
+| `az-color az-google-kubernetes-engine` | Google Kubernetes Engine (Kubernetes) | The Google Cloud product icon for Google Kubernetes Engine |  |
+| `az-color az-google-apigee` | Google Apigee (API management) | The Google Cloud product icon for Google Apigee |  |
+| `az-color az-google-anthos` | Google Anthos (hybrid Kubernetes) | The Google Cloud product icon for Google Anthos |  |
+| `az-color az-google-distributed-cloud` | Google Distributed Cloud (on-premises cloud) | The Google Cloud product icon for Google Distributed Cloud |  |
+| `az-color az-google-hyperdisk` | Google Hyperdisk (block storage) | The Google Cloud product icon for Google Hyperdisk |  |
+| `az-color az-google-cloud-category-compute` | Google Cloud compute: a Google Cloud product without its own icon | The Google Cloud category icon for compute |  |
+| `az-color az-google-cloud-category-serverless` | Google Cloud serverless computing: a Google Cloud product without its own icon | The Google Cloud category icon for serverless computing |  |
+| `az-color az-google-cloud-category-containers` | Google Cloud containers: a Google Cloud product without its own icon | The Google Cloud category icon for containers |  |
+| `az-color az-google-cloud-category-databases` | Google Cloud databases: a Google Cloud product without its own icon | The Google Cloud category icon for databases |  |
+| `az-color az-google-cloud-category-storage` | Google Cloud storage: a Google Cloud product without its own icon | The Google Cloud category icon for storage |  |
+| `az-color az-google-cloud-category-networking` | Google Cloud networking: a Google Cloud product without its own icon | The Google Cloud category icon for networking |  |
+| `az-color az-google-cloud-category-data-analytics` | Google Cloud data analytics: a Google Cloud product without its own icon | The Google Cloud category icon for data analytics |  |
+| `az-color az-google-cloud-category-ai-machine-learning` | Google Cloud AI and machine learning: a Google Cloud product without its own icon | The Google Cloud category icon for AI and machine learning |  |
+| `az-color az-google-cloud-category-integration-services` | Google Cloud integration services, such as Pub/Sub: a Google Cloud product without its own icon | The Google Cloud category icon for integration services, such as Pub/Sub |  |
+| `az-color az-google-cloud-category-observability` | Google Cloud observability: a Google Cloud product without its own icon | The Google Cloud category icon for observability |  |
+| `az-color az-google-cloud-category-security-identity` | Google Cloud security and identity: a Google Cloud product without its own icon | The Google Cloud category icon for security and identity |  |
+| `az-color az-google-cloud-category-developer-tools` | Google Cloud developer tools: a Google Cloud product without its own icon | The Google Cloud category icon for developer tools |  |
 | `az-color az-amazon-web-services` | Amazon Web Services (cloud) | The Amazon Web Services logo |  |
 | `az-color az-google-cloud` | Google Cloud (cloud) | The Google Cloud logo |  |
 | `az-color az-oracle` | Oracle (cloud and databases) | The Oracle logo |  |

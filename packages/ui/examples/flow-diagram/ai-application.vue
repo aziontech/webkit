@@ -42,7 +42,8 @@
       id: 'vectors',
       title: 'Product knowledge',
       type: 'vector-database',
-      description: 'Embeddings',
+      icon: 'az-color az-google-alloydb',
+      description: 'AlloyDB',
       group: 'gcp'
     },
     {

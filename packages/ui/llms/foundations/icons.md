@@ -4,7 +4,7 @@
 
 yout, objects, git) and External (frameworks, AI models, developer tools, languages, online services). A monochrome icon is `az az-<name>`, coloured by the text colour; a colour logo is `az-color az-<name>`. Pick an icon by what it stands for: a product icon names only that product. Import `@aziontech/icons` once at the app entry (the font); the colour logos come with the Azion UI stylesheet, compiled only for the classes written whole in your sources. An `icon` prop takes the class string.
 
-658 names. These are the only values the components accept. An unknown class renders nothing. The MCP tool `list_assets({ kind: "icons" })` returns the same list (with a `query` to filter), and `catalog.json#assets.icons` points at it as data.
+751 names. These are the only values the components accept. An unknown class renders nothing. The MCP tool `list_assets({ kind: "icons" })` returns the same list (with a `query` to filter), and `catalog.json#assets.icons` points at it as data.
 
 Used by: [Alert](../components/alert.md), [ArtifactPreview](../components/artifact-preview.md), [Avatar](../components/avatar.md), [Button](../components/button.md), [Combobox](../components/combobox.md), [CopyButton](../components/copy-button.md), [DocCard](../components/doc-card.md), [DocItem](../components/doc-item.md), [DocPrompt](../components/doc-prompt.md), [EmptyState](../components/empty-state.md), [FeatureItem](../components/feature-item.md), [FileDropzone](../components/file-dropzone.md), [HighlightButton](../components/highlight-button.md), [IconButton](../components/icon-button.md), [Link](../components/link.md), [SettingsGroup](../components/settings-group.md), [SplitButton](../components/split-button.md), [Tag](../components/tag.md).
 
@@ -675,6 +675,10 @@ Logos of other companies and projects. Azion does not own them; each is used to 
 | `az-color az-opencode` | OpenCode (AI tool) | ai tool |
 | `az-color az-warp` | Warp (AI tool) | ai tool |
 | `az-color az-kiro` | Kiro (AI tool) | ai tool |
+| `az-color az-amazon-bedrock` | Amazon Bedrock (AI models) | aws, brand, logo |
+| `az-color az-amazon-sagemaker` | Amazon SageMaker (machine learning) | aws, brand, logo |
+| `az-color az-azure-openai` | Azure OpenAI (AI models) | chatgpt, gpt, brand, logo |
+| `az-color az-google-vertex-ai` | Google Vertex AI (AI models) | artificial intelligence, llm, model, brand, logo |
 
 #### External · Developer tools
 
@@ -687,6 +691,8 @@ Logos of other companies and projects. Azion does not own them; each is used to 
 | `az-color az-bitbucket` | Bitbucket | brand, logo |
 | `az-color az-gitlab` | GitLab | brand, logo |
 | `az-color az-terraform` | Terraform | infrastructure as code, iac, brand, logo |
+| `az-color az-amazon-ecr` | Amazon Elastic Container Registry (container images) | aws, brand, logo |
+| `az-color az-azure-container-registry` | Azure Container Registry (container images) | brand, logo |
 | `az-color az-github` | GitHub (developer tool) | brand, logo |
 | `az-color az-github-actions` | GitHub Actions (developer tool) | brand, logo |
 | `az-color az-visual-studio-code` | Visual Studio Code (developer tool) | source, snippet |
@@ -712,6 +718,19 @@ Logos of other companies and projects. Azion does not own them; each is used to 
 | `az-color az-neon` | Neon (serverless Postgres) | database |
 | `az-color az-turso` | Turso (edge database) | brand, logo |
 | `az-color az-upstash` | Upstash (serverless data) | database |
+| `az-color az-amazon-rds` | Amazon RDS (relational databases) | aws, brand, logo |
+| `az-color az-amazon-aurora` | Amazon Aurora (relational database) | aws, brand, logo |
+| `az-color az-amazon-dynamodb` | Amazon DynamoDB (key-value database) | aws, brand, logo |
+| `az-color az-amazon-elasticache` | Amazon ElastiCache (in-memory cache) | aws, brand, logo |
+| `az-color az-amazon-redshift` | Amazon Redshift (data warehouse) | aws, brand, logo |
+| `az-color az-azure-sql-database` | Azure SQL Database (relational database) | query, data, storage, brand, logo |
+| `az-color az-azure-cosmos-db` | Azure Cosmos DB (document database) | brand, logo |
+| `az-color az-azure-database-for-postgresql` | Azure Database for PostgreSQL | data, storage, sql, brand, logo |
+| `az-color az-azure-database-for-mysql` | Azure Database for MySQL | data, storage, sql, brand, logo |
+| `az-color az-azure-cache-for-redis` | Azure Cache for Redis (in-memory cache) | brand, logo |
+| `az-color az-google-cloud-sql` | Google Cloud SQL (relational database) | hosting, storage, query, brand, logo |
+| `az-color az-google-cloud-spanner` | Google Cloud Spanner (distributed database) | hosting, storage, brand, logo |
+| `az-color az-google-alloydb` | Google AlloyDB (PostgreSQL-compatible database) | brand, logo |
 | `az-color az-supabase` | Supabase (database) | database |
 | `az-color az-postgresql` | PostgreSQL (database) | database |
 | `az-color az-mysql` | MySQL (database) | database |
@@ -756,6 +775,27 @@ Logos of other companies and projects. Azion does not own them; each is used to 
 | `az-color az-amazon-s3` | Amazon S3 (storage) | aws, brand, logo |
 | `az-color az-microsoft-azure` | Microsoft Azure: Azure Monitor and Azure Blob Storage | brand, logo |
 | `az-color az-google-bigquery` | Google BigQuery (analytics) | brand, logo |
+| `az-color az-amazon-opensearch-service` | Amazon OpenSearch Service (search and log analytics) | aws, brand, logo |
+| `az-color az-amazon-athena` | Amazon Athena (SQL queries on S3) | aws, brand, logo |
+| `az-color az-aws-glue` | AWS Glue (data integration) | observability |
+| `az-color az-amazon-msk` | Amazon Managed Streaming for Apache Kafka (event streaming) | aws, brand, logo |
+| `az-color az-amazon-s3-glacier` | Amazon S3 Glacier (archive storage) | aws, brand, logo |
+| `az-color az-amazon-efs` | Amazon EFS (file storage) | aws, brand, logo |
+| `az-color az-amazon-sqs` | Amazon Simple Queue Service (message queue) | aws, brand, logo |
+| `az-color az-amazon-sns` | Amazon Simple Notification Service (pub/sub messages) | aws, brand, logo |
+| `az-color az-amazon-eventbridge` | Amazon EventBridge (event bus) | aws, brand, logo |
+| `az-color az-amazon-cloudwatch` | Amazon CloudWatch (metrics and logs) | aws, brand, logo |
+| `az-color az-aws-cloudtrail` | AWS CloudTrail (audit log) | observability |
+| `az-color az-azure-storage` | Azure Storage (blobs, files and queues) | bucket, object storage, brand, logo |
+| `az-color az-azure-synapse-analytics` | Azure Synapse Analytics (data warehouse) | brand, logo |
+| `az-color az-azure-data-factory` | Azure Data Factory (data integration) | brand, logo |
+| `az-color az-azure-service-bus` | Azure Service Bus (message queue) | brand, logo |
+| `az-color az-azure-event-hubs` | Azure Event Hubs (event streaming) | brand, logo |
+| `az-color az-azure-event-grid` | Azure Event Grid (event routing) | brand, logo |
+| `az-color az-azure-monitor` | Azure Monitor (metrics and logs) | brand, logo |
+| `az-color az-azure-application-insights` | Azure Application Insights (app monitoring) | brand, logo |
+| `az-color az-google-cloud-storage` | Google Cloud Storage (object storage) | hosting, bucket, files, brand, logo |
+| `az-color az-google-looker` | Google Looker (business intelligence) | brand, logo |
 | `az-color az-ibm` | IBM, maker of IBM QRadar (security analytics) | observability |
 | `az-color az-rabbitmq` | RabbitMQ (message queue) | observability |
 | `az-color az-elastic` | Elastic (search and logs) | observability |
@@ -776,6 +816,8 @@ Logos of other companies and projects. Azion does not own them; each is used to 
 
 | Class | Stands for | Keywords |
 | --- | --- | --- |
+| `az-color az-aws-iam` | AWS Identity and Access Management (permissions) | identity |
+| `az-color az-amazon-cognito` | Amazon Cognito (sign-in) | aws, brand, logo |
 | `az-color az-okta` | Okta (identity provider) | identity |
 | `az-color az-microsoft-entra` | Microsoft Entra ID (identity provider) | brand, logo |
 | `az-color az-auth0` | Auth0 by Okta (identity provider) | identity |
@@ -789,6 +831,9 @@ Logos of other companies and projects. Azion does not own them; each is used to 
 
 | Class | Stands for | Keywords |
 | --- | --- | --- |
+| `az-color az-aws-secrets-manager` | AWS Secrets Manager (secrets) | security |
+| `az-color az-aws-kms` | AWS Key Management Service (encryption keys) | security |
+| `az-color az-azure-key-vault` | Azure Key Vault (secrets and keys) | password, token, secret, credential, brand, logo |
 | `az-color az-hcaptcha` | hCaptcha (bot protection) | security |
 | `az-color az-recaptcha` | reCAPTCHA by Google (bot protection) | security |
 | `az-color az-fingerprint-brand` | Fingerprint, the device identification service (security) | security |
@@ -832,6 +877,54 @@ Logos of other companies and projects. Azion does not own them; each is used to 
 
 | Class | Stands for | Keywords |
 | --- | --- | --- |
+| `az-color az-amazon-ec2` | Amazon EC2 (virtual machines) | aws, brand, logo |
+| `az-color az-aws-lambda` | AWS Lambda (serverless functions) | cloud |
+| `az-color az-amazon-ecs` | Amazon Elastic Container Service (containers) | aws, brand, logo |
+| `az-color az-amazon-eks` | Amazon Elastic Kubernetes Service (Kubernetes) | aws, brand, logo |
+| `az-color az-aws-fargate` | AWS Fargate (serverless containers) | cloud |
+| `az-color az-aws-elastic-beanstalk` | AWS Elastic Beanstalk (app hosting) | cloud |
+| `az-color az-amazon-lightsail` | Amazon Lightsail (virtual private servers) | aws, brand, logo |
+| `az-color az-aws-step-functions` | AWS Step Functions (workflows) | serverless, compute, code |
+| `az-color az-amazon-api-gateway` | Amazon API Gateway (APIs) | aws, brand, endpoint, integration, developer, proxy, routing, logo |
+| `az-color az-amazon-vpc` | Amazon Virtual Private Cloud (private network) | aws, brand, logo |
+| `az-color az-elastic-load-balancing` | AWS Elastic Load Balancing (load balancer) | cloud |
+| `az-color az-amazon-route-53` | Amazon Route 53 (DNS) | aws, brand, path, routing, directions, logo |
+| `az-color az-aws-direct-connect` | AWS Direct Connect (private link to AWS) | cloud |
+| `az-color az-aws-transit-gateway` | AWS Transit Gateway (network hub) | proxy, api, routing |
+| `az-color az-azure-virtual-machines` | Azure Virtual Machines | brand, logo |
+| `az-color az-azure-functions` | Azure Functions (serverless functions) | compute, code, brand, logo |
+| `az-color az-azure-app-service` | Azure App Service (app hosting) | brand, logo |
+| `az-color az-azure-static-web-apps` | Azure Static Web Apps (static sites) | brand, logo |
+| `az-color az-azure-kubernetes-service` | Azure Kubernetes Service (Kubernetes) | brand, logo |
+| `az-color az-azure-container-instances` | Azure Container Instances (containers) | brand, logo |
+| `az-color az-azure-container-apps` | Azure Container Apps (serverless containers) | brand, logo |
+| `az-color az-azure-logic-apps` | Azure Logic Apps (workflows) | brand, logo |
+| `az-color az-azure-api-management` | Azure API Management (APIs) | endpoint, integration, developer, brand, logo |
+| `az-color az-azure-virtual-network` | Azure Virtual Network (private network) | connectivity, brand, logo |
+| `az-color az-azure-load-balancer` | Azure Load Balancer (load balancer) | traffic, distribution, origin, brand, logo |
+| `az-color az-azure-application-gateway` | Azure Application Gateway (load balancer) | proxy, api, routing, brand, logo |
+| `az-color az-azure-dns` | Azure DNS (DNS) | domain, name server, zone, records, brand, logo |
+| `az-color az-azure-expressroute` | Azure ExpressRoute (private link to Azure) | brand, logo |
+| `az-color az-azure-vpn-gateway` | Azure VPN Gateway (network gateway) | proxy, api, routing, brand, logo |
+| `az-color az-google-compute-engine` | Google Compute Engine (virtual machines) | brand, logo |
+| `az-color az-google-cloud-run` | Google Cloud Run (serverless containers) | hosting, storage, brand, logo |
+| `az-color az-google-kubernetes-engine` | Google Kubernetes Engine (Kubernetes) | brand, logo |
+| `az-color az-google-apigee` | Google Apigee (API management) | brand, logo |
+| `az-color az-google-anthos` | Google Anthos (hybrid Kubernetes) | brand, logo |
+| `az-color az-google-distributed-cloud` | Google Distributed Cloud (on-premises cloud) | hosting, storage, brand, logo |
+| `az-color az-google-hyperdisk` | Google Hyperdisk (block storage) | brand, logo |
+| `az-color az-google-cloud-category-compute` | Google Cloud compute: a Google Cloud product without its own icon | hosting, storage, brand, logo |
+| `az-color az-google-cloud-category-serverless` | Google Cloud serverless computing: a Google Cloud product without its own icon | hosting, storage, brand, logo |
+| `az-color az-google-cloud-category-containers` | Google Cloud containers: a Google Cloud product without its own icon | hosting, storage, brand, logo |
+| `az-color az-google-cloud-category-databases` | Google Cloud databases: a Google Cloud product without its own icon | hosting, storage, brand, logo |
+| `az-color az-google-cloud-category-storage` | Google Cloud storage: a Google Cloud product without its own icon | hosting, bucket, files, object storage, brand, logo |
+| `az-color az-google-cloud-category-networking` | Google Cloud networking: a Google Cloud product without its own icon | hosting, storage, brand, logo |
+| `az-color az-google-cloud-category-data-analytics` | Google Cloud data analytics: a Google Cloud product without its own icon | hosting, storage, brand, logo |
+| `az-color az-google-cloud-category-ai-machine-learning` | Google Cloud AI and machine learning: a Google Cloud product without its own icon | hosting, storage, artificial intelligence, llm, model, brand, logo |
+| `az-color az-google-cloud-category-integration-services` | Google Cloud integration services, such as Pub/Sub: a Google Cloud product without its own icon | hosting, storage, brand, logo |
+| `az-color az-google-cloud-category-observability` | Google Cloud observability: a Google Cloud product without its own icon | hosting, storage, brand, logo |
+| `az-color az-google-cloud-category-security-identity` | Google Cloud security and identity: a Google Cloud product without its own icon | hosting, storage, protection, shield, brand, logo |
+| `az-color az-google-cloud-category-developer-tools` | Google Cloud developer tools: a Google Cloud product without its own icon | hosting, storage, brand, logo |
 | `az-color az-amazon-web-services` | Amazon Web Services (cloud) | aws, brand, logo |
 | `az-color az-google-cloud` | Google Cloud (cloud) | hosting, storage, brand, logo |
 | `az-color az-oracle` | Oracle (cloud and databases) | cloud |

@@ -52,37 +52,39 @@
     {
       id: 'orders',
       title: 'Orders',
-      icon: 'az-color az-kubernetes',
-      description: 'Kubernetes',
+      icon: 'az-color az-amazon-eks',
+      description: 'Amazon EKS',
       count: 24,
       group: 'aws'
     },
     {
       id: 'orders-db',
       title: 'Orders data',
-      icon: 'az-color az-postgresql',
-      description: 'PostgreSQL',
+      icon: 'az-color az-amazon-rds',
+      description: 'Amazon RDS for PostgreSQL',
       group: 'aws-data'
     },
     {
       id: 'sessions',
       title: 'Sessions',
-      icon: 'az-color az-redis',
-      description: 'Redis',
+      icon: 'az-color az-amazon-elasticache',
+      description: 'Amazon ElastiCache',
       group: 'aws-data'
     },
     {
       id: 'receipts',
       title: 'Receipts',
       type: 'storage',
-      description: 'Object storage',
+      icon: 'az-color az-amazon-s3',
+      description: 'Amazon S3',
       group: 'aws-data'
     },
     {
       id: 'search',
       title: 'Recommendations',
       type: 'container',
-      description: 'Containers',
+      icon: 'az-color az-google-cloud-run',
+      description: 'Cloud Run',
       group: 'gcp'
     },
     {

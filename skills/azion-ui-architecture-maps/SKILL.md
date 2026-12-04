@@ -96,7 +96,7 @@ icon: 'az-color az-postgresql', description: 'PostgreSQL' }`).
 
 ## Where Azion is, and where another provider is
 
-- **Azion is one group** with `type: 'azion'`: it is tinted, carries the Azion mark, and every node
+- **Azion is one group** with `type: 'azion'`: it has a dotted orange border, carries the Azion mark, and every node
   in it draws its icon on an orange tile, so Azion reads apart from every cloud at a glance. Inside it, each piece takes its product icon: `az az-waf`,
   `az az-firewall`, `az az-ddos-protection`, `az az-bot-manager`, `az az-edge-dns`,
   `az az-cache`, `az az-tiered-cache`, `az az-load-balancer`, `az az-applications`,
@@ -107,6 +107,16 @@ icon: 'az-color az-postgresql', description: 'PostgreSQL' }`).
 - **Another provider is never drawn with its logo.** A CDN, WAF, edge or hosting vendor that is not
   Azion takes `type: 'provider'` (a plain hexagon) and a plain title ("Current CDN", "Other WAF"),
   in a `dashed` group when it is outside what Azion protects.
+- **A cloud service takes its own icon.** A node inside an AWS, Azure or Google Cloud group takes
+  the provider's service icon, with the service name as its `description`: `az-color az-amazon-ec2`,
+  `az-color az-aws-lambda`, `az-color az-amazon-eks`, `az-color az-amazon-rds`,
+  `az-color az-amazon-s3`, `az-color az-azure-functions`, `az-color az-azure-kubernetes-service`,
+  `az-color az-azure-sql-database`, `az-color az-google-cloud-run`,
+  `az-color az-google-kubernetes-engine`, `az-color az-google-cloud-sql`. A Google Cloud product
+  without its own icon takes its category icon (`az-color az-google-cloud-category-databases`). The
+  full list is the External › Clouds, Databases and Observability groups of `@aziontech/icons`. A
+  CDN, WAF or DDoS product of another provider (CloudFront, AWS WAF, Azure Front Door) has no icon
+  here: it is `type: 'provider'`, as below.
 - **Your own servers and anything left exposed** sit in a `dashed` group ("Without Azion").
 
 ## Types

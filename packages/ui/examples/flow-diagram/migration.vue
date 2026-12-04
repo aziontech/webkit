@@ -25,8 +25,8 @@
     {
       id: 'web',
       title: 'Store app',
-      icon: 'az-color az-kubernetes',
-      description: 'Kubernetes',
+      icon: 'az-color az-google-kubernetes-engine',
+      description: 'Google Kubernetes Engine',
       group: 'gcp'
     }
   ]

@@ -25,27 +25,42 @@
       id: 'api',
       title: 'Customer API',
       type: 'api',
-      description: 'Containers',
+      icon: 'az-color az-azure-container-apps',
+      description: 'Azure Container Apps',
       group: 'azure-network'
     },
     {
       id: 'queue',
       title: 'Order events',
-      icon: 'az-color az-rabbitmq',
-      description: 'RabbitMQ',
+      icon: 'az-color az-azure-service-bus',
+      description: 'Azure Service Bus',
       group: 'azure-network'
     },
-    { id: 'vault', title: 'Keys', type: 'secret', group: 'azure' },
+    {
+      id: 'vault',
+      title: 'Keys',
+      type: 'secret',
+      icon: 'az-color az-azure-key-vault',
+      group: 'azure'
+    },
     {
       id: 'customers',
       title: 'Customer records',
-      icon: 'az-color az-postgresql',
-      description: 'PostgreSQL',
+      icon: 'az-color az-azure-database-for-postgresql',
+      description: 'Azure Database for PostgreSQL',
       status: 'Sensitive data',
       severity: 'warning',
       group: 'azure-network'
     },
-    { id: 'web', title: 'Web servers', type: 'server', count: 42, group: 'aws' },
+    {
+      id: 'web',
+      title: 'Web servers',
+      type: 'server',
+      icon: 'az-color az-amazon-ec2',
+      description: 'Amazon EC2',
+      count: 42,
+      group: 'aws'
+    },
     {
       id: 'media',
       title: 'Media',

@@ -47,7 +47,8 @@
       id: 'web',
       title: 'Store app',
       type: 'server',
-      description: 'Virtual machines',
+      icon: 'az-color az-amazon-ec2',
+      description: 'Amazon EC2',
       count: 6,
       group: 'aws'
     },

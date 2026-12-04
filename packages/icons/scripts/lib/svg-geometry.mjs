@@ -44,7 +44,8 @@ export const INTENTIONALLY_NON_SQUARE = {
   'az-color/az-ibm.svg': 'the IBM striped wordmark, a wide logo',
   'az-color/az-mongodb.svg': 'the MongoDB leaf, a tall logo',
   'az-color/az-ory.svg': 'the Ory logo, a tall mark',
-  'az-color/az-splunk.svg': 'the Splunk wordmark, a wide logo'
+  'az-color/az-splunk.svg': 'the Splunk wordmark, a wide logo',
+  'az-color/az-azure-virtual-network.svg': 'the Azure Virtual Network brackets, a wide mark'
 }
 
 const EPSILON = 0.05
