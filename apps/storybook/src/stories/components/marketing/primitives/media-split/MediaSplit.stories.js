@@ -223,7 +223,7 @@ const meta = {
       control: 'inline-radio',
       options: ['top', 'center'],
       description:
-        "Where the copy sits down its cell. `top` holds the copy at the cell's top and floors the actions so consecutive bands align on them; `center` gathers the copy and its actions into one block on the cell's vertical middle.",
+        "Where the copy sits down its cell. `top` holds the copy at the cell's top and floors the actions so consecutive bands align on them; `center` sets the copy on the cell's vertical middle and still floors the actions, so they line up with the media cell's chevron affordance.",
       table: {
         category: 'props',
         type: { summary: "'top' | 'center'" },

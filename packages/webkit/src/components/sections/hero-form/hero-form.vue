@@ -210,12 +210,13 @@
           :title="title"
           :description="description"
           max-width="lg"
+          :sticky="items.length === 0"
           class="min-w-0"
         />
 
         <ul
           v-if="items.length > 0"
-          class="m-0 flex min-w-0 list-none flex-col gap-(--spacing-lg) self-start p-0 lg:col-start-1 lg:row-start-2"
+          class="m-0 flex min-w-0 max-w-(--container-md) list-none flex-col gap-(--spacing-lg) self-start p-0 lg:col-start-1 lg:row-start-2"
         >
           <li
             v-for="item in items"
@@ -230,7 +231,10 @@
           </li>
         </ul>
 
-        <div class="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+        <div
+          :data-sticky="items.length > 0 || null"
+          class="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:data-[sticky]:sticky lg:data-[sticky]:self-start lg:data-[sticky]:top-[calc(var(--banner-offset,0rem)+var(--spacing-xl))]"
+        >
           <Message
             v-if="submitted"
             severity="success"
