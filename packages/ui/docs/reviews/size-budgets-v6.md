@@ -5220,3 +5220,457 @@ Budget-raise: llms-full.txt 2,765,000 → 2,780,000 bytes (measured 2,776,347): 
 Budget-raise: package unpacked 37,140,000 → 37,385,000 bytes (measured 37,344,296): the FlowDiagram architecture shapes, icons and pages, the motion review, and the media components in `catalog/generative.json` (GU-17).
 
 Budget-raise: package packed 9,395,000 → 9,450,000 bytes (measured 9,440,545): the same files, packed.
+
+## Run R2 focus, inert and naming fixes (2026-12-04)
+
+Run R2 lands the a11y decisions R2-A-1 to R2-A-10, the audit round 7 fixes (A7-R1 to A7-R7) and the lane leftovers (R2-D, R2-E groups). Before raising, the accidental part was removed: `useWindowInactive`, `useHoldsTabbable`, `useModalReturnFocus` and the SaveBar announcement brought `@vueuse/core` (with `@vueuse/shared`, `vue-demi` and the bundler runtime, about 1 KB gzip) into every overlay, layout, tabs, toast and alert entry, and now use the native listener and observers. What is left is the code of those features; each entry below names what grew in it, measured with `check-size`, the limit rounded up to the next 0.05 KB. Seven entries that now load a lazy Tooltip panel or Hint become `entryOnly`, as `check-size` asks (audit-6 A6-271).
+
+Budget-raise: app-layout 24.8 KB → 26.7 KB (measured 26.65 KB): A Tabs panel or ScrollArea viewport is a tab stop only while it holds nothing focusable (`use-holds-tabbable`, R2-A-5, R2-A-9); the page behind a modal Dialog or Drawer is inert (`use-inert-outside`, R2-A-1); a closed modal returns focus to the trigger or the nearest live element (R2-A-4).
+
+Budget-raise: console-layout-root 94.15 KB → 97.05 KB (measured 97.00 KB): A Tabs panel or ScrollArea viewport is a tab stop only while it holds nothing focusable (`use-holds-tabbable`, R2-A-5, R2-A-9); the Tooltip panel loads lazily (R2-D-2, R2-D-3); the page behind a modal Dialog or Drawer is inert (`use-inert-outside`, R2-A-1).
+
+Budget-raise: console-layout-tools-trigger 4.7 KB → 4.8 KB (measured 4.76 KB): An inert link Button drops its href and keeps role link (A7-R1-33); `useAnnouncer().prepare()` puts the live region in the page before the first message (R2-A7-R3-7).
+
+Budget-raise: site-layout 93.15 KB → 95.25 KB (measured 95.18 KB): A Tabs panel or ScrollArea viewport is a tab stop only while it holds nothing focusable (`use-holds-tabbable`, R2-A-5, R2-A-9); the page behind a modal Dialog or Drawer is inert (`use-inert-outside`, R2-A-1); a closed modal returns focus to the trigger or the nearest live element (R2-A-4).
+
+Budget-raise: doc-layout 83.7 KB → 85.5 KB (measured 85.44 KB): A Tabs panel or ScrollArea viewport is a tab stop only while it holds nothing focusable (`use-holds-tabbable`, R2-A-5, R2-A-9); the page behind a modal Dialog or Drawer is inert (`use-inert-outside`, R2-A-1); a closed modal returns focus to the trigger or the nearest live element (R2-A-4).
+
+Budget-raise: doc-markdown 44.05 KB → 45 KB (measured 44.95 KB): A Tooltip opens from keyboard focus only (R2-A-3); timers pause while the window is hidden or blurred (`use-window-inactive`, R2-A-7); one outside press closes the whole chain of nested popovers (`useOverlayLayer` `chain`, R2-A-2).
+
+Budget-raise: browser-frame 11.05 KB → 11.25 KB (measured 11.18 KB): The BrowserFrame viewport takes the surrounding dir and lang (A7-R7-3); an inert link Button drops its href and keeps role link (A7-R1-33); the new English strings of run R2 (new-tab names, carousel slide labels, no-match and announcer texts).
+
+Budget-raise: search-trigger 10.5 KB → 10.8 KB (measured 10.75 KB): A Tooltip opens from keyboard focus only (R2-A-3); one outside press closes the whole chain of nested popovers (`useOverlayLayer` `chain`, R2-A-2).
+
+Budget-raise: copy-prompt-button 9.9 KB → 10.7 KB (measured 10.64 KB): A Tooltip opens from keyboard focus only (R2-A-3); a closed modal returns focus to the trigger or the nearest live element (`utils/tabbable`, R2-A-4); focus stays in the page when CopyPromptButton is dismissed (A7-R1-32).
+
+Budget-raise: doc-agent-card 15.95 KB → 16.8 KB (measured 16.75 KB): A Tooltip opens from keyboard focus only (R2-A-3); a closed modal returns focus to the trigger or the nearest live element (`utils/tabbable`, R2-A-4); focus stays in the page when CopyPromptButton is dismissed (A7-R1-32).
+
+Budget-raise: button 3.4 KB → 3.5 KB (measured 3.43 KB): An inert link Button drops its href and keeps role link (A7-R1-33); `useAnnouncer().prepare()` puts the live region in the page before the first message (R2-A7-R3-7).
+
+Budget-raise: date-picker-root 16 KB → 16.15 KB (measured 16.10 KB): One outside press closes the whole chain of nested popovers (`useOverlayLayer` `chain`, R2-A-2); an inert link Button drops its href and keeps role link (A7-R1-33); locale-ordered same-month ranges and cached zone labels (A7-R1-8, A7-R1-9).
+
+Budget-raise: date-range-picker 61.6 KB → 62.85 KB (measured 62.82 KB): A Tabs panel or ScrollArea viewport is a tab stop only while it holds nothing focusable (`use-holds-tabbable`, R2-A-5, R2-A-9); NumberInput and Slider round steps through `step-math` (R2-A7-R1-2); calendar days outside min/max are aria-disabled, not disabled (R2-A-6).
+
+Budget-raise: data-table 64.95 KB → 66.7 KB (measured 66.63 KB): ListState renders the no-match description and actions (R2-E4-1); a Tabs panel or ScrollArea viewport is a tab stop only while it holds nothing focusable (`use-holds-tabbable`, R2-A-5, R2-A-9); DataTable keeps a roving tab stop when its focused row is removed.
+
+Budget-raise: data-table-load-more 5.25 KB → 5.75 KB (measured 5.70 KB): DataTable keeps a roving tab stop when its focused row is removed; a closed modal returns focus to the trigger or the nearest live element (`utils/tabbable`, R2-A-4); an inert link Button drops its href and keeps role link (A7-R1-33).
+
+Budget-raise: data-table-empty 5.65 KB → 7.3 KB (measured 7.25 KB): ListState renders the no-match description and actions (R2-E4-1); the new English strings of run R2 (new-tab names, carousel slide labels, no-match and announcer texts); an inert link Button drops its href and keeps role link (A7-R1-33).
+
+Budget-raise: data-grid 14.25 KB → 14.45 KB (measured 14.38 KB): DataGrid keeps one tab stop when rows are removed or arrive late (A7-R2-3); `useAnnouncer().prepare()` puts the live region in the page before the first message (R2-A7-R3-7).
+
+Budget-raise: property-filter 37.75 KB → 36.65 KB entryOnly (measured 36.60 KB): the budget counts the entry and its static imports and leaves out its lazy Tooltip panel chunk (R2-D-3), as the other entryOnly budgets do; the lazy chunks are listed by `check-size --lazy`. A lower limit, not a raise (audit-6 A6-271).
+
+Budget-raise: collection-preferences 33.8 KB → 35.25 KB (measured 35.18 KB): A Tabs panel or ScrollArea viewport is a tab stop only while it holds nothing focusable (`use-holds-tabbable`, R2-A-5, R2-A-9); the page behind a modal Dialog or Drawer is inert (`use-inert-outside`, R2-A-1); a closed modal returns focus to the trigger or the nearest live element (R2-A-4).
+
+Budget-raise: card-list 11.7 KB → 11.9 KB (measured 11.85 KB): An inert link Button drops its href and keeps role link (A7-R1-33); CardList keeps one box across loading, empty and failed (R2-E3-1); a RadioGroup in a Field.Set is named by its legend (A7-R1-29).
+
+Budget-raise: chip 8.5 KB → 3.95 KB entryOnly (measured 3.88 KB): the budget counts the entry and its static imports and leaves out its lazy Tooltip panel chunk (R2-D-3), as the other entryOnly budgets do; the lazy chunks are listed by `check-size --lazy`. A lower limit, not a raise (audit-6 A6-271).
+
+Budget-raise: doc-call-to-action 12.75 KB → 12.8 KB (measured 12.77 KB): An inert link Button drops its href and keeps role link (A7-R1-33); `useAnnouncer().prepare()` puts the live region in the page before the first message (R2-A7-R3-7).
+
+Budget-raise: doc-callout 9.9 KB → 10.15 KB (measured 10.08 KB): Timers pause while the window is hidden or blurred (`use-window-inactive`, R2-A-7); an inert link Button drops its href and keeps role link (A7-R1-33); `useAnnouncer().prepare()` puts the live region in the page before the first message (R2-A7-R3-7).
+
+Budget-raise: doc-code-group 31.05 KB → 31.65 KB (measured 31.59 KB): A Tabs panel or ScrollArea viewport is a tab stop only while it holds nothing focusable (`use-holds-tabbable`, R2-A-5, R2-A-9); the CodeBlock gutter fits its numbers and plain text is the default (A7-R2-31..33); an inert link Button drops its href and keeps role link (A7-R1-33).
+
+Budget-raise: marquee 8.75 KB → 8.9 KB (measured 8.84 KB): Marquee marks get a text name and the row is named from its eyebrow (A7-R5-2); an inert link Button drops its href and keeps role link (A7-R1-33).
+
+Budget-raise: carousel-root 4.1 KB → 4.4 KB (measured 4.33 KB): Each Carousel.Item counts its place through the shared item registry to say "N of M" (R2-A-8); each Carousel.Item names its place, "slide" and "N of M" (R2-A-8); the new English strings of run R2 (new-tab names, carousel slide labels, no-match and announcer texts).
+
+Budget-raise: media-scroll 5.95 KB → 6.05 KB (measured 5.99 KB): MediaScroll drops in-row media from lg and probes its actions once per render (A7-R5-18).
+
+Budget-raise: feature-item 1.47 KB → 2.45 KB (measured 2.42 KB): Reading the shared catalog through `useTranslate` for the new localized names; FeatureItem announces `target="_blank"` itself (R2-A7-R5-7); the new English strings of run R2 (new-tab names, carousel slide labels, no-match and announcer texts).
+
+Budget-raise: media-tabs 10.65 KB → 10.75 KB (measured 10.71 KB): MediaTabs reads its wide query after mount, so hydrated rows become tabs (A7-R5-1); an inert link Button drops its href and keeps role link (A7-R1-33).
+
+Budget-raise: console-application-scene 122.65 KB → 125.3 KB (measured 125.23 KB): ListState renders the no-match description and actions (R2-E4-1); a Tabs panel or ScrollArea viewport is a tab stop only while it holds nothing focusable (`use-holds-tabbable`, R2-A-5, R2-A-9); DataTable keeps a roving tab stop when its focused row is removed.
+
+Budget-raise: console-trace-scene 77.6 KB → 78.2 KB (measured 78.17 KB): A Tabs panel or ScrollArea viewport is a tab stop only while it holds nothing focusable (`use-holds-tabbable`, R2-A-5, R2-A-9); ToggleGroup names its locked options (A7-R1-38, A7-R1-39); an inert link Button drops its href and keeps role link (A7-R1-33).
+
+Budget-raise: customer-use-cases-section 8.3 KB → 9.4 KB (measured 9.37 KB): Reading the shared catalog through `useTranslate` for the new localized names; FeatureItem announces `target="_blank"` itself (R2-A7-R5-7); the new English strings of run R2 (new-tab names, carousel slide labels, no-match and announcer texts).
+
+Budget-raise: article-highlight-section 13.15 KB → 13.25 KB (measured 13.18 KB): An inert link Button drops its href and keeps role link (A7-R1-33); `useAnnouncer().prepare()` puts the live region in the page before the first message (R2-A7-R3-7).
+
+Budget-raise: article-index-section 42.4 KB → 43.3 KB (measured 43.24 KB): A Tabs panel or ScrollArea viewport is a tab stop only while it holds nothing focusable (`use-holds-tabbable`, R2-A-5, R2-A-9); ListState renders the no-match description and actions (R2-E4-1); ToggleGroup names its locked options (A7-R1-38, A7-R1-39).
+
+Budget-raise: story-index-section 40.4 KB → 41.6 KB (measured 41.57 KB): A Tabs panel or ScrollArea viewport is a tab stop only while it holds nothing focusable (`use-holds-tabbable`, R2-A-5, R2-A-9); ListState renders the no-match description and actions (R2-E4-1); a Select footer option is an action, not a row (R2-E4-2).
+
+Budget-raise: hero-section 14.8 KB → 15 KB (measured 14.96 KB): Sections name their `_blank` buttons "(opens in a new tab)" through `useNewTabName`, which brings the English catalog into the entry (R2-A7-R5-4); an inert link Button drops its href and keeps role link (A7-R1-33); `useAnnouncer().prepare()` puts the live region in the page before the first message (R2-A7-R3-7).
+
+Budget-raise: capability-grid-section 8.45 KB → 9.6 KB (measured 9.56 KB): Reading the shared catalog through `useTranslate` for the new localized names; FeatureItem announces `target="_blank"` itself (R2-A7-R5-7); the new English strings of run R2 (new-tab names, carousel slide labels, no-match and announcer texts).
+
+Budget-raise: console-showcase-section 22.55 KB → 22.9 KB (measured 22.83 KB): ToggleGroup names its locked options (A7-R1-38, A7-R1-39); the new English strings of run R2 (new-tab names, carousel slide labels, no-match and announcer texts); sections name their `_blank` buttons "(opens in a new tab)" through `useNewTabName`, which brings the English catalog into the entry (R2-A7-R5-4).
+
+Budget-raise: copy-command-section 6.15 KB → 6.25 KB (measured 6.21 KB): An inert link Button drops its href and keeps role link (A7-R1-33); the new English strings of run R2 (new-tab names, carousel slide labels, no-match and announcer texts).
+
+Budget-raise: hero-form-section 57.5 KB → 59.35 KB (measured 59.29 KB): A Tabs panel or ScrollArea viewport is a tab stop only while it holds nothing focusable (`use-holds-tabbable`, R2-A-5, R2-A-9); timers pause while the window is hidden or blurred (`use-window-inactive`, R2-A-7); PhoneInput keeps the caret inside the digits.
+
+Budget-raise: media-split-section 18.1 KB → 22.3 KB (measured 22.24 KB): The new English strings of run R2 (new-tab names, carousel slide labels, no-match and announcer texts); reading the shared catalog through `useTranslate` for the new localized names; sections name their `_blank` buttons "(opens in a new tab)" through `useNewTabName`, which brings the English catalog into the entry (R2-A7-R5-4).
+
+Budget-raise: site-header-section 61.45 KB → 63.7 KB (measured 63.63 KB): A Tabs panel or ScrollArea viewport is a tab stop only while it holds nothing focusable (`use-holds-tabbable`, R2-A-5, R2-A-9); the page behind a modal Dialog or Drawer is inert (`use-inert-outside`, R2-A-1); a closed modal returns focus to the trigger or the nearest live element (R2-A-4).
+
+Budget-raise: competitor-comparison-section 21.35 KB → 21.7 KB (measured 21.66 KB): A Tooltip opens from keyboard focus only (R2-A-3); one outside press closes the whole chain of nested popovers (`useOverlayLayer` `chain`, R2-A-2).
+
+Budget-raise: plan-comparison-section 42.35 KB → 43.45 KB (measured 43.39 KB): A Tabs panel or ScrollArea viewport is a tab stop only while it holds nothing focusable (`use-holds-tabbable`, R2-A-5, R2-A-9); a Tooltip opens from keyboard focus only (R2-A-3); ListState renders the no-match description and actions (R2-E4-1).
+
+Budget-raise: pricing-plans-section 22.45 KB → 22.65 KB (measured 22.62 KB): ToggleGroup names its locked options (A7-R1-38, A7-R1-39); an inert link Button drops its href and keeps role link (A7-R1-33); PricingCard reads its default tag, period and action from the locale catalog (A7-R7-10).
+
+Budget-raise: feature-scroll-section 21.3 KB → 25.65 KB (measured 25.61 KB): The new English strings of run R2 (new-tab names, carousel slide labels, no-match and announcer texts); reading the shared catalog through `useTranslate` for the new localized names; MediaScroll drops in-row media from lg and probes its actions once per render (A7-R5-18).
+
+Budget-raise: feature-widgets-section 21.3 KB → 21.5 KB (measured 21.47 KB): Sections name their `_blank` buttons "(opens in a new tab)" through `useNewTabName`, which brings the English catalog into the entry (R2-A7-R5-4); the new English strings of run R2 (new-tab names, carousel slide labels, no-match and announcer texts); an inert link Button drops its href and keeps role link (A7-R1-33).
+
+Budget-raise: network-section 28.35 KB → 28.6 KB (measured 28.53 KB): FeatureItem announces `target="_blank"` itself (R2-A7-R5-7); the new English strings of run R2 (new-tab names, carousel slide labels, no-match and announcer texts).
+
+Budget-raise: card-carousel-section 9.6 KB → 10.05 KB (measured 10.00 KB): Each Carousel.Item counts its place through the shared item registry to say "N of M" (R2-A-8); each Carousel.Item names its place, "slide" and "N of M" (R2-A-8); an inert link Button drops its href and keeps role link (A7-R1-33).
+
+Budget-raise: client-mosaic-section 8.95 KB → 9 KB (measured 8.96 KB): ClientMosaicSection names its story links by client (A7-R5-15), 27 B gzip over by rounding.
+
+Budget-raise: client-quotes-section 28.7 KB → 28.75 KB (measured 28.72 KB): An inert link Button drops its href and keeps role link (A7-R1-33); `useAnnouncer().prepare()` puts the live region in the page before the first message (R2-A7-R3-7).
+
+Budget-raise: investor-marks-section 5.15 KB → 6.1 KB (measured 6.05 KB): Reading the shared catalog through `useTranslate` for the new localized names; the new English strings of run R2 (new-tab names, carousel slide labels, no-match and announcer texts).
+
+Budget-raise: job-posting-section 64.6 KB → 67.25 KB (measured 67.19 KB): JobPostingSection description part with its heading and new-tab names (R2-A7-R5-4); a Tabs panel or ScrollArea viewport is a tab stop only while it holds nothing focusable (`use-holds-tabbable`, R2-A-5, R2-A-9); the page behind a modal Dialog or Drawer is inert (`use-inert-outside`, R2-A-1).
+
+Budget-raise: logo-wall-section 24.65 KB → 24.8 KB (measured 24.77 KB): LogoWallSection names its buttons that open a new tab (A7-R5-4); the new English strings of run R2 (new-tab names, carousel slide labels, no-match and announcer texts); sections name their `_blank` buttons "(opens in a new tab)" through `useNewTabName`, which brings the English catalog into the entry (R2-A7-R5-4).
+
+Budget-raise: photo-marquee-section 7.95 KB → 8 KB (measured 7.96 KB): An inert link Button drops its href and keeps role link (A7-R1-33).
+
+Budget-raise: listing-index-section 48.6 KB → 49.95 KB (measured 49.88 KB): A Tabs panel or ScrollArea viewport is a tab stop only while it holds nothing focusable (`use-holds-tabbable`, R2-A-5, R2-A-9); ListingIndexSection filters split into a composable with the no-match state (R2-E4-1); ListState renders the no-match description and actions (R2-E4-1).
+
+Budget-raise: subject-grid-section 9.05 KB → 10.2 KB (measured 10.15 KB): Reading the shared catalog through `useTranslate` for the new localized names; the new English strings of run R2 (new-tab names, carousel slide labels, no-match and announcer texts); sections name their `_blank` buttons "(opens in a new tab)" through `useNewTabName`, which brings the English catalog into the entry (R2-A7-R5-4).
+
+Budget-raise: template-gallery-section 30.85 KB → 31.7 KB (measured 31.64 KB): A Tabs panel or ScrollArea viewport is a tab stop only while it holds nothing focusable (`use-holds-tabbable`, R2-A-5, R2-A-9); Marquee marks get a text name and the row is named from its eyebrow (A7-R5-2); sections name their `_blank` buttons "(opens in a new tab)" through `useNewTabName`, which brings the English catalog into the entry (R2-A7-R5-4).
+
+Budget-raise: cli-terminal-section 44.3 KB → 45.6 KB (measured 45.55 KB): A Tabs panel or ScrollArea viewport is a tab stop only while it holds nothing focusable (`use-holds-tabbable`, R2-A-5, R2-A-9); the CodeBlock gutter fits its numbers and plain text is the default (A7-R2-31..33); sections name their `_blank` buttons "(opens in a new tab)" through `useNewTabName`, which brings the English catalog into the entry (R2-A7-R5-4).
+
+Budget-raise: feature-tabs-section 56.2 KB → 57.65 KB (measured 57.58 KB): A Tabs panel or ScrollArea viewport is a tab stop only while it holds nothing focusable (`use-holds-tabbable`, R2-A-5, R2-A-9); MediaTabs reads its wide query after mount, so hydrated rows become tabs (A7-R5-1); the CodeBlock gutter fits its numbers and plain text is the default (A7-R2-31..33).
+
+Budget-raise: media-split-stack-section 18.65 KB → 18.75 KB (measured 18.68 KB): An inert link Button drops its href and keeps role link (A7-R1-33); `useAnnouncer().prepare()` puts the live region in the page before the first message (R2-A7-R3-7).
+
+Budget-raise: contact-hub-section 10 KB → 10.15 KB (measured 10.09 KB): FeatureItem announces `target="_blank"` itself (R2-A7-R5-7); an inert link Button drops its href and keeps role link (A7-R1-33); `useAnnouncer().prepare()` puts the live region in the page before the first message (R2-A7-R3-7).
+
+Budget-raise: listing-table-section 28.8 KB → 28.85 KB (measured 28.82 KB): An inert link Button drops its href and keeps role link (A7-R1-33); a table sort cycles ascending, descending, none (A7-R2-5); `useAnnouncer().prepare()` puts the live region in the page before the first message (R2-A7-R3-7).
+
+Budget-raise: site-footer-section 49.3 KB → 50.05 KB (measured 50.01 KB): A Tabs panel or ScrollArea viewport is a tab stop only while it holds nothing focusable (`use-holds-tabbable`, R2-A-5, R2-A-9); ListState renders the no-match description and actions (R2-E4-1); a Select footer option is an action, not a row (R2-E4-2).
+
+Budget-raise: closing-call-to-action-section 9.95 KB → 10.05 KB (measured 10.01 KB): An inert link Button drops its href and keeps role link (A7-R1-33); `useAnnouncer().prepare()` puts the live region in the page before the first message (R2-A7-R3-7).
+
+Budget-raise: newsletter-section 14.7 KB → 14.95 KB (measured 14.92 KB): Timers pause while the window is hidden or blurred (`use-window-inactive`, R2-A-7); an inert link Button drops its href and keeps role link (A7-R1-33); Field.Set provides its own context for legend, description and error ids (R2-A7-R1-4).
+
+Budget-raise: stat-tile 9.4 KB → 9.8 KB (measured 9.76 KB): SparkChart mirrors its series under rtl (A7-R2-18).
+
+Budget-raise: chart-card-resize-handle 2.85 KB → 2.9 KB (measured 2.86 KB): The ChartCard resize handle shows the nesw cursor under rtl (A7-R2-23), 7 B gzip over by rounding.
+
+Budget-raise: spark-chart 4.65 KB → 5.15 KB (measured 5.08 KB): SparkChart mirrors its series under rtl (A7-R2-18).
+
+Budget-raise: tracker 9.7 KB → 9.8 KB (measured 9.77 KB): An inert link Button drops its href and keeps role link (A7-R1-33); Tracker keeps the active block across new items (A7-R2-26); `useAnnouncer().prepare()` puts the live region in the page before the first message (R2-A7-R3-7).
+
+Budget-raise: timeline 20.1 KB → 20.3 KB (measured 20.24 KB): One outside press closes the whole chain of nested popovers (`useOverlayLayer` `chain`, R2-A-2); an inert link Button drops its href and keeps role link (A7-R1-33); Timeline keeps one box across loading, empty and failed (R2-E3-1).
+
+Budget-raise: timeline-item 18 KB → 18.15 KB (measured 18.08 KB): One outside press closes the whole chain of nested popovers (`useOverlayLayer` `chain`, R2-A-2); an inert link Button drops its href and keeps role link (A7-R1-33); the new English strings of run R2 (new-tab names, carousel slide labels, no-match and announcer texts).
+
+Budget-raise: timestamp 17.05 KB → 17.2 KB (measured 17.15 KB): One outside press closes the whole chain of nested popovers (`useOverlayLayer` `chain`, R2-A-2); an inert link Button drops its href and keeps role link (A7-R1-33); the new English strings of run R2 (new-tab names, carousel slide labels, no-match and announcer texts).
+
+Budget-raise: error-boundary 7.65 KB → 7.9 KB (measured 7.87 KB): Timers pause while the window is hidden or blurred (`use-window-inactive`, R2-A-7); an inert link Button drops its href and keeps role link (A7-R1-33); `useAnnouncer().prepare()` puts the live region in the page before the first message (R2-A7-R3-7).
+
+Budget-raise: tutorial-panel 10.55 KB → 10.65 KB (measured 10.60 KB): An inert link Button drops its href and keeps role link (A7-R1-33); `useAnnouncer().prepare()` puts the live region in the page before the first message (R2-A7-R3-7).
+
+Budget-raise: tutorial-panel-root 9.8 KB → 9.85 KB (measured 9.82 KB): An inert link Button drops its href and keeps role link (A7-R1-33); `useAnnouncer().prepare()` puts the live region in the page before the first message (R2-A7-R3-7).
+
+Budget-raise: tutorial-panel-hotspot 14.45 KB → 14.55 KB (measured 14.52 KB): One outside press closes the whole chain of nested popovers (`useOverlayLayer` `chain`, R2-A-2); an inert link Button drops its href and keeps role link (A7-R1-33); `useAnnouncer().prepare()` puts the live region in the page before the first message (R2-A7-R3-7).
+
+Budget-raise: message-thread 33.6 KB → 33.7 KB (measured 33.65 KB): One outside press closes the whole chain of nested popovers (`useOverlayLayer` `chain`, R2-A-2); an inert link Button drops its href and keeps role link (A7-R1-33); `useAnnouncer().prepare()` puts the live region in the page before the first message (R2-A7-R3-7).
+
+Budget-raise: message-thread-item 31.1 KB → 31.25 KB (measured 31.20 KB): One outside press closes the whole chain of nested popovers (`useOverlayLayer` `chain`, R2-A-2); an inert link Button drops its href and keeps role link (A7-R1-33); the new English strings of run R2 (new-tab names, carousel slide labels, no-match and announcer texts).
+
+Budget-raise: message-thread-group 5.6 KB → 5.7 KB (measured 5.63 KB): An inert link Button drops its href and keeps role link (A7-R1-33); `useAnnouncer().prepare()` puts the live region in the page before the first message (R2-A7-R3-7).
+
+Budget-raise: tree 15.35 KB → 15.55 KB (measured 15.52 KB): ListState renders the no-match description and actions (R2-E4-1); an inert link Button drops its href and keeps role link (A7-R1-33); Tree keeps one box across loading, empty and failed (R2-E3-1).
+
+Budget-raise: file-dropzone 5 KB → 5.05 KB (measured 5.02 KB): A FileDropzone folder drop survives one failed entry (A7-R1-10).
+
+Budget-raise: slider 3.2 KB → 3.35 KB (measured 3.30 KB): NumberInput and Slider round steps through `step-math` (R2-A7-R1-2).
+
+Budget-raise: field 4.2 KB → 4.7 KB (measured 4.67 KB): Field.Legend takes a `hint` and registers its id with Field.Set (R2-LEAD-3); Field.Set provides its own context for legend, description and error ids (R2-A7-R1-4); a Field label hint sits outside `<label>` (R2-A7-R1-3).
+
+Budget-raise: field-label 2.45 KB → 2.6 KB (measured 2.55 KB): A Field label hint sits outside `<label>` (R2-A7-R1-3).
+
+Budget-raise: field-description 0.76 KB → 0.8 KB (measured 0.77 KB): Field.Set provides its own context for legend, description and error ids (R2-A7-R1-4).
+
+Budget-raise: field-error 0.64 KB → 0.7 KB (measured 0.65 KB): Field.Set provides its own context for legend, description and error ids (R2-A7-R1-4).
+
+Budget-raise: field-set 0.43 KB → 0.7 KB (measured 0.64 KB): Field.Set provides its own context for legend, description and error ids (R2-A7-R1-4).
+
+Budget-raise: field-legend 0.45 KB → 0.9 KB entryOnly (measured 0.83 KB): now `entryOnly`, since its Tooltip panel or Hint is a lazy chunk (R2-D-3, R2-LEAD-3); the entry grows by Field.Legend takes a `hint` and registers its id with Field.Set (R2-LEAD-3); Field.Set provides its own context for legend, description and error ids (R2-A7-R1-4).
+
+Budget-raise: subheader 6.4 KB → 6.5 KB (measured 6.45 KB): An inert link Button drops its href and keeps role link (A7-R1-33); the new English strings of run R2 (new-tab names, carousel slide labels, no-match and announcer texts).
+
+Budget-raise: save-bar 4.85 KB → 5.45 KB (measured 5.38 KB): SaveBar speaks its status through the shared announcer (R2-A7-R3-7); `useAnnouncer().prepare()` puts the live region in the page before the first message (R2-A7-R3-7).
+
+Budget-raise: confirm-dialog 28.7 KB → 30.1 KB (measured 30.04 KB): A Tabs panel or ScrollArea viewport is a tab stop only while it holds nothing focusable (`use-holds-tabbable`, R2-A-5, R2-A-9); the page behind a modal Dialog or Drawer is inert (`use-inert-outside`, R2-A-1); a closed modal returns focus to the trigger or the nearest live element (R2-A-4).
+
+Budget-raise: config-provider 15.5 KB → 15.7 KB (measured 15.64 KB): The new English strings of run R2 (new-tab names, carousel slide labels, no-match and announcer texts).
+
+Budget-raise: locales-pt-BR 13.8 KB → 14.05 KB (measured 14.01 KB): The run R2 strings in Portuguese (new-tab names, carousel slide labels, no-match and announcer texts).
+
+Budget-raise: locales-es 13.95 KB → 14.2 KB (measured 14.14 KB): The run R2 strings in Spanish (new-tab names, carousel slide labels, no-match and announcer texts).
+
+Budget-raise: phone-input 42.35 KB → 43.55 KB (measured 43.49 KB): A Tabs panel or ScrollArea viewport is a tab stop only while it holds nothing focusable (`use-holds-tabbable`, R2-A-5, R2-A-9); PhoneInput keeps the caret inside the digits; ListState renders the no-match description and actions (R2-E4-1).
+
+Budget-raise: language-select 36.2 KB → 37 KB (measured 36.96 KB): A Tabs panel or ScrollArea viewport is a tab stop only while it holds nothing focusable (`use-holds-tabbable`, R2-A-5, R2-A-9); ListState renders the no-match description and actions (R2-E4-1); a Select footer option is an action, not a row (R2-E4-2).
+
+Budget-raise: select 31.15 KB → 31.95 KB (measured 31.90 KB): A Tabs panel or ScrollArea viewport is a tab stop only while it holds nothing focusable (`use-holds-tabbable`, R2-A-5, R2-A-9); ListState renders the no-match description and actions (R2-E4-1); a Select footer option is an action, not a row (R2-E4-2).
+
+Budget-raise: multi-select 38.2 KB → 38.4 KB entryOnly (measured 38.36 KB): now `entryOnly`, since its Tooltip panel or Hint is a lazy chunk (R2-D-3, R2-LEAD-3); the entry grows by a Tabs panel or ScrollArea viewport is a tab stop only while it holds nothing focusable (`use-holds-tabbable`, R2-A-5, R2-A-9); the Tooltip panel loads lazily (R2-D-2, R2-D-3); ListState renders the no-match description and actions (R2-E4-1).
+
+Budget-raise: code-block 30.8 KB → 31.2 KB (measured 31.17 KB): A Tabs panel or ScrollArea viewport is a tab stop only while it holds nothing focusable (`use-holds-tabbable`, R2-A-5, R2-A-9); the CodeBlock gutter fits its numbers and plain text is the default (A7-R2-31..33); an inert link Button drops its href and keeps role link (A7-R1-33).
+
+Budget-raise: log-viewer-content 24.86 KB → 25.05 KB (measured 25.00 KB): A Tabs panel or ScrollArea viewport is a tab stop only while it holds nothing focusable (`use-holds-tabbable`, R2-A-5, R2-A-9); an inert link Button drops its href and keeps role link (A7-R1-33); the ScrollArea focus ring and keyboard map (A7-R3-15, R2-A-9).
+
+Budget-raise: trace 36.4 KB → 36.6 KB (measured 36.56 KB): ToggleGroup names its locked options (A7-R1-38, A7-R1-39); an inert link Button drops its href and keeps role link (A7-R1-33); Trace keeps one box across loading, empty and failed (R2-E3-1).
+
+Budget-raise: tool-approval 12.55 KB → 12.7 KB (measured 12.64 KB): An inert link Button drops its href and keeps role link (A7-R1-33); Field.Set provides its own context for legend, description and error ids (R2-A7-R1-4); `useAnnouncer().prepare()` puts the live region in the page before the first message (R2-A7-R3-7).
+
+Budget-raise: agent-question 13.35 KB → 13.5 KB (measured 13.47 KB): An inert link Button drops its href and keeps role link (A7-R1-33); a RadioGroup in a Field.Set is named by its legend (A7-R1-29); `useAnnouncer().prepare()` puts the live region in the page before the first message (R2-A7-R3-7).
+
+Budget-raise: artifact-canvas 8.75 KB → 8.85 KB (measured 8.78 KB): An inert link Button drops its href and keeps role link (A7-R1-33); `useAnnouncer().prepare()` puts the live region in the page before the first message (R2-A7-R3-7); the new English strings of run R2 (new-tab names, carousel slide labels, no-match and announcer texts).
+
+Budget-raise: artifact-preview 7.65 KB → 7.75 KB (measured 7.72 KB): An inert link Button drops its href and keeps role link (A7-R1-33); `useAnnouncer().prepare()` puts the live region in the page before the first message (R2-A7-R3-7); the new English strings of run R2 (new-tab names, carousel slide labels, no-match and announcer texts).
+
+Budget-raise: mcp-app-frame 10.55 KB → 10.8 KB (measured 10.75 KB): Timers pause while the window is hidden or blurred (`use-window-inactive`, R2-A-7); an inert link Button drops its href and keeps role link (A7-R1-33); `useAnnouncer().prepare()` puts the live region in the page before the first message (R2-A7-R3-7).
+
+Budget-raise: generative-view 17.4 KB → 18.3 KB (measured 18.24 KB): GenerativeView holds model-chosen media until the reader loads it (A7-R4-1, A7-R4-6); GenerativeView accepts an empty src; the new English strings of run R2 (new-tab names, carousel slide labels, no-match and announcer texts).
+
+Budget-raise: chat-message 17.65 KB → 17.8 KB (measured 17.73 KB): An inert link Button drops its href and keeps role link (A7-R1-33); `useAnnouncer().prepare()` puts the live region in the page before the first message (R2-A7-R3-7); the new English strings of run R2 (new-tab names, carousel slide labels, no-match and announcer texts).
+
+Budget-raise: chat-message-root 9.25 KB → 9.35 KB (measured 9.29 KB): An inert link Button drops its href and keeps role link (A7-R1-33); `useAnnouncer().prepare()` puts the live region in the page before the first message (R2-A7-R3-7).
+
+Budget-raise: chat-message-actions 10.1 KB → 10.2 KB (measured 10.15 KB): An inert link Button drops its href and keeps role link (A7-R1-33); the new English strings of run R2 (new-tab names, carousel slide labels, no-match and announcer texts).
+
+Budget-raise: chat-message-feedback 5.45 KB → 5.5 KB (measured 5.47 KB): An inert link Button drops its href and keeps role link (A7-R1-33).
+
+Budget-raise: citation 10.15 KB → 10.45 KB (measured 10.42 KB): A Tooltip opens from keyboard focus only (R2-A-3); one outside press closes the whole chain of nested popovers (`useOverlayLayer` `chain`, R2-A-2).
+
+Budget-raise: conversation 8.5 KB → 8.6 KB (measured 8.54 KB): An inert link Button drops its href and keeps role link (A7-R1-33); `useAnnouncer().prepare()` puts the live region in the page before the first message (R2-A7-R3-7).
+
+Budget-raise: prompt-input 16.95 KB → 17 KB (measured 16.97 KB): An inert link Button drops its href and keeps role link (A7-R1-33); `useAnnouncer().prepare()` puts the live region in the page before the first message (R2-A7-R3-7).
+
+Budget-raise: prompt-input-root 12.7 KB → 12.85 KB (measured 12.78 KB): An inert link Button drops its href and keeps role link (A7-R1-33); `useAnnouncer().prepare()` puts the live region in the page before the first message (R2-A7-R3-7).
+
+Budget-raise: prompt-input-attach-button 7.45 KB → 7.7 KB (measured 7.64 KB): An inert link Button drops its href and keeps role link (A7-R1-33).
+
+Budget-raise: prompt-input-dictate-button 6.05 KB → 6.15 KB (measured 6.10 KB): An inert link Button drops its href and keeps role link (A7-R1-33); `useAnnouncer().prepare()` puts the live region in the page before the first message (R2-A7-R3-7).
+
+Budget-raise: prompt-input-model-picker 20.35 KB → 20.7 KB (measured 20.64 KB): A closed modal returns focus to the trigger or the nearest live element (`utils/tabbable`, R2-A-4); one outside press closes the whole chain of nested popovers (`useOverlayLayer` `chain`, R2-A-2); an inert link Button drops its href and keeps role link (A7-R1-33).
+
+Budget-raise: prompt-input-access-picker 26.15 KB → 26.3 KB (measured 26.27 KB): ToggleGroup names its locked options (A7-R1-38, A7-R1-39); one outside press closes the whole chain of nested popovers (`useOverlayLayer` `chain`, R2-A-2); an inert link Button drops its href and keeps role link (A7-R1-33).
+
+Budget-raise: reasoning 5.3 KB → 5.4 KB (measured 5.33 KB): An inert link Button drops its href and keeps role link (A7-R1-33); `useAnnouncer().prepare()` puts the live region in the page before the first message (R2-A7-R3-7).
+
+Budget-raise: streaming-response 28.95 KB → 29.5 KB (measured 29.43 KB): A Tooltip opens from keyboard focus only (R2-A-3); one outside press closes the whole chain of nested popovers (`useOverlayLayer` `chain`, R2-A-2); the new English strings of run R2 (new-tab names, carousel slide labels, no-match and announcer texts).
+
+Budget-raise: conversation-history 21.3 KB → 21.45 KB (measured 21.40 KB): ConversationHistory moves focus after a removal; an inert link Button drops its href and keeps role link (A7-R1-33); `useAnnouncer().prepare()` puts the live region in the page before the first message (R2-A7-R3-7).
+
+Budget-raise: feedback-reason-dialog 34.2 KB → 36.1 KB (measured 36.06 KB): A Tabs panel or ScrollArea viewport is a tab stop only while it holds nothing focusable (`use-holds-tabbable`, R2-A-5, R2-A-9); the page behind a modal Dialog or Drawer is inert (`use-inert-outside`, R2-A-1); a closed modal returns focus to the trigger or the nearest live element (R2-A-4).
+
+Budget-raise: response-branches 4.95 KB → 5 KB (measured 4.96 KB): An inert link Button drops its href and keeps role link (A7-R1-33); `useAnnouncer().prepare()` puts the live region in the page before the first message (R2-A7-R3-7).
+
+Budget-raise: prompt-queue 5.5 KB → 5.55 KB (measured 5.51 KB): An inert link Button drops its href and keeps role link (A7-R1-33).
+
+Budget-raise: subagent-card 7 KB → 7.05 KB (measured 7.02 KB): An inert link Button drops its href and keeps role link (A7-R1-33); `useAnnouncer().prepare()` puts the live region in the page before the first message (R2-A7-R3-7).
+
+Budget-raise: attribute-editor 21.8 KB → 22.4 KB (measured 22.34 KB): A Tooltip opens from keyboard focus only (R2-A-3); AttributeEditor announces rows left and errors after Save (A7-R1-14, A7-R1-15); a Field label hint sits outside `<label>` (R2-A7-R1-3).
+
+Budget-raise: code-editor 11.65 KB → 12.25 KB (measured 12.22 KB): CodeEditor keeps focus and its Monaco accessibility settings (A7-R2-28..30).
+
+Budget-raise: button-group 22.75 KB → 23.1 KB (measured 23.03 KB): A Tooltip opens from keyboard focus only (R2-A-3); one outside press closes the whole chain of nested popovers (`useOverlayLayer` `chain`, R2-A-2); an inert link Button drops its href and keeps role link (A7-R1-33).
+
+Budget-raise: combobox 18.45 KB → 18.65 KB (measured 18.59 KB): ListState renders the no-match description and actions (R2-E4-1); one outside press closes the whole chain of nested popovers (`useOverlayLayer` `chain`, R2-A-2); an inert link Button drops its href and keeps role link (A7-R1-33).
+
+Budget-raise: tag-editor 25.1 KB → 26.55 KB (measured 26.49 KB): The Tooltip panel loads lazily (R2-D-2, R2-D-3); a Tooltip opens from keyboard focus only (R2-A-3); AttributeEditor announces rows left and errors after Save (A7-R1-14, A7-R1-15).
+
+Budget-raise: schema-form 70.9 KB → 73.45 KB (measured 73.39 KB): A Tabs panel or ScrollArea viewport is a tab stop only while it holds nothing focusable (`use-holds-tabbable`, R2-A-5, R2-A-9); the Tooltip panel loads lazily (R2-D-2, R2-D-3); a Tooltip opens from keyboard focus only (R2-A-3).
+
+Budget-raise: audio-player 10.85 KB → 11.05 KB (measured 11.01 KB): NumberInput and Slider round steps through `step-math` (R2-A7-R1-2); an inert link Button drops its href and keeps role link (A7-R1-33); `useAnnouncer().prepare()` puts the live region in the page before the first message (R2-A7-R3-7).
+
+Budget-raise: file-preview 9.15 KB → 9.25 KB (measured 9.18 KB): An inert link Button drops its href and keeps role link (A7-R1-33); `useAnnouncer().prepare()` puts the live region in the page before the first message (R2-A7-R3-7).
+
+Budget-raise: video-player 13.2 KB → 13.4 KB (measured 13.36 KB): NumberInput and Slider round steps through `step-math` (R2-A7-R1-2); an inert link Button drops its href and keeps role link (A7-R1-33); `useAnnouncer().prepare()` puts the live region in the page before the first message (R2-A7-R3-7).
+
+Budget-raise: image-gallery 28.15 KB → 29.55 KB (measured 29.50 KB): A Tabs panel or ScrollArea viewport is a tab stop only while it holds nothing focusable (`use-holds-tabbable`, R2-A-5, R2-A-9); the page behind a modal Dialog or Drawer is inert (`use-inert-outside`, R2-A-1); a closed modal returns focus to the trigger or the nearest live element (R2-A-4).
+
+Budget-raise: overflow-count 15.9 KB → 16.05 KB (measured 16.00 KB): One outside press closes the whole chain of nested popovers (`useOverlayLayer` `chain`, R2-A-2); an inert link Button drops its href and keeps role link (A7-R1-33); `useAnnouncer().prepare()` puts the live region in the page before the first message (R2-A7-R3-7).
+
+Budget-raise: table-cell-link 20.55 KB → 20.75 KB (measured 20.70 KB): TableCellLink announces its new-tab target (A5P3-L11-1); one outside press closes the whole chain of nested popovers (`useOverlayLayer` `chain`, R2-A-2); an inert link Button drops its href and keeps role link (A7-R1-33).
+
+Budget-raise: table-cell-id 6 KB → 6.1 KB (measured 6.03 KB): An inert link Button drops its href and keeps role link (A7-R1-33); the new English strings of run R2 (new-tab names, carousel slide labels, no-match and announcer texts).
+
+Budget-raise: table-cell-time 20.3 KB → 20.6 KB (measured 20.55 KB): A Tooltip opens from keyboard focus only (R2-A-3); one outside press closes the whole chain of nested popovers (`useOverlayLayer` `chain`, R2-A-2).
+
+Budget-raise: table-cell-tags 17.1 KB → 17.2 KB (measured 17.14 KB): One outside press closes the whole chain of nested popovers (`useOverlayLayer` `chain`, R2-A-2); an inert link Button drops its href and keeps role link (A7-R1-33); `useAnnouncer().prepare()` puts the live region in the page before the first message (R2-A7-R3-7).
+
+Budget-raise: table-cell-actions 19.5 KB → 19.7 KB (measured 19.64 KB): One outside press closes the whole chain of nested popovers (`useOverlayLayer` `chain`, R2-A-2); an inert link Button drops its href and keeps role link (A7-R1-33); a closed DropdownMenu.Group keeps its options mounted so their commands work (R2-E2-1).
+
+Budget-raise: file-token-group 8.25 KB → 8.3 KB (measured 8.26 KB): An inert link Button drops its href and keeps role link (A7-R1-33); `useAnnouncer().prepare()` puts the live region in the page before the first message (R2-A7-R3-7).
+
+Budget-raise: upload-progress 10.3 KB → 10.4 KB (measured 10.34 KB): An inert link Button drops its href and keeps role link (A7-R1-33); `useAnnouncer().prepare()` puts the live region in the page before the first message (R2-A7-R3-7).
+
+Budget-raise: highlight-button 2.65 KB → 2.75 KB (measured 2.68 KB): An inert link Button drops its href and keeps role link (A7-R1-33).
+
+Budget-raise: copy-button 5.65 KB → 5.75 KB (measured 5.68 KB): An inert link Button drops its href and keeps role link (A7-R1-33); the new English strings of run R2 (new-tab names, carousel slide labels, no-match and announcer texts).
+
+Budget-raise: copy-text 6.15 KB → 6.25 KB (measured 6.22 KB): An inert link Button drops its href and keeps role link (A7-R1-33); the new English strings of run R2 (new-tab names, carousel slide labels, no-match and announcer texts).
+
+Budget-raise: icon-button 2.8 KB → 2.9 KB (measured 2.84 KB): An inert link Button drops its href and keeps role link (A7-R1-33).
+
+Budget-raise: split-button 23.6 KB → 23.8 KB (measured 23.76 KB): SplitButton forwards `aria-describedby` to both segments (A7-R1-40); one outside press closes the whole chain of nested popovers (`useOverlayLayer` `chain`, R2-A-2); an inert link Button drops its href and keeps role link (A7-R1-33).
+
+Budget-raise: pricing-card 5.5 KB → 6.4 KB (measured 6.35 KB): Reading the shared catalog through `useTranslate` for the new localized names; an inert link Button drops its href and keeps role link (A7-R1-33); PricingCard reads its default tag, period and action from the locale catalog (A7-R7-10).
+
+Budget-raise: log-viewer-header 10.1 KB → 10.2 KB (measured 10.14 KB): An inert link Button drops its href and keeps role link (A7-R1-33); the new English strings of run R2 (new-tab names, carousel slide labels, no-match and announcer texts).
+
+Budget-raise: table-head-cell 5.65 KB → 5.75 KB (measured 5.68 KB): An inert link Button drops its href and keeps role link (A7-R1-33); a table sort cycles ascending, descending, none (A7-R2-5).
+
+Budget-raise: table-sort-button 3.9 KB → 4 KB (measured 3.95 KB): An inert link Button drops its href and keeps role link (A7-R1-33); a table sort cycles ascending, descending, none (A7-R2-5).
+
+Budget-raise: table-export-button 9.65 KB → 4.85 KB entryOnly (measured 4.82 KB): the budget counts the entry and its static imports and leaves out its lazy Tooltip panel chunk (R2-D-3), as the other entryOnly budgets do; the lazy chunks are listed by `check-size --lazy`. A lower limit, not a raise (audit-6 A6-271).
+
+Budget-raise: table-refresh-button 9.55 KB → 4.75 KB entryOnly (measured 4.70 KB): the budget counts the entry and its static imports and leaves out its lazy Tooltip panel chunk (R2-D-3), as the other entryOnly budgets do; the lazy chunks are listed by `check-size --lazy`. A lower limit, not a raise (audit-6 A6-271).
+
+Budget-raise: table-live-button 4.65 KB → 4.7 KB (measured 4.67 KB): An inert link Button drops its href and keeps role link (A7-R1-33); `useAnnouncer().prepare()` puts the live region in the page before the first message (R2-A7-R3-7).
+
+Budget-raise: pagination 5.05 KB → 5.1 KB (measured 5.07 KB): A data-driven Pagination emits the page it clamps to (A7-R2-8).
+
+Budget-raise: pagination-root 4.95 KB → 5 KB (measured 4.97 KB): A data-driven Pagination emits the page it clamps to (A7-R2-8).
+
+Budget-raise: flow-diagram-bind 22.35 KB → 22.8 KB (measured 22.75 KB): A Tooltip opens from keyboard focus only (R2-A-3); one outside press closes the whole chain of nested popovers (`useOverlayLayer` `chain`, R2-A-2); an inert link Button drops its href and keeps role link (A7-R1-33).
+
+Budget-raise: transfer-list 11.45 KB → 12.1 KB (measured 12.07 KB): TransferList options take the shared listbox typeahead (R2-A-10); ListState renders the no-match description and actions (R2-E4-1); TransferList typeahead and index-mapped rows (R2-A-10, A7-R2-15).
+
+Budget-raise: transfer-list-source 8.65 KB → 9.3 KB (measured 9.24 KB): TransferList options take the shared listbox typeahead (R2-A-10); ListState renders the no-match description and actions (R2-E4-1); TransferList typeahead and index-mapped rows (R2-A-10, A7-R2-15).
+
+Budget-raise: transfer-list-target 8.6 KB → 9.3 KB (measured 9.24 KB): TransferList options take the shared listbox typeahead (R2-A-10); ListState renders the no-match description and actions (R2-E4-1); TransferList typeahead and index-mapped rows (R2-A-10, A7-R2-15).
+
+Budget-raise: alert 6.95 KB → 7.2 KB (measured 7.15 KB): Timers pause while the window is hidden or blurred (`use-window-inactive`, R2-A-7); an inert link Button drops its href and keeps role link (A7-R1-33); `useAnnouncer().prepare()` puts the live region in the page before the first message (R2-A7-R3-7).
+
+Budget-raise: list-state 6.66 KB → 6.75 KB (measured 6.72 KB): ListState renders the no-match description and actions (R2-E4-1); an inert link Button drops its href and keeps role link (A7-R1-33); `useAnnouncer().prepare()` puts the live region in the page before the first message (R2-A7-R3-7).
+
+Budget-raise: toast 12.5 KB → 13.25 KB (measured 13.22 KB): Toast timers also pause while the window is hidden or blurred (R2-A-7); timers pause while the window is hidden or blurred (`use-window-inactive`, R2-A-7); a closed modal returns focus to the trigger or the nearest live element (`utils/tabbable`, R2-A-4).
+
+Budget-raise: toast-root 12.15 KB → 13 KB (measured 12.93 KB): Toast timers also pause while the window is hidden or blurred (R2-A-7); timers pause while the window is hidden or blurred (`use-window-inactive`, R2-A-7); a closed modal returns focus to the trigger or the nearest live element (`utils/tabbable`, R2-A-4).
+
+Budget-raise: toast-action 3.5 KB → 3.6 KB (measured 3.55 KB): An inert link Button drops its href and keeps role link (A7-R1-33); `useAnnouncer().prepare()` puts the live region in the page before the first message (R2-A7-R3-7).
+
+Budget-raise: date-picker 16.25 KB → 16.4 KB (measured 16.35 KB): One outside press closes the whole chain of nested popovers (`useOverlayLayer` `chain`, R2-A-2); an inert link Button drops its href and keeps role link (A7-R1-33); locale-ordered same-month ranges and cached zone labels (A7-R1-8, A7-R1-9).
+
+Budget-raise: date-picker-clear 3.6 KB → 3.65 KB (measured 3.62 KB): An inert link Button drops its href and keeps role link (A7-R1-33); `useAnnouncer().prepare()` puts the live region in the page before the first message (R2-A7-R3-7).
+
+Budget-raise: number-input 4.15 KB → 4.4 KB (measured 4.35 KB): NumberInput and Slider round steps through `step-math` (R2-A7-R1-2).
+
+Budget-raise: hint 11 KB → 11.05 KB (measured 11.02 KB): One outside press closes the whole chain of nested popovers (`useOverlayLayer` `chain`, R2-A-2).
+
+Budget-raise: password-input 5.45 KB → 5.5 KB (measured 5.46 KB): An inert link Button drops its href and keeps role link (A7-R1-33).
+
+Budget-raise: radio-group-root 3.6 KB → 3.7 KB (measured 3.63 KB): A RadioGroup in a Field.Set is named by its legend (A7-R1-29).
+
+Budget-raise: radio-group 3.7 KB → 3.75 KB (measured 3.71 KB): A RadioGroup in a Field.Set is named by its legend (A7-R1-29).
+
+Budget-raise: theme-switcher 18.85 KB → 19.15 KB (measured 19.11 KB): A Tooltip opens from keyboard focus only (R2-A-3); one outside press closes the whole chain of nested popovers (`useOverlayLayer` `chain`, R2-A-2).
+
+Budget-raise: context-menu 16.25 KB → 16.45 KB (measured 16.39 KB): A pointer-opened ContextMenu returns focus to the element that held it (R2-A-4); one outside press closes the whole chain of nested popovers (`useOverlayLayer` `chain`, R2-A-2); a closed DropdownMenu.Group keeps its options mounted so their commands work (R2-E2-1).
+
+Budget-raise: context-menu-root 10.3 KB → 10.4 KB (measured 10.34 KB): A pointer-opened ContextMenu returns focus to the element that held it (R2-A-4); one outside press closes the whole chain of nested popovers (`useOverlayLayer` `chain`, R2-A-2).
+
+Budget-raise: dropdown-menu 18.6 KB → 18.75 KB (measured 18.68 KB): One outside press closes the whole chain of nested popovers (`useOverlayLayer` `chain`, R2-A-2); a closed DropdownMenu.Group keeps its options mounted so their commands work (R2-E2-1).
+
+Budget-raise: dropdown-menu-root 15 KB → 15.1 KB (measured 15.04 KB): One outside press closes the whole chain of nested popovers (`useOverlayLayer` `chain`, R2-A-2); a closed DropdownMenu.Group keeps its options mounted so their commands work (R2-E2-1).
+
+Budget-raise: dropdown-menu-group 0.96 KB → 1.05 KB (measured 0.98 KB): A closed DropdownMenu.Group keeps its options mounted so their commands work (R2-E2-1).
+
+Budget-raise: multi-select-trigger 10.9 KB → 6.55 KB entryOnly (measured 6.50 KB): the budget counts the entry and its static imports and leaves out its lazy Tooltip panel chunk (R2-D-3), as the other entryOnly budgets do; the lazy chunks are listed by `check-size --lazy`. A lower limit, not a raise (audit-6 A6-271).
+
+Budget-raise: multi-select-content 31 KB → 31.85 KB (measured 31.82 KB): A Tabs panel or ScrollArea viewport is a tab stop only while it holds nothing focusable (`use-holds-tabbable`, R2-A-5, R2-A-9); ListState renders the no-match description and actions (R2-E4-1); MultiSelect matches object values by key.
+
+Budget-raise: select-content 28.25 KB → 29.1 KB (measured 29.03 KB): A Tabs panel or ScrollArea viewport is a tab stop only while it holds nothing focusable (`use-holds-tabbable`, R2-A-5, R2-A-9); ListState renders the no-match description and actions (R2-E4-1); a Select footer option is an action, not a row (R2-E4-2).
+
+Budget-raise: console-layout 94.75 KB → 97.65 KB (measured 97.60 KB): A Tabs panel or ScrollArea viewport is a tab stop only while it holds nothing focusable (`use-holds-tabbable`, R2-A-5, R2-A-9); the Tooltip panel loads lazily (R2-D-2, R2-D-3); the page behind a modal Dialog or Drawer is inert (`use-inert-outside`, R2-A-1).
+
+Budget-raise: resizable 4.3 KB → 4.45 KB (measured 4.42 KB): A Resizable handle points `aria-controls` at its pane and says its value with the unit (R2-A-9, A7-R3-10); the new English strings of run R2 (new-tab names, carousel slide labels, no-match and announcer texts).
+
+Budget-raise: resizable-handle 3.3 KB → 3.4 KB (measured 3.35 KB): A Resizable handle points `aria-controls` at its pane and says its value with the unit (R2-A-9, A7-R3-10); the new English strings of run R2 (new-tab names, carousel slide labels, no-match and announcer texts).
+
+Budget-raise: resizable-pane 1.21 KB → 1.3 KB (measured 1.24 KB): A Resizable handle points `aria-controls` at its pane and says its value with the unit (R2-A-9, A7-R3-10).
+
+Budget-raise: scroll-area 12.45 KB → 13.15 KB (measured 13.08 KB): A Tabs panel or ScrollArea viewport is a tab stop only while it holds nothing focusable (`use-holds-tabbable`, R2-A-5, R2-A-9); the ScrollArea focus ring and keyboard map (A7-R3-15, R2-A-9).
+
+Budget-raise: sidebar 27.8 KB → 28.6 KB (measured 28.55 KB): A Tabs panel or ScrollArea viewport is a tab stop only while it holds nothing focusable (`use-holds-tabbable`, R2-A-5, R2-A-9); a Tooltip opens from keyboard focus only (R2-A-3); one outside press closes the whole chain of nested popovers (`useOverlayLayer` `chain`, R2-A-2).
+
+Budget-raise: sidebar-root 27.5 KB → 28.35 KB (measured 28.28 KB): A Tabs panel or ScrollArea viewport is a tab stop only while it holds nothing focusable (`use-holds-tabbable`, R2-A-5, R2-A-9); a Tooltip opens from keyboard focus only (R2-A-3); one outside press closes the whole chain of nested popovers (`useOverlayLayer` `chain`, R2-A-2).
+
+Budget-raise: carousel 6.95 KB → 7.4 KB (measured 7.35 KB): Each Carousel.Item counts its place through the shared item registry to say "N of M" (R2-A-8); each Carousel.Item names its place, "slide" and "N of M" (R2-A-8); an inert link Button drops its href and keeps role link (A7-R1-33).
+
+Budget-raise: carousel-item 0.7 KB → 1.75 KB (measured 1.72 KB): Reading the shared catalog through `useTranslate` for the new localized names; each Carousel.Item names its place, "slide" and "N of M" (R2-A-8); the new English strings of run R2 (new-tab names, carousel slide labels, no-match and announcer texts).
+
+Budget-raise: carousel-previous 3.9 KB → 3.95 KB (measured 3.92 KB): An inert link Button drops its href and keeps role link (A7-R1-33); the new English strings of run R2 (new-tab names, carousel slide labels, no-match and announcer texts).
+
+Budget-raise: carousel-next 3.9 KB → 3.95 KB (measured 3.92 KB): An inert link Button drops its href and keeps role link (A7-R1-33); the new English strings of run R2 (new-tab names, carousel slide labels, no-match and announcer texts).
+
+Budget-raise: breadcrumb 32.35 KB → 32.45 KB (measured 32.40 KB): One outside press closes the whole chain of nested popovers (`useOverlayLayer` `chain`, R2-A-2); a closed DropdownMenu.Group keeps its options mounted so their commands work (R2-E2-1).
+
+Budget-raise: breadcrumb-root 32.3 KB → 32.4 KB (measured 32.36 KB): One outside press closes the whole chain of nested popovers (`useOverlayLayer` `chain`, R2-A-2); a closed DropdownMenu.Group keeps its options mounted so their commands work (R2-E2-1).
+
+Budget-raise: sidebar-menu-root 21.7 KB → 21.8 KB (measured 21.74 KB): An inert link Button drops its href and keeps role link (A7-R1-33).
+
+Budget-raise: tabs 16.65 KB → 17 KB (measured 16.95 KB): A Tabs panel or ScrollArea viewport is a tab stop only while it holds nothing focusable (`use-holds-tabbable`, R2-A-5, R2-A-9); Tabs keeps one tab stop when the selected tab is disabled (R2-A-5); a Tabs panel is a tab stop only while it holds nothing focusable (R2-A-5).
+
+Budget-raise: tabs-content 11.2 KB → 11.65 KB (measured 11.59 KB): A Tabs panel or ScrollArea viewport is a tab stop only while it holds nothing focusable (`use-holds-tabbable`, R2-A-5, R2-A-9); a Tabs panel is a tab stop only while it holds nothing focusable (R2-A-5).
+
+Budget-raise: navigation-menu 27.25 KB → 27.6 KB (measured 27.57 KB): A closed NavigationMenu bar stays closed while arrows rove it (A7-R3-5).
+
+Budget-raise: navigation-menu-root 16.3 KB → 16.7 KB (measured 16.63 KB): A closed NavigationMenu bar stays closed while arrows rove it (A7-R3-5).
+
+Budget-raise: tooltip 6.35 KB → 6.65 KB (measured 6.60 KB): A Tooltip opens from keyboard focus only (R2-A-3); one outside press closes the whole chain of nested popovers (`useOverlayLayer` `chain`, R2-A-2).
+
+Budget-raise: command 35.55 KB → 36.45 KB (measured 36.42 KB): The page behind a modal Dialog or Drawer is inert (`use-inert-outside`, R2-A-1); a closed modal returns focus to the trigger or the nearest live element (R2-A-4); the shared modal content shell `useModalContent` and backdrop (R2-D-6).
+
+Budget-raise: command-root 27.95 KB → 28.85 KB (measured 28.82 KB): The page behind a modal Dialog or Drawer is inert (`use-inert-outside`, R2-A-1); a closed modal returns focus to the trigger or the nearest live element (R2-A-4); the shared modal content shell `useModalContent` and backdrop (R2-D-6).
+
+Budget-raise: command-input 7.8 KB → 7.85 KB (measured 7.81 KB): An inert link Button drops its href and keeps role link (A7-R1-33); `useAnnouncer().prepare()` puts the live region in the page before the first message (R2-A7-R3-7).
+
+Budget-raise: dialog 23.7 KB → 25 KB (measured 24.96 KB): A Tabs panel or ScrollArea viewport is a tab stop only while it holds nothing focusable (`use-holds-tabbable`, R2-A-5, R2-A-9); the page behind a modal Dialog or Drawer is inert (`use-inert-outside`, R2-A-1); a closed modal returns focus to the trigger or the nearest live element (R2-A-4).
+
+Budget-raise: dialog-close 3.8 KB → 3.9 KB (measured 3.83 KB): An inert link Button drops its href and keeps role link (A7-R1-33).
+
+Budget-raise: dialog-content 18.35 KB → 19.25 KB (measured 19.19 KB): The page behind a modal Dialog or Drawer is inert (`use-inert-outside`, R2-A-1); a closed modal returns focus to the trigger or the nearest live element (R2-A-4); the shared modal content shell `useModalContent` and backdrop (R2-D-6).
+
+Budget-raise: dialog-body 14.05 KB → 14.6 KB (measured 14.55 KB): A Tabs panel or ScrollArea viewport is a tab stop only while it holds nothing focusable (`use-holds-tabbable`, R2-A-5, R2-A-9); the ScrollArea focus ring and keyboard map (A7-R3-15, R2-A-9).
+
+Budget-raise: drawer 23.95 KB → 25.25 KB (measured 25.19 KB): A Tabs panel or ScrollArea viewport is a tab stop only while it holds nothing focusable (`use-holds-tabbable`, R2-A-5, R2-A-9); the page behind a modal Dialog or Drawer is inert (`use-inert-outside`, R2-A-1); a closed modal returns focus to the trigger or the nearest live element (R2-A-4).
+
+Budget-raise: drawer-close 3.8 KB → 3.9 KB (measured 3.83 KB): An inert link Button drops its href and keeps role link (A7-R1-33).
+
+Budget-raise: drawer-content 18.55 KB → 19.45 KB (measured 19.41 KB): The page behind a modal Dialog or Drawer is inert (`use-inert-outside`, R2-A-1); a closed modal returns focus to the trigger or the nearest live element (R2-A-4); the shared modal content shell `useModalContent` and backdrop (R2-D-6).
+
+Budget-raise: drawer-body 14.05 KB → 14.6 KB (measured 14.55 KB): A Tabs panel or ScrollArea viewport is a tab stop only while it holds nothing focusable (`use-holds-tabbable`, R2-A-5, R2-A-9); the ScrollArea focus ring and keyboard map (A7-R3-15, R2-A-9).
+
+Budget-raise: panel 14.85 KB → 15.4 KB (measured 15.36 KB): A Tabs panel or ScrollArea viewport is a tab stop only while it holds nothing focusable (`use-holds-tabbable`, R2-A-5, R2-A-9); the ScrollArea focus ring and keyboard map (A7-R3-15, R2-A-9).
+
+Budget-raise: panel-body 14.05 KB → 14.6 KB (measured 14.55 KB): A Tabs panel or ScrollArea viewport is a tab stop only while it holds nothing focusable (`use-holds-tabbable`, R2-A-5, R2-A-9); the ScrollArea focus ring and keyboard map (A7-R3-15, R2-A-9).
+
+Budget-raise: hover-card 6.25 KB → 6.6 KB (measured 6.54 KB): A Tooltip opens from keyboard focus only (R2-A-3); one outside press closes the whole chain of nested popovers (`useOverlayLayer` `chain`, R2-A-2).
+
+Budget-raise: hover-card-trigger 1.2 KB → 1.55 KB (measured 1.51 KB): A Tooltip opens from keyboard focus only (R2-A-3).
+
+Budget-raise: popover 11.7 KB → 11.85 KB (measured 11.78 KB): One outside press closes the whole chain of nested popovers (`useOverlayLayer` `chain`, R2-A-2); an inert link Button drops its href and keeps role link (A7-R1-33).
+
+Budget-raise: popover-close 3.85 KB → 3.9 KB (measured 3.87 KB): An inert link Button drops its href and keeps role link (A7-R1-33).
+
+Budget-raise: shortcuts-dialog 28 KB → 29.4 KB (measured 29.34 KB): A Tabs panel or ScrollArea viewport is a tab stop only while it holds nothing focusable (`use-holds-tabbable`, R2-A-5, R2-A-9); the page behind a modal Dialog or Drawer is inert (`use-inert-outside`, R2-A-1); a closed modal returns focus to the trigger or the nearest live element (R2-A-4).
+
+Budget-raise: contribution-graph 11.55 KB → 11.65 KB (measured 11.59 KB): An inert link Button drops its href and keeps role link (A7-R1-33); `useAnnouncer().prepare()` puts the live region in the page before the first message (R2-A7-R3-7).
+
+Budget-raise: select-item 1.65 KB → 1.7 KB (measured 1.65 KB, 1,694 B): a Select footer option is an action, not a row (`footer-scope`, R2-E4-2).
+
+Budget-raise: sidebar-menu-sub-trigger 16.1 KB → 16.15 KB (measured 16.10 KB, 16,490 B): an inert link Button drops its href and keeps role link (A7-R1-33).
+
+Budget-raise: call-to-action 3.75 KB → 3.8 KB (measured 3.75 KB, 3,845 B): CallToAction draws `titleMuted` only in split and lead (A7-R5-13).
