@@ -29,7 +29,7 @@
    "type": "boolean",
    "default": "true",
    "required": "false",
-   "doc": "Renders the overlay, traps focus and locks page scroll. False leaves the page beside the drawer usable: no overlay, no focus trap, no scroll lock, `aria-modal` false; Escape, the close button and focus restore still work."
+   "doc": "Renders the overlay, traps focus and locks page scroll. False leaves the page beside the drawer usable: no overlay, no focus trap, no scroll lock, `aria-modal` false, the page stays live; Escape (while focus is inside the drawer), the close button and focus restore still work."
   },
   {
    "name": "side",

@@ -87,6 +87,7 @@
 - Keyboard map:
   - Inside the trigger area: `Shift+F10` or the `ContextMenu` key opens the panel at the focused element and focuses the first enabled item.
   - Inside the panel: `Down` / `Up` move between enabled items (wrap-around); `Home` / `End` jump to the first / last; `Enter` / `Space` activate; `ArrowRight` (`ArrowLeft` under rtl) opens a sub-menu; `Esc` closes and returns focus to the element that was focused in the area; `Tab` closes. Tests: `context-menu.test.ts` › keyboard.
+  - Focus on close after a pointer opened the menu: the focusable element at or around the pressed spot inside the area, else the first focusable element in the area, else the element that held focus before the menu opened (never `body`), so a right-click on an area with nothing focusable does not drop focus. Tests: `context-menu.test.ts` › returns focus where it was after a right-click on a plain area.
 - ARIA: the panel is `role="menu"` named by `aria-label` when set; items are `menuitem` / `menuitemcheckbox` / `menuitemradio` (shared parts). The trigger area keeps no role: it is a region of content, and the context menu is a shortcut layer over controls that are reachable on their own.
 - Contrast ≥4.5:1 (text) / ≥3:1 (icons), including disabled items (`--text-disabled`).
 - `motion-reduce:animate-none` on `animate-popup-scale-*`.
