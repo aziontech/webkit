@@ -16,6 +16,7 @@ import RequestPath from '../../../../examples/flow-diagram/request-path.vue'
 import Topology from '../../../../examples/flow-diagram/topology.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
 import FlowDiagramRoot from './flow-diagram.vue'
+import FlowDiagramBind from './flow-diagram-bind/flow-diagram-bind.vue'
 import FlowDiagram, { FlowDiagramNode } from './index'
 import { buildMapTree } from './lib/map-tree'
 import { rankColumns } from './lib/rank'
@@ -213,6 +214,25 @@ describe('FlowDiagram', () => {
       expect(container.querySelector('p[role="status"]')?.textContent).toContain(
         'maintenance bound'
       )
+    )
+  })
+
+  it('moves focus to the trigger when Remove unmounts itself', async () => {
+    const view = render(FlowDiagramBind, {
+      props: {
+        label: 'Policy',
+        options: [{ value: 'edge-guard', label: 'edge-guard' }],
+        value: 'edge-guard',
+        removable: true
+      }
+    })
+    const remove = view.getByTestId('flow-diagram-bind__remove')
+    remove.focus()
+    await fireEvent.click(remove)
+    expect(view.emitted('remove')).toHaveLength(1)
+    await view.rerender({ value: '' })
+    await waitFor(() =>
+      expect(document.activeElement).toBe(view.getByTestId('flow-diagram-bind__trigger'))
     )
   })
 

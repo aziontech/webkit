@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, nextTick, ref, useAttrs, useId } from 'vue'
+  import { computed, nextTick, ref, useAttrs, useId, watch } from 'vue'
 
   import { useTranslate } from '../../../../composables/use-translate'
   import * as en from '../../../../locales/en'
@@ -95,6 +95,23 @@
     emit('bind', event, value)
     void focusPart('trigger')
   }
+
+  // Remove unmounts itself once the app clears `value`: focus goes to the trigger in its place,
+  // also when a confirm dialog in between returned focus to the gone button.
+  let removing = false
+  const onRemove = (event: globalThis.MouseEvent): void => {
+    removing = true
+    emit('remove', event)
+    void focusPart('trigger')
+  }
+  watch(bound, async (now) => {
+    if (now || !removing) return
+    removing = false
+    await nextTick()
+    const active = globalThis.document?.activeElement
+    if (!active || active === globalThis.document.body || rootEl.value?.contains(active))
+      void focusPart('trigger')
+  })
 
   const onCancel = (): void => {
     if (!pending.value) return
@@ -197,7 +214,7 @@
         size="small"
         :aria-label="removeLabel"
         :data-testid="`${testId}__remove`"
-        @click="(event: globalThis.MouseEvent) => emit('remove', event)"
+        @click="onRemove"
       />
     </Tooltip>
   </span>
