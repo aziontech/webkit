@@ -8325,6 +8325,17 @@
    ]
   },
   {
+   "name": "az-buttercms",
+   "class": "az-color az-buttercms",
+   "set": "color",
+   "group": "external",
+   "category": "cms",
+   "label": "ButterCMS (content management)",
+   "keywords": [
+    "cms"
+   ]
+  },
+  {
    "name": "az-okta",
    "class": "az-color az-okta",
    "set": "color",
@@ -8442,6 +8453,50 @@
    "group": "external",
    "category": "security",
    "label": "Fingerprint, the device identification service (security)",
+   "keywords": [
+    "security"
+   ]
+  },
+  {
+   "name": "az-datadome",
+   "class": "az-color az-datadome",
+   "set": "color",
+   "group": "external",
+   "category": "security",
+   "label": "DataDome (bot protection)",
+   "keywords": [
+    "security"
+   ]
+  },
+  {
+   "name": "az-radware",
+   "class": "az-color az-radware",
+   "set": "color",
+   "group": "external",
+   "category": "security",
+   "label": "Radware (bot manager)",
+   "keywords": [
+    "security"
+   ]
+  },
+  {
+   "name": "az-ipqualityscore",
+   "class": "az-color az-ipqualityscore",
+   "set": "color",
+   "group": "external",
+   "category": "security",
+   "label": "IPQualityScore, IPQS (IP, phone and URL validation)",
+   "keywords": [
+    "security"
+   ]
+  },
+  {
+   "name": "az-axur",
+   "class": "az-color az-axur",
+   "set": "color",
+   "group": "external",
+   "category": "security",
+   "label": "Axur (Cardstream and Leakstream, leak and fraud detection)",
    "keywords": [
     "security"
    ]
