@@ -32,7 +32,8 @@
     "lib/release-impact.ts",
     "parts/release-impact-panel.vue",
     "parts/release-resource-card.vue",
-    "types.ts"
+    "types.ts",
+    "parts/outcome-actions.vue"
   ],
   "variants": [
     {

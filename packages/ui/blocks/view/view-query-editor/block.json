@@ -54,7 +54,8 @@
     "parts/table-definition.vue",
     "parts/tables-sidebar.vue",
     "parts/templates-drawer.vue",
-    "types.ts"
+    "types.ts",
+    "parts/no-tables-state.vue"
   ],
   "variants": [
     {
