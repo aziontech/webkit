@@ -74,7 +74,7 @@
               description="Deploy this application and each run lands here."
             />
           </template>
-          <template #footer>
+          <template #pagination>
             <DataTablePagination :page-size="10" />
           </template>
         </DataTable>

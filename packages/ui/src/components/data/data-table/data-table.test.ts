@@ -99,7 +99,7 @@ describe('DataTable', () => {
         },
         slots: {
           toolbar: '<button type="button">Refresh</button>',
-          footer: () => h(DataTablePagination, { pageSize: 5 })
+          pagination: () => h(DataTablePagination, { pageSize: 5 })
         }
       })
       const table = view.getByRole('table')
@@ -125,7 +125,7 @@ describe('DataTable', () => {
           slots: {
             toolbar: '<button type="button">Refresh</button>',
             caption: 'Three domains',
-            footer: () => h(DataTablePagination, { pageSize: 2 })
+            pagination: () => h(DataTablePagination, { pageSize: 2 })
           }
         })
 
@@ -175,7 +175,7 @@ describe('DataTable', () => {
               <DataTable :data="rows" :columns="columns" aria-label="Domains">
                 <template #toolbar><button type="button">Refresh</button></template>
                 <template #caption>Three domains</template>
-                <template #footer><DataTablePagination :page-size="2" /></template>
+                <template #pagination><DataTablePagination :page-size="2" /></template>
               </DataTable>
             </div>
           `
@@ -1335,7 +1335,7 @@ describe('DataTable', () => {
               DataTable,
               { ...collection.tableProps.value, 'data-testid': 'coll' },
               {
-                footer: () =>
+                pagination: () =>
                   h(DataTablePagination, { ...collection.paginationProps.value, manual: true })
               }
             )
@@ -1394,7 +1394,7 @@ describe('DataTable', () => {
               { ...collection.tableProps.value, onExport },
               {
                 toolbar: () => h(TableExportButton, { rows: collection.exportItems }),
-                footer: () =>
+                pagination: () =>
                   h(DataTablePagination, { ...collection.paginationProps.value, manual: true })
               }
             )
@@ -1881,7 +1881,7 @@ describe('DataTable', () => {
           setup: () => ({ tableProps, pagingProps, events }),
           template: `
             <DataTable v-bind="tableProps">
-              <template #footer>
+              <template #pagination>
                 <DataTablePagination
                   v-bind="pagingProps"
                   @update:page="(page) => events.page.push(page)"
@@ -1923,6 +1923,36 @@ describe('DataTable', () => {
       const view = render(DataTable, { props: { columns, data: numbered(30) } })
       expect(view.getAllByRole('row')).toHaveLength(31)
       expect(view.queryByTestId('data-table-pagination')).toBeNull()
+    })
+
+    it('draws the bar under the viewport and before the footer slot, with the part attributes', async () => {
+      const shown = ref<boolean>(true)
+      const view = render(
+        defineComponent({
+          components: { DataTable, DataTablePagination },
+          setup: () => ({ data: numbered(12), columns, shown }),
+          template: `
+            <DataTable :data="data" :columns="columns">
+              <template v-if="shown" #pagination>
+                <DataTablePagination :page-size="5" data-testid="pager" class="mt-0" />
+              </template>
+              <template #footer><p>Totals</p></template>
+            </DataTable>
+          `
+        })
+      )
+      const bar = view.getByTestId('pager')
+      expect(bar.getAttribute('data-slot')).toBe('data-table-pagination')
+      expect(bar.classList.contains('mt-0')).toBe(true)
+      const after = (a: Node, b: Node) =>
+        Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)
+      expect(after(view.getByTestId('data-table__viewport'), bar)).toBe(true)
+      expect(after(bar, view.getByText('Totals'))).toBe(true)
+      expect(view.getAllByRole('row')).toHaveLength(6)
+      shown.value = false
+      await nextTick()
+      expect(view.queryByTestId('pager')).toBeNull()
+      expect(view.getAllByRole('row')).toHaveLength(13)
     })
 
     it('moves pages through the footer and emits a 1-based update:page', async () => {

@@ -1167,7 +1167,7 @@ export const sampleTokens: PersonalTokensToken[] = [
             </template>
           </EmptyState>
         </template>
-        <template #footer>
+        <template #pagination>
           <DataTablePagination
             v-bind="paginationProps"
             manual

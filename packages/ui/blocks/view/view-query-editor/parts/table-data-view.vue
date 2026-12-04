@@ -265,7 +265,7 @@
             </template>
           </EmptyState>
         </template>
-        <template #footer>
+        <template #pagination>
           <DataTablePagination
             :page-size="25"
             :page-size-options="[25, 50, 100]"

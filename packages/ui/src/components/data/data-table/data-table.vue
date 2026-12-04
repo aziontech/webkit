@@ -25,6 +25,7 @@
   import type { DataTableRecord } from './injection-key'
   import { ROOT_CLASS } from './lib/data-table-classes'
   import DataTableFilters from './parts/data-table-filters.vue'
+  import DataTablePaginationOutlet from './parts/data-table-pagination-outlet'
   import DataTableViewport from './parts/data-table-viewport.vue'
 
   defineOptions({
@@ -150,7 +151,9 @@
       error(props: { message: string }): unknown
       /** Content after the last row that scrolls with the rows: DataTableLoadMore. */
       'load-more'(): unknown
-      /** Band below the scroll viewport: DataTablePagination. */
+      /** DataTablePagination; it draws nothing in place and the table renders its bar under the viewport. */
+      pagination(): unknown
+      /** Band below the scroll viewport and the pagination bar, for other closing content. */
       footer(): unknown
     } & TableCellSlots<TRow> &
       TableHeaderSlots<TRow>
@@ -249,6 +252,7 @@
     "
     :class="ROOT_CLASS"
   >
+    <slot name="pagination" />
     <TableToolbarBand
       :test-id="testId"
       :title="$slots['title']"
@@ -272,6 +276,7 @@
         >{{ reorder.message.value }}</span
       >
     </template>
+    <DataTablePaginationOutlet :paging="core.paging" />
     <slot name="footer" />
   </div>
 </template>

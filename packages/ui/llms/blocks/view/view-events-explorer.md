@@ -3548,7 +3548,7 @@ export const tokensForFilters = (
         </template>
         <template
           v-if="(total ?? events.length) > 0"
-          #footer
+          #pagination
         >
           <DataTablePagination
             v-model:page="page"

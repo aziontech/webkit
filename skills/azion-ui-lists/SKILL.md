@@ -208,7 +208,7 @@ const { tableProps, paginationProps, exportItems } = useCollection({
 ```
 
 The table stays a renderer: `tableProps` sets `manualSorting` and `manualFiltering`, and
-`<DataTablePagination v-bind="paginationProps" manual />` in the DataTable `footer` slot pages it (`manual`:
+`<DataTablePagination v-bind="paginationProps" manual />` in the DataTable `pagination` slot pages it (`manual`:
 the table renders the one page it is given). Never also pass `:data`, a non-manual `DataTablePagination` or a
 `TableSearch` `v-model` by hand beside it.
 

@@ -1740,7 +1740,7 @@ export const sampleActorRows: ActorActivityRow[] = [
             <template #cell-requests="{ row }">
               <span class="tabular-nums">{{ formatCount(row.requests) }}</span>
             </template>
-            <template #footer>
+            <template #pagination>
               <DataTablePagination :page-size="10" />
             </template>
           </DataTable>
@@ -1828,7 +1828,7 @@ export const sampleActorRows: ActorActivityRow[] = [
       <template #cell-requests="{ row }">
         <span class="tabular-nums">{{ formatCount(row.requests) }}</span>
       </template>
-      <template #footer>
+      <template #pagination>
         <DataTablePagination
           :page-size="5"
           :page-size-options="[5, 10, 25]"

@@ -152,7 +152,7 @@
         row-key="__k"
         :bordered="false"
       >
-        <template #footer>
+        <template #pagination>
           <DataTablePagination
             :page-size="50"
             :page-size-options="[10, 25, 50, 100]"

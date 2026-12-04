@@ -285,7 +285,7 @@
           </template>
           <template
             v-if="matchingItems.length > 0"
-            #footer
+            #pagination
           >
             <DataTablePagination
               v-bind="paginationProps"

@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url'
 
 import vue from '@vitejs/plugin-vue'
 import { createServer } from 'vite'
-import { createSSRApp } from 'vue'
+import { createSSRApp, h } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 
 const PKG = join(dirname(fileURLToPath(import.meta.url)), '../..')
@@ -164,5 +164,32 @@ describe('trigger ARIA reaches controls behind a Tooltip and leaf components', (
     assert.match(wrapper, /aria-haspopup="menu"/, wrapper)
     assert.match(wrapper, /aria-expanded="false"/, wrapper)
     assert.match(wrapper, /\sid="[^"]+"/, wrapper)
+  })
+})
+
+describe('DataTable pages in the server HTML', () => {
+  test('the pagination slot pages the rows and draws the bar in the server render', async () => {
+    const load = (path) =>
+      server.ssrLoadModule(join(PKG, 'src/components/data/data-table', path)).then((m) => m.default)
+    const DataTable = await load('data-table.vue')
+    const DataTablePagination = await load('data-table-pagination/data-table-pagination.vue')
+    const data = Array.from({ length: 12 }, (_, i) => ({ id: String(i), name: `Row ${i}` }))
+    const app = createSSRApp({
+      render: () =>
+        h(
+          DataTable,
+          { data, columns: [{ accessorKey: 'name', header: 'Name' }] },
+          {
+            pagination: () => h(DataTablePagination, { page: 2, pageSize: 5 }),
+            footer: () => h('p', 'Totals')
+          }
+        )
+    })
+    const html = await renderToString(app)
+    const shown = data.map((row) => row.name).filter((name) => html.includes(`>${name}<`))
+    assert.deepEqual(shown, ['Row 5', 'Row 6', 'Row 7', 'Row 8', 'Row 9'])
+    const bar = html.indexOf('data-slot="data-table-pagination"')
+    assert.ok(bar > html.indexOf('>Row 9<'), 'the bar follows the rows')
+    assert.ok(bar < html.indexOf('>Totals<'), 'the bar precedes the footer slot')
   })
 })

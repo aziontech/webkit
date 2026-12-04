@@ -147,7 +147,7 @@
           </DropdownMenuGroup>
         </DropdownMenuRoot>
       </template>
-      <template #footer>
+      <template #pagination>
         <DataTablePagination :page-size="5" />
       </template>
     </DataTable>

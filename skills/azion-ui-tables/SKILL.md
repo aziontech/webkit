@@ -106,7 +106,7 @@ sort, the page, the selection and the saved preferences. One `v-bind` carries al
 ```
 
 `tableProps` sets `manualSorting` / `manualFiltering` and `<DataTablePagination v-bind="paginationProps" manual />`
-in the `footer` slot pages it, so the table renders the one page it is given; the header checkbox selects that page and the selection survives paging. The columns
+in the `pagination` slot pages it, so the table renders the one page it is given; the header checkbox selects that page and the selection survives paging. The columns
 arrive ordered and hidden per the saved preferences, with `density`, `wrapLines` and `striped`.
 
 Every column resizes: its header has a drag handle, on by default. Leave it on; set `resizable: false`
@@ -143,7 +143,7 @@ sub-list).
         :severity="statusSeverity(value)"
       />
     </template>
-    <template #footer>
+    <template #pagination>
       <DataTablePagination :page-size="8" />
     </template>
   </DataTable>
@@ -168,7 +168,7 @@ sub-list).
 - `row-key` is the stable id accessor; `@row-click` opens the detail view (see the `@click.stop`
   discipline below so cell controls don't trigger it).
 - `sortable` + per-column `sortable: true` turns on the sort affordance for that column.
-- `DataTablePagination` in the `footer` slot (`:page-size`, `:page-size-options`, `v-model:page`) pages
+- `DataTablePagination` in the `pagination` slot (`:page-size`, `:page-size-options`, `v-model:page`) pages
   client-side; without it every row renders. `:bordered="false"` for a flush table inside a `Card`.
 - Infinite loading is `DataTableLoadMore` in the `load-more` slot (`:more-rows`, `:loading-more`,
   `@load-more`), the live tail `TableLiveButton v-model`, the search text `TableSearch v-model`.

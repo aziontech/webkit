@@ -1,5 +1,5 @@
 import type { Header, Row } from '@tanstack/vue-table'
-import type { ComputedRef, InjectionKey, Ref } from 'vue'
+import type { ComputedRef, InjectionKey, Ref, VNodeChild } from 'vue'
 
 import type { DataTableView } from './composables/use-data-table-view'
 
@@ -7,18 +7,22 @@ export type DataTableRecord = Record<string, unknown>
 export type DataTableRow = Row<DataTableRecord>
 export type DataTableHeader = Header<DataTableRecord, unknown>
 
-/** Settings DataTablePagination hands the table while it is mounted. */
+/** Settings DataTablePagination hands the table while it is mounted, its bar included. */
 export interface DataTablePagingOptions {
   /** The app pages the rows itself; the table renders `data` as one page. */
   manual: boolean
   /** Total row count of a manual table. */
   total?: number
+  /** Renders the part's bar; the table calls it under the viewport. */
+  bar: () => VNodeChild
 }
 
 /** Paging state DataTablePagination reads and drives. */
 export interface DataTablePagingContext {
   /** A pagination part is mounted. */
   active: ComputedRef<boolean>
+  /** Settings of the mounted pagination part; the table renders its bar from them. */
+  options: ComputedRef<DataTablePagingOptions | null>
   /** Current page, 1-based. */
   page: ComputedRef<number>
   /** Rows per page. */

@@ -1,12 +1,11 @@
 import type { Table as TanstackTable } from '@tanstack/vue-table'
-import { computed, shallowRef, type Slot, watch } from 'vue'
+import { computed, shallowRef, watch } from 'vue'
 
 import type {
   DataTablePagingContext,
   DataTablePagingOptions,
   DataTableRecord
 } from '../injection-key'
-import { slotPartProps } from '../lib/slot-part-props'
 import type { UseDataTableStateReturn } from './use-data-table-state'
 
 export interface DataTablePagingHost {
@@ -14,7 +13,6 @@ export interface DataTablePagingHost {
   state: UseDataTableStateReturn
   records: () => DataTableRecord[]
   lean: () => boolean
-  footer: Slot | undefined
 }
 
 export interface UseDataTablePagingReturn extends DataTablePagingContext {
@@ -22,27 +20,9 @@ export interface UseDataTablePagingReturn extends DataTablePagingContext {
   rowCount: () => number | undefined
 }
 
-const isOn = (value: unknown): boolean => value !== undefined && value !== false
-
-const seedFrom = (host: DataTablePagingHost): (() => DataTablePagingOptions) | null => {
-  const props = slotPartProps(host.footer, 'DataTablePagination')
-  if (!props) return null
-  const page = typeof props['page'] === 'number' ? props['page'] : 1
-  const size = typeof props['pageSize'] === 'number' ? props['pageSize'] : undefined
-  host.state.pagination.set({
-    pageIndex: page - 1,
-    pageSize: size ?? host.state.pagination.value.value.pageSize
-  })
-  const options: DataTablePagingOptions = {
-    manual: isOn(props['manual']),
-    total: typeof props['total'] === 'number' ? props['total'] : undefined
-  }
-  return () => options
-}
-
 export function useDataTablePaging(host: DataTablePagingHost): UseDataTablePagingReturn {
   const { table, state } = host
-  const source = shallowRef<(() => DataTablePagingOptions) | null>(seedFrom(host))
+  const source = shallowRef<(() => DataTablePagingOptions) | null>(null)
   const options = computed<DataTablePagingOptions | null>(() => source.value?.() ?? null)
   const active = computed<boolean>(() => options.value !== null)
   const manual = computed<boolean>(() => options.value?.manual ?? false)
@@ -70,6 +50,7 @@ export function useDataTablePaging(host: DataTablePagingHost): UseDataTablePagin
   })
   return {
     active,
+    options,
     page: computed<number>(() => state.pagination.value.value.pageIndex + 1),
     pageSize: computed<number>(() => state.pagination.value.value.pageSize),
     total,

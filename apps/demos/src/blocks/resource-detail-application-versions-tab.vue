@@ -99,7 +99,7 @@
               description="Every deploy creates a version of this application."
             />
           </template>
-          <template #footer>
+          <template #pagination>
             <DataTablePagination :page-size="10" />
           </template>
         </DataTable>

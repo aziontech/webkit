@@ -538,7 +538,7 @@ Each variant is the same screen in another state: `get_block("view/view-ticket-i
                     </template>
                   </EmptyState>
                 </template>
-                <template #footer>
+                <template #pagination>
                   <DataTablePagination
                     v-bind="paginationProps"
                     manual

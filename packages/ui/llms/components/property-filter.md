@@ -242,7 +242,7 @@
   <div class="flex flex-col gap-(--spacing-sm)">
     <PropertyFilter v-bind="propertyFilterProps" />
     <DataTable v-bind="tableProps">
-      <template #footer>
+      <template #pagination>
         <DataTablePagination
           v-bind="paginationProps"
           manual

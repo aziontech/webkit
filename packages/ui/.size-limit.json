@@ -108,12 +108,12 @@
   {
     "name": "data-table",
     "path": "src/components/data/data-table/data-table.vue",
-    "limit": "66.7 KB"
+    "limit": "66.45 KB"
   },
   {
     "name": "data-table-pagination",
     "path": "src/components/data/data-table/data-table-pagination/data-table-pagination.vue",
-    "limit": "5.85 KB"
+    "limit": "5.95 KB"
   },
   {
     "name": "data-table-load-more",

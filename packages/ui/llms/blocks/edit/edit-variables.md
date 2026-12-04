@@ -1957,7 +1957,7 @@ export function useNetworkListFormContext(): UseNetworkListFormReturn {
                   </template>
                 </EmptyState>
               </template>
-              <template #footer>
+              <template #pagination>
                 <DataTablePagination
                   v-bind="paginationProps"
                   manual

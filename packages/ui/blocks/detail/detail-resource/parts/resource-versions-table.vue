@@ -231,7 +231,7 @@
               </DropdownMenu.Group>
             </DropdownMenu>
           </template>
-          <template #footer>
+          <template #pagination>
             <DataTablePagination
               v-model:page="page"
               :page-size="10"
