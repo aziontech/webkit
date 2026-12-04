@@ -1456,6 +1456,55 @@ describe('DataTable', () => {
     })
   })
 
+  describe('export order', () => {
+    const exported = async (props: Record<string, unknown>): Promise<string> => {
+      const created: string[] = []
+      const createObjectURL = vi
+        .spyOn(URL, 'createObjectURL')
+        .mockImplementation((blob: Blob | MediaSource) => {
+          void (blob as Blob).text().then((text) => created.push(text))
+          return 'blob:test'
+        })
+      const revoke = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {})
+      const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+      const tableEl = ref<{ exportCsv: (o?: object) => Promise<void> } | null>(null)
+      const view = render(
+        defineComponent({
+          setup: () => () =>
+            h(DataTable, {
+              ref: tableEl,
+              columns: [{ accessorKey: 'name', header: 'Name' }],
+              ...props
+            })
+        })
+      )
+      await tableEl.value?.exportCsv()
+      await waitFor(() => expect(created).toHaveLength(1))
+      createObjectURL.mockRestore()
+      revoke.mockRestore()
+      click.mockRestore()
+      view.unmount()
+      return created[0] ?? ''
+    }
+
+    it('exports the filtered scope in the sort order the table shows', async () => {
+      const csv = await exported({ data: rows, sorting: [{ id: 'name', desc: false }] })
+      expect(csv).toBe('Name\r\nAlpha\r\nBravo\r\nCharlie')
+    })
+
+    it('exports a tree with its child rows after their parent', async () => {
+      const tree = [
+        { id: 'p', name: 'Parent', children: [{ id: 'c', name: 'Child' }] },
+        { id: 'q', name: 'Other' }
+      ]
+      const csv = await exported({
+        data: tree,
+        getSubRows: (row: { children?: unknown[] }) => row.children
+      })
+      expect(csv).toBe('Name\r\nParent\r\nChild\r\nOther')
+    })
+  })
+
   describe('slot presence', () => {
     it('names the table by a v-if caption slot that appears and disappears after mount', async () => {
       const shown = ref(false)
