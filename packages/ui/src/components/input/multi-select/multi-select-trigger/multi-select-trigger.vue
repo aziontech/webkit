@@ -8,6 +8,7 @@
   import Chip from '../../chip/chip.vue'
   import SelectTriggerButton from '../../select/parts/select-trigger-button.vue'
   import { MultiSelectInjectionKey } from '../injection-key'
+  import { valueKey } from '../lib/value-key'
 
   defineOptions({
     name: 'MultiSelectTrigger',
@@ -174,7 +175,7 @@
     <template v-if="ctx.variant.value === 'chips'">
       <Chip
         v-for="value in shownChips"
-        :key="String(value)"
+        :key="valueKey(value)"
         :label="ctx.labelOf(value)"
         :removable="!ctx.locked()"
         :disabled="ctx.disabled.value"

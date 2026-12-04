@@ -17,6 +17,7 @@
   import { groupOptions } from '../../select/lib/group-options'
   import SelectPanel from '../../select/parts/select-panel.vue'
   import { MultiSelectInjectionKey } from '../injection-key'
+  import { valueKey } from '../lib/value-key'
   import MultiSelectGroup from '../multi-select-group/multi-select-group.vue'
   import MultiSelectItem from '../multi-select-item/multi-select-item.vue'
 
@@ -173,7 +174,7 @@
         >
           <MultiSelectItem
             v-for="option in section.options"
-            :key="String(option.value)"
+            :key="valueKey(option.value)"
             :value="option.value"
             :icon="option.icon"
             :disabled="option.disabled"
@@ -183,7 +184,7 @@
         <template v-else>
           <MultiSelectItem
             v-for="option in section.options"
-            :key="String(option.value)"
+            :key="valueKey(option.value)"
             :value="option.value"
             :icon="option.icon"
             :disabled="option.disabled"
