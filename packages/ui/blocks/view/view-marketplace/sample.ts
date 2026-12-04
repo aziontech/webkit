@@ -179,3 +179,10 @@ export const sampleSolutionInstalls = [
 ]
 
 export const sampleSolutionApplications = ['storefront', 'checkout', 'docs', 'api']
+
+export const sampleWaitingRoomSettings = {
+  enabled: true,
+  capacity: '400',
+  title: 'You are in line',
+  session: '15'
+}

@@ -1,6 +1,8 @@
 import { fireEvent, render, waitFor, within } from '@testing-library/vue'
 import { afterEach, describe, expect, it } from 'vitest'
 
+import ConfigurePage from '../../../../blocks/view/view-marketplace/parts/configure-page.vue'
+import SolutionPage from '../../../../blocks/view/view-marketplace/parts/solution-page.vue'
 import Detail from '../../../../blocks/view/view-marketplace/variants/detail.vue'
 import Installed from '../../../../blocks/view/view-marketplace/variants/installed.vue'
 import NoMatch from '../../../../blocks/view/view-marketplace/variants/no-match.vue'
@@ -162,5 +164,27 @@ describe('view/view-marketplace block', () => {
     const view = render(ViewMarketplace, { props: { loading: true } })
     expect(view.getByLabelText('Loading integrations').getAttribute('aria-busy')).toBe('true')
     expect(view.queryByRole('button', { name: 'Install Rate Guard' })).toBeNull()
+  })
+})
+
+describe('view/view-marketplace pages are props in, events out (A7-R6-3)', () => {
+  it('SolutionPage emits install and announces nothing itself', async () => {
+    const view = render(SolutionPage)
+    const update = view.getAllByRole('button', { name: /^Update to/ })[0]!
+    await fireEvent.click(update)
+    expect(view.emitted<[string, boolean]>('install')?.[0]).toEqual(['storefront', true])
+    expect(document.body.textContent).not.toContain('Updating Waiting Room')
+  })
+
+  it('ConfigurePage emits the settings and resets to the saved ones the app passes back', async () => {
+    const view = render(ConfigurePage)
+    const title = view.getByRole('textbox', { name: /Queue page title/ }) as HTMLInputElement
+    await fireEvent.update(title, 'Hold tight')
+    await fireEvent.click(view.getByRole('button', { name: /^Save/ }))
+    const [values] = view.emitted<[{ title: string }]>('submit')![0]!
+    expect(values.title).toBe('Hold tight')
+    await view.rerender({ settings: { ...values, title: 'Hold tight' } })
+    await waitFor(() => expect(view.queryByRole('button', { name: 'Discard' })).toBeNull())
+    expect(document.body.textContent).not.toContain('Waiting Room settings saved.')
   })
 })

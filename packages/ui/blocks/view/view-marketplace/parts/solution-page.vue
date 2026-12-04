@@ -10,8 +10,7 @@
   import TableCellStatus from '@aziontech/ui/table-cell-status'
   import Tabs from '@aziontech/ui/tabs'
   import Tag from '@aziontech/ui/tag'
-  import { toast } from '@aziontech/ui/toast'
-  import { computed, onBeforeUnmount, reactive, ref } from 'vue'
+  import { computed, reactive, ref, watch } from 'vue'
 
   import {
     sampleSolution,
@@ -20,10 +19,31 @@
     sampleSolutionInstalls
   } from '../sample'
 
+  /** An application that runs the integration, at the version it has. */
+  export interface SolutionInstall {
+    application: string
+    version: string
+  }
+
+  const props = withDefaults(
+    defineProps<{
+      /** The applications that run the integration. Left out, the sample renders. */
+      installs?: SolutionInstall[]
+      /** The application an install or update is running on; empty when none runs. */
+      running?: string
+    }>(),
+    { installs: undefined, running: '' }
+  )
+
+  const emit = defineEmits<{
+    /** Install, or Update on an outdated row: run it, set `running`, then pass the new `installs`. */
+    install: [application: string, updating: boolean]
+  }>()
+
   const integration = sampleSolution
   const changelog = sampleSolutionChangelog
 
-  const installs = ref(sampleSolutionInstalls.map((item) => ({ ...item })))
+  const installs = computed(() => props.installs ?? sampleSolutionInstalls)
   const APPLICATIONS = sampleSolutionApplications
   const installedVersion = (app: string) =>
     installs.value.find((item) => item.application === app)?.version
@@ -43,43 +63,15 @@
   const form = reactive({ application: '' })
   const showErrors = ref(false)
   const applicationInvalid = computed(() => showErrors.value && !form.application)
-  const running = ref('')
-  const RUN_TOAST = 'marketplace-solution-run'
-  let timer: ReturnType<typeof setTimeout> | undefined
+  const running = computed(() => props.running)
 
-  const runOn = (app: string) => {
-    const updating = outdated(app)
-    running.value = app
-    toast.loading(
-      updating
-        ? `Updating ${integration.name} on ${app} to ${integration.version}…`
-        : `Installing ${integration.name} on ${app}…`,
-      { id: RUN_TOAST, description: 'It keeps running if you leave this page.' }
-    )
-    clearTimeout(timer)
-    timer = setTimeout(() => {
-      const existing = installs.value.find((item) => item.application === app)
-      if (existing) existing.version = integration.version
-      else installs.value = [...installs.value, { application: app, version: integration.version }]
-      running.value = ''
-      form.application = ''
-      showErrors.value = false
-      toast.success(
-        updating
-          ? `${app} runs ${integration.name} ${integration.version}.`
-          : `${integration.name} is installed on ${app}.`,
-        {
-          id: RUN_TOAST,
-          description: 'It runs from the next request to the application.',
-          closable: true,
-          actions: [
-            { label: 'Configure', onClick: () => toast.dismiss(RUN_TOAST) },
-            { label: 'Open application', onClick: () => toast.dismiss(RUN_TOAST) }
-          ]
-        }
-      )
-    }, 2000)
-  }
+  const runOn = (app: string) => emit('install', app, outdated(app))
+
+  watch(running, (now, before) => {
+    if (!before || now) return
+    form.application = ''
+    showErrors.value = false
+  })
 
   const submit = () => {
     showErrors.value = true
@@ -97,11 +89,6 @@
   const HEADING_CLASS = 'm-0 text-title-sm text-(--text-default)'
   const TEXT_CLASS = 'm-0 text-body-sm text-(--text-default)'
   const CODE_CLASS = 'text-label-code-sm text-(--text-default)'
-
-  onBeforeUnmount(() => {
-    clearTimeout(timer)
-    toast.dismiss(RUN_TOAST)
-  })
 </script>
 
 <template>
