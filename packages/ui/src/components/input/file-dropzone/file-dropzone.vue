@@ -124,14 +124,15 @@
 
   function deliver(event: DragEvent): void {
     const entries = props.directories ? dropEntries(event.dataTransfer) : null
+    const flat = Array.from(event.dataTransfer?.files ?? [])
     if (entries) {
       void filesFromEntries(entries).then(
-        (files) => sort(event, files),
-        () => sort(event, Array.from(event.dataTransfer?.files ?? []))
+        (files) => sort(event, files.length > 0 ? files : flat),
+        () => sort(event, flat)
       )
       return
     }
-    sort(event, Array.from(event.dataTransfer?.files ?? []))
+    sort(event, flat)
   }
 
   function sort(event: DragEvent, files: File[]): void {

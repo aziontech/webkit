@@ -9,7 +9,7 @@
   <IconButton
     variant="outline"
     :icon="shown ? 'az az-eye-off' : 'az az-eye'"
-    :aria-label="shown ? 'Hide token' : 'Show token'"
+    aria-label="Show token"
     :aria-pressed="shown"
     icon-transition
     @click="shown = !shown"

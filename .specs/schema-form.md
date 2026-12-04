@@ -3,11 +3,11 @@ name: schema-form
 category: input
 structure: monolithic
 status: implemented
-spec_version: 8
+spec_version: 9
 template: 2
-checksum: e5c92a7f88310d5269280040372cfa85e59975b282750bdd6e98b6ad418b84d4
+checksum: bceeba0011804b0fa387553d31541203a403765c4d772cd43c9d8665f5d4b233
 created: 2026-11-11
-last_updated: 2026-11-29
+last_updated: 2026-12-04
 ---
 
 # SchemaForm — Component Spec
@@ -142,7 +142,7 @@ const ui = {
 | any field with `ui[path].options`                             | `Combobox` (searches through the loader), or `MultiSelect` for an array                                               | `required`, `minItems`, `maxItems`                                                 |
 | anything else (arrays of objects, objects without properties) | `Textarea` holding JSON                                                                                               | valid JSON                                                                         |
 
-`required` (on the parent object) adds the Required marker and the required check; `title` is the label (else the key); `description` is the helper text, replaced by the message while invalid (a `pattern` failure on a field with a `description` restates it as `Check the format:` followed by the description, so the rule stays on screen); `default` seeds the value; `readOnly` makes that field (and a nested object's fields) read-only. The type is read from `default`, `enum`, `properties`, `oneOf` or `items` when `type` is missing. `ui[path].widget` swaps the control (`input`, `textarea`, `select`, `number`, `switch`, `list`, `json`, `password`, `repeat`, `map`). A variant is named by its discriminator property's `const` (or first `enum` value) and labelled by its `title`; the choice is labelled by the discriminator property's `title`. A key two variants share keeps its value when the choice changes.
+`required` (on the parent object) adds the Required marker and the required check; `title` is the label (else the key); `description` is the helper text, replaced by the message while invalid (a `pattern` failure on a field with a `description` restates it as `Check the format:` followed by the description, so the rule stays on screen); `default` seeds the value; `readOnly` makes that field (and a nested object's fields) read-only, never disabled: it stays focusable and readable whether or not the form is `readonly`, and `validate()` skips its own rules (an OpenAPI `readOnly` property listed in `required` does not block a create form); a server message from `errors` still shows on it. The type is read from `default`, `enum`, `properties`, `oneOf` or `items` when `type` is missing. `ui[path].widget` swaps the control (`input`, `textarea`, `select`, `number`, `switch`, `list`, `json`, `password`, `repeat`, `map`). A variant is named by its discriminator property's `const` (or first `enum` value) and labelled by its `title`; the choice is labelled by the discriminator property's `title`. A key two variants share keeps its value when the choice changes.
 
 ## ui options
 
@@ -204,7 +204,7 @@ The form has no motion of its own; the composed controls bring theirs (the `Sele
 
 ## Accessibility (WCAG 2.1 AA)
 
-- Every control is wrapped in a `Field` (`role="group"`): `Field.Label` targets the control by id, the description and the message join `aria-describedby`, `required` and `invalid` set `aria-required` and `aria-invalid`.
+- Every control is wrapped in a `Field` (`role="group"`): `Field.Label` targets the control by id, the description and the message join `aria-describedby`, `required` and `invalid` set `aria-required` and `aria-invalid`. A repeat, a map, a nested object and a section render a `Field.Set` instead; its `<fieldset>` takes `aria-describedby` pointing at its description and its message (the `minItems` / `maxItems` text), so both are announced when focus enters the group.
 - A nested object is a real `<fieldset>` with a `<legend>`, so its fields are announced with the group name.
 - Messages are text under the control, never colour alone; the message replaces the description while it shows, as the design sample does.
 - `validate()` moves focus to the first invalid control, in reading order, so keyboard and screen-reader users land on the problem.

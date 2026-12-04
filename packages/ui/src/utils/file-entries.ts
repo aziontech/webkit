@@ -11,15 +11,17 @@ const readBatch = (reader: FileSystemDirectoryReader): Promise<FileSystemEntry[]
 const readFile = (entry: FileSystemFileEntry): Promise<globalThis.File> =>
   new Promise((resolve, reject) => entry.file(resolve, reject))
 
+/** Walks one entry into `out`; a file that cannot be read, or a folder that cannot be listed, is skipped so the rest of the drop survives. */
 async function walk(entry: FileSystemEntry, out: globalThis.File[]): Promise<void> {
   if (entry.isFile) {
-    const file = await readFile(entry as FileSystemFileEntry)
-    out.push(withPath(file, entry.fullPath.replace(/^\/+/, '')))
+    const file = await readFile(entry as FileSystemFileEntry).catch(() => null)
+    if (file) out.push(withPath(file, entry.fullPath.replace(/^\/+/, '')))
     return
   }
   if (!entry.isDirectory) return
   const reader = (entry as FileSystemDirectoryEntry).createReader()
-  for (let batch = await readBatch(reader); batch.length > 0; batch = await readBatch(reader)) {
+  const next = () => readBatch(reader).catch((): FileSystemEntry[] => [])
+  for (let batch = await next(); batch.length > 0; batch = await next()) {
     for (const child of batch) await walk(child, out)
   }
 }

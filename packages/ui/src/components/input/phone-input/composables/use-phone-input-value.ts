@@ -1,7 +1,7 @@
 import { computed, type ComputedRef, type MaybeRefOrGetter, type Ref, toValue } from 'vue'
 
 import type { PhoneInputCountry } from '../lib/country-data'
-import { formatNational, isComplete, maxDigits, stripToDigits } from '../lib/phone-mask'
+import { formatNational, isComplete, maxDigits, nationalDigits } from '../lib/phone-mask'
 
 /** Snapshot of the number emitted by phone-change. */
 export interface PhoneInputValue {
@@ -35,7 +35,7 @@ export interface UsePhoneInputValueReturn {
   displayValue: ComputedRef<string>
   /** The number as the form reads it. */
   phone: ComputedRef<PhoneInputValue>
-  /** Stores what was typed as digits, capped at the country's longest mask, and returns the masked text. */
+  /** Stores what was typed as national digits (a pasted dial code and a trunk 0 dropped), capped at the country's longest mask, and returns the masked text. */
   typeDigits: (raw: string) => string
   /** Selects a country and drops the digits its longest mask cannot hold. */
   pickCountry: (code: string) => void
@@ -68,7 +68,10 @@ export function usePhoneInputValue(options: UsePhoneInputValueOptions): UsePhone
   })
 
   const typeDigits = (raw: string): string => {
-    const next = stripToDigits(raw).slice(0, maxDigits(selectedCountry.value))
+    const next = nationalDigits(selectedCountry.value, raw).slice(
+      0,
+      maxDigits(selectedCountry.value)
+    )
     digits.value = next
     return formatNational(selectedCountry.value, next)
   }

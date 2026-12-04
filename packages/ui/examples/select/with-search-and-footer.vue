@@ -6,6 +6,7 @@
   import { computed, ref } from 'vue'
 
   const value = ref('')
+  const open = ref(false)
   const search = ref('')
   const options = ref([
     { value: 'us-east-1', label: 'US East (us-east-1)' },
@@ -25,15 +26,17 @@
     options.value = [...options.value, next]
     value.value = next.value
     search.value = ''
+    open.value = false
   }
 </script>
 
 <template>
-  <div class="w-[280px]">
+  <div class="w-full max-w-(--container-xs)">
     <Field>
       <Field.Label>Region</Field.Label>
       <Select
         v-model="value"
+        v-model:open="open"
         placeholder="Select a region"
       >
         <Select.Trigger />
@@ -66,6 +69,8 @@
               variant="ghost"
               size="small"
               class="w-full"
+              :disabled="!search.trim()"
+              disabled-reason="Type the new region's name in the search first."
               @click="onCreate"
             />
           </template>

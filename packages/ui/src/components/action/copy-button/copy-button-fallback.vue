@@ -1,6 +1,7 @@
 <script setup lang="ts">
-  import { computed, defineComponent, nextTick, watch } from 'vue'
+  import { computed, defineComponent, nextTick, ref, watch } from 'vue'
 
+  import { useMediaQuery } from '../../../composables/use-media-query'
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import Input from '../../input/input/input.vue'
@@ -12,7 +13,7 @@
 
   defineOptions({ name: 'CopyButtonFallback' })
 
-  const props = defineProps<{
+  defineProps<{
     value: string
     anchor: globalThis.HTMLElement | null
     testId: string
@@ -40,17 +41,22 @@
   const keys = computed<string>(() =>
     /Mac|iPhone|iPad/.test(globalThis.navigator?.platform ?? '') ? '⌘C' : 'Ctrl+C'
   )
+  /** A phone or tablet has no ⌘C or Ctrl+C: it gets the touch-and-hold hint instead. */
+  const touch = useMediaQuery('(pointer: coarse)')
+  const hint = computed(() =>
+    touch.value
+      ? t('copyButton.fallbackHintTouch')
+      : t('copyButton.fallbackHint', { keys: keys.value })
+  )
+
+  const fieldRef = ref<InstanceType<typeof Input> | null>(null)
 
   watch(
     open,
     async (now) => {
       if (!now) return
       await nextTick()
-      const input = globalThis.document?.querySelector<globalThis.HTMLInputElement>(
-        `input[data-testid="${props.testId}__fallback-input"]`
-      )
-      input?.focus({ preventScroll: true })
-      input?.select()
+      fieldRef.value?.focus()
     },
     { immediate: true }
   )
@@ -67,6 +73,7 @@
       <div class="flex flex-col gap-(--spacing-xs) p-(--spacing-sm)">
         <PopoverTitle>{{ t('copyButton.fallbackTitle') }}</PopoverTitle>
         <Input
+          ref="fieldRef"
           :model-value="value"
           readonly
           size="small"
@@ -74,7 +81,7 @@
           :data-testid="`${testId}__fallback-input`"
           @focus="(event: FocusEvent) => (event.target as HTMLInputElement | null)?.select()"
         />
-        <PopoverDescription>{{ t('copyButton.fallbackHint', { keys }) }}</PopoverDescription>
+        <PopoverDescription>{{ hint }}</PopoverDescription>
       </div>
     </PopoverContent>
   </Popover>

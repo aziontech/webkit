@@ -744,6 +744,18 @@ describe('DatePicker', () => {
       expect(events[0][0]).toBeNull()
     })
 
+    it('clearable: clearing moves focus back to the trigger (A7-R1-6)', async () => {
+      const { getByTestId } = render(DatePicker, {
+        props: { modelValue: OCT_8, clearable: true }
+      })
+      const clear = getByTestId('date-picker__clear-trigger')
+      clear.focus()
+      await fireEvent.click(clear)
+      await nextTick()
+      await nextTick()
+      expect(document.activeElement).toBe(getByTestId('date-picker__trigger'))
+    })
+
     // ---- show-fields ----------------------------------------------------------------
 
     it('show-fields=false hides the date field but keeps the grid and Apply', async () => {
@@ -1093,7 +1105,7 @@ describe('DatePicker', () => {
       const { getByTestId, emitted } = render(DatePicker, {
         props: { modelValue: OCT_8_2330_UTC, timeZone: 'Asia/Tokyo', showTime: true }
       })
-      expect(getByTestId('date-picker__trigger').textContent).toContain('Oct 9, 2026')
+      expect(getByTestId('date-picker__trigger').textContent?.trim()).toBe('Oct 9, 2026, 8:30')
 
       const popover = await openDatePicker(getByTestId)
       expect(findDayButton(popover, 9).getAttribute('data-band')).toBe('single')
@@ -1104,6 +1116,22 @@ describe('DatePicker', () => {
 
       const events = emitted<unknown[]>()['update:modelValue']
       expect((events.at(-1)?.[0] as Date).toISOString()).toBe('2026-10-11T23:30:00.000Z')
+    })
+
+    it('prints a date-only value in the zone with no time (A7-R1-4)', () => {
+      // Oct 11 15:00 UTC is Oct 12, 00:00 in Tokyo: a date-only pick there.
+      const { getByTestId } = render(DatePicker, {
+        props: { modelValue: new Date(Date.UTC(2026, 9, 11, 15, 0)), timeZone: 'Asia/Tokyo' }
+      })
+      expect(getByTestId('date-picker__trigger').textContent?.trim()).toBe('Oct 12, 2026')
+    })
+
+    it('prints a real time in the zone that is midnight in the browser (A7-R1-4)', () => {
+      // Oct 12 00:00 UTC is Oct 12, 09:00 in Tokyo.
+      const { getByTestId } = render(DatePicker, {
+        props: { modelValue: new Date(Date.UTC(2026, 9, 12)), timeZone: 'Asia/Tokyo' }
+      })
+      expect(getByTestId('date-picker__trigger').textContent?.trim()).toBe('Oct 12, 2026, 9:00')
     })
 
     it('reads min and max as instants and bounds the days of the zone', async () => {

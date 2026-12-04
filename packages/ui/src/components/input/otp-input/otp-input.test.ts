@@ -49,7 +49,7 @@ describe('OtpInput', () => {
     const input = field()
     expect(input).toHaveAttribute('autocomplete', 'one-time-code')
     expect(input).toHaveAttribute('inputmode', 'numeric')
-    expect(input).toHaveAttribute('maxlength', '6')
+    expect(input).not.toHaveAttribute('maxlength')
     expect(boxes()).toHaveLength(6)
     boxes().forEach((box) => expect(box).toHaveAttribute('aria-hidden', 'true'))
   })
@@ -99,6 +99,16 @@ describe('OtpInput', () => {
     await userEvent.keyboard('99')
     await paste('123-456')
     expect(value.value).toBe('123456')
+  })
+
+  it('fills every box from a separated code that arrives as an input event (A7-R1-21)', async () => {
+    const { value, completed } = mountBound()
+    const input = field() as HTMLInputElement
+    input.value = '123 456'
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+    await nextTick()
+    expect(value.value).toBe('123456')
+    expect(completed).toEqual(['123456'])
   })
 
   it('fires complete when the last digit is typed, and again after an edit', async () => {
@@ -160,6 +170,7 @@ describe('OtpInput', () => {
     const view = render(States)
     const inputs = view.getAllByLabelText('Authentication code') as HTMLInputElement[]
     expect(inputs[0]).toHaveAttribute('aria-invalid', 'true')
+    expect(inputs[0]).toHaveAccessibleDescription(/That code is not valid/)
     expect(inputs[1]).toBeDisabled()
   })
 

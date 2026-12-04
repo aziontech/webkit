@@ -472,6 +472,15 @@ describe('Switch', () => {
       expect(plain.queryByTestId('switch__lock')).toBeNull()
       expect(plain.queryByTestId('switch__lock-open')).toBeNull()
     })
+
+    it('drops the accent from the open lock of a disabled switch (A7-R1-26)', () => {
+      const view = render(Switch, {
+        props: { variant: 'privacy', modelValue: true, disabled: true },
+        attrs: { 'aria-label': 'Public' }
+      })
+      const lock = view.getByTestId('switch__lock-open')
+      expect(lock.className).toContain('group-disabled:text-(--bg-surface)')
+    })
   })
 
   describe('native form submit', () => {

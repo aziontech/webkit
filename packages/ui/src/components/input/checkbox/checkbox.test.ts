@@ -314,6 +314,16 @@ describe('Checkbox', () => {
       expect(input.checked).toBe(false)
       expect(emitted('update:modelValue')).toBeUndefined()
     })
+
+    it('reads like Switch read-only: default cursor, pointer events kept (A7-R1-30)', () => {
+      const { getByTestId } = render(Checkbox, {
+        props: { modelValue: true, readonly: true },
+        attrs: { 'aria-label': 'Locked' }
+      })
+      const root = getByTestId('checkbox')
+      expect(getComputedStyle(root).pointerEvents).not.toBe('none')
+      expect(getComputedStyle(getByTestId('checkbox__input')).cursor).toBe('default')
+    })
   })
 
   describe('forwarded input attributes', () => {

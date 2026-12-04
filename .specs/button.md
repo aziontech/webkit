@@ -3,11 +3,11 @@ name: button
 category: action
 structure: monolithic
 status: implemented
-spec_version: 11
+spec_version: 12
 template: 2
-checksum: 384cdd4420d266b1d1bcce31de2e402915c1c47653bf79a80cd1483e7c49cf0f
+checksum: 25b87793244d94894d8ad3b881625e58d1ad9b4ef77421be6376da7a803bb747
 created: 2026-05-22
-last_updated: 2026-11-25
+last_updated: 2026-12-04
 ---
 
 # Button — Component Spec
@@ -114,6 +114,7 @@ The labelled control that triggers an action. `variant` ranks the action in its 
 
 - Visual states: `default`, `hover`, `focus-visible`, `active`, `disabled`
 - `data-disabled` mirrors the `disabled` prop; `data-loading` the `loading` prop; `data-inert` is set while disabled or loading
+- An inert link (an `href` while disabled or loading) renders `<a>` without its `href`, with `role="link"`, `aria-disabled="true"` and `tabindex="-1"`, so a middle click, the context menu, Copy link or a drag never follow it; the `href` comes back when it is active again.
 - Focusable disabled: an `aria-disabled="true"` attribute (with `disabled` false) keeps the button in the tab order but makes it inert (`data-disabled`, `data-inert`, the disabled look, no `click`), for a control whose availability changes while focus moves past it
 - While inert, the label takes `--text-disabled` and the shape stays: an `outline` button keeps its frame in `--border-muted` on `--bg-surface`, a `ghost` button stays transparent, and `primary`, `secondary` and `danger` take `--bg-disabled` (the same treatment as `IconButton`, so a toolbar shows one disabled look)
 - `data-size` mirrors `size`; every variant, size and inert utility switches on these `data-*` attributes in one flat class (no class presets in script)

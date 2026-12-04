@@ -3,9 +3,9 @@ name: radio-group
 category: input
 structure: composition
 status: implemented
-spec_version: 7
+spec_version: 8
 template: 2
-checksum: f5fadcbb3cce207434bf48fbdf5a0ff22891a4dad6342bbc5ebcdbc0dbcd3fbb
+checksum: 509dc7cc393adec8707088bcdf2f14a8fbd64ef572213f59f74c6d06476c8e58
 created: 2026-11-14
 last_updated: 2026-12-04
 ---
@@ -35,7 +35,7 @@ RadioGroup is the one "pick one of a few" component: it picks exactly one value 
 - `toggle-group` — a segmented button group for switching views or filters.
 - `theme-switcher` — the system / light / dark choice in app chrome.
 - `select` — one value from a longer list.
-- `field` — wraps the group with its title, description and error; `Field.Set` with `Field.Legend` names it natively.
+- `field` — wraps the group with its title, description and error; in a `Field.Set` with no `Field` around it, the `radiogroup` takes `aria-labelledby` from the `Field.Legend` and `aria-describedby` from the set's `Field.Description` and `Field.Error`.
 
 ## Best practices
 

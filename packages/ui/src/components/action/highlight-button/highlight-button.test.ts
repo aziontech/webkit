@@ -87,6 +87,20 @@ describe('HighlightButton', () => {
       expect(emitted().click).toBeUndefined()
     })
 
+    it('takes the label out of the dark theme while disabled or loading (A7-R1-33)', () => {
+      const { getByText, unmount } = render(HighlightButton, {
+        props: { label: 'Ask Azion', disabled: true }
+      })
+      expect(getByText('Ask Azion').closest('[data-theme]')?.getAttribute('data-theme')).not.toBe(
+        'dark'
+      )
+      unmount()
+      const idle = render(HighlightButton, { props: { label: 'Ask Azion' } })
+      expect(idle.getByText('Ask Azion').closest('[data-theme]')?.getAttribute('data-theme')).toBe(
+        'dark'
+      )
+    })
+
     it('marks a disabled anchor inactive (aria-disabled + tabindex=-1) and suppresses click', async () => {
       const { getByRole, emitted } = render(HighlightButton, {
         props: { label: 'Docs', href: 'https://example.com', disabled: true }
@@ -94,6 +108,7 @@ describe('HighlightButton', () => {
       const link = getByRole('link', { name: 'Docs' })
       expect(link.getAttribute('aria-disabled')).toBe('true')
       expect(link.getAttribute('tabindex')).toBe('-1')
+      expect(link.hasAttribute('href')).toBe(false)
       await fireEvent.click(link)
       expect(emitted().click).toBeUndefined()
     })

@@ -77,6 +77,19 @@ describe('useButtonRoot', () => {
     expect(root.getAttribute('aria-disabled')).toBe('true')
   })
 
+  it('drops the href of an inert anchor so no middle click or menu follows it (A7-R1-34)', async () => {
+    const { getByTestId, rerender } = render(host(vi.fn()), {
+      props: { href: 'https://example.com', disabled: true }
+    })
+    const root = getByTestId('host-button')
+    expect(root.tagName).toBe('A')
+    expect(root.hasAttribute('href')).toBe(false)
+    expect(root.getAttribute('role')).toBe('link')
+    await rerender({ href: 'https://example.com', disabled: false })
+    expect(root.getAttribute('href')).toBe('https://example.com')
+    expect(root.hasAttribute('role')).toBe(false)
+  })
+
   it('keeps the consumer rel and tabindex where the root does not set them', () => {
     const { getByTestId } = render(host(vi.fn()), {
       props: { href: 'https://example.com' },

@@ -17,7 +17,12 @@
   import SelectTrigger from '../select/select-trigger/select-trigger.vue'
   import { type PhoneInputValue, usePhoneInputValue } from './composables/use-phone-input-value'
   import { defaultCountries, type PhoneInputCountry } from './lib/country-data'
-  import { stripToDigits } from './lib/phone-mask'
+  import {
+    caretAfterDigits,
+    lastDigitBefore,
+    nationalDigits,
+    stripToDigits
+  } from './lib/phone-mask'
 
   export type { PhoneInputValue } from './composables/use-phone-input-value'
   export type { PhoneInputCountry } from './lib/country-data'
@@ -122,8 +127,19 @@
 
   const onInput = (event: Event) => {
     const target = event.target as HTMLInputElement
-    const formatted = typeDigits(target.value)
-    if (target.value !== formatted) target.value = formatted
+    let raw = target.value
+    let caret = target.selectionStart ?? raw.length
+    const literalOnly = stripToDigits(raw) === model.value
+    if ((event as InputEvent).inputType === 'deleteContentBackward' && literalOnly) {
+      const at = lastDigitBefore(raw, caret)
+      if (at >= 0) [raw, caret] = [raw.slice(0, at) + raw.slice(at + 1), at]
+    }
+    const before = nationalDigits(selectedCountry.value, raw.slice(0, caret)).length
+    const formatted = typeDigits(raw)
+    if (target.value === formatted) return
+    target.value = formatted
+    const position = caretAfterDigits(formatted, Math.min(before, model.value.length))
+    target.setSelectionRange(position, position)
   }
 
   const onCountryChange = (value: unknown) => {

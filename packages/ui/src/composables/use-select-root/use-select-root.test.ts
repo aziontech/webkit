@@ -114,4 +114,9 @@ describe('useSelectRoot', () => {
       'aria-label': 'Zone'
     })
   })
+
+  it('marks a readonly control aria-readonly (A7-R1-20)', () => {
+    const { root } = mount({ readonly: true })
+    expect(root.controlAttrs({})['aria-readonly']).toBe(true)
+  })
 })

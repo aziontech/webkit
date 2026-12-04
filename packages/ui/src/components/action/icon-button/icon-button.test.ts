@@ -321,14 +321,16 @@ describe('IconButton', () => {
   })
 
   describe('icon transition example', () => {
-    it('swaps the icon and the accessible name on click', async () => {
+    it('swaps the icon and keeps a constant name while aria-pressed carries the state', async () => {
       const { container, getByRole } = render(IconTransition)
       const button = getByRole('button', { name: 'Show token' })
       expect(button.querySelector('.az-eye')).not.toBeNull()
+      expect(button).toHaveAttribute('aria-pressed', 'false')
 
       await fireEvent.click(button)
 
-      expect(getByRole('button', { name: 'Hide token' })).toHaveAttribute('aria-pressed', 'true')
+      expect(getByRole('button', { name: 'Show token' })).toHaveAttribute('aria-pressed', 'true')
+      expect(button.querySelector('.az-eye-off')).not.toBeNull()
       await expectNoA11yViolations(container)
     })
   })

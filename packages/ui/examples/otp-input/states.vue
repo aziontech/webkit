@@ -12,9 +12,7 @@
     <Field invalid>
       <Field.Label>Authentication code</Field.Label>
       <OtpInput v-model="rejected" />
-      <Field.Description
-        >That code is not valid. Enter the current code from your app.</Field.Description
-      >
+      <Field.Error>That code is not valid. Enter the current code from your app.</Field.Error>
     </Field>
     <Field disabled>
       <Field.Label>Authentication code</Field.Label>

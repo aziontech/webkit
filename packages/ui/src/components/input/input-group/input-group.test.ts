@@ -79,6 +79,16 @@ describe('InputGroup', () => {
     })
   })
 
+  describe('direction of the typed value', () => {
+    it('uses dir="auto" on the middle input, and lets a dir attribute win (A7-R1-31)', () => {
+      const auto = render(InputGroupInput, { attrs: { 'aria-label': 'Domain' } })
+      expect(auto.getByTestId('input-group-input').getAttribute('dir')).toBe('auto')
+      auto.unmount()
+      const ltr = render(InputGroupInput, { attrs: { 'aria-label': 'Domain', dir: 'ltr' } })
+      expect(ltr.getByTestId('input-group-input').getAttribute('dir')).toBe('ltr')
+    })
+  })
+
   describe('root rendering & attributes', () => {
     it('renders a role=group div with the default testid and the slot children', () => {
       const { getByTestId, getByPlaceholderText } = render(InputGroup, {

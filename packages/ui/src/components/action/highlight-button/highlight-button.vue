@@ -115,7 +115,7 @@
       <span :class="SCRIM_CLASS" />
     </span>
     <span
-      data-theme="dark"
+      :data-theme="rootAttrs['data-inert'] === '' ? undefined : 'dark'"
       :class="CONTENT_CLASS"
       :data-size="size"
     >

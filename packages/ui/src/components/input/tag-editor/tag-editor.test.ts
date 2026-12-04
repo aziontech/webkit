@@ -52,6 +52,22 @@ describe('TagEditor', () => {
     expect(view.queryByTestId('tag-editor__marked')).toBeNull()
   })
 
+  it('moves focus to Undo after Remove, and back to Remove after Undo (A7-R1-19)', async () => {
+    const view = render(Harness([{ key: 'team', value: 'payments', existing: true }]))
+    const remove = view.getByRole('button', { name: 'Remove tag team' })
+    remove.focus()
+    await fireEvent.click(remove)
+    await nextTick()
+    const undo = view.getByRole('button', { name: 'Undo removal of tag team' })
+    expect(document.activeElement).toBe(undo)
+    expect(document.querySelector('[data-azion-announcer]')?.textContent).toContain(
+      'This tag will be removed when you save.'
+    )
+    await fireEvent.click(undo)
+    await nextTick()
+    expect(document.activeElement).toBe(view.getByRole('button', { name: 'Remove tag team' }))
+  })
+
   it('names Remove by the tag key, and by position only while the key is empty', () => {
     const view = render(
       Harness([

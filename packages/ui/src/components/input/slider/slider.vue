@@ -1,8 +1,9 @@
 <script setup lang="ts">
-  import { computed, useAttrs } from 'vue'
+  import { computed, type StyleValue, useAttrs } from 'vue'
 
   import { eventDirection } from '../../../composables/use-direction'
   import { useFieldControl } from '../../../composables/use-field-control'
+  import { roundToDecimals } from '../../../utils/step-math'
 
   defineOptions({ name: 'Slider', inheritAttrs: false })
 
@@ -80,6 +81,7 @@
   const inputAttrs = computed(() => {
     const rest: Record<string, unknown> = { ...attrs }
     delete rest['class']
+    delete rest['style']
     delete rest['data-testid']
     return rest
   })
@@ -92,6 +94,10 @@
   }
 
   const fill = computed(() => `${fractionOf(model.value) * 100}%`)
+  const rootStyle = computed<StyleValue>(() => [
+    { '--slider-fill': fill.value },
+    attrs['style'] as StyleValue
+  ])
 
   const valueText = computed(() => (props.unit ? `${model.value}${props.unit}` : undefined))
 
@@ -149,6 +155,13 @@
 
   const LARGE_STEP = 10
 
+  /** Puts a value on the step grid from min, rounded to the step's decimals, inside [min, max], as the native arrows do. */
+  function snap(value: number): number {
+    const steps = Math.round((value - props.min) / props.step)
+    const onGrid = roundToDecimals(props.min + steps * props.step, props.min, props.step)
+    return Math.min(props.max, Math.max(props.min, onGrid))
+  }
+
   function keyDelta(event: globalThis.KeyboardEvent): number | undefined {
     const large = props.step * LARGE_STEP
     if (event.key === 'PageUp') return large
@@ -176,7 +189,7 @@
     const delta = keyDelta(event)
     if (delta === undefined) return
     event.preventDefault()
-    const next = Math.min(props.max, Math.max(props.min, model.value + delta))
+    const next = snap(model.value + delta)
     if (next === model.value) return
     model.value = next
     emit('change', next)
@@ -231,13 +244,11 @@
     :data-disabled="isDisabled || null"
     :data-readonly="readonly || null"
     :data-invalid="isInvalid || null"
-    :style="{ '--slider-fill': fill }"
+    :style="rootStyle"
     :class="[ROOT_CLASS, attrs['class']]"
   >
     <input
       type="range"
-      :id="controlId"
-      :aria-describedby="describedBy"
       :value="model"
       :min="min"
       :max="max"
@@ -249,6 +260,8 @@
       :aria-invalid="isInvalid || undefined"
       :data-testid="`${testId}__input`"
       v-bind="inputAttrs"
+      :id="controlId"
+      :aria-describedby="describedBy"
       :class="INPUT_CLASS"
       @input="onInput"
       @change="onChange"

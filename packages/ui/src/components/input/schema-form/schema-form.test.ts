@@ -169,6 +169,27 @@ describe('SchemaForm', () => {
     expect(view.queryByText('This field is required.')).toBeNull()
   })
 
+  it('keeps a readOnly node focusable and read-only in an editable form, out of validate() (A7-R1-11)', async () => {
+    const withId = {
+      type: 'object' as const,
+      required: ['id', 'name'],
+      properties: {
+        id: { type: 'string' as const, title: 'ID', readOnly: true },
+        name: { type: 'string' as const, title: 'Name' }
+      }
+    }
+    const form = ref<InstanceType<typeof SchemaForm> | null>(null)
+    const view = render(
+      defineComponent(() => () => h(SchemaForm, { ref: form, schema: withId, modelValue: {} }))
+    )
+    const id = view.getByLabelText(/ID/) as HTMLInputElement
+    expect(id.disabled).toBe(false)
+    expect(id.readOnly).toBe(true)
+    const result = await form.value!.validate()
+    expect(Object.keys(result.errors)).toEqual(['name'])
+    await waitFor(() => expect(document.activeElement).toBe(view.getByLabelText(/Name/)))
+  })
+
   it('restates a pattern field description in its error, so the rule stays on screen', async () => {
     const view = render(WithValidation)
     const name = view.getByLabelText(/Name/)
@@ -262,6 +283,15 @@ describe('SchemaForm', () => {
   ])('the %s example has no axe violations', async (_name, Example) => {
     const { container } = render(Example)
     await expectNoA11yViolations(container)
+  })
+
+  it('describes a repeat and a nested object by their descriptions (A7-R1-13)', () => {
+    const view = render(DynamicFields)
+    const sets = view.getAllByRole('group').filter((set) => set.tagName === 'FIELDSET')
+    const rules = sets.find((set) => set.getAttribute('data-path') === 'rules')!
+    expect(rules).toHaveAccessibleDescription(
+      'Checked in order; the first rule that matches the path wins.'
+    )
   })
 
   it('has no axe violations with messages showing', async () => {

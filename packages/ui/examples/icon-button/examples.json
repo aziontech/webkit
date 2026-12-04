@@ -19,7 +19,7 @@
     },
     {
       "name": "IconTransition",
-      "summary": "`icon-transition` animates the swap when `icon` changes at runtime, here between show and hide; the accessible name changes with it. With a static icon it adds nothing.",
+      "summary": "`icon-transition` animates the swap when `icon` changes at runtime, here between show and hide; the name stays \"Show token\" and `aria-pressed` carries the state. With a static icon it adds nothing.",
       "file": "icon-transition.vue"
     },
     {

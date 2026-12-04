@@ -232,6 +232,34 @@ describe('CopyButton', () => {
       unmount()
     })
 
+    it('gives a touch hint instead of a key combination on a coarse pointer (A7-R1-36)', async () => {
+      vi.spyOn(navigator.clipboard, 'writeText').mockRejectedValue(new DOMException('denied'))
+      vi.spyOn(document, 'execCommand').mockReturnValue(false)
+      const native = window.matchMedia.bind(window)
+      vi.spyOn(window, 'matchMedia').mockImplementation((query: string) =>
+        query === '(pointer: coarse)'
+          ? ({
+              matches: true,
+              media: query,
+              onchange: null,
+              addEventListener: () => {},
+              removeEventListener: () => {},
+              addListener: () => {},
+              removeListener: () => {},
+              dispatchEvent: () => false
+            } as MediaQueryList)
+          : native(query)
+      )
+      const { getByRole, unmount } = render(CopyButton, { props: { value: 'x' } })
+      await fireEvent.click(getByRole('button', { name: 'Copy' }))
+      await waitFor(() =>
+        expect(document.body.querySelector('[role="dialog"]')).toHaveAccessibleDescription(
+          'Touch and hold the text, then choose Copy.'
+        )
+      )
+      unmount()
+    })
+
     it('reads the fallback strings from the locale catalog', async () => {
       vi.spyOn(navigator.clipboard, 'writeText').mockRejectedValue(new DOMException('denied'))
       vi.spyOn(document, 'execCommand').mockReturnValue(false)

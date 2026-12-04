@@ -129,8 +129,6 @@
       data-slot="password-input"
       ref="inputEl"
       :type="visible ? 'text' : 'password'"
-      :id="controlId"
-      :aria-describedby="describedBy"
       :value="model"
       :placeholder="placeholder"
       :maxlength="maxLength"
@@ -140,6 +138,8 @@
       dir="auto"
       :class="INPUT_CLASS"
       v-bind="{ ...controlState, ...passthroughAttrs }"
+      :id="controlId"
+      :aria-describedby="describedBy"
       @input="onInput"
     />
 

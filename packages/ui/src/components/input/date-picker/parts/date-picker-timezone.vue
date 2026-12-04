@@ -36,15 +36,16 @@
 
   const labelId = useId()
 
-  const optionLabel = (zone: string): string => {
+  const optionLabel = (zone: string, localZone: string): string => {
     const local = t('datePicker.localTimezone')
-    if (mounted.value) return formatTimezoneLabel(zone, local)
+    if (mounted.value) return formatTimezoneLabel(zone, local, localZone)
     return zone ? cityName(zone) : local
   }
 
-  const zoneOptions = computed(() =>
-    options.value.map((zone) => ({ value: zone, label: optionLabel(zone) }))
-  )
+  const zoneOptions = computed(() => {
+    const localZone = mounted.value ? localTimezone() : ''
+    return options.value.map((zone) => ({ value: zone, label: optionLabel(zone, localZone) }))
+  })
 
   const onPick = (zone: string) => {
     if (zone && zone !== value.value && options.value.includes(zone)) ctx?.setTimezone(zone)

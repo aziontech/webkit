@@ -70,4 +70,12 @@ describe('usePhoneInputValue', () => {
     expect(value.country.value).toBe('XX')
     expect(value.digits.value).toBe('415555')
   })
+
+  it('drops a pasted dial code and a trunk 0 from what was typed (A7-R1-17)', () => {
+    const value = setup('', 'BR')
+    expect(value.typeDigits('+55 11 99998-8888')).toBe('(11) 99998-8888')
+    expect(value.typeDigits('011 99998-8888')).toBe('(11) 99998-8888')
+    expect(value.typeDigits('0055 11 99998-8888')).toBe('(11) 99998-8888')
+    expect(value.digits.value).toBe('11999988888')
+  })
 })

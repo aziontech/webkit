@@ -1,9 +1,19 @@
 <script setup lang="ts">
-  import { computed, defineAsyncComponent, h, onBeforeUnmount, ref, useAttrs, useId } from 'vue'
+  import {
+    computed,
+    defineAsyncComponent,
+    h,
+    nextTick,
+    onBeforeUnmount,
+    ref,
+    useAttrs,
+    useId
+  } from 'vue'
 
   import { useTranslate } from '../../../composables/use-translate'
   import * as en from '../../../locales/en'
   import { copyText } from '../../../utils/clipboard'
+  import { placeOf, tabbableNearPlace } from '../../../utils/tabbable'
   import Tooltip from '../../overlay/tooltip/tooltip.vue'
 
   defineOptions({ name: 'CopyPromptButton', inheritAttrs: false })
@@ -108,9 +118,21 @@
     }, 2000)
   }
 
-  function onClose(event: MouseEvent) {
+  const frameEl = ref<HTMLElement | null>(null)
+
+  /** Dismissing unmounts the focused button: focus moves to the next stop after the frame (else the one before), else to its container. */
+  async function onClose(event: MouseEvent) {
+    const frame = frameEl.value
+    const place = frame?.contains(document.activeElement) ? placeOf(frame) : null
     open.value = false
     emit('close', event)
+    if (!place) return
+    await nextTick()
+    const container = place.startContainer as HTMLElement
+    const target = tabbableNearPlace(place) ?? container
+    if (target === container && !container.hasAttribute('tabindex'))
+      container.setAttribute('tabindex', '-1')
+    target.focus()
   }
 
   onBeforeUnmount(() => {
@@ -145,6 +167,7 @@
 <template>
   <span
     v-if="open"
+    ref="frameEl"
     :data-testid="`${testId}__frame`"
     class="inline-flex max-w-full items-center gap-(--spacing-2xs)"
   >

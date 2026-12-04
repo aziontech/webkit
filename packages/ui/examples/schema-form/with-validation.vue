@@ -32,9 +32,10 @@
   const saving = ref(false)
   const serverErrors = ref({})
 
-  const save = async () => {
+  const save = async (event) => {
     const { valid } = await formEl.value.validate()
     if (!valid) return
+    event.submitter?.focus()
     saving.value = true
     setTimeout(() => {
       saving.value = false
@@ -55,7 +56,7 @@
       v-model="value"
       :schema="schema"
       :errors="serverErrors"
-      :readonly="saving"
+      :disabled="saving"
       validate-on="submit"
     />
     <div class="flex justify-end">

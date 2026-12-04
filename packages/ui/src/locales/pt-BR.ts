@@ -333,8 +333,7 @@ export const ptBR: Messages = {
     heightValue: '{value} pixels de altura'
   },
   buttonGroup: {
-    moreActions: 'Mais ações',
-    pressed: 'Ativado'
+    moreActions: 'Mais ações'
   },
   integrationCard: {
     byVendor: 'por {vendor}',
@@ -481,7 +480,8 @@ export const ptBR: Messages = {
   copyButton: {
     fallbackTitle: 'Copie manualmente',
     fallbackField: 'Valor para copiar',
-    fallbackHint: 'Pressione {keys} para copiar.'
+    fallbackHint: 'Pressione {keys} para copiar.',
+    fallbackHintTouch: 'Toque e segure o texto e escolha Copiar.'
   },
   copyText: {
     copy: 'Copiar {value}'
@@ -1442,7 +1442,8 @@ export const ptBR: Messages = {
     regionName: 'Notificações'
   },
   toggleGroup: {
-    option: 'Opção {index}'
+    option: 'Opção {index}',
+    locked: 'Bloqueada'
   },
   trace: {
     label: 'Rastreamento',

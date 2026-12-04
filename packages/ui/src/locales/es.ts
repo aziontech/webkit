@@ -333,8 +333,7 @@ export const es: Messages = {
     heightValue: '{value} píxeles de alto'
   },
   buttonGroup: {
-    moreActions: 'Más acciones',
-    pressed: 'Activado'
+    moreActions: 'Más acciones'
   },
   integrationCard: {
     byVendor: 'por {vendor}',
@@ -481,7 +480,8 @@ export const es: Messages = {
   copyButton: {
     fallbackTitle: 'Copia manualmente',
     fallbackField: 'Valor para copiar',
-    fallbackHint: 'Pulsa {keys} para copiar.'
+    fallbackHint: 'Pulsa {keys} para copiar.',
+    fallbackHintTouch: 'Mantén pulsado el texto y elige Copiar.'
   },
   copyText: {
     copy: 'Copiar {value}'
@@ -1443,7 +1443,8 @@ export const es: Messages = {
     regionName: 'Notificaciones'
   },
   toggleGroup: {
-    option: 'Opción {index}'
+    option: 'Opción {index}',
+    locked: 'Bloqueada'
   },
   trace: {
     label: 'Traza',

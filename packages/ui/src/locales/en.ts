@@ -109,8 +109,7 @@ export const browserFrame = {
 } as const
 
 export const buttonGroup = {
-  moreActions: 'More actions',
-  pressed: 'On'
+  moreActions: 'More actions'
 } as const
 
 export const integrationCard = {
@@ -260,7 +259,8 @@ export const confirmDialog = {
 export const copyButton = {
   fallbackTitle: 'Copy manually',
   fallbackField: 'Value to copy',
-  fallbackHint: 'Press {keys} to copy.'
+  fallbackHint: 'Press {keys} to copy.',
+  fallbackHintTouch: 'Touch and hold the text, then choose Copy.'
 } as const
 
 export const copyText = {
@@ -1290,7 +1290,8 @@ export const toast = {
 } as const
 
 export const toggleGroup = {
-  option: 'Option {index}'
+  option: 'Option {index}',
+  locked: 'Locked'
 } as const
 
 export const trace = {

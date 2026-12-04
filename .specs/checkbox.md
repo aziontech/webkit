@@ -3,10 +3,10 @@ name: checkbox
 category: input
 structure: monolithic
 status: implemented
-spec_version: 8
-checksum: d3445f4f244ad208b54ff61a882f678532e14e7250f6771f2f21342bdb727c80
+spec_version: 9
+checksum: f8e4a425e4a0fef3f91f4741c740e38cde5f24920097db3ef5b63cd4f49d3b54
 created: 2026-05-22
-last_updated: 2026-11-27
+last_updated: 2026-12-04
 ---
 
 # Checkbox — Component Spec
@@ -98,7 +98,7 @@ The checkbox is a leaf primitive — no slots. Label/description live in the enc
 - `data-indeterminate` mirrors the `indeterminate` prop
 - `data-disabled` mirrors the `disabled` prop
 - `data-invalid` mirrors `invalid` (own prop or the enclosing `Field`); with `aria-invalid` on the control, it paints the danger border while unchecked
-- `data-readonly` mirrors the `readonly` prop
+- `data-readonly` mirrors the `readonly` prop. Read-only looks like Switch and RadioGroup read-only: the box keeps its colours and stays focusable and hoverable (a tooltip or `title` on it is reachable), the cursor is `cursor-default` (never `cursor-not-allowed`, which is the disabled cue) and the hover and press washes are dropped; the click is cancelled in code, not with `pointer-events-none`.
 - Touch: the native input that receives the click extends past the 18 px box to 24 × 24 px, and to 44 × 44 px on a coarse pointer; the drawn box does not change.
 
 ## Motion & Animations

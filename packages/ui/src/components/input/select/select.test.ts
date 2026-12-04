@@ -611,6 +611,11 @@ describe('Select', () => {
       expect(getByTestId('select').hasAttribute('data-readonly')).toBe(true)
     })
 
+    it('tells assistive tech a readonly trigger is read-only (A7-R1-20)', () => {
+      const { getByRole } = render(Host, { props: { readonly: true } })
+      expect(getByRole('combobox').getAttribute('aria-readonly')).toBe('true')
+    })
+
     // ---- invalid / required a11y wiring ---------------------------------------
     it('wires aria-invalid and aria-required onto the trigger from root props', () => {
       const { getByTestId } = render(Host, { props: { invalid: true, required: true } })

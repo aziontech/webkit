@@ -132,7 +132,7 @@
     'data-[disabled]:data-[checked]:bg-(--bg-disabled) data-[disabled]:data-[checked]:text-(--text-muted) data-[disabled]:data-[indeterminate]:border-(--border-input) ' +
     'data-[disabled]:data-[indeterminate]:bg-(--bg-disabled) data-[disabled]:data-[indeterminate]:text-(--text-muted) ' +
     'data-[disabled]:before:hidden data-[disabled]:after:hidden ' +
-    'data-[readonly]:pointer-events-none data-[readonly]:cursor-not-allowed data-[readonly]:before:hidden data-[readonly]:after:hidden'
+    'data-[readonly]:cursor-default data-[readonly]:before:hidden data-[readonly]:after:hidden'
 </script>
 
 <template>
@@ -148,21 +148,21 @@
     :class="[ROOT_CLASS, attrs.class]"
   >
     <input
-      :id="controlId || ''"
       :indeterminate.prop="indeterminate"
       :name="name || ''"
       type="checkbox"
-      :aria-describedby="describedBy"
       :aria-labelledby="attrs['aria-label'] ? undefined : labelledBy"
       :aria-invalid="isInvalid || undefined"
       :required="isRequired || undefined"
-      class="absolute inset-[min(0rem,calc(50%-12px))] cursor-pointer opacity-0 pointer-coarse:inset-[min(0rem,calc(50%-22px))] disabled:cursor-not-allowed"
+      class="absolute inset-[min(0rem,calc(50%-12px))] cursor-pointer opacity-0 pointer-coarse:inset-[min(0rem,calc(50%-22px))] disabled:cursor-not-allowed group-data-[readonly]:cursor-default"
       :checked="isChecked"
       :disabled="isDisabled"
       :readonly="readonly"
       :aria-readonly="readonly || undefined"
       :data-testid="`${testId}__input`"
       v-bind="passthroughAttrs"
+      :id="controlId || ''"
+      :aria-describedby="describedBy"
       @click="onClick"
       @change="onChange"
     />

@@ -3,11 +3,11 @@ name: tag-editor
 category: input
 structure: monolithic
 status: implemented
-spec_version: 5
+spec_version: 6
 template: 2
-checksum: 8e2c251856c86d32ce2a26c9928ba40c4ea5c00f830158ca6bf99884ccb6ebd8
+checksum: 7bfaee7889176a4c0b9c2c067beafc8b1b3c746b46ff84d26911993498130549
 created: 2026-11-11
-last_updated: 2026-11-29
+last_updated: 2026-12-04
 ---
 
 # TagEditor — Component Spec
@@ -126,7 +126,7 @@ _none_
 ## Accessibility (WCAG 2.1 AA)
 
 - Visible focus: every control keeps its own ring.
-- Keyboard map: as `attribute-editor`; a field with suggestions is a `combobox` and opens its list on focus and ArrowDown, Enter picks the highlighted suggestion, Escape closes the list (as `combobox`).
+- Keyboard map: as `attribute-editor`; Remove on a saved tag (which marks it) moves focus to that row's Undo and announces `This tag will be removed when you save.`, and Undo moves focus back to the row's Remove, since the pressed button is replaced; a field with suggestions is a `combobox` and opens its list on focus and ArrowDown, Enter picks the highlighted suggestion, Escape closes the list (as `combobox`).
 - ARIA: rows, labels, errors and announcements come from `attribute-editor`; Remove and Undo are named by the tag key ("Remove tag env", "Undo removal of tag env"), by position only while the key is empty; a marked tag keeps a visible note ("This tag will be removed when you save.").
 - Contrast ≥4.5:1 from the semantic text tokens.
 - Touch target: Remove and Undo are 32 px buttons (`medium`).

@@ -3,13 +3,13 @@ name: switch
 category: input
 structure: monolithic
 status: implemented
-spec_version: 19
+spec_version: 20
 figma:
   url: https://www.figma.com/design/t97pXRs7xME3SJDs5iZ5RF/Webkit?node-id=2027-1247
   node_id: 2027:1247
-checksum: cec361fd2ee2ddcad1b38273adbe492f4ca87a684472703528b52569cd3d5539
+checksum: f0c5ebbf7a139915b3e93662e967dba20fba3aaad20424c95c3b5cf95a0b59db
 created: 2026-05-22
-last_updated: 2026-11-27
+last_updated: 2026-12-04
 ---
 
 # Switch — Component Spec
@@ -114,12 +114,13 @@ The handle slides toward the inline end when checked: `translate-x-3.5` in LTR, 
 | Region                        | Token (TOKENS.md)                                                                                    |
 | ----------------------------- | ---------------------------------------------------------------------------------------------------- |
 | track (off) — background      | `var(--bg-surface)`                                                                                  |
-| track (off) — border          | `var(--border-default)`                                                                              |
+| track (off) — border          | `var(--border-input)`                                                                                |
 | track (on) — background       | `var(--accent)`                                                                                      |
 | handle (off) — fill           | `var(--text-muted)`                                                                                  |
-| handle (on) — fill            | `var(--color-base-white)` (theme-independent white knob on the `--accent` track)                     |
+| handle (on) — fill            | `var(--accent-foreground)` (the ink paired with `--accent`, so the knob reads on the on track)       |
 | lock icon (off)               | `var(--bg-surface)`                                                                                  |
-| lock icon (on)                | `var(--color-base-black)` (theme-independent black on the white knob; both stay fixed across themes) |
+| lock icon (on)                | `var(--accent)` (the track colour cut into the knob)                                                 |
+| lock icon (disabled, on)      | `var(--bg-surface)`, as the off lock, so a locked-on switch never shows an active accent              |
 | track (hover) — overlay       | `var(--bg-hover)` (applies to both off and on tracks)                                                |
 | track (disabled) — background | `var(--bg-disabled)` off; `var(--accent-mask)` on, so a locked-on switch keeps its on reading        |
 | track (disabled) — border     | `var(--border-input)`, off and on, so a locked-on track keeps its frame on a dark surface            |

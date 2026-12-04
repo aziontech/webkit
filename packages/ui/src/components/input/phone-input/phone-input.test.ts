@@ -178,6 +178,40 @@ describe('PhoneInput', () => {
       expect(events[0]).toEqual(['4155550100'])
     })
 
+    it.each([
+      ['a trunk 0', '07911 123456'],
+      ['a pasted dial code', '+44 7911 123456'],
+      ['a 00 dial prefix', '0044 7911 123456']
+    ])('drops %s from a UK number (A7-R1-17)', async (_name, typed) => {
+      const changes: PhoneInputValue[] = []
+      const { getByRole } = render(PhoneInput, {
+        props: { country: 'GB', 'onPhone-change': (value: PhoneInputValue) => changes.push(value) }
+      })
+      await fireEvent.update(getByRole('textbox'), typed)
+      expect(changes.at(-1)).toMatchObject({ number: '+447911123456', complete: true })
+    })
+
+    it('keeps the caret among the digits on an edit in the middle (A7-R1-18)', async () => {
+      const { getByRole } = render(PhoneInput, { props: { modelValue: '415555010' } })
+      const input = getByRole('textbox') as HTMLInputElement
+      input.focus()
+      input.setSelectionRange(7, 7)
+      await userEvent.keyboard('9')
+      expect(input.value).toBe('(415) 595-5010')
+      expect(input.selectionStart).toBe(8)
+    })
+
+    it('deletes the digit before a separator on Backspace (A7-R1-18)', async () => {
+      const { getByRole, emitted } = render(PhoneInput, { props: { modelValue: '4155550100' } })
+      const input = getByRole('textbox') as HTMLInputElement
+      input.focus()
+      input.setSelectionRange(10, 10)
+      await userEvent.keyboard('{Backspace}')
+      expect((emitted()['update:modelValue'] as string[][]).at(-1)).toEqual(['415550100'])
+      expect(input.value).toBe('(415) 550-100')
+      expect(input.selectionStart).toBe(8)
+    })
+
     it('clears non-digit input without emitting an unchanged value', async () => {
       const { getByRole, emitted } = render(PhoneInput, {})
       const input = getByRole('textbox') as HTMLInputElement

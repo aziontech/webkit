@@ -3,10 +3,10 @@ name: hint
 category: input
 structure: monolithic
 status: implemented
-spec_version: 9
-checksum: 752e177aaa1f732840d74d3a8ea44fb3730532cf23396199739343567a338609
+spec_version: 10
+checksum: 65de79dcf80d076efa9bdb7582e010efc0127d3284721bcfc875d31aa80964af
 created: 2026-08-10
-last_updated: 2026-11-23
+last_updated: 2026-12-04
 ---
 
 # Hint — Component Spec
@@ -41,6 +41,7 @@ Click-open note (a "toggletip") on a small muted `az az-circle-info` glyph. A cl
 
 - One to three plain sentences, each ending in a period.
 - Place the glyph 4px after the label text, on the same line. Never at the end of the row, never on its own line.
+- Put the glyph beside a `<label>` or `<legend>`, never inside it: a control named by its label would add the glyph's `More information` to its own name. `Field.Label`'s `hint` prop already does this; a Hint with a link sits next to `Field.Label` in an inline row.
 - One Hint per label. Never stack two glyphs, and never put a Hint inside a Tooltip or another Hint.
 - Never draw a typed "?" or a boxed icon button as a help trigger; Hint is the only help glyph.
 - Add `href` when a docs page explains more; leave `linkLabel` empty for the localized "Learn more".
@@ -128,7 +129,7 @@ The panel's open/close motion belongs to `popover` and is specified there.
 - The note is also in an always-rendered `hidden` element the button points at with `aria-describedby`, so a screen reader reads the note on focus without opening the panel.
 - The panel is `role="dialog"` (non-modal), named by the trigger. It opens on activation only, never on hover.
 - Keyboard map: `Tab` focuses the glyph; `Enter` or `Space` opens and closes the note; opening moves focus to the docs link when there is one; `Esc` closes and returns focus to the glyph. A second click or an outside click also closes it.
-- The click default is prevented, so a Hint inside a `<label>` never toggles or focuses the labelled control.
+- The click default is prevented, so a Hint that ends up inside a `<label>` never toggles or focuses the labelled control. It still belongs beside the label: inside it, the glyph's name joins the labelled control's accessible name.
 - The glyph is decorative (`aria-hidden="true"`); the focus ring uses `var(--ring-color)`.
 - Touch target: a `[data-slot=touch-target]` span extends the 20 px glyph's hit area to 24 px, and to 44 px on a coarse pointer.
 

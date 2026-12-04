@@ -106,6 +106,17 @@ describe('CopyPromptButton', () => {
     expect(queryByTestId('copy-prompt-button__frame')).toBeNull()
   })
 
+  it('moves focus to the next stop when Dismiss is pressed from the keyboard (A7-R1-32)', async () => {
+    const user = userEvent.setup()
+    const { findByRole, getByRole } = render(ClosableExample)
+    const dismiss = await findByRole('button', { name: 'Dismiss' })
+    dismiss.focus()
+    await user.keyboard('{Enter}')
+    await waitFor(() =>
+      expect(document.activeElement).toBe(getByRole('button', { name: 'Show the prompt again' }))
+    )
+  })
+
   it('emits update:open on dismiss and stays hidden or shown from v-model:open', async () => {
     const user = userEvent.setup()
     const view = render(CopyPromptButton, { props: { value: PROMPT, closable: true } })

@@ -3,6 +3,7 @@
   import Field from '@aziontech/ui/field'
   import Input from '@aziontech/ui/input'
   import ToggleGroup from '@aziontech/ui/toggle-group'
+  import { useId } from 'vue'
 
   import type { ServiceWizardForm, ServiceWizardNames } from '../lib/service-wizard'
   import { domainTypes, platformDomainSuffix } from '../sample'
@@ -18,6 +19,9 @@
 
   /** The domain and deployment answers. */
   const form = defineModel<ServiceWizardForm>('form', { required: true })
+
+  /** The suffix shows as a trailing adornment, which is hidden from assistive tech; the input is described by it instead. */
+  const suffixId = `service-domain-suffix-${useId()}`
 
   const DOMAIN_SLOT_CLASS =
     'flex min-h-10 min-w-0 items-center gap-(--spacing-xs) rounded-(--shape-control) border border-(--border-default) bg-(--bg-surface-raised) px-(--spacing-sm) ' +
@@ -49,6 +53,7 @@
             v-model="form.domainPrefix"
             size="large"
             placeholder="my-first-app"
+            :aria-describedby="suffixId"
           >
             <template #trailing>
               <span
@@ -59,6 +64,11 @@
               </span>
             </template>
           </Input>
+          <span
+            :id="suffixId"
+            hidden
+            >Ends in {{ platformDomainSuffix }}</span
+          >
           <Field.Description>{{
             errors.domainPrefix ||
             'Lowercase letters, numbers and hyphens. Anything else is folded into a hyphen. It also names the service and its deployment.'

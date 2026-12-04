@@ -100,8 +100,6 @@
     ref="buttonEl"
     type="button"
     role="switch"
-    :id="controlId"
-    :aria-describedby="describedBy"
     :aria-labelledby="attrs['aria-label'] ? undefined : labelledBy"
     :aria-invalid="isInvalid || undefined"
     :aria-required="isRequired || undefined"
@@ -117,6 +115,8 @@
     :data-invalid="isInvalid || null"
     :class="[ROOT_CLASS, attrs.class]"
     v-bind="passthroughAttrs"
+    :id="controlId"
+    :aria-describedby="describedBy"
     @click="onToggle"
     @keydown="onKeydown"
   >
@@ -130,7 +130,7 @@
           v-if="isChecked"
           aria-hidden="true"
           :data-testid="`${testId}__lock-open`"
-          class="az az-lock-open text-body-2xs leading-none text-(--accent)"
+          class="az az-lock-open text-body-2xs leading-none text-(--accent) group-disabled:text-(--bg-surface)"
         />
         <i
           v-else

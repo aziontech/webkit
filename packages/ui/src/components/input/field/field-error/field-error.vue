@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import { computed, inject, onBeforeUnmount, useAttrs, useId } from 'vue'
 
-  import { FieldInjectionKey } from '../injection-key'
+  import { FieldInjectionKey, FieldSetInjectionKey } from '../injection-key'
 
   defineOptions({
     name: 'FieldError',
@@ -19,7 +19,9 @@
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'field-error')
   const id = computed(() => (attrs['id'] as string | undefined) ?? generatedId)
 
+  const fieldSet = field ? null : inject(FieldSetInjectionKey, null)
   if (field) onBeforeUnmount(field.register('error', id.value))
+  else if (fieldSet) onBeforeUnmount(fieldSet.register('error', id.value))
 </script>
 
 <template>

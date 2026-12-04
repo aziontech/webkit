@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, provide, ref, useAttrs, watch } from 'vue'
+  import { computed, nextTick, provide, ref, useAttrs, watch } from 'vue'
 
   import { useFieldControl } from '../../../composables/use-field-control'
   import { useTranslate } from '../../../composables/use-translate'
@@ -202,15 +202,14 @@
   }
 
   const clearCommitted = () => {
-    if (isDisabled.value) {
-      return
-    }
+    if (isDisabled.value) return
     model.value = null
     draft.value = null
+    void nextTick(focusTrigger)
   }
 
   const displayValue = computed(() =>
-    formatValueLabel(model.value, 'single', timeZone.value, locale.value)
+    formatValueLabel(toPanel(model.value), 'single', '', locale.value)
   )
   const hasCommitted = computed(() => displayValue.value !== '')
   const triggerText = computed(() => displayValue.value || placeholderText.value)

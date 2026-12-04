@@ -276,6 +276,7 @@ describe('Hint', () => {
     view.unmount()
 
     const linked = render(WithLink)
+    expect(linked.getByRole('textbox', { name: 'Cache TTL' })).toBeTruthy()
     await userEvent.click(linked.getByTestId('hint__trigger'))
     await settle()
     expect(byTestId('hint__link')?.getAttribute('href')).toBe(

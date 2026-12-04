@@ -74,6 +74,12 @@ export const isPicked = (band: DatePickerDayBand): boolean =>
 
 type DayTest<T> = (date: Date) => T
 
+/** The local midnight `days` calendar days from `time`, counted by date fields so a 23 h or 25 h day (DST) still moves one day. */
+export const addDays = (time: number, days: number): Date => {
+  const date = new Date(time)
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days)
+}
+
 export const buildWeeks = (
   year: number,
   month: number,

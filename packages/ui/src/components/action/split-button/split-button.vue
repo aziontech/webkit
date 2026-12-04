@@ -73,6 +73,13 @@
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'split-button')
 
+  /** `aria-describedby` describes the two focusable segments; every other attribute stays on the wrapper. */
+  const describedBy = computed(() => attrs['aria-describedby'] as string | undefined)
+  const wrapperAttrs = computed(() => {
+    const { 'aria-describedby': _describedBy, ...rest } = attrs
+    return rest
+  })
+
   function optionValue(item: SplitButtonItem): string {
     return item.value ?? item.label
   }
@@ -119,7 +126,7 @@
 <template>
   <div
     data-slot="split-button"
-    v-bind="$attrs"
+    v-bind="wrapperAttrs"
     :data-testid="testId"
     :data-variant="variant"
     :data-size="size"
@@ -146,6 +153,7 @@
           :disabled="disabled"
           :loading="loading"
           :disabled-reason="disabledReason"
+          :aria-describedby="describedBy"
           :data-testid="`${testId}__primary`"
           class="rounded-e-none! focus-visible:z-1"
           @click="onPrimaryClick"
@@ -159,6 +167,7 @@
             :size="size"
             :disabled="disabled || loading"
             :disabled-reason="loading ? '' : disabledReason"
+            :aria-describedby="describedBy"
             :data-testid="`${testId}__toggle-button`"
             class="rounded-s-none! -ms-px border-s border-(--border-default) focus-visible:z-1 pointer-coarse:min-w-11"
           />

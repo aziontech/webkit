@@ -117,6 +117,7 @@
   const addEl = ref<{ $el?: HTMLElement } | null>(null)
   const { announce } = useAnnouncer()
   const hintId = `${baseId}-reorder-hint`
+  const limitId = (groupIndex = 0) => `${baseId}-limit-${groupIndex}`
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'attribute-editor')
 
@@ -150,9 +151,9 @@
       !props.disabled &&
       (props.groupLimit === undefined || groupList.value.length < props.groupLimit)
   )
-  const limitText = (group: TItem[]) => {
+  const limitText = (count: number) => {
     if (props.limit === undefined) return ''
-    const left = Math.max(props.limit - group.length, 0)
+    const left = Math.max(props.limit - count, 0)
     return left === 0
       ? t('attributeEditor.limitReached', { limit: props.limit })
       : t('attributeEditor.remaining', { count: left })
@@ -185,6 +186,7 @@
     position,
     removable,
     say: (key, params) => t(`attributeEditor.${key}`, params),
+    limitNote: limitText,
     onAdd: (event, detail) => emit('add', event, detail),
     onRemove: (event, detail) => emit('remove', event, detail),
     rootEl,
@@ -375,13 +377,15 @@
               variant="outline"
               size="small"
               :disabled="disabled || addDisabled || atLimit(group)"
+              :aria-describedby="limit !== undefined ? limitId(groupIndex) : undefined"
               :data-testid="`${testId}__add`"
               @click="add($event, groupIndex)"
             />
             <span
               v-if="limit !== undefined"
+              :id="limitId(groupIndex)"
               class="text-label-sm text-(--text-muted)"
-              >{{ limitText(group) }}</span
+              >{{ limitText(group.length) }}</span
             >
           </div>
         </component>
@@ -399,6 +403,7 @@
           variant="outline"
           size="medium"
           :disabled="disabled || addDisabled || atLimit(items)"
+          :aria-describedby="limit !== undefined ? limitId() : undefined"
           :data-testid="`${testId}__add`"
           @click="add($event)"
         />
@@ -418,6 +423,7 @@
       </div>
       <p
         v-if="!grouped && limit !== undefined"
+        :id="limitId()"
         class="m-0 text-label-sm text-(--text-muted)"
         :data-testid="`${testId}__limit`"
       >
@@ -426,7 +432,7 @@
           :count="items.length"
           :limit="limit ?? 0"
           :left="Math.max((limit ?? 0) - items.length, 0)"
-          >{{ limitText(items) }}</slot
+          >{{ limitText(items.length) }}</slot
         >
       </p>
       <slot name="info" />
