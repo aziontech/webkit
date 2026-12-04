@@ -2,11 +2,29 @@ import { safeHref } from '../../../../utils/safe-href'
 import { readMath } from '../../../ai/lib/parse-markdown'
 import type { ArticleBodySectionBlock, ArticleBodySectionRun } from '../article-body-section.vue'
 
+/** Unicode-safe slug: accents fold to their base letter and any script keeps its letters and digits. */
 const slug = (text: string): string =>
   text
+    .normalize('NFKD')
+    .replace(/\p{M}/gu, '')
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/[^\p{L}\p{N}]+/gu, '-')
     .replace(/^-+|-+$/g, '')
+
+/** Gives every heading an id of its own: a repeat gains `-2`, `-3`…, an empty slug `section-<n>`. */
+const uniqueIds = (blocks: ArticleBodySectionBlock[]): ArticleBodySectionBlock[] => {
+  const seen = new Set<string>()
+  let headings = 0
+  return blocks.map((block) => {
+    if (block.kind !== 'heading') return block
+    headings += 1
+    const base = block.id || `section-${headings}`
+    let id = base
+    for (let n = 2; seen.has(id); n += 1) id = `${base}-${n}`
+    seen.add(id)
+    return id === block.id ? block : { ...block, id }
+  })
+}
 
 const INLINE =
   /\[([^\]]+)\]\(([^)\s]+)\)|\*\*([^*]+)\*\*|`([^`]+)`|\*([^*]+)\*|\\\((.+?)\\\)|\$(?!\s)([^$\n]+?)(?<!\s)\$(?!\d)/g
@@ -125,5 +143,5 @@ export function parseArticleBody(source: string): ArticleBodySectionBlock[] {
     out.push(read.block)
     index = read.next
   }
-  return out
+  return uniqueIds(out)
 }

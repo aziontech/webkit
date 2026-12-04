@@ -33,7 +33,7 @@
     'flex flex-col gap-(--spacing-xl) lg:sticky lg:top-[calc(3.5rem+var(--spacing-xl))] lg:max-h-[calc(100dvh-3.5rem-var(--spacing-xl))] lg:overflow-y-auto lg:pb-(--spacing-lg)'
 
   const shareX = computed(
-    () => `https://x.com/intent/tweet?url=${props.article.href}&via=aziontech`
+    () => `https://x.com/intent/tweet?url=${encodeURIComponent(props.article.href)}&via=aziontech`
   )
 
   const shareLinkedIn = computed(
