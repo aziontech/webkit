@@ -207,6 +207,22 @@
               />
             </template>
           </MediaTile>
+          <div
+            v-if="item.action"
+            class="px-(--spacing-lg) pb-(--spacing-lg)"
+          >
+            <Button
+              :label="item.action.label"
+              :href="item.action.href"
+              :target="item.action.target"
+              :aria-label="newTabName(item.action)"
+              :variant="item.action.variant ?? 'secondary'"
+              size="large"
+              :icon="item.action.trailing ? 'az az-chevron-right' : ''"
+              icon-position="trailing"
+              :animated="Boolean(item.action.trailing)"
+            />
+          </div>
         </CardGridCell>
       </CardGrid>
     </RegistrationFrame>

@@ -56,6 +56,19 @@ describe('FeatureScrollSection', () => {
     expect(root.querySelectorAll('[data-testid="media-tile"]')).toHaveLength(items.length)
   })
 
+  it('keeps every step action under its tile in the small layout', async () => {
+    await page.viewport(390, 844)
+    const { getByTestId } = band()
+    const root = getByTestId(TESTID)
+
+    await waitFor(() => expect(root.querySelector('[data-testid="media-scroll"]')).toBeNull())
+    for (const item of items.filter((entry) => entry.action)) {
+      const link = within(root).getByRole('link', { name: item.action?.label })
+      expect(link).toHaveAttribute('href', item.action?.href)
+      expect(link).toHaveAttribute('data-size', 'large')
+    }
+  })
+
   it('keeps only the large layout in the document from lg once mounted', async () => {
     await page.viewport(1280, 800)
     const { getByTestId } = band()
@@ -308,7 +321,9 @@ describe('FeatureScrollSection', () => {
       'data-variant',
       'secondary'
     )
-    const external = getAllByRole('link', { name: 'Terraform registry' })[0]
+    const external = getAllByRole('link', {
+      name: 'Terraform registry (opens in a new tab)'
+    })[0]
     expect(external).toHaveAttribute('data-variant', 'outline')
     expect(external).toHaveAttribute('target', '_blank')
   })
