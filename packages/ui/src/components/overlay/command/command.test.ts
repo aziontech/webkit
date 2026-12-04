@@ -1014,6 +1014,23 @@ describe('Command', () => {
       expect(view.getByTestId('page-value').textContent).toBe('')
     })
 
+    it('going back restores the query the previous page had (R2-A-4)', async () => {
+      const view = render(paged())
+      await settle()
+      input().focus()
+      await userEvent.keyboard('swi')
+      await settle()
+      await userEvent.keyboard('{Enter}')
+      await settle()
+      expect(view.getByTestId('page-value').textContent).toBe('projects')
+      expect(input().value).toBe('')
+      await userEvent.keyboard('{Backspace}')
+      await settle()
+      expect(view.getByTestId('page-value').textContent).toBe('')
+      expect(input().value).toBe('swi')
+      expect(visibleTexts()).toEqual(['Switch Project'])
+    })
+
     it('Escape on a nested page goes back instead of closing', async () => {
       render(paged(undefined, 'projects'))
       await settle()

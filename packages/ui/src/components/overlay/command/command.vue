@@ -117,9 +117,8 @@
 
   const visibleCount = computed(() => dataWindow.count(computed(() => visibleItems.value.length)))
 
-  const pages = useCommandPages(pageModel, (name) => {
+  const pages = useCommandPages(pageModel, query, (name) => {
     pageModel.value = name
-    query.value = ''
     nextTick(() => resetActive())
   })
   const active = useCommandActive(navigableItems, query, pages.popPage, dataWindow.reveal)

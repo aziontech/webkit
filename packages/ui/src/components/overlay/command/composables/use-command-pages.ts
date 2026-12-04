@@ -9,11 +9,18 @@ export interface UseCommandPagesReturn {
   resetPages: () => void
 }
 
+interface CommandPageEntry {
+  name: string
+  /** The query the page had when it was left, restored on the way back. */
+  query: string
+}
+
 export function useCommandPages(
   pageModel: Ref<string>,
+  query: Ref<string>,
   goToPage: (name: string) => void
 ): UseCommandPagesReturn {
-  const pageStack = ref<string[]>([])
+  const pageStack = ref<CommandPageEntry[]>([])
   const pageHeadings = shallowRef(new Map<string, Ref<string>>())
 
   return {
@@ -21,15 +28,17 @@ export function useCommandPages(
     pageHeading: computed(() => pageHeadings.value.get(pageModel.value)?.value || pageModel.value),
     pushPage: (name) => {
       if (!name || name === pageModel.value) return
-      pageStack.value = [...pageStack.value, pageModel.value]
+      pageStack.value = [...pageStack.value, { name: pageModel.value, query: query.value }]
+      query.value = ''
       goToPage(name)
     },
     popPage: () => {
       if (pageModel.value === '') return false
       const stack = [...pageStack.value]
-      const previous = stack.pop() ?? ''
+      const previous = stack.pop() ?? { name: '', query: '' }
       pageStack.value = stack
-      goToPage(previous)
+      query.value = previous.query
+      goToPage(previous.name)
       return true
     },
     registerPage: (name, heading) => {

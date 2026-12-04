@@ -93,6 +93,26 @@ describe('ContextMenu', () => {
     expect(document.activeElement).toBe(region)
   })
 
+  it('returns focus where it was after a right-click on a plain area (R2-A-4)', async () => {
+    const Host = defineComponent({
+      setup: () => () => [
+        h('button', { type: 'button', 'data-testid': 'before' }, 'Before'),
+        h(ContextMenu, null, () => [
+          h(ContextMenu.Trigger, null, () => h('p', { 'data-testid': 'plain' }, 'Plain text')),
+          h(ContextMenu.Group, null, () => [h(ContextMenu.Item, { value: 'copy', label: 'Copy' })])
+        ])
+      ]
+    })
+    const view = render(Host)
+    const before = view.getByTestId('before')
+    before.focus()
+    await fireEvent.contextMenu(view.getByTestId('plain'))
+    await waitFor(() => expect(panel()?.contains(document.activeElement)).toBe(true))
+    await userEvent.keyboard('{Escape}')
+    await waitFor(() => expect(panel()).toBeNull())
+    expect(document.activeElement).toBe(before)
+  })
+
   it('Shift+F10 opens the with-sub-menu area from the keyboard', async () => {
     render(WithSubMenu)
     const region = document.body.querySelector<HTMLElement>('[aria-label="site-assets"]')!
@@ -228,3 +248,7 @@ describe('ContextMenu', () => {
 })
 
 describeMenuPattern(Default, { trigger: '[data-resource]', openKey: '{Shift>}{F10}{/Shift}' })
+describeMenuPattern(WithSubMenu, {
+  trigger: '[aria-label="site-assets"]',
+  openKey: '{Shift>}{F10}{/Shift}'
+})

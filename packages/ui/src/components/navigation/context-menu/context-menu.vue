@@ -53,6 +53,7 @@
   const bodyTargetEl = ref<globalThis.HTMLElement | null>(null)
   const point = ref<{ x: number; y: number } | null>(null)
   let returnFocus: globalThis.Element | null = null
+  let focusBefore: globalThis.Element | null = null
 
   const testId = computed(() => (attrs['data-testid'] as string | undefined) ?? 'context-menu')
 
@@ -98,6 +99,7 @@
     if (props.disabled) return
     const active = globalThis.document?.activeElement ?? null
     returnFocus = active && areaEl.value?.contains(active) ? active : source
+    focusBefore = active
     point.value = { x, y }
     setOpen(true)
     nextTick(() => {
@@ -125,7 +127,17 @@
           'a[href], button:enabled, input:enabled, select:enabled, textarea:enabled, [tabindex="0"]'
         ) ?? null
     }
+    target ??= usableFocusBefore()
     if (target instanceof globalThis.HTMLElement) target.focus({ preventScroll: true })
+  }
+
+  /** Where focus was before a pointer opened the menu on an area with nothing focusable, unless that was `body`. */
+  function usableFocusBefore(): globalThis.HTMLElement | null {
+    const el = focusBefore
+    focusBefore = null
+    if (!(el instanceof globalThis.HTMLElement) || !el.isConnected) return null
+    if (el === el.ownerDocument.body || panelEl.value?.contains(el)) return null
+    return el
   }
 
   watch(isOpenRef, (open) => {

@@ -5,10 +5,11 @@ import { useCommandPages } from './use-command-pages'
 
 const setup = () => {
   const pageModel = ref('')
-  const pages = useCommandPages(pageModel, (name) => {
+  const query = ref('')
+  const pages = useCommandPages(pageModel, query, (name) => {
     pageModel.value = name
   })
-  return { pageModel, pages }
+  return { pageModel, query, pages }
 }
 
 describe('useCommandPages', () => {
@@ -41,5 +42,18 @@ describe('useCommandPages', () => {
     pages.resetPages()
     expect(pages.popPage()).toBe(true)
     expect(pageModel.value).toBe('')
+  })
+
+  it('clears the query on a new page and restores the previous page query on the way back', () => {
+    const { query, pages } = setup()
+    query.value = 'dn'
+    pages.pushPage('dns')
+    expect(query.value).toBe('')
+    query.value = 'rec'
+    pages.pushPage('records')
+    expect(pages.popPage()).toBe(true)
+    expect(query.value).toBe('rec')
+    expect(pages.popPage()).toBe(true)
+    expect(query.value).toBe('dn')
   })
 })

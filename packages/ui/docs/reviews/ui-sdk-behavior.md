@@ -96,13 +96,13 @@ focus; checkbox and radio items keep it open; `Escape` returns focus; `Tab` clos
 outside press; submenus open with `ArrowRight` and close with `ArrowLeft` or `Escape` (mirrored in
 right-to-left).
 
-| UI SDK                                                                     | Ours                                                        | Gap                                            | Result                                                                                        |
-| -------------------------------------------------------------------------- | ----------------------------------------------------------- | ---------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| The highlighted item scrolls into view                                     | every move used `preventScroll`                             | arrowing past a long menu hid the focused item | **Fixed** (`menu-items.ts`); `dropdown-menu.test.ts` › scrolls the item it moves to into view |
-| Typeahead inside a submenu                                                 | none: the teleported submenu never reached the root handler | real defect                                    | **Fixed**; `dropdown-menu.test.ts` › typing a letter inside a sub-menu                        |
-| `Tab` in a submenu closes and moves on                                     | closed, then left focus on the trigger                      | inconsistent with the root menu                | **Fixed**; `dropdown-menu.test.ts` › Tab inside a sub-menu closes the menu and moves on       |
-| Disabled items are focusable                                               | skipped                                                     | deliberate (spec: enabled options)             | **Kept** (UI-10)                                                                              |
-| Context menu opened by pointer on a non-focusable area returns focus there | focus falls to `body`                                       | minor                                          | **Left** (R1-L4-L4)                                                                           |
+| UI SDK                                                                     | Ours                                                        | Gap                                            | Result                                                                                                            |
+| -------------------------------------------------------------------------- | ----------------------------------------------------------- | ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| The highlighted item scrolls into view                                     | every move used `preventScroll`                             | arrowing past a long menu hid the focused item | **Fixed** (`menu-items.ts`); `dropdown-menu.test.ts` › scrolls the item it moves to into view                     |
+| Typeahead inside a submenu                                                 | none: the teleported submenu never reached the root handler | real defect                                    | **Fixed**; `dropdown-menu.test.ts` › typing a letter inside a sub-menu                                            |
+| `Tab` in a submenu closes and moves on                                     | closed, then left focus on the trigger                      | inconsistent with the root menu                | **Fixed**; `dropdown-menu.test.ts` › Tab inside a sub-menu closes the menu and moves on                           |
+| Disabled items are focusable                                               | skipped                                                     | deliberate (spec: enabled options)             | **Kept** (UI-10)                                                                                                  |
+| Context menu opened by pointer on a non-focusable area returns focus there | focus falls to `body`                                       | minor                                          | **Fixed** in R2 (R2-A-4); `context-menu.test.ts` › returns focus where it was after a right-click on a plain area |
 
 ### Select and Multi-select (`select`)
 
@@ -128,11 +128,11 @@ outside press; highlighted option kept in view. No gap found. `Tab` commits the 
 Same: first command highlighted; arrows wrap and skip disabled; `Enter` runs; focus returns to the
 opener; highlighted row scrolls into view.
 
-| UI SDK                                                  | Ours                                                      | Gap               | Result                                                                                          |
-| ------------------------------------------------------- | --------------------------------------------------------- | ----------------- | ----------------------------------------------------------------------------------------------- |
-| `Escape` clears the search first, then goes back a page | went back, or closed the palette and lost the typed query | real defect       | **Fixed** (`use-command-active.ts`); `command.test.ts` › Escape with typed text clears it first |
-| Going back restores that page's query                   | cleared it                                                | minor             | **Left** (R1-L4-L4)                                                                             |
-| `Home`/`End` move the caret                             | move the highlight                                        | deliberate (spec) | **Kept** (UI-10)                                                                                |
+| UI SDK                                                  | Ours                                                      | Gap               | Result                                                                                                                    |
+| ------------------------------------------------------- | --------------------------------------------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `Escape` clears the search first, then goes back a page | went back, or closed the palette and lost the typed query | real defect       | **Fixed** (`use-command-active.ts`); `command.test.ts` › Escape with typed text clears it first                           |
+| Going back restores that page's query                   | cleared it                                                | minor             | **Fixed** in R2 (R2-A-4, `use-command-pages.ts`); `command.test.ts` › going back restores the query the previous page had |
+| `Home`/`End` move the caret                             | move the highlight                                        | deliberate (spec) | **Kept** (UI-10)                                                                                                          |
 
 ## Composite widgets
 
