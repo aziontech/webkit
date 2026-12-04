@@ -1,6 +1,15 @@
 <script setup lang="ts">
   import { useEventListener, useResizeObserver } from '@vueuse/core'
-  import { computed, onMounted, provide, type Ref, ref, shallowReadonly, useAttrs } from 'vue'
+  import {
+    computed,
+    onMounted,
+    provide,
+    type Ref,
+    ref,
+    shallowReadonly,
+    useAttrs,
+    watch
+  } from 'vue'
 
   import { resolveDirection } from '../../../composables/use-direction'
   import { useItemRegistry } from '../../../composables/use-item-registry'
@@ -143,6 +152,10 @@
   useResizeObserver(trackEl, measure)
   onMounted(measure)
 
+  const slideRegistry = useItemRegistry()
+
+  watch(() => slideRegistry.items.value.length, measure, { flush: 'post' })
+
   provide(CarouselInjectionKey, {
     variant: computed(() => props.variant),
     trackEl: shallowReadonly(trackEl) as Readonly<Ref<globalThis.HTMLUListElement | null>>,
@@ -151,7 +164,7 @@
     canScroll,
     scrollPrev,
     scrollNext,
-    slides: useItemRegistry()
+    slides: slideRegistry
   })
 
   const TRACK_CLASS =

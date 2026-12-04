@@ -1,6 +1,6 @@
 import { fireEvent, render } from '@testing-library/vue'
 import { describe, expect, it, vi } from 'vitest'
-import { defineComponent, nextTick } from 'vue'
+import { defineComponent, nextTick, ref } from 'vue'
 
 import Default from '../../../../examples/carousel/default.vue'
 import { expectNoA11yViolations } from '../../../test/axe'
@@ -149,6 +149,36 @@ describe('Carousel', () => {
 
       await vi.waitFor(() => {
         expect(getByTestId(TESTID).getAttribute('data-scrollable')).toBe('true')
+      })
+    })
+
+    it('re-measures when slides arrive after mount, so Next turns available (A7-R7-4)', async () => {
+      const items = ref(['First slide'])
+      const Late = defineComponent({
+        components: { Carousel, CarouselItem, CarouselNext },
+        setup: () => ({ items }),
+        template: `
+          <Carousel>
+            <template #controls><CarouselNext /></template>
+            <CarouselItem
+              v-for="item in items"
+              :key="item"
+              style="width: 120px; flex: 0 0 auto"
+            >
+              <p>{{ item }}</p>
+            </CarouselItem>
+          </Carousel>
+        `
+      })
+      const { container, getByTestId } = render(Late)
+      makeTrackOverflow(container)
+      await nextTick()
+      expect(unavailable(getByTestId(NEXT_TESTID))).toBe(true)
+
+      items.value = [...slides]
+
+      await vi.waitFor(() => {
+        expect(unavailable(getByTestId(NEXT_TESTID))).toBe(false)
       })
     })
 
