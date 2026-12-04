@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { buildWeeks, dayBand } from './calendar-weeks'
+import { addDays, buildWeeks, dayBand } from './calendar-weeks'
 
 describe('calendarWeeks', () => {
   it('bands a range from its start to its end', () => {
@@ -37,5 +37,14 @@ describe('calendarWeeks', () => {
         () => 'none'
       )
     ).toHaveLength(5)
+  })
+
+  it('steps days by calendar fields, not by 24 hours (A7-R1-5)', () => {
+    // A 25 h day (America/New_York, Nov 1 2026) or a 23 h day (Mar 8 2026) still moves one day;
+    // the suite runs in UTC, so this pins the field arithmetic the DST zones rely on.
+    expect(addDays(new Date(2026, 10, 1).getTime(), 1)).toEqual(new Date(2026, 10, 2))
+    expect(addDays(new Date(2026, 2, 9).getTime(), -1)).toEqual(new Date(2026, 2, 8))
+    expect(addDays(new Date(2026, 9, 29).getTime(), 7)).toEqual(new Date(2026, 10, 5))
+    expect(addDays(new Date(2026, 10, 1, 23).getTime(), 1)).toEqual(new Date(2026, 10, 2))
   })
 })

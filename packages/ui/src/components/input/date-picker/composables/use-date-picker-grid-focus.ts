@@ -3,9 +3,7 @@ import { computed, type ComputedRef, nextTick, type Ref, ref } from 'vue'
 import { eventDirection, logicalArrowKey } from '../../../../composables/use-direction'
 import { startOfDay } from '../format'
 import type { DatePickerContext } from '../injection-key'
-import type { DatePickerDay } from '../lib/calendar-weeks'
-
-const MS_PER_DAY = 86_400_000
+import { addDays, type DatePickerDay } from '../lib/calendar-weeks'
 
 const DAY_STEPS = new Map<string, (day: DatePickerDay) => number>([
   ['ArrowLeft', () => -1],
@@ -86,7 +84,7 @@ export function useDatePickerGridFocus(
   }
 
   const moveFocus = (fromTime: number, deltaDays: number) => {
-    const normalized = startOfDay(new Date(fromTime + deltaDays * MS_PER_DAY))
+    const normalized = addDays(fromTime, deltaDays)
     if (outOfBounds(ctx, normalized)) return
     focusedTime.value = normalized.getTime()
     previewTime.value = focusedTime.value
